@@ -13,10 +13,10 @@
 class MainDialog:public CAppDialog
   {
 private:
-      CButton  m_btnopenDialog;
-      CButton  m_btncloseDialog;
-      CButton  m_autotradeDialog;
-      
+   CButton           m_btnopenDialog;
+   CButton           m_btncloseDialog;
+   CButton           m_autotradeDialog;
+
 public:
                      MainDialog();
                     ~MainDialog();
