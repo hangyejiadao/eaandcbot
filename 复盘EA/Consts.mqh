@@ -1,1 +1,0 @@
-#define EXPERT_MAGIC  1000
