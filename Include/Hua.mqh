@@ -1,20 +1,25 @@
+//+------------------------------------------------------------------+
+//|                                                      ProjectName |
+//|                                      Copyright 2020, CompanyName |
+//|                                       http://www.companyname.net |
+//+------------------------------------------------------------------+
 class huaduixiang {
 public:
-   void test();
-   void hua(
+   void              test();
+   void              hua(
       string       name,
       ENUM_OBJECT  type,
       datetime time1,double price1,
       color        colo=clrRed,
       int          sub_window=0);
-   void hua(
+   void              hua(
       string       name,
       ENUM_OBJECT  type,
       datetime time1,double price1,
       datetime time2,double price2,
       color        colo=clrRed,
       int          sub_window=0);
-   void hua(
+   void              hua(
       string       name,
       ENUM_OBJECT  type,
       datetime time1,double price1,
@@ -22,16 +27,16 @@ public:
       datetime time3,double price3,
       color        colo=clrRed,
       int          sub_window=0);
-   void shuxian(string name,datetime time,color colo=clrRed,int sub_window=0);
-   void hengxian(string name,double price,color colo=clrRed,int sub_window=0);
-   void qushixian(
+   void              shuxian(string name,datetime time,color colo=clrRed,int sub_window=0);
+   void              hengxian(string name,double price,color colo=clrRed,int sub_window=0);
+   void              qushixian(
       string       name,
       datetime time1,double price1,
       datetime time2,double price2,
       int zuoshe=0,int youshe=0,
       color        colo=clrRed,
       int          sub_window=0);
-   void fibo(
+   void              fibo(
       string       name,
       datetime time1,double price1,
       datetime time2,double price2,
@@ -39,22 +44,27 @@ public:
       color        colo=clrRed,
       int          sub_window=0);
 
-   void lable(string name,string text,int x,int y,int zhongxin=0,color colo=clrRed,int fontsize=10,int sub_window=0);
-   void lableduo(string name,string &texts[],int x,int y,int yadd=15,int zhongxin=0,color colo=clrRed,int fontsize=10,int sub_window=0);
-   void text(string name,string text,datetime time,double price,color colo=clrRed,int fontsize=10,int sub_window=0);
-   void button(
+   void              lable(string name,string text,int x,int y,int zhongxin=0,color colo=clrRed,int fontsize=10,int sub_window=0);
+   void              lableduo(string name,string &texts[],int x,int y,int yadd=15,int zhongxin=0,color colo=clrRed,int fontsize=10,int sub_window=0);
+   void              text(string name,string text,datetime time,double price,color colo=clrRed,int fontsize=10,int sub_window=0);
+   void              button(
       string name,string text,
       int x,int y,
       int xsize,int ysize,
       int zhongxin=0,
       color colo=clrRed,int fontsize=10,int sub_window=0);
-   void edit(
+   void              edit(
       string name,string text,
       int x,int y,
       int xsize,int ysize,
       int zhongxin=0,
       color colo=clrRed,int fontsize=10,int sub_window=0,color bgColor=clrGainsboro);
+
+
 };
+
+
+
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
@@ -261,7 +271,7 @@ void huaduixiang::button(string name,string text,int x,int y,int xsize,int ysize
 //|                                                                  |
 //+------------------------------------------------------------------+
 void huaduixiang::edit(string name,string text,int x,int y,int xsize,int ysize,int zhongxin=0,color colo=clrRed,int fontsize=10,int sub_window=0,color bgColor=clrGainsboro) {
-   
+
    ObjectCreate(0,name,OBJ_EDIT,sub_window,0,0);
    if(ObjectGetInteger(0,name,OBJPROP_CORNER)!=zhongxin) {
       ObjectSetInteger(0,name,OBJPROP_CORNER,zhongxin);
@@ -287,9 +297,9 @@ void huaduixiang::edit(string name,string text,int x,int y,int xsize,int ysize,i
    if(ObjectGetString(0,name,OBJPROP_TEXT)!=text) {
       ObjectSetString(0,name,OBJPROP_TEXT,text);
    }
-   
-   
-   if(ObjectGetInteger(0,name,OBJPROP_BGCOLOR)!=bgColor){
+
+
+   if(ObjectGetInteger(0,name,OBJPROP_BGCOLOR)!=bgColor) {
       ObjectSetInteger(0,name,OBJPROP_BGCOLOR,bgColor);
    }
 
@@ -319,7 +329,4 @@ void huaduixiang::fibo(string name,datetime time1,double price1,datetime time2,d
 
 
 
-void huaduixiang::test(void){
-
-   printf("test");
-}
+//+------------------------------------------------------------------+
