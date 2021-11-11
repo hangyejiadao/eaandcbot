@@ -1,12 +1,1 @@
-1 把zhinengjiaoyi.com文件夹复制到MT5安装目录下的MQL5\Include目录中
-2 当你要调用这3个类的时候要在代码前面先包含着3个类的文件，格式如下：
-#include <zhinengjiaoyi.com\jiaoyi.mqh>
-#include <zhinengjiaoyi.com\shuju.mqh>
-#include <zhinengjiaoyi.com\huaduixiang.mqh>
-然后定义3个类的全局变量：
-huaduixiang hdx;
-shuju sj;
-jiaoyi jy;
-
-如果还是不明白，请看我腾讯课堂的视频课程25课：
-https://ke.qq.com/course/182460#tuin=cd9e844
+ 
