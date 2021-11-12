@@ -1,0 +1,8 @@
+#define  lablelots "lablelots"
+#define  editlots "editlots"
+#define  kong "kong"
+#define  editsl "editsl"
+#define  labletp "labletp"
+#define  lablesl "lablesl"
+#define edittp "edittp"
+#define  BtnBuy "BtnBuy"
