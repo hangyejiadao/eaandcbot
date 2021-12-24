@@ -4,5 +4,16 @@
 #define  editsl "editsl"
 #define  labletp "labletp"
 #define  lablesl "lablesl"
-#define edittp "edittp"
+#define  edittp "edittp"
 #define  BtnBuy "BtnBuy"
+#define  UpBreak "UpBreak"
+#define  DownBreak "DownBreak"
+#define  HLineUpBreak "HLineUpBreak"
+#define  HLineDownBreak "HLineDownBreak"
+enum BreakType
+  {
+   UpBreakBuy,
+   DownBreakSell,
+   None
+  };
+//+------------------------------------------------------------------+
