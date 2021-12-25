@@ -6,13 +6,13 @@
 #include ".././Include/Hua.mqh"
 #include ".././Include/Controls.mqh"
 
-UI mUi;
+ 
 void OnStart() {
 
 
 }
 void OnTick() {
-   mUi.DrawControls();
+   
 
 }
 
@@ -23,7 +23,7 @@ void OnTimer() {
 //|                                                                  |
 //+------------------------------------------------------------------+
 int OnInit() {
-   mUi.DrawDialog();
+  
    return (INIT_SUCCEEDED);
 }
 
