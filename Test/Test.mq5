@@ -1,9 +1,18 @@
 //+------------------------------------------------------------------+
-//|                                                         Test.mqh |
-//|                                  Copyright 2021, MetaQuotes Ltd. |
-//|                                             https://www.mql5.com |
+//|                                                      ProjectName |
+//|                                      Copyright 2020, CompanyName |
+//|                                       http://www.companyname.net |
 //+------------------------------------------------------------------+
-#property copyright "Copyright 2021, MetaQuotes Ltd."
-#property link      "https://www.mql5.com"
-#property version   "1.00"
- 
+#include "../Include/Util.mqh"
+Util mutil;
+
+//+------------------------------------------------------------------+
+//|                                                                  |
+//+------------------------------------------------------------------+
+void OnInit()
+  {
+
+   ENUM_ORDER_TYPE_FILLING result=    mutil.GetFILLINGMODE(Symbol());
+
+  }
+//+------------------------------------------------------------------+
