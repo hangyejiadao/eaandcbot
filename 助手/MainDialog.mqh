@@ -43,7 +43,7 @@ void MainDialog::DrawControls()
                                 color bgColor=clrMintCream)
 
    */
-   //mhua.createdialog(CMainDialog,"",100,100,300,300);
+     mhua.createdialog(CMainDialog,"",100,100,300,300);
    
   }
 //+------------------------------------------------------------------+
