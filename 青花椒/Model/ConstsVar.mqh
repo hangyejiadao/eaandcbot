@@ -10,6 +10,7 @@
 #define  DownBreak "DownBreak"
 #define  HLineUpBreak "HLineUpBreak"
 #define  HLineDownBreak "HLineDownBreak"
+#define  COpenDialog "COpenDialog"
 #define  CMainDialog "CMainDialog"
 enum BreakType
   {
