@@ -1,2 +1,11 @@
 /PriceAction/*.ex5
 *.ex5
+/Source/sharp/GuiMT/GuiMT/obj/Debug
+/Source/sharp/GuiMT/GuiMT/bin/Debug
+/Source/sharp/GuiMT/GuiMT/Properties
+/Source/sharp/GuiMT/.vs/GuiMT/v17
+/Source/sharp/GuiMT/.vs/GuiMT
+/Source/sharp/TradePanel/TradePanel/obj/Debug
+/Source/sharp/GuiMT/.vs
+/Source/sharp/MtGuiController/.vs
+/dll/SuperEa/.vs

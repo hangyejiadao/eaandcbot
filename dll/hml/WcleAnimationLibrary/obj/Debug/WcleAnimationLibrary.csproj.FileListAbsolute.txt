@@ -1,0 +1,12 @@
+D:\Git\花木兰控件库\WcleAnimationLibrary\bin\Debug\WcleAnimationLibrary.dll
+D:\Git\花木兰控件库\WcleAnimationLibrary\bin\Debug\WcleAnimationLibrary.pdb
+D:\Git\花木兰控件库\WcleAnimationLibrary\obj\Debug\WcleAnimationLibrary.csproj.CoreCompileInputs.cache
+D:\Git\花木兰控件库\WcleAnimationLibrary\obj\Debug\WcleAnimationLibrary.dll
+D:\Git\花木兰控件库\WcleAnimationLibrary\obj\Debug\WcleAnimationLibrary.pdb
+D:\Git\花木兰控件库\WcleAnimationLibrary\obj\Debug\WcleAnimationLibrary.csprojAssemblyReference.cache
+E:\code\hml\WcleAnimationLibrary\bin\Debug\WcleAnimationLibrary.dll
+E:\code\hml\WcleAnimationLibrary\bin\Debug\WcleAnimationLibrary.pdb
+E:\code\hml\WcleAnimationLibrary\obj\Debug\WcleAnimationLibrary.csproj.AssemblyReference.cache
+E:\code\hml\WcleAnimationLibrary\obj\Debug\WcleAnimationLibrary.csproj.CoreCompileInputs.cache
+E:\code\hml\WcleAnimationLibrary\obj\Debug\WcleAnimationLibrary.dll
+E:\code\hml\WcleAnimationLibrary\obj\Debug\WcleAnimationLibrary.pdb
