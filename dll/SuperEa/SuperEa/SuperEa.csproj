@@ -49,11 +49,11 @@
     <Compile Include="Control.cs" />
     <Compile Include="Model\ComboxModel.cs" />
     <Compile Include="Model\ExecuteFrequence.cs" />
-    <Compile Include="OpenOrder.cs">
+    <Compile Include="AutoDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="OpenOrder.Designer.cs">
-      <DependentUpon>OpenOrder.cs</DependentUpon>
+    <Compile Include="AutoDialog.Designer.cs">
+      <DependentUpon>AutoDialog.cs</DependentUpon>
     </Compile>
     <Compile Include="OpenOrderCondition.cs">
       <SubType>Form</SubType>
@@ -70,8 +70,8 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="OpenOrder.resx">
-      <DependentUpon>OpenOrder.cs</DependentUpon>
+    <EmbeddedResource Include="AutoDialog.resx">
+      <DependentUpon>AutoDialog.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="OpenOrderCondition.resx">
       <DependentUpon>OpenOrderCondition.cs</DependentUpon>

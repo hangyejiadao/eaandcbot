@@ -30,6 +30,7 @@
             this.uiCheckBoxGroup1 = new Sunny.UI.UICheckBoxGroup();
             this.executeFrequency = new Sunny.UI.UIComboBox();
             this.uiButton2 = new Sunny.UI.UIButton();
+            this.uiLabel1 = new Sunny.UI.UILabel();
             this.uiTitlePanel1.SuspendLayout();
             this.uiCheckBoxGroup1.SuspendLayout();
             this.SuspendLayout();
@@ -78,6 +79,7 @@
             // 
             // uiCheckBoxGroup1
             // 
+            this.uiCheckBoxGroup1.Controls.Add(this.uiLabel1);
             this.uiCheckBoxGroup1.Controls.Add(this.executeFrequency);
             this.uiCheckBoxGroup1.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
             this.uiCheckBoxGroup1.Location = new System.Drawing.Point(31, 512);
@@ -98,7 +100,7 @@
             this.executeFrequency.FillColor2 = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(243)))), ((int)(((byte)(255)))));
             this.executeFrequency.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
             this.executeFrequency.ItemHoverColor = System.Drawing.Color.FromArgb(((int)(((byte)(155)))), ((int)(((byte)(200)))), ((int)(((byte)(255)))));
-            this.executeFrequency.Location = new System.Drawing.Point(76, 52);
+            this.executeFrequency.Location = new System.Drawing.Point(150, 46);
             this.executeFrequency.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.executeFrequency.MinimumSize = new System.Drawing.Size(63, 0);
             this.executeFrequency.Name = "executeFrequency";
@@ -119,6 +121,16 @@
             this.uiButton2.TabIndex = 1;
             this.uiButton2.Text = "画线";
             this.uiButton2.TipsFont = new System.Drawing.Font("微软雅黑", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            // 
+            // uiLabel1
+            // 
+            this.uiLabel1.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.uiLabel1.Location = new System.Drawing.Point(28, 46);
+            this.uiLabel1.Name = "uiLabel1";
+            this.uiLabel1.Size = new System.Drawing.Size(100, 23);
+            this.uiLabel1.TabIndex = 1;
+            this.uiLabel1.Text = "执行频率";
+            this.uiLabel1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // OpenOrderCondition
             // 
@@ -144,5 +156,6 @@
         private Sunny.UI.UIButton uiButton1;
         private Sunny.UI.UICheckBoxGroup uiCheckBoxGroup1;
         private Sunny.UI.UIComboBox executeFrequency;
+        private Sunny.UI.UILabel uiLabel1;
     }
 }
