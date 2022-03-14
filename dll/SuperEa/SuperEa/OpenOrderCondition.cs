@@ -29,7 +29,8 @@ namespace SuperEa {
             executeFrequency.DropDownStyle = Sunny.UI.UIDropDownStyle.DropDownList;
         }
 
+        private void uiButton2_Click(object sender, EventArgs e) {
 
-
+        }
     }
 }

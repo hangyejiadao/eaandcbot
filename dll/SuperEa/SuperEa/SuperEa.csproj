@@ -47,6 +47,12 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Control.cs" />
+    <Compile Include="DrawLineDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="DrawLineDialog.Designer.cs">
+      <DependentUpon>DrawLineDialog.cs</DependentUpon>
+    </Compile>
     <Compile Include="Model\ComboxModel.cs" />
     <Compile Include="Model\ExecuteFrequence.cs" />
     <Compile Include="AutoDialog.cs">
@@ -72,6 +78,9 @@
   <ItemGroup>
     <EmbeddedResource Include="AutoDialog.resx">
       <DependentUpon>AutoDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="DrawLineDialog.resx">
+      <DependentUpon>DrawLineDialog.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="OpenOrderCondition.resx">
       <DependentUpon>OpenOrderCondition.cs</DependentUpon>
