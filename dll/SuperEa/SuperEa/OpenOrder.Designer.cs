@@ -23,79 +23,109 @@
         /// the contents of this method with the code editor.
         /// </summary>
         private void InitializeComponent() {
-            this.button1 = new System.Windows.Forms.Button();
-            this.button2 = new System.Windows.Forms.Button();
-            this.button3 = new System.Windows.Forms.Button();
-            this.button4 = new System.Windows.Forms.Button();
-            this.button5 = new System.Windows.Forms.Button();
-            this.button6 = new System.Windows.Forms.Button();
+            this.uiSwitch1 = new Sunny.UI.UISwitch();
+            this.uiLabel1 = new Sunny.UI.UILabel();
+            this.uiLabel2 = new Sunny.UI.UILabel();
+            this.uiSwitch2 = new Sunny.UI.UISwitch();
+            this.uiLabel3 = new Sunny.UI.UILabel();
+            this.uiSwitch3 = new Sunny.UI.UISwitch();
+            this.uiLabel4 = new Sunny.UI.UILabel();
+            this.uiSwitch4 = new Sunny.UI.UISwitch();
             this.SuspendLayout();
             // 
-            // button1
+            // uiSwitch1
             // 
-            this.button1.Location = new System.Drawing.Point(54, 24);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(75, 23);
-            this.button1.TabIndex = 0;
-            this.button1.Text = "多单开仓";
-            this.button1.UseVisualStyleBackColor = true;
+            this.uiSwitch1.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.uiSwitch1.Location = new System.Drawing.Point(150, 23);
+            this.uiSwitch1.MinimumSize = new System.Drawing.Size(1, 1);
+            this.uiSwitch1.Name = "uiSwitch1";
+            this.uiSwitch1.Size = new System.Drawing.Size(75, 29);
+            this.uiSwitch1.TabIndex = 7;
+            this.uiSwitch1.Text = "uiSwitch1";
             // 
-            // button2
+            // uiLabel1
             // 
-            this.button2.Location = new System.Drawing.Point(192, 24);
-            this.button2.Name = "button2";
-            this.button2.Size = new System.Drawing.Size(75, 23);
-            this.button2.TabIndex = 1;
-            this.button2.Text = "空单开仓";
-            this.button2.UseVisualStyleBackColor = true;
+            this.uiLabel1.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.uiLabel1.Location = new System.Drawing.Point(44, 23);
+            this.uiLabel1.Name = "uiLabel1";
+            this.uiLabel1.Size = new System.Drawing.Size(80, 29);
+            this.uiLabel1.TabIndex = 8;
+            this.uiLabel1.Text = "多单开仓";
+            this.uiLabel1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // button3
+            // uiLabel2
             // 
-            this.button3.Location = new System.Drawing.Point(54, 92);
-            this.button3.Name = "button3";
-            this.button3.Size = new System.Drawing.Size(75, 23);
-            this.button3.TabIndex = 2;
-            this.button3.Text = "多单平仓";
-            this.button3.UseVisualStyleBackColor = true;
+            this.uiLabel2.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.uiLabel2.Location = new System.Drawing.Point(285, 29);
+            this.uiLabel2.Name = "uiLabel2";
+            this.uiLabel2.Size = new System.Drawing.Size(82, 23);
+            this.uiLabel2.TabIndex = 10;
+            this.uiLabel2.Text = "空单开仓";
+            this.uiLabel2.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // button4
+            // uiSwitch2
             // 
-            this.button4.Location = new System.Drawing.Point(192, 91);
-            this.button4.Name = "button4";
-            this.button4.Size = new System.Drawing.Size(75, 23);
-            this.button4.TabIndex = 3;
-            this.button4.Text = "空单平仓";
-            this.button4.UseVisualStyleBackColor = true;
+            this.uiSwitch2.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.uiSwitch2.Location = new System.Drawing.Point(391, 23);
+            this.uiSwitch2.MinimumSize = new System.Drawing.Size(1, 1);
+            this.uiSwitch2.Name = "uiSwitch2";
+            this.uiSwitch2.Size = new System.Drawing.Size(75, 29);
+            this.uiSwitch2.TabIndex = 9;
+            this.uiSwitch2.Text = "uiSwitch2";
             // 
-            // button5
+            // uiLabel3
             // 
-            this.button5.Location = new System.Drawing.Point(192, 154);
-            this.button5.Name = "button5";
-            this.button5.Size = new System.Drawing.Size(75, 23);
-            this.button5.TabIndex = 4;
-            this.button5.Text = "button5";
-            this.button5.UseVisualStyleBackColor = true;
+            this.uiLabel3.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.uiLabel3.Location = new System.Drawing.Point(285, 88);
+            this.uiLabel3.Name = "uiLabel3";
+            this.uiLabel3.Size = new System.Drawing.Size(82, 23);
+            this.uiLabel3.TabIndex = 14;
+            this.uiLabel3.Text = "空单开仓";
+            this.uiLabel3.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // button6
+            // uiSwitch3
             // 
-            this.button6.Location = new System.Drawing.Point(56, 154);
-            this.button6.Name = "button6";
-            this.button6.Size = new System.Drawing.Size(75, 23);
-            this.button6.TabIndex = 5;
-            this.button6.Text = "button6";
-            this.button6.UseVisualStyleBackColor = true;
+            this.uiSwitch3.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.uiSwitch3.Location = new System.Drawing.Point(391, 82);
+            this.uiSwitch3.MinimumSize = new System.Drawing.Size(1, 1);
+            this.uiSwitch3.Name = "uiSwitch3";
+            this.uiSwitch3.Size = new System.Drawing.Size(75, 29);
+            this.uiSwitch3.TabIndex = 13;
+            this.uiSwitch3.Text = "uiSwitch3";
+            // 
+            // uiLabel4
+            // 
+            this.uiLabel4.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.uiLabel4.Location = new System.Drawing.Point(44, 82);
+            this.uiLabel4.Name = "uiLabel4";
+            this.uiLabel4.Size = new System.Drawing.Size(80, 29);
+            this.uiLabel4.TabIndex = 12;
+            this.uiLabel4.Text = "多单开仓";
+            this.uiLabel4.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // uiSwitch4
+            // 
+            this.uiSwitch4.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.uiSwitch4.Location = new System.Drawing.Point(150, 82);
+            this.uiSwitch4.MinimumSize = new System.Drawing.Size(1, 1);
+            this.uiSwitch4.Name = "uiSwitch4";
+            this.uiSwitch4.Size = new System.Drawing.Size(75, 29);
+            this.uiSwitch4.TabIndex = 11;
+            this.uiSwitch4.Text = "uiSwitch4";
             // 
             // OpenOrder
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(319, 297);
-            this.Controls.Add(this.button6);
-            this.Controls.Add(this.button5);
-            this.Controls.Add(this.button4);
-            this.Controls.Add(this.button3);
-            this.Controls.Add(this.button2);
-            this.Controls.Add(this.button1);
+            this.ClientSize = new System.Drawing.Size(505, 155);
+            this.Controls.Add(this.uiLabel3);
+            this.Controls.Add(this.uiSwitch3);
+            this.Controls.Add(this.uiLabel4);
+            this.Controls.Add(this.uiSwitch4);
+            this.Controls.Add(this.uiLabel2);
+            this.Controls.Add(this.uiSwitch2);
+            this.Controls.Add(this.uiLabel1);
+            this.Controls.Add(this.uiSwitch1);
             this.Name = "OpenOrder";
             this.Text = "OpenOrder";
             this.ResumeLayout(false);
@@ -104,11 +134,13 @@
 
         #endregion
 
-        private System.Windows.Forms.Button button1;
-        private System.Windows.Forms.Button button2;
-        private System.Windows.Forms.Button button3;
-        private System.Windows.Forms.Button button4;
-        private System.Windows.Forms.Button button5;
-        private System.Windows.Forms.Button button6;
+        private Sunny.UI.UISwitch uiSwitch1;
+        private Sunny.UI.UILabel uiLabel1;
+        private Sunny.UI.UILabel uiLabel2;
+        private Sunny.UI.UISwitch uiSwitch2;
+        private Sunny.UI.UILabel uiLabel3;
+        private Sunny.UI.UISwitch uiSwitch3;
+        private Sunny.UI.UILabel uiLabel4;
+        private Sunny.UI.UISwitch uiSwitch4;
     }
 }
