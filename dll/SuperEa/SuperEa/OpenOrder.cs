@@ -15,7 +15,8 @@ namespace SuperEa {
         }
 
         private void uiButton1_Click(object sender, EventArgs e) {
-
+            OpenOrderCondition openOrderCondition = new OpenOrderCondition();
+            openOrderCondition.ShowDialog();
         }
     }
 }
