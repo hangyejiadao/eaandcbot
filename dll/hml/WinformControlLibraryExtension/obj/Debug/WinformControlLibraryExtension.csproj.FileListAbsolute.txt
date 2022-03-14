@@ -1,0 +1,12 @@
+E:\code\hml\WinformControlLibraryExtension\bin\Debug\WinformControlLibraryExtension.dll
+E:\code\hml\WinformControlLibraryExtension\bin\Debug\WinformControlLibraryExtension.pdb
+E:\code\hml\WinformControlLibraryExtension\bin\Debug\WcleAnimationLibrary.dll
+E:\code\hml\WinformControlLibraryExtension\bin\Debug\WcleAnimationLibrary.pdb
+E:\code\hml\WinformControlLibraryExtension\obj\Debug\WinformControlLibraryExtension.csproj.AssemblyReference.cache
+E:\code\hml\WinformControlLibraryExtension\obj\Debug\WinformControlLibraryExtension.Resources.resources
+E:\code\hml\WinformControlLibraryExtension\obj\Debug\WinformControlLibraryExtension.AlertFormExt.resources
+E:\code\hml\WinformControlLibraryExtension\obj\Debug\WinformControlLibraryExtension.csproj.GenerateResource.cache
+E:\code\hml\WinformControlLibraryExtension\obj\Debug\WinformControlLibraryExtension.csproj.CoreCompileInputs.cache
+E:\code\hml\WinformControlLibraryExtension\obj\Debug\WinformControlLibraryExtension.csproj.CopyComplete
+E:\code\hml\WinformControlLibraryExtension\obj\Debug\WinformControlLibraryExtension.dll
+E:\code\hml\WinformControlLibraryExtension\obj\Debug\WinformControlLibraryExtension.pdb
