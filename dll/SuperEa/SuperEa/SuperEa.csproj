@@ -53,11 +53,20 @@
     <Compile Include="OpenOrder.Designer.cs">
       <DependentUpon>OpenOrder.cs</DependentUpon>
     </Compile>
+    <Compile Include="OpenOrderCondition.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="OpenOrderCondition.Designer.cs">
+      <DependentUpon>OpenOrderCondition.cs</DependentUpon>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="OpenOrder.resx">
       <DependentUpon>OpenOrder.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="OpenOrderCondition.resx">
+      <DependentUpon>OpenOrderCondition.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

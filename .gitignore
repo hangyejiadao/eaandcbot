@@ -12,3 +12,5 @@
 /.vs/mql5/v17
 /.vs
 /dll/SuperEa/SuperEa/obj
+/dll/SuperEa/SuperEaTestRun/bin/Debug
+/dll/SuperEa/SuperEaTestRun/obj/Debug

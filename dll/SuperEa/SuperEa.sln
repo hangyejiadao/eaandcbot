@@ -5,6 +5,8 @@ VisualStudioVersion = 17.1.32210.238
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SuperEa", "SuperEa\SuperEa.csproj", "{C2C18C19-D0F3-4BCC-B996-341BCC5EE153}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SuperEaTestRun", "SuperEaTestRun\SuperEaTestRun.csproj", "{A7950837-FA5A-4C62-AC82-64A9F376242F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{C2C18C19-D0F3-4BCC-B996-341BCC5EE153}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C2C18C19-D0F3-4BCC-B996-341BCC5EE153}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C2C18C19-D0F3-4BCC-B996-341BCC5EE153}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A7950837-FA5A-4C62-AC82-64A9F376242F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7950837-FA5A-4C62-AC82-64A9F376242F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7950837-FA5A-4C62-AC82-64A9F376242F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7950837-FA5A-4C62-AC82-64A9F376242F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

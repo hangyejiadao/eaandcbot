@@ -31,6 +31,9 @@
             this.uiSwitch3 = new Sunny.UI.UISwitch();
             this.uiLabel4 = new Sunny.UI.UILabel();
             this.uiSwitch4 = new Sunny.UI.UISwitch();
+            this.uiButton1 = new Sunny.UI.UIButton();
+            this.uiLabel5 = new Sunny.UI.UILabel();
+            this.uiTextBox1 = new Sunny.UI.UITextBox();
             this.SuspendLayout();
             // 
             // uiSwitch1
@@ -113,11 +116,57 @@
             this.uiSwitch4.TabIndex = 11;
             this.uiSwitch4.Text = "uiSwitch4";
             // 
+            // uiButton1
+            // 
+            this.uiButton1.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.uiButton1.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.uiButton1.Location = new System.Drawing.Point(48, 216);
+            this.uiButton1.MinimumSize = new System.Drawing.Size(1, 1);
+            this.uiButton1.Name = "uiButton1";
+            this.uiButton1.Size = new System.Drawing.Size(76, 40);
+            this.uiButton1.TabIndex = 15;
+            this.uiButton1.Text = "条件开仓";
+            this.uiButton1.TipsFont = new System.Drawing.Font("微软雅黑", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.uiButton1.Click += new System.EventHandler(this.uiButton1_Click);
+            // 
+            // uiLabel5
+            // 
+            this.uiLabel5.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.uiLabel5.Location = new System.Drawing.Point(48, 153);
+            this.uiLabel5.Name = "uiLabel5";
+            this.uiLabel5.Size = new System.Drawing.Size(76, 32);
+            this.uiLabel5.TabIndex = 16;
+            this.uiLabel5.Text = "开仓手数";
+            this.uiLabel5.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // uiTextBox1
+            // 
+            this.uiTextBox1.ButtonSymbolOffset = new System.Drawing.Point(0, 1);
+            this.uiTextBox1.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.uiTextBox1.FillReadOnlyColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(244)))), ((int)(((byte)(244)))));
+            this.uiTextBox1.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.uiTextBox1.ForeReadOnlyColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(109)))), ((int)(((byte)(103)))));
+            this.uiTextBox1.Location = new System.Drawing.Point(140, 155);
+            this.uiTextBox1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.uiTextBox1.Maximum = 2147483647D;
+            this.uiTextBox1.Minimum = -2147483648D;
+            this.uiTextBox1.MinimumSize = new System.Drawing.Size(1, 16);
+            this.uiTextBox1.Name = "uiTextBox1";
+            this.uiTextBox1.RectReadOnlyColor = System.Drawing.Color.FromArgb(((int)(((byte)(173)))), ((int)(((byte)(178)))), ((int)(((byte)(181)))));
+            this.uiTextBox1.Size = new System.Drawing.Size(85, 30);
+            this.uiTextBox1.TabIndex = 17;
+            this.uiTextBox1.Text = "0.00";
+            this.uiTextBox1.TextAlignment = System.Drawing.ContentAlignment.MiddleLeft;
+            this.uiTextBox1.Type = Sunny.UI.UITextBox.UIEditType.Double;
+            // 
             // OpenOrder
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(505, 155);
+            this.ClientSize = new System.Drawing.Size(528, 294);
+            this.Controls.Add(this.uiTextBox1);
+            this.Controls.Add(this.uiLabel5);
+            this.Controls.Add(this.uiButton1);
             this.Controls.Add(this.uiLabel3);
             this.Controls.Add(this.uiSwitch3);
             this.Controls.Add(this.uiLabel4);
@@ -142,5 +191,8 @@
         private Sunny.UI.UISwitch uiSwitch3;
         private Sunny.UI.UILabel uiLabel4;
         private Sunny.UI.UISwitch uiSwitch4;
+        private Sunny.UI.UIButton uiButton1;
+        private Sunny.UI.UILabel uiLabel5;
+        private Sunny.UI.UITextBox uiTextBox1;
     }
 }

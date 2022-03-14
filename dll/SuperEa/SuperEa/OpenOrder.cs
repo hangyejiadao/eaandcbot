@@ -13,5 +13,9 @@ namespace SuperEa {
         public OpenOrder() {
             InitializeComponent();
         }
+
+        private void uiButton1_Click(object sender, EventArgs e) {
+
+        }
     }
 }
