@@ -30,7 +30,8 @@ namespace SuperEa {
         }
 
         private void uiButton2_Click(object sender, EventArgs e) {
-
+            DrawLineDialog drawLineDialog = new DrawLineDialog();
+            drawLineDialog.ShowDialog();
         }
     }
 }
