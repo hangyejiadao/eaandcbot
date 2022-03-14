@@ -1,5 +1,5 @@
 ﻿namespace SuperEa {
-    partial class OpenOrder {
+    partial class AutoDialog {
         /// <summary>
         /// Required designer variable.
         /// </summary>
@@ -159,7 +159,7 @@
             this.uiTextBox1.TextAlignment = System.Drawing.ContentAlignment.MiddleLeft;
             this.uiTextBox1.Type = Sunny.UI.UITextBox.UIEditType.Double;
             // 
-            // OpenOrder
+            // AutoDialog
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -175,8 +175,8 @@
             this.Controls.Add(this.uiSwitch2);
             this.Controls.Add(this.uiLabel1);
             this.Controls.Add(this.uiSwitch1);
-            this.Name = "OpenOrder";
-            this.Text = "OpenOrder";
+            this.Name = "AutoDialog";
+            this.Text = "自动面板";
             this.ResumeLayout(false);
 
         }

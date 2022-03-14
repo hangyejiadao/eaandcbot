@@ -12,6 +12,15 @@ namespace SuperEa {
     public partial class OpenOrderCondition : Form {
         public OpenOrderCondition() {
             InitializeComponent();
+
+
         }
+
+        private void Init() {
+            
+        }
+
+
+
     }
 }

@@ -23,12 +23,21 @@
         /// the contents of this method with the code editor.
         /// </summary>
         private void InitializeComponent() {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(OpenOrderCondition));
             this.uiTitlePanel1 = new Sunny.UI.UITitlePanel();
             this.uiTitlePanel2 = new Sunny.UI.UITitlePanel();
+            this.uiButton1 = new Sunny.UI.UIButton();
+            this.uiCheckBoxGroup1 = new Sunny.UI.UICheckBoxGroup();
+            this.executeFrequency = new Sunny.UI.UIComboBox();
+            this.uiButton2 = new Sunny.UI.UIButton();
+            this.uiTitlePanel1.SuspendLayout();
+            this.uiCheckBoxGroup1.SuspendLayout();
             this.SuspendLayout();
             // 
             // uiTitlePanel1
             // 
+            this.uiTitlePanel1.Controls.Add(this.uiButton2);
+            this.uiTitlePanel1.Controls.Add(this.uiButton1);
             this.uiTitlePanel1.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
             this.uiTitlePanel1.Location = new System.Drawing.Point(31, 14);
             this.uiTitlePanel1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
@@ -53,15 +62,76 @@
             this.uiTitlePanel2.Text = "震荡类";
             this.uiTitlePanel2.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter;
             // 
+            // uiButton1
+            // 
+            this.uiButton1.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.uiButton1.FillColor = System.Drawing.SystemColors.InactiveCaption;
+            this.uiButton1.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.uiButton1.Location = new System.Drawing.Point(49, 51);
+            this.uiButton1.MinimumSize = new System.Drawing.Size(1, 1);
+            this.uiButton1.Name = "uiButton1";
+            this.uiButton1.Size = new System.Drawing.Size(100, 35);
+            this.uiButton1.Style = Sunny.UI.UIStyle.Custom;
+            this.uiButton1.TabIndex = 0;
+            this.uiButton1.Text = "均线";
+            this.uiButton1.TipsFont = new System.Drawing.Font("微软雅黑", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            // 
+            // uiCheckBoxGroup1
+            // 
+            this.uiCheckBoxGroup1.Controls.Add(this.executeFrequency);
+            this.uiCheckBoxGroup1.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.uiCheckBoxGroup1.Location = new System.Drawing.Point(31, 512);
+            this.uiCheckBoxGroup1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.uiCheckBoxGroup1.MinimumSize = new System.Drawing.Size(1, 1);
+            this.uiCheckBoxGroup1.Name = "uiCheckBoxGroup1";
+            this.uiCheckBoxGroup1.Padding = new System.Windows.Forms.Padding(0, 32, 0, 0);
+            this.uiCheckBoxGroup1.SelectedIndexes = ((System.Collections.Generic.List<int>)(resources.GetObject("uiCheckBoxGroup1.SelectedIndexes")));
+            this.uiCheckBoxGroup1.Size = new System.Drawing.Size(734, 226);
+            this.uiCheckBoxGroup1.TabIndex = 2;
+            this.uiCheckBoxGroup1.Text = "条件设置";
+            this.uiCheckBoxGroup1.TextAlignment = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // executeFrequency
+            // 
+            this.executeFrequency.DataSource = null;
+            this.executeFrequency.FillColor = System.Drawing.Color.White;
+            this.executeFrequency.FillColor2 = System.Drawing.Color.FromArgb(((int)(((byte)(235)))), ((int)(((byte)(243)))), ((int)(((byte)(255)))));
+            this.executeFrequency.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.executeFrequency.ItemHoverColor = System.Drawing.Color.FromArgb(((int)(((byte)(155)))), ((int)(((byte)(200)))), ((int)(((byte)(255)))));
+            this.executeFrequency.Location = new System.Drawing.Point(76, 52);
+            this.executeFrequency.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.executeFrequency.MinimumSize = new System.Drawing.Size(63, 0);
+            this.executeFrequency.Name = "executeFrequency";
+            this.executeFrequency.Padding = new System.Windows.Forms.Padding(0, 0, 30, 2);
+            this.executeFrequency.Size = new System.Drawing.Size(150, 29);
+            this.executeFrequency.TabIndex = 0;
+            this.executeFrequency.Text = "一次性";
+            this.executeFrequency.TextAlignment = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // uiButton2
+            // 
+            this.uiButton2.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.uiButton2.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.uiButton2.Location = new System.Drawing.Point(229, 50);
+            this.uiButton2.MinimumSize = new System.Drawing.Size(1, 1);
+            this.uiButton2.Name = "uiButton2";
+            this.uiButton2.Size = new System.Drawing.Size(100, 35);
+            this.uiButton2.TabIndex = 1;
+            this.uiButton2.Text = "画线";
+            this.uiButton2.TipsFont = new System.Drawing.Font("微软雅黑", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            // 
             // OpenOrderCondition
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(824, 540);
+            this.ClientSize = new System.Drawing.Size(972, 766);
+            this.Controls.Add(this.uiCheckBoxGroup1);
             this.Controls.Add(this.uiTitlePanel2);
             this.Controls.Add(this.uiTitlePanel1);
             this.Name = "OpenOrderCondition";
             this.Text = "OpenOrderCondition";
+            this.uiTitlePanel1.ResumeLayout(false);
+            this.uiCheckBoxGroup1.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }
@@ -70,5 +140,9 @@
 
         private Sunny.UI.UITitlePanel uiTitlePanel1;
         private Sunny.UI.UITitlePanel uiTitlePanel2;
+        private Sunny.UI.UIButton uiButton2;
+        private Sunny.UI.UIButton uiButton1;
+        private Sunny.UI.UICheckBoxGroup uiCheckBoxGroup1;
+        private Sunny.UI.UIComboBox executeFrequency;
     }
 }

@@ -9,8 +9,8 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace SuperEa {
-    public partial class OpenOrder : Form {
-        public OpenOrder() {
+    public partial class AutoDialog : Form {
+        public AutoDialog() {
             InitializeComponent();
         }
 
