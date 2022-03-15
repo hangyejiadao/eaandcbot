@@ -46,15 +46,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Control.cs" />
     <Compile Include="DrawLineDialog.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="DrawLineDialog.Designer.cs">
       <DependentUpon>DrawLineDialog.cs</DependentUpon>
     </Compile>
-    <Compile Include="Model\ComboxModel.cs" />
-    <Compile Include="Model\ExecuteFrequence.cs" />
     <Compile Include="AutoDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -86,6 +83,11 @@
       <DependentUpon>OpenOrderCondition.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <ProjectReference Include="..\Common\Common\Common.csproj">
+      <Project>{C923F624-1302-4ECD-ACF7-3AB37B4D2AA6}</Project>
+      <Name>Common</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

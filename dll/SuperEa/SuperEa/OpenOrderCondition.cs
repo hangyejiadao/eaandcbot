@@ -8,6 +8,8 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
+using Common.Share.Model;
+
 using SuperEa.Model;
 
 namespace SuperEa {
@@ -32,6 +34,10 @@ namespace SuperEa {
         private void uiButton2_Click(object sender, EventArgs e) {
             DrawLineDialog drawLineDialog = new DrawLineDialog();
             drawLineDialog.ShowDialog();
+        }
+
+        private void uiButton1_Click(object sender, EventArgs e) {
+
         }
     }
 }
