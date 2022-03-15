@@ -16,3 +16,5 @@
 /dll/SuperEa/SuperEaTestRun/obj/Debug
 obj
 bin
+/dll/SuperEa/packages/MSTest.TestAdapter.2.2.7/build
+/dll/SuperEa/packages
