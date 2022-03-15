@@ -5,6 +5,8 @@ using Newtonsoft.Json;
 
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
@@ -29,8 +31,10 @@ namespace Common {
         /// <param name="form_name">Windows Form's name</param>
         /// <returns></returns>
         private static GuiController GetGuiController(string assembly_path, string form_name) {
-           var path= AppContext.BaseDirectory + assembly_path;
-            Assembly assembly = Assembly.LoadFile(path);
+            DirectoryInfo d = new DirectoryInfo("./");
+            var data = d.GetFiles().Where(x => x.Name == assembly_path).FirstOrDefault().FullName;
+            var path = assembly_path;
+            Assembly assembly = Assembly.LoadFile(data);
             Form form = FindForm(assembly, form_name);
             GuiController controller = new GuiController(assembly, form, m_global_events);
             return controller;
@@ -69,17 +73,11 @@ namespace Common {
         /// Show Windows form
         /// </summary>
         [STAThread]
-        public static string ShowForm(string assembly_path, string form_name) {
-            try {
-                GuiController controller = GetGuiController(assembly_path, form_name);
-                string full_path = assembly_path + "/" + form_name;
-                m_controllers.Add(full_path, controller);
-                controller.RunForm();
-                return "";
-            } catch (Exception e) {
-                var error = JsonConvert.SerializeObject(e);
-                return error;
-            }
+        public static void ShowForm(string assembly_path, string form_name) {
+            GuiController controller = GetGuiController(assembly_path, form_name);
+            string full_path = assembly_path + "/" + form_name;
+            m_controllers.Add(full_path, controller);
+            controller.RunForm();
         }
 
         /// <summary>
