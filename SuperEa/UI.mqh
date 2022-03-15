@@ -54,7 +54,10 @@ void UI::AutoClickEvent(void)
      {
       string error= InteractionHelper::RunAutoDialog();
       mhua.SetObjectState(AutoDialog,false);
-      printf(error);
+      if(error!="")
+        {
+         printf(error);
+        }
      }
   }
 

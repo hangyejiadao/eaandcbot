@@ -1,4 +1,6 @@
-﻿using Newtonsoft.Json;
+﻿using Common;
+
+using Newtonsoft.Json;
 
 using System;
 using System.Collections.Generic;
@@ -11,8 +13,7 @@ namespace SuperEa {
     public static class InteractionHelper {
         public static string RunAutoDialog() {
             try {
-                Application.EnableVisualStyles(); 
-                Application.Run(new AutoDialog());
+                GuiController.ShowForm("SuperEa.dll", nameof(AutoDialog));
                 return String.Empty;
             } catch (Exception ex) {
                 var error = JsonConvert.SerializeObject(ex);

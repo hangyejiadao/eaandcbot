@@ -15,8 +15,7 @@ namespace SuperEaTestRun {
         /// </summary>
         [STAThread]
         static void Main() {
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
+         
             //Application.Run(new AutoDialog());
             GuiController.ShowForm("SuperEa.dll", "AutoDialog");
         }
