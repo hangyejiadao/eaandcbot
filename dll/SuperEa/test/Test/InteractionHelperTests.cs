@@ -15,9 +15,8 @@ namespace SuperEa.Tests {
     public class InteractionHelperTests {
         [TestMethod()]
         public void RunAutoDialogTest() {
-           // var error = InteractionHelper.RunAutoDialog();
-            DirectoryInfo d = new DirectoryInfo("./");
-            var data = d.GetFiles();
+            var error = InteractionHelper.RunAutoDialog();
+           
 
         }
     }
