@@ -1,5 +1,8 @@
 ﻿using Common.Share.Model;
-using Common.Share.Model.Enums; 
+using Common.Share.Model.Enums;
+
+using Newtonsoft.Json;
+
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -26,7 +29,8 @@ namespace Common {
         /// <param name="form_name">Windows Form's name</param>
         /// <returns></returns>
         private static GuiController GetGuiController(string assembly_path, string form_name) {
-            Assembly assembly = Assembly.LoadFile(assembly_path);
+           var path= AppContext.BaseDirectory + assembly_path;
+            Assembly assembly = Assembly.LoadFile(path);
             Form form = FindForm(assembly, form_name);
             GuiController controller = new GuiController(assembly, form, m_global_events);
             return controller;
@@ -65,14 +69,16 @@ namespace Common {
         /// Show Windows form
         /// </summary>
         [STAThread]
-        public static void ShowForm(string assembly_path, string form_name) {
+        public static string ShowForm(string assembly_path, string form_name) {
             try {
                 GuiController controller = GetGuiController(assembly_path, form_name);
                 string full_path = assembly_path + "/" + form_name;
                 m_controllers.Add(full_path, controller);
                 controller.RunForm();
+                return "";
             } catch (Exception e) {
-                SendExceptionEvent(e);
+                var error = JsonConvert.SerializeObject(e);
+                return error;
             }
         }
 

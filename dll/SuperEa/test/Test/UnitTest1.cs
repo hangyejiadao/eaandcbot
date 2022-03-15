@@ -1,4 +1,6 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using Common;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using System;
 
@@ -9,7 +11,7 @@ namespace Test {
         public void TestMethod1() {
 
             DateTime d = DateTime.Now;
-            
+            GuiController.ShowForm("SuperEa.dll", "AutoDialog");
         }
     }
 }

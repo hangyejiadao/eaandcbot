@@ -4,6 +4,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
+using Common;
+
 using SuperEa;
 
 namespace SuperEaTestRun {
@@ -15,7 +17,8 @@ namespace SuperEaTestRun {
         static void Main() {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new AutoDialog());
+            //Application.Run(new AutoDialog());
+            GuiController.ShowForm("SuperEa.dll", "AutoDialog");
         }
     }
 }

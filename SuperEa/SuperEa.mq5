@@ -6,11 +6,12 @@
 //+------------------------------------------------------------------+
 //| Expert initialization function                                   |
 //+------------------------------------------------------------------+
+#include "./UI.mqh"
+UI mUi;
 int OnInit()
   {
 //--- create timer
-   EventSetMillisecondTimer(60);
-    
+   EventSetMillisecondTimer(60); 
    return(INIT_SUCCEEDED);
   }
 //+------------------------------------------------------------------+
@@ -28,7 +29,7 @@ void OnDeinit(const int reason)
 void OnTick()
   {
 //---
-   
+   mUi.ClickEvent();
   }
 //+------------------------------------------------------------------+
 //| Timer function                                                   |
