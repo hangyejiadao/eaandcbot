@@ -15,9 +15,7 @@ namespace SuperEaTestRun {
         /// </summary>
         [STAThread]
         static void Main() {
-         
-            //Application.Run(new AutoDialog());
-            GuiController.ShowForm("SuperEa.dll", "AutoDialog");
+       
         }
     }
 }

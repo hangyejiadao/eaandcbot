@@ -15,7 +15,7 @@ namespace SuperEa.Tests {
     public class InteractionHelperTests {
         [TestMethod()]
         public void RunAutoDialogTest() {
-            var error = InteractionHelper.RunAutoDialog();
+    
            
 
         }

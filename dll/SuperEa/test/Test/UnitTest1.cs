@@ -1,4 +1,5 @@
 ﻿using Common;
+using Common.Helper;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -10,8 +11,8 @@ namespace Test {
         [TestMethod]
         public void TestMethod1() {
 
-            DateTime d = DateTime.Now;
-            GuiController.ShowForm("SuperEa.dll", "AutoDialog");
+            LogHelper log = new LogHelper(typeof(UnitTest1));
+            log.Warn("adfasdfa");
         }
     }
 }

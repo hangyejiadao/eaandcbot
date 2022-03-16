@@ -23,7 +23,7 @@
         /// the contents of this method with the code editor.
         /// </summary>
         private void InitializeComponent() {
-            this.uiSwitch1 = new Sunny.UI.UISwitch();
+            this.IsOpenOrder = new Sunny.UI.UISwitch();
             this.uiLabel1 = new Sunny.UI.UILabel();
             this.uiLabel2 = new Sunny.UI.UILabel();
             this.uiSwitch2 = new Sunny.UI.UISwitch();
@@ -36,15 +36,16 @@
             this.uiTextBox1 = new Sunny.UI.UITextBox();
             this.SuspendLayout();
             // 
-            // uiSwitch1
+            // IsOpenOrder
             // 
-            this.uiSwitch1.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.uiSwitch1.Location = new System.Drawing.Point(150, 23);
-            this.uiSwitch1.MinimumSize = new System.Drawing.Size(1, 1);
-            this.uiSwitch1.Name = "uiSwitch1";
-            this.uiSwitch1.Size = new System.Drawing.Size(75, 29);
-            this.uiSwitch1.TabIndex = 7;
-            this.uiSwitch1.Text = "uiSwitch1";
+            this.IsOpenOrder.Font = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.IsOpenOrder.Location = new System.Drawing.Point(150, 23);
+            this.IsOpenOrder.MinimumSize = new System.Drawing.Size(1, 1);
+            this.IsOpenOrder.Name = "IsOpenOrder";
+            this.IsOpenOrder.Size = new System.Drawing.Size(75, 29);
+            this.IsOpenOrder.TabIndex = 7;
+            this.IsOpenOrder.Text = "uiSwitch1";
+            this.IsOpenOrder.ValueChanged += new Sunny.UI.UISwitch.OnValueChanged(this.IsOpenOrder_ValueChanged);
             // 
             // uiLabel1
             // 
@@ -154,6 +155,7 @@
             this.uiTextBox1.Name = "uiTextBox1";
             this.uiTextBox1.RectReadOnlyColor = System.Drawing.Color.FromArgb(((int)(((byte)(173)))), ((int)(((byte)(178)))), ((int)(((byte)(181)))));
             this.uiTextBox1.Size = new System.Drawing.Size(85, 30);
+            this.uiTextBox1.Style = Sunny.UI.UIStyle.Custom;
             this.uiTextBox1.TabIndex = 17;
             this.uiTextBox1.Text = "0.00";
             this.uiTextBox1.TextAlignment = System.Drawing.ContentAlignment.MiddleLeft;
@@ -174,7 +176,7 @@
             this.Controls.Add(this.uiLabel2);
             this.Controls.Add(this.uiSwitch2);
             this.Controls.Add(this.uiLabel1);
-            this.Controls.Add(this.uiSwitch1);
+            this.Controls.Add(this.IsOpenOrder);
             this.Name = "AutoDialog";
             this.Text = "自动面板";
             this.ResumeLayout(false);
@@ -183,7 +185,7 @@
 
         #endregion
 
-        private Sunny.UI.UISwitch uiSwitch1;
+        private Sunny.UI.UISwitch IsOpenOrder;
         private Sunny.UI.UILabel uiLabel1;
         private Sunny.UI.UILabel uiLabel2;
         private Sunny.UI.UISwitch uiSwitch2;

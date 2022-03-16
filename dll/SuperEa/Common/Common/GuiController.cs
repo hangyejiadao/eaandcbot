@@ -1,4 +1,5 @@
-﻿using Common.Share.Model;
+﻿using Common.Helper;
+using Common.Share.Model;
 using Common.Share.Model.Enums;
 
 using Newtonsoft.Json;
@@ -14,6 +15,13 @@ using System.Windows.Forms;
 namespace Common {
 
     public partial class GuiController {
+        private static LogHelper logHelper = new LogHelper(typeof(GuiController));
+
+
+
+
+
+
         /// <summary>
         /// One controller for each windows form
         /// </summary>
@@ -30,9 +38,11 @@ namespace Common {
         /// <param name="assembly_path">Path to assembly</param>
         /// <param name="form_name">Windows Form's name</param>
         /// <returns></returns>
-        private static GuiController GetGuiController(string assembly_path, string form_name) {
-            DirectoryInfo d = new DirectoryInfo("./");
-            var data = d.GetFiles().Where(x => x.Name == assembly_path).FirstOrDefault().FullName;
+        private static GuiController GetGuiController(string dir, string assembly_path, string form_name) {
+            DirectoryInfo d = new DirectoryInfo(dir);
+            var files = d.GetFiles();
+            logHelper.Warn(JsonConvert.SerializeObject(files));
+            var data = files.Where(x => x.Name == assembly_path).FirstOrDefault().FullName;
             var path = assembly_path;
             Assembly assembly = Assembly.LoadFile(data);
             Form form = FindForm(assembly, form_name);
@@ -73,8 +83,8 @@ namespace Common {
         /// Show Windows form
         /// </summary>
         [STAThread]
-        public static void ShowForm(string assembly_path, string form_name) {
-            GuiController controller = GetGuiController(assembly_path, form_name);
+        public static void ShowForm(string Directory, string assembly_path, string form_name) {
+            GuiController controller = GetGuiController(Directory, assembly_path, form_name);
             string full_path = assembly_path + "/" + form_name;
             m_controllers.Add(full_path, controller);
             controller.RunForm();

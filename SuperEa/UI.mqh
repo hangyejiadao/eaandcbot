@@ -3,9 +3,6 @@
 //|                                  Copyright 2022, MetaQuotes Ltd. |
 //|                                             https://www.mql5.com |
 //+------------------------------------------------------------------+
-
-
-
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
@@ -52,7 +49,8 @@ void UI::AutoClickEvent(void)
    bool res= mhua.GetButtonState(AutoDialog);
    if(res)
      {
-      string error= InteractionHelper::RunAutoDialog();
+
+      string error= InteractionHelper::RunAutoDialog(__PATH__);
       mhua.SetObjectState(AutoDialog,false);
       if(error!="")
         {
