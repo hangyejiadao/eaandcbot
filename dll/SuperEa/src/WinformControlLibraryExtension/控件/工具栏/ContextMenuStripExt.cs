@@ -304,7 +304,7 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 获取或设置一个值，该值指示是否使用 System.Drawing.SystemColors，而不是使用与当前视觉样式匹配的颜色。
         /// </summary>
-        public bool UseSystemColors { get { return false; } set { base.UseSystemColors = false; } }
+        public new bool UseSystemColors { get { return false; } set { base.UseSystemColors = false; } }
 
     }
 }
