@@ -75,16 +75,14 @@ namespace Common {
         /// Show Windows form
         /// </summary>
         [STAThread]
-        public static void ShowForm(string assembly_path, string form_name) {
-            var dir = new FileInfo(assembly_path).Directory.FullName;
-            logHelper = new LogHelper(dir, typeof(GuiController));
+        public static string ShowForm(string assembly_path, string form_name) {
             GuiController controller = GetGuiController(assembly_path, form_name);
             string full_path = assembly_path + "/" + form_name;
             if (m_controllers.ContainsKey(full_path)) {
-                controller.RunForm();
+                return controller.RunForm();
             } else {
                 m_controllers.Add(full_path, controller);
-                controller.RunForm();
+                return controller.RunForm();
             }
         }
 
@@ -290,11 +288,16 @@ namespace Common {
         /// <summary>
         /// Run form
         /// </summary>
-        public void RunForm() {
-            Thread thread = new Thread(() => Application.Run(m_form));
+        public string RunForm() {
+            Thread thread = new Thread(() => {
+                Application.Run(m_form); 
+            });
             thread.SetApartmentState(ApartmentState.STA);
+           
             thread.Start();
-            Thread.Sleep(200);
+            
+            // Application.Run(m_form);
+            return m_form.Text + thread.ThreadState.ToString();
         }
         #region Dispose
 

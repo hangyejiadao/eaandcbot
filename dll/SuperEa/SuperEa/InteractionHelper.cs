@@ -16,9 +16,9 @@ namespace SuperEa {
                 var file = new FileInfo(path);
                 var log = new LogHelper(file.DirectoryName, typeof(GuiController));
                 GuiController.setLog(log);
-                var data = file.DirectoryName + "\\SuperEa.exe";
-                GuiController.ShowForm(data, nameof(AutoDialog)); 
-                return String.Empty;
+                var data = file.DirectoryName + "\\SuperEa.dll";
+                var res = GuiController.ShowForm(data, nameof(AutoDialog));
+                return res;
             } catch (Exception ex) {
                 var error = JsonConvert.SerializeObject(ex);
                 return error;

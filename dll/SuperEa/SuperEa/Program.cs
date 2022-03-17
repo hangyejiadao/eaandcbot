@@ -11,9 +11,9 @@ namespace SuperEa {
         /// <summary>
         /// The main entry point for the application.
         /// </summary>
-        [STAThread]
-        static void Main() {
-            InteractionHelper.RunAutoDialog(@"D:\MetaTrader 5\MQL5\Experts\mql5\SuperEa\SuperEa.ex5");
-        } 
+        //[STAThread]
+        //static void Main() {
+        //    InteractionHelper.RunAutoDialog(@"D:\MetaTrader 5\MQL5\Experts\mql5\SuperEa\SuperEa.dll");
+        //} 
     }
 }

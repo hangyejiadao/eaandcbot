@@ -7,7 +7,7 @@
 //|                                                                  |
 //+------------------------------------------------------------------+
 #import "Common.dll"
-#import "SuperEa.exe"
+#import "SuperEa.dll"
 #include "./Const.mqh"
 #include "../Include/ShuJu.mqh"
 #include "../Include/Hua.mqh"
@@ -50,7 +50,8 @@ void UI::AutoClickEvent(void)
    if(res)
      {
       string pa=__PATH__;
-      string error= InteractionHelper::RunAutoDialog(__PATH__);
+      string assembly="D:\MetaTrader 5\MQL5\Experts\mql5\SuperEa\SuperEa.dll";
+      string error=    GuiController::ShowForm(assembly, "AutoDialog");
       mhua.SetObjectState(AutoDialog,false);
       if(error!="")
         {
