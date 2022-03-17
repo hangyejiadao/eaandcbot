@@ -46,18 +46,14 @@
 using System.ComponentModel;
 using System.Windows.Forms.Design;
 
-namespace WinformControlLibraryExtension.Design
-{
+namespace WinformControlLibraryExtension.Design {
     /// <summary>
     /// CheckBoxExt控件设计模式行为
     /// </summary>
     [Description("CheckBoxExt控件设计模式行为")]
-    internal class CheckBoxExtDesigner : ControlDesigner
-    {
-        public override SelectionRules SelectionRules
-        {
-            get
-            {
+    internal class CheckBoxExtDesigner : ControlDesigner {
+        public override SelectionRules SelectionRules {
+            get {
                 SelectionRules selectionRules = base.SelectionRules;
                 object component = (object)this.Component;
                 PropertyDescriptor propertyDescriptor = TypeDescriptor.GetProperties(component)["AutoSize"];
@@ -67,8 +63,7 @@ namespace WinformControlLibraryExtension.Design
             }
         }
 
-        public CheckBoxExtDesigner()
-        {
+        public CheckBoxExtDesigner() {
             this.AutoResizeHandles = true;
         }
 

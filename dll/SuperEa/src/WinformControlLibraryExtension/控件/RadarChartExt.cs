@@ -53,11 +53,12 @@ using System.Drawing.Design;
 using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
+
 using WcleAnimationLibrary;
+
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// 雷达分析图控件
     /// </summary>
@@ -65,62 +66,54 @@ namespace WinformControlLibraryExtension
     [Description("雷达分析图控件")]
     [DefaultProperty("ChartLineItems")]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class RadarChartExt : Control, IAnimationStaticTimer
-    {
+    public class RadarChartExt : Control, IAnimationStaticTimer {
         #region 停用事件
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged
-        {
+        public new event EventHandler TabIndexChanged {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged
-        {
+        public new event EventHandler TabStopChanged {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged
-        {
+        public new event EventHandler TextChanged {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler FontChanged
-        {
+        public new event EventHandler FontChanged {
             add { base.FontChanged += value; }
             remove { base.FontChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged
-        {
+        public new event EventHandler ForeColorChanged {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged
-        {
+        public new event EventHandler RightToLeftChanged {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged
-        {
+        public new event EventHandler ImeModeChanged {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -135,11 +128,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(false)]
         [Description("是否显示边框")]
-        public bool BorderShow
-        {
+        public bool BorderShow {
             get { return this.borderShow; }
-            set
-            {
+            set {
                 if (this.borderShow == value)
                     return;
                 this.borderShow = value;
@@ -154,11 +145,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "192, 192, 192")]
         [Description("边框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color BorderColor
-        {
+        public Color BorderColor {
             get { return this.borderColor; }
-            set
-            {
+            set {
                 if (this.borderColor == value)
                     return;
                 this.borderColor = value;
@@ -172,11 +161,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(200)]
         [Description("动画时间")]
-        public int AnimationTime
-        {
+        public int AnimationTime {
             get { return this.animationTime; }
-            set
-            {
+            set {
                 if (this.animationTime == value)
                     return;
                 this.animationTime = value;
@@ -190,11 +177,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(ChartTypes.Circle)]
         [Description("雷达分析图显示类型")]
-        public ChartTypes ChartType
-        {
+        public ChartTypes ChartType {
             get { return this.chartType; }
-            set
-            {
+            set {
                 if (this.chartType == value)
                     return;
                 this.chartType = value;
@@ -208,11 +193,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(ChartAnchors.Left)]
         [Description("分析图布局")]
-        public ChartAnchors ChartAnchor
-        {
+        public ChartAnchors ChartAnchor {
             get { return this.chartAnchor; }
-            set
-            {
+            set {
                 if (this.chartAnchor == value)
                     return;
                 this.chartAnchor = value;
@@ -227,11 +210,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Size), "200, 200")]
         [Description("分析图Size")]
-        public Size ChartSize
-        {
+        public Size ChartSize {
             get { return this.chartSize; }
-            set
-            {
+            set {
                 if (this.chartSize == value || value.Width < 2 || value.Height < 2)
                     return;
                 this.chartSize = value;
@@ -246,10 +227,8 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Browsable(false)]
         [Description("分析图环形配置集合")]
-        public ChartLoopCollection ChartLoopItems
-        {
-            get
-            {
+        public ChartLoopCollection ChartLoopItems {
+            get {
                 if (this.chartLoopCollection == null)
                     this.chartLoopCollection = new ChartLoopCollection(this);
                 return this.chartLoopCollection;
@@ -262,10 +241,8 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("分析图角度线配置集合")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public ChartLineCollection ChartLineItems
-        {
-            get
-            {
+        public ChartLineCollection ChartLineItems {
+            get {
                 if (this.chartLineCollection == null)
                     this.chartLineCollection = new ChartLineCollection(this);
                 return this.chartLineCollection;
@@ -279,10 +256,8 @@ namespace WinformControlLibraryExtension
         [Browsable(false)]
         [Description("分析图选项集合")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public ChartItemCollection ChartItemItems
-        {
-            get
-            {
+        public ChartItemCollection ChartItemItems {
+            get {
                 if (this.chartItemCollection == null)
                     this.chartItemCollection = new ChartItemCollection(this);
                 return this.chartItemCollection;
@@ -297,11 +272,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(5)]
         [Description("环形数量")]
-        public int LoopCount
-        {
+        public int LoopCount {
             get { return this.loopCount; }
-            set
-            {
+            set {
                 if (this.loopCount == value || value < 1)
                     return;
                 this.loopCount = value;
@@ -317,11 +290,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(20f)]
         [Description("环形间隔值")]
-        public float LoopInterval
-        {
+        public float LoopInterval {
             get { return this.loopInterval; }
-            set
-            {
+            set {
                 if (this.loopInterval == value || value < 0f)
                     return;
                 this.loopInterval = value;
@@ -336,11 +307,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(1)]
         [Description("环形线厚度")]
-        public int LoopBorderthickness
-        {
+        public int LoopBorderthickness {
             get { return this.loopBorderthickness; }
-            set
-            {
+            set {
                 if (this.loopBorderthickness == value || this.loopBorderthickness < 1)
                     return;
                 this.loopBorderthickness = value;
@@ -355,11 +324,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "224, 224, 224")]
         [Description("环形线颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color LoopBorderColor
-        {
+        public Color LoopBorderColor {
             get { return this.loopBorderColor; }
-            set
-            {
+            set {
                 if (this.loopBorderColor == value)
                     return;
                 this.loopBorderColor = value;
@@ -374,11 +341,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "62, 224, 224, 224")]
         [Description("奇数环形背景颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color LoopOddBackColor
-        {
+        public Color LoopOddBackColor {
             get { return this.loopOddBackColor; }
-            set
-            {
+            set {
                 if (this.loopOddBackColor == value)
                     return;
                 this.loopOddBackColor = value;
@@ -393,11 +358,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("偶数环形背景颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color LoopEvenBackColor
-        {
+        public Color LoopEvenBackColor {
             get { return this.loopEvenBackColor; }
-            set
-            {
+            set {
                 if (this.loopEvenBackColor == value)
                     return;
                 this.loopEvenBackColor = value;
@@ -412,11 +375,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "128, 128, 128")]
         [Description("环形刻度文本颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color LoopScaleTextColor
-        {
+        public Color LoopScaleTextColor {
             get { return this.loopScaleTextColor; }
-            set
-            {
+            set {
                 if (this.loopScaleTextColor == value)
                     return;
                 this.loopScaleTextColor = value;
@@ -431,11 +392,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "0, 192, 192")]
         [Description("环形选项文本颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color LoopLineTextColor
-        {
+        public Color LoopLineTextColor {
             get { return this.loopLineTextColor; }
-            set
-            {
+            set {
                 if (this.loopLineTextColor == value)
                     return;
                 this.loopLineTextColor = value;
@@ -449,11 +408,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(false)]
         [Description("动画中是否显示环形选项最大值高亮背景颜色")]
-        public bool LoopLineMaxValueShow
-        {
+        public bool LoopLineMaxValueShow {
             get { return this.loopLineMaxValueShow; }
-            set
-            {
+            set {
                 if (this.loopLineMaxValueShow == value)
                     return;
                 this.loopLineMaxValueShow = value;
@@ -468,11 +425,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "255, 128, 128")]
         [Description("环形选项最大值高亮背景颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color LoopLineMaxValueTextColor
-        {
+        public Color LoopLineMaxValueTextColor {
             get { return this.loopLineMaxValueTextColor; }
-            set
-            {
+            set {
                 if (this.loopLineMaxValueTextColor == value)
                     return;
                 this.loopLineMaxValueTextColor = value;
@@ -486,11 +441,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(false)]
         [Description("动画中是否显示环形选项最小值高亮背景颜色")]
-        public bool LoopLineMinValueShow
-        {
+        public bool LoopLineMinValueShow {
             get { return this.loopLineMinValueShow; }
-            set
-            {
+            set {
                 if (this.loopLineMinValueShow == value)
                     return;
                 this.loopLineMinValueShow = value;
@@ -505,11 +458,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "65, 105, 225")]
         [Description("环形选项最小值高亮背景颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color LoopLineMinValueTextColor
-        {
+        public Color LoopLineMinValueTextColor {
             get { return this.loopLineMinValueTextColor; }
-            set
-            {
+            set {
                 if (this.loopLineMinValueTextColor == value)
                     return;
                 this.loopLineMinValueTextColor = value;
@@ -527,11 +478,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("是否显示选项列表")]
-        public bool OptionAreaShow
-        {
+        public bool OptionAreaShow {
             get { return this.optionAreaShow; }
-            set
-            {
+            set {
                 if (this.optionAreaShow == value)
                     return;
                 this.optionAreaShow = value;
@@ -546,11 +495,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(40)]
         [Description("选项列表区域宽度")]
-        public int OptionAreaWidth
-        {
+        public int OptionAreaWidth {
             get { return this.optionAreaWidth; }
-            set
-            {
+            set {
                 if (this.optionAreaWidth == value || this.optionAreaWidth < 0)
                     return;
                 this.optionAreaWidth = value;
@@ -566,11 +513,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "128, 128, 128")]
         [Description("选项文本颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color OptionTextColor
-        {
+        public Color OptionTextColor {
             get { return this.optionTextColor; }
-            set
-            {
+            set {
                 if (this.optionTextColor == value)
                     return;
                 this.optionTextColor = value;
@@ -585,11 +530,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("选项提示文本颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color OptionTipTextColor
-        {
+        public Color OptionTipTextColor {
             get { return this.optionTipTextColor; }
-            set
-            {
+            set {
                 if (this.optionTipTextColor == value)
                     return;
                 this.optionTipTextColor = value;
@@ -607,11 +550,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(TitleAnchors.Bottom)]
         [Description("标题布局")]
-        public TitleAnchors TitleAnchor
-        {
+        public TitleAnchors TitleAnchor {
             get { return this.titleAnchor; }
-            set
-            {
+            set {
                 if (this.titleAnchor == value)
                     return;
                 this.titleAnchor = value;
@@ -626,11 +567,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(30)]
         [Description("标题文本区域高度")]
-        public int TitleAreaHeight
-        {
+        public int TitleAreaHeight {
             get { return this.titleAreaHeight; }
-            set
-            {
+            set {
                 if (this.titleAreaHeight == value || this.titleAreaHeight < 0)
                     return;
                 this.titleAreaHeight = value;
@@ -645,11 +584,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue("")]
         [Description("标题")]
-        public string Title
-        {
+        public string Title {
             get { return this.title; }
-            set
-            {
+            set {
                 if (this.title == value)
                     return;
                 this.title = value;
@@ -664,11 +601,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "219, 112, 147")]
         [Description("标题颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color TitleColor
-        {
+        public Color TitleColor {
             get { return this.titleColor; }
-            set
-            {
+            set {
                 if (this.titleColor == value)
                     return;
                 this.titleColor = value;
@@ -682,22 +617,17 @@ namespace WinformControlLibraryExtension
 
         #region 重写属性
 
-        protected override Padding DefaultPadding
-        {
-            get
-            {
+        protected override Padding DefaultPadding {
+            get {
                 return new Padding(10);
             }
         }
 
-        public new Padding Padding
-        {
-            get
-            {
+        public new Padding Padding {
+            get {
                 return base.Padding;
             }
-            set
-            {
+            set {
                 if (this.Padding == value)
                     return;
                 this.Padding = value;
@@ -706,18 +636,14 @@ namespace WinformControlLibraryExtension
             }
         }
 
-        protected override Size DefaultSize
-        {
-            get
-            {
+        protected override Size DefaultSize {
+            get {
                 return new Size(150, 150); ;
             }
         }
 
-        protected override ImeMode DefaultImeMode
-        {
-            get
-            {
+        protected override ImeMode DefaultImeMode {
+            get {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -728,44 +654,36 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex
-        {
+        public new int TabIndex {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop
-        {
+        public new bool TabStop {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text
-        {
-            get
-            {
+        public override string Text {
+            get {
                 return base.Text;
             }
-            set
-            {
+            set {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Font Font
-        {
-            get
-            {
+        public override Font Font {
+            get {
                 return base.Font;
             }
-            set
-            {
+            set {
                 base.Font = value;
             }
         }
@@ -773,41 +691,32 @@ namespace WinformControlLibraryExtension
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
 
-        public override Color ForeColor
-        {
-            get
-            {
+        public override Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 base.ForeColor = value;
             }
         }
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft
-        {
-            get
-            {
+        public override RightToLeft RightToLeft {
+            get {
                 return base.RightToLeft;
             }
-            set
-            {
+            set {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode
-        {
-            get
-            {
+        public new ImeMode ImeMode {
+            get {
                 return base.ImeMode;
             }
-            set
-            {
+            set {
                 base.ImeMode = value;
             }
         }
@@ -842,8 +751,7 @@ namespace WinformControlLibraryExtension
         private AnimationOptions options = new AnimationOptions() { AllTransformTime = 200 };
         #endregion
 
-        public RadarChartExt()
-        {
+        public RadarChartExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -856,8 +764,7 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
 
             if (this.ChartLineItems.Count < 3)
@@ -877,13 +784,11 @@ namespace WinformControlLibraryExtension
             SolidBrush looplinemaxvaluetext_sb = this.LoopLineMaxValueShow ? new SolidBrush(this.LoopLineMaxValueTextColor) : null;
             SolidBrush looplineminvaluetext_sb = this.LoopLineMinValueShow ? new SolidBrush(this.LoopLineMinValueTextColor) : null;
 
-            for (int i = 0; i < this.ChartLoopItems.Count; i++)
-            {
+            for (int i = 0; i < this.ChartLoopItems.Count; i++) {
                 if (this.ChartLoopItems[i].DataPoints.Length < 3)
                     continue;
 
-                if (this.ChartType == ChartTypes.Rhombus)
-                {
+                if (this.ChartType == ChartTypes.Rhombus) {
                     loop_gp.Reset();
                     loop_gp.AddPolygon(this.ChartLoopItems[i].DataPoints);
                     loop_gp.CloseFigure();
@@ -891,23 +796,20 @@ namespace WinformControlLibraryExtension
 
                     loop_gp.Reset();
                     loop_gp.AddPolygon(this.ChartLoopItems[i].DataPoints);
-                    if (i > 0)
-                    {
+                    if (i > 0) {
                         loop_gp.StartFigure();
                         loop_gp.AddPolygon(this.ChartLoopItems[i - 1].DataPoints);
                     }
                     g.FillPath((i % 2 == 0) ? loopoddback_sb : loopevenback_sb, loop_gp);
                 }
-                else
-                {
+                else {
                     loop_gp.Reset();
                     loop_gp.AddEllipse(new RectangleF(this.ChartLoopItems[i].LoopCenter.X - this.ChartLoopItems[i].LoopRadius, this.ChartLoopItems[i].LoopCenter.Y - this.ChartLoopItems[i].LoopRadius, this.ChartLoopItems[i].LoopRadius * 2, this.ChartLoopItems[i].LoopRadius * 2));
                     g.DrawPath(loopBorder_pen, loop_gp);
 
                     loop_gp.Reset();
                     loop_gp.AddEllipse(new RectangleF(this.ChartLoopItems[i].LoopCenter.X - this.ChartLoopItems[i].LoopRadius, this.ChartLoopItems[i].LoopCenter.Y - this.ChartLoopItems[i].LoopRadius, this.ChartLoopItems[i].LoopRadius * 2, this.ChartLoopItems[i].LoopRadius * 2));
-                    if (i > 0)
-                    {
+                    if (i > 0) {
                         loop_gp.StartFigure();
                         loop_gp.AddEllipse(new RectangleF(this.ChartLoopItems[i - 1].LoopCenter.X - this.ChartLoopItems[i - 1].LoopRadius, this.ChartLoopItems[i - 1].LoopCenter.Y - this.ChartLoopItems[i - 1].LoopRadius, this.ChartLoopItems[i - 1].LoopRadius * 2, this.ChartLoopItems[i - 1].LoopRadius * 2));
                     }
@@ -923,96 +825,75 @@ namespace WinformControlLibraryExtension
             List<int> maxIndexList = new List<int>();
             List<int> minIndexList = new List<int>();
 
-            if (this.LoopLineMaxValueShow && this.ChartItemItems.Count > 0)
-            {
-                for (int i = 0; i < this.ChartItemItems[0].DataTargrt.Length; i++)
-                {
-                    if (i == 0)
-                    {
+            if (this.LoopLineMaxValueShow && this.ChartItemItems.Count > 0) {
+                for (int i = 0; i < this.ChartItemItems[0].DataTargrt.Length; i++) {
+                    if (i == 0) {
                         maxValue = this.ChartItemItems[0].DataTargrt[0];
                     }
-                    if (this.ChartItemItems[0].DataTargrt[i] > maxValue)
-                    {
+                    if (this.ChartItemItems[0].DataTargrt[i] > maxValue) {
                         maxValue = this.ChartItemItems[0].DataTargrt[i];
                         maxIndexList.Clear();
                         maxIndexList.Add(i);
                     }
-                    else if (this.ChartItemItems[0].DataTargrt[i] == maxValue)
-                    {
+                    else if (this.ChartItemItems[0].DataTargrt[i] == maxValue) {
                         maxIndexList.Add(i);
                     }
                 }
             }
 
-            if (this.LoopLineMinValueShow && this.ChartItemItems.Count > 0)
-            {
-                for (int i = 0; i < this.ChartItemItems[0].DataTargrt.Length; i++)
-                {
-                    if (i == 0)
-                    {
+            if (this.LoopLineMinValueShow && this.ChartItemItems.Count > 0) {
+                for (int i = 0; i < this.ChartItemItems[0].DataTargrt.Length; i++) {
+                    if (i == 0) {
                         minValue = this.ChartItemItems[0].DataTargrt[0];
                     }
-                    if (this.ChartItemItems[0].DataTargrt[i] < minValue)
-                    {
+                    if (this.ChartItemItems[0].DataTargrt[i] < minValue) {
                         minValue = this.ChartItemItems[0].DataTargrt[i];
                         minIndexList.Clear();
                         minIndexList.Add(i);
                     }
-                    else if (this.ChartItemItems[0].DataTargrt[i] == minValue)
-                    {
+                    else if (this.ChartItemItems[0].DataTargrt[i] == minValue) {
                         minIndexList.Add(i);
                     }
                 }
             }
 
-            for (int i = 0; i < this.ChartLineItems.Count; i++)
-            {
+            for (int i = 0; i < this.ChartLineItems.Count; i++) {
                 string loopline_txt = this.ChartLineItems[i].LineText;
                 SizeF loopline_textsize = g.MeasureString(loopline_txt, this.Font);
                 PointF loopline_txt_point = this.ChartLineItems[i].LineEndPoint;
-                if (this.ChartLineItems[i].LineAngle == 0)
-                {
+                if (this.ChartLineItems[i].LineAngle == 0) {
                     loopline_txt_point.Y = loopline_txt_point.Y - loopline_textsize.Height / 2;
                 }
-                else if (this.ChartLineItems[i].LineAngle < 90)
-                {
+                else if (this.ChartLineItems[i].LineAngle < 90) {
 
                 }
-                else if (this.ChartLineItems[i].LineAngle == 90)
-                {
+                else if (this.ChartLineItems[i].LineAngle == 90) {
                     loopline_txt_point.X = loopline_txt_point.X - loopline_textsize.Width / 2;
                 }
-                else if (this.ChartLineItems[i].LineAngle < 180)
-                {
+                else if (this.ChartLineItems[i].LineAngle < 180) {
                     loopline_txt_point.X = loopline_txt_point.X - loopline_textsize.Width;
                 }
-                else if (this.ChartLineItems[i].LineAngle == 180)
-                {
+                else if (this.ChartLineItems[i].LineAngle == 180) {
                     loopline_txt_point.Y = loopline_txt_point.Y - loopline_textsize.Height / 2;
                     loopline_txt_point.X = loopline_txt_point.X - loopline_textsize.Width;
                 }
-                else if (this.ChartLineItems[i].LineAngle < 270)
-                {
+                else if (this.ChartLineItems[i].LineAngle < 270) {
                     loopline_txt_point.Y = loopline_txt_point.Y - loopline_textsize.Height;
                     loopline_txt_point.X = loopline_txt_point.X - loopline_textsize.Width;
                 }
-                else if (this.ChartLineItems[i].LineAngle == 270)
-                {
+                else if (this.ChartLineItems[i].LineAngle == 270) {
                     loopline_txt_point.Y = loopline_txt_point.Y - loopline_textsize.Height;
                     loopline_txt_point.X = loopline_txt_point.X - loopline_textsize.Width / 2;
                 }
-                else if (this.ChartLineItems[i].LineAngle < 360)
-                {
+                else if (this.ChartLineItems[i].LineAngle < 360) {
                     loopline_txt_point.Y = loopline_txt_point.Y - loopline_textsize.Height;
                 }
 
                 SolidBrush sb = looplinetext_sb;
-                if (maxIndexList.IndexOf(i) != -1)
-                {
+                if (maxIndexList.IndexOf(i) != -1) {
                     sb = looplinemaxvaluetext_sb;
                 }
-                if (minIndexList.IndexOf(i) != -1)
-                {
+                if (minIndexList.IndexOf(i) != -1) {
                     sb = looplineminvaluetext_sb;
                 }
 
@@ -1020,8 +901,7 @@ namespace WinformControlLibraryExtension
 
             }
 
-            for (int j = 0; j < this.ChartLineItems.Count; j++)
-            {
+            for (int j = 0; j < this.ChartLineItems.Count; j++) {
                 g.DrawLine(loopBorder_pen, this.ChartLineItems[j].LoopCenter, this.ChartLineItems[j].LineEndPoint);
             }
 
@@ -1038,14 +918,12 @@ namespace WinformControlLibraryExtension
                 looplineminvaluetext_sb.Dispose();
             #region 数据
             SolidBrush databack_sb = new SolidBrush(Color.White);
-            if (this.ChartItemItems.Count > 0)
-            {
+            if (this.ChartItemItems.Count > 0) {
                 GraphicsPath databack_gp = new GraphicsPath();
                 Pen databorder_pen = new Pen(Color.White, 1);
                 Pen datadot_pen = new Pen(Color.White, 1);
 
-                for (int i = 0; i < this.ChartItemItems.Count; i++)
-                {
+                for (int i = 0; i < this.ChartItemItems.Count; i++) {
                     if (this.ChartItemItems[i].DataPoints.Length < 2)
                         continue;
 
@@ -1060,8 +938,7 @@ namespace WinformControlLibraryExtension
                     g.DrawPath(databorder_pen, databack_gp);
 
                     datadot_pen.Color = this.ChartItemItems[i].BackColor;
-                    for (int j = 0; j < this.ChartItemItems[i].DataPoints.Length; j++)
-                    {
+                    for (int j = 0; j < this.ChartItemItems[i].DataPoints.Length; j++) {
                         g.DrawEllipse(datadot_pen, this.ChartItemItems[i].DataRectF[j]);
                     }
                 }
@@ -1076,15 +953,13 @@ namespace WinformControlLibraryExtension
             g.SmoothingMode = sm;
 
             #region 数据选项
-            if (this.OptionAreaShow)
-            {
+            if (this.OptionAreaShow) {
                 float desc_padding = 5;
                 float descitem_height = 0;
 
                 SolidBrush descitem_sb = new SolidBrush(Color.White);
                 SolidBrush desctext_sb = new SolidBrush(this.OptionTextColor);
-                for (int i = 0; i < this.ChartItemItems.Count; i++)
-                {
+                for (int i = 0; i < this.ChartItemItems.Count; i++) {
                     descitem_sb.Color = this.ChartItemItems[i].BackColor;
                     SizeF desc_size = g.MeasureString(this.ChartItemItems[i].Text, this.Font);
                     RectangleF desc_item_rect = new RectangleF(this.ChartMainRect.OptionRect.X + desc_padding, this.ChartMainRect.OptionRect.Y + descitem_height, 20, 10);
@@ -1104,8 +979,7 @@ namespace WinformControlLibraryExtension
             #region 刻度
             SolidBrush loopscaletext_sb = new SolidBrush(this.LoopScaleTextColor);
             Pen loopscaletext_pen = new Pen(this.LoopScaleTextColor);
-            for (int i = 0; i < this.ChartLoopItems.Count; i++)
-            {
+            for (int i = 0; i < this.ChartLoopItems.Count; i++) {
                 string loopscale_txt = (this.LoopInterval * (i + 1)).ToString();
                 SizeF loopscale_size = g.MeasureString(loopscale_txt, this.Font);
                 g.DrawLine(loopscaletext_pen, this.ChartLoopItems[i].DataPoints[0].X, this.ChartLoopItems[i].DataPoints[0].Y, this.ChartLoopItems[i].DataPoints[0].X + 3, this.ChartLoopItems[i].DataPoints[0].Y);
@@ -1117,10 +991,8 @@ namespace WinformControlLibraryExtension
 
             #region 数据点提示
 
-            if (this.ChartItemMoveStatus == ChartItemMoveStatuss.Enter)
-            {
-                if (this.SelectItemLine != null)
-                {
+            if (this.ChartItemMoveStatus == ChartItemMoveStatuss.Enter) {
+                if (this.SelectItemLine != null) {
                     float datadottipback_padding = 2;
                     databack_sb.Color = Color.FromArgb(100, this.ChartItemItems[this.SelectItemLine.ItemIndex].BackColor);
                     Pen tipborder_pen = new Pen(this.ChartItemItems[this.SelectItemLine.ItemIndex].BackColor);
@@ -1155,8 +1027,7 @@ namespace WinformControlLibraryExtension
 
 
             #region 边框
-            if (this.BorderShow)
-            {
+            if (this.BorderShow) {
                 Pen border_pen = new Pen(this.BorderColor, 1);
                 g.DrawRectangle(border_pen, this.ClientRectangle.X, this.ClientRectangle.Y, this.ClientRectangle.Width - 1, this.ClientRectangle.Height - 1);
 
@@ -1168,17 +1039,12 @@ namespace WinformControlLibraryExtension
 
         }
 
-        protected override void OnMouseMove(MouseEventArgs e)
-        {
+        protected override void OnMouseMove(MouseEventArgs e) {
             base.OnMouseMove(e);
-            if (this.ChartMainRect.ChartRect.Contains(e.Location))
-            {
-                for (int i = 0; i < this.ChartItemItems.Count; i++)
-                {
-                    for (int j = 0; j < this.ChartItemItems[i].DataRectF.Length; j++)
-                    {
-                        if (this.ChartItemItems[i].DataRectF[j].Contains(e.Location))
-                        {
+            if (this.ChartMainRect.ChartRect.Contains(e.Location)) {
+                for (int i = 0; i < this.ChartItemItems.Count; i++) {
+                    for (int j = 0; j < this.ChartItemItems[i].DataRectF.Length; j++) {
+                        if (this.ChartItemItems[i].DataRectF[j].Contains(e.Location)) {
                             this.SelectItemLine = new ItemLine() { ItemIndex = i, LineIndex = j };
                             this.ChartItemMoveStatus = ChartItemMoveStatuss.Enter;
                             this.Invalidate();
@@ -1186,26 +1052,22 @@ namespace WinformControlLibraryExtension
                         }
                     }
                 }
-                if (this.ChartItemMoveStatus != ChartItemMoveStatuss.Normal)
-                {
+                if (this.ChartItemMoveStatus != ChartItemMoveStatuss.Normal) {
                     this.ChartItemMoveStatus = ChartItemMoveStatuss.Normal;
                     this.Invalidate();
                 }
             }
         }
 
-        protected override void OnMouseLeave(EventArgs e)
-        {
+        protected override void OnMouseLeave(EventArgs e) {
             base.OnMouseLeave(e);
-            if (this.ChartItemMoveStatus != ChartItemMoveStatuss.Normal)
-            {
+            if (this.ChartItemMoveStatus != ChartItemMoveStatuss.Normal) {
                 this.ChartItemMoveStatus = ChartItemMoveStatuss.Normal;
                 this.Invalidate();
             }
         }
 
-        protected override void OnResize(EventArgs e)
-        {
+        protected override void OnResize(EventArgs e) {
             base.OnResize(e);
             this.InitializeRectangle();
         }
@@ -1219,20 +1081,17 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("值更改动画中(禁止手动调用)")]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public void Animationing()
-        {
+        public void Animationing() {
             bool finish = false;
             this.usedTime += AnimationStaticTimer.timer.Interval;
-            if (this.usedTime > this.options.AllTransformTime)
-            {
+            if (this.usedTime > this.options.AllTransformTime) {
                 this.usedTime = this.options.AllTransformTime;
                 AnimationStaticTimer.AnimationStop(this);
                 finish = true;
             }
 
             double progress = AnimationTimer.GetProgress(AnimationTypes.EaseBoth, this.options, this.usedTime);
-            if (finish)
-            {
+            if (finish) {
                 if (progress < 0)
                     progress = 0;
                 if (progress > 1)
@@ -1243,20 +1102,17 @@ namespace WinformControlLibraryExtension
 
             #region 数据
             PointF chart_center = new PointF(this.ChartMainRect.ChartRect.X + this.ChartMainRect.ChartRect.Width / 2, this.ChartMainRect.ChartRect.Y + this.ChartMainRect.ChartRect.Height / 2);
-            for (int i = 0; i < this.ChartItemItems.Count; i++)
-            {
+            for (int i = 0; i < this.ChartItemItems.Count; i++) {
                 this.ChartItemItems[i].DataPoints = new PointF[this.ChartLineItems.Count];
                 this.ChartItemItems[i].DataRectF = new RectangleF[this.ChartLineItems.Count];
 
                 float sum = this.ChartLoopItems.Count * this.LoopInterval;
                 int datalen = this.ChartItemItems[i].DataCurrent.Count();
                 int linelen = this.ChartLineItems.Count;
-                for (int j = 0; j < linelen; j++)
-                {
+                for (int j = 0; j < linelen; j++) {
                     float value = (float)(this.ChartItemItems[i].DataCurrent[j] + (this.ChartItemItems[i].DataTargrt[j] - this.ChartItemItems[i].DataBefore[j]) * progress);
                     PointF pointf = chart_center;
-                    if (j < datalen)
-                    {
+                    if (j < datalen) {
                         pointf = ControlCommom.CalculatePointForAngle(chart_center, this.ChartLineItems[j].LoopRadius * value / sum, this.ChartLineItems[j].LineAngle);
                     }
                     this.ChartItemItems[i].DataCurrent[j] = value;
@@ -1272,27 +1128,21 @@ namespace WinformControlLibraryExtension
         /// 动画更新数据
         /// </summary>
         /// <param name="AnimationData"></param>
-        public void AnimationChangeData(List<ChartItemAnimationData> AnimationData)
-        {
+        public void AnimationChangeData(List<ChartItemAnimationData> AnimationData) {
             if (AnimationData.Count != this.ChartItemItems.Count)
                 return;
 
             bool dataChanged = false;
-            for (int i = 0; i < this.ChartItemItems.Count; i++)
-            {
-                for (int j = 0; j < this.ChartItemItems[i].DataCurrent.Length; j++)
-                {
-                    if (this.ChartItemItems[i].DataCurrent[j] != AnimationData[i].Data[j])
-                    {
+            for (int i = 0; i < this.ChartItemItems.Count; i++) {
+                for (int j = 0; j < this.ChartItemItems[i].DataCurrent.Length; j++) {
+                    if (this.ChartItemItems[i].DataCurrent[j] != AnimationData[i].Data[j]) {
                         dataChanged = true;
                         break;
                     }
                 }
             }
-            if (dataChanged)
-            {
-                for (int i = 0; i < this.ChartItemItems.Count; i++)
-                {
+            if (dataChanged) {
+                for (int i = 0; i < this.ChartItemItems.Count; i++) {
                     this.ChartItemItems[i].DataBefore = this.ChartItemItems[i].DataCurrent;
                     this.ChartItemItems[i].DataTargrt = AnimationData[i].Data;
                 }
@@ -1304,10 +1154,8 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 绑定数据后更新
         /// </summary>
-        public void DataBind()
-        {
-            for (int i = 0; i < this.ChartItemItems.Count; i++)
-            {
+        public void DataBind() {
+            for (int i = 0; i < this.ChartItemItems.Count; i++) {
                 this.ChartItemItems[i].DataBefore = this.ChartItemItems[i].DataCurrent;
                 this.ChartItemItems[i].DataTargrt = this.ChartItemItems[i].DataCurrent;
                 this.InitializeRectangle();
@@ -1322,11 +1170,9 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 初始化环形配置
         /// </summary>
-        private void InitializeChartLoop()
-        {
+        private void InitializeChartLoop() {
             this.ChartLoopItems.Clear();
-            for (int i = 0; i < this.LoopCount; i++)
-            {
+            for (int i = 0; i < this.LoopCount; i++) {
                 this.ChartLoopItems.Add(new ChartLoop());
             }
         }
@@ -1334,8 +1180,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 初始化控件布局
         /// </summary>
-        private void InitializeRectangle()
-        {
+        private void InitializeRectangle() {
             if (this.ChartLineItems.Count < 3)
                 return;
 
@@ -1345,30 +1190,24 @@ namespace WinformControlLibraryExtension
             Rectangle option_rect = new Rectangle();
             int ptionarea_width = !this.OptionAreaShow ? 0 : this.OptionAreaWidth;
             #region Rect
-            if (TitleAnchor == TitleAnchors.Top)
-            {
+            if (TitleAnchor == TitleAnchors.Top) {
                 this.ChartMainRect.TitleRect = new RectangleF(rect.X, rect.Y, rect.Width, this.TitleAreaHeight);
-                if (this.ChartAnchor == ChartAnchors.Left)
-                {
+                if (this.ChartAnchor == ChartAnchors.Left) {
                     this.ChartMainRect.OptionRect = !this.OptionAreaShow ? option_rect : new RectangleF(rect.Right - ptionarea_width, rect.Y + this.TitleAreaHeight, ptionarea_width, rect.Height - this.TitleAreaHeight);
                     this.ChartMainRect.ChartRect = new RectangleF(rect.X + (rect.Width - ptionarea_width - this.ChartSize.Width) / 2, rect.Y + this.TitleAreaHeight + (rect.Height - this.ChartSize.Height) / 2, this.ChartSize.Width, this.ChartSize.Height);
                 }
-                else
-                {
+                else {
                     this.ChartMainRect.OptionRect = !this.OptionAreaShow ? option_rect : new RectangleF(rect.X, rect.Y + this.TitleAreaHeight, ptionarea_width, rect.Height - this.TitleAreaHeight);
                     this.ChartMainRect.ChartRect = new RectangleF(rect.X + ptionarea_width + (rect.Width - ptionarea_width - this.ChartSize.Width) / 2, rect.Y + this.TitleAreaHeight + (rect.Height - this.ChartSize.Height) / 2, this.ChartSize.Width, this.ChartSize.Height);
                 }
             }
-            else
-            {
+            else {
                 this.ChartMainRect.TitleRect = new RectangleF(rect.X, rect.Bottom - this.TitleAreaHeight, rect.Width, this.TitleAreaHeight);
-                if (this.ChartAnchor == ChartAnchors.Left)
-                {
+                if (this.ChartAnchor == ChartAnchors.Left) {
                     this.ChartMainRect.OptionRect = !this.OptionAreaShow ? option_rect : new RectangleF(rect.Right - ptionarea_width, rect.Y, ptionarea_width, rect.Height - this.TitleAreaHeight);
                     this.ChartMainRect.ChartRect = new RectangleF(rect.X + (rect.Width - ptionarea_width - this.ChartSize.Width) / 2, rect.Y + (rect.Height - this.ChartSize.Height) / 2, this.ChartSize.Width, this.ChartSize.Height);
                 }
-                else
-                {
+                else {
                     this.ChartMainRect.OptionRect = !this.OptionAreaShow ? option_rect : new RectangleF(rect.X, rect.Y, ptionarea_width, rect.Height - this.TitleAreaHeight);
                     this.ChartMainRect.ChartRect = new RectangleF(rect.X + ptionarea_width + (rect.Width - ptionarea_width - this.ChartSize.Width) / 2, rect.Y + (rect.Height - this.ChartSize.Height) / 2, this.ChartSize.Width, this.ChartSize.Height);
                 }
@@ -1379,8 +1218,7 @@ namespace WinformControlLibraryExtension
             float chart_radius = Math.Min(this.ChartMainRect.ChartRect.Width, this.ChartMainRect.ChartRect.Height) / 2;
 
             #region 圆环
-            for (int i = 0; i < this.ChartLoopItems.Count; i++)
-            {
+            for (int i = 0; i < this.ChartLoopItems.Count; i++) {
                 this.ChartLoopItems[i].DataPoints = new PointF[this.ChartLineItems.Count];
 
                 now_angle = this.DefaultAngle;
@@ -1388,8 +1226,7 @@ namespace WinformControlLibraryExtension
                 this.ChartLoopItems[i].LoopCenter = chart_center;
                 this.ChartLoopItems[i].LoopRadius = now_radius;
 
-                for (int j = 0; j < this.ChartLineItems.Count; j++)
-                {
+                for (int j = 0; j < this.ChartLineItems.Count; j++) {
                     now_angle = this.DefaultAngle + 360f / this.ChartLineItems.Count * j;
                     if (now_angle > 360)
                         now_angle -= 360;
@@ -1404,8 +1241,7 @@ namespace WinformControlLibraryExtension
             now_angle = this.DefaultAngle;
             now_radius = chart_radius / (this.ChartLoopItems.Count) * this.ChartLoopItems.Count;
 
-            for (int j = 0; j < this.ChartLineItems.Count; j++)
-            {
+            for (int j = 0; j < this.ChartLineItems.Count; j++) {
                 now_angle = this.DefaultAngle + 360f / this.ChartLineItems.Count * j;
                 if (now_angle > 360)
                     now_angle -= 360;
@@ -1418,19 +1254,16 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 数据
-            for (int i = 0; i < this.ChartItemItems.Count; i++)
-            {
+            for (int i = 0; i < this.ChartItemItems.Count; i++) {
                 this.ChartItemItems[i].DataPoints = new PointF[this.ChartLineItems.Count];
                 this.ChartItemItems[i].DataRectF = new RectangleF[this.ChartLineItems.Count];
 
                 float sum = this.ChartLoopItems.Count * this.LoopInterval;
                 int datalen = this.ChartItemItems[i].DataCurrent.Count();
                 int linelen = this.ChartLineItems.Count;
-                for (int j = 0; j < linelen; j++)
-                {
+                for (int j = 0; j < linelen; j++) {
                     PointF pointf = chart_center;
-                    if (j < datalen)
-                    {
+                    if (j < datalen) {
                         pointf = ControlCommom.CalculatePointForAngle(chart_center, this.ChartLineItems[j].LoopRadius * this.ChartItemItems[i].DataCurrent[j] / sum, this.ChartLineItems[j].LineAngle);
                     }
                     this.ChartItemItems[i].DataPoints[j] = pointf;
@@ -1450,23 +1283,19 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("分析图环形配置集合")]
         [Editor(typeof(CollectionEditorExt), typeof(UITypeEditor))]
-        public sealed class ChartLoopCollection : IList, ICollection, IEnumerable
-        {
+        public sealed class ChartLoopCollection : IList, ICollection, IEnumerable {
             private ArrayList chartLoopList = new ArrayList();
             private RadarChartExt owner;
 
-            public ChartLoopCollection(RadarChartExt owner)
-            {
+            public ChartLoopCollection(RadarChartExt owner) {
                 this.owner = owner;
             }
 
             #region IEnumerable
 
-            public IEnumerator GetEnumerator()
-            {
+            public IEnumerator GetEnumerator() {
                 ChartLoop[] listArray = new ChartLoop[this.chartLoopList.Count];
-                for (int index = 0; index < listArray.Length; ++index)
-                {
+                for (int index = 0; index < listArray.Length; ++index) {
                     listArray[index] = (ChartLoop)this.chartLoopList[index];
                 }
                 return listArray.GetEnumerator();
@@ -1476,34 +1305,26 @@ namespace WinformControlLibraryExtension
 
             #region ICollection
 
-            public void CopyTo(Array array, int index)
-            {
-                for (int i = 0; i < this.Count; i++)
-                {
+            public void CopyTo(Array array, int index) {
+                for (int i = 0; i < this.Count; i++) {
                     array.SetValue(this.chartLoopList[i], i + index);
                 }
             }
 
-            public int Count
-            {
-                get
-                {
+            public int Count {
+                get {
                     return this.chartLoopList.Count;
                 }
             }
 
-            public bool IsSynchronized
-            {
-                get
-                {
+            public bool IsSynchronized {
+                get {
                     return false;
                 }
             }
 
-            public object SyncRoot
-            {
-                get
-                {
+            public object SyncRoot {
+                get {
                     return (object)this;
                 }
             }
@@ -1512,117 +1333,95 @@ namespace WinformControlLibraryExtension
 
             #region IList
 
-            public int Add(object value)
-            {
-                if (!(value is ChartLoop))
-                {
+            public int Add(object value) {
+                if (!(value is ChartLoop)) {
                     throw new ArgumentException("ChartLoop");
                 }
                 return this.Add((ChartLoop)value);
             }
 
-            public int Add(ChartLoop item)
-            {
+            public int Add(ChartLoop item) {
                 this.chartLoopList.Add(item);
                 this.owner.InitializeRectangle();
                 this.owner.Invalidate();
                 return this.Count - 1;
             }
 
-            public void Clear()
-            {
+            public void Clear() {
                 this.chartLoopList.Clear();
                 this.owner.InitializeRectangle();
                 this.owner.Invalidate();
             }
 
-            public bool Contains(object value)
-            {
+            public bool Contains(object value) {
                 if (value == null)
                     throw new ArgumentNullException("value");
                 return this.IndexOf(value) != -1;
             }
 
-            bool IList.Contains(object item)
-            {
-                if (item is ChartLoop)
-                {
+            bool IList.Contains(object item) {
+                if (item is ChartLoop) {
                     return this.Contains((ChartLoop)item);
                 }
                 return false;
             }
 
-            public int IndexOf(object item)
-            {
-                if (item is ChartLoop)
-                {
+            public int IndexOf(object item) {
+                if (item is ChartLoop) {
                     return this.chartLoopList.IndexOf(item);
                 }
                 return -1;
             }
 
-            public void Insert(int index, object value)
-            {
+            public void Insert(int index, object value) {
                 throw new NotImplementedException();
             }
 
-            public bool IsFixedSize
-            {
+            public bool IsFixedSize {
                 get { return false; }
             }
 
-            public bool IsReadOnly
-            {
+            public bool IsReadOnly {
                 get { return false; }
             }
 
-            public void Remove(object value)
-            {
-                if (!(value is ChartLoop))
-                {
+            public void Remove(object value) {
+                if (!(value is ChartLoop)) {
                     throw new ArgumentException("ChartLoop");
                 }
                 this.Remove((ChartLoop)value);
             }
 
-            public void Remove(ChartLoop item)
-            {
+            public void Remove(ChartLoop item) {
                 this.chartLoopList.Remove(item);
                 this.owner.InitializeRectangle();
                 this.owner.Invalidate();
             }
 
-            public void RemoveAt(int index)
-            {
+            public void RemoveAt(int index) {
                 this.chartLoopList.RemoveAt(index);
                 this.owner.InitializeRectangle();
                 this.owner.Invalidate();
             }
 
-            public ChartLoop this[int index]
-            {
-                get
-                {
+            public ChartLoop this[int index] {
+                get {
                     if (index >= this.Count)
                         return null;
                     return (ChartLoop)this.chartLoopList[index];
                 }
-                set
-                {
+                set {
                     this.chartLoopList[index] = (ChartLoop)value;
                     this.owner.InitializeRectangle();
                     this.owner.Invalidate();
                 }
             }
 
-            object IList.this[int index]
-            {
-                get
-                {
+            object IList.this[int index] {
+                get {
                     return (object)this.chartLoopList[index];
                 }
-                set
-                {
+                set {
                     this.chartLoopList[index] = (ChartLoop)value;
                     this.owner.InitializeRectangle();
                     this.owner.Invalidate();
@@ -1638,23 +1437,19 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("分析图角度线配置集合")]
         [Editor(typeof(CollectionEditorExt), typeof(UITypeEditor))]
-        public sealed class ChartLineCollection : IList, ICollection, IEnumerable
-        {
+        public sealed class ChartLineCollection : IList, ICollection, IEnumerable {
             private ArrayList chartLineList = new ArrayList();
             private RadarChartExt owner;
 
-            public ChartLineCollection(RadarChartExt owner)
-            {
+            public ChartLineCollection(RadarChartExt owner) {
                 this.owner = owner;
             }
 
             #region IEnumerable
 
-            public IEnumerator GetEnumerator()
-            {
+            public IEnumerator GetEnumerator() {
                 ChartLine[] listArray = new ChartLine[this.chartLineList.Count];
-                for (int index = 0; index < listArray.Length; ++index)
-                {
+                for (int index = 0; index < listArray.Length; ++index) {
                     listArray[index] = (ChartLine)this.chartLineList[index];
                 }
                 return listArray.GetEnumerator();
@@ -1664,34 +1459,26 @@ namespace WinformControlLibraryExtension
 
             #region ICollection
 
-            public void CopyTo(Array array, int index)
-            {
-                for (int i = 0; i < this.Count; i++)
-                {
+            public void CopyTo(Array array, int index) {
+                for (int i = 0; i < this.Count; i++) {
                     array.SetValue(this.chartLineList[i], i + index);
                 }
             }
 
-            public int Count
-            {
-                get
-                {
+            public int Count {
+                get {
                     return this.chartLineList.Count;
                 }
             }
 
-            public bool IsSynchronized
-            {
-                get
-                {
+            public bool IsSynchronized {
+                get {
                     return false;
                 }
             }
 
-            public object SyncRoot
-            {
-                get
-                {
+            public object SyncRoot {
+                get {
                     return (object)this;
                 }
             }
@@ -1700,117 +1487,95 @@ namespace WinformControlLibraryExtension
 
             #region IList
 
-            public int Add(object value)
-            {
-                if (!(value is ChartLine))
-                {
+            public int Add(object value) {
+                if (!(value is ChartLine)) {
                     throw new ArgumentException("ChartLine");
                 }
                 return this.Add((ChartLine)value);
             }
 
-            public int Add(ChartLine item)
-            {
+            public int Add(ChartLine item) {
                 this.chartLineList.Add(item);
                 this.owner.InitializeRectangle();
                 this.owner.Invalidate();
                 return this.Count - 1;
             }
 
-            public void Clear()
-            {
+            public void Clear() {
                 this.chartLineList.Clear();
                 this.owner.InitializeRectangle();
                 this.owner.Invalidate();
             }
 
-            public bool Contains(object value)
-            {
+            public bool Contains(object value) {
                 if (value == null)
                     throw new ArgumentNullException("value");
                 return this.IndexOf(value) != -1;
             }
 
-            bool IList.Contains(object item)
-            {
-                if (item is ChartLine)
-                {
+            bool IList.Contains(object item) {
+                if (item is ChartLine) {
                     return this.Contains((ChartLine)item);
                 }
                 return false;
             }
 
-            public int IndexOf(object item)
-            {
-                if (item is ChartLine)
-                {
+            public int IndexOf(object item) {
+                if (item is ChartLine) {
                     return this.chartLineList.IndexOf(item);
                 }
                 return -1;
             }
 
-            public void Insert(int index, object value)
-            {
+            public void Insert(int index, object value) {
                 throw new NotImplementedException();
             }
 
-            public bool IsFixedSize
-            {
+            public bool IsFixedSize {
                 get { return false; }
             }
 
-            public bool IsReadOnly
-            {
+            public bool IsReadOnly {
                 get { return false; }
             }
 
-            public void Remove(object value)
-            {
-                if (!(value is ChartLine))
-                {
+            public void Remove(object value) {
+                if (!(value is ChartLine)) {
                     throw new ArgumentException("ChartLine");
                 }
                 this.Remove((ChartLine)value);
             }
 
-            public void Remove(ChartLine item)
-            {
+            public void Remove(ChartLine item) {
                 this.chartLineList.Remove(item);
                 this.owner.InitializeRectangle();
                 this.owner.Invalidate();
             }
 
-            public void RemoveAt(int index)
-            {
+            public void RemoveAt(int index) {
                 this.chartLineList.RemoveAt(index);
                 this.owner.InitializeRectangle();
                 this.owner.Invalidate();
             }
 
-            public ChartLine this[int index]
-            {
-                get
-                {
+            public ChartLine this[int index] {
+                get {
                     if (index >= this.Count)
                         return null;
                     return (ChartLine)this.chartLineList[index];
                 }
-                set
-                {
+                set {
                     this.chartLineList[index] = (ChartLine)value;
                     this.owner.InitializeRectangle();
                     this.owner.Invalidate();
                 }
             }
 
-            object IList.this[int index]
-            {
-                get
-                {
+            object IList.this[int index] {
+                get {
                     return (object)this.chartLineList[index];
                 }
-                set
-                {
+                set {
                     this.chartLineList[index] = (ChartLine)value;
                     this.owner.InitializeRectangle();
                     this.owner.Invalidate();
@@ -1826,23 +1591,19 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("分析图选项集合")]
         [Editor(typeof(CollectionEditorExt), typeof(UITypeEditor))]
-        public sealed class ChartItemCollection : IList, ICollection, IEnumerable
-        {
+        public sealed class ChartItemCollection : IList, ICollection, IEnumerable {
             private ArrayList chartItemList = new ArrayList();
             private RadarChartExt owner;
 
-            public ChartItemCollection(RadarChartExt owner)
-            {
+            public ChartItemCollection(RadarChartExt owner) {
                 this.owner = owner;
             }
 
             #region IEnumerable
 
-            public IEnumerator GetEnumerator()
-            {
+            public IEnumerator GetEnumerator() {
                 ChartItem[] listArray = new ChartItem[this.chartItemList.Count];
-                for (int index = 0; index < listArray.Length; ++index)
-                {
+                for (int index = 0; index < listArray.Length; ++index) {
                     listArray[index] = (ChartItem)this.chartItemList[index];
                 }
                 return listArray.GetEnumerator();
@@ -1852,34 +1613,26 @@ namespace WinformControlLibraryExtension
 
             #region ICollection
 
-            public void CopyTo(Array array, int index)
-            {
-                for (int i = 0; i < this.Count; i++)
-                {
+            public void CopyTo(Array array, int index) {
+                for (int i = 0; i < this.Count; i++) {
                     array.SetValue(this.chartItemList[i], i + index);
                 }
             }
 
-            public int Count
-            {
-                get
-                {
+            public int Count {
+                get {
                     return this.chartItemList.Count;
                 }
             }
 
-            public bool IsSynchronized
-            {
-                get
-                {
+            public bool IsSynchronized {
+                get {
                     return false;
                 }
             }
 
-            public object SyncRoot
-            {
-                get
-                {
+            public object SyncRoot {
+                get {
                     return (object)this;
                 }
             }
@@ -1888,105 +1641,83 @@ namespace WinformControlLibraryExtension
 
             #region IList
 
-            public int Add(object value)
-            {
-                if (!(value is ChartItem))
-                {
+            public int Add(object value) {
+                if (!(value is ChartItem)) {
                     throw new ArgumentException("ChartItem");
                 }
                 return this.Add((ChartItem)value);
             }
 
-            public int Add(ChartItem value)
-            {
+            public int Add(ChartItem value) {
                 this.chartItemList.Add(value);
                 return this.Count - 1;
             }
 
-            public void Clear()
-            {
+            public void Clear() {
                 this.chartItemList.Clear();
             }
 
-            public bool Contains(object value)
-            {
+            public bool Contains(object value) {
                 if (value == null)
                     throw new ArgumentNullException("value");
                 return this.IndexOf(value) != -1;
             }
 
-            bool IList.Contains(object item)
-            {
-                if (item is ChartItem)
-                {
+            bool IList.Contains(object item) {
+                if (item is ChartItem) {
                     return this.Contains((ChartItem)item);
                 }
                 return false;
             }
 
-            public int IndexOf(object item)
-            {
-                if (item is ChartItem)
-                {
+            public int IndexOf(object item) {
+                if (item is ChartItem) {
                     return this.chartItemList.IndexOf(item);
                 }
                 return -1;
             }
 
-            public void Insert(int index, object value)
-            {
+            public void Insert(int index, object value) {
                 throw new NotImplementedException();
             }
 
-            public bool IsFixedSize
-            {
+            public bool IsFixedSize {
                 get { return false; }
             }
 
-            public bool IsReadOnly
-            {
+            public bool IsReadOnly {
                 get { return false; }
             }
 
-            public void Remove(object value)
-            {
-                if (!(value is ChartItem))
-                {
+            public void Remove(object value) {
+                if (!(value is ChartItem)) {
                     throw new ArgumentException("ChartItem");
                 }
                 this.chartItemList.Remove((ChartItem)value);
             }
 
-            public void Remove(ChartItem item)
-            {
+            public void Remove(ChartItem item) {
                 this.chartItemList.Remove(item);
             }
 
-            public void RemoveAt(int index)
-            {
+            public void RemoveAt(int index) {
                 this.chartItemList.RemoveAt(index);
             }
 
-            public ChartItem this[int index]
-            {
-                get
-                {
+            public ChartItem this[int index] {
+                get {
                     return (ChartItem)this.chartItemList[index];
                 }
-                set
-                {
+                set {
                     this.chartItemList[index] = (ChartItem)value;
                 }
             }
 
-            object IList.this[int index]
-            {
-                get
-                {
+            object IList.this[int index] {
+                get {
                     return (object)this.chartItemList[index];
                 }
-                set
-                {
+                set {
                     this.chartItemList[index] = (ChartItem)value;
                 }
             }
@@ -1999,8 +1730,7 @@ namespace WinformControlLibraryExtension
         /// 分析图信息
         /// </summary>
         [Description("分析图信息")]
-        public class ChartRectangle
-        {
+        public class ChartRectangle {
             /// <summary>
             /// 雷达分析图标题Rect
             /// </summary>
@@ -2019,8 +1749,7 @@ namespace WinformControlLibraryExtension
         /// 环形对角线
         /// </summary>
         [Description("环形对角线")]
-        public class ItemLine
-        {
+        public class ItemLine {
             /// <summary>
             /// 选项索引
             /// </summary>
@@ -2037,8 +1766,7 @@ namespace WinformControlLibraryExtension
         /// 分析图环形配置
         /// </summary>
         [Description("分析图环形配置")]
-        public class ChartLoop
-        {
+        public class ChartLoop {
             /// <summary>
             /// 环形中心坐标
             /// </summary>
@@ -2060,8 +1788,7 @@ namespace WinformControlLibraryExtension
         /// 分析图角度线配置
         /// </summary>
         [Description("分析图角度线配置")]
-        public class ChartLine
-        {
+        public class ChartLine {
             /// <summary>
             /// 环形中心坐标
             /// </summary>
@@ -2098,8 +1825,7 @@ namespace WinformControlLibraryExtension
         /// 分析图选项
         /// </summary>
         [Description("分析图选项")]
-        public class ChartItem
-        {
+        public class ChartItem {
             /// <summary>
             /// 分析图选项文本
             /// </summary>
@@ -2146,8 +1872,7 @@ namespace WinformControlLibraryExtension
         /// 分析图选项动画数据
         /// </summary>
         [Description("分析图选项数据")]
-        public class ChartItemAnimationData
-        {
+        public class ChartItemAnimationData {
             /// <summary>
             /// 角度线上数据
             /// </summary>
@@ -2163,8 +1888,7 @@ namespace WinformControlLibraryExtension
         /// 雷达分析图显示类型
         /// </summary>
         [Description("雷达分析图显示类型")]
-        public enum ChartTypes
-        {
+        public enum ChartTypes {
             /// <summary>
             /// 圆形
             /// </summary>
@@ -2179,8 +1903,7 @@ namespace WinformControlLibraryExtension
         /// 分析图布局
         /// </summary>
         [Description("分析图布局")]
-        public enum ChartAnchors
-        {
+        public enum ChartAnchors {
             /// <summary>
             /// 左边
             /// </summary>
@@ -2195,8 +1918,7 @@ namespace WinformControlLibraryExtension
         /// 描述布局
         /// </summary>
         [Description("描述布局")]
-        public enum TitleAnchors
-        {
+        public enum TitleAnchors {
             /// <summary>
             /// 顶部
             /// </summary>
@@ -2211,8 +1933,7 @@ namespace WinformControlLibraryExtension
         /// 分析图选项状态
         /// </summary>
         [Description("分析图选项状态")]
-        public enum ChartItemMoveStatuss
-        {
+        public enum ChartItemMoveStatuss {
             /// <summary>
             /// 正常
             /// </summary>

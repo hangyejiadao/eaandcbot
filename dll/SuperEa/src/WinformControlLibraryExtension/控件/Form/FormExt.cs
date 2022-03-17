@@ -51,16 +51,15 @@ using System.Drawing.Design;
 using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// 扁平化窗体基类
     /// </summary>
     [Description("扁平化窗体基类")]
-    public partial class FormExt : Form, IFormExt
-    {
+    public partial class FormExt : Form, IFormExt {
         #region 新增属性
 
         private ResizeTypes resizeType = ResizeTypes.CaptionDrag;
@@ -70,14 +69,11 @@ namespace WinformControlLibraryExtension
         [Description("放大缩小模式")]
         [DefaultValue(ResizeTypes.CaptionDrag)]
         [Browsable(true)]
-        public ResizeTypes ResizeType
-        {
-            get
-            {
+        public ResizeTypes ResizeType {
+            get {
                 return this.resizeType;
             }
-            set
-            {
+            set {
                 if (this.resizeType == value)
                     return;
 
@@ -92,14 +88,11 @@ namespace WinformControlLibraryExtension
         [Description("是否启用界面移动功能")]
         [DefaultValue(false)]
         [Browsable(true)]
-        public bool MoveEnabled
-        {
-            get
-            {
+        public bool MoveEnabled {
+            get {
                 return this.moveEnabled;
             }
-            set
-            {
+            set {
                 if (this.moveEnabled == value)
                     return;
 
@@ -114,14 +107,11 @@ namespace WinformControlLibraryExtension
         [Description("是否启用标题栏和工具")]
         [DefaultValue(true)]
         [Browsable(true)]
-        public bool CaptionEnabled
-        {
-            get
-            {
+        public bool CaptionEnabled {
+            get {
                 return this.captionEnabled;
             }
-            set
-            {
+            set {
                 if (this.captionEnabled == value)
                     return;
 
@@ -138,14 +128,11 @@ namespace WinformControlLibraryExtension
         [Description("标题栏是否包含背景图片")]
         [DefaultValue(true)]
         [Browsable(true)]
-        public bool BackgroundImageCaption
-        {
-            get
-            {
+        public bool BackgroundImageCaption {
+            get {
                 return this.backgroundImageCaption;
             }
-            set
-            {
+            set {
                 if (this.backgroundImageCaption == value)
                     return;
 
@@ -161,14 +148,11 @@ namespace WinformControlLibraryExtension
         [Description("是否启用边框宽度")]
         [DefaultValue(true)]
         [Browsable(true)]
-        public bool BorderEnabled
-        {
-            get
-            {
+        public bool BorderEnabled {
+            get {
                 return this.borderEnabled;
             }
-            set
-            {
+            set {
                 if (this.borderEnabled == value)
                     return;
 
@@ -185,14 +169,11 @@ namespace WinformControlLibraryExtension
         [Description("边框宽度")]
         [DefaultValue(1)]
         [Browsable(true)]
-        public int BorderWidth
-        {
-            get
-            {
+        public int BorderWidth {
+            get {
                 return this.BorderEnabled ? this.borderWidth : 0;
             }
-            set
-            {
+            set {
                 if (this.borderWidth == value || value < 0)
                     return;
 
@@ -207,11 +188,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "137 ,158, 136")]
         [Description("边框颜色")]
-        public Color BorderColor
-        {
+        public Color BorderColor {
             get { return this.borderColor; }
-            set
-            {
+            set {
                 if (this.borderColor == value)
                     return;
 
@@ -226,11 +205,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("手柄颜色")]
-        public Color SizeGripColor
-        {
+        public Color SizeGripColor {
             get { return this.sizeGripColor; }
-            set
-            {
+            set {
                 if (this.sizeGripColor == value)
                     return;
 
@@ -246,14 +223,11 @@ namespace WinformControlLibraryExtension
         [Description("标题文本方位")]
         [DefaultValue(TextOrientations.Center)]
         [Browsable(true)]
-        public TextOrientations TextOrientation
-        {
-            get
-            {
+        public TextOrientations TextOrientation {
+            get {
                 return this.textOrientation;
             }
-            set
-            {
+            set {
                 if (this.textOrientation == value)
                     return;
 
@@ -269,10 +243,8 @@ namespace WinformControlLibraryExtension
         [Description("标题栏")]
         [Browsable(true)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public CaptionBoxClass CaptionBox
-        {
-            get
-            {
+        public CaptionBoxClass CaptionBox {
+            get {
                 if (this.captionBox == null)
                     this.captionBox = new CaptionBoxClass(this);
                 return this.captionBox;
@@ -285,29 +257,22 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode
-        {
-            get
-            {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-                {
+        protected new bool DesignMode {
+            get {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
                     return true;   //界面设计模式
                 }
-                else
-                {
+                else {
                     return false;//运行时模式
                 }
             }
         }
 
-        public new SizeGripStyle SizeGripStyle
-        {
-            get
-            {
+        public new SizeGripStyle SizeGripStyle {
+            get {
                 return base.SizeGripStyle;
             }
-            set
-            {
+            set {
                 if (base.SizeGripStyle == value)
                     return;
 
@@ -323,106 +288,84 @@ namespace WinformControlLibraryExtension
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public new FormBorderStyle FormBorderStyle
-        {
+        public new FormBorderStyle FormBorderStyle {
             get { return base.FormBorderStyle; }
             set { base.FormBorderStyle = FormBorderStyle.None; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool MaximizeBox
-        {
-            get
-            {
+        public new bool MaximizeBox {
+            get {
                 return base.MaximizeBox;
             }
-            set
-            {
+            set {
                 base.MaximizeBox = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool MinimizeBox
-        {
-            get
-            {
+        public new bool MinimizeBox {
+            get {
                 return base.MinimizeBox;
             }
-            set
-            {
+            set {
                 base.MinimizeBox = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool HelpButton
-        {
-            get
-            {
+        public new bool HelpButton {
+            get {
                 return base.HelpButton;
             }
-            set
-            {
+            set {
                 base.HelpButton = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool ControlBox
-        {
-            get
-            {
+        public new bool ControlBox {
+            get {
                 return base.ControlBox;
             }
-            set
-            {
+            set {
                 base.ControlBox = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Size AutoScrollMargin
-        {
-            get
-            {
+        public new Size AutoScrollMargin {
+            get {
                 return base.AutoScrollMargin;
             }
-            set
-            {
+            set {
                 base.AutoScrollMargin = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Size AutoScrollMinSize
-        {
-            get
-            {
+        public new Size AutoScrollMinSize {
+            get {
                 return base.AutoScrollMinSize;
             }
-            set
-            {
+            set {
                 base.AutoScrollMinSize = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override bool AutoScroll
-        {
-            get
-            {
+        public override bool AutoScroll {
+            get {
                 return base.AutoScroll;
             }
-            set
-            {
+            set {
                 base.AutoScroll = value;
             }
         }
@@ -470,8 +413,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         ///光标的位置
         /// </summary>
-        protected internal abstract class NCHITTEST
-        {
+        protected internal abstract class NCHITTEST {
             /// <summary>
             /// 左边界
             /// </summary>
@@ -510,8 +452,7 @@ namespace WinformControlLibraryExtension
         /// 窗口状态
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        public struct MINMAXINFO
-        {
+        public struct MINMAXINFO {
             /// <summary>
             /// 窗口正常状态的坐标
             /// </summary>
@@ -536,15 +477,13 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        static FormExt()
-        {
+        static FormExt() {
             tte = new ToolTipExt();
             tte.BackColor = Color.FromArgb(240, 240, 240);
             tte.ForeColor = Color.FromArgb(109, 109, 109);
         }
 
-        public FormExt()
-        {
+        public FormExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -562,18 +501,15 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override CreateParams CreateParams
-        {
-            get
-            {
+        protected override CreateParams CreateParams {
+            get {
                 CreateParams cp = base.CreateParams;
                 cp.Style = cp.Style | WS_MINIMIZEBOX;
                 return cp;
             }
         }
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
@@ -584,89 +520,70 @@ namespace WinformControlLibraryExtension
             this.DrawSizeGrip(g);
         }
 
-        protected override void OnActivated(EventArgs e)
-        {
+        protected override void OnActivated(EventArgs e) {
             base.OnActivated(e);
 
             this._active = true;
             this.Invalidate();
         }
 
-        protected override void OnDeactivate(EventArgs e)
-        {
+        protected override void OnDeactivate(EventArgs e) {
             base.OnDeactivate(e);
 
             this._active = false;
             this.Invalidate();
         }
 
-        protected override void OnMouseDown(MouseEventArgs e)
-        {
+        protected override void OnMouseDown(MouseEventArgs e) {
             base.OnMouseDown(e);
 
             if (this.DesignMode)
                 return;
 
-            if (e.Button == MouseButtons.Left)
-            {
-                if (this.CaptionEnabled && this.CaptionBox.Rect.Contains(e.Location))
-                {
-                    if (this.CaptionBox.ControlBoxRect.Contains(e.Location))
-                    {
-                        if (this.CaptionBox.CloseBtn.Enabled)
-                        {
-                            if (this.CaptionBox.CloseBtn.Rect.Contains(e.Location))
-                            {
+            if (e.Button == MouseButtons.Left) {
+                if (this.CaptionEnabled && this.CaptionBox.Rect.Contains(e.Location)) {
+                    if (this.CaptionBox.ControlBoxRect.Contains(e.Location)) {
+                        if (this.CaptionBox.CloseBtn.Enabled) {
+                            if (this.CaptionBox.CloseBtn.Rect.Contains(e.Location)) {
                                 this.CaptionBox.CloseBtn.OperateStatus = ControlBoxOperateStatus.Down;
                             }
-                            else
-                            {
+                            else {
                                 this.CaptionBox.CloseBtn.OperateStatus = ControlBoxOperateStatus.Normal;
                             }
                         }
 
-                        if (this.CaptionBox.MaxBtn.Enabled)
-                        {
-                            if (this.CaptionBox.MaxBtn.Rect.Contains(e.Location))
-                            {
+                        if (this.CaptionBox.MaxBtn.Enabled) {
+                            if (this.CaptionBox.MaxBtn.Rect.Contains(e.Location)) {
                                 this.CaptionBox.MaxBtn.OperateStatus = ControlBoxOperateStatus.Down;
                             }
-                            else
-                            {
+                            else {
                                 this.CaptionBox.MaxBtn.OperateStatus = ControlBoxOperateStatus.Normal;
                             }
                         }
 
-                        if (this.CaptionBox.MinBtn.Enabled)
-                        {
-                            if (this.CaptionBox.MinBtn.Rect.Contains(e.Location))
-                            {
+                        if (this.CaptionBox.MinBtn.Enabled) {
+                            if (this.CaptionBox.MinBtn.Rect.Contains(e.Location)) {
                                 this.CaptionBox.MinBtn.OperateStatus = ControlBoxOperateStatus.Down;
                             }
-                            else
-                            {
+                            else {
                                 this.CaptionBox.MinBtn.OperateStatus = ControlBoxOperateStatus.Normal;
                             }
                         }
 
                         this.CaptionBox.OperateStatus = ControlBoxOperateStatus.Normal;
                     }
-                    else
-                    {
+                    else {
                         this.CaptionBox.OperateStatus = ControlBoxOperateStatus.Down;
                         this.isdown = true;
                         this.downpoint = Control.MousePosition;
                     }
                 }
-                else
-                {
+                else {
                     this.CaptionBox.OperateStatus = ControlBoxOperateStatus.Normal;
                 }
 
-                if (this.MoveEnabled)
-                {
-                    if (new Rectangle(this.ClientRectangle.X + this.BorderWidth, this.ClientRectangle.Y + this.BorderWidth + this.CaptionBox.Height, this.ClientRectangle.Width - this.BorderWidth * 2, this.ClientRectangle.Height - this.BorderWidth * 2 - this.CaptionBox.Height).Contains(e.Location))
-                    {
+                if (this.MoveEnabled) {
+                    if (new Rectangle(this.ClientRectangle.X + this.BorderWidth, this.ClientRectangle.Y + this.BorderWidth + this.CaptionBox.Height, this.ClientRectangle.Width - this.BorderWidth * 2, this.ClientRectangle.Height - this.BorderWidth * 2 - this.CaptionBox.Height).Contains(e.Location)) {
                         this.isdown = true;
                         this.downpoint = Control.MousePosition;
                     }
@@ -674,42 +591,33 @@ namespace WinformControlLibraryExtension
             }
         }
 
-        protected override void OnMouseUp(MouseEventArgs e)
-        {
+        protected override void OnMouseUp(MouseEventArgs e) {
             base.OnMouseUp(e);
 
             if (this.DesignMode)
                 return;
 
-            if (e.Button == MouseButtons.Left)
-            {
-                if (this.CaptionEnabled)
-                {
-                    if (this.CaptionBox.CloseBtn.Enabled && this.CaptionBox.CloseBtn.OperateStatus == ControlBoxOperateStatus.Down && this.CaptionBox.CloseBtn.Rect.Contains(e.Location))
-                    {
+            if (e.Button == MouseButtons.Left) {
+                if (this.CaptionEnabled) {
+                    if (this.CaptionBox.CloseBtn.Enabled && this.CaptionBox.CloseBtn.OperateStatus == ControlBoxOperateStatus.Down && this.CaptionBox.CloseBtn.Rect.Contains(e.Location)) {
                         this.HideTip();
                         this.Close();
                         this.CaptionBox.CloseBtn.OperateStatus = ControlBoxOperateStatus.Normal;
                         return;
                     }
 
-                    if (this.CaptionBox.MaxBtn.Enabled && this.CaptionBox.MaxBtn.OperateStatus == ControlBoxOperateStatus.Down && this.CaptionBox.MaxBtn.Rect.Contains(e.Location))
-                    {
-                        if (this.WindowState != FormWindowState.Maximized)
-                        {
+                    if (this.CaptionBox.MaxBtn.Enabled && this.CaptionBox.MaxBtn.OperateStatus == ControlBoxOperateStatus.Down && this.CaptionBox.MaxBtn.Rect.Contains(e.Location)) {
+                        if (this.WindowState != FormWindowState.Maximized) {
                             this.WindowState = FormWindowState.Maximized;
                         }
-                        else
-                        {
+                        else {
                             this.WindowState = FormWindowState.Normal;
                         }
                         this.CaptionBox.MaxBtn.OperateStatus = ControlBoxOperateStatus.Normal;
                     }
 
-                    if (this.CaptionBox.MinBtn.Enabled && this.CaptionBox.MinBtn.OperateStatus == ControlBoxOperateStatus.Down && this.CaptionBox.MinBtn.Rect.Contains(e.Location))
-                    {
-                        if (this.WindowState != FormWindowState.Minimized)
-                        {
+                    if (this.CaptionBox.MinBtn.Enabled && this.CaptionBox.MinBtn.OperateStatus == ControlBoxOperateStatus.Down && this.CaptionBox.MinBtn.Rect.Contains(e.Location)) {
+                        if (this.WindowState != FormWindowState.Minimized) {
                             this.WindowState = FormWindowState.Minimized;
                         }
                         this.CaptionBox.MinBtn.OperateStatus = ControlBoxOperateStatus.Normal;
@@ -717,15 +625,13 @@ namespace WinformControlLibraryExtension
                 }
 
                 this.CaptionBox.OperateStatus = ControlBoxOperateStatus.Normal;
-                if (this.MoveEnabled)
-                {
+                if (this.MoveEnabled) {
                     this.isdown = false;
                 }
             }
         }
 
-        protected override void OnMouseMove(MouseEventArgs e)
-        {
+        protected override void OnMouseMove(MouseEventArgs e) {
             base.OnMouseMove(e);
 
             if (this.DesignMode)
@@ -735,14 +641,10 @@ namespace WinformControlLibraryExtension
             string text = "";
             Point tip_point = Point.Empty;
 
-            if (this.CaptionEnabled)
-            {
-                if (this.CaptionBox.CloseBtn.Enabled)
-                {
-                    if (this.CaptionBox.CloseBtn.Rect.Contains(e.Location))
-                    {
-                        if (this.CaptionBox.CloseBtn.MouseStatus == ControlBoxMouseStatus.Normal)
-                        {
+            if (this.CaptionEnabled) {
+                if (this.CaptionBox.CloseBtn.Enabled) {
+                    if (this.CaptionBox.CloseBtn.Rect.Contains(e.Location)) {
+                        if (this.CaptionBox.CloseBtn.MouseStatus == ControlBoxMouseStatus.Normal) {
                             this.CaptionBox.CloseBtn.MouseStatus = ControlBoxMouseStatus.Enter;
                             reset = true;
                             text = this.CaptionBox.CloseBtn.TipText1;
@@ -750,10 +652,8 @@ namespace WinformControlLibraryExtension
 
                         }
                     }
-                    else
-                    {
-                        if (this.CaptionBox.CloseBtn.MouseStatus == ControlBoxMouseStatus.Enter)
-                        {
+                    else {
+                        if (this.CaptionBox.CloseBtn.MouseStatus == ControlBoxMouseStatus.Enter) {
                             this.CaptionBox.CloseBtn.MouseStatus = ControlBoxMouseStatus.Normal;
                             reset = true;
                             tte.Hide(this);
@@ -761,30 +661,23 @@ namespace WinformControlLibraryExtension
                     }
                 }
 
-                if (this.CaptionBox.MaxBtn.Enabled)
-                {
-                    if (this.CaptionBox.MaxBtn.Rect.Contains(e.Location))
-                    {
-                        if (this.CaptionBox.MaxBtn.MouseStatus == ControlBoxMouseStatus.Normal)
-                        {
+                if (this.CaptionBox.MaxBtn.Enabled) {
+                    if (this.CaptionBox.MaxBtn.Rect.Contains(e.Location)) {
+                        if (this.CaptionBox.MaxBtn.MouseStatus == ControlBoxMouseStatus.Normal) {
                             this.CaptionBox.MaxBtn.MouseStatus = ControlBoxMouseStatus.Enter;
                             reset = true;
-                            if (this.WindowState != FormWindowState.Maximized)
-                            {
+                            if (this.WindowState != FormWindowState.Maximized) {
                                 text = this.CaptionBox.MaxBtn.TipText1;
                             }
-                            else
-                            {
+                            else {
                                 text = this.CaptionBox.MaxBtn.TipText2;
                             }
                             tip_point = new Point(this.CaptionBox.MaxBtn.Rect.X, this.CaptionBox.MaxBtn.Rect.Bottom + 12);
 
                         }
                     }
-                    else
-                    {
-                        if (this.CaptionBox.MaxBtn.MouseStatus == ControlBoxMouseStatus.Enter)
-                        {
+                    else {
+                        if (this.CaptionBox.MaxBtn.MouseStatus == ControlBoxMouseStatus.Enter) {
                             this.CaptionBox.MaxBtn.MouseStatus = ControlBoxMouseStatus.Normal;
                             reset = true;
                             tte.Hide(this);
@@ -792,12 +685,9 @@ namespace WinformControlLibraryExtension
                     }
                 }
 
-                if (this.CaptionBox.MinBtn.Enabled)
-                {
-                    if (this.CaptionBox.MinBtn.Rect.Contains(e.Location))
-                    {
-                        if (this.CaptionBox.MinBtn.MouseStatus == ControlBoxMouseStatus.Normal)
-                        {
+                if (this.CaptionBox.MinBtn.Enabled) {
+                    if (this.CaptionBox.MinBtn.Rect.Contains(e.Location)) {
+                        if (this.CaptionBox.MinBtn.MouseStatus == ControlBoxMouseStatus.Normal) {
                             this.CaptionBox.MinBtn.MouseStatus = ControlBoxMouseStatus.Enter;
                             reset = true;
                             text = this.CaptionBox.MinBtn.TipText1;
@@ -805,10 +695,8 @@ namespace WinformControlLibraryExtension
 
                         }
                     }
-                    else
-                    {
-                        if (this.CaptionBox.MinBtn.MouseStatus == ControlBoxMouseStatus.Enter)
-                        {
+                    else {
+                        if (this.CaptionBox.MinBtn.MouseStatus == ControlBoxMouseStatus.Enter) {
                             this.CaptionBox.MinBtn.MouseStatus = ControlBoxMouseStatus.Normal;
                             reset = true;
                             tte.Hide(this);
@@ -816,23 +704,20 @@ namespace WinformControlLibraryExtension
                     }
                 }
 
-                if (reset)
-                {
+                if (reset) {
                     this.ShowTip(text, tip_point);
                     this.Invalidate();
                 }
             }
 
-            if (this.WindowState != FormWindowState.Maximized && (this.MoveEnabled || this.CaptionBox.OperateStatus == ControlBoxOperateStatus.Down) && this.isdown)
-            {
+            if (this.WindowState != FormWindowState.Maximized && (this.MoveEnabled || this.CaptionBox.OperateStatus == ControlBoxOperateStatus.Down) && this.isdown) {
                 Point point = new Point(Control.MousePosition.X - this.downpoint.X, Control.MousePosition.Y - this.downpoint.Y);
                 this.downpoint = Control.MousePosition;
                 this.Location = this.PointToScreen(point);
             }
         }
 
-        protected override void OnMouseLeave(EventArgs e)
-        {
+        protected override void OnMouseLeave(EventArgs e) {
             base.OnMouseLeave(e);
 
             if (this.DesignMode)
@@ -841,38 +726,31 @@ namespace WinformControlLibraryExtension
             this.CaptionBox.RecoverControlBoxStatus();
         }
 
-        protected override void OnMouseDoubleClick(MouseEventArgs e)
-        {
+        protected override void OnMouseDoubleClick(MouseEventArgs e) {
             base.OnMouseDoubleClick(e);
 
             if (this.DesignMode)
                 return;
 
-            if (e.Button == MouseButtons.Left && (this.ResizeType == ResizeTypes.Caption || this.ResizeType == ResizeTypes.CaptionDrag) && this.CaptionBox.Rect.Contains(e.Location) && !this.CaptionBox.ControlBoxRect.Contains(e.Location))
-            {
-                if (this.WindowState == FormWindowState.Maximized)
-                {
+            if (e.Button == MouseButtons.Left && (this.ResizeType == ResizeTypes.Caption || this.ResizeType == ResizeTypes.CaptionDrag) && this.CaptionBox.Rect.Contains(e.Location) && !this.CaptionBox.ControlBoxRect.Contains(e.Location)) {
+                if (this.WindowState == FormWindowState.Maximized) {
                     this.WindowState = FormWindowState.Normal;
                 }
-                else
-                {
+                else {
                     this.WindowState = FormWindowState.Maximized;
                 }
             }
         }
 
-        protected override void OnResize(EventArgs e)
-        {
+        protected override void OnResize(EventArgs e) {
             base.OnResize(e);
 
             this.CaptionBox.InitializeControlBox();
         }
 
-        protected override void WndProc(ref Message m)
-        {
+        protected override void WndProc(ref Message m) {
             base.WndProc(ref m);
-            switch (m.Msg)
-            {
+            switch (m.Msg) {
                 case WM_NCHITTEST:
                     this.SetNCHITTEST(ref m);
                     break;
@@ -891,10 +769,8 @@ namespace WinformControlLibraryExtension
         /// 隐藏提示信息
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public void HideTip()
-        {
-            if (tte.Active)
-            {
+        public void HideTip() {
+            if (tte.Active) {
                 tte.Hide(this);
             }
         }
@@ -903,10 +779,8 @@ namespace WinformControlLibraryExtension
         /// 显示提示信息
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public void ShowTip(string text, Point point)
-        {
-            if (!String.IsNullOrEmpty(text))
-            {
+        public void ShowTip(string text, Point point) {
+            if (!String.IsNullOrEmpty(text)) {
                 tte.Show(text, this, point);
             }
         }
@@ -919,45 +793,37 @@ namespace WinformControlLibraryExtension
         /// 绘制背景
         /// </summary>
         /// <param name="g"></param>
-        private void DrawBackground(Graphics g)
-        {
+        private void DrawBackground(Graphics g) {
             SolidBrush back_sb = new SolidBrush(this.BackColor);
             g.FillRectangle(back_sb, this.ClientRectangle);
             back_sb.Dispose();
 
-            if (this.BackgroundImage != null)
-            {
+            if (this.BackgroundImage != null) {
                 int border = this.CaptionEnabled ? this.BorderWidth : 0;
                 int caption = this.CaptionEnabled ? this.CaptionBox.Height : 0;
                 Rectangle rect = new Rectangle(this.ClientRectangle.X + border, this.ClientRectangle.Y + border, this.ClientRectangle.Width - border * 2, this.ClientRectangle.Height - border * 2);
-                if (this.BackgroundImageCaption == false)
-                {
+                if (this.BackgroundImageCaption == false) {
                     rect = new Rectangle(this.ClientRectangle.X + border, this.ClientRectangle.Y + border + caption, this.ClientRectangle.Width - border * 2, this.ClientRectangle.Height - border * 2 - caption);
                 }
 
-                if (this.BackgroundImageLayout == ImageLayout.Zoom)
-                {
+                if (this.BackgroundImageLayout == ImageLayout.Zoom) {
                     Rectangle image_rect = new Rectangle(0, 0, this.BackgroundImage.Width, this.BackgroundImage.Height);
                     int new_width = image_rect.Width;
                     int new_height = image_rect.Height;
 
-                    if (image_rect.Width < rect.Width && image_rect.Height < rect.Height)
-                    {
+                    if (image_rect.Width < rect.Width && image_rect.Height < rect.Height) {
                         new_width = rect.Width;
                         new_height = (int)(new_width * ((float)image_rect.Height) / (float)image_rect.Width);
                     }
-                    if (new_height > rect.Height)
-                    {
+                    if (new_height > rect.Height) {
                         new_height = rect.Height;
                         new_width = (int)(new_height * ((float)image_rect.Width) / (float)image_rect.Height);
                     }
-                    if (new_width > rect.Width)
-                    {
+                    if (new_width > rect.Width) {
                         new_width = rect.Width;
                         new_height = (int)(new_width * ((float)image_rect.Height) / (float)image_rect.Width);
                     }
-                    if (new_height > rect.Height)
-                    {
+                    if (new_height > rect.Height) {
                         new_height = rect.Height;
                         new_width = (int)(new_height * ((float)image_rect.Width) / (float)image_rect.Height);
                     }
@@ -965,26 +831,22 @@ namespace WinformControlLibraryExtension
                     Rectangle rect_tmp = new Rectangle(rect.X + (rect.Width - image_rect.Width) / 2, rect.Y + (rect.Height - image_rect.Height) / 2, image_rect.Width, image_rect.Height);
                     g.DrawImage(this.BackgroundImage, rect_tmp);
                 }
-                else if (this.BackgroundImageLayout == ImageLayout.Center)
-                {
+                else if (this.BackgroundImageLayout == ImageLayout.Center) {
                     Rectangle image_rect = new Rectangle(0, 0, this.BackgroundImage.Width, this.BackgroundImage.Height);
                     Rectangle rect_tmp = new Rectangle(rect.X + (rect.Width - image_rect.Width) / 2, rect.Y + (rect.Height - image_rect.Height) / 2, image_rect.Width, image_rect.Height);
                     g.DrawImage(this.BackgroundImage, rect_tmp);
                 }
-                else if (this.BackgroundImageLayout == ImageLayout.Tile)
-                {
+                else if (this.BackgroundImageLayout == ImageLayout.Tile) {
                     Rectangle image_rect = new Rectangle(0, 0, this.BackgroundImage.Width, this.BackgroundImage.Height);
                     TextureBrush back_tb = new TextureBrush(this.BackgroundImage, image_rect);
                     g.FillRectangle(back_tb, rect);
                     back_tb.Dispose();
                 }
-                else if (this.BackgroundImageLayout == ImageLayout.Stretch)
-                {
+                else if (this.BackgroundImageLayout == ImageLayout.Stretch) {
                     Rectangle image_rect = new Rectangle(0, 0, this.BackgroundImage.Width, this.BackgroundImage.Height);
                     g.DrawImage(this.BackgroundImage, rect, image_rect, GraphicsUnit.Pixel);
                 }
-                else if (this.BackgroundImageLayout == ImageLayout.None)
-                {
+                else if (this.BackgroundImageLayout == ImageLayout.None) {
                     g.DrawImage(this.BackgroundImage, rect.Location);
                 }
 
@@ -996,10 +858,8 @@ namespace WinformControlLibraryExtension
         /// 绘制边框
         /// </summary>
         /// <param name="g"></param>
-        private void DrawBorder(Graphics g)
-        {
-            if (this.CaptionEnabled)
-            {
+        private void DrawBorder(Graphics g) {
+            if (this.CaptionEnabled) {
                 Pen border_pen = new Pen(this.BorderColor);
                 Rectangle rect = new Rectangle(this.ClientRectangle.X, this.ClientRectangle.Y, this.ClientRectangle.Width - 1, this.ClientRectangle.Height - 1);
                 g.DrawRectangle(border_pen, rect);
@@ -1011,12 +871,9 @@ namespace WinformControlLibraryExtension
         /// 绘制标题栏
         /// </summary>
         /// <param name="g"></param>
-        private void DrawCaption(Graphics g)
-        {
-            if (this.CaptionEnabled)
-            {
-                if (this.CaptionBox.BackColor != Color.Empty)
-                {
+        private void DrawCaption(Graphics g) {
+            if (this.CaptionEnabled) {
+                if (this.CaptionBox.BackColor != Color.Empty) {
                     SolidBrush border_sb = new SolidBrush(this._active || this.DesignMode ? this.CaptionBox.BackColor : Color.FromArgb(100, this.CaptionBox.BackColor));
                     Rectangle rect = new Rectangle(this.ClientRectangle.X + this.BorderWidth, this.ClientRectangle.Y + this.BorderWidth, this.ClientRectangle.Width - this.BorderWidth * 2, this.CaptionBox.Height);
                     g.FillRectangle(border_sb, rect);
@@ -1025,43 +882,36 @@ namespace WinformControlLibraryExtension
 
                 DrawControlBox(g);
 
-                if (this.ShowIcon && this.Icon != null)
-                {
+                if (this.ShowIcon && this.Icon != null) {
                     InterpolationMode interpolationMode = g.InterpolationMode;
                     g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                     g.DrawIcon(this.Icon, this.CaptionBox.IconRect);
                     g.InterpolationMode = interpolationMode;
                 }
 
-                if (!String.IsNullOrEmpty(this.Text))
-                {
+                if (!String.IsNullOrEmpty(this.Text)) {
                     StringFormat text_sf = new StringFormat() { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
                     SolidBrush text_sb = new SolidBrush(this.ForeColor);
                     SizeF text_size = g.MeasureString(this.Text, this.Font, 1000, text_sf);
 
                     int w = (int)text_size.Width + 2;
-                    if (w > (int)(this.ClientRectangle.Width - (this.ShowIcon ? this.CaptionBox.IconRect.Right : 2) - this.CaptionBox.ControlBoxRect.Width - 2))
-                    {
+                    if (w > (int)(this.ClientRectangle.Width - (this.ShowIcon ? this.CaptionBox.IconRect.Right : 2) - this.CaptionBox.ControlBoxRect.Width - 2)) {
                         w = (int)(this.ClientRectangle.Width - (this.ShowIcon ? this.CaptionBox.IconRect.Right : 2) - this.CaptionBox.ControlBoxRect.Width - 2);
                     }
 
                     int x = 0;
                     int y = (int)(this.ClientRectangle.Y + this.BorderWidth + (this.CaptionBox.Height - text_size.Height) / 2);
                     Rectangle text_rect = Rectangle.Empty;
-                    if (this.TextOrientation == TextOrientations.Left)
-                    {
+                    if (this.TextOrientation == TextOrientations.Left) {
                         x = (int)(this.ShowIcon ? this.CaptionBox.IconRect.Right : this.ClientRectangle.X + 2);
                     }
-                    else if (this.TextOrientation == TextOrientations.Center)
-                    {
+                    else if (this.TextOrientation == TextOrientations.Center) {
                         x = (int)(this.ClientRectangle.Width - text_size.Width) / 2;
-                        if (x + text_size.Width > this.CaptionBox.ControlBoxRect.Left)
-                        {
+                        if (x + text_size.Width > this.CaptionBox.ControlBoxRect.Left) {
                             x = (int)(this.CaptionBox.ControlBoxRect.Left - text_size.Width);
                         }
                     }
-                    else if (this.TextOrientation == TextOrientations.Right)
-                    {
+                    else if (this.TextOrientation == TextOrientations.Right) {
                         x = (int)(this.CaptionBox.ControlBoxRect.Left - text_size.Width);
                     }
                     text_rect = new Rectangle(x, y, w, (int)text_size.Width);
@@ -1078,21 +928,17 @@ namespace WinformControlLibraryExtension
         /// 绘制标题栏按钮
         /// </summary>
         /// <param name="g"></param>
-        private void DrawControlBox(Graphics g)
-        {
+        private void DrawControlBox(Graphics g) {
 
-            if (this.CaptionBox.CloseBtn.Enabled)
-            {
+            if (this.CaptionBox.CloseBtn.Enabled) {
                 Color backcolor = this.CaptionBox.CloseBtn.NormalBackColor;
                 Color textcolor = this.CaptionBox.CloseBtn.NormalForeColor;
 
-                if (this._active == false && this.DesignMode == false)
-                {
+                if (this._active == false && this.DesignMode == false) {
                     backcolor = this.CaptionBox.CloseBtn.NormalBackColor == Color.Empty ? Color.Empty : Color.FromArgb(100, this.CaptionBox.CloseBtn.NormalBackColor);
                     textcolor = Color.FromArgb(100, this.CaptionBox.CloseBtn.NormalForeColor);
                 }
-                else if (this.CaptionBox.CloseBtn.MouseStatus == ControlBoxMouseStatus.Enter)
-                {
+                else if (this.CaptionBox.CloseBtn.MouseStatus == ControlBoxMouseStatus.Enter) {
                     backcolor = this.CaptionBox.CloseBtn.EnterBackColor;
                     textcolor = this.CaptionBox.CloseBtn.EnterForeColor;
                 }
@@ -1114,18 +960,15 @@ namespace WinformControlLibraryExtension
                 text_pen.Dispose();
             }
 
-            if (this.CaptionBox.MaxBtn.Enabled)
-            {
+            if (this.CaptionBox.MaxBtn.Enabled) {
                 Color backcolor = this.CaptionBox.MaxBtn.NormalBackColor;
                 Color textcolor = this.CaptionBox.MaxBtn.NormalForeColor;
 
-                if (this._active == false && this.DesignMode == false)
-                {
+                if (this._active == false && this.DesignMode == false) {
                     backcolor = this.CaptionBox.MaxBtn.NormalBackColor == Color.Empty ? Color.Empty : Color.FromArgb(100, this.CaptionBox.MaxBtn.NormalBackColor);
                     textcolor = Color.FromArgb(100, this.CaptionBox.MaxBtn.NormalForeColor);
                 }
-                else if (this.CaptionBox.MaxBtn.MouseStatus == ControlBoxMouseStatus.Enter)
-                {
+                else if (this.CaptionBox.MaxBtn.MouseStatus == ControlBoxMouseStatus.Enter) {
                     backcolor = this.CaptionBox.MaxBtn.EnterBackColor;
                     textcolor = this.CaptionBox.MaxBtn.EnterForeColor;
                 }
@@ -1137,8 +980,7 @@ namespace WinformControlLibraryExtension
                 int width = this.CaptionBox.MaxBtn.Rect.Width / 10 * 8;
                 int height = this.CaptionBox.MaxBtn.Rect.Width / 10 * 8;
 
-                if (this.WindowState != FormWindowState.Maximized)
-                {
+                if (this.WindowState != FormWindowState.Maximized) {
                     int x1 = this.CaptionBox.MaxBtn.Rect.X + (this.CaptionBox.MaxBtn.Rect.Width - width) / 2;
                     int y1 = this.CaptionBox.MaxBtn.Rect.Y + (this.CaptionBox.MaxBtn.Rect.Height - height) / 2;
                     int x2 = this.CaptionBox.MaxBtn.Rect.X + width + (this.CaptionBox.MaxBtn.Rect.Width - width) / 2;
@@ -1147,8 +989,7 @@ namespace WinformControlLibraryExtension
                     g.DrawLine(text_pen, new Point(x1 + 1, y1 + 1), new Point(x2 - 1, y1 + 1));
                     g.DrawLine(text_pen, new Point(x1 + 1, y1 + 2), new Point(x2 - 1, y1 + 2));
                 }
-                else
-                {
+                else {
                     int len = 2;
                     width -= len;
                     height -= len;
@@ -1165,18 +1006,15 @@ namespace WinformControlLibraryExtension
                 text_pen.Dispose();
             }
 
-            if (this.CaptionBox.MinBtn.Enabled)
-            {
+            if (this.CaptionBox.MinBtn.Enabled) {
                 Color backcolor = this.CaptionBox.MinBtn.NormalBackColor;
                 Color textcolor = this.CaptionBox.MinBtn.NormalForeColor;
 
-                if (this._active == false && this.DesignMode == false)
-                {
+                if (this._active == false && this.DesignMode == false) {
                     backcolor = this.CaptionBox.MinBtn.NormalBackColor == Color.Empty ? Color.Empty : Color.FromArgb(100, this.CaptionBox.MinBtn.NormalBackColor);
                     textcolor = Color.FromArgb(100, this.CaptionBox.MinBtn.NormalForeColor);
                 }
-                else if (this.CaptionBox.MinBtn.MouseStatus == ControlBoxMouseStatus.Enter)
-                {
+                else if (this.CaptionBox.MinBtn.MouseStatus == ControlBoxMouseStatus.Enter) {
                     backcolor = this.CaptionBox.MinBtn.EnterBackColor;
                     textcolor = this.CaptionBox.MinBtn.EnterForeColor;
                 }
@@ -1201,10 +1039,8 @@ namespace WinformControlLibraryExtension
         /// 绘制标手柄
         /// </summary>
         /// <param name="g"></param>
-        private void DrawSizeGrip(Graphics g)
-        {
-            if (this.SizeGripStyle == SizeGripStyle.Show && this.WindowState != FormWindowState.Maximized)
-            {
+        private void DrawSizeGrip(Graphics g) {
+            if (this.SizeGripStyle == SizeGripStyle.Show && this.WindowState != FormWindowState.Maximized) {
                 int rect_size = 12;
                 int size = 2;
                 int pd = 2;
@@ -1225,12 +1061,10 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 更新所有子控件坐标
         /// </summary>
-        private void UpdateChildrenControls()
-        {
+        private void UpdateChildrenControls() {
             int x = this.CaptionEnabled ? this.BorderWidth : this.BorderWidth;
             int y = this.CaptionEnabled ? this.BorderWidth + this.CaptionBox.Height : -(this.BorderWidth + this.CaptionBox.Height);
-            foreach (Control control in this.Controls)
-            {
+            foreach (Control control in this.Controls) {
                 control.Location = new Point(control.Location.X + x, control.Location.Y + y);
             }
         }
@@ -1239,51 +1073,38 @@ namespace WinformControlLibraryExtension
         /// 设置窗体鼠标NCHITTEST状态
         /// </summary>
         /// <param name="m"></param>
-        private void SetNCHITTEST(ref Message m)
-        {
+        private void SetNCHITTEST(ref Message m) {
             Point point = new Point(WindowNavigate.LOWORD(m.LParam), WindowNavigate.HIWORD(m.LParam));
             point = PointToClient(point);
 
-            if (this.WindowState != FormWindowState.Maximized)
-            {
-                if (this.ResizeType == ResizeTypes.Drag || this.ResizeType == ResizeTypes.CaptionDrag)
-                {
-                    if (point.X < 5 && point.Y < 5)
-                    {
+            if (this.WindowState != FormWindowState.Maximized) {
+                if (this.ResizeType == ResizeTypes.Drag || this.ResizeType == ResizeTypes.CaptionDrag) {
+                    if (point.X < 5 && point.Y < 5) {
                         m.Result = new IntPtr(NCHITTEST.HTTOPLEFT);
                     }
-                    else if (point.X > this.ClientSize.Width - 5 && point.Y < 5)
-                    {
+                    else if (point.X > this.ClientSize.Width - 5 && point.Y < 5) {
                         m.Result = new IntPtr(NCHITTEST.HTTOPRIGHT);
                     }
-                    else if (point.X < 5 && point.Y > this.ClientSize.Height - 5)
-                    {
+                    else if (point.X < 5 && point.Y > this.ClientSize.Height - 5) {
                         m.Result = new IntPtr(NCHITTEST.HTBOTTOMLEFT);
                     }
-                    else if (point.X > this.ClientSize.Width - 5 && point.Y > this.ClientSize.Height - 5)
-                    {
+                    else if (point.X > this.ClientSize.Width - 5 && point.Y > this.ClientSize.Height - 5) {
                         m.Result = new IntPtr(NCHITTEST.HTBOTTOMRIGHT);
                     }
-                    else if (point.Y < 5)
-                    {
+                    else if (point.Y < 5) {
                         m.Result = new IntPtr(NCHITTEST.HTTOP);
                     }
-                    else if (point.Y > this.ClientSize.Height - 5)
-                    {
+                    else if (point.Y > this.ClientSize.Height - 5) {
                         m.Result = new IntPtr(NCHITTEST.HTBOTTOM);
                     }
-                    else if (point.X < 5)
-                    {
+                    else if (point.X < 5) {
                         m.Result = new IntPtr(NCHITTEST.HTLEFT);
                     }
-                    else if (point.X > this.ClientSize.Width - 5)
-                    {
+                    else if (point.X > this.ClientSize.Width - 5) {
                         m.Result = new IntPtr(NCHITTEST.HTRIGHT);
                     }
-                    else if (point.X >= this.ClientSize.Width - this.BorderWidth - 12 && point.Y >= this.ClientSize.Height - this.BorderWidth - 12)
-                    {
-                        if (this.SizeGripStyle == SizeGripStyle.Show && this.WindowState != FormWindowState.Maximized)
-                        {
+                    else if (point.X >= this.ClientSize.Width - this.BorderWidth - 12 && point.Y >= this.ClientSize.Height - this.BorderWidth - 12) {
+                        if (this.SizeGripStyle == SizeGripStyle.Show && this.WindowState != FormWindowState.Maximized) {
                             m.Result = new IntPtr(NCHITTEST.HTBOTTOMRIGHT);
                             return;
                         }
@@ -1298,44 +1119,35 @@ namespace WinformControlLibraryExtension
         /// 设置窗体MINMAXINFO
         /// </summary>
         /// <param name="m"></param>
-        private void SetMinMaxInfo(ref Message m)
-        {
+        private void SetMinMaxInfo(ref Message m) {
             MINMAXINFO minmax = (MINMAXINFO)Marshal.PtrToStructure(m.LParam, typeof(MINMAXINFO));
 
-            if (MaximumSize != Size.Empty)
-            {
+            if (MaximumSize != Size.Empty) {
                 minmax.maxTrackSize = MaximumSize;
             }
-            else
-            {
-                if (this.CaptionEnabled)
-                {
-                    if (this.Parent == null)
-                    {
+            else {
+                if (this.CaptionEnabled) {
+                    if (this.Parent == null) {
                         Rectangle rect = Screen.GetWorkingArea(this);
                         minmax.maxTrackSize = new Size(rect.Width + this.BorderWidth * 2, rect.Height + this.BorderWidth * 2);
                         minmax.maxPosition = new Point(rect.X - this.BorderWidth, rect.Y - this.BorderWidth);
                         minmax.maxSize = new Size(rect.Width + this.BorderWidth * 2, rect.Height + this.BorderWidth * 2);
                     }
-                    else
-                    {
+                    else {
                         Rectangle rect = this.Parent.ClientRectangle;
                         minmax.maxTrackSize = new Size(rect.Width + this.BorderWidth * 2, rect.Height + this.BorderWidth * 2);
                         minmax.maxPosition = new Point(rect.X - this.BorderWidth, rect.Y - this.BorderWidth);
                         minmax.maxSize = new Size(rect.Width + this.BorderWidth * 2, rect.Height + this.BorderWidth * 2);
                     }
                 }
-                else
-                {
-                    if (this.Parent == null)
-                    {
+                else {
+                    if (this.Parent == null) {
                         Rectangle rect = Screen.GetWorkingArea(this);
                         minmax.maxTrackSize = new Size(rect.Width, rect.Height);
                         minmax.maxPosition = new Point(rect.X, rect.Y);
                         minmax.maxSize = new Size(rect.Width, rect.Height);
                     }
-                    else if (this.Parent != null)
-                    {
+                    else if (this.Parent != null) {
                         Rectangle rect = this.Parent.ClientRectangle;
                         minmax.maxTrackSize = new Size(rect.Width, rect.Height);
                         minmax.maxPosition = new Point(rect.X, rect.Y);
@@ -1344,23 +1156,18 @@ namespace WinformControlLibraryExtension
                 }
             }
 
-            if (MinimumSize != Size.Empty)
-            {
+            if (MinimumSize != Size.Empty) {
                 minmax.minTrackSize = MinimumSize;
             }
-            else
-            {
+            else {
                 int x = this.ClientRectangle.Right - 2 - this.CaptionBox.CloseBtn.Rect.Width;
-                if (this.CaptionBox.CloseBtn.Enabled)
-                {
+                if (this.CaptionBox.CloseBtn.Enabled) {
                     x -= this.CaptionBox.CloseBtn.Rect.Width;
                 }
-                if (this.CaptionBox.MaxBtn.Enabled)
-                {
+                if (this.CaptionBox.MaxBtn.Enabled) {
                     x -= this.CaptionBox.MaxBtn.Rect.Width;
                 }
-                if (this.CaptionBox.MinBtn.Enabled)
-                {
+                if (this.CaptionBox.MinBtn.Enabled) {
                     x -= this.CaptionBox.MinBtn.Rect.Width;
                 }
                 minmax.minTrackSize = new Size((this.ClientRectangle.Right - 2) - x + this.BorderWidth * 2, this.CaptionBox.Height + this.BorderWidth * 2);
@@ -1378,8 +1185,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("标题栏")]
         [TypeConverter(typeof(EmptyConverter))]
-        public class CaptionBoxClass
-        {
+        public class CaptionBoxClass {
             #region 字段
             private FormExt owner = null;
             #endregion
@@ -1394,14 +1200,11 @@ namespace WinformControlLibraryExtension
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public Rectangle Rect
-            {
-                get
-                {
+            public Rectangle Rect {
+                get {
                     return this.rect;
                 }
-                set
-                {
+                set {
                     if (this.rect == value)
                         return;
 
@@ -1417,11 +1220,9 @@ namespace WinformControlLibraryExtension
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public ControlBoxOperateStatus OperateStatus
-            {
+            public ControlBoxOperateStatus OperateStatus {
                 get { return this.operateStatus; }
-                set
-                {
+                set {
                     if (this.operateStatus == value)
                         return;
 
@@ -1436,8 +1237,7 @@ namespace WinformControlLibraryExtension
             [Description("关闭按钮")]
             [Browsable(true)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-            public ControlBoxButton CloseBtn
-            {
+            public ControlBoxButton CloseBtn {
                 get { return this.closeBtn; }
             }
 
@@ -1448,8 +1248,7 @@ namespace WinformControlLibraryExtension
             [Description("最大化按钮")]
             [Browsable(true)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-            public ControlBoxButton MaxBtn
-            {
+            public ControlBoxButton MaxBtn {
                 get { return this.maxBtn; }
             }
 
@@ -1460,8 +1259,7 @@ namespace WinformControlLibraryExtension
             [Description("最小化按钮")]
             [Browsable(true)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-            public ControlBoxButton MinBtn
-            {
+            public ControlBoxButton MinBtn {
                 get { return this.minBtn; }
             }
 
@@ -1473,14 +1271,11 @@ namespace WinformControlLibraryExtension
             [DefaultValue(24)]
             [Browsable(true)]
             [NotifyParentProperty(true)]
-            public int Height
-            {
-                get
-                {
+            public int Height {
+                get {
                     return this.height;
                 }
-                set
-                {
+                set {
                     if (this.height == value || value < this.owner.BorderWidth)
                         return;
 
@@ -1497,14 +1292,11 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Browsable(true)]
             [NotifyParentProperty(true)]
-            public Color BackColor
-            {
-                get
-                {
+            public Color BackColor {
+                get {
                     return this.backColor;
                 }
-                set
-                {
+                set {
                     if (this.backColor == value)
                         return;
 
@@ -1521,11 +1313,9 @@ namespace WinformControlLibraryExtension
             [DefaultValue(18)]
             [Browsable(true)]
             [NotifyParentProperty(true)]
-            public int ButtonSize
-            {
+            public int ButtonSize {
                 get { return this.buttonSize; }
-                set
-                {
+                set {
                     if (this.buttonSize == value)
                         return;
 
@@ -1542,11 +1332,9 @@ namespace WinformControlLibraryExtension
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public Rectangle IconRect
-            {
+            public Rectangle IconRect {
                 get { return this.iconRect; }
-                set
-                {
+                set {
                     if (this.iconRect == value)
                         return;
 
@@ -1562,11 +1350,9 @@ namespace WinformControlLibraryExtension
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public Rectangle ControlBoxRect
-            {
+            public Rectangle ControlBoxRect {
                 get { return this.controlBoxRect; }
-                set
-                {
+                set {
                     if (this.controlBoxRect == value)
                         return;
 
@@ -1576,8 +1362,7 @@ namespace WinformControlLibraryExtension
 
             #endregion
 
-            public CaptionBoxClass(FormExt owner)
-            {
+            public CaptionBoxClass(FormExt owner) {
                 this.owner = owner;
                 this.closeBtn = new ControlBoxButton(this) { TipText1 = "关闭", TipText2 = "关闭" };
                 this.maxBtn = new ControlBoxButton(this) { TipText1 = "最大化", TipText2 = "向下还原" };
@@ -1589,8 +1374,7 @@ namespace WinformControlLibraryExtension
             /// <summary>
             /// 初始化按钮信息
             /// </summary>
-            public void InitializeControlBox()
-            {
+            public void InitializeControlBox() {
                 if (this.owner.CaptionEnabled == false)
                     return;
 
@@ -1604,33 +1388,28 @@ namespace WinformControlLibraryExtension
 
                 int size = this.ButtonSize;
                 int with_sum = 0;
-                if (size > (this.Height - this.owner.BorderWidth))
-                {
+                if (size > (this.Height - this.owner.BorderWidth)) {
                     size = (this.Height - this.owner.BorderWidth);
                 }
 
-                if (this.CloseBtn.Enabled)
-                {
+                if (this.CloseBtn.Enabled) {
                     this.CloseBtn.Rect = new Rectangle(r - size, t, size, size);
                     r = this.CloseBtn.Rect.Left;
                     with_sum += size;
                 }
-                if (this.MaxBtn.Enabled)
-                {
+                if (this.MaxBtn.Enabled) {
                     this.MaxBtn.Rect = new Rectangle(r - size, t, size, size);
                     r = this.MaxBtn.Rect.Left;
                     with_sum += size;
                 }
-                if (this.MinBtn.Enabled)
-                {
+                if (this.MinBtn.Enabled) {
                     this.MinBtn.Rect = new Rectangle(r - size, t, size, size);
                     r = this.MinBtn.Rect.Left;
                     with_sum += size;
                 }
                 this.ControlBoxRect = new Rectangle(r, t, with_sum, size);
 
-                if (this.owner.ShowIcon)
-                {
+                if (this.owner.ShowIcon) {
                     this.IconRect = new Rectangle(2, rect.Y + this.owner.BorderWidth + (this.Height - size) / 2, size, size);
                 }
 
@@ -1640,27 +1419,22 @@ namespace WinformControlLibraryExtension
             /// <summary>
             /// 还原按钮默认鼠标状态
             /// </summary>
-            public void RecoverControlBoxStatus()
-            {
+            public void RecoverControlBoxStatus() {
                 bool reset = false;
-                if (this.CloseBtn.Enabled && this.CloseBtn.MouseStatus != ControlBoxMouseStatus.Normal)
-                {
+                if (this.CloseBtn.Enabled && this.CloseBtn.MouseStatus != ControlBoxMouseStatus.Normal) {
                     this.CloseBtn.MouseStatus = ControlBoxMouseStatus.Normal;
                     reset = true;
                 }
-                if (this.MaxBtn.Enabled && this.MaxBtn.MouseStatus != ControlBoxMouseStatus.Normal)
-                {
+                if (this.MaxBtn.Enabled && this.MaxBtn.MouseStatus != ControlBoxMouseStatus.Normal) {
                     this.MaxBtn.MouseStatus = ControlBoxMouseStatus.Normal;
                     reset = true;
                 }
-                if (this.MinBtn.Enabled && this.MinBtn.MouseStatus != ControlBoxMouseStatus.Normal)
-                {
+                if (this.MinBtn.Enabled && this.MinBtn.MouseStatus != ControlBoxMouseStatus.Normal) {
                     this.MinBtn.MouseStatus = ControlBoxMouseStatus.Normal;
                     reset = true;
                 }
                 this.OperateStatus = ControlBoxOperateStatus.Normal;
-                if (reset)
-                {
+                if (reset) {
                     this.owner.Invalidate();
                     this.owner.HideTip();
                 }
@@ -1675,8 +1449,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("按钮")]
         [TypeConverter(typeof(EmptyConverter))]
-        public class ControlBoxButton
-        {
+        public class ControlBoxButton {
             #region 字段
 
             private CaptionBoxClass owner = null;
@@ -1693,11 +1466,9 @@ namespace WinformControlLibraryExtension
             [DefaultValue(true)]
             [Browsable(true)]
             [NotifyParentProperty(true)]
-            public bool Enabled
-            {
+            public bool Enabled {
                 get { return this.enabled; }
-                set
-                {
+                set {
                     if (this.enabled == value)
                         return;
 
@@ -1714,11 +1485,9 @@ namespace WinformControlLibraryExtension
             [DefaultValue("")]
             [Browsable(true)]
             [NotifyParentProperty(true)]
-            public string TipText1
-            {
+            public string TipText1 {
                 get { return this.tipText1; }
-                set
-                {
+                set {
                     if (this.tipText1 == value)
                         return;
 
@@ -1734,11 +1503,9 @@ namespace WinformControlLibraryExtension
             [DefaultValue("")]
             [Browsable(true)]
             [NotifyParentProperty(true)]
-            public string TipText2
-            {
+            public string TipText2 {
                 get { return this.tipText2; }
-                set
-                {
+                set {
                     if (this.tipText2 == value)
                         return;
 
@@ -1754,11 +1521,9 @@ namespace WinformControlLibraryExtension
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public ControlBoxMouseStatus MouseStatus
-            {
+            public ControlBoxMouseStatus MouseStatus {
                 get { return this.mouseStatus; }
-                set
-                {
+                set {
                     if (this.mouseStatus == value)
                         return;
 
@@ -1774,11 +1539,9 @@ namespace WinformControlLibraryExtension
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public ControlBoxOperateStatus OperateStatus
-            {
+            public ControlBoxOperateStatus OperateStatus {
                 get { return this.operateStatus; }
-                set
-                {
+                set {
                     if (this.operateStatus == value)
                         return;
 
@@ -1794,14 +1557,11 @@ namespace WinformControlLibraryExtension
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public Rectangle Rect
-            {
-                get
-                {
+            public Rectangle Rect {
+                get {
                     return this.rect;
                 }
-                set
-                {
+                set {
                     if (this.rect == value)
                         return;
 
@@ -1818,14 +1578,11 @@ namespace WinformControlLibraryExtension
             [Browsable(true)]
             [NotifyParentProperty(true)]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color NormalBackColor
-            {
-                get
-                {
+            public Color NormalBackColor {
+                get {
                     return this.normalBackColor;
                 }
-                set
-                {
+                set {
                     if (this.normalBackColor == value)
                         return;
 
@@ -1842,14 +1599,11 @@ namespace WinformControlLibraryExtension
             [Browsable(true)]
             [NotifyParentProperty(true)]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color NormalForeColor
-            {
-                get
-                {
+            public Color NormalForeColor {
+                get {
                     return this.normalForeColor;
                 }
-                set
-                {
+                set {
                     if (this.normalForeColor == value)
                         return;
 
@@ -1866,14 +1620,11 @@ namespace WinformControlLibraryExtension
             [Browsable(true)]
             [NotifyParentProperty(true)]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color EnterBackColor
-            {
-                get
-                {
+            public Color EnterBackColor {
+                get {
                     return this.enterBackColor;
                 }
-                set
-                {
+                set {
                     if (this.enterBackColor == value)
                         return;
 
@@ -1890,14 +1641,11 @@ namespace WinformControlLibraryExtension
             [Browsable(true)]
             [NotifyParentProperty(true)]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color EnterForeColor
-            {
-                get
-                {
+            public Color EnterForeColor {
+                get {
                     return this.enterForeColor;
                 }
-                set
-                {
+                set {
                     if (this.enterForeColor == value)
                         return;
 
@@ -1907,8 +1655,7 @@ namespace WinformControlLibraryExtension
 
             #endregion
 
-            public ControlBoxButton(CaptionBoxClass owner)
-            {
+            public ControlBoxButton(CaptionBoxClass owner) {
                 this.owner = owner;
             }
 
@@ -1922,8 +1669,7 @@ namespace WinformControlLibraryExtension
         /// 标题栏按钮鼠标状态
         /// </summary>
         [Description("标题栏按钮鼠标状态")]
-        public enum ControlBoxMouseStatus
-        {
+        public enum ControlBoxMouseStatus {
             /// <summary>
             /// 默认
             /// </summary>
@@ -1938,8 +1684,7 @@ namespace WinformControlLibraryExtension
         /// 标题栏按钮操作状态
         /// </summary>
         [Description("标题栏按钮操作状态")]
-        public enum ControlBoxOperateStatus
-        {
+        public enum ControlBoxOperateStatus {
             /// <summary>
             /// 默认
             /// </summary>
@@ -1954,8 +1699,7 @@ namespace WinformControlLibraryExtension
         /// 标题文本方位
         /// </summary>
         [Description("标题文本方位")]
-        public enum TextOrientations
-        {
+        public enum TextOrientations {
             /// <summary>
             /// 左边
             /// </summary>
@@ -1974,8 +1718,7 @@ namespace WinformControlLibraryExtension
         /// 放大缩小模式
         /// </summary>
         [Description("放大缩小模式")]
-        public enum ResizeTypes
-        {
+        public enum ResizeTypes {
             /// <summary>
             /// 无缩放
             /// </summary>
@@ -2001,8 +1744,7 @@ namespace WinformControlLibraryExtension
     /// 扁平化窗体基类接口
     /// </summary>
     [Description("扁平化窗体基类接口")]
-    public interface IFormExt
-    {
+    public interface IFormExt {
 
     }
 

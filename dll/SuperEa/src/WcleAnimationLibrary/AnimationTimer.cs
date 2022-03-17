@@ -46,8 +46,7 @@
 using System;
 using System.ComponentModel;
 
-namespace WcleAnimationLibrary
-{
+namespace WcleAnimationLibrary {
     /// <summary>
     /// 动画定时器类
     /// </summary>
@@ -55,8 +54,7 @@ namespace WcleAnimationLibrary
     [DefaultProperty("Options")]
     [DefaultEvent("Animationing")]
     [TypeConverter(typeof(EmptyExpandableObjectConverter))]
-    public class AnimationTimer : IDisposable
-    {
+    public class AnimationTimer : IDisposable {
         #region 新增事件
 
         public delegate void AnimationEventHandler(object sender, AnimationEventArgs e);
@@ -66,8 +64,7 @@ namespace WcleAnimationLibrary
         /// 动画开始前事件
         /// </summary>
         [Description("动画开始前事件")]
-        public event AnimationEventHandler AnimationStart
-        {
+        public event AnimationEventHandler AnimationStart {
             add { this.animationStart += value; }
             remove { this.animationStart -= value; }
         }
@@ -77,8 +74,7 @@ namespace WcleAnimationLibrary
         /// 动画时间间隔发生事件
         /// </summary>
         [Description("动画时间间隔发生事件")]
-        public event AnimationEventHandler Animationing
-        {
+        public event AnimationEventHandler Animationing {
             add { this.animationing += value; }
             remove { this.animationing -= value; }
         }
@@ -88,8 +84,7 @@ namespace WcleAnimationLibrary
         /// 动画结束时事件
         /// </summary>
         [Description("动画结束时事件")]
-        public event AnimationEventHandler AnimationEnding
-        {
+        public event AnimationEventHandler AnimationEnding {
             add { this.animationEnding += value; }
             remove { this.animationEnding -= value; }
         }
@@ -99,8 +94,7 @@ namespace WcleAnimationLibrary
         /// 动画重复间隔时事件
         /// </summary>
         [Description("动画重复间隔时事件")]
-        public event AnimationEventHandler AnimationRepetition
-        {
+        public event AnimationEventHandler AnimationRepetition {
             add { this.animationRepetition += value; }
             remove { this.animationRepetition -= value; }
         }
@@ -115,8 +109,7 @@ namespace WcleAnimationLibrary
         /// </summary>
         [Description("动画类型")]
         [DefaultValue(AnimationTypes.EaseIn)]
-        public AnimationTypes AnimationType
-        {
+        public AnimationTypes AnimationType {
             get { return this.animationType; }
             set { this.animationType = value; }
         }
@@ -127,8 +120,7 @@ namespace WcleAnimationLibrary
         /// </summary>
         [Description("动画所属控件")]
         [DefaultValue(null)]
-        public System.Windows.Forms.Control Control
-        {
+        public System.Windows.Forms.Control Control {
             get { return this._control; }
             set { this._control = value; }
         }
@@ -138,8 +130,7 @@ namespace WcleAnimationLibrary
         /// 动画设置参数
         /// </summary>
         [Description("动画设置参数")]
-        public AnimationOptions Options
-        {
+        public AnimationOptions Options {
             get { return this.options; }
             set { this.options = value; }
         }
@@ -150,11 +141,9 @@ namespace WcleAnimationLibrary
         /// </summary>
         [Description("动画定时器时间间隔")]
         [DefaultValue(20)]
-        public int Interval
-        {
+        public int Interval {
             get { return this.interval; }
-            set
-            {
+            set {
                 if (this.interval == value)
                     return;
                 this.interval = value;
@@ -170,8 +159,7 @@ namespace WcleAnimationLibrary
         [Description("动画已经使用了多少时间(默认值0.0毫秒)")]
         [Browsable(false)]
         [DefaultValue(0.0)]
-        public double AnimationUsedTime
-        {
+        public double AnimationUsedTime {
             get { return this.animationUsedTime; }
         }
 
@@ -205,8 +193,7 @@ namespace WcleAnimationLibrary
         /// 用于组件的初始化
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public AnimationTimer()
-        {
+        public AnimationTimer() {
 
         }
 
@@ -215,8 +202,7 @@ namespace WcleAnimationLibrary
         /// </summary>
         /// <param name="_control">要变化动画的控件</param>
         /// <param name="_options">动画配置</param>
-        public AnimationTimer(System.Windows.Forms.Control _control, AnimationOptions _options)
-        {
+        public AnimationTimer(System.Windows.Forms.Control _control, AnimationOptions _options) {
             this._control = _control;
             this.options = _options;
         }
@@ -230,17 +216,14 @@ namespace WcleAnimationLibrary
         /// </summary>
         /// <param name="_intervalTypes">添加还是减少动画时间间隔(决定动画方向)</param>
         /// <param name="_usedTime">动画已经使用了多少时间(默认值0.0毫秒)</param>
-        public void Start(AnimationIntervalTypes _intervalTypes, double _usedTime)
-        {
+        public void Start(AnimationIntervalTypes _intervalTypes, double _usedTime) {
             this.intervalTypes = _intervalTypes;
             this.Stop();
             this.runTime = _usedTime;
-            if (this.animationStart != null)
-            {
+            if (this.animationStart != null) {
                 this.animationStart.Invoke(this._control, new AnimationEventArgs() { Data = this.options.Data, AllTransformValue = this.options.AllTransformValue, AnimationUsedTime = this.runTime, ProgressValue = GetProgress(this.AnimationType, this.options, this.runTime) });
             }
-            if (this.timer == null || this.options.EveryNewTimer)
-            {
+            if (this.timer == null || this.options.EveryNewTimer) {
                 this.timer = new System.Windows.Forms.Timer();
                 this.timer.Tick += new EventHandler(this.timer_Tick);
                 this.timer.Interval = this.interval;
@@ -251,13 +234,10 @@ namespace WcleAnimationLibrary
         /// <summary>
         /// 动画停止
         /// </summary>
-        public void Stop()
-        {
-            if (this.timer != null)
-            {
+        public void Stop() {
+            if (this.timer != null) {
                 this.timer.Enabled = false;
-                if (this.options.EveryNewTimer)
-                {
+                if (this.options.EveryNewTimer) {
                     this.timer.Dispose();
                 }
             }
@@ -266,10 +246,8 @@ namespace WcleAnimationLibrary
         /// <summary>
         /// 暂停
         /// </summary>
-        public void Suspend()
-        {
-            if (this.timer != null)
-            {
+        public void Suspend() {
+            if (this.timer != null) {
                 this.timer.Enabled = false;
             }
         }
@@ -277,10 +255,8 @@ namespace WcleAnimationLibrary
         /// <summary>
         /// 继续
         /// </summary>
-        public void Continue()
-        {
-            if (this.timer != null)
-            {
+        public void Continue() {
+            if (this.timer != null) {
                 this.timer.Enabled = true;
             }
         }
@@ -292,8 +268,7 @@ namespace WcleAnimationLibrary
         /// <param name="_options">动画参数</param>
         /// <param name="_usedTime">动画已经使用了多少时间</param>
         /// <returns></returns>
-        public static double GetProgress(AnimationTypes _animationType, AnimationOptions _options, double _usedTime)
-        {
+        public static double GetProgress(AnimationTypes _animationType, AnimationOptions _options, double _usedTime) {
             if (_usedTime <= 0)
                 return 0.0;
             if (_usedTime >= _options.AllTransformTime)
@@ -301,8 +276,7 @@ namespace WcleAnimationLibrary
 
             double result = 0.0;
 
-            switch (_animationType)
-            {
+            switch (_animationType) {
                 case AnimationTypes.UniformMotion:
                     result = AnimationCore.UniformMotionCore(_usedTime, _options.AllTransformTime);
                     break;
@@ -362,42 +336,34 @@ namespace WcleAnimationLibrary
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void timer_Tick(object sender, EventArgs e)
-        {
+        private void timer_Tick(object sender, EventArgs e) {
             if (this.intervalTypes == AnimationIntervalTypes.Add)
                 this.runTime += this.timer.Interval;
             else
                 this.runTime -= this.timer.Interval;
 
-            if ((this.runTime >= 0 && this.runTime < this.options.AllTransformTime) || this.options.AnimationTimerType == AnimationTimerTypes.AlwaysAnimation)
-            {
-                if (this.animationing != null)
-                {
+            if ((this.runTime >= 0 && this.runTime < this.options.AllTransformTime) || this.options.AnimationTimerType == AnimationTimerTypes.AlwaysAnimation) {
+                if (this.animationing != null) {
                     this.animationUsedTime = this.runTime;
                     this.animationing.Invoke(this._control, new AnimationEventArgs() { Data = this.options.Data, AllTransformValue = this.options.AllTransformValue, AnimationUsedTime = this.runTime, ProgressValue = GetProgress(this.AnimationType, this.options, this.runTime) });
                 }
             }
-            else
-            {
+            else {
                 if (this.animationing != null)//保证最后一次百分百变化
                 {
                     this.animationUsedTime = this.runTime < 0 ? 0.0 : this.options.AllTransformTime;
                     this.animationing.Invoke(this._control, new AnimationEventArgs() { Data = this.options.Data, AllTransformValue = this.options.AllTransformValue, AnimationUsedTime = this.runTime, ProgressValue = GetProgress(this.AnimationType, this.options, this.runTime) });
                 }
 
-                if (this.options.AnimationTimerType == AnimationTimerTypes.AlwaysRepeatAnimation)
-                {
+                if (this.options.AnimationTimerType == AnimationTimerTypes.AlwaysRepeatAnimation) {
                     this.runTime = 0.0;
-                    if (this.animationRepetition != null)
-                    {
+                    if (this.animationRepetition != null) {
                         this.animationRepetition.Invoke(this._control, new AnimationEventArgs() { Data = this.options.Data, AllTransformValue = this.options.AllTransformValue, AnimationUsedTime = this.runTime, ProgressValue = GetProgress(this.AnimationType, this.options, this.runTime) });
                     }
                 }
-                else
-                {
+                else {
                     this.Stop();
-                    if (this.animationEnding != null)
-                    {
+                    if (this.animationEnding != null) {
                         this.animationUsedTime = this.runTime < 0 ? 0.0 : this.options.AllTransformTime;
                         this.animationEnding.Invoke(this._control, new AnimationEventArgs() { Data = this.options.Data, AllTransformValue = this.options.AllTransformValue, AnimationUsedTime = this.animationUsedTime, ProgressValue = this.runTime < 0 ? 0.0 : 1.0 });
                     }
@@ -409,25 +375,20 @@ namespace WcleAnimationLibrary
 
         #region 析构器
 
-        ~AnimationTimer()
-        {
+        ~AnimationTimer() {
             this.Dispose(false);
         }
 
-        public void Dispose()
-        {
+        public void Dispose() {
             this.Dispose(true);
             GC.SuppressFinalize((object)this);
         }
 
-        protected virtual void Dispose(bool disposing)
-        {
+        protected virtual void Dispose(bool disposing) {
             if (this.disposed)
                 return;
-            if (disposing)
-            {
-                if (this.timer != null)
-                {
+            if (disposing) {
+                if (this.timer != null) {
                     this.timer.Dispose();
                     this.timer = (System.Windows.Forms.Timer)null;
                 }
@@ -446,16 +407,14 @@ namespace WcleAnimationLibrary
     /// </summary>
     [Description("动画参数设置")]
     [TypeConverter(typeof(EmptyExpandableObjectConverter))]
-    public class AnimationOptions
-    {
+    public class AnimationOptions {
         private bool everyNewTimer = true;
         /// <summary>
         /// 是否每一次调用Start方法是都重新创建一个Timer定时器实例(默认值为true)
         /// </summary>
         [Description("是否每一次调用Start方法是都重新创建一个Timer定时器实例(默认值为true)")]
         [DefaultValue(true)]
-        public bool EveryNewTimer
-        {
+        public bool EveryNewTimer {
             get { return this.everyNewTimer; }
             set { this.everyNewTimer = value; }
         }
@@ -466,8 +425,7 @@ namespace WcleAnimationLibrary
         /// </summary>
         [Description("动画定时器类型")]
         [DefaultValue(AnimationTimerTypes.Normal)]
-        public AnimationTimerTypes AnimationTimerType
-        {
+        public AnimationTimerTypes AnimationTimerType {
             get { return this.animationTimerType; }
             set { this.animationTimerType = value; }
         }
@@ -478,8 +436,7 @@ namespace WcleAnimationLibrary
         /// </summary>
         [Description("动画要变换的总时间(默认值300.0)")]
         [DefaultValue(300.0)]
-        public double AllTransformTime
-        {
+        public double AllTransformTime {
             get { return this.allTransformTime; }
             set { this.allTransformTime = value; }
         }
@@ -490,8 +447,7 @@ namespace WcleAnimationLibrary
         /// </summary>
         [Description("动画要变换的总变化值(默认值10.0)")]
         [DefaultValue(10.0)]
-        public double AllTransformValue
-        {
+        public double AllTransformValue {
             get { return this.allTransformValue; }
             set { this.allTransformValue = value; }
         }
@@ -502,8 +458,7 @@ namespace WcleAnimationLibrary
         /// </summary>
         [Description("自定义参数")]
         [Browsable(false)]
-        public object Data
-        {
+        public object Data {
             get { return this.data; }
             set { this.data = value; }
         }
@@ -515,8 +470,7 @@ namespace WcleAnimationLibrary
         /// </summary>
         [Description("动画曲线幂(默认值3)")]
         [DefaultValue(3.0)]
-        public double Power
-        {
+        public double Power {
             get { return this.power; }
             set { this.power = value; }
         }
@@ -528,8 +482,7 @@ namespace WcleAnimationLibrary
         /// </summary>
         [Description("收缩与相关联的幅度动画。此值必须大于或等于 0。 默认值为 1.0")]
         [DefaultValue(1.0)]
-        public double Amplitude
-        {
+        public double Amplitude {
             get { return this.amplitude; }
             set { this.amplitude = value; }
         }
@@ -541,8 +494,7 @@ namespace WcleAnimationLibrary
         /// </summary>
         [Description("反弹次数。值必须大于或等于零(默认值为3)")]
         [DefaultValue(3)]
-        public int Bounces
-        {
+        public int Bounces {
             get { return this.bounces; }
             set { this.bounces = value; }
         }
@@ -554,8 +506,7 @@ namespace WcleAnimationLibrary
         /// </summary>
         [Description("指定反弹动画的弹性大小。虽然较高的值都会导致反弹 （弹性较小），此属性中的结果很少或者反弹低值会丢失反弹 （弹性较大） 之间的高度。此值必须是正数(默认值为 2.0)")]
         [DefaultValue(2.0)]
-        public double Bounciness
-        {
+        public double Bounciness {
             get { return this.bounciness; }
             set { this.bounciness = value; }
         }
@@ -567,8 +518,7 @@ namespace WcleAnimationLibrary
         /// </summary>
         [Description("目标来回滑过动画目标的次数。此值必须大于或等于0 (默认值为3)")]
         [DefaultValue(3)]
-        public int Oscillations
-        {
+        public int Oscillations {
             get { return this.oscillations; }
             set { this.oscillations = value; }
         }
@@ -580,8 +530,7 @@ namespace WcleAnimationLibrary
         /// </summary>
         [Description("弹簧铡度。 越小的 Springiness 值为，严格 spring，通过每个振动的强度减小的速度越快弹性。一个正数(默认值为3.0)")]
         [DefaultValue(3.0)]
-        public double Springiness
-        {
+        public double Springiness {
             get { return this.springiness; }
             set { this.springiness = value; }
         }
@@ -592,8 +541,7 @@ namespace WcleAnimationLibrary
     /// 动画事件数据
     /// </summary>
     [Description("动画事件数据")]
-    public class AnimationEventArgs : EventArgs
-    {
+    public class AnimationEventArgs : EventArgs {
         /// <summary>
         /// 动画要变换的总变化值
         /// </summary>
@@ -620,8 +568,7 @@ namespace WcleAnimationLibrary
     /// 动画定时器类型
     /// </summary>
     [Description("动画定时器类型")]
-    public enum AnimationTimerTypes
-    {
+    public enum AnimationTimerTypes {
         /// <summary>
         /// 一次性动画
         /// </summary>
@@ -640,8 +587,7 @@ namespace WcleAnimationLibrary
     /// 动画时间操作类型(决定动画方向)
     /// </summary>
     [Description("动画时间操作类型(决定动画方向)")]
-    public enum AnimationIntervalTypes
-    {
+    public enum AnimationIntervalTypes {
         /// <summary>
         /// 添加
         /// </summary>
@@ -660,8 +606,7 @@ namespace WcleAnimationLibrary
     /// 展开属性选型去除描述
     /// </summary>
     [Description("展开属性选型去除描述")]
-    public class EmptyExpandableObjectConverter : ExpandableObjectConverter
-    {
+    public class EmptyExpandableObjectConverter : ExpandableObjectConverter {
         /// <summary>
         /// 当该属性为展开属性选型时，属性编辑器删除该属性的描述
         /// </summary>
@@ -670,8 +615,7 @@ namespace WcleAnimationLibrary
         /// <param name="value"></param>
         /// <param name="destinationType"></param>
         /// <returns></returns>
-        public override object ConvertTo(ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType)
-        {
+        public override object ConvertTo(ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType) {
             if (destinationType == typeof(string))
                 return (object)"";
             return base.ConvertTo(context, culture, value, destinationType);

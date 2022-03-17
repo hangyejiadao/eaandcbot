@@ -43,44 +43,34 @@
         
 *********************************************************************/
 
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
 
     /// <summary>
     /// ContextMenuStripExt右键菜单
     /// </summary>
     [Description("ContextMenuStripExt右键菜单")]
     [ToolboxItem(true)]
-    public class ContextMenuStripExt : ContextMenuStrip
-    {
+    public class ContextMenuStripExt : ContextMenuStrip {
         #region 停用属性
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ToolStripRenderMode RenderMode
-        {
-            get
-            {
+        public new ToolStripRenderMode RenderMode {
+            get {
                 return ToolStripRenderMode.Professional;
             }
-            set
-            {
+            set {
                 base.RenderMode = ToolStripRenderMode.Professional;
             }
         }
 
         #endregion
 
-        public ContextMenuStripExt()
-        {
+        public ContextMenuStripExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -97,8 +87,7 @@ namespace WinformControlLibraryExtension
     /// ContextMenuStripExt渲染器
     /// </summary>
     [Description("ContextMenuStripExt渲染器")]
-    public class ContextMenuStripExtRenderer : ToolStripProfessionalRenderer
-    {
+    public class ContextMenuStripExtRenderer : ToolStripProfessionalRenderer {
         #region 属性
 
         private ContextMenuStripExtColorTable colorTable;
@@ -106,17 +95,14 @@ namespace WinformControlLibraryExtension
         /// 用于绘制的调色板
         /// </summary>
         [Description("用于绘制的调色板")]
-        public new ContextMenuStripExtColorTable ColorTable
-        {
-            get
-            {
+        public new ContextMenuStripExtColorTable ColorTable {
+            get {
                 if (this.colorTable == null)
                     this.colorTable = new ContextMenuStripExtColorTable();
 
                 return this.colorTable;
             }
-            set
-            {
+            set {
                 if (this.colorTable == value)
                     return;
 
@@ -128,13 +114,11 @@ namespace WinformControlLibraryExtension
 
         #region 构造器
 
-        public ContextMenuStripExtRenderer() : base()
-        {
+        public ContextMenuStripExtRenderer() : base() {
 
         }
 
-        public ContextMenuStripExtRenderer(ContextMenuStripExtColorTable _colorTable) : base(_colorTable)
-        {
+        public ContextMenuStripExtRenderer(ContextMenuStripExtColorTable _colorTable) : base(_colorTable) {
             this.colorTable = _colorTable;
         }
 
@@ -142,24 +126,19 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
-        {
+        protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e) {
             e.ArrowColor = this.colorTable.ArrowColor;
             base.OnRenderArrow(e);
         }
 
-        protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
-        {
-            if (e.Item.Selected)
-            {
+        protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e) {
+            if (e.Item.Selected) {
                 e.TextColor = this.colorTable.MenuItemSelectedText;
             }
-            else if (e.Item.Pressed)
-            {
+            else if (e.Item.Pressed) {
                 e.TextColor = this.colorTable.MenuItemPressedText;
             }
-            else
-            {
+            else {
                 e.TextColor = this.colorTable.MenuItemText;
             }
             base.OnRenderItemText(e);
@@ -172,10 +151,8 @@ namespace WinformControlLibraryExtension
     /// ContextMenuStripExt调色板
     /// </summary>
     [Description("ContextMenuStripExt调色板")]
-    public class ContextMenuStripExtColorTable : ProfessionalColorTable
-    {
-        public ContextMenuStripExtColorTable() : base()
-        {
+    public class ContextMenuStripExtColorTable : ProfessionalColorTable {
+        public ContextMenuStripExtColorTable() : base() {
 
         }
 
@@ -293,19 +270,19 @@ namespace WinformControlLibraryExtension
         /// 在显示项时在 System.Windows.Forms.ToolStripDropDownMenu 的图像边距中使用的渐变的开始颜色。
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ImageMarginRevealedGradientBegin { get { return Color.Empty; } } 
+        public override Color ImageMarginRevealedGradientBegin { get { return Color.Empty; } }
 
         /// <summary>
         /// 在显示项时在 System.Windows.Forms.ToolStripDropDownMenu 的图像边距中使用的渐变的中间颜色。
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ImageMarginRevealedGradientMiddle { get { return Color.Empty; } } 
+        public override Color ImageMarginRevealedGradientMiddle { get { return Color.Empty; } }
 
         /// <summary>
         /// 在显示项时在 System.Windows.Forms.ToolStripDropDownMenu 的图像边距中使用的渐变的结束颜色。
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ImageMarginRevealedGradientEnd { get { return Color.Empty; } } 
+        public override Color ImageMarginRevealedGradientEnd { get { return Color.Empty; } }
 
         #endregion
 

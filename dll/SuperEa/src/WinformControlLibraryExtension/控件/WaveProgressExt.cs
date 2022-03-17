@@ -52,10 +52,10 @@ using System.Drawing.Design;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
+
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// 水波纹进度控件
     /// </summary>
@@ -64,8 +64,7 @@ namespace WinformControlLibraryExtension
     [DefaultProperty("Value")]
     [DefaultEvent("ValueChanged")]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class WaveProgressExt : Control, IAnimationStaticTimer
-    {
+    public class WaveProgressExt : Control, IAnimationStaticTimer {
         #region 新增事件
 
         public delegate void ValueChangedEventHandler(object sender, ValueChangedEventArgs e);
@@ -75,8 +74,7 @@ namespace WinformControlLibraryExtension
         /// 值更改事件
         /// </summary>
         [Description("值更改事件")]
-        public event ValueChangedEventHandler ValueChanged
-        {
+        public event ValueChangedEventHandler ValueChanged {
             add { this.valueChanged += value; }
             remove { this.valueChanged -= value; }
         }
@@ -87,48 +85,42 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged
-        {
+        public new event EventHandler PaddingChanged {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged
-        {
+        public new event EventHandler TabIndexChanged {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged
-        {
+        public new event EventHandler TabStopChanged {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged
-        {
+        public new event EventHandler TextChanged {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged
-        {
+        public new event EventHandler RightToLeftChanged {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged
-        {
+        public new event EventHandler ImeModeChanged {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -143,11 +135,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(WaveProgressStyles.Circle)]
         [Description("外观类型")]
-        public WaveProgressStyles Style
-        {
+        public WaveProgressStyles Style {
             get { return this.style; }
-            set
-            {
+            set {
                 if (this.style == value)
                     return;
                 this.style = value;
@@ -161,24 +151,19 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(false)]
         [Description("是否启动动画")]
-        public bool AnimationActive
-        {
+        public bool AnimationActive {
             get { return this.animationActive; }
-            set
-            {
+            set {
                 if (this.animationActive == value)
                     return;
                 this.animationActive = value;
                 this.Invalidate();
 
-                if (!this.DesignMode)
-                {
-                    if (this.animationActive && this.Enabled && this.Visible)
-                    {
+                if (!this.DesignMode) {
+                    if (this.animationActive && this.Enabled && this.Visible) {
                         AnimationStaticTimer.AnimationStart(this);
                     }
-                    else
-                    {
+                    else {
                         AnimationStaticTimer.AnimationStop(this);
                     }
                 }
@@ -191,11 +176,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("是否显示边框")]
-        public bool BorderShow
-        {
+        public bool BorderShow {
             get { return this.borderShow; }
-            set
-            {
+            set {
                 if (this.borderShow == value)
                     return;
                 this.borderShow = value;
@@ -210,11 +193,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "104, 135, 206, 250")]
         [Description("边框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color BorderColor
-        {
+        public Color BorderColor {
             get { return this.borderColor; }
-            set
-            {
+            set {
                 if (this.borderColor == value)
                     return;
                 this.borderColor = value;
@@ -230,11 +211,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(5)]
         [Description("水波纹移动速度")]
-        public int WaveInterval
-        {
+        public int WaveInterval {
             get { return this.waveInterval; }
-            set
-            {
+            set {
                 if (this.waveInterval == value || value < 0)
                     return;
                 this.waveInterval = value;
@@ -247,11 +226,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(0.5f)]
         [Description("水波纹曲线的张力(0-1)")]
-        public float WaveTension
-        {
+        public float WaveTension {
             get { return this.waveTension; }
-            set
-            {
+            set {
                 if (this.waveTension == value || value < 0 || value > 1)
                     return;
                 this.waveTension = value;
@@ -266,11 +243,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(30)]
         [Description("水波纹宽度")]
-        public int WaveWidth
-        {
+        public int WaveWidth {
             get { return this.waveWidth; }
-            set
-            {
+            set {
                 if (this.waveWidth == value || value < 1)
                     return;
                 this.waveWidth = value;
@@ -285,11 +260,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(10)]
         [Description("水波纹高度")]
-        public int WaveHeight
-        {
+        public int WaveHeight {
             get { return this.waveHeight; }
-            set
-            {
+            set {
                 if (this.waveHeight == value || value < 1)
                     return;
                 this.waveHeight = value;
@@ -305,11 +278,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "Empty")]
         [Description("水波纹背景颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color WaveBackColor
-        {
+        public Color WaveBackColor {
             get { return this.waveBackColor; }
-            set
-            {
+            set {
                 if (this.waveBackColor == value)
                     return;
                 this.waveBackColor = value;
@@ -324,11 +295,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "104, 135, 206, 250")]
         [Description("水波纹前方颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color WaveFrontColor
-        {
+        public Color WaveFrontColor {
             get { return this.waveFrontColor; }
-            set
-            {
+            set {
                 if (this.waveFrontColor == value)
                     return;
                 this.waveFrontColor = value;
@@ -343,11 +312,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "104, 135, 206, 250")]
         [Description("水波纹后方颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color WaveBehindColor
-        {
+        public Color WaveBehindColor {
             get { return this.waveBehindColor; }
-            set
-            {
+            set {
                 if (this.waveBehindColor == value)
                     return;
                 this.waveBehindColor = value;
@@ -365,11 +332,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("是否显示进度值")]
-        public bool ValueShow
-        {
+        public bool ValueShow {
             get { return this.valueShow; }
-            set
-            {
+            set {
                 if (this.valueShow == value)
                     return;
                 this.valueShow = value;
@@ -383,11 +348,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(0.0f)]
         [Description("进度值(0-1)")]
-        public float Value
-        {
+        public float Value {
             get { return this.value; }
-            set
-            {
+            set {
                 if (this.value == value)
                     return;
 
@@ -410,33 +373,25 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode
-        {
-            get
-            {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-                {
+        protected new bool DesignMode {
+            get {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
                     return true;   //界面设计模式
                 }
-                else
-                {
+                else {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize
-        {
-            get
-            {
+        protected override Size DefaultSize {
+            get {
                 return new Size(100, 100); ;
             }
         }
 
-        protected override ImeMode DefaultImeMode
-        {
-            get
-            {
+        protected override ImeMode DefaultImeMode {
+            get {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -447,72 +402,58 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding
-        {
-            get
-            {
+        public new Padding Padding {
+            get {
                 return base.Padding;
             }
-            set
-            {
+            set {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex
-        {
+        public new int TabIndex {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop
-        {
+        public new bool TabStop {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text
-        {
-            get
-            {
+        public override string Text {
+            get {
                 return base.Text;
             }
-            set
-            {
+            set {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft
-        {
-            get
-            {
+        public override RightToLeft RightToLeft {
+            get {
                 return base.RightToLeft;
             }
-            set
-            {
+            set {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode
-        {
-            get
-            {
+        public new ImeMode ImeMode {
+            get {
                 return base.ImeMode;
             }
-            set
-            {
+            set {
                 base.ImeMode = value;
             }
         }
@@ -541,8 +482,7 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        public WaveProgressExt()
-        {
+        public WaveProgressExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -557,8 +497,7 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
@@ -566,8 +505,7 @@ namespace WinformControlLibraryExtension
             Rectangle rect = this.ClientRectangle;
             int border = 2;
 
-            if (this.Style == WaveProgressStyles.Circle)
-            {
+            if (this.Style == WaveProgressStyles.Circle) {
                 GraphicsPath gp = new GraphicsPath();
                 gp.AddEllipse(rect);
                 g.SetClip(gp);
@@ -575,8 +513,7 @@ namespace WinformControlLibraryExtension
             }
 
             #region 水波纹背景
-            if (this.WaveBackColor != Color.Empty)
-            {
+            if (this.WaveBackColor != Color.Empty) {
                 SolidBrush waveback_sb = new SolidBrush(this.WaveBackColor);
                 if (this.Style == WaveProgressStyles.Circle)
                     g.FillEllipse(waveback_sb, new Rectangle(rect.X + border, rect.Y + border, rect.Width - border * 2, rect.Height - border * 2));
@@ -587,8 +524,7 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 水波纹
-            if (this.waveFrontPointList.Count > 0)
-            {
+            if (this.waveFrontPointList.Count > 0) {
                 SolidBrush behind_sb = new SolidBrush(this.WaveBehindColor);
                 SolidBrush front_sb = new SolidBrush(this.WaveFrontColor);
 
@@ -596,8 +532,7 @@ namespace WinformControlLibraryExtension
                 Point[] frontPoint = new Point[this.waveFrontPointList.Count + 2];
 
                 int value_h = (int)(this.Value * rect.Height);
-                for (int i = 0; i < this.waveFrontPointList.Count; i++)
-                {
+                for (int i = 0; i < this.waveFrontPointList.Count; i++) {
                     behindPoint[i] = new Point(this.waveBehindPointList[i].X - this.wave_distance, rect.Bottom - this.waveBehindPointList[i].Y - value_h + (int)((float)this.WaveHeight / 3f));
                     frontPoint[i] = new Point(this.waveFrontPointList[i].X + this.wave_distance, rect.Bottom - this.waveFrontPointList[i].Y - value_h);
                 }
@@ -614,8 +549,7 @@ namespace WinformControlLibraryExtension
                 behind_sb.Dispose();
 
                 #region 进度值
-                if (this.ValueShow)
-                {
+                if (this.ValueShow) {
                     string value_str = (this.Value * 100).ToString("F0").PadLeft(3, ' ') + "%";
                     SizeF value_size = g.MeasureString(value_str, this.Font, new Size());
                     RectangleF value_rect = new RectangleF((rect.Width - value_size.Width) / 2f, (rect.Height - value_size.Height) / 2f, value_size.Width, value_size.Height);
@@ -628,23 +562,19 @@ namespace WinformControlLibraryExtension
                 #endregion
 
                 #region 边框
-                if (this.Style == WaveProgressStyles.Circle)
-                {
+                if (this.Style == WaveProgressStyles.Circle) {
                     Pen back_pen = new Pen(this.BackColor);
                     g.DrawEllipse(back_pen, rect);
                     back_pen.Dispose();
 
-                    if (this.BorderShow)
-                    {
+                    if (this.BorderShow) {
                         Pen border_pen = new Pen(this.WaveFrontColor, border);
                         g.DrawEllipse(border_pen, new Rectangle(rect.X + border, rect.Y + border, rect.Width - border * 2, rect.Height - border * 2));
                         border_pen.Dispose();
                     }
                 }
-                else
-                {
-                    if (this.BorderShow)
-                    {
+                else {
+                    if (this.BorderShow) {
                         Pen border_pen = new Pen(this.BorderColor, border);
                         g.DrawRectangle(border_pen, new Rectangle(rect.X, rect.Y, rect.Width - border, rect.Height - border));
                         border_pen.Dispose();
@@ -657,48 +587,39 @@ namespace WinformControlLibraryExtension
 
         }
 
-        protected override void OnEnabledChanged(EventArgs e)
-        {
+        protected override void OnEnabledChanged(EventArgs e) {
             base.OnEnabledChanged(e);
 
             if (this.DesignMode)
                 return;
 
-            if (this.Enabled)
-            {
-                if (this.AnimationActive || this.Visible)
-                {
+            if (this.Enabled) {
+                if (this.AnimationActive || this.Visible) {
                     AnimationStaticTimer.AnimationStart(this);
                 }
             }
-            else
-            {
+            else {
                 AnimationStaticTimer.AnimationStop(this);
             }
         }
 
-        protected override void OnVisibleChanged(EventArgs e)
-        {
+        protected override void OnVisibleChanged(EventArgs e) {
             base.OnVisibleChanged(e);
 
             if (this.DesignMode)
                 return;
 
-            if (this.Visible)
-            {
-                if (this.AnimationActive || this.Enabled)
-                {
+            if (this.Visible) {
+                if (this.AnimationActive || this.Enabled) {
                     AnimationStaticTimer.AnimationStart(this);
                 }
             }
-            else
-            {
+            else {
                 AnimationStaticTimer.AnimationStop(this);
             }
         }
 
-        protected override void OnResize(EventArgs e)
-        {
+        protected override void OnResize(EventArgs e) {
             base.OnResize(e);
             this.InitializeWaveProgressRectangle();
         }
@@ -707,10 +628,8 @@ namespace WinformControlLibraryExtension
 
         #region 虚方法
 
-        protected virtual void OnValueChanged(ValueChangedEventArgs e)
-        {
-            if (this.valueChanged != null)
-            {
+        protected virtual void OnValueChanged(ValueChangedEventArgs e) {
+            if (this.valueChanged != null) {
                 this.valueChanged(this, e);
             }
         }
@@ -724,16 +643,13 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("水波纹移动动画中(禁止手动调用)")]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public void Animationing()
-        {
+        public void Animationing() {
             this.waveAccumulationTime += AnimationStaticTimer.timer.Interval;
-            if (this.waveAccumulationTime > 100)
-            {
+            if (this.waveAccumulationTime > 100) {
                 this.waveAccumulationTime = 0;
 
                 this.wave_distance += this.WaveInterval;
-                if (this.wave_distance >= this.WaveWidth * 2)
-                {
+                if (this.wave_distance >= this.WaveWidth * 2) {
                     this.wave_distance = 0;
                 }
 
@@ -748,8 +664,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 初始化水波纹Rectangle
         /// </summary>
-        private void InitializeWaveProgressRectangle()
-        {
+        private void InitializeWaveProgressRectangle() {
             this.waveFrontPointList.Clear();
             this.waveBehindPointList.Clear();
             int startFront_x = this.ClientRectangle.X - this.WaveWidth * 4;
@@ -757,15 +672,13 @@ namespace WinformControlLibraryExtension
             int startBehind_x = this.ClientRectangle.Right + this.WaveWidth * 4;
 
             int i = 0;
-            while (true)
-            {
+            while (true) {
                 startFront_x += this.WaveWidth;
                 startBehind_x -= this.WaveWidth;
                 start_y = this.WaveHeight * (i % 2);
                 this.waveFrontPointList.Add(new Point(startFront_x, start_y));
                 this.waveBehindPointList.Add(new Point(startBehind_x, start_y));
-                if (startFront_x >= this.ClientRectangle.Right && start_y == 0)
-                {
+                if (startFront_x >= this.ClientRectangle.Right && start_y == 0) {
                     this.wave_distance = 0;
                     return;
                 }
@@ -781,8 +694,7 @@ namespace WinformControlLibraryExtension
         /// 值更改事件参数
         /// </summary>
         [Description("值更改事件参数")]
-        public class ValueChangedEventArgs : EventArgs
-        {
+        public class ValueChangedEventArgs : EventArgs {
             /// <summary>
             /// 值
             /// </summary>
@@ -798,8 +710,7 @@ namespace WinformControlLibraryExtension
         /// 外观风格类型
         /// </summary>
         [Description("外观风格类型")]
-        public enum WaveProgressStyles
-        {
+        public enum WaveProgressStyles {
             /// <summary>
             /// 四边形
             /// </summary>

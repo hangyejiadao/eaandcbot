@@ -1,13 +1,6 @@
 ﻿using SuperEa.Entities;
 
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace SuperEa {
@@ -15,11 +8,11 @@ namespace SuperEa {
         private Data mData;
 
         public AutoDialog(Data data) {
-            mData= data; 
+            mData = data;
             InitializeComponent();
-        } 
+        }
         public AutoDialog() {
-           
+
             InitializeComponent();
         }
 
@@ -35,7 +28,7 @@ namespace SuperEa {
         # endregion
 
         private void switchExt3_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
-            
+
         }
 
         private void buttonExt1_Click(object sender, EventArgs e) {

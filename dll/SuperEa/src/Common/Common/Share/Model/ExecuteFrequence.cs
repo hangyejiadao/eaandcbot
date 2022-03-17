@@ -1,6 +1,4 @@
-﻿
-using System;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 
 namespace Common.Share.Model {
     //public Enum ExecuteFrequence {

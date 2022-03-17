@@ -1,5 +1,6 @@
 ﻿
-using Common; 
+using Common;
+
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Test {
     [TestClass]

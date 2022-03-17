@@ -51,10 +51,10 @@ using System.Drawing;
 using System.Drawing.Design;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// 步骤流程控件
     /// </summary>
@@ -63,8 +63,7 @@ namespace WinformControlLibraryExtension
     [DefaultProperty("Items")]
     [DefaultEvent("IndexChanged")]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class ProcedureExt : Control
-    {
+    public class ProcedureExt : Control {
         #region 新增事件
 
         public delegate void IndexChangedEventHandler(object sender, IndexChangedEventArgs e);
@@ -74,8 +73,7 @@ namespace WinformControlLibraryExtension
         /// 步骤流程选项更改事件
         /// </summary>
         [Description("步骤流程选项更改事件")]
-        public event IndexChangedEventHandler IndexChanged
-        {
+        public event IndexChangedEventHandler IndexChanged {
             add { this.indexChanged += value; }
             remove { this.indexChanged -= value; }
         }
@@ -86,56 +84,49 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged
-        {
+        public new event EventHandler TabIndexChanged {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged
-        {
+        public new event EventHandler TabStopChanged {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged
-        {
+        public new event EventHandler TextChanged {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler FontChanged
-        {
+        public new event EventHandler FontChanged {
             add { base.FontChanged += value; }
             remove { base.FontChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged
-        {
+        public new event EventHandler ForeColorChanged {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged
-        {
+        public new event EventHandler RightToLeftChanged {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged
-        {
+        public new event EventHandler ImeModeChanged {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -150,11 +141,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(Orientations.HorizontalTop)]
         [Description("步骤流程方向位置")]
-        public Orientations Orientation
-        {
+        public Orientations Orientation {
             get { return this.orientation; }
-            set
-            {
+            set {
                 if (this.orientation == value)
                     return;
                 this.orientation = value;
@@ -169,11 +158,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(2)]
         [Description("步骤流程线条大小")]
-        public int Line
-        {
+        public int Line {
             get { return this.line; }
-            set
-            {
+            set {
                 if (this.line == value || value < 0)
                     return;
                 this.line = value;
@@ -188,11 +175,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(12)]
         [Description("步骤流程选项圆形半径")]
-        public int Radius
-        {
+        public int Radius {
             get { return this.radius; }
-            set
-            {
+            set {
                 if (this.radius == value || value < 0)
                     return;
                 this.radius = value;
@@ -207,11 +192,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(80)]
         [Description("步骤流程选项间距")]
-        public int Interval
-        {
+        public int Interval {
             get { return this.interval; }
-            set
-            {
+            set {
                 if (this.interval == value || value < 0)
                     return;
                 this.interval = value;
@@ -226,11 +209,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(0)]
         [Description("当前步骤流程选项的索引")]
-        public int SelectIndex
-        {
+        public int SelectIndex {
             get { return this.selectIndex; }
-            set
-            {
+            set {
                 if (this.selectIndex == value || value < 0 || value > Items.Count + 1)
                     return;
                 this.selectIndex = value;
@@ -247,10 +228,8 @@ namespace WinformControlLibraryExtension
         [DefaultValue(null)]
         [Description("步骤流程选项集合")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public ProcedureItemCollection Items
-        {
-            get
-            {
+        public ProcedureItemCollection Items {
+            get {
                 if (this.stepProcessItemCollection == null)
                     this.stepProcessItemCollection = new ProcedureItemCollection(this);
                 return this.stepProcessItemCollection;
@@ -263,11 +242,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Font), "11pt style=Regular")]
         [Description("步骤流程选项文本字体")]
-        public Font TextFont
-        {
+        public Font TextFont {
             get { return this.textFont; }
-            set
-            {
+            set {
                 if (this.textFont == value)
                     return;
                 this.textFont = value;
@@ -287,11 +264,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "90, 255, 192, 203")]
         [Description("步骤流程选项背景颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemNormalBackColor
-        {
+        public Color ItemNormalBackColor {
             get { return this.itemNormalBackColor; }
-            set
-            {
+            set {
                 if (this.itemNormalBackColor == value)
                     return;
                 this.itemNormalBackColor = value;
@@ -306,11 +281,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "154, 205, 50")]
         [Description("步骤流程选项文本颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemNormalTextColor
-        {
+        public Color ItemNormalTextColor {
             get { return this.itemNormalTextColor; }
-            set
-            {
+            set {
                 if (this.itemNormalTextColor == value)
                     return;
                 this.itemNormalTextColor = value;
@@ -329,11 +302,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "179, 255, 160, 122")]
         [Description("步骤流程选项背景颜色（进行中）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemProceedBackColor
-        {
+        public Color ItemProceedBackColor {
             get { return this.itemProceedBackColor; }
-            set
-            {
+            set {
                 if (this.itemProceedBackColor == value)
                     return;
                 this.itemProceedBackColor = value;
@@ -349,11 +320,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "179, 255, 160, 122")]
         [Description("步骤流程选项边框颜色（进行中）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemProceedBorderColor
-        {
+        public Color ItemProceedBorderColor {
             get { return this.itemProceedBorderColor; }
-            set
-            {
+            set {
                 if (this.itemProceedBorderColor == value)
                     return;
                 this.itemProceedBorderColor = value;
@@ -373,11 +342,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("步骤流程选项背景颜色（完成）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemFinishBackColor
-        {
+        public Color ItemFinishBackColor {
             get { return this.itemFinishBackColor; }
-            set
-            {
+            set {
                 if (this.itemFinishBackColor == value)
                     return;
                 this.itemFinishBackColor = value;
@@ -393,11 +360,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "183, 154, 205, 50")]
         [Description("步骤流程选项边框颜色（完成）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemFinishBorderColor
-        {
+        public Color ItemFinishBorderColor {
             get { return this.itemFinishBorderColor; }
-            set
-            {
+            set {
                 if (this.itemFinishBorderColor == value)
                     return;
                 this.itemFinishBorderColor = value;
@@ -417,11 +382,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "224, 224, 224")]
         [Description("步骤流程选项背景颜色（禁止正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemDisableNormalBackColor
-        {
+        public Color ItemDisableNormalBackColor {
             get { return this.itemDisableNormalBackColor; }
-            set
-            {
+            set {
                 if (this.itemDisableNormalBackColor == value)
                     return;
                 this.itemDisableNormalBackColor = value;
@@ -437,11 +400,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "224, 224, 224")]
         [Description("步骤流程选项背景颜色（禁止进行中）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemDisableProceedBackColor
-        {
+        public Color ItemDisableProceedBackColor {
             get { return this.itemDisableProceedBackColor; }
-            set
-            {
+            set {
                 if (this.itemDisableProceedBackColor == value)
                     return;
                 this.itemDisableProceedBackColor = value;
@@ -457,11 +418,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("步骤流程选项背景颜色（禁止完成）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemDisableFinishBackColor
-        {
+        public Color ItemDisableFinishBackColor {
             get { return this.itemDisableFinishBackColor; }
-            set
-            {
+            set {
                 if (this.itemDisableFinishBackColor == value)
                     return;
                 this.itemDisableFinishBackColor = value;
@@ -478,11 +437,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "192, 192, 192")]
         [Description("步骤流程选项边框颜色（禁止进行中）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemDisableProceedBorderColor
-        {
+        public Color ItemDisableProceedBorderColor {
             get { return this.itemDisableProceedBorderColor; }
-            set
-            {
+            set {
                 if (this.itemDisableProceedBorderColor == value)
                     return;
                 this.itemDisableProceedBorderColor = value;
@@ -498,11 +455,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "128, 128, 128")]
         [Description("步骤流程选项边框颜色（禁止完成）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemDisableFinishBorderColor
-        {
+        public Color ItemDisableFinishBorderColor {
             get { return this.itemDisableFinishBorderColor; }
-            set
-            {
+            set {
                 if (this.itemDisableFinishBorderColor == value)
                     return;
                 this.itemDisableFinishBorderColor = value;
@@ -517,11 +472,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "192, 192, 192")]
         [Description("步骤流程选项文本颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemDisableTextColor
-        {
+        public Color ItemDisableTextColor {
             get { return this.itemDisableTextColor; }
-            set
-            {
+            set {
                 if (this.itemDisableTextColor == value)
                     return;
                 this.itemDisableTextColor = value;
@@ -541,11 +494,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("是否显示提示信息")]
-        public bool TipShow
-        {
+        public bool TipShow {
             get { return this.tipShow; }
-            set
-            {
+            set {
                 if (this.tipShow == value)
                     return;
                 this.tipShow = value;
@@ -557,11 +508,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "192, 206, 55")]
         [Description("提示信息标题背景颜色")]
-        public Color TipTitleBackColor
-        {
+        public Color TipTitleBackColor {
             get { return this.tooltip.TitleBackColor; }
-            set
-            {
+            set {
                 if (this.tooltip.TitleBackColor == value)
                     return;
                 this.tooltip.TitleBackColor = value;
@@ -573,11 +522,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("提示信息标题颜色")]
-        public Color TipTitleColor
-        {
+        public Color TipTitleColor {
             get { return this.tooltip.TitleColor; }
-            set
-            {
+            set {
                 if (this.tooltip.TitleColor == value)
                     return;
                 this.tooltip.TitleColor = value;
@@ -589,11 +536,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Font), "宋体, 10pt")]
         [Description("提示信息文本字体")]
-        public Font TipTextFont
-        {
+        public Font TipTextFont {
             get { return this.tooltip.Font; }
-            set
-            {
+            set {
                 if (this.tooltip.Font == value)
                     return;
                 this.tooltip.Font = value;
@@ -604,11 +549,9 @@ namespace WinformControlLibraryExtension
         /// 提示信息文本颜色
         /// </summary>
         [Description("提示信息文本颜色")]
-        public Color TipTextColor
-        {
+        public Color TipTextColor {
             get { return this.tooltip.ForeColor; }
-            set
-            {
+            set {
                 if (this.tooltip.ForeColor == value)
                     return;
                 this.tooltip.ForeColor = value;
@@ -623,43 +566,33 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode
-        {
-            get
-            {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-                {
+        protected new bool DesignMode {
+            get {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
                     return true;   //界面设计模式
                 }
-                else
-                {
+                else {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Padding DefaultPadding
-        {
-            get
-            {
+        protected override Padding DefaultPadding {
+            get {
                 return new Padding(20, 10, 20, 10);
             }
         }
 
-        protected override Size DefaultSize
-        {
-            get
-            {
+        protected override Size DefaultSize {
+            get {
                 return new Size(300, 60);
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        protected override ImeMode DefaultImeMode
-        {
-            get
-            {
+        protected override ImeMode DefaultImeMode {
+            get {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -670,86 +603,69 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex
-        {
+        public new int TabIndex {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop
-        {
+        public new bool TabStop {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text
-        {
-            get
-            {
+        public override string Text {
+            get {
                 return base.Text;
             }
-            set
-            {
+            set {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Font Font
-        {
-            get
-            {
+        public override Font Font {
+            get {
                 return base.Font;
             }
-            set
-            {
+            set {
                 base.Font = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor
-        {
-            get
-            {
+        public override Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft
-        {
-            get
-            {
+        public override RightToLeft RightToLeft {
+            get {
                 return base.RightToLeft;
             }
-            set
-            {
+            set {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode
-        {
-            get
-            {
+        public new ImeMode ImeMode {
+            get {
                 return base.ImeMode;
             }
-            set
-            {
+            set {
                 base.ImeMode = value;
             }
         }
@@ -774,8 +690,7 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        public ProcedureExt()
-        {
+        public ProcedureExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -790,8 +705,7 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
@@ -818,8 +732,7 @@ namespace WinformControlLibraryExtension
             SolidBrush disable_text_sb = null;
 
 
-            if (this.Enabled)
-            {
+            if (this.Enabled) {
                 normal_back_sb = new SolidBrush(this.ItemNormalBackColor);
                 proceed_back_sb = new SolidBrush(this.ItemProceedBackColor);
                 finish_back_sb = new SolidBrush(this.ItemFinishBackColor);
@@ -831,8 +744,7 @@ namespace WinformControlLibraryExtension
 
                 normal_text_sb = new SolidBrush(this.ItemNormalTextColor);
             }
-            else
-            {
+            else {
                 disable_normal_back_sb = new SolidBrush(this.ItemDisableNormalBackColor);
                 disable_proceed_back_sb = new SolidBrush(this.ItemDisableProceedBackColor);
                 disable_finish_back_sb = new SolidBrush(this.ItemDisableFinishBackColor);
@@ -855,186 +767,144 @@ namespace WinformControlLibraryExtension
             bool subitemsTextBrush = false;
             #endregion
 
-            for (int i = 0; i < this.Items.Count; i++)
-            {
+            for (int i = 0; i < this.Items.Count; i++) {
                 #region 间隔线
-                if (this.Enabled)
-                {
+                if (this.Enabled) {
                     #region
-                    if (i < this.SelectIndex - 1)
-                    {
-                        if (this.Items[i].ItemFinishBorderColor == Color.Empty)
-                        {
+                    if (i < this.SelectIndex - 1) {
+                        if (this.Items[i].ItemFinishBorderColor == Color.Empty) {
                             subitemsBorderPen = false;
                             commom_border_pen = finish_border_pen;
                         }
-                        else
-                        {
+                        else {
                             subitemsBorderPen = true;
                             commom_border_pen = new Pen(this.Items[i].ItemFinishBorderColor, this.Line);
                         }
                     }
-                    else if (i == this.SelectIndex - 1)
-                    {
-                        if (this.Items[i].ItemProceedBorderColor == Color.Empty)
-                        {
+                    else if (i == this.SelectIndex - 1) {
+                        if (this.Items[i].ItemProceedBorderColor == Color.Empty) {
                             subitemsBorderPen = false;
                             commom_border_pen = proceed_border_pen;
                         }
-                        else
-                        {
+                        else {
                             subitemsBorderPen = true;
                             commom_border_pen = new Pen(this.Items[i].ItemProceedBorderColor, this.Line);
                         }
                     }
-                    else
-                    {
-                        if (this.Items[i].ItemNormalBackColor == Color.Empty)
-                        {
+                    else {
+                        if (this.Items[i].ItemNormalBackColor == Color.Empty) {
                             subitemsBorderPen = false;
                             commom_border_pen = normal_border_pen;
                         }
-                        else
-                        {
+                        else {
                             subitemsBorderPen = true;
                             commom_border_pen = new Pen(this.Items[i].ItemNormalBackColor, this.Line);
                         }
                     }
                     #endregion
                 }
-                else
-                {
+                else {
                     #region
-                    if (i < this.SelectIndex - 1)
-                    {
-                        if (this.Items[i].ItemDisableFinishBorderColor == Color.Empty)
-                        {
+                    if (i < this.SelectIndex - 1) {
+                        if (this.Items[i].ItemDisableFinishBorderColor == Color.Empty) {
                             subitemsBorderPen = false;
                             commom_border_pen = disable_finish_border_pen;
                         }
-                        else
-                        {
+                        else {
                             subitemsBorderPen = true;
                             commom_border_pen = new Pen(this.Items[i].ItemDisableFinishBorderColor, this.Line);
                         }
                     }
-                    else if (i == this.SelectIndex - 1)
-                    {
-                        if (this.Items[i].ItemDisableProceedBorderColor == Color.Empty)
-                        {
+                    else if (i == this.SelectIndex - 1) {
+                        if (this.Items[i].ItemDisableProceedBorderColor == Color.Empty) {
                             subitemsBorderPen = false;
                             commom_border_pen = disable_proceed_border_pen;
                         }
-                        else
-                        {
+                        else {
                             subitemsBorderPen = true;
                             commom_border_pen = new Pen(this.Items[i].ItemDisableProceedBorderColor, this.Line);
                         }
                     }
-                    else
-                    {
-                        if (this.Items[i].ItemDisableNormalBackColor == Color.Empty)
-                        {
+                    else {
+                        if (this.Items[i].ItemDisableNormalBackColor == Color.Empty) {
                             subitemsBorderPen = false;
                             commom_border_pen = disable_normal_border_pen;
                         }
-                        else
-                        {
+                        else {
                             subitemsBorderPen = true;
                             commom_border_pen = new Pen(this.Items[i].ItemDisableNormalBackColor, this.Line);
                         }
                     }
                     #endregion
                 }
-                if (i > 0)
-                {
+                if (i > 0) {
                     this.DrawLine(i, g, commom_border_pen);
                 }
                 #endregion
 
                 #region 选项背景
-                if (this.Enabled)
-                {
+                if (this.Enabled) {
                     #region
-                    if (i < this.SelectIndex - 1)
-                    {
-                        if (this.Items[i].ItemFinishBackColor == Color.Empty)
-                        {
+                    if (i < this.SelectIndex - 1) {
+                        if (this.Items[i].ItemFinishBackColor == Color.Empty) {
                             subitemsBackBrush = false;
                             commom_back_sb = finish_back_sb;
                         }
-                        else
-                        {
+                        else {
                             subitemsBackBrush = true;
                             commom_back_sb = new SolidBrush(this.Items[i].ItemFinishBackColor);
                         }
                     }
-                    else if (i == this.SelectIndex - 1)
-                    {
-                        if (this.Items[i].ItemProceedBackColor == Color.Empty)
-                        {
+                    else if (i == this.SelectIndex - 1) {
+                        if (this.Items[i].ItemProceedBackColor == Color.Empty) {
                             subitemsBackBrush = false;
                             commom_back_sb = proceed_back_sb;
                         }
-                        else
-                        {
+                        else {
                             subitemsBackBrush = true;
                             commom_back_sb = new SolidBrush(this.Items[i].ItemProceedBackColor);
                         }
                     }
-                    else
-                    {
-                        if (this.Items[i].ItemNormalBackColor == Color.Empty)
-                        {
+                    else {
+                        if (this.Items[i].ItemNormalBackColor == Color.Empty) {
                             subitemsBackBrush = false;
                             commom_back_sb = normal_back_sb;
                         }
-                        else
-                        {
+                        else {
                             subitemsBackBrush = true;
                             commom_back_sb = new SolidBrush(this.Items[i].ItemNormalBackColor);
                         }
                     }
                     #endregion
                 }
-                else
-                {
+                else {
                     #region
-                    if (i < this.SelectIndex - 1)
-                    {
-                        if (this.Items[i].ItemDisableFinishBackColor == Color.Empty)
-                        {
+                    if (i < this.SelectIndex - 1) {
+                        if (this.Items[i].ItemDisableFinishBackColor == Color.Empty) {
                             subitemsBackBrush = false;
                             commom_back_sb = disable_finish_back_sb;
                         }
-                        else
-                        {
+                        else {
                             subitemsBackBrush = true;
                             commom_back_sb = new SolidBrush(this.Items[i].ItemDisableFinishBackColor);
                         }
                     }
-                    else if (i == this.SelectIndex - 1)
-                    {
-                        if (this.Items[i].ItemDisableProceedBackColor == Color.Empty)
-                        {
+                    else if (i == this.SelectIndex - 1) {
+                        if (this.Items[i].ItemDisableProceedBackColor == Color.Empty) {
                             subitemsBackBrush = false;
                             commom_back_sb = disable_proceed_back_sb;
                         }
-                        else
-                        {
+                        else {
                             subitemsBackBrush = true;
                             commom_back_sb = new SolidBrush(this.Items[i].ItemDisableProceedBackColor);
                         }
                     }
-                    else
-                    {
-                        if (this.Items[i].ItemDisableNormalBackColor == Color.Empty)
-                        {
+                    else {
+                        if (this.Items[i].ItemDisableNormalBackColor == Color.Empty) {
                             subitemsBackBrush = false;
                             commom_back_sb = disable_normal_back_sb;
                         }
-                        else
-                        {
+                        else {
                             subitemsBackBrush = true;
                             commom_back_sb = new SolidBrush(this.Items[i].ItemDisableNormalBackColor);
                         }
@@ -1045,40 +915,32 @@ namespace WinformControlLibraryExtension
                 #endregion
 
                 #region 选项边框
-                if (i <= this.SelectIndex - 1)
-                {
+                if (i <= this.SelectIndex - 1) {
                     g.DrawEllipse(commom_border_pen, ControlCommom.TransformRectangleF(this.Items[i].RectF, this.Line));
                 }
                 #endregion
 
                 #region 选项圆心
-                if (i < this.SelectIndex - 1)
-                {
-                    if (this.Enabled)
-                    {
+                if (i < this.SelectIndex - 1) {
+                    if (this.Enabled) {
                         #region
-                        if (this.Items[i].ItemFinishBorderColor == Color.Empty)
-                        {
+                        if (this.Items[i].ItemFinishBorderColor == Color.Empty) {
                             subitemsBorderBrush = false;
                             commom_border_sb = finish_border_sb;
                         }
-                        else
-                        {
+                        else {
                             subitemsBorderBrush = true;
                             commom_border_sb = new SolidBrush(this.Items[i].ItemFinishBorderColor);
                         }
                         #endregion
                     }
-                    else
-                    {
+                    else {
                         #region
-                        if (this.Items[i].ItemDisableFinishBorderColor == Color.Empty)
-                        {
+                        if (this.Items[i].ItemDisableFinishBorderColor == Color.Empty) {
                             subitemsBorderBrush = false;
                             commom_border_sb = disable_finish_border_sb;
                         }
-                        else
-                        {
+                        else {
                             subitemsBorderBrush = true;
                             commom_border_sb = new SolidBrush(this.Items[i].ItemDisableFinishBorderColor);
                         }
@@ -1089,31 +951,25 @@ namespace WinformControlLibraryExtension
                 #endregion
 
                 #region 选项文本
-                if (this.Enabled)
-                {
+                if (this.Enabled) {
                     #region
-                    if (this.Items[i].ItemNormalTextColor == Color.Empty)
-                    {
+                    if (this.Items[i].ItemNormalTextColor == Color.Empty) {
                         subitemsTextBrush = false;
                         commom_text_sb = normal_text_sb;
                     }
-                    else
-                    {
+                    else {
                         subitemsTextBrush = true;
                         commom_text_sb = new SolidBrush(this.Items[i].ItemNormalTextColor);
                     }
                     #endregion
                 }
-                else
-                {
+                else {
                     #region
-                    if (this.Items[i].ItemDisableTextColor == Color.Empty)
-                    {
+                    if (this.Items[i].ItemDisableTextColor == Color.Empty) {
                         subitemsTextBrush = false;
                         commom_text_sb = disable_text_sb;
                     }
-                    else
-                    {
+                    else {
                         subitemsTextBrush = true;
                         commom_text_sb = new SolidBrush(this.Items[i].ItemDisableTextColor);
                     }
@@ -1123,23 +979,19 @@ namespace WinformControlLibraryExtension
                 #endregion
 
                 #region 子画笔释放
-                if (subitemsBackBrush && commom_back_sb != null)
-                {
+                if (subitemsBackBrush && commom_back_sb != null) {
                     commom_back_sb.Dispose();
                     commom_back_sb = null;
                 }
-                if (subitemsBorderPen && commom_border_pen != null)
-                {
+                if (subitemsBorderPen && commom_border_pen != null) {
                     commom_border_pen.Dispose();
                     commom_border_pen = null;
                 }
-                if (subitemsBorderBrush && commom_border_sb != null)
-                {
+                if (subitemsBorderBrush && commom_border_sb != null) {
                     commom_border_sb.Dispose();
                     commom_border_sb = null;
                 }
-                if (subitemsTextBrush && commom_text_sb != null)
-                {
+                if (subitemsTextBrush && commom_text_sb != null) {
                     commom_text_sb.Dispose();
                     commom_text_sb = null;
                 }
@@ -1185,31 +1037,24 @@ namespace WinformControlLibraryExtension
 
         }
 
-        protected override void OnMouseMove(MouseEventArgs e)
-        {
+        protected override void OnMouseMove(MouseEventArgs e) {
             base.OnMouseMove(e);
 
             if (this.DesignMode)
                 return;
 
             int index = this.GetSelectedItemIndex(this.PointToClient(Control.MousePosition));
-            if (index > -1)
-            {
-                if (this.TipShow)
-                {
-                    if (!this.tipShowStatus)
-                    {
+            if (index > -1) {
+                if (this.TipShow) {
+                    if (!this.tipShowStatus) {
                         ToolTipExt.ToolTipAnchor anchor = ToolTipExt.ToolTipAnchor.TopCenter;
-                        if (this.Orientation == Orientations.HorizontalBottom)
-                        {
+                        if (this.Orientation == Orientations.HorizontalBottom) {
                             anchor = ToolTipExt.ToolTipAnchor.BottomCenter;
                         }
-                        else if (this.Orientation == Orientations.VerticalLeft)
-                        {
+                        else if (this.Orientation == Orientations.VerticalLeft) {
                             anchor = ToolTipExt.ToolTipAnchor.LeftCenter;
                         }
-                        else if (this.Orientation == Orientations.VerticalRight)
-                        {
+                        else if (this.Orientation == Orientations.VerticalRight) {
                             anchor = ToolTipExt.ToolTipAnchor.RightCenter;
                         }
                         Rectangle rect = new Rectangle((int)this.Items[index].RectF.X, (int)this.Items[index].RectF.Y, (int)this.Items[index].RectF.Width, (int)this.Items[index].RectF.Height);
@@ -1219,29 +1064,24 @@ namespace WinformControlLibraryExtension
                         this.tipShowStatus = true;
                     }
 
-                    if (this.Cursor != Cursors.Hand)
-                    {
+                    if (this.Cursor != Cursors.Hand) {
                         this.Cursor = Cursors.Hand;
                     }
                 }
             }
-            else
-            {
-                if (this.tipShowStatus)
-                {
+            else {
+                if (this.tipShowStatus) {
                     this.tooltip.Hide(this);
                     this.tipShowStatus = false;
                 }
 
-                if (this.Cursor != Cursors.Default)
-                {
+                if (this.Cursor != Cursors.Default) {
                     this.Cursor = Cursors.Default;
                 }
             }
         }
 
-        protected override void OnMouseLeave(EventArgs e)
-        {
+        protected override void OnMouseLeave(EventArgs e) {
             base.OnMouseLeave(e);
 
             if (this.DesignMode)
@@ -1250,8 +1090,7 @@ namespace WinformControlLibraryExtension
             this.tipShowStatus = false;
         }
 
-        protected override void OnResize(EventArgs e)
-        {
+        protected override void OnResize(EventArgs e) {
             base.OnResize(e);
             this.InitializeStepProcessRectangle();
         }
@@ -1260,10 +1099,8 @@ namespace WinformControlLibraryExtension
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
+        protected override void Dispose(bool disposing) {
+            if (disposing) {
                 if (this.tooltip != null)
                     this.tooltip.Dispose();
             }
@@ -1274,10 +1111,8 @@ namespace WinformControlLibraryExtension
 
         #region 虚方法
 
-        protected virtual void OnIndexChanged(IndexChangedEventArgs e)
-        {
-            if (this.indexChanged != null)
-            {
+        protected virtual void OnIndexChanged(IndexChangedEventArgs e) {
+            if (this.indexChanged != null) {
                 this.indexChanged(this, e);
             }
         }
@@ -1291,10 +1126,8 @@ namespace WinformControlLibraryExtension
         /// 步骤是否完成
         /// </summary>
         /// <returns></returns>
-        public bool IsComplete()
-        {
-            if (this.Items.Count > 0 && this.SelectIndex > this.Items.Count)
-            {
+        public bool IsComplete() {
+            if (this.Items.Count > 0 && this.SelectIndex > this.Items.Count) {
                 return true;
             }
             return false;
@@ -1309,10 +1142,8 @@ namespace WinformControlLibraryExtension
         /// 初始化步骤流程选项rect
         /// </summary>
         /// <param name="item"></param>
-        private void InitializeStepProcessRectangle()
-        {
-            for (int i = 0; i < this.Items.Count; i++)
-            {
+        private void InitializeStepProcessRectangle() {
+            for (int i = 0; i < this.Items.Count; i++) {
                 this.InitializeStepProcessItemRectangle(this.Items[i]);
             }
         }
@@ -1321,19 +1152,16 @@ namespace WinformControlLibraryExtension
         /// 初始化步骤流程选项rect
         /// </summary>
         /// <param name="item"></param>
-        private void InitializeStepProcessItemRectangle(ProcedureItem item)
-        {
+        private void InitializeStepProcessItemRectangle(ProcedureItem item) {
             RectangleF rectf = new Rectangle(this.Padding.Left, this.Padding.Top, this.ClientRectangle.Width - this.Padding.Left - this.Padding.Right, this.ClientRectangle.Height - this.Padding.Top - this.Padding.Bottom);
 
             int index = this.Items.IndexOf(item);
-            if (this.Orientation == Orientations.HorizontalTop || this.Orientation == Orientations.HorizontalBottom)
-            {
+            if (this.Orientation == Orientations.HorizontalTop || this.Orientation == Orientations.HorizontalBottom) {
                 float x = (float)this.Padding.Left - (float)this.Radius / 2f + index * this.Interval;
                 float y = (this.Orientation == Orientations.HorizontalTop) ? this.Padding.Top + (float)this.Radius / 2 : rectf.Bottom - this.Padding.Bottom - this.Radius * 2;
                 item.RectF = new RectangleF(x, y, this.Radius * 2, this.Radius * 2);
             }
-            else
-            {
+            else {
                 float x = (this.Orientation == Orientations.VerticalLeft) ? this.Padding.Top + this.Radius / 2 : rectf.Right - this.Padding.Right - this.Radius;
                 float y = this.Padding.Top - (float)this.Radius / 2 + index * this.Interval;
                 item.RectF = new RectangleF(x, y, this.Radius * 2, this.Radius * 2);
@@ -1345,10 +1173,8 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="point">当前鼠标坐标</param>
         /// <returns></returns>
-        private int GetSelectedItemIndex(Point point)
-        {
-            for (int i = 0; i < this.Items.Count; i++)
-            {
+        private int GetSelectedItemIndex(Point point) {
+            for (int i = 0; i < this.Items.Count; i++) {
                 if (this.Items[i].RectF.Contains(point))
                     return i;
             }
@@ -1361,12 +1187,10 @@ namespace WinformControlLibraryExtension
         /// <param name="index"></param>
         /// <param name="g"></param>
         /// <param name="border_pen"></param>
-        private void DrawLine(int index, Graphics g, Pen border_pen)
-        {
+        private void DrawLine(int index, Graphics g, Pen border_pen) {
             PointF point_strat = new PointF(this.Items[index - 1].RectF.Right - this.Line + (float)this.Line / 2f, this.Items[index - 1].RectF.Y + this.Items[index].RectF.Height / 2f);
             PointF point_end = new PointF(this.Items[index].RectF.X + this.Line - (float)this.Line / 2f, this.Items[index].RectF.Y + this.Items[index].RectF.Height / 2);
-            if (this.Orientation == Orientations.VerticalLeft || this.Orientation == Orientations.VerticalRight)
-            {
+            if (this.Orientation == Orientations.VerticalLeft || this.Orientation == Orientations.VerticalRight) {
                 point_strat = new PointF(this.Items[index - 1].RectF.X + this.Items[index].RectF.Width / 2f, this.Items[index - 1].RectF.Bottom - this.Line + (float)this.Line / 2);
                 point_end = new PointF(this.Items[index].RectF.X + this.Items[index].RectF.Width / 2f, this.Items[index].RectF.Y + this.Line - (float)this.Line / 2);
             }
@@ -1380,8 +1204,7 @@ namespace WinformControlLibraryExtension
         /// <param name="index"></param>
         /// <param name="g"></param>
         /// <param name="border_sb"></param>
-        private void DrawCircleCentre(int index, Graphics g, SolidBrush border_sb)
-        {
+        private void DrawCircleCentre(int index, Graphics g, SolidBrush border_sb) {
             float heart_w = this.Items[index].RectF.Width - this.Line * 2 - this.Line * 2;
             float heart_h = this.Items[index].RectF.Height - this.Line * 2 - this.Line * 2;
             RectangleF heart_rect = new RectangleF(this.Items[index].RectF.X + (this.Items[index].RectF.Width - heart_w) / 2f, this.Items[index].RectF.Y + (this.Items[index].RectF.Height - heart_h) / 2f, heart_w, heart_h);
@@ -1394,23 +1217,19 @@ namespace WinformControlLibraryExtension
         /// <param name="item"></param>
         /// <param name="g"></param>
         /// <param name="text_sb"></param>
-        private void DrawText(ProcedureItem item, Graphics g, SolidBrush text_sb)
-        {
+        private void DrawText(ProcedureItem item, Graphics g, SolidBrush text_sb) {
 
             int text_space = 10;//文本离圆形距离
             Size text_size = g.MeasureString(item.Text, item.TextFont, new SizeF(), text_sf).ToSize();
             RectangleF text_rectf = new RectangleF(item.RectF.X + (item.RectF.Width - text_size.Width) / 2f, item.RectF.Bottom + text_space, text_size.Width, text_size.Height);
-            if (this.Orientation == Orientations.HorizontalBottom)
-            {
+            if (this.Orientation == Orientations.HorizontalBottom) {
                 text_rectf.Y = item.RectF.Y - text_space - text_size.Height;
             }
-            else if (this.Orientation == Orientations.VerticalLeft)
-            {
+            else if (this.Orientation == Orientations.VerticalLeft) {
                 text_rectf.X = item.RectF.Right + text_space;
                 text_rectf.Y = item.RectF.Y + (item.RectF.Height - text_size.Height) / 2f;
             }
-            else if (this.Orientation == Orientations.VerticalRight)
-            {
+            else if (this.Orientation == Orientations.VerticalRight) {
                 text_rectf.X = item.RectF.X - text_space - text_size.Width;
                 text_rectf.Y = item.RectF.Y + (item.RectF.Height - text_size.Height) / 2f;
             }
@@ -1427,23 +1246,19 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("步骤流程选项集合")]
         [Editor(typeof(CollectionEditorExt), typeof(UITypeEditor))]
-        public sealed class ProcedureItemCollection : IList, ICollection, IEnumerable
-        {
+        public sealed class ProcedureItemCollection : IList, ICollection, IEnumerable {
             private ArrayList procedureItemList = new ArrayList();
             private ProcedureExt owner;
 
-            public ProcedureItemCollection(ProcedureExt owner)
-            {
+            public ProcedureItemCollection(ProcedureExt owner) {
                 this.owner = owner;
             }
 
             #region IEnumerable
 
-            public IEnumerator GetEnumerator()
-            {
+            public IEnumerator GetEnumerator() {
                 ProcedureItem[] listArray = new ProcedureItem[this.procedureItemList.Count];
-                for (int index = 0; index < listArray.Length; ++index)
-                {
+                for (int index = 0; index < listArray.Length; ++index) {
                     listArray[index] = (ProcedureItem)this.procedureItemList[index];
                 }
                 return listArray.GetEnumerator();
@@ -1453,34 +1268,26 @@ namespace WinformControlLibraryExtension
 
             #region ICollection
 
-            public void CopyTo(Array array, int index)
-            {
-                for (int i = 0; i < this.Count; i++)
-                {
+            public void CopyTo(Array array, int index) {
+                for (int i = 0; i < this.Count; i++) {
                     array.SetValue(this.procedureItemList[i], i + index);
                 }
             }
 
-            public int Count
-            {
-                get
-                {
+            public int Count {
+                get {
                     return this.procedureItemList.Count;
                 }
             }
 
-            public bool IsSynchronized
-            {
-                get
-                {
+            public bool IsSynchronized {
+                get {
                     return false;
                 }
             }
 
-            public object SyncRoot
-            {
-                get
-                {
+            public object SyncRoot {
+                get {
                     return (object)this;
                 }
             }
@@ -1489,19 +1296,15 @@ namespace WinformControlLibraryExtension
 
             #region IList
 
-            public int Add(object value)
-            {
-                if (!(value is ProcedureItem))
-                {
+            public int Add(object value) {
+                if (!(value is ProcedureItem)) {
                     throw new ArgumentException("StepProcessItem");
                 }
                 return this.Add((ProcedureItem)value);
             }
 
-            public int Add(ProcedureItem item)
-            {
-                if (item == null)
-                {
+            public int Add(ProcedureItem item) {
+                if (item == null) {
                     throw new ArgumentNullException("item");
                 }
                 item.owner = this.owner;
@@ -1512,95 +1315,76 @@ namespace WinformControlLibraryExtension
                 return this.Count - 1;
             }
 
-            public void Clear()
-            {
+            public void Clear() {
                 this.procedureItemList.Clear();
                 this.owner.Invalidate();
             }
 
-            public bool Contains(object value)
-            {
+            public bool Contains(object value) {
                 if (value == null)
                     throw new ArgumentNullException("value");
                 return this.IndexOf(value) != -1;
             }
 
-            bool IList.Contains(object item)
-            {
-                if (item is ProcedureItem)
-                {
+            bool IList.Contains(object item) {
+                if (item is ProcedureItem) {
                     return this.Contains((ProcedureItem)item);
                 }
                 return false;
             }
 
-            public int IndexOf(object item)
-            {
-                if (item is ProcedureItem)
-                {
+            public int IndexOf(object item) {
+                if (item is ProcedureItem) {
                     return this.procedureItemList.IndexOf(item);
                 }
                 return -1;
             }
 
-            public void Insert(int index, object value)
-            {
+            public void Insert(int index, object value) {
                 throw new NotImplementedException();
             }
 
-            public bool IsFixedSize
-            {
+            public bool IsFixedSize {
                 get { return false; }
             }
 
-            public bool IsReadOnly
-            {
+            public bool IsReadOnly {
                 get { return false; }
             }
 
-            public void Remove(object value)
-            {
-                if (!(value is ProcedureItem))
-                {
+            public void Remove(object value) {
+                if (!(value is ProcedureItem)) {
                     throw new ArgumentException("StepProcessItem");
                 }
                 this.Remove((ProcedureItem)value);
             }
 
-            public void Remove(ProcedureItem item)
-            {
+            public void Remove(ProcedureItem item) {
                 this.procedureItemList.Remove(item);
                 this.owner.Invalidate();
             }
 
-            public void RemoveAt(int index)
-            {
+            public void RemoveAt(int index) {
                 this.procedureItemList.RemoveAt(index);
                 this.owner.Invalidate();
             }
 
-            public ProcedureItem this[int index]
-            {
-                get
-                {
+            public ProcedureItem this[int index] {
+                get {
                     return (ProcedureItem)this.procedureItemList[index];
                 }
-                set
-                {
+                set {
                     this.procedureItemList[index] = (ProcedureItem)value;
                     this.owner.InitializeStepProcessItemRectangle((ProcedureItem)value);
                     this.owner.Invalidate();
                 }
             }
 
-            object IList.this[int index]
-            {
-                get
-                {
+            object IList.this[int index] {
+                get {
                     return (object)this.procedureItemList[index];
                 }
-                set
-                {
+                set {
                     this.procedureItemList[index] = (ProcedureItem)value;
                     this.owner.InitializeStepProcessItemRectangle((ProcedureItem)value);
                     this.owner.Invalidate();
@@ -1615,8 +1399,7 @@ namespace WinformControlLibraryExtension
         /// 步骤流程选项
         /// </summary>
         [Description("步骤流程选项")]
-        public class ProcedureItem
-        {
+        public class ProcedureItem {
             /// <summary>
             /// 步骤流程控件主体
             /// </summary>
@@ -1627,13 +1410,11 @@ namespace WinformControlLibraryExtension
             public ProcedureItem self;
 
             [EditorBrowsable(EditorBrowsableState.Never)]
-            public ProcedureItem()
-            {
+            public ProcedureItem() {
 
             }
 
-            public ProcedureItem(ProcedureExt owner)
-            {
+            public ProcedureItem(ProcedureExt owner) {
                 this.owner = owner;
             }
 
@@ -1643,16 +1424,13 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [DefaultValue("")]
             [Description("步骤流程选项文本")]
-            public string Text
-            {
+            public string Text {
                 get { return this.text; }
-                set
-                {
+                set {
                     if (this.text == value)
                         return;
                     this.text = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -1665,16 +1443,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue("")]
             [Description("步骤流程选项描述")]
             [Editor(typeof(MultilineStringEditor), typeof(UITypeEditor))]
-            public string Description
-            {
+            public string Description {
                 get { return this.description; }
-                set
-                {
+                set {
                     if (this.description == value)
                         return;
                     this.description = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -1686,16 +1461,13 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [DefaultValue(typeof(Font), "11pt style=Regular")]
             [Description("步骤流程选项文本字体")]
-            public Font TextFont
-            {
+            public Font TextFont {
                 get { return this.textFont; }
-                set
-                {
+                set {
                     if (this.textFont == value)
                         return;
                     this.textFont = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -1707,11 +1479,9 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Browsable(false)]
             [Description("步骤流程选项rectf")]
-            public RectangleF RectF
-            {
+            public RectangleF RectF {
                 get { return this.rectf; }
-                set
-                {
+                set {
                     if (this.rectf == value)
                         return;
                     this.rectf = value;
@@ -1728,16 +1498,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("步骤流程选项背景颜色（正常）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color ItemNormalBackColor
-            {
+            public Color ItemNormalBackColor {
                 get { return this.itemNormalBackColor; }
-                set
-                {
+                set {
                     if (this.itemNormalBackColor == value)
                         return;
                     this.itemNormalBackColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -1751,16 +1518,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("步骤流程选项文本颜色（正常）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color ItemNormalTextColor
-            {
+            public Color ItemNormalTextColor {
                 get { return this.itemNormalTextColor; }
-                set
-                {
+                set {
                     if (this.itemNormalTextColor == value)
                         return;
                     this.itemNormalTextColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -1778,16 +1542,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("步骤流程选项背景颜色（进行中）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color ItemProceedBackColor
-            {
+            public Color ItemProceedBackColor {
                 get { return this.itemProceedBackColor; }
-                set
-                {
+                set {
                     if (this.itemProceedBackColor == value)
                         return;
                     this.itemProceedBackColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -1801,16 +1562,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("步骤流程选项边框颜色（进行中）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color ItemProceedBorderColor
-            {
+            public Color ItemProceedBorderColor {
                 get { return this.itemProceedBorderColor; }
-                set
-                {
+                set {
                     if (this.itemProceedBorderColor == value)
                         return;
                     this.itemProceedBorderColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -1828,16 +1586,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("步骤流程选项背景颜色（完成）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color ItemFinishBackColor
-            {
+            public Color ItemFinishBackColor {
                 get { return this.itemFinishBackColor; }
-                set
-                {
+                set {
                     if (this.itemFinishBackColor == value)
                         return;
                     this.itemFinishBackColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -1851,16 +1606,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("步骤流程选项边框颜色（完成）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color ItemFinishBorderColor
-            {
+            public Color ItemFinishBorderColor {
                 get { return this.itemFinishBorderColor; }
-                set
-                {
+                set {
                     if (this.itemFinishBorderColor == value)
                         return;
                     this.itemFinishBorderColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -1878,16 +1630,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("步骤流程选项背景颜色（禁止正常）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color ItemDisableNormalBackColor
-            {
+            public Color ItemDisableNormalBackColor {
                 get { return this.itemDisableNormalBackColor; }
-                set
-                {
+                set {
                     if (this.itemDisableNormalBackColor == value)
                         return;
                     this.itemDisableNormalBackColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -1901,16 +1650,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("步骤流程选项背景颜色（禁止进行中）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color ItemDisableProceedBackColor
-            {
+            public Color ItemDisableProceedBackColor {
                 get { return this.itemDisableProceedBackColor; }
-                set
-                {
+                set {
                     if (this.itemDisableProceedBackColor == value)
                         return;
                     this.itemDisableProceedBackColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -1924,16 +1670,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("步骤流程选项背景颜色（禁止完成）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color ItemDisableFinishBackColor
-            {
+            public Color ItemDisableFinishBackColor {
                 get { return this.itemDisableFinishBackColor; }
-                set
-                {
+                set {
                     if (this.itemDisableFinishBackColor == value)
                         return;
                     this.itemDisableFinishBackColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -1947,16 +1690,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("步骤流程选项边框颜色（禁止进行中）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color ItemDisableProceedBorderColor
-            {
+            public Color ItemDisableProceedBorderColor {
                 get { return this.itemDisableProceedBorderColor; }
-                set
-                {
+                set {
                     if (this.itemDisableProceedBorderColor == value)
                         return;
                     this.itemDisableProceedBorderColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -1970,16 +1710,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("步骤流程选项边框颜色（禁止完成）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color ItemDisableFinishBorderColor
-            {
+            public Color ItemDisableFinishBorderColor {
                 get { return this.itemDisableFinishBorderColor; }
-                set
-                {
+                set {
                     if (this.itemDisableFinishBorderColor == value)
                         return;
                     this.itemDisableFinishBorderColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -1992,16 +1729,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("步骤流程选项文本颜色（禁止）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color ItemDisableTextColor
-            {
+            public Color ItemDisableTextColor {
                 get { return this.itemDisableTextColor; }
-                set
-                {
+                set {
                     if (this.itemDisableTextColor == value)
                         return;
                     this.itemDisableTextColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -2014,8 +1748,7 @@ namespace WinformControlLibraryExtension
         /// 步骤流程选项更改事件参数
         /// </summary>
         [Description("步骤流程选项更改事件参数")]
-        public class IndexChangedEventArgs : EventArgs
-        {
+        public class IndexChangedEventArgs : EventArgs {
             /// <summary>
             /// 步骤流程选项
             /// </summary>
@@ -2031,8 +1764,7 @@ namespace WinformControlLibraryExtension
         /// 步骤流程方向位置
         /// </summary>
         [Description("步骤流程方向位置")]
-        public enum Orientations
-        {
+        public enum Orientations {
             /// <summary>
             ///水平放置靠近上边
             /// </summary>

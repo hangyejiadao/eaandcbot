@@ -43,23 +43,17 @@
         
 *********************************************************************/
 
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// MenuStripExt菜单栏
     /// </summary>
     [Description("MenuStripExt菜单栏")]
     [ToolboxItem(true)]
-    public class MenuStripExt : MenuStrip
-    {
+    public class MenuStripExt : MenuStrip {
         #region 重写属性
 
         /// <summary>
@@ -67,14 +61,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Browsable(true)]
-        public new Color ForeColor
-        {
-            get
-            {
+        public new Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 if (base.ForeColor == value)
                     return;
 
@@ -88,22 +79,18 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ToolStripRenderMode RenderMode
-        {
-            get
-            {
+        public new ToolStripRenderMode RenderMode {
+            get {
                 return ToolStripRenderMode.Professional;
             }
-            set
-            {
+            set {
                 base.RenderMode = ToolStripRenderMode.Professional;
             }
         }
 
         #endregion
 
-        public MenuStripExt()
-        {
+        public MenuStripExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);

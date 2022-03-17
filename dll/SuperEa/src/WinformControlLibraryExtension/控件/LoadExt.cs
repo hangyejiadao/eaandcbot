@@ -50,10 +50,10 @@ using System.ComponentModel.Design;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// 加载等待控件
     /// </summary>
@@ -61,46 +61,40 @@ namespace WinformControlLibraryExtension
     [Description("加载等待控件")]
     [DefaultProperty("Active")]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class LoadExt : Control, IAnimationStaticTimer
-    {
+    public class LoadExt : Control, IAnimationStaticTimer {
         #region 停用事件
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged
-        {
+        public new event EventHandler PaddingChanged {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged
-        {
+        public new event EventHandler TabIndexChanged {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged
-        {
+        public new event EventHandler TabStopChanged {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged
-        {
+        public new event EventHandler RightToLeftChanged {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged
-        {
+        public new event EventHandler ImeModeChanged {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -115,16 +109,13 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("加载等待条类型")]
         [DefaultValue(typeof(LoadProgressType), "Line")]
-        public LoadProgressType ProgressType
-        {
+        public LoadProgressType ProgressType {
             get { return this.progressType; }
-            set
-            {
+            set {
                 if (this.progressType == value)
                     return;
                 this.progressType = value;
-                if (value == LoadProgressType.Line || value == LoadProgressType.Dot)
-                {
+                if (value == LoadProgressType.Line || value == LoadProgressType.Dot) {
                     this.InitializeAngles();
                     this.InitializeColors();
                 }
@@ -138,14 +129,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("画板半径大小(仅限Line、Dot、Arc、MultiArc)")]
         [DefaultValue(16)]
-        public int DrawCircleRadius
-        {
-            get
-            {
+        public int DrawCircleRadius {
+            get {
                 return this.drawCircleRadius;
             }
-            set
-            {
+            set {
                 if (this.drawCircleRadius == value && value < 1)
                     return;
                 this.drawCircleRadius = value;
@@ -159,14 +147,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("画笔粗细程度")]
         [DefaultValue(4)]
-        public int Thickness
-        {
-            get
-            {
+        public int Thickness {
+            get {
                 return this.thickness;
             }
-            set
-            {
+            set {
                 if (this.thickness == value || value < 1)
                     return;
                 this.thickness = value;
@@ -180,19 +165,15 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("画笔颜色")]
         [DefaultValue(typeof(Color), "OliveDrab")]
-        public Color ThicknessColor
-        {
-            get
-            {
+        public Color ThicknessColor {
+            get {
                 return this.thicknessColor;
             }
-            set
-            {
+            set {
                 if (this.thicknessColor == value)
                     return;
                 this.thicknessColor = value;
-                if (this.ProgressType == LoadProgressType.Line || this.ProgressType == LoadProgressType.Dot)
-                {
+                if (this.ProgressType == LoadProgressType.Line || this.ProgressType == LoadProgressType.Dot) {
                     this.InitializeColors();
                 }
                 this.Invalidate();
@@ -205,19 +186,15 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("直线或圆点的数量(限制Line、Dot类型)")]
         [DefaultValue(8)]
-        public int LineDotNumber
-        {
-            get
-            {
+        public int LineDotNumber {
+            get {
                 return this.lineDotNumber;
             }
-            set
-            {
+            set {
                 if (this.lineDotNumber == value && value < 1)
                     return;
                 this.lineDotNumber = value;
-                if (this.ProgressType == LoadProgressType.Line || this.ProgressType == LoadProgressType.Dot)
-                {
+                if (this.ProgressType == LoadProgressType.Line || this.ProgressType == LoadProgressType.Dot) {
                     this.InitializeColors();
                     this.InitializeAngles();
                 }
@@ -231,14 +208,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("直线长度(仅限Line)")]
         [DefaultValue(8)]
-        public int LineLenght
-        {
-            get
-            {
+        public int LineLenght {
+            get {
                 return this.lineLenght;
             }
-            set
-            {
+            set {
                 if (this.lineLenght == value)
                     return;
                 this.lineLenght = value;
@@ -252,21 +226,17 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("是否激活")]
         [DefaultValue(false)]
-        public bool Active
-        {
-            get
-            {
+        public bool Active {
+            get {
                 return this.active;
             }
-            set
-            {
+            set {
                 if (this.active == value)
                     return;
                 this.active = value;
                 this.positiveProgress = 0;
                 this.negativeProgress = 0;
-                if (this.ProgressType == LoadProgressType.Line || this.ProgressType == LoadProgressType.Dot)
-                {
+                if (this.ProgressType == LoadProgressType.Line || this.ProgressType == LoadProgressType.Dot) {
                     this.InitializeColors();
                 }
 
@@ -275,12 +245,10 @@ namespace WinformControlLibraryExtension
                 if (this.DesignMode)
                     return;
 
-                if (this.Enabled = false || this.Visible == false || this.active == false)
-                {
+                if (this.Enabled = false || this.Visible == false || this.active == false) {
                     AnimationStaticTimer.AnimationStop(this);
                 }
-                else
-                {
+                else {
                     AnimationStaticTimer.AnimationStart(this);
                 }
             }
@@ -292,14 +260,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("是否显示文本")]
         [DefaultValue(false)]
-        public bool TextShow
-        {
-            get
-            {
+        public bool TextShow {
+            get {
                 return this.textShow;
             }
-            set
-            {
+            set {
                 if (this.textShow == value)
                     return;
                 this.textShow = value;
@@ -313,14 +278,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("动画时间间隔(毫秒)最小80")]
         [DefaultValue(80)]
-        public int Interval
-        {
-            get
-            {
+        public int Interval {
+            get {
                 return this.interval;
             }
-            set
-            {
+            set {
                 if (this.interval == value || value < 80)
                     return;
 
@@ -334,33 +296,25 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode
-        {
-            get
-            {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-                {
+        protected new bool DesignMode {
+            get {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
                     return true;   //界面设计模式
                 }
-                else
-                {
+                else {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize
-        {
-            get
-            {
+        protected override Size DefaultSize {
+            get {
                 return new Size(40, 40);
             }
         }
 
-        protected override ImeMode DefaultImeMode
-        {
-            get
-            {
+        protected override ImeMode DefaultImeMode {
+            get {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -371,58 +325,47 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding
-        {
-            get
-            {
+        public new Padding Padding {
+            get {
                 return base.Padding;
             }
-            set
-            {
+            set {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex
-        {
+        public new int TabIndex {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop
-        {
+        public new bool TabStop {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft
-        {
-            get
-            {
+        public override RightToLeft RightToLeft {
+            get {
                 return base.RightToLeft;
             }
-            set
-            {
+            set {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode
-        {
-            get
-            {
+        public new ImeMode ImeMode {
+            get {
                 return base.ImeMode;
             }
-            set
-            {
+            set {
                 base.ImeMode = value;
             }
         }
@@ -454,8 +397,7 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        public LoadExt()
-        {
+        public LoadExt() {
             this.SetStyle(ControlStyles.UserPaint, true);
             this.SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -468,8 +410,7 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
@@ -477,14 +418,11 @@ namespace WinformControlLibraryExtension
             g.CompositingQuality = CompositingQuality.HighQuality;
 
             #region 图案
-            switch (this.ProgressType)
-            {
-                case LoadProgressType.Line:
-                    {
+            switch (this.ProgressType) {
+                case LoadProgressType.Line: {
                         #region
                         int node = this.positiveProgress;
-                        for (int i = 0; i < this.LineDotNumber; i++)
-                        {
+                        for (int i = 0; i < this.LineDotNumber; i++) {
                             node = node % this.LineDotNumber;
                             PointF point1 = this.GetCoordinate(this.ClientRectangle, this.DrawCircleRadius - this.LineLenght, this.lineAngles[node]);
                             PointF point2 = this.GetCoordinate(this.ClientRectangle, this.DrawCircleRadius, this.lineAngles[node]);
@@ -500,12 +438,10 @@ namespace WinformControlLibraryExtension
                         break;
                         #endregion
                     }
-                case LoadProgressType.Dot:
-                    {
+                case LoadProgressType.Dot: {
                         #region
                         int node = this.positiveProgress;
-                        for (int i = 0; i < this.LineDotNumber; i++)
-                        {
+                        for (int i = 0; i < this.LineDotNumber; i++) {
                             node = node % this.LineDotNumber;
                             PointF point = this.GetCoordinate(this.ClientRectangle, this.DrawCircleRadius, this.lineAngles[node]);
 
@@ -518,8 +454,7 @@ namespace WinformControlLibraryExtension
                         break;
                         #endregion
                     }
-                case LoadProgressType.Arc:
-                    {
+                case LoadProgressType.Arc: {
                         #region
                         int arc_w = this.DrawCircleRadius * 2;
                         int arc_h = this.DrawCircleRadius * 2;
@@ -531,8 +466,7 @@ namespace WinformControlLibraryExtension
                         break;
                         #endregion
                     }
-                case LoadProgressType.MultiArc:
-                    {
+                case LoadProgressType.MultiArc: {
                         #region
                         int multiArc_w = this.DrawCircleRadius * 2;
                         int multiArc_h = this.DrawCircleRadius * 2;
@@ -561,8 +495,7 @@ namespace WinformControlLibraryExtension
                         break;
                         #endregion
                     }
-                case LoadProgressType.Bar:
-                    {
+                case LoadProgressType.Bar: {
                         #region
                         int line_c = 9;//线条数量
                         int bar_w = this.Thickness * line_c;
@@ -572,10 +505,8 @@ namespace WinformControlLibraryExtension
                         int line_min_h = bar_h / 2;
 
                         Pen bar_pen = new Pen(this.ThicknessColor, this.Thickness);
-                        for (int i = 0; i < line_c; i++)
-                        {
-                            if (i % 2 == 0)
-                            {
+                        for (int i = 0; i < line_c; i++) {
+                            if (i % 2 == 0) {
                                 int num = i / 2;//只绘制偶数线条
                                 float differ = Math.Abs(this.positiveProgress - num);//指定线条与进度值线条的差用于计算缩放比例
 
@@ -598,8 +529,7 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 文本
-            if (this.TextShow && !String.IsNullOrWhiteSpace(this.Text))
-            {
+            if (this.TextShow && !String.IsNullOrWhiteSpace(this.Text)) {
                 g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
                 SolidBrush text_sb = new SolidBrush(this.ForeColor);
                 StringFormat text_sf = new StringFormat() { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Far, Trimming = StringTrimming.EllipsisCharacter };
@@ -616,8 +546,7 @@ namespace WinformControlLibraryExtension
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing)
-        {
+        protected override void Dispose(bool disposing) {
             AnimationStaticTimer.AnimationStop(this);
             base.Dispose(disposing);
         }
@@ -631,24 +560,19 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("值更改动画中(禁止手动调用)")]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public void Animationing()
-        {
+        public void Animationing() {
             this.usedTime += AnimationStaticTimer.timer.Interval;
-            if (this.usedTime > this.Interval)
-            {
+            if (this.usedTime > this.Interval) {
                 this.usedTime = 0;
 
-                switch (this.ProgressType)
-                {
-                    case LoadProgressType.Arc:
-                        {
+                switch (this.ProgressType) {
+                    case LoadProgressType.Arc: {
                             this.positiveProgress += 25;
                             if (this.positiveProgress > 360)
                                 this.positiveProgress -= 360;
                             break;
                         }
-                    case LoadProgressType.MultiArc:
-                        {
+                    case LoadProgressType.MultiArc: {
                             this.positiveProgress += 25;
                             if (this.positiveProgress > 360)
                                 this.positiveProgress -= 360;
@@ -658,15 +582,13 @@ namespace WinformControlLibraryExtension
                                 this.negativeProgress += 360;
                             break;
                         }
-                    case LoadProgressType.Bar:
-                        {
+                    case LoadProgressType.Bar: {
                             this.positiveProgress += 1;
                             if (this.positiveProgress > 4)
                                 this.positiveProgress -= 4;
                             break;
                         }
-                    default:
-                        {
+                    default: {
                             this.positiveProgress += 1;
                             if (this.positiveProgress > this.LineDotNumber - 1)
                                 this.positiveProgress -= this.LineDotNumber - 1;
@@ -684,12 +606,10 @@ namespace WinformControlLibraryExtension
         /// 初始化每条直线或圆点角度
         /// </summary>
         /// <returns></returns>
-        private void InitializeAngles()
-        {
+        private void InitializeAngles() {
             this.lineAngles = new List<double>();
             double avgAngle = 360d / (double)this.LineDotNumber;
-            for (int i = 0; i < this.LineDotNumber; i++)
-            {
+            for (int i = 0; i < this.LineDotNumber; i++) {
                 this.lineAngles.Add((i + 1) * avgAngle);
             }
         }
@@ -698,17 +618,14 @@ namespace WinformControlLibraryExtension
         /// 初始化每条直线或圆点颜色
         /// </summary>
         /// <returns></returns>
-        private void InitializeColors()
-        {
+        private void InitializeColors() {
             this.lineColors = new List<Color>();
 
             byte transparent = 0;//颜色透明度
             byte transparentIncrement = (byte)(byte.MaxValue / this.LineDotNumber);//颜色透明度增量
-            for (int i = 0; i < this.LineDotNumber; i++)
-            {
+            for (int i = 0; i < this.LineDotNumber; i++) {
                 Color color = this.ThicknessColor;
-                if (this.Active && i > 0)
-                {
+                if (this.Active && i > 0) {
                     transparent += transparentIncrement;
                     transparent = Math.Min(transparent, byte.MaxValue);
                     color = Color.FromArgb(transparent, Math.Min(this.ThicknessColor.R, byte.MaxValue), Math.Min(this.ThicknessColor.G, byte.MaxValue), Math.Min(this.ThicknessColor.B, byte.MaxValue));
@@ -724,8 +641,7 @@ namespace WinformControlLibraryExtension
         /// <param name="radius">圆环半径</param>
         /// <param name="angle">角度</param>
         /// <returns>圆环上对应坐标</returns>
-        private PointF GetCoordinate(Rectangle rect, int radius, double angle)
-        {
+        private PointF GetCoordinate(Rectangle rect, int radius, double angle) {
             //经纬度转化成弧度(弧度=经纬度 * Math.PI / 180d);
             double dblAngle = angle * Math.PI / 180d;
             return new PointF(rect.Width / 2 + radius * (float)Math.Cos(dblAngle), rect.Height / 2 + radius * (float)Math.Sin(dblAngle));
@@ -739,8 +655,7 @@ namespace WinformControlLibraryExtension
         /// 直线或圆点的角度和颜色
         /// </summary>
         [Description("直线或圆点的角度和颜色")]
-        public class AnglesColor
-        {
+        public class AnglesColor {
             /// <summary>
             /// 直线或圆点的角度
             /// </summary>
@@ -761,8 +676,7 @@ namespace WinformControlLibraryExtension
         /// 加载等待条类型
         /// </summary>
         [Description("加载等待条类型")]
-        public enum LoadProgressType
-        {
+        public enum LoadProgressType {
             /// <summary>
             /// 直线
             /// </summary>

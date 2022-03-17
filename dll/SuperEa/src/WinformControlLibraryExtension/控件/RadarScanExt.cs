@@ -46,16 +46,15 @@
 using System;
 using System.Collections;
 using System.ComponentModel;
+using System.ComponentModel.Design;
 using System.Drawing;
 using System.Drawing.Design;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
-using WinformControlLibraryExtension.Design;
-using System.ComponentModel.Design;
-using System.Collections.Generic;
 
-namespace WinformControlLibraryExtension
-{
+using WinformControlLibraryExtension.Design;
+
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// 雷达扫描控件
     /// </summary>
@@ -64,8 +63,7 @@ namespace WinformControlLibraryExtension
     [DefaultProperty("Items")]
     [DefaultEventAttribute("RadarScanChanged")]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class RadarScanExt : Control, IAnimationStaticTimer
-    {
+    public class RadarScanExt : Control, IAnimationStaticTimer {
         #region 新增事件
 
         public delegate void RadarScanChangedEventHandler(object sender, RadarScanChangedEventArgs e);
@@ -75,8 +73,7 @@ namespace WinformControlLibraryExtension
         /// 是否启动雷达扫描更改事件
         /// </summary>
         [Description("是否启动雷达扫描更改事件")]
-        public event RadarScanChangedEventHandler RadarScanChanged
-        {
+        public event RadarScanChangedEventHandler RadarScanChanged {
             add { this.radarScanChanged += value; }
             remove { this.radarScanChanged -= value; }
         }
@@ -88,8 +85,7 @@ namespace WinformControlLibraryExtension
         /// 是否启动坐标闪烁更改事件
         /// </summary>
         [Description("是否启动坐标闪烁更改事件")]
-        public event PointFlickerChangedEventHandler PointFlickerChanged
-        {
+        public event PointFlickerChangedEventHandler PointFlickerChanged {
             add { this.pointFlickerChanged += value; }
             remove { this.pointFlickerChanged -= value; }
         }
@@ -100,40 +96,35 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged
-        {
+        public new event EventHandler PaddingChanged {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged
-        {
+        public new event EventHandler TabIndexChanged {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged
-        {
+        public new event EventHandler TabStopChanged {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged
-        {
+        public new event EventHandler RightToLeftChanged {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged
-        {
+        public new event EventHandler ImeModeChanged {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -148,11 +139,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(false)]
         [Description("是否显示边框")]
-        public bool BorderShow
-        {
+        public bool BorderShow {
             get { return this.borderShow; }
-            set
-            {
+            set {
                 if (this.borderShow == value)
                     return;
                 this.borderShow = value;
@@ -167,11 +156,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "192, 192, 192")]
         [Description("边框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color BorderColor
-        {
+        public Color BorderColor {
             get { return this.borderColor; }
-            set
-            {
+            set {
                 if (this.borderColor == value)
                     return;
                 this.borderColor = value;
@@ -185,11 +172,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("是否启动雷达扫描")]
-        public bool RadarScanActive
-        {
+        public bool RadarScanActive {
             get { return this.radarScanActive; }
-            set
-            {
+            set {
                 if (this.radarScanActive == value)
                     return;
                 this.radarScanActive = value;
@@ -198,23 +183,18 @@ namespace WinformControlLibraryExtension
                 if (!this.Enabled)
                     return;
 
-                if (this.radarScanActive)
-                {
-                    if (!this.DesignMode)
-                    {
+                if (this.radarScanActive) {
+                    if (!this.DesignMode) {
                         AnimationStaticTimer.AnimationStart(this);
                     }
                 }
-                else
-                {
-                    if (this.RadarScanActive == false && this.pointFlickerActive == false)
-                    {
+                else {
+                    if (this.RadarScanActive == false && this.pointFlickerActive == false) {
                         AnimationStaticTimer.AnimationStop(this);
                     }
                 }
                 this.Invalidate();
-                if (!this.DesignMode)
-                {
+                if (!this.DesignMode) {
                     this.OnRadarScanChanged(new RadarScanChangedEventArgs() { Active = this.radarScanActive });
                 }
             }
@@ -226,11 +206,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "LawnGreen")]
         [Description("雷达区域背景颜色")]
-        public Color AreaColor
-        {
+        public Color AreaColor {
             get { return this.areaColor; }
-            set
-            {
+            set {
                 if (this.areaColor == value)
                     return;
                 this.areaColor = value;
@@ -244,11 +222,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "Coral")]
         [Description("雷达扫描背景颜色")]
-        public Color ScanColor
-        {
+        public Color ScanColor {
             get { return this.scanColor; }
-            set
-            {
+            set {
                 if (this.scanColor == value)
                     return;
                 this.scanColor = value;
@@ -262,11 +238,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("雷达区域是否显示十字线")]
-        public bool AreaCross
-        {
+        public bool AreaCross {
             get { return this.areaCross; }
-            set
-            {
+            set {
                 if (this.areaCross == value)
                     return;
                 this.areaCross = value;
@@ -280,11 +254,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "YellowGreen")]
         [Description("雷达区域十字线颜色")]
-        public Color AreaCrossColor
-        {
+        public Color AreaCrossColor {
             get { return this.areaCrossColor; }
-            set
-            {
+            set {
                 if (this.areaCrossColor == value)
                     return;
                 this.areaCrossColor = value;
@@ -298,11 +270,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("数据坐标是否闪烁")]
-        public bool PointFlickerActive
-        {
+        public bool PointFlickerActive {
             get { return this.pointFlickerActive; }
-            set
-            {
+            set {
                 if (this.pointFlickerActive == value)
                     return;
                 this.pointFlickerActive = value;
@@ -310,24 +280,19 @@ namespace WinformControlLibraryExtension
                 if (!this.Enabled)
                     return;
 
-                if (this.pointFlickerActive)
-                {
-                    if (!this.DesignMode)
-                    {
+                if (this.pointFlickerActive) {
+                    if (!this.DesignMode) {
                         AnimationStaticTimer.AnimationStart(this);
                     }
                 }
-                else
-                {
-                    if (this.RadarScanActive == false && this.pointFlickerActive == false)
-                    {
+                else {
+                    if (this.RadarScanActive == false && this.pointFlickerActive == false) {
                         AnimationStaticTimer.AnimationStop(this);
                     }
                 }
                 this.Invalidate();
 
-                if (!this.DesignMode)
-                {
+                if (!this.DesignMode) {
                     this.OnPointFlickerChanged(new PointFlickerChangedEventArgs() { Active = this.pointFlickerActive });
                 }
             }
@@ -339,11 +304,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(300)]
         [Description("否闪烁时间间隔(毫秒)")]
-        public int PointFlickerInterval
-        {
+        public int PointFlickerInterval {
             get { return this.pointFlickerInterval; }
-            set
-            {
+            set {
                 if (this.pointFlickerInterval == value)
                     return;
                 this.pointFlickerInterval = value;
@@ -355,11 +318,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "DeepSkyBlue")]
         [Description("数据坐标颜色")]
-        public Color PointColor
-        {
+        public Color PointColor {
             get { return this.pointColor; }
-            set
-            {
+            set {
                 if (this.pointColor == value)
                     return;
                 this.pointColor = value;
@@ -373,11 +334,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(2)]
         [Description("数据坐标圆点半径（单位像素）")]
-        public int PointRadius
-        {
+        public int PointRadius {
             get { return this.pointRadius; }
-            set
-            {
+            set {
                 if (this.pointRadius == value)
                     return;
                 this.pointRadius = value;
@@ -393,10 +352,8 @@ namespace WinformControlLibraryExtension
         [Description("数据实际坐标选项集合")]
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public DataPointItemCollection DataPointItems
-        {
-            get
-            {
+        public DataPointItemCollection DataPointItems {
+            get {
                 if (this.dataPointItemCollection == null)
                     this.dataPointItemCollection = new DataPointItemCollection(this);
                 return this.dataPointItemCollection;
@@ -409,11 +366,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(100f)]
         [Description("雷达的实际半径值（例如100代表雷达的实际半径为100，那么DataPointItems的X Y 的值必须在100至100之间才会出现在雷达范围）")]
-        public float PracticalRadius
-        {
+        public float PracticalRadius {
             get { return this.practicalRadius; }
-            set
-            {
+            set {
                 if (this.practicalRadius == value)
                     return;
                 this.practicalRadius = value;
@@ -427,33 +382,25 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode
-        {
-            get
-            {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-                {
+        protected new bool DesignMode {
+            get {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
                     return true;   //界面设计模式
                 }
-                else
-                {
+                else {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize
-        {
-            get
-            {
+        protected override Size DefaultSize {
+            get {
                 return new Size(100, 100);
             }
         }
 
-        protected override ImeMode DefaultImeMode
-        {
-            get
-            {
+        protected override ImeMode DefaultImeMode {
+            get {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -464,58 +411,47 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding
-        {
-            get
-            {
+        public new Padding Padding {
+            get {
                 return base.Padding;
             }
-            set
-            {
+            set {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex
-        {
+        public new int TabIndex {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop
-        {
+        public new bool TabStop {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft
-        {
-            get
-            {
+        public override RightToLeft RightToLeft {
+            get {
                 return base.RightToLeft;
             }
-            set
-            {
+            set {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode
-        {
-            get
-            {
+        public new ImeMode ImeMode {
+            get {
                 return base.ImeMode;
             }
-            set
-            {
+            set {
                 base.ImeMode = value;
             }
         }
@@ -540,18 +476,15 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        public RadarScanExt()
-        {
+        public RadarScanExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
             SetStyle(ControlStyles.ResizeRedraw, true);
             SetStyle(ControlStyles.SupportsTransparentBackColor, true);
 
-            if (!this.DesignMode)
-            {
-                if (this.RadarScanActive == true || this.pointFlickerActive == true)
-                {
+            if (!this.DesignMode) {
+                if (this.RadarScanActive == true || this.pointFlickerActive == true) {
                     AnimationStaticTimer.AnimationStart(this);
                 }
             }
@@ -559,8 +492,7 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
@@ -580,8 +512,7 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 是否启动雷达扫描
-            if (this.RadarScanActive)
-            {
+            if (this.RadarScanActive) {
                 PathGradientBrush scan_pgb = new PathGradientBrush(graphicsPath);
                 scan_pgb.CenterColor = this.ScanColor;
                 scan_pgb.CenterPoint = new PointF(rect.Width / 2, rect.Height / 2);
@@ -592,8 +523,7 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 雷达区域是否显示十字线
-            if (this.AreaCross)
-            {
+            if (this.AreaCross) {
                 PathGradientBrush cross_pgb = new PathGradientBrush(graphicsPath);
                 cross_pgb.CenterColor = this.AreaCrossColor;
                 cross_pgb.CenterPoint = new PointF(rect.Width / 2, rect.Height / 2);
@@ -607,16 +537,13 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 坐标是否闪烁
-            if (!this.PointFlickerActive || (this.PointFlickerActive && this.dataPointShow))
-            {
+            if (!this.PointFlickerActive || (this.PointFlickerActive && this.dataPointShow)) {
                 SolidBrush point_sb = new SolidBrush(this.PointColor);
                 PointF point = new PointF(rect.Width / 2f, rect.Height / 2f);
-                for (int i = 0; i < DataPointItems.Count; i++)
-                {
+                for (int i = 0; i < DataPointItems.Count; i++) {
                     float x = point.X + (rect.Width / 2f) * DataPointItems[i].X / this.PracticalRadius;
                     float y = point.Y + (rect.Height / 2f) * DataPointItems[i].Y / this.PracticalRadius;
-                    if (graphicsPath.IsVisible(x, y))
-                    {
+                    if (graphicsPath.IsVisible(x, y)) {
                         g.FillEllipse(point_sb, new RectangleF(x - this.PointRadius, y - this.PointRadius, this.PointRadius * 2, this.PointRadius * 2));
                     }
                 }
@@ -627,8 +554,7 @@ namespace WinformControlLibraryExtension
             graphicsPath.Dispose();
 
             #region 边框
-            if (this.BorderShow)
-            {
+            if (this.BorderShow) {
                 Rectangle border_rect = new Rectangle(this.ClientRectangle.X, this.ClientRectangle.Y, this.ClientRectangle.Width - 1, this.ClientRectangle.Height - 1);
                 Pen border_pen = new Pen(this.BorderColor, 1);
                 g.DrawEllipse(border_pen, border_rect);
@@ -638,42 +564,34 @@ namespace WinformControlLibraryExtension
 
         }
 
-        protected override void OnEnabledChanged(EventArgs e)
-        {
+        protected override void OnEnabledChanged(EventArgs e) {
             base.OnEnabledChanged(e);
 
             if (this.DesignMode)
                 return;
 
-            if (this.Enabled)
-            {
-                if (this.Visible == true && this.RadarScanActive == true || this.pointFlickerActive == true)
-                {
+            if (this.Enabled) {
+                if (this.Visible == true && this.RadarScanActive == true || this.pointFlickerActive == true) {
                     AnimationStaticTimer.AnimationStart(this);
                 }
             }
-            else
-            {
+            else {
                 AnimationStaticTimer.AnimationStop(this);
             }
         }
 
-        protected override void OnVisibleChanged(EventArgs e)
-        {
+        protected override void OnVisibleChanged(EventArgs e) {
             base.OnVisibleChanged(e);
 
             if (this.DesignMode)
                 return;
 
-            if (this.Visible)
-            {
-                if (this.Enabled == true && this.RadarScanActive == true || this.pointFlickerActive == true)
-                {
+            if (this.Visible) {
+                if (this.Enabled == true && this.RadarScanActive == true || this.pointFlickerActive == true) {
                     AnimationStaticTimer.AnimationStart(this);
                 }
             }
-            else
-            {
+            else {
                 AnimationStaticTimer.AnimationStop(this);
             }
         }
@@ -682,18 +600,14 @@ namespace WinformControlLibraryExtension
 
         #region 虚方法
 
-        protected virtual void OnRadarScanChanged(RadarScanChangedEventArgs e)
-        {
-            if (this.radarScanChanged != null)
-            {
+        protected virtual void OnRadarScanChanged(RadarScanChangedEventArgs e) {
+            if (this.radarScanChanged != null) {
                 this.radarScanChanged(this, e);
             }
         }
 
-        protected virtual void OnPointFlickerChanged(PointFlickerChangedEventArgs e)
-        {
-            if (this.pointFlickerChanged != null)
-            {
+        protected virtual void OnPointFlickerChanged(PointFlickerChangedEventArgs e) {
+            if (this.pointFlickerChanged != null) {
                 this.pointFlickerChanged(this, e);
             }
         }
@@ -707,8 +621,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("动画中(禁止手动调用)")]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public void Animationing()
-        {
+        public void Animationing() {
             #region 扫描
             this.current_angle += 10;
             if (this.current_angle > 360)
@@ -717,8 +630,7 @@ namespace WinformControlLibraryExtension
 
             #region 闪烁
             this.flickerAccumulationTime += AnimationStaticTimer.timer.Interval;
-            if (this.flickerAccumulationTime > this.PointFlickerInterval)
-            {
+            if (this.flickerAccumulationTime > this.PointFlickerInterval) {
                 this.flickerAccumulationTime = 0;
                 this.dataPointShow = !this.dataPointShow;
                 this.Invalidate();
@@ -737,23 +649,19 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("数据实际坐标选项集合")]
         [Editor(typeof(CollectionEditorExt), typeof(UITypeEditor))]
-        public sealed class DataPointItemCollection : IList, ICollection, IEnumerable
-        {
+        public sealed class DataPointItemCollection : IList, ICollection, IEnumerable {
             private ArrayList dataPointItemList = new ArrayList();
             private RadarScanExt owner;
 
-            public DataPointItemCollection(RadarScanExt owner)
-            {
+            public DataPointItemCollection(RadarScanExt owner) {
                 this.owner = owner;
             }
 
             #region IEnumerable
 
-            public IEnumerator GetEnumerator()
-            {
+            public IEnumerator GetEnumerator() {
                 DataPointItem[] listArray = new DataPointItem[this.dataPointItemList.Count];
-                for (int index = 0; index < listArray.Length; ++index)
-                {
+                for (int index = 0; index < listArray.Length; ++index) {
                     listArray[index] = (DataPointItem)this.dataPointItemList[index];
                 }
                 return listArray.GetEnumerator();
@@ -763,34 +671,26 @@ namespace WinformControlLibraryExtension
 
             #region ICollection
 
-            public void CopyTo(Array array, int index)
-            {
-                for (int i = 0; i < this.Count; i++)
-                {
+            public void CopyTo(Array array, int index) {
+                for (int i = 0; i < this.Count; i++) {
                     array.SetValue(this.dataPointItemList[i], i + index);
                 }
             }
 
-            public int Count
-            {
-                get
-                {
+            public int Count {
+                get {
                     return this.dataPointItemList.Count;
                 }
             }
 
-            public bool IsSynchronized
-            {
-                get
-                {
+            public bool IsSynchronized {
+                get {
                     return false;
                 }
             }
 
-            public object SyncRoot
-            {
-                get
-                {
+            public object SyncRoot {
+                get {
                     return (object)this;
                 }
             }
@@ -799,110 +699,88 @@ namespace WinformControlLibraryExtension
 
             #region IList
 
-            public int Add(object value)
-            {
-                if (!(value is DataPointItem))
-                {
+            public int Add(object value) {
+                if (!(value is DataPointItem)) {
                     throw new ArgumentException("DataPointItem");
                 }
                 return this.Add((DataPointItem)value);
             }
 
-            public int Add(DataPointItem item)
-            {
+            public int Add(DataPointItem item) {
                 this.dataPointItemList.Add(item);
                 this.owner.Invalidate();
                 return this.Count - 1;
             }
 
-            public void Clear()
-            {
+            public void Clear() {
                 this.dataPointItemList.Clear();
                 this.owner.Invalidate();
             }
 
-            public bool Contains(object value)
-            {
+            public bool Contains(object value) {
                 if (value == null)
                     throw new ArgumentNullException("value");
                 return this.IndexOf(value) != -1;
             }
 
-            bool IList.Contains(object item)
-            {
-                if (item is DataPointItem)
-                {
+            bool IList.Contains(object item) {
+                if (item is DataPointItem) {
                     return this.Contains((DataPointItem)item);
                 }
                 return false;
             }
 
-            public int IndexOf(object item)
-            {
-                if (item is DataPointItem)
-                {
+            public int IndexOf(object item) {
+                if (item is DataPointItem) {
                     return this.dataPointItemList.IndexOf(item);
                 }
                 return -1;
             }
 
-            public void Insert(int index, object value)
-            {
+            public void Insert(int index, object value) {
                 throw new NotImplementedException();
             }
 
-            public bool IsFixedSize
-            {
+            public bool IsFixedSize {
                 get { return false; }
             }
 
-            public bool IsReadOnly
-            {
+            public bool IsReadOnly {
                 get { return false; }
             }
 
-            public void Remove(object value)
-            {
-                if (!(value is DataPointItem))
-                {
+            public void Remove(object value) {
+                if (!(value is DataPointItem)) {
                     throw new ArgumentException("DataPointItem");
                 }
                 this.Remove((DataPointItem)value);
             }
 
-            public void Remove(DataPointItem item)
-            {
+            public void Remove(DataPointItem item) {
                 this.dataPointItemList.Remove(item);
                 this.owner.Invalidate();
             }
 
-            public void RemoveAt(int index)
-            {
+            public void RemoveAt(int index) {
                 this.dataPointItemList.RemoveAt(index);
                 this.owner.Invalidate();
             }
 
-            public DataPointItem this[int index]
-            {
-                get
-                {
+            public DataPointItem this[int index] {
+                get {
                     return (DataPointItem)this.dataPointItemList[index];
                 }
-                set
-                {
+                set {
                     this.dataPointItemList[index] = (DataPointItem)value;
                     this.owner.Invalidate();
                 }
             }
 
-            object IList.this[int index]
-            {
-                get
-                {
+            object IList.this[int index] {
+                get {
                     return (object)this.dataPointItemList[index];
                 }
-                set
-                {
+                set {
                     this.dataPointItemList[index] = (DataPointItem)value;
                     this.owner.Invalidate();
                 }
@@ -916,8 +794,7 @@ namespace WinformControlLibraryExtension
         /// 数据实际坐标选项
         /// </summary>
         [Description("数据实际坐标选项")]
-        public class DataPointItem
-        {
+        public class DataPointItem {
             /// <summary>
             /// X实际坐标
             /// </summary>
@@ -937,8 +814,7 @@ namespace WinformControlLibraryExtension
         /// 是否启动雷达扫描更改事件参数
         /// </summary>
         [Description("是否启动雷达扫描更改事件参数")]
-        public class RadarScanChangedEventArgs : EventArgs
-        {
+        public class RadarScanChangedEventArgs : EventArgs {
             /// <summary>
             /// 是否显示雷达扫描
             /// </summary>
@@ -950,8 +826,7 @@ namespace WinformControlLibraryExtension
         /// 是否启动坐标闪烁更改事件参数
         /// </summary>
         [Description("是否启动坐标闪烁更改事件参数")]
-        public class PointFlickerChangedEventArgs : EventArgs
-        {
+        public class PointFlickerChangedEventArgs : EventArgs {
             /// <summary>
             /// 坐标是否闪烁
             /// </summary>

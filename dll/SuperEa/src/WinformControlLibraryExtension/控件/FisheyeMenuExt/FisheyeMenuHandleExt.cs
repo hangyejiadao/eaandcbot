@@ -55,10 +55,10 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// 鱼眼菜单(窗体版)
     /// </summary>
@@ -66,8 +66,7 @@ namespace WinformControlLibraryExtension
     [Description("鱼眼菜单(窗体版)")]
     [DefaultProperty("Items")]
     [DefaultEvent("ItemClick")]
-    public class FisheyeMenuHandleExt : Component
-    {
+    public class FisheyeMenuHandleExt : Component {
         #region 新增事件
 
         public delegate void IndexChangedEventHandler(object sender, IndexChangedEventArgs e);
@@ -77,8 +76,7 @@ namespace WinformControlLibraryExtension
         /// 鱼眼菜单选项选中索引更改事件
         /// </summary>
         [Description("鱼眼菜单选项选中索引更改事件")]
-        public event IndexChangedEventHandler IndexChanged
-        {
+        public event IndexChangedEventHandler IndexChanged {
             add { this.indexChanged += value; }
             remove { this.indexChanged -= value; }
         }
@@ -90,8 +88,7 @@ namespace WinformControlLibraryExtension
         /// 鱼眼菜单选项单击事件
         /// </summary>
         [Description("鱼眼菜单选项单击事件")]
-        public event ItemClickEventHandler ItemClick
-        {
+        public event ItemClickEventHandler ItemClick {
             add { this.itemClick += value; }
             remove { this.itemClick -= value; }
         }
@@ -103,8 +100,7 @@ namespace WinformControlLibraryExtension
         /// 鱼眼菜单鼠标按下滑动选中鼠标释放事件
         /// </summary>
         [Description("鱼眼菜单鼠标按下滑动选中鼠标释放事件")]
-        public event SelectedEventHandler Selected
-        {
+        public event SelectedEventHandler Selected {
             add { this.selected += value; }
             remove { this.selected -= value; }
         }
@@ -121,11 +117,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(false)]
         [Description("是否启用控件")]
-        public bool Enabled
-        {
+        public bool Enabled {
             get { return this.enabled; }
-            set
-            {
+            set {
                 if (this.enabled == value)
                     return;
 
@@ -134,41 +128,33 @@ namespace WinformControlLibraryExtension
                 this.fbhm.Enabled = this.enabled;
                 this.fml.Enabled = this.enabled;
 
-                if (!this.DesignMode)
-                {
+                if (!this.DesignMode) {
                     #region
-                    if (this.enabled)
-                    {
-                        if (this.timer_obj.timer == null)
-                        {
+                    if (this.enabled) {
+                        if (this.timer_obj.timer == null) {
                             this.CreateFisheyeMenuTimer();
                         }
 
-                        if (this.ShowWay == FisheyeMenuShowWays.Always)
-                        {
+                        if (this.ShowWay == FisheyeMenuShowWays.Always) {
                             this.ShowFisheyeMenuLayer();
                         }
 
                         this.fbmh.HookStart(this.ISScreenControl() ? FisheyeMenuMouseHookTypes.Global : FisheyeMenuMouseHookTypes.Module);
 
-                        if (this.ShortcutKeyShow)
-                        {
+                        if (this.ShortcutKeyShow) {
                             this.fbkh.HookStart();
                         }
                     }
                     #endregion
                     #region
-                    else
-                    {
-                        if (this.timer_obj.timer != null)
-                        {
+                    else {
+                        if (this.timer_obj.timer != null) {
                             this.timer_obj.timer.Stop();
                             this.timer_obj.timer.Tick -= new EventHandler(this.FisheyeMenuExtLayerTimer_Tick);
                             this.timer_obj.timer.Dispose();
                         }
 
-                        if (this.ShowWay == FisheyeMenuShowWays.Always)
-                        {
+                        if (this.ShowWay == FisheyeMenuShowWays.Always) {
                             this.HideFisheyeMenuLayer();
                         }
 
@@ -187,22 +173,18 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(FisheyeMenuShowTypes.ImageText)]
         [Description("鱼眼菜单显示类型")]
-        public FisheyeMenuShowTypes ShowType
-        {
+        public FisheyeMenuShowTypes ShowType {
             get { return this.showType; }
-            set
-            {
+            set {
                 if (this.showType == value)
                     return;
 
                 this.showType = value;
 
-                if (this.ShowType == FisheyeMenuShowTypes.ImageText && this.ImageReflection && this.ISHorizontal())
-                {
+                if (this.ShowType == FisheyeMenuShowTypes.ImageText && this.ImageReflection && this.ISHorizontal()) {
                     this.UpdateReflectionImage();
                 }
-                else
-                {
+                else {
                     this.FreeReflectionImages();
                 }
                 this.UpdateFisheyeMenuLayerRectangle();
@@ -216,22 +198,17 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(FisheyeMenuShowWays.Auto)]
         [Description("鱼眼菜单显示方式")]
-        public FisheyeMenuShowWays ShowWay
-        {
+        public FisheyeMenuShowWays ShowWay {
             get { return this.showWay; }
-            set
-            {
+            set {
                 if (this.showWay == value)
                     return;
 
                 this.showWay = value;
-                if (!this.DesignMode)
-                {
+                if (!this.DesignMode) {
                     #region
-                    if (this.showWay == FisheyeMenuShowWays.Always)
-                    {
-                        if (this.timer_obj.timer != null)
-                        {
+                    if (this.showWay == FisheyeMenuShowWays.Always) {
+                        if (this.timer_obj.timer != null) {
                             this.timer_obj.timer.Stop();
                             this.timer_obj.timer.Tick -= new EventHandler(this.FisheyeMenuExtLayerTimer_Tick);
                             this.timer_obj.timer.Dispose();
@@ -247,25 +224,20 @@ namespace WinformControlLibraryExtension
                     }
                     #endregion
                     #region
-                    else
-                    {
-                        if (this.Enabled)
-                        {
+                    else {
+                        if (this.Enabled) {
 
-                            if (this.timer_obj.timer == null)
-                            {
+                            if (this.timer_obj.timer == null) {
                                 this.CreateFisheyeMenuTimer();
                             }
 
                             this.fbmh.HookStart(this.ISScreenControl() ? FisheyeMenuMouseHookTypes.Global : FisheyeMenuMouseHookTypes.Module);
 
                             this.HideFisheyeMenuLayer();
-                            if (!this.ISScreenControl())
-                            {
+                            if (!this.ISScreenControl()) {
                                 this.ShowFisheyeMenuHandleMask();
                             }
-                            if (this.ShortcutKeyShow)
-                            {
+                            if (this.ShortcutKeyShow) {
                                 this.fbkh.HookStart();
                             }
                         }
@@ -282,21 +254,17 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(FisheyeMenuShowOrientation.Bottom)]
         [Description("鱼眼菜单显示方向")]
-        public FisheyeMenuShowOrientation ShowOrientation
-        {
+        public FisheyeMenuShowOrientation ShowOrientation {
             get { return this.showOrientation; }
-            set
-            {
+            set {
                 if (this.showOrientation == value)
                     return;
 
                 this.showOrientation = value;
-                if (this.ShowType == FisheyeMenuShowTypes.ImageText && this.ImageReflection && this.ISHorizontal())
-                {
+                if (this.ShowType == FisheyeMenuShowTypes.ImageText && this.ImageReflection && this.ISHorizontal()) {
                     this.UpdateReflectionImage();
                 }
-                else
-                {
+                else {
                     this.FreeReflectionImages();
                 }
                 this.UpdateFisheyeMenuLayerRectangle();
@@ -311,11 +279,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(10)]
         [Description("鱼眼菜单选项底垫厚度")]
-        public int CushionThickness
-        {
+        public int CushionThickness {
             get { return this.cushionThickness; }
-            set
-            {
+            set {
                 if (this.cushionThickness == value || value < 0)
                     return;
 
@@ -331,37 +297,30 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(null)]
         [Description("鱼眼菜单所属窗体(null为屏幕控件)")]
-        public Form OwnerForm
-        {
+        public Form OwnerForm {
             get { return this.ownerForm; }
-            set
-            {
+            set {
                 if (this.ownerForm == value)
                     return;
 
-                if (value == null)
-                {
+                if (value == null) {
                     this.ownerForm = value;
                     this.fml.Owner = this.ownerForm;
                     this.fbhm.Owner = this.ownerForm;
 
-                    if (!this.DesignMode)
-                    {
+                    if (!this.DesignMode) {
                         this.CreateFisheyeMenuMouseHook();
                         this.fbmh.HookStart(this.ISScreenControl() ? FisheyeMenuMouseHookTypes.Global : FisheyeMenuMouseHookTypes.Module);
-                        if (this.ShortcutKeyShow)
-                        {
+                        if (this.ShortcutKeyShow) {
                             this.CreateFisheyeMenuKeyHook();
                             this.fbkh.HookStart();
                         }
                     }
                 }
-                else
-                {
+                else {
                     this.fbmh.HookStop();
 
-                    if (!this.DesignMode)
-                    {
+                    if (!this.DesignMode) {
                         this.fbmh.HookStart(this.ISScreenControl() ? FisheyeMenuMouseHookTypes.Global : FisheyeMenuMouseHookTypes.Module);
                     }
 
@@ -369,8 +328,7 @@ namespace WinformControlLibraryExtension
                     this.fml.Owner = this.ownerForm;
                     this.fbhm.Owner = this.ownerForm;
 
-                    if (!this.DesignMode)
-                    {
+                    if (!this.DesignMode) {
                         this.ShowFisheyeMenuHandleMask();
                     }
                 }
@@ -387,10 +345,8 @@ namespace WinformControlLibraryExtension
         [DefaultValue(null)]
         [Description("鱼眼菜单选项集合")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public FisheyeMenuItemCollection Items
-        {
-            get
-            {
+        public FisheyeMenuItemCollection Items {
+            get {
                 if (this.fisheyeMenuItemCollection == null)
                     this.fisheyeMenuItemCollection = new FisheyeMenuItemCollection(this);
                 return this.fisheyeMenuItemCollection;
@@ -408,11 +364,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(1000)]
         [Description("鼠标停留指定毫秒数后显示鱼眼菜单")]
         [Category("杂项(鱼眼菜单)")]
-        public int LayeredShowTime
-        {
+        public int LayeredShowTime {
             get { return this.layeredShowTime; }
-            set
-            {
+            set {
                 if (this.layeredShowTime == value || value < 0)
                     return;
 
@@ -427,11 +381,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(1000)]
         [Description("鼠标离开指定毫秒数后隐藏鱼眼菜单")]
         [Category("杂项(鱼眼菜单)")]
-        public int LayeredHideTime
-        {
+        public int LayeredHideTime {
             get { return this.layeredHideTime; }
-            set
-            {
+            set {
                 if (this.layeredHideTime == value || value < 0)
                     return;
 
@@ -450,21 +402,17 @@ namespace WinformControlLibraryExtension
         [DefaultValue(true)]
         [Description("是否显示鱼眼菜单句柄蒙版层")]
         [Category("杂项(鱼眼菜单句柄)")]
-        public bool HandleMaskShow
-        {
+        public bool HandleMaskShow {
             get { return this.handleMaskShow; }
-            set
-            {
+            set {
                 if (this.handleMaskShow == value)
                     return;
 
                 this.handleMaskShow = value;
-                if (this.handleMaskShow)
-                {
+                if (this.handleMaskShow) {
                     this.ShowFisheyeMenuHandleMask();
                 }
-                else
-                {
+                else {
                     this.FisheyeMenuHandleMaskRemoveEvent();
                     this.fbhm.Hide();
                 }
@@ -478,14 +426,11 @@ namespace WinformControlLibraryExtension
         [DefaultValue(10)]
         [Description("鱼眼菜单句柄蒙版层height")]
         [Category("杂项(鱼眼菜单句柄)")]
-        public int HandleMaskHeight
-        {
-            get
-            {
+        public int HandleMaskHeight {
+            get {
                 return this.handlemaskheight;
             }
-            set
-            {
+            set {
                 if (this.handlemaskheight == value)
                     return;
 
@@ -502,11 +447,9 @@ namespace WinformControlLibraryExtension
         [Description("鱼眼菜单句柄蒙版层背景颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
         [Category("杂项(鱼眼菜单句柄)")]
-        public Color HandleMaskBackColor
-        {
+        public Color HandleMaskBackColor {
             get { return this.handleMaskBackColor; }
-            set
-            {
+            set {
                 if (this.handleMaskBackColor == value)
                     return;
 
@@ -526,11 +469,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(true)]
         [Description("是否显示选项内容蒙版层")]
         [Category("杂项(选项)")]
-        public bool ItemMaskShow
-        {
+        public bool ItemMaskShow {
             get { return this.itemMaskShow; }
-            set
-            {
+            set {
                 if (this.itemMaskShow == value)
                     return;
 
@@ -546,11 +487,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(10)]
         [Description("鱼眼菜单选项蒙版层内边距")]
         [Category("杂项(选项)")]
-        public int ItemMaskPadding
-        {
+        public int ItemMaskPadding {
             get { return this.itemMaskPadding; }
-            set
-            {
+            set {
                 if (this.itemMaskPadding == value || value < 0)
                     return;
 
@@ -568,11 +507,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(5)]
         [Description("选项内容背景圆角")]
         [Category("杂项(选项)")]
-        public int ItemMaskRadius
-        {
+        public int ItemMaskRadius {
             get { return this.itemMaskRadius; }
-            set
-            {
+            set {
                 if (this.itemMaskRadius == value || value < 0)
                     return;
 
@@ -589,11 +526,9 @@ namespace WinformControlLibraryExtension
         [Description("鱼眼菜单弹层内容背景颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
         [Category("杂项(选项)")]
-        public Color ItemMaskBackColor
-        {
+        public Color ItemMaskBackColor {
             get { return this.itemMaskBackColor; }
-            set
-            {
+            set {
                 if (this.itemMaskBackColor == value)
                     return;
 
@@ -609,11 +544,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(0)]
         [Description("鱼眼菜单选项间距")]
         [Category("杂项(选项)")]
-        public int ItemDistance
-        {
+        public int ItemDistance {
             get { return this.itemDistance; }
-            set
-            {
+            set {
                 if (this.itemDistance == value || value < 0)
                     return;
 
@@ -635,17 +568,14 @@ namespace WinformControlLibraryExtension
         [DefaultValue(128)]
         [Description("图片宽度")]
         [Category("杂项(图片)")]
-        public int ImageWidth
-        {
+        public int ImageWidth {
             get { return this.imageWidth; }
-            set
-            {
+            set {
                 if (this.imageWidth == value || value < 0)
                     return;
 
                 this.imageWidth = value;
-                if (this.ShowType == FisheyeMenuShowTypes.ImageText)
-                {
+                if (this.ShowType == FisheyeMenuShowTypes.ImageText) {
                     this.CalculateImageSize();
                     this.UpdateFisheyeMenuLayerRectangle();
                     this.InvalidateLayer();
@@ -660,17 +590,14 @@ namespace WinformControlLibraryExtension
         [DefaultValue(128)]
         [Description("图片高度")]
         [Category("杂项(图片)")]
-        public int ImageHeight
-        {
+        public int ImageHeight {
             get { return this.imageHeight; }
-            set
-            {
+            set {
                 if (this.imageHeight == value || value < 0)
                     return;
 
                 this.imageHeight = value;
-                if (this.ShowType == FisheyeMenuShowTypes.ImageText)
-                {
+                if (this.ShowType == FisheyeMenuShowTypes.ImageText) {
                     this.CalculateImageSize();
                     this.UpdateFisheyeMenuLayerRectangle();
                     this.InvalidateLayer();
@@ -685,17 +612,14 @@ namespace WinformControlLibraryExtension
         [DefaultValue(0.5f)]
         [Description("图片缩放比例(1>Proportion>0)")]
         [Category("杂项(图片)")]
-        public float ImageProportion
-        {
+        public float ImageProportion {
             get { return this.imageProportion; }
-            set
-            {
+            set {
                 if (this.imageProportion == value || value <= 0)
                     return;
 
                 this.imageProportion = value;
-                if (this.ShowType == FisheyeMenuShowTypes.ImageText)
-                {
+                if (this.ShowType == FisheyeMenuShowTypes.ImageText) {
                     this.SetFisheyeMenuItemDefaultProportion();
                     this.UpdateFisheyeMenuLayerRectangle();
                     this.InvalidateLayer();
@@ -710,11 +634,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(true)]
         [Description("控件释放时是否自动释放倒影图片")]
         [Category("杂项(图片)")]
-        public bool ImageAutoFree
-        {
+        public bool ImageAutoFree {
             get { return this.imageAutoFree; }
-            set
-            {
+            set {
                 if (this.imageAutoFree == value)
                     return;
 
@@ -729,21 +651,17 @@ namespace WinformControlLibraryExtension
         [DefaultValue(false)]
         [Description("图片是否添加倒影(限于FisheyeMenuOrientation.Top 、 FisheyeMenuOrientation.Bottom)")]
         [Category("杂项(图片)")]
-        public bool ImageReflection
-        {
+        public bool ImageReflection {
             get { return this.imageReflection; }
-            set
-            {
+            set {
                 if (this.imageReflection == value)
                     return;
 
                 this.imageReflection = value;
-                if (this.ShowType == FisheyeMenuShowTypes.ImageText && this.ImageReflection && this.ISHorizontal())
-                {
+                if (this.ShowType == FisheyeMenuShowTypes.ImageText && this.ImageReflection && this.ISHorizontal()) {
                     this.UpdateReflectionImage();
                 }
-                else
-                {
+                else {
                     this.FreeReflectionImages();
                 }
                 this.CalculateImageSize();
@@ -759,17 +677,14 @@ namespace WinformControlLibraryExtension
         [DefaultValue(true)]
         [Description("是否显示图片文本")]
         [Category("杂项(图片)")]
-        public bool ImageTextShow
-        {
+        public bool ImageTextShow {
             get { return this.imageTextShow; }
-            set
-            {
+            set {
                 if (this.imageTextShow == value)
                     return;
 
                 this.imageTextShow = value;
-                if (this.ShowType == FisheyeMenuShowTypes.ImageText)
-                {
+                if (this.ShowType == FisheyeMenuShowTypes.ImageText) {
                     this.UpdateFisheyeMenuLayerRectangle();
                     this.InvalidateLayer();
                     this.UpdateFisheyeMenuHandleMask();
@@ -788,11 +703,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Font), "宋体, 20pt")]
         [Description("文本字符字体")]
         [Category("杂项(选项)")]
-        public Font TextCharFont
-        {
+        public Font TextCharFont {
             get { return this.textCharFont; }
-            set
-            {
+            set {
                 if (this.textCharFont == value)
                     return;
 
@@ -812,11 +725,9 @@ namespace WinformControlLibraryExtension
         [Description("文本字符颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
         [Category("杂项(选项)")]
-        public Color TextCharNormalColor
-        {
+        public Color TextCharNormalColor {
             get { return this.textCharNormalColor; }
-            set
-            {
+            set {
                 if (this.textCharNormalColor == value)
                     return;
 
@@ -833,11 +744,9 @@ namespace WinformControlLibraryExtension
         [Description("文本字符颜色（激活）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
         [Category("杂项(选项)")]
-        public Color TextCharActivateColor
-        {
+        public Color TextCharActivateColor {
             get { return this.textCharActivateColor; }
-            set
-            {
+            set {
                 if (this.textCharActivateColor == value)
                     return;
 
@@ -854,11 +763,9 @@ namespace WinformControlLibraryExtension
         [Description("文本字符颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
         [Category("杂项(选项)")]
-        public Color TextCharDisableColor
-        {
+        public Color TextCharDisableColor {
             get { return this.textCharDisableColor; }
-            set
-            {
+            set {
                 if (this.textCharDisableColor == value)
                     return;
 
@@ -878,11 +785,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(100)]
         [Description("字符弹性系数(字符震动幅度)")]
         [Category("杂项(字符)")]
-        public int CharTlasticity
-        {
+        public int CharTlasticity {
             get { return this.charTlasticity; }
-            set
-            {
+            set {
                 if (this.charTlasticity == value)
                     return;
 
@@ -900,11 +805,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(2)]
         [Description("字符震动时受影响选项数量")]
         [Category("杂项(字符)")]
-        public int CharSakeNumber
-        {
+        public int CharSakeNumber {
             get { return this.charSakeNumber; }
-            set
-            {
+            set {
                 if (this.charSakeNumber == value)
                     return;
 
@@ -922,26 +825,21 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("是否快捷键打开鱼眼菜单")]
-        public bool ShortcutKeyShow
-        {
+        public bool ShortcutKeyShow {
             get { return this.shortcutKeyShow; }
-            set
-            {
+            set {
                 if (this.shortcutKeyShow == value)
                     return;
 
                 this.shortcutKeyShow = value;
 
-                if (this.shortcutKeyShow)
-                {
-                    if (this.Enabled)
-                    {
+                if (this.shortcutKeyShow) {
+                    if (this.Enabled) {
                         this.CreateFisheyeMenuKeyHook();
                         this.fbkh.HookStart();
                     }
                 }
-                else
-                {
+                else {
                     this.fbkh.HookStop();
                 }
             }
@@ -953,11 +851,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("快捷键是否在鱼眼菜单所属窗体在激活状态下才有效")]
-        public bool ShortcutKeyForm
-        {
+        public bool ShortcutKeyForm {
             get { return this.shortcutKeyForm; }
-            set
-            {
+            set {
                 if (this.shortcutKeyForm == value)
                     return;
 
@@ -971,11 +867,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(Keys.Control | Keys.Q)]
         [Description("弹出鱼眼菜单键盘快捷键")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public Keys ShortcutKey
-        {
+        public Keys ShortcutKey {
             get { return this.fbkh.ShortcutKey; }
-            set
-            {
+            set {
                 if (this.fbkh.ShortcutKey == value)
                     return;
 
@@ -994,11 +888,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(false)]
         [Description("是否显示测试蒙版层(用于测试)")]
         [Category("杂项(测试)")]
-        public bool TestMaskShow
-        {
+        public bool TestMaskShow {
             get { return this.testMaskShow; }
-            set
-            {
+            set {
                 if (this.testMaskShow == value)
                     return;
 
@@ -1014,11 +906,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(false)]
         [Description("鼠标是否穿透测试蒙版层(用于测试)")]
         [Category("杂项(测试)")]
-        public bool TestMaskPenetrate
-        {
+        public bool TestMaskPenetrate {
             get { return this.testMaskPenetrate; }
-            set
-            {
+            set {
                 if (this.testMaskPenetrate == value)
                     return;
 
@@ -1035,11 +925,9 @@ namespace WinformControlLibraryExtension
         [Description("测试蒙版层背景颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
         [Category("杂项(测试)")]
-        public Color TestMaskBackColor
-        {
+        public Color TestMaskBackColor {
             get { return this.testMaskBackColor; }
-            set
-            {
+            set {
                 if (this.testMaskBackColor == value)
                     return;
 
@@ -1056,16 +944,12 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode
-        {
-            get
-            {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-                {
+        protected new bool DesignMode {
+            get {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
                     return true;   //界面设计模式
                 }
-                else
-                {
+                else {
                     return false;//运行时模式
                 }
             }
@@ -1154,8 +1038,7 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        public FisheyeMenuHandleExt(IContainer container)
-        {
+        public FisheyeMenuHandleExt(IContainer container) {
             this.CreateFisheyeMenuLayer();
             this.CalculateCharSize();
             this.CalculateImageSize();
@@ -1167,12 +1050,10 @@ namespace WinformControlLibraryExtension
 
             this.CreateFisheyeMenuMouseHook();
             this.CreateFisheyeMenuKeyHook();
-            if (this.Enabled && !this.DesignMode)
-            {
+            if (this.Enabled && !this.DesignMode) {
                 this.fbmh.HookStart(this.ISScreenControl() ? FisheyeMenuMouseHookTypes.Global : FisheyeMenuMouseHookTypes.Module);
 
-                if (this.ShortcutKeyShow)
-                {
+                if (this.ShortcutKeyShow) {
                     this.fbkh.HookStart();
                 }
             }
@@ -1188,38 +1069,29 @@ namespace WinformControlLibraryExtension
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
+        protected override void Dispose(bool disposing) {
+            if (disposing) {
                 this.FisheyeMenuExtLayerRemoveEvent();
 
-                if (this.ImageAutoFree)
-                {
+                if (this.ImageAutoFree) {
                     this.FreeReflectionImages();
                 }
-                if (this.text_sf != null)
-                {
+                if (this.text_sf != null) {
                     this.text_sf.Dispose();
                 }
-                if (this.fbmh != null)
-                {
+                if (this.fbmh != null) {
                     this.fbmh.HookStop();
                 }
-                if (this.fbkh != null)
-                {
+                if (this.fbkh != null) {
                     this.fbkh.HookStop();
                 }
-                if (this.timer_obj != null && this.timer_obj.timer != null)
-                {
+                if (this.timer_obj != null && this.timer_obj.timer != null) {
                     this.timer_obj.timer.Dispose();
                 }
-                if (this.fbhm != null)
-                {
+                if (this.fbhm != null) {
                     this.fbhm.Dispose();
                 }
-                if (this.fml != null)
-                {
+                if (this.fml != null) {
                     this.fml.Dispose();
                 }
             }
@@ -1231,26 +1103,20 @@ namespace WinformControlLibraryExtension
 
         #region 虚方法
 
-        protected virtual void OnIndexChanged(IndexChangedEventArgs e)
-        {
-            if (this.indexChanged != null)
-            {
+        protected virtual void OnIndexChanged(IndexChangedEventArgs e) {
+            if (this.indexChanged != null) {
                 this.indexChanged(this, e);
             }
         }
 
-        protected virtual void OnItemClick(ItemClickEventArgs e)
-        {
-            if (this.itemClick != null)
-            {
+        protected virtual void OnItemClick(ItemClickEventArgs e) {
+            if (this.itemClick != null) {
                 this.itemClick(this, e);
             }
         }
 
-        protected virtual void OnSelected(SelectedEventArgs e)
-        {
-            if (this.selected != null)
-            {
+        protected virtual void OnSelected(SelectedEventArgs e) {
+            if (this.selected != null) {
                 this.selected(this, e);
             }
         }
@@ -1259,10 +1125,8 @@ namespace WinformControlLibraryExtension
         /// 鱼眼菜单选项选中索引更改方法
         /// </summary>
         /// <param name="index"></param>
-        protected virtual void FisheyeMenuIndexChanged(int index)
-        {
-            if (index > 0 && index < this.Items.Count)
-            {
+        protected virtual void FisheyeMenuIndexChanged(int index) {
+            if (index > 0 && index < this.Items.Count) {
                 this.OnIndexChanged(new IndexChangedEventArgs() { Item = this.Items[index] });
             }
         }
@@ -1275,19 +1139,15 @@ namespace WinformControlLibraryExtension
         /// 使分层控件的整个图面无效并导致重绘控件
         /// </summary>
         /// <param name="isReaetReflectionImages">是否刷新所有倒影图片</param>
-        public void InvalidateLayer(bool isReaetReflectionImages = false)
-        {
-            if (isReaetReflectionImages)
-            {
-                if (this.ShowType == FisheyeMenuShowTypes.ImageText && this.ImageReflection && this.ISHorizontal())
-                {
+        public void InvalidateLayer(bool isReaetReflectionImages = false) {
+            if (isReaetReflectionImages) {
+                if (this.ShowType == FisheyeMenuShowTypes.ImageText && this.ImageReflection && this.ISHorizontal()) {
                     this.UpdateReflectionImage();
                 }
                 this.UpdateFisheyeMenuLayerRectangle();
                 this.fml.InvalidateLayer();
             }
-            else
-            {
+            else {
                 this.fml.InvalidateLayer();
             }
         }
@@ -1295,22 +1155,17 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 变换图片更新倒影图片
         /// </summary>
-        public void UpdateReflectionImage()
-        {
+        public void UpdateReflectionImage() {
             Image oldImage = null;
-            for (int i = 0; i < this.Items.Count; i++)
-            {
+            for (int i = 0; i < this.Items.Count; i++) {
                 oldImage = this.Items[i].ReflectionImage;
-                if (this.Items[i].Image == null)
-                {
+                if (this.Items[i].Image == null) {
                     this.Items[i].ReflectionImage = null;
                 }
-                else
-                {
+                else {
                     this.UpdateReflectionImage(this.Items[i]);
                 }
-                if (oldImage != null)
-                {
+                if (oldImage != null) {
                     oldImage.Dispose();
                 }
             }
@@ -1320,10 +1175,8 @@ namespace WinformControlLibraryExtension
         /// 变换图片更新倒影图片
         /// </summary>
         /// <param name="item"></param>
-        public void UpdateReflectionImage(FisheyeMenuItem item)
-        {
-            if (item.Image != null)
-            {
+        public void UpdateReflectionImage(FisheyeMenuItem item) {
+            if (item.Image != null) {
                 item.ReflectionImage = ControlCommom.TransformReflection((Bitmap)item.Image, 0, 0, 150, 0, (int)(item.Image.Height * this.reflectionHeight));
             }
         }
@@ -1339,10 +1192,8 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 创建鱼眼菜单句柄蒙版层
         /// </summary>
-        private void CreateFisheyeMenuHandleMask()
-        {
-            if (this.fbhm == null)
-            {
+        private void CreateFisheyeMenuHandleMask() {
+            if (this.fbhm == null) {
                 this.fbhm = new FisheyeMenuHandleMask(this);
             }
         }
@@ -1350,10 +1201,8 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 创建鱼眼菜单弹层
         /// </summary>
-        private void CreateFisheyeMenuLayer()
-        {
-            if (this.fml == null)
-            {
+        private void CreateFisheyeMenuLayer() {
+            if (this.fml == null) {
                 this.fml = new FisheyeMenuLayer(this);
             }
         }
@@ -1361,10 +1210,8 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 创建显示隐藏鱼眼菜单弹层定时器
         /// </summary>
-        private void CreateFisheyeMenuTimer()
-        {
-            if (this.timer_obj == null)
-            {
+        private void CreateFisheyeMenuTimer() {
+            if (this.timer_obj == null) {
                 this.timer_obj = new FisheyeMenuTimer(this.FisheyeMenuExtLayerTimer_Tick);
             }
         }
@@ -1372,10 +1219,8 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 创建鼠标钩子
         /// </summary>
-        private void CreateFisheyeMenuMouseHook()
-        {
-            if (this.ShowWay == FisheyeMenuShowWays.Auto && this.fbmh == null)
-            {
+        private void CreateFisheyeMenuMouseHook() {
+            if (this.ShowWay == FisheyeMenuShowWays.Auto && this.fbmh == null) {
                 this.fbmh = new FisheyeMenuMouseHook();
                 this.fbmh.MouseMove += new MouseEventHandler(this.GlobalModule_MouseMove);
             }
@@ -1388,10 +1233,8 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 创建全局键盘钩子
         /// </summary>
-        private void CreateFisheyeMenuKeyHook()
-        {
-            if (this.ShowWay == FisheyeMenuShowWays.Auto && this.fbkh == null)
-            {
+        private void CreateFisheyeMenuKeyHook() {
+            if (this.ShowWay == FisheyeMenuShowWays.Auto && this.fbkh == null) {
                 this.fbkh = new FisheyeMenuKeyHook();
                 this.fbkh.KeyDown += new KeyEventHandler(this.Global_KeyDown);
             }
@@ -1402,17 +1245,14 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void GlobalModule_MouseMove(object sender, MouseEventArgs e)
-        {
+        private void GlobalModule_MouseMove(object sender, MouseEventArgs e) {
             if (this.ShowWay == FisheyeMenuShowWays.Always)
                 return;
 
-            if (this.fbhm_mask_rect.Contains(Control.MousePosition))
-            {
+            if (this.fbhm_mask_rect.Contains(Control.MousePosition)) {
                 this.StartShowTimer();
             }
-            else
-            {
+            else {
                 this.StartHideTimer();
             }
         }
@@ -1422,26 +1262,21 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void Global_KeyDown(object sender, KeyEventArgs e)
-        {
+        private void Global_KeyDown(object sender, KeyEventArgs e) {
             if (this.ShowWay == FisheyeMenuShowWays.Always)
                 return;
 
             IntPtr activeHandle = GetActiveWindow();
             #region 隐藏鱼眼菜单
-            if (this.fml.Visible)
-            {
+            if (this.fml.Visible) {
                 #region 屏幕
-                if (this.ISScreenControl())
-                {
+                if (this.ISScreenControl()) {
                     this.HideFisheyeMenuLayer();
                 }
                 #endregion
                 #region 窗体
-                else
-                {
-                    if (!this.ShortcutKeyForm || (this.ShortcutKeyForm && (this.OwnerForm.Handle == activeHandle || this.fml.Handle == activeHandle)))
-                    {
+                else {
+                    if (!this.ShortcutKeyForm || (this.ShortcutKeyForm && (this.OwnerForm.Handle == activeHandle || this.fml.Handle == activeHandle))) {
                         this.HideFisheyeMenuLayer();
                         this.ShowFisheyeMenuHandleMask();
                     }
@@ -1450,19 +1285,15 @@ namespace WinformControlLibraryExtension
             }
             #endregion
             #region 显示鱼眼菜单
-            else
-            {
+            else {
                 #region 屏幕
-                if (this.ISScreenControl())
-                {
+                if (this.ISScreenControl()) {
                     this.ShowFisheyeMenuLayer();
                 }
                 #endregion
                 #region 窗体
-                else
-                {
-                    if (!this.ShortcutKeyForm || (this.ShortcutKeyForm && (this.OwnerForm.Handle == activeHandle || this.fml.Handle == activeHandle)))
-                    {
+                else {
+                    if (!this.ShortcutKeyForm || (this.ShortcutKeyForm && (this.OwnerForm.Handle == activeHandle || this.fml.Handle == activeHandle))) {
                         this.ShowFisheyeMenuLayer();
                         this.HideFisheyeMenuHandleMask();
                     }
@@ -1479,10 +1310,8 @@ namespace WinformControlLibraryExtension
         /// <summary>
         ///重置所有鱼眼菜单选项默认缩放比例
         /// </summary>
-        private void SetFisheyeMenuItemDefaultProportion()
-        {
-            foreach (FisheyeMenuItem item in this.Items)
-            {
+        private void SetFisheyeMenuItemDefaultProportion() {
+            foreach (FisheyeMenuItem item in this.Items) {
                 this.SetFisheyeMenuItemDefaultProportion(item);
             }
         }
@@ -1491,8 +1320,7 @@ namespace WinformControlLibraryExtension
         ///重置指定鱼眼菜单选项默认缩放比例
         /// </summary>
         /// <param name="item"></param>
-        private void SetFisheyeMenuItemDefaultProportion(FisheyeMenuItem item)
-        {
+        private void SetFisheyeMenuItemDefaultProportion(FisheyeMenuItem item) {
             item.now_proportion = this.ShowType == FisheyeMenuShowTypes.ImageText ? this.ImageProportion : 0;
         }
 
@@ -1500,10 +1328,8 @@ namespace WinformControlLibraryExtension
         /// 根据鼠标坐标更新所有选项的对应缩放比例
         /// </summary>
         /// <param name="point">鼠标坐标</param>
-        private void UpdateFisheyeMenuItemZoomProportion(PointF point)
-        {
-            for (int i = 0; i < this.Items.Count; i++)
-            {
+        private void UpdateFisheyeMenuItemZoomProportion(PointF point) {
+            for (int i = 0; i < this.Items.Count; i++) {
                 this.Items[i].now_proportion = this.GetFisheyeMenuItemProportion(this.Items[i].now_rectf_centerpoint, point);
             }
         }
@@ -1514,30 +1340,25 @@ namespace WinformControlLibraryExtension
         /// <param name="itemCenterPoint">选项</param>
         /// <param name="point">鼠标坐标</param>
         /// <returns></returns>
-        private float GetFisheyeMenuItemProportion(PointF itemCenterPoint, PointF mousePoint)
-        {
+        private float GetFisheyeMenuItemProportion(PointF itemCenterPoint, PointF mousePoint) {
             float item_distance = 0f;
             float distance = 0f;
             float p = 0f;
             distance = (float)Math.Sqrt(Math.Pow(Math.Abs(itemCenterPoint.X - mousePoint.X), 2) + Math.Pow(Math.Abs(itemCenterPoint.Y - mousePoint.Y), 2));//鼠标焦点和选项圆心的距离 
             #region
-            if (this.ShowType == FisheyeMenuShowTypes.ImageText)
-            {
+            if (this.ShowType == FisheyeMenuShowTypes.ImageText) {
                 item_distance = (float)Math.Sqrt(Math.Pow(this.ImageWidth + (this.ISHorizontal() ? this.ItemDistance : 0), 2) + Math.Pow(this.ImageHeight + (this.ISVertical() ? this.ItemDistance : 0), 2));
                 p = 1 - (item_distance == 0 ? 0 : this.ImageProportion * (distance / item_distance));
-                if (p < this.ImageProportion)
-                {
+                if (p < this.ImageProportion) {
                     p = this.ImageProportion;
                 }
             }
             #endregion
             #region
-            else
-            {
+            else {
                 item_distance = (float)Math.Sqrt(Math.Pow(this.char_size.Width * (this.ISHorizontal() ? this.CharSakeNumber : 1), 2) + Math.Pow(this.char_size.Height * (this.ISVertical() ? this.CharSakeNumber : 1), 2));
                 p = 1 - (item_distance == 0 ? 0 : (distance / item_distance));
-                if (p < 0)
-                {
+                if (p < 0) {
                     p = 0;
                 }
             }
@@ -1553,14 +1374,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void FisheyeMenuExtLayerTimer_Tick(object sender, EventArgs e)
-        {
+        private void FisheyeMenuExtLayerTimer_Tick(object sender, EventArgs e) {
             #region 隐藏计时器
-            if (this.timer_obj.timer_type == FisheyeMenuTimer.FisheyeMenuTimerTypes.HideTimer)
-            {
+            if (this.timer_obj.timer_type == FisheyeMenuTimer.FisheyeMenuTimerTypes.HideTimer) {
                 this.timer_obj.timer_total += this.timer_obj.timer.Interval;
-                if (this.timer_obj.timer_total >= this.LayeredHideTime)
-                {
+                if (this.timer_obj.timer_total >= this.LayeredHideTime) {
                     this.HideFisheyeMenuLayer();
                     this.timer_obj.timer.Enabled = false;
                     this.timer_obj.timer_total = 0;
@@ -1571,11 +1389,9 @@ namespace WinformControlLibraryExtension
             }
             #endregion
             #region 显示计时器
-            else
-            {
+            else {
                 this.timer_obj.timer_total += this.timer_obj.timer.Interval;
-                if (this.timer_obj.timer_total >= this.LayeredShowTime)
-                {
+                if (this.timer_obj.timer_total >= this.LayeredShowTime) {
                     this.ShowFisheyeMenuLayer();
                     this.timer_obj.timer.Enabled = false;
                     this.timer_obj.timer_total = 0;
@@ -1591,8 +1407,7 @@ namespace WinformControlLibraryExtension
         ///  选项是否横向排列
         /// </summary>
         /// <returns></returns>
-        private bool ISHorizontal()
-        {
+        private bool ISHorizontal() {
             return (this.showOrientation == FisheyeMenuShowOrientation.Top || this.showOrientation == FisheyeMenuShowOrientation.Bottom);
         }
 
@@ -1600,8 +1415,7 @@ namespace WinformControlLibraryExtension
         /// 选项是否纵向排列
         /// </summary>
         /// <returns></returns>
-        private bool ISVertical()
-        {
+        private bool ISVertical() {
             return (this.showOrientation == FisheyeMenuShowOrientation.Left || this.showOrientation == FisheyeMenuShowOrientation.Right);
         }
 
@@ -1609,8 +1423,7 @@ namespace WinformControlLibraryExtension
         /// 是否为屏幕菜单控件
         /// </summary>
         /// <returns></returns>
-        private bool ISScreenControl()
-        {
+        private bool ISScreenControl() {
             return this.OwnerForm == null ? true : false;
         }
 
@@ -1621,8 +1434,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 显示鱼眼菜单弹层
         /// </summary>
-        private void ShowFisheyeMenuLayer()
-        {
+        private void ShowFisheyeMenuLayer() {
             if (!this.Enabled || this.DesignMode || this.fml.Visible)
                 return;
 
@@ -1639,16 +1451,14 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 隐藏鱼眼菜单弹层
         /// </summary>
-        private void HideFisheyeMenuLayer()
-        {
+        private void HideFisheyeMenuLayer() {
             if (this.DesignMode || !this.fml.Visible)
                 return;
 
             this.FisheyeMenuExtLayerRemoveEvent();
             this.fml.Hide();
 
-            if (!this.DesignMode)
-            {
+            if (!this.DesignMode) {
                 this.fbmh.HookStart(this.ISScreenControl() ? FisheyeMenuMouseHookTypes.Global : FisheyeMenuMouseHookTypes.Module);
             }
         }
@@ -1656,30 +1466,25 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 更新鱼眼菜单弹层rect
         /// </summary>
-        private void UpdateFisheyeMenuLayerRectangle()
-        {
+        private void UpdateFisheyeMenuLayerRectangle() {
             if (this.Items.Count < 1)
                 return;
 
             //ImageText:文本在rect外上面
             //     Char:文本在rect内上面
             #region 初始化所有选项
-            if (this.ISHorizontal())
-            {
+            if (this.ISHorizontal()) {
                 SizeF rectf_size = this.ShowType == FisheyeMenuShowTypes.ImageText ? this.image_size : new SizeF(this.char_size.Width, this.char_size.Height + this.CushionThickness);
                 float start_x = 0;
-                for (int i = 0; i < this.Items.Count; i++)
-                {
+                for (int i = 0; i < this.Items.Count; i++) {
                     this.Items[i].rectf = new RectangleF(start_x, 0, rectf_size.Width, rectf_size.Height);
                     start_x += this.Items[i].rectf.Width + ((i < this.Items.Count - 1) ? this.ItemDistance : 0);
                 }
             }
-            else
-            {
+            else {
                 SizeF rectf_size = this.ShowType == FisheyeMenuShowTypes.ImageText ? this.image_size : new SizeF(this.char_size.Width + this.CushionThickness, this.char_size.Height);
                 float start_y = 0;
-                for (int i = 0; i < this.Items.Count; i++)
-                {
+                for (int i = 0; i < this.Items.Count; i++) {
                     this.Items[i].rectf = new RectangleF(0, start_y, rectf_size.Width, rectf_size.Height);
                     start_y += this.Items[i].rectf.Height + ((i < this.Items.Count - 1) ? this.ItemDistance : 0);
                 }
@@ -1689,14 +1494,12 @@ namespace WinformControlLibraryExtension
             #region 计算选项缩放过程中最大总长度
             //无法精确计算最大长度，这是额外估计补加
             float uncertain = (this.ShowType == FisheyeMenuShowTypes.ImageText ? this.image_size.Width : this.char_size.Width) * 0.15f;
-            if (this.ISVertical())
-            {
+            if (this.ISVertical()) {
                 uncertain = (this.ShowType == FisheyeMenuShowTypes.ImageText ? this.image_size.Height : this.char_size.Height) * 0.15f;
             }
             float max = 0f;
             int center_item_index = this.Items.Count == 1 ? 0 : (this.Items.Count / 2 - 1 + this.Items.Count % 2);
-            for (int i = 0; i < this.Items.Count; i++)
-            {
+            for (int i = 0; i < this.Items.Count; i++) {
                 float p = this.GetFisheyeMenuItemProportion(this.Items[i].rectf_centerpoint, this.Items[center_item_index].rectf_centerpoint);
                 float item_now_width = this.ShowType == FisheyeMenuShowTypes.ImageText ? (this.Items[i].rectf.Width * p) : (this.Items[i].rectf.Width + (this.ISHorizontal() ? 0 : this.CharTlasticity * p));
                 float item_now_height = this.ShowType == FisheyeMenuShowTypes.ImageText ? (this.Items[i].rectf.Height * p) : (this.Items[i].rectf.Height + (this.ISVertical() ? 0 : this.CharTlasticity * p));
@@ -1707,14 +1510,11 @@ namespace WinformControlLibraryExtension
 
             #region 鱼眼菜单弹层rect(控件的Size(指中间选项放大到最大的状态下的Size)、Location)
             Rectangle parent_rect = System.Windows.Forms.Screen.GetWorkingArea(this.fml);
-            if (!this.ISScreenControl())
-            {
+            if (!this.ISScreenControl()) {
                 parent_rect = new Rectangle(this.OwnerForm.PointToScreen(this.OwnerForm.ClientRectangle.Location), this.OwnerForm.ClientSize);
             }
-            switch (this.ShowOrientation)
-            {
-                case FisheyeMenuShowOrientation.Bottom:
-                    {
+            switch (this.ShowOrientation) {
+                case FisheyeMenuShowOrientation.Bottom: {
                         float w = max;
                         float h = this.cushionThickness + (this.ShowType == FisheyeMenuShowTypes.ImageText ? (this.image_size.Height + (this.ImageTextShow ? this.char_size.Height : 0)) : (this.char_size.Height + this.charTlasticity));
                         float x = parent_rect.X + (parent_rect.Width - w) / 2;
@@ -1723,8 +1523,7 @@ namespace WinformControlLibraryExtension
                         this.fbl_control_rect = new Rectangle((int)x, (int)y, (int)w, (int)h);
                         break;
                     }
-                case FisheyeMenuShowOrientation.Top:
-                    {
+                case FisheyeMenuShowOrientation.Top: {
                         float w = max;
                         float h = this.cushionThickness + (this.ShowType == FisheyeMenuShowTypes.ImageText ? (this.image_size.Height + (this.ImageTextShow ? this.char_size.Height : 0)) : (this.char_size.Height + this.charTlasticity));
                         float x = parent_rect.X + (parent_rect.Width - w) / 2;
@@ -1734,8 +1533,7 @@ namespace WinformControlLibraryExtension
                         break;
                     }
 
-                case FisheyeMenuShowOrientation.Left:
-                    {
+                case FisheyeMenuShowOrientation.Left: {
                         float w = this.cushionThickness + (this.ShowType == FisheyeMenuShowTypes.ImageText ? (this.image_size.Width + (this.ImageTextShow ? this.char_size.Width : 0)) : (this.char_size.Width + this.charTlasticity));
                         float h = max;
                         float x = parent_rect.Left;
@@ -1744,8 +1542,7 @@ namespace WinformControlLibraryExtension
                         this.fbl_control_rect = new Rectangle((int)x, (int)y, (int)w, (int)h);
                         break;
                     }
-                case FisheyeMenuShowOrientation.Right:
-                    {
+                case FisheyeMenuShowOrientation.Right: {
                         float w = this.cushionThickness + (this.ShowType == FisheyeMenuShowTypes.ImageText ? (this.image_size.Width + (this.ImageTextShow ? this.char_size.Width : 0)) : (this.char_size.Width + this.charTlasticity));
                         float h = max;
                         float x = parent_rect.Right - w;
@@ -1761,36 +1558,29 @@ namespace WinformControlLibraryExtension
 
             #region 设置所有选项缩放到默认比例后Location
             float min = 0f;
-            for (int i = 0; i < this.Items.Count; i++)
-            {
+            for (int i = 0; i < this.Items.Count; i++) {
                 min += (this.ISHorizontal() ? this.Items[i].rectf.Width : this.Items[i].rectf.Height) + ((i < this.Items.Count - 1) ? this.ItemDistance : 0);
             }
-            for (int i = 0; i < this.Items.Count; i++)
-            {
+            for (int i = 0; i < this.Items.Count; i++) {
                 float x = 0;
                 float y = 0;
-                switch (this.ShowOrientation)
-                {
-                    case FisheyeMenuShowOrientation.Bottom:
-                        {
+                switch (this.ShowOrientation) {
+                    case FisheyeMenuShowOrientation.Bottom: {
                             x = (i == 0) ? (this.fml.ClientRectangle.Width - min) / 2 : this.Items[i - 1].now_rectf.Right + this.ItemDistance;
                             y = this.fml.ClientRectangle.Bottom - this.Items[i].now_rectf.Height;
                             break;
                         }
-                    case FisheyeMenuShowOrientation.Top:
-                        {
+                    case FisheyeMenuShowOrientation.Top: {
                             x = (i == 0) ? (this.fml.ClientRectangle.Width - min) / 2 : this.Items[i - 1].now_rectf.Right + this.ItemDistance;
                             y = this.fml.ClientRectangle.Y;
                             break;
                         }
-                    case FisheyeMenuShowOrientation.Left:
-                        {
+                    case FisheyeMenuShowOrientation.Left: {
                             x = this.fml.ClientRectangle.X;
                             y = (i == 0) ? (this.fml.ClientRectangle.Height - min) / 2 : this.Items[i - 1].now_rectf.Bottom + this.ItemDistance;
                             break;
                         }
-                    case FisheyeMenuShowOrientation.Right:
-                        {
+                    case FisheyeMenuShowOrientation.Right: {
                             x = this.fml.ClientRectangle.Right - this.Items[i].now_rectf.Width;
                             y = (i == 0) ? (this.fml.ClientRectangle.Height - min) / 2 : this.Items[i - 1].now_rectf.Bottom + this.ItemDistance;
                             break;
@@ -1806,25 +1596,21 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 更新鱼眼菜单弹层所有选项rect
         /// </summary>
-        private void UpdateFisheyeMenuLayerItemsRectangle()
-        {
+        private void UpdateFisheyeMenuLayerItemsRectangle() {
             if (this.Items.Count < 1)
                 return;
 
             #region s设置选项当前选项Size、计算当前选项总长度
             float now = 0f;
-            for (int i = 0; i < this.Items.Count; i++)
-            {
+            for (int i = 0; i < this.Items.Count; i++) {
                 float item_now_width = 0f;
                 float item_now_height = 0f;
-                if (this.ShowType == FisheyeMenuShowTypes.ImageText)
-                {
+                if (this.ShowType == FisheyeMenuShowTypes.ImageText) {
                     item_now_width = (this.Items[i].rectf.Width * this.Items[i].now_proportion);
                     item_now_height = (this.Items[i].rectf.Height * this.Items[i].now_proportion);
                 }
-                else
-                {
-                    item_now_width = (this.char_size.Width + (this.ISHorizontal() ? 0 :this.CushionThickness+ this.CharTlasticity * this.Items[i].now_proportion));
+                else {
+                    item_now_width = (this.char_size.Width + (this.ISHorizontal() ? 0 : this.CushionThickness + this.CharTlasticity * this.Items[i].now_proportion));
                     item_now_height = (this.char_size.Height + (this.ISVertical() ? 0 : this.CushionThickness + this.CharTlasticity * this.Items[i].now_proportion));
                 }
 
@@ -1835,10 +1621,8 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 鱼眼菜单弹层rect(控件的Size(指中间选项放大到最大的状态下的Size)、Location)
-            switch (this.ShowOrientation)
-            {
-                case FisheyeMenuShowOrientation.Bottom:
-                    {
+            switch (this.ShowOrientation) {
+                case FisheyeMenuShowOrientation.Bottom: {
                         float w = now;
                         float h = this.cushionThickness + ((this.ShowType == FisheyeMenuShowTypes.ImageText ? this.image_size.Height * this.ImageProportion : 0) + (((this.ShowType == FisheyeMenuShowTypes.ImageText && this.ImageTextShow) || this.ShowType == FisheyeMenuShowTypes.Char) ? this.char_size.Height : 0));
                         float x = this.fml.ClientRectangle.X + (this.fml.ClientRectangle.Width - w) / 2;
@@ -1847,8 +1631,7 @@ namespace WinformControlLibraryExtension
                         this.fbl_items_mask_rect = new RectangleF(x, y, w, h);
                         break;
                     }
-                case FisheyeMenuShowOrientation.Top:
-                    {
+                case FisheyeMenuShowOrientation.Top: {
                         float w = now;
                         float h = this.cushionThickness + ((this.ShowType == FisheyeMenuShowTypes.ImageText ? this.image_size.Height * this.ImageProportion : 0) + (((this.ShowType == FisheyeMenuShowTypes.ImageText && this.ImageTextShow) || this.ShowType == FisheyeMenuShowTypes.Char) ? this.char_size.Height : 0));
                         float x = this.fml.ClientRectangle.X + (this.fml.ClientRectangle.Width - w) / 2;
@@ -1858,8 +1641,7 @@ namespace WinformControlLibraryExtension
                         break;
                     }
 
-                case FisheyeMenuShowOrientation.Left:
-                    {
+                case FisheyeMenuShowOrientation.Left: {
                         float w = this.cushionThickness + ((this.ShowType == FisheyeMenuShowTypes.ImageText ? this.image_size.Width * this.ImageProportion : 0) + (((this.ShowType == FisheyeMenuShowTypes.ImageText && this.ImageTextShow) || this.ShowType == FisheyeMenuShowTypes.Char) ? this.char_size.Width : 0));
                         float h = now;
                         float x = this.fml.ClientRectangle.X;
@@ -1868,8 +1650,7 @@ namespace WinformControlLibraryExtension
                         this.fbl_items_mask_rect = new RectangleF(x, y, w, h);
                         break;
                     }
-                case FisheyeMenuShowOrientation.Right:
-                    {
+                case FisheyeMenuShowOrientation.Right: {
                         float w = this.cushionThickness + ((this.ShowType == FisheyeMenuShowTypes.ImageText ? this.image_size.Width * this.ImageProportion : 0) + (((this.ShowType == FisheyeMenuShowTypes.ImageText && this.ImageTextShow) || this.ShowType == FisheyeMenuShowTypes.Char) ? this.char_size.Width : 0));
                         float h = now;
                         float x = this.fml.ClientRectangle.Right - w;
@@ -1882,32 +1663,26 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region  计算选项当前选项Location
-            for (int i = 0; i < this.Items.Count; i++)
-            {
+            for (int i = 0; i < this.Items.Count; i++) {
                 float x = 0;
                 float y = 0;
-                switch (this.ShowOrientation)
-                {
-                    case FisheyeMenuShowOrientation.Bottom:
-                        {
+                switch (this.ShowOrientation) {
+                    case FisheyeMenuShowOrientation.Bottom: {
                             x = (i == 0) ? (this.fml.ClientRectangle.Width - now) / 2 + this.ItemMaskPadding : this.Items[i - 1].now_rectf.Right + this.ItemDistance;
                             y = this.fml.ClientRectangle.Bottom - this.Items[i].now_rectf.Height;
                             break;
                         }
-                    case FisheyeMenuShowOrientation.Top:
-                        {
+                    case FisheyeMenuShowOrientation.Top: {
                             x = (i == 0) ? (this.fml.ClientRectangle.Width - now) / 2 + this.ItemMaskPadding : this.Items[i - 1].now_rectf.Right + this.ItemDistance;
                             y = this.fml.ClientRectangle.Top;
                             break;
                         }
-                    case FisheyeMenuShowOrientation.Left:
-                        {
+                    case FisheyeMenuShowOrientation.Left: {
                             x = this.fml.ClientRectangle.X;
                             y = (i == 0) ? (this.fml.ClientRectangle.Height - now) / 2 + this.ItemMaskPadding : this.Items[i - 1].now_rectf.Bottom + this.ItemDistance;
                             break;
                         }
-                    case FisheyeMenuShowOrientation.Right:
-                        {
+                    case FisheyeMenuShowOrientation.Right: {
                             x = this.fml.ClientRectangle.Right - this.Items[i].now_rectf.Width;
                             y = (i == 0) ? (this.fml.ClientRectangle.Height - now) / 2 + this.ItemMaskPadding : this.Items[i - 1].now_rectf.Bottom + this.ItemDistance;
                             break;
@@ -1921,10 +1696,8 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 更新鱼眼菜单弹层所属窗体添加事件
         /// </summary>
-        private void FisheyeMenuExtLayerAddEvent()
-        {
-            if (!this.ISScreenControl() && this.OwnerForm != null)
-            {
+        private void FisheyeMenuExtLayerAddEvent() {
+            if (!this.ISScreenControl() && this.OwnerForm != null) {
                 this.OwnerForm.SizeChanged += new EventHandler(this.FisheyeMenuExtLayer_LocationSizeChanged);
                 this.OwnerForm.LocationChanged += new EventHandler(this.FisheyeMenuExtLayer_LocationSizeChanged);
             }
@@ -1933,10 +1706,8 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 更新鱼眼菜单弹层所属窗体移除事件
         /// </summary>
-        private void FisheyeMenuExtLayerRemoveEvent()
-        {
-            if (!this.ISScreenControl() && this.OwnerForm != null)
-            {
+        private void FisheyeMenuExtLayerRemoveEvent() {
+            if (!this.ISScreenControl() && this.OwnerForm != null) {
                 this.OwnerForm.SizeChanged -= new EventHandler(this.FisheyeMenuExtLayer_LocationSizeChanged);
                 this.OwnerForm.LocationChanged -= new EventHandler(this.FisheyeMenuExtLayer_LocationSizeChanged);
             }
@@ -1947,33 +1718,26 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void FisheyeMenuExtLayer_LocationSizeChanged(object sender, EventArgs e)
-        {
+        private void FisheyeMenuExtLayer_LocationSizeChanged(object sender, EventArgs e) {
             Rectangle parent_rect = System.Windows.Forms.Screen.GetWorkingArea(this.fml);
-            if (!this.ISScreenControl())
-            {
+            if (!this.ISScreenControl()) {
                 parent_rect = new Rectangle(this.OwnerForm.PointToScreen(this.OwnerForm.ClientRectangle.Location), this.OwnerForm.ClientSize);
             }
 
-            switch (this.ShowOrientation)
-            {
-                case FisheyeMenuShowOrientation.Bottom:
-                    {
+            switch (this.ShowOrientation) {
+                case FisheyeMenuShowOrientation.Bottom: {
                         this.fml.Location = new Point(parent_rect.X + (parent_rect.Width - this.fml.Width) / 2, parent_rect.Bottom - this.fml.Height);
                         break;
                     }
-                case FisheyeMenuShowOrientation.Top:
-                    {
+                case FisheyeMenuShowOrientation.Top: {
                         this.fml.Location = new Point(parent_rect.X + (parent_rect.Width - this.fml.Width) / 2, parent_rect.Top);
                         break;
                     }
-                case FisheyeMenuShowOrientation.Left:
-                    {
+                case FisheyeMenuShowOrientation.Left: {
                         this.fml.Location = new Point(parent_rect.Left, parent_rect.Y + (parent_rect.Height - this.fml.Height) / 2);
                         break;
                     }
-                case FisheyeMenuShowOrientation.Right:
-                    {
+                case FisheyeMenuShowOrientation.Right: {
                         this.fml.Location = new Point(parent_rect.Right - this.fml.Width, parent_rect.Y + (parent_rect.Height - this.fml.Height) / 2);
                         break;
                     }
@@ -1984,10 +1748,8 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 启动显示计时器
         /// </summary>
-        private void StartShowTimer()
-        {
-            if (this.timer_obj.timer_type == FisheyeMenuTimer.FisheyeMenuTimerTypes.None || this.timer_obj.timer_type == FisheyeMenuTimer.FisheyeMenuTimerTypes.HideTimer || this.timer_obj.timer_type == FisheyeMenuTimer.FisheyeMenuTimerTypes.Hideed)
-            {
+        private void StartShowTimer() {
+            if (this.timer_obj.timer_type == FisheyeMenuTimer.FisheyeMenuTimerTypes.None || this.timer_obj.timer_type == FisheyeMenuTimer.FisheyeMenuTimerTypes.HideTimer || this.timer_obj.timer_type == FisheyeMenuTimer.FisheyeMenuTimerTypes.Hideed) {
                 this.timer_obj.timer_type = FisheyeMenuTimer.FisheyeMenuTimerTypes.ShowTimer;
                 this.timer_obj.timer_total = 0;
                 this.timer_obj.timer.Enabled = true;
@@ -1997,10 +1759,8 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 启动隐藏计时器
         /// </summary>
-        private void StartHideTimer()
-        {
-            if (this.timer_obj.timer_type == FisheyeMenuTimer.FisheyeMenuTimerTypes.None || this.timer_obj.timer_type == FisheyeMenuTimer.FisheyeMenuTimerTypes.ShowTimer || this.timer_obj.timer_type == FisheyeMenuTimer.FisheyeMenuTimerTypes.Showed)
-            {
+        private void StartHideTimer() {
+            if (this.timer_obj.timer_type == FisheyeMenuTimer.FisheyeMenuTimerTypes.None || this.timer_obj.timer_type == FisheyeMenuTimer.FisheyeMenuTimerTypes.ShowTimer || this.timer_obj.timer_type == FisheyeMenuTimer.FisheyeMenuTimerTypes.Showed) {
                 this.timer_obj.timer_type = FisheyeMenuTimer.FisheyeMenuTimerTypes.HideTimer;
                 this.timer_obj.timer_total = 0;
                 this.timer_obj.timer.Enabled = true;
@@ -2014,8 +1774,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 显示鱼眼菜单句柄蒙版层
         /// </summary>
-        private void ShowFisheyeMenuHandleMask()
-        {
+        private void ShowFisheyeMenuHandleMask() {
             if (!this.Enabled || this.DesignMode || this.fbhm.Visible || !this.HandleMaskShow || this.ShowWay == FisheyeMenuShowWays.Always)
                 return;
 
@@ -2030,8 +1789,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 隐藏鱼眼菜单句柄蒙版层
         /// </summary>
-        private void HideFisheyeMenuHandleMask()
-        {
+        private void HideFisheyeMenuHandleMask() {
             if (this.DesignMode || !this.fbhm.Visible)
                 return;
 
@@ -2042,12 +1800,10 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 更新鱼眼菜单句柄蒙版层
         /// </summary>
-        private void UpdateFisheyeMenuHandleMask()
-        {
+        private void UpdateFisheyeMenuHandleMask() {
             this.UpdateFisheyeMenuHandleMaskRectangle();
 
-            if (this.fbhm != null)
-            {
+            if (this.fbhm != null) {
                 this.fbhm.SetBounds(this.fbhm_mask_rect.X, this.fbhm_mask_rect.Y, this.fbhm_mask_rect.Width, this.fbhm_mask_rect.Height, BoundsSpecified.All);
             }
         }
@@ -2055,34 +1811,27 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 更新鱼眼菜单句柄蒙版层rect
         /// </summary>
-        private void UpdateFisheyeMenuHandleMaskRectangle()
-        {
+        private void UpdateFisheyeMenuHandleMaskRectangle() {
             if (this.ShowWay == FisheyeMenuShowWays.Always)
                 return;
 
             #region  屏幕
-            if (this.ISScreenControl())
-            {
+            if (this.ISScreenControl()) {
                 Rectangle screen_rect = System.Windows.Forms.Screen.GetWorkingArea(this.fml);
-                switch (this.ShowOrientation)
-                {
-                    case FisheyeMenuShowOrientation.Bottom:
-                        {
+                switch (this.ShowOrientation) {
+                    case FisheyeMenuShowOrientation.Bottom: {
                             this.fbhm_mask_rect = new Rectangle(Math.Max(this.fbl_control_rect.X, screen_rect.X), this.fbl_control_rect.Bottom - this.HandleMaskHeight, Math.Min(this.fbl_control_rect.Right, screen_rect.Right), this.HandleMaskHeight);
                             break;
                         }
-                    case FisheyeMenuShowOrientation.Top:
-                        {
+                    case FisheyeMenuShowOrientation.Top: {
                             this.fbhm_mask_rect = new Rectangle(Math.Max(this.fbl_control_rect.X, screen_rect.X), screen_rect.Y, Math.Min(this.fbl_control_rect.Right, screen_rect.Right), this.HandleMaskHeight);
                             break;
                         }
-                    case FisheyeMenuShowOrientation.Left:
-                        {
+                    case FisheyeMenuShowOrientation.Left: {
                             this.fbhm_mask_rect = new Rectangle(screen_rect.X, Math.Max(this.fbl_control_rect.Y, screen_rect.Y), this.HandleMaskHeight, Math.Min(this.fbl_control_rect.Bottom, screen_rect.Bottom));
                             break;
                         }
-                    case FisheyeMenuShowOrientation.Right:
-                        {
+                    case FisheyeMenuShowOrientation.Right: {
                             this.fbhm_mask_rect = new Rectangle(screen_rect.Right - this.HandleMaskHeight, Math.Max(this.fbl_control_rect.Y, screen_rect.Y), this.HandleMaskHeight, Math.Min(this.fbl_control_rect.Bottom, screen_rect.Bottom));
                             break;
                         }
@@ -2090,34 +1839,28 @@ namespace WinformControlLibraryExtension
             }
             #endregion
             #region 窗体
-            else
-            {
+            else {
                 Point lt = this.OwnerForm.PointToScreen(this.OwnerForm.ClientRectangle.Location);
                 Point rb = this.OwnerForm.PointToScreen(new Point(this.OwnerForm.ClientRectangle.Right, this.OwnerForm.ClientRectangle.Bottom));
                 Rectangle rect = new Rectangle(lt.X, lt.Y, rb.X - lt.X, rb.Y - lt.Y);
 
-                switch (this.ShowOrientation)
-                {
-                    case FisheyeMenuShowOrientation.Bottom:
-                        {
+                switch (this.ShowOrientation) {
+                    case FisheyeMenuShowOrientation.Bottom: {
                             int min_width = (this.fml.Width > rect.Width) ? rect.Width : this.fml.Width;
                             this.fbhm_mask_rect = new Rectangle(rect.X + (rect.Width - min_width) / 2, rect.Bottom - this.HandleMaskHeight, min_width, this.HandleMaskHeight);
                             break;
                         }
-                    case FisheyeMenuShowOrientation.Top:
-                        {
+                    case FisheyeMenuShowOrientation.Top: {
                             int mmin_width = (this.fml.Width > rect.Width) ? rect.Width : this.fml.Width;
                             this.fbhm_mask_rect = new Rectangle(rect.X + (rect.Width - mmin_width) / 2, rect.Y, mmin_width, this.HandleMaskHeight);
                             break;
                         }
-                    case FisheyeMenuShowOrientation.Left:
-                        {
+                    case FisheyeMenuShowOrientation.Left: {
                             int mmin_min_height = (this.fml.Height > rect.Height) ? rect.Height : this.fml.Height;
                             this.fbhm_mask_rect = new Rectangle(rect.X, rect.Y + (rect.Height - mmin_min_height) / 2, this.HandleMaskHeight, mmin_min_height);
                             break;
                         }
-                    case FisheyeMenuShowOrientation.Right:
-                        {
+                    case FisheyeMenuShowOrientation.Right: {
                             int mmin_min_height = (this.fml.Height > rect.Height) ? rect.Height : this.fml.Height;
                             this.fbhm_mask_rect = new Rectangle(rect.Right - this.HandleMaskHeight, rect.Y + (rect.Height - mmin_min_height) / 2, this.HandleMaskHeight, mmin_min_height);
                             break;
@@ -2130,10 +1873,8 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 鱼眼菜单句柄蒙版层所在窗体添加事件
         /// </summary>
-        private void FisheyeMenuHandleMaskAddEvent()
-        {
-            if (this.OwnerForm != null)
-            {
+        private void FisheyeMenuHandleMaskAddEvent() {
+            if (this.OwnerForm != null) {
                 this.OwnerForm.SizeChanged += new EventHandler(this.FisheyeMenuHandleMask_LocationSizeChanged);
                 this.OwnerForm.LocationChanged += new EventHandler(this.FisheyeMenuHandleMask_LocationSizeChanged);
             }
@@ -2142,10 +1883,8 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 鱼眼菜单句柄蒙版层所在窗体移除事件
         /// </summary>
-        private void FisheyeMenuHandleMaskRemoveEvent()
-        {
-            if (this.OwnerForm != null)
-            {
+        private void FisheyeMenuHandleMaskRemoveEvent() {
+            if (this.OwnerForm != null) {
                 this.OwnerForm.SizeChanged -= new EventHandler(this.FisheyeMenuHandleMask_LocationSizeChanged);
                 this.OwnerForm.LocationChanged -= new EventHandler(this.FisheyeMenuHandleMask_LocationSizeChanged);
             }
@@ -2156,8 +1895,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void FisheyeMenuHandleMask_LocationSizeChanged(object sender, EventArgs e)
-        {
+        private void FisheyeMenuHandleMask_LocationSizeChanged(object sender, EventArgs e) {
             this.UpdateFisheyeMenuHandleMask();
         }
 
@@ -2169,14 +1907,10 @@ namespace WinformControlLibraryExtension
         /// 释放所有倒影图片
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        private void FreeReflectionImages()
-        {
-            if (this.Items != null)
-            {
-                for (int i = 0; i < this.Items.Count; i++)
-                {
-                    if (this.Items[i].ReflectionImage != null)
-                    {
+        private void FreeReflectionImages() {
+            if (this.Items != null) {
+                for (int i = 0; i < this.Items.Count; i++) {
+                    if (this.Items[i].ReflectionImage != null) {
                         this.Items[i].ReflectionImage.Dispose();
                         this.Items[i].ReflectionImage = null;
                     }
@@ -2188,12 +1922,9 @@ namespace WinformControlLibraryExtension
         /// 释放指定索引倒影图片
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        private void FreeReflectionImage(int index)
-        {
-            if (this.Items != null && index >= 0 && index < this.Items.Count)
-            {
-                if (this.Items[index].ReflectionImage != null)
-                {
+        private void FreeReflectionImage(int index) {
+            if (this.Items != null && index >= 0 && index < this.Items.Count) {
+                if (this.Items[index].ReflectionImage != null) {
                     this.Items[index].ReflectionImage.Dispose();
                     this.Items[index].ReflectionImage = null;
                 }
@@ -2203,14 +1934,11 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 计算图片处理后的真实Size(有倒影情况)
         /// </summary>
-        private void CalculateImageSize()
-        {
-            if (this.ShowType == FisheyeMenuShowTypes.ImageText && this.ImageReflection && this.ISHorizontal())
-            {
+        private void CalculateImageSize() {
+            if (this.ShowType == FisheyeMenuShowTypes.ImageText && this.ImageReflection && this.ISHorizontal()) {
                 this.image_size = new SizeF(this.ImageWidth, this.ImageHeight + (this.ImageHeight * this.reflectionHeight));
             }
-            else
-            {
+            else {
                 this.image_size = new SizeF(this.ImageWidth, this.ImageHeight);
             }
         }
@@ -2223,8 +1951,7 @@ namespace WinformControlLibraryExtension
         /// 根据字体计算字符Size
         /// </summary>
         /// <returns></returns>
-        internal void CalculateCharSize()
-        {
+        internal void CalculateCharSize() {
             IntPtr hDC = GetWindowDC(this.fml.Handle);
             Graphics g = Graphics.FromHdc(hDC);
             this.char_size = g.MeasureString("字", this.TextCharFont, Size.Empty);
@@ -2239,28 +1966,23 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 生成分层控件画面图片
         /// </summary>
-        private Bitmap CreateLayerImage()
-        {
+        private Bitmap CreateLayerImage() {
             Bitmap bmp = new Bitmap(this.fml.Width, this.fml.Height);
             Graphics g = Graphics.FromImage(bmp);
 
             #region 测试用
-            if (!this.TestMaskPenetrate && this.TestMaskShow)
-            {
+            if (!this.TestMaskPenetrate && this.TestMaskShow) {
                 g.Clear(this.TestMaskBackColor);
             }
             #endregion
 
             #region 选项背景蒙版
-            if (this.ItemMaskShow && this.Items.Count > 0)
-            {
+            if (this.ItemMaskShow && this.Items.Count > 0) {
                 SolidBrush back_mask_sb = new SolidBrush(this.ItemMaskBackColor);
-                if (this.ItemMaskRadius == 0)
-                {
+                if (this.ItemMaskRadius == 0) {
                     g.FillRectangle(back_mask_sb, this.fbl_items_mask_rect);
                 }
-                else
-                {
+                else {
                     SmoothingMode back_mask_sm = g.SmoothingMode;
                     g.SmoothingMode = SmoothingMode.AntiAlias;
                     GraphicsPath back_mask_gp = ControlCommom.TransformCircular(this.fbl_items_mask_rect, this.ItemMaskRadius);
@@ -2277,42 +1999,32 @@ namespace WinformControlLibraryExtension
             SolidBrush normal_item_text_sb = null;
             SolidBrush activate_item_text_sb = null;
             SolidBrush disable_item_text_sb = null;
-            if (this.ShowType == FisheyeMenuShowTypes.Char || (this.ShowType == FisheyeMenuShowTypes.ImageText && this.ImageTextShow))
-            {
-                if (this.Enabled)
-                {
+            if (this.ShowType == FisheyeMenuShowTypes.Char || (this.ShowType == FisheyeMenuShowTypes.ImageText && this.ImageTextShow)) {
+                if (this.Enabled) {
                     normal_item_text_sb = new SolidBrush(this.TextCharNormalColor);
                     activate_item_text_sb = new SolidBrush(this.TextCharActivateColor);
                 }
-                else
-                {
+                else {
                     disable_item_text_sb = new SolidBrush(this.TextCharDisableColor);
                 }
             }
             #endregion
 
             #region 图片
-            if (this.ShowType == FisheyeMenuShowTypes.ImageText)
-            {
+            if (this.ShowType == FisheyeMenuShowTypes.ImageText) {
                 #region 倒影图片
-                if (this.ImageReflection && this.ISHorizontal())
-                {
-                    for (int i = 0; i < this.Items.Count; i++)
-                    {
-                        if (this.Items[i].ReflectionImage != null)
-                        {
+                if (this.ImageReflection && this.ISHorizontal()) {
+                    for (int i = 0; i < this.Items.Count; i++) {
+                        if (this.Items[i].ReflectionImage != null) {
                             g.DrawImage(this.Items[i].ReflectionImage, new RectangleF(this.Items[i].now_rectf.X, this.Items[i].now_rectf.Y, this.Items[i].now_rectf.Width, this.Items[i].now_rectf.Height));
                         }
                     }
                 }
                 #endregion
                 #region 正常图片
-                else
-                {
-                    for (int i = 0; i < this.Items.Count; i++)
-                    {
-                        if (this.Items[i].Image != null)
-                        {
+                else {
+                    for (int i = 0; i < this.Items.Count; i++) {
+                        if (this.Items[i].Image != null) {
                             g.DrawImage(this.Items[i].Image, new RectangleF(this.Items[i].now_rectf.X, this.Items[i].now_rectf.Y, this.Items[i].now_rectf.Width, this.Items[i].now_rectf.Height));
                         }
                     }
@@ -2323,37 +2035,28 @@ namespace WinformControlLibraryExtension
 
             #region 文本
             #region
-            if (this.ShowType == FisheyeMenuShowTypes.ImageText)
-            {
-                if (this.ImageTextShow)
-                {
+            if (this.ShowType == FisheyeMenuShowTypes.ImageText) {
+                if (this.ImageTextShow) {
                     TextRenderingHint text_trh = g.TextRenderingHint;
                     g.TextRenderingHint = TextRenderingHint.AntiAlias;
-                    for (int i = 0; i < this.Items.Count; i++)
-                    {
-                        if (!String.IsNullOrWhiteSpace(this.Items[i].Text))
-                        {
+                    for (int i = 0; i < this.Items.Count; i++) {
+                        if (!String.IsNullOrWhiteSpace(this.Items[i].Text)) {
                             #region 文本Rectangle
                             RectangleF item_text_rectf = RectangleF.Empty;
-                            switch (this.ShowOrientation)
-                            {
-                                case FisheyeMenuShowOrientation.Bottom:
-                                    {
+                            switch (this.ShowOrientation) {
+                                case FisheyeMenuShowOrientation.Bottom: {
                                         item_text_rectf = new RectangleF(this.Items[i].now_rectf.X, this.Items[i].now_rectf.Top - this.char_size.Height, this.Items[i].now_rectf.Width, this.char_size.Height);
                                         break;
                                     }
-                                case FisheyeMenuShowOrientation.Top:
-                                    {
+                                case FisheyeMenuShowOrientation.Top: {
                                         item_text_rectf = new RectangleF(this.Items[i].now_rectf.X, this.Items[i].now_rectf.Bottom, this.Items[i].now_rectf.Width, this.char_size.Height);
                                         break;
                                     }
-                                case FisheyeMenuShowOrientation.Left:
-                                    {
+                                case FisheyeMenuShowOrientation.Left: {
                                         item_text_rectf = new RectangleF(this.Items[i].now_rectf.Right, this.Items[i].now_rectf.Y, this.char_size.Width, this.Items[i].now_rectf.Height);
                                         break;
                                     }
-                                case FisheyeMenuShowOrientation.Right:
-                                    {
+                                case FisheyeMenuShowOrientation.Right: {
                                         item_text_rectf = new RectangleF(this.Items[i].now_rectf.X - this.char_size.Width, this.Items[i].now_rectf.Y, this.char_size.Width, this.Items[i].now_rectf.Height);
                                         break;
                                     }
@@ -2367,35 +2070,27 @@ namespace WinformControlLibraryExtension
             }
             #endregion
             #region
-            else if (this.ShowType == FisheyeMenuShowTypes.Char)
-            {
+            else if (this.ShowType == FisheyeMenuShowTypes.Char) {
                 TextRenderingHint text_trh = g.TextRenderingHint;
                 g.TextRenderingHint = TextRenderingHint.AntiAlias;
-                for (int i = 0; i < this.Items.Count; i++)
-                {
-                    if (!String.IsNullOrWhiteSpace(this.Items[i].Char))
-                    {
+                for (int i = 0; i < this.Items.Count; i++) {
+                    if (!String.IsNullOrWhiteSpace(this.Items[i].Char)) {
                         #region 文本Rectangle
                         RectangleF item_text_rectf = RectangleF.Empty;
-                        switch (this.ShowOrientation)
-                        {
-                            case FisheyeMenuShowOrientation.Bottom:
-                                {
+                        switch (this.ShowOrientation) {
+                            case FisheyeMenuShowOrientation.Bottom: {
                                     item_text_rectf = new RectangleF(this.Items[i].now_rectf.X + (this.Items[i].now_rectf.Width - this.char_size.Width) / 2, this.Items[i].now_rectf.Top, this.char_size.Width, this.char_size.Height);
                                     break;
                                 }
-                            case FisheyeMenuShowOrientation.Top:
-                                {
+                            case FisheyeMenuShowOrientation.Top: {
                                     item_text_rectf = new RectangleF(this.Items[i].now_rectf.X + (this.Items[i].now_rectf.Width - this.char_size.Width) / 2, this.Items[i].now_rectf.Bottom - this.char_size.Height, this.char_size.Width, this.char_size.Height);
                                     break;
                                 }
-                            case FisheyeMenuShowOrientation.Left:
-                                {
+                            case FisheyeMenuShowOrientation.Left: {
                                     item_text_rectf = new RectangleF(this.Items[i].now_rectf.Right - this.char_size.Width, this.Items[i].now_rectf.Y + (this.Items[i].now_rectf.Height - this.char_size.Height) / 2, this.char_size.Width, this.char_size.Height);
                                     break;
                                 }
-                            case FisheyeMenuShowOrientation.Right:
-                                {
+                            case FisheyeMenuShowOrientation.Right: {
                                     item_text_rectf = new RectangleF(this.Items[i].now_rectf.X, this.Items[i].now_rectf.Y + (this.Items[i].now_rectf.Height - this.char_size.Height) / 2, this.char_size.Width, this.char_size.Height);
                                     break;
                                 }
@@ -2439,23 +2134,19 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("鱼眼菜单选项集合")]
         [Editor(typeof(CollectionEditorExt), typeof(UITypeEditor))]
-        public sealed class FisheyeMenuItemCollection : IList, ICollection, IEnumerable
-        {
+        public sealed class FisheyeMenuItemCollection : IList, ICollection, IEnumerable {
             private ArrayList fisheyeMenuItemList = new ArrayList();
             private FisheyeMenuHandleExt owner;
 
-            public FisheyeMenuItemCollection(FisheyeMenuHandleExt owner)
-            {
+            public FisheyeMenuItemCollection(FisheyeMenuHandleExt owner) {
                 this.owner = owner;
             }
 
             #region IEnumerable
 
-            public IEnumerator GetEnumerator()
-            {
+            public IEnumerator GetEnumerator() {
                 FisheyeMenuItem[] listArray = new FisheyeMenuItem[this.fisheyeMenuItemList.Count];
-                for (int index = 0; index < listArray.Length; ++index)
-                {
+                for (int index = 0; index < listArray.Length; ++index) {
                     listArray[index] = (FisheyeMenuItem)this.fisheyeMenuItemList[index];
                 }
                 return listArray.GetEnumerator();
@@ -2465,32 +2156,25 @@ namespace WinformControlLibraryExtension
 
             #region ICollection
 
-            public void CopyTo(Array array, int index)
-            {
+            public void CopyTo(Array array, int index) {
                 for (int i = 0; i < this.Count; i++)
                     array.SetValue(this.fisheyeMenuItemList[i], i + index);
             }
 
-            public int Count
-            {
-                get
-                {
+            public int Count {
+                get {
                     return this.fisheyeMenuItemList.Count;
                 }
             }
 
-            public bool IsSynchronized
-            {
-                get
-                {
+            public bool IsSynchronized {
+                get {
                     return false;
                 }
             }
 
-            public object SyncRoot
-            {
-                get
-                {
+            public object SyncRoot {
+                get {
                     return (object)this;
                 }
             }
@@ -2499,21 +2183,17 @@ namespace WinformControlLibraryExtension
 
             #region IList
 
-            public int Add(object value)
-            {
-                if (!(value is FisheyeMenuItem))
-                {
+            public int Add(object value) {
+                if (!(value is FisheyeMenuItem)) {
                     throw new ArgumentException("FisheyeMenuItem");
                 }
                 return this.Add((FisheyeMenuItem)value);
             }
 
-            public int Add(FisheyeMenuItem item)
-            {
+            public int Add(FisheyeMenuItem item) {
                 this.owner.SetFisheyeMenuItemDefaultProportion(item);
                 this.fisheyeMenuItemList.Add(item);
-                if (this.owner.ShowType == FisheyeMenuShowTypes.ImageText && this.owner.ImageReflection && this.owner.ISHorizontal())
-                {
+                if (this.owner.ShowType == FisheyeMenuShowTypes.ImageText && this.owner.ImageReflection && this.owner.ISHorizontal()) {
                     this.owner.UpdateReflectionImage(item);
                 }
                 this.owner.UpdateFisheyeMenuLayerRectangle();
@@ -2521,72 +2201,58 @@ namespace WinformControlLibraryExtension
                 return this.Count - 1;
             }
 
-            public void Clear()
-            {
+            public void Clear() {
                 this.fisheyeMenuItemList.Clear();
-                if (this.owner.ShowType == FisheyeMenuShowTypes.ImageText && this.owner.ImageReflection && this.owner.ISHorizontal())
-                {
+                if (this.owner.ShowType == FisheyeMenuShowTypes.ImageText && this.owner.ImageReflection && this.owner.ISHorizontal()) {
                     this.owner.FreeReflectionImages();
                 }
                 this.owner.UpdateFisheyeMenuLayerRectangle();
                 this.owner.InvalidateLayer();
             }
 
-            public bool Contains(object value)
-            {
+            public bool Contains(object value) {
                 if (value == null)
                     throw new ArgumentNullException("value");
                 return this.IndexOf(value) != -1;
             }
 
-            bool IList.Contains(object item)
-            {
-                if (item is FisheyeMenuItem)
-                {
+            bool IList.Contains(object item) {
+                if (item is FisheyeMenuItem) {
                     return this.Contains((FisheyeMenuItem)item);
                 }
                 return false;
             }
 
-            public int IndexOf(object item)
-            {
-                if (item is FisheyeMenuItem)
-                {
+            public int IndexOf(object item) {
+                if (item is FisheyeMenuItem) {
                     return this.fisheyeMenuItemList.IndexOf(item);
                 }
                 return -1;
             }
 
-            public void Insert(int index, object value)
-            {
+            public void Insert(int index, object value) {
                 throw new NotImplementedException();
             }
 
-            public bool IsFixedSize
-            {
+            public bool IsFixedSize {
                 get { return false; }
             }
 
-            public bool IsReadOnly
-            {
+            public bool IsReadOnly {
                 get { return false; }
             }
 
-            public void Remove(object value)
-            {
-                if (!(value is FisheyeMenuItem))
-                {
+            public void Remove(object value) {
+                if (!(value is FisheyeMenuItem)) {
                     throw new ArgumentException("FisheyeMenuItem");
                 }
                 int index = this.fisheyeMenuItemList.IndexOf((FisheyeMenuItem)value);
                 this.Remove((FisheyeMenuItem)value);
             }
 
-            public void Remove(FisheyeMenuItem item)
-            {
+            public void Remove(FisheyeMenuItem item) {
                 int index = this.fisheyeMenuItemList.IndexOf(item);
-                if (this.owner.ShowType == FisheyeMenuShowTypes.ImageText && this.owner.ImageReflection && this.owner.ISHorizontal())
-                {
+                if (this.owner.ShowType == FisheyeMenuShowTypes.ImageText && this.owner.ImageReflection && this.owner.ISHorizontal()) {
                     this.owner.FreeReflectionImage(index);
                 }
                 this.fisheyeMenuItemList.Remove(item);
@@ -2594,10 +2260,8 @@ namespace WinformControlLibraryExtension
                 this.owner.InvalidateLayer();
             }
 
-            public void RemoveAt(int index)
-            {
-                if (this.owner.ShowType == FisheyeMenuShowTypes.ImageText && this.owner.ImageReflection && this.owner.ISHorizontal())
-                {
+            public void RemoveAt(int index) {
+                if (this.owner.ShowType == FisheyeMenuShowTypes.ImageText && this.owner.ImageReflection && this.owner.ISHorizontal()) {
                     this.owner.FreeReflectionImage(index);
                 }
                 this.fisheyeMenuItemList.RemoveAt(index);
@@ -2605,28 +2269,22 @@ namespace WinformControlLibraryExtension
                 this.owner.InvalidateLayer();
             }
 
-            public FisheyeMenuItem this[int index]
-            {
-                get
-                {
+            public FisheyeMenuItem this[int index] {
+                get {
                     return (FisheyeMenuItem)this.fisheyeMenuItemList[index];
                 }
-                set
-                {
+                set {
                     this.fisheyeMenuItemList[index] = (FisheyeMenuItem)value;
                     this.owner.UpdateFisheyeMenuLayerRectangle();
                     this.owner.InvalidateLayer();
                 }
             }
 
-            object IList.this[int index]
-            {
-                get
-                {
+            object IList.this[int index] {
+                get {
                     return (object)this.fisheyeMenuItemList[index];
                 }
-                set
-                {
+                set {
                     this.fisheyeMenuItemList[index] = (FisheyeMenuItem)value;
                     this.owner.UpdateFisheyeMenuLayerRectangle();
                     this.owner.InvalidateLayer();
@@ -2641,8 +2299,7 @@ namespace WinformControlLibraryExtension
         /// 鱼眼菜单选项
         /// </summary>
         [Description("鱼眼菜单选项")]
-        public class FisheyeMenuItem
-        {
+        public class FisheyeMenuItem {
             private Image image = null;
             /// <summary>
             /// 图片
@@ -2650,11 +2307,9 @@ namespace WinformControlLibraryExtension
             [Browsable(true)]
             [DefaultValue(null)]
             [Description("图片")]
-            public Image Image
-            {
+            public Image Image {
                 get { return this.image; }
-                set
-                {
+                set {
                     if (this.image == value)
                         return;
 
@@ -2671,11 +2326,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("倒影图片")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public Image ReflectionImage
-            {
+            public Image ReflectionImage {
                 get { return this.reflectionImage; }
-                set
-                {
+                set {
                     if (this.reflectionImage == value)
                         return;
 
@@ -2690,11 +2343,9 @@ namespace WinformControlLibraryExtension
             [Browsable(true)]
             [DefaultValue("")]
             [Description("文本信息")]
-            public string Text
-            {
+            public string Text {
                 get { return this.text; }
-                set
-                {
+                set {
                     if (this.text == value)
                         return;
 
@@ -2709,11 +2360,9 @@ namespace WinformControlLibraryExtension
             [Browsable(true)]
             [DefaultValue("")]
             [Description("字符信息(单字符)")]
-            public string Char
-            {
+            public string Char {
                 get { return this._Char; }
-                set
-                {
+                set {
                     if (this._Char == value || value.Length > 1)
                         return;
 
@@ -2728,11 +2377,9 @@ namespace WinformControlLibraryExtension
             [Browsable(true)]
             [DefaultValue("")]
             [Description("自定义信息")]
-            public string Tag
-            {
+            public string Tag {
                 get { return this.tag; }
-                set
-                {
+                set {
                     if (this.tag == value)
                         return;
 
@@ -2748,11 +2395,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("当前选项大小比例")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public float now_proportion
-            {
+            public float now_proportion {
                 get { return this._now_proportion; }
-                set
-                {
+                set {
                     if (this._now_proportion == value)
                         return;
 
@@ -2768,11 +2413,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("选项缩放到默认比例后rectf")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public RectangleF rectf
-            {
+            public RectangleF rectf {
                 get { return this._rectf; }
-                set
-                {
+                set {
                     if (this._rectf == value)
                         return;
 
@@ -2787,10 +2430,8 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("选项缩放到默认比例后rectf中心坐标")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public PointF rectf_centerpoint
-            {
-                get
-                {
+            public PointF rectf_centerpoint {
+                get {
                     return new PointF(this.rectf.X + rectf.Width / 2f, rectf.Y + rectf.Height / 2f);
                 }
             }
@@ -2803,11 +2444,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("当前选项rectf")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public RectangleF now_rectf
-            {
+            public RectangleF now_rectf {
                 get { return this._now_rectf; }
-                set
-                {
+                set {
                     if (this._now_rectf == value)
                         return;
 
@@ -2822,10 +2461,8 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("当前选项rectf中心坐标")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public PointF now_rectf_centerpoint
-            {
-                get
-                {
+            public PointF now_rectf_centerpoint {
+                get {
                     return new PointF(this.now_rectf.X + now_rectf.Width / 2f, now_rectf.Y + now_rectf.Height / 2f);
                 }
             }
@@ -2835,8 +2472,7 @@ namespace WinformControlLibraryExtension
         /// 鱼眼菜单选项选中索引更改事件参数
         /// </summary>
         [Description("鱼眼菜单选项选中索引更改事件参数")]
-        public class IndexChangedEventArgs : EventArgs
-        {
+        public class IndexChangedEventArgs : EventArgs {
             /// <summary>
             /// 鱼眼菜单选项
             /// </summary>
@@ -2848,8 +2484,7 @@ namespace WinformControlLibraryExtension
         /// 鱼眼菜单选项单击事件参数
         /// </summary>
         [Description("鱼眼菜单选项单击事件参数")]
-        public class ItemClickEventArgs : EventArgs
-        {
+        public class ItemClickEventArgs : EventArgs {
             /// <summary>
             /// 鱼眼菜单选项
             /// </summary>
@@ -2861,8 +2496,7 @@ namespace WinformControlLibraryExtension
         /// 鱼眼菜单鼠标按下滑动选中鼠标释放事件参数
         /// </summary>
         [Description("鱼眼菜单鼠标按下滑动选中鼠标释放事件参数")]
-        public class SelectedEventArgs : EventArgs
-        {
+        public class SelectedEventArgs : EventArgs {
             /// <summary>
             /// 鱼眼菜单选项
             /// </summary>
@@ -2878,8 +2512,7 @@ namespace WinformControlLibraryExtension
         /// 鱼眼菜单显示方向
         /// </summary>
         [Description("鱼眼菜单显示方向")]
-        public enum FisheyeMenuShowOrientation
-        {
+        public enum FisheyeMenuShowOrientation {
             /// <summary>
             /// 靠上
             /// </summary>
@@ -2902,8 +2535,7 @@ namespace WinformControlLibraryExtension
         /// 鱼眼菜单显示类型
         /// </summary>
         [Description("鱼眼菜单显示类型")]
-        public enum FisheyeMenuShowTypes
-        {
+        public enum FisheyeMenuShowTypes {
             /// <summary>
             /// 图片文本
             /// </summary>
@@ -2918,8 +2550,7 @@ namespace WinformControlLibraryExtension
         /// 鱼眼菜单显示方式
         /// </summary>
         [Description("鱼眼菜单显示方式")]
-        public enum FisheyeMenuShowWays
-        {
+        public enum FisheyeMenuShowWays {
             /// <summary>
             /// 一直显示
             /// </summary>
@@ -2938,8 +2569,7 @@ namespace WinformControlLibraryExtension
         /// 鱼眼菜单弹层
         /// </summary>
         [Description("鱼眼菜单弹层")]
-        protected internal class FisheyeMenuLayer : Form
-        {
+        protected internal class FisheyeMenuLayer : Form {
             #region 扩展
 
             /// <summary>
@@ -2958,8 +2588,7 @@ namespace WinformControlLibraryExtension
             /// 该BLENDFUNCTION结构控制通过指定源和目的地的位图的混合函数共混。
             /// </summary>
             [StructLayout(LayoutKind.Sequential, Pack = 1)]
-            public struct BLENDFUNCTION
-            {
+            public struct BLENDFUNCTION {
                 /// <summary>
                 /// 源混合操作。当前，唯一已定义的源和目标混合操作是AC_SRC_OVER。有关详细信息，请参见以下“备注”部分。
                 /// </summary>
@@ -3078,8 +2707,7 @@ namespace WinformControlLibraryExtension
 
             #endregion
 
-            public FisheyeMenuLayer(FisheyeMenuHandleExt fmce)
-            {
+            public FisheyeMenuLayer(FisheyeMenuHandleExt fmce) {
                 this.fmce = fmce;
                 this.FormBorderStyle = FormBorderStyle.None;
                 this.ShowInTaskbar = false;
@@ -3087,8 +2715,7 @@ namespace WinformControlLibraryExtension
 
             #region 重写
 
-            protected override void OnHandleCreated(EventArgs e)
-            {
+            protected override void OnHandleCreated(EventArgs e) {
                 SetStyle(ControlStyles.UserPaint, true);
                 SetStyle(ControlStyles.AllPaintingInWmPaint, true);
                 SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -3100,26 +2727,22 @@ namespace WinformControlLibraryExtension
                 isHandleCreate = true;
             }
 
-            protected override CreateParams CreateParams
-            {
-                get
-                {
+            protected override CreateParams CreateParams {
+                get {
                     CreateParams cParms = base.CreateParams;
                     cParms.ExStyle |= WS_EX_LAYERED;
                     return cParms;
                 }
             }
 
-            protected override void OnEnter(EventArgs e)
-            {
+            protected override void OnEnter(EventArgs e) {
                 base.OnEnter(e);
 
                 this.fmce.activatedStatus = true;
                 this.fmce.activatedStatusIndex = -1;
             }
 
-            protected override void OnLeave(EventArgs e)
-            {
+            protected override void OnLeave(EventArgs e) {
                 base.OnLeave(e);
                 this.fmce.activatedStatus = false;
                 this.fmce.activatedStatusIndex = -1;
@@ -3128,14 +2751,12 @@ namespace WinformControlLibraryExtension
                 this.fmce.UpdateFisheyeMenuLayerRectangle();
                 this.fmce.InvalidateLayer();
 
-                if (this.fmce.Enabled && this.fmce.ShowWay == FisheyeMenuShowWays.Auto)
-                {
+                if (this.fmce.Enabled && this.fmce.ShowWay == FisheyeMenuShowWays.Auto) {
                     this.fmce.StartHideTimer();
                 }
             }
 
-            protected override void OnGotFocus(EventArgs e)
-            {
+            protected override void OnGotFocus(EventArgs e) {
                 base.OnGotFocus(e);
 
                 this.fmce.activatedStatus = true;
@@ -3145,57 +2766,48 @@ namespace WinformControlLibraryExtension
                 this.fmce.InvalidateLayer();
             }
 
-            protected override void OnLostFocus(EventArgs e)
-            {
+            protected override void OnLostFocus(EventArgs e) {
                 base.OnLostFocus(e);
 
                 this.fmce.activatedStatus = false;
                 this.fmce.activatedStatusIndex = -1;
             }
 
-            protected override void OnMouseEnter(EventArgs e)
-            {
+            protected override void OnMouseEnter(EventArgs e) {
                 base.OnMouseEnter(e);
 
                 this.Select();
                 this.fmce.activatedStatus = true;
                 this.fmce.activatedStatusIndex = -1;
 
-                if (this.fmce.Enabled && this.fmce.ShowWay == FisheyeMenuShowWays.Auto)
-                {
+                if (this.fmce.Enabled && this.fmce.ShowWay == FisheyeMenuShowWays.Auto) {
                     this.fmce.StartShowTimer();
                 }
             }
 
-            protected override void OnMouseLeave(EventArgs e)
-            {
+            protected override void OnMouseLeave(EventArgs e) {
                 base.OnMouseLeave(e);
 
                 this.fmce.SetFisheyeMenuItemDefaultProportion();
                 this.fmce.UpdateFisheyeMenuLayerRectangle();
                 this.fmce.InvalidateLayer();
 
-                if (this.fmce.Enabled && this.fmce.ShowWay == FisheyeMenuShowWays.Auto)
-                {
+                if (this.fmce.Enabled && this.fmce.ShowWay == FisheyeMenuShowWays.Auto) {
                     this.fmce.StartHideTimer();
                 }
             }
 
-            protected override void OnMouseDown(MouseEventArgs e)
-            {
+            protected override void OnMouseDown(MouseEventArgs e) {
                 base.OnMouseDown(e);
 
                 this.activatedStateMoveDown = true;
                 this.mouseDownIndex = -1;
-                for (int i = 0; i < this.fmce.Items.Count; i++)
-                {
-                    if (this.fmce.Items[i].now_rectf.Contains(e.Location))
-                    {
+                for (int i = 0; i < this.fmce.Items.Count; i++) {
+                    if (this.fmce.Items[i].now_rectf.Contains(e.Location)) {
                         this.mouseDownIndex = i;
                         int pre_activatedStateIndex = this.fmce.activatedStatusIndex;
                         this.fmce.activatedStatusIndex = i;
-                        if (pre_activatedStateIndex != this.fmce.activatedStatusIndex)
-                        {
+                        if (pre_activatedStateIndex != this.fmce.activatedStatusIndex) {
                             this.fmce.FisheyeMenuIndexChanged(this.fmce.activatedStatusIndex);
                         }
                         break;
@@ -3203,12 +2815,10 @@ namespace WinformControlLibraryExtension
                 }
             }
 
-            protected override void OnMouseUp(MouseEventArgs e)
-            {
+            protected override void OnMouseUp(MouseEventArgs e) {
                 base.OnMouseUp(e);
 
-                if (this.activatedStateMoveDown && this.fmce.activatedStatusIndex > -1)
-                {
+                if (this.activatedStateMoveDown && this.fmce.activatedStatusIndex > -1) {
                     this.fmce.OnSelected(new SelectedEventArgs() { Item = this.fmce.Items[this.fmce.activatedStatusIndex] });
                 }
 
@@ -3217,27 +2827,21 @@ namespace WinformControlLibraryExtension
                 this.mouseDownIndex = -1;
             }
 
-            protected override void OnMouseMove(MouseEventArgs e)
-            {
+            protected override void OnMouseMove(MouseEventArgs e) {
                 base.OnMouseMove(e);
 
-                if (this.activatedStateMoveDown)
-                {
-                    for (int i = 0; i < this.fmce.Items.Count; i++)
-                    {
-                        if (this.fmce.Items[i].now_rectf.Contains(e.Location))
-                        {
+                if (this.activatedStateMoveDown) {
+                    for (int i = 0; i < this.fmce.Items.Count; i++) {
+                        if (this.fmce.Items[i].now_rectf.Contains(e.Location)) {
                             int pre_activatedStateIndex = this.fmce.activatedStatusIndex;
                             this.fmce.activatedStatusIndex = i;
-                            if (pre_activatedStateIndex != this.fmce.activatedStatusIndex)
-                            {
+                            if (pre_activatedStateIndex != this.fmce.activatedStatusIndex) {
                                 this.fmce.FisheyeMenuIndexChanged(this.fmce.activatedStatusIndex);
                             }
                         }
                     }
                 }
-                else
-                {
+                else {
                     this.fmce.activatedStatusIndex = -1;
                 }
 
@@ -3246,17 +2850,13 @@ namespace WinformControlLibraryExtension
                 this.InvalidateLayer();
             }
 
-            protected override void OnMouseClick(MouseEventArgs e)
-            {
+            protected override void OnMouseClick(MouseEventArgs e) {
                 base.OnMouseClick(e);
 
-                if (e.Button == System.Windows.Forms.MouseButtons.Left)
-                {
+                if (e.Button == System.Windows.Forms.MouseButtons.Left) {
                     Point point = this.PointToClient(Control.MousePosition);
-                    for (int i = 0; i < this.fmce.Items.Count; i++)
-                    {
-                        if (this.fmce.Items[i].now_rectf.Contains(point) && this.mouseDownIndex == i)
-                        {
+                    for (int i = 0; i < this.fmce.Items.Count; i++) {
+                        if (this.fmce.Items[i].now_rectf.Contains(point) && this.mouseDownIndex == i) {
                             this.fmce.OnItemClick(new ItemClickEventArgs() { Item = this.fmce.Items[i] });
                             break;
                         }
@@ -3264,17 +2864,13 @@ namespace WinformControlLibraryExtension
                 }
             }
 
-            protected override bool ProcessDialogKey(Keys keyData)
-            {
-                if (this.fmce.activatedStatus)
-                {
+            protected override bool ProcessDialogKey(Keys keyData) {
+                if (this.fmce.activatedStatus) {
                     #region Left
-                    if (keyData == Keys.Left)
-                    {
+                    if (keyData == Keys.Left) {
                         int pre_activatedStateIndex = this.fmce.activatedStatusIndex;
                         this.fmce.activatedStatusIndex--;
-                        if (this.fmce.activatedStatusIndex < 0)
-                        {
+                        if (this.fmce.activatedStatusIndex < 0) {
                             this.fmce.activatedStatusIndex = this.fmce.Items.Count - 1;
                         }
 
@@ -3282,20 +2878,17 @@ namespace WinformControlLibraryExtension
                         this.fmce.UpdateFisheyeMenuLayerItemsRectangle();
 
                         this.InvalidateLayer();
-                        if (pre_activatedStateIndex != this.fmce.activatedStatusIndex)
-                        {
+                        if (pre_activatedStateIndex != this.fmce.activatedStatusIndex) {
                             this.fmce.FisheyeMenuIndexChanged(this.fmce.activatedStatusIndex);
                         }
                         return false;
                     }
                     #endregion
                     #region Right
-                    else if (keyData == Keys.Right)
-                    {
+                    else if (keyData == Keys.Right) {
                         int pre_activatedStateIndex = this.fmce.activatedStatusIndex;
                         this.fmce.activatedStatusIndex++;
-                        if (this.fmce.activatedStatusIndex > this.fmce.Items.Count - 1)
-                        {
+                        if (this.fmce.activatedStatusIndex > this.fmce.Items.Count - 1) {
                             this.fmce.activatedStatusIndex = 0;
                         }
 
@@ -3303,16 +2896,14 @@ namespace WinformControlLibraryExtension
                         this.fmce.UpdateFisheyeMenuLayerItemsRectangle();
 
                         this.InvalidateLayer();
-                        if (pre_activatedStateIndex != this.fmce.activatedStatusIndex)
-                        {
+                        if (pre_activatedStateIndex != this.fmce.activatedStatusIndex) {
                             this.fmce.FisheyeMenuIndexChanged(this.fmce.activatedStatusIndex);
                         }
                         return false;
                     }
                     #endregion
                     #region Enter、Space
-                    else if (keyData == Keys.Enter || keyData == Keys.Space)
-                    {
+                    else if (keyData == Keys.Enter || keyData == Keys.Space) {
                         this.fmce.SetFisheyeMenuItemDefaultProportion();
                         this.fmce.UpdateFisheyeMenuLayerItemsRectangle();
                         this.InvalidateLayer();
@@ -3335,10 +2926,8 @@ namespace WinformControlLibraryExtension
             /// <summary>
             /// 使分层控件的整个图面无效并导致重绘控件（Invalidate已失效）。
             /// </summary>
-            public void InvalidateLayer()
-            {
-                if (this.isHandleCreate && this.Visible)
-                {
+            public void InvalidateLayer() {
+                if (this.isHandleCreate && this.Visible) {
                     this.DrawImageToLayer(this.fmce.CreateLayerImage());
                 }
             }
@@ -3351,8 +2940,7 @@ namespace WinformControlLibraryExtension
             /// 绘制图片到分层控件上
             /// </summary>
             /// <param name="bitmap"></param>
-            private void DrawImageToLayer(Bitmap bitmap)
-            {
+            private void DrawImageToLayer(Bitmap bitmap) {
                 IntPtr hdcDst = GetDC(this.Handle);
                 IntPtr hdcSrc = CreateCompatibleDC(hdcDst);
 
@@ -3371,8 +2959,7 @@ namespace WinformControlLibraryExtension
 
                 UpdateLayeredWindow(this.Handle, hdcDst, ref pptDst, ref psize, hdcSrc, ref pptSrc, 0, ref pblend, ULW_ALPHA);
 
-                if (oldBitmap != IntPtr.Zero)
-                {
+                if (oldBitmap != IntPtr.Zero) {
                     if (oldBitmap != IntPtr.Zero)
                         DeleteObject(newBitmap);
                     if (oldBitmap != IntPtr.Zero)
@@ -3392,14 +2979,12 @@ namespace WinformControlLibraryExtension
         /// 鱼眼菜单句柄蒙版层
         /// </summary>
         [Description("鱼眼菜单句柄蒙版层")]
-        protected internal class FisheyeMenuHandleMask : Form
-        {
+        protected internal class FisheyeMenuHandleMask : Form {
             #region 扩展
 
             // 下面这段代码主要用来调用Windows API实现窗体透明(鼠标可以穿透窗体),注意SetWindowLong的兼容性
 
-            protected internal static IntPtr GetWindowLong(IntPtr hWnd, int nIndex)
-            {
+            protected internal static IntPtr GetWindowLong(IntPtr hWnd, int nIndex) {
                 HandleRef hr_hWnd = new HandleRef(null, hWnd);
 
                 if (IntPtr.Size == 4)
@@ -3412,8 +2997,7 @@ namespace WinformControlLibraryExtension
             [DllImport("user32.dll", EntryPoint = "GetWindowLongPtr", CharSet = CharSet.Auto)]
             protected internal static extern IntPtr GetWindowLongPtr64(HandleRef hWnd, int nIndex);
 
-            protected internal static IntPtr SetWindowLong(IntPtr hWnd, int nIndex, IntPtr dwNewLong)
-            {
+            protected internal static IntPtr SetWindowLong(IntPtr hWnd, int nIndex, IntPtr dwNewLong) {
                 HandleRef hr_hWnd = new HandleRef(null, hWnd);
                 HandleRef hr_dwNewLong = new HandleRef(null, (IntPtr)dwNewLong);
 
@@ -3466,8 +3050,7 @@ namespace WinformControlLibraryExtension
 
             #endregion
 
-            public FisheyeMenuHandleMask(FisheyeMenuHandleExt fmce)
-            {
+            public FisheyeMenuHandleMask(FisheyeMenuHandleExt fmce) {
                 this.fmce = fmce;
                 this.FormBorderStyle = FormBorderStyle.None;
                 this.ShowInTaskbar = false;
@@ -3480,8 +3063,7 @@ namespace WinformControlLibraryExtension
             /// <summary>
             ///  使控件的整个图面无效并导致重绘控件。
             /// </summary>
-            public void InvalidateLayer()
-            {
+            public void InvalidateLayer() {
                 this.BackColor = Color.FromArgb(255, this.fmce.HandleMaskBackColor);
                 SetWindowLong(this.Handle, GWL_EXSTYLE, (IntPtr)((int)GetWindowLong(this.Handle, GWL_EXSTYLE) | WS_EX_TRANSPARENT | WS_EX_LAYERED));
                 SetLayeredWindowAttributes(this.Handle, 0, this.fmce.HandleMaskBackColor.A, LWA_ALPHA);
@@ -3494,8 +3076,7 @@ namespace WinformControlLibraryExtension
         /// 鱼眼菜单计时器
         /// </summary>
         [Description("鱼眼菜单计时器")]
-        protected internal class FisheyeMenuTimer
-        {
+        protected internal class FisheyeMenuTimer {
             #region 新增属性
 
             private Timer _timer = null;
@@ -3503,11 +3084,9 @@ namespace WinformControlLibraryExtension
             /// 显示隐藏鱼眼菜单弹层的定时器
             /// </summary>
             [Description("显示隐藏鱼眼菜单弹层的定时器")]
-            public Timer timer
-            {
+            public Timer timer {
                 get { return this._timer; }
-                set
-                {
+                set {
                     if (this._timer == value)
                         return;
 
@@ -3520,11 +3099,9 @@ namespace WinformControlLibraryExtension
             /// 鱼眼菜单计时器累计时间
             /// </summary>
             [Description("鱼眼菜单计时器累计时间")]
-            public FisheyeMenuTimerTypes timer_type
-            {
+            public FisheyeMenuTimerTypes timer_type {
                 get { return this._timer_type; }
-                set
-                {
+                set {
                     if (this._timer_type == value)
                         return;
 
@@ -3537,11 +3114,9 @@ namespace WinformControlLibraryExtension
             /// 鱼眼菜单计时器累计时间
             /// </summary>
             [Description("鱼眼菜单计时器累计时间")]
-            public int timer_total
-            {
+            public int timer_total {
                 get { return this._timer_total; }
-                set
-                {
+                set {
                     if (this._timer_total == value)
                         return;
 
@@ -3549,8 +3124,7 @@ namespace WinformControlLibraryExtension
                 }
             }
 
-            public FisheyeMenuTimer(EventHandler tick)
-            {
+            public FisheyeMenuTimer(EventHandler tick) {
                 this.CreateTimer(tick);
             }
 
@@ -3562,10 +3136,8 @@ namespace WinformControlLibraryExtension
             /// 初始化计时器
             /// </summary>
             /// <param name="tick"></param>
-            public void CreateTimer(EventHandler tick)
-            {
-                if (this.timer == null)
-                {
+            public void CreateTimer(EventHandler tick) {
+                if (this.timer == null) {
                     this.timer = new Timer();
                     this.timer.Interval = 50;
                     this.timer.Tick += new EventHandler(tick);
@@ -3580,8 +3152,7 @@ namespace WinformControlLibraryExtension
             /// 鱼眼菜单计时器功能类型
             /// </summary>
             [Description("鱼眼菜单计时器功能类型")]
-            public enum FisheyeMenuTimerTypes
-            {
+            public enum FisheyeMenuTimerTypes {
                 /// <summary>
                 /// 没有任何操作
                 /// </summary>
@@ -3612,16 +3183,14 @@ namespace WinformControlLibraryExtension
         /// 钩子
         /// </summary>
         [Description("钩子")]
-        protected internal abstract class FisheyeMenuHook : IDisposable
-        {
+        protected internal abstract class FisheyeMenuHook : IDisposable {
             #region 结构
 
             /// <summary>
             /// 坐标
             /// </summary>
             [StructLayout(LayoutKind.Sequential)]
-            public struct PointStruct
-            {
+            public struct PointStruct {
                 public int X;
                 public int Y;
             }
@@ -3630,8 +3199,7 @@ namespace WinformControlLibraryExtension
             /// 鼠标钩子返回信息结构体
             /// </summary>
             [StructLayout(LayoutKind.Sequential)]
-            public class MouseHookStruct
-            {
+            public class MouseHookStruct {
                 public PointStruct pt;
                 public int hwnd;
                 public int wHitTestCode;
@@ -3642,8 +3210,7 @@ namespace WinformControlLibraryExtension
             /// 键盘钩子返回信息结构体
             /// </summary>
             [StructLayout(LayoutKind.Sequential)]
-            public class KeyHookStruct
-            {
+            public class KeyHookStruct {
                 public int vkCode;
                 public int scanCode;
                 public int flags;
@@ -3733,24 +3300,20 @@ namespace WinformControlLibraryExtension
             /// </summary>
             protected bool _disposed;
 
-            public void Dispose()
-            {
+            public void Dispose() {
                 Dispose(true);
                 GC.SuppressFinalize(this);
             }
 
-            ~FisheyeMenuHook()
-            {
+            ~FisheyeMenuHook() {
                 Dispose(false);
             }
 
-            protected virtual void Dispose(bool disposing)
-            {
+            protected virtual void Dispose(bool disposing) {
                 if (_disposed)//如果已经被回收，就中断执行
                     return;
 
-                if (disposing)
-                {
+                if (disposing) {
                     this.HookStop();
                     _disposed = true;
                 }
@@ -3764,8 +3327,7 @@ namespace WinformControlLibraryExtension
         /// 鼠标钩子
         /// </summary>
         [Description("鼠标钩子")]
-        protected internal class FisheyeMenuMouseHook : FisheyeMenuHook
-        {
+        protected internal class FisheyeMenuMouseHook : FisheyeMenuHook {
             #region 扩展
 
             internal const int WH_MOUSE_LL = 14;//全局鼠标事件
@@ -3788,8 +3350,7 @@ namespace WinformControlLibraryExtension
             /// <summary>
             /// 鼠标移动事件
             /// </summary>
-            public event MouseEventHandler MouseMove
-            {
+            public event MouseEventHandler MouseMove {
                 add { this.mouseMove += value; }
                 remove { this.mouseMove -= value; }
             }
@@ -3812,8 +3373,7 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Obsolete("不再使用")]
-            public override void HookStart()
-            {
+            public override void HookStart() {
 
             }
 
@@ -3821,10 +3381,8 @@ namespace WinformControlLibraryExtension
             /// 安装钩子
             /// </summary>
             /// <param name="type">鼠标钩子类型</param>
-            public void HookStart(FisheyeMenuMouseHookTypes type)
-            {
-                if (this.mouseMoveHookStatus == 0)
-                {
+            public void HookStart(FisheyeMenuMouseHookTypes type) {
+                if (this.mouseMoveHookStatus == 0) {
                     this.MouseMoveHookProcedure = new HookProc(this.MouseMoveHookProc);
                     this.mouseMoveHookStatus = SetWindowsHookEx(type == FisheyeMenuMouseHookTypes.Global ? WH_MOUSE_LL : WH_MOUSE, this.MouseMoveHookProcedure, GetModuleHandle(Process.GetCurrentProcess().MainModule.ModuleName), 0);
                 }
@@ -3833,10 +3391,8 @@ namespace WinformControlLibraryExtension
             /// <summary>  
             /// 取消钩子  
             /// </summary>  
-            public override void HookStop()
-            {
-                if (mouseMoveHookStatus != 0)
-                {
+            public override void HookStop() {
+                if (mouseMoveHookStatus != 0) {
                     UnhookWindowsHookEx(this.mouseMoveHookStatus);
                     this.mouseMoveHookStatus = 0;
                 }
@@ -3849,32 +3405,25 @@ namespace WinformControlLibraryExtension
             /// <summary>  
             /// 鼠标处理事件 
             /// </summary>  
-            private int MouseMoveHookProc(int nCode, Int32 wParam, IntPtr lParam)
-            {
-                if (nCode >= 0 && this.mouseMove != null)
-                {
-                    switch (wParam)
-                    {
+            private int MouseMoveHookProc(int nCode, Int32 wParam, IntPtr lParam) {
+                if (nCode >= 0 && this.mouseMove != null) {
+                    switch (wParam) {
                         case WM_LBUTTONUP:
                         case WM_RBUTTONUP:
                         case WM_MBUTTONUP:
-                        case WM_XBUTTONUP:
-                            {
+                        case WM_XBUTTONUP: {
                                 this.ismovedown = false;
                                 break;
                             }
                         case WM_LBUTTONDOWN:
                         case WM_RBUTTONDOWN:
                         case WM_MBUTTONDOWN:
-                        case WM_XBUTTONDOWN:
-                            {
+                        case WM_XBUTTONDOWN: {
                                 this.ismovedown = true;
                                 break;
                             }
-                        case WM_MOUSEMOVE:
-                            {
-                                if (!this.ismovedown)
-                                {
+                        case WM_MOUSEMOVE: {
+                                if (!this.ismovedown) {
                                     MouseHookStruct mouseHookStruct = (MouseHookStruct)Marshal.PtrToStructure(lParam, typeof(MouseHookStruct));
                                     MouseEventArgs e = new MouseEventArgs(MouseButtons.None, 0, mouseHookStruct.pt.X, mouseHookStruct.pt.Y, 0);
                                     this.mouseMove(this, e);
@@ -3897,8 +3446,7 @@ namespace WinformControlLibraryExtension
         /// 全局键盘钩子
         /// </summary>
         [Description("全局键盘钩子")]
-        protected internal class FisheyeMenuKeyHook : FisheyeMenuHook
-        {
+        protected internal class FisheyeMenuKeyHook : FisheyeMenuHook {
             #region 扩展
 
             internal const int WH_KEYBOARD_LL = 13;//键盘事件
@@ -3919,8 +3467,7 @@ namespace WinformControlLibraryExtension
             /// <summary>
             /// 键盘按下事件
             /// </summary>
-            public event KeyEventHandler KeyDown
-            {
+            public event KeyEventHandler KeyDown {
                 add { this.keyDown += value; }
                 remove { this.keyDown -= value; }
             }
@@ -3929,8 +3476,7 @@ namespace WinformControlLibraryExtension
             /// <summary>
             /// 键盘按下松开事件
             /// </summary>
-            public event KeyEventHandler KeyUp
-            {
+            public event KeyEventHandler KeyUp {
                 add { this.keyUp += value; }
                 remove { this.keyUp -= value; }
             }
@@ -3946,11 +3492,9 @@ namespace WinformControlLibraryExtension
             [DefaultValue(Keys.Control | Keys.Q)]
             [Description("弹出鱼眼菜单键盘快捷键")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-            public Keys ShortcutKey
-            {
+            public Keys ShortcutKey {
                 get { return shortcutKey; }
-                set
-                {
+                set {
                     if (shortcutKey == value)
                         return;
 
@@ -3975,10 +3519,8 @@ namespace WinformControlLibraryExtension
             /// <summary>
             /// 安装钩子
             /// </summary>
-            public override void HookStart()
-            {
-                if (this.keyDownHookStatus == 0)
-                {
+            public override void HookStart() {
+                if (this.keyDownHookStatus == 0) {
                     this.keyList.Clear();
                     this.KeyDownHookProcedure = new HookProc(this.KeyDownHookProc);
                     this.keyDownHookStatus = SetWindowsHookEx(WH_KEYBOARD_LL, this.KeyDownHookProcedure, GetModuleHandle(Process.GetCurrentProcess().MainModule.ModuleName), 0);
@@ -3988,10 +3530,8 @@ namespace WinformControlLibraryExtension
             /// <summary>  
             /// 取消钩子  
             /// </summary>  
-            public override void HookStop()
-            {
-                if (this.keyDownHookStatus != 0)
-                {
+            public override void HookStop() {
+                if (this.keyDownHookStatus != 0) {
                     UnhookWindowsHookEx(this.keyDownHookStatus);
                     this.keyDownHookStatus = 0;
                 }
@@ -4008,10 +3548,8 @@ namespace WinformControlLibraryExtension
             /// <param name="wParam"></param>
             /// <param name="lParam"></param>
             /// <returns></returns>
-            private int KeyDownHookProc(int nCode, Int32 wParam, IntPtr lParam)
-            {
-                if (nCode >= 0 && (this.keyDown != null || this.keyUp != null))
-                {
+            private int KeyDownHookProc(int nCode, Int32 wParam, IntPtr lParam) {
+                if (nCode >= 0 && (this.keyDown != null || this.keyUp != null)) {
                     bool is_ctrl = ((GetKeyState(VK_CONTROL) & 0x80) != 0);
                     bool is_shift = ((GetKeyState(VK_SHIFT) & 0x80) != 0);
                     bool is_alt = ((GetKeyState(VK_MENU) & 0x80) != 0);
@@ -4024,19 +3562,15 @@ namespace WinformControlLibraryExtension
                                                (is_alt ? (int)Keys.Alt : 0)
                                                ));
 
-                    if (e.KeyData == this.ShortcutKey)
-                    {
-                        if (this.keyDown != null && (wParam == (int)WM_SYSKEYDOWN) || (wParam == (int)WM_KEYDOWN))
-                        {
-                            if (this.keyList.IndexOf(e.KeyCode) == -1)
-                            {
+                    if (e.KeyData == this.ShortcutKey) {
+                        if (this.keyDown != null && (wParam == (int)WM_SYSKEYDOWN) || (wParam == (int)WM_KEYDOWN)) {
+                            if (this.keyList.IndexOf(e.KeyCode) == -1) {
                                 this.keyList.Add(e.KeyCode);
                                 this.keyDown(this, e);
                                 return 1;
                             }
                         }
-                        else if (this.keyUp != null && (wParam == (int)WM_SYSKEYUP) || (wParam == (int)WM_KEYUP))
-                        {
+                        else if (this.keyUp != null && (wParam == (int)WM_SYSKEYUP) || (wParam == (int)WM_KEYUP)) {
                             this.keyList.Remove(e.KeyCode);
                             this.keyUp(this, e);
                             return 1;
@@ -4057,8 +3591,7 @@ namespace WinformControlLibraryExtension
         /// 鼠标钩子类型
         /// </summary>
         [Description("鼠标钩子类型")]
-        public enum FisheyeMenuMouseHookTypes
-        {
+        public enum FisheyeMenuMouseHookTypes {
             /// <summary>
             /// 全局
             /// </summary>

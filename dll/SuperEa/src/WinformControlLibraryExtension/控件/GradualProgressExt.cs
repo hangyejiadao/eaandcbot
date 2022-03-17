@@ -52,10 +52,10 @@ using System.Drawing.Design;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
+
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// 渐变进度控件
     /// </summary>
@@ -64,8 +64,7 @@ namespace WinformControlLibraryExtension
     [DefaultProperty("Value")]
     [DefaultEvent("ValueChanged")]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class GradualProgressExt : Control
-    {
+    public class GradualProgressExt : Control {
         #region 新增事件
 
         public delegate void ValueChangedEventHandler(object sender, ValueChangedEventArgs e);
@@ -75,8 +74,7 @@ namespace WinformControlLibraryExtension
         /// 进度值更改事件
         /// </summary>
         [Description("进度值更改事件")]
-        public event ValueChangedEventHandler ValueChanged
-        {
+        public event ValueChangedEventHandler ValueChanged {
             add { this.valueChanged += value; }
             remove { this.valueChanged -= value; }
         }
@@ -87,64 +85,56 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged
-        {
+        public new event EventHandler PaddingChanged {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged
-        {
+        public new event EventHandler TabIndexChanged {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged
-        {
+        public new event EventHandler TabStopChanged {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged
-        {
+        public new event EventHandler TextChanged {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler FontChanged
-        {
+        public new event EventHandler FontChanged {
             add { base.FontChanged += value; }
             remove { base.FontChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged
-        {
+        public new event EventHandler ForeColorChanged {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged
-        {
+        public new event EventHandler RightToLeftChanged {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged
-        {
+        public new event EventHandler ImeModeChanged {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -159,11 +149,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(Orientation.Horizontal)]
         [Description("控件方向")]
-        public Orientation Orientation
-        {
+        public Orientation Orientation {
             get { return this.orientation; }
-            set
-            {
+            set {
                 if (this.orientation == value)
                     return;
                 this.orientation = value;
@@ -177,11 +165,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(255)]
         [Description("网格透明度")]
-        public int GridsOpacity
-        {
+        public int GridsOpacity {
             get { return this.gridsOpacity; }
-            set
-            {
+            set {
                 if (this.gridsOpacity == value || value < 0 || value > 255)
                     return;
                 this.gridsOpacity = value;
@@ -195,11 +181,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(6)]
         [Description("网格距离")]
-        public int GridsDistance
-        {
+        public int GridsDistance {
             get { return this.gridsDistance; }
-            set
-            {
+            set {
                 if (this.gridsDistance == value || value < 1)
                     return;
                 this.gridsDistance = value;
@@ -213,11 +197,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "YellowGreen")]
         [Description("网格颜色")]
-        public Color GridsColor
-        {
+        public Color GridsColor {
             get { return this.gridsColor; }
-            set
-            {
+            set {
                 if (this.gridsColor == value)
                     return;
                 this.gridsColor = value;
@@ -231,11 +213,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(false)]
         [Description("是否显示进度值")]
-        public bool ValueShow
-        {
+        public bool ValueShow {
             get { return this.valueShow; }
-            set
-            {
+            set {
                 if (this.valueShow == value)
                     return;
                 this.valueShow = value;
@@ -249,11 +229,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(0.0f)]
         [Description("进度值")]
-        public float Value
-        {
+        public float Value {
             get { return this.value; }
-            set
-            {
+            set {
                 if (this.value == value)
                     return;
                 if (value > 1)
@@ -274,11 +252,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(ColorDrawType.Level)]
         [Description("进度颜色类型")]
-        public ColorDrawType ProgressColorType
-        {
+        public ColorDrawType ProgressColorType {
             get { return this.progressColorType; }
-            set
-            {
+            set {
                 if (this.progressColorType == value)
                     return;
                 this.progressColorType = value;
@@ -292,10 +268,8 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("颜色级别配置集合")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public ColorItemCollection ColorItems
-        {
-            get
-            {
+        public ColorItemCollection ColorItems {
+            get {
                 if (this.colorItemCollection == null)
                     this.colorItemCollection = new ColorItemCollection(this);
                 return this.colorItemCollection;
@@ -307,30 +281,23 @@ namespace WinformControlLibraryExtension
         #region 重写属性
 
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public override Color BackColor
-        {
-            get
-            {
+        public override Color BackColor {
+            get {
                 return base.BackColor;
             }
-            set
-            {
+            set {
                 base.BackColor = value;
             }
         }
 
-        protected override Size DefaultSize
-        {
-            get
-            {
+        protected override Size DefaultSize {
+            get {
                 return new Size(150, 35); ;
             }
         }
 
-        protected override ImeMode DefaultImeMode
-        {
-            get
-            {
+        protected override ImeMode DefaultImeMode {
+            get {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -341,108 +308,87 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding
-        {
-            get
-            {
+        public new Padding Padding {
+            get {
                 return base.Padding;
             }
-            set
-            {
+            set {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex
-        {
+        public new int TabIndex {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop
-        {
+        public new bool TabStop {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text
-        {
-            get
-            {
+        public override string Text {
+            get {
                 return base.Text;
             }
-            set
-            {
+            set {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Font Font
-        {
-            get
-            {
+        public override Font Font {
+            get {
                 return base.Font;
             }
-            set
-            {
+            set {
                 base.Font = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor
-        {
-            get
-            {
+        public override Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft
-        {
-            get
-            {
+        public override RightToLeft RightToLeft {
+            get {
                 return base.RightToLeft;
             }
-            set
-            {
+            set {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode
-        {
-            get
-            {
+        public new ImeMode ImeMode {
+            get {
                 return base.ImeMode;
             }
-            set
-            {
+            set {
                 base.ImeMode = value;
             }
         }
 
         #endregion
 
-        public GradualProgressExt()
-        {
+        public GradualProgressExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -452,8 +398,7 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnPaint(System.Windows.Forms.PaintEventArgs e)
-        {
+        protected override void OnPaint(System.Windows.Forms.PaintEventArgs e) {
             base.OnPaint(e);
 
             if (this.ClientRectangle.Width < 2 || this.ClientRectangle.Height < 2)
@@ -465,15 +410,12 @@ namespace WinformControlLibraryExtension
 
             RectangleF rectf = new RectangleF(0, 0, this.ClientRectangle.Width - 1, this.ClientRectangle.Height - 1);
             PointF text_point = new PointF(0, 0);
-            if (this.ValueShow)
-            {
-                if (this.Orientation == Orientation.Horizontal)
-                {
+            if (this.ValueShow) {
+                if (this.Orientation == Orientation.Horizontal) {
                     rectf = new RectangleF(0, 0, this.ClientRectangle.Width - text_sizef.Width - 1, this.ClientRectangle.Height - 1);
                     text_point = new PointF(rectf.Width, (rectf.Height - text_sizef.Height) / 2);
                 }
-                else
-                {
+                else {
                     rectf = new RectangleF(0, text_sizef.Height, this.ClientRectangle.Width - 1, this.ClientRectangle.Height - text_sizef.Height - 1);
                     text_point = new PointF((rectf.Width - text_sizef.Width) / 2, 0);
                 }
@@ -482,51 +424,41 @@ namespace WinformControlLibraryExtension
             Pen grids_pen = new Pen(Color.FromArgb(this.GridsOpacity, this.gridsColor));
             #region 生成画笔
             Brush grids_sb = null;
-            if (this.ProgressColorType == ColorDrawType.Level)
-            {
+            if (this.ProgressColorType == ColorDrawType.Level) {
                 Color color = Color.FromArgb(255 - this.BackColor.R, 255 - this.BackColor.G, 255 - this.BackColor.B);
-                for (int i = this.ColorItems.Count - 1; i > -1; i--)
-                {
-                    if (this.Value >= this.ColorItems[i].Position)
-                    {
+                for (int i = this.ColorItems.Count - 1; i > -1; i--) {
+                    if (this.Value >= this.ColorItems[i].Position) {
                         color = this.ColorItems[i].Color;
                         break;
                     }
                 }
                 grids_sb = new SolidBrush(Color.FromArgb(this.GridsOpacity, color));
             }
-            else
-            {
+            else {
                 grids_sb = this.GetLinearGradientBrush(this.ColorItems, rectf, this.Orientation == Orientation.Horizontal ? 0.0f : -90.0f);
             }
             #endregion
 
-            if (this.Orientation == Orientation.Horizontal)
-            {
+            if (this.Orientation == Orientation.Horizontal) {
                 float realityValue = rectf.Width * this.Value;
-                if (grids_sb != null)
-                {
+                if (grids_sb != null) {
                     g.FillRectangle(grids_sb, 0.0f, 0.0f, realityValue, rectf.Height);
                 }
                 g.DrawLine(grids_pen, 0, rectf.Height / 2, rectf.Width, rectf.Height / 2);
                 int count = (int)Math.Ceiling(rectf.Width / (float)this.GridsDistance);
-                for (int i = 0; i < count; i++)
-                {
+                for (int i = 0; i < count; i++) {
                     float x = this.GridsDistance * i;
                     g.DrawLine(grids_pen, x, 0, x, rectf.Height);
                 }
             }
-            else
-            {
+            else {
                 float realityValue = rectf.Height * this.value;
-                if (grids_sb != null)
-                {
+                if (grids_sb != null) {
                     g.FillRectangle(grids_sb, 0.0f, rectf.Bottom - realityValue, rectf.Width, realityValue);//进度值背景
                 }
                 g.DrawLine(grids_pen, rectf.Width / 2, rectf.Y, rectf.Width / 2, rectf.Bottom);//中线
                 int count = (int)Math.Ceiling(rectf.Height / (float)this.GridsDistance);
-                for (int i = count - 1; i > -1; i--)
-                {
+                for (int i = count - 1; i > -1; i--) {
                     int y = (int)(rectf.Bottom - this.GridsDistance * i);
                     g.DrawLine(grids_pen, 0, y, rectf.Width, y);
                 }
@@ -534,8 +466,7 @@ namespace WinformControlLibraryExtension
             g.DrawRectangle(grids_pen, rectf.X, rectf.Y, rectf.Width, rectf.Height);//外边框
 
             #region 进度值
-            if (this.ValueShow)
-            {
+            if (this.ValueShow) {
                 SolidBrush text_sb = new SolidBrush(Color.FromArgb(this.GridsOpacity, this.ForeColor));
                 string str = ((int)(this.Value * 100)).ToString().PadLeft(3, ' ') + "%";
                 g.DrawString(str, this.Font, text_sb, text_point.X, text_point.Y);
@@ -551,10 +482,8 @@ namespace WinformControlLibraryExtension
 
         #region 虚方法
 
-        protected virtual void OnValueChanged(ValueChangedEventArgs e)
-        {
-            if (this.valueChanged != null)
-            {
+        protected virtual void OnValueChanged(ValueChangedEventArgs e) {
+            if (this.valueChanged != null) {
                 this.valueChanged(this, e);
             }
         }
@@ -570,27 +499,23 @@ namespace WinformControlLibraryExtension
         /// <param name="rectf"></param>
         /// <param name="angle"></param>
         /// <returns></returns>
-        private LinearGradientBrush GetLinearGradientBrush(ColorItemCollection list, RectangleF rectf, float angle)
-        {
+        private LinearGradientBrush GetLinearGradientBrush(ColorItemCollection list, RectangleF rectf, float angle) {
             LinearGradientBrush lgb = null;
             if (list == null || list.Count < 0)
                 return lgb;
 
-            if (list.Count == 1)
-            {
+            if (list.Count == 1) {
                 Color[] colors = new Color[list.Count + 1];
                 float[] positions = new float[list.Count + 1];
 
-                for (int i = 0; i <= list.Count; i++)
-                {
+                for (int i = 0; i <= list.Count; i++) {
                     colors[i] = list[i].Color;
                     positions[i] = i;
                 }
                 ColorBlend blend = new ColorBlend() { Positions = positions, Colors = colors };
                 lgb = new LinearGradientBrush(rectf, Color.Transparent, Color.Transparent, angle, true) { InterpolationColors = blend };
             }
-            else
-            {
+            else {
                 if (list[0].Position != 0)
                     list[0].Position = 0;
                 if (list[list.Count - 1].Position != 1)
@@ -598,8 +523,7 @@ namespace WinformControlLibraryExtension
 
                 Color[] colors = new Color[list.Count];
                 float[] positions = new float[list.Count];
-                for (int i = 0; i < list.Count; i++)
-                {
+                for (int i = 0; i < list.Count; i++) {
                     colors[i] = list[i].Color;
                     positions[i] = list[i].Position;
                 }
@@ -618,23 +542,19 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("颜色级别配置集合")]
         [Editor(typeof(CollectionEditorExt), typeof(UITypeEditor))]
-        public sealed class ColorItemCollection : IList, ICollection, IEnumerable
-        {
+        public sealed class ColorItemCollection : IList, ICollection, IEnumerable {
             private ArrayList colorItemList = new ArrayList();
             private GradualProgressExt owner;
 
-            public ColorItemCollection(GradualProgressExt owner)
-            {
+            public ColorItemCollection(GradualProgressExt owner) {
                 this.owner = owner;
             }
 
             #region IEnumerable
 
-            public IEnumerator GetEnumerator()
-            {
+            public IEnumerator GetEnumerator() {
                 ColorItem[] listArray = new ColorItem[this.colorItemList.Count];
-                for (int index = 0; index < listArray.Length; ++index)
-                {
+                for (int index = 0; index < listArray.Length; ++index) {
                     listArray[index] = (ColorItem)this.colorItemList[index];
                 }
                 return listArray.GetEnumerator();
@@ -644,34 +564,26 @@ namespace WinformControlLibraryExtension
 
             #region ICollection
 
-            public void CopyTo(Array array, int index)
-            {
-                for (int i = 0; i < this.Count; i++)
-                {
+            public void CopyTo(Array array, int index) {
+                for (int i = 0; i < this.Count; i++) {
                     array.SetValue(this.colorItemList[i], i + index);
                 }
             }
 
-            public int Count
-            {
-                get
-                {
+            public int Count {
+                get {
                     return this.colorItemList.Count;
                 }
             }
 
-            public bool IsSynchronized
-            {
-                get
-                {
+            public bool IsSynchronized {
+                get {
                     return false;
                 }
             }
 
-            public object SyncRoot
-            {
-                get
-                {
+            public object SyncRoot {
+                get {
                     return (object)this;
                 }
             }
@@ -680,110 +592,88 @@ namespace WinformControlLibraryExtension
 
             #region IList
 
-            public int Add(object value)
-            {
-                if (!(value is ColorItem))
-                {
+            public int Add(object value) {
+                if (!(value is ColorItem)) {
                     throw new ArgumentException("ColorItem");
                 }
                 return this.Add((ColorItem)value);
             }
 
-            public int Add(ColorItem item)
-            {
+            public int Add(ColorItem item) {
                 this.colorItemList.Add(item);
                 this.owner.Invalidate();
                 return this.Count - 1;
             }
 
-            public void Clear()
-            {
+            public void Clear() {
                 this.colorItemList.Clear();
                 this.owner.Invalidate();
             }
 
-            public bool Contains(object value)
-            {
+            public bool Contains(object value) {
                 if (value == null)
                     throw new ArgumentNullException("value");
                 return this.IndexOf(value) != -1;
             }
 
-            bool IList.Contains(object item)
-            {
-                if (item is ColorItem)
-                {
+            bool IList.Contains(object item) {
+                if (item is ColorItem) {
                     return this.Contains((ColorItem)item);
                 }
                 return false;
             }
 
-            public int IndexOf(object item)
-            {
-                if (item is ColorItem)
-                {
+            public int IndexOf(object item) {
+                if (item is ColorItem) {
                     return this.colorItemList.IndexOf(item);
                 }
                 return -1;
             }
 
-            public void Insert(int index, object value)
-            {
+            public void Insert(int index, object value) {
                 throw new NotImplementedException();
             }
 
-            public bool IsFixedSize
-            {
+            public bool IsFixedSize {
                 get { return false; }
             }
 
-            public bool IsReadOnly
-            {
+            public bool IsReadOnly {
                 get { return false; }
             }
 
-            public void Remove(object value)
-            {
-                if (!(value is ColorItem))
-                {
+            public void Remove(object value) {
+                if (!(value is ColorItem)) {
                     throw new ArgumentException("ColorItem");
                 }
                 this.Remove((ColorItem)value);
             }
 
-            public void Remove(ColorItem item)
-            {
+            public void Remove(ColorItem item) {
                 this.colorItemList.Remove(item);
                 this.owner.Invalidate();
             }
 
-            public void RemoveAt(int index)
-            {
+            public void RemoveAt(int index) {
                 this.colorItemList.RemoveAt(index);
                 this.owner.Invalidate();
             }
 
-            public ColorItem this[int index]
-            {
-                get
-                {
+            public ColorItem this[int index] {
+                get {
                     return (ColorItem)this.colorItemList[index];
                 }
-                set
-                {
+                set {
                     this.colorItemList[index] = (ColorItem)value;
                     this.owner.Invalidate();
                 }
             }
 
-            object IList.this[int index]
-            {
-                get
-                {
+            object IList.this[int index] {
+                get {
                     return (object)this.colorItemList[index];
                 }
-                set
-                {
+                set {
                     this.colorItemList[index] = (ColorItem)value;
                     this.owner.Invalidate();
                 }
@@ -797,19 +687,16 @@ namespace WinformControlLibraryExtension
         /// 颜色级别配置
         /// </summary>
         [Description("颜色级别配置")]
-        public class ColorItem
-        {
+        public class ColorItem {
             private float position = 0f;
             /// <summary>
             /// 渐变值0-1
             /// </summary>
             [DefaultValue(0f)]
             [Description("渐变值0-1")]
-            public float Position
-            {
+            public float Position {
                 get { return this.position; }
-                set
-                {
+                set {
                     if (this.position == value || value < 0 || value > 1)
                         return;
                     this.position = value;
@@ -822,11 +709,9 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [DefaultValue(typeof(Color), "255, 128, 128")]
             [Description("渐变值对应渐变颜色")]
-            public Color Color
-            {
+            public Color Color {
                 get { return this.color; }
-                set
-                {
+                set {
                     if (this.color == value)
                         return;
                     this.color = value;
@@ -838,8 +723,7 @@ namespace WinformControlLibraryExtension
         /// 进度值更改事件参数
         /// </summary>
         [Description("进度值更改事件参数")]
-        public class ValueChangedEventArgs : EventArgs
-        {
+        public class ValueChangedEventArgs : EventArgs {
             /// <summary>
             /// 进度值(0-1)
             /// </summary>
@@ -855,8 +739,7 @@ namespace WinformControlLibraryExtension
         /// 进度颜色绘制类型
         /// </summary>
         [Description("进度颜色绘制类型")]
-        public enum ColorDrawType
-        {
+        public enum ColorDrawType {
             /// <summary>
             /// 渐变
             /// </summary>

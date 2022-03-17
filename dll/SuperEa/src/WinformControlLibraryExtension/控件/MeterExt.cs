@@ -51,11 +51,12 @@ using System.Drawing;
 using System.Drawing.Design;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+
 using WcleAnimationLibrary;
+
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// 仪表控件
     /// </summary>
@@ -64,8 +65,7 @@ namespace WinformControlLibraryExtension
     [DefaultProperty("Value")]
     [DefaultEvent("ValueChanged")]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class MeterExt : Control, IAnimationStaticTimer
-    {
+    public class MeterExt : Control, IAnimationStaticTimer {
         #region 新增事件
 
         public delegate void ValueChangedEventHandler(object sender, ValueChangedEventArgs e);
@@ -75,8 +75,7 @@ namespace WinformControlLibraryExtension
         /// 值更改事件
         /// </summary>
         [Description("值更改事件")]
-        public event ValueChangedEventHandler ValueChanged
-        {
+        public event ValueChangedEventHandler ValueChanged {
             add { this.valueChanged += value; }
             remove { this.valueChanged -= value; }
         }
@@ -87,64 +86,56 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged
-        {
+        public new event EventHandler PaddingChanged {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged
-        {
+        public new event EventHandler TabIndexChanged {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged
-        {
+        public new event EventHandler TabStopChanged {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged
-        {
+        public new event EventHandler TextChanged {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler FontChanged
-        {
+        public new event EventHandler FontChanged {
             add { base.FontChanged += value; }
             remove { base.FontChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged
-        {
+        public new event EventHandler ForeColorChanged {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged
-        {
+        public new event EventHandler RightToLeftChanged {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged
-        {
+        public new event EventHandler ImeModeChanged {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -159,11 +150,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(false)]
         [Description("是否显示边框")]
-        public bool BorderShow
-        {
+        public bool BorderShow {
             get { return this.borderShow; }
-            set
-            {
+            set {
                 if (this.borderShow == value)
                     return;
                 this.borderShow = value;
@@ -178,11 +167,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "192, 192, 192")]
         [Description("边框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color BorderColor
-        {
+        public Color BorderColor {
             get { return this.borderColor; }
-            set
-            {
+            set {
                 if (this.borderColor == value)
                     return;
                 this.borderColor = value;
@@ -196,11 +183,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(150)]
         [Description("动画时间(毫秒)")]
-        public int AnimationTime
-        {
+        public int AnimationTime {
             get { return this.animationTime; }
-            set
-            {
+            set {
                 if (this.animationTime == value)
                     return;
 
@@ -216,11 +201,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(40)]
         [Description("控件内部圆形半径")]
-        public int CircleRadius
-        {
+        public int CircleRadius {
             get { return this.circleRadius; }
-            set
-            {
+            set {
                 if (this.circleRadius == value || value < 1)
                     return;
                 this.circleRadius = value;
@@ -234,11 +217,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(270)]
         [Description("控件弧度大小")]
-        public int ArcAngle
-        {
+        public int ArcAngle {
             get { return this.arcAngle; }
-            set
-            {
+            set {
                 if (this.arcAngle == value || value < 0 || value > 360)
                     return;
                 this.arcAngle = value;
@@ -255,11 +236,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("是否显示背景")]
-        public bool BackShow
-        {
+        public bool BackShow {
             get { return this.backShow; }
-            set
-            {
+            set {
                 if (this.backShow == value)
                     return;
                 this.backShow = value;
@@ -273,11 +252,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(5)]
         [Description("背景边框大小")]
-        public int BackBorder
-        {
+        public int BackBorder {
             get { return this.backBorder; }
-            set
-            {
+            set {
                 if (this.backBorder == value || value < 0)
                     return;
                 this.backBorder = value;
@@ -292,11 +269,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "Gray")]
         [Description("背景边框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color BackBorderColor
-        {
+        public Color BackBorderColor {
             get { return this.backBorderColor; }
-            set
-            {
+            set {
                 if (this.backBorderColor == value)
                     return;
                 this.backBorderColor = value;
@@ -310,11 +285,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(5)]
         [Description("背景边框阴影")]
-        public int BackShadow
-        {
+        public int BackShadow {
             get { return this.backShadow; }
-            set
-            {
+            set {
                 if (this.backShadow == value || value < 0)
                     return;
                 this.backShadow = value;
@@ -329,11 +302,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "Gray")]
         [Description("背景边框阴影颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color BackShadowColor
-        {
+        public Color BackShadowColor {
             get { return this.backShadowColor; }
-            set
-            {
+            set {
                 if (this.backShadowColor == value)
                     return;
                 this.backShadowColor = value;
@@ -348,11 +319,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "220, 220, 220")]
         [Description("背景内容颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color BackInnerColor
-        {
+        public Color BackInnerColor {
             get { return this.backInnerColor; }
-            set
-            {
+            set {
                 if (this.backInnerColor == value)
                     return;
                 this.backInnerColor = value;
@@ -370,11 +339,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("是否显示弧线")]
-        public bool ArcShow
-        {
+        public bool ArcShow {
             get { return this.arcShow; }
-            set
-            {
+            set {
                 if (this.arcShow == value)
                     return;
                 this.arcShow = value;
@@ -388,11 +355,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(5)]
         [Description("弧线厚度")]
-        public int ArcThickness
-        {
+        public int ArcThickness {
             get { return this.arcThickness; }
-            set
-            {
+            set {
                 if (this.arcThickness == value || value < 0 || value > this.CircleRadius)
                     return;
                 this.arcThickness = value;
@@ -406,11 +371,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(false)]
         [Description("弧线是否为圆角")]
-        public bool ArcRound
-        {
+        public bool ArcRound {
             get { return this.arcRound; }
-            set
-            {
+            set {
                 if (this.arcRound == value)
                     return;
                 this.arcRound = value;
@@ -425,11 +388,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "128, 128, 128")]
         [Description("弧线背景颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ArcBackColor
-        {
+        public Color ArcBackColor {
             get { return this.arcBackColor; }
-            set
-            {
+            set {
                 if (this.arcBackColor == value)
                     return;
                 this.arcBackColor = value;
@@ -444,11 +405,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "154, 205, 50")]
         [Description("弧线值颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ArcValueColor
-        {
+        public Color ArcValueColor {
             get { return this.arcValueColor; }
-            set
-            {
+            set {
                 if (this.arcValueColor == value)
                     return;
                 this.arcValueColor = value;
@@ -465,11 +424,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(20)]
         [Description("刻度间隔值大小")]
-        public float ScaleInterval
-        {
+        public float ScaleInterval {
             get { return this.scaleInterval; }
-            set
-            {
+            set {
                 if (this.scaleInterval == value || value < 0f)
                     return;
                 this.scaleInterval = value;
@@ -483,11 +440,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(3)]
         [Description("刻度宽度")]
-        public int ScaleWidth
-        {
+        public int ScaleWidth {
             get { return this.scaleWidth; }
-            set
-            {
+            set {
                 if (this.scaleWidth == value || value < 1)
                     return;
                 this.scaleWidth = value;
@@ -501,11 +456,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(10)]
         [Description("刻度高度")]
-        public int ScaleHeight
-        {
+        public int ScaleHeight {
             get { return this.scaleHeight; }
-            set
-            {
+            set {
                 if (this.scaleHeight == value)
                     return;
                 this.scaleHeight = value;
@@ -520,11 +473,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "64, 64, 64")]
         [Description("刻度颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ScaleColor
-        {
+        public Color ScaleColor {
             get { return this.scaleColor; }
-            set
-            {
+            set {
                 if (this.scaleColor == value)
                     return;
                 this.scaleColor = value;
@@ -538,11 +489,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(25)]
         [Description("刻度文本环形半径大小")]
-        public int ScaleTextRadius
-        {
+        public int ScaleTextRadius {
             get { return this.scaleTextRadius; }
-            set
-            {
+            set {
                 if (this.scaleTextRadius == value || value < 0)
                     return;
                 this.scaleTextRadius = value;
@@ -557,11 +506,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "64, 64, 64")]
         [Description("刻度文本颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ScaleTextColor
-        {
+        public Color ScaleTextColor {
             get { return this.scaleTextColor; }
-            set
-            {
+            set {
                 if (this.scaleTextColor == value)
                     return;
                 this.scaleTextColor = value;
@@ -578,11 +525,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("是否显示子刻度")]
-        public bool SplitScaleShow
-        {
+        public bool SplitScaleShow {
             get { return this.splitScaleShow; }
-            set
-            {
+            set {
                 if (this.splitScaleShow == value)
                     return;
                 this.splitScaleShow = value;
@@ -596,11 +541,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(2)]
         [Description("子刻度宽度")]
-        public int SplitScaleWidth
-        {
+        public int SplitScaleWidth {
             get { return this.splitScaleWidth; }
-            set
-            {
+            set {
                 if (this.splitScaleWidth == value || value < 0)
                     return;
                 this.splitScaleWidth = value;
@@ -614,11 +557,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(5)]
         [Description("子刻度高度")]
-        public int SplitScaleHeight
-        {
+        public int SplitScaleHeight {
             get { return this.splitScaleHeight; }
-            set
-            {
+            set {
                 if (this.splitScaleHeight == value || value < 0)
                     return;
                 this.splitScaleHeight = value;
@@ -632,11 +573,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(5)]
         [Description("刻度分隔数量")]
-        public int SplitScaleCount
-        {
+        public int SplitScaleCount {
             get { return this.splitScaleCount; }
-            set
-            {
+            set {
                 if (this.splitScaleCount == value || value < 0)
                     return;
                 this.splitScaleCount = value;
@@ -651,11 +590,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "128, 128, 128")]
         [Description("子刻度颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color SplitScaleColor
-        {
+        public Color SplitScaleColor {
             get { return this.splitScaleColor; }
-            set
-            {
+            set {
                 if (this.splitScaleColor == value)
                     return;
                 this.splitScaleColor = value;
@@ -673,11 +610,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(false)]
         [Description("是否显示弧形渐变")]
-        public bool GradualShow
-        {
+        public bool GradualShow {
             get { return this.gradualShow; }
-            set
-            {
+            set {
                 if (this.gradualShow == value)
                     return;
                 this.gradualShow = value;
@@ -691,11 +626,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(20)]
         [Description("渐变弧线背景厚度")]
-        public int GradualThickness
-        {
+        public int GradualThickness {
             get { return this.gradualThickness; }
-            set
-            {
+            set {
                 if (this.gradualThickness == value || value < 0)
                     return;
                 this.gradualThickness = value;
@@ -709,10 +642,8 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("渐变颜色配置集合")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public ColorItemCollection GradualColorItems
-        {
-            get
-            {
+        public ColorItemCollection GradualColorItems {
+            get {
                 if (this.gradualColorCollection == null)
                     this.gradualColorCollection = new ColorItemCollection(this);
                 return this.gradualColorCollection;
@@ -729,11 +660,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "107, 142, 35")]
         [Description("指针颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color PointerColor
-        {
+        public Color PointerColor {
             get { return this.pointerColor; }
-            set
-            {
+            set {
                 if (this.pointerColor == value)
                     return;
                 this.pointerColor = value;
@@ -748,11 +677,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "107, 142, 35")]
         [Description("针帽颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color PointerCapColor
-        {
+        public Color PointerCapColor {
             get { return this.pointerCapColor; }
-            set
-            {
+            set {
                 if (this.pointerCapColor == value)
                     return;
                 this.pointerCapColor = value;
@@ -769,11 +696,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(false)]
         [Description("是否显示值文本")]
-        public bool ValueShow
-        {
+        public bool ValueShow {
             get { return this.valueShow; }
-            set
-            {
+            set {
                 if (this.valueShow == value)
                     return;
                 this.valueShow = value;
@@ -787,11 +712,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(0f)]
         [Description("最小值")]
-        public float MinValue
-        {
+        public float MinValue {
             get { return this.minvalue; }
-            set
-            {
+            set {
                 if (this.minvalue == value || value >= this.MaxValue)
                     return;
                 this.minvalue = value;
@@ -805,11 +728,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(100f)]
         [Description("最大值")]
-        public float MaxValue
-        {
+        public float MaxValue {
             get { return this.maxvalue; }
-            set
-            {
+            set {
                 if (this.maxvalue == value || value <= this.MinValue)
                     return;
                 this.maxvalue = value;
@@ -823,22 +744,18 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(0f)]
         [Description("值")]
-        public float Value
-        {
+        public float Value {
             get { return this.value; }
-            set
-            {
+            set {
                 if (this.value == value || value < this.MinValue || value > this.MaxValue)
                     return;
 
-                if (this.DesignMode)
-                {
+                if (this.DesignMode) {
                     this.animationCurrentValue = value;
                     this.value = value;
                     this.Invalidate();
                 }
-                else
-                {
+                else {
                     this.animationInitialValue = this.value;
                     this.animationCurrentValue = this.value;
                     this.value = value;
@@ -858,11 +775,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Font), "宋体, 15pt")]
         [Description("值文本字体")]
-        public Font ValueFont
-        {
+        public Font ValueFont {
             get { return this.valueFont; }
-            set
-            {
+            set {
                 if (this.valueFont == value)
                     return;
                 this.valueFont = value;
@@ -877,11 +792,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "64, 64, 64")]
         [Description("值文本颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ValueColor
-        {
+        public Color ValueColor {
             get { return this.valueColor; }
-            set
-            {
+            set {
                 if (this.valueColor == value)
                     return;
                 this.valueColor = value;
@@ -897,33 +810,25 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode
-        {
-            get
-            {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-                {
+        protected new bool DesignMode {
+            get {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
                     return true;   //界面设计模式
                 }
-                else
-                {
+                else {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize
-        {
-            get
-            {
+        protected override Size DefaultSize {
+            get {
                 return new Size(180, 180);
             }
         }
 
-        protected override ImeMode DefaultImeMode
-        {
-            get
-            {
+        protected override ImeMode DefaultImeMode {
+            get {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -934,100 +839,80 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding
-        {
-            get
-            {
+        public new Padding Padding {
+            get {
                 return base.Padding;
             }
-            set
-            {
+            set {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex
-        {
+        public new int TabIndex {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop
-        {
+        public new bool TabStop {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text
-        {
-            get
-            {
+        public override string Text {
+            get {
                 return base.Text;
             }
-            set
-            {
+            set {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Font Font
-        {
-            get
-            {
+        public override Font Font {
+            get {
                 return base.Font;
             }
-            set
-            {
+            set {
                 base.Font = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor
-        {
-            get
-            {
+        public override Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft
-        {
-            get
-            {
+        public override RightToLeft RightToLeft {
+            get {
                 return base.RightToLeft;
             }
-            set
-            {
+            set {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode
-        {
-            get
-            {
+        public new ImeMode ImeMode {
+            get {
                 return base.ImeMode;
             }
-            set
-            {
+            set {
                 base.ImeMode = value;
             }
         }
@@ -1054,8 +939,7 @@ namespace WinformControlLibraryExtension
         private AnimationOptions options = new AnimationOptions() { AllTransformTime = 150 };
         #endregion
 
-        public MeterExt()
-        {
+        public MeterExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -1065,8 +949,7 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
@@ -1076,13 +959,11 @@ namespace WinformControlLibraryExtension
 
             RectangleF rect = RectangleF.Empty;
             PointF rect_center = PointF.Empty;
-            if (this.ArcAngle > 180)
-            {
+            if (this.ArcAngle > 180) {
                 rect = new RectangleF(this.ClientRectangle.X, this.ClientRectangle.Y, this.ClientRectangle.Width, this.ClientRectangle.Height);
                 rect_center = new PointF(rect.Width / 2f, rect.Height / 2f);
             }
-            else
-            {
+            else {
                 int pie_bottom_radian_left_right_height = (int)(this.CircleRadius * (2f / 5f));//扇形底部左右圆弧高度,不能写死
                 int pie_bottom_radian_height = (int)(15 + (this.CircleRadius - 50) / 20f);//扇形底部圆弧高度,不能写死
                 float height = border_radius + pie_bottom_radian_left_right_height + pie_bottom_radian_height;
@@ -1091,8 +972,7 @@ namespace WinformControlLibraryExtension
             }
 
             #region 背景
-            if (this.BackShow)
-            {
+            if (this.BackShow) {
                 if (this.ArcAngle > 180)//圆
                 {
                     #region 边框
@@ -1187,8 +1067,7 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 弧线、值弧线
-            if (this.ArcShow)
-            {
+            if (this.ArcShow) {
                 RectangleF arc_rect = new RectangleF(rect_center.X - this.CircleRadius + this.ArcThickness / 2f, rect_center.Y - this.CircleRadius + this.ArcThickness / 2f, (this.CircleRadius - this.ArcThickness / 2f) * 2, (this.CircleRadius - this.ArcThickness / 2f) * 2);
 
                 //弧线
@@ -1199,8 +1078,7 @@ namespace WinformControlLibraryExtension
                 // 值弧线背景
                 Pen arcvalueback_pen = new Pen(this.ArcValueColor, this.ArcThickness);
                 arcvalueback_pen.Alignment = PenAlignment.Outset;
-                if (this.ArcRound)
-                {
+                if (this.ArcRound) {
                     arcvalueback_pen.EndCap = LineCap.Round;
                 }
                 g.DrawArc(arcvalueback_pen, arc_rect, start, this.ArcAngle * (this.animationCurrentValue / this.MaxValue));
@@ -1211,22 +1089,19 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 渐变环背景
-            if (this.GradualShow && this.GradualColorItems.Count > 1)
-            {
+            if (this.GradualShow && this.GradualColorItems.Count > 1) {
                 Pen gradual_pen = new Pen(Color.White, this.CircleRadius / 50f * 2f);
                 int gradual_now_angle = 0;
                 float item_start_angle = 0;
 
-                for (int i = 1; i < this.GradualColorItems.Count; i++)
-                {
+                for (int i = 1; i < this.GradualColorItems.Count; i++) {
                     float color_angle = (float)this.ArcAngle * (this.GradualColorItems[i].Position - this.GradualColorItems[i - 1].Position);
 
                     float rgb_r = (this.GradualColorItems[i].Color.R - this.GradualColorItems[i - 1].Color.R) / color_angle;
                     float rgb_g = (this.GradualColorItems[i].Color.G - this.GradualColorItems[i - 1].Color.G) / color_angle;
                     float rgb_b = (this.GradualColorItems[i].Color.B - this.GradualColorItems[i - 1].Color.B) / color_angle;
 
-                    for (int k = 0; k < color_angle; k++)
-                    {
+                    for (int k = 0; k < color_angle; k++) {
                         gradual_pen.Color = Color.FromArgb(
                         ControlCommom.VerifyRGB((int)(this.GradualColorItems[i - 1].Color.R + rgb_r * k)),
                         ControlCommom.VerifyRGB((int)(this.GradualColorItems[i - 1].Color.G + rgb_g * k)),
@@ -1251,8 +1126,7 @@ namespace WinformControlLibraryExtension
             float scale_now_angle = 0;
 
             int count = (int)(Math.Abs(this.MaxValue - this.MinValue) / this.ScaleInterval) + (Math.Abs(this.MaxValue - this.MinValue) % this.ScaleInterval == 0 ? 0 : 1);
-            for (int i = 0; i <= count; i++)
-            {
+            for (int i = 0; i <= count; i++) {
                 scale_now_angle = start + this.ArcAngle / count * i;
 
                 #region 刻度线
@@ -1266,39 +1140,31 @@ namespace WinformControlLibraryExtension
                 SizeF scale_text_size = g.MeasureString(scale_text, this.Font, 0, scale_sf);
                 PointF scale_text_point = ControlCommom.CalculatePointForAngle(scale_now_start_point, (this.GradualShow && this.GradualColorItems.Count > 1) ? this.GradualThickness : this.ScaleHeight, scale_now_angle);
                 #region 刻度线文本坐标
-                if (scale_now_angle == 0)
-                {
+                if (scale_now_angle == 0) {
                     scale_text_point.Y = scale_text_point.Y - scale_text_size.Height / 2;
                 }
-                else if (scale_now_angle < 90)
-                {
+                else if (scale_now_angle < 90) {
 
                 }
-                else if (scale_now_angle == 90)
-                {
+                else if (scale_now_angle == 90) {
                     scale_text_point.X = scale_text_point.X - scale_text_size.Width / 2;
                 }
-                else if (scale_now_angle < 180)
-                {
+                else if (scale_now_angle < 180) {
                     scale_text_point.X = scale_text_point.X - scale_text_size.Width;
                 }
-                else if (scale_now_angle == 180)
-                {
+                else if (scale_now_angle == 180) {
                     scale_text_point.Y = scale_text_point.Y - scale_text_size.Height / 2;
                     scale_text_point.X = scale_text_point.X - scale_text_size.Width;
                 }
-                else if (scale_now_angle < 270)
-                {
+                else if (scale_now_angle < 270) {
                     scale_text_point.Y = scale_text_point.Y - scale_text_size.Height;
                     scale_text_point.X = scale_text_point.X - scale_text_size.Width;
                 }
-                else if (scale_now_angle == 270)
-                {
+                else if (scale_now_angle == 270) {
                     scale_text_point.Y = scale_text_point.Y - scale_text_size.Height;
                     scale_text_point.X = scale_text_point.X - scale_text_size.Width / 2;
                 }
-                else if (scale_now_angle < 360)
-                {
+                else if (scale_now_angle < 360) {
                     scale_text_point.Y = scale_text_point.Y - scale_text_size.Height;
                 }
                 #endregion
@@ -1307,13 +1173,10 @@ namespace WinformControlLibraryExtension
                 #endregion
 
                 #region 子刻度线
-                if (SplitScaleShow)
-                {
+                if (SplitScaleShow) {
 
-                    if (i < count)
-                    {
-                        for (int k = 1; k < this.SplitScaleCount; k++)
-                        {
+                    if (i < count) {
+                        for (int k = 1; k < this.SplitScaleCount; k++) {
                             PointF split_now_start_point = ControlCommom.CalculatePointForAngle(rect_center, this.CircleRadius, start + (float)this.ArcAngle / count * i + ((float)this.ArcAngle / count / this.SplitScaleCount * k));
                             PointF split_now_end_point = ControlCommom.CalculatePointForAngle(split_now_start_point, this.SplitScaleHeight, start + (float)this.ArcAngle / count * i + ((float)this.ArcAngle / count / this.SplitScaleCount * k));
                             g.DrawLine(split_pen, split_now_start_point, split_now_end_point);
@@ -1370,8 +1233,7 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 值文本
-            if (ValueShow)
-            {
+            if (ValueShow) {
                 string valueText = this.Value.ToString();
                 SolidBrush text_sb = new SolidBrush(this.ValueColor);
                 StringFormat text_sf = new StringFormat(StringFormatFlags.NoClip);
@@ -1383,8 +1245,7 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 边框
-            if (this.BorderShow)
-            {
+            if (this.BorderShow) {
                 Pen border_pen = new Pen(this.BorderColor, 1);
                 g.DrawRectangle(border_pen, this.ClientRectangle.X, this.ClientRectangle.Y, this.ClientRectangle.Width - 1, this.ClientRectangle.Height - 1);
 
@@ -1400,10 +1261,8 @@ namespace WinformControlLibraryExtension
 
         #region 虚方法
 
-        protected virtual void OnValueChanged(ValueChangedEventArgs e)
-        {
-            if (this.valueChanged != null)
-            {
+        protected virtual void OnValueChanged(ValueChangedEventArgs e) {
+            if (this.valueChanged != null) {
                 this.valueChanged(this, e);
             }
         }
@@ -1417,20 +1276,17 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("值更改动画中(禁止手动调用)")]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public void Animationing()
-        {
+        public void Animationing() {
             bool finish = false;
             this.usedTime += AnimationStaticTimer.timer.Interval;
-            if (this.usedTime > this.options.AllTransformTime)
-            {
+            if (this.usedTime > this.options.AllTransformTime) {
                 this.usedTime = this.options.AllTransformTime;
                 AnimationStaticTimer.AnimationStop(this);
                 finish = true;
             }
 
             double progress = AnimationTimer.GetProgress(AnimationTypes.EaseOut, this.options, this.usedTime);
-            if (finish)
-            {
+            if (finish) {
                 if (progress < 0)
                     progress = 0;
                 if (progress > 1)
@@ -1451,23 +1307,19 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("渐变颜色配置集合")]
         [Editor(typeof(CollectionEditorExt), typeof(UITypeEditor))]
-        public sealed class ColorItemCollection : IList, ICollection, IEnumerable
-        {
+        public sealed class ColorItemCollection : IList, ICollection, IEnumerable {
             private ArrayList colorItemList = new ArrayList();
             private MeterExt owner;
 
-            public ColorItemCollection(MeterExt owner)
-            {
+            public ColorItemCollection(MeterExt owner) {
                 this.owner = owner;
             }
 
             #region IEnumerable
 
-            public IEnumerator GetEnumerator()
-            {
+            public IEnumerator GetEnumerator() {
                 ColorItem[] listArray = new ColorItem[this.colorItemList.Count];
-                for (int index = 0; index < listArray.Length; ++index)
-                {
+                for (int index = 0; index < listArray.Length; ++index) {
                     listArray[index] = (ColorItem)this.colorItemList[index];
                 }
                 return listArray.GetEnumerator();
@@ -1477,34 +1329,26 @@ namespace WinformControlLibraryExtension
 
             #region ICollection
 
-            public void CopyTo(Array array, int index)
-            {
-                for (int i = 0; i < this.Count; i++)
-                {
+            public void CopyTo(Array array, int index) {
+                for (int i = 0; i < this.Count; i++) {
                     array.SetValue(this.colorItemList[i], i + index);
                 }
             }
 
-            public int Count
-            {
-                get
-                {
+            public int Count {
+                get {
                     return this.colorItemList.Count;
                 }
             }
 
-            public bool IsSynchronized
-            {
-                get
-                {
+            public bool IsSynchronized {
+                get {
                     return false;
                 }
             }
 
-            public object SyncRoot
-            {
-                get
-                {
+            public object SyncRoot {
+                get {
                     return (object)this;
                 }
             }
@@ -1513,19 +1357,15 @@ namespace WinformControlLibraryExtension
 
             #region IList
 
-            public int Add(object value)
-            {
-                if (!(value is ColorItem))
-                {
+            public int Add(object value) {
+                if (!(value is ColorItem)) {
                     throw new ArgumentException("ColorItem");
                 }
                 return this.Add((ColorItem)value);
             }
 
-            public int Add(ColorItem item)
-            {
-                if (item == null)
-                {
+            public int Add(ColorItem item) {
+                if (item == null) {
                     throw new ArgumentNullException("item");
                 }
                 this.colorItemList.Add(item);
@@ -1533,94 +1373,75 @@ namespace WinformControlLibraryExtension
                 return this.Count - 1;
             }
 
-            public void Clear()
-            {
+            public void Clear() {
                 this.colorItemList.Clear();
                 this.owner.Invalidate();
             }
 
-            public bool Contains(object value)
-            {
+            public bool Contains(object value) {
                 if (value == null)
                     throw new ArgumentNullException("value");
                 return this.IndexOf(value) != -1;
             }
 
-            bool IList.Contains(object item)
-            {
-                if (item is ColorItem)
-                {
+            bool IList.Contains(object item) {
+                if (item is ColorItem) {
                     return this.Contains((ColorItem)item);
                 }
                 return false;
             }
 
-            public int IndexOf(object item)
-            {
-                if (item is ColorItem)
-                {
+            public int IndexOf(object item) {
+                if (item is ColorItem) {
                     return this.colorItemList.IndexOf(item);
                 }
                 return -1;
             }
 
-            public void Insert(int index, object value)
-            {
+            public void Insert(int index, object value) {
                 throw new NotImplementedException();
             }
 
-            public bool IsFixedSize
-            {
+            public bool IsFixedSize {
                 get { return false; }
             }
 
-            public bool IsReadOnly
-            {
+            public bool IsReadOnly {
                 get { return false; }
             }
 
-            public void Remove(object value)
-            {
-                if (!(value is ColorItem))
-                {
+            public void Remove(object value) {
+                if (!(value is ColorItem)) {
                     throw new ArgumentException("ColorItem");
                 }
                 this.Remove((ColorItem)value);
             }
 
-            public void Remove(ColorItem item)
-            {
+            public void Remove(ColorItem item) {
                 this.colorItemList.Remove(item);
                 this.owner.Invalidate();
             }
 
-            public void RemoveAt(int index)
-            {
+            public void RemoveAt(int index) {
                 this.colorItemList.RemoveAt(index);
                 this.owner.Invalidate();
             }
 
-            public ColorItem this[int index]
-            {
-                get
-                {
+            public ColorItem this[int index] {
+                get {
                     return (ColorItem)this.colorItemList[index];
                 }
-                set
-                {
+                set {
                     this.colorItemList[index] = (ColorItem)value;
                     this.owner.Invalidate();
                 }
             }
 
-            object IList.this[int index]
-            {
-                get
-                {
+            object IList.this[int index] {
+                get {
                     return (object)this.colorItemList[index];
                 }
-                set
-                {
+                set {
                     this.colorItemList[index] = (ColorItem)value;
                     this.owner.Invalidate();
                 }
@@ -1634,19 +1455,16 @@ namespace WinformControlLibraryExtension
         /// 渐变颜色配置
         /// </summary>
         [Description("渐变颜色配置")]
-        public class ColorItem
-        {
+        public class ColorItem {
             private float position = 0f;
             /// <summary>
             /// 渐变值0-1
             /// </summary>
             [DefaultValue(0f)]
             [Description("渐变值0-1")]
-            public float Position
-            {
+            public float Position {
                 get { return this.position; }
-                set
-                {
+                set {
                     if (this.position == value || value < 0 || value > 1)
                         return;
                     this.position = value;
@@ -1659,11 +1477,9 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [DefaultValue(typeof(Color), "255, 128, 128")]
             [Description("渐变值对应渐变颜色")]
-            public Color Color
-            {
+            public Color Color {
                 get { return this.color; }
-                set
-                {
+                set {
                     if (this.color == value)
                         return;
                     this.color = value;
@@ -1675,8 +1491,7 @@ namespace WinformControlLibraryExtension
         /// 值更改事件参数
         /// </summary>
         [Description("值更改事件参数")]
-        public class ValueChangedEventArgs : EventArgs
-        {
+        public class ValueChangedEventArgs : EventArgs {
             /// <summary>
             /// 值
             /// </summary>

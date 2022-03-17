@@ -44,20 +44,15 @@
 *********************************************************************/
 
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Drawing.Drawing2D;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// 控件工具类
     /// </summary>
-    public class ControlCommom
-    {
+    public class ControlCommom {
 
         /// <summary>
         /// 转换成圆角
@@ -65,8 +60,7 @@ namespace WinformControlLibraryExtension
         /// <param name="rectf">要转换的rectf</param>
         /// <param name="radius">圆角半径的大小</param>
         /// <returns></returns>
-        public static GraphicsPath TransformCircular(RectangleF rectf, float radius = 0)
-        {
+        public static GraphicsPath TransformCircular(RectangleF rectf, float radius = 0) {
             return TransformCircular(rectf, radius, radius, radius, radius);
         }
 
@@ -79,43 +73,34 @@ namespace WinformControlLibraryExtension
         /// <param name="rightBottomRadius">右下角</param>
         /// <param name="leftBottomRadius">左下角</param>
         /// <returns></returns>
-        public static GraphicsPath TransformCircular(RectangleF rectf, float leftTopRadius = 0f, float rightTopRadius = 0f, float rightBottomRadius = 0f, float leftBottomRadius = 0f)
-        {
+        public static GraphicsPath TransformCircular(RectangleF rectf, float leftTopRadius = 0f, float rightTopRadius = 0f, float rightBottomRadius = 0f, float leftBottomRadius = 0f) {
             GraphicsPath gp = new GraphicsPath();
-            if (leftTopRadius > 0)
-            {
+            if (leftTopRadius > 0) {
                 RectangleF lefttop_rect = new RectangleF(rectf.X, rectf.Y, leftTopRadius * 2, leftTopRadius * 2);
                 gp.AddArc(lefttop_rect, 180, 90);
             }
-            else
-            {
+            else {
                 gp.AddLine(new PointF(rectf.X, rectf.Y), new PointF(rightTopRadius > 0 ? rectf.Right - rightTopRadius * 2 : rectf.Right, rectf.Y));
             }
-            if (rightTopRadius > 0)
-            {
+            if (rightTopRadius > 0) {
                 RectangleF righttop_rect = new RectangleF(rectf.Right - rightTopRadius * 2, rectf.Y, rightTopRadius * 2, rightTopRadius * 2);
                 gp.AddArc(righttop_rect, 270, 90);
             }
-            else
-            {
+            else {
                 gp.AddLine(new PointF(rectf.Right, rectf.Y), new PointF(rectf.Right, rightBottomRadius > 0 ? rectf.Bottom - rightTopRadius * 2 : rectf.Bottom));
             }
-            if (rightBottomRadius > 0)
-            {
+            if (rightBottomRadius > 0) {
                 RectangleF rightbottom_rect = new RectangleF(rectf.Right - rightTopRadius * 2, rectf.Bottom - rightTopRadius * 2, rightBottomRadius * 2, rightBottomRadius * 2);
                 gp.AddArc(rightbottom_rect, 0, 90);
             }
-            else
-            {
+            else {
                 gp.AddLine(new PointF(rectf.Right, rectf.Bottom), new PointF(leftBottomRadius > 0 ? leftBottomRadius * 2 : rectf.X, rectf.Bottom));
             }
-            if (leftBottomRadius > 0)
-            {
+            if (leftBottomRadius > 0) {
                 RectangleF rightbottom_rect = new RectangleF(rectf.X, rectf.Bottom - leftBottomRadius * 2, leftBottomRadius * 2, leftBottomRadius * 2);
                 gp.AddArc(rightbottom_rect, 90, 90);
             }
-            else
-            {
+            else {
                 gp.AddLine(new PointF(rectf.X, rectf.Bottom), new PointF(rectf.X, leftTopRadius > 0 ? rectf.X + leftTopRadius * 2 : rectf.X));
             }
             gp.CloseAllFigures();
@@ -128,8 +113,7 @@ namespace WinformControlLibraryExtension
         /// <param name="rectf">要转换的rectf</param>
         /// <param name="pen">画笔大小大小</param>
         /// <returns></returns>
-        public static RectangleF TransformRectangleF(RectangleF rectf, float pen)
-        {
+        public static RectangleF TransformRectangleF(RectangleF rectf, float pen) {
             RectangleF result = new RectangleF();
             result.Width = rectf.Width - (pen < 1 ? 0 : pen);
             result.Height = rectf.Height - (pen < 1 ? 0 : pen);
@@ -148,8 +132,7 @@ namespace WinformControlLibraryExtension
         /// <param name="reflectionTransparentEnd">倒影结束透明度</param>
         /// <param name="reflectionHeight">倒影高度</param>
         /// <returns></returns>
-        public static Bitmap TransformReflection(Bitmap bmp, int reflectionTop = 10, int reflectionBrightness = -50, int reflectionTransparentStart = 200, int reflectionTransparentEnd = -0, int reflectionHeight = 50)
-        {
+        public static Bitmap TransformReflection(Bitmap bmp, int reflectionTop = 10, int reflectionBrightness = -50, int reflectionTransparentStart = 200, int reflectionTransparentEnd = -0, int reflectionHeight = 50) {
             /// <summary>
             /// 图片最终高度
             /// </summary>
@@ -166,18 +149,14 @@ namespace WinformControlLibraryExtension
             graphic.DrawImage(bmp, new RectangleF(0, 0, bmp.Width, bmp.Height));
             graphic.Dispose();
 
-            for (int y = 0; y < reflectionHeight; y++)
-            {
-                for (int x = 0; x < bmp.Width; x++)
-                {
+            for (int y = 0; y < reflectionHeight; y++) {
+                for (int x = 0; x < bmp.Width; x++) {
                     pixel = bmp.GetPixel(x, bmp.Height - 1 - y);
                     int a = VerifyRGB(reflectionTransparentStart + y * transparentGradient);
-                    if (pixel.A == 0 || pixel.A < a)
-                    {
+                    if (pixel.A == 0 || pixel.A < a) {
                         result.SetPixel(x, bmp.Height - 1 + reflectionTop + y, pixel);
                     }
-                    else
-                    {
+                    else {
                         int r = VerifyRGB(pixel.R + reflectionBrightness);
                         int g = VerifyRGB(pixel.G + reflectionBrightness);
                         int b = VerifyRGB(pixel.B + reflectionBrightness);
@@ -193,8 +172,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="rgb"></param>
         /// <returns></returns>
-        public static int VerifyRGB(int rgb)
-        {
+        public static int VerifyRGB(int rgb) {
             if (rgb < 0)
                 return 0;
             if (rgb > 255)
@@ -209,31 +187,26 @@ namespace WinformControlLibraryExtension
         /// <param name="radius">圆半径</param>
         /// <param name="angle">角度</param>
         /// <returns></returns>
-        public static PointF CalculatePointForAngle(PointF center, float radius, float angle)
-        {
+        public static PointF CalculatePointForAngle(PointF center, float radius, float angle) {
             if (radius == 0)
                 return center;
 
             float w = 0;
             float h = 0;
-            if (angle <= 90)
-            {
+            if (angle <= 90) {
                 w = radius * (float)Math.Cos(Math.PI / 180 * angle);
                 h = radius * (float)Math.Sin(Math.PI / 180 * angle);
             }
-            else if (angle <= 180)
-            {
+            else if (angle <= 180) {
                 w = -radius * (float)Math.Sin(Math.PI / 180 * (angle - 90));
                 h = radius * (float)Math.Cos(Math.PI / 180 * (angle - 90));
 
             }
-            else if (angle <= 270)
-            {
+            else if (angle <= 270) {
                 w = -radius * (float)Math.Cos(Math.PI / 180 * (angle - 180));
                 h = -radius * (float)Math.Sin(Math.PI / 180 * (angle - 180));
             }
-            else
-            {
+            else {
                 w = radius * (float)Math.Sin(Math.PI / 180 * (angle - 270));
                 h = -radius * (float)Math.Cos(Math.PI / 180 * (angle - 270));
 
@@ -247,8 +220,7 @@ namespace WinformControlLibraryExtension
         /// <param name="rectf">要转换的rectf</param>
         /// <param name="pen">画笔大小大小</param>
         /// <returns></returns>
-        public static RectangleF TransformRectangleByPen(RectangleF rectf, float pen)
-        {
+        public static RectangleF TransformRectangleByPen(RectangleF rectf, float pen) {
             RectangleF result = new RectangleF();
             result.Width = rectf.Width - (pen < 1 ? 0 : pen);
             result.Height = rectf.Height - (pen < 1 ? 0 : pen);
@@ -263,8 +235,7 @@ namespace WinformControlLibraryExtension
         /// <typeparam name="T">结构类型</typeparam>
         /// <param name="info"></param>
         /// <returns></returns>
-        public static IntPtr StructToIntPtr<T>(T info)
-        {
+        public static IntPtr StructToIntPtr<T>(T info) {
             int size = Marshal.SizeOf(info);
             IntPtr intPtr = Marshal.AllocHGlobal(size);
             Marshal.StructureToPtr(info, intPtr, true);
@@ -277,8 +248,7 @@ namespace WinformControlLibraryExtension
         /// <typeparam name="T">结构类型</typeparam>
         /// <param name="info"></param>
         /// <returns></returns>
-        public static T IntPtrToStruct<T>(IntPtr info)
-        {
+        public static T IntPtrToStruct<T>(IntPtr info) {
             return (T)Marshal.PtrToStructure(info, typeof(T));
         }
     }

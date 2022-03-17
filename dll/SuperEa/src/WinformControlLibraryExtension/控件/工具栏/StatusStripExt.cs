@@ -44,25 +44,20 @@
 *********************************************************************/
 
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
-using System.Text;
 using System.Windows.Forms;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// StatusStripExt状态栏
     /// </summary>
     [Description("StatusStripExt状态栏")]
     [ToolboxItem(true)]
-    public class StatusStripExt : StatusStrip
-    {
+    public class StatusStripExt : StatusStrip {
         #region 重写属性
 
         /// <summary>
@@ -70,14 +65,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Browsable(true)]
-        public new Color ForeColor
-        {
-            get
-            {
+        public new Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 if (base.ForeColor == value)
                     return;
 
@@ -90,14 +82,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(false)]
         [Browsable(true)]
-        public new bool SizingGrip
-        {
-            get
-            {
+        public new bool SizingGrip {
+            get {
                 return base.SizingGrip;
             }
-            set
-            {
+            set {
                 if (base.SizingGrip == value)
                     return;
 
@@ -111,22 +100,18 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ToolStripRenderMode RenderMode
-        {
-            get
-            {
+        public new ToolStripRenderMode RenderMode {
+            get {
                 return ToolStripRenderMode.Professional;
             }
-            set
-            {
+            set {
                 base.RenderMode = ToolStripRenderMode.Professional;
             }
         }
 
         #endregion
 
-        public StatusStripExt()
-        {
+        public StatusStripExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -146,62 +131,52 @@ namespace WinformControlLibraryExtension
 
 
         [StructLayout(LayoutKind.Sequential)]
-        public struct RECT
-        {
+        public struct RECT {
             public int left;
             public int top;
             public int right;
             public int bottom;
 
-            public RECT(int left, int top, int right, int bottom)
-            {
+            public RECT(int left, int top, int right, int bottom) {
                 this.left = left;
                 this.top = top;
                 this.right = right;
                 this.bottom = bottom;
             }
 
-            public RECT(System.Drawing.Rectangle r)
-            {
+            public RECT(System.Drawing.Rectangle r) {
                 this.left = r.Left;
                 this.top = r.Top;
                 this.right = r.Right;
                 this.bottom = r.Bottom;
             }
 
-            public static RECT FromXYWH(int x, int y, int width, int height)
-            {
+            public static RECT FromXYWH(int x, int y, int width, int height) {
                 return new RECT(x, y, x + width, y + height);
             }
 
-            public System.Drawing.Size Size
-            {
-                get
-                {
+            public System.Drawing.Size Size {
+                get {
                     return new System.Drawing.Size(this.right - this.left, this.bottom - this.top);
                 }
             }
         }
 
         [StructLayout(LayoutKind.Sequential)]
-        public class POINT
-        {
+        public class POINT {
             public int x;
             public int y;
 
-            public POINT()
-            {
+            public POINT() {
             }
 
-            public POINT(int x, int y)
-            {
+            public POINT(int x, int y) {
                 this.x = x;
                 this.y = y;
             }
 
 #if DEBUG
-            public override string ToString()
-            {
+            public override string ToString() {
                 return "{x=" + x + ", y=" + y + "}";
             }
 #endif
@@ -227,23 +202,19 @@ namespace WinformControlLibraryExtension
 
 
         // for a given handle, finds the toplevel handle
-        public static HandleRef GetRootHWnd(HandleRef hwnd)
-        {
+        public static HandleRef GetRootHWnd(HandleRef hwnd) {
             IntPtr rootHwnd = GetAncestor(new HandleRef(hwnd, hwnd.Handle), GA_ROOT);
             return new HandleRef(hwnd.Wrapper, rootHwnd);
         }
 
         // for a given control, finds the toplevel handle
-        public static HandleRef GetRootHWnd(Control control)
-        {
+        public static HandleRef GetRootHWnd(Control control) {
             return GetRootHWnd(new HandleRef(control, control.Handle));
         }
 
 
-        protected override void WndProc(ref Message m)
-        {
-            if ((m.Msg == WM_NCHITTEST) && SizingGrip)
-            {
+        protected override void WndProc(ref Message m) {
+            if ((m.Msg == WM_NCHITTEST) && SizingGrip) {
                 // if we're within the grip bounds tell windows
                 // that we're the bottom right of the window.  
                 Rectangle sizeGripBounds = SizeGripBounds;
@@ -251,14 +222,12 @@ namespace WinformControlLibraryExtension
                 int y = WindowNavigate.HIWORD(m.LParam);
 
 
-                if (sizeGripBounds.Contains(PointToClient(new Point(x, y))))
-                {
+                if (sizeGripBounds.Contains(PointToClient(new Point(x, y)))) {
                     HandleRef rootHwnd = GetRootHWnd(this);
 
                     // if the main window isnt maximized - we should paint a resize grip.
                     // double check that we're at the bottom right hand corner of the window.
-                    if (rootHwnd.Handle != IntPtr.Zero && !IsZoomed(rootHwnd))
-                    {
+                    if (rootHwnd.Handle != IntPtr.Zero && !IsZoomed(rootHwnd)) {
                         // get the client area of the topmost window.  If we're next to the edge then 
                         // the sizing grip is valid.
                         RECT rootHwndClientArea = new RECT();
@@ -266,12 +235,10 @@ namespace WinformControlLibraryExtension
 
                         // map the size grip FROM statusStrip coords TO the toplevel window coords.
                         POINT gripLocation;
-                        if (RightToLeft == RightToLeft.Yes)
-                        {
+                        if (RightToLeft == RightToLeft.Yes) {
                             gripLocation = new POINT(SizeGripBounds.Left, SizeGripBounds.Bottom);
                         }
-                        else
-                        {
+                        else {
                             gripLocation = new POINT(SizeGripBounds.Right, SizeGripBounds.Bottom + 24);
                         }
                         int hh = MapWindowPoints(new HandleRef(this, this.Handle), rootHwnd, gripLocation, 1);
@@ -283,10 +250,8 @@ namespace WinformControlLibraryExtension
                         int deltaBottomEdge = Math.Abs(rootHwndClientArea.bottom - gripLocation.y);
                         int deltaRightEdge = Math.Abs(rootHwndClientArea.right - gripLocation.x);
 
-                        if (RightToLeft != RightToLeft.Yes)
-                        {
-                            if ((deltaRightEdge + deltaBottomEdge) < 2)
-                            {
+                        if (RightToLeft != RightToLeft.Yes) {
+                            if ((deltaRightEdge + deltaBottomEdge) < 2) {
                                 m.Result = (IntPtr)HTBOTTOMRIGHT;
                                 return;
                             }

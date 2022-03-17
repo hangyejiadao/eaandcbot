@@ -44,15 +44,10 @@
 *********************************************************************/
 
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.InteropServices;
-using System.Text;
 
-namespace WinformControlLibraryExtension
-{
-    public static class WindowNavigate
-    {
+namespace WinformControlLibraryExtension {
+    public static class WindowNavigate {
         [DllImport("user32.dll", CharSet = CharSet.Auto, ExactSpelling = true)]
         public static extern IntPtr GetWindowDC(IntPtr hwnd);
 
@@ -70,23 +65,19 @@ namespace WinformControlLibraryExtension
         [DllImport("user32", EntryPoint = "HideCaret")]
         public static extern bool HideCaret(IntPtr hWnd);
 
-        public static int HIWORD(int n)
-        {
+        public static int HIWORD(int n) {
             return (n >> 16) & 0xffff;
         }
 
-        public static int HIWORD(IntPtr n)
-        {
+        public static int HIWORD(IntPtr n) {
             return HIWORD(unchecked((int)(long)n));
         }
 
-        public static int LOWORD(int n)
-        {
+        public static int LOWORD(int n) {
             return n & 0xffff;
         }
 
-        public static int LOWORD(IntPtr n)
-        {
+        public static int LOWORD(IntPtr n) {
             return LOWORD(unchecked((int)(long)n));
         }
     }

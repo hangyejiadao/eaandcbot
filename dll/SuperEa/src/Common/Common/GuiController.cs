@@ -2,12 +2,8 @@
 using Common.Share.Model;
 using Common.Share.Model.Enums;
 
-using Newtonsoft.Json;
-
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
@@ -80,7 +76,8 @@ namespace Common {
             string full_path = assembly_path + "/" + form_name;
             if (m_controllers.ContainsKey(full_path)) {
                 return controller.RunForm();
-            } else {
+            }
+            else {
                 m_controllers.Add(full_path, controller);
                 return controller.RunForm();
             }
@@ -290,12 +287,12 @@ namespace Common {
         /// </summary>
         public string RunForm() {
             Thread thread = new Thread(() => {
-                Application.Run(m_form); 
+                Application.Run(m_form);
             });
             thread.SetApartmentState(ApartmentState.STA);
-           
+
             thread.Start();
-            
+
             // Application.Run(m_form);
             return m_form.Text + thread.ThreadState.ToString();
         }

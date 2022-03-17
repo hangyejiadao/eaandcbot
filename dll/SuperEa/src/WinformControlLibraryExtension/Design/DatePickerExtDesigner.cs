@@ -46,18 +46,14 @@
 using System.ComponentModel;
 using System.Windows.Forms.Design;
 
-namespace WinformControlLibraryExtension.Design
-{
+namespace WinformControlLibraryExtension.Design {
     /// <summary>
     /// DatePickerExt控件设计模式行为
     /// </summary>
     [Description("DatePickerExt控件设计模式行为")]
-    public class DatePickerExtDesigner : ControlDesigner
-    {
-        public override SelectionRules SelectionRules
-        {
-            get
-            {
+    public class DatePickerExtDesigner : ControlDesigner {
+        public override SelectionRules SelectionRules {
+            get {
                 return SelectionRules.Moveable;
             }
         }

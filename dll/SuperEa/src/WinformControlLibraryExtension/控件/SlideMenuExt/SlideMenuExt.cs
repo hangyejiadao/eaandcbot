@@ -49,10 +49,10 @@ using System.ComponentModel.Design;
 using System.Drawing;
 using System.Drawing.Design;
 using System.Windows.Forms;
+
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// SlideMenuExt菜单控件
     /// </summary>
@@ -61,8 +61,7 @@ namespace WinformControlLibraryExtension
     [DefaultProperty("MenuWidth")]
     [DefaultEvent("PatternChanged")]
     [Designer(typeof(MenuExtEditor))]
-    public class SlideMenuExt : Control
-    {
+    public class SlideMenuExt : Control {
         #region 新增事件
 
         public delegate void StatusChangedEventHandler(object sender, PatternChangedEventArgs e);
@@ -71,8 +70,7 @@ namespace WinformControlLibraryExtension
         /// 控件模式更改事件
         /// </summary>
         [Description("控件模式更改事件")]
-        public event StatusChangedEventHandler PatternChanged
-        {
+        public event StatusChangedEventHandler PatternChanged {
             add { this.patternChanged += value; }
             remove { this.patternChanged -= value; }
         }
@@ -83,72 +81,63 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler MarginChanged
-        {
+        public new event EventHandler MarginChanged {
             add { base.MarginChanged += value; }
             remove { base.MarginChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged
-        {
+        public new event EventHandler PaddingChanged {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged
-        {
+        public new event EventHandler TabIndexChanged {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged
-        {
+        public new event EventHandler TabStopChanged {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged
-        {
+        public new event EventHandler TextChanged {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler FontChanged
-        {
+        public new event EventHandler FontChanged {
             add { base.FontChanged += value; }
             remove { base.FontChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged
-        {
+        public new event EventHandler ForeColorChanged {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged
-        {
+        public new event EventHandler RightToLeftChanged {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged
-        {
+        public new event EventHandler ImeModeChanged {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -163,8 +152,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("菜单面板")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public SlideMenuPanelExt MenuPanel
-        {
+        public SlideMenuPanelExt MenuPanel {
             get { return this.menuPanel; }
         }
 
@@ -174,20 +162,16 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("控件隐藏状态控件宽度")]
         [DefaultValue(200)]
-        public int MenuWidth
-        {
-            get
-            {
+        public int MenuWidth {
+            get {
                 return this.menuWidth;
             }
-            set
-            {
+            set {
                 if (this.menuWidth == value)
                     return;
 
                 this.menuWidth = value;
-                if (this.patternType == PatternTypes.Normal)
-                {
+                if (this.patternType == PatternTypes.Normal) {
                     this.Width = this.menuWidth;
                 }
             }
@@ -198,14 +182,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("控件隐藏状态控件宽度")]
         [DefaultValue(300)]
-        public int MenuHeight
-        {
-            get
-            {
+        public int MenuHeight {
+            get {
                 return this.Height;
             }
-            set
-            {
+            set {
                 if (this.Height == value)
                     return;
 
@@ -219,20 +200,16 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("控件最小化模式下的宽度")]
         [DefaultValue(10)]
-        public int MenuMinWidth
-        {
-            get
-            {
+        public int MenuMinWidth {
+            get {
                 return this.menuMinWidth;
             }
-            set
-            {
+            set {
                 if (this.menuMinWidth == value)
                     return;
 
                 this.menuMinWidth = value;
-                if (this.patternType == PatternTypes.Min)
-                {
+                if (this.patternType == PatternTypes.Min) {
                     this.Invalidate();
                 }
             }
@@ -244,55 +221,43 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        protected override Padding DefaultPadding
-        {
-            get
-            {
+        protected override Padding DefaultPadding {
+            get {
                 return new Padding(0);
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        protected override Padding DefaultMargin
-        {
-            get
-            {
+        protected override Padding DefaultMargin {
+            get {
                 return new Padding(0);
             }
         }
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode
-        {
-            get
-            {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-                {
+        protected new bool DesignMode {
+            get {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
                     return true;   //界面设计模式
                 }
-                else
-                {
+                else {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize
-        {
-            get
-            {
+        protected override Size DefaultSize {
+            get {
                 return new Size(200, 300);
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        protected override ImeMode DefaultImeMode
-        {
-            get
-            {
+        protected override ImeMode DefaultImeMode {
+            get {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -303,128 +268,102 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Margin
-        {
-            get
-            {
+        public new Padding Margin {
+            get {
                 return base.Margin;
             }
-            set
-            {
+            set {
                 base.Margin = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding
-        {
-            get
-            {
+        public new Padding Padding {
+            get {
                 return base.Padding;
             }
-            set
-            {
+            set {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex
-        {
+        public new int TabIndex {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop
-        {
+        public new bool TabStop {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Cursor Cursor
-        {
-            get
-            {
+        public override Cursor Cursor {
+            get {
                 return base.Cursor;
             }
-            set
-            {
+            set {
                 base.Cursor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text
-        {
-            get
-            {
+        public override string Text {
+            get {
                 return base.Text;
             }
-            set
-            {
+            set {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Font Font
-        {
-            get
-            {
+        public override Font Font {
+            get {
                 return base.Font;
             }
-            set
-            {
+            set {
                 base.Font = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor
-        {
-            get
-            {
+        public override Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft
-        {
-            get
-            {
+        public override RightToLeft RightToLeft {
+            get {
                 return base.RightToLeft;
             }
-            set
-            {
+            set {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode
-        {
-            get
-            {
+        public new ImeMode ImeMode {
+            get {
                 return base.ImeMode;
             }
-            set
-            {
+            set {
                 base.ImeMode = value;
             }
         }
@@ -432,14 +371,11 @@ namespace WinformControlLibraryExtension
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
         [Obsolete("MenuWidth和MenuHeight代替")]
-        public new Size Size
-        {
-            get
-            {
+        public new Size Size {
+            get {
                 return base.Size;
             }
-            set
-            {
+            set {
                 base.Size = value;
             }
         }
@@ -461,8 +397,7 @@ namespace WinformControlLibraryExtension
         private ToolStripDropDown tsdd = null;
         #endregion
 
-        public SlideMenuExt()
-        {
+        public SlideMenuExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -484,8 +419,7 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
@@ -497,10 +431,8 @@ namespace WinformControlLibraryExtension
             #endregion
         }
 
-        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
-        {
-            if (this.Height != height)
-            {
+        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified) {
+            if (this.Height != height) {
                 this.MenuPanel.Height = height;
             }
             base.SetBoundsCore(x, y, width, height, specified);
@@ -510,8 +442,7 @@ namespace WinformControlLibraryExtension
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing)
-        {
+        protected override void Dispose(bool disposing) {
             base.Dispose(disposing);
         }
 
@@ -519,10 +450,8 @@ namespace WinformControlLibraryExtension
 
         #region 虚方法
 
-        protected virtual void OnPatternChanged(PatternChangedEventArgs e)
-        {
-            if (this.patternChanged != null)
-            {
+        protected virtual void OnPatternChanged(PatternChangedEventArgs e) {
+            if (this.patternChanged != null) {
                 this.patternChanged(this, e);
             }
         }
@@ -536,8 +465,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void MinPattern_Click(object sender, EventArgs e)
-        {
+        private void MinPattern_Click(object sender, EventArgs e) {
             if (this.MenuPanel.Tool.FixedBtn.ButtonChecked == true)//固定状态
             {
                 this.patternType = PatternTypes.Normal;
@@ -547,8 +475,7 @@ namespace WinformControlLibraryExtension
             }
             else//取消固定状态
             {
-                if (this.drawEnabled)
-                {
+                if (this.drawEnabled) {
                     this.menuPanel.Drag.Enabled = false;//禁用拖载功能
                 }
 
@@ -563,14 +490,12 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void FixedBtn_Click(object sender, EventArgs e)
-        {
+        private void FixedBtn_Click(object sender, EventArgs e) {
             if (this.MenuPanel.Parent == this)//默认排版
             {
                 if (this.MenuPanel.Tool.FixedBtn.ButtonChecked == false)//取消固定状态
                 {
-                    if (this.MenuPanel.Parent == this)
-                    {
+                    if (this.MenuPanel.Parent == this) {
                         this.patternType = PatternTypes.Min;
                         this.MenuPanel.Parent = null;
                     }
@@ -585,12 +510,10 @@ namespace WinformControlLibraryExtension
                     this.patternType = PatternTypes.Normal;
                     this.MenuPanel.Parent = this;
                     this.Width = this.MenuWidth;
-                    if (this.tsdd != null)
-                    {
+                    if (this.tsdd != null) {
                         tsdd.Close();
                     }
-                    if (this.drawEnabled)
-                    {
+                    if (this.drawEnabled) {
                         this.MenuPanel.Drag.Enabled = true;
                     }
                     this.OnPatternChanged(new PatternChangedEventArgs() { PatternType = this.patternType });
@@ -603,22 +526,18 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void HideBtn_Click(object sender, EventArgs e)
-        {
+        private void HideBtn_Click(object sender, EventArgs e) {
             if (this.MenuPanel.Parent == this)//默认排版
             {
-                if (this.MenuPanel.Parent == this)
-                {
+                if (this.MenuPanel.Parent == this) {
                     this.patternType = PatternTypes.Min;
                     this.MenuPanel.Parent = null;
                 }
                 this.Width = this.MenuMinWidth;
                 this.OnPatternChanged(new PatternChangedEventArgs() { PatternType = this.patternType });
             }
-            else
-            {
-                if (this.tsdd != null)
-                {
+            else {
+                if (this.tsdd != null) {
                     this.tsdd.Close();
                 }
             }
@@ -632,8 +551,7 @@ namespace WinformControlLibraryExtension
         /// 控件模式更改事件参数
         /// </summary>
         [Description("控件模式更改事件参数")]
-        public class PatternChangedEventArgs : EventArgs
-        {
+        public class PatternChangedEventArgs : EventArgs {
             /// <summary>
             /// 控件模式
             /// </summary>
@@ -649,8 +567,7 @@ namespace WinformControlLibraryExtension
         /// 控件模式
         /// </summary>
         [Description("控件模式")]
-        public enum PatternTypes
-        {
+        public enum PatternTypes {
             /// <summary>
             /// 正常
             /// </summary>

@@ -53,12 +53,12 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
-using WcleAnimationLibrary;
-using WinformControlLibraryExtension.Design;
-using System.Diagnostics;
 
-namespace WinformControlLibraryExtension
-{
+using WcleAnimationLibrary;
+
+using WinformControlLibraryExtension.Design;
+
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// GDI不规则圆弧菜单控件(窗体版)句柄
     /// </summary>
@@ -66,8 +66,7 @@ namespace WinformControlLibraryExtension
     [Description("GDI不规则圆弧菜单控件(窗体版)句柄")]
     [DefaultProperty("Rmec")]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class RadianMenuHandleButtonExt : Control
-    {
+    public class RadianMenuHandleButtonExt : Control {
         #region 新增事件
 
         public delegate void DrawEventHandler(object sender, PaintEventArgs e);
@@ -77,8 +76,7 @@ namespace WinformControlLibraryExtension
         /// 自定义绘制事件
         /// </summary>
         [Description("自定义绘制事件")]
-        public event DrawEventHandler Draw
-        {
+        public event DrawEventHandler Draw {
             add { this.draw += value; }
             remove { this.draw -= value; }
         }
@@ -89,56 +87,49 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler MarginChanged
-        {
+        public new event EventHandler MarginChanged {
             add { base.MarginChanged += value; }
             remove { base.MarginChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged
-        {
+        public new event EventHandler PaddingChanged {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged
-        {
+        public new event EventHandler TabIndexChanged {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged
-        {
+        public new event EventHandler TabStopChanged {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged
-        {
+        public new event EventHandler TextChanged {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged
-        {
+        public new event EventHandler RightToLeftChanged {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged
-        {
+        public new event EventHandler ImeModeChanged {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -154,11 +145,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "Gray")]
         [Description("控件激活的虚线框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ActivateColor
-        {
+        public Color ActivateColor {
             get { return this.activateColor; }
-            set
-            {
+            set {
                 if (this.activateColor == value)
                     return;
 
@@ -173,11 +162,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("是否自定义绘制句柄界面")]
         [DefaultValue(false)]
-        public bool CustomDraw
-        {
+        public bool CustomDraw {
             get { return this.customDraw; }
-            set
-            {
+            set {
                 if (this.customDraw == value)
                     return;
 
@@ -192,24 +179,19 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description(" GDI不规则圆弧菜单控件(窗体版)")]
         [DefaultValue(null)]
-        public RadianMenuComponentExt Rmce
-        {
+        public RadianMenuComponentExt Rmce {
             get { return this.rmce; }
-            set
-            {
+            set {
                 if (this.rmce == value)
                     return;
 
-                if (value == null)
-                {
-                    if (this.rmce != null)
-                    {
+                if (value == null) {
+                    if (this.rmce != null) {
                         this.rmce.OwnerControl = null;
                     }
                     this.rmce = value;
                 }
-                else
-                {
+                else {
                     this.rmce = value;
                     this.rmce.OwnerControl = this;
                 }
@@ -224,33 +206,25 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode
-        {
-            get
-            {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-                {
+        protected new bool DesignMode {
+            get {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
                     return true;   //界面设计模式
                 }
-                else
-                {
+                else {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize
-        {
-            get
-            {
+        protected override Size DefaultSize {
+            get {
                 return new Size(100, 100);
             }
         }
 
-        protected override ImeMode DefaultImeMode
-        {
-            get
-            {
+        protected override ImeMode DefaultImeMode {
+            get {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -261,98 +235,77 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Margin
-        {
-            get
-            {
+        public new Padding Margin {
+            get {
                 return base.Margin;
             }
-            set
-            {
+            set {
                 base.Margin = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding
-        {
-            get
-            {
+        public new Padding Padding {
+            get {
                 return base.Padding;
             }
-            set
-            {
+            set {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text
-        {
-            get
-            {
+        public override string Text {
+            get {
                 return base.Text;
             }
-            set
-            {
+            set {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Font Font
-        {
-            get
-            {
+        public override Font Font {
+            get {
                 return base.Font;
             }
-            set
-            {
+            set {
                 base.Font = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor
-        {
-            get
-            {
+        public override Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft
-        {
-            get
-            {
+        public override RightToLeft RightToLeft {
+            get {
                 return base.RightToLeft;
             }
-            set
-            {
+            set {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode
-        {
-            get
-            {
+        public new ImeMode ImeMode {
+            get {
                 return base.ImeMode;
             }
-            set
-            {
+            set {
                 base.ImeMode = value;
             }
         }
@@ -373,8 +326,7 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        public RadianMenuHandleButtonExt()
-        {
+        public RadianMenuHandleButtonExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -386,23 +338,19 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
 
             if (this.rmce != null && !this.rmce.LayerVisible)//圆弧菜单未显示
             {
                 #region 自定义绘制控件界面
-                if (this.CustomDraw)
-                {
+                if (this.CustomDraw) {
                     this.OnDraw(e);
                 }
                 #endregion
                 #region 默认控件界面绘制事件
-                else
-                {
-                    if (this.rmce != null && this.rmce.Items.Count > 0)
-                    {
+                else {
+                    if (this.rmce != null && this.rmce.Items.Count > 0) {
                         Graphics g = e.Graphics;
                         g.SmoothingMode = SmoothingMode.AntiAlias;
                         g.TextRenderingHint = TextRenderingHint.AntiAlias;
@@ -423,8 +371,7 @@ namespace WinformControlLibraryExtension
                         #endregion
 
                         #region 激活边框
-                        if (this.activatedStatus)
-                        {
+                        if (this.activatedStatus) {
                             Pen activeborder_pen = new Pen(this.ActivateColor) { DashStyle = DashStyle.Dash };
                             g.DrawEllipse(activeborder_pen, new RectangleF(radian_rect.X + 2, radian_rect.Y + 2, radian_rect.Width - 4, radian_rect.Height - 4));
                             activeborder_pen.Dispose();
@@ -432,8 +379,7 @@ namespace WinformControlLibraryExtension
                         #endregion
 
                         #region 文本
-                        if (!String.IsNullOrWhiteSpace(this.rmce.Items[0].Text) && this.rmce.TextFont != null)
-                        {
+                        if (!String.IsNullOrWhiteSpace(this.rmce.Items[0].Text) && this.rmce.TextFont != null) {
                             SolidBrush text_sb = new SolidBrush(this.rmce.Items[0].RadianTextColor);
                             SizeF str_size = this.rmce.Items[0].RadianTextSize;
                             str_size = new SizeF(str_size.Width + 2f, str_size.Height + 2f);
@@ -447,8 +393,7 @@ namespace WinformControlLibraryExtension
             }
         }
 
-        protected override void OnEnter(EventArgs e)
-        {
+        protected override void OnEnter(EventArgs e) {
             base.OnEnter(e);
 
             if (this.DesignMode)
@@ -458,8 +403,7 @@ namespace WinformControlLibraryExtension
             this.Invalidate();
         }
 
-        protected override void OnLeave(EventArgs e)
-        {
+        protected override void OnLeave(EventArgs e) {
             base.OnLeave(e);
 
             if (this.DesignMode)
@@ -469,55 +413,46 @@ namespace WinformControlLibraryExtension
             this.Invalidate();
         }
 
-        protected override void OnMouseDown(MouseEventArgs e)
-        {
+        protected override void OnMouseDown(MouseEventArgs e) {
             base.OnMouseDown(e);
 
             this.Select();
             this.isClickDown = true;
         }
 
-        protected override void OnMouseUp(MouseEventArgs e)
-        {
+        protected override void OnMouseUp(MouseEventArgs e) {
             base.OnMouseUp(e);
 
             this.isClickDown = false;
         }
 
-        protected override void OnMouseLeave(EventArgs e)
-        {
+        protected override void OnMouseLeave(EventArgs e) {
             base.OnMouseLeave(e);
 
             this.isClickDown = false;
         }
 
-        protected override void OnMouseClick(MouseEventArgs e)
-        {
+        protected override void OnMouseClick(MouseEventArgs e) {
             base.OnMouseClick(e);
 
             if (this.DesignMode)
                 return;
 
-            if (e.Button == System.Windows.Forms.MouseButtons.Right)
-            {
-                if (this.rmce != null && !this.rmce.LayerVisible)
-                {
+            if (e.Button == System.Windows.Forms.MouseButtons.Right) {
+                if (this.rmce != null && !this.rmce.LayerVisible) {
                     this.rmce.ShowLayerView();
                 }
             }
 
         }
 
-        protected override bool ProcessDialogKey(Keys keyData)
-        {
+        protected override bool ProcessDialogKey(Keys keyData) {
             if (this.DesignMode)
                 return base.ProcessDialogKey(keyData);
 
             #region Up
-            if (keyData == Keys.Up)
-            {
-                if (this.rmce != null && !this.rmce.LayerVisible)
-                {
+            if (keyData == Keys.Up) {
+                if (this.rmce != null && !this.rmce.LayerVisible) {
                     this.rmce.ShowLayerView();
                     return false;
                 }
@@ -530,10 +465,8 @@ namespace WinformControlLibraryExtension
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
+        protected override void Dispose(bool disposing) {
+            if (disposing) {
                 if (this.Rmce != null)
                     this.Rmce.Dispose();
             }
@@ -544,10 +477,8 @@ namespace WinformControlLibraryExtension
 
         #region 虚方法
 
-        protected virtual void OnDraw(PaintEventArgs e)
-        {
-            if (this.draw != null)
-            {
+        protected virtual void OnDraw(PaintEventArgs e) {
+            if (this.draw != null) {
                 this.draw(this, e);
             }
         }
@@ -559,10 +490,8 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 显示圆弧菜单分层界面
         /// </summary>
-        public void ShowLayerView()
-        {
-            if (this.rmce != null)
-            {
+        public void ShowLayerView() {
+            if (this.rmce != null) {
                 this.rmce.ShowLayerView();
                 this.Invalidate();
             }
@@ -571,10 +500,8 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 隐藏圆弧菜单分层界面
         /// </summary>
-        public void HideLayerView()
-        {
-            if (this.rmce != null)
-            {
+        public void HideLayerView() {
+            if (this.rmce != null) {
                 this.rmce.HideLayerView();
                 this.Invalidate();
             }
@@ -591,8 +518,7 @@ namespace WinformControlLibraryExtension
     [Description("不规则圆弧菜单控件(窗体版)")]
     [DefaultProperty("Items")]
     [DefaultEvent("ItemClick")]
-    public class RadianMenuComponentExt : Component
-    {
+    public class RadianMenuComponentExt : Component {
         #region 新增事件
 
         public delegate void ItemClickEventHandler(object sender, ItemClickEventArgs e);
@@ -602,8 +528,7 @@ namespace WinformControlLibraryExtension
         /// 圆弧选项单击事件
         /// </summary>
         [Description("圆弧选项单击事件")]
-        public event ItemClickEventHandler ItemClick
-        {
+        public event ItemClickEventHandler ItemClick {
             add { this.itemClick += value; }
             remove { this.itemClick -= value; }
         }
@@ -618,11 +543,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("是否启用控件")]
-        public bool Enabled
-        {
+        public bool Enabled {
             get { return this.enabled; }
-            set
-            {
+            set {
                 if (this.enabled == value)
                     return;
 
@@ -641,11 +564,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(null)]
         [Description("圆弧菜单分层所属的控件")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public Control OwnerControl
-        {
+        public Control OwnerControl {
             get { return this.ownerControl; }
-            set
-            {
+            set {
                 if (this.ownerControl == value)
                     return;
 
@@ -660,11 +581,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "Gray")]
         [Description("控件激活的虚线框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ActivateColor
-        {
+        public Color ActivateColor {
             get { return this.activateColor; }
-            set
-            {
+            set {
                 if (this.activateColor == value)
                     return;
 
@@ -679,11 +598,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(50)]
         [Description("圆半径(默认50)")]
-        public int CircleRadius
-        {
+        public int CircleRadius {
             get { return this.circleRadius; }
-            set
-            {
+            set {
                 if (this.circleRadius == value || value < 1)
                     return;
 
@@ -700,11 +617,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(150)]
         [Description("圆弧透明度(0-255)(默认150)")]
-        public int RadianOpacity
-        {
+        public int RadianOpacity {
             get { return this.radianOpacity; }
-            set
-            {
+            set {
                 if (this.radianOpacity == value || this.radianOpacity < 0 || this.radianOpacity > 255)
                     return;
 
@@ -719,11 +634,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(220)]
         [Description("圆弧文字透明度(0-255)(默认220)")]
-        public int RadianTextOpacity
-        {
+        public int RadianTextOpacity {
             get { return this.radianTextOpacity; }
-            set
-            {
+            set {
                 if (this.radianTextOpacity == value || this.radianTextOpacity < 0 || this.radianTextOpacity > 255)
                     return;
 
@@ -738,11 +651,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(36)]
         [Description("圆弧宽度(默认36)")]
-        public int RadianWidth
-        {
+        public int RadianWidth {
             get { return this.radianWidth; }
-            set
-            {
+            set {
                 if (this.radianWidth == value || value < 0)
                     return;
 
@@ -759,11 +670,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(1000)]
         [Description("圆弧缩放动画播放的总时间(默认300毫秒)")]
-        public int RadianZoonTime
-        {
+        public int RadianZoonTime {
             get { return this.radianZoonTime; }
-            set
-            {
+            set {
                 this.radianZoonTime = value;
                 this.radianZoomOptions.AllTransformTime = this.radianZoonTime;
             }
@@ -775,11 +684,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(10)]
         [Description("圆弧宽度震动时放大值(默认10)")]
-        public int RadianWidthShakeLargen
-        {
+        public int RadianWidthShakeLargen {
             get { return this.radianWidthShakeLargen; }
-            set
-            {
+            set {
                 if (this.radianWidthShakeLargen == value || value < 0)
                     return;
 
@@ -796,14 +703,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(350)]
         [Description("圆弧震动动画播放的总时间(默认350毫秒)")]
-        public int RadianShakeTime
-        {
-            get
-            {
+        public int RadianShakeTime {
+            get {
                 return this.radianShakeTime;
             }
-            set
-            {
+            set {
                 this.radianShakeTime = value;
                 this.radianShakeOptions.AllTransformTime = this.radianShakeTime;
             }
@@ -815,29 +719,22 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(false)]
         [Description("圆弧是否旋转动画")]
-        public bool RadianIsRotate
-        {
+        public bool RadianIsRotate {
             get { return this.radianIsRotate; }
-            set
-            {
+            set {
                 if (this.radianIsRotate == value)
                     return;
                 this.radianIsRotate = value;
 
-                if (this.radianIsRotate)
-                {
-                    if (this.Enabled && !this.DesignMode && this.radianZoonStatus == RadianZoonStatuss.Max)
-                    {
-                        for (int i = 1; i < this.Items.Count; i++)
-                        {
+                if (this.radianIsRotate) {
+                    if (this.Enabled && !this.DesignMode && this.radianZoonStatus == RadianZoonStatuss.Max) {
+                        for (int i = 1; i < this.Items.Count; i++) {
                             this.Items[i].RadianRotateIng = true;
                         }
                     }
                 }
-                else
-                {
-                    for (int i = 1; i < this.Items.Count; i++)
-                    {
+                else {
+                    for (int i = 1; i < this.Items.Count; i++) {
                         this.Items[i].RadianRotateIng = false; ;
                     }
                 }
@@ -850,11 +747,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(1000)]
         [Description("圆弧旋转动画播放的总时间(默认1000毫秒)")]
-        public int RadianRotateTime
-        {
+        public int RadianRotateTime {
             get { return this.radianRotateTime; }
-            set
-            {
+            set {
                 this.radianRotateTime = value;
                 this.radianRotateOptions.AllTransformTime = this.radianRotateTime;
             }
@@ -867,16 +762,13 @@ namespace WinformControlLibraryExtension
         [Browsable(true)]
         [DefaultValue(typeof(Font), "幼圆, 12pt, style=Bold")]
         [Description("文本字体")]
-        public Font TextFont
-        {
-            get
-            {
+        public Font TextFont {
+            get {
                 if (this.textFont == null)
                     textFont = new Font("幼圆", 12, FontStyle.Bold);
                 return this.textFont;
             }
-            set
-            {
+            set {
                 if (this.textFont == value)
                     return;
                 this.textFont = value;
@@ -893,8 +785,7 @@ namespace WinformControlLibraryExtension
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
         [Description("圆弧菜单分层是否已显示")]
-        public bool LayerVisible
-        {
+        public bool LayerVisible {
             get { return this.rml.Visible; }
 
         }
@@ -905,10 +796,8 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("圆弧选项配置列表")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public RadianMenuItemCollection Items
-        {
-            get
-            {
+        public RadianMenuItemCollection Items {
+            get {
                 if (this.radianMenuItemCollection == null)
                     this.radianMenuItemCollection = new RadianMenuItemCollection(this);
                 return this.radianMenuItemCollection;
@@ -921,16 +810,12 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode
-        {
-            get
-            {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-                {
+        protected new bool DesignMode {
+            get {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
                     return true;   //界面设计模式
                 }
-                else
-                {
+                else {
                     return false;//运行时模式
                 }
             }
@@ -1017,8 +902,7 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        public RadianMenuComponentExt(IContainer container)
-        {
+        public RadianMenuComponentExt(IContainer container) {
             this.rml = new RadianMenuLayer(this);
             this.rml.Enabled = this.Enabled;
             this.radianZoomOptions.AllTransformTime = this.radianZoonTime;
@@ -1027,8 +911,7 @@ namespace WinformControlLibraryExtension
 
             this.UpdateLayerSizeLocation();
 
-            if (!this.DesignMode)
-            {
+            if (!this.DesignMode) {
                 this.timer = new Timer();
                 this.timer.Interval = 56;
                 this.timer.Tick += new EventHandler(this.timer_Animationing);
@@ -1046,10 +929,8 @@ namespace WinformControlLibraryExtension
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
+        protected override void Dispose(bool disposing) {
+            if (disposing) {
                 if (this.timer != null)
                     this.timer.Dispose();
 
@@ -1068,8 +949,7 @@ namespace WinformControlLibraryExtension
                 if (this.rml != null)
                     this.rml.Dispose();
 
-                for (int i = 0; i < this.Items.Count; i++)
-                {
+                for (int i = 0; i < this.Items.Count; i++) {
                     if (this.Items[i].RadianNowPath != null)
                         this.Items[i].RadianNowPath.Dispose();
                 }
@@ -1082,10 +962,8 @@ namespace WinformControlLibraryExtension
 
         #region 虚方法
 
-        protected virtual void OnItemClick(ItemClickEventArgs e)
-        {
-            if (this.itemClick != null)
-            {
+        protected virtual void OnItemClick(ItemClickEventArgs e) {
+            if (this.itemClick != null) {
                 this.itemClick(this, e);
             }
         }
@@ -1097,16 +975,14 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 使分层控件的整个图面无效并导致重绘控件
         /// </summary>
-        public void InvalidateLayer()
-        {
+        public void InvalidateLayer() {
             this.rml.InvalidateLayer();
         }
 
         /// <summary>
         /// 显示圆弧菜单分层界面
         /// </summary>
-        public void ShowLayerView()
-        {
+        public void ShowLayerView() {
             if (!this.Enabled)
                 return;
 
@@ -1114,8 +990,7 @@ namespace WinformControlLibraryExtension
                 return;
 
             #region 全局控件
-            if (this.OwnerControl == null)
-            {
+            if (this.OwnerControl == null) {
                 this.rml.TopMost = true;
                 this.rml.Show();
                 this.UpdateLayerMinRectangle();
@@ -1123,8 +998,7 @@ namespace WinformControlLibraryExtension
             }
             #endregion
             #region 局部控件
-            else
-            {
+            else {
                 Point point = this.OwnerControl.PointToScreen(new Point(0, 0));
                 this.rml.SetBounds(point.X + (this.OwnerControl.Width) / 2 - this.rml.Width / 2, point.Y + (this.OwnerControl.Height) / 2 - this.rml.Height / 2, this.rml.Width, this.rml.Height, BoundsSpecified.Location);
                 this.rml.Show();
@@ -1138,17 +1012,13 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 隐藏圆弧菜单分层界面
         /// </summary>
-        public void HideLayerView()
-        {
+        public void HideLayerView() {
             if (!this.Enabled)
                 return;
 
-            if (this.OwnerControl != null)
-            {
-                if (this.RadianIsRotate == true)
-                {
-                    for (int i = 1; i < this.Items.Count; i++)
-                    {
+            if (this.OwnerControl != null) {
+                if (this.RadianIsRotate == true) {
+                    for (int i = 1; i < this.Items.Count; i++) {
                         this.Items[i].RadianRotateIng = false;
                     }
                 }
@@ -1161,17 +1031,14 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 缩放功能放大
         /// </summary>
-        public void MaxLayerView()
-        {
+        public void MaxLayerView() {
             if (!this.Enabled)
                 return;
 
-            if (this.radianZoonStatus == RadianZoonStatuss.Min || this.radianZoonStatus == RadianZoonStatuss.Mining)
-            {
+            if (this.radianZoonStatus == RadianZoonStatuss.Min || this.radianZoonStatus == RadianZoonStatuss.Mining) {
                 this.StopZoomTimer();
                 this.radianZoonStatus = RadianZoonStatuss.Maxing;
-                for (int i = 0; i < this.Items.Count; i++)
-                {
+                for (int i = 0; i < this.Items.Count; i++) {
                     this.Items[i].RadianZoonBeforeRectF = this.Items[i].RadianNowRectF;
                     this.Items[i].RadianZoonProgress = 0f;
                 }
@@ -1182,31 +1049,25 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 缩放功能缩小
         /// </summary>
-        public void MinLayerView()
-        {
+        public void MinLayerView() {
             if (!this.Enabled)
                 return;
 
-            if (this.radianZoonStatus == RadianZoonStatuss.Max || this.radianZoonStatus == RadianZoonStatuss.Maxing)
-            {
+            if (this.radianZoonStatus == RadianZoonStatuss.Max || this.radianZoonStatus == RadianZoonStatuss.Maxing) {
                 #region 停止旋转
-                if (this.RadianIsRotate == true && this.radianZoonStatus == RadianZoonStatuss.Max)
-                {
-                    for (int i = 1; i < this.Items.Count; i++)
-                    {
+                if (this.RadianIsRotate == true && this.radianZoonStatus == RadianZoonStatuss.Max) {
+                    for (int i = 1; i < this.Items.Count; i++) {
                         this.Items[i].RadianRotateIng = false;
                     }
                 }
                 #endregion
-                if (this.activatedStatusIndex > 0)
-                {
+                if (this.activatedStatusIndex > 0) {
                     this.activatedStatusIndex = 0;
                 }
                 #region 缩小
                 this.StopZoomTimer();
                 this.radianZoonStatus = RadianZoonStatuss.Mining;
-                for (int i = 0; i < this.Items.Count; i++)
-                {
+                for (int i = 0; i < this.Items.Count; i++) {
                     this.Items[i].RadianZoonBeforeRectF = this.Items[i].RadianNowRectF;
                     this.Items[i].RadianZoonProgress = 100f;
                 }
@@ -1222,18 +1083,15 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 初始化圆弧控件大小位置
         /// </summary>
-        private void InitializeRectangle()
-        {
+        private void InitializeRectangle() {
             float client_width = this.rml.ClientRectangle.Width;
             float client_height = this.rml.ClientRectangle.Height;
             float diameter = this.CircleRadius * 2;//直径
 
-            for (int i = 0; i < this.Items.Count; i++)
-            {
+            for (int i = 0; i < this.Items.Count; i++) {
                 this.Items[i].Index = i;
                 #region 圆心
-                if (i == 0)
-                {
+                if (i == 0) {
                     float w = diameter;
                     float h = diameter;
                     float x = (client_width - w) / 2f;
@@ -1254,8 +1112,7 @@ namespace WinformControlLibraryExtension
                 }
                 #endregion
                 #region 圆弧
-                else
-                {
+                else {
                     float w = diameter + (float)this.RadianWidth * 2 * i;
                     float h = diameter + (float)this.RadianWidth * 2 * i;
                     float x = (client_width - w) / 2f;
@@ -1293,12 +1150,10 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 初始化圆弧文本size
         /// </summary>
-        private void InitializeText()
-        {
+        private void InitializeText() {
             IntPtr hDC = GetWindowDC(this.rml.Handle);
             Graphics g = Graphics.FromHdc(hDC);
-            for (int i = 0; i < this.Items.Count; i++)
-            {
+            for (int i = 0; i < this.Items.Count; i++) {
                 this.Items[i].RadianTextSize = g.MeasureString(this.Items[i].Text, this.TextFont);
             }
             g.Dispose();
@@ -1307,36 +1162,28 @@ namespace WinformControlLibraryExtension
 
         #region 动画
 
-        private void timer_Animationing(object sender, EventArgs e)
-        {
+        private void timer_Animationing(object sender, EventArgs e) {
             bool isreset = false;
 
             #region 缩放
-            if (this.radianZoomIng)
-            {
-                if (this.radianZoonStatus == RadianZoonStatuss.Maxing || this.radianZoonStatus == RadianZoonStatuss.Mining)
-                {
+            if (this.radianZoomIng) {
+                if (this.radianZoonStatus == RadianZoonStatuss.Maxing || this.radianZoonStatus == RadianZoonStatuss.Mining) {
                     this.radianZoomUsedTime += this.timer.Interval;
-                    if (this.radianZoomUsedTime > this.radianZoomOptions.AllTransformTime)
-                    {
+                    if (this.radianZoomUsedTime > this.radianZoomOptions.AllTransformTime) {
                         this.radianZoomUsedTime = (float)this.radianZoomOptions.AllTransformTime;
                     }
                     #region 动画中
-                    if (this.radianZoomUsedTime <= this.radianZoomOptions.AllTransformTime)
-                    {
+                    if (this.radianZoomUsedTime <= this.radianZoomOptions.AllTransformTime) {
                         float pv = (float)AnimationTimer.GetProgress(AnimationTypes.EaseOut, this.radianZoomOptions, this.radianZoomUsedTime);
 
-                        for (int i = 1; i < this.Items.Count; i++)
-                        {
+                        for (int i = 1; i < this.Items.Count; i++) {
                             float w = 0f;
                             float h = 0f;
-                            if (this.radianZoonStatus == RadianZoonStatuss.Maxing)
-                            {
+                            if (this.radianZoonStatus == RadianZoonStatuss.Maxing) {
                                 w = (float)(this.Items[i].RadianZoonBeforeRectF.Width + (this.Items[i].RadianNormalRectF.Width - this.Items[i].RadianZoonBeforeRectF.Width) * pv);
                                 h = (float)(this.Items[i].RadianZoonBeforeRectF.Height + (this.Items[i].RadianNormalRectF.Height - this.Items[i].RadianZoonBeforeRectF.Height) * pv);
                             }
-                            else if (this.radianZoonStatus == RadianZoonStatuss.Mining)
-                            {
+                            else if (this.radianZoonStatus == RadianZoonStatuss.Mining) {
                                 w = (float)(this.Items[i].RadianZoonBeforeRectF.Width - (this.Items[i].RadianZoonBeforeRectF.Width - this.Items[i].RadianZoonMinRectF.Width) * pv);
                                 h = (float)(this.Items[i].RadianZoonBeforeRectF.Height - (this.Items[i].RadianZoonBeforeRectF.Height - this.Items[i].RadianZoonMinRectF.Height) * pv);
                             }
@@ -1360,8 +1207,7 @@ namespace WinformControlLibraryExtension
 
                         isreset = true;
                         #region 动画结束
-                        if (this.radianZoomUsedTime == this.radianZoomOptions.AllTransformTime)
-                        {
+                        if (this.radianZoomUsedTime == this.radianZoomOptions.AllTransformTime) {
                             this.ZoomEnd();
                         }
                         #endregion
@@ -1373,44 +1219,34 @@ namespace WinformControlLibraryExtension
 
             #endregion
             #region 震动
-            for (int i = 0; i < this.Items.Count; i++)
-            {
+            for (int i = 0; i < this.Items.Count; i++) {
                 RadianMenuItem rmi = this.Items[i];
-                if (rmi.RadianShakeIng)
-                {
-                    if (this.Items[i].RadianMouseStatus == RadianMouseStatuss.EnterAnimation || this.Items[i].RadianMouseStatus == RadianMouseStatuss.LeaveAnimation)
-                    {
+                if (rmi.RadianShakeIng) {
+                    if (this.Items[i].RadianMouseStatus == RadianMouseStatuss.EnterAnimation || this.Items[i].RadianMouseStatus == RadianMouseStatuss.LeaveAnimation) {
                         AnimationTypes at = AnimationTypes.ElasticOut;
 
                         #region 动画中
                         #region
-                        if (this.Items[i].RadianShakeForward)
-                        {
+                        if (this.Items[i].RadianShakeForward) {
                             this.Items[i].RadianShakeUsedTime += this.timer.Interval;
-                            if (this.Items[i].RadianShakeUsedTime > this.radianShakeOptions.AllTransformTime)
-                            {
+                            if (this.Items[i].RadianShakeUsedTime > this.radianShakeOptions.AllTransformTime) {
                                 this.Items[i].RadianShakeUsedTime = (float)this.radianShakeOptions.AllTransformTime;
                             }
                         }
-                        else
-                        {
+                        else {
                             at = AnimationTypes.BackIn;
                             this.Items[i].RadianShakeUsedTime -= this.timer.Interval;
-                            if (this.Items[i].RadianShakeUsedTime < 0)
-                            {
+                            if (this.Items[i].RadianShakeUsedTime < 0) {
                                 this.Items[i].RadianShakeUsedTime = 0f;
                             }
                         }
                         #endregion
-                        if ((!this.Items[i].RadianShakeForward && this.Items[i].RadianShakeUsedTime >= 0) || (this.Items[i].RadianShakeForward && this.Items[i].RadianShakeUsedTime <= this.radianShakeOptions.AllTransformTime))
-                        {
+                        if ((!this.Items[i].RadianShakeForward && this.Items[i].RadianShakeUsedTime >= 0) || (this.Items[i].RadianShakeForward && this.Items[i].RadianShakeUsedTime <= this.radianShakeOptions.AllTransformTime)) {
                             float pv = (float)AnimationTimer.GetProgress(at, this.radianShakeOptions, this.Items[i].RadianShakeUsedTime);
-                            if (this.Items[i].RadianShakeUsedTime == this.radianShakeOptions.AllTransformTime)
-                            {
+                            if (this.Items[i].RadianShakeUsedTime == this.radianShakeOptions.AllTransformTime) {
                                 pv = 1.0f;
                             }
-                            else if (this.Items[i].RadianShakeUsedTime == 0f)
-                            {
+                            else if (this.Items[i].RadianShakeUsedTime == 0f) {
                                 pv = 0.0f;
                             }
 
@@ -1422,16 +1258,14 @@ namespace WinformControlLibraryExtension
                             rmi.RadianNowRectF = new RectangleF(x, y, w, h);
                             rmi.RadianNowThickness = (int)(rmi.RadianNormalThickness + largen);
 
-                            if (rmi.Index == 0)
-                            {
+                            if (rmi.Index == 0) {
                                 GraphicsPath gp_out = new GraphicsPath();
                                 gp_out.AddEllipse(rmi.RadianNowRectF);
                                 GraphicsPath gp_dis = rmi.RadianNowPath;
                                 rmi.RadianNowPath = gp_out;
                                 gp_dis.Dispose();
                             }
-                            else
-                            {
+                            else {
                                 GraphicsPath gp_out = new GraphicsPath();
                                 GraphicsPath gp_in = new GraphicsPath();
                                 gp_out.AddArc(rmi.RadianNowRectF.X, rmi.RadianNowRectF.Y, rmi.RadianNowRectF.Width, rmi.RadianNowRectF.Height, rmi.RadianNowStartAngle, rmi.RadianSweepAngle);
@@ -1445,11 +1279,9 @@ namespace WinformControlLibraryExtension
                             }
                             isreset = true;
                             #region 动画结束
-                            if ((!this.Items[i].RadianShakeForward && this.Items[i].RadianShakeUsedTime == 0) || (this.Items[i].RadianShakeForward && this.Items[i].RadianShakeUsedTime == this.radianShakeOptions.AllTransformTime))
-                            {
+                            if ((!this.Items[i].RadianShakeForward && this.Items[i].RadianShakeUsedTime == 0) || (this.Items[i].RadianShakeForward && this.Items[i].RadianShakeUsedTime == this.radianShakeOptions.AllTransformTime)) {
                                 this.ShakEnd(rmi);
-                                if (this.Items[i].RadianMouseStatus == RadianMouseStatuss.Leave)
-                                {
+                                if (this.Items[i].RadianMouseStatus == RadianMouseStatuss.Leave) {
                                     this.StartRotateTimer(this.Items[i], this.Items[i].RadianRotateUsedTime);
                                 }
                             }
@@ -1462,31 +1294,24 @@ namespace WinformControlLibraryExtension
             }
             #endregion
             #region 旋转
-            if (this.radianZoonStatus == RadianZoonStatuss.Max && this.RadianIsRotate)
-            {
-                for (int i = 1; i < this.Items.Count; i++)
-                {
+            if (this.radianZoonStatus == RadianZoonStatuss.Max && this.RadianIsRotate) {
+                for (int i = 1; i < this.Items.Count; i++) {
                     RadianMenuItem rmi = this.Items[i];
-                    if (rmi.RadianRotateIng)
-                    {
+                    if (rmi.RadianRotateIng) {
                         #region 动画中
                         this.Items[i].RadianRotateUsedTime += this.timer.Interval;
-                        if (this.Items[i].RadianRotateUsedTime > this.radianRotateOptions.AllTransformTime)
-                        {
+                        if (this.Items[i].RadianRotateUsedTime > this.radianRotateOptions.AllTransformTime) {
                             this.Items[i].RadianRotateUsedTime = (float)this.radianRotateOptions.AllTransformTime;
                         }
-                        if (this.Items[i].RadianRotateUsedTime <= this.radianRotateOptions.AllTransformTime)
-                        {
+                        if (this.Items[i].RadianRotateUsedTime <= this.radianRotateOptions.AllTransformTime) {
                             float pv = (float)AnimationTimer.GetProgress(AnimationTypes.UniformMotion, this.radianRotateOptions, this.Items[i].RadianRotateUsedTime);
 
-                            if (rmi.RadianMouseStatus == RadianMouseStatuss.Leave)
-                            {
+                            if (rmi.RadianMouseStatus == RadianMouseStatuss.Leave) {
                                 if (rmi.RadianRotateOrientation == RadianRotateOrientations.Forward)//旋转方向
                                 {
                                     rmi.RadianNowStartAngle = rmi.RadianStartAngle + rmi.RadianRotateValue * pv;
                                 }
-                                else
-                                {
+                                else {
                                     rmi.RadianNowStartAngle = (rmi.RadianStartAngle + rmi.RadianRotateValue) - rmi.RadianRotateValue * pv;
                                 }
 
@@ -1504,8 +1329,7 @@ namespace WinformControlLibraryExtension
                                 isreset = true;
 
                                 #region 动画结束
-                                if (this.Items[i].RadianRotateUsedTime == this.radianRotateOptions.AllTransformTime)
-                                {
+                                if (this.Items[i].RadianRotateUsedTime == this.radianRotateOptions.AllTransformTime) {
                                     this.StopRotateTimer(rmi);
                                     rmi.RadianRotateOrientation = (rmi.RadianRotateOrientation == RadianRotateOrientations.Forward) ? RadianRotateOrientations.Inversion : RadianRotateOrientations.Forward;
                                     this.StartRotateTimer(rmi, 0f);
@@ -1519,8 +1343,7 @@ namespace WinformControlLibraryExtension
             }
             #endregion
 
-            if (isreset)
-            {
+            if (isreset) {
                 this.InvalidateLayer();
             }
         }
@@ -1529,8 +1352,7 @@ namespace WinformControlLibraryExtension
         /// 启动定时器的菜单缩放处理功能
         /// </summary>
         /// <param name="time"></param>
-        private void StartZoomTimer(float time)
-        {
+        private void StartZoomTimer(float time) {
             this.radianZoomUsedTime = time;
             this.radianZoomIng = true;
         }
@@ -1538,31 +1360,24 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 停止定时器的菜单缩放处理功能
         /// </summary>
-        private void StopZoomTimer()
-        {
+        private void StopZoomTimer() {
             this.radianZoomIng = false;
         }
 
         /// <summary>
         /// 菜单缩放结束
         /// </summary>
-        private void ZoomEnd()
-        {
-            if (this.radianZoonStatus == RadianZoonStatuss.Mining)
-            {
+        private void ZoomEnd() {
+            if (this.radianZoonStatus == RadianZoonStatuss.Mining) {
                 this.radianZoonStatus = RadianZoonStatuss.Min;
-                if (this.OwnerControl != null)
-                {
+                if (this.OwnerControl != null) {
                     this.HideLayerView();
                 }
             }
-            else if (this.radianZoonStatus == RadianZoonStatuss.Maxing)
-            {
+            else if (this.radianZoonStatus == RadianZoonStatuss.Maxing) {
                 this.radianZoonStatus = RadianZoonStatuss.Max;
-                if (this.RadianIsRotate == true)
-                {
-                    for (int i = 1; i < this.Items.Count; i++)
-                    {
+                if (this.RadianIsRotate == true) {
+                    for (int i = 1; i < this.Items.Count; i++) {
                         this.Items[i].RadianRotateIng = true;
                     }
                 }
@@ -1576,8 +1391,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="rmi"></param>
         /// <param name="usedTime"></param>
-        private void StartShakeTimer(RadianMenuItem rmi, float usedTime)
-        {
+        private void StartShakeTimer(RadianMenuItem rmi, float usedTime) {
             rmi.RadianShakeUsedTime = usedTime;
             rmi.RadianShakeIng = true;
         }
@@ -1586,8 +1400,7 @@ namespace WinformControlLibraryExtension
         /// 停止定时器的菜单选项震动处理功能
         /// </summary>
         /// <param name="rmi"></param>
-        private void StopShakeTimer(RadianMenuItem rmi)
-        {
+        private void StopShakeTimer(RadianMenuItem rmi) {
             rmi.RadianShakeIng = false;
         }
 
@@ -1595,14 +1408,11 @@ namespace WinformControlLibraryExtension
         /// 圆弧选项震动结束
         /// </summary>
         /// <param name="rmi"></param>
-        private void ShakEnd(RadianMenuItem rmi)
-        {
-            if (rmi.RadianMouseStatus == RadianMouseStatuss.LeaveAnimation)
-            {
+        private void ShakEnd(RadianMenuItem rmi) {
+            if (rmi.RadianMouseStatus == RadianMouseStatuss.LeaveAnimation) {
                 rmi.RadianMouseStatus = RadianMouseStatuss.Leave;
             }
-            else if (rmi.RadianMouseStatus == RadianMouseStatuss.EnterAnimation)
-            {
+            else if (rmi.RadianMouseStatus == RadianMouseStatuss.EnterAnimation) {
                 rmi.RadianMouseStatus = RadianMouseStatuss.Enter;
             }
             this.StopShakeTimer(rmi);
@@ -1615,8 +1425,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="rmi"></param>
         /// <param name="usedTime"></param>
-        private void StartRotateTimer(RadianMenuItem rmi, float usedTime)
-        {
+        private void StartRotateTimer(RadianMenuItem rmi, float usedTime) {
             rmi.RadianRotateUsedTime = usedTime;
             rmi.RadianRotateIng = true;
         }
@@ -1625,8 +1434,7 @@ namespace WinformControlLibraryExtension
         /// 停止定时器的菜单选项旋转处理功能
         /// </summary>
         /// <param name="rmi"></param>
-        private void StopRotateTimer(RadianMenuItem rmi)
-        {
+        private void StopRotateTimer(RadianMenuItem rmi) {
             rmi.RadianRotateIng = false;
         }
 
@@ -1637,8 +1445,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 更新分层菜单Size、Location
         /// </summary>
-        private void UpdateLayerSizeLocation()
-        {
+        private void UpdateLayerSizeLocation() {
             float diameter = this.CircleRadius * 2;//直径
             float w = diameter + (float)this.RadianWidth * 2 * this.Items.Count;
             float h = diameter + (float)this.RadianWidth * 2 * this.Items.Count;
@@ -1652,10 +1459,8 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 更新分层菜单最小化后圆弧选项的rect
         /// </summary>
-        private void UpdateLayerMinRectangle()
-        {
-            for (int i = 1; i < this.Items.Count; i++)
-            {
+        private void UpdateLayerMinRectangle() {
+            for (int i = 1; i < this.Items.Count; i++) {
                 this.Items[i].RadianNowRectF = this.Items[i].RadianZoonMinRectF;
                 this.Items[i].RadianNowThickness = this.Items[i].RadianNormalThickness;
                 this.Items[i].RadianZoonProgress = 0f;
@@ -1677,8 +1482,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 生成分层控件画面图片
         /// </summary>
-        private Bitmap CreateLayerImage()
-        {
+        private Bitmap CreateLayerImage() {
             Bitmap bmp = new Bitmap(this.rml.Width, this.rml.Height);
             Graphics g = Graphics.FromImage(bmp);
 
@@ -1689,22 +1493,18 @@ namespace WinformControlLibraryExtension
 
             Pen activeborder_pen = null;
 
-            for (int i = this.Items.Count - 1; i >= 0; i--)
-            {
+            for (int i = this.Items.Count - 1; i >= 0; i--) {
                 if (this.radianZoonStatus == RadianZoonStatuss.Min && i > 0)
                     continue;
 
                 int back_opacity = this.RadianOpacity;
                 int text_opacity = this.RadianTextOpacity;
                 float progress = 100f;
-                if ((this.radianZoonStatus == RadianZoonStatuss.Maxing || this.radianZoonStatus == RadianZoonStatuss.Mining) && (this.OwnerControl != null || this.OwnerControl == null && i > 0))
-                {
-                    if (this.radianZoonStatus == RadianZoonStatuss.Maxing)
-                    {
+                if ((this.radianZoonStatus == RadianZoonStatuss.Maxing || this.radianZoonStatus == RadianZoonStatuss.Mining) && (this.OwnerControl != null || this.OwnerControl == null && i > 0)) {
+                    if (this.radianZoonStatus == RadianZoonStatuss.Maxing) {
                         progress = this.Items[i].RadianZoonProgress;
                     }
-                    else if (this.radianZoonStatus == RadianZoonStatuss.Mining)
-                    {
+                    else if (this.radianZoonStatus == RadianZoonStatuss.Mining) {
                         progress = 100f - this.Items[i].RadianZoonProgress;
                     }
                     back_opacity = ControlCommom.VerifyRGB((int)((float)back_opacity / 100f * progress));
@@ -1722,8 +1522,7 @@ namespace WinformControlLibraryExtension
                     (this.activatedStatus && this.OwnerControl == null && (this.radianZoonStatus == RadianZoonStatuss.Max && this.activatedStatusIndex == i))
                     ||
                     (this.activatedStatus && this.OwnerControl != null && (this.radianZoonStatus == RadianZoonStatuss.Max || this.radianZoonStatus == RadianZoonStatuss.Min) && this.activatedStatusIndex == i)
-                    )
-                {
+                    ) {
                     activeborder_pen = new Pen(this.ActivateColor) { DashStyle = DashStyle.Dash };
                     g.DrawPath(activeborder_pen, this.Items[i].RadianNowPath);
                 }
@@ -1733,8 +1532,7 @@ namespace WinformControlLibraryExtension
                 #endregion
 
                 #region 文本
-                if (!String.IsNullOrWhiteSpace(Items[i].Text) && this.TextFont != null)
-                {
+                if (!String.IsNullOrWhiteSpace(Items[i].Text) && this.TextFont != null) {
                     this.text_sb.Color = Color.FromArgb(text_opacity, this.Items[i].RadianTextColor);
                     SizeF str_size = this.Items[i].RadianTextSize;
                     if (i == 0)//圆心
@@ -1752,8 +1550,7 @@ namespace WinformControlLibraryExtension
                         g.RotateTransform(90 + this.Items[i].RadianNowStartAngle);//更改起始角度
 
                         g.TextRenderingHint = TextRenderingHint.AntiAlias;
-                        for (int j = 0; j < this.Items[i].Text.Length; j++)
-                        {
+                        for (int j = 0; j < this.Items[i].Text.Length; j++) {
                             angle_sum += angle;
                             g.RotateTransform(angle);
                             g.DrawString(this.Items[i].Text[j].ToString(), this.TextFont, this.text_sb, 0, -this.Items[i].RadianNowRectF.Height / 2 + (this.Items[i].RadianNowThickness - str_size.Height) / 2, this.text_sf);
@@ -1795,23 +1592,19 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("圆弧选项集合")]
         [Editor(typeof(CollectionEditorExt), typeof(UITypeEditor))]
-        public sealed class RadianMenuItemCollection : IList, ICollection, IEnumerable
-        {
+        public sealed class RadianMenuItemCollection : IList, ICollection, IEnumerable {
             private ArrayList radianMenuItemList = new ArrayList();
             private RadianMenuComponentExt owner;
 
-            public RadianMenuItemCollection(RadianMenuComponentExt owner)
-            {
+            public RadianMenuItemCollection(RadianMenuComponentExt owner) {
                 this.owner = owner;
             }
 
             #region IEnumerable
 
-            public IEnumerator GetEnumerator()
-            {
+            public IEnumerator GetEnumerator() {
                 RadianMenuItem[] listArray = new RadianMenuItem[this.radianMenuItemList.Count];
-                for (int index = 0; index < listArray.Length; ++index)
-                {
+                for (int index = 0; index < listArray.Length; ++index) {
                     listArray[index] = (RadianMenuItem)this.radianMenuItemList[index];
                 }
                 return listArray.GetEnumerator();
@@ -1821,34 +1614,26 @@ namespace WinformControlLibraryExtension
 
             #region ICollection
 
-            public void CopyTo(Array array, int index)
-            {
-                for (int i = 0; i < this.Count; i++)
-                {
+            public void CopyTo(Array array, int index) {
+                for (int i = 0; i < this.Count; i++) {
                     array.SetValue(this.radianMenuItemList[i], i + index);
                 }
             }
 
-            public int Count
-            {
-                get
-                {
+            public int Count {
+                get {
                     return this.radianMenuItemList.Count;
                 }
             }
 
-            public bool IsSynchronized
-            {
-                get
-                {
+            public bool IsSynchronized {
+                get {
                     return false;
                 }
             }
 
-            public object SyncRoot
-            {
-                get
-                {
+            public object SyncRoot {
+                get {
                     return (object)this;
                 }
             }
@@ -1857,19 +1642,15 @@ namespace WinformControlLibraryExtension
 
             #region IList
 
-            public int Add(object value)
-            {
-                if (!(value is RadianMenuItem))
-                {
+            public int Add(object value) {
+                if (!(value is RadianMenuItem)) {
                     throw new ArgumentException("RadianMenuItem");
                 }
                 return this.Add((RadianMenuItem)value);
             }
 
-            public int Add(RadianMenuItem item)
-            {
-                if (item == null)
-                {
+            public int Add(RadianMenuItem item) {
+                if (item == null) {
                     throw new ArgumentNullException("item");
                 }
 
@@ -1880,13 +1661,10 @@ namespace WinformControlLibraryExtension
                 return this.Count - 1;
             }
 
-            public void Clear()
-            {
-                for (int i = 0; i < this.Count; i++)
-                {
+            public void Clear() {
+                for (int i = 0; i < this.Count; i++) {
                     RadianMenuItem item = (RadianMenuItem)this.radianMenuItemList[i];
-                    if (item.RadianNowPath != null)
-                    {
+                    if (item.RadianNowPath != null) {
                         item.RadianNowPath.Dispose();
                         item.RadianNowPath = null;
                     }
@@ -1897,50 +1675,40 @@ namespace WinformControlLibraryExtension
                 this.owner.InvalidateLayer();
             }
 
-            public bool Contains(object value)
-            {
+            public bool Contains(object value) {
                 if (value == null)
                     throw new ArgumentNullException("value");
                 return this.IndexOf(value) != -1;
             }
 
-            bool IList.Contains(object item)
-            {
-                if (item is RadianMenuItem)
-                {
+            bool IList.Contains(object item) {
+                if (item is RadianMenuItem) {
                     return this.Contains((RadianMenuItem)item);
                 }
                 return false;
             }
 
-            public int IndexOf(object item)
-            {
-                if (item is RadianMenuItem)
-                {
+            public int IndexOf(object item) {
+                if (item is RadianMenuItem) {
                     return this.radianMenuItemList.IndexOf(item);
                 }
                 return -1;
             }
 
-            public void Insert(int index, object value)
-            {
+            public void Insert(int index, object value) {
                 throw new NotImplementedException();
             }
 
-            public bool IsFixedSize
-            {
+            public bool IsFixedSize {
                 get { return false; }
             }
 
-            public bool IsReadOnly
-            {
+            public bool IsReadOnly {
                 get { return false; }
             }
 
-            public void Remove(object value)
-            {
-                if (!(value is RadianMenuItem))
-                {
+            public void Remove(object value) {
+                if (!(value is RadianMenuItem)) {
                     throw new ArgumentException("RadianMenuItem");
                 }
 
@@ -1948,10 +1716,8 @@ namespace WinformControlLibraryExtension
                 this.Remove(item);
             }
 
-            public void Remove(RadianMenuItem item)
-            {
-                if (item.RadianNowPath != null)
-                {
+            public void Remove(RadianMenuItem item) {
+                if (item.RadianNowPath != null) {
                     item.RadianNowPath.Dispose();
                     item.RadianNowPath = null;
                 }
@@ -1961,11 +1727,9 @@ namespace WinformControlLibraryExtension
                 this.owner.InvalidateLayer();
             }
 
-            public void RemoveAt(int index)
-            {
+            public void RemoveAt(int index) {
                 RadianMenuItem item = (RadianMenuItem)this.radianMenuItemList[index];
-                if (item.RadianNowPath != null)
-                {
+                if (item.RadianNowPath != null) {
                     item.RadianNowPath.Dispose();
                     item.RadianNowPath = null;
                 }
@@ -1975,26 +1739,20 @@ namespace WinformControlLibraryExtension
                 this.owner.InvalidateLayer();
             }
 
-            public RadianMenuItem this[int index]
-            {
-                get
-                {
+            public RadianMenuItem this[int index] {
+                get {
                     return (RadianMenuItem)this.radianMenuItemList[index];
                 }
-                set
-                {
+                set {
                     this.radianMenuItemList[index] = (RadianMenuItem)value;
                 }
             }
 
-            object IList.this[int index]
-            {
-                get
-                {
+            object IList.this[int index] {
+                get {
                     return (object)this.radianMenuItemList[index];
                 }
-                set
-                {
+                set {
                     this.radianMenuItemList[index] = (RadianMenuItem)value;
                 }
             }
@@ -2007,8 +1765,7 @@ namespace WinformControlLibraryExtension
         /// 圆弧选项
         /// </summary>
         [Description("圆弧选项")]
-        public class RadianMenuItem
-        {
+        public class RadianMenuItem {
             #region
 
             private int index = -1;
@@ -2019,11 +1776,9 @@ namespace WinformControlLibraryExtension
             [DefaultValue(-1)]
             [Description("圆弧索引")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public int Index
-            {
+            public int Index {
                 get { return this.index; }
-                set
-                {
+                set {
                     if (this.index == value)
                         return;
 
@@ -2038,11 +1793,9 @@ namespace WinformControlLibraryExtension
             [Browsable(true)]
             [DefaultValue(typeof(Color), "YellowGreen")]
             [Description("圆弧背景颜色")]
-            public Color RadianBackColor
-            {
+            public Color RadianBackColor {
                 get { return this.radianBackColor; }
-                set
-                {
+                set {
                     if (this.radianBackColor == value)
                         return;
 
@@ -2057,11 +1810,9 @@ namespace WinformControlLibraryExtension
             [Browsable(true)]
             [DefaultValue(0f)]
             [Description("圆弧开始角度")]
-            public float RadianStartAngle
-            {
+            public float RadianStartAngle {
                 get { return this.radianStartAngle; }
-                set
-                {
+                set {
                     if (this.radianStartAngle == value || value < -360 || value > 360)
                         return;
 
@@ -2076,11 +1827,9 @@ namespace WinformControlLibraryExtension
             [Browsable(true)]
             [DefaultValue(90f)]
             [Description("圆弧从 RadianStartAngle 参数到圆弧的结束点沿顺时针方向度量的角（以度为单位）。")]
-            public float RadianSweepAngle
-            {
+            public float RadianSweepAngle {
                 get { return this.radianSweepAngle; }
-                set
-                {
+                set {
                     if (this.radianSweepAngle == value || value < -360 || value > 360)
                         return;
 
@@ -2096,11 +1845,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("当前圆弧开始角度")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public float RadianNowStartAngle
-            {
+            public float RadianNowStartAngle {
                 get { return this.radianNowStartAngle; }
-                set
-                {
+                set {
                     if (this.radianNowStartAngle == value || value < -360 || value > 360)
                         return;
 
@@ -2116,11 +1863,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("圆弧默认Rect")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public RectangleF RadianNormalRectF
-            {
+            public RectangleF RadianNormalRectF {
                 get { return this.radianNormalRectF; }
-                set
-                {
+                set {
                     if (this.radianNormalRectF == value)
                         return;
                     this.radianNormalRectF = value;
@@ -2135,11 +1880,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("圆弧当前Rect")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public RectangleF RadianNowRectF
-            {
+            public RectangleF RadianNowRectF {
                 get { return this.radianNowRectF; }
-                set
-                {
+                set {
                     if (this.radianNowRectF == value)
                         return;
                     this.radianNowRectF = value;
@@ -2154,11 +1897,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("圆弧当前Path")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public GraphicsPath RadianNowPath
-            {
+            public GraphicsPath RadianNowPath {
                 get { return this.radianNowPath; }
-                set
-                {
+                set {
                     if (this.radianNowPath == value)
                         return;
 
@@ -2177,11 +1918,9 @@ namespace WinformControlLibraryExtension
             [Browsable(true)]
             [DefaultValue("")]
             [Description("圆弧文本")]
-            public string Text
-            {
+            public string Text {
                 get { return this.text; }
-                set
-                {
+                set {
                     if (this.text == value || value == null)
                         return;
 
@@ -2196,11 +1935,9 @@ namespace WinformControlLibraryExtension
             [Browsable(true)]
             [DefaultValue(typeof(Color), "White")]
             [Description("圆弧文本颜色")]
-            public Color RadianTextColor
-            {
+            public Color RadianTextColor {
                 get { return this.radianTextColor; }
-                set
-                {
+                set {
                     if (this.radianTextColor == value)
                         return;
 
@@ -2217,14 +1954,11 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Font), "0,0")]
             [Description("圆弧文本大小")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public SizeF RadianTextSize
-            {
-                get
-                {
+            public SizeF RadianTextSize {
+                get {
                     return this.radianTextSize;
                 }
-                set
-                {
+                set {
                     if (this.radianTextSize == value)
                         return;
 
@@ -2244,11 +1978,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("圆弧震动最大Rect")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public RectangleF RadianShakeMaxRectF
-            {
+            public RectangleF RadianShakeMaxRectF {
                 get { return this.radianShakeMaxRectF; }
-                set
-                {
+                set {
                     if (this.radianShakeMaxRectF == value)
                         return;
 
@@ -2264,11 +1996,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("圆弧是否处于震动状态中(用于定时器)")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public bool RadianShakeIng
-            {
+            public bool RadianShakeIng {
                 get { return this.radianShakeIng; }
-                set
-                {
+                set {
                     if (this.radianShakeIng == value)
                         return;
 
@@ -2284,11 +2014,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("圆弧震动已使用的时间")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public float RadianShakeUsedTime
-            {
+            public float RadianShakeUsedTime {
                 get { return this.radianShakeUsedTime; }
-                set
-                {
+                set {
                     if (this.radianShakeUsedTime == value)
                         return;
 
@@ -2304,11 +2032,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("是否为正向震动")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public bool RadianShakeForward
-            {
+            public bool RadianShakeForward {
                 get { return this.radianShakeForward; }
-                set
-                {
+                set {
                     if (this.radianShakeForward == value)
                         return;
 
@@ -2324,11 +2050,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("圆弧鼠标状态")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public RadianMouseStatuss RadianMouseStatus
-            {
+            public RadianMouseStatuss RadianMouseStatus {
                 get { return this.radianMouseStatus; }
-                set
-                {
+                set {
                     if (this.radianMouseStatus == value)
                         return;
 
@@ -2348,11 +2072,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("圆弧缩放到最小时Rect")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public RectangleF RadianZoonMinRectF
-            {
+            public RectangleF RadianZoonMinRectF {
                 get { return this.radianZoonMinRectF; }
-                set
-                {
+                set {
                     if (this.radianZoonMinRectF == value)
                         return;
 
@@ -2368,11 +2090,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("圆弧缩小前Rect")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public RectangleF RadianZoonBeforeRectF
-            {
+            public RectangleF RadianZoonBeforeRectF {
                 get { return this.radianZoonBeforeRectF; }
-                set
-                {
+                set {
                     if (this.radianZoonBeforeRectF == value)
                         return;
 
@@ -2389,11 +2109,9 @@ namespace WinformControlLibraryExtension
             [DefaultValue(100f)]
             [Description("圆弧缩放的进度")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public float RadianZoonProgress
-            {
+            public float RadianZoonProgress {
                 get { return this.radianZoonProgress; }
-                set
-                {
+                set {
                     if (this.radianZoonProgress == value)
                         return;
 
@@ -2412,11 +2130,9 @@ namespace WinformControlLibraryExtension
             [Browsable(true)]
             [DefaultValue(0)]
             [Description("弧度要旋转的角度(-180至180)(默认0)")]
-            public int RadianRotateValue
-            {
+            public int RadianRotateValue {
                 get { return this.radianRotateValue; }
-                set
-                {
+                set {
                     if (this.radianRotateValue == value || value < -180 || value > 180)
                         return;
 
@@ -2432,11 +2148,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("圆弧旋转方向")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public RadianRotateOrientations RadianRotateOrientation
-            {
+            public RadianRotateOrientations RadianRotateOrientation {
                 get { return this.radianRotateOrientation; }
-                set
-                {
+                set {
                     if (this.radianRotateOrientation == value)
                         return;
 
@@ -2452,11 +2166,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("圆弧是否处于旋转状态中(用于定时器)")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public bool RadianRotateIng
-            {
+            public bool RadianRotateIng {
                 get { return this.radianRotateIng; }
-                set
-                {
+                set {
                     if (this.radianRotateIng == value)
                         return;
 
@@ -2472,11 +2184,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("圆弧旋转已使用的时间")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public float RadianRotateUsedTime
-            {
+            public float RadianRotateUsedTime {
                 get { return this.radianRotateUsedTime; }
-                set
-                {
+                set {
                     if (this.radianRotateUsedTime == value)
                         return;
 
@@ -2496,11 +2206,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("圆弧默认厚度")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public int RadianNormalThickness
-            {
+            public int RadianNormalThickness {
                 get { return this.radianNormalThickness; }
-                set
-                {
+                set {
                     if (this.radianNormalThickness == value)
                         return;
 
@@ -2516,11 +2224,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("圆弧最大厚度")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public int RadianMaxThickness
-            {
+            public int RadianMaxThickness {
                 get { return this.radianMaxThickness; }
-                set
-                {
+                set {
                     if (this.radianMaxThickness == value)
                         return;
 
@@ -2536,11 +2242,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("当前圆弧厚度")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public int RadianNowThickness
-            {
+            public int RadianNowThickness {
                 get { return this.radianNowThickness; }
-                set
-                {
+                set {
                     if (this.radianNowThickness == value)
                         return;
 
@@ -2555,8 +2259,7 @@ namespace WinformControlLibraryExtension
         /// 圆弧选项单击事件参数
         /// </summary>
         [Description("圆弧选项单击事件参数")]
-        public class ItemClickEventArgs : EventArgs
-        {
+        public class ItemClickEventArgs : EventArgs {
             /// <summary>
             /// 圆弧选项
             /// </summary>
@@ -2572,8 +2275,7 @@ namespace WinformControlLibraryExtension
         /// 圆弧选项鼠标状态
         /// </summary>
         [Description("圆弧选项鼠标状态")]
-        public enum RadianMouseStatuss
-        {
+        public enum RadianMouseStatuss {
             /// <summary>
             /// 鼠标已离圆弧选项开可视区(动画完成)
             /// </summary>
@@ -2596,8 +2298,7 @@ namespace WinformControlLibraryExtension
         /// 圆弧缩放状态
         /// </summary>
         [Description("圆弧缩放状态")]
-        public enum RadianZoonStatuss
-        {
+        public enum RadianZoonStatuss {
             /// <summary>
             /// 已最大化
             /// </summary>
@@ -2620,8 +2321,7 @@ namespace WinformControlLibraryExtension
         /// 圆弧当前旋转方向
         /// </summary>
         [Description("圆弧当前旋转方向")]
-        public enum RadianRotateOrientations
-        {
+        public enum RadianRotateOrientations {
             /// <summary>
             /// 与RadianRotateValue方向相同
             /// </summary>
@@ -2640,8 +2340,7 @@ namespace WinformControlLibraryExtension
         /// 圆弧菜单弹层
         /// </summary>
         [Description("圆弧菜单弹层")]
-        protected class RadianMenuLayer : Form
-        {
+        protected class RadianMenuLayer : Form {
             #region 扩展
 
             /// <summary>
@@ -2660,8 +2359,7 @@ namespace WinformControlLibraryExtension
             /// 该BLENDFUNCTION结构控制通过指定源和目的地的位图的混合函数共混。
             /// </summary>
             [StructLayout(LayoutKind.Sequential, Pack = 1)]
-            public struct BLENDFUNCTION
-            {
+            public struct BLENDFUNCTION {
                 /// <summary>
                 /// 源混合操作。当前，唯一已定义的源和目标混合操作是AC_SRC_OVER。有关详细信息，请参见以下“备注”部分。
                 /// </summary>
@@ -2785,8 +2483,7 @@ namespace WinformControlLibraryExtension
 
             #endregion
 
-            public RadianMenuLayer(RadianMenuComponentExt rmce)
-            {
+            public RadianMenuLayer(RadianMenuComponentExt rmce) {
                 this.rmce = rmce;
                 this.FormBorderStyle = FormBorderStyle.None;
                 this.ShowInTaskbar = false;
@@ -2794,8 +2491,7 @@ namespace WinformControlLibraryExtension
 
             #region 重写
 
-            protected override void OnHandleCreated(EventArgs e)
-            {
+            protected override void OnHandleCreated(EventArgs e) {
                 SetStyle(ControlStyles.UserPaint, true);
                 SetStyle(ControlStyles.AllPaintingInWmPaint, true);
                 SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -2807,65 +2503,53 @@ namespace WinformControlLibraryExtension
                 this.isHandleCreate = true;
             }
 
-            protected override CreateParams CreateParams
-            {
-                get
-                {
+            protected override CreateParams CreateParams {
+                get {
                     CreateParams cParms = base.CreateParams;
                     cParms.ExStyle |= WS_EX_LAYERED;
                     return cParms;
                 }
             }
 
-            protected override void OnActivated(EventArgs e)
-            {
+            protected override void OnActivated(EventArgs e) {
                 base.OnActivated(e);
 
                 this.rmce.activatedStatus = true;
-                if (this.rmce.activatedStatusIndex == -1)
-                {
+                if (this.rmce.activatedStatusIndex == -1) {
                     this.rmce.activatedStatusIndex = 0;
                 }
                 this.InvalidateLayer();
             }
 
-            protected override void OnDeactivate(EventArgs e)
-            {
+            protected override void OnDeactivate(EventArgs e) {
                 base.OnDeactivate(e);
 
                 this.mouseMoveDown = false;
                 this.mouseDownIndex = -1;
                 this.rmce.activatedStatus = false;
-                if (this.rmce.radianZoonStatus == RadianZoonStatuss.Mining || this.rmce.radianZoonStatus == RadianZoonStatuss.Min)
-                {
+                if (this.rmce.radianZoonStatus == RadianZoonStatuss.Mining || this.rmce.radianZoonStatus == RadianZoonStatuss.Min) {
                     this.rmce.activatedStatusIndex = -1;
                 }
                 this.InvalidateLayer();
 
-                if (this.rmce.OwnerControl != null)
-                {
+                if (this.rmce.OwnerControl != null) {
                     this.rmce.HideLayerView();
                 }
             }
 
-            protected override void OnMouseLeave(EventArgs e)
-            {
+            protected override void OnMouseLeave(EventArgs e) {
                 base.OnMouseLeave(e);
 
-                for (int i = 0; i < this.rmce.Items.Count; i++)
-                {
+                for (int i = 0; i < this.rmce.Items.Count; i++) {
                     #region 停止旋转
-                    if (this.rmce.RadianIsRotate)
-                    {
-                        if (this.rmce.Items[i].RadianRotateIng == false)
-                        {
+                    if (this.rmce.RadianIsRotate) {
+                        if (this.rmce.Items[i].RadianRotateIng == false) {
                             this.rmce.Items[i].RadianRotateIng = true;
                         }
                     }
                     #endregion
                     #region 还原震动
-                    if (this.rmce.Items[i].RadianMouseStatus == RadianMouseStatuss.Enter || this.rmce.Items[i].RadianMouseStatus == RadianMouseStatuss.EnterAnimation)
-                    {
+                    if (this.rmce.Items[i].RadianMouseStatus == RadianMouseStatuss.Enter || this.rmce.Items[i].RadianMouseStatus == RadianMouseStatuss.EnterAnimation) {
                         this.rmce.StopShakeTimer(this.rmce.Items[i]);
                         this.rmce.Items[i].RadianMouseStatus = RadianMouseStatuss.LeaveAnimation;
                         this.rmce.Items[i].RadianShakeForward = false;
@@ -2875,68 +2559,55 @@ namespace WinformControlLibraryExtension
                 }
             }
 
-            protected override void OnMouseDown(MouseEventArgs e)
-            {
+            protected override void OnMouseDown(MouseEventArgs e) {
                 base.OnMouseDown(e);
 
                 this.Activate();
 
-                for (int i = 0; i < this.rmce.Items.Count; i++)
-                {
-                    if (this.rmce.Items[i].RadianNowPath.IsVisible(e.Location))
-                    {
+                for (int i = 0; i < this.rmce.Items.Count; i++) {
+                    if (this.rmce.Items[i].RadianNowPath.IsVisible(e.Location)) {
                         this.mouseDownIndex = i;
                         break;
                     }
                 }
-                if (e.Button == MouseButtons.Left)
-                {
-                    if (this.rmce.OwnerControl == null)
-                    {
+                if (e.Button == MouseButtons.Left) {
+                    if (this.rmce.OwnerControl == null) {
                         this.mouseMoveDown = true;
                         this.mouseMoveOffset = Control.MousePosition;
                     }
                 }
             }
 
-            protected override void OnMouseUp(MouseEventArgs e)
-            {
+            protected override void OnMouseUp(MouseEventArgs e) {
                 base.OnMouseUp(e);
 
                 this.mouseDownIndex = -1;
-                if (e.Button == MouseButtons.Left)
-                {
-                    if (this.rmce.OwnerControl == null)
-                    {
+                if (e.Button == MouseButtons.Left) {
+                    if (this.rmce.OwnerControl == null) {
                         this.mouseMoveDown = false;
                         this.mouseMoveOffset = Point.Empty;
                     }
                 }
             }
 
-            protected override void OnMouseMove(MouseEventArgs e)
-            {
+            protected override void OnMouseMove(MouseEventArgs e) {
                 base.OnMouseMove(e);
 
                 #region 取消鼠标按下的圆弧选项索引
-                if (this.rmce.OwnerControl == null && this.mouseDownIndex > -1)
-                {
+                if (this.rmce.OwnerControl == null && this.mouseDownIndex > -1) {
                     this.mouseDownIndex = -1;
                 }
                 #endregion
 
                 #region 全局控件移动
-                if (this.rmce.OwnerControl == null && this.mouseMoveDown)
-                {
+                if (this.rmce.OwnerControl == null && this.mouseMoveDown) {
                     Point point = Control.MousePosition;
                     int rangeX = point.X - mouseMoveOffset.X;
                     int rangeY = point.Y - mouseMoveOffset.Y;
-                    if (rangeX != 0 || rangeY != 0)
-                    {
+                    if (rangeX != 0 || rangeY != 0) {
                         Point p = new Point(this.Location.X + rangeX, this.Location.Y + rangeY);
                         Rectangle screen_rect = System.Windows.Forms.Screen.GetWorkingArea(this);
-                        if (screen_rect.Contains(new Point(p.X + this.Width / 2, p.Y + this.Height / 2)))
-                        {
+                        if (screen_rect.Contains(new Point(p.X + this.Width / 2, p.Y + this.Height / 2))) {
                             this.mouseMoveOffset = Control.MousePosition;
                             this.Location = p;
                         }
@@ -2945,19 +2616,14 @@ namespace WinformControlLibraryExtension
                 #endregion
 
                 #region 圆弧震动
-                if (this.rmce.radianZoonStatus == RadianZoonStatuss.Max)
-                {
-                    for (int i = 0; i < this.rmce.Items.Count; i++)
-                    {
+                if (this.rmce.radianZoonStatus == RadianZoonStatuss.Max) {
+                    for (int i = 0; i < this.rmce.Items.Count; i++) {
                         #region  鼠标进入圆弧
-                        if (this.rmce.Items[i].RadianNowPath.IsVisible(e.Location))
-                        {
-                            if (this.rmce.RadianIsRotate)
-                            {
+                        if (this.rmce.Items[i].RadianNowPath.IsVisible(e.Location)) {
+                            if (this.rmce.RadianIsRotate) {
                                 this.rmce.StopRotateTimer(this.rmce.Items[i]);
                             }
-                            if (this.rmce.Items[i].RadianMouseStatus == RadianMouseStatuss.Leave || this.rmce.Items[i].RadianMouseStatus == RadianMouseStatuss.LeaveAnimation)
-                            {
+                            if (this.rmce.Items[i].RadianMouseStatus == RadianMouseStatuss.Leave || this.rmce.Items[i].RadianMouseStatus == RadianMouseStatuss.LeaveAnimation) {
                                 this.rmce.StopShakeTimer(this.rmce.Items[i]);
                                 this.rmce.Items[i].RadianMouseStatus = RadianMouseStatuss.EnterAnimation;
                                 this.rmce.Items[i].RadianShakeForward = true;
@@ -2966,10 +2632,8 @@ namespace WinformControlLibraryExtension
                         }
                         #endregion
                         #region  鼠标离开圆弧
-                        else
-                        {
-                            if (this.rmce.Items[i].RadianMouseStatus == RadianMouseStatuss.Enter || this.rmce.Items[i].RadianMouseStatus == RadianMouseStatuss.EnterAnimation)
-                            {
+                        else {
+                            if (this.rmce.Items[i].RadianMouseStatus == RadianMouseStatuss.Enter || this.rmce.Items[i].RadianMouseStatus == RadianMouseStatuss.EnterAnimation) {
                                 this.rmce.StopShakeTimer(this.rmce.Items[i]);
                                 this.rmce.Items[i].RadianMouseStatus = RadianMouseStatuss.LeaveAnimation;
                                 this.rmce.Items[i].RadianShakeForward = false;
@@ -2982,16 +2646,13 @@ namespace WinformControlLibraryExtension
                 #endregion
             }
 
-            protected override void OnMouseClick(MouseEventArgs e)
-            {
+            protected override void OnMouseClick(MouseEventArgs e) {
                 base.OnMouseClick(e);
 
                 #region 左键
-                if (e.Button == MouseButtons.Left)
-                {
+                if (e.Button == MouseButtons.Left) {
                     #region 单击事件
-                    if (this.mouseDownIndex > -1 && this.rmce.Items[this.mouseDownIndex].RadianNowPath.IsVisible(e.Location))
-                    {
+                    if (this.mouseDownIndex > -1 && this.rmce.Items[this.mouseDownIndex].RadianNowPath.IsVisible(e.Location)) {
                         this.rmce.activatedStatusIndex = this.mouseDownIndex;
                         this.rmce.OnItemClick(new ItemClickEventArgs() { Item = this.rmce.Items[this.rmce.activatedStatusIndex] });
                     }
@@ -2999,45 +2660,35 @@ namespace WinformControlLibraryExtension
                 }
                 #endregion
                 #region 右键
-                else if (e.Button == MouseButtons.Right)
-                {
+                else if (e.Button == MouseButtons.Right) {
                     #region 缩放
-                    if (this.mouseDownIndex > -1)
-                    {
-                        if (this.rmce.Items.Count > 0 && this.rmce.Items[0].RadianNowPath.IsVisible(e.Location))
-                        {
+                    if (this.mouseDownIndex > -1) {
+                        if (this.rmce.Items.Count > 0 && this.rmce.Items[0].RadianNowPath.IsVisible(e.Location)) {
                             this.rmce.activatedStatusIndex = 0;
 
                             float HideProgress = 0f;
                             #region
-                            if (this.rmce.OwnerControl == null)
-                            {
-                                if (this.rmce.radianZoonStatus == RadianZoonStatuss.Max || this.rmce.radianZoonStatus == RadianZoonStatuss.Maxing)
-                                {
+                            if (this.rmce.OwnerControl == null) {
+                                if (this.rmce.radianZoonStatus == RadianZoonStatuss.Max || this.rmce.radianZoonStatus == RadianZoonStatuss.Maxing) {
                                     this.rmce.radianZoonStatus = RadianZoonStatuss.Mining;
                                     HideProgress = 100f;
                                 }
-                                else if (this.rmce.OwnerControl == null)
-                                {
-                                    if (this.rmce.radianZoonStatus == RadianZoonStatuss.Min || this.rmce.radianZoonStatus == RadianZoonStatuss.Mining)
-                                    {
+                                else if (this.rmce.OwnerControl == null) {
+                                    if (this.rmce.radianZoonStatus == RadianZoonStatuss.Min || this.rmce.radianZoonStatus == RadianZoonStatuss.Mining) {
                                         this.rmce.radianZoonStatus = RadianZoonStatuss.Maxing;
                                         HideProgress = 0f;
                                     }
                                 }
                             }
-                            else
-                            {
-                                if (this.rmce.radianZoonStatus == RadianZoonStatuss.Max || this.rmce.radianZoonStatus == RadianZoonStatuss.Maxing)
-                                {
+                            else {
+                                if (this.rmce.radianZoonStatus == RadianZoonStatuss.Max || this.rmce.radianZoonStatus == RadianZoonStatuss.Maxing) {
                                     this.rmce.radianZoonStatus = RadianZoonStatuss.Mining;
                                     HideProgress = 100f;
                                 }
                                 //局部时展开功能由句柄控件实现
                             }
                             #endregion
-                            for (int i = 0; i < this.rmce.Items.Count; i++)
-                            {
+                            for (int i = 0; i < this.rmce.Items.Count; i++) {
                                 this.rmce.Items[i].RadianZoonBeforeRectF = this.rmce.Items[i].RadianNowRectF;
                                 this.rmce.Items[i].RadianZoonProgress = HideProgress;
 
@@ -3051,18 +2702,13 @@ namespace WinformControlLibraryExtension
                 #endregion
             }
 
-            protected override bool ProcessDialogKey(Keys keyData)
-            {
-                if (this.rmce.activatedStatus)
-                {
+            protected override bool ProcessDialogKey(Keys keyData) {
+                if (this.rmce.activatedStatus) {
                     #region Left
-                    if (keyData == Keys.Left)
-                    {
-                        if (this.rmce.radianZoonStatus == RadianZoonStatuss.Max)
-                        {
+                    if (keyData == Keys.Left) {
+                        if (this.rmce.radianZoonStatus == RadianZoonStatuss.Max) {
                             this.rmce.activatedStatusIndex--;
-                            if (this.rmce.activatedStatusIndex < 0)
-                            {
+                            if (this.rmce.activatedStatusIndex < 0) {
                                 this.rmce.activatedStatusIndex = this.rmce.Items.Count - 1;
                             }
 
@@ -3072,13 +2718,10 @@ namespace WinformControlLibraryExtension
                     }
                     #endregion
                     #region Right
-                    else if (keyData == Keys.Right)
-                    {
-                        if (this.rmce.radianZoonStatus == RadianZoonStatuss.Max)
-                        {
+                    else if (keyData == Keys.Right) {
+                        if (this.rmce.radianZoonStatus == RadianZoonStatuss.Max) {
                             this.rmce.activatedStatusIndex++;
-                            if (this.rmce.activatedStatusIndex > this.rmce.Items.Count - 1)
-                            {
+                            if (this.rmce.activatedStatusIndex > this.rmce.Items.Count - 1) {
                                 this.rmce.activatedStatusIndex = 0;
                             }
                             this.InvalidateLayer();
@@ -3088,25 +2731,21 @@ namespace WinformControlLibraryExtension
                     }
                     #endregion
                     #region Up
-                    else if (keyData == Keys.Up)
-                    {
+                    else if (keyData == Keys.Up) {
                         this.rmce.MaxLayerView();
                         return false;
                     }
                     #endregion
                     #region Down
-                    else if (keyData == Keys.Down)
-                    {
+                    else if (keyData == Keys.Down) {
                         this.rmce.MinLayerView();
                         return false;
                     }
                     #endregion
                     #region Enter
-                    else if (keyData == Keys.Enter)
-                    {
+                    else if (keyData == Keys.Enter) {
                         #region 单击事件
-                        if (this.rmce.activatedStatusIndex > -1)
-                        {
+                        if (this.rmce.activatedStatusIndex > -1) {
                             this.rmce.OnItemClick(new ItemClickEventArgs() { Item = this.rmce.Items[this.rmce.activatedStatusIndex] });
                         }
                         return false;
@@ -3125,10 +2764,8 @@ namespace WinformControlLibraryExtension
             /// <summary>
             /// 使分层控件的整个图面无效并导致重绘控件（Invalidate已失效）。
             /// </summary>
-            public void InvalidateLayer()
-            {
-                if (this.isHandleCreate && this.Visible)
-                {
+            public void InvalidateLayer() {
+                if (this.isHandleCreate && this.Visible) {
                     this.DrawImageToLayer(this.rmce.CreateLayerImage());
                 }
             }
@@ -3141,8 +2778,7 @@ namespace WinformControlLibraryExtension
             /// 绘制图片到分层控件上
             /// </summary>
             /// <param name="bitmap"></param>
-            private void DrawImageToLayer(Bitmap bitmap)
-            {
+            private void DrawImageToLayer(Bitmap bitmap) {
                 IntPtr hdcDst = GetDC(this.Handle);
                 IntPtr hdcSrc = CreateCompatibleDC(hdcDst);
 
@@ -3161,8 +2797,7 @@ namespace WinformControlLibraryExtension
 
                 UpdateLayeredWindow(this.Handle, hdcDst, ref pptDst, ref psize, hdcSrc, ref pptSrc, 0, ref pblend, ULW_ALPHA);
 
-                if (oldBitmap != IntPtr.Zero)
-                {
+                if (oldBitmap != IntPtr.Zero) {
                     if (oldBitmap != IntPtr.Zero)
                         DeleteObject(newBitmap);
                     if (oldBitmap != IntPtr.Zero)
