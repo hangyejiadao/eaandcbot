@@ -10,12 +10,16 @@ using System.Windows.Forms;
 
 using Common.Helper;
 
+using SuperEa.Entities;
+
 namespace SuperEa {
     public partial class AutoDialog : Form {
         public bool IsOpen { get; set; } = false;
-        public AutoDialog() {
+        private Data data { get; set; }
+        public AutoDialog(Data mData) {
             InitializeComponent();
             IsOpen = false;
+            data= mData;
         }
         protected override void OnClosed(EventArgs e) {
             IsOpen = false;

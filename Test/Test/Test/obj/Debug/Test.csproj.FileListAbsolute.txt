@@ -1,8 +1,0 @@
-D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Test\Test\Test\bin\Debug\Test.dll
-D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Test\Test\Test\bin\Debug\Test.pdb
-D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Test\Test\Test\obj\Debug\Test.csproj.AssemblyReference.cache
-D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Test\Test\Test\obj\Debug\Test.csproj.CoreCompileInputs.cache
-D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Test\Test\Test\obj\Debug\Test.dll
-D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Test\Test\Test\obj\Debug\Test.pdb
-D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Demo\Test.dll
-D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Demo\Test.pdb

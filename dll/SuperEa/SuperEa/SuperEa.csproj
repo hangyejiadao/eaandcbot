@@ -69,6 +69,7 @@
     <Compile Include="AutoDialog.Designer.cs">
       <DependentUpon>AutoDialog.cs</DependentUpon>
     </Compile>
+    <Compile Include="Entities\Data.cs" />
     <Compile Include="InteractionHelper.cs" />
     <Compile Include="OpenOrderCondition.cs">
       <SubType>Form</SubType>
