@@ -7,7 +7,7 @@
 //|                                                                  |
 //+------------------------------------------------------------------+
 #import "Common.dll"
-#import "SuperEa.dll"
+#import "SuperEa.exe"
 #include "./Const.mqh"
 #include "../Include/ShuJu.mqh"
 #include "../Include/Hua.mqh"
@@ -49,7 +49,7 @@ void UI::AutoClickEvent(void)
    bool res= mhua.GetButtonState(AutoDialog);
    if(res)
      {
-      string res=  InteractionHelper::TestA(__PATH__); 
+      string pa=__PATH__;
       string error= InteractionHelper::RunAutoDialog(__PATH__);
       mhua.SetObjectState(AutoDialog,false);
       if(error!="")

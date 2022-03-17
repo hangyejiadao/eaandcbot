@@ -15,10 +15,10 @@ using System.Windows.Forms;
 namespace Common {
 
     public partial class GuiController {
-        private static LogHelper logHelper; 
+        private static LogHelper logHelper;
         public static void setLog(LogHelper log) {
-            logHelper= log;
-        } 
+            logHelper = log;
+        }
         /// <summary>
         /// One controller for each windows form
         /// </summary>
@@ -35,13 +35,8 @@ namespace Common {
         /// <param name="assembly_path">Path to assembly</param>
         /// <param name="form_name">Windows Form's name</param>
         /// <returns></returns>
-        private static GuiController GetGuiController(string dir, string assembly_path, string form_name) {
-            DirectoryInfo d = new DirectoryInfo(dir);
-            var files = d.GetFiles();
-            logHelper.Warn(JsonConvert.SerializeObject(files));
-            var data = files.Where(x => x.Name == assembly_path).FirstOrDefault().FullName;
-            var path = assembly_path;
-            Assembly assembly = Assembly.LoadFile(data);
+        private static GuiController GetGuiController(string assembly_path, string form_name) {
+            Assembly assembly = Assembly.LoadFile(assembly_path);
             Form form = FindForm(assembly, form_name);
             GuiController controller = new GuiController(assembly, form, m_global_events);
             return controller;
@@ -80,13 +75,14 @@ namespace Common {
         /// Show Windows form
         /// </summary>
         [STAThread]
-        public static void ShowForm(string Directory, string assembly_path, string form_name) {
-            GuiController controller = GetGuiController(Directory, assembly_path, form_name);
+        public static void ShowForm(string assembly_path, string form_name) {
+            var dir = new FileInfo(assembly_path).Directory.FullName;
+            logHelper = new LogHelper(dir, typeof(GuiController));
+            GuiController controller = GetGuiController(assembly_path, form_name);
             string full_path = assembly_path + "/" + form_name;
             if (m_controllers.ContainsKey(full_path)) {
                 controller.RunForm();
-            }
-            else {
+            } else {
                 m_controllers.Add(full_path, controller);
                 controller.RunForm();
             }

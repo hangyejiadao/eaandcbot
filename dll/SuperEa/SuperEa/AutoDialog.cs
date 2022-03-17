@@ -12,29 +12,29 @@ using Common.Helper;
 
 namespace SuperEa {
     public partial class AutoDialog : Form {
-        private LogHelper logHelper;
-        public AutoDialog(LogHelper mLog) {
-           logHelper = mLog;   
-        }
         public bool IsOpen { get; set; } = false;
-        public AutoDialog() {            
+        public AutoDialog() {
             InitializeComponent();
             IsOpen = false;
         }
         protected override void OnClosed(EventArgs e) {
             IsOpen = false;
             base.OnClosed(e);
-        } 
+        }
         private void uiButton1_Click(object sender, EventArgs e) {
             OpenOrderCondition openOrderCondition = new OpenOrderCondition();
             openOrderCondition.ShowDialog();
         }
 
         private void IsOpenOrder_ValueChanged(object sender, bool value) {
-            
+
         }
 
         private void AutoDialog_Load(object sender, EventArgs e) {
+
+
+            LogHelper log = new LogHelper(@"D:\MetaTrader 5\MQL5\Experts\mql5\SuperEa", typeof(AutoDialog));
+            log.Error("adfadsf");
 
         }
     }

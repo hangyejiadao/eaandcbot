@@ -12,10 +12,10 @@ namespace Common.Helper {
         private readonly ILog log;
 
         public LogHelper(string path, Type type) {
-            var file = new FileInfo(path + "/log4net.xml");
+            var file = new FileInfo(path + "\\log4net.xml");
             if (file.Exists) {
                 log4net.Config.XmlConfigurator.Configure(file);
-            } else throw new Exception("日志配置路径异常");
+            } else throw new Exception(file.FullName + "日志配置路径异常");
             log = LogManager.GetLogger(type);
         }
         public void Warn(string message) {
