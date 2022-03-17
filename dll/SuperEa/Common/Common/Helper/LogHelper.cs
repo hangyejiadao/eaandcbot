@@ -10,15 +10,14 @@ using System.Threading.Tasks;
 namespace Common.Helper {
     public class LogHelper {
         private readonly ILog log;
-        static LogHelper() {
-            var file = new FileInfo(AppDomain.CurrentDomain.BaseDirectory + "/log4net.xml");
+       
+        public LogHelper(string path, Type type) {
+            log = LogManager.GetLogger(type);
+            var file = new FileInfo(path + "/log4net.xml");
             if (file.Exists) {
                 log4net.Config.XmlConfigurator.Configure(file);
             }
-           
-        }
-        public LogHelper(Type type) {
-            log = LogManager.GetLogger(type);
+            else throw new Exception();
         }
         public void Warn(string message) {
             log.Warn(message);

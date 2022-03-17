@@ -11,8 +11,8 @@ namespace Test {
         [TestMethod]
         public void TestMethod1() {
 
-            LogHelper log = new LogHelper(typeof(UnitTest1));
-            log.Warn("adfasdfa");
+            
+          
         }
     }
 }

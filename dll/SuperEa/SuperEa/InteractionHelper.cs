@@ -1,15 +1,10 @@
 ﻿using Common;
+using Common.Helper;
 
 using Newtonsoft.Json;
 
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace SuperEa {
     public static class InteractionHelper {
@@ -17,6 +12,8 @@ namespace SuperEa {
         public static string RunAutoDialog(string path) {
             try {
                 var file = new FileInfo(path);
+                var log = new LogHelper(file.Directory.FullName,typeof(GuiController));
+                GuiController.setLog(log);
                 GuiController.ShowForm(file.Directory.FullName, "SuperEa.dll", nameof(AutoDialog));
                 return String.Empty;
             } catch (Exception ex) {
@@ -25,10 +22,17 @@ namespace SuperEa {
             }
         }
 
-        public static string TestA() {
-            string dr = AppDomain.CurrentDomain.BaseDirectory;
-            string e = Environment.CurrentDirectory;
-            return e;
+        public static string TestA(string path) {
+            try {
+                var file = new FileInfo(path);
+                var log = new LogHelper(file.Directory.FullName, typeof(GuiController));
+                log.Warn("asdfasdf");
+                return "";
+            } catch (Exception ex) {
+
+                return ex.StackTrace;
+            }
+           
         }
 
 
