@@ -14,11 +14,15 @@ namespace SuperEa {
         public static string RunAutoDialog(string path) {
             try {
                 var file = new FileInfo(path);
-                var log = new LogHelper(file.DirectoryName, typeof(GuiController));
-                GuiController.setLog(log);
-                var data = file.DirectoryName + "\\SuperEa.dll";
-                var res = GuiController.ShowForm(data, nameof(AutoDialog));
-                return res;
+                //var log = new LogHelper(file.DirectoryName, typeof(GuiController));
+                //GuiController.setLog(log);
+                //var data = file.DirectoryName + "\\SuperEa.dll";
+                //var res = GuiController.ShowForm(data, nameof(AutoDialog));
+                Thread thread = new Thread(() => {
+                    Application.Run(new AutoDialog());
+                });
+                thread.Start();
+                return String.Empty;
             } catch (Exception ex) {
                 var error = JsonConvert.SerializeObject(ex);
                 return error;

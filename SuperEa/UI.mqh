@@ -49,9 +49,8 @@ void UI::AutoClickEvent(void)
    bool res= mhua.GetButtonState(AutoDialog);
    if(res)
      {
-      string pa=__PATH__;
-      string assembly="D:\MetaTrader 5\MQL5\Experts\mql5\SuperEa\SuperEa.dll";
-      string error=    GuiController::ShowForm(assembly, "AutoDialog");
+      string pa=__PATH__; 
+      string error=InteractionHelper::RunAutoDialog(assembly);
       mhua.SetObjectState(AutoDialog,false);
       if(error!="")
         {
