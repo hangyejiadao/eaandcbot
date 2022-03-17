@@ -2,7 +2,7 @@
 <log4net>
 	<!--存提示消息-->
 	<appender name="RollingFile" type="log4net.Appender.RollingFileAppender">
-		<file value="OpertionLog/Info/" />
+		<file value="Log/Info/" />
 		<appendToFile value="true" />
 		<!-- 每个文件的大小限制  -->
 		<maximumFileSize value="5MB" />

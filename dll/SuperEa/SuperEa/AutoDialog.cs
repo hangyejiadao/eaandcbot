@@ -8,8 +8,14 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
+using Common.Helper;
+
 namespace SuperEa {
     public partial class AutoDialog : Form {
+        private LogHelper logHelper;
+        public AutoDialog(LogHelper mLog) {
+           logHelper = mLog;   
+        }
         public bool IsOpen { get; set; } = false;
         public AutoDialog() {            
             InitializeComponent();
@@ -26,6 +32,10 @@ namespace SuperEa {
 
         private void IsOpenOrder_ValueChanged(object sender, bool value) {
             
+        }
+
+        private void AutoDialog_Load(object sender, EventArgs e) {
+
         }
     }
 }
