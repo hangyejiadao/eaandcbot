@@ -6,10 +6,9 @@
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-#import "Common.dll"
-#import "SuperEa.dll"
-#import "log4net.dll"
- 
+#import "./lib/WinformControlLibraryExtension.dll" 
+#import "./lib/Common.dll" 
+#import "./lib/log4net.dll"
  
 #include "./Const.mqh"
 #include "../Include/ShuJu.mqh"
@@ -52,9 +51,8 @@ void UI::AutoClickEvent(void)
    bool res= mhua.GetButtonState(AutoDialog);
    if(res)
      {
-      string pa=__PATH__; 
-    
-      string path="D:\\Program Files\\MetaTrader 5\\MQL5\\Experts\\mql5\\SuperEa\\SuperEa.dll"; 
+      string pa=__PATH__;  
+      string path="D:\\Program Files\\MetaTrader 5\\MQL5\\Experts\\mql5\\SuperEa\\lib\\SuperEa.exe"; 
       string error=GuiController::ShowForm(path ,"AutoDialog");
       mhua.SetObjectState(AutoDialog,false);
       if(error!="")
