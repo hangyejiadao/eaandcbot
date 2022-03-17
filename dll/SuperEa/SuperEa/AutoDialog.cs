@@ -31,15 +31,23 @@ namespace SuperEa {
         }
 
         private void IsOpenOrder_ValueChanged(object sender, bool value) {
-
+            data.IsOpenBuy= value;
         }
 
         private void AutoDialog_Load(object sender, EventArgs e) {
+             
+        }
 
+        private void uiSwitch2_ValueChanged(object sender, bool value) {
+            data.IsOpenSell = value;
+        }
 
-            LogHelper log = new LogHelper(@"D:\MetaTrader 5\MQL5\Experts\mql5\SuperEa", typeof(AutoDialog));
-            log.Error("adfadsf");
+        private void uiSwitch4_ValueChanged(object sender, bool value) {
+            data.IsCloseBuy = value;
+        }
 
+        private void uiSwitch3_ValueChanged(object sender, bool value) {
+            data.IsCloseSell = value;
         }
     }
 }

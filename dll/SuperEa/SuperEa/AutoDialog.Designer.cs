@@ -76,6 +76,7 @@
             this.uiSwitch2.Size = new System.Drawing.Size(75, 29);
             this.uiSwitch2.TabIndex = 9;
             this.uiSwitch2.Text = "uiSwitch2";
+            this.uiSwitch2.ValueChanged += new Sunny.UI.UISwitch.OnValueChanged(this.uiSwitch2_ValueChanged);
             // 
             // uiLabel3
             // 
@@ -96,6 +97,7 @@
             this.uiSwitch3.Size = new System.Drawing.Size(75, 29);
             this.uiSwitch3.TabIndex = 13;
             this.uiSwitch3.Text = "uiSwitch3";
+            this.uiSwitch3.ValueChanged += new Sunny.UI.UISwitch.OnValueChanged(this.uiSwitch3_ValueChanged);
             // 
             // uiLabel4
             // 
@@ -116,6 +118,7 @@
             this.uiSwitch4.Size = new System.Drawing.Size(75, 29);
             this.uiSwitch4.TabIndex = 11;
             this.uiSwitch4.Text = "uiSwitch4";
+            this.uiSwitch4.ValueChanged += new Sunny.UI.UISwitch.OnValueChanged(this.uiSwitch4_ValueChanged);
             // 
             // uiButton1
             // 
