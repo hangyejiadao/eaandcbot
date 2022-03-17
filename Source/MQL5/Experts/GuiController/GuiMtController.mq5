@@ -6,8 +6,8 @@
 #property copyright "Copyright 2018, MetaQuotes Software Corp."
 #property link      "http://www.mql5.com"
 #property version   "1.00"
-#import  "MtGuiController.dll"
-string assembly = "c:\\Users\\Bazil\\source\\repos\\GuiiMT\\GuiiMT\\bin\\Debug\\GuiiMT.exe";
+#import  "../../Libraries/MtGuiController.dll"
+string assembly = "D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Source\sharp\GuiMT\GuiMT\bin\Debug\GuiiMT.exe";
 //+------------------------------------------------------------------+
 //| Expert initialization function                                   |
 //+------------------------------------------------------------------+
@@ -38,6 +38,16 @@ void OnTick()
 {
 //---
 }
+/// <summary>
+    /// Type of gui event
+    /// </summary>
+     enum GuiEventType
+    {
+        Exception,
+        ClickOnElement,
+        TextChange,
+        ScrollChange
+    };
 //+------------------------------------------------------------------+
 //| Timer function                                                   |
 //+------------------------------------------------------------------+

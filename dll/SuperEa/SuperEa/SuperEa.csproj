@@ -40,13 +40,11 @@
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
-    <Reference Include="SunnyUI">
-      <HintPath>..\..\SunnyUI\Bin\net48\SunnyUI.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Drawing.Design" />
     <Reference Include="System.Web" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml.Linq" />
@@ -55,29 +53,25 @@
     <Reference Include="System.Data" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Xml" />
+    <Reference Include="WinformControlLibraryExtension">
+      <HintPath>..\WinformControlLibraryExtension\obj\Debug\WinformControlLibraryExtension.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="DrawLineDialog.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="DrawLineDialog.Designer.cs">
-      <DependentUpon>DrawLineDialog.cs</DependentUpon>
-    </Compile>
     <Compile Include="AutoDialog.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="AutoDialog.Designer.cs">
       <DependentUpon>AutoDialog.cs</DependentUpon>
     </Compile>
-    <Compile Include="Entities\Data.cs" />
-    <Compile Include="InteractionHelper.cs" />
-    <Compile Include="OpenOrderCondition.cs">
+    <Compile Include="DrawLineDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="OpenOrderCondition.Designer.cs">
-      <DependentUpon>OpenOrderCondition.cs</DependentUpon>
+    <Compile Include="DrawLineDialog.Designer.cs">
+      <DependentUpon>DrawLineDialog.cs</DependentUpon>
     </Compile>
-    <Compile Include="Program.cs" />
+    <Compile Include="Entities\Data.cs" />
+    <Compile Include="InteractionHelper.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Statistic.cs">
       <SubType>Form</SubType>
@@ -93,8 +87,8 @@
     <EmbeddedResource Include="DrawLineDialog.resx">
       <DependentUpon>DrawLineDialog.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="OpenOrderCondition.resx">
-      <DependentUpon>OpenOrderCondition.cs</DependentUpon>
+    <EmbeddedResource Include="Statistic.resx">
+      <DependentUpon>Statistic.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>

@@ -8,6 +8,9 @@
 //+------------------------------------------------------------------+
 #import "Common.dll"
 #import "SuperEa.dll"
+#import "log4net.dll"
+#import "SunnyUI.Common.dll"
+ 
 #include "./Const.mqh"
 #include "../Include/ShuJu.mqh"
 #include "../Include/Hua.mqh"
@@ -50,7 +53,9 @@ void UI::AutoClickEvent(void)
    if(res)
      {
       string pa=__PATH__; 
-      string error=InteractionHelper::RunAutoDialog(assembly);
+      string d="D:\\Program Files\\MetaTrader 5\\MQL5\\Experts\\mql5\\GuiController\\TradePanel.dll";
+      string path="D:\\Program Files\\MetaTrader 5\\MQL5\\Experts\\mql5\\SuperEa\\SuperEa.dll"; 
+      string error=GuiController::ShowForm(path ,"Form1");
       mhua.SetObjectState(AutoDialog,false);
       if(error!="")
         {

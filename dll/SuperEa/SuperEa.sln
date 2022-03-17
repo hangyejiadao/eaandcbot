@@ -17,6 +17,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Test", "test\Test\Test.cspr
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "test", "test", "{4E254CA3-F3F3-45C1-BE21-054D71D25D56}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WcleAnimationLibrary", "WcleAnimationLibrary\WcleAnimationLibrary.csproj", "{BCA4D193-8E66-4335-B553-D8778E950688}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WinformControlLibraryExtension", "WinformControlLibraryExtension\WinformControlLibraryExtension.csproj", "{35145425-D3A3-43E1-BD52-D3446BD37974}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,6 +43,14 @@ Global
 		{C93E0AFA-9BF2-4CA6-A969-647EA3A71CDD}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C93E0AFA-9BF2-4CA6-A969-647EA3A71CDD}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C93E0AFA-9BF2-4CA6-A969-647EA3A71CDD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BCA4D193-8E66-4335-B553-D8778E950688}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BCA4D193-8E66-4335-B553-D8778E950688}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BCA4D193-8E66-4335-B553-D8778E950688}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BCA4D193-8E66-4335-B553-D8778E950688}.Release|Any CPU.Build.0 = Release|Any CPU
+		{35145425-D3A3-43E1-BD52-D3446BD37974}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{35145425-D3A3-43E1-BD52-D3446BD37974}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{35145425-D3A3-43E1-BD52-D3446BD37974}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{35145425-D3A3-43E1-BD52-D3446BD37974}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -48,6 +60,8 @@ Global
 		{A7950837-FA5A-4C62-AC82-64A9F376242F} = {B57E4DE0-9E9A-4380-A7BA-31AE6AE4F81B}
 		{C923F624-1302-4ECD-ACF7-3AB37B4D2AA6} = {1ECE6FB9-288B-485A-A2E6-B9EB4CFB78B8}
 		{C93E0AFA-9BF2-4CA6-A969-647EA3A71CDD} = {4E254CA3-F3F3-45C1-BE21-054D71D25D56}
+		{BCA4D193-8E66-4335-B553-D8778E950688} = {1ECE6FB9-288B-485A-A2E6-B9EB4CFB78B8}
+		{35145425-D3A3-43E1-BD52-D3446BD37974} = {1ECE6FB9-288B-485A-A2E6-B9EB4CFB78B8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {3B0DCDDF-6CAF-40D2-805B-5A0EF51E405E}

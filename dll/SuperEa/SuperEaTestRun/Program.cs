@@ -15,7 +15,8 @@ namespace SuperEaTestRun {
         /// </summary>
         [STAThread]
         static void Main() {
-         Application.Run(new AutoDialog());
+            string path = "D:\\Program Files\\MetaTrader 5\\MQL5\\Experts\\mql5\\SuperEa\\SuperEa.dll";
+            GuiController.ShowForm(path, "AutoDialog");
         }
     }
 }

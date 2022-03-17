@@ -22,7 +22,7 @@ namespace SuperEa {
                 //var data = file.DirectoryName + "\\SuperEa.dll";
                 //var res = GuiController.ShowForm(data, nameof(AutoDialog));
                 Thread thread = new Thread(() => {
-                    Application.Run(new AutoDialog(data));
+                   
                 });
                 thread.Start();
                 return String.Empty;
