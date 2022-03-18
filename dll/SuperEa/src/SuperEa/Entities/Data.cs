@@ -1,4 +1,6 @@
-﻿namespace SuperEa.Entities {
+﻿using Common.Entities;
+
+namespace SuperEa.Entities {
     public class Data {
         /// <summary>
         /// 是否开多单
@@ -26,7 +28,11 @@
         public bool IsCloseSell { get; set; }
 
 
+        public RsiBreakEntity RsiBreakEntity { get; set; }
 
+
+
+        public RsiOverBuyOverSellEntity RsiOverEntity { get; set; }
 
     }
 }

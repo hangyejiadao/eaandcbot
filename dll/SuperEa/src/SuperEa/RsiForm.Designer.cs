@@ -545,12 +545,12 @@
             this.btnSave.IsRadius = true;
             this.btnSave.IsShowRect = true;
             this.btnSave.IsShowTips = false;
-            this.btnSave.Location = new System.Drawing.Point(407, 585);
+            this.btnSave.Location = new System.Drawing.Point(577, 561);
             this.btnSave.Margin = new System.Windows.Forms.Padding(0);
             this.btnSave.Name = "btnSave";
             this.btnSave.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
             this.btnSave.RectWidth = 1;
-            this.btnSave.Size = new System.Drawing.Size(184, 60);
+            this.btnSave.Size = new System.Drawing.Size(105, 42);
             this.btnSave.TabIndex = 2;
             this.btnSave.TabStop = false;
             this.btnSave.TipsColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(30)))), ((int)(((byte)(99)))));
@@ -572,12 +572,12 @@
             this.ucBtnExt2.IsRadius = true;
             this.ucBtnExt2.IsShowRect = true;
             this.ucBtnExt2.IsShowTips = false;
-            this.ucBtnExt2.Location = new System.Drawing.Point(643, 585);
+            this.ucBtnExt2.Location = new System.Drawing.Point(716, 561);
             this.ucBtnExt2.Margin = new System.Windows.Forms.Padding(0);
             this.ucBtnExt2.Name = "ucBtnExt2";
             this.ucBtnExt2.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
             this.ucBtnExt2.RectWidth = 1;
-            this.ucBtnExt2.Size = new System.Drawing.Size(184, 60);
+            this.ucBtnExt2.Size = new System.Drawing.Size(100, 42);
             this.ucBtnExt2.TabIndex = 3;
             this.ucBtnExt2.TabStop = false;
             this.ucBtnExt2.TipsColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(30)))), ((int)(((byte)(99)))));
@@ -588,7 +588,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(859, 671);
+            this.ClientSize = new System.Drawing.Size(848, 671);
             this.Controls.Add(this.ucBtnExt2);
             this.Controls.Add(this.btnSave);
             this.Controls.Add(this.groupPanelExt2);

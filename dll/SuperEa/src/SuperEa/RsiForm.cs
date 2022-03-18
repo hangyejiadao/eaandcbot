@@ -75,7 +75,7 @@ namespace SuperEa {
         }
 
         private void ucSwitch2_CheckedChanged(object sender, EventArgs e) {
-
+            mData 
         }
     }
 }
