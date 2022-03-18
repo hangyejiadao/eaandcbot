@@ -2,11 +2,10 @@
 using System.Linq;
 using System.Windows.Forms;
 
+using Common.Entities;
 using Common.Helper;
 
 using MtApi5;
-
-using SuperEa.Entities;
 
 namespace SuperEa {
     public partial class RsiForm : Form {
@@ -71,11 +70,11 @@ namespace SuperEa {
         }
 
         private void ucSwitch1_CheckedChanged(object sender, EventArgs e) {
-
+            mData.RsiBreakEntity.IsRsiBreak = ucSwitch1.Checked;
         }
 
         private void ucSwitch2_CheckedChanged(object sender, EventArgs e) {
-            mData 
+            mData.RsiOverEntity.IsOverBuyOverSell = ucSwitch2.Checked;
         }
     }
 }

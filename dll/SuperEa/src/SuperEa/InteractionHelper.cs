@@ -4,11 +4,10 @@ using System.Threading;
 using System.Windows.Forms;
 
 using Common;
+using Common.Entities;
 using Common.Helper;
 
 using Newtonsoft.Json;
-
-using SuperEa.Entities;
 
 namespace SuperEa {
     public static class InteractionHelper {

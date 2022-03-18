@@ -1,5 +1,11 @@
 ﻿namespace Common.Entities {
     public class Data {
+
+        public Data() {
+            RsiOverEntity = new RsiOverBuyOverSellEntity();
+            RsiBreakEntity = new RsiBreakEntity();
+        }
+
         /// <summary>
         /// 是否开多单
         /// </summary>
@@ -33,7 +39,7 @@
         /// <summary>
         /// 超买超卖
         /// </summary>
-        public RsiOverBuyOverSellEntity RsiOverBuyOverSellEntity { get; set; }
+        public RsiOverBuyOverSellEntity RsiOverEntity { get; set; }
 
 
 

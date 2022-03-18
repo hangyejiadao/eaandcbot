@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Windows.Forms;
 
-using SuperEa.Entities;
+using Common.Entities;
 
 namespace SuperEa {
     public partial class AutoDialog : Form {

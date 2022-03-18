@@ -81,7 +81,6 @@
     <Compile Include="DrawLineDialog.Designer.cs">
       <DependentUpon>DrawLineDialog.cs</DependentUpon>
     </Compile>
-    <Compile Include="Entities\Data.cs" />
     <Compile Include="InteractionHelper.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RsiForm.cs">
@@ -139,7 +138,7 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Entities\Enums\" />
+    <Folder Include="Entities\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
