@@ -15,7 +15,9 @@ namespace SuperEaTestRun {
         static void Main() {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new RsiForm());
+            //Application.Run(new RsiForm());
+            Application.Run(new DrawLineDialog());
+
         }
     }
 }

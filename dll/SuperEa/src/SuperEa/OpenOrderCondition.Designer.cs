@@ -110,6 +110,7 @@
             this.btnLine.TabIndex = 1;
             this.btnLine.Text = "画线面板";
             this.btnLine.UseVisualStyleBackColor = true;
+            this.btnLine.Click += new System.EventHandler(this.btnLine_Click);
             // 
             // OpenOrderCondition
             // 

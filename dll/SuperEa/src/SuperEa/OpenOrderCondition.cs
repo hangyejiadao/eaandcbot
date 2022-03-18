@@ -25,5 +25,10 @@ namespace SuperEa {
             RsiForm rsiForm = new RsiForm();
             rsiForm.ShowDialog();
         }
+
+        private void btnLine_Click(object sender, EventArgs e) {
+            DrawLineDialog drawLineDialog = new DrawLineDialog();
+            drawLineDialog.Show();
+        }
     }
 }
