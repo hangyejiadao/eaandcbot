@@ -85,7 +85,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(587, 609);
+            this.ClientSize = new System.Drawing.Size(553, 453);
             this.Controls.Add(this.groupPanelExt2);
             this.Controls.Add(this.groupPanelExt1);
             this.Name = "OpenOrderCondition";

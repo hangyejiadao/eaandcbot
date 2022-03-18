@@ -223,12 +223,13 @@
             this.buttonExt1.TabIndex = 33;
             this.buttonExt1.Text = "加载设置";
             this.buttonExt1.UseVisualStyleBackColor = true;
+            this.buttonExt1.Click += new System.EventHandler(this.buttonExt1_Click_1);
             // 
             // AutoDialog
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(567, 368);
+            this.ClientSize = new System.Drawing.Size(502, 325);
             this.Controls.Add(this.buttonExt1);
             this.Controls.Add(this.btnSaveConfig);
             this.Controls.Add(this.btnPositionSet);

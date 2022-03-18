@@ -27,10 +27,26 @@ namespace SuperEa {
         }
 
         private void RsiForm_Load(object sender, EventArgs e) {
+
+            var risPeriod = EnumHelper.ConverEnumToKeyPair(typeof(ENUM_TIMEFRAMES)).ToList();
+
+
+            #region rsi突破进场
             var dicts = EnumHelper.ConverEnumToKeyPair(typeof(ENUM_APPLIED_PRICE)).ToList();
             cbRsiApplyPrice.Source = dicts;
             cbRsiApplyPrice.SelectedIndex = 0;
             cbRsiApplyPrice.BoxStyle = ComboBoxStyle.DropDownList;
+             
+            
+            cbRsiBreakPeriod.Source = risPeriod;
+            cbRsiBreakPeriod.SelectedIndex = 0;
+            cbRsiBreakPeriod.BoxStyle = ComboBoxStyle.DropDownList;
+
+            #endregion
+
+
+
+
         }
 
         private void groupPanelExt2_Click(object sender, EventArgs e) {

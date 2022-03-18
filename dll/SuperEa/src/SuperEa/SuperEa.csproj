@@ -62,6 +62,12 @@
     <Compile Include="AutoDialog.Designer.cs">
       <DependentUpon>AutoDialog.cs</DependentUpon>
     </Compile>
+    <Compile Include="AvergeLine.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AvergeLine.Designer.cs">
+      <DependentUpon>AvergeLine.cs</DependentUpon>
+    </Compile>
     <Compile Include="OpenOrderCondition.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -94,6 +100,9 @@
   <ItemGroup>
     <EmbeddedResource Include="AutoDialog.resx">
       <DependentUpon>AutoDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="AvergeLine.resx">
+      <DependentUpon>AvergeLine.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="DrawLineDialog.resx">
       <DependentUpon>DrawLineDialog.cs</DependentUpon>

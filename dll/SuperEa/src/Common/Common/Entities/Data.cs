@@ -30,7 +30,21 @@
 
 
 
-         
+        /// <summary>
+        /// 超买超卖
+        /// </summary>
+        public RsiOverBuyOverSellEntity RsiOverBuyOverSellEntity { get; set; }
+
+
+
+        /// <summary>
+        /// Rsi突破开仓
+        /// </summary>
+        public RsiBreakEntity RsiBreakEntity { get; set; }
+
+
+
+
 
     }
 }

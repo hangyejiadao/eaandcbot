@@ -65,5 +65,9 @@ namespace SuperEa
         private void btnSaveConfig_Click(object sender, EventArgs e) {
 
         }
+
+        private void buttonExt1_Click_1(object sender, EventArgs e) {
+
+        }
     }
 }

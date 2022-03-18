@@ -39,7 +39,7 @@ namespace Common.Helper {
             var values = Enum.GetValues(type);
             var datas = new List<KeyValuePair<string, string>>();
             foreach (Enum enumValue in values) {
-                var value = Convert.ToInt16(enumValue);
+                var value = Convert.ToUInt64(enumValue);
                 var tmp = new KeyValuePair<string, string>(value.ToString(), enumValue.GetDescription());
                 datas.Add(tmp);
             }
