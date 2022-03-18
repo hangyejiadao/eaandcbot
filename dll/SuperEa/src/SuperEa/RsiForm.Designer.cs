@@ -41,16 +41,18 @@
             this.label4 = new System.Windows.Forms.Label();
             this.ucTextBoxEx5 = new HZH_Controls.Controls.UCTextBoxEx();
             this.label5 = new System.Windows.Forms.Label();
-            this.ucCombox1 = new HZH_Controls.Controls.UCCombox();
-            this.ucCombox2 = new HZH_Controls.Controls.UCCombox();
+            this.risOverPeriod = new HZH_Controls.Controls.UCCombox();
+            this.RsiOverApplyPrice = new HZH_Controls.Controls.UCCombox();
+            this.btnSave = new HZH_Controls.Controls.UCBtnExt();
+            this.ucBtnExt2 = new HZH_Controls.Controls.UCBtnExt();
             this.groupPanelExt1.SuspendLayout();
             this.groupPanelExt2.SuspendLayout();
             this.SuspendLayout();
             // 
             // groupPanelExt1
             // 
-            this.groupPanelExt1.Controls.Add(this.ucCombox1);
-            this.groupPanelExt1.Controls.Add(this.ucCombox2);
+            this.groupPanelExt1.Controls.Add(this.risOverPeriod);
+            this.groupPanelExt1.Controls.Add(this.RsiOverApplyPrice);
             this.groupPanelExt1.Controls.Add(this.ucTextBoxEx5);
             this.groupPanelExt1.Controls.Add(this.label5);
             this.groupPanelExt1.Controls.Add(this.ucTextBoxEx3);
@@ -476,61 +478,117 @@
             this.label5.TabIndex = 15;
             this.label5.Text = "平均周期";
             // 
-            // ucCombox1
+            // risOverPeriod
             // 
-            this.ucCombox1.BackColor = System.Drawing.Color.Transparent;
-            this.ucCombox1.BackColorExt = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
-            this.ucCombox1.BoxStyle = System.Windows.Forms.ComboBoxStyle.DropDown;
-            this.ucCombox1.ConerRadius = 5;
-            this.ucCombox1.DropPanelHeight = -1;
-            this.ucCombox1.FillColor = System.Drawing.Color.White;
-            this.ucCombox1.Font = new System.Drawing.Font("微软雅黑", 12F);
-            this.ucCombox1.IsRadius = true;
-            this.ucCombox1.IsShowRect = true;
-            this.ucCombox1.ItemWidth = 70;
-            this.ucCombox1.Location = new System.Drawing.Point(327, 13);
-            this.ucCombox1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.ucCombox1.Name = "ucCombox1";
-            this.ucCombox1.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
-            this.ucCombox1.RectWidth = 1;
-            this.ucCombox1.SelectedIndex = -1;
-            this.ucCombox1.SelectedValue = "";
-            this.ucCombox1.Size = new System.Drawing.Size(173, 32);
-            this.ucCombox1.Source = null;
-            this.ucCombox1.TabIndex = 18;
-            this.ucCombox1.TextValue = null;
-            this.ucCombox1.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.risOverPeriod.BackColor = System.Drawing.Color.Transparent;
+            this.risOverPeriod.BackColorExt = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
+            this.risOverPeriod.BoxStyle = System.Windows.Forms.ComboBoxStyle.DropDown;
+            this.risOverPeriod.ConerRadius = 5;
+            this.risOverPeriod.DropPanelHeight = -1;
+            this.risOverPeriod.FillColor = System.Drawing.Color.White;
+            this.risOverPeriod.Font = new System.Drawing.Font("微软雅黑", 12F);
+            this.risOverPeriod.IsRadius = true;
+            this.risOverPeriod.IsShowRect = true;
+            this.risOverPeriod.ItemWidth = 70;
+            this.risOverPeriod.Location = new System.Drawing.Point(327, 13);
+            this.risOverPeriod.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.risOverPeriod.Name = "risOverPeriod";
+            this.risOverPeriod.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.risOverPeriod.RectWidth = 1;
+            this.risOverPeriod.SelectedIndex = -1;
+            this.risOverPeriod.SelectedValue = "";
+            this.risOverPeriod.Size = new System.Drawing.Size(173, 32);
+            this.risOverPeriod.Source = null;
+            this.risOverPeriod.TabIndex = 18;
+            this.risOverPeriod.TextValue = null;
+            this.risOverPeriod.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
             // 
-            // ucCombox2
+            // RsiOverApplyPrice
             // 
-            this.ucCombox2.BackColor = System.Drawing.Color.Transparent;
-            this.ucCombox2.BackColorExt = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
-            this.ucCombox2.BoxStyle = System.Windows.Forms.ComboBoxStyle.DropDown;
-            this.ucCombox2.ConerRadius = 5;
-            this.ucCombox2.DropPanelHeight = -1;
-            this.ucCombox2.FillColor = System.Drawing.Color.White;
-            this.ucCombox2.Font = new System.Drawing.Font("微软雅黑", 12F);
-            this.ucCombox2.IsRadius = true;
-            this.ucCombox2.IsShowRect = true;
-            this.ucCombox2.ItemWidth = 70;
-            this.ucCombox2.Location = new System.Drawing.Point(555, 13);
-            this.ucCombox2.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.ucCombox2.Name = "ucCombox2";
-            this.ucCombox2.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
-            this.ucCombox2.RectWidth = 1;
-            this.ucCombox2.SelectedIndex = -1;
-            this.ucCombox2.SelectedValue = "";
-            this.ucCombox2.Size = new System.Drawing.Size(173, 32);
-            this.ucCombox2.Source = null;
-            this.ucCombox2.TabIndex = 17;
-            this.ucCombox2.TextValue = null;
-            this.ucCombox2.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.RsiOverApplyPrice.BackColor = System.Drawing.Color.Transparent;
+            this.RsiOverApplyPrice.BackColorExt = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
+            this.RsiOverApplyPrice.BoxStyle = System.Windows.Forms.ComboBoxStyle.DropDown;
+            this.RsiOverApplyPrice.ConerRadius = 5;
+            this.RsiOverApplyPrice.DropPanelHeight = -1;
+            this.RsiOverApplyPrice.FillColor = System.Drawing.Color.White;
+            this.RsiOverApplyPrice.Font = new System.Drawing.Font("微软雅黑", 12F);
+            this.RsiOverApplyPrice.IsRadius = true;
+            this.RsiOverApplyPrice.IsShowRect = true;
+            this.RsiOverApplyPrice.ItemWidth = 70;
+            this.RsiOverApplyPrice.Location = new System.Drawing.Point(555, 13);
+            this.RsiOverApplyPrice.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.RsiOverApplyPrice.Name = "RsiOverApplyPrice";
+            this.RsiOverApplyPrice.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.RsiOverApplyPrice.RectWidth = 1;
+            this.RsiOverApplyPrice.SelectedIndex = -1;
+            this.RsiOverApplyPrice.SelectedValue = "";
+            this.RsiOverApplyPrice.Size = new System.Drawing.Size(173, 32);
+            this.RsiOverApplyPrice.Source = null;
+            this.RsiOverApplyPrice.TabIndex = 17;
+            this.RsiOverApplyPrice.TextValue = null;
+            this.RsiOverApplyPrice.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            // 
+            // btnSave
+            // 
+            this.btnSave.BackColor = System.Drawing.Color.WhiteSmoke;
+            this.btnSave.BtnBackColor = System.Drawing.Color.WhiteSmoke;
+            this.btnSave.BtnFont = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.btnSave.BtnForeColor = System.Drawing.Color.White;
+            this.btnSave.BtnText = "确定";
+            this.btnSave.ConerRadius = 5;
+            this.btnSave.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnSave.EnabledMouseEffect = false;
+            this.btnSave.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.btnSave.Font = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.btnSave.IsRadius = true;
+            this.btnSave.IsShowRect = true;
+            this.btnSave.IsShowTips = false;
+            this.btnSave.Location = new System.Drawing.Point(407, 585);
+            this.btnSave.Margin = new System.Windows.Forms.Padding(0);
+            this.btnSave.Name = "btnSave";
+            this.btnSave.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
+            this.btnSave.RectWidth = 1;
+            this.btnSave.Size = new System.Drawing.Size(184, 60);
+            this.btnSave.TabIndex = 2;
+            this.btnSave.TabStop = false;
+            this.btnSave.TipsColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(30)))), ((int)(((byte)(99)))));
+            this.btnSave.TipsText = "";
+            this.btnSave.BtnClick += new System.EventHandler(this.btnSave_BtnClick);
+            // 
+            // ucBtnExt2
+            // 
+            this.ucBtnExt2.BackColor = System.Drawing.Color.Transparent;
+            this.ucBtnExt2.BtnBackColor = System.Drawing.Color.White;
+            this.ucBtnExt2.BtnFont = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.ucBtnExt2.BtnForeColor = System.Drawing.Color.White;
+            this.ucBtnExt2.BtnText = "取消";
+            this.ucBtnExt2.ConerRadius = 5;
+            this.ucBtnExt2.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.ucBtnExt2.EnabledMouseEffect = false;
+            this.ucBtnExt2.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.ucBtnExt2.Font = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.ucBtnExt2.IsRadius = true;
+            this.ucBtnExt2.IsShowRect = true;
+            this.ucBtnExt2.IsShowTips = false;
+            this.ucBtnExt2.Location = new System.Drawing.Point(643, 585);
+            this.ucBtnExt2.Margin = new System.Windows.Forms.Padding(0);
+            this.ucBtnExt2.Name = "ucBtnExt2";
+            this.ucBtnExt2.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
+            this.ucBtnExt2.RectWidth = 1;
+            this.ucBtnExt2.Size = new System.Drawing.Size(184, 60);
+            this.ucBtnExt2.TabIndex = 3;
+            this.ucBtnExt2.TabStop = false;
+            this.ucBtnExt2.TipsColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(30)))), ((int)(((byte)(99)))));
+            this.ucBtnExt2.TipsText = "";
+            this.ucBtnExt2.BtnClick += new System.EventHandler(this.ucBtnExt2_BtnClick);
             // 
             // RsiForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(861, 526);
+            this.ClientSize = new System.Drawing.Size(859, 671);
+            this.Controls.Add(this.ucBtnExt2);
+            this.Controls.Add(this.btnSave);
             this.Controls.Add(this.groupPanelExt2);
             this.Controls.Add(this.groupPanelExt1);
             this.Name = "RsiForm";
@@ -554,8 +612,8 @@
         private System.Windows.Forms.Label RsiBreakPeriod;
         private HZH_Controls.Controls.UCCombox cbRsiBreakPeriod;
         private HZH_Controls.Controls.UCTextBoxEx txtRsiBreakPeriod;
-        private HZH_Controls.Controls.UCCombox ucCombox1;
-        private HZH_Controls.Controls.UCCombox ucCombox2;
+        private HZH_Controls.Controls.UCCombox risOverPeriod;
+        private HZH_Controls.Controls.UCCombox RsiOverApplyPrice;
         private HZH_Controls.Controls.UCTextBoxEx ucTextBoxEx5;
         private System.Windows.Forms.Label label5;
         private HZH_Controls.Controls.UCTextBoxEx ucTextBoxEx3;
@@ -566,5 +624,7 @@
         private System.Windows.Forms.Label label2;
         private HZH_Controls.Controls.UCTextBoxEx ucTextBoxEx1;
         private System.Windows.Forms.Label label1;
+        private HZH_Controls.Controls.UCBtnExt btnSave;
+        private HZH_Controls.Controls.UCBtnExt ucBtnExt2;
     }
 }
