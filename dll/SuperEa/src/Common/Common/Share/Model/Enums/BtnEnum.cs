@@ -5,13 +5,51 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Common.Share.Model.Enums {
-    public enum BtnEnum {
+namespace Common.Share.Model.Enums
+{
+    public enum BtnEnum
+    {
         /// <summary>
         /// 上破多单
         /// </summary>
         [Description("上破多单")]
-        UpBreakBuy,
+        UpBreakBuy=1,
+
+
+        [Description("下破空单")]
+        DownBreakSell,
+
+
+
+        [Description("上虚破空单")]
+        UpVirtualBreakSell,
+
+
+
+        [Description("下虚破多单")]
+        DownVirtualBreakBuy,
+
+
+
+        [Description("上实破多单")]
+        UpRealBeakTrendLineBuy,
+
+
+        /// <summary>
+        /// 下实破空单
+        /// </summary>
+        [Description("下实破空单")]
+        DownRealBreakTrendLineBuy,
+
+
+
+        [Description("上虚破空单")]
+        UpVirtualBreakSell,
+
+
+        [Description("下虚破多单")]
+        DownVirtualBreakBuy
+
 
 
 
