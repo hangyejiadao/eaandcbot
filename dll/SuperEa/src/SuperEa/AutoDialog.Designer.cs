@@ -208,6 +208,7 @@
             this.btnSaveConfig.TabIndex = 32;
             this.btnSaveConfig.Text = "保存设置";
             this.btnSaveConfig.UseVisualStyleBackColor = true;
+            this.btnSaveConfig.Click += new System.EventHandler(this.btnSaveConfig_Click);
             // 
             // AutoDialog
             // 

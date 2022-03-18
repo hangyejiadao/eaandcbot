@@ -61,5 +61,9 @@ namespace SuperEa
         private void isCloseSell_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
             mData.IsCloseSell = e.Checked;
         }
+
+        private void btnSaveConfig_Click(object sender, EventArgs e) {
+
+        }
     }
 }
