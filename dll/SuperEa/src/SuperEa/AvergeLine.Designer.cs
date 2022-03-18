@@ -43,8 +43,19 @@
             this.label5 = new System.Windows.Forms.Label();
             this.ucSwitch1 = new HZH_Controls.Controls.UCSwitch();
             this.ucCombox2 = new HZH_Controls.Controls.UCCombox();
+            this.groupPanelExt3 = new WinformControlLibraryExtension.GroupPanelExt();
+            this.ucTextBoxEx4 = new HZH_Controls.Controls.UCTextBoxEx();
+            this.label6 = new System.Windows.Forms.Label();
+            this.ucTextBoxEx5 = new HZH_Controls.Controls.UCTextBoxEx();
+            this.label7 = new System.Windows.Forms.Label();
+            this.ucTextBoxEx6 = new HZH_Controls.Controls.UCTextBoxEx();
+            this.ucCombox3 = new HZH_Controls.Controls.UCCombox();
+            this.label8 = new System.Windows.Forms.Label();
+            this.ucSwitch2 = new HZH_Controls.Controls.UCSwitch();
+            this.ucCombox4 = new HZH_Controls.Controls.UCCombox();
             this.groupPanelExt2.SuspendLayout();
             this.groupPanelExt1.SuspendLayout();
+            this.groupPanelExt3.SuspendLayout();
             this.SuspendLayout();
             // 
             // groupPanelExt2
@@ -60,7 +71,7 @@
             this.groupPanelExt2.Controls.Add(this.cbRsiApplyPrice);
             this.groupPanelExt2.Location = new System.Drawing.Point(51, 9);
             this.groupPanelExt2.Name = "groupPanelExt2";
-            this.groupPanelExt2.Size = new System.Drawing.Size(850, 244);
+            this.groupPanelExt2.Size = new System.Drawing.Size(555, 244);
             this.groupPanelExt2.TabIndex = 0;
             this.groupPanelExt2.TabStop = false;
             this.groupPanelExt2.Title = "双均线金叉死叉";
@@ -273,7 +284,7 @@
             this.cbRsiApplyPrice.IsRadius = true;
             this.cbRsiApplyPrice.IsShowRect = true;
             this.cbRsiApplyPrice.ItemWidth = 70;
-            this.cbRsiApplyPrice.Location = new System.Drawing.Point(555, 25);
+            this.cbRsiApplyPrice.Location = new System.Drawing.Point(327, 86);
             this.cbRsiApplyPrice.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.cbRsiApplyPrice.Name = "cbRsiApplyPrice";
             this.cbRsiApplyPrice.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
@@ -297,9 +308,9 @@
             this.groupPanelExt1.Controls.Add(this.label5);
             this.groupPanelExt1.Controls.Add(this.ucSwitch1);
             this.groupPanelExt1.Controls.Add(this.ucCombox2);
-            this.groupPanelExt1.Location = new System.Drawing.Point(51, 281);
+            this.groupPanelExt1.Location = new System.Drawing.Point(51, 316);
             this.groupPanelExt1.Name = "groupPanelExt1";
-            this.groupPanelExt1.Size = new System.Drawing.Size(850, 244);
+            this.groupPanelExt1.Size = new System.Drawing.Size(555, 268);
             this.groupPanelExt1.TabIndex = 0;
             this.groupPanelExt1.TabStop = false;
             this.groupPanelExt1.Title = "三均线排列";
@@ -323,7 +334,7 @@
             this.ucTextBoxEx1.IsShowRect = true;
             this.ucTextBoxEx1.IsShowSearchBtn = false;
             this.ucTextBoxEx1.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
-            this.ucTextBoxEx1.Location = new System.Drawing.Point(175, 142);
+            this.ucTextBoxEx1.Location = new System.Drawing.Point(175, 139);
             this.ucTextBoxEx1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.ucTextBoxEx1.MaxValue = new decimal(new int[] {
             1000000,
@@ -374,7 +385,7 @@
             this.ucTextBoxEx2.IsShowRect = true;
             this.ucTextBoxEx2.IsShowSearchBtn = false;
             this.ucTextBoxEx2.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
-            this.ucTextBoxEx2.Location = new System.Drawing.Point(175, 86);
+            this.ucTextBoxEx2.Location = new System.Drawing.Point(175, 83);
             this.ucTextBoxEx2.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.ucTextBoxEx2.MaxValue = new decimal(new int[] {
             1000000,
@@ -425,7 +436,7 @@
             this.ucTextBoxEx3.IsShowRect = true;
             this.ucTextBoxEx3.IsShowSearchBtn = false;
             this.ucTextBoxEx3.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
-            this.ucTextBoxEx3.Location = new System.Drawing.Point(175, 25);
+            this.ucTextBoxEx3.Location = new System.Drawing.Point(175, 22);
             this.ucTextBoxEx3.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.ucTextBoxEx3.MaxValue = new decimal(new int[] {
             1000000,
@@ -461,7 +472,7 @@
             this.ucCombox1.IsRadius = true;
             this.ucCombox1.IsShowRect = true;
             this.ucCombox1.ItemWidth = 70;
-            this.ucCombox1.Location = new System.Drawing.Point(327, 25);
+            this.ucCombox1.Location = new System.Drawing.Point(327, 22);
             this.ucCombox1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.ucCombox1.Name = "ucCombox1";
             this.ucCombox1.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
@@ -512,7 +523,7 @@
             this.ucCombox2.IsRadius = true;
             this.ucCombox2.IsShowRect = true;
             this.ucCombox2.ItemWidth = 70;
-            this.ucCombox2.Location = new System.Drawing.Point(555, 25);
+            this.ucCombox2.Location = new System.Drawing.Point(327, 87);
             this.ucCombox2.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.ucCombox2.Name = "ucCombox2";
             this.ucCombox2.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
@@ -525,11 +536,251 @@
             this.ucCombox2.TextValue = null;
             this.ucCombox2.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
             // 
+            // groupPanelExt3
+            // 
+            this.groupPanelExt3.Controls.Add(this.ucTextBoxEx4);
+            this.groupPanelExt3.Controls.Add(this.label6);
+            this.groupPanelExt3.Controls.Add(this.ucTextBoxEx5);
+            this.groupPanelExt3.Controls.Add(this.label7);
+            this.groupPanelExt3.Controls.Add(this.ucTextBoxEx6);
+            this.groupPanelExt3.Controls.Add(this.ucCombox3);
+            this.groupPanelExt3.Controls.Add(this.label8);
+            this.groupPanelExt3.Controls.Add(this.ucSwitch2);
+            this.groupPanelExt3.Controls.Add(this.ucCombox4);
+            this.groupPanelExt3.Location = new System.Drawing.Point(637, 9);
+            this.groupPanelExt3.Name = "groupPanelExt3";
+            this.groupPanelExt3.Size = new System.Drawing.Size(567, 244);
+            this.groupPanelExt3.TabIndex = 0;
+            this.groupPanelExt3.TabStop = false;
+            this.groupPanelExt3.Title = "双均线金叉死叉";
+            this.groupPanelExt3.TitleTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            // 
+            // ucTextBoxEx4
+            // 
+            this.ucTextBoxEx4.BackColor = System.Drawing.Color.Transparent;
+            this.ucTextBoxEx4.ConerRadius = 5;
+            this.ucTextBoxEx4.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.ucTextBoxEx4.DecLength = 2;
+            this.ucTextBoxEx4.FillColor = System.Drawing.Color.Empty;
+            this.ucTextBoxEx4.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.ucTextBoxEx4.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.ucTextBoxEx4.InputText = "";
+            this.ucTextBoxEx4.InputType = HZH_Controls.TextInputType.Integer;
+            this.ucTextBoxEx4.IsFocusColor = true;
+            this.ucTextBoxEx4.IsRadius = true;
+            this.ucTextBoxEx4.IsShowClearBtn = true;
+            this.ucTextBoxEx4.IsShowKeyboard = false;
+            this.ucTextBoxEx4.IsShowRect = true;
+            this.ucTextBoxEx4.IsShowSearchBtn = false;
+            this.ucTextBoxEx4.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
+            this.ucTextBoxEx4.Location = new System.Drawing.Point(175, 142);
+            this.ucTextBoxEx4.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.ucTextBoxEx4.MaxValue = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            0});
+            this.ucTextBoxEx4.MinValue = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            -2147483648});
+            this.ucTextBoxEx4.Name = "ucTextBoxEx4";
+            this.ucTextBoxEx4.Padding = new System.Windows.Forms.Padding(5);
+            this.ucTextBoxEx4.PasswordChar = '\0';
+            this.ucTextBoxEx4.PromptColor = System.Drawing.Color.Gray;
+            this.ucTextBoxEx4.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.ucTextBoxEx4.PromptText = "";
+            this.ucTextBoxEx4.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.ucTextBoxEx4.RectWidth = 1;
+            this.ucTextBoxEx4.RegexPattern = "";
+            this.ucTextBoxEx4.Size = new System.Drawing.Size(126, 36);
+            this.ucTextBoxEx4.TabIndex = 10;
+            // 
+            // label6
+            // 
+            this.label6.AutoSize = true;
+            this.label6.Location = new System.Drawing.Point(103, 142);
+            this.label6.Name = "label6";
+            this.label6.Size = new System.Drawing.Size(65, 12);
+            this.label6.TabIndex = 9;
+            this.label6.Text = "突破空单值";
+            // 
+            // ucTextBoxEx5
+            // 
+            this.ucTextBoxEx5.BackColor = System.Drawing.Color.Transparent;
+            this.ucTextBoxEx5.ConerRadius = 5;
+            this.ucTextBoxEx5.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.ucTextBoxEx5.DecLength = 2;
+            this.ucTextBoxEx5.FillColor = System.Drawing.Color.Empty;
+            this.ucTextBoxEx5.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.ucTextBoxEx5.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.ucTextBoxEx5.InputText = "";
+            this.ucTextBoxEx5.InputType = HZH_Controls.TextInputType.Integer;
+            this.ucTextBoxEx5.IsFocusColor = true;
+            this.ucTextBoxEx5.IsRadius = true;
+            this.ucTextBoxEx5.IsShowClearBtn = true;
+            this.ucTextBoxEx5.IsShowKeyboard = false;
+            this.ucTextBoxEx5.IsShowRect = true;
+            this.ucTextBoxEx5.IsShowSearchBtn = false;
+            this.ucTextBoxEx5.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
+            this.ucTextBoxEx5.Location = new System.Drawing.Point(175, 86);
+            this.ucTextBoxEx5.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.ucTextBoxEx5.MaxValue = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            0});
+            this.ucTextBoxEx5.MinValue = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            -2147483648});
+            this.ucTextBoxEx5.Name = "ucTextBoxEx5";
+            this.ucTextBoxEx5.Padding = new System.Windows.Forms.Padding(5);
+            this.ucTextBoxEx5.PasswordChar = '\0';
+            this.ucTextBoxEx5.PromptColor = System.Drawing.Color.Gray;
+            this.ucTextBoxEx5.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.ucTextBoxEx5.PromptText = "";
+            this.ucTextBoxEx5.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.ucTextBoxEx5.RectWidth = 1;
+            this.ucTextBoxEx5.RegexPattern = "";
+            this.ucTextBoxEx5.Size = new System.Drawing.Size(126, 36);
+            this.ucTextBoxEx5.TabIndex = 10;
+            // 
+            // label7
+            // 
+            this.label7.AutoSize = true;
+            this.label7.Location = new System.Drawing.Point(103, 86);
+            this.label7.Name = "label7";
+            this.label7.Size = new System.Drawing.Size(65, 12);
+            this.label7.TabIndex = 9;
+            this.label7.Text = "突破多单值";
+            // 
+            // ucTextBoxEx6
+            // 
+            this.ucTextBoxEx6.BackColor = System.Drawing.Color.Transparent;
+            this.ucTextBoxEx6.ConerRadius = 5;
+            this.ucTextBoxEx6.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.ucTextBoxEx6.DecLength = 2;
+            this.ucTextBoxEx6.FillColor = System.Drawing.Color.Empty;
+            this.ucTextBoxEx6.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.ucTextBoxEx6.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.ucTextBoxEx6.InputText = "";
+            this.ucTextBoxEx6.InputType = HZH_Controls.TextInputType.Integer;
+            this.ucTextBoxEx6.IsFocusColor = true;
+            this.ucTextBoxEx6.IsRadius = true;
+            this.ucTextBoxEx6.IsShowClearBtn = true;
+            this.ucTextBoxEx6.IsShowKeyboard = false;
+            this.ucTextBoxEx6.IsShowRect = true;
+            this.ucTextBoxEx6.IsShowSearchBtn = false;
+            this.ucTextBoxEx6.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
+            this.ucTextBoxEx6.Location = new System.Drawing.Point(175, 25);
+            this.ucTextBoxEx6.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.ucTextBoxEx6.MaxValue = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            0});
+            this.ucTextBoxEx6.MinValue = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            -2147483648});
+            this.ucTextBoxEx6.Name = "ucTextBoxEx6";
+            this.ucTextBoxEx6.Padding = new System.Windows.Forms.Padding(5);
+            this.ucTextBoxEx6.PasswordChar = '\0';
+            this.ucTextBoxEx6.PromptColor = System.Drawing.Color.Gray;
+            this.ucTextBoxEx6.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.ucTextBoxEx6.PromptText = "";
+            this.ucTextBoxEx6.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.ucTextBoxEx6.RectWidth = 1;
+            this.ucTextBoxEx6.RegexPattern = "";
+            this.ucTextBoxEx6.Size = new System.Drawing.Size(126, 36);
+            this.ucTextBoxEx6.TabIndex = 8;
+            // 
+            // ucCombox3
+            // 
+            this.ucCombox3.BackColor = System.Drawing.Color.Transparent;
+            this.ucCombox3.BackColorExt = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
+            this.ucCombox3.BoxStyle = System.Windows.Forms.ComboBoxStyle.DropDown;
+            this.ucCombox3.ConerRadius = 5;
+            this.ucCombox3.DropPanelHeight = -1;
+            this.ucCombox3.FillColor = System.Drawing.Color.White;
+            this.ucCombox3.Font = new System.Drawing.Font("微软雅黑", 12F);
+            this.ucCombox3.IsRadius = true;
+            this.ucCombox3.IsShowRect = true;
+            this.ucCombox3.ItemWidth = 70;
+            this.ucCombox3.Location = new System.Drawing.Point(327, 25);
+            this.ucCombox3.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.ucCombox3.Name = "ucCombox3";
+            this.ucCombox3.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.ucCombox3.RectWidth = 1;
+            this.ucCombox3.SelectedIndex = -1;
+            this.ucCombox3.SelectedValue = "";
+            this.ucCombox3.Size = new System.Drawing.Size(173, 32);
+            this.ucCombox3.Source = null;
+            this.ucCombox3.TabIndex = 4;
+            this.ucCombox3.TextValue = null;
+            this.ucCombox3.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            // 
+            // label8
+            // 
+            this.label8.AutoSize = true;
+            this.label8.Location = new System.Drawing.Point(115, 28);
+            this.label8.Name = "label8";
+            this.label8.Size = new System.Drawing.Size(53, 12);
+            this.label8.TabIndex = 7;
+            this.label8.Text = "平均周期";
+            // 
+            // ucSwitch2
+            // 
+            this.ucSwitch2.BackColor = System.Drawing.Color.Transparent;
+            this.ucSwitch2.Checked = false;
+            this.ucSwitch2.FalseColor = System.Drawing.Color.FromArgb(((int)(((byte)(189)))), ((int)(((byte)(189)))), ((int)(((byte)(189)))));
+            this.ucSwitch2.FalseTextColr = System.Drawing.Color.White;
+            this.ucSwitch2.Location = new System.Drawing.Point(26, 25);
+            this.ucSwitch2.Name = "ucSwitch2";
+            this.ucSwitch2.Size = new System.Drawing.Size(83, 31);
+            this.ucSwitch2.SwitchType = HZH_Controls.Controls.SwitchType.Ellipse;
+            this.ucSwitch2.TabIndex = 4;
+            this.ucSwitch2.Texts = new string[] {
+        "关闭",
+        "启用"};
+            this.ucSwitch2.TrueColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.ucSwitch2.TrueTextColr = System.Drawing.Color.White;
+            // 
+            // ucCombox4
+            // 
+            this.ucCombox4.BackColor = System.Drawing.Color.Transparent;
+            this.ucCombox4.BackColorExt = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
+            this.ucCombox4.BoxStyle = System.Windows.Forms.ComboBoxStyle.DropDown;
+            this.ucCombox4.ConerRadius = 5;
+            this.ucCombox4.DropPanelHeight = -1;
+            this.ucCombox4.FillColor = System.Drawing.Color.White;
+            this.ucCombox4.Font = new System.Drawing.Font("微软雅黑", 12F);
+            this.ucCombox4.IsRadius = true;
+            this.ucCombox4.IsShowRect = true;
+            this.ucCombox4.ItemWidth = 70;
+            this.ucCombox4.Location = new System.Drawing.Point(327, 86);
+            this.ucCombox4.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.ucCombox4.Name = "ucCombox4";
+            this.ucCombox4.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.ucCombox4.RectWidth = 1;
+            this.ucCombox4.SelectedIndex = -1;
+            this.ucCombox4.SelectedValue = "";
+            this.ucCombox4.Size = new System.Drawing.Size(173, 32);
+            this.ucCombox4.Source = null;
+            this.ucCombox4.TabIndex = 3;
+            this.ucCombox4.TextValue = null;
+            this.ucCombox4.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            // 
             // AvergeLine
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(959, 576);
+            this.ClientSize = new System.Drawing.Size(1733, 621);
+            this.Controls.Add(this.groupPanelExt3);
             this.Controls.Add(this.groupPanelExt1);
             this.Controls.Add(this.groupPanelExt2);
             this.Name = "AvergeLine";
@@ -538,6 +789,8 @@
             this.groupPanelExt2.PerformLayout();
             this.groupPanelExt1.ResumeLayout(false);
             this.groupPanelExt1.PerformLayout();
+            this.groupPanelExt3.ResumeLayout(false);
+            this.groupPanelExt3.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -564,5 +817,15 @@
         private System.Windows.Forms.Label label5;
         private HZH_Controls.Controls.UCSwitch ucSwitch1;
         private HZH_Controls.Controls.UCCombox ucCombox2;
+        private WinformControlLibraryExtension.GroupPanelExt groupPanelExt3;
+        private HZH_Controls.Controls.UCTextBoxEx ucTextBoxEx4;
+        private System.Windows.Forms.Label label6;
+        private HZH_Controls.Controls.UCTextBoxEx ucTextBoxEx5;
+        private System.Windows.Forms.Label label7;
+        private HZH_Controls.Controls.UCTextBoxEx ucTextBoxEx6;
+        private HZH_Controls.Controls.UCCombox ucCombox3;
+        private System.Windows.Forms.Label label8;
+        private HZH_Controls.Controls.UCSwitch ucSwitch2;
+        private HZH_Controls.Controls.UCCombox ucCombox4;
     }
 }
