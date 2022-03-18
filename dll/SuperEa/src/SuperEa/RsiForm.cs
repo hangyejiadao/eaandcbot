@@ -63,7 +63,20 @@ namespace SuperEa {
 
         private void btnSave_BtnClick(object sender, EventArgs e) {
             if (rsiOverSwitch.Checked) {
-                    
+                var overPeriod = txtRsiOverPeriod.InputText;
+                if (string.IsNullOrEmpty(overPeriod)) {
+                    MessageBox.Show("请填写平均周期");
+                } else {
+                    mData.RsiOverEntity.Period = int.Parse(overPeriod); 
+                }
+                var rsiOverBuyValue = txtRsiOverBuy.InputText;
+                if (!string.IsNullOrEmpty(rsiOverBuyValue)) {
+                    MessageBox.Show("请填写超买值");
+                } else mData.RsiOverEntity.OverBuyValue = int.Parse(rsiOverBuyValue);
+                var rsiOverSellValue = txtRsiOverSell.InputText;
+                if (!string.IsNullOrEmpty(rsiOverSellValue)) {
+                    MessageBox.Show("请填写超卖值");
+                } else mData.RsiOverEntity.OverSellValue = int.Parse(rsiOverSellValue);
             }
         }
 

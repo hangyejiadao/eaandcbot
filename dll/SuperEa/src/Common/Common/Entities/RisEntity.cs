@@ -32,8 +32,16 @@ namespace Common.Entities {
         /// </summary>
         public bool IsOverBuyOverSell { get; set; }
 
+        /// <summary>
+        /// 超卖值
+        /// </summary>
+        public int OverSellValue { get; set; }
 
 
+        /// <summary>
+        /// 超买值
+        /// </summary>
+        public int OverBuyValue { get; set; }
     }
 
 
