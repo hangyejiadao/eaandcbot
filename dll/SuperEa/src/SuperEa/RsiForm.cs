@@ -62,7 +62,9 @@ namespace SuperEa {
         }
 
         private void btnSave_BtnClick(object sender, EventArgs e) {
-
+            if (rsiOverSwitch.Checked) {
+                    
+            }
         }
 
         private void ucBtnExt2_BtnClick(object sender, EventArgs e) {
@@ -74,7 +76,7 @@ namespace SuperEa {
         }
 
         private void ucSwitch2_CheckedChanged(object sender, EventArgs e) {
-            mData.RsiOverEntity.IsOverBuyOverSell = ucSwitch2.Checked;
+            mData.RsiOverEntity.IsOverBuyOverSell = rsiOverSwitch.Checked;
         }
     }
 }

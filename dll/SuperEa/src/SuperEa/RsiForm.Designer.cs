@@ -32,7 +32,7 @@
             this.label3 = new System.Windows.Forms.Label();
             this.ucTextBoxEx4 = new HZH_Controls.Controls.UCTextBoxEx();
             this.label4 = new System.Windows.Forms.Label();
-            this.ucSwitch2 = new HZH_Controls.Controls.UCSwitch();
+            this.rsiOverSwitch = new HZH_Controls.Controls.UCSwitch();
             this.groupPanelExt2 = new WinformControlLibraryExtension.GroupPanelExt();
             this.ucTextBoxEx2 = new HZH_Controls.Controls.UCTextBoxEx();
             this.label2 = new System.Windows.Forms.Label();
@@ -59,7 +59,7 @@
             this.groupPanelExt1.Controls.Add(this.label3);
             this.groupPanelExt1.Controls.Add(this.ucTextBoxEx4);
             this.groupPanelExt1.Controls.Add(this.label4);
-            this.groupPanelExt1.Controls.Add(this.ucSwitch2);
+            this.groupPanelExt1.Controls.Add(this.rsiOverSwitch);
             this.groupPanelExt1.Location = new System.Drawing.Point(66, 9);
             this.groupPanelExt1.Name = "groupPanelExt1";
             this.groupPanelExt1.Size = new System.Drawing.Size(746, 244);
@@ -271,23 +271,23 @@
             this.label4.TabIndex = 12;
             this.label4.Text = "超买值";
             // 
-            // ucSwitch2
+            // rsiOverSwitch
             // 
-            this.ucSwitch2.BackColor = System.Drawing.Color.Transparent;
-            this.ucSwitch2.Checked = false;
-            this.ucSwitch2.FalseColor = System.Drawing.Color.FromArgb(((int)(((byte)(189)))), ((int)(((byte)(189)))), ((int)(((byte)(189)))));
-            this.ucSwitch2.FalseTextColr = System.Drawing.Color.White;
-            this.ucSwitch2.Location = new System.Drawing.Point(26, 3);
-            this.ucSwitch2.Name = "ucSwitch2";
-            this.ucSwitch2.Size = new System.Drawing.Size(83, 31);
-            this.ucSwitch2.SwitchType = HZH_Controls.Controls.SwitchType.Ellipse;
-            this.ucSwitch2.TabIndex = 8;
-            this.ucSwitch2.Texts = new string[] {
+            this.rsiOverSwitch.BackColor = System.Drawing.Color.Transparent;
+            this.rsiOverSwitch.Checked = false;
+            this.rsiOverSwitch.FalseColor = System.Drawing.Color.FromArgb(((int)(((byte)(189)))), ((int)(((byte)(189)))), ((int)(((byte)(189)))));
+            this.rsiOverSwitch.FalseTextColr = System.Drawing.Color.White;
+            this.rsiOverSwitch.Location = new System.Drawing.Point(26, 3);
+            this.rsiOverSwitch.Name = "rsiOverSwitch";
+            this.rsiOverSwitch.Size = new System.Drawing.Size(83, 31);
+            this.rsiOverSwitch.SwitchType = HZH_Controls.Controls.SwitchType.Ellipse;
+            this.rsiOverSwitch.TabIndex = 8;
+            this.rsiOverSwitch.Texts = new string[] {
         "关闭",
         "启用"};
-            this.ucSwitch2.TrueColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.ucSwitch2.TrueTextColr = System.Drawing.Color.White;
-            this.ucSwitch2.CheckedChanged += new System.EventHandler(this.ucSwitch2_CheckedChanged);
+            this.rsiOverSwitch.TrueColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.rsiOverSwitch.TrueTextColr = System.Drawing.Color.White;
+            this.rsiOverSwitch.CheckedChanged += new System.EventHandler(this.ucSwitch2_CheckedChanged);
             // 
             // groupPanelExt2
             // 
@@ -610,7 +610,7 @@
         private WinformControlLibraryExtension.GroupPanelExt groupPanelExt2;
         private HZH_Controls.Controls.UCSwitch ucSwitch1;
         private HZH_Controls.Controls.UCCombox cbRsiApplyPrice;
-        private HZH_Controls.Controls.UCSwitch ucSwitch2;
+        private HZH_Controls.Controls.UCSwitch rsiOverSwitch;
         private System.Windows.Forms.Label RsiBreakPeriod;
         private HZH_Controls.Controls.UCCombox cbRsiBreakPeriod;
         private HZH_Controls.Controls.UCTextBoxEx txtRsiBreakPeriod;
