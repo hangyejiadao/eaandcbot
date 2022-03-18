@@ -44,11 +44,11 @@ namespace Common.Share.Model.Enums
 
 
         [Description("上虚破空单")]
-        UpVirtualBreakSell,
+        UpVirtualBreakTrendLineSell,
 
 
         [Description("下虚破多单")]
-        DownVirtualBreakBuy
+        DownVirtualBreakTrendLineBuy
 
 
 

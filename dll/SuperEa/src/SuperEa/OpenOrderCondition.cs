@@ -30,5 +30,10 @@ namespace SuperEa {
             DrawLineDialog drawLineDialog = new DrawLineDialog();
             drawLineDialog.Show();
         }
+
+        private void buttonExt1_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }
