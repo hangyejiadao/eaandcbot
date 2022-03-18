@@ -12,12 +12,19 @@ using Common.Helper;
 
 using MtApi5;
 
+using SuperEa.Entities;
+
 namespace SuperEa {
     public partial class RsiForm : Form {
+        private Data mData;
+        public RsiForm(Data data) {
+            InitializeComponent();
+            mData = data;
+        }
         public RsiForm() {
             InitializeComponent();
+            mData = new Data();
         }
-
 
         private void RsiForm_Load(object sender, EventArgs e) {
             var dicts = EnumHelper.ConverEnumToKeyPair(typeof(ENUM_APPLIED_PRICE)).ToList();

@@ -33,6 +33,7 @@
             this.ucSwitch2 = new HZH_Controls.Controls.UCSwitch();
             this.ucCombox1 = new HZH_Controls.Controls.UCCombox();
             this.textBoxEx4 = new HZH_Controls.Controls.TextBoxEx();
+            this.周期 = new System.Windows.Forms.Label();
             this.groupPanelExt1.SuspendLayout();
             this.groupPanelExt2.SuspendLayout();
             this.SuspendLayout();
@@ -53,13 +54,14 @@
             // 
             // groupPanelExt2
             // 
+            this.groupPanelExt2.Controls.Add(this.周期);
             this.groupPanelExt2.Controls.Add(this.textBoxEx1);
             this.groupPanelExt2.Controls.Add(this.ucSwitch1);
             this.groupPanelExt2.Controls.Add(this.cbRsiApplyPrice);
             this.groupPanelExt2.Controls.Add(this.textBoxEx2);
             this.groupPanelExt2.Location = new System.Drawing.Point(66, 183);
             this.groupPanelExt2.Name = "groupPanelExt2";
-            this.groupPanelExt2.Size = new System.Drawing.Size(697, 229);
+            this.groupPanelExt2.Size = new System.Drawing.Size(746, 236);
             this.groupPanelExt2.TabIndex = 0;
             this.groupPanelExt2.TabStop = false;
             this.groupPanelExt2.Title = "突破进场";
@@ -70,7 +72,7 @@
             // 
             this.textBoxEx1.DecLength = 2;
             this.textBoxEx1.InputType = HZH_Controls.TextInputType.NotControl;
-            this.textBoxEx1.Location = new System.Drawing.Point(327, 16);
+            this.textBoxEx1.Location = new System.Drawing.Point(407, 20);
             this.textBoxEx1.MaxValue = new decimal(new int[] {
             1000000,
             0,
@@ -120,7 +122,7 @@
             this.cbRsiApplyPrice.IsRadius = true;
             this.cbRsiApplyPrice.IsShowRect = true;
             this.cbRsiApplyPrice.ItemWidth = 70;
-            this.cbRsiApplyPrice.Location = new System.Drawing.Point(489, 16);
+            this.cbRsiApplyPrice.Location = new System.Drawing.Point(555, 10);
             this.cbRsiApplyPrice.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.cbRsiApplyPrice.Name = "cbRsiApplyPrice";
             this.cbRsiApplyPrice.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
@@ -137,7 +139,7 @@
             // 
             this.textBoxEx2.DecLength = 2;
             this.textBoxEx2.InputType = HZH_Controls.TextInputType.NotControl;
-            this.textBoxEx2.Location = new System.Drawing.Point(172, 16);
+            this.textBoxEx2.Location = new System.Drawing.Point(219, 16);
             this.textBoxEx2.MaxValue = new decimal(new int[] {
             1000000,
             0,
@@ -250,6 +252,15 @@
             this.textBoxEx4.Size = new System.Drawing.Size(100, 21);
             this.textBoxEx4.TabIndex = 6;
             // 
+            // 周期
+            // 
+            this.周期.AutoSize = true;
+            this.周期.Location = new System.Drawing.Point(137, 25);
+            this.周期.Name = "周期";
+            this.周期.Size = new System.Drawing.Size(41, 12);
+            this.周期.TabIndex = 7;
+            this.周期.Text = "label1";
+            // 
             // RsiForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
@@ -280,5 +291,6 @@
         private HZH_Controls.Controls.UCSwitch ucSwitch2;
         private HZH_Controls.Controls.TextBoxEx textBoxEx4;
         private HZH_Controls.Controls.UCCombox ucCombox1;
+        private System.Windows.Forms.Label 周期;
     }
 }

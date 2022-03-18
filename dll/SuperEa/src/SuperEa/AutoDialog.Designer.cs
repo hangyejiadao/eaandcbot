@@ -228,7 +228,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(468, 404);
+            this.ClientSize = new System.Drawing.Size(567, 368);
             this.Controls.Add(this.buttonExt1);
             this.Controls.Add(this.btnSaveConfig);
             this.Controls.Add(this.btnPositionSet);
@@ -242,7 +242,7 @@
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
             this.Name = "AutoDialog";
-            this.Text = "AutoDialog";
+            this.Text = "自动面板";
             this.ResumeLayout(false);
             this.PerformLayout();
 
