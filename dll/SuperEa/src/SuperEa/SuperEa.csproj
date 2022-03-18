@@ -58,6 +58,12 @@
     <Compile Include="AutoDialog.Designer.cs">
       <DependentUpon>AutoDialog.cs</DependentUpon>
     </Compile>
+    <Compile Include="OpenOrderCondition.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="OpenOrderCondition.Designer.cs">
+      <DependentUpon>OpenOrderCondition.cs</DependentUpon>
+    </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="DrawLineDialog.cs">
       <SubType>Form</SubType>
@@ -81,6 +87,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="DrawLineDialog.resx">
       <DependentUpon>DrawLineDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="OpenOrderCondition.resx">
+      <DependentUpon>OpenOrderCondition.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Statistic.resx">
       <DependentUpon>Statistic.cs</DependentUpon>

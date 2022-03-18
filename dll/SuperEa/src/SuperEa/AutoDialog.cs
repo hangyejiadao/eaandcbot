@@ -46,7 +46,8 @@ namespace SuperEa
         private void buttonExt8_Click(object sender, EventArgs e)
         {
            //条件开仓
-
+           OpenOrderCondition openOrderCondition = new OpenOrderCondition();
+            openOrderCondition.ShowDialog();
         }
 
         private void isOpenSell_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {

@@ -19,6 +19,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WcleAnimationLibrary", "src
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WinformControlLibraryExtension", "src\WinformControlLibraryExtension\WinformControlLibraryExtension.csproj", "{35145425-D3A3-43E1-BD52-D3446BD37974}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SuperEaTestRun", "src\SuperEaTestRun\SuperEaTestRun.csproj", "{51FE66E7-888D-42F2-AF2E-3365C817EAFA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +47,10 @@ Global
 		{35145425-D3A3-43E1-BD52-D3446BD37974}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{35145425-D3A3-43E1-BD52-D3446BD37974}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{35145425-D3A3-43E1-BD52-D3446BD37974}.Release|Any CPU.Build.0 = Release|Any CPU
+		{51FE66E7-888D-42F2-AF2E-3365C817EAFA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{51FE66E7-888D-42F2-AF2E-3365C817EAFA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{51FE66E7-888D-42F2-AF2E-3365C817EAFA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{51FE66E7-888D-42F2-AF2E-3365C817EAFA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -55,6 +61,7 @@ Global
 		{C2C18C19-D0F3-4BCC-B996-341BCC5EE153} = {B57E4DE0-9E9A-4380-A7BA-31AE6AE4F81B}
 		{BCA4D193-8E66-4335-B553-D8778E950688} = {1ECE6FB9-288B-485A-A2E6-B9EB4CFB78B8}
 		{35145425-D3A3-43E1-BD52-D3446BD37974} = {1ECE6FB9-288B-485A-A2E6-B9EB4CFB78B8}
+		{51FE66E7-888D-42F2-AF2E-3365C817EAFA} = {B57E4DE0-9E9A-4380-A7BA-31AE6AE4F81B}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {3B0DCDDF-6CAF-40D2-805B-5A0EF51E405E}
