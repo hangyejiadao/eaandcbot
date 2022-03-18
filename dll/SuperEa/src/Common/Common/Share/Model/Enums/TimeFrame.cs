@@ -19,53 +19,53 @@ namespace Common.Share.Model.Enums {
     }
 
 
-    public enum ENUM_APPLIED_PRICE {
-        /*
+//    public enum ENUM_APPLIED_PRICE {
+//        /*
          
-PRICE_CLOSE
+//PRICE_CLOSE
  
-收盘价格 
+//收盘价格 
 
-PRICE_OPEN
+//PRICE_OPEN
  
-开盘价格
- 
-
-PRICE_HIGH
- 
-一个时期的最高价格
+//开盘价格
  
 
-PRICE_LOW
+//PRICE_HIGH
  
-一个时期的最低价格
- 
-
-PRICE_MEDIAN
- 
-中间值（高+低）/2
+//一个时期的最高价格
  
 
-PRICE_TYPICAL
+//PRICE_LOW
  
-典型价格（高+低+收盘价）/3
- 
-
-PRICE_WEIGHTED
- 
-平均价格（高+低+收盘价格+开盘价格）/4
+//一个时期的最低价格
  
 
-         */
+//PRICE_MEDIAN
+ 
+//中间值（高+低）/2
+ 
 
-        [Description("收盘价")]
-        PRICE_CLOSE,
+//PRICE_TYPICAL
+ 
+//典型价格（高+低+收盘价）/3
+ 
+
+//PRICE_WEIGHTED
+ 
+//平均价格（高+低+收盘价格+开盘价格）/4
+ 
+
+//         */
+
+//        [Description("收盘价")]
+//        PRICE_CLOSE,
 
 
-        [Description("开盘价格")]
-        PRICE_OPEN
+//        [Description("开盘价格")]
+//        PRICE_OPEN
 
-    }
+//    }
 
 
 

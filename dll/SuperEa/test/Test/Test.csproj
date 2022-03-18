@@ -61,6 +61,10 @@
       <Project>{c923f624-1302-4ecd-acf7-3ab37b4d2aa6}</Project>
       <Name>Common</Name>
     </ProjectReference>
+    <ProjectReference Include="..\..\src\MtApi5\MtApi5.csproj">
+      <Project>{AC8B5010-DA75-477E-9CA5-547C649E12D8}</Project>
+      <Name>MtApi5</Name>
+    </ProjectReference>
     <ProjectReference Include="..\..\src\WinformControlLibraryExtension\WinformControlLibraryExtension.csproj">
       <Project>{35145425-d3a3-43e1-bd52-d3446bd37974}</Project>
       <Name>WinformControlLibraryExtension</Name>

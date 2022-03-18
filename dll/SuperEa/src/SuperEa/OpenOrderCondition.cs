@@ -19,7 +19,8 @@ namespace SuperEa {
         }
 
         private void btnRsi_Click(object sender, EventArgs e) {
-
+            RsiForm rsiForm = new RsiForm();
+            rsiForm.ShowDialog();
         }
     }
 }
