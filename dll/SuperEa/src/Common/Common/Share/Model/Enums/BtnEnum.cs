@@ -39,7 +39,7 @@ namespace Common.Share.Model.Enums
         /// 下实破空单
         /// </summary>
         [Description("下实破空单")]
-        DownRealBreakTrendLineBuy,
+        DownRealBreakTrendLineSell,
 
 
 

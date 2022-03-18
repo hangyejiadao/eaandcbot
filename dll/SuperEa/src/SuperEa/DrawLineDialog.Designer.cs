@@ -133,6 +133,7 @@
             this.buttonExt1.TabIndex = 7;
             this.buttonExt1.Text = "下虚破多单";
             this.buttonExt1.UseVisualStyleBackColor = true;
+            this.buttonExt1.Click += new System.EventHandler(this.buttonExt1_Click);
             // 
             // buttonExt2
             // 
@@ -146,6 +147,7 @@
             this.buttonExt2.TabIndex = 6;
             this.buttonExt2.Text = "上虚破空单";
             this.buttonExt2.UseVisualStyleBackColor = true;
+            this.buttonExt2.Click += new System.EventHandler(this.buttonExt2_Click);
             // 
             // buttonExt5
             // 
@@ -159,6 +161,7 @@
             this.buttonExt5.TabIndex = 5;
             this.buttonExt5.Text = "下实破空单";
             this.buttonExt5.UseVisualStyleBackColor = true;
+            this.buttonExt5.Click += new System.EventHandler(this.buttonExt5_Click);
             // 
             // buttonExt6
             // 
@@ -172,6 +175,7 @@
             this.buttonExt6.TabIndex = 4;
             this.buttonExt6.Text = "上实破多单";
             this.buttonExt6.UseVisualStyleBackColor = true;
+            this.buttonExt6.Click += new System.EventHandler(this.buttonExt6_Click);
             // 
             // DrawLineDialog
             // 
