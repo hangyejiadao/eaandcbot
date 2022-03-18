@@ -51,5 +51,35 @@ namespace SuperEa {
             string json = JsonConvert.SerializeObject(mAutoDialog.mData);
             return json;
         }
+
+
+
+        public static int GetCount() {
+            return GuiEventSys.GetCount();
+        }
+
+
+
+
+        /// <summary>
+        /// Get event
+        /// </summary>
+        /// <param name="event_n">Number of event</param>
+        /// <param name="el_name">element name</param>
+        /// <param name="id">Event type</param>
+        /// <param name="lparam">long value</param>
+        /// <param name="dparam">double value</param>
+        /// <param name="sparam">string value</param>
+        public static void GetEvent(ref string el_name, ref int id, ref long lparam, ref double dparam, ref string sparam) {
+            var e = GuiEventSys.events.Dequeue();
+            el_name = e.el_name;
+            id = (int)e.id;
+            lparam = e.lparam;
+            dparam = e.dparam;
+            sparam = e.sparam;
+        }
+
+
+
     }
 }
