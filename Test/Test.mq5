@@ -7,14 +7,14 @@
 //| Expert initialization function                                   |
 //+------------------------------------------------------------------+
  
-#import  "ClassLibrary1.dll"
+#include <Json.mqh>
 int OnInit()
   {
 //--- create timer
    EventSetTimer(60);
 
    string d= GTE::Test();
-
+   
 //---
    return(INIT_SUCCEEDED);
   }
