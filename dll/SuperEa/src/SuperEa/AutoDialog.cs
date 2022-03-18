@@ -40,12 +40,25 @@ namespace SuperEa
 
         private void buttonExt1_Click(object sender, EventArgs e)
         {
-
+           //仓位设置
         }
 
         private void buttonExt8_Click(object sender, EventArgs e)
         {
+           //条件开仓
 
+        }
+
+        private void isOpenSell_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
+            mData.IsOpenSell = e.Checked;
+        }
+
+        private void isCloseBuy_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
+            mData.IsCloseBuy = e.Checked;
+        }
+
+        private void isCloseSell_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
+            mData.IsCloseSell = e.Checked;
         }
     }
 }
