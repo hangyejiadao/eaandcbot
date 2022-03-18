@@ -29,11 +29,20 @@
             this.ucSwitch1 = new HZH_Controls.Controls.UCSwitch();
             this.cbRsiApplyPrice = new HZH_Controls.Controls.UCCombox();
             this.textBoxEx2 = new HZH_Controls.Controls.TextBoxEx();
+            this.textBoxEx3 = new HZH_Controls.Controls.TextBoxEx();
+            this.ucSwitch2 = new HZH_Controls.Controls.UCSwitch();
+            this.ucCombox1 = new HZH_Controls.Controls.UCCombox();
+            this.textBoxEx4 = new HZH_Controls.Controls.TextBoxEx();
+            this.groupPanelExt1.SuspendLayout();
             this.groupPanelExt2.SuspendLayout();
             this.SuspendLayout();
             // 
             // groupPanelExt1
             // 
+            this.groupPanelExt1.Controls.Add(this.textBoxEx3);
+            this.groupPanelExt1.Controls.Add(this.ucSwitch2);
+            this.groupPanelExt1.Controls.Add(this.textBoxEx4);
+            this.groupPanelExt1.Controls.Add(this.ucCombox1);
             this.groupPanelExt1.Location = new System.Drawing.Point(66, 9);
             this.groupPanelExt1.Name = "groupPanelExt1";
             this.groupPanelExt1.Size = new System.Drawing.Size(697, 162);
@@ -149,16 +158,110 @@
             this.textBoxEx2.Size = new System.Drawing.Size(100, 21);
             this.textBoxEx2.TabIndex = 2;
             // 
+            // textBoxEx3
+            // 
+            this.textBoxEx3.DecLength = 2;
+            this.textBoxEx3.InputType = HZH_Controls.TextInputType.NotControl;
+            this.textBoxEx3.Location = new System.Drawing.Point(327, 9);
+            this.textBoxEx3.MaxValue = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            0});
+            this.textBoxEx3.MinValue = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            -2147483648});
+            this.textBoxEx3.MyRectangle = new System.Drawing.Rectangle(0, 0, 0, 0);
+            this.textBoxEx3.Name = "textBoxEx3";
+            this.textBoxEx3.OldText = null;
+            this.textBoxEx3.PromptColor = System.Drawing.Color.Gray;
+            this.textBoxEx3.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.textBoxEx3.PromptText = "";
+            this.textBoxEx3.RegexPattern = "";
+            this.textBoxEx3.Size = new System.Drawing.Size(100, 21);
+            this.textBoxEx3.TabIndex = 9;
+            // 
+            // ucSwitch2
+            // 
+            this.ucSwitch2.BackColor = System.Drawing.Color.Transparent;
+            this.ucSwitch2.Checked = false;
+            this.ucSwitch2.FalseColor = System.Drawing.Color.FromArgb(((int)(((byte)(189)))), ((int)(((byte)(189)))), ((int)(((byte)(189)))));
+            this.ucSwitch2.FalseTextColr = System.Drawing.Color.White;
+            this.ucSwitch2.Location = new System.Drawing.Point(26, 3);
+            this.ucSwitch2.Name = "ucSwitch2";
+            this.ucSwitch2.Size = new System.Drawing.Size(83, 31);
+            this.ucSwitch2.SwitchType = HZH_Controls.Controls.SwitchType.Ellipse;
+            this.ucSwitch2.TabIndex = 8;
+            this.ucSwitch2.Texts = new string[] {
+        "关闭",
+        "启用"};
+            this.ucSwitch2.TrueColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.ucSwitch2.TrueTextColr = System.Drawing.Color.White;
+            // 
+            // ucCombox1
+            // 
+            this.ucCombox1.BackColor = System.Drawing.Color.Transparent;
+            this.ucCombox1.BackColorExt = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
+            this.ucCombox1.BoxStyle = System.Windows.Forms.ComboBoxStyle.DropDown;
+            this.ucCombox1.ConerRadius = 5;
+            this.ucCombox1.DropPanelHeight = -1;
+            this.ucCombox1.FillColor = System.Drawing.Color.White;
+            this.ucCombox1.Font = new System.Drawing.Font("微软雅黑", 12F);
+            this.ucCombox1.IsRadius = true;
+            this.ucCombox1.IsShowRect = true;
+            this.ucCombox1.ItemWidth = 70;
+            this.ucCombox1.Location = new System.Drawing.Point(489, 9);
+            this.ucCombox1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.ucCombox1.Name = "ucCombox1";
+            this.ucCombox1.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.ucCombox1.RectWidth = 1;
+            this.ucCombox1.SelectedIndex = -1;
+            this.ucCombox1.SelectedValue = "";
+            this.ucCombox1.Size = new System.Drawing.Size(173, 32);
+            this.ucCombox1.Source = null;
+            this.ucCombox1.TabIndex = 7;
+            this.ucCombox1.TextValue = null;
+            this.ucCombox1.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            // 
+            // textBoxEx4
+            // 
+            this.textBoxEx4.DecLength = 2;
+            this.textBoxEx4.InputType = HZH_Controls.TextInputType.NotControl;
+            this.textBoxEx4.Location = new System.Drawing.Point(172, 9);
+            this.textBoxEx4.MaxValue = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            0});
+            this.textBoxEx4.MinValue = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            -2147483648});
+            this.textBoxEx4.MyRectangle = new System.Drawing.Rectangle(0, 0, 0, 0);
+            this.textBoxEx4.Name = "textBoxEx4";
+            this.textBoxEx4.OldText = null;
+            this.textBoxEx4.PromptColor = System.Drawing.Color.Gray;
+            this.textBoxEx4.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.textBoxEx4.PromptText = "";
+            this.textBoxEx4.RegexPattern = "";
+            this.textBoxEx4.Size = new System.Drawing.Size(100, 21);
+            this.textBoxEx4.TabIndex = 6;
+            // 
             // RsiForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
+            this.ClientSize = new System.Drawing.Size(850, 458);
             this.Controls.Add(this.groupPanelExt2);
             this.Controls.Add(this.groupPanelExt1);
             this.Name = "RsiForm";
             this.Text = "RsiForm";
             this.Load += new System.EventHandler(this.RsiForm_Load);
+            this.groupPanelExt1.ResumeLayout(false);
+            this.groupPanelExt1.PerformLayout();
             this.groupPanelExt2.ResumeLayout(false);
             this.groupPanelExt2.PerformLayout();
             this.ResumeLayout(false);
@@ -173,5 +276,9 @@
         private HZH_Controls.Controls.TextBoxEx textBoxEx1;
         private HZH_Controls.Controls.UCSwitch ucSwitch1;
         private HZH_Controls.Controls.UCCombox cbRsiApplyPrice;
+        private HZH_Controls.Controls.TextBoxEx textBoxEx3;
+        private HZH_Controls.Controls.UCSwitch ucSwitch2;
+        private HZH_Controls.Controls.TextBoxEx textBoxEx4;
+        private HZH_Controls.Controls.UCCombox ucCombox1;
     }
 }

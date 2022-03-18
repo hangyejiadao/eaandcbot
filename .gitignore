@@ -22,3 +22,10 @@ bin
 /dll/hml/WcleAnimationLibrary/bin
 /SuperEa/Log
 /SuperEa/lib
+/dll/SuperEa/src/build
+*.dll
+*.pdb
+*.xml
+/dll/SuperEa/*.dll
+/dll/SuperEa/*.xml
+/dll/SuperEa/*.pdb

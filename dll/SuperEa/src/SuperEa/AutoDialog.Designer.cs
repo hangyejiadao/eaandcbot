@@ -180,7 +180,7 @@
             this.btnOpenCondition.Name = "btnOpenCondition";
             this.btnOpenCondition.Size = new System.Drawing.Size(100, 32);
             this.btnOpenCondition.TabIndex = 30;
-            this.btnOpenCondition.Text = "条件开仓";
+            this.btnOpenCondition.Text = "开仓条件";
             this.btnOpenCondition.Click += new System.EventHandler(this.buttonExt8_Click);
             // 
             // btnPositionSet
@@ -203,7 +203,7 @@
             this.btnSaveConfig.Animation.Options.Data = null;
             this.btnSaveConfig.BackColor = System.Drawing.Color.OliveDrab;
             this.btnSaveConfig.FlatAppearance.BorderSize = 0;
-            this.btnSaveConfig.Location = new System.Drawing.Point(326, 167);
+            this.btnSaveConfig.Location = new System.Drawing.Point(30, 230);
             this.btnSaveConfig.Name = "btnSaveConfig";
             this.btnSaveConfig.Size = new System.Drawing.Size(110, 32);
             this.btnSaveConfig.TabIndex = 32;
@@ -217,9 +217,9 @@
             this.buttonExt1.Animation.Options.Data = null;
             this.buttonExt1.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt1.FlatAppearance.BorderSize = 0;
-            this.buttonExt1.Location = new System.Drawing.Point(483, 167);
+            this.buttonExt1.Location = new System.Drawing.Point(169, 230);
             this.buttonExt1.Name = "buttonExt1";
-            this.buttonExt1.Size = new System.Drawing.Size(84, 32);
+            this.buttonExt1.Size = new System.Drawing.Size(100, 32);
             this.buttonExt1.TabIndex = 33;
             this.buttonExt1.Text = "加载设置";
             this.buttonExt1.UseVisualStyleBackColor = true;
@@ -228,7 +228,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(709, 265);
+            this.ClientSize = new System.Drawing.Size(468, 404);
             this.Controls.Add(this.buttonExt1);
             this.Controls.Add(this.btnSaveConfig);
             this.Controls.Add(this.btnPositionSet);
