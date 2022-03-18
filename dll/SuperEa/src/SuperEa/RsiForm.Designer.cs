@@ -34,14 +34,14 @@
             this.label4 = new System.Windows.Forms.Label();
             this.rsiOverSwitch = new HZH_Controls.Controls.UCSwitch();
             this.groupPanelExt2 = new WinformControlLibraryExtension.GroupPanelExt();
-            this.ucTextBoxEx2 = new HZH_Controls.Controls.UCTextBoxEx();
+            this.txtRsiBreakSell = new HZH_Controls.Controls.UCTextBoxEx();
             this.label2 = new System.Windows.Forms.Label();
-            this.ucTextBoxEx1 = new HZH_Controls.Controls.UCTextBoxEx();
+            this.txtRsiBreakBuy = new HZH_Controls.Controls.UCTextBoxEx();
             this.label1 = new System.Windows.Forms.Label();
             this.txtRsiBreakPeriod = new HZH_Controls.Controls.UCTextBoxEx();
             this.cbRsiBreakPeriod = new HZH_Controls.Controls.UCCombox();
             this.RsiBreakPeriod = new System.Windows.Forms.Label();
-            this.ucSwitch1 = new HZH_Controls.Controls.UCSwitch();
+            this.rsiIsBreak = new HZH_Controls.Controls.UCSwitch();
             this.cbRsiApplyPrice = new HZH_Controls.Controls.UCCombox();
             this.btnSave = new HZH_Controls.Controls.UCBtnExt();
             this.ucBtnExt2 = new HZH_Controls.Controls.UCBtnExt();
@@ -287,18 +287,17 @@
         "启用"};
             this.rsiOverSwitch.TrueColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
             this.rsiOverSwitch.TrueTextColr = System.Drawing.Color.White;
-            this.rsiOverSwitch.CheckedChanged += new System.EventHandler(this.ucSwitch2_CheckedChanged);
             // 
             // groupPanelExt2
             // 
-            this.groupPanelExt2.Controls.Add(this.ucTextBoxEx2);
+            this.groupPanelExt2.Controls.Add(this.txtRsiBreakSell);
             this.groupPanelExt2.Controls.Add(this.label2);
-            this.groupPanelExt2.Controls.Add(this.ucTextBoxEx1);
+            this.groupPanelExt2.Controls.Add(this.txtRsiBreakBuy);
             this.groupPanelExt2.Controls.Add(this.label1);
             this.groupPanelExt2.Controls.Add(this.txtRsiBreakPeriod);
             this.groupPanelExt2.Controls.Add(this.cbRsiBreakPeriod);
             this.groupPanelExt2.Controls.Add(this.RsiBreakPeriod);
-            this.groupPanelExt2.Controls.Add(this.ucSwitch1);
+            this.groupPanelExt2.Controls.Add(this.rsiIsBreak);
             this.groupPanelExt2.Controls.Add(this.cbRsiApplyPrice);
             this.groupPanelExt2.Location = new System.Drawing.Point(66, 281);
             this.groupPanelExt2.Name = "groupPanelExt2";
@@ -309,47 +308,47 @@
             this.groupPanelExt2.TitleTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.groupPanelExt2.Click += new System.EventHandler(this.groupPanelExt2_Click);
             // 
-            // ucTextBoxEx2
+            // txtRsiBreakSell
             // 
-            this.ucTextBoxEx2.BackColor = System.Drawing.Color.Transparent;
-            this.ucTextBoxEx2.ConerRadius = 5;
-            this.ucTextBoxEx2.Cursor = System.Windows.Forms.Cursors.IBeam;
-            this.ucTextBoxEx2.DecLength = 2;
-            this.ucTextBoxEx2.FillColor = System.Drawing.Color.Empty;
-            this.ucTextBoxEx2.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.ucTextBoxEx2.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.ucTextBoxEx2.InputText = "";
-            this.ucTextBoxEx2.InputType = HZH_Controls.TextInputType.Integer;
-            this.ucTextBoxEx2.IsFocusColor = true;
-            this.ucTextBoxEx2.IsRadius = true;
-            this.ucTextBoxEx2.IsShowClearBtn = true;
-            this.ucTextBoxEx2.IsShowKeyboard = false;
-            this.ucTextBoxEx2.IsShowRect = true;
-            this.ucTextBoxEx2.IsShowSearchBtn = false;
-            this.ucTextBoxEx2.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
-            this.ucTextBoxEx2.Location = new System.Drawing.Point(175, 142);
-            this.ucTextBoxEx2.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.ucTextBoxEx2.MaxValue = new decimal(new int[] {
+            this.txtRsiBreakSell.BackColor = System.Drawing.Color.Transparent;
+            this.txtRsiBreakSell.ConerRadius = 5;
+            this.txtRsiBreakSell.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtRsiBreakSell.DecLength = 2;
+            this.txtRsiBreakSell.FillColor = System.Drawing.Color.Empty;
+            this.txtRsiBreakSell.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.txtRsiBreakSell.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtRsiBreakSell.InputText = "";
+            this.txtRsiBreakSell.InputType = HZH_Controls.TextInputType.Integer;
+            this.txtRsiBreakSell.IsFocusColor = true;
+            this.txtRsiBreakSell.IsRadius = true;
+            this.txtRsiBreakSell.IsShowClearBtn = true;
+            this.txtRsiBreakSell.IsShowKeyboard = false;
+            this.txtRsiBreakSell.IsShowRect = true;
+            this.txtRsiBreakSell.IsShowSearchBtn = false;
+            this.txtRsiBreakSell.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
+            this.txtRsiBreakSell.Location = new System.Drawing.Point(175, 142);
+            this.txtRsiBreakSell.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtRsiBreakSell.MaxValue = new decimal(new int[] {
             1000000,
             0,
             0,
             0});
-            this.ucTextBoxEx2.MinValue = new decimal(new int[] {
+            this.txtRsiBreakSell.MinValue = new decimal(new int[] {
             1000000,
             0,
             0,
             -2147483648});
-            this.ucTextBoxEx2.Name = "ucTextBoxEx2";
-            this.ucTextBoxEx2.Padding = new System.Windows.Forms.Padding(5);
-            this.ucTextBoxEx2.PasswordChar = '\0';
-            this.ucTextBoxEx2.PromptColor = System.Drawing.Color.Gray;
-            this.ucTextBoxEx2.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.ucTextBoxEx2.PromptText = "";
-            this.ucTextBoxEx2.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
-            this.ucTextBoxEx2.RectWidth = 1;
-            this.ucTextBoxEx2.RegexPattern = "";
-            this.ucTextBoxEx2.Size = new System.Drawing.Size(126, 36);
-            this.ucTextBoxEx2.TabIndex = 10;
+            this.txtRsiBreakSell.Name = "txtRsiBreakSell";
+            this.txtRsiBreakSell.Padding = new System.Windows.Forms.Padding(5);
+            this.txtRsiBreakSell.PasswordChar = '\0';
+            this.txtRsiBreakSell.PromptColor = System.Drawing.Color.Gray;
+            this.txtRsiBreakSell.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtRsiBreakSell.PromptText = "";
+            this.txtRsiBreakSell.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.txtRsiBreakSell.RectWidth = 1;
+            this.txtRsiBreakSell.RegexPattern = "";
+            this.txtRsiBreakSell.Size = new System.Drawing.Size(126, 36);
+            this.txtRsiBreakSell.TabIndex = 10;
             // 
             // label2
             // 
@@ -360,47 +359,47 @@
             this.label2.TabIndex = 9;
             this.label2.Text = "突破空单值";
             // 
-            // ucTextBoxEx1
+            // txtRsiBreakBuy
             // 
-            this.ucTextBoxEx1.BackColor = System.Drawing.Color.Transparent;
-            this.ucTextBoxEx1.ConerRadius = 5;
-            this.ucTextBoxEx1.Cursor = System.Windows.Forms.Cursors.IBeam;
-            this.ucTextBoxEx1.DecLength = 2;
-            this.ucTextBoxEx1.FillColor = System.Drawing.Color.Empty;
-            this.ucTextBoxEx1.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.ucTextBoxEx1.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.ucTextBoxEx1.InputText = "";
-            this.ucTextBoxEx1.InputType = HZH_Controls.TextInputType.Integer;
-            this.ucTextBoxEx1.IsFocusColor = true;
-            this.ucTextBoxEx1.IsRadius = true;
-            this.ucTextBoxEx1.IsShowClearBtn = true;
-            this.ucTextBoxEx1.IsShowKeyboard = false;
-            this.ucTextBoxEx1.IsShowRect = true;
-            this.ucTextBoxEx1.IsShowSearchBtn = false;
-            this.ucTextBoxEx1.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
-            this.ucTextBoxEx1.Location = new System.Drawing.Point(175, 86);
-            this.ucTextBoxEx1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.ucTextBoxEx1.MaxValue = new decimal(new int[] {
+            this.txtRsiBreakBuy.BackColor = System.Drawing.Color.Transparent;
+            this.txtRsiBreakBuy.ConerRadius = 5;
+            this.txtRsiBreakBuy.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtRsiBreakBuy.DecLength = 2;
+            this.txtRsiBreakBuy.FillColor = System.Drawing.Color.Empty;
+            this.txtRsiBreakBuy.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.txtRsiBreakBuy.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtRsiBreakBuy.InputText = "";
+            this.txtRsiBreakBuy.InputType = HZH_Controls.TextInputType.Integer;
+            this.txtRsiBreakBuy.IsFocusColor = true;
+            this.txtRsiBreakBuy.IsRadius = true;
+            this.txtRsiBreakBuy.IsShowClearBtn = true;
+            this.txtRsiBreakBuy.IsShowKeyboard = false;
+            this.txtRsiBreakBuy.IsShowRect = true;
+            this.txtRsiBreakBuy.IsShowSearchBtn = false;
+            this.txtRsiBreakBuy.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
+            this.txtRsiBreakBuy.Location = new System.Drawing.Point(175, 86);
+            this.txtRsiBreakBuy.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtRsiBreakBuy.MaxValue = new decimal(new int[] {
             1000000,
             0,
             0,
             0});
-            this.ucTextBoxEx1.MinValue = new decimal(new int[] {
+            this.txtRsiBreakBuy.MinValue = new decimal(new int[] {
             1000000,
             0,
             0,
             -2147483648});
-            this.ucTextBoxEx1.Name = "ucTextBoxEx1";
-            this.ucTextBoxEx1.Padding = new System.Windows.Forms.Padding(5);
-            this.ucTextBoxEx1.PasswordChar = '\0';
-            this.ucTextBoxEx1.PromptColor = System.Drawing.Color.Gray;
-            this.ucTextBoxEx1.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.ucTextBoxEx1.PromptText = "";
-            this.ucTextBoxEx1.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
-            this.ucTextBoxEx1.RectWidth = 1;
-            this.ucTextBoxEx1.RegexPattern = "";
-            this.ucTextBoxEx1.Size = new System.Drawing.Size(126, 36);
-            this.ucTextBoxEx1.TabIndex = 10;
+            this.txtRsiBreakBuy.Name = "txtRsiBreakBuy";
+            this.txtRsiBreakBuy.Padding = new System.Windows.Forms.Padding(5);
+            this.txtRsiBreakBuy.PasswordChar = '\0';
+            this.txtRsiBreakBuy.PromptColor = System.Drawing.Color.Gray;
+            this.txtRsiBreakBuy.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtRsiBreakBuy.PromptText = "";
+            this.txtRsiBreakBuy.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.txtRsiBreakBuy.RectWidth = 1;
+            this.txtRsiBreakBuy.RegexPattern = "";
+            this.txtRsiBreakBuy.Size = new System.Drawing.Size(126, 36);
+            this.txtRsiBreakBuy.TabIndex = 10;
             // 
             // label1
             // 
@@ -487,23 +486,22 @@
             this.RsiBreakPeriod.TabIndex = 7;
             this.RsiBreakPeriod.Text = "平均周期";
             // 
-            // ucSwitch1
+            // rsiIsBreak
             // 
-            this.ucSwitch1.BackColor = System.Drawing.Color.Transparent;
-            this.ucSwitch1.Checked = false;
-            this.ucSwitch1.FalseColor = System.Drawing.Color.FromArgb(((int)(((byte)(189)))), ((int)(((byte)(189)))), ((int)(((byte)(189)))));
-            this.ucSwitch1.FalseTextColr = System.Drawing.Color.White;
-            this.ucSwitch1.Location = new System.Drawing.Point(26, 25);
-            this.ucSwitch1.Name = "ucSwitch1";
-            this.ucSwitch1.Size = new System.Drawing.Size(83, 31);
-            this.ucSwitch1.SwitchType = HZH_Controls.Controls.SwitchType.Ellipse;
-            this.ucSwitch1.TabIndex = 4;
-            this.ucSwitch1.Texts = new string[] {
+            this.rsiIsBreak.BackColor = System.Drawing.Color.Transparent;
+            this.rsiIsBreak.Checked = false;
+            this.rsiIsBreak.FalseColor = System.Drawing.Color.FromArgb(((int)(((byte)(189)))), ((int)(((byte)(189)))), ((int)(((byte)(189)))));
+            this.rsiIsBreak.FalseTextColr = System.Drawing.Color.White;
+            this.rsiIsBreak.Location = new System.Drawing.Point(26, 25);
+            this.rsiIsBreak.Name = "rsiIsBreak";
+            this.rsiIsBreak.Size = new System.Drawing.Size(83, 31);
+            this.rsiIsBreak.SwitchType = HZH_Controls.Controls.SwitchType.Ellipse;
+            this.rsiIsBreak.TabIndex = 4;
+            this.rsiIsBreak.Texts = new string[] {
         "关闭",
         "启用"};
-            this.ucSwitch1.TrueColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.ucSwitch1.TrueTextColr = System.Drawing.Color.White;
-            this.ucSwitch1.CheckedChanged += new System.EventHandler(this.ucSwitch1_CheckedChanged);
+            this.rsiIsBreak.TrueColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.rsiIsBreak.TrueTextColr = System.Drawing.Color.White;
             // 
             // cbRsiApplyPrice
             // 
@@ -608,7 +606,7 @@
 
         private WinformControlLibraryExtension.GroupPanelExt groupPanelExt1;
         private WinformControlLibraryExtension.GroupPanelExt groupPanelExt2;
-        private HZH_Controls.Controls.UCSwitch ucSwitch1;
+        private HZH_Controls.Controls.UCSwitch rsiIsBreak;
         private HZH_Controls.Controls.UCCombox cbRsiApplyPrice;
         private HZH_Controls.Controls.UCSwitch rsiOverSwitch;
         private System.Windows.Forms.Label RsiBreakPeriod;
@@ -622,9 +620,9 @@
         private System.Windows.Forms.Label label3;
         private HZH_Controls.Controls.UCTextBoxEx txtRsiOverBuy;
         private System.Windows.Forms.Label label4;
-        private HZH_Controls.Controls.UCTextBoxEx ucTextBoxEx2;
+        private HZH_Controls.Controls.UCTextBoxEx txtRsiBreakSell;
         private System.Windows.Forms.Label label2;
-        private HZH_Controls.Controls.UCTextBoxEx ucTextBoxEx1;
+        private HZH_Controls.Controls.UCTextBoxEx txtRsiBreakBuy;
         private System.Windows.Forms.Label label1;
         private HZH_Controls.Controls.UCBtnExt btnSave;
         private HZH_Controls.Controls.UCBtnExt ucBtnExt2;
