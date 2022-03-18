@@ -17,5 +17,9 @@ namespace SuperEa {
         private void btnMoveAverage_Click(object sender, EventArgs e) {
 
         }
+
+        private void btnRsi_Click(object sender, EventArgs e) {
+
+        }
     }
 }

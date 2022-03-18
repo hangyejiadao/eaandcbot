@@ -34,6 +34,7 @@
             this.btnOpenCondition = new WinformControlLibraryExtension.ButtonExt();
             this.btnPositionSet = new WinformControlLibraryExtension.ButtonExt();
             this.btnSaveConfig = new WinformControlLibraryExtension.ButtonExt();
+            this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
             this.SuspendLayout();
             // 
             // label1
@@ -210,11 +211,25 @@
             this.btnSaveConfig.UseVisualStyleBackColor = true;
             this.btnSaveConfig.Click += new System.EventHandler(this.btnSaveConfig_Click);
             // 
+            // buttonExt1
+            // 
+            this.buttonExt1.Animation.Options.AllTransformTime = 250D;
+            this.buttonExt1.Animation.Options.Data = null;
+            this.buttonExt1.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt1.FlatAppearance.BorderSize = 0;
+            this.buttonExt1.Location = new System.Drawing.Point(483, 167);
+            this.buttonExt1.Name = "buttonExt1";
+            this.buttonExt1.Size = new System.Drawing.Size(84, 32);
+            this.buttonExt1.TabIndex = 33;
+            this.buttonExt1.Text = "加载设置";
+            this.buttonExt1.UseVisualStyleBackColor = true;
+            // 
             // AutoDialog
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(482, 337);
+            this.ClientSize = new System.Drawing.Size(709, 265);
+            this.Controls.Add(this.buttonExt1);
             this.Controls.Add(this.btnSaveConfig);
             this.Controls.Add(this.btnPositionSet);
             this.Controls.Add(this.btnOpenCondition);
@@ -245,5 +260,6 @@
         private WinformControlLibraryExtension.ButtonExt btnOpenCondition;
         private WinformControlLibraryExtension.ButtonExt btnPositionSet;
         private WinformControlLibraryExtension.ButtonExt btnSaveConfig;
+        private WinformControlLibraryExtension.ButtonExt buttonExt1;
     }
 }
