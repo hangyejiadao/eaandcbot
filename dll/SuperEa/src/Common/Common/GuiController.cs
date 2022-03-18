@@ -22,7 +22,7 @@ namespace Common {
         /// <summary>
         /// Events list
         /// </summary>
-        private static List<GuiEvent> m_global_events = new List<GuiEvent>();
+        private static Queue<GuiEvent> m_global_events = new Queue<GuiEvent>();
 
         #region private methods
         /// <summary>
@@ -62,7 +62,7 @@ namespace Common {
                 id = (int)GuiEventType.Exception,
                 sparam = ex.Message
             };
-            m_global_events.Add(ex_event);
+            m_global_events.Enqueue(ex_event);
         }
 
         #endregion
@@ -76,8 +76,7 @@ namespace Common {
             string full_path = assembly_path + "/" + form_name;
             if (m_controllers.ContainsKey(full_path)) {
                 return controller.RunForm();
-            }
-            else {
+            } else {
                 m_controllers.Add(full_path, controller);
                 return controller.RunForm();
             }
@@ -140,8 +139,8 @@ namespace Common {
         /// <param name="lparam">long value</param>
         /// <param name="dparam">double value</param>
         /// <param name="sparam">string value</param>
-        public static void GetEvent(int event_n, ref string el_name, ref int id, ref long lparam, ref double dparam, ref string sparam) {
-            GuiEvent e = m_global_events[event_n];
+        public static void GetEvent(ref string el_name, ref int id, ref long lparam, ref double dparam, ref string sparam) {
+            GuiEvent e = m_global_events.Dequeue();
             el_name = e.el_name;
             id = (int)e.id;
             lparam = e.lparam;
@@ -175,7 +174,7 @@ namespace Common {
         /// <summary>
         /// Global events list
         /// </summary>
-        private List<GuiEvent> m_events = null;
+        private Queue<GuiEvent> m_events = null;
         /// <summary>
         /// Controls collection
         /// </summary>
@@ -206,7 +205,7 @@ namespace Common {
                 lparam = scroll_args.OldValue,
                 dparam = scroll_args.NewValue,
             };
-            m_events.Add(evnt);
+            m_events.Enqueue(evnt);
         }
         /// <summary>
         /// This method receives a click event and sends it's to MetaTrader 
@@ -219,7 +218,7 @@ namespace Common {
                 id = GuiEventType.ClickOnElement,
                 el_name = control.Name
             };
-            m_events.Add(evnt);
+            m_events.Enqueue(evnt);
         }
         /// <summary>
         /// This method receives a change text event and sends it's to MetaTrader 
@@ -232,7 +231,7 @@ namespace Common {
                 el_name = control.Name,
                 sparam = control.Text
             };
-            m_events.Add(evnt);
+            m_events.Enqueue(evnt);
         }
         /// <summary>
         /// This method receives a lost focus event and interprets it as end text changed event 
@@ -258,7 +257,7 @@ namespace Common {
         /// <summary>
         /// Create new gui controller
         /// </summary>
-        private GuiController(Assembly assembly, Form form, List<GuiEvent> global_events_list) {
+        private GuiController(Assembly assembly, Form form, Queue<GuiEvent> global_events_list) {
             m_assembly = assembly;
             m_form = form;
             m_events = global_events_list;

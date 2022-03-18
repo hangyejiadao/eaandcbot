@@ -77,18 +77,21 @@ void UI::Show(void)
 void UI::ClickEvent(void)
   {
    AutoClickEvent();
-   string res= InteractionHelper::TestC("asdf");
-   printf(res);
-   /*
-   2022.03.18 08:19:06.025 SuperEa (BTCUSDm,H1) {"IsOpenBuy":false,"IsOpenSell":false,"IsCloseBuy":false,"IsCloseSell":false}
-
-   */
-   CJAVal mjson;
-   bool re= mjson.Deserialize(res);
-   if(re)
-     {
-         CJAVal d=mjson["IsOpenBuy"];
-         printf(d.m_bv);
-     }
+//   string res= InteractionHelper::TestC("asdf");
+//   printf(res);
+//   /*
+//   2022.03.18 08:19:06.025 SuperEa (BTCUSDm,H1) {"IsOpenBuy":false,"IsOpenSell":false,"IsCloseBuy":false,"IsCloseSell":false}
+//
+//   */
+//   CJAVal mjson;
+//   bool re= mjson.Deserialize(res);
+//   if(re)
+//     {
+//         CJAVal d=mjson["IsOpenBuy"];
+//         printf(d.m_bv);
+//     }
+       
+     
+     
   }
 //+------------------------------------------------------------------+

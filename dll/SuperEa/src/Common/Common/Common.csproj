@@ -53,6 +53,7 @@
     <Compile Include="Entities\Data.cs" />
     <Compile Include="Entities\RisEntity.cs" />
     <Compile Include="GuiController.cs" />
+    <Compile Include="GuiEventSys.cs" />
     <Compile Include="Helper\EnumHelper.cs" />
     <Compile Include="Helper\LogHelper.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
