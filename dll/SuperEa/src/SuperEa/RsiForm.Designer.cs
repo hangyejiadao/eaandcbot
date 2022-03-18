@@ -104,6 +104,7 @@
         "启用"};
             this.ucSwitch1.TrueColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
             this.ucSwitch1.TrueTextColr = System.Drawing.Color.White;
+            this.ucSwitch1.CheckedChanged += new System.EventHandler(this.ucSwitch1_CheckedChanged);
             // 
             // cbRsiApplyPrice
             // 
@@ -146,6 +147,7 @@
         "启用"};
             this.ucSwitch2.TrueColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
             this.ucSwitch2.TrueTextColr = System.Drawing.Color.White;
+            this.ucSwitch2.CheckedChanged += new System.EventHandler(this.ucSwitch2_CheckedChanged);
             // 
             // RsiBreakPeriod
             // 
