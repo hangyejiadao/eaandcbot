@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -8,6 +9,8 @@ using Common.Entities;
 using Common.Helper;
 
 using Newtonsoft.Json;
+
+using RGiesecke.DllExport;
 
 namespace SuperEa {
     public static class InteractionHelper {
@@ -78,8 +81,7 @@ namespace SuperEa {
             dparam = e.dparam;
             sparam = e.sparam;
         }
-
-
-
-    }
+         
+    } 
+  
 }

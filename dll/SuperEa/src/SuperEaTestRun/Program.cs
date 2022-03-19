@@ -17,7 +17,7 @@ namespace SuperEaTestRun {
             Application.SetCompatibleTextRenderingDefault(false);
              //Application.Run(new RsiForm());
            // Application.Run(new DrawLineDialog());
-           Application.Run(new AutoDialog());
+           Application.Run(new AvergeLine());
         }
     }
 }
