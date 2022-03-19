@@ -72,6 +72,12 @@
     <Compile Include="AvergeLine.Designer.cs">
       <DependentUpon>AvergeLine.cs</DependentUpon>
     </Compile>
+    <Compile Include="Macd.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Macd.Designer.cs">
+      <DependentUpon>Macd.cs</DependentUpon>
+    </Compile>
     <Compile Include="OpenOrderCondition.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -115,6 +121,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="DrawLineDialog.resx">
       <DependentUpon>DrawLineDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Macd.resx">
+      <DependentUpon>Macd.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="OpenOrderCondition.resx">
       <DependentUpon>OpenOrderCondition.cs</DependentUpon>
