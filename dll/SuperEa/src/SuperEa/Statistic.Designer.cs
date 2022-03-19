@@ -29,7 +29,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(676, 462);
+            this.ClientSize = new System.Drawing.Size(674, 443);
             this.Name = "Statistic";
             this.Text = "Statistic";
             this.ResumeLayout(false);

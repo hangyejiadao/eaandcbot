@@ -2,7 +2,7 @@
 <log4net>
 	<!--存提示消息-->
 	<appender name="RollingFile" type="log4net.Appender.RollingFileAppender">
-		<file value="Log/Info/" />
+		<file value="Log/InfoA/" />
 		<appendToFile value="true" />
 		<!-- 每个文件的大小限制  -->
 		<maximumFileSize value="5MB" />
@@ -23,7 +23,7 @@
 
 	<!--存警告消息-->
 	<appender name="RollingWarnFile" type="log4net.Appender.RollingFileAppender">
-		<file value="Log/Warn/" />
+		<file value="Log/WarnA/" />
 		<appendToFile value="true" />
 		<!-- 每个文件的大小限制  -->
 		<maximumFileSize value="5MB" />
@@ -44,7 +44,7 @@
 
 	<!--存错误到危机消息-->
 	<appender name="RollingFileTracer" type="log4net.Appender.RollingFileAppender">
-		<file value="Log/Error/" />
+		<file value="Log/ErrorA/" />
 		<appendToFile value="true" />
 		<maximumFileSize value="10MB" />
 		<maxSizeRollBackups value="-1" />

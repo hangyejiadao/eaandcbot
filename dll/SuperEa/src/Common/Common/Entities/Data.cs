@@ -1,7 +1,13 @@
-﻿namespace Common.Entities {
-    public class Data {
+﻿using System.Collections;
+using System.Collections.Generic;
 
-        public Data() {
+namespace Common.Entities
+{
+    public class Data
+    {
+
+        public Data()
+        {
             RsiOverEntity = new RsiOverBuyOverSellEntity();
             RsiBreakEntity = new RsiBreakEntity();
         }
@@ -49,7 +55,11 @@
         public RsiBreakEntity RsiBreakEntity { get; set; }
 
 
+        public IList<MaArrangeEntity> MaArrangeEntity { get; set; } = new List<MaArrangeEntity>();
 
+
+
+        public IList<MaCrossEntity> MaCrossEntity { get; set; } = new List<MaCrossEntity>();
 
 
     }

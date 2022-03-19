@@ -51,11 +51,14 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Entities\Data.cs" />
+    <Compile Include="Entities\MaArrangeEntity.cs" />
+    <Compile Include="Entities\MaCrossEntity.cs" />
     <Compile Include="Entities\RisEntity.cs" />
     <Compile Include="GuiController.cs" />
     <Compile Include="GuiEventSys.cs" />
     <Compile Include="Helper\EnumHelper.cs" />
     <Compile Include="Helper\LogHelper.cs" />
+    <Compile Include="Helper\StringHelper.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Share\Model\ComboxModel.cs" />
     <Compile Include="Share\Model\Enums\BtnEnum.cs" />
@@ -72,10 +75,7 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Entities\Enums\" />
-    <Folder Include="Enums\" />
-  </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
     <ProjectReference Include="..\..\MtApi5\MtApi5.csproj">
       <Project>{ac8b5010-da75-477e-9ca5-547c649e12d8}</Project>

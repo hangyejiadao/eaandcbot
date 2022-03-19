@@ -28,15 +28,18 @@ namespace SuperEa {
 
 
             #region rsi超买超卖
+            rsiOverSwitch.Checked = mData.RsiOverEntity.IsOverBuyOverSell;
+            txtRsiOverPeriod.InputText = mData.RsiOverEntity.Period.ToString();
+            txtRsiOverBuy.InputText = mData.RsiOverEntity.OverBuyValue.ToString();
+            txtRsiOverSell.InputText = mData.RsiOverEntity.OverSellValue.ToString();
             cbRsiApplyPrice.Source = dicts;
-            cbRsiApplyPrice.SelectedIndex = 0;
+            cbRsiApplyPrice.SelectedValue = ((int)mData.RsiOverEntity.Applied_Price).ToString();
             cbRsiApplyPrice.BoxStyle = ComboBoxStyle.DropDownList;
 
 
             cbRsiBreakPeriod.Source = risPeriod;
-            cbRsiBreakPeriod.SelectedIndex = 0;
-            cbRsiBreakPeriod.BoxStyle = ComboBoxStyle.DropDownList;
-
+            cbRsiBreakPeriod.SelectedValue = ((int)mData.RsiOverEntity.Period).ToString();
+            cbRsiBreakPeriod.BoxStyle = ComboBoxStyle.DropDownList; 
             #endregion
 
 
@@ -44,19 +47,23 @@ namespace SuperEa {
             #region rsi突破进场
 
             RsiOverApplyPrice.Source = dicts;
-            RsiOverApplyPrice.SelectedIndex = 0;
+            RsiOverApplyPrice.SelectedValue = ((int)mData.RsiBreakEntity.Applied_Price).ToString();
             RsiOverApplyPrice.BoxStyle = ComboBoxStyle.DropDownList;
 
 
             risOverPeriod.Source = risPeriod;
-            risOverPeriod.SelectedIndex = 0;
+            risOverPeriod.SelectedValue = ((int)mData.RsiBreakEntity.TimePeriod).ToString(); ;
             risOverPeriod.BoxStyle = ComboBoxStyle.DropDownList;
-
+            rsiIsBreak.Checked = mData.RsiBreakEntity.IsRsiBreak;
+            txtRsiBreakPeriod.InputText = mData.RsiBreakEntity.Period.ToString();
+            txtRsiBreakBuy.InputText = mData.RsiBreakEntity.BreakBuyValue.ToString();
+            txtRsiBreakSell.InputText = mData.RsiBreakEntity.BreakSellValue.ToString();
+             
             #endregion
+            
 
-
-
-
+             
+             
         }
 
         private void groupPanelExt2_Click(object sender, EventArgs e) {
@@ -119,6 +126,11 @@ namespace SuperEa {
         private void ucBtnExt2_BtnClick(object sender, EventArgs e) {
             this.Close();
         }
+
+
+
+         
+
 
 
     }

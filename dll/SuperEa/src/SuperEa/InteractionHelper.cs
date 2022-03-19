@@ -10,32 +10,42 @@ using Common.Helper;
 
 using Newtonsoft.Json;
 
-using RGiesecke.DllExport;
-
-namespace SuperEa {
-    public static class InteractionHelper {
+namespace SuperEa
+{
+    public static class InteractionHelper
+    {
         private static AutoDialog mAutoDialog = new AutoDialog();
-        public static string RunAutoDialog() {
-            try {
-                Thread thread = new Thread(() => {
+        private static LogHelper Log;
+        public static string RunAutoDialog()
+        {
+            try
+            {
+                Thread thread = new Thread(() =>
+                {
                     Application.Run(mAutoDialog);
                 });
                 thread.SetApartmentState(ApartmentState.STA);
                 thread.Start();
                 return String.Empty;
-            } catch (Exception ex) {
+            }
+            catch (Exception ex)
+            {
                 var error = JsonConvert.SerializeObject(ex);
                 return error;
             }
         }
 
-        public static string TestA(string path) {
-            try {
+        public static string TestA(string path)
+        {
+            try
+            {
                 var file = new FileInfo(path);
                 var log = new LogHelper(path, typeof(GuiController));
                 log.Warn("asdfasdf");
                 return "";
-            } catch (Exception ex) {
+            }
+            catch (Exception ex)
+            {
                 return ex.StackTrace;
             }
         }
@@ -45,19 +55,26 @@ namespace SuperEa {
         /// 获取数据
         /// </summary>
         /// <returns></returns>
-        public static Data GetData() {
+        public static Data GetData()
+        {
             return mAutoDialog.mData;
         }
 
 
-        public static string TestC(string path) {
+        public static string TestC(string path)
+        {
             string json = JsonConvert.SerializeObject(mAutoDialog.mData);
             return json;
         }
 
+        public static void Remove()
+        {
+            mAutoDialog.Dispose();
+        }
 
 
-        public static int GetCount() {
+        public static int GetCount()
+        {
             return GuiEventSys.GetCount();
         }
 
@@ -73,7 +90,8 @@ namespace SuperEa {
         /// <param name="lparam">long value</param>
         /// <param name="dparam">double value</param>
         /// <param name="sparam">string value</param>
-        public static void GetEvent(ref string el_name, ref int id, ref long lparam, ref double dparam, ref string sparam) {
+        public static void GetEvent(ref string el_name, ref int id, ref long lparam, ref double dparam, ref string sparam)
+        {
             var e = GuiEventSys.events.Dequeue();
             el_name = e.el_name;
             id = (int)e.id;
@@ -81,7 +99,27 @@ namespace SuperEa {
             dparam = e.dparam;
             sparam = e.sparam;
         }
-         
-    } 
-  
+
+
+
+
+        public static void SetLogHelper(string path)
+        {
+            FileInfo file = new FileInfo(path);
+            var configpath = file.DirectoryName + "\\lib\\";
+            try
+            {
+                Log = new LogHelper(configpath, typeof(InteractionHelper));
+                Log.Warn("日志系统配置成功");
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("日志配置文件缺失");
+
+            } 
+        }
+
+
+    }
+
 }

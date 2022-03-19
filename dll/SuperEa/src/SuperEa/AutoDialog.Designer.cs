@@ -244,6 +244,7 @@
             this.Controls.Add(this.label1);
             this.Name = "AutoDialog";
             this.Text = "自动面板";
+            this.Load += new System.EventHandler(this.AutoDialog_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
 
