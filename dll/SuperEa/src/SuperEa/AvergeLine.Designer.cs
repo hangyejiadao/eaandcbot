@@ -70,7 +70,7 @@
             this.txtMaArrageLongPeriod1 = new HZH_Controls.Controls.TextBoxEx();
             this.cbxMaPrice1 = new HZH_Controls.Controls.UCCombox();
             this.cbxMaArrageMethod1 = new HZH_Controls.Controls.UCCombox();
-            this.ucSwitch2 = new HZH_Controls.Controls.UCSwitch();
+            this.isMaArrage1 = new HZH_Controls.Controls.UCSwitch();
             this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
             this.buttonExt2 = new WinformControlLibraryExtension.ButtonExt();
             this.groupPanelExt2.SuspendLayout();
@@ -770,7 +770,7 @@
             this.groupPanelExt3.Controls.Add(this.txtMaArrageLongPeriod1);
             this.groupPanelExt3.Controls.Add(this.cbxMaPrice1);
             this.groupPanelExt3.Controls.Add(this.cbxMaArrageMethod1);
-            this.groupPanelExt3.Controls.Add(this.ucSwitch2);
+            this.groupPanelExt3.Controls.Add(this.isMaArrage1);
             this.groupPanelExt3.Location = new System.Drawing.Point(392, 413);
             this.groupPanelExt3.Name = "groupPanelExt3";
             this.groupPanelExt3.Size = new System.Drawing.Size(319, 376);
@@ -990,22 +990,22 @@
             this.cbxMaArrageMethod1.TextValue = null;
             this.cbxMaArrageMethod1.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
             // 
-            // ucSwitch2
+            // isMaArrage1
             // 
-            this.ucSwitch2.BackColor = System.Drawing.Color.Transparent;
-            this.ucSwitch2.Checked = false;
-            this.ucSwitch2.FalseColor = System.Drawing.Color.FromArgb(((int)(((byte)(189)))), ((int)(((byte)(189)))), ((int)(((byte)(189)))));
-            this.ucSwitch2.FalseTextColr = System.Drawing.Color.White;
-            this.ucSwitch2.Location = new System.Drawing.Point(-2, 19);
-            this.ucSwitch2.Name = "ucSwitch2";
-            this.ucSwitch2.Size = new System.Drawing.Size(83, 31);
-            this.ucSwitch2.SwitchType = HZH_Controls.Controls.SwitchType.Ellipse;
-            this.ucSwitch2.TabIndex = 4;
-            this.ucSwitch2.Texts = new string[] {
+            this.isMaArrage1.BackColor = System.Drawing.Color.Transparent;
+            this.isMaArrage1.Checked = false;
+            this.isMaArrage1.FalseColor = System.Drawing.Color.FromArgb(((int)(((byte)(189)))), ((int)(((byte)(189)))), ((int)(((byte)(189)))));
+            this.isMaArrage1.FalseTextColr = System.Drawing.Color.White;
+            this.isMaArrage1.Location = new System.Drawing.Point(-2, 19);
+            this.isMaArrage1.Name = "isMaArrage1";
+            this.isMaArrage1.Size = new System.Drawing.Size(83, 31);
+            this.isMaArrage1.SwitchType = HZH_Controls.Controls.SwitchType.Ellipse;
+            this.isMaArrage1.TabIndex = 4;
+            this.isMaArrage1.Texts = new string[] {
         "关闭",
         "启用"};
-            this.ucSwitch2.TrueColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.ucSwitch2.TrueTextColr = System.Drawing.Color.White;
+            this.isMaArrage1.TrueColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.isMaArrage1.TrueTextColr = System.Drawing.Color.White;
             // 
             // buttonExt1
             // 
@@ -1110,7 +1110,7 @@
         private HZH_Controls.Controls.TextBoxEx txtMaArrageLongPeriod1;
         private HZH_Controls.Controls.UCCombox cbxMaPrice1;
         private HZH_Controls.Controls.UCCombox cbxMaArrageMethod1;
-        private HZH_Controls.Controls.UCSwitch ucSwitch2;
+        private HZH_Controls.Controls.UCSwitch isMaArrage1;
         private WinformControlLibraryExtension.ButtonExt buttonExt1;
         private WinformControlLibraryExtension.ButtonExt buttonExt2;
     }

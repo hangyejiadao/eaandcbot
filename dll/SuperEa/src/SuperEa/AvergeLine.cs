@@ -22,7 +22,7 @@ namespace SuperEa
         {
             mData = data;
         }
-         
+
         private void ucBtnsGroup1_Load(object sender, System.EventArgs e)
         {
 
@@ -38,6 +38,7 @@ namespace SuperEa
             ValidateCross1();
             ValidateCross2();
             ValidateArrage();
+            ValidateArrage1();
         }
 
         private void ValidateArrage()
@@ -66,10 +67,82 @@ namespace SuperEa
                     MessageBox.Show("请填写三均线转换");
                     return;
                 }
-                
-            }
-        }
 
+                var shortPeriod = txtMaArrangeShortPeriod.Text.StringToInt();
+                var middlePeriod = txtMaArrageMiddlePeriod.Text.StringToInt();
+                var longPeriod = txtMaArrageLongPeriod.Text.StringToInt();
+                if (shortPeriod >= middlePeriod)
+                {
+                    MessageBox.Show("短周期必须小于中周期");
+                    return;
+                }
+                if (longPeriod <= middlePeriod)
+                {
+                    MessageBox.Show("长周期必须大于中周期");
+                    return;
+                }
+                maArrange.ShortMaPeriod = shortPeriod;
+                maArrange.MiddleMaPeriod = middlePeriod;
+                maArrange.LongMaPeriod = longPeriod;
+                maArrange.MaShift = txtMaArrageShift.Text.StringToInt();
+                maArrange.Time = cbxMaArrageTime.SelectedValue.ToString().StringToEnum<ENUM_TIMEFRAMES>();
+                maArrange.AppliedPrice = cbxMaPrice.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
+                maArrange.MaMethod = cbxMaArrageMethod.SelectedValue.ToString().StringToEnum<ENUM_MA_METHOD>();
+            }
+
+            mData.MaArrangeEntity[0] = maArrange;
+        }
+        private void ValidateArrage1()
+        {
+            var maArrange = new MaArrangeEntity();
+            maArrange.IsActive = isMaArrage1.Checked;
+            if (isMaArrage1.Checked)
+            {
+                if (string.IsNullOrWhiteSpace(txtMaArrangeShortPeriod1.Text))
+                {
+                    MessageBox.Show("请填写短周期");
+                    return;
+                }
+                if (string.IsNullOrWhiteSpace(txtMaArrageMiddlePeriod1.Text))
+                {
+                    MessageBox.Show("请填写三均线排列中周期");
+                    return;
+                }
+                if (string.IsNullOrWhiteSpace(txtMaArrageLongPeriod1.Text))
+                {
+                    MessageBox.Show("请填写三均线排列长周期");
+                    return;
+                }
+                if (string.IsNullOrWhiteSpace(txtMaArrageShift1.Text))
+                {
+                    MessageBox.Show("请填写三均线转换");
+                    return;
+                }
+
+                var shortPeriod = txtMaArrangeShortPeriod1.Text.StringToInt();
+                var middlePeriod = txtMaArrageMiddlePeriod1.Text.StringToInt();
+                var longPeriod = txtMaArrageLongPeriod1.Text.StringToInt();
+                if (shortPeriod >= middlePeriod)
+                {
+                    MessageBox.Show("短周期必须小于中周期");
+                    return;
+                }
+                if (longPeriod <= middlePeriod)
+                {
+                    MessageBox.Show("长周期必须大于中周期");
+                    return;
+                }
+                maArrange.ShortMaPeriod = shortPeriod;
+                maArrange.MiddleMaPeriod = middlePeriod;
+                maArrange.LongMaPeriod = longPeriod;
+                maArrange.MaShift = txtMaArrageShift1.Text.StringToInt();
+                maArrange.Time = cbxMaArrageTime1.SelectedValue.ToString().StringToEnum<ENUM_TIMEFRAMES>();
+                maArrange.AppliedPrice = cbxMaPrice1.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
+                maArrange.MaMethod = cbxMaArrageMethod1.SelectedValue.ToString().StringToEnum<ENUM_MA_METHOD>();
+            }
+
+            mData.MaArrangeEntity[1] = maArrange;
+        }
         private void ValidateCross1()
         {
             var macrossEntity = new MaCrossEntity();
@@ -107,9 +180,7 @@ namespace SuperEa
                 macrossEntity.AppliedPrice = cbxDoubleMaCrossApplyPrice.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
             }
             mData.MaCrossEntity[0] = macrossEntity;
-        }
-
-
+        } 
         private void ValidateCross2()
         {
             var macrossEntity = new MaCrossEntity();
