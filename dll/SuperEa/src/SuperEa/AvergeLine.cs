@@ -12,15 +12,17 @@ namespace SuperEa
     public partial class AvergeLine : Form
     {
         private Data mData;
+        private Action<Data> mCallback;
         public AvergeLine()
         {
             InitializeComponent();
             mData = new Data();
         }
 
-        public AvergeLine(Data data)
+        public AvergeLine(Data data, Action<Data> callback)
         {
             mData = data;
+            mCallback = callback;
         }
 
         private void ucBtnsGroup1_Load(object sender, System.EventArgs e)
