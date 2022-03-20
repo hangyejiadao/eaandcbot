@@ -121,6 +121,7 @@ namespace SuperEa {
             if (mCallBack != null) {
                 mCallBack.Invoke(mData);
             }
+            this.Close();
         }
 
         private void ucBtnExt2_BtnClick(object sender, EventArgs e) {
