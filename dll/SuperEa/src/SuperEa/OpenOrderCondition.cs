@@ -23,7 +23,11 @@ namespace SuperEa
 
         private void btnMoveAverage_Click(object sender, EventArgs e)
         {
-            AvergeLine avergeLine = new AvergeLine();
+            Action<Data> macallback = (data) =>
+            {
+                mData = data;
+            };
+            AvergeLine avergeLine = new AvergeLine(mData, macallback);           
             avergeLine.ShowDialog();
         }
 

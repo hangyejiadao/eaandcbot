@@ -23,6 +23,7 @@ namespace SuperEa
         {
             mData = data;
             mCallback = callback;
+            InitializeComponent();
         }
 
         private void ucBtnsGroup1_Load(object sender, System.EventArgs e)
@@ -182,7 +183,7 @@ namespace SuperEa
                 macrossEntity.AppliedPrice = cbxDoubleMaCrossApplyPrice.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
             }
             mData.MaCrossEntity[0] = macrossEntity;
-        } 
+        }
         private void ValidateCross2()
         {
             var macrossEntity = new MaCrossEntity();

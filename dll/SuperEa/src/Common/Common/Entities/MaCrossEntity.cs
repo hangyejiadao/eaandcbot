@@ -15,7 +15,7 @@ namespace Common.Entities
     {
 
 
-        public bool IsActive { get; set; }
+        public bool IsActive { get; set; } = false;
 
 
         public int ShortMaPeriod { get; set; }

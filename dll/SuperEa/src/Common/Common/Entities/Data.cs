@@ -55,11 +55,11 @@ namespace Common.Entities
         public RsiBreakEntity RsiBreakEntity { get; set; }
 
 
-        public IList<MaArrangeEntity> MaArrangeEntity { get; set; } = new List<MaArrangeEntity>();
+        public IList<MaArrangeEntity> MaArrangeEntity { get; set; } = new List<MaArrangeEntity>() { new Entities.MaArrangeEntity(),new Entities.MaArrangeEntity()};
 
 
 
-        public IList<MaCrossEntity> MaCrossEntity { get; set; } = new List<MaCrossEntity>();
+        public IList<MaCrossEntity> MaCrossEntity { get; set; } = new List<MaCrossEntity>() { new Entities.MaCrossEntity(), new Entities.MaCrossEntity() };
 
 
     }

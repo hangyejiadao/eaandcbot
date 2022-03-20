@@ -1,16 +1,10 @@
 ﻿using MtApi5;
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace Common.Entities
 {
     public class MaArrangeEntity
     {
-        public bool IsActive { get; set; }
+        public bool IsActive { get; set; } = false; 
 
         public int ShortMaPeriod { get; set; }
 
