@@ -37,6 +37,10 @@ namespace SuperEa
 
         private void Macd_Load(object sender, EventArgs e)
         {
+            MacdCrossLoadData();
+            MacdCrossLoadData1();
+            MacdZeroLoadData();
+            MacdZeroLoadData1();
 
         }
 
@@ -48,25 +52,21 @@ namespace SuperEa
         private void buttonExt1_Click(object sender, EventArgs e)
         {
             #region macd交叉
-            MacdCross1(); 
-            #endregion 
-
-
+            MacdCross1();
+            #endregion
             #region macd交叉 
             MacdCross2();
-            #endregion
-
+            #endregion 
             #region macd0轴
             MacdZero();
-            #endregion
-
-            #region macd0轴
-
+            #endregion 
+            #region macd0轴 
             MacdZero1();
             #endregion
             if (callBack != null)
             {
                 callBack.Invoke(mData);
+
             }
         }
         void MacdCross1()
@@ -75,7 +75,7 @@ namespace SuperEa
             macdEntity.IsActive = isMacdCrossActive.Checked;
             if (macdEntity.IsActive)
             {
-                if ( txtSlowEmaPeriod.InputText.IsNullOrWhiteSpace())
+                if (txtSlowEmaPeriod.InputText.IsNullOrWhiteSpace())
                 {
                     MessageBox.Show("请填写Macd交叉1慢速EMA");
                 }
@@ -88,14 +88,31 @@ namespace SuperEa
                 else macdEntity.Fast_EMA_PERIOD = txtFastEmaPeriod.InputText.StringToInt();
 
                 if (txtSignalPeriod.InputText.IsNullOrWhiteSpace())
-                { 
+                {
                     MessageBox.Show("请填写Macd交叉1  Macd SMA");
                 }
-                else macdEntity.MACD_SMA = txtSignalPeriod.InputText.StringToInt(); 
+                else macdEntity.MACD_SMA = txtSignalPeriod.InputText.StringToInt();
                 macdEntity.Applied_Price = cbxMacdApplyPrice.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
             }
 
         }
+
+
+
+        void MacdCrossLoadData()
+        {
+            var macdEntity = mData.MacdCrossEntities[0];
+            isMacdCrossActive.Checked = macdEntity.IsActive;
+            txtSlowEmaPeriod.InputText = macdEntity.SLOW_EMA_PERIOD.ToString();
+            txtFastEmaPeriod.InputText = macdEntity.Fast_EMA_PERIOD.ToString();
+            txtSignalPeriod.InputText = macdEntity.MACD_SMA.ToString();
+            macdEntity.Applied_Price = cbxMacdApplyPrice.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
+        }
+
+
+
+
+
 
         void MacdCross2()
         {
@@ -124,6 +141,20 @@ namespace SuperEa
             }
         }
 
+
+        void MacdCrossLoadData1()
+        {
+            var macdEntity = mData.MacdCrossEntities[1];
+            isMacdCrossActive1.Checked = macdEntity.IsActive;
+            txtSlowEmaPeriod1.InputText = macdEntity.SLOW_EMA_PERIOD.ToString();
+            txtFastEmaPeriod1.InputText = macdEntity.Fast_EMA_PERIOD.ToString();
+            txtSignalPeriod1.InputText = macdEntity.MACD_SMA.ToString();
+            cbxMacdApplyPrice1.SelectedValue = macdEntity.Applied_Price.ToString();
+        }
+
+
+
+
         void MacdZero()
         {
             var macdEntity = mData.MacdZeroEntities[0];
@@ -150,6 +181,28 @@ namespace SuperEa
                 macdEntity.Applied_Price = cbxMacdApplyPrice2.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
             }
         }
+
+
+
+        void MacdZeroLoadData()
+        {
+            var macdEntity = mData.MacdZeroEntities[0];
+            isMacdZeroActive.Checked = macdEntity.IsActive;
+            txtSlowEmaPeriod2.InputText = macdEntity.SLOW_EMA_PERIOD.ToString();
+            txtFastEmaPeriod2.InputText = macdEntity.Fast_EMA_PERIOD.ToString();
+            txtSignalPeriod2.InputText = macdEntity.MACD_SMA.ToString();
+            cbxMacdApplyPrice2.SelectedValue = ((int)macdEntity.Applied_Price).ToString();
+        }
+        void MacdZeroLoadData1()
+        {
+            var macdEntity = mData.MacdZeroEntities[1];
+            isMacdZeroActive1.Checked = macdEntity.IsActive;
+            txtSlowEmaPeriod3.InputText = macdEntity.SLOW_EMA_PERIOD.ToString();
+            txtFastEmaPeriod3.InputText = macdEntity.Fast_EMA_PERIOD.ToString();
+            txtSignalPeriod3.InputText = macdEntity.MACD_SMA.ToString();
+            cbxMacdApplyPrice3.SelectedValue = ((int)macdEntity.Applied_Price).ToString();
+        }
+
 
         void MacdZero1()
         {

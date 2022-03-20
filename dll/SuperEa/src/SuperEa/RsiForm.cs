@@ -68,9 +68,7 @@ namespace SuperEa {
              
         }
 
-        private void groupPanelExt2_Click(object sender, EventArgs e) {
-
-        }
+     
 
         private void btnSave_BtnClick(object sender, EventArgs e) {
             SaveOver();
