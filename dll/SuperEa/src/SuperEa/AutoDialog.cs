@@ -16,13 +16,15 @@ namespace SuperEa
         public Data mData;
 
         public AutoDialog(Data data)
-        {
+        { 
+            MaximizeBox = false;
             mData = data;
             InitializeComponent();
 
         }
         public AutoDialog()
         {
+            MaximizeBox = false;
             mData = new Data();
             InitializeComponent();
 
