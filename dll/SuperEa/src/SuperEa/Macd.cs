@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Common.Entities;
+
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -12,7 +14,19 @@ namespace SuperEa
 {
     public partial class Macd : Form
     {
-        
+        private Data mData;
+
+        private Action<Data> callBack;
+
+        public Macd(Data _data, Action<Data> _callBack)
+        {
+            mData= _data;
+            callBack= _callBack;
+            InitializeComponent();
+        }
+
+
+
         public Macd()
         {
             InitializeComponent();
@@ -30,7 +44,10 @@ namespace SuperEa
 
         private void buttonExt1_Click(object sender, EventArgs e)
         {
-
+            if (callBack!=null)
+            {
+                callBack.Invoke(mData);
+            }
         }
     }
 }

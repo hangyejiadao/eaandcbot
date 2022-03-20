@@ -29,7 +29,11 @@ namespace SuperEa
 
         private void btnRsi_Click(object sender, EventArgs e)
         {
-            RsiForm rsiForm = new RsiForm();
+            Action<Data> callBack = (_data) =>
+            {
+                mData = _data;
+            };
+            RsiForm rsiForm = new RsiForm(mData,callBack);
             rsiForm.ShowDialog();
         }
 
@@ -41,7 +45,12 @@ namespace SuperEa
 
         private void buttonExt1_Click(object sender, EventArgs e)
         {
-
+            Action<Data> callBack = (_data) =>
+            {
+                mData = _data;
+            };
+            Macd rsiForm = new Macd(mData, callBack);
+            rsiForm.ShowDialog();
         }
     }
 }

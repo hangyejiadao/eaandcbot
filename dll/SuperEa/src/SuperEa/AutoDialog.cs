@@ -82,8 +82,7 @@ namespace SuperEa
 
         private void AutoDialog_Load(object sender, EventArgs e)
         {
-            string path = AppDomain.CurrentDomain.BaseDirectory;
-            MessageBox.Show(path);
+            
         }
 
 
