@@ -43,5 +43,24 @@ namespace Test
             var res = a.StringToInt();
             Assert.AreEqual(res, 1);
         }
+
+
+
+
+        [TestMethod]
+        public void Test3()
+        {
+            TestP[] arr = new TestP[2] { new TestP(), new TestP() };
+            arr[0] = new TestP() { Id = 1 };
+            Console.WriteLine();
+        }
+
+        public class TestP
+        {
+            public int Id { get; set; }
+        }
+
+
+
     }
 }

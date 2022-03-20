@@ -73,10 +73,9 @@ namespace SuperEa
         }
         void MacdCross1()
         {
-            if (true)
-            {
+            var macdEntity = mData.MacdCrossEntities[0];
 
-            }
+
         }
 
         void MacdCross2()
