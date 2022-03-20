@@ -22,7 +22,7 @@ namespace SuperEa
             try
             {
                 Thread thread = new Thread(() =>
-                { 
+                {
                     //设置应用程序处理异常方式：ThreadException处理
                     Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
                     //处理UI线程异常
@@ -34,10 +34,11 @@ namespace SuperEa
                     Application.EnableVisualStyles();
                     Application.SetCompatibleTextRenderingDefault(false);
                     Application.Run(mAutoDialog);
+                    mAutoDialog.Hide();
                     #endregion 
                 });
                 thread.SetApartmentState(ApartmentState.STA);
-                thread.Start();  
+                thread.Start();
                 return String.Empty;
             }
             catch (Exception ex)
@@ -50,20 +51,28 @@ namespace SuperEa
             }
         }
 
-        public static string TestA(string path)
+     
+
+
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public static void ShowDialog()
         {
-            try
-            {
-                var file = new FileInfo(path);
-                var log = new LogHelper(path, typeof(GuiController));
-                log.Warn("asdfasdf");
-                return "";
-            }
-            catch (Exception ex)
-            {
-                return ex.StackTrace;
-            }
+            mAutoDialog.Show();
         }
+
+
+        /// <summary>
+        /// 
+        /// </summary>
+        public static void HideDialog()
+        {
+            mAutoDialog.Hide();
+        }
+
+
 
 
         /// <summary>
@@ -131,11 +140,11 @@ namespace SuperEa
             {
                 throw new Exception("日志配置文件缺失");
 
-            } 
+            }
         }
 
 
- 
+
 
         static void Application_ThreadException(object sender, System.Threading.ThreadExceptionEventArgs e)
         {
