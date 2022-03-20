@@ -49,14 +49,13 @@
             // 
             this.btnLine.Animation.Options.AllTransformTime = 250D;
             this.btnLine.Animation.Options.Data = null;
-            this.btnLine.BackColor = System.Drawing.Color.OliveDrab;
+            this.btnLine.BackColor = System.Drawing.Color.Gray;
             this.btnLine.FlatAppearance.BorderSize = 0;
             this.btnLine.Location = new System.Drawing.Point(159, 15);
             this.btnLine.Name = "btnLine";
             this.btnLine.Size = new System.Drawing.Size(100, 40);
             this.btnLine.TabIndex = 1;
             this.btnLine.Text = "画线面板";
-            this.btnLine.UseVisualStyleBackColor = true;
             this.btnLine.Click += new System.EventHandler(this.btnLine_Click);
             // 
             // btnMoveAverage
@@ -88,14 +87,13 @@
             // 
             this.buttonExt1.Animation.Options.AllTransformTime = 250D;
             this.buttonExt1.Animation.Options.Data = null;
-            this.buttonExt1.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt1.BackColor = System.Drawing.Color.Gray;
             this.buttonExt1.FlatAppearance.BorderSize = 0;
             this.buttonExt1.Location = new System.Drawing.Point(159, 13);
             this.buttonExt1.Name = "buttonExt1";
             this.buttonExt1.Size = new System.Drawing.Size(100, 40);
             this.buttonExt1.TabIndex = 1;
             this.buttonExt1.Text = "Macd";
-            this.buttonExt1.UseVisualStyleBackColor = true;
             this.buttonExt1.Click += new System.EventHandler(this.buttonExt1_Click);
             // 
             // btnRsi

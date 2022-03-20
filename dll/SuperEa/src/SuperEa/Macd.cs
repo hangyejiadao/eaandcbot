@@ -20,8 +20,8 @@ namespace SuperEa
 
         public Macd(Data _data, Action<Data> _callBack)
         {
-            mData= _data;
-            callBack= _callBack;
+            mData = _data;
+            callBack = _callBack;
             InitializeComponent();
         }
 
@@ -44,10 +44,54 @@ namespace SuperEa
 
         private void buttonExt1_Click(object sender, EventArgs e)
         {
-            if (callBack!=null)
+            #region macd交叉
+            MacdCross1();
+
+            #endregion
+
+
+
+
+            #region macd交叉
+
+
+            #endregion
+
+            #region macd0轴
+
+
+            #endregion
+
+            #region macd0轴
+
+
+            #endregion
+            if (callBack != null)
             {
                 callBack.Invoke(mData);
             }
+        }
+        void MacdCross1()
+        {
+            if (true)
+            {
+
+            }
+        }
+
+        void MacdCross2()
+        {
+
+        }
+
+        void MacdZero()
+        {
+
+        }
+
+        void MacdZero()
+        {
+
         }
     }
 }
