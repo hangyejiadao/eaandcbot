@@ -9,5 +9,12 @@ namespace Common.Entities
     public class PositionSetEntity
     {
         public bool IsFixedPosition { get; set; }
+
+
+        public bool IsPercentage { get; set; }
+
+
+        public int FixedPositionValue { get; set; } 
+        public int PercentageValue { get; set; }
     }
 }

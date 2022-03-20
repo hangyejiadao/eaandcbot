@@ -14,9 +14,9 @@ namespace SuperEa
     public partial class AutoDialog : Form
     {
         public Data mData;
-
+        public Action<Data> mCallBack;
         public AutoDialog(Data data)
-        { 
+        {
             MaximizeBox = false;
             mData = data;
             InitializeComponent();
@@ -50,7 +50,13 @@ namespace SuperEa
 
         private void buttonExt1_Click(object sender, EventArgs e)
         {
+            Action<Data> action = (data) =>
+            {
+                mData = data;
+            };
             //仓位设置
+            PositionsSet set = new PositionsSet(mData, action);
+            set.Show();
         }
 
         private void buttonExt8_Click(object sender, EventArgs e)
