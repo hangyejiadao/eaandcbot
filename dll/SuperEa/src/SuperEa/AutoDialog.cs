@@ -46,8 +46,12 @@ namespace SuperEa
 
         private void buttonExt8_Click(object sender, EventArgs e)
         {
-            //条件开仓
-            OpenOrderCondition openOrderCondition = new OpenOrderCondition();
+            //条件开仓 
+            Action<Data> CallBack = (data) =>
+            {
+                mData = data;
+            }; 
+            OpenOrderCondition openOrderCondition = new OpenOrderCondition(mData,CallBack);
             openOrderCondition.ShowDialog();
         }
 
@@ -81,5 +85,9 @@ namespace SuperEa
             string path = AppDomain.CurrentDomain.BaseDirectory;
             MessageBox.Show(path);
         }
+
+
+
+
     }
 }

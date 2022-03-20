@@ -16,7 +16,7 @@ namespace SuperEaTestRun
             Application.SetCompatibleTextRenderingDefault(false);
             //Application.Run(new RsiForm());
             // Application.Run(new DrawLineDialog());
-            Application.Run(new AvergeLine());
+            Application.Run(new AutoDialog());
             //SortedList list = new SortedList();
             //list.Add(1, 1);
             //list.Add(2, 2);
