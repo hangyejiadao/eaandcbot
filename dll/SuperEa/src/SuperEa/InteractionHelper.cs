@@ -51,7 +51,7 @@ namespace SuperEa
             }
         }
 
-     
+
 
 
 
@@ -72,7 +72,11 @@ namespace SuperEa
             mAutoDialog.Hide();
         }
 
-
+        public static void Exit()
+        {
+            mAutoDialog.Dispose();
+            Application.Exit();
+        }
 
 
         /// <summary>

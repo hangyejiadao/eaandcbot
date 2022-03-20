@@ -16,7 +16,7 @@ namespace Common.Entities {
         /// <summary>
         /// 时间周期
         /// </summary>
-        public ENUM_TIMEFRAMES TimePeriod { get; set; }
+        public ENUM_TIMEFRAMES Time { get; set; }
         /// <summary>
         /// 价格或者处理器类型 
         /// </summary>
