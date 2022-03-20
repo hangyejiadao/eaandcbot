@@ -40,36 +40,36 @@
             this.isMacdCrossActive = new HZH_Controls.Controls.UCSwitch();
             this.groupPanelExt2 = new WinformControlLibraryExtension.GroupPanelExt();
             this.label1 = new System.Windows.Forms.Label();
-            this.cbxMacdApplyPrice1 = new HZH_Controls.Controls.UCCombox();
-            this.txtSlowEmaPeriod1 = new HZH_Controls.Controls.UCTextBoxEx();
+            this.cbxMacdApplyPrice2 = new HZH_Controls.Controls.UCCombox();
+            this.txtSlowEmaPeriod2 = new HZH_Controls.Controls.UCTextBoxEx();
             this.label2 = new System.Windows.Forms.Label();
-            this.txtFastEmaPeriod1 = new HZH_Controls.Controls.UCTextBoxEx();
+            this.txtFastEmaPeriod2 = new HZH_Controls.Controls.UCTextBoxEx();
             this.label6 = new System.Windows.Forms.Label();
-            this.txtSignalPeriod1 = new HZH_Controls.Controls.UCTextBoxEx();
+            this.txtSignalPeriod2 = new HZH_Controls.Controls.UCTextBoxEx();
             this.label8 = new System.Windows.Forms.Label();
             this.isMacdZeroActive = new HZH_Controls.Controls.UCSwitch();
             this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
             this.btnCancle = new WinformControlLibraryExtension.ButtonExt();
             this.groupPanelExt3 = new WinformControlLibraryExtension.GroupPanelExt();
             this.label9 = new System.Windows.Forms.Label();
-            this.ucCombox1 = new HZH_Controls.Controls.UCCombox();
-            this.ucTextBoxEx1 = new HZH_Controls.Controls.UCTextBoxEx();
+            this.cbxMacdApplyPrice1 = new HZH_Controls.Controls.UCCombox();
+            this.txtSlowEmaPeriod1 = new HZH_Controls.Controls.UCTextBoxEx();
             this.label10 = new System.Windows.Forms.Label();
-            this.ucTextBoxEx2 = new HZH_Controls.Controls.UCTextBoxEx();
+            this.txtFastEmaPeriod1 = new HZH_Controls.Controls.UCTextBoxEx();
             this.label11 = new System.Windows.Forms.Label();
-            this.ucTextBoxEx3 = new HZH_Controls.Controls.UCTextBoxEx();
+            this.txtSignalPeriod1 = new HZH_Controls.Controls.UCTextBoxEx();
             this.label12 = new System.Windows.Forms.Label();
-            this.ucSwitch1 = new HZH_Controls.Controls.UCSwitch();
+            this.isMacdCrossActive1 = new HZH_Controls.Controls.UCSwitch();
             this.groupPanelExt4 = new WinformControlLibraryExtension.GroupPanelExt();
             this.label13 = new System.Windows.Forms.Label();
-            this.ucCombox2 = new HZH_Controls.Controls.UCCombox();
-            this.ucTextBoxEx4 = new HZH_Controls.Controls.UCTextBoxEx();
+            this.cbxMacdApplyPrice3 = new HZH_Controls.Controls.UCCombox();
+            this.txtSlowEmaPeriod3 = new HZH_Controls.Controls.UCTextBoxEx();
             this.label14 = new System.Windows.Forms.Label();
-            this.ucTextBoxEx5 = new HZH_Controls.Controls.UCTextBoxEx();
+            this.txtFastEmaPeriod3 = new HZH_Controls.Controls.UCTextBoxEx();
             this.label15 = new System.Windows.Forms.Label();
-            this.ucTextBoxEx6 = new HZH_Controls.Controls.UCTextBoxEx();
+            this.txtSignalPeriod3 = new HZH_Controls.Controls.UCTextBoxEx();
             this.label16 = new System.Windows.Forms.Label();
-            this.ucSwitch2 = new HZH_Controls.Controls.UCSwitch();
+            this.isMacdZeroActive1 = new HZH_Controls.Controls.UCSwitch();
             this.groupPanelExt1.SuspendLayout();
             this.groupPanelExt2.SuspendLayout();
             this.groupPanelExt3.SuspendLayout();
@@ -98,7 +98,7 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(115, 190);
+            this.label3.Location = new System.Drawing.Point(115, 170);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(41, 12);
             this.label3.TabIndex = 22;
@@ -116,7 +116,7 @@
             this.cbxMacdApplyPrice.IsRadius = true;
             this.cbxMacdApplyPrice.IsShowRect = true;
             this.cbxMacdApplyPrice.ItemWidth = 70;
-            this.cbxMacdApplyPrice.Location = new System.Drawing.Point(228, 181);
+            this.cbxMacdApplyPrice.Location = new System.Drawing.Point(228, 161);
             this.cbxMacdApplyPrice.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.cbxMacdApplyPrice.Name = "cbxMacdApplyPrice";
             this.cbxMacdApplyPrice.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
@@ -147,7 +147,7 @@
             this.txtSlowEmaPeriod.IsShowRect = true;
             this.txtSlowEmaPeriod.IsShowSearchBtn = false;
             this.txtSlowEmaPeriod.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
-            this.txtSlowEmaPeriod.Location = new System.Drawing.Point(238, 126);
+            this.txtSlowEmaPeriod.Location = new System.Drawing.Point(238, 58);
             this.txtSlowEmaPeriod.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.txtSlowEmaPeriod.MaxValue = new decimal(new int[] {
             1000000,
@@ -174,7 +174,7 @@
             // label7
             // 
             this.label7.AutoSize = true;
-            this.label7.Location = new System.Drawing.Point(115, 126);
+            this.label7.Location = new System.Drawing.Point(115, 68);
             this.label7.Name = "label7";
             this.label7.Size = new System.Drawing.Size(95, 12);
             this.label7.TabIndex = 19;
@@ -249,7 +249,7 @@
             this.txtSignalPeriod.IsShowRect = true;
             this.txtSignalPeriod.IsShowSearchBtn = false;
             this.txtSignalPeriod.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
-            this.txtSignalPeriod.Location = new System.Drawing.Point(238, 68);
+            this.txtSignalPeriod.Location = new System.Drawing.Point(238, 102);
             this.txtSignalPeriod.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.txtSignalPeriod.MaxValue = new decimal(new int[] {
             1000000,
@@ -276,7 +276,7 @@
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(115, 77);
+            this.label4.Location = new System.Drawing.Point(115, 126);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(95, 12);
             this.label4.TabIndex = 12;
@@ -302,12 +302,12 @@
             // groupPanelExt2
             // 
             this.groupPanelExt2.Controls.Add(this.label1);
-            this.groupPanelExt2.Controls.Add(this.cbxMacdApplyPrice1);
-            this.groupPanelExt2.Controls.Add(this.txtSlowEmaPeriod1);
+            this.groupPanelExt2.Controls.Add(this.cbxMacdApplyPrice2);
+            this.groupPanelExt2.Controls.Add(this.txtSlowEmaPeriod2);
             this.groupPanelExt2.Controls.Add(this.label2);
-            this.groupPanelExt2.Controls.Add(this.txtFastEmaPeriod1);
+            this.groupPanelExt2.Controls.Add(this.txtFastEmaPeriod2);
             this.groupPanelExt2.Controls.Add(this.label6);
-            this.groupPanelExt2.Controls.Add(this.txtSignalPeriod1);
+            this.groupPanelExt2.Controls.Add(this.txtSignalPeriod2);
             this.groupPanelExt2.Controls.Add(this.label8);
             this.groupPanelExt2.Controls.Add(this.isMacdZeroActive);
             this.groupPanelExt2.Location = new System.Drawing.Point(26, 305);
@@ -323,127 +323,127 @@
             this.label1.AutoSize = true;
             this.label1.Location = new System.Drawing.Point(115, 191);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(95, 12);
+            this.label1.Size = new System.Drawing.Size(41, 12);
             this.label1.TabIndex = 30;
-            this.label1.Text = "Macd SMA(默认9)";
+            this.label1.Text = "应用到";
             // 
-            // cbxMacdApplyPrice1
+            // cbxMacdApplyPrice2
             // 
-            this.cbxMacdApplyPrice1.BackColor = System.Drawing.Color.Transparent;
-            this.cbxMacdApplyPrice1.BackColorExt = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
-            this.cbxMacdApplyPrice1.BoxStyle = System.Windows.Forms.ComboBoxStyle.DropDown;
-            this.cbxMacdApplyPrice1.ConerRadius = 5;
-            this.cbxMacdApplyPrice1.DropPanelHeight = -1;
-            this.cbxMacdApplyPrice1.FillColor = System.Drawing.Color.White;
-            this.cbxMacdApplyPrice1.Font = new System.Drawing.Font("微软雅黑", 12F);
-            this.cbxMacdApplyPrice1.IsRadius = true;
-            this.cbxMacdApplyPrice1.IsShowRect = true;
-            this.cbxMacdApplyPrice1.ItemWidth = 70;
-            this.cbxMacdApplyPrice1.Location = new System.Drawing.Point(228, 182);
-            this.cbxMacdApplyPrice1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.cbxMacdApplyPrice1.Name = "cbxMacdApplyPrice1";
-            this.cbxMacdApplyPrice1.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
-            this.cbxMacdApplyPrice1.RectWidth = 1;
-            this.cbxMacdApplyPrice1.SelectedIndex = -1;
-            this.cbxMacdApplyPrice1.SelectedValue = "";
-            this.cbxMacdApplyPrice1.Size = new System.Drawing.Size(126, 32);
-            this.cbxMacdApplyPrice1.Source = null;
-            this.cbxMacdApplyPrice1.TabIndex = 29;
-            this.cbxMacdApplyPrice1.TextValue = null;
-            this.cbxMacdApplyPrice1.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.cbxMacdApplyPrice2.BackColor = System.Drawing.Color.Transparent;
+            this.cbxMacdApplyPrice2.BackColorExt = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
+            this.cbxMacdApplyPrice2.BoxStyle = System.Windows.Forms.ComboBoxStyle.DropDown;
+            this.cbxMacdApplyPrice2.ConerRadius = 5;
+            this.cbxMacdApplyPrice2.DropPanelHeight = -1;
+            this.cbxMacdApplyPrice2.FillColor = System.Drawing.Color.White;
+            this.cbxMacdApplyPrice2.Font = new System.Drawing.Font("微软雅黑", 12F);
+            this.cbxMacdApplyPrice2.IsRadius = true;
+            this.cbxMacdApplyPrice2.IsShowRect = true;
+            this.cbxMacdApplyPrice2.ItemWidth = 70;
+            this.cbxMacdApplyPrice2.Location = new System.Drawing.Point(228, 182);
+            this.cbxMacdApplyPrice2.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.cbxMacdApplyPrice2.Name = "cbxMacdApplyPrice2";
+            this.cbxMacdApplyPrice2.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.cbxMacdApplyPrice2.RectWidth = 1;
+            this.cbxMacdApplyPrice2.SelectedIndex = -1;
+            this.cbxMacdApplyPrice2.SelectedValue = "";
+            this.cbxMacdApplyPrice2.Size = new System.Drawing.Size(126, 32);
+            this.cbxMacdApplyPrice2.Source = null;
+            this.cbxMacdApplyPrice2.TabIndex = 29;
+            this.cbxMacdApplyPrice2.TextValue = null;
+            this.cbxMacdApplyPrice2.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
             // 
-            // txtSlowEmaPeriod1
+            // txtSlowEmaPeriod2
             // 
-            this.txtSlowEmaPeriod1.BackColor = System.Drawing.Color.Transparent;
-            this.txtSlowEmaPeriod1.ConerRadius = 5;
-            this.txtSlowEmaPeriod1.Cursor = System.Windows.Forms.Cursors.IBeam;
-            this.txtSlowEmaPeriod1.DecLength = 2;
-            this.txtSlowEmaPeriod1.FillColor = System.Drawing.Color.Empty;
-            this.txtSlowEmaPeriod1.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.txtSlowEmaPeriod1.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.txtSlowEmaPeriod1.InputText = "";
-            this.txtSlowEmaPeriod1.InputType = HZH_Controls.TextInputType.Integer;
-            this.txtSlowEmaPeriod1.IsFocusColor = true;
-            this.txtSlowEmaPeriod1.IsRadius = true;
-            this.txtSlowEmaPeriod1.IsShowClearBtn = true;
-            this.txtSlowEmaPeriod1.IsShowKeyboard = false;
-            this.txtSlowEmaPeriod1.IsShowRect = true;
-            this.txtSlowEmaPeriod1.IsShowSearchBtn = false;
-            this.txtSlowEmaPeriod1.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
-            this.txtSlowEmaPeriod1.Location = new System.Drawing.Point(228, 127);
-            this.txtSlowEmaPeriod1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.txtSlowEmaPeriod1.MaxValue = new decimal(new int[] {
+            this.txtSlowEmaPeriod2.BackColor = System.Drawing.Color.Transparent;
+            this.txtSlowEmaPeriod2.ConerRadius = 5;
+            this.txtSlowEmaPeriod2.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtSlowEmaPeriod2.DecLength = 2;
+            this.txtSlowEmaPeriod2.FillColor = System.Drawing.Color.Empty;
+            this.txtSlowEmaPeriod2.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.txtSlowEmaPeriod2.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtSlowEmaPeriod2.InputText = "";
+            this.txtSlowEmaPeriod2.InputType = HZH_Controls.TextInputType.Integer;
+            this.txtSlowEmaPeriod2.IsFocusColor = true;
+            this.txtSlowEmaPeriod2.IsRadius = true;
+            this.txtSlowEmaPeriod2.IsShowClearBtn = true;
+            this.txtSlowEmaPeriod2.IsShowKeyboard = false;
+            this.txtSlowEmaPeriod2.IsShowRect = true;
+            this.txtSlowEmaPeriod2.IsShowSearchBtn = false;
+            this.txtSlowEmaPeriod2.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
+            this.txtSlowEmaPeriod2.Location = new System.Drawing.Point(228, 61);
+            this.txtSlowEmaPeriod2.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtSlowEmaPeriod2.MaxValue = new decimal(new int[] {
             1000000,
             0,
             0,
             0});
-            this.txtSlowEmaPeriod1.MinValue = new decimal(new int[] {
+            this.txtSlowEmaPeriod2.MinValue = new decimal(new int[] {
             1000000,
             0,
             0,
             -2147483648});
-            this.txtSlowEmaPeriod1.Name = "txtSlowEmaPeriod1";
-            this.txtSlowEmaPeriod1.Padding = new System.Windows.Forms.Padding(5);
-            this.txtSlowEmaPeriod1.PasswordChar = '\0';
-            this.txtSlowEmaPeriod1.PromptColor = System.Drawing.Color.Gray;
-            this.txtSlowEmaPeriod1.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.txtSlowEmaPeriod1.PromptText = "";
-            this.txtSlowEmaPeriod1.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
-            this.txtSlowEmaPeriod1.RectWidth = 1;
-            this.txtSlowEmaPeriod1.RegexPattern = "";
-            this.txtSlowEmaPeriod1.Size = new System.Drawing.Size(126, 36);
-            this.txtSlowEmaPeriod1.TabIndex = 28;
+            this.txtSlowEmaPeriod2.Name = "txtSlowEmaPeriod2";
+            this.txtSlowEmaPeriod2.Padding = new System.Windows.Forms.Padding(5);
+            this.txtSlowEmaPeriod2.PasswordChar = '\0';
+            this.txtSlowEmaPeriod2.PromptColor = System.Drawing.Color.Gray;
+            this.txtSlowEmaPeriod2.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtSlowEmaPeriod2.PromptText = "";
+            this.txtSlowEmaPeriod2.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.txtSlowEmaPeriod2.RectWidth = 1;
+            this.txtSlowEmaPeriod2.RegexPattern = "";
+            this.txtSlowEmaPeriod2.Size = new System.Drawing.Size(126, 36);
+            this.txtSlowEmaPeriod2.TabIndex = 28;
             // 
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(115, 127);
+            this.label2.Location = new System.Drawing.Point(115, 61);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(95, 12);
             this.label2.TabIndex = 27;
             this.label2.Text = "慢速EMA(默认26)";
             // 
-            // txtFastEmaPeriod1
+            // txtFastEmaPeriod2
             // 
-            this.txtFastEmaPeriod1.BackColor = System.Drawing.Color.Transparent;
-            this.txtFastEmaPeriod1.ConerRadius = 5;
-            this.txtFastEmaPeriod1.Cursor = System.Windows.Forms.Cursors.IBeam;
-            this.txtFastEmaPeriod1.DecLength = 2;
-            this.txtFastEmaPeriod1.FillColor = System.Drawing.Color.Empty;
-            this.txtFastEmaPeriod1.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.txtFastEmaPeriod1.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.txtFastEmaPeriod1.InputText = "";
-            this.txtFastEmaPeriod1.InputType = HZH_Controls.TextInputType.Integer;
-            this.txtFastEmaPeriod1.IsFocusColor = true;
-            this.txtFastEmaPeriod1.IsRadius = true;
-            this.txtFastEmaPeriod1.IsShowClearBtn = true;
-            this.txtFastEmaPeriod1.IsShowKeyboard = false;
-            this.txtFastEmaPeriod1.IsShowRect = true;
-            this.txtFastEmaPeriod1.IsShowSearchBtn = false;
-            this.txtFastEmaPeriod1.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
-            this.txtFastEmaPeriod1.Location = new System.Drawing.Point(233, 19);
-            this.txtFastEmaPeriod1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.txtFastEmaPeriod1.MaxValue = new decimal(new int[] {
+            this.txtFastEmaPeriod2.BackColor = System.Drawing.Color.Transparent;
+            this.txtFastEmaPeriod2.ConerRadius = 5;
+            this.txtFastEmaPeriod2.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtFastEmaPeriod2.DecLength = 2;
+            this.txtFastEmaPeriod2.FillColor = System.Drawing.Color.Empty;
+            this.txtFastEmaPeriod2.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.txtFastEmaPeriod2.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtFastEmaPeriod2.InputText = "";
+            this.txtFastEmaPeriod2.InputType = HZH_Controls.TextInputType.Integer;
+            this.txtFastEmaPeriod2.IsFocusColor = true;
+            this.txtFastEmaPeriod2.IsRadius = true;
+            this.txtFastEmaPeriod2.IsShowClearBtn = true;
+            this.txtFastEmaPeriod2.IsShowKeyboard = false;
+            this.txtFastEmaPeriod2.IsShowRect = true;
+            this.txtFastEmaPeriod2.IsShowSearchBtn = false;
+            this.txtFastEmaPeriod2.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
+            this.txtFastEmaPeriod2.Location = new System.Drawing.Point(228, 15);
+            this.txtFastEmaPeriod2.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtFastEmaPeriod2.MaxValue = new decimal(new int[] {
             1000000,
             0,
             0,
             0});
-            this.txtFastEmaPeriod1.MinValue = new decimal(new int[] {
+            this.txtFastEmaPeriod2.MinValue = new decimal(new int[] {
             1000000,
             0,
             0,
             -2147483648});
-            this.txtFastEmaPeriod1.Name = "txtFastEmaPeriod1";
-            this.txtFastEmaPeriod1.Padding = new System.Windows.Forms.Padding(5);
-            this.txtFastEmaPeriod1.PasswordChar = '\0';
-            this.txtFastEmaPeriod1.PromptColor = System.Drawing.Color.Gray;
-            this.txtFastEmaPeriod1.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.txtFastEmaPeriod1.PromptText = "";
-            this.txtFastEmaPeriod1.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
-            this.txtFastEmaPeriod1.RectWidth = 1;
-            this.txtFastEmaPeriod1.RegexPattern = "";
-            this.txtFastEmaPeriod1.Size = new System.Drawing.Size(126, 36);
-            this.txtFastEmaPeriod1.TabIndex = 26;
+            this.txtFastEmaPeriod2.Name = "txtFastEmaPeriod2";
+            this.txtFastEmaPeriod2.Padding = new System.Windows.Forms.Padding(5);
+            this.txtFastEmaPeriod2.PasswordChar = '\0';
+            this.txtFastEmaPeriod2.PromptColor = System.Drawing.Color.Gray;
+            this.txtFastEmaPeriod2.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtFastEmaPeriod2.PromptText = "";
+            this.txtFastEmaPeriod2.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.txtFastEmaPeriod2.RectWidth = 1;
+            this.txtFastEmaPeriod2.RegexPattern = "";
+            this.txtFastEmaPeriod2.Size = new System.Drawing.Size(126, 36);
+            this.txtFastEmaPeriod2.TabIndex = 26;
             // 
             // label6
             // 
@@ -454,52 +454,52 @@
             this.label6.TabIndex = 25;
             this.label6.Text = "快速EMA(默认12)";
             // 
-            // txtSignalPeriod1
+            // txtSignalPeriod2
             // 
-            this.txtSignalPeriod1.BackColor = System.Drawing.Color.Transparent;
-            this.txtSignalPeriod1.ConerRadius = 5;
-            this.txtSignalPeriod1.Cursor = System.Windows.Forms.Cursors.IBeam;
-            this.txtSignalPeriod1.DecLength = 2;
-            this.txtSignalPeriod1.FillColor = System.Drawing.Color.Empty;
-            this.txtSignalPeriod1.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.txtSignalPeriod1.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.txtSignalPeriod1.InputText = "";
-            this.txtSignalPeriod1.InputType = HZH_Controls.TextInputType.Integer;
-            this.txtSignalPeriod1.IsFocusColor = true;
-            this.txtSignalPeriod1.IsRadius = true;
-            this.txtSignalPeriod1.IsShowClearBtn = true;
-            this.txtSignalPeriod1.IsShowKeyboard = false;
-            this.txtSignalPeriod1.IsShowRect = true;
-            this.txtSignalPeriod1.IsShowSearchBtn = false;
-            this.txtSignalPeriod1.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
-            this.txtSignalPeriod1.Location = new System.Drawing.Point(233, 78);
-            this.txtSignalPeriod1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.txtSignalPeriod1.MaxValue = new decimal(new int[] {
+            this.txtSignalPeriod2.BackColor = System.Drawing.Color.Transparent;
+            this.txtSignalPeriod2.ConerRadius = 5;
+            this.txtSignalPeriod2.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtSignalPeriod2.DecLength = 2;
+            this.txtSignalPeriod2.FillColor = System.Drawing.Color.Empty;
+            this.txtSignalPeriod2.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.txtSignalPeriod2.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtSignalPeriod2.InputText = "";
+            this.txtSignalPeriod2.InputType = HZH_Controls.TextInputType.Integer;
+            this.txtSignalPeriod2.IsFocusColor = true;
+            this.txtSignalPeriod2.IsRadius = true;
+            this.txtSignalPeriod2.IsShowClearBtn = true;
+            this.txtSignalPeriod2.IsShowKeyboard = false;
+            this.txtSignalPeriod2.IsShowRect = true;
+            this.txtSignalPeriod2.IsShowSearchBtn = false;
+            this.txtSignalPeriod2.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
+            this.txtSignalPeriod2.Location = new System.Drawing.Point(228, 117);
+            this.txtSignalPeriod2.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtSignalPeriod2.MaxValue = new decimal(new int[] {
             1000000,
             0,
             0,
             0});
-            this.txtSignalPeriod1.MinValue = new decimal(new int[] {
+            this.txtSignalPeriod2.MinValue = new decimal(new int[] {
             1000000,
             0,
             0,
             -2147483648});
-            this.txtSignalPeriod1.Name = "txtSignalPeriod1";
-            this.txtSignalPeriod1.Padding = new System.Windows.Forms.Padding(5);
-            this.txtSignalPeriod1.PasswordChar = '\0';
-            this.txtSignalPeriod1.PromptColor = System.Drawing.Color.Gray;
-            this.txtSignalPeriod1.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.txtSignalPeriod1.PromptText = "";
-            this.txtSignalPeriod1.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
-            this.txtSignalPeriod1.RectWidth = 1;
-            this.txtSignalPeriod1.RegexPattern = "";
-            this.txtSignalPeriod1.Size = new System.Drawing.Size(126, 36);
-            this.txtSignalPeriod1.TabIndex = 24;
+            this.txtSignalPeriod2.Name = "txtSignalPeriod2";
+            this.txtSignalPeriod2.Padding = new System.Windows.Forms.Padding(5);
+            this.txtSignalPeriod2.PasswordChar = '\0';
+            this.txtSignalPeriod2.PromptColor = System.Drawing.Color.Gray;
+            this.txtSignalPeriod2.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtSignalPeriod2.PromptText = "";
+            this.txtSignalPeriod2.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.txtSignalPeriod2.RectWidth = 1;
+            this.txtSignalPeriod2.RegexPattern = "";
+            this.txtSignalPeriod2.Size = new System.Drawing.Size(126, 36);
+            this.txtSignalPeriod2.TabIndex = 24;
             // 
             // label8
             // 
             this.label8.AutoSize = true;
-            this.label8.Location = new System.Drawing.Point(115, 87);
+            this.label8.Location = new System.Drawing.Point(110, 126);
             this.label8.Name = "label8";
             this.label8.Size = new System.Drawing.Size(95, 12);
             this.label8.TabIndex = 23;
@@ -553,14 +553,14 @@
             // groupPanelExt3
             // 
             this.groupPanelExt3.Controls.Add(this.label9);
-            this.groupPanelExt3.Controls.Add(this.ucCombox1);
-            this.groupPanelExt3.Controls.Add(this.ucTextBoxEx1);
+            this.groupPanelExt3.Controls.Add(this.cbxMacdApplyPrice1);
+            this.groupPanelExt3.Controls.Add(this.txtSlowEmaPeriod1);
             this.groupPanelExt3.Controls.Add(this.label10);
-            this.groupPanelExt3.Controls.Add(this.ucTextBoxEx2);
+            this.groupPanelExt3.Controls.Add(this.txtFastEmaPeriod1);
             this.groupPanelExt3.Controls.Add(this.label11);
-            this.groupPanelExt3.Controls.Add(this.ucTextBoxEx3);
+            this.groupPanelExt3.Controls.Add(this.txtSignalPeriod1);
             this.groupPanelExt3.Controls.Add(this.label12);
-            this.groupPanelExt3.Controls.Add(this.ucSwitch1);
+            this.groupPanelExt3.Controls.Add(this.isMacdCrossActive1);
             this.groupPanelExt3.Location = new System.Drawing.Point(422, 9);
             this.groupPanelExt3.Name = "groupPanelExt3";
             this.groupPanelExt3.Size = new System.Drawing.Size(348, 272);
@@ -568,225 +568,226 @@
             this.groupPanelExt3.TabStop = false;
             this.groupPanelExt3.Title = "Macd金叉死叉";
             this.groupPanelExt3.TitleTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.groupPanelExt3.Click += new System.EventHandler(this.groupPanelExt3_Click);
             // 
             // label9
             // 
             this.label9.AutoSize = true;
             this.label9.Location = new System.Drawing.Point(104, 181);
             this.label9.Name = "label9";
-            this.label9.Size = new System.Drawing.Size(95, 12);
+            this.label9.Size = new System.Drawing.Size(41, 12);
             this.label9.TabIndex = 22;
-            this.label9.Text = "Macd SMA(默认9)";
+            this.label9.Text = "应用到";
             // 
-            // ucCombox1
+            // cbxMacdApplyPrice1
             // 
-            this.ucCombox1.BackColor = System.Drawing.Color.Transparent;
-            this.ucCombox1.BackColorExt = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
-            this.ucCombox1.BoxStyle = System.Windows.Forms.ComboBoxStyle.DropDown;
-            this.ucCombox1.ConerRadius = 5;
-            this.ucCombox1.DropPanelHeight = -1;
-            this.ucCombox1.FillColor = System.Drawing.Color.White;
-            this.ucCombox1.Font = new System.Drawing.Font("微软雅黑", 12F);
-            this.ucCombox1.IsRadius = true;
-            this.ucCombox1.IsShowRect = true;
-            this.ucCombox1.ItemWidth = 70;
-            this.ucCombox1.Location = new System.Drawing.Point(217, 170);
-            this.ucCombox1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.ucCombox1.Name = "ucCombox1";
-            this.ucCombox1.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
-            this.ucCombox1.RectWidth = 1;
-            this.ucCombox1.SelectedIndex = -1;
-            this.ucCombox1.SelectedValue = "";
-            this.ucCombox1.Size = new System.Drawing.Size(99, 32);
-            this.ucCombox1.Source = null;
-            this.ucCombox1.TabIndex = 21;
-            this.ucCombox1.TextValue = null;
-            this.ucCombox1.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.cbxMacdApplyPrice1.BackColor = System.Drawing.Color.Transparent;
+            this.cbxMacdApplyPrice1.BackColorExt = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
+            this.cbxMacdApplyPrice1.BoxStyle = System.Windows.Forms.ComboBoxStyle.DropDown;
+            this.cbxMacdApplyPrice1.ConerRadius = 5;
+            this.cbxMacdApplyPrice1.DropPanelHeight = -1;
+            this.cbxMacdApplyPrice1.FillColor = System.Drawing.Color.White;
+            this.cbxMacdApplyPrice1.Font = new System.Drawing.Font("微软雅黑", 12F);
+            this.cbxMacdApplyPrice1.IsRadius = true;
+            this.cbxMacdApplyPrice1.IsShowRect = true;
+            this.cbxMacdApplyPrice1.ItemWidth = 70;
+            this.cbxMacdApplyPrice1.Location = new System.Drawing.Point(217, 170);
+            this.cbxMacdApplyPrice1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.cbxMacdApplyPrice1.Name = "cbxMacdApplyPrice1";
+            this.cbxMacdApplyPrice1.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.cbxMacdApplyPrice1.RectWidth = 1;
+            this.cbxMacdApplyPrice1.SelectedIndex = -1;
+            this.cbxMacdApplyPrice1.SelectedValue = "";
+            this.cbxMacdApplyPrice1.Size = new System.Drawing.Size(99, 32);
+            this.cbxMacdApplyPrice1.Source = null;
+            this.cbxMacdApplyPrice1.TabIndex = 21;
+            this.cbxMacdApplyPrice1.TextValue = null;
+            this.cbxMacdApplyPrice1.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
             // 
-            // ucTextBoxEx1
+            // txtSlowEmaPeriod1
             // 
-            this.ucTextBoxEx1.BackColor = System.Drawing.Color.Transparent;
-            this.ucTextBoxEx1.ConerRadius = 5;
-            this.ucTextBoxEx1.Cursor = System.Windows.Forms.Cursors.IBeam;
-            this.ucTextBoxEx1.DecLength = 2;
-            this.ucTextBoxEx1.FillColor = System.Drawing.Color.Empty;
-            this.ucTextBoxEx1.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.ucTextBoxEx1.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.ucTextBoxEx1.InputText = "";
-            this.ucTextBoxEx1.InputType = HZH_Controls.TextInputType.Integer;
-            this.ucTextBoxEx1.IsFocusColor = true;
-            this.ucTextBoxEx1.IsRadius = true;
-            this.ucTextBoxEx1.IsShowClearBtn = true;
-            this.ucTextBoxEx1.IsShowKeyboard = false;
-            this.ucTextBoxEx1.IsShowRect = true;
-            this.ucTextBoxEx1.IsShowSearchBtn = false;
-            this.ucTextBoxEx1.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
-            this.ucTextBoxEx1.Location = new System.Drawing.Point(217, 126);
-            this.ucTextBoxEx1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.ucTextBoxEx1.MaxValue = new decimal(new int[] {
+            this.txtSlowEmaPeriod1.BackColor = System.Drawing.Color.Transparent;
+            this.txtSlowEmaPeriod1.ConerRadius = 5;
+            this.txtSlowEmaPeriod1.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtSlowEmaPeriod1.DecLength = 2;
+            this.txtSlowEmaPeriod1.FillColor = System.Drawing.Color.Empty;
+            this.txtSlowEmaPeriod1.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.txtSlowEmaPeriod1.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtSlowEmaPeriod1.InputText = "";
+            this.txtSlowEmaPeriod1.InputType = HZH_Controls.TextInputType.Integer;
+            this.txtSlowEmaPeriod1.IsFocusColor = true;
+            this.txtSlowEmaPeriod1.IsRadius = true;
+            this.txtSlowEmaPeriod1.IsShowClearBtn = true;
+            this.txtSlowEmaPeriod1.IsShowKeyboard = false;
+            this.txtSlowEmaPeriod1.IsShowRect = true;
+            this.txtSlowEmaPeriod1.IsShowSearchBtn = false;
+            this.txtSlowEmaPeriod1.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
+            this.txtSlowEmaPeriod1.Location = new System.Drawing.Point(217, 68);
+            this.txtSlowEmaPeriod1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtSlowEmaPeriod1.MaxValue = new decimal(new int[] {
             1000000,
             0,
             0,
             0});
-            this.ucTextBoxEx1.MinValue = new decimal(new int[] {
+            this.txtSlowEmaPeriod1.MinValue = new decimal(new int[] {
             1000000,
             0,
             0,
             -2147483648});
-            this.ucTextBoxEx1.Name = "ucTextBoxEx1";
-            this.ucTextBoxEx1.Padding = new System.Windows.Forms.Padding(5);
-            this.ucTextBoxEx1.PasswordChar = '\0';
-            this.ucTextBoxEx1.PromptColor = System.Drawing.Color.Gray;
-            this.ucTextBoxEx1.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.ucTextBoxEx1.PromptText = "";
-            this.ucTextBoxEx1.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
-            this.ucTextBoxEx1.RectWidth = 1;
-            this.ucTextBoxEx1.RegexPattern = "";
-            this.ucTextBoxEx1.Size = new System.Drawing.Size(69, 31);
-            this.ucTextBoxEx1.TabIndex = 20;
+            this.txtSlowEmaPeriod1.Name = "txtSlowEmaPeriod1";
+            this.txtSlowEmaPeriod1.Padding = new System.Windows.Forms.Padding(5);
+            this.txtSlowEmaPeriod1.PasswordChar = '\0';
+            this.txtSlowEmaPeriod1.PromptColor = System.Drawing.Color.Gray;
+            this.txtSlowEmaPeriod1.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtSlowEmaPeriod1.PromptText = "";
+            this.txtSlowEmaPeriod1.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.txtSlowEmaPeriod1.RectWidth = 1;
+            this.txtSlowEmaPeriod1.RegexPattern = "";
+            this.txtSlowEmaPeriod1.Size = new System.Drawing.Size(99, 31);
+            this.txtSlowEmaPeriod1.TabIndex = 20;
             // 
             // label10
             // 
             this.label10.AutoSize = true;
-            this.label10.Location = new System.Drawing.Point(104, 126);
+            this.label10.Location = new System.Drawing.Point(104, 68);
             this.label10.Name = "label10";
             this.label10.Size = new System.Drawing.Size(95, 12);
             this.label10.TabIndex = 19;
             this.label10.Text = "慢速EMA(默认26)";
             // 
-            // ucTextBoxEx2
+            // txtFastEmaPeriod1
             // 
-            this.ucTextBoxEx2.BackColor = System.Drawing.Color.Transparent;
-            this.ucTextBoxEx2.ConerRadius = 5;
-            this.ucTextBoxEx2.Cursor = System.Windows.Forms.Cursors.IBeam;
-            this.ucTextBoxEx2.DecLength = 2;
-            this.ucTextBoxEx2.FillColor = System.Drawing.Color.Empty;
-            this.ucTextBoxEx2.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.ucTextBoxEx2.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.ucTextBoxEx2.InputText = "";
-            this.ucTextBoxEx2.InputType = HZH_Controls.TextInputType.Integer;
-            this.ucTextBoxEx2.IsFocusColor = true;
-            this.ucTextBoxEx2.IsRadius = true;
-            this.ucTextBoxEx2.IsShowClearBtn = true;
-            this.ucTextBoxEx2.IsShowKeyboard = false;
-            this.ucTextBoxEx2.IsShowRect = true;
-            this.ucTextBoxEx2.IsShowSearchBtn = false;
-            this.ucTextBoxEx2.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
-            this.ucTextBoxEx2.Location = new System.Drawing.Point(217, 9);
-            this.ucTextBoxEx2.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.ucTextBoxEx2.MaxValue = new decimal(new int[] {
+            this.txtFastEmaPeriod1.BackColor = System.Drawing.Color.Transparent;
+            this.txtFastEmaPeriod1.ConerRadius = 5;
+            this.txtFastEmaPeriod1.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtFastEmaPeriod1.DecLength = 2;
+            this.txtFastEmaPeriod1.FillColor = System.Drawing.Color.Empty;
+            this.txtFastEmaPeriod1.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.txtFastEmaPeriod1.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtFastEmaPeriod1.InputText = "";
+            this.txtFastEmaPeriod1.InputType = HZH_Controls.TextInputType.Integer;
+            this.txtFastEmaPeriod1.IsFocusColor = true;
+            this.txtFastEmaPeriod1.IsRadius = true;
+            this.txtFastEmaPeriod1.IsShowClearBtn = true;
+            this.txtFastEmaPeriod1.IsShowKeyboard = false;
+            this.txtFastEmaPeriod1.IsShowRect = true;
+            this.txtFastEmaPeriod1.IsShowSearchBtn = false;
+            this.txtFastEmaPeriod1.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
+            this.txtFastEmaPeriod1.Location = new System.Drawing.Point(217, 9);
+            this.txtFastEmaPeriod1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtFastEmaPeriod1.MaxValue = new decimal(new int[] {
             1000000,
             0,
             0,
             0});
-            this.ucTextBoxEx2.MinValue = new decimal(new int[] {
+            this.txtFastEmaPeriod1.MinValue = new decimal(new int[] {
             1000000,
             0,
             0,
             -2147483648});
-            this.ucTextBoxEx2.Name = "ucTextBoxEx2";
-            this.ucTextBoxEx2.Padding = new System.Windows.Forms.Padding(5);
-            this.ucTextBoxEx2.PasswordChar = '\0';
-            this.ucTextBoxEx2.PromptColor = System.Drawing.Color.Gray;
-            this.ucTextBoxEx2.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.ucTextBoxEx2.PromptText = "";
-            this.ucTextBoxEx2.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
-            this.ucTextBoxEx2.RectWidth = 1;
-            this.ucTextBoxEx2.RegexPattern = "";
-            this.ucTextBoxEx2.Size = new System.Drawing.Size(69, 36);
-            this.ucTextBoxEx2.TabIndex = 16;
+            this.txtFastEmaPeriod1.Name = "txtFastEmaPeriod1";
+            this.txtFastEmaPeriod1.Padding = new System.Windows.Forms.Padding(5);
+            this.txtFastEmaPeriod1.PasswordChar = '\0';
+            this.txtFastEmaPeriod1.PromptColor = System.Drawing.Color.Gray;
+            this.txtFastEmaPeriod1.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtFastEmaPeriod1.PromptText = "";
+            this.txtFastEmaPeriod1.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.txtFastEmaPeriod1.RectWidth = 1;
+            this.txtFastEmaPeriod1.RegexPattern = "";
+            this.txtFastEmaPeriod1.Size = new System.Drawing.Size(99, 36);
+            this.txtFastEmaPeriod1.TabIndex = 16;
             // 
             // label11
             // 
             this.label11.AutoSize = true;
-            this.label11.Location = new System.Drawing.Point(115, 12);
+            this.label11.Location = new System.Drawing.Point(104, 12);
             this.label11.Name = "label11";
             this.label11.Size = new System.Drawing.Size(95, 12);
             this.label11.TabIndex = 15;
             this.label11.Text = "快速EMA(默认12)";
             // 
-            // ucTextBoxEx3
+            // txtSignalPeriod1
             // 
-            this.ucTextBoxEx3.BackColor = System.Drawing.Color.Transparent;
-            this.ucTextBoxEx3.ConerRadius = 5;
-            this.ucTextBoxEx3.Cursor = System.Windows.Forms.Cursors.IBeam;
-            this.ucTextBoxEx3.DecLength = 2;
-            this.ucTextBoxEx3.FillColor = System.Drawing.Color.Empty;
-            this.ucTextBoxEx3.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.ucTextBoxEx3.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.ucTextBoxEx3.InputText = "";
-            this.ucTextBoxEx3.InputType = HZH_Controls.TextInputType.Integer;
-            this.ucTextBoxEx3.IsFocusColor = true;
-            this.ucTextBoxEx3.IsRadius = true;
-            this.ucTextBoxEx3.IsShowClearBtn = true;
-            this.ucTextBoxEx3.IsShowKeyboard = false;
-            this.ucTextBoxEx3.IsShowRect = true;
-            this.ucTextBoxEx3.IsShowSearchBtn = false;
-            this.ucTextBoxEx3.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
-            this.ucTextBoxEx3.Location = new System.Drawing.Point(217, 68);
-            this.ucTextBoxEx3.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.ucTextBoxEx3.MaxValue = new decimal(new int[] {
+            this.txtSignalPeriod1.BackColor = System.Drawing.Color.Transparent;
+            this.txtSignalPeriod1.ConerRadius = 5;
+            this.txtSignalPeriod1.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtSignalPeriod1.DecLength = 2;
+            this.txtSignalPeriod1.FillColor = System.Drawing.Color.Empty;
+            this.txtSignalPeriod1.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.txtSignalPeriod1.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtSignalPeriod1.InputText = "";
+            this.txtSignalPeriod1.InputType = HZH_Controls.TextInputType.Integer;
+            this.txtSignalPeriod1.IsFocusColor = true;
+            this.txtSignalPeriod1.IsRadius = true;
+            this.txtSignalPeriod1.IsShowClearBtn = true;
+            this.txtSignalPeriod1.IsShowKeyboard = false;
+            this.txtSignalPeriod1.IsShowRect = true;
+            this.txtSignalPeriod1.IsShowSearchBtn = false;
+            this.txtSignalPeriod1.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
+            this.txtSignalPeriod1.Location = new System.Drawing.Point(217, 126);
+            this.txtSignalPeriod1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtSignalPeriod1.MaxValue = new decimal(new int[] {
             1000000,
             0,
             0,
             0});
-            this.ucTextBoxEx3.MinValue = new decimal(new int[] {
+            this.txtSignalPeriod1.MinValue = new decimal(new int[] {
             1000000,
             0,
             0,
             -2147483648});
-            this.ucTextBoxEx3.Name = "ucTextBoxEx3";
-            this.ucTextBoxEx3.Padding = new System.Windows.Forms.Padding(5);
-            this.ucTextBoxEx3.PasswordChar = '\0';
-            this.ucTextBoxEx3.PromptColor = System.Drawing.Color.Gray;
-            this.ucTextBoxEx3.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.ucTextBoxEx3.PromptText = "";
-            this.ucTextBoxEx3.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
-            this.ucTextBoxEx3.RectWidth = 1;
-            this.ucTextBoxEx3.RegexPattern = "";
-            this.ucTextBoxEx3.Size = new System.Drawing.Size(69, 32);
-            this.ucTextBoxEx3.TabIndex = 14;
+            this.txtSignalPeriod1.Name = "txtSignalPeriod1";
+            this.txtSignalPeriod1.Padding = new System.Windows.Forms.Padding(5);
+            this.txtSignalPeriod1.PasswordChar = '\0';
+            this.txtSignalPeriod1.PromptColor = System.Drawing.Color.Gray;
+            this.txtSignalPeriod1.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtSignalPeriod1.PromptText = "";
+            this.txtSignalPeriod1.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.txtSignalPeriod1.RectWidth = 1;
+            this.txtSignalPeriod1.RegexPattern = "";
+            this.txtSignalPeriod1.Size = new System.Drawing.Size(99, 32);
+            this.txtSignalPeriod1.TabIndex = 14;
             // 
             // label12
             // 
             this.label12.AutoSize = true;
-            this.label12.Location = new System.Drawing.Point(115, 77);
+            this.label12.Location = new System.Drawing.Point(104, 135);
             this.label12.Name = "label12";
             this.label12.Size = new System.Drawing.Size(95, 12);
             this.label12.TabIndex = 12;
             this.label12.Text = "Macd SMA(默认9)";
             // 
-            // ucSwitch1
+            // isMacdCrossActive1
             // 
-            this.ucSwitch1.BackColor = System.Drawing.Color.Transparent;
-            this.ucSwitch1.Checked = false;
-            this.ucSwitch1.FalseColor = System.Drawing.Color.FromArgb(((int)(((byte)(189)))), ((int)(((byte)(189)))), ((int)(((byte)(189)))));
-            this.ucSwitch1.FalseTextColr = System.Drawing.Color.White;
-            this.ucSwitch1.Location = new System.Drawing.Point(26, 3);
-            this.ucSwitch1.Name = "ucSwitch1";
-            this.ucSwitch1.Size = new System.Drawing.Size(83, 31);
-            this.ucSwitch1.SwitchType = HZH_Controls.Controls.SwitchType.Ellipse;
-            this.ucSwitch1.TabIndex = 8;
-            this.ucSwitch1.Texts = new string[] {
+            this.isMacdCrossActive1.BackColor = System.Drawing.Color.Transparent;
+            this.isMacdCrossActive1.Checked = false;
+            this.isMacdCrossActive1.FalseColor = System.Drawing.Color.FromArgb(((int)(((byte)(189)))), ((int)(((byte)(189)))), ((int)(((byte)(189)))));
+            this.isMacdCrossActive1.FalseTextColr = System.Drawing.Color.White;
+            this.isMacdCrossActive1.Location = new System.Drawing.Point(3, 3);
+            this.isMacdCrossActive1.Name = "isMacdCrossActive1";
+            this.isMacdCrossActive1.Size = new System.Drawing.Size(83, 31);
+            this.isMacdCrossActive1.SwitchType = HZH_Controls.Controls.SwitchType.Ellipse;
+            this.isMacdCrossActive1.TabIndex = 8;
+            this.isMacdCrossActive1.Texts = new string[] {
         "关闭",
         "启用"};
-            this.ucSwitch1.TrueColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.ucSwitch1.TrueTextColr = System.Drawing.Color.White;
+            this.isMacdCrossActive1.TrueColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.isMacdCrossActive1.TrueTextColr = System.Drawing.Color.White;
             // 
             // groupPanelExt4
             // 
             this.groupPanelExt4.Controls.Add(this.label13);
-            this.groupPanelExt4.Controls.Add(this.ucCombox2);
-            this.groupPanelExt4.Controls.Add(this.ucTextBoxEx4);
+            this.groupPanelExt4.Controls.Add(this.cbxMacdApplyPrice3);
+            this.groupPanelExt4.Controls.Add(this.txtSlowEmaPeriod3);
             this.groupPanelExt4.Controls.Add(this.label14);
-            this.groupPanelExt4.Controls.Add(this.ucTextBoxEx5);
+            this.groupPanelExt4.Controls.Add(this.txtFastEmaPeriod3);
             this.groupPanelExt4.Controls.Add(this.label15);
-            this.groupPanelExt4.Controls.Add(this.ucTextBoxEx6);
+            this.groupPanelExt4.Controls.Add(this.txtSignalPeriod3);
             this.groupPanelExt4.Controls.Add(this.label16);
-            this.groupPanelExt4.Controls.Add(this.ucSwitch2);
+            this.groupPanelExt4.Controls.Add(this.isMacdZeroActive1);
             this.groupPanelExt4.Location = new System.Drawing.Point(422, 309);
             this.groupPanelExt4.Name = "groupPanelExt4";
-            this.groupPanelExt4.Size = new System.Drawing.Size(441, 256);
+            this.groupPanelExt4.Size = new System.Drawing.Size(382, 256);
             this.groupPanelExt4.TabIndex = 0;
             this.groupPanelExt4.TabStop = false;
             this.groupPanelExt4.Title = "Macd0轴";
@@ -795,129 +796,129 @@
             // label13
             // 
             this.label13.AutoSize = true;
-            this.label13.Location = new System.Drawing.Point(131, 187);
+            this.label13.Location = new System.Drawing.Point(131, 178);
             this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(95, 12);
+            this.label13.Size = new System.Drawing.Size(41, 12);
             this.label13.TabIndex = 30;
-            this.label13.Text = "Macd SMA(默认9)";
+            this.label13.Text = "应用到";
             // 
-            // ucCombox2
+            // cbxMacdApplyPrice3
             // 
-            this.ucCombox2.BackColor = System.Drawing.Color.Transparent;
-            this.ucCombox2.BackColorExt = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
-            this.ucCombox2.BoxStyle = System.Windows.Forms.ComboBoxStyle.DropDown;
-            this.ucCombox2.ConerRadius = 5;
-            this.ucCombox2.DropPanelHeight = -1;
-            this.ucCombox2.FillColor = System.Drawing.Color.White;
-            this.ucCombox2.Font = new System.Drawing.Font("微软雅黑", 12F);
-            this.ucCombox2.IsRadius = true;
-            this.ucCombox2.IsShowRect = true;
-            this.ucCombox2.ItemWidth = 70;
-            this.ucCombox2.Location = new System.Drawing.Point(244, 178);
-            this.ucCombox2.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.ucCombox2.Name = "ucCombox2";
-            this.ucCombox2.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
-            this.ucCombox2.RectWidth = 1;
-            this.ucCombox2.SelectedIndex = -1;
-            this.ucCombox2.SelectedValue = "";
-            this.ucCombox2.Size = new System.Drawing.Size(173, 32);
-            this.ucCombox2.Source = null;
-            this.ucCombox2.TabIndex = 29;
-            this.ucCombox2.TextValue = null;
-            this.ucCombox2.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.cbxMacdApplyPrice3.BackColor = System.Drawing.Color.Transparent;
+            this.cbxMacdApplyPrice3.BackColorExt = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(240)))), ((int)(((byte)(240)))));
+            this.cbxMacdApplyPrice3.BoxStyle = System.Windows.Forms.ComboBoxStyle.DropDown;
+            this.cbxMacdApplyPrice3.ConerRadius = 5;
+            this.cbxMacdApplyPrice3.DropPanelHeight = -1;
+            this.cbxMacdApplyPrice3.FillColor = System.Drawing.Color.White;
+            this.cbxMacdApplyPrice3.Font = new System.Drawing.Font("微软雅黑", 12F);
+            this.cbxMacdApplyPrice3.IsRadius = true;
+            this.cbxMacdApplyPrice3.IsShowRect = true;
+            this.cbxMacdApplyPrice3.ItemWidth = 70;
+            this.cbxMacdApplyPrice3.Location = new System.Drawing.Point(233, 178);
+            this.cbxMacdApplyPrice3.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.cbxMacdApplyPrice3.Name = "cbxMacdApplyPrice3";
+            this.cbxMacdApplyPrice3.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.cbxMacdApplyPrice3.RectWidth = 1;
+            this.cbxMacdApplyPrice3.SelectedIndex = -1;
+            this.cbxMacdApplyPrice3.SelectedValue = "";
+            this.cbxMacdApplyPrice3.Size = new System.Drawing.Size(126, 32);
+            this.cbxMacdApplyPrice3.Source = null;
+            this.cbxMacdApplyPrice3.TabIndex = 29;
+            this.cbxMacdApplyPrice3.TextValue = null;
+            this.cbxMacdApplyPrice3.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
             // 
-            // ucTextBoxEx4
+            // txtSlowEmaPeriod3
             // 
-            this.ucTextBoxEx4.BackColor = System.Drawing.Color.Transparent;
-            this.ucTextBoxEx4.ConerRadius = 5;
-            this.ucTextBoxEx4.Cursor = System.Windows.Forms.Cursors.IBeam;
-            this.ucTextBoxEx4.DecLength = 2;
-            this.ucTextBoxEx4.FillColor = System.Drawing.Color.Empty;
-            this.ucTextBoxEx4.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.ucTextBoxEx4.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.ucTextBoxEx4.InputText = "";
-            this.ucTextBoxEx4.InputType = HZH_Controls.TextInputType.Integer;
-            this.ucTextBoxEx4.IsFocusColor = true;
-            this.ucTextBoxEx4.IsRadius = true;
-            this.ucTextBoxEx4.IsShowClearBtn = true;
-            this.ucTextBoxEx4.IsShowKeyboard = false;
-            this.ucTextBoxEx4.IsShowRect = true;
-            this.ucTextBoxEx4.IsShowSearchBtn = false;
-            this.ucTextBoxEx4.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
-            this.ucTextBoxEx4.Location = new System.Drawing.Point(244, 123);
-            this.ucTextBoxEx4.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.ucTextBoxEx4.MaxValue = new decimal(new int[] {
+            this.txtSlowEmaPeriod3.BackColor = System.Drawing.Color.Transparent;
+            this.txtSlowEmaPeriod3.ConerRadius = 5;
+            this.txtSlowEmaPeriod3.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtSlowEmaPeriod3.DecLength = 2;
+            this.txtSlowEmaPeriod3.FillColor = System.Drawing.Color.Empty;
+            this.txtSlowEmaPeriod3.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.txtSlowEmaPeriod3.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtSlowEmaPeriod3.InputText = "";
+            this.txtSlowEmaPeriod3.InputType = HZH_Controls.TextInputType.Integer;
+            this.txtSlowEmaPeriod3.IsFocusColor = true;
+            this.txtSlowEmaPeriod3.IsRadius = true;
+            this.txtSlowEmaPeriod3.IsShowClearBtn = true;
+            this.txtSlowEmaPeriod3.IsShowKeyboard = false;
+            this.txtSlowEmaPeriod3.IsShowRect = true;
+            this.txtSlowEmaPeriod3.IsShowSearchBtn = false;
+            this.txtSlowEmaPeriod3.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
+            this.txtSlowEmaPeriod3.Location = new System.Drawing.Point(233, 65);
+            this.txtSlowEmaPeriod3.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtSlowEmaPeriod3.MaxValue = new decimal(new int[] {
             1000000,
             0,
             0,
             0});
-            this.ucTextBoxEx4.MinValue = new decimal(new int[] {
+            this.txtSlowEmaPeriod3.MinValue = new decimal(new int[] {
             1000000,
             0,
             0,
             -2147483648});
-            this.ucTextBoxEx4.Name = "ucTextBoxEx4";
-            this.ucTextBoxEx4.Padding = new System.Windows.Forms.Padding(5);
-            this.ucTextBoxEx4.PasswordChar = '\0';
-            this.ucTextBoxEx4.PromptColor = System.Drawing.Color.Gray;
-            this.ucTextBoxEx4.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.ucTextBoxEx4.PromptText = "";
-            this.ucTextBoxEx4.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
-            this.ucTextBoxEx4.RectWidth = 1;
-            this.ucTextBoxEx4.RegexPattern = "";
-            this.ucTextBoxEx4.Size = new System.Drawing.Size(126, 36);
-            this.ucTextBoxEx4.TabIndex = 28;
+            this.txtSlowEmaPeriod3.Name = "txtSlowEmaPeriod3";
+            this.txtSlowEmaPeriod3.Padding = new System.Windows.Forms.Padding(5);
+            this.txtSlowEmaPeriod3.PasswordChar = '\0';
+            this.txtSlowEmaPeriod3.PromptColor = System.Drawing.Color.Gray;
+            this.txtSlowEmaPeriod3.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtSlowEmaPeriod3.PromptText = "";
+            this.txtSlowEmaPeriod3.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.txtSlowEmaPeriod3.RectWidth = 1;
+            this.txtSlowEmaPeriod3.RegexPattern = "";
+            this.txtSlowEmaPeriod3.Size = new System.Drawing.Size(126, 36);
+            this.txtSlowEmaPeriod3.TabIndex = 28;
             // 
             // label14
             // 
             this.label14.AutoSize = true;
-            this.label14.Location = new System.Drawing.Point(131, 123);
+            this.label14.Location = new System.Drawing.Point(131, 65);
             this.label14.Name = "label14";
             this.label14.Size = new System.Drawing.Size(95, 12);
             this.label14.TabIndex = 27;
             this.label14.Text = "慢速EMA(默认26)";
             // 
-            // ucTextBoxEx5
+            // txtFastEmaPeriod3
             // 
-            this.ucTextBoxEx5.BackColor = System.Drawing.Color.Transparent;
-            this.ucTextBoxEx5.ConerRadius = 5;
-            this.ucTextBoxEx5.Cursor = System.Windows.Forms.Cursors.IBeam;
-            this.ucTextBoxEx5.DecLength = 2;
-            this.ucTextBoxEx5.FillColor = System.Drawing.Color.Empty;
-            this.ucTextBoxEx5.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.ucTextBoxEx5.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.ucTextBoxEx5.InputText = "";
-            this.ucTextBoxEx5.InputType = HZH_Controls.TextInputType.Integer;
-            this.ucTextBoxEx5.IsFocusColor = true;
-            this.ucTextBoxEx5.IsRadius = true;
-            this.ucTextBoxEx5.IsShowClearBtn = true;
-            this.ucTextBoxEx5.IsShowKeyboard = false;
-            this.ucTextBoxEx5.IsShowRect = true;
-            this.ucTextBoxEx5.IsShowSearchBtn = false;
-            this.ucTextBoxEx5.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
-            this.ucTextBoxEx5.Location = new System.Drawing.Point(233, 19);
-            this.ucTextBoxEx5.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.ucTextBoxEx5.MaxValue = new decimal(new int[] {
+            this.txtFastEmaPeriod3.BackColor = System.Drawing.Color.Transparent;
+            this.txtFastEmaPeriod3.ConerRadius = 5;
+            this.txtFastEmaPeriod3.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtFastEmaPeriod3.DecLength = 2;
+            this.txtFastEmaPeriod3.FillColor = System.Drawing.Color.Empty;
+            this.txtFastEmaPeriod3.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.txtFastEmaPeriod3.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtFastEmaPeriod3.InputText = "";
+            this.txtFastEmaPeriod3.InputType = HZH_Controls.TextInputType.Integer;
+            this.txtFastEmaPeriod3.IsFocusColor = true;
+            this.txtFastEmaPeriod3.IsRadius = true;
+            this.txtFastEmaPeriod3.IsShowClearBtn = true;
+            this.txtFastEmaPeriod3.IsShowKeyboard = false;
+            this.txtFastEmaPeriod3.IsShowRect = true;
+            this.txtFastEmaPeriod3.IsShowSearchBtn = false;
+            this.txtFastEmaPeriod3.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
+            this.txtFastEmaPeriod3.Location = new System.Drawing.Point(233, 19);
+            this.txtFastEmaPeriod3.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtFastEmaPeriod3.MaxValue = new decimal(new int[] {
             1000000,
             0,
             0,
             0});
-            this.ucTextBoxEx5.MinValue = new decimal(new int[] {
+            this.txtFastEmaPeriod3.MinValue = new decimal(new int[] {
             1000000,
             0,
             0,
             -2147483648});
-            this.ucTextBoxEx5.Name = "ucTextBoxEx5";
-            this.ucTextBoxEx5.Padding = new System.Windows.Forms.Padding(5);
-            this.ucTextBoxEx5.PasswordChar = '\0';
-            this.ucTextBoxEx5.PromptColor = System.Drawing.Color.Gray;
-            this.ucTextBoxEx5.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.ucTextBoxEx5.PromptText = "";
-            this.ucTextBoxEx5.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
-            this.ucTextBoxEx5.RectWidth = 1;
-            this.ucTextBoxEx5.RegexPattern = "";
-            this.ucTextBoxEx5.Size = new System.Drawing.Size(126, 36);
-            this.ucTextBoxEx5.TabIndex = 26;
+            this.txtFastEmaPeriod3.Name = "txtFastEmaPeriod3";
+            this.txtFastEmaPeriod3.Padding = new System.Windows.Forms.Padding(5);
+            this.txtFastEmaPeriod3.PasswordChar = '\0';
+            this.txtFastEmaPeriod3.PromptColor = System.Drawing.Color.Gray;
+            this.txtFastEmaPeriod3.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtFastEmaPeriod3.PromptText = "";
+            this.txtFastEmaPeriod3.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.txtFastEmaPeriod3.RectWidth = 1;
+            this.txtFastEmaPeriod3.RegexPattern = "";
+            this.txtFastEmaPeriod3.Size = new System.Drawing.Size(126, 36);
+            this.txtFastEmaPeriod3.TabIndex = 26;
             // 
             // label15
             // 
@@ -928,73 +929,73 @@
             this.label15.TabIndex = 25;
             this.label15.Text = "快速EMA(默认12)";
             // 
-            // ucTextBoxEx6
+            // txtSignalPeriod3
             // 
-            this.ucTextBoxEx6.BackColor = System.Drawing.Color.Transparent;
-            this.ucTextBoxEx6.ConerRadius = 5;
-            this.ucTextBoxEx6.Cursor = System.Windows.Forms.Cursors.IBeam;
-            this.ucTextBoxEx6.DecLength = 2;
-            this.ucTextBoxEx6.FillColor = System.Drawing.Color.Empty;
-            this.ucTextBoxEx6.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.ucTextBoxEx6.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.ucTextBoxEx6.InputText = "";
-            this.ucTextBoxEx6.InputType = HZH_Controls.TextInputType.Integer;
-            this.ucTextBoxEx6.IsFocusColor = true;
-            this.ucTextBoxEx6.IsRadius = true;
-            this.ucTextBoxEx6.IsShowClearBtn = true;
-            this.ucTextBoxEx6.IsShowKeyboard = false;
-            this.ucTextBoxEx6.IsShowRect = true;
-            this.ucTextBoxEx6.IsShowSearchBtn = false;
-            this.ucTextBoxEx6.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
-            this.ucTextBoxEx6.Location = new System.Drawing.Point(233, 78);
-            this.ucTextBoxEx6.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.ucTextBoxEx6.MaxValue = new decimal(new int[] {
+            this.txtSignalPeriod3.BackColor = System.Drawing.Color.Transparent;
+            this.txtSignalPeriod3.ConerRadius = 5;
+            this.txtSignalPeriod3.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtSignalPeriod3.DecLength = 2;
+            this.txtSignalPeriod3.FillColor = System.Drawing.Color.Empty;
+            this.txtSignalPeriod3.FocusBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.txtSignalPeriod3.Font = new System.Drawing.Font("微软雅黑", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtSignalPeriod3.InputText = "";
+            this.txtSignalPeriod3.InputType = HZH_Controls.TextInputType.Integer;
+            this.txtSignalPeriod3.IsFocusColor = true;
+            this.txtSignalPeriod3.IsRadius = true;
+            this.txtSignalPeriod3.IsShowClearBtn = true;
+            this.txtSignalPeriod3.IsShowKeyboard = false;
+            this.txtSignalPeriod3.IsShowRect = true;
+            this.txtSignalPeriod3.IsShowSearchBtn = false;
+            this.txtSignalPeriod3.KeyBoardType = HZH_Controls.Controls.KeyBoardType.UCKeyBorderAll_EN;
+            this.txtSignalPeriod3.Location = new System.Drawing.Point(233, 122);
+            this.txtSignalPeriod3.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtSignalPeriod3.MaxValue = new decimal(new int[] {
             1000000,
             0,
             0,
             0});
-            this.ucTextBoxEx6.MinValue = new decimal(new int[] {
+            this.txtSignalPeriod3.MinValue = new decimal(new int[] {
             1000000,
             0,
             0,
             -2147483648});
-            this.ucTextBoxEx6.Name = "ucTextBoxEx6";
-            this.ucTextBoxEx6.Padding = new System.Windows.Forms.Padding(5);
-            this.ucTextBoxEx6.PasswordChar = '\0';
-            this.ucTextBoxEx6.PromptColor = System.Drawing.Color.Gray;
-            this.ucTextBoxEx6.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.ucTextBoxEx6.PromptText = "";
-            this.ucTextBoxEx6.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
-            this.ucTextBoxEx6.RectWidth = 1;
-            this.ucTextBoxEx6.RegexPattern = "";
-            this.ucTextBoxEx6.Size = new System.Drawing.Size(126, 36);
-            this.ucTextBoxEx6.TabIndex = 24;
+            this.txtSignalPeriod3.Name = "txtSignalPeriod3";
+            this.txtSignalPeriod3.Padding = new System.Windows.Forms.Padding(5);
+            this.txtSignalPeriod3.PasswordChar = '\0';
+            this.txtSignalPeriod3.PromptColor = System.Drawing.Color.Gray;
+            this.txtSignalPeriod3.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtSignalPeriod3.PromptText = "";
+            this.txtSignalPeriod3.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(220)))), ((int)(((byte)(220)))));
+            this.txtSignalPeriod3.RectWidth = 1;
+            this.txtSignalPeriod3.RegexPattern = "";
+            this.txtSignalPeriod3.Size = new System.Drawing.Size(126, 36);
+            this.txtSignalPeriod3.TabIndex = 24;
             // 
             // label16
             // 
             this.label16.AutoSize = true;
-            this.label16.Location = new System.Drawing.Point(131, 87);
+            this.label16.Location = new System.Drawing.Point(131, 122);
             this.label16.Name = "label16";
             this.label16.Size = new System.Drawing.Size(95, 12);
             this.label16.TabIndex = 23;
             this.label16.Text = "Macd SMA(默认9)";
             // 
-            // ucSwitch2
+            // isMacdZeroActive1
             // 
-            this.ucSwitch2.BackColor = System.Drawing.Color.Transparent;
-            this.ucSwitch2.Checked = false;
-            this.ucSwitch2.FalseColor = System.Drawing.Color.FromArgb(((int)(((byte)(189)))), ((int)(((byte)(189)))), ((int)(((byte)(189)))));
-            this.ucSwitch2.FalseTextColr = System.Drawing.Color.White;
-            this.ucSwitch2.Location = new System.Drawing.Point(26, 3);
-            this.ucSwitch2.Name = "ucSwitch2";
-            this.ucSwitch2.Size = new System.Drawing.Size(83, 31);
-            this.ucSwitch2.SwitchType = HZH_Controls.Controls.SwitchType.Ellipse;
-            this.ucSwitch2.TabIndex = 8;
-            this.ucSwitch2.Texts = new string[] {
+            this.isMacdZeroActive1.BackColor = System.Drawing.Color.Transparent;
+            this.isMacdZeroActive1.Checked = false;
+            this.isMacdZeroActive1.FalseColor = System.Drawing.Color.FromArgb(((int)(((byte)(189)))), ((int)(((byte)(189)))), ((int)(((byte)(189)))));
+            this.isMacdZeroActive1.FalseTextColr = System.Drawing.Color.White;
+            this.isMacdZeroActive1.Location = new System.Drawing.Point(26, 3);
+            this.isMacdZeroActive1.Name = "isMacdZeroActive1";
+            this.isMacdZeroActive1.Size = new System.Drawing.Size(83, 31);
+            this.isMacdZeroActive1.SwitchType = HZH_Controls.Controls.SwitchType.Ellipse;
+            this.isMacdZeroActive1.TabIndex = 8;
+            this.isMacdZeroActive1.Texts = new string[] {
         "关闭",
         "启用"};
-            this.ucSwitch2.TrueColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.ucSwitch2.TrueTextColr = System.Drawing.Color.White;
+            this.isMacdZeroActive1.TrueColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.isMacdZeroActive1.TrueTextColr = System.Drawing.Color.White;
             // 
             // Macd
             // 
@@ -1037,34 +1038,34 @@
         private System.Windows.Forms.Label label3;
         private HZH_Controls.Controls.UCCombox cbxMacdApplyPrice;
         private System.Windows.Forms.Label label1;
-        private HZH_Controls.Controls.UCCombox cbxMacdApplyPrice1;
-        private HZH_Controls.Controls.UCTextBoxEx txtSlowEmaPeriod1;
+        private HZH_Controls.Controls.UCCombox cbxMacdApplyPrice2;
+        private HZH_Controls.Controls.UCTextBoxEx txtSlowEmaPeriod2;
         private System.Windows.Forms.Label label2;
-        private HZH_Controls.Controls.UCTextBoxEx txtFastEmaPeriod1;
+        private HZH_Controls.Controls.UCTextBoxEx txtFastEmaPeriod2;
         private System.Windows.Forms.Label label6;
-        private HZH_Controls.Controls.UCTextBoxEx txtSignalPeriod1;
+        private HZH_Controls.Controls.UCTextBoxEx txtSignalPeriod2;
         private System.Windows.Forms.Label label8;
         private WinformControlLibraryExtension.ButtonExt buttonExt1;
         private WinformControlLibraryExtension.ButtonExt btnCancle;
         private WinformControlLibraryExtension.GroupPanelExt groupPanelExt3;
         private System.Windows.Forms.Label label9;
-        private HZH_Controls.Controls.UCCombox ucCombox1;
-        private HZH_Controls.Controls.UCTextBoxEx ucTextBoxEx1;
+        private HZH_Controls.Controls.UCCombox cbxMacdApplyPrice1;
+        private HZH_Controls.Controls.UCTextBoxEx txtSlowEmaPeriod1;
         private System.Windows.Forms.Label label10;
-        private HZH_Controls.Controls.UCTextBoxEx ucTextBoxEx2;
+        private HZH_Controls.Controls.UCTextBoxEx txtFastEmaPeriod1;
         private System.Windows.Forms.Label label11;
-        private HZH_Controls.Controls.UCTextBoxEx ucTextBoxEx3;
+        private HZH_Controls.Controls.UCTextBoxEx txtSignalPeriod1;
         private System.Windows.Forms.Label label12;
-        private HZH_Controls.Controls.UCSwitch ucSwitch1;
+        private HZH_Controls.Controls.UCSwitch isMacdCrossActive1;
         private WinformControlLibraryExtension.GroupPanelExt groupPanelExt4;
         private System.Windows.Forms.Label label13;
-        private HZH_Controls.Controls.UCCombox ucCombox2;
-        private HZH_Controls.Controls.UCTextBoxEx ucTextBoxEx4;
+        private HZH_Controls.Controls.UCCombox cbxMacdApplyPrice3;
+        private HZH_Controls.Controls.UCTextBoxEx txtSlowEmaPeriod3;
         private System.Windows.Forms.Label label14;
-        private HZH_Controls.Controls.UCTextBoxEx ucTextBoxEx5;
+        private HZH_Controls.Controls.UCTextBoxEx txtFastEmaPeriod3;
         private System.Windows.Forms.Label label15;
-        private HZH_Controls.Controls.UCTextBoxEx ucTextBoxEx6;
+        private HZH_Controls.Controls.UCTextBoxEx txtSignalPeriod3;
         private System.Windows.Forms.Label label16;
-        private HZH_Controls.Controls.UCSwitch ucSwitch2;
+        private HZH_Controls.Controls.UCSwitch isMacdZeroActive1;
     }
 }

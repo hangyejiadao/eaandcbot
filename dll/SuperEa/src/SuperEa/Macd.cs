@@ -48,26 +48,21 @@ namespace SuperEa
         private void buttonExt1_Click(object sender, EventArgs e)
         {
             #region macd交叉
-            MacdCross1();
+            MacdCross1(); 
+            #endregion 
 
+
+            #region macd交叉 
+            MacdCross2();
             #endregion
 
-
-
-
-            #region macd交叉
-
-
+            #region macd0轴
+            MacdZero();
             #endregion
 
             #region macd0轴
 
-
-            #endregion
-
-            #region macd0轴
-
-
+            MacdZero1();
             #endregion
             if (callBack != null)
             {
@@ -104,15 +99,86 @@ namespace SuperEa
 
         void MacdCross2()
         {
+            var macdEntity = mData.MacdCrossEntities[1];
+            macdEntity.IsActive = isMacdCrossActive1.Checked;
+            if (macdEntity.IsActive)
+            {
+                if (txtSlowEmaPeriod1.InputText.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("请填写Macd交叉1慢速EMA");
+                }
+                else macdEntity.SLOW_EMA_PERIOD = txtSlowEmaPeriod1.InputText.StringToInt();
 
+                if (txtFastEmaPeriod1.InputText.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("请填写Macd交叉1快速EMA");
+                }
+                else macdEntity.Fast_EMA_PERIOD = txtFastEmaPeriod1.InputText.StringToInt();
+
+                if (txtSignalPeriod1.InputText.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("请填写Macd交叉1  Macd SMA");
+                }
+                else macdEntity.MACD_SMA = txtSignalPeriod1.InputText.StringToInt();
+                macdEntity.Applied_Price = cbxMacdApplyPrice1.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
+            }
         }
 
         void MacdZero()
         {
+            var macdEntity = mData.MacdZeroEntities[0];
+            macdEntity.IsActive = isMacdZeroActive.Checked;
+            if (macdEntity.IsActive)
+            {
+                if (txtSlowEmaPeriod2.InputText.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("请填写Macd0轴1慢速EMA");
+                }
+                else macdEntity.SLOW_EMA_PERIOD = txtSlowEmaPeriod2.InputText.StringToInt();
 
+                if (txtFastEmaPeriod2.InputText.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("请填写Macd0轴1快速EMA");
+                }
+                else macdEntity.Fast_EMA_PERIOD = txtFastEmaPeriod2.InputText.StringToInt();
+
+                if (txtSignalPeriod2.InputText.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("请填写Macd0轴1 Macd SMA");
+                }
+                else macdEntity.MACD_SMA = txtSignalPeriod2.InputText.StringToInt();
+                macdEntity.Applied_Price = cbxMacdApplyPrice2.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
+            }
         }
 
         void MacdZero1()
+        {
+            var macdEntity = mData.MacdZeroEntities[1];
+            macdEntity.IsActive = isMacdZeroActive.Checked;
+            if (macdEntity.IsActive)
+            {
+                if (txtSlowEmaPeriod3.InputText.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("请填写Macd0轴1慢速EMA");
+                }
+                else macdEntity.SLOW_EMA_PERIOD = txtSlowEmaPeriod3.InputText.StringToInt();
+
+                if (txtFastEmaPeriod3.InputText.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("请填写Macd0轴1快速EMA");
+                }
+                else macdEntity.Fast_EMA_PERIOD = txtFastEmaPeriod3.InputText.StringToInt();
+
+                if (txtSignalPeriod3.InputText.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("请填写Macd0轴1 Macd SMA");
+                }
+                else macdEntity.MACD_SMA = txtSignalPeriod3.InputText.StringToInt();
+                macdEntity.Applied_Price = cbxMacdApplyPrice3.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
+            }
+        }
+
+        private void groupPanelExt3_Click(object sender, EventArgs e)
         {
 
         }
