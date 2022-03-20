@@ -1,8 +1,13 @@
 ﻿using System;
+using System.IO;
+using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 using Common.Entities;
 using Common.Helper;
+
+using Newtonsoft.Json;
 
 namespace SuperEa
 {
@@ -14,11 +19,13 @@ namespace SuperEa
         {
             mData = data;
             InitializeComponent();
+
         }
         public AutoDialog()
         {
             mData = new Data();
             InitializeComponent();
+
         }
 
         #region 隐藏关闭按钮的代码
@@ -50,8 +57,8 @@ namespace SuperEa
             Action<Data> CallBack = (data) =>
             {
                 mData = data;
-            }; 
-            OpenOrderCondition openOrderCondition = new OpenOrderCondition(mData,CallBack);
+            };
+            OpenOrderCondition openOrderCondition = new OpenOrderCondition(mData, CallBack);
             openOrderCondition.ShowDialog();
         }
 
@@ -70,23 +77,66 @@ namespace SuperEa
             mData.IsCloseSell = e.Checked;
         }
 
-        private void btnSaveConfig_Click(object sender, EventArgs e)
+        private async void btnSaveConfig_Click(object sender, EventArgs e)
         {
-
+            var json = JsonConvert.SerializeObject(mData);
+            SaveFileDialog sfd = new SaveFileDialog();
+            //设置保存文件对话框的标题
+            sfd.Title = "请选择要保存的文件路径";
+            //初始化保存目录，默认exe文件目录
+            sfd.InitialDirectory = Application.StartupPath;
+            //设置保存文件的类型
+            sfd.Filter = "文本文件|*.json|所有文件|*.*";
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
+                //获得保存文件的路径
+                string filePath = sfd.FileName;
+                //保存
+                using (FileStream fsWrite = new FileStream(filePath, FileMode.OpenOrCreate, FileAccess.Write))
+                {
+                    byte[] buffer = Encoding.Default.GetBytes(json);
+                    await fsWrite.WriteAsync(buffer, 0, buffer.Length);
+                }
+            }
         }
 
-        private void buttonExt1_Click_1(object sender, EventArgs e)
+        private async void buttonExt1_Click_1(object sender, EventArgs e)
         {
+            OpenFileDialog fileDialog = new OpenFileDialog();
+            fileDialog.Multiselect = true;
+            fileDialog.Title = "请选择文件";
+            fileDialog.Filter = "所有文件(*.*)|*.*";
+            if (fileDialog.ShowDialog() == DialogResult.OK)
+            {
+                string file = fileDialog.FileName;
+                using (var stream = fileDialog.OpenFile())
+                {
+                    StreamReader reader = new StreamReader(stream);
+                    string text = await reader.ReadToEndAsync();
+                    Console.WriteLine(text);
+                    mData = JsonConvert.DeserializeObject<Data>(text);
+                    Init(mData);
+                }
+                MessageBox.Show("已选择文件:" + file, "选择文件提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+
 
         }
 
         private void AutoDialog_Load(object sender, EventArgs e)
         {
-            
+            Init(mData);
         }
 
 
-
+        private void Init(Data data)
+        {
+            isOpenBuy.Checked = data.IsOpenBuy;
+            isOpenSell.Checked = data.IsOpenSell;
+            isCloseBuy.Checked = data.IsCloseBuy;
+            isCloseSell.Checked = data.IsCloseSell;
+            mData = data;
+        }
 
     }
 }

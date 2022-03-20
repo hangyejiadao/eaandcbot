@@ -27,7 +27,7 @@
             this.label2 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
             this.lbl = new System.Windows.Forms.Label();
-            this.switchExt3 = new WinformControlLibraryExtension.SwitchButtonExt();
+            this.isOpenBuy = new WinformControlLibraryExtension.SwitchButtonExt();
             this.isCloseBuy = new WinformControlLibraryExtension.SwitchButtonExt();
             this.isOpenSell = new WinformControlLibraryExtension.SwitchButtonExt();
             this.isCloseSell = new WinformControlLibraryExtension.SwitchButtonExt();
@@ -73,29 +73,29 @@
             this.lbl.TabIndex = 6;
             this.lbl.Text = "空单开仓";
             // 
-            // switchExt3
+            // isOpenBuy
             // 
-            this.switchExt3.BackColor = System.Drawing.Color.Transparent;
-            this.switchExt3.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
-            this.switchExt3.CausesValidation = false;
-            this.switchExt3.CheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.switchExt3.DisableBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(192)))), ((int)(((byte)(192)))));
-            this.switchExt3.DisableSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.switchExt3.DisableSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.switchExt3.DisableTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
-            this.switchExt3.Font = new System.Drawing.Font("宋体", 11F, System.Drawing.FontStyle.Bold);
-            this.switchExt3.Location = new System.Drawing.Point(115, 50);
-            this.switchExt3.Name = "switchExt3";
-            this.switchExt3.Size = new System.Drawing.Size(90, 35);
-            this.switchExt3.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
-            this.switchExt3.TabIndex = 26;
-            this.switchExt3.Text = "switchExt3";
-            this.switchExt3.UnCheckedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(72)))), ((int)(((byte)(209)))), ((int)(((byte)(204)))));
-            this.switchExt3.UnCheckedBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(191)))), ((int)(((byte)(220)))), ((int)(((byte)(189)))));
-            this.switchExt3.UnCheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.switchExt3.UnCheckedSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.switchExt3.UnCheckedTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.switchExt3.CheckedChanged += new WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventHandler(this.switchExt3_CheckedChanged);
+            this.isOpenBuy.BackColor = System.Drawing.Color.Transparent;
+            this.isOpenBuy.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
+            this.isOpenBuy.CausesValidation = false;
+            this.isOpenBuy.CheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenBuy.DisableBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(192)))), ((int)(((byte)(192)))));
+            this.isOpenBuy.DisableSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenBuy.DisableSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenBuy.DisableTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
+            this.isOpenBuy.Font = new System.Drawing.Font("宋体", 11F, System.Drawing.FontStyle.Bold);
+            this.isOpenBuy.Location = new System.Drawing.Point(115, 50);
+            this.isOpenBuy.Name = "isOpenBuy";
+            this.isOpenBuy.Size = new System.Drawing.Size(90, 35);
+            this.isOpenBuy.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
+            this.isOpenBuy.TabIndex = 26;
+            this.isOpenBuy.Text = "switchExt3";
+            this.isOpenBuy.UnCheckedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(72)))), ((int)(((byte)(209)))), ((int)(((byte)(204)))));
+            this.isOpenBuy.UnCheckedBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(191)))), ((int)(((byte)(220)))), ((int)(((byte)(189)))));
+            this.isOpenBuy.UnCheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenBuy.UnCheckedSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenBuy.UnCheckedTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenBuy.CheckedChanged += new WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventHandler(this.switchExt3_CheckedChanged);
             // 
             // isCloseBuy
             // 
@@ -237,7 +237,7 @@
             this.Controls.Add(this.isCloseSell);
             this.Controls.Add(this.isOpenSell);
             this.Controls.Add(this.isCloseBuy);
-            this.Controls.Add(this.switchExt3);
+            this.Controls.Add(this.isOpenBuy);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.lbl);
             this.Controls.Add(this.label2);
@@ -255,7 +255,7 @@
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label lbl;
-        private WinformControlLibraryExtension.SwitchButtonExt switchExt3;
+        private WinformControlLibraryExtension.SwitchButtonExt isOpenBuy;
         private WinformControlLibraryExtension.SwitchButtonExt isCloseBuy;
         private WinformControlLibraryExtension.SwitchButtonExt isOpenSell;
         private WinformControlLibraryExtension.SwitchButtonExt isCloseSell;
