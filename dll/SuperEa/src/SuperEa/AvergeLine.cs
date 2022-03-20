@@ -42,6 +42,11 @@ namespace SuperEa
             ValidateCross2();
             ValidateArrage();
             ValidateArrage1();
+            if (mCallback!=null)
+            {
+                mCallback.Invoke(mData);
+            }
+            this.Close();
         }
 
         private void ValidateArrage()
