@@ -63,14 +63,13 @@
             // 
             this.btnMoveAverage.Animation.Options.AllTransformTime = 250D;
             this.btnMoveAverage.Animation.Options.Data = null;
-            this.btnMoveAverage.BackColor = System.Drawing.Color.OliveDrab;
+            this.btnMoveAverage.BackColor = System.Drawing.Color.Gray;
             this.btnMoveAverage.FlatAppearance.BorderSize = 0;
             this.btnMoveAverage.Location = new System.Drawing.Point(19, 15);
             this.btnMoveAverage.Name = "btnMoveAverage";
             this.btnMoveAverage.Size = new System.Drawing.Size(100, 40);
             this.btnMoveAverage.TabIndex = 0;
             this.btnMoveAverage.Text = "均线";
-            this.btnMoveAverage.UseVisualStyleBackColor = true;
             this.btnMoveAverage.Click += new System.EventHandler(this.btnMoveAverage_Click);
             // 
             // groupPanelExt2

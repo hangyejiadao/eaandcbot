@@ -15,7 +15,7 @@ namespace Common.Entities
         /// <summary>
         /// 是否开多单
         /// </summary>
-        public bool IsOpenBuy { get; set; }=false;
+        public bool IsOpenBuy { get; set; } = false;
 
 
 
@@ -29,7 +29,7 @@ namespace Common.Entities
         /// <summary>
         /// 是否关闭多单
         /// </summary>
-        public bool IsCloseBuy { get; set; }=false ;
+        public bool IsCloseBuy { get; set; } = false;
 
 
         /// <summary>
@@ -55,12 +55,14 @@ namespace Common.Entities
         public RsiBreakEntity RsiBreakEntity { get; set; }
 
 
-        public IList<MaArrangeEntity> MaArrangeEntity { get; set; } = new List<MaArrangeEntity>() { new Entities.MaArrangeEntity(),new Entities.MaArrangeEntity()};
+        public IList<MaArrangeEntity> MaArrangeEntity { get; set; } = new List<MaArrangeEntity>() { new Entities.MaArrangeEntity(), new Entities.MaArrangeEntity() };
 
 
 
         public IList<MaCrossEntity> MaCrossEntity { get; set; } = new List<MaCrossEntity>() { new Entities.MaCrossEntity(), new Entities.MaCrossEntity() };
 
+        public IList<MacdCrossEnttiy> MacdCrossEntities = new List<MacdCrossEnttiy>() { new MacdCrossEnttiy(), new MacdCrossEnttiy() };
+        public IList<MacdZeroEntity> MacdZeroEntities = new List<MacdZeroEntity>() { new MacdZeroEntity(), new MacdZeroEntity() };
 
     }
 }

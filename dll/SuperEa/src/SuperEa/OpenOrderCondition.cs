@@ -85,8 +85,8 @@ namespace SuperEa
             var isArrage = mData.MaArrangeEntity.Any(t => t.IsActive);
             var isCross = mData.MaCrossEntity.Any(t => t.IsActive);
             if (isArrage || isCross)
-                btnMoveAverage.BackColor = Color.Gray;
-            else btnMoveAverage.BackColor = Color.Red;
+                btnMoveAverage.BackColor = Color.Red;
+            else btnMoveAverage.BackColor = Color.Gray;
         }
 
         private void OpenOrderCondition_Load(object sender, EventArgs e)
