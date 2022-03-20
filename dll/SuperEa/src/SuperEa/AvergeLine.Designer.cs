@@ -309,7 +309,7 @@
             this.groupPanelExt1.Controls.Add(this.isMaArrage);
             this.groupPanelExt1.Location = new System.Drawing.Point(51, 413);
             this.groupPanelExt1.Name = "groupPanelExt1";
-            this.groupPanelExt1.Size = new System.Drawing.Size(319, 376);
+            this.groupPanelExt1.Size = new System.Drawing.Size(292, 376);
             this.groupPanelExt1.TabIndex = 0;
             this.groupPanelExt1.TabStop = false;
             this.groupPanelExt1.Title = "三均线排列";
@@ -773,7 +773,7 @@
             this.groupPanelExt3.Controls.Add(this.isMaArrage1);
             this.groupPanelExt3.Location = new System.Drawing.Point(392, 413);
             this.groupPanelExt3.Name = "groupPanelExt3";
-            this.groupPanelExt3.Size = new System.Drawing.Size(319, 376);
+            this.groupPanelExt3.Size = new System.Drawing.Size(278, 376);
             this.groupPanelExt3.TabIndex = 0;
             this.groupPanelExt3.TabStop = false;
             this.groupPanelExt3.Title = "三均线排列";
@@ -1013,7 +1013,7 @@
             this.buttonExt1.Animation.Options.Data = null;
             this.buttonExt1.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt1.FlatAppearance.BorderSize = 0;
-            this.buttonExt1.Location = new System.Drawing.Point(765, 604);
+            this.buttonExt1.Location = new System.Drawing.Point(765, 572);
             this.buttonExt1.Name = "buttonExt1";
             this.buttonExt1.Size = new System.Drawing.Size(100, 40);
             this.buttonExt1.TabIndex = 28;

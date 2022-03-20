@@ -52,10 +52,12 @@
   <ItemGroup>
     <Compile Include="Entities\BaseMacdCross.cs" />
     <Compile Include="Entities\Data.cs" />
+    <Compile Include="Entities\DrawLineEntity.cs" />
     <Compile Include="Entities\MaArrangeEntity.cs" />
     <Compile Include="Entities\MacdBaseEntity.cs" />
     <Compile Include="Entities\MacdZeroEntity.cs" />
     <Compile Include="Entities\MaCrossEntity.cs" />
+    <Compile Include="Entities\PositionSetEntity.cs" />
     <Compile Include="Entities\RisEntity.cs" />
     <Compile Include="GuiController.cs" />
     <Compile Include="GuiEventSys.cs" />

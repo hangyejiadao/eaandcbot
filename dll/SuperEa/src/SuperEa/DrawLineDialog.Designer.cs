@@ -55,56 +55,52 @@
             // 
             this.buttonExt3.Animation.Options.AllTransformTime = 250D;
             this.buttonExt3.Animation.Options.Data = null;
-            this.buttonExt3.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt3.BackColor = System.Drawing.Color.Gray;
             this.buttonExt3.FlatAppearance.BorderSize = 0;
             this.buttonExt3.Location = new System.Drawing.Point(494, 15);
             this.buttonExt3.Name = "buttonExt3";
             this.buttonExt3.Size = new System.Drawing.Size(100, 40);
             this.buttonExt3.TabIndex = 3;
             this.buttonExt3.Text = "下虚破多单";
-            this.buttonExt3.UseVisualStyleBackColor = true;
             this.buttonExt3.Click += new System.EventHandler(this.buttonExt3_Click);
             // 
             // buttonExt4
             // 
             this.buttonExt4.Animation.Options.AllTransformTime = 250D;
             this.buttonExt4.Animation.Options.Data = null;
-            this.buttonExt4.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt4.BackColor = System.Drawing.Color.Gray;
             this.buttonExt4.FlatAppearance.BorderSize = 0;
             this.buttonExt4.Location = new System.Drawing.Point(336, 15);
             this.buttonExt4.Name = "buttonExt4";
             this.buttonExt4.Size = new System.Drawing.Size(100, 40);
             this.buttonExt4.TabIndex = 2;
             this.buttonExt4.Text = "上虚破空单";
-            this.buttonExt4.UseVisualStyleBackColor = true;
             this.buttonExt4.Click += new System.EventHandler(this.buttonExt4_Click);
             // 
             // btnLine
             // 
             this.btnLine.Animation.Options.AllTransformTime = 250D;
             this.btnLine.Animation.Options.Data = null;
-            this.btnLine.BackColor = System.Drawing.Color.OliveDrab;
+            this.btnLine.BackColor = System.Drawing.Color.Gray;
             this.btnLine.FlatAppearance.BorderSize = 0;
             this.btnLine.Location = new System.Drawing.Point(183, 15);
             this.btnLine.Name = "btnLine";
             this.btnLine.Size = new System.Drawing.Size(100, 40);
             this.btnLine.TabIndex = 1;
             this.btnLine.Text = "下实破空单";
-            this.btnLine.UseVisualStyleBackColor = true;
             this.btnLine.Click += new System.EventHandler(this.btnLine_Click);
             // 
             // btnUpBreakBuy
             // 
             this.btnUpBreakBuy.Animation.Options.AllTransformTime = 250D;
             this.btnUpBreakBuy.Animation.Options.Data = null;
-            this.btnUpBreakBuy.BackColor = System.Drawing.Color.OliveDrab;
+            this.btnUpBreakBuy.BackColor = System.Drawing.Color.Gray;
             this.btnUpBreakBuy.FlatAppearance.BorderSize = 0;
             this.btnUpBreakBuy.Location = new System.Drawing.Point(19, 15);
             this.btnUpBreakBuy.Name = "btnUpBreakBuy";
             this.btnUpBreakBuy.Size = new System.Drawing.Size(100, 40);
             this.btnUpBreakBuy.TabIndex = 0;
             this.btnUpBreakBuy.Text = "上实破多单";
-            this.btnUpBreakBuy.UseVisualStyleBackColor = true;
             this.btnUpBreakBuy.Click += new System.EventHandler(this.btnMoveAverage_Click);
             // 
             // groupPanelExt2
@@ -125,56 +121,52 @@
             // 
             this.buttonExt1.Animation.Options.AllTransformTime = 250D;
             this.buttonExt1.Animation.Options.Data = null;
-            this.buttonExt1.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt1.BackColor = System.Drawing.Color.Gray;
             this.buttonExt1.FlatAppearance.BorderSize = 0;
             this.buttonExt1.Location = new System.Drawing.Point(503, 28);
             this.buttonExt1.Name = "buttonExt1";
             this.buttonExt1.Size = new System.Drawing.Size(100, 40);
             this.buttonExt1.TabIndex = 7;
             this.buttonExt1.Text = "下虚破多单";
-            this.buttonExt1.UseVisualStyleBackColor = true;
             this.buttonExt1.Click += new System.EventHandler(this.buttonExt1_Click);
             // 
             // buttonExt2
             // 
             this.buttonExt2.Animation.Options.AllTransformTime = 250D;
             this.buttonExt2.Animation.Options.Data = null;
-            this.buttonExt2.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt2.BackColor = System.Drawing.Color.Gray;
             this.buttonExt2.FlatAppearance.BorderSize = 0;
             this.buttonExt2.Location = new System.Drawing.Point(345, 28);
             this.buttonExt2.Name = "buttonExt2";
             this.buttonExt2.Size = new System.Drawing.Size(100, 40);
             this.buttonExt2.TabIndex = 6;
             this.buttonExt2.Text = "上虚破空单";
-            this.buttonExt2.UseVisualStyleBackColor = true;
             this.buttonExt2.Click += new System.EventHandler(this.buttonExt2_Click);
             // 
             // buttonExt5
             // 
             this.buttonExt5.Animation.Options.AllTransformTime = 250D;
             this.buttonExt5.Animation.Options.Data = null;
-            this.buttonExt5.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt5.BackColor = System.Drawing.Color.Gray;
             this.buttonExt5.FlatAppearance.BorderSize = 0;
             this.buttonExt5.Location = new System.Drawing.Point(192, 28);
             this.buttonExt5.Name = "buttonExt5";
             this.buttonExt5.Size = new System.Drawing.Size(100, 40);
             this.buttonExt5.TabIndex = 5;
             this.buttonExt5.Text = "下实破空单";
-            this.buttonExt5.UseVisualStyleBackColor = true;
             this.buttonExt5.Click += new System.EventHandler(this.buttonExt5_Click);
             // 
             // buttonExt6
             // 
             this.buttonExt6.Animation.Options.AllTransformTime = 250D;
             this.buttonExt6.Animation.Options.Data = null;
-            this.buttonExt6.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt6.BackColor = System.Drawing.Color.Gray;
             this.buttonExt6.FlatAppearance.BorderSize = 0;
             this.buttonExt6.Location = new System.Drawing.Point(28, 28);
             this.buttonExt6.Name = "buttonExt6";
             this.buttonExt6.Size = new System.Drawing.Size(100, 40);
             this.buttonExt6.TabIndex = 4;
             this.buttonExt6.Text = "上实破多单";
-            this.buttonExt6.UseVisualStyleBackColor = true;
             this.buttonExt6.Click += new System.EventHandler(this.buttonExt6_Click);
             // 
             // DrawLineDialog
