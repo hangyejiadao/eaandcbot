@@ -52,6 +52,9 @@ namespace Test
         {
             TestP[] arr = new TestP[2] { new TestP(), new TestP() };
             arr[0] = new TestP() { Id = 1 };
+            var test=arr[0];
+            test.Id = 2;
+            Console.WriteLine(arr[1].Id);
             Console.WriteLine();
         }
 
