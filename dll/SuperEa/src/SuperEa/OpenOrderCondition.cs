@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 
 using Common.Entities;
@@ -27,17 +29,24 @@ namespace SuperEa
             {
                 mData = data;
             };
-            AvergeLine avergeLine = new AvergeLine(mData, macallback);           
+            AvergeLine avergeLine = new AvergeLine(mData, macallback);
             avergeLine.ShowDialog();
         }
 
         private void btnRsi_Click(object sender, EventArgs e)
         {
-            Action<Data> callBack = (_data) =>
+            Action<Data> RsiCallBack = (_data) =>
             {
                 mData = _data;
+                if (mCallBack != null)
+                {
+                    mCallBack(mData);
+                    SetBtnRsiColor();
+                }
+
+
             };
-            RsiForm rsiForm = new RsiForm(mData,callBack);
+            RsiForm rsiForm = new RsiForm(mData, RsiCallBack);
             rsiForm.ShowDialog();
         }
 
@@ -55,6 +64,35 @@ namespace SuperEa
             };
             Macd rsiForm = new Macd(mData, callBack);
             rsiForm.ShowDialog();
+        }
+
+
+        private void SetBtnRsiColor()
+        {
+            if (mData.RsiBreakEntity.IsActive || mData.RsiBreakEntity.IsActive)
+            {
+                btnRsi.BackColor = Color.Red;
+            }
+            else
+            {
+                btnRsi.BackColor = Color.Gray;
+            }
+        }
+
+
+        private void SetBtnMaColor()
+        {
+            var isArrage = mData.MaArrangeEntity.Any(t => t.IsActive);
+            var isCross = mData.MaCrossEntity.Any(t => t.IsActive);
+            if (isArrage || isCross)
+                btnMoveAverage.BackColor = Color.Gray;
+            else btnMoveAverage.BackColor = Color.Red;
+        }
+
+        private void OpenOrderCondition_Load(object sender, EventArgs e)
+        {
+            SetBtnRsiColor();
+            SetBtnMaColor();
         }
     }
 }

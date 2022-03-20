@@ -103,14 +103,13 @@
             // 
             this.btnRsi.Animation.Options.AllTransformTime = 250D;
             this.btnRsi.Animation.Options.Data = null;
-            this.btnRsi.BackColor = System.Drawing.Color.OliveDrab;
+            this.btnRsi.BackColor = System.Drawing.Color.Gray;
             this.btnRsi.FlatAppearance.BorderSize = 0;
             this.btnRsi.Location = new System.Drawing.Point(19, 13);
             this.btnRsi.Name = "btnRsi";
             this.btnRsi.Size = new System.Drawing.Size(100, 40);
             this.btnRsi.TabIndex = 0;
             this.btnRsi.Text = "Rsi";
-            this.btnRsi.UseVisualStyleBackColor = true;
             this.btnRsi.Click += new System.EventHandler(this.btnRsi_Click);
             // 
             // OpenOrderCondition
@@ -122,6 +121,7 @@
             this.Controls.Add(this.groupPanelExt1);
             this.Name = "OpenOrderCondition";
             this.Text = "OpenOrderCondition";
+            this.Load += new System.EventHandler(this.OpenOrderCondition_Load);
             this.groupPanelExt1.ResumeLayout(false);
             this.groupPanelExt2.ResumeLayout(false);
             this.ResumeLayout(false);

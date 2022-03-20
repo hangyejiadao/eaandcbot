@@ -56,7 +56,7 @@ namespace SuperEa {
             cbRsiBreakPeriod.BoxStyle = ComboBoxStyle.DropDownList;
 
 
-            rsiIsBreak.Checked = mData.RsiBreakEntity.IsRsiBreak;
+            rsiIsBreak.Checked = mData.RsiBreakEntity.IsActive;
             txtRsiBreakPeriod.InputText = mData.RsiBreakEntity.Period.ToString();
             txtRsiBreakBuy.InputText = mData.RsiBreakEntity.BreakBuyValue.ToString();
             txtRsiBreakSell.InputText = mData.RsiBreakEntity.BreakSellValue.ToString();
@@ -116,7 +116,7 @@ namespace SuperEa {
 
         private void SaveBreak()
         {
-            mData.RsiBreakEntity.IsRsiBreak = rsiIsBreak.Checked;
+            mData.RsiBreakEntity.IsActive = rsiIsBreak.Checked;
             if (rsiIsBreak.Checked)
             {
                 var isBreakPeriod = txtRsiBreakPeriod.InputText;

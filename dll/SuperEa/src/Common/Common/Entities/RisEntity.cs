@@ -51,7 +51,7 @@ namespace Common.Entities {
         /// <summary>
         /// 超买超卖
         /// </summary>
-        public bool IsRsiBreak { get; set; }
+        public bool IsActive { get; set; }
 
         /// <summary>
         /// Buy
