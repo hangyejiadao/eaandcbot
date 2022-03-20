@@ -1,4 +1,7 @@
 ﻿using Common.Entities;
+using Common.Helper;
+
+using MtApi5;
 
 using System;
 using System.Collections.Generic;
@@ -74,7 +77,28 @@ namespace SuperEa
         void MacdCross1()
         {
             var macdEntity = mData.MacdCrossEntities[0];
+            macdEntity.IsActive = isMacdCrossActive.Checked;
+            if (macdEntity.IsActive)
+            {
+                if ( txtSlowEmaPeriod.InputText.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("请填写Macd交叉1慢速EMA");
+                }
+                else macdEntity.SLOW_EMA_PERIOD = txtSlowEmaPeriod.InputText.StringToInt();
 
+                if (txtFastEmaPeriod.InputText.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("请填写Macd交叉1快速EMA");
+                }
+                else macdEntity.Fast_EMA_PERIOD = txtFastEmaPeriod.InputText.StringToInt();
+
+                if (txtSignalPeriod.InputText.IsNullOrWhiteSpace())
+                { 
+                    MessageBox.Show("请填写Macd交叉1  Macd SMA");
+                }
+                else macdEntity.MACD_SMA = txtSignalPeriod.InputText.StringToInt(); 
+                macdEntity.Applied_Price = cbxMacdApplyPrice.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
+            }
 
         }
 
@@ -88,7 +112,7 @@ namespace SuperEa
 
         }
 
-        void MacdZero()
+        void MacdZero1()
         {
 
         }

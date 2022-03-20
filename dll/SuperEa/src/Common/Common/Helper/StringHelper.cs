@@ -15,5 +15,12 @@ namespace Common.Helper
             return result;
         }
 
+
+        public static bool IsNullOrWhiteSpace(this string txt)
+        {
+            var res = string.IsNullOrWhiteSpace(txt);
+            return res;
+        }
+
     }
 }

@@ -28,7 +28,7 @@ namespace Common.Entities
 
         public int SLOW_EMA_PERIOD { get; set; }
 
-        public int Signal_Period { get; set; }
+        public int MACD_SMA { get; set; }
 
         public  ENUM_APPLIED_PRICE Applied_Price { get; set; }
 
