@@ -35,17 +35,12 @@
             this.btnPositionSet = new WinformControlLibraryExtension.ButtonExt();
             this.btnSaveConfig = new WinformControlLibraryExtension.ButtonExt();
             this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
-            this.buttonExt2 = new WinformControlLibraryExtension.ButtonExt();
-            this.txtHost = new HZH_Controls.Controls.TextBoxEx();
-            this.txtPort = new HZH_Controls.Controls.TextBoxEx();
-            this.label4 = new System.Windows.Forms.Label();
-            this.label5 = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(22, 176);
+            this.label1.Location = new System.Drawing.Point(65, 42);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(53, 12);
             this.label1.TabIndex = 4;
@@ -54,7 +49,7 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(22, 241);
+            this.label2.Location = new System.Drawing.Point(65, 107);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(53, 12);
             this.label2.TabIndex = 5;
@@ -63,7 +58,7 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(243, 241);
+            this.label3.Location = new System.Drawing.Point(286, 107);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(53, 12);
             this.label3.TabIndex = 7;
@@ -72,7 +67,7 @@
             // lbl
             // 
             this.lbl.AutoSize = true;
-            this.lbl.Location = new System.Drawing.Point(243, 176);
+            this.lbl.Location = new System.Drawing.Point(286, 42);
             this.lbl.Name = "lbl";
             this.lbl.Size = new System.Drawing.Size(53, 12);
             this.lbl.TabIndex = 6;
@@ -89,7 +84,7 @@
             this.isOpenBuy.DisableSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isOpenBuy.DisableTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
             this.isOpenBuy.Font = new System.Drawing.Font("宋体", 11F, System.Drawing.FontStyle.Bold);
-            this.isOpenBuy.Location = new System.Drawing.Point(109, 167);
+            this.isOpenBuy.Location = new System.Drawing.Point(152, 33);
             this.isOpenBuy.Name = "isOpenBuy";
             this.isOpenBuy.Size = new System.Drawing.Size(90, 35);
             this.isOpenBuy.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
@@ -113,7 +108,7 @@
             this.isCloseBuy.DisableSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isCloseBuy.DisableTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
             this.isCloseBuy.Font = new System.Drawing.Font("宋体", 11F, System.Drawing.FontStyle.Bold);
-            this.isCloseBuy.Location = new System.Drawing.Point(109, 224);
+            this.isCloseBuy.Location = new System.Drawing.Point(152, 90);
             this.isCloseBuy.Name = "isCloseBuy";
             this.isCloseBuy.Size = new System.Drawing.Size(90, 35);
             this.isCloseBuy.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
@@ -137,7 +132,7 @@
             this.isOpenSell.DisableSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isOpenSell.DisableTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
             this.isOpenSell.Font = new System.Drawing.Font("宋体", 11F, System.Drawing.FontStyle.Bold);
-            this.isOpenSell.Location = new System.Drawing.Point(340, 167);
+            this.isOpenSell.Location = new System.Drawing.Point(383, 33);
             this.isOpenSell.Name = "isOpenSell";
             this.isOpenSell.Size = new System.Drawing.Size(90, 35);
             this.isOpenSell.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
@@ -161,7 +156,7 @@
             this.isCloseSell.DisableSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isCloseSell.DisableTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
             this.isCloseSell.Font = new System.Drawing.Font("宋体", 11F, System.Drawing.FontStyle.Bold);
-            this.isCloseSell.Location = new System.Drawing.Point(340, 224);
+            this.isCloseSell.Location = new System.Drawing.Point(383, 90);
             this.isCloseSell.Name = "isCloseSell";
             this.isCloseSell.Size = new System.Drawing.Size(90, 35);
             this.isCloseSell.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
@@ -181,7 +176,7 @@
             this.btnOpenCondition.Animation.ZoomValue = 4;
             this.btnOpenCondition.BackColor = System.Drawing.Color.LightCoral;
             this.btnOpenCondition.FlatAppearance.BorderSize = 0;
-            this.btnOpenCondition.Location = new System.Drawing.Point(163, 284);
+            this.btnOpenCondition.Location = new System.Drawing.Point(206, 150);
             this.btnOpenCondition.Name = "btnOpenCondition";
             this.btnOpenCondition.Size = new System.Drawing.Size(100, 32);
             this.btnOpenCondition.TabIndex = 30;
@@ -195,7 +190,7 @@
             this.btnPositionSet.Animation.ZoomValue = 4;
             this.btnPositionSet.BackColor = System.Drawing.Color.LightCoral;
             this.btnPositionSet.FlatAppearance.BorderSize = 0;
-            this.btnPositionSet.Location = new System.Drawing.Point(24, 284);
+            this.btnPositionSet.Location = new System.Drawing.Point(67, 150);
             this.btnPositionSet.Name = "btnPositionSet";
             this.btnPositionSet.Size = new System.Drawing.Size(100, 32);
             this.btnPositionSet.TabIndex = 31;
@@ -208,7 +203,7 @@
             this.btnSaveConfig.Animation.Options.Data = null;
             this.btnSaveConfig.BackColor = System.Drawing.Color.OliveDrab;
             this.btnSaveConfig.FlatAppearance.BorderSize = 0;
-            this.btnSaveConfig.Location = new System.Drawing.Point(24, 347);
+            this.btnSaveConfig.Location = new System.Drawing.Point(67, 213);
             this.btnSaveConfig.Name = "btnSaveConfig";
             this.btnSaveConfig.Size = new System.Drawing.Size(110, 32);
             this.btnSaveConfig.TabIndex = 32;
@@ -222,7 +217,7 @@
             this.buttonExt1.Animation.Options.Data = null;
             this.buttonExt1.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt1.FlatAppearance.BorderSize = 0;
-            this.buttonExt1.Location = new System.Drawing.Point(163, 347);
+            this.buttonExt1.Location = new System.Drawing.Point(206, 213);
             this.buttonExt1.Name = "buttonExt1";
             this.buttonExt1.Size = new System.Drawing.Size(100, 32);
             this.buttonExt1.TabIndex = 33;
@@ -230,98 +225,11 @@
             this.buttonExt1.UseVisualStyleBackColor = true;
             this.buttonExt1.Click += new System.EventHandler(this.buttonExt1_Click_1);
             // 
-            // buttonExt2
-            // 
-            this.buttonExt2.Animation.Options.AllTransformTime = 250D;
-            this.buttonExt2.Animation.Options.Data = null;
-            this.buttonExt2.BackColor = System.Drawing.Color.OliveDrab;
-            this.buttonExt2.FlatAppearance.BorderSize = 0;
-            this.buttonExt2.Location = new System.Drawing.Point(426, 106);
-            this.buttonExt2.Name = "buttonExt2";
-            this.buttonExt2.Size = new System.Drawing.Size(100, 40);
-            this.buttonExt2.TabIndex = 34;
-            this.buttonExt2.Text = "Connect";
-            this.buttonExt2.UseVisualStyleBackColor = true;
-            this.buttonExt2.Click += new System.EventHandler(this.buttonExt2_Click);
-            // 
-            // txtHost
-            // 
-            this.txtHost.DecLength = 2;
-            this.txtHost.InputType = HZH_Controls.TextInputType.NotControl;
-            this.txtHost.Location = new System.Drawing.Point(87, 103);
-            this.txtHost.MaxValue = new decimal(new int[] {
-            1000000,
-            0,
-            0,
-            0});
-            this.txtHost.MinValue = new decimal(new int[] {
-            1000000,
-            0,
-            0,
-            -2147483648});
-            this.txtHost.MyRectangle = new System.Drawing.Rectangle(0, 0, 0, 0);
-            this.txtHost.Name = "txtHost";
-            this.txtHost.OldText = null;
-            this.txtHost.PromptColor = System.Drawing.Color.Gray;
-            this.txtHost.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.txtHost.PromptText = "";
-            this.txtHost.RegexPattern = "";
-            this.txtHost.Size = new System.Drawing.Size(100, 21);
-            this.txtHost.TabIndex = 35;
-            // 
-            // txtPort
-            // 
-            this.txtPort.DecLength = 2;
-            this.txtPort.InputType = HZH_Controls.TextInputType.NotControl;
-            this.txtPort.Location = new System.Drawing.Point(285, 106);
-            this.txtPort.MaxValue = new decimal(new int[] {
-            1000000,
-            0,
-            0,
-            0});
-            this.txtPort.MinValue = new decimal(new int[] {
-            1000000,
-            0,
-            0,
-            -2147483648});
-            this.txtPort.MyRectangle = new System.Drawing.Rectangle(0, 0, 0, 0);
-            this.txtPort.Name = "txtPort";
-            this.txtPort.OldText = null;
-            this.txtPort.PromptColor = System.Drawing.Color.Gray;
-            this.txtPort.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.txtPort.PromptText = "";
-            this.txtPort.RegexPattern = "";
-            this.txtPort.Size = new System.Drawing.Size(100, 21);
-            this.txtPort.TabIndex = 36;
-            // 
-            // label4
-            // 
-            this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(19, 103);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(29, 12);
-            this.label4.TabIndex = 37;
-            this.label4.Text = "Host";
-            // 
-            // label5
-            // 
-            this.label5.AutoSize = true;
-            this.label5.Location = new System.Drawing.Point(212, 106);
-            this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(29, 12);
-            this.label5.TabIndex = 38;
-            this.label5.Text = "Port";
-            // 
             // AutoDialog
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(565, 435);
-            this.Controls.Add(this.label5);
-            this.Controls.Add(this.label4);
-            this.Controls.Add(this.txtPort);
-            this.Controls.Add(this.txtHost);
-            this.Controls.Add(this.buttonExt2);
+            this.ClientSize = new System.Drawing.Size(532, 304);
             this.Controls.Add(this.buttonExt1);
             this.Controls.Add(this.btnSaveConfig);
             this.Controls.Add(this.btnPositionSet);
@@ -355,10 +263,5 @@
         private WinformControlLibraryExtension.ButtonExt btnPositionSet;
         private WinformControlLibraryExtension.ButtonExt btnSaveConfig;
         private WinformControlLibraryExtension.ButtonExt buttonExt1;
-        private WinformControlLibraryExtension.ButtonExt buttonExt2;
-        private HZH_Controls.Controls.TextBoxEx txtHost;
-        private HZH_Controls.Controls.TextBoxEx txtPort;
-        private System.Windows.Forms.Label label4;
-        private System.Windows.Forms.Label label5;
     }
 }

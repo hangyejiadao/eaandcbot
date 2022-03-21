@@ -61,15 +61,9 @@ namespace SuperEa {
             txtRsiBreakBuy.InputText = mData.RsiBreakEntity.BreakBuyValue.ToString();
             txtRsiBreakSell.InputText = mData.RsiBreakEntity.BreakSellValue.ToString();
              
-            #endregion
-            
-
+            #endregion 
              
-             
-        }
-
-     
-
+        } 
         private void btnSave_BtnClick(object sender, EventArgs e) {
             SaveOver();
             SaveBreak();

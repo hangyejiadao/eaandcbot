@@ -58,9 +58,7 @@ namespace SuperEa
                 {
                     MessageBox.Show("固定百分比不能大于10");
                 }
-            }
-
-
+            } 
         }
 
         private void PositionsSet_Load(object sender, EventArgs e)
