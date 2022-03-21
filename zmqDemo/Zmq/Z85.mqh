@@ -20,7 +20,7 @@
 //+------------------------------------------------------------------+
 #property strict
 
-#include <Mql/Lang/Native.mqh>
+#include "../Mql/Lang/Native.mqh"
 
 #import "libzmq.dll"
 // Encode data with Z85 encoding. Returns 0(NULL) if failed

@@ -19,9 +19,9 @@
 //| and limitations under the License.                               |
 //+------------------------------------------------------------------+
 #property strict
-#include <Mql/Lang/Mql.mqh>
-#include <Mql/Lang/Native.mqh>
-#include <Mql/Lang/GlobalVariable.mqh>
+#include "../Mql/Lang/Mql.mqh"
+#include "../Mql/Lang/Native.mqh"
+#include "../Mql/Lang/GlobalVariable.mqh"
 #include "SocketOptions.mqh"
 
 //--- Context options

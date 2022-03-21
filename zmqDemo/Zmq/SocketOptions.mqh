@@ -20,7 +20,7 @@
 //+------------------------------------------------------------------+
 #property strict
 
-#include <Mql/Lang/Native.mqh>
+#include "../Mql/Lang/Native.mqh"
 
 #import "libzmq.dll"
 // We can overload the same function for different data types

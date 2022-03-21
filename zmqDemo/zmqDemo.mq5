@@ -6,12 +6,29 @@
 //+------------------------------------------------------------------+
 //| Expert initialization function                                   |
 //+------------------------------------------------------------------+
+#include "Zmq/Zmq.mqh"
 int OnInit()
   {
 //--- create timer
-   EventSetTimer(60);
-   
-   
+
+
+   Context context("helloworld");
+   Socket socket(context,ZMQ_REP);
+
+   socket.bind("tcp://127.0.0.1:5555");
+
+   while(true)
+     {
+      ZmqMsg request;
+
+      socket.recv(request);
+
+      string requesttxt= request.getData();
+      Print(requesttxt);
+      ZmqMsg reply("World");
+      // Send reply back to client
+      socket.send(reply);
+     }
    return(INIT_SUCCEEDED);
   }
 //+------------------------------------------------------------------+
@@ -21,7 +38,7 @@ void OnDeinit(const int reason)
   {
 //--- destroy timer
    EventKillTimer();
-   
+
   }
 //+------------------------------------------------------------------+
 //| Expert tick function                                             |
@@ -29,7 +46,7 @@ void OnDeinit(const int reason)
 void OnTick()
   {
 //---
-   
+
   }
 //+------------------------------------------------------------------+
 //| Timer function                                                   |
@@ -37,7 +54,7 @@ void OnTick()
 void OnTimer()
   {
 //---
-   
+
   }
 //+------------------------------------------------------------------+
 //| Trade function                                                   |
@@ -45,7 +62,7 @@ void OnTimer()
 void OnTrade()
   {
 //---
-   
+
   }
 //+------------------------------------------------------------------+
 //| TradeTransaction function                                        |
@@ -55,7 +72,7 @@ void OnTradeTransaction(const MqlTradeTransaction& trans,
                         const MqlTradeResult& result)
   {
 //---
-   
+
   }
 //+------------------------------------------------------------------+
 //| Tester function                                                  |
@@ -75,7 +92,7 @@ double OnTester()
 void OnTesterInit()
   {
 //---
-   
+
   }
 //+------------------------------------------------------------------+
 //| TesterPass function                                              |
@@ -83,7 +100,7 @@ void OnTesterInit()
 void OnTesterPass()
   {
 //---
-   
+
   }
 //+------------------------------------------------------------------+
 //| TesterDeinit function                                            |
@@ -91,7 +108,7 @@ void OnTesterPass()
 void OnTesterDeinit()
   {
 //---
-   
+
   }
 //+------------------------------------------------------------------+
 //| ChartEvent function                                              |
@@ -102,7 +119,7 @@ void OnChartEvent(const int id,
                   const string &sparam)
   {
 //---
-   
+
   }
 //+------------------------------------------------------------------+
 //| BookEvent function                                               |
@@ -110,6 +127,6 @@ void OnChartEvent(const int id,
 void OnBookEvent(const string &symbol)
   {
 //---
-   
+
   }
 //+------------------------------------------------------------------+

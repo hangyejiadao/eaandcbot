@@ -29,3 +29,5 @@ bin
 /dll/SuperEa/*.dll
 /dll/SuperEa/*.xml
 /dll/SuperEa/*.pdb
+/dll/SocketDemo/.vs/SocketDemo/v17
+/dll/SocketDemo/packages
