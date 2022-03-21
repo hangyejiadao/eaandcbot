@@ -17,15 +17,10 @@ namespace Common
 
         public static bool CreateServer(string path)
         {
-            try
-            {
-                server = new ResponseSocket(path);
-                return true;
-            }
-            catch (Exception)
-            {
-                return false;
-            }
+
+            server = new ResponseSocket(path);
+            return true;
+
         }
 
         public static bool ReceiveFrameString(out string res)

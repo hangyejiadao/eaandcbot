@@ -139,10 +139,6 @@
       <Project>{C923F624-1302-4ECD-ACF7-3AB37B4D2AA6}</Project>
       <Name>Common</Name>
     </ProjectReference>
-    <ProjectReference Include="..\MtApi5\MtApi5.csproj">
-      <Project>{AC8B5010-DA75-477E-9CA5-547C649E12D8}</Project>
-      <Name>MtApi5</Name>
-    </ProjectReference>
     <ProjectReference Include="..\WcleAnimationLibrary\WcleAnimationLibrary.csproj">
       <Project>{bca4d193-8e66-4335-b553-d8778e950688}</Project>
       <Name>WcleAnimationLibrary</Name>

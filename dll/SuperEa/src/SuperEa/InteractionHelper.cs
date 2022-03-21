@@ -200,6 +200,12 @@ namespace SuperEa
         }
 
 
+
+        public static int Test()
+        {
+            return 1;
+        }
+
     }
 
 }
