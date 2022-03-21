@@ -20,10 +20,7 @@ namespace Common.Helper
             }
             else throw new Exception(file.FullName + "日志配置路径异常");
             log = LogManager.GetLogger(type);
-            if (log!=null)
-            {
-                MessageBox.Show("日志配置成功");
-            }
+            
            
         }
         public void Warn(string message)

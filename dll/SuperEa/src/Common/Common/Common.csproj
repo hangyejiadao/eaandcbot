@@ -96,7 +96,6 @@
     <Compile Include="Helper\EnumHelper.cs" />
     <Compile Include="Helper\LogHelper.cs" />
     <Compile Include="Helper\StringHelper.cs" />
-    <Compile Include="Helper\ZmqHelper.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Share\Model\ComboxModel.cs" />
     <Compile Include="Share\Model\Enums\BtnEnum.cs" />
@@ -105,6 +104,7 @@
     <Compile Include="Share\Model\Enums\GuiEventType.cs" />
     <Compile Include="Share\Model\KeyValueModel.cs" />
     <Compile Include="SocketHelper.cs" />
+    <Compile Include="ZmqHelper.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
