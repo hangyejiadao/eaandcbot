@@ -60,6 +60,7 @@
     <Compile Include="Entities\PositionSetEntity.cs" />
     <Compile Include="Entities\RisEntity.cs" />
     <Compile Include="GuiController.cs" />
+    <Compile Include="GuiEventResponseSys.cs" />
     <Compile Include="GuiEventSys.cs" />
     <Compile Include="Helper\EnumHelper.cs" />
     <Compile Include="Helper\LogHelper.cs" />
