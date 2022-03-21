@@ -15,16 +15,17 @@ namespace ZmqClient
         {
             using (var client = new RequestSocket(">tcp://localhost:5556"))  // connect
             {
+                int i = 0;
                 while (true)
                 {// Send a message from the client socket
-                    client.SendFrame("Hello");
+                    client.SendFrame((i++).ToString());
                     // Receive the message from the server socket 
                     // Receive the response from the client socket
                     string m2 = client.ReceiveFrameString();
                     Console.WriteLine("From Server: {0}", m2);
 
                 }
-                
+
             }
         }
     }

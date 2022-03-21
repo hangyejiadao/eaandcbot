@@ -15,13 +15,19 @@ namespace ZmqServer
         {
             using (var server = new ResponseSocket("@tcp://localhost:5556"))
             {
+                while (true)
+                {
+                    // Receive the message from the server socket
+                    bool t = server.TryReceiveFrameString(out string res);
+                    if (t)
+                    {
+                        Console.WriteLine("From Client: {0}", res);
+                        // Send a response back from the server
+                        server.SendFrame("Hi Back");
 
-                // Receive the message from the server socket
-                string m1 = server.ReceiveFrameString();
-                Console.WriteLine("From Client: {0}", m1);
-
-                // Send a response back from the server
-                server.SendFrame("Hi Back");
+                    }
+                }
+             
             }
         }
     }

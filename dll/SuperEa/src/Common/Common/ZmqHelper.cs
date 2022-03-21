@@ -28,10 +28,10 @@ namespace Common
             }
         }
 
-        public static string ReceiveFrameString()
+        public static bool ReceiveFrameString(out string res)
         {
-            var res = server.ReceiveFrameString();
-            return res;
+            bool t = server.TryReceiveFrameString(out res);
+            return t;
         }
 
 
