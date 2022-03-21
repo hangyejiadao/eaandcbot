@@ -39,10 +39,11 @@ namespace Common.Helper
         }
 
 
-        public static void Dispose()
+        public static void Dispose(string path)
         {
+            server.Disconnect(path);
             server.Dispose();
-        } 
+        }
 
 
 
