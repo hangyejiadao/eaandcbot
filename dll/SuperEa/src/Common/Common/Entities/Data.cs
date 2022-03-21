@@ -64,5 +64,8 @@ namespace Common.Entities
         public IList<MacdCrossEnttiy> MacdCrossEntities = new List<MacdCrossEnttiy>() { new MacdCrossEnttiy(), new MacdCrossEnttiy() };
         public IList<MacdZeroEntity> MacdZeroEntities = new List<MacdZeroEntity>() { new MacdZeroEntity(), new MacdZeroEntity() };
 
+
+
+         public PositionSetEntity PositionSet { get; set; } = new PositionSetEntity();
     }
 }

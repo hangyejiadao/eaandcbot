@@ -88,7 +88,11 @@ namespace Common.Helper
             return result;
         }
 
-
+        public static bool StringToInt(this string txt, out int result)
+        {
+            bool d = int.TryParse(txt, out result);
+            return d;
+        }
 
     }
 

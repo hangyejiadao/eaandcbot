@@ -1,4 +1,5 @@
 ﻿using Common.Entities;
+using Common.Helper;
 
 using System;
 using System.Collections.Generic;
@@ -33,6 +34,32 @@ namespace SuperEa
 
         private void ucBtnExt1_BtnClick(object sender, EventArgs e)
         {
+            mData.PositionSet.IsFixedPosition = rbIsFixedPosition.Checked;
+            mData.PositionSet.IsPercentage = rbIsPercentage.Checked;
+            if (mData.PositionSet.IsFixedPosition)
+            {
+                if (txtFixedPosition.Text.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("请填写固定仓位");
+                    return;
+                }
+                mData.PositionSet.FixedPositionValue = txtFixedPosition.Text.StringToInt();
+
+            }
+            if (mData.PositionSet.IsPercentage)
+            {
+                mData.PositionSet.PercentageValue = txtPercentage.Text.StringToInt();
+                if (txtPercentage.Text.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("请填写固定百分比");
+                    return;
+                }
+                if (mData.PositionSet.PercentageValue > 10)
+                {
+                    MessageBox.Show("固定百分比不能大于10");
+                }
+            }
+
 
         }
 
