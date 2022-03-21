@@ -158,7 +158,6 @@
     <Compile Include="ZmqHelper.cs" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Mt5Api\Fakes\MTApiService.fakes" />
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
