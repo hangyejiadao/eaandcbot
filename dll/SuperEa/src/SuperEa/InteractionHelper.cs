@@ -17,7 +17,7 @@ namespace SuperEa
     {
         private static AutoDialog mAutoDialog = new AutoDialog();
         private static LogHelper Log;
-        public static string RunAutoDialog()
+        public static string RunAutoDialog(string path)
         {
             try
             {
@@ -30,10 +30,11 @@ namespace SuperEa
                     //处理非UI线程异常
                     AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
                     #region 应用程序的主入口点 
+                    SetLogHelper(path);
                     Application.Run(mAutoDialog);
-                    
-                    #endregion 
-                }); 
+
+                    #endregion
+                });
                 thread.SetApartmentState(ApartmentState.STA);
                 thread.Start();
                 return String.Empty;
@@ -103,7 +104,17 @@ namespace SuperEa
             return GuiEventSys.GetCount();
         }
 
-        public static LogHelper GetLog() => Log;
+        public static LogHelper GetLog()
+        {
+            if (Log!=null)
+            {
+                return Log;
+            }
+            else
+            {
+                return null;  
+            }
+        }
 
 
         /// <summary>
@@ -135,10 +146,12 @@ namespace SuperEa
             try
             {
                 Log = new LogHelper(configpath, typeof(InteractionHelper));
+
                 Log.Warn("日志系统配置成功");
             }
             catch (Exception ex)
             {
+                MessageBox.Show("日志文件配置失败");
                 throw new Exception("日志配置文件缺失");
 
             }
@@ -151,14 +164,14 @@ namespace SuperEa
         {
             string str = GetExceptionMsg(e.Exception, e.ToString());
             MessageBox.Show(str, "系统错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            //LogManager.WriteLog(str);
+            Log.Error(str);
         }
 
         static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
         {
             string str = GetExceptionMsg(e.ExceptionObject as Exception, e.ToString());
             MessageBox.Show(str, "系统错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            //LogManager.WriteLog(str);
+            Log.Error(str);
         }
 
         /// <summary>

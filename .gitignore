@@ -31,3 +31,5 @@ bin
 /dll/SuperEa/*.pdb
 /dll/SocketDemo/.vs/SocketDemo/v17
 /dll/SocketDemo/packages
+net40
+net48
