@@ -29,14 +29,11 @@ namespace SuperEa
                     Application.ThreadException += new System.Threading.ThreadExceptionEventHandler(Application_ThreadException);
                     //处理非UI线程异常
                     AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
-
-                    #region 应用程序的主入口点
-                    Application.EnableVisualStyles();
-                    Application.SetCompatibleTextRenderingDefault(false);
+                    #region 应用程序的主入口点 
                     Application.Run(mAutoDialog);
-                    mAutoDialog.Hide();
+                    
                     #endregion 
-                });
+                }); 
                 thread.SetApartmentState(ApartmentState.STA);
                 thread.Start();
                 return String.Empty;
@@ -106,7 +103,7 @@ namespace SuperEa
             return GuiEventSys.GetCount();
         }
 
-
+        public static LogHelper GetLog() => Log;
 
 
         /// <summary>

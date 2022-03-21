@@ -133,7 +133,9 @@ namespace SuperEa
 
         private void AutoDialog_Load(object sender, EventArgs e)
         {
+            InteractionHelper.GetLog().Warn("开始初始化");
             Init(mData);
+            InteractionHelper.GetLog().Warn("初始化结束");
         }
 
 
@@ -148,7 +150,7 @@ namespace SuperEa
 
         private void buttonExt2_Click(object sender, EventArgs e)
         {
-           
+
 
         }
     }
