@@ -13,6 +13,7 @@ namespace Common.Helper
         public LogHelper(string path, Type type)
         {
             var file = new FileInfo(path + "\\log4net.xml");
+            MessageBox.Show(file.FullName);
             if (file.Exists)
             {
                 log4net.Config.XmlConfigurator.Configure(file); 

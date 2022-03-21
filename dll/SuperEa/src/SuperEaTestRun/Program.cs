@@ -16,8 +16,8 @@ namespace SuperEaTestRun
             Application.SetCompatibleTextRenderingDefault(false);
             //Application.Run(new RsiForm());
             // Application.Run(new DrawLineDialog());
-            //InteractionHelper.RunAutoDialog(); 
-            Application.Run(new AutoDialog());
+            InteractionHelper.RunAutoDialog("D:\\MetaTrader 5\\MQL5\\Experts\\mql5\\SuperEa\\log4net.xml"); 
+           // Application.Run(new AutoDialog());
             //SortedList list = new SortedList();
             //list.Add(1, 1);
             //list.Add(2, 2);
