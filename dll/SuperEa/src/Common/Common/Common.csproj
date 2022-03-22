@@ -171,7 +171,7 @@
     <Compile Include="Share\Model\GuiEvent.cs" />
     <Compile Include="Share\Model\Enums\GuiEventType.cs" />
     <Compile Include="Share\Model\KeyValueModel.cs" />
-    <Compile Include="Share\StringConsts.cs" />
+    <Compile Include="StringConsts.cs" />
     <Compile Include="SocketHelper.cs" />
     <Compile Include="Test.cs" />
     <Compile Include="ZmqHelper.cs" />
