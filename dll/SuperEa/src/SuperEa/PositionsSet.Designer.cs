@@ -51,7 +51,7 @@
             this.ucBtnExt1.IsRadius = true;
             this.ucBtnExt1.IsShowRect = true;
             this.ucBtnExt1.IsShowTips = false;
-            this.ucBtnExt1.Location = new System.Drawing.Point(95, 207);
+            this.ucBtnExt1.Location = new System.Drawing.Point(95, 183);
             this.ucBtnExt1.Margin = new System.Windows.Forms.Padding(0);
             this.ucBtnExt1.Name = "ucBtnExt1";
             this.ucBtnExt1.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
@@ -78,7 +78,7 @@
             this.ucBtnExt2.IsRadius = true;
             this.ucBtnExt2.IsShowRect = true;
             this.ucBtnExt2.IsShowTips = false;
-            this.ucBtnExt2.Location = new System.Drawing.Point(266, 207);
+            this.ucBtnExt2.Location = new System.Drawing.Point(266, 183);
             this.ucBtnExt2.Margin = new System.Windows.Forms.Padding(0);
             this.ucBtnExt2.Name = "ucBtnExt2";
             this.ucBtnExt2.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));

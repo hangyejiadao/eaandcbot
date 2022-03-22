@@ -1,4 +1,5 @@
-﻿using NetMQ;
+﻿
+using NetMQ;
 using NetMQ.Sockets;
 
 using System;
@@ -7,7 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Common.Helper
+namespace Common
 {
 
     public static class ZmqHelper
@@ -16,20 +17,16 @@ namespace Common.Helper
 
         public static bool CreateServer(string path)
         {
-            try
-            {
-                server = new ResponseSocket(path);
-                return true;
-            }
-            catch (Exception)
-            {
-                return false;
-            }
+
+            server = new ResponseSocket(path);
+            return true;
+
         }
 
-        public static string ReceiveFrameString()
+        public static bool ReceiveFrameString(out string res)
         {
-            return server.ReceiveFrameString();
+            bool t = server.TryReceiveFrameString(out res);
+            return t;
         }
 
 
@@ -42,6 +39,7 @@ namespace Common.Helper
         public static void Dispose(string path)
         {
             server.Disconnect(path);
+            server.Close();
             server.Dispose();
         }
 
