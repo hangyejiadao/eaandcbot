@@ -15,8 +15,8 @@ namespace SuperEa
 {
     public static class InteractionHelper
     {
-        // private static AutoDialog mAutoDialog = new AutoDialog();
-        private static TestForm mAutoDialog = new TestForm();
+        private static AutoDialog mAutoDialog = new AutoDialog();
+        
         private static LogHelper Log;
         public static string RunAutoDialog(string path)
         {
