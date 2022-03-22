@@ -15,7 +15,8 @@ namespace SuperEa
 {
     public static class InteractionHelper
     {
-        private static AutoDialog mAutoDialog = new AutoDialog();
+        // private static AutoDialog mAutoDialog = new AutoDialog();
+        private static TestForm mAutoDialog = new TestForm();
         private static LogHelper Log;
         public static string RunAutoDialog(string path)
         {
@@ -80,8 +81,8 @@ namespace SuperEa
 
         public static string GetData()
         {
-            string json = JsonConvert.SerializeObject(mAutoDialog.mData);
-            return json;
+           // string json = JsonConvert.SerializeObject(mAutoDialog.mData);
+            return "";
         }
 
         public static void Remove()

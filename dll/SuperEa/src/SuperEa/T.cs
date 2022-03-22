@@ -4,13 +4,16 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using WinformControlLibraryExtension;
+
 namespace SuperEa
 {
     public static class T
     {
         public static int A()
         {
-            return 1;
+            var d=new TestForm();
+            return B.TestB();
         }
     }
 }
