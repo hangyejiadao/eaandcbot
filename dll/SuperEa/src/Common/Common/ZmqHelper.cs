@@ -8,40 +8,55 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Common
-{
+namespace Common {
 
-    public static class ZmqHelper
-    {
+    public static class ZmqHelper {
         static ResponseSocket server;
 
-        public static bool CreateServer(string path)
-        {
+        public static bool CreateServer(string path) {
 
             server = new ResponseSocket(path);
             return true;
 
         }
 
-        public static bool ReceiveFrameString(out string res)
-        {
+        public static bool ReceiveFrameString(out string res) {
             bool t = server.TryReceiveFrameString(out res);
             return t;
         }
 
 
-        public static void SendFrame(string txt)
-        {
+        public static void SendFrame(string txt) {
             server.SendFrame(txt);
         }
 
 
-        public static void Dispose(string path)
-        {
+        public static void Dispose(string path) {
             server.Disconnect(path);
             server.Close();
             server.Dispose();
         }
+
+
+        /// <summary>
+        ///Response
+        /// </summary>
+        /// <param name="path"></param>
+        /// <param name="api"></param>
+        /// <param name="action"></param>
+        /// <returns></returns>
+        public static async Task<(string, bool)> Response(string path, string api, Action<string> action) {
+            using (var client = new RequestSocket(path)) {
+                client.SendFrame(api);
+                var res = await client.ReceiveFrameStringAsync();
+                if (res.Item2) {
+                    action(res.Item1);
+                }
+                return res;
+            }
+        }
+
+
 
 
 

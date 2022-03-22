@@ -8,9 +8,9 @@ namespace Common
 {
     public static class StringConsts
     {
-        public static string LoadData()
+        public static string ACCOUNTBALANCE()
         {
-            return "/api/GetMoney";
+            return "/api/ACCOUNTBALANCE";
         }
 
         public static string GetAccount()

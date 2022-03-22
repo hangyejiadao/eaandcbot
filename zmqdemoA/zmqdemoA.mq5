@@ -6,13 +6,17 @@
 //+------------------------------------------------------------------+
 //| Expert initialization function                                   |
 //+------------------------------------------------------------------+
-#import "Common.dll"
+
+//+------------------------------------------------------------------+
+//|                                                                  |
+//+------------------------------------------------------------------+
 int OnInit()
   {
 //--- create timer
-ZmqHelper::
+   double a= AccountInfoDouble(ACCOUNT_BALANCE);
+   string res= DoubleToString(a,2);
    EventSetTimer(60);
-   
+
 //---
    return(INIT_SUCCEEDED);
   }
@@ -23,7 +27,7 @@ void OnDeinit(const int reason)
   {
 //--- destroy timer
    EventKillTimer();
-   
+
   }
 //+------------------------------------------------------------------+
 //| Expert tick function                                             |
@@ -31,7 +35,7 @@ void OnDeinit(const int reason)
 void OnTick()
   {
 //---
-   
+
   }
 //+------------------------------------------------------------------+
 //| Timer function                                                   |
@@ -39,6 +43,6 @@ void OnTick()
 void OnTimer()
   {
 //---
-   
+
   }
 //+------------------------------------------------------------------+

@@ -6,15 +6,19 @@
 //+------------------------------------------------------------------+
 //| Expert initialization function                                   |
 //+------------------------------------------------------------------+
- 
-#include <Json.mqh>
+
+
+//+------------------------------------------------------------------+
+//|                                                                  |
+//+------------------------------------------------------------------+
 int OnInit()
   {
 //--- create timer
    EventSetTimer(60);
 
-   string d= GTE::Test();
-   
+   double a= AccountInfoDouble(ACCOUNT_BALANCE);
+   string b= DoubleToString(a);
+
 //---
    return(INIT_SUCCEEDED);
   }

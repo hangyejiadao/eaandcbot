@@ -1,4 +1,5 @@
-﻿using Common.Entities;
+﻿using Common;
+using Common.Entities;
 using Common.Helper;
 
 using System;
@@ -43,6 +44,7 @@ namespace SuperEa
                     MessageBox.Show("请填写固定仓位");
                     return;
                 }
+               //ZmqHelper.Response(StringConsts.ACCOUNTBALANCE,)
                 mData.PositionSet.FixedPositionValue = txtFixedPosition.Text.StringToInt();
 
             }
