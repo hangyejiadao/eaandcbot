@@ -107,6 +107,7 @@
     <Compile Include="Statistic.Designer.cs">
       <DependentUpon>Statistic.cs</DependentUpon>
     </Compile>
+    <Compile Include="T.cs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="AutoDialog.resx">

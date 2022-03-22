@@ -77,17 +77,8 @@ namespace SuperEa
         }
 
 
-        /// <summary>
-        /// 获取数据
-        /// </summary>
-        /// <returns></returns>
-        public static Data GetData()
-        {
-            return mAutoDialog.mData;
-        }
 
-
-        public static string TestC(string path)
+        public static string GetData()
         {
             string json = JsonConvert.SerializeObject(mAutoDialog.mData);
             return json;
@@ -106,13 +97,13 @@ namespace SuperEa
 
         public static LogHelper GetLog()
         {
-            if (Log!=null)
+            if (Log != null)
             {
                 return Log;
             }
             else
             {
-                return null;  
+                return null;
             }
         }
 
@@ -160,14 +151,14 @@ namespace SuperEa
 
 
 
-        static void Application_ThreadException(object sender, System.Threading.ThreadExceptionEventArgs e)
+        public static void Application_ThreadException(object sender, System.Threading.ThreadExceptionEventArgs e)
         {
             string str = GetExceptionMsg(e.Exception, e.ToString());
             MessageBox.Show(str, "系统错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Log.Error(str);
         }
 
-        static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
+        public static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
         {
             string str = GetExceptionMsg(e.ExceptionObject as Exception, e.ToString());
             MessageBox.Show(str, "系统错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
