@@ -61,7 +61,7 @@ namespace SuperEa {
             #endregion
             if (callBack != null) {
                 callBack.Invoke(mData);
-
+                this.Close();
             }
         }
         void MacdCross1() {
@@ -80,6 +80,7 @@ namespace SuperEa {
                     MessageBox.Show("请填写Macd交叉1  Macd SMA");
                 } else macdEntity.MACD_SMA = txtSignalPeriod.InputText.StringToInt();
                 macdEntity.Applied_Price = cbxMacdApplyPrice.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
+                macdEntity.Time = cbxMacdCrossTime.SelectedValue.ToString().StringToEnum<ENUM_TIMEFRAMES>();  
             }
 
         }
@@ -133,6 +134,7 @@ namespace SuperEa {
                     MessageBox.Show("请填写Macd交叉1  Macd SMA");
                 } else macdEntity.MACD_SMA = txtSignalPeriod1.InputText.StringToInt();
                 macdEntity.Applied_Price = cbxMacdApplyPrice1.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
+                macdEntity.Time = cbxMacdCrossTime1.SelectedValue.ToString().StringToEnum<ENUM_TIMEFRAMES>();
             }
         }
 
@@ -180,6 +182,7 @@ namespace SuperEa {
                     MessageBox.Show("请填写Macd0轴1 Macd SMA");
                 } else macdEntity.MACD_SMA = txtSignalPeriod2.InputText.StringToInt();
                 macdEntity.Applied_Price = cbxMacdApplyPrice2.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
+                macdEntity.Time = cbxMacdTime2.SelectedValue.ToString().StringToEnum<ENUM_TIMEFRAMES>();
             }
         }
 
@@ -248,6 +251,7 @@ namespace SuperEa {
                     MessageBox.Show("请填写Macd0轴1 Macd SMA");
                 } else macdEntity.MACD_SMA = txtSignalPeriod3.InputText.StringToInt();
                 macdEntity.Applied_Price = cbxMacdApplyPrice3.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
+                macdEntity.Time = cbxMacdTime3.SelectedValue.ToString().StringToEnum<ENUM_TIMEFRAMES>();
             }
         }
 
