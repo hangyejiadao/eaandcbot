@@ -255,8 +255,11 @@ namespace SuperEa
 
 
             isDoubleMaCross1.Checked = maCross.IsActive;
+            txtMaArrageLongPeriod.InputType = HZH_Controls.TextInputType.Number;
             txtMaCrossShortPeriod.Text = maCross.ShortMaPeriod.ToString();
+      
             txtMaCrossLongPeriod.Text = maCross.LongMaPeriod.ToString();
+            txtMaCrossLongPeriod.InputType = HZH_Controls.TextInputType.Number;
             maShiftMa1.Text = maCross.MaShift.ToString();
 
 
@@ -285,8 +288,15 @@ namespace SuperEa
             MaCrossIsActive1.Checked = maCross1.IsActive;
             txtMaCrossShortPeriod.Text = maCross1.ShortMaPeriod.ToString();
             txtMaCrossLongPeriod.Text = maCross1.LongMaPeriod.ToString();
-            maShiftMa1.Text = maCross1.MaShift.ToString();
 
+            txtMaCrossShortPeriod.InputType = HZH_Controls.TextInputType.Number;
+            txtMaCrossLongPeriod.InputType = HZH_Controls.TextInputType.Number;
+
+
+          
+            txtMaCrossShortPeriod1.Text = maCross1.ShortMaPeriod.ToString();
+            txtMaCrossLongPeriod1.Text = maCross1.LongMaPeriod.ToString();
+            txtMaCrossShift1.Text = maCross1.MaShift.ToString();
 
             #endregion
 
@@ -316,7 +326,8 @@ namespace SuperEa
             txtMaArrageLongPeriod.Text = maArrage.LongMaPeriod.ToString();
             txtMaArrageShift.Text = maArrage.MaShift.ToString();
 
-
+            txtMaArrangeShortPeriod.InputType = HZH_Controls.TextInputType.Number;
+            isMaArrage.Checked = maArrage.IsActive;
 
 
             #endregion
@@ -344,6 +355,7 @@ namespace SuperEa
             txtMaArrageMiddlePeriod1.Text = maArrage1.MiddleMaPeriod.ToString();
             txtMaArrageLongPeriod1.Text = maArrage1.LongMaPeriod.ToString();
             txtMaArrageShift1.Text = maArrage1.MaShift.ToString();
+            isMaArrage1.Checked = maArrage1.IsActive;
             #endregion
 
 

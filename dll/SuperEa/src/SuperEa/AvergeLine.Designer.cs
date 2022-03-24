@@ -170,7 +170,7 @@
             // maShiftMa1
             // 
             this.maShiftMa1.DecLength = 2;
-            this.maShiftMa1.InputType = HZH_Controls.TextInputType.NotControl;
+            this.maShiftMa1.InputType = HZH_Controls.TextInputType.Number;
             this.maShiftMa1.Location = new System.Drawing.Point(71, 130);
             this.maShiftMa1.MaxValue = new decimal(new int[] {
             1000000,
@@ -327,7 +327,7 @@
             // txtMaArrangeShortPeriod
             // 
             this.txtMaArrangeShortPeriod.DecLength = 2;
-            this.txtMaArrangeShortPeriod.InputType = HZH_Controls.TextInputType.NotControl;
+            this.txtMaArrangeShortPeriod.InputType = HZH_Controls.TextInputType.Number;
             this.txtMaArrangeShortPeriod.Location = new System.Drawing.Point(153, 62);
             this.txtMaArrangeShortPeriod.MaxValue = new decimal(new int[] {
             1000000,
@@ -361,7 +361,7 @@
             // txtMaArrageMiddlePeriod
             // 
             this.txtMaArrageMiddlePeriod.DecLength = 2;
-            this.txtMaArrageMiddlePeriod.InputType = HZH_Controls.TextInputType.NotControl;
+            this.txtMaArrageMiddlePeriod.InputType = HZH_Controls.TextInputType.Number;
             this.txtMaArrageMiddlePeriod.Location = new System.Drawing.Point(153, 96);
             this.txtMaArrageMiddlePeriod.MaxValue = new decimal(new int[] {
             1000000,
@@ -420,7 +420,7 @@
             // txtMaArrageShift
             // 
             this.txtMaArrageShift.DecLength = 2;
-            this.txtMaArrageShift.InputType = HZH_Controls.TextInputType.NotControl;
+            this.txtMaArrageShift.InputType = HZH_Controls.TextInputType.Number;
             this.txtMaArrageShift.Location = new System.Drawing.Point(153, 170);
             this.txtMaArrageShift.MaxValue = new decimal(new int[] {
             1000000,
@@ -454,7 +454,7 @@
             // txtMaArrageLongPeriod
             // 
             this.txtMaArrageLongPeriod.DecLength = 2;
-            this.txtMaArrageLongPeriod.InputType = HZH_Controls.TextInputType.NotControl;
+            this.txtMaArrageLongPeriod.InputType = HZH_Controls.TextInputType.Number;
             this.txtMaArrageLongPeriod.Location = new System.Drawing.Point(153, 133);
             this.txtMaArrageLongPeriod.MaxValue = new decimal(new int[] {
             1000000,
@@ -575,7 +575,7 @@
             // txtMaCrossShortPeriod1
             // 
             this.txtMaCrossShortPeriod1.DecLength = 2;
-            this.txtMaCrossShortPeriod1.InputType = HZH_Controls.TextInputType.NotControl;
+            this.txtMaCrossShortPeriod1.InputType = HZH_Controls.TextInputType.Number;
             this.txtMaCrossShortPeriod1.Location = new System.Drawing.Point(71, 56);
             this.txtMaCrossShortPeriod1.MaxValue = new decimal(new int[] {
             1000000,
@@ -634,7 +634,7 @@
             // txtMaCrossShift1
             // 
             this.txtMaCrossShift1.DecLength = 2;
-            this.txtMaCrossShift1.InputType = HZH_Controls.TextInputType.NotControl;
+            this.txtMaCrossShift1.InputType = HZH_Controls.TextInputType.Number;
             this.txtMaCrossShift1.Location = new System.Drawing.Point(71, 130);
             this.txtMaCrossShift1.MaxValue = new decimal(new int[] {
             1000000,
@@ -668,7 +668,7 @@
             // txtMaCrossLongPeriod1
             // 
             this.txtMaCrossLongPeriod1.DecLength = 2;
-            this.txtMaCrossLongPeriod1.InputType = HZH_Controls.TextInputType.NotControl;
+            this.txtMaCrossLongPeriod1.InputType = HZH_Controls.TextInputType.Number;
             this.txtMaCrossLongPeriod1.Location = new System.Drawing.Point(71, 93);
             this.txtMaCrossLongPeriod1.MaxValue = new decimal(new int[] {
             1000000,
@@ -791,7 +791,7 @@
             // txtMaArrangeShortPeriod1
             // 
             this.txtMaArrangeShortPeriod1.DecLength = 2;
-            this.txtMaArrangeShortPeriod1.InputType = HZH_Controls.TextInputType.NotControl;
+            this.txtMaArrangeShortPeriod1.InputType = HZH_Controls.TextInputType.Number;
             this.txtMaArrangeShortPeriod1.Location = new System.Drawing.Point(145, 54);
             this.txtMaArrangeShortPeriod1.MaxValue = new decimal(new int[] {
             1000000,
@@ -825,7 +825,7 @@
             // txtMaArrageMiddlePeriod1
             // 
             this.txtMaArrageMiddlePeriod1.DecLength = 2;
-            this.txtMaArrageMiddlePeriod1.InputType = HZH_Controls.TextInputType.NotControl;
+            this.txtMaArrageMiddlePeriod1.InputType = HZH_Controls.TextInputType.Number;
             this.txtMaArrageMiddlePeriod1.Location = new System.Drawing.Point(145, 91);
             this.txtMaArrageMiddlePeriod1.MaxValue = new decimal(new int[] {
             1000000,
@@ -884,7 +884,7 @@
             // txtMaArrageShift1
             // 
             this.txtMaArrageShift1.DecLength = 2;
-            this.txtMaArrageShift1.InputType = HZH_Controls.TextInputType.NotControl;
+            this.txtMaArrageShift1.InputType = HZH_Controls.TextInputType.Number;
             this.txtMaArrageShift1.Location = new System.Drawing.Point(145, 165);
             this.txtMaArrageShift1.MaxValue = new decimal(new int[] {
             1000000,
@@ -918,7 +918,7 @@
             // txtMaArrageLongPeriod1
             // 
             this.txtMaArrageLongPeriod1.DecLength = 2;
-            this.txtMaArrageLongPeriod1.InputType = HZH_Controls.TextInputType.NotControl;
+            this.txtMaArrageLongPeriod1.InputType = HZH_Controls.TextInputType.Number;
             this.txtMaArrageLongPeriod1.Location = new System.Drawing.Point(145, 128);
             this.txtMaArrageLongPeriod1.MaxValue = new decimal(new int[] {
             1000000,

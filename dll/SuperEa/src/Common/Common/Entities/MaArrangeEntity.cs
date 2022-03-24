@@ -27,6 +27,6 @@ namespace Common.Entities
         public ENUM_MA_METHOD MaMethod { get; set; }
 
 
-        public ENUM_APPLIED_PRICE AppliedPrice { get; set; }
+        public ENUM_APPLIED_PRICE AppliedPrice { get; set; } = ENUM_APPLIED_PRICE.PRICE_CLOSE;
     }
 }

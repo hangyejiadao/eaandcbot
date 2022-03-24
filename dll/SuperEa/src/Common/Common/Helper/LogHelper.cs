@@ -12,8 +12,8 @@ namespace Common.Helper
 
         public LogHelper(string path, Type type)
         {
-            var file = new FileInfo(path + "\\log4net.xml");
-            
+            var filePath = path + @"log4net.xml";
+            var file = new FileInfo(filePath); 
             if (file.Exists)
             {
                 log4net.Config.XmlConfigurator.Configure(file); 

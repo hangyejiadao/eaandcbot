@@ -46,8 +46,8 @@ namespace Common {
         /// <param name="api"></param>
         /// <param name="action"></param>
         /// <returns></returns>
-        public static void Response(string path, string api, Action<string> action) {
-            Task.Run(() => {
+        public static async Task Response(string path, string api, Action<string> action) {
+            await Task.Run(() => {
                 using (var client = new RequestSocket(path)) {
                    
                     client.SendFrame(api);

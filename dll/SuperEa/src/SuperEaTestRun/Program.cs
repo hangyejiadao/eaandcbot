@@ -14,7 +14,7 @@ namespace SuperEaTestRun {
             Application.SetCompatibleTextRenderingDefault(false);
             //Application.Run(new RsiForm());
             // Application.Run(new DrawLineDialog());
-             InteractionHelper.RunAutoDialog(@"D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\", 5556); 
+             InteractionHelper.RunAutoDialog(@"D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\lib", 5556); 
             // Application.Run(new AutoDialog());
             //SortedList list = new SortedList();
             //list.Add(1, 1);
@@ -44,3 +44,4 @@ namespace SuperEaTestRun {
         }
     }
 }
+ 

@@ -28,6 +28,8 @@ namespace SuperEa
             Action<Data> macallback = (data) =>
             {
                 mData = data;
+                SetBtnRsiColor();
+                SetBtnMaColor();
             };
             AvergeLine avergeLine = new AvergeLine(mData, macallback);
             avergeLine.ShowDialog();

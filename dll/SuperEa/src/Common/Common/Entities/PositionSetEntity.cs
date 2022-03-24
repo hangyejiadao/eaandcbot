@@ -14,7 +14,7 @@ namespace Common.Entities
         public bool IsPercentage { get; set; }
 
 
-        public int FixedPositionValue { get; set; } 
+        public double FixedPositionValue { get; set; } 
         public int PercentageValue { get; set; }
     }
 }

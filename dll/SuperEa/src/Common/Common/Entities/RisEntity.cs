@@ -16,11 +16,11 @@ namespace Common.Entities {
         /// <summary>
         /// 时间周期
         /// </summary>
-        public ENUM_TIMEFRAMES Time { get; set; }
+        public ENUM_TIMEFRAMES Time { get; set; } = ENUM_TIMEFRAMES.PERIOD_H1;
         /// <summary>
         /// 价格或者处理器类型 
         /// </summary>
-        public ENUM_APPLIED_PRICE Applied_Price { get; set; }
+        public ENUM_APPLIED_PRICE Applied_Price { get; set; } = ENUM_APPLIED_PRICE.PRICE_CLOSE;
 
     }
 

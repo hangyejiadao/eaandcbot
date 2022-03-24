@@ -44,19 +44,19 @@ namespace SuperEa {
                     MessageBox.Show("请填写固定仓位");
                     return;
                 }
-                ZmqHelper.Response("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.ACCOUNTBALANCE(), (res) => {
+                await ZmqHelper.Response("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.ACCOUNTBALANCE(), (res) => {
                     var money = res.StringToInt();
-                    var position = txtFixedPosition.Text.StringToInt();
+                    var position = txtFixedPosition.Text.StringToDouble();
                     if (money > 100) {
                         if (position > money / 10000) {
                             MessageBox.Show("仓位不能超过总仓位的百分之10%");
                             return;
-                        } else mData.PositionSet.FixedPositionValue = txtFixedPosition.Text.StringToInt();
+                        } else mData.PositionSet.FixedPositionValue = position;
                     } else {
                         if (position > 0.01) {
                             MessageBox.Show("本金小于100仓位不能超过0.01");
                             return;
-                        } else mData.PositionSet.FixedPositionValue = txtFixedPosition.Text.StringToInt();
+                        } else mData.PositionSet.FixedPositionValue = position;
                     }
                 });
             }
@@ -67,7 +67,14 @@ namespace SuperEa {
         }
 
         private void PositionsSet_Load(object sender, EventArgs e) {
-
+            if (mData.PositionSet.IsFixedPosition) {
+                rbIsFixedPosition.Checked = true;
+                txtFixedPosition.Text = mData.PositionSet.FixedPositionValue.ToString();
+            }
+            if (mData.PositionSet.IsPercentage) {
+                rbIsPercentage.Checked = true;
+                txtPercentage.Text = mData.PositionSet.PercentageValue.ToString();
+            }
         }
 
         private void ucBtnExt2_BtnClick(object sender, EventArgs e) {
