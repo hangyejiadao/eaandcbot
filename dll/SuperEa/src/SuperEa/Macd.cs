@@ -93,18 +93,21 @@ namespace SuperEa {
             txtSlowEmaPeriod.InputText = macdEntity.SLOW_EMA_PERIOD.ToString();
             txtFastEmaPeriod.InputText = macdEntity.Fast_EMA_PERIOD.ToString();
             txtSignalPeriod.InputText = macdEntity.MACD_SMA.ToString();
+         
+
+
+            cbxMacdApplyPrice.Source = prices.ToList(); 
             cbxMacdApplyPrice.SelectedValue = ((int)macdEntity.Applied_Price).ToString();
-
-
-            cbxMacdApplyPrice.Source = time.ToList();
-
-            cbxMacdApplyPrice.SelectedValue = ((int)macdEntity.Time).ToString();
             cbxMacdApplyPrice.BoxStyle = ComboBoxStyle.DropDownList;
 
 
 
+            cbxMacdCrossTime.Source = time.ToList(); 
+            cbxMacdCrossTime.SelectedValue = ((int)macdEntity.Time).ToString();
+            cbxMacdCrossTime.BoxStyle = ComboBoxStyle.DropDownList;
 
-            cbxMacdCrossTime.Source = prices.ToList();
+
+           
 
 
         }
@@ -140,7 +143,22 @@ namespace SuperEa {
             txtSlowEmaPeriod1.InputText = macdEntity.SLOW_EMA_PERIOD.ToString();
             txtFastEmaPeriod1.InputText = macdEntity.Fast_EMA_PERIOD.ToString();
             txtSignalPeriod1.InputText = macdEntity.MACD_SMA.ToString();
-            cbxMacdApplyPrice1.SelectedValue = macdEntity.Applied_Price.ToString();
+            //cbxMacdApplyPrice1.SelectedValue = macdEntity.Applied_Price.ToString();
+
+
+
+            cbxMacdApplyPrice1.Source = prices.ToList();
+            cbxMacdApplyPrice1.SelectedValue = ((int)macdEntity.Applied_Price).ToString();
+            cbxMacdApplyPrice1.BoxStyle = ComboBoxStyle.DropDownList;
+
+
+
+            cbxMacdCrossTime1.Source = time.ToList();
+            cbxMacdCrossTime1.SelectedValue = ((int)macdEntity.Time).ToString();
+            cbxMacdCrossTime1.BoxStyle = ComboBoxStyle.DropDownList;
+
+
+
         }
 
 
@@ -173,7 +191,24 @@ namespace SuperEa {
             txtSlowEmaPeriod2.InputText = macdEntity.SLOW_EMA_PERIOD.ToString();
             txtFastEmaPeriod2.InputText = macdEntity.Fast_EMA_PERIOD.ToString();
             txtSignalPeriod2.InputText = macdEntity.MACD_SMA.ToString();
+          
+
+
+
+
+
+            cbxMacdApplyPrice2.Source = prices.ToList();
             cbxMacdApplyPrice2.SelectedValue = ((int)macdEntity.Applied_Price).ToString();
+            cbxMacdApplyPrice2.BoxStyle = ComboBoxStyle.DropDownList;
+
+
+
+            cbxMacdTime2.Source = time.ToList();
+            cbxMacdTime2.SelectedValue = ((int)macdEntity.Time).ToString();
+            cbxMacdTime2.BoxStyle = ComboBoxStyle.DropDownList;
+
+
+
         }
         void MacdZeroLoadData1(IList<KeyValuePair<string, string>> time, IList<KeyValuePair<string, string>> prices) {
             var macdEntity = mData.MacdZeroEntities[1];
@@ -181,7 +216,19 @@ namespace SuperEa {
             txtSlowEmaPeriod3.InputText = macdEntity.SLOW_EMA_PERIOD.ToString();
             txtFastEmaPeriod3.InputText = macdEntity.Fast_EMA_PERIOD.ToString();
             txtSignalPeriod3.InputText = macdEntity.MACD_SMA.ToString();
+            
+             
+
+            cbxMacdApplyPrice3.Source = prices.ToList();
             cbxMacdApplyPrice3.SelectedValue = ((int)macdEntity.Applied_Price).ToString();
+            cbxMacdApplyPrice3.BoxStyle = ComboBoxStyle.DropDownList; 
+
+            cbxMacdTime3.Source = time.ToList();
+            cbxMacdTime3.SelectedValue = ((int)macdEntity.Time).ToString();
+            cbxMacdTime3.BoxStyle = ComboBoxStyle.DropDownList;
+
+
+
         }
 
 
@@ -213,6 +260,10 @@ namespace SuperEa {
         }
 
         private void label13_Click(object sender, EventArgs e) {
+
+        }
+
+        private void groupPanelExt1_Click(object sender, EventArgs e) {
 
         }
     }

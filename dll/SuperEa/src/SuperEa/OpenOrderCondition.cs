@@ -27,9 +27,8 @@ namespace SuperEa
         {
             Action<Data> macallback = (data) =>
             {
-                mData = data;
-                SetBtnRsiColor();
-                SetBtnMaColor();
+                mData = data; 
+                SetBtnMaColor(); 
             };
             AvergeLine avergeLine = new AvergeLine(mData, macallback);
             avergeLine.ShowDialog();
@@ -44,6 +43,7 @@ namespace SuperEa
                 {
                     mCallBack(mData);
                     SetBtnRsiColor();
+                   
                 }
 
 
@@ -63,6 +63,8 @@ namespace SuperEa
             Action<Data> callBack = (_data) =>
             {
                 mData = _data;
+                
+                SetBtnMacdColor();
             };
             Macd rsiForm = new Macd(mData, callBack);
             rsiForm.ShowDialog();
@@ -91,10 +93,21 @@ namespace SuperEa
             else btnMoveAverage.BackColor = Color.Gray;
         }
 
+
+        private void SetBtnMacdColor() {
+            var isArrage = mData.MacdCrossEntities.Any(t => t.IsActive);
+            var isCross = mData.MacdZeroEntities.Any(t => t.IsActive);
+            if (isArrage || isCross)
+                btnMacd.BackColor = Color.Red;
+            else btnMacd.BackColor = Color.Gray;
+        }
+
+
         private void OpenOrderCondition_Load(object sender, EventArgs e)
         {
             SetBtnRsiColor();
             SetBtnMaColor();
+            SetBtnMacdColor();
         }
     }
 }

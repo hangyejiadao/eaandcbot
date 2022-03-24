@@ -92,5 +92,7 @@ namespace SuperEa {
                 lparam = (long)BtnEnum.DownVirtualBreakTrendLineBuy,
             });
         }
+
+        
     }
 }

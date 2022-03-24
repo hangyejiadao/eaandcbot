@@ -11,7 +11,6 @@ namespace Common.Entities
     public class MacdCrossEnttiy : MacdBaseEntity
     {
         public bool IsActive { get; set; }
-        public ENUM_TIMEFRAMES Time { get; set; }
 
        
     }

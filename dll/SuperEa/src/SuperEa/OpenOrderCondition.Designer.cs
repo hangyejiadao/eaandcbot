@@ -27,7 +27,7 @@
             this.btnLine = new WinformControlLibraryExtension.ButtonExt();
             this.btnMoveAverage = new WinformControlLibraryExtension.ButtonExt();
             this.groupPanelExt2 = new WinformControlLibraryExtension.GroupPanelExt();
-            this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
+            this.btnMacd = new WinformControlLibraryExtension.ButtonExt();
             this.btnRsi = new WinformControlLibraryExtension.ButtonExt();
             this.groupPanelExt1.SuspendLayout();
             this.groupPanelExt2.SuspendLayout();
@@ -73,7 +73,7 @@
             // 
             // groupPanelExt2
             // 
-            this.groupPanelExt2.Controls.Add(this.buttonExt1);
+            this.groupPanelExt2.Controls.Add(this.btnMacd);
             this.groupPanelExt2.Controls.Add(this.btnRsi);
             this.groupPanelExt2.Location = new System.Drawing.Point(47, 146);
             this.groupPanelExt2.Name = "groupPanelExt2";
@@ -83,18 +83,18 @@
             this.groupPanelExt2.Title = "震荡类";
             this.groupPanelExt2.TitleTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             // 
-            // buttonExt1
+            // btnMacd
             // 
-            this.buttonExt1.Animation.Options.AllTransformTime = 250D;
-            this.buttonExt1.Animation.Options.Data = null;
-            this.buttonExt1.BackColor = System.Drawing.Color.Gray;
-            this.buttonExt1.FlatAppearance.BorderSize = 0;
-            this.buttonExt1.Location = new System.Drawing.Point(159, 13);
-            this.buttonExt1.Name = "buttonExt1";
-            this.buttonExt1.Size = new System.Drawing.Size(100, 40);
-            this.buttonExt1.TabIndex = 1;
-            this.buttonExt1.Text = "Macd";
-            this.buttonExt1.Click += new System.EventHandler(this.buttonExt1_Click);
+            this.btnMacd.Animation.Options.AllTransformTime = 250D;
+            this.btnMacd.Animation.Options.Data = null;
+            this.btnMacd.BackColor = System.Drawing.Color.Gray;
+            this.btnMacd.FlatAppearance.BorderSize = 0;
+            this.btnMacd.Location = new System.Drawing.Point(159, 13);
+            this.btnMacd.Name = "btnMacd";
+            this.btnMacd.Size = new System.Drawing.Size(100, 40);
+            this.btnMacd.TabIndex = 1;
+            this.btnMacd.Text = "Macd";
+            this.btnMacd.Click += new System.EventHandler(this.buttonExt1_Click);
             // 
             // btnRsi
             // 
@@ -131,7 +131,7 @@
         private WinformControlLibraryExtension.ButtonExt btnMoveAverage;
         private WinformControlLibraryExtension.GroupPanelExt groupPanelExt2;
         private WinformControlLibraryExtension.ButtonExt btnRsi;
-        private WinformControlLibraryExtension.ButtonExt buttonExt1;
+        private WinformControlLibraryExtension.ButtonExt btnMacd;
         private WinformControlLibraryExtension.ButtonExt btnLine;
     }
 }

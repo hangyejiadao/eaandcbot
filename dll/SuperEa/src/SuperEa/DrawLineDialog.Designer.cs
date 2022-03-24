@@ -178,6 +178,7 @@
             this.Controls.Add(this.groupPanelExt1);
             this.Name = "DrawLineDialog";
             this.Text = "画线面板";
+           
             this.groupPanelExt1.ResumeLayout(false);
             this.groupPanelExt2.ResumeLayout(false);
             this.ResumeLayout(false);

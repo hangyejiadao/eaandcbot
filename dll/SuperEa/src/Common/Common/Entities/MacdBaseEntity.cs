@@ -20,7 +20,7 @@ namespace Common.Entities
          */
 
 
-        public ENUM_TIMEFRAMES Period { get; set; }
+       
 
 
         public int Fast_EMA_PERIOD { get; set; }
@@ -33,5 +33,6 @@ namespace Common.Entities
         public  ENUM_APPLIED_PRICE Applied_Price { get; set; }
 
 
+        public ENUM_TIMEFRAMES Time { get; set; } = ENUM_TIMEFRAMES.PERIOD_H1;
     }
 }
