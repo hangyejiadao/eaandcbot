@@ -49,11 +49,11 @@ namespace Common {
         public static void Response(string path, string api, Action<string> action) {
             Task.Run(() => {
                 using (var client = new RequestSocket(path)) {
-                    MessageBox.Show(path);
+                   
                     client.SendFrame(api);
                     var res = client.ReceiveFrameString();
                     action(res);
-                    MessageBox.Show(path);
+                  
                 }
             }); 
         }
