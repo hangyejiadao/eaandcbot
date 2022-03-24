@@ -1,5 +1,6 @@
 ﻿using System;
-using System.Windows.Forms; 
+using System.Windows.Forms;
+
 using Common;
 using Common.Entities;
 using Common.Helper;
@@ -33,6 +34,7 @@ namespace SuperEa {
                 }
                 if (mData.PositionSet.PercentageValue > 10) {
                     MessageBox.Show("固定百分比不能大于10");
+                    return;
                 }
 
             }
@@ -43,16 +45,25 @@ namespace SuperEa {
                     return;
                 }
                 ZmqHelper.Response("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.ACCOUNTBALANCE(), (res) => {
-                    var position = res.StringToInt();
-                    if (true) {
-
+                    var money = res.StringToInt();
+                    var position = txtFixedPosition.Text.StringToInt();
+                    if (money > 100) {
+                        if (position > money / 10000) {
+                            MessageBox.Show("仓位不能超过总仓位的百分之10%");
+                            return;
+                        } else mData.PositionSet.FixedPositionValue = txtFixedPosition.Text.StringToInt();
+                    } else {
+                        if (position > 0.01) {
+                            MessageBox.Show("本金小于100仓位不能超过0.01");
+                            return;
+                        } else mData.PositionSet.FixedPositionValue = txtFixedPosition.Text.StringToInt();
                     }
                 });
-                mData.PositionSet.FixedPositionValue = txtFixedPosition.Text.StringToInt();
-
             }
-
-
+            if (mCallBack != null) {
+                mCallBack(mData);
+                this.Close();
+            }
         }
 
         private void PositionsSet_Load(object sender, EventArgs e) {
