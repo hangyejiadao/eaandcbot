@@ -96,9 +96,9 @@
             this.rbIsPercentage.GroupName = null;
             this.rbIsPercentage.Location = new System.Drawing.Point(132, 122);
             this.rbIsPercentage.Name = "rbIsPercentage";
-            this.rbIsPercentage.Size = new System.Drawing.Size(109, 21);
+            this.rbIsPercentage.Size = new System.Drawing.Size(118, 21);
             this.rbIsPercentage.TabIndex = 12;
-            this.rbIsPercentage.TextValue = "固定仓位";
+            this.rbIsPercentage.TextValue = "固定百分比";
             // 
             // rbIsFixedPosition
             // 
@@ -108,13 +108,13 @@
             this.rbIsFixedPosition.Name = "rbIsFixedPosition";
             this.rbIsFixedPosition.Size = new System.Drawing.Size(118, 21);
             this.rbIsFixedPosition.TabIndex = 11;
-            this.rbIsFixedPosition.TextValue = "固定百分比";
+            this.rbIsFixedPosition.TextValue = "固定仓位";
             // 
             // txtFixedPosition
             // 
             this.txtFixedPosition.DecLength = 2;
             this.txtFixedPosition.InputType = HZH_Controls.TextInputType.NotControl;
-            this.txtFixedPosition.Location = new System.Drawing.Point(266, 63);
+            this.txtFixedPosition.Location = new System.Drawing.Point(296, 63);
             this.txtFixedPosition.MaxValue = new decimal(new int[] {
             1000000,
             0,
@@ -139,7 +139,7 @@
             // 
             this.txtPercentage.DecLength = 2;
             this.txtPercentage.InputType = HZH_Controls.TextInputType.NotControl;
-            this.txtPercentage.Location = new System.Drawing.Point(266, 122);
+            this.txtPercentage.Location = new System.Drawing.Point(296, 122);
             this.txtPercentage.MaxValue = new decimal(new int[] {
             1000000,
             0,

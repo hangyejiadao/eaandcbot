@@ -11,19 +11,14 @@ using Common.Helper;
 
 using Newtonsoft.Json;
 
-namespace SuperEa
-{
-    public static class InteractionHelper
-    {
+namespace SuperEa {
+    public static class InteractionHelper {
         private static AutoDialog mAutoDialog = new AutoDialog();
-        
+        private static int Port;
         private static LogHelper Log;
-        public static string RunAutoDialog(string path)
-        {
-            try
-            {
-                Thread thread = new Thread(() =>
-                {
+        public static string RunAutoDialog(string path, int mPort) {
+            try {
+                Thread thread = new Thread(() => {
                     //设置应用程序处理异常方式：ThreadException处理
                     Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
                     //处理UI线程异常
@@ -32,16 +27,15 @@ namespace SuperEa
                     AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
                     #region 应用程序的主入口点 
                     SetLogHelper(path);
-                    Application.Run(mAutoDialog);
-
-                    #endregion
+                    Port = mPort;
+                    MessageBox.Show(mPort.ToString());
+                    Application.Run(mAutoDialog); 
+                    #endregion 
                 });
                 thread.SetApartmentState(ApartmentState.STA);
                 thread.Start();
                 return String.Empty;
-            }
-            catch (Exception ex)
-            {
+            } catch (Exception ex) {
                 var error = JsonConvert.SerializeObject(ex);
                 string str = GetExceptionMsg(ex, string.Empty);
                 Log.Error(str);
@@ -50,15 +44,15 @@ namespace SuperEa
             }
         }
 
-
-
-
+        public static int GetPort() {
+            return Port;
+        }
+         
 
         /// <summary>
         /// 
         /// </summary>
-        public static void ShowDialog()
-        {
+        public static void ShowDialog() {
             mAutoDialog.Show();
         }
 
@@ -66,44 +60,35 @@ namespace SuperEa
         /// <summary>
         /// 
         /// </summary>
-        public static void HideDialog()
-        {
+        public static void HideDialog() {
             mAutoDialog.Hide();
         }
 
-        public static void Exit()
-        {
+        public static void Exit() {
             mAutoDialog.Dispose();
             Application.Exit();
         }
 
 
 
-        public static string GetData()
-        {
-           // string json = JsonConvert.SerializeObject(mAutoDialog.mData);
+        public static string GetData() {
+            // string json = JsonConvert.SerializeObject(mAutoDialog.mData);
             return "";
         }
 
-        public static void Remove()
-        {
+        public static void Remove() {
             mAutoDialog.Dispose();
         }
 
 
-        public static int GetCount()
-        {
+        public static int GetCount() {
             return GuiEventSys.GetCount();
         }
 
-        public static LogHelper GetLog()
-        {
-            if (Log != null)
-            {
+        public static LogHelper GetLog() {
+            if (Log != null) {
                 return Log;
-            }
-            else
-            {
+            } else {
                 return null;
             }
         }
@@ -118,8 +103,7 @@ namespace SuperEa
         /// <param name="lparam">long value</param>
         /// <param name="dparam">double value</param>
         /// <param name="sparam">string value</param>
-        public static void GetEvent(ref string el_name, ref int id, ref long lparam, ref double dparam, ref string sparam)
-        {
+        public static void GetEvent(ref string el_name, ref int id, ref long lparam, ref double dparam, ref string sparam) {
             var e = GuiEventSys.events.Dequeue();
             el_name = e.el_name;
             id = (int)e.id;
@@ -131,18 +115,14 @@ namespace SuperEa
 
 
 
-        public static void SetLogHelper(string path)
-        {
+        public static void SetLogHelper(string path) {
             FileInfo file = new FileInfo(path);
             var configpath = file.DirectoryName + "\\lib\\";
-            try
-            {
+            try {
                 Log = new LogHelper(configpath, typeof(InteractionHelper));
 
                 Log.Warn("日志系统配置成功");
-            }
-            catch (Exception ex)
-            {
+            } catch (Exception ex) {
                 MessageBox.Show("日志文件配置失败");
                 throw new Exception("日志配置文件缺失");
 
@@ -152,15 +132,13 @@ namespace SuperEa
 
 
 
-        public static void Application_ThreadException(object sender, System.Threading.ThreadExceptionEventArgs e)
-        {
+        public static void Application_ThreadException(object sender, System.Threading.ThreadExceptionEventArgs e) {
             string str = GetExceptionMsg(e.Exception, e.ToString());
             MessageBox.Show(str, "系统错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Log.Error(str);
         }
 
-        public static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
-        {
+        public static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e) {
             string str = GetExceptionMsg(e.ExceptionObject as Exception, e.ToString());
             MessageBox.Show(str, "系统错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Log.Error(str);
@@ -172,19 +150,15 @@ namespace SuperEa
         /// <param name="ex">异常对象</param>
         /// <param name="backStr">备用异常消息：当ex为null时有效</param>
         /// <returns>异常字符串文本</returns>
-        static string GetExceptionMsg(Exception ex, string backStr)
-        {
+        static string GetExceptionMsg(Exception ex, string backStr) {
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("****************************异常文本****************************");
             sb.AppendLine("【出现时间】：" + DateTime.Now.ToString());
-            if (ex != null)
-            {
+            if (ex != null) {
                 sb.AppendLine("【异常类型】：" + ex.GetType().Name);
                 sb.AppendLine("【异常信息】：" + ex.Message);
                 sb.AppendLine("【堆栈调用】：" + ex.StackTrace);
-            }
-            else
-            {
+            } else {
                 sb.AppendLine("【未处理异常】：" + backStr);
             }
             sb.AppendLine("***************************************************************");
@@ -193,8 +167,7 @@ namespace SuperEa
 
 
 
-        public static int Test()
-        {
+        public static int Test() {
             return 1;
         }
 

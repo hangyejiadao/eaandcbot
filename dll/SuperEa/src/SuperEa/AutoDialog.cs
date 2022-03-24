@@ -9,21 +9,17 @@ using Common.Helper;
 
 using Newtonsoft.Json;
 
-namespace SuperEa
-{
-    public partial class AutoDialog : Form
-    {
+namespace SuperEa {
+    public partial class AutoDialog : Form {
         public Data mData;
         public Action<Data> mCallBack;
-        public AutoDialog(Data data)
-        {
+        public AutoDialog(Data data) {
             MaximizeBox = false;
             mData = data;
             InitializeComponent();
 
         }
-        public AutoDialog()
-        {
+        public AutoDialog() {
             MaximizeBox = false;
             mData = new Data();
             InitializeComponent();
@@ -32,10 +28,8 @@ namespace SuperEa
 
         #region 隐藏关闭按钮的代码
         private const int CP_NOCLOSE_BUTTON = 0x200;
-        protected override CreateParams CreateParams
-        {
-            get
-            {
+        protected override CreateParams CreateParams {
+            get {
                 CreateParams myCp = base.CreateParams;
                 myCp.ClassStyle = myCp.ClassStyle | CP_NOCLOSE_BUTTON;
                 return myCp;
@@ -43,50 +37,42 @@ namespace SuperEa
         }
         # endregion
 
-        private void switchExt3_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e)
-        {
+        private void switchExt3_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
             mData.IsOpenBuy = e.Checked;
         }
 
-        private void buttonExt1_Click(object sender, EventArgs e)
-        {
-            Action<Data> action = (data) =>
-            {
+        private void buttonExt1_Click(object sender, EventArgs e) {
+            Action<Data> action = (data) => {
                 mData = data;
             };
-            //仓位设置
+            //仓位设置 
             PositionsSet set = new PositionsSet(mData, action);
             set.Show();
+
         }
 
-        private void buttonExt8_Click(object sender, EventArgs e)
-        {
+        private void buttonExt8_Click(object sender, EventArgs e) {
             //条件开仓 
-            Action<Data> CallBack = (data) =>
-            {
+            Action<Data> CallBack = (data) => {
                 mData = data;
             };
             OpenOrderCondition openOrderCondition = new OpenOrderCondition(mData, CallBack);
             openOrderCondition.ShowDialog();
         }
 
-        private void isOpenSell_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e)
-        {
+        private void isOpenSell_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
             mData.IsOpenSell = e.Checked;
         }
 
-        private void isCloseBuy_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e)
-        {
+        private void isCloseBuy_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
             mData.IsCloseBuy = e.Checked;
         }
 
-        private void isCloseSell_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e)
-        {
+        private void isCloseSell_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
             mData.IsCloseSell = e.Checked;
         }
 
-        private async void btnSaveConfig_Click(object sender, EventArgs e)
-        {
+        private async void btnSaveConfig_Click(object sender, EventArgs e) {
             var json = JsonConvert.SerializeObject(mData);
             SaveFileDialog sfd = new SaveFileDialog();
             //设置保存文件对话框的标题
@@ -95,30 +81,25 @@ namespace SuperEa
             sfd.InitialDirectory = Application.StartupPath;
             //设置保存文件的类型
             sfd.Filter = "文本文件|*.json|所有文件|*.*";
-            if (sfd.ShowDialog() == DialogResult.OK)
-            {
+            if (sfd.ShowDialog() == DialogResult.OK) {
                 //获得保存文件的路径
                 string filePath = sfd.FileName;
                 //保存
-                using (FileStream fsWrite = new FileStream(filePath, FileMode.OpenOrCreate, FileAccess.Write))
-                {
+                using (FileStream fsWrite = new FileStream(filePath, FileMode.OpenOrCreate, FileAccess.Write)) {
                     byte[] buffer = Encoding.Default.GetBytes(json);
                     await fsWrite.WriteAsync(buffer, 0, buffer.Length);
                 }
             }
         }
 
-        private async void buttonExt1_Click_1(object sender, EventArgs e)
-        {
+        private async void buttonExt1_Click_1(object sender, EventArgs e) {
             OpenFileDialog fileDialog = new OpenFileDialog();
             fileDialog.Multiselect = true;
             fileDialog.Title = "请选择文件";
             fileDialog.Filter = "所有文件(*.*)|*.*";
-            if (fileDialog.ShowDialog() == DialogResult.OK)
-            {
+            if (fileDialog.ShowDialog() == DialogResult.OK) {
                 string file = fileDialog.FileName;
-                using (var stream = fileDialog.OpenFile())
-                {
+                using (var stream = fileDialog.OpenFile()) {
                     StreamReader reader = new StreamReader(stream);
                     string text = await reader.ReadToEndAsync();
                     Console.WriteLine(text);
@@ -131,16 +112,14 @@ namespace SuperEa
 
         }
 
-        private void AutoDialog_Load(object sender, EventArgs e)
-        {
+        private void AutoDialog_Load(object sender, EventArgs e) {
             InteractionHelper.GetLog().Warn("开始初始化");
             Init(mData);
             InteractionHelper.GetLog().Warn("初始化结束");
         }
 
 
-        private void Init(Data data)
-        {
+        private void Init(Data data) {
             isOpenBuy.Checked = data.IsOpenBuy;
             isOpenSell.Checked = data.IsOpenSell;
             isCloseBuy.Checked = data.IsCloseBuy;
@@ -148,8 +127,7 @@ namespace SuperEa
             mData = data;
         }
 
-        private void buttonExt2_Click(object sender, EventArgs e)
-        {
+        private void buttonExt2_Click(object sender, EventArgs e) {
 
 
         }

@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace Common {
 
@@ -45,15 +46,16 @@ namespace Common {
         /// <param name="api"></param>
         /// <param name="action"></param>
         /// <returns></returns>
-        public static async Task<(string, bool)> Response(string path, string api, Action<string> action) {
-            using (var client = new RequestSocket(path)) {
-                client.SendFrame(api);
-                var res = await client.ReceiveFrameStringAsync();
-                if (res.Item2) {
-                    action(res.Item1);
+        public static void Response(string path, string api, Action<string> action) {
+            Task.Run(() => {
+                using (var client = new RequestSocket(path)) {
+                    MessageBox.Show(path);
+                    client.SendFrame(api);
+                    var res = client.ReceiveFrameString();
+                    action(res);
+                    MessageBox.Show(path);
                 }
-                return res;
-            }
+            }); 
         }
 
 
