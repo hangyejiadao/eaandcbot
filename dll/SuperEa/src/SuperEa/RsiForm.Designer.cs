@@ -306,7 +306,7 @@
             this.groupPanelExt2.TabStop = false;
             this.groupPanelExt2.Title = "突破进场";
             this.groupPanelExt2.TitleTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-          
+       
             // 
             // txtRsiBreakSell
             // 

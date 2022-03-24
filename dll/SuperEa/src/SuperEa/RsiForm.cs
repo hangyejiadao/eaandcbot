@@ -148,11 +148,8 @@ namespace SuperEa {
             this.Close();
         }
 
+        private void groupPanelExt2_Click(object sender, EventArgs e) {
 
-
-         
-
-
-
+        }
     }
 }
