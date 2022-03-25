@@ -167,6 +167,8 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Share\Model\ComboxModel.cs" />
     <Compile Include="Share\Model\Enums\BtnEnum.cs" />
+    <Compile Include="Share\Model\Enums\DrawLineEnum.cs" />
+    <Compile Include="Share\Model\Enums\ExecuteFrequencyEnum.cs" />
     <Compile Include="Share\Model\ExecuteFrequence.cs" />
     <Compile Include="Share\Model\GuiEvent.cs" />
     <Compile Include="Share\Model\Enums\GuiEventType.cs" />

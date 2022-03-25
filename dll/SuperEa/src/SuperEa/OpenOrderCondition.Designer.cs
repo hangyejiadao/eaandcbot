@@ -29,8 +29,12 @@
             this.groupPanelExt2 = new WinformControlLibraryExtension.GroupPanelExt();
             this.btnMacd = new WinformControlLibraryExtension.ButtonExt();
             this.btnRsi = new WinformControlLibraryExtension.ButtonExt();
+            this.groupPanelExt3 = new WinformControlLibraryExtension.GroupPanelExt();
+            this.label1 = new System.Windows.Forms.Label();
+            this.cbxTradeFrequency = new HZH_Controls.Controls.UCCombox();
             this.groupPanelExt1.SuspendLayout();
             this.groupPanelExt2.SuspendLayout();
+            this.groupPanelExt3.SuspendLayout();
             this.SuspendLayout();
             // 
             // groupPanelExt1
@@ -109,11 +113,59 @@
             this.btnRsi.Text = "Rsi";
             this.btnRsi.Click += new System.EventHandler(this.btnRsi_Click);
             // 
+            // groupPanelExt3
+            // 
+            this.groupPanelExt3.Controls.Add(this.cbxTradeFrequency);
+            this.groupPanelExt3.Controls.Add(this.label1);
+            this.groupPanelExt3.Location = new System.Drawing.Point(47, 294);
+            this.groupPanelExt3.Name = "groupPanelExt3";
+            this.groupPanelExt3.Size = new System.Drawing.Size(598, 173);
+            this.groupPanelExt3.TabIndex = 0;
+            this.groupPanelExt3.TabStop = false;
+            this.groupPanelExt3.Title = "震荡类";
+            this.groupPanelExt3.TitleTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Location = new System.Drawing.Point(66, 33);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(53, 12);
+            this.label1.TabIndex = 0;
+            this.label1.Text = "循环周期";
+            // 
+            // cbxTradeFrequency
+            // 
+            this.cbxTradeFrequency.BackColor = System.Drawing.Color.OrangeRed;
+            this.cbxTradeFrequency.BackColorExt = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
+            this.cbxTradeFrequency.BoxStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cbxTradeFrequency.ConerRadius = 5;
+            this.cbxTradeFrequency.DropPanelHeight = -1;
+            this.cbxTradeFrequency.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
+            this.cbxTradeFrequency.Font = new System.Drawing.Font("微软雅黑", 12F);
+            this.cbxTradeFrequency.IsRadius = true;
+            this.cbxTradeFrequency.IsShowRect = true;
+            this.cbxTradeFrequency.ItemWidth = 70;
+            this.cbxTradeFrequency.Location = new System.Drawing.Point(142, 24);
+            this.cbxTradeFrequency.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.cbxTradeFrequency.Name = "cbxTradeFrequency";
+            this.cbxTradeFrequency.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
+            this.cbxTradeFrequency.RectWidth = 1;
+            this.cbxTradeFrequency.SelectedIndex = -1;
+            this.cbxTradeFrequency.SelectedValue = "";
+            this.cbxTradeFrequency.Size = new System.Drawing.Size(173, 32);
+            this.cbxTradeFrequency.Source = null;
+            this.cbxTradeFrequency.TabIndex = 1;
+            this.cbxTradeFrequency.TextValue = null;
+            this.cbxTradeFrequency.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.cbxTradeFrequency.SelectedChangedEvent += new System.EventHandler(this.cbxTradeFrequency_SelectedChangedEvent);
+            // 
             // OpenOrderCondition
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(549, 337);
+            this.ClientSize = new System.Drawing.Size(724, 517);
+            this.Controls.Add(this.groupPanelExt3);
             this.Controls.Add(this.groupPanelExt2);
             this.Controls.Add(this.groupPanelExt1);
             this.Name = "OpenOrderCondition";
@@ -121,6 +173,8 @@
             this.Load += new System.EventHandler(this.OpenOrderCondition_Load);
             this.groupPanelExt1.ResumeLayout(false);
             this.groupPanelExt2.ResumeLayout(false);
+            this.groupPanelExt3.ResumeLayout(false);
+            this.groupPanelExt3.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -133,5 +187,8 @@
         private WinformControlLibraryExtension.ButtonExt btnRsi;
         private WinformControlLibraryExtension.ButtonExt btnMacd;
         private WinformControlLibraryExtension.ButtonExt btnLine;
+        private WinformControlLibraryExtension.GroupPanelExt groupPanelExt3;
+        private System.Windows.Forms.Label label1;
+        private HZH_Controls.Controls.UCCombox cbxTradeFrequency;
     }
 }

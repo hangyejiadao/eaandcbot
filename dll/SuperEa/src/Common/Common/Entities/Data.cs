@@ -1,13 +1,12 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 
-namespace Common.Entities
-{
-    public class Data
-    {
+using Common.Share.Model.Enums;
 
-        public Data()
-        {
+namespace Common.Entities {
+    public class Data {
+
+        public Data() {
             RsiOverEntity = new RsiOverBuyOverSellEntity();
             RsiBreakEntity = new RsiBreakEntity();
         }
@@ -66,6 +65,9 @@ namespace Common.Entities
 
 
 
-         public PositionSetEntity PositionSet { get; set; } = new PositionSetEntity();
+        public PositionSetEntity PositionSet { get; set; } = new PositionSetEntity();
+
+
+        public TradeFrequencyEnum TradeFrequency { get; set; } = TradeFrequencyEnum.Once;
     }
 }
