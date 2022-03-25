@@ -12,9 +12,9 @@ namespace SuperEa {
         private void btnMoveAverage_Click(object sender, System.EventArgs e) {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent() {
                 form_name = this.Text,
-                id = GuiEventType.ClickOnElement,
+                id = BtnEnum.UpBreakBuy,
                 el_name = btnUpBreakBuy.Text,
-                lparam = (long)BtnEnum.UpBreakBuy,             
+                     
             });
             
         }
@@ -23,9 +23,9 @@ namespace SuperEa {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,
-                id = GuiEventType.ClickOnElement,
+                id = BtnEnum.DownBreakSell,
                 el_name = btnLine.Text,
-                lparam = (long)BtnEnum.DownBreakSell,
+           
             });
         }
 
@@ -33,9 +33,9 @@ namespace SuperEa {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,
-                id = GuiEventType.ClickOnElement,
+                id = BtnEnum.UpVirtualBreakSell,
                 el_name = buttonExt4.Text,
-                lparam = (long)BtnEnum.UpVirtualBreakSell,
+                
             });
         }
 
@@ -43,9 +43,9 @@ namespace SuperEa {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,
-                id = GuiEventType.ClickOnElement,
+                id = BtnEnum.DownVirtualBreakBuy,
                 el_name = buttonExt3.Text,
-                lparam = (long)BtnEnum.DownVirtualBreakBuy,
+            
             });
         }
 
@@ -54,9 +54,9 @@ namespace SuperEa {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,
-                id = GuiEventType.ClickOnElement,
+                id = BtnEnum.UpRealBeakTrendLineBuy,
                 el_name = buttonExt6.Text,
-                lparam = (long)BtnEnum.UpRealBeakTrendLineBuy,
+                
             });
         }
 
@@ -65,9 +65,9 @@ namespace SuperEa {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,
-                id = GuiEventType.ClickOnElement,
+                id = BtnEnum.DownRealBreakTrendLineSell,
                 el_name = buttonExt5.Text,
-                lparam = (long)BtnEnum.DownRealBreakTrendLineSell,
+                
             });
         }
 
@@ -76,9 +76,9 @@ namespace SuperEa {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,
-                id = GuiEventType.ClickOnElement,
+                id = BtnEnum.UpVirtualBreakTrendLineSell,
                 el_name = buttonExt2.Text,
-                lparam = (long)BtnEnum.UpVirtualBreakTrendLineSell,
+              
             });
         }
 
@@ -87,9 +87,8 @@ namespace SuperEa {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,
-                id = GuiEventType.ClickOnElement,
-                el_name = buttonExt1.Text,
-                lparam = (long)BtnEnum.DownVirtualBreakTrendLineBuy,
+                id = BtnEnum.DownVirtualBreakTrendLineBuy,
+                el_name = buttonExt1.Text
             });
         }
 

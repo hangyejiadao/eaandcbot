@@ -200,7 +200,7 @@ namespace Common {
                 scroll_args.Type != ScrollEventType.SmallDecrement)
                 return;
             GuiEvent evnt = new GuiEvent {
-                id = GuiEventType.ScrollChange,
+               // id = GuiEventType.ScrollChange,
                 el_name = control.Name,
                 lparam = scroll_args.OldValue,
                 dparam = scroll_args.NewValue,
@@ -215,7 +215,7 @@ namespace Common {
         private void OnClick(object sender, EventArgs e) {
             Control control = (Control)sender;
             GuiEvent evnt = new GuiEvent {
-                id = GuiEventType.ClickOnElement,
+              //  id = GuiEventType.ClickOnElement,
                 el_name = control.Name
             };
             m_events.Enqueue(evnt);
@@ -227,7 +227,7 @@ namespace Common {
         /// <param name="e"></param>
         private void OnTextChange(Control control) {
             GuiEvent evnt = new GuiEvent {
-                id = GuiEventType.TextChange,
+               // id = GuiEventType.TextChange,
                 el_name = control.Name,
                 sparam = control.Text
             };

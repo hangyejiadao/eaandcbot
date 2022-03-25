@@ -8,7 +8,7 @@ namespace Common.Share.Model {
         public string assembly_name;
         public string form_name;
         public string el_name;
-        public GuiEventType id;
+        public BtnEnum id;
         public long lparam;
         public double dparam;
         public string sparam;

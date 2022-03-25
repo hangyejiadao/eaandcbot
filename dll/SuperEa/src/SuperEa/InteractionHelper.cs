@@ -81,10 +81,7 @@ namespace SuperEa {
         }
 
 
-        public static int GetCount() {
-            return GuiEventSys.GetCount();
-        }
-
+    
         public static LogHelper GetLog() {
             if (Log != null) {
                 return Log;

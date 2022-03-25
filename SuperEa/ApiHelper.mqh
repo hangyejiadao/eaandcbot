@@ -12,7 +12,7 @@
 class ApiHelper
   {
 public:
-   string            Execute(string method); 
+   string            Execute(string method);
   };
 //+------------------------------------------------------------------+
 
@@ -26,9 +26,9 @@ string ApiHelper::Execute(string txt)
    if(txt==StringConsts::ACCOUNTBALANCE())
      {
       double a= AccountInfoDouble(ACCOUNT_BALANCE);
-      string res= DoubleToString(a,2); 
-      return res; 
-     } 
+      string res= DoubleToString(a,2);
+      return res;
+     }
    return "";
   }
 //+------------------------------------------------------------------+
