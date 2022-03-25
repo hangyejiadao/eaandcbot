@@ -86,6 +86,7 @@
     <Compile Include="AvergeLine.Designer.cs">
       <DependentUpon>AvergeLine.cs</DependentUpon>
     </Compile>
+    <Compile Include="IExecute.cs" />
     <Compile Include="Macd.cs">
       <SubType>Form</SubType>
     </Compile>

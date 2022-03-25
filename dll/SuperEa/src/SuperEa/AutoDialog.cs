@@ -1,18 +1,15 @@
 ﻿using System;
 using System.IO;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-
-using Common.Entities;
-using Common.Helper;
-
+using System.Text; 
+using System.Windows.Forms; 
+using Common.Entities; 
 using Newtonsoft.Json;
 
 namespace SuperEa {
     public partial class AutoDialog : Form {
         public Data mData;
         public Action<Data> mCallBack;
+         
         public AutoDialog(Data data) {
             MaximizeBox = false;
             mData = data;

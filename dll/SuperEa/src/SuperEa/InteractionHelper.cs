@@ -13,7 +13,7 @@ using Newtonsoft.Json;
 
 namespace SuperEa {
     public static class InteractionHelper {
-        private static AutoDialog mAutoDialog = new AutoDialog();
+        public static AutoDialog mAutoDialog = new AutoDialog();
         private static int Port;
         private static LogHelper Log;
         public static string RunAutoDialog(string path, int mPort) {
@@ -72,8 +72,8 @@ namespace SuperEa {
 
 
         public static string GetData() {
-            // string json = JsonConvert.SerializeObject(mAutoDialog.mData);
-            return "";
+            string json = JsonConvert.SerializeObject(mAutoDialog.mData);
+            return json;
         }
 
         public static void Remove() {
@@ -165,7 +165,7 @@ namespace SuperEa {
             return sb.ToString();
         }
 
-
+        
 
         public static int Test() {
             return 1;
