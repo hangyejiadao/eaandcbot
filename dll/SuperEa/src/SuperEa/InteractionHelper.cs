@@ -29,8 +29,8 @@ namespace SuperEa {
                     SetLogHelper(path);
                     Port = mPort;
                     MessageBox.Show(mPort.ToString());
-                    Application.Run(mAutoDialog); 
-                    #endregion 
+                    Application.Run(mAutoDialog);
+                    #endregion
                 });
                 thread.SetApartmentState(ApartmentState.STA);
                 thread.Start();
@@ -47,7 +47,7 @@ namespace SuperEa {
         public static int GetPort() {
             return Port;
         }
-         
+
 
         /// <summary>
         /// 
@@ -165,11 +165,25 @@ namespace SuperEa {
             return sb.ToString();
         }
 
-        
+
 
         public static int Test() {
             return 1;
         }
+
+
+
+
+        /// <summary>
+        /// 获取Count
+        /// </summary>
+        /// <returns></returns>
+        public static int GetEventCount() {
+            int num = GuiEventSys.GetCount();
+            return num;
+        }
+
+
 
     }
 
