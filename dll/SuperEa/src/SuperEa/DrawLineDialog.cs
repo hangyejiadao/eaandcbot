@@ -17,7 +17,7 @@ namespace SuperEa {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,
-                id = BtnEnum.UpBreakBuy,
+                id = BtnEnum.UpRealBreakBuy,
                 el_name = btnUpBreakBuy.Text,
                 sparam = JsonConvert.SerializeObject(mData)
             });
@@ -28,7 +28,7 @@ namespace SuperEa {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,
-                id = BtnEnum.DownBreakSell,
+                id = BtnEnum.DownRealBreakSell,
                 el_name = btnLine.Text,
                 sparam = JsonConvert.SerializeObject(mData)
             });

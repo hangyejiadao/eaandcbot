@@ -13,11 +13,11 @@ namespace Common.Share.Model.Enums
         /// 上破多单
         /// </summary>
         [Description("上实破多单")]
-        UpBreakBuy=1,
+        UpRealBreakBuy=1,
 
 
         [Description("下实破空单")]
-        DownBreakSell,
+        DownRealBreakSell,
 
 
 
