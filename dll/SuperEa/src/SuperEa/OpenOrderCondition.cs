@@ -45,7 +45,7 @@ namespace SuperEa {
         }
 
         private void btnLine_Click(object sender, EventArgs e) {
-            DrawLineDialog drawLineDialog = new DrawLineDialog();
+            DrawLineDialog drawLineDialog = new DrawLineDialog(mData);
             drawLineDialog.Show();
         }
 

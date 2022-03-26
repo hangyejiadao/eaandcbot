@@ -69,5 +69,11 @@ namespace Common.Entities {
 
 
         public TradeFrequencyEnum TradeFrequency { get; set; } = TradeFrequencyEnum.Once;
+
+        public int StopLossPoint { get; set; } = 800;
+        public int ProfitPoint { get; set; } = 1500;
+            
+
+
     }
 }
