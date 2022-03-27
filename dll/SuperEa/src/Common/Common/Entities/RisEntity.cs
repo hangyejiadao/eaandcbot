@@ -12,7 +12,7 @@ namespace Common.Entities {
         /// <summary>
         ///平均周期
         /// </summary>
-        public int Period { get; set; }
+        public int Period { get; set; } = 14;
         /// <summary>
         /// 时间周期
         /// </summary>

@@ -11,8 +11,8 @@ namespace Common.Entities
     public class MacdBaseEntity
     {
   
-        public int Fast_EMA_PERIOD { get; set; } = 26; 
-        public int SLOW_EMA_PERIOD { get; set; } = 12;
+        public int Fast_EMA_PERIOD { get; set; } = 12; 
+        public int SLOW_EMA_PERIOD { get; set; } = 26;
 
         public int MACD_SMA { get; set; } = 9;
 
