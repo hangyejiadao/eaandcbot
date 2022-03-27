@@ -32,6 +32,7 @@
             this.ClientSize = new System.Drawing.Size(674, 443);
             this.Name = "Statistic";
             this.Text = "Statistic";
+            this.Load += new System.EventHandler(this.Statistic_Load);
             this.ResumeLayout(false);
 
         }
