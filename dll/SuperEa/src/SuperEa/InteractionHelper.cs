@@ -32,7 +32,7 @@ namespace SuperEa
                     #region 应用程序的主入口点 
                     SetLogHelper(path);
                     Port = mPort;
-        
+
                     Application.Run(mAutoDialog);
                     #endregion
                 });
@@ -230,6 +230,12 @@ namespace SuperEa
             mAutoDialog.mData.IsOpenBuy = false;
             mAutoDialog.mData.IsOpenSell = false;
 
+        }
+
+
+        public static void SetAskBidPrice(double ask, double bid)
+        {
+            mAutoDialog.SetAskBidPrice(ask, bid);
         }
     }
 

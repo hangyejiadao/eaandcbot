@@ -1046,6 +1046,7 @@
             this.Controls.Add(this.groupPanelExt5);
             this.Controls.Add(this.groupPanelExt1);
             this.Controls.Add(this.groupPanelExt2);
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             this.Name = "AvergeLine";
             this.Text = "均线指标";

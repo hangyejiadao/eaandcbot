@@ -1163,6 +1163,7 @@
             this.Controls.Add(this.buttonExt1);
             this.Controls.Add(this.groupPanelExt2);
             this.Controls.Add(this.groupPanelExt1);
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             this.Name = "Macd";
             this.Text = "Macd";

@@ -176,6 +176,7 @@
             this.ClientSize = new System.Drawing.Size(719, 372);
             this.Controls.Add(this.groupPanelExt2);
             this.Controls.Add(this.groupPanelExt1);
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             this.Name = "DrawLineDialog";
             this.Text = "画线面板";

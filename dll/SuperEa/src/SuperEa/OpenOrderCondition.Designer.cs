@@ -168,6 +168,7 @@
             this.Controls.Add(this.groupPanelExt3);
             this.Controls.Add(this.groupPanelExt2);
             this.Controls.Add(this.groupPanelExt1);
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             this.Name = "OpenOrderCondition";
             this.Text = "开仓条件";

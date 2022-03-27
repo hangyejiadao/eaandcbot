@@ -159,5 +159,12 @@ namespace SuperEa
             Statistic statistic = new Statistic();
             statistic.Show();
         }
+
+
+        public void SetAskBidPrice(double ask,double bid)
+        {
+            AskLabel.Text = ask.ToString();
+            BidLabel.Text = bid.ToString();
+        }
     }
 }
