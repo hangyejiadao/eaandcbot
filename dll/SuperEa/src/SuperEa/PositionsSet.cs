@@ -83,15 +83,26 @@ namespace SuperEa
                         }
                         else mData.PositionSet.FixedPositionValue = position;
                     }
+                    mData.ProfitPoint = txtProfitPoint.Text.StringToInt();
+                    mData.StopLossPoint = txtStopLoss.Text.StringToInt();
+                    if (mCallBack != null)
+                    {
+                        mCallBack(mData);
+                        this.Close();
+                    }
                 });
             }
-            mData.ProfitPoint = txtProfitPoint.Text.StringToInt();
-            mData.StopLossPoint = txtStopLoss.Text.StringToInt();
-            if (mCallBack != null)
+            else
             {
-                mCallBack(mData);
-                this.Close();
+                mData.ProfitPoint = txtProfitPoint.Text.StringToInt();
+                mData.StopLossPoint = txtStopLoss.Text.StringToInt();
+                if (mCallBack != null)
+                {
+                    mCallBack(mData);
+                    this.Close();
+                }
             }
+         
         }
 
         private void PositionsSet_Load(object sender, EventArgs e)

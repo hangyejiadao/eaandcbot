@@ -25,6 +25,8 @@ string ApiHelper::Execute(string txt) {
       double a = AccountInfoDouble(ACCOUNT_BALANCE);
       string res = DoubleToString(a, 2);
       return res;
+   } else if(txt == "Test") {
+      return "Test";
    }
    return "";
 }
