@@ -164,17 +164,18 @@ namespace SuperEa
 
         public void SetAskBidPrice(double ask, double bid)
         {
-            var threadParameters = new System.Threading.ThreadStart(delegate { WriteTextSafe(ask, bid); });
-            var thread2 = new System.Threading.Thread(threadParameters);
-            thread2.Start();
-
+            //var threadParameters = new System.Threading.ThreadStart(delegate { WriteTextSafe(ask, bid); });
+            //var thread2 = new System.Threading.Thread(threadParameters);
+            //thread2.Start();
+            AskLabel.Invoke((MethodInvoker)delegate { AskLabel.Text = ask.ToString(); }); 
+            BidLabel.Invoke((MethodInvoker)delegate { BidLabel.Text = bid.ToString(); });
         }
 
         public void WriteTextSafe(double ask, double bid)
         {
-           
-                AskLabel.Text = ask.ToString(); 
-                BidLabel.Text = bid.ToString();
+
+            AskLabel.Text = ask.ToString();
+            BidLabel.Text = bid.ToString();
         }
     }
 }

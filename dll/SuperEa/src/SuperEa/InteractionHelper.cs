@@ -236,9 +236,10 @@ namespace SuperEa
 
         public static void SetAskBidPrice(double ask, double bid)
         {
-
-            mAutoDialog.SetAskBidPrice(ask, bid);
-
+            if (mAutoDialog.IsHandleCreated)
+            { 
+                mAutoDialog.SetAskBidPrice(ask, bid);
+            } 
         }
 
 
