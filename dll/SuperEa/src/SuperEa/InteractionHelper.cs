@@ -32,8 +32,9 @@ namespace SuperEa
                     AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
                     #region 应用程序的主入口点 
                     SetLogHelper(path);
+                    //如果端口被占用  
+                    SocketHelper.IsPortOccupedFun2(out Port);
                     Port = mPort;
-
                     Application.Run(mAutoDialog);
                     #endregion
                 });
@@ -85,11 +86,11 @@ namespace SuperEa
         public static string GetData()
         {
             string json = JsonConvert.SerializeObject(mAutoDialog.mData);
-            if (Log!=null)
+            if (Log != null)
             {
                 Log.Error("-------------------------");
                 Log.Error(json);
-            } 
+            }
             return json;
         }
 
