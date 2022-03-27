@@ -28,6 +28,16 @@ namespace SuperEa
 
         private async void ucBtnExt1_BtnClick(object sender, EventArgs e)
         {
+            if (txtStopLoss.Text.IsNullOrWhiteSpace())
+            {
+                MessageBox.Show("止损不能为空");
+                return;
+            }
+            if (txtStopLoss.Text.StringToInt()<0)
+            {
+                MessageBox.Show("止损不能小于0");
+                return;
+            }
             mData.PositionSet.IsFixedPosition = rbIsFixedPosition.Checked;
             mData.PositionSet.IsPercentage = rbIsPercentage.Checked;
             if (mData.PositionSet.IsPercentage)
@@ -75,6 +85,8 @@ namespace SuperEa
                     }
                 });
             }
+            mData.ProfitPoint = txtProfitPoint.Text.StringToInt();
+            mData.StopLossPoint=txtStopLoss.Text.StringToInt();
             if (mCallBack != null)
             {
                 mCallBack(mData);
@@ -94,7 +106,8 @@ namespace SuperEa
                 rbIsPercentage.Checked = true;
                 txtPercentage.Text = mData.PositionSet.PercentageValue.ToString();
             }
-
+            txtStopLoss.Text=mData.StopLossPoint.ToString();
+            txtProfitPoint.Text=mData.ProfitPoint.ToString();
         }
 
         private void UcBtnExt2_BtnClick(object sender, EventArgs e)
