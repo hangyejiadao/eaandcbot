@@ -9,11 +9,10 @@
 //|                                                                  |
 //+------------------------------------------------------------------+
 #import  "./lib/Common.dll"
-class ApiHelper
-  {
-public:
+class ApiHelper {
+ public:
    string            Execute(string method);
-  };
+};
 //+------------------------------------------------------------------+
 
 
@@ -21,14 +20,12 @@ public:
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-string ApiHelper::Execute(string txt)
-  {
-   if(txt==StringConsts::ACCOUNTBALANCE())
-     {
-      double a= AccountInfoDouble(ACCOUNT_BALANCE);
-      string res= DoubleToString(a,2);
+string ApiHelper::Execute(string txt) {
+   if(txt == StringConsts::ACCOUNTBALANCE()) {
+      double a = AccountInfoDouble(ACCOUNT_BALANCE);
+      string res = DoubleToString(a, 2);
       return res;
-     }
+   }
    return "";
-  }
+}
 //+------------------------------------------------------------------+

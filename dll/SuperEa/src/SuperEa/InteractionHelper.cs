@@ -32,7 +32,7 @@ namespace SuperEa
                     #region 应用程序的主入口点 
                     SetLogHelper(path);
                     Port = mPort;
-                    MessageBox.Show(mPort.ToString());
+        
                     Application.Run(mAutoDialog);
                     #endregion
                 });
