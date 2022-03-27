@@ -163,9 +163,7 @@ namespace SuperEa
 
 
         public void SetAskBidPrice(double ask, double bid)
-        {
-            AskLabel.Text = ask.ToString();
-            BidLabel.Text = bid.ToString();
+        { 
             var threadParameters = new System.Threading.ThreadStart(delegate { WriteTextSafe(ask, bid); });
             var thread2 = new System.Threading.Thread(threadParameters);
             thread2.Start();
