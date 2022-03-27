@@ -1,12 +1,9 @@
 ﻿using Common;
 using Common.Entities;
-using Common.Helper;
-
+using Common.Helper; 
 using NetMQ;
-using NetMQ.Sockets;
-
-using Newtonsoft.Json;
-
+using NetMQ.Sockets; 
+using Newtonsoft.Json; 
 using System;
 using System.IO;
 using System.Text;
@@ -37,7 +34,7 @@ namespace SuperEa
                     SetLogHelper(path);
                     //如果端口被占用  
                     Port = SocketHelper.IsPortOccupedFun2(mPort);
-                    
+
                     Application.Run(mAutoDialog);
                     #endregion
                 });
@@ -198,11 +195,7 @@ namespace SuperEa
             sb.AppendLine("***************************************************************");
             return sb.ToString();
         }
-
-
-
-
-
+         
 
         /// <summary>
         /// 获取Count
@@ -213,8 +206,7 @@ namespace SuperEa
             int num = GuiEventSys.GetCount();
             return num;
         }
-
-
+         
         public static void CancleOpenOrder()
         {
             foreach (MacdCrossEnttiy obj in mAutoDialog.mData.MacdCrossEntities)
@@ -253,10 +245,10 @@ namespace SuperEa
 
         static ResponseSocket server;
 
-        public static bool CreateServer(string path)
+        public static bool CreateServer()
         {
-
-            server = new ResponseSocket(path);
+            string url = @"tcp://localhost:" + Port;
+            server = new ResponseSocket(url);
             return true;
 
         }
@@ -274,9 +266,10 @@ namespace SuperEa
         }
 
 
-        public static void Dispose(string path)
+        public static void Dispose(   )
         {
-            server.Disconnect(path);
+            string url = @"tcp://localhost:" + Port;
+            server.Disconnect(url);
             server.Close();
             server.Dispose();
         }
