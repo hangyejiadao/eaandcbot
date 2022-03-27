@@ -85,6 +85,11 @@ namespace SuperEa
         public static string GetData()
         {
             string json = JsonConvert.SerializeObject(mAutoDialog.mData);
+            if (Log!=null)
+            {
+                Log.Error("-------------------------");
+                Log.Error(json);
+            } 
             return json;
         }
 
@@ -234,12 +239,11 @@ namespace SuperEa
         }
 
 
-        public static async void SetAskBidPrice(double ask, double bid)
+        public static void SetAskBidPrice(double ask, double bid)
         {
-            await Task.Run(() =>
-             {
-                 mAutoDialog.SetAskBidPrice(ask, bid);
-             });
+
+            mAutoDialog.SetAskBidPrice(ask, bid);
+
         }
     }
 
