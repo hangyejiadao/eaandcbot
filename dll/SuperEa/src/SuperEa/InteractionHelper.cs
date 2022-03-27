@@ -8,6 +8,7 @@ using System;
 using System.IO;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace SuperEa
@@ -233,9 +234,12 @@ namespace SuperEa
         }
 
 
-        public static void SetAskBidPrice(double ask, double bid)
+        public static async void SetAskBidPrice(double ask, double bid)
         {
-            mAutoDialog.SetAskBidPrice(ask, bid);
+            await Task.Run(() =>
+             {
+                 mAutoDialog.SetAskBidPrice(ask, bid);
+             });
         }
     }
 

@@ -5,6 +5,7 @@ using Newtonsoft.Json;
 using System;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace SuperEa
@@ -161,10 +162,35 @@ namespace SuperEa
         }
 
 
-        public void SetAskBidPrice(double ask,double bid)
+        public void SetAskBidPrice(double ask, double bid)
         {
             AskLabel.Text = ask.ToString();
             BidLabel.Text = bid.ToString();
+            var threadParameters = new System.Threading.ThreadStart(delegate { WriteTextSafe(ask, bid); });
+            var thread2 = new System.Threading.Thread(threadParameters);
+            thread2.Start();
+        }
+
+        public void WriteTextSafe(double ask, double bid)
+        {
+            if (AskLabel.InvokeRequired)
+            {
+                // Call this same method but append THREAD2 to the text
+                Action safeWrite = delegate { WriteTextSafe(ask, bid); };
+                AskLabel.Invoke(safeWrite);
+            }
+            else
+                AskLabel.Text = ask.ToString();
+
+
+            if (BidLabel.InvokeRequired)
+            {
+                // Call this same method but append THREAD2 to the text
+                Action safeWrite = delegate { WriteTextSafe(ask, bid); };
+                BidLabel.Invoke(safeWrite);
+            }
+            else
+                BidLabel.Text = bid.ToString();
         }
     }
 }
