@@ -14,14 +14,9 @@
 // If you use this code, please keep this note.
 // ***********************************************************************
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.Data;
-using System.Text;
 using System.Windows.Forms;
-using System.Windows.Forms.Design;
-using System.Diagnostics;
 
 
 namespace HZH_Controls.Controls

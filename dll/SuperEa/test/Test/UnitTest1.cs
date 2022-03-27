@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections;
-
-using Common.Entities;
+﻿using Common.Entities;
 using Common.Helper;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -10,16 +7,22 @@ using MtApi5;
 
 using Newtonsoft.Json;
 
-namespace Test {
+using System;
+using System.Collections;
+
+namespace Test
+{
     [TestClass]
-    public class UnitTest1 {
+    public class UnitTest1
+    {
 
         [TestMethod]
-        public void TestMethod1() {
+        public void TestMethod1()
+        {
             var data = EnumHelper.ConverEnumToKeyValue(typeof(ENUM_APPLIED_PRICE));
             var dics = EnumHelper.ConverEnumToDic(typeof(ENUM_APPLIED_PRICE));
             System.Console.WriteLine();
- 
+
             var d = Enum.TryParse("1", out ENUM_APPLIED_PRICE t);
             Console.WriteLine(t);
             SortedList list = new SortedList();
@@ -29,14 +32,16 @@ namespace Test {
             list.Add(9, 9);
             list.Add(1, "123");
             list.Add(1, "123");
-            foreach (var item in list) {
+            foreach (var item in list)
+            {
                 Console.WriteLine(item);
             }
         }
 
 
         [TestMethod]
-        public void Test2() {
+        public void Test2()
+        {
             var a = "1a";
             var res = a.StringToInt();
             Assert.AreEqual(res, 1);
@@ -46,15 +51,17 @@ namespace Test {
 
 
         [TestMethod]
-        public void Test3() {
+        public void Test3()
+        {
             var mData = new Data();
             var dataq = JsonConvert.SerializeObject(mData);
             Console.WriteLine(dataq);
-            
+
 
         }
 
-        public class TestP {
+        public class TestP
+        {
             public int Id { get; set; }
 
 

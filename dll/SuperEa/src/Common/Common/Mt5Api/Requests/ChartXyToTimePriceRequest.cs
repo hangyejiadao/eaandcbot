@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace MtApi5.Requests
+﻿namespace MtApi5.Requests
 {
     internal class ChartXyToTimePriceRequest : RequestBase
     {

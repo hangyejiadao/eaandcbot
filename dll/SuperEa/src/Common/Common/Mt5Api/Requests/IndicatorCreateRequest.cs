@@ -2,7 +2,7 @@
 
 namespace MtApi5.Requests
 {
-    internal class IndicatorCreateRequest: RequestBase
+    internal class IndicatorCreateRequest : RequestBase
     {
         public override RequestType RequestType => RequestType.IndicatorCreate;
 

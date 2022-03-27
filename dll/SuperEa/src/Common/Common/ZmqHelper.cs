@@ -3,36 +3,38 @@ using NetMQ;
 using NetMQ.Sockets;
 
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 
-namespace Common {
+namespace Common
+{
 
-    public static class ZmqHelper {
+    public static class ZmqHelper
+    {
         static ResponseSocket server;
 
-        public static bool CreateServer(string path) {
+        public static bool CreateServer(string path)
+        {
 
             server = new ResponseSocket(path);
             return true;
 
         }
 
-        public static bool ReceiveFrameString(out string res) {
+        public static bool ReceiveFrameString(out string res)
+        {
             bool t = server.TryReceiveFrameString(out res);
             return t;
         }
 
 
-        public static void SendFrame(string txt) {
+        public static void SendFrame(string txt)
+        {
             server.SendFrame(txt);
         }
 
 
-        public static void Dispose(string path) {
+        public static void Dispose(string path)
+        {
             server.Disconnect(path);
             server.Close();
             server.Dispose();
@@ -46,16 +48,19 @@ namespace Common {
         /// <param name="api"></param>
         /// <param name="action"></param>
         /// <returns></returns>
-        public static async Task Response(string path, string api, Action<string> action) {
-            await Task.Run(() => {
-                using (var client = new RequestSocket(path)) {
-                   
+        public static async Task Response(string path, string api, Action<string> action)
+        {
+            await Task.Run(() =>
+            {
+                using (var client = new RequestSocket(path))
+                {
+
                     client.SendFrame(api);
                     var res = client.ReceiveFrameString();
                     action(res);
-                  
+
                 }
-            }); 
+            });
         }
 
 

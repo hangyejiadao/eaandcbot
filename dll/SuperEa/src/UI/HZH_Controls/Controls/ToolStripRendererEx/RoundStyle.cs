@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace HZH_Controls.Controls
+﻿namespace HZH_Controls.Controls
 {
     /// <summary>
     /// 建立圆角路径的样式。

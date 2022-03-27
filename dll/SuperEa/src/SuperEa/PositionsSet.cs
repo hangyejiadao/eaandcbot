@@ -1,9 +1,9 @@
-﻿using System;
-using System.Windows.Forms;
-
-using Common;
+﻿using Common;
 using Common.Entities;
 using Common.Helper;
+
+using System;
+using System.Windows.Forms;
 
 namespace SuperEa
 {
@@ -33,7 +33,7 @@ namespace SuperEa
                 MessageBox.Show("止损不能为空");
                 return;
             }
-            if (txtStopLoss.Text.StringToInt()<0)
+            if (txtStopLoss.Text.StringToInt() < 0)
             {
                 MessageBox.Show("止损不能小于0");
                 return;
@@ -86,7 +86,7 @@ namespace SuperEa
                 });
             }
             mData.ProfitPoint = txtProfitPoint.Text.StringToInt();
-            mData.StopLossPoint=txtStopLoss.Text.StringToInt();
+            mData.StopLossPoint = txtStopLoss.Text.StringToInt();
             if (mCallBack != null)
             {
                 mCallBack(mData);
@@ -107,8 +107,8 @@ namespace SuperEa
                 rbIsPercentage.Checked = true;
                 txtPercentage.Text = mData.PositionSet.PercentageValue.ToString();
             }
-            txtStopLoss.Text=mData.StopLossPoint.ToString();
-            txtProfitPoint.Text=mData.ProfitPoint.ToString();
+            txtStopLoss.Text = mData.StopLossPoint.ToString();
+            txtProfitPoint.Text = mData.ProfitPoint.ToString();
         }
 
         private void UcBtnExt2_BtnClick(object sender, EventArgs e)

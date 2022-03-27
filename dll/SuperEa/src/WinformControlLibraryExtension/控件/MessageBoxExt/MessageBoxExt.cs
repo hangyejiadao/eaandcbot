@@ -48,12 +48,14 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace WinformControlLibraryExtension {
+namespace WinformControlLibraryExtension
+{
     /// <summary>
     /// 提示信息窗口
     /// </summary>
     [Description("提示信息窗口")]
-    public sealed class MessageBoxExt {
+    public sealed class MessageBoxExt
+    {
         #region 属性
 
         private static MessageBoxExtStyles _styles = new MessageBoxExtStyles();
@@ -61,14 +63,17 @@ namespace WinformControlLibraryExtension {
         /// 提示信息窗口样式配置
         /// </summary>
         [Description("提示信息窗口样式配置")]
-        public static MessageBoxExtStyles Styles {
-            get {
+        public static MessageBoxExtStyles Styles
+        {
+            get
+            {
                 if (_styles == null)
                     _styles = new MessageBoxExtStyles();
 
                 return _styles;
             }
-            set {
+            set
+            {
                 _styles = value;
             }
         }
@@ -77,32 +82,40 @@ namespace WinformControlLibraryExtension {
 
         #region 公开方法
 
-        public static DialogResult Show(IWin32Window owner, string text) {
+        public static DialogResult Show(IWin32Window owner, string text)
+        {
             return Show(owner, text, String.Empty, MessageBoxExtButtons.OK, MessageBoxExtIcon.None, MessageBoxExtDefaultButton.Button1, Styles, null);
         }
 
-        public static DialogResult Show(IWin32Window owner, string text, string caption) {
+        public static DialogResult Show(IWin32Window owner, string text, string caption)
+        {
             return Show(owner, text, caption, MessageBoxExtButtons.OK, MessageBoxExtIcon.None, MessageBoxExtDefaultButton.Button1, Styles, null);
         }
 
-        public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxExtButtons buttons) {
+        public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxExtButtons buttons)
+        {
             return Show(owner, text, caption, buttons, MessageBoxExtIcon.None, MessageBoxExtDefaultButton.Button1, Styles, null);
         }
 
-        public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxExtButtons buttons, MessageBoxExtIcon icon) {
+        public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxExtButtons buttons, MessageBoxExtIcon icon)
+        {
             return Show(owner, text, caption, buttons, icon, MessageBoxExtDefaultButton.Button1, Styles, null);
         }
 
-        public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxExtButtons buttons, MessageBoxExtIcon icon, MessageBoxExtDefaultButton defaultButton) {
+        public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxExtButtons buttons, MessageBoxExtIcon icon, MessageBoxExtDefaultButton defaultButton)
+        {
             return Show(owner, text, caption, buttons, icon, defaultButton, Styles, null);
         }
 
-        public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxExtButtons buttons, MessageBoxExtIcon icon, MessageBoxExtDefaultButton defaultButton, MessageBoxExtStyles styles) {
+        public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxExtButtons buttons, MessageBoxExtIcon icon, MessageBoxExtDefaultButton defaultButton, MessageBoxExtStyles styles)
+        {
             return Show(owner, text, caption, buttons, icon, defaultButton, styles, null);
         }
 
-        public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxExtButtons buttons, MessageBoxExtIcon icon, MessageBoxExtDefaultButton defaultButton, MessageBoxExtStyles styles, Image customImage) {
-            if (styles == null) {
+        public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxExtButtons buttons, MessageBoxExtIcon icon, MessageBoxExtDefaultButton defaultButton, MessageBoxExtStyles styles, Image customImage)
+        {
+            if (styles == null)
+            {
                 styles = Styles;
             }
 
@@ -116,7 +129,8 @@ namespace WinformControlLibraryExtension {
             int text_padding = 10;
             int text_maxwidth = (maxsize.Width - text_padding * 2 - (icon != MessageBoxExtIcon.None ? ico_size.Width : 0));
 
-            if (buttons == MessageBoxExtButtons.YesNoCancel || buttons == MessageBoxExtButtons.AbortRetryIgnore) {
+            if (buttons == MessageBoxExtButtons.YesNoCancel || buttons == MessageBoxExtButtons.AbortRetryIgnore)
+            {
                 minsize = new Size(text_padding * 2 + btn_w * 3 + btn_interval * 2, minsize.Height);
             }
 
@@ -140,10 +154,12 @@ namespace WinformControlLibraryExtension {
 
 
             SizeF text_sizef = GetTextSize(fe, text, text_maxwidth);
-            if (text_sizef.Height < ico_size.Height) {
+            if (text_sizef.Height < ico_size.Height)
+            {
                 text_sizef = new SizeF(text_sizef.Width, ico_size.Height);
             }
-            if (icon != MessageBoxExtIcon.None) {
+            if (icon != MessageBoxExtIcon.None)
+            {
                 text_sizef = new SizeF(text_sizef.Width + ico_size.Width + 40, ico_size.Height);
             }
             Label label = new Label();
@@ -152,7 +168,8 @@ namespace WinformControlLibraryExtension {
             label.ForeColor = styles.TextColor;
             label.ImageAlign = ContentAlignment.MiddleLeft;
             label.TextAlign = ContentAlignment.MiddleCenter;
-            if (icon != MessageBoxExtIcon.None) {
+            if (icon != MessageBoxExtIcon.None)
+            {
                 label.Image = GetIco(icon, customImage);
             }
             label.SetBounds(fe.ClientRectangle.X + text_padding, fe.ClientRectangle.Y + text_padding + fe.CaptionBox.Height, (int)text_sizef.Width, (int)text_sizef.Height);
@@ -161,7 +178,8 @@ namespace WinformControlLibraryExtension {
 
 
             List<MessageBoxExtButton> btnList = new List<MessageBoxExtButton>();
-            if (buttons == MessageBoxExtButtons.OK) {
+            if (buttons == MessageBoxExtButtons.OK)
+            {
                 MessageBoxExtButton ok_btn = CreateButton(fe, styles.Button1Text == String.Empty ? "确定" : styles.Button1Text, OK_Click, btn_w, btn_h, 0, styles);
                 ok_btn.Location = new Point(
                     (int)((fe.ClientSize.Width - ok_btn.Width) / 2),
@@ -170,7 +188,8 @@ namespace WinformControlLibraryExtension {
                 fe.Controls.Add(ok_btn);
                 btnList.Add(ok_btn);
             }
-            else if (buttons == MessageBoxExtButtons.OKCancel) {
+            else if (buttons == MessageBoxExtButtons.OKCancel)
+            {
                 MessageBoxExtButton ok_btn = CreateButton(fe, styles.Button1Text == String.Empty ? "确定" : styles.Button1Text, OK_Click, btn_w, btn_h, 0, styles);
                 ok_btn.Location = new Point(
                     (int)((fe.ClientSize.Width - btn_w * 2 - btn_interval) / 2),
@@ -187,7 +206,8 @@ namespace WinformControlLibraryExtension {
                 fe.Controls.Add(cancel_btn);
                 btnList.Add(cancel_btn);
             }
-            else if (buttons == MessageBoxExtButtons.YesNo) {
+            else if (buttons == MessageBoxExtButtons.YesNo)
+            {
                 MessageBoxExtButton ok_btn = CreateButton(fe, styles.Button1Text == String.Empty ? "是" : styles.Button1Text, OK_Click, btn_w, btn_h, 0, styles);
                 ok_btn.Location = new Point(
                     (int)((fe.ClientSize.Width - btn_w * 2 - btn_interval) / 2),
@@ -204,7 +224,8 @@ namespace WinformControlLibraryExtension {
                 fe.Controls.Add(cancel_btn);
                 btnList.Add(cancel_btn);
             }
-            else if (buttons == MessageBoxExtButtons.YesNoCancel) {
+            else if (buttons == MessageBoxExtButtons.YesNoCancel)
+            {
                 MessageBoxExtButton ok_btn = CreateButton(fe, styles.Button1Text == String.Empty ? "是" : styles.Button1Text, OK_Click, btn_w, btn_h, 0, styles);
                 ok_btn.Location = new Point(
                     (int)((fe.ClientSize.Width - btn_w * 3 - btn_interval * 2) / 2),
@@ -229,7 +250,8 @@ namespace WinformControlLibraryExtension {
                 fe.Controls.Add(cancel_btn);
                 btnList.Add(cancel_btn);
             }
-            else if (buttons == MessageBoxExtButtons.RetryCancel) {
+            else if (buttons == MessageBoxExtButtons.RetryCancel)
+            {
                 MessageBoxExtButton retry_btn = CreateButton(fe, styles.Button1Text == String.Empty ? "重试" : styles.Button1Text, Retry_Click, btn_w, btn_h, 0, styles);
                 retry_btn.Location = new Point(
                     (int)((fe.ClientSize.Width - btn_w * 2 - btn_interval) / 2),
@@ -246,7 +268,8 @@ namespace WinformControlLibraryExtension {
                 fe.Controls.Add(cancel_btn);
                 btnList.Add(cancel_btn);
             }
-            else if (buttons == MessageBoxExtButtons.AbortRetryIgnore) {
+            else if (buttons == MessageBoxExtButtons.AbortRetryIgnore)
+            {
                 MessageBoxExtButton abort_btn = CreateButton(fe, styles.Button1Text == String.Empty ? "中止" : styles.Button1Text, Abort_Click, btn_w, btn_h, 0, styles);
                 abort_btn.Location = new Point(
                     (int)((fe.ClientSize.Width - btn_w * 3 - btn_interval * 2) / 2),
@@ -274,22 +297,28 @@ namespace WinformControlLibraryExtension {
 
             fe.Size = new Size(fe.Size.Width, fe.CaptionBox.Height + (int)text_sizef.Height + btn_rect_height + text_padding * 2);
 
-            if (defaultButton == MessageBoxExtDefaultButton.Button1) {
-                if (btnList[0] != null) {
+            if (defaultButton == MessageBoxExtDefaultButton.Button1)
+            {
+                if (btnList[0] != null)
+                {
                     btnList[0].Focus();
                     btnList[0].Select();
                 }
             }
-            else if (defaultButton == MessageBoxExtDefaultButton.Button2) {
+            else if (defaultButton == MessageBoxExtDefaultButton.Button2)
+            {
 
-                if (btnList[1] != null) {
+                if (btnList[1] != null)
+                {
                     btnList[0].Focus();
                     btnList[1].Select();
                 }
             }
-            else if (defaultButton == MessageBoxExtDefaultButton.Button3) {
+            else if (defaultButton == MessageBoxExtDefaultButton.Button3)
+            {
 
-                if (btnList[2] != null) {
+                if (btnList[2] != null)
+                {
                     btnList[0].Focus();
                     btnList[2].Select();
                 }
@@ -303,23 +332,27 @@ namespace WinformControlLibraryExtension {
 
         #region 私有方法
 
-        private static void OK_Click(object sender, EventArgs e) {
+        private static void OK_Click(object sender, EventArgs e)
+        {
             FormExt fe = (FormExt)(((MessageBoxExtButton)sender).Tag);
             fe.Tag = DialogResult.OK;
             fe.Hide();
             fe.Dispose();
         }
 
-        private static void Yes_Click(object sender, EventArgs e) {
+        private static void Yes_Click(object sender, EventArgs e)
+        {
             FormExt fe = (FormExt)(((MessageBoxExtButton)sender).Tag);
             fe.Tag = DialogResult.Yes;
             fe.Hide();
             fe.Dispose();
         }
 
-        private static void No_Click(object sender, EventArgs e) {
+        private static void No_Click(object sender, EventArgs e)
+        {
             MouseEventArgs mea = (MouseEventArgs)e;
-            if (mea.Button == MouseButtons.Left) {
+            if (mea.Button == MouseButtons.Left)
+            {
                 FormExt fe = (FormExt)(((MessageBoxExtButton)sender).Tag);
                 fe.Tag = DialogResult.No;
                 fe.Hide();
@@ -327,9 +360,11 @@ namespace WinformControlLibraryExtension {
             }
         }
 
-        private static void Cancel_Click(object sender, EventArgs e) {
+        private static void Cancel_Click(object sender, EventArgs e)
+        {
             MouseEventArgs mea = (MouseEventArgs)e;
-            if (mea.Button == MouseButtons.Left) {
+            if (mea.Button == MouseButtons.Left)
+            {
                 FormExt fe = (FormExt)(((MessageBoxExtButton)sender).Tag);
                 fe.Tag = DialogResult.Cancel;
                 fe.Hide();
@@ -337,9 +372,11 @@ namespace WinformControlLibraryExtension {
             }
         }
 
-        private static void Abort_Click(object sender, EventArgs e) {
+        private static void Abort_Click(object sender, EventArgs e)
+        {
             MouseEventArgs mea = (MouseEventArgs)e;
-            if (mea.Button == MouseButtons.Left) {
+            if (mea.Button == MouseButtons.Left)
+            {
                 FormExt fe = (FormExt)(((MessageBoxExtButton)sender).Tag);
                 fe.Tag = DialogResult.Abort;
                 fe.Hide();
@@ -347,9 +384,11 @@ namespace WinformControlLibraryExtension {
             }
         }
 
-        private static void Retry_Click(object sender, EventArgs e) {
+        private static void Retry_Click(object sender, EventArgs e)
+        {
             MouseEventArgs mea = (MouseEventArgs)e;
-            if (mea.Button == MouseButtons.Left) {
+            if (mea.Button == MouseButtons.Left)
+            {
                 FormExt fe = (FormExt)(((MessageBoxExtButton)sender).Tag);
                 fe.Tag = DialogResult.Retry;
                 fe.Hide();
@@ -357,9 +396,11 @@ namespace WinformControlLibraryExtension {
             }
         }
 
-        private static void Ignore_Click(object sender, EventArgs e) {
+        private static void Ignore_Click(object sender, EventArgs e)
+        {
             MouseEventArgs mea = (MouseEventArgs)e;
-            if (mea.Button == MouseButtons.Left) {
+            if (mea.Button == MouseButtons.Left)
+            {
                 FormExt fe = (FormExt)(((MessageBoxExtButton)sender).Tag);
                 fe.Tag = DialogResult.Ignore;
                 fe.Hide();
@@ -376,7 +417,8 @@ namespace WinformControlLibraryExtension {
         /// <param name="btn_w"></param>
         /// <param name="btn_h"></param>
         /// <returns></returns>
-        private static MessageBoxExtButton CreateButton(FormExt fe, string text, EventHandler handler, int btn_w, int btn_h, int tabIndex, MessageBoxExtStyles style) {
+        private static MessageBoxExtButton CreateButton(FormExt fe, string text, EventHandler handler, int btn_w, int btn_h, int tabIndex, MessageBoxExtStyles style)
+        {
             MessageBoxExtButton btn = new MessageBoxExtButton();
             btn.Text = text;
             btn.Size = new Size(btn_w, btn_h);
@@ -397,7 +439,8 @@ namespace WinformControlLibraryExtension {
         /// <param name="text"></param>
         /// <param name="maxwidth"></param>
         /// <returns></returns>
-        private static Size GetTextSize(FormExt fe, string text, int maxwidth) {
+        private static Size GetTextSize(FormExt fe, string text, int maxwidth)
+        {
             IntPtr hDC = WindowNavigate.GetWindowDC(fe.Handle);
             Graphics g = Graphics.FromHdc(hDC);
 
@@ -415,21 +458,27 @@ namespace WinformControlLibraryExtension {
         /// <param name="ico">图标类别</param>
         /// <param name="image">自定义图片</param>
         /// <returns></returns>
-        private static Image GetIco(MessageBoxExtIcon ico, Image image) {
-            if (ico == MessageBoxExtIcon.Warning) {
+        private static Image GetIco(MessageBoxExtIcon ico, Image image)
+        {
+            if (ico == MessageBoxExtIcon.Warning)
+            {
                 return global::WinformControlLibraryExtension.Resources.message_warning;
             }
 
-            else if (ico == MessageBoxExtIcon.Question) {
+            else if (ico == MessageBoxExtIcon.Question)
+            {
                 return global::WinformControlLibraryExtension.Resources.message_question;
             }
-            else if (ico == MessageBoxExtIcon.Error) {
+            else if (ico == MessageBoxExtIcon.Error)
+            {
                 return global::WinformControlLibraryExtension.Resources.message_error;
             }
-            else if (ico == MessageBoxExtIcon.Custom) {
+            else if (ico == MessageBoxExtIcon.Custom)
+            {
                 return image;
             }
-            else {
+            else
+            {
                 return null;
             }
         }
@@ -442,7 +491,8 @@ namespace WinformControlLibraryExtension {
         /// 按钮
         /// </summary>
         [Description("按钮")]
-        public class MessageBoxExtButton : Control {
+        public class MessageBoxExtButton : Control
+        {
             #region 属性
 
             /// <summary>
@@ -450,11 +500,14 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [Description("边框颜色")]
             private Color borderColor = Color.White;
-            internal Color BorderColor {
-                get {
+            internal Color BorderColor
+            {
+                get
+                {
                     return this.borderColor;
                 }
-                set {
+                set
+                {
                     if (this.borderColor == value)
                         return;
 
@@ -468,11 +521,14 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [Description("背景颜色（鼠标进入）")]
             private Color backEnterColor = Color.White;
-            internal Color BackEnterColor {
-                get {
+            internal Color BackEnterColor
+            {
+                get
+                {
                     return this.backEnterColor;
                 }
-                set {
+                set
+                {
                     if (this.backEnterColor == value)
                         return;
 
@@ -498,35 +554,40 @@ namespace WinformControlLibraryExtension {
 
             #region 重写
 
-            protected override void OnEnter(EventArgs e) {
+            protected override void OnEnter(EventArgs e)
+            {
                 base.OnEnter(e);
 
                 this.tabStatus = true;
                 this.Invalidate();
             }
 
-            protected override void OnLeave(EventArgs e) {
+            protected override void OnLeave(EventArgs e)
+            {
                 base.OnLeave(e);
 
                 this.tabStatus = false;
                 this.Invalidate();
             }
 
-            protected override void OnMouseEnter(EventArgs e) {
+            protected override void OnMouseEnter(EventArgs e)
+            {
                 base.OnMouseEnter(e);
 
                 this.isEnter = true;
                 this.Invalidate();
             }
 
-            protected override void OnMouseLeave(EventArgs e) {
+            protected override void OnMouseLeave(EventArgs e)
+            {
                 base.OnMouseLeave(e);
 
                 this.isEnter = false;
                 this.Invalidate();
             }
 
-            protected override void OnPaint(PaintEventArgs e) {
+            protected override void OnPaint(PaintEventArgs e)
+            {
                 base.OnPaint(e);
 
                 Graphics g = e.Graphics;
@@ -560,7 +621,8 @@ namespace WinformControlLibraryExtension {
                 #endregion
 
                 #region tab边框
-                if (this.tabStatus) {
+                if (this.tabStatus)
+                {
                     Pen tabborder_pen = new Pen(Color.FromArgb(150, this.BorderColor), 1);
                     tabborder_pen.DashStyle = System.Drawing.Drawing2D.DashStyle.Dot;
                     g.DrawRectangle(tabborder_pen, new Rectangle(this.ClientRectangle.X + padding, this.ClientRectangle.Y + padding, this.ClientRectangle.Width - padding * 2 - 1, this.ClientRectangle.Height - padding * 2 - 1));
@@ -569,14 +631,18 @@ namespace WinformControlLibraryExtension {
                 #endregion
             }
 
-            protected override bool ProcessDialogKey(Keys keyData) {
-                if (this.DesignMode) {
+            protected override bool ProcessDialogKey(Keys keyData)
+            {
+                if (this.DesignMode)
+                {
                     return base.ProcessDialogKey(keyData);
                 }
 
-                if (this.tabStatus) {
+                if (this.tabStatus)
+                {
                     #region Enter
-                    if (keyData == Keys.Enter) {
+                    if (keyData == Keys.Enter)
+                    {
                         this.InvokeOnClick(this, (EventArgs)(new MouseEventArgs(MouseButtons.Left, 1, this.ClientRectangle.X + this.ClientRectangle.Width / 2, this.ClientRectangle.Y + this.ClientRectangle.Height / 2, 0)));
 
                         return false;
@@ -601,17 +667,21 @@ namespace WinformControlLibraryExtension {
     /// 提示框样式
     /// </summary>
     [Description("提示框样式")]
-    public class MessageBoxExtStyles {
+    public class MessageBoxExtStyles
+    {
         private Color borderColor = Color.FromArgb(137, 158, 136);
         /// <summary>
         /// 边框颜色
         /// </summary>
         [Description("边框颜色")]
-        public Color BorderColor {
-            get {
+        public Color BorderColor
+        {
+            get
+            {
                 return this.borderColor;
             }
-            set {
+            set
+            {
                 if (this.borderColor == value)
                     return;
 
@@ -624,11 +694,14 @@ namespace WinformControlLibraryExtension {
         /// 背景颜色
         /// </summary>
         [Description("背景颜色")]
-        public Color BackColor {
-            get {
+        public Color BackColor
+        {
+            get
+            {
                 return this.backColor;
             }
-            set {
+            set
+            {
                 if (this.backColor == value)
                     return;
 
@@ -641,11 +714,14 @@ namespace WinformControlLibraryExtension {
         /// 标题栏背景颜色
         /// </summary>
         [Description("标题栏背景颜色")]
-        public Color CaptionBackColor {
-            get {
+        public Color CaptionBackColor
+        {
+            get
+            {
                 return this.captionBackColor;
             }
-            set {
+            set
+            {
                 if (this.captionBackColor == value)
                     return;
 
@@ -658,11 +734,14 @@ namespace WinformControlLibraryExtension {
         /// 标题文本颜色
         /// </summary>
         [Description("标题文本颜色")]
-        public Color CaptionTextColor {
-            get {
+        public Color CaptionTextColor
+        {
+            get
+            {
                 return this.captionTextColor;
             }
-            set {
+            set
+            {
                 if (this.captionTextColor == value)
                     return;
 
@@ -675,11 +754,14 @@ namespace WinformControlLibraryExtension {
         /// 信息文本颜色
         /// </summary>
         [Description("信息文本颜色")]
-        public Color TextColor {
-            get {
+        public Color TextColor
+        {
+            get
+            {
                 return this.textColor;
             }
-            set {
+            set
+            {
                 if (this.textColor == value)
                     return;
 
@@ -692,11 +774,14 @@ namespace WinformControlLibraryExtension {
         /// 按钮背景颜色
         /// </summary>
         [Description("按钮背景颜色")]
-        public Color ButtonBackColor {
-            get {
+        public Color ButtonBackColor
+        {
+            get
+            {
                 return this.buttonBackColor;
             }
-            set {
+            set
+            {
                 if (this.buttonBackColor == value)
                     return;
 
@@ -709,11 +794,14 @@ namespace WinformControlLibraryExtension {
         /// 按钮背景颜色(鼠标进入)
         /// </summary>
         [Description("按钮背景颜色(鼠标进入)")]
-        public Color ButtonBackEnterColor {
-            get {
+        public Color ButtonBackEnterColor
+        {
+            get
+            {
                 return this.buttonBackEnterColor;
             }
-            set {
+            set
+            {
                 if (this.buttonBackEnterColor == value)
                     return;
 
@@ -726,11 +814,14 @@ namespace WinformControlLibraryExtension {
         /// 按钮文本颜色
         /// </summary>
         [Description("按钮文本颜色")]
-        public Color ButtonTextColor {
-            get {
+        public Color ButtonTextColor
+        {
+            get
+            {
                 return this.buttonTextColor;
             }
-            set {
+            set
+            {
                 if (this.buttonTextColor == value)
                     return;
 
@@ -743,11 +834,14 @@ namespace WinformControlLibraryExtension {
         /// Button1自定义文本
         /// </summary>
         [Description("Button1自定义文本")]
-        public string Button1Text {
-            get {
+        public string Button1Text
+        {
+            get
+            {
                 return this.button1Text;
             }
-            set {
+            set
+            {
                 if (this.button1Text == value)
                     return;
 
@@ -760,11 +854,14 @@ namespace WinformControlLibraryExtension {
         /// Button2自定义文本
         /// </summary>
         [Description("Button2自定义文本")]
-        public string Button2Text {
-            get {
+        public string Button2Text
+        {
+            get
+            {
                 return this.button2Text;
             }
-            set {
+            set
+            {
                 if (this.button2Text == value)
                     return;
 
@@ -777,11 +874,14 @@ namespace WinformControlLibraryExtension {
         /// Button3自定义文本
         /// </summary>
         [Description("Button3自定义文本")]
-        public string Button3Text {
-            get {
+        public string Button3Text
+        {
+            get
+            {
                 return this.button3Text;
             }
-            set {
+            set
+            {
                 if (this.button3Text == value)
                     return;
 
@@ -799,7 +899,8 @@ namespace WinformControlLibraryExtension {
     /// 提示按钮类型
     /// </summary>
     [Description("提示按钮类型")]
-    public enum MessageBoxExtButtons {
+    public enum MessageBoxExtButtons
+    {
         /// <summary>
         /// 消息框包含“确定”按钮。
         /// </summary>
@@ -830,7 +931,8 @@ namespace WinformControlLibraryExtension {
     /// 提示框图标（32x32）
     /// </summary>
     [Description("提示框图标（32x32）")]
-    public enum MessageBoxExtIcon {
+    public enum MessageBoxExtIcon
+    {
         /// <summary>
         /// 不包含符号
         /// </summary>
@@ -857,7 +959,8 @@ namespace WinformControlLibraryExtension {
     /// 默认激活按钮
     /// </summary>
     [Description("默认激活按钮")]
-    public enum MessageBoxExtDefaultButton {
+    public enum MessageBoxExtDefaultButton
+    {
         /// <summary>
         /// 第一个按钮
         /// </summary>

@@ -14,12 +14,8 @@
 // If you use this code, please keep this note.
 // ***********************************************************************
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.Data;
-using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 
 namespace HZH_Controls.Controls
@@ -139,13 +135,14 @@ namespace HZH_Controls.Controls
         public decimal Num
         {
             get { return txtNum.Text.ToDecimal(); }
-            set {
-                if(value < txtNum.MinValue)
+            set
+            {
+                if (value < txtNum.MinValue)
                     txtNum.Text = txtNum.MinValue.ToString();
-                else if(value > txtNum.MaxValue)
+                else if (value > txtNum.MaxValue)
                     txtNum.Text = txtNum.MaxValue.ToString();
                 else
-                    txtNum.Text = value.ToString(); 
+                    txtNum.Text = value.ToString();
             }
         }
         /// <summary>
@@ -302,9 +299,9 @@ namespace HZH_Controls.Controls
         private void btnAdd_MouseDown(object sender, MouseEventArgs e)
         {
             decimal dec = this.txtNum.Text.ToDecimal();
-            if(dec < this.txtNum.MaxValue)
+            if (dec < this.txtNum.MaxValue)
             {
-                if(AddClick != null)
+                if (AddClick != null)
                 {
                     AddClick(this, e);
                 }
@@ -321,9 +318,9 @@ namespace HZH_Controls.Controls
         private void btnMinus_MouseDown(object sender, MouseEventArgs e)
         {
             decimal dec = this.txtNum.Text.ToDecimal();
-            if(dec > this.txtNum.MinValue)
+            if (dec > this.txtNum.MinValue)
             {
-                if(MinusClick != null)
+                if (MinusClick != null)
                 {
                     MinusClick(this, e);
                 }
@@ -339,7 +336,7 @@ namespace HZH_Controls.Controls
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
         private void UCNumTextBox_Load(object sender, EventArgs e)
         {
-            if(this.BackColor == Color.Transparent)
+            if (this.BackColor == Color.Transparent)
                 this.txtNum.BackColor = Color.White;
             else
                 this.txtNum.BackColor = this.BackColor;

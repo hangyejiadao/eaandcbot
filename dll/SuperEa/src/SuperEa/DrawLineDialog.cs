@@ -1,19 +1,24 @@
-﻿using System.Windows.Forms; 
-using Common;
+﻿using Common;
 using Common.Entities;
 using Common.Share.Model.Enums;
 
 using Newtonsoft.Json;
 
-namespace SuperEa {
-    public partial class DrawLineDialog : Form {
+using System.Windows.Forms;
+
+namespace SuperEa
+{
+    public partial class DrawLineDialog : Form
+    {
         private Data mData;
-        public DrawLineDialog(Data _data) {
+        public DrawLineDialog(Data _data)
+        {
             InitializeComponent();
             mData = _data;
         }
 
-        private void btnMoveAverage_Click(object sender, System.EventArgs e) {
+        private void btnMoveAverage_Click(object sender, System.EventArgs e)
+        {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,
@@ -24,7 +29,8 @@ namespace SuperEa {
 
         }
 
-        private void btnLine_Click(object sender, System.EventArgs e) {
+        private void btnLine_Click(object sender, System.EventArgs e)
+        {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,
@@ -34,7 +40,8 @@ namespace SuperEa {
             });
         }
 
-        private void buttonExt4_Click(object sender, System.EventArgs e) {
+        private void buttonExt4_Click(object sender, System.EventArgs e)
+        {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,
@@ -44,7 +51,8 @@ namespace SuperEa {
             });
         }
 
-        private void buttonExt3_Click(object sender, System.EventArgs e) {
+        private void buttonExt3_Click(object sender, System.EventArgs e)
+        {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,
@@ -54,7 +62,8 @@ namespace SuperEa {
             });
         }
 
-        private void buttonExt6_Click(object sender, System.EventArgs e) {
+        private void buttonExt6_Click(object sender, System.EventArgs e)
+        {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,
@@ -64,7 +73,8 @@ namespace SuperEa {
             });
         }
 
-        private void buttonExt5_Click(object sender, System.EventArgs e) {
+        private void buttonExt5_Click(object sender, System.EventArgs e)
+        {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,
@@ -74,7 +84,8 @@ namespace SuperEa {
             });
         }
 
-        private void buttonExt2_Click(object sender, System.EventArgs e) {
+        private void buttonExt2_Click(object sender, System.EventArgs e)
+        {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,
@@ -84,7 +95,8 @@ namespace SuperEa {
             });
         }
 
-        private void buttonExt1_Click(object sender, System.EventArgs e) {
+        private void buttonExt1_Click(object sender, System.EventArgs e)
+        {
             GuiEventSys.Equeue(new Common.Share.Model.GuiEvent()
             {
                 form_name = this.Text,

@@ -2,13 +2,15 @@
 
 using System.ComponentModel;
 
-namespace MtApi5 {
+namespace MtApi5
+{
 
     // Chart Constants:
 
     #region Chart Timeframes
 
-    public enum ENUM_TIMEFRAMES {
+    public enum ENUM_TIMEFRAMES
+    {
         PERIOD_CURRENT = 0,
         PERIOD_M1 = 1,
         PERIOD_M2 = 2,
@@ -38,7 +40,8 @@ namespace MtApi5 {
 
     #region  Charts  Properties
 
-    public enum ENUM_CHART_PROPERTY_DOUBLE {
+    public enum ENUM_CHART_PROPERTY_DOUBLE
+    {
         CHART_SHIFT_SIZE = 3,
         CHART_FIXED_POSITION = 41,
         CHART_FIXED_MAX = 8,
@@ -48,7 +51,8 @@ namespace MtApi5 {
         CHART_PRICE_MAX = 109
     }
 
-    public enum ENUM_CHART_PROPERTY_INTEGER {
+    public enum ENUM_CHART_PROPERTY_INTEGER
+    {
         CHART_SHOW = 46,
         CHART_IS_OBJECT = 111,
         CHART_BRING_TO_TOP = 35,
@@ -108,13 +112,15 @@ namespace MtApi5 {
         CHART_IS_MINIMIZED = 116
     }
 
-    public enum ENUM_CHART_PROPERTY_STRING {
+    public enum ENUM_CHART_PROPERTY_STRING
+    {
         CHART_COMMENT = 20,
         CHART_EXPERT_NAME = 113,
         CHART_SCRIPT_NAME = 114
     }
 
-    public enum ENUM_CHART_POSITION {
+    public enum ENUM_CHART_POSITION
+    {
         CHART_BEGIN = 0, // Chart beginning (the oldest prices)
         CHART_CURRENT_POS = 1, // Current position
         CHART_END = 2  // Chart end (the latest prices)
@@ -126,7 +132,8 @@ namespace MtApi5 {
 
     #region Client Terminal Properties
 
-    public enum ENUM_TERMINAL_INFO_INTEGER {
+    public enum ENUM_TERMINAL_INFO_INTEGER
+    {
         TERMINAL_BUILD = 5,
         TERMINAL_COMMUNITY_ACCOUNT = 23,
         TERMINAL_COMMUNITY_CONNECTION = 24,
@@ -151,11 +158,13 @@ namespace MtApi5 {
         TERMINAL_PING_LAST = 29
     }
 
-    public enum ENUM_TERMINAL_INFO_DOUBLE {
+    public enum ENUM_TERMINAL_INFO_DOUBLE
+    {
         TERMINAL_COMMUNITY_BALANCE = 25
     }
 
-    public enum ENUM_TERMINAL_INFO_STRING {
+    public enum ENUM_TERMINAL_INFO_STRING
+    {
         TERMINAL_LANGUAGE = 13,
         TERMINAL_COMPANY = 0,
         TERMINAL_NAME = 1,
@@ -168,7 +177,8 @@ namespace MtApi5 {
 
     #region Symbol Properties
 
-    public enum ENUM_SYMBOL_INFO_INTEGER {
+    public enum ENUM_SYMBOL_INFO_INTEGER
+    {
         SYMBOL_CUSTOM = 78,
         SYMBOL_BACKGROUND_COLOR = 79,
         SYMBOL_CHART_MODE = 80,
@@ -204,7 +214,8 @@ namespace MtApi5 {
         SYMBOL_OPTION_RIGHT = 74,
     }
 
-    public enum ENUM_SYMBOL_INFO_DOUBLE {
+    public enum ENUM_SYMBOL_INFO_DOUBLE
+    {
         SYMBOL_BID = 1,
         SYMBOL_BIDHIGH = 2,
         SYMBOL_BIDLOW = 3,
@@ -254,7 +265,8 @@ namespace MtApi5 {
         SYMBOL_MARGIN_HEDGED = 77
     }
 
-    public enum ENUM_SYMBOL_INFO_STRING {
+    public enum ENUM_SYMBOL_INFO_STRING
+    {
         SYMBOL_BASIS = 73,
         SYMBOL_CURRENCY_BASE = 22,
         SYMBOL_CURRENCY_PROFIT = 23,
@@ -267,18 +279,21 @@ namespace MtApi5 {
         SYMBOL_PATH = 21
     }
 
-    public enum ENUM_SYMBOL_CHART_MODE {
+    public enum ENUM_SYMBOL_CHART_MODE
+    {
         SYMBOL_CHART_MODE_BID = 0,
         SYMBOL_CHART_MODE_LAST = 1
     }
 
-    public enum ENUM_SYMBOL_ORDER_GTC_MODE {
+    public enum ENUM_SYMBOL_ORDER_GTC_MODE
+    {
         SYMBOL_ORDERS_GTC = 0,
         SYMBOL_ORDERS_DAILY = 1,
         SYMBOL_ORDERS_DAILY_EXCLUDING_STOPS = 2
     }
 
-    public enum ENUM_SYMBOL_CALC_MODE {
+    public enum ENUM_SYMBOL_CALC_MODE
+    {
         SYMBOL_CALC_MODE_FOREX = 0,
         SYMBOL_CALC_MODE_FUTURES = 1,
         SYMBOL_CALC_MODE_CFD = 2,
@@ -290,7 +305,8 @@ namespace MtApi5 {
         SYMBOL_CALC_MODE_SERV_COLLATERAL = 64
     }
 
-    public enum ENUM_SYMBOL_TRADE_MODE {
+    public enum ENUM_SYMBOL_TRADE_MODE
+    {
         SYMBOL_TRADE_MODE_DISABLED = 0,
         SYMBOL_TRADE_MODE_LONGONLY = 1,
         SYMBOL_TRADE_MODE_SHORTONLY = 2,
@@ -298,14 +314,16 @@ namespace MtApi5 {
         SYMBOL_TRADE_MODE_FULL = 4
     }
 
-    public enum ENUM_SYMBOL_TRADE_EXECUTION {
+    public enum ENUM_SYMBOL_TRADE_EXECUTION
+    {
         SYMBOL_TRADE_EXECUTION_REQUEST = 0,
         SYMBOL_TRADE_EXECUTION_INSTANT = 1,
         SYMBOL_TRADE_EXECUTION_MARKET = 2,
         SYMBOL_TRADE_EXECUTION_EXCHANGE = 3
     }
 
-    public enum ENUM_SYMBOL_SWAP_MODE {
+    public enum ENUM_SYMBOL_SWAP_MODE
+    {
         SYMBOL_SWAP_MODE_DISABLED = 0,
         SYMBOL_SWAP_MODE_POINTS = 1,
         SYMBOL_SWAP_MODE_CURRENCY_SYMBOL = 2,
@@ -317,7 +335,8 @@ namespace MtApi5 {
         SYMBOL_SWAP_MODE_REOPEN_BID = 8
     }
 
-    public enum ENUM_DAY_OF_WEEK {
+    public enum ENUM_DAY_OF_WEEK
+    {
         SUNDAY = 0,
         MONDAY = 1,
         TUESDAY = 2,
@@ -327,12 +346,14 @@ namespace MtApi5 {
         SATURDAY = 6
     }
 
-    public enum ENUM_SYMBOL_OPTION_RIGHT {
+    public enum ENUM_SYMBOL_OPTION_RIGHT
+    {
         SYMBOL_OPTION_RIGHT_CALL = 0,
         SYMBOL_OPTION_RIGHT_PUT = 1
     }
 
-    public enum ENUM_SYMBOL_OPTION_MODE {
+    public enum ENUM_SYMBOL_OPTION_MODE
+    {
         SYMBOL_OPTION_MODE_EUROPEAN = 0,
         SYMBOL_OPTION_MODE_AMERICAN = 1
     }
@@ -341,7 +362,8 @@ namespace MtApi5 {
 
     #region Account Properties
 
-    public enum ENUM_ACCOUNT_INFO_INTEGER {
+    public enum ENUM_ACCOUNT_INFO_INTEGER
+    {
         ACCOUNT_LOGIN = 0,              //Account number
         ACCOUNT_TRADE_MODE = 32,        //Account trade mode
         ACCOUNT_LEVERAGE = 35,          //Account leverage
@@ -352,7 +374,8 @@ namespace MtApi5 {
         ACCOUNT_MARGIN_MODE = 53        //Margin calculation mode
     }
 
-    public enum ENUM_ACCOUNT_INFO_DOUBLE {
+    public enum ENUM_ACCOUNT_INFO_DOUBLE
+    {
         ACCOUNT_BALANCE = 37,               //Account balance in the deposit currency
         ACCOUNT_CREDIT = 38,                //Account credit in the deposit currency
         ACCOUNT_PROFIT = 39,                //Current profit of an account in the deposit currency
@@ -369,25 +392,29 @@ namespace MtApi5 {
         ACCOUNT_COMMISSION_BLOCKED = 52     //The current blocked commission amount on an account
     }
 
-    public enum ENUM_ACCOUNT_INFO_STRING {
+    public enum ENUM_ACCOUNT_INFO_STRING
+    {
         ACCOUNT_NAME = 1,           //Client name
         ACCOUNT_SERVER = 3,         //Trade server name
         ACCOUNT_CURRENCY = 36,      //Account currency
         ACCOUNT_COMPANY = 2         //Name of a company that serves the account
     }
 
-    public enum ENUM_ACCOUNT_TRADE_MODE {
+    public enum ENUM_ACCOUNT_TRADE_MODE
+    {
         ACCOUNT_TRADE_MODE_DEMO = 0,        //Demo account
         ACCOUNT_TRADE_MODE_CONTEST = 1,     //Contest account
         ACCOUNT_TRADE_MODE_REAL = 2         //Real account
     }
 
-    public enum ENUM_ACCOUNT_STOPOUT_MODE {
+    public enum ENUM_ACCOUNT_STOPOUT_MODE
+    {
         ACCOUNT_STOPOUT_MODE_PERCENT = 0,   //Account stop out mode in percents
         ACCOUNT_STOPOUT_MODE_MONEY = 1      //Account stop out mode in money
     }
 
-    public enum ENUM_ACCOUNT_MARGIN_MODE {
+    public enum ENUM_ACCOUNT_MARGIN_MODE
+    {
         ACCOUNT_MARGIN_MODE_RETAIL_NETTING = 0,     //Used for the OTC markets to interpret positions in the "netting" mode
         ACCOUNT_MARGIN_MODE_EXCHANGE = 1,           //Used for the exchange markets
         ACCOUNT_MARGIN_MODE_RETAIL_HEDGING = 2      //Used for the exchange markets where individual positions are possible
@@ -399,7 +426,8 @@ namespace MtApi5 {
 
     #region History Database Properties
 
-    public enum ENUM_SERIES_INFO_INTEGER {
+    public enum ENUM_SERIES_INFO_INTEGER
+    {
         SERIES_BARS_COUNT = 0,              //Bars count for the symbol-period for the current moment
         SERIES_FIRSTDATE = 1,               //The very first date for the symbol-period for the current moment
         SERIES_LASTBAR_DATE = 5,            //Open time of the last bar of the symbol-period
@@ -412,7 +440,8 @@ namespace MtApi5 {
 
     #region Order Properties
 
-    public enum ENUM_ORDER_PROPERTY_INTEGER {
+    public enum ENUM_ORDER_PROPERTY_INTEGER
+    {
         ORDER_TICKET = 22,          //Order ticket. Unique number assigned to each order
         ORDER_TIME_SETUP = 1,       //Order setup time
         ORDER_TYPE = 4,             //Order type
@@ -429,7 +458,8 @@ namespace MtApi5 {
         ORDER_POSITION_BY_ID = 21   //Identifier of an opposite position used for closing by order ORDER_TYPE_CLOSE_BY
     }
 
-    public enum ENUM_ORDER_PROPERTY_DOUBLE {
+    public enum ENUM_ORDER_PROPERTY_DOUBLE
+    {
         ORDER_VOLUME_INITIAL = 7,   //Order initial volume
         ORDER_VOLUME_CURRENT = 8,   //Order current volume
         ORDER_PRICE_OPEN = 9,       //Price specified in the order
@@ -439,13 +469,15 @@ namespace MtApi5 {
         ORDER_PRICE_STOPLIMIT = 11  //The Limit order price for the StopLimit order
     }
 
-    public enum ENUM_ORDER_PROPERTY_STRING {
+    public enum ENUM_ORDER_PROPERTY_STRING
+    {
         ORDER_SYMBOL = 0,           //Symbol of the order
         ORDER_COMMENT = 16,         //Order comment
         ORDER_EXTERNAL_ID = 20      //Order identifier in an external trading system (on the Exchange)
     }
 
-    public enum ENUM_ORDER_TYPE {
+    public enum ENUM_ORDER_TYPE
+    {
         ORDER_TYPE_BUY = 0,             //Market Buy order
         ORDER_TYPE_SELL = 1,            //Market Sell order
         ORDER_TYPE_BUY_LIMIT = 2,       //Buy Limit pending order
@@ -457,7 +489,8 @@ namespace MtApi5 {
         ORDER_TYPE_CLOSE_BY = 8         //Order to close a position by an opposite one
     }
 
-    public enum ENUM_ORDER_STATE {
+    public enum ENUM_ORDER_STATE
+    {
         ORDER_STATE_STARTED = 0,            //Order checked, but not yet accepted by broker
         ORDER_STATE_PLACED = 1,             //Order accepted
         ORDER_STATE_CANCELED = 2,           //Order canceled by client
@@ -470,20 +503,23 @@ namespace MtApi5 {
         ORDER_STATE_REQUEST_CANCEL = 9      //Order is being deleted (deleting from the trading system)
     }
 
-    public enum ENUM_ORDER_TYPE_FILLING {
+    public enum ENUM_ORDER_TYPE_FILLING
+    {
         ORDER_FILLING_FOK = 0,
         ORDER_FILLING_IOC = 1,
         ORDER_FILLING_RETURN = 2
     }
 
-    public enum ENUM_ORDER_TYPE_TIME {
+    public enum ENUM_ORDER_TYPE_TIME
+    {
         ORDER_TIME_GTC = 0,
         ORDER_TIME_DAY = 1,
         ORDER_TIME_SPECIFIED = 2,
         ORDER_TIME_SPECIFIED_DAY = 3
     }
 
-    public enum ENUM_ORDER_REASON {
+    public enum ENUM_ORDER_REASON
+    {
         ORDER_REASON_CLIENT = 0,    //The order was placed from a desktop terminal
         ORDER_REASON_MOBILE = 1,    //The order was placed from a mobile application
         ORDER_REASON_WEB = 2,       //The order was placed from a web platform
@@ -497,7 +533,8 @@ namespace MtApi5 {
 
     #region Position Properties
 
-    public enum ENUM_POSITION_PROPERTY_INTEGER {
+    public enum ENUM_POSITION_PROPERTY_INTEGER
+    {
         POSITION_TICKET = 17,           //Position ticket
         POSITION_TIME = 1,              //Position open time
         POSITION_TIME_MSC = 14,         //Position opening time in milliseconds since 01.01.1970
@@ -509,7 +546,8 @@ namespace MtApi5 {
         POSITION_REASON = 18            //The reason for opening a position
     }
 
-    public enum ENUM_POSITION_PROPERTY_DOUBLE {
+    public enum ENUM_POSITION_PROPERTY_DOUBLE
+    {
         POSITION_VOLUME = 3,            //Position volume
         POSITION_PRICE_OPEN = 4,        //Position open price
         POSITION_SL = 6,                //Stop Loss level of opened position
@@ -519,17 +557,20 @@ namespace MtApi5 {
         POSITION_PROFIT = 10            //Current profit
     }
 
-    public enum ENUM_POSITION_PROPERTY_STRING {
+    public enum ENUM_POSITION_PROPERTY_STRING
+    {
         POSITION_SYMBOL = 0,    //Symbol of the position
         POSITION_COMMENT = 11   //Position comment
     }
 
-    public enum ENUM_POSITION_TYPE {
+    public enum ENUM_POSITION_TYPE
+    {
         POSITION_TYPE_BUY = 0,      //Buy
         POSITION_TYPE_SELL = 1      //Sell
     }
 
-    public enum ENUM_POSITION_REASON {
+    public enum ENUM_POSITION_REASON
+    {
         POSITION_REASON_CLIENT = 0, //The position was opened as a result of activation of an order placed from a desktop terminal
         POSITION_REASON_MOBILE = 1, //The position was opened as a result of activation of an order placed from a mobile application
         POSITION_REASON_WEB = 2,    //The position was opened as a result of activation of an order placed from the web platform
@@ -540,7 +581,8 @@ namespace MtApi5 {
 
     #region Deal Properties
 
-    public enum ENUM_DEAL_PROPERTY_INTEGER {
+    public enum ENUM_DEAL_PROPERTY_INTEGER
+    {
         DEAL_TICKET = 15,           //Deal ticket. Unique number assigned to each deal
         DEAL_ORDER = 1,             //Deal order number
         DEAL_TIME = 2,              //Deal time
@@ -552,7 +594,8 @@ namespace MtApi5 {
         DEAL_POSITION_ID = 12       //Identifier of a position
     }
 
-    public enum ENUM_DEAL_PROPERTY_DOUBLE {
+    public enum ENUM_DEAL_PROPERTY_DOUBLE
+    {
         DEAL_VOLUME = 5,        //Deal volume
         DEAL_PRICE = 6,         //Deal price
         DEAL_COMMISSION = 7,    //Deal commission
@@ -560,13 +603,15 @@ namespace MtApi5 {
         DEAL_PROFIT = 9         //Deal profit
     }
 
-    public enum ENUM_DEAL_PROPERTY_STRING {
+    public enum ENUM_DEAL_PROPERTY_STRING
+    {
         DEAL_SYMBOL = 0,        //Deal symbol
         DEAL_COMMENT = 10,      //Deal comment
         DEAL_EXTERNAL_ID = 14   //Deal identifier in an external trading system (on the Exchange)
     }
 
-    public enum ENUM_DEAL_TYPE {
+    public enum ENUM_DEAL_TYPE
+    {
         DEAL_TYPE_BUY = 0,                          //Buy
         DEAL_TYPE_SELL = 1,                         //Sell
         DEAL_TYPE_BALANCE = 2,                      //Balance
@@ -587,14 +632,16 @@ namespace MtApi5 {
         DEAL_TAX = 17                               //Tax charges
     }
 
-    public enum ENUM_DEAL_ENTRY {
+    public enum ENUM_DEAL_ENTRY
+    {
         DEAL_ENTRY_IN = 0,          //Entry in
         DEAL_ENTRY_OUT = 1,         //Entry out
         DEAL_ENTRY_INOUT = 2,       //Reverse
         DEAL_ENTRY_STATE = 255      //Close a position by an opposite one
     }
 
-    public enum ENUM_DEAL_REASON {
+    public enum ENUM_DEAL_REASON
+    {
         DEAL_REASON_CLIENT = 0,         //The deal was executed as a result of activation of an order placed from a desktop terminal
         DEAL_REASON_MOBILE = 1,         //The deal was executed as a result of activation of an order placed from a mobile application
         DEAL_REASON_WEB = 2,            //The deal was executed as a result of activation of an order placed from the web platform
@@ -611,7 +658,8 @@ namespace MtApi5 {
 
     #region Trade Operation Types
 
-    public enum ENUM_TRADE_REQUEST_ACTIONS {
+    public enum ENUM_TRADE_REQUEST_ACTIONS
+    {
         TRADE_ACTION_DEAL = 1,      //Place a trade order for an immediate execution with the specified parameters (market order)
         TRADE_ACTION_PENDING = 5,   //Place a trade order for the execution under specified conditions (pending order)
         TRADE_ACTION_SLTP = 6,      //Modify Stop Loss and Take Profit values of an opened position
@@ -624,7 +672,8 @@ namespace MtApi5 {
 
     #region Trade Transaction Types
 
-    public enum ENUM_TRADE_TRANSACTION_TYPE {
+    public enum ENUM_TRADE_TRANSACTION_TYPE
+    {
         TRADE_TRANSACTION_ORDER_ADD = 0,            //Adding a new open order
         TRADE_TRANSACTION_ORDER_UPDATE = 1,         //Updating an open order. The updates include not only evident changes from the client terminal or a trade server sides but also changes of an order state when setting it (for example, transition from ORDER_STATE_STARTED to ORDER_STATE_PLACED or from ORDER_STATE_PLACED to ORDER_STATE_PARTIAL, etc.).
         TRADE_TRANSACTION_ORDER_DELETE = 2,         //Removing an order from the list of the open ones. An order can be deleted from the open ones as a result of setting an appropriate request or execution (filling) and moving to the history.
@@ -642,7 +691,8 @@ namespace MtApi5 {
 
     #region Trade Orders in Depth Of Market
 
-    public enum ENUM_BOOK_TYPE {
+    public enum ENUM_BOOK_TYPE
+    {
         BOOK_TYPE_SELL = 1,             //Sell order (Offer)
         BOOK_TYPE_BUY = 2,              //Buy order (Bid)
         BOOK_TYPE_SELL_MARKET = 3,      //Sell order by Market
@@ -653,7 +703,8 @@ namespace MtApi5 {
 
     #region Object Types
 
-    public enum ENUM_OBJECT {
+    public enum ENUM_OBJECT
+    {
         OBJ_VLINE = 0,              // Vertical Line
         OBJ_HLINE = 1,              // Horizontal Line
         OBJ_TREND = 2,              // Trend Line
@@ -704,7 +755,8 @@ namespace MtApi5 {
 
     #region Object Properties
 
-    public enum ENUM_OBJECT_PROPERTY_DOUBLE {
+    public enum ENUM_OBJECT_PROPERTY_DOUBLE
+    {
         OBJPROP_PRICE = 9,          // Price coordinate
         OBJPROP_LEVELVALUE = 204,   // Level value
         OBJPROP_SCALE = 1006,       // Scale (properties of Gann objects and Fibonacci Arcs)
@@ -712,7 +764,8 @@ namespace MtApi5 {
         OBJPROP_DEVIATION = 1010    // Deviation for the Standard Deviation Channel
     }
 
-    public enum ENUM_OBJECT_PROPERTY_INTEGER {
+    public enum ENUM_OBJECT_PROPERTY_INTEGER
+    {
         OBJPROP_COLOR = 0,          // Color
         OBJPROP_STYLE = 1,          // Style
         OBJPROP_WIDTH = 2,          // Line thickness
@@ -760,7 +813,8 @@ namespace MtApi5 {
         OBJPROP_BORDER_COLOR = 1035 // Border color for the OBJ_EDIT and OBJ_BUTTON objects
     }
 
-    public enum ENUM_OBJECT_PROPERTY_STRING {
+    public enum ENUM_OBJECT_PROPERTY_STRING
+    {
         OBJPROP_NAME = 5,           // Object name
         OBJPROP_TEXT = 6,           // Description of the object (the text contained in the object)
         OBJPROP_TOOLTIP = 206,      // The text of a tooltip. If the property is not set, then the tooltip generated automatically by the terminal is shown. A tooltip can be disabled by setting the "\n" (line feed) value to it
@@ -770,13 +824,15 @@ namespace MtApi5 {
         OBJPROP_SYMBOL = 1021       // Symbol for the Chart object
     }
 
-    public enum ENUM_BORDER_TYPE {
+    public enum ENUM_BORDER_TYPE
+    {
         BORDER_FLAT = 0,    // Flat form
         BORDER_RAISED = 1,  // Prominent form
         BORDER_SUNKEN = 2   // Concave form
     }
 
-    public enum ENUM_ALIGN_MODE {
+    public enum ENUM_ALIGN_MODE
+    {
         ALIGN_LEFT = 1,     // Left alignment
         ALIGN_CENTER = 2,   // Centered (only for the Edit object)
         ALIGN_RIGHT = 0,    // Right alignment
@@ -785,7 +841,8 @@ namespace MtApi5 {
 
     #region Price Constants
 
-    public enum ENUM_APPLIED_PRICE {
+    public enum ENUM_APPLIED_PRICE
+    {
         /// <summary>
         ///close Price
         /// </summary>
@@ -799,7 +856,7 @@ namespace MtApi5 {
         PRICE_LOW = 4,      //The minimum price for the period
         [Description("PRICE_MEDIAN")]
         PRICE_MEDIAN = 5,   //Median price, (high + low)/2
-        
+
         [Description("PRICE_TYPICAL")]
         PRICE_TYPICAL = 6,  //Typical price, (high + low + close)/3
         /// <summary>
@@ -809,12 +866,14 @@ namespace MtApi5 {
         PRICE_WEIGHTED = 7  //Average price, (high + low + close + close)/4
     }
 
-    public enum ENUM_APPLIED_VOLUME {
+    public enum ENUM_APPLIED_VOLUME
+    {
         VOLUME_TICK = 0,    //Tick volume
         VOLUME_REAL = 1     //Trade volume
     }
 
-    public enum ENUM_STO_PRICE {
+    public enum ENUM_STO_PRICE
+    {
         STO_LOWHIGH = 0,    //Calculation is based on Low/High prices
         STO_CLOSECLOSE = 1  //Calculation is based on Close/Close prices
     }
@@ -823,7 +882,8 @@ namespace MtApi5 {
 
     #region Smoothing Methods
 
-    public enum ENUM_MA_METHOD {
+    public enum ENUM_MA_METHOD
+    {
         MODE_SMA = 0,   //Simple averaging
         MODE_EMA = 1,   //Exponential averaging
         MODE_SMMA = 2,  //Smoothed averaging
@@ -834,7 +894,8 @@ namespace MtApi5 {
 
     #region Indicator constants
 
-    public enum ENUM_INDICATOR {
+    public enum ENUM_INDICATOR
+    {
         IND_AC = 5,    // Accelerator Oscillator
         IND_AD = 6,    // Accumulation/Distribution
         IND_ADX = 8,    // Average Directional Index
@@ -876,7 +937,8 @@ namespace MtApi5 {
         IND_WPR = 35    // Williams' Percent Ranges
     }
 
-    public enum ENUM_DATATYPE {
+    public enum ENUM_DATATYPE
+    {
         TYPE_BOOL = 1,
         TYPE_CHAR = 2,
         TYPE_UCHAR = 3,

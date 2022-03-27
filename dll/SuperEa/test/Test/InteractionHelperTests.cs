@@ -14,7 +14,7 @@ namespace SuperEa.Tests
 
             string path = @"D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\lib";
 
-            var files = Directory.GetFiles(path).ToList().Where(d => d.EndsWith("dll")).Select(x => new FileInfo(x).Name).Select(x => "#import  \"./lib/" + x+ "\"");
+            var files = Directory.GetFiles(path).ToList().Where(d => d.EndsWith("dll")).Select(x => new FileInfo(x).Name).Select(x => "#import  \"./lib/" + x + "\"");
             var data = string.Join("\r\n", files);
             System.Console.WriteLine(data);
         }

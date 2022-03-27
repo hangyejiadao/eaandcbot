@@ -53,7 +53,8 @@ using System.Windows.Forms;
 
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension {
+namespace WinformControlLibraryExtension
+{
     /// <summary>
     /// 百分比进度控件
     /// </summary>
@@ -62,7 +63,8 @@ namespace WinformControlLibraryExtension {
     [DefaultProperty("Value")]
     [DefaultEvent("ValueChanged")]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class PercentageProgressExt : Control {
+    public class PercentageProgressExt : Control
+    {
         #region 新增事件
 
         public delegate void ValueChangedEventHandler(object sender, ValueChangedEventArgs e);
@@ -72,7 +74,8 @@ namespace WinformControlLibraryExtension {
         /// 百分比值更改事件
         /// </summary>
         [Description("百分比值更改事件")]
-        public event ValueChangedEventHandler ValueChanged {
+        public event ValueChangedEventHandler ValueChanged
+        {
             add { this.valueChanged += value; }
             remove { this.valueChanged -= value; }
         }
@@ -83,56 +86,64 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged {
+        public new event EventHandler PaddingChanged
+        {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged {
+        public new event EventHandler TabIndexChanged
+        {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged {
+        public new event EventHandler TabStopChanged
+        {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged {
+        public new event EventHandler TextChanged
+        {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler FontChanged {
+        public new event EventHandler FontChanged
+        {
             add { base.FontChanged += value; }
             remove { base.FontChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged {
+        public new event EventHandler ForeColorChanged
+        {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged {
+        public new event EventHandler RightToLeftChanged
+        {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged {
+        public new event EventHandler ImeModeChanged
+        {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -147,9 +158,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(PercentageType.Annulus)]
         [Description("百分比显示类型")]
-        public PercentageType Type {
+        public PercentageType Type
+        {
             get { return this.type; }
-            set {
+            set
+            {
                 if (this.type == value)
                     return;
                 this.type = value;
@@ -163,9 +176,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(50)]
         [Description("圆形半径")]
-        public int ArcRadius {
+        public int ArcRadius
+        {
             get { return this.arcRadius; }
-            set {
+            set
+            {
                 if (this.arcRadius == value || value < 0)
                     return;
                 this.arcRadius = value;
@@ -179,9 +194,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(360)]
         [Description("圆弧弧度大小")]
-        public int ArcAngle {
+        public int ArcAngle
+        {
             get { return this.arcAngle; }
-            set {
+            set
+            {
                 if (this.arcAngle == value || value < 0 || value > 360)
                     return;
                 this.arcAngle = value;
@@ -195,9 +212,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(10)]
         [Description("弧线大小")]
-        public int ArcThickness {
+        public int ArcThickness
+        {
             get { return this.arcThickness; }
-            set {
+            set
+            {
                 if (this.arcThickness == value || value < 0 || value > this.ArcRadius)
                     return;
                 this.arcThickness = value;
@@ -211,9 +230,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(false)]
         [Description("弧线是否为圆角")]
-        public bool ArcRound {
+        public bool ArcRound
+        {
             get { return this.arcRound; }
-            set {
+            set
+            {
                 if (this.arcRound == value)
                     return;
                 this.arcRound = value;
@@ -228,9 +249,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "Empty")]
         [Description("环形背景颜色(仅限于Annulus、Sector)")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ArcAnnulusBackColor {
+        public Color ArcAnnulusBackColor
+        {
             get { return this.arcAnnulusBackColor; }
-            set {
+            set
+            {
                 if (this.arcAnnulusBackColor == value)
                     return;
                 this.arcAnnulusBackColor = value;
@@ -245,9 +268,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "112, 220, 220, 220")]
         [Description("弧线背景颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ArcBackColor {
+        public Color ArcBackColor
+        {
             get { return this.arcBackColor; }
-            set {
+            set
+            {
                 if (this.arcBackColor == value)
                     return;
                 this.arcBackColor = value;
@@ -262,9 +287,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "227, 240, 128, 128")]
         [Description("弧线颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ArcColor {
+        public Color ArcColor
+        {
             get { return this.arcColor; }
-            set {
+            set
+            {
                 if (this.arcColor == value)
                     return;
                 this.arcColor = value;
@@ -280,9 +307,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(10)]
         [Description("方形小格大小")]
-        public int SquareWidth {
+        public int SquareWidth
+        {
             get { return this.squareWidth; }
-            set {
+            set
+            {
                 if (this.squareWidth == value || value < 0)
                     return;
                 this.squareWidth = value;
@@ -297,9 +326,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "149, 255, 255, 255")]
         [Description("方形小格边框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color SquareBorderColor {
+        public Color SquareBorderColor
+        {
             get { return this.squareBorderColor; }
-            set {
+            set
+            {
                 if (this.squareBorderColor == value)
                     return;
                 this.squareBorderColor = value;
@@ -317,9 +348,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(0f)]
         [Description("百分比值(0-1)")]
-        public float Value {
+        public float Value
+        {
             get { return this.value; }
-            set {
+            set
+            {
                 if (this.value == value || value < 0 || value > 1)
                     return;
                 this.value = value;
@@ -335,9 +368,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(typeof(Font), "宋体, 15pt")]
         [Description("百分比值字体")]
-        public Font ValueFont {
+        public Font ValueFont
+        {
             get { return this.valueFont; }
-            set {
+            set
+            {
                 if (this.valueFont == value)
                     return;
                 this.valueFont = value;
@@ -352,9 +387,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "227, 255, 255, 255")]
         [Description("百分比值颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ValueColor {
+        public Color ValueColor
+        {
             get { return this.valueColor; }
-            set {
+            set
+            {
                 if (this.valueColor == value)
                     return;
                 this.valueColor = value;
@@ -370,25 +407,33 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode {
-            get {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
+        protected new bool DesignMode
+        {
+            get
+            {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
+                {
                     return true;   //界面设计模式
                 }
-                else {
+                else
+                {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize {
-            get {
+        protected override Size DefaultSize
+        {
+            get
+            {
                 return new Size(100, 100);
             }
         }
 
-        protected override ImeMode DefaultImeMode {
-            get {
+        protected override ImeMode DefaultImeMode
+        {
+            get
+            {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -399,87 +444,108 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding {
-            get {
+        public new Padding Padding
+        {
+            get
+            {
                 return base.Padding;
             }
-            set {
+            set
+            {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex {
+        public new int TabIndex
+        {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop {
+        public new bool TabStop
+        {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text {
-            get {
+        public override string Text
+        {
+            get
+            {
                 return base.Text;
             }
-            set {
+            set
+            {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Font Font {
-            get {
+        public override Font Font
+        {
+            get
+            {
                 return base.Font;
             }
-            set {
+            set
+            {
                 base.Font = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor {
-            get {
+        public override Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft {
-            get {
+        public override RightToLeft RightToLeft
+        {
+            get
+            {
                 return base.RightToLeft;
             }
-            set {
+            set
+            {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode {
-            get {
+        public new ImeMode ImeMode
+        {
+            get
+            {
                 return base.ImeMode;
             }
-            set {
+            set
+            {
                 base.ImeMode = value;
             }
         }
 
         #endregion
 
-        public PercentageProgressExt() {
+        public PercentageProgressExt()
+        {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -489,14 +555,16 @@ namespace WinformControlLibraryExtension {
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
             Rectangle rect = new Rectangle((int)this.ClientRectangle.X + ((int)this.ClientRectangle.Width / 2 - this.ArcRadius) + 1, (int)this.ClientRectangle.Y + ((int)this.ClientRectangle.Height / 2 - this.ArcRadius) + 1, this.ArcRadius * 2 - 2, this.ArcRadius * 2 - 2);
 
             #region 环形
-            if (this.Type == PercentageType.Annulus) {
+            if (this.Type == PercentageType.Annulus)
+            {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 #region 背景
                 Pen arcback_pen = new Pen(this.ArcBackColor, this.ArcThickness);
@@ -504,7 +572,8 @@ namespace WinformControlLibraryExtension {
                 arcback_pen.Dispose();
                 #endregion
 
-                if (this.ArcAnnulusBackColor != Color.Empty) {
+                if (this.ArcAnnulusBackColor != Color.Empty)
+                {
                     SolidBrush arcannulusback_sb = new SolidBrush(this.ArcAnnulusBackColor);
                     g.FillPie(arcannulusback_sb, rect.X + this.ArcThickness / 2, rect.Y + this.ArcThickness / 2, rect.Width - this.ArcThickness, rect.Height - this.ArcThickness, 270, 360);
                     arcannulusback_sb.Dispose();
@@ -512,7 +581,8 @@ namespace WinformControlLibraryExtension {
 
                 #region 百分比值
                 Pen arc_pen = new Pen(this.ArcColor, this.ArcThickness);
-                if (this.ArcRound) {
+                if (this.ArcRound)
+                {
                     arc_pen.StartCap = LineCap.Round;
                     arc_pen.EndCap = LineCap.Round;
                 }
@@ -527,7 +597,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region 扇形
-            else if (this.Type == PercentageType.Sector) {
+            else if (this.Type == PercentageType.Sector)
+            {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 #region 背景
                 SolidBrush arcback_sb = new SolidBrush(this.ArcBackColor);
@@ -535,7 +606,8 @@ namespace WinformControlLibraryExtension {
                 arcback_sb.Dispose();
                 #endregion
 
-                if (this.ArcAnnulusBackColor != Color.Empty) {
+                if (this.ArcAnnulusBackColor != Color.Empty)
+                {
                     SolidBrush arcannulusback_sb = new SolidBrush(this.ArcAnnulusBackColor);
                     g.FillPie(arcannulusback_sb, rect.X + this.ArcThickness / 2, rect.Y + this.ArcThickness / 2, rect.Width - this.ArcThickness, rect.Height - this.ArcThickness, 270, 360);
                     arcannulusback_sb.Dispose();
@@ -554,7 +626,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region 圆弧
-            else if (this.Type == PercentageType.Arc) {
+            else if (this.Type == PercentageType.Arc)
+            {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 int start = this.ArcAngle == 360 ? 270 : 180 + (180 - this.ArcAngle) / 2;
 
@@ -566,7 +639,8 @@ namespace WinformControlLibraryExtension {
 
                 #region 百分比值
                 Pen arc_pen = new Pen(this.ArcColor, this.ArcThickness);
-                if (this.ArcRound) {
+                if (this.ArcRound)
+                {
                     arc_pen.EndCap = LineCap.Round;
                 }
                 g.DrawArc(arc_pen, ControlCommom.TransformRectangleByPen(rect, this.ArcThickness), start, this.ArcAngle * this.Value);
@@ -580,7 +654,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region 方形
-            else if (this.Type == PercentageType.Quadrangle) {
+            else if (this.Type == PercentageType.Quadrangle)
+            {
                 RectangleF rectf = new RectangleF();
                 rectf.Width = 10 + this.SquareWidth * 10;
                 rectf.Height = 10 + this.SquareWidth * 10;
@@ -606,7 +681,8 @@ namespace WinformControlLibraryExtension {
                 g.FillRectangle(arc_sb, row_rectf);
 
                 int col = int.Parse(str.Substring(index + 2, 1));
-                if (col > 0) {
+                if (col > 0)
+                {
                     RectangleF col_rectf = new RectangleF();
                     col_rectf.Width = col * 1 + col * this.SquareWidth;
                     col_rectf.Height = this.SquareWidth + 1;
@@ -647,8 +723,10 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region 条形
-            else if (this.Type == PercentageType.Bar) {
-                if (this.ArcRound) {
+            else if (this.Type == PercentageType.Bar)
+            {
+                if (this.ArcRound)
+                {
                     g.SmoothingMode = SmoothingMode.AntiAlias;
                 }
                 RectangleF rectf = new RectangleF();
@@ -659,7 +737,8 @@ namespace WinformControlLibraryExtension {
 
                 #region 背景
                 Pen arcback_pen = new Pen(this.ArcBackColor, this.ArcThickness);
-                if (this.ArcRound) {
+                if (this.ArcRound)
+                {
                     arcback_pen.StartCap = LineCap.Round;
                     arcback_pen.EndCap = LineCap.Round;
                 }
@@ -669,7 +748,8 @@ namespace WinformControlLibraryExtension {
 
                 #region 百分比值
                 Pen arc_pen = new Pen(this.ArcColor, this.ArcThickness);
-                if (this.ArcRound) {
+                if (this.ArcRound)
+                {
                     arc_pen.StartCap = LineCap.Round;
                     arc_pen.EndCap = LineCap.Round;
                 }
@@ -699,8 +779,10 @@ namespace WinformControlLibraryExtension {
 
         #region 虚方法
 
-        protected virtual void OnValueChanged(ValueChangedEventArgs e) {
-            if (this.valueChanged != null) {
+        protected virtual void OnValueChanged(ValueChangedEventArgs e)
+        {
+            if (this.valueChanged != null)
+            {
                 this.valueChanged(this, e);
             }
         }
@@ -714,7 +796,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="g"></param>
         /// <param name="rect"></param>
-        private void DrawValueText(Graphics g, RectangleF rectf) {
+        private void DrawValueText(Graphics g, RectangleF rectf)
+        {
             string value_str = (this.Value * 100).ToString("F0") + "%";
             StringFormat value_sf = new StringFormat();
             value_sf.FormatFlags = StringFormatFlags.NoWrap;
@@ -735,7 +818,8 @@ namespace WinformControlLibraryExtension {
         /// 百分比值更改事件参数
         /// </summary>
         [Description("百分比值更改事件参数")]
-        public class ValueChangedEventArgs : EventArgs {
+        public class ValueChangedEventArgs : EventArgs
+        {
             /// <summary>
             /// 百分比值
             /// </summary>
@@ -751,7 +835,8 @@ namespace WinformControlLibraryExtension {
         /// 百分比显示类型
         /// </summary>
         [Description("百分比显示类型")]
-        public enum PercentageType {
+        public enum PercentageType
+        {
             /// <summary>
             /// 环形
             /// </summary>

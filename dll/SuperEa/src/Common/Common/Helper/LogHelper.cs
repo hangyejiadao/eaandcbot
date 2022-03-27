@@ -13,26 +13,27 @@ namespace Common.Helper
         public LogHelper(string path, Type type)
         {
             var filePath = path + @"log4net.xml";
-            var file = new FileInfo(filePath); 
+            var file = new FileInfo(filePath);
             if (file.Exists)
             {
-                log4net.Config.XmlConfigurator.Configure(file); 
+                log4net.Config.XmlConfigurator.Configure(file);
             }
             else throw new Exception(file.FullName + "日志配置路径异常");
             log = LogManager.GetLogger(type);
-            if (log!=null)
+            if (log != null)
             {
                 MessageBox.Show("日志配置成功");
             }
-           
+
         }
         public void Warn(string message)
         {
-            if (log!=null)
+            if (log != null)
             {
                 log.Warn(message);
-            }else MessageBox.Show("日志系统异常");
-      
+            }
+            else MessageBox.Show("日志系统异常");
+
         }
 
         public void Error(string message)

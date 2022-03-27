@@ -1,28 +1,33 @@
-﻿using System;
-using System.Linq;
-using System.Windows.Forms;
-
-using Common.Entities;
+﻿using Common.Entities;
 using Common.Helper;
 
 using MtApi5;
 
-namespace SuperEa {
-    public partial class RsiForm : Form {
+using System;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace SuperEa
+{
+    public partial class RsiForm : Form
+    {
         private Data mData;
         private Action<Data> mCallBack;
-        public RsiForm(Data data, Action<Data> CallBack) {
+        public RsiForm(Data data, Action<Data> CallBack)
+        {
             InitializeComponent();
             mData = data;
             mCallBack = CallBack;
         }
-        public RsiForm() {
+        public RsiForm()
+        {
             InitializeComponent();
             mData = new Data();
         }
 
-        private void RsiForm_Load(object sender, EventArgs e) {
-             
+        private void RsiForm_Load(object sender, EventArgs e)
+        {
+
             var risPeriod = EnumHelper.ConverEnumToKeyPair(typeof(ENUM_TIMEFRAMES)).ToList();
             var dicts = EnumHelper.ConverEnumToKeyPair(typeof(ENUM_APPLIED_PRICE)).ToList();
 
@@ -39,7 +44,7 @@ namespace SuperEa {
 
             risOverPeriod.Source = risPeriod;
             risOverPeriod.SelectedValue = ((int)mData.RsiOverEntity.Time).ToString();
-            risOverPeriod.BoxStyle = ComboBoxStyle.DropDownList; 
+            risOverPeriod.BoxStyle = ComboBoxStyle.DropDownList;
             #endregion
 
 
@@ -60,14 +65,16 @@ namespace SuperEa {
             txtRsiBreakPeriod.InputText = mData.RsiBreakEntity.Period.ToString();
             txtRsiBreakBuy.InputText = mData.RsiBreakEntity.BreakBuyValue.ToString();
             txtRsiBreakSell.InputText = mData.RsiBreakEntity.BreakSellValue.ToString();
-             
-            #endregion 
-             
-        } 
-        private void btnSave_BtnClick(object sender, EventArgs e) {
+
+            #endregion
+
+        }
+        private void btnSave_BtnClick(object sender, EventArgs e)
+        {
             SaveOver();
             SaveBreak();
-            if (mCallBack != null) {
+            if (mCallBack != null)
+            {
                 mCallBack.Invoke(mData);
             }
             this.Close();
@@ -144,11 +151,13 @@ namespace SuperEa {
             }
         }
 
-        private void ucBtnExt2_BtnClick(object sender, EventArgs e) {
+        private void ucBtnExt2_BtnClick(object sender, EventArgs e)
+        {
             this.Close();
         }
 
-        private void groupPanelExt2_Click(object sender, EventArgs e) {
+        private void groupPanelExt2_Click(object sender, EventArgs e)
+        {
 
         }
     }

@@ -15,12 +15,10 @@
 // ***********************************************************************
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Windows.Forms;
+using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.ComponentModel;
+using System.Windows.Forms;
 
 namespace HZH_Controls.Controls
 {
@@ -142,7 +140,7 @@ namespace HZH_Controls.Controls
         [Browsable(true), Category("自定义属性"), Description("边界"), Localizable(true)]
         public GraphicsPath BorderPath
         {
-            get { return m_borderPath; }           
+            get { return m_borderPath; }
         }
 
         /// <summary>
@@ -253,11 +251,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
         protected override void OnPaint(PaintEventArgs e)
-        {          
+        {
             e.Graphics.SetGDIHigh();
 
             this.Region = new System.Drawing.Region(m_borderPath);
-           
+
             if (_bitCache != null)
                 e.Graphics.DrawImage(_bitCache, 0, 0);
             base.OnPaint(e);

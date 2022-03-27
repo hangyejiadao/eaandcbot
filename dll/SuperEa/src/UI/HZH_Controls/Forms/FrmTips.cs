@@ -15,11 +15,8 @@
 // ***********************************************************************
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 
 namespace HZH_Controls.Forms
@@ -247,7 +244,7 @@ namespace HZH_Controls.Forms
                                      p.ShowAlign
                                  };
                 Screen currentScreen = Screen.PrimaryScreen;
-                
+
                 var firstTip = FrmTips.m_lstTips.FirstOrDefault();
                 if (firstTip != null && firstTip.Owner != null)
                 {

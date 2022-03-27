@@ -47,7 +47,8 @@ using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 
-namespace WinformControlLibraryExtension {
+namespace WinformControlLibraryExtension
+{
     /// <summary>
     /// 毫秒级别计时器扩展
     /// </summary>
@@ -55,14 +56,16 @@ namespace WinformControlLibraryExtension {
     [Description("毫秒级别计时器扩展")]
     [DefaultProperty("Interval")]
     [DefaultEvent("Tick")]
-    public class TimerExt : Component {
+    public class TimerExt : Component
+    {
         #region 新增事件
 
         private event EventHandler tick;
         /// <summary>
         /// 计时器间隔引发事件
         /// </summary>
-        public event EventHandler Tick {
+        public event EventHandler Tick
+        {
             add { this.tick += value; }
             remove { this.tick -= value; }
         }
@@ -77,17 +80,21 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(10)]
         [Description("获取或设置在相对于上一次发生的Tick 事件引发的时间（以毫秒为单位）。")]
-        public uint Interval {
-            get {
+        public uint Interval
+        {
+            get
+            {
                 return this.interval;
             }
-            set {
+            set
+            {
                 if (this.interval == value || value < timecaps.wPeriodMin || value > timecaps.wPeriodMax)
                     return;
 
                 this.interval = value;
 
-                if (this.Enabled) {
+                if (this.Enabled)
+                {
                     this.ReStart();
                 }
             }
@@ -99,18 +106,23 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(false)]
         [Description("获取或设置计时器是否正在运行。")]
-        public bool Enabled {
-            get {
+        public bool Enabled
+        {
+            get
+            {
                 return this.enabled;
             }
-            set {
+            set
+            {
                 if (this.enabled == value)
                     return;
 
-                if (this.enabled == false) {
+                if (this.enabled == false)
+                {
                     this.Start();
                 }
-                else {
+                else
+                {
                     this.Stop();
                 }
                 this.enabled = value;
@@ -122,7 +134,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Browsable(false)]
         [Description("计时器分辨率的信息")]
-        public TIMECAPS Timecaps {
+        public TIMECAPS Timecaps
+        {
             get { return TimerExt.timecaps; }
         }
 
@@ -166,7 +179,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("此结构包含有关计时器分辨率的信息。单位是ms")]
         [StructLayout(LayoutKind.Sequential)]
-        public struct TIMECAPS {
+        public struct TIMECAPS
+        {
             /// <summary>
             /// 支持的最小期限。
             /// </summary>
@@ -210,18 +224,22 @@ namespace WinformControlLibraryExtension {
 
         #endregion
 
-        static TimerExt() {
+        static TimerExt()
+        {
             uint result = timeGetDevCaps(ref timecaps, Marshal.SizeOf(timecaps));
-            if (result != TIMERR_NOERROR) {
+            if (result != TIMERR_NOERROR)
+            {
                 throw new Exception("timeGetDevCaps失败");
             }
         }
 
-        public TimerExt() {
+        public TimerExt()
+        {
             this.timerExtCallback = new TimerExtCallback(this.TimerExtCallbackFun);
         }
 
-        public TimerExt(IContainer container) {
+        public TimerExt(IContainer container)
+        {
             this.timerExtCallback = new TimerExtCallback(this.TimerExtCallbackFun);
 
             container.Add(this);
@@ -233,8 +251,10 @@ namespace WinformControlLibraryExtension {
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing) {
-            if (this.timerID != 0) {
+        protected override void Dispose(bool disposing)
+        {
+            if (this.timerID != 0)
+            {
                 timeKillEvent(this.timerID);
                 this.timerID = 0;
             }
@@ -248,10 +268,13 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 启动定时器
         /// </summary>
-        public void Start() {
-            if (!this.Enabled) {
+        public void Start()
+        {
+            if (!this.Enabled)
+            {
                 uint result = timeSetEvent(this.interval, Math.Min(1, timecaps.wPeriodMin), this.timerExtCallback, 0, TIME_CALLBACK_FUNCTION); // 间隔性地运行
-                if (result == 0) {
+                if (result == 0)
+                {
                     throw new Exception("timeSetEvent启动计时器失败");
                 }
                 this.enabled = true;
@@ -262,7 +285,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 重新开始定时器
         /// </summary>
-        public void ReStart() {
+        public void ReStart()
+        {
             this.Stop();
             this.Start();
         }
@@ -270,8 +294,10 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 暂停定时器
         /// </summary>
-        public void Stop() {
-            if (this.Enabled) {
+        public void Stop()
+        {
+            if (this.Enabled)
+            {
                 timeKillEvent(this.timerID);
                 this.enabled = false;
             }
@@ -281,8 +307,10 @@ namespace WinformControlLibraryExtension {
 
         #region 私有方法
 
-        private void TimerExtCallbackFun(uint uTimerID, uint uMsg, uint dwUser, UIntPtr dw1, UIntPtr dw2) {
-            if (this.tick != null) {
+        private void TimerExtCallbackFun(uint uTimerID, uint uMsg, uint dwUser, UIntPtr dw1, UIntPtr dw2)
+        {
+            if (this.tick != null)
+            {
                 this.tick(this, null);
             }
         }

@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Common.Entities
+﻿namespace Common.Entities
 {
     public class PositionSetEntity
     {
@@ -14,7 +8,7 @@ namespace Common.Entities
         public bool IsPercentage { get; set; }
 
 
-        public double FixedPositionValue { get; set; } 
+        public double FixedPositionValue { get; set; }
         public int PercentageValue { get; set; }
     }
 }

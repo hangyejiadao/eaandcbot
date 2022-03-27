@@ -1,6 +1,7 @@
 ﻿// ReSharper disable InconsistentNaming
-using System;
 using Newtonsoft.Json;
+
+using System;
 
 namespace MtApi5
 {
@@ -24,7 +25,7 @@ namespace MtApi5
         public DateTime Expiration                                       // Order expiration time (for the orders of ORDER_TIME_SPECIFIED type)
         {
             get { return Mt5TimeConverter.ConvertFromMtTime(MtExpiration); }
-            set { MtExpiration =  Mt5TimeConverter.ConvertToMtTime(value); } 
+            set { MtExpiration = Mt5TimeConverter.ConvertToMtTime(value); }
         }
 
         public string Comment { get; set; }                              // Order comment

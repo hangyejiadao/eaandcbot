@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Common.Entities
+﻿namespace Common.Entities
 {
     public class DrawLineEntity
     {
@@ -14,6 +8,6 @@ namespace Common.Entities
         public bool IsBreakUpBuy { get; set; }
 
 
-             
+
     }
 }

@@ -1,13 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.Data;
-using System.Linq;
-using System.Text;
 using System.Windows.Forms;
-using System.Drawing;
-using System.Drawing.Drawing2D;
 
 namespace HZH_Controls.Controls
 {
@@ -137,7 +131,7 @@ namespace HZH_Controls.Controls
 
             //画塞子
             g.FillEllipse(new SolidBrush(bottomColor), new System.Drawing.Rectangle(this.Width / 4, moveValue + e.ClipRectangle.Bottom - this.Height / 2 - 10, this.Width / 2, 20));
-          
+
             //桶顶部
             g.FillEllipse(new SolidBrush(bottomColor), new System.Drawing.Rectangle(0, e.ClipRectangle.Bottom - this.Height / 2 - 20, this.Width, 20));
             g.FillRectangle(new SolidBrush(bottomColor), new System.Drawing.Rectangle(0, e.ClipRectangle.Bottom - this.Height / 2 - 10 - 5, this.Width, 5));

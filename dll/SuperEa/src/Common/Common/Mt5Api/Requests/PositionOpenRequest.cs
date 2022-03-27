@@ -1,6 +1,6 @@
 ﻿namespace MtApi5.Requests
 {
-    internal class PositionOpenRequest: RequestBase
+    internal class PositionOpenRequest : RequestBase
     {
         public override RequestType RequestType => RequestType.PositionOpen;
 

@@ -1,10 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Drawing;
-using System.Windows.Forms;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Windows.Forms;
 
 namespace HZH_Controls.Controls
 {
@@ -47,7 +45,7 @@ namespace HZH_Controls.Controls
                 using (PathGradientBrush brush = new PathGradientBrush(path))
                 {
                     brush.CenterColor = Color.FromArgb(alphaCenter, glassColor);
-                    brush.SurroundColors = new Color[] { 
+                    brush.SurroundColors = new Color[] {
                         Color.FromArgb(alphaSurround, glassColor) };
                     brush.CenterPoint = new PointF(
                         glassRect.X + glassRect.Width / 2,

@@ -5,21 +5,19 @@ using MtApi5;
 
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace SuperEa {
-    public partial class Macd : Form {
+namespace SuperEa
+{
+    public partial class Macd : Form
+    {
         private Data mData;
 
         private Action<Data> callBack;
 
-        public Macd(Data _data, Action<Data> _callBack) {
+        public Macd(Data _data, Action<Data> _callBack)
+        {
             mData = _data;
             callBack = _callBack;
             InitializeComponent();
@@ -27,11 +25,13 @@ namespace SuperEa {
 
 
 
-        public Macd() {
+        public Macd()
+        {
             InitializeComponent();
         }
 
-        private void Macd_Load(object sender, EventArgs e) {
+        private void Macd_Load(object sender, EventArgs e)
+        {
             MaximizeBox = false;
             var time = EnumHelper.ConverEnumToKeyPair(typeof(ENUM_TIMEFRAMES)).ToList();
             var prices = EnumHelper.ConverEnumToKeyPair(typeof(ENUM_APPLIED_PRICE)).ToList();
@@ -42,11 +42,13 @@ namespace SuperEa {
 
         }
 
-        private void btnCancle_Click(object sender, EventArgs e) {
+        private void btnCancle_Click(object sender, EventArgs e)
+        {
             this.Close();
         }
 
-        private void buttonExt1_Click(object sender, EventArgs e) {
+        private void buttonExt1_Click(object sender, EventArgs e)
+        {
             #region macd交叉
             MacdCross1();
             #endregion
@@ -59,56 +61,66 @@ namespace SuperEa {
             #region macd0轴 
             MacdZero1();
             #endregion
-            if (callBack != null) {
+            if (callBack != null)
+            {
                 callBack.Invoke(mData);
                 this.Close();
             }
         }
-        void MacdCross1() {
+        void MacdCross1()
+        {
             var macdEntity = mData.MacdCrossEntities[0];
             macdEntity.IsActive = isMacdCrossActive.Checked;
-            if (macdEntity.IsActive) {
-                if (txtSlowEmaPeriod.InputText.IsNullOrWhiteSpace()) {
+            if (macdEntity.IsActive)
+            {
+                if (txtSlowEmaPeriod.InputText.IsNullOrWhiteSpace())
+                {
                     MessageBox.Show("请填写Macd交叉1慢速EMA");
-                } else macdEntity.SLOW_EMA_PERIOD = txtSlowEmaPeriod.InputText.StringToInt();
+                }
+                else macdEntity.SLOW_EMA_PERIOD = txtSlowEmaPeriod.InputText.StringToInt();
 
-                if (txtFastEmaPeriod.InputText.IsNullOrWhiteSpace()) {
+                if (txtFastEmaPeriod.InputText.IsNullOrWhiteSpace())
+                {
                     MessageBox.Show("请填写Macd交叉1快速EMA");
-                } else macdEntity.Fast_EMA_PERIOD = txtFastEmaPeriod.InputText.StringToInt();
+                }
+                else macdEntity.Fast_EMA_PERIOD = txtFastEmaPeriod.InputText.StringToInt();
 
-                if (txtSignalPeriod.InputText.IsNullOrWhiteSpace()) {
+                if (txtSignalPeriod.InputText.IsNullOrWhiteSpace())
+                {
                     MessageBox.Show("请填写Macd交叉1  Macd SMA");
-                } else macdEntity.MACD_SMA = txtSignalPeriod.InputText.StringToInt();
+                }
+                else macdEntity.MACD_SMA = txtSignalPeriod.InputText.StringToInt();
                 macdEntity.Applied_Price = cbxMacdApplyPrice.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
-                macdEntity.Time = cbxMacdCrossTime.SelectedValue.ToString().StringToEnum<ENUM_TIMEFRAMES>();  
+                macdEntity.Time = cbxMacdCrossTime.SelectedValue.ToString().StringToEnum<ENUM_TIMEFRAMES>();
             }
 
         }
 
 
 
-        void MacdCrossLoadData(IList<KeyValuePair<string, string>> time, IList<KeyValuePair<string, string>> prices) {
-        
+        void MacdCrossLoadData(IList<KeyValuePair<string, string>> time, IList<KeyValuePair<string, string>> prices)
+        {
+
             var macdEntity = mData.MacdCrossEntities[0];
             isMacdCrossActive.Checked = macdEntity.IsActive;
             txtSlowEmaPeriod.InputText = macdEntity.SLOW_EMA_PERIOD.ToString();
             txtFastEmaPeriod.InputText = macdEntity.Fast_EMA_PERIOD.ToString();
             txtSignalPeriod.InputText = macdEntity.MACD_SMA.ToString();
-         
 
 
-            cbxMacdApplyPrice.Source = prices.ToList(); 
+
+            cbxMacdApplyPrice.Source = prices.ToList();
             cbxMacdApplyPrice.SelectedValue = ((int)macdEntity.Applied_Price).ToString();
             cbxMacdApplyPrice.BoxStyle = ComboBoxStyle.DropDownList;
 
 
 
-            cbxMacdCrossTime.Source = time.ToList(); 
+            cbxMacdCrossTime.Source = time.ToList();
             cbxMacdCrossTime.SelectedValue = ((int)macdEntity.Time).ToString();
             cbxMacdCrossTime.BoxStyle = ComboBoxStyle.DropDownList;
 
 
-           
+
 
 
         }
@@ -118,28 +130,37 @@ namespace SuperEa {
 
 
 
-        void MacdCross2() {
+        void MacdCross2()
+        {
             var macdEntity = mData.MacdCrossEntities[1];
             macdEntity.IsActive = isMacdCrossActive1.Checked;
-            if (macdEntity.IsActive) {
-                if (txtSlowEmaPeriod1.InputText.IsNullOrWhiteSpace()) {
+            if (macdEntity.IsActive)
+            {
+                if (txtSlowEmaPeriod1.InputText.IsNullOrWhiteSpace())
+                {
                     MessageBox.Show("请填写Macd交叉1慢速EMA");
-                } else macdEntity.SLOW_EMA_PERIOD = txtSlowEmaPeriod1.InputText.StringToInt();
+                }
+                else macdEntity.SLOW_EMA_PERIOD = txtSlowEmaPeriod1.InputText.StringToInt();
 
-                if (txtFastEmaPeriod1.InputText.IsNullOrWhiteSpace()) {
+                if (txtFastEmaPeriod1.InputText.IsNullOrWhiteSpace())
+                {
                     MessageBox.Show("请填写Macd交叉1快速EMA");
-                } else macdEntity.Fast_EMA_PERIOD = txtFastEmaPeriod1.InputText.StringToInt();
+                }
+                else macdEntity.Fast_EMA_PERIOD = txtFastEmaPeriod1.InputText.StringToInt();
 
-                if (txtSignalPeriod1.InputText.IsNullOrWhiteSpace()) {
+                if (txtSignalPeriod1.InputText.IsNullOrWhiteSpace())
+                {
                     MessageBox.Show("请填写Macd交叉1  Macd SMA");
-                } else macdEntity.MACD_SMA = txtSignalPeriod1.InputText.StringToInt();
+                }
+                else macdEntity.MACD_SMA = txtSignalPeriod1.InputText.StringToInt();
                 macdEntity.Applied_Price = cbxMacdApplyPrice1.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
                 macdEntity.Time = cbxMacdCrossTime1.SelectedValue.ToString().StringToEnum<ENUM_TIMEFRAMES>();
             }
         }
 
 
-        void MacdCrossLoadData1(IList<KeyValuePair<string, string>> time, IList<KeyValuePair<string, string>> prices) {
+        void MacdCrossLoadData1(IList<KeyValuePair<string, string>> time, IList<KeyValuePair<string, string>> prices)
+        {
             var macdEntity = mData.MacdCrossEntities[1];
             isMacdCrossActive1.Checked = macdEntity.IsActive;
             txtSlowEmaPeriod1.InputText = macdEntity.SLOW_EMA_PERIOD.ToString();
@@ -166,21 +187,29 @@ namespace SuperEa {
 
 
 
-        void MacdZero() {
+        void MacdZero()
+        {
             var macdEntity = mData.MacdZeroEntities[0];
             macdEntity.IsActive = isMacdZeroActive.Checked;
-            if (macdEntity.IsActive) {
-                if (txtSlowEmaPeriod2.InputText.IsNullOrWhiteSpace()) {
+            if (macdEntity.IsActive)
+            {
+                if (txtSlowEmaPeriod2.InputText.IsNullOrWhiteSpace())
+                {
                     MessageBox.Show("请填写Macd0轴1慢速EMA");
-                } else macdEntity.SLOW_EMA_PERIOD = txtSlowEmaPeriod2.InputText.StringToInt();
+                }
+                else macdEntity.SLOW_EMA_PERIOD = txtSlowEmaPeriod2.InputText.StringToInt();
 
-                if (txtFastEmaPeriod2.InputText.IsNullOrWhiteSpace()) {
+                if (txtFastEmaPeriod2.InputText.IsNullOrWhiteSpace())
+                {
                     MessageBox.Show("请填写Macd0轴1快速EMA");
-                } else macdEntity.Fast_EMA_PERIOD = txtFastEmaPeriod2.InputText.StringToInt();
+                }
+                else macdEntity.Fast_EMA_PERIOD = txtFastEmaPeriod2.InputText.StringToInt();
 
-                if (txtSignalPeriod2.InputText.IsNullOrWhiteSpace()) {
+                if (txtSignalPeriod2.InputText.IsNullOrWhiteSpace())
+                {
                     MessageBox.Show("请填写Macd0轴1 Macd SMA");
-                } else macdEntity.MACD_SMA = txtSignalPeriod2.InputText.StringToInt();
+                }
+                else macdEntity.MACD_SMA = txtSignalPeriod2.InputText.StringToInt();
                 macdEntity.Applied_Price = cbxMacdApplyPrice2.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
                 macdEntity.Time = cbxMacdTime2.SelectedValue.ToString().StringToEnum<ENUM_TIMEFRAMES>();
             }
@@ -188,13 +217,14 @@ namespace SuperEa {
 
 
 
-        void MacdZeroLoadData(IList<KeyValuePair<string, string>> time, IList<KeyValuePair<string, string>> prices) {
+        void MacdZeroLoadData(IList<KeyValuePair<string, string>> time, IList<KeyValuePair<string, string>> prices)
+        {
             var macdEntity = mData.MacdZeroEntities[0];
             isMacdZeroActive.Checked = macdEntity.IsActive;
             txtSlowEmaPeriod2.InputText = macdEntity.SLOW_EMA_PERIOD.ToString();
             txtFastEmaPeriod2.InputText = macdEntity.Fast_EMA_PERIOD.ToString();
             txtSignalPeriod2.InputText = macdEntity.MACD_SMA.ToString();
-          
+
 
 
 
@@ -213,18 +243,19 @@ namespace SuperEa {
 
 
         }
-        void MacdZeroLoadData1(IList<KeyValuePair<string, string>> time, IList<KeyValuePair<string, string>> prices) {
+        void MacdZeroLoadData1(IList<KeyValuePair<string, string>> time, IList<KeyValuePair<string, string>> prices)
+        {
             var macdEntity = mData.MacdZeroEntities[1];
             isMacdZeroActive1.Checked = macdEntity.IsActive;
             txtSlowEmaPeriod3.InputText = macdEntity.SLOW_EMA_PERIOD.ToString();
             txtFastEmaPeriod3.InputText = macdEntity.Fast_EMA_PERIOD.ToString();
             txtSignalPeriod3.InputText = macdEntity.MACD_SMA.ToString();
-            
-             
+
+
 
             cbxMacdApplyPrice3.Source = prices.ToList();
             cbxMacdApplyPrice3.SelectedValue = ((int)macdEntity.Applied_Price).ToString();
-            cbxMacdApplyPrice3.BoxStyle = ComboBoxStyle.DropDownList; 
+            cbxMacdApplyPrice3.BoxStyle = ComboBoxStyle.DropDownList;
 
             cbxMacdTime3.Source = time.ToList();
             cbxMacdTime3.SelectedValue = ((int)macdEntity.Time).ToString();
@@ -235,39 +266,51 @@ namespace SuperEa {
         }
 
 
-        void MacdZero1() {
+        void MacdZero1()
+        {
             var macdEntity = mData.MacdZeroEntities[1];
             macdEntity.IsActive = isMacdZeroActive.Checked;
-            if (macdEntity.IsActive) {
-                if (txtSlowEmaPeriod3.InputText.IsNullOrWhiteSpace()) {
+            if (macdEntity.IsActive)
+            {
+                if (txtSlowEmaPeriod3.InputText.IsNullOrWhiteSpace())
+                {
                     MessageBox.Show("请填写Macd0轴1慢速EMA");
-                } else macdEntity.SLOW_EMA_PERIOD = txtSlowEmaPeriod3.InputText.StringToInt();
+                }
+                else macdEntity.SLOW_EMA_PERIOD = txtSlowEmaPeriod3.InputText.StringToInt();
 
-                if (txtFastEmaPeriod3.InputText.IsNullOrWhiteSpace()) {
+                if (txtFastEmaPeriod3.InputText.IsNullOrWhiteSpace())
+                {
                     MessageBox.Show("请填写Macd0轴1快速EMA");
-                } else macdEntity.Fast_EMA_PERIOD = txtFastEmaPeriod3.InputText.StringToInt();
+                }
+                else macdEntity.Fast_EMA_PERIOD = txtFastEmaPeriod3.InputText.StringToInt();
 
-                if (txtSignalPeriod3.InputText.IsNullOrWhiteSpace()) {
+                if (txtSignalPeriod3.InputText.IsNullOrWhiteSpace())
+                {
                     MessageBox.Show("请填写Macd0轴1 Macd SMA");
-                } else macdEntity.MACD_SMA = txtSignalPeriod3.InputText.StringToInt();
+                }
+                else macdEntity.MACD_SMA = txtSignalPeriod3.InputText.StringToInt();
                 macdEntity.Applied_Price = cbxMacdApplyPrice3.SelectedValue.ToString().StringToEnum<ENUM_APPLIED_PRICE>();
                 macdEntity.Time = cbxMacdTime3.SelectedValue.ToString().StringToEnum<ENUM_TIMEFRAMES>();
             }
         }
 
-        private void groupPanelExt3_Click(object sender, EventArgs e) {
+        private void groupPanelExt3_Click(object sender, EventArgs e)
+        {
 
         }
 
-        private void groupPanelExt4_Click(object sender, EventArgs e) {
+        private void groupPanelExt4_Click(object sender, EventArgs e)
+        {
 
         }
 
-        private void label13_Click(object sender, EventArgs e) {
+        private void label13_Click(object sender, EventArgs e)
+        {
 
         }
 
-        private void groupPanelExt1_Click(object sender, EventArgs e) {
+        private void groupPanelExt1_Click(object sender, EventArgs e)
+        {
 
         }
     }

@@ -1,12 +1,14 @@
-﻿using System.Collections;
+﻿using Common.Share.Model.Enums;
+
 using System.Collections.Generic;
 
-using Common.Share.Model.Enums;
+namespace Common.Entities
+{
+    public class Data
+    {
 
-namespace Common.Entities {
-    public class Data {
-
-        public Data() {
+        public Data()
+        {
             RsiOverEntity = new RsiOverBuyOverSellEntity();
             RsiBreakEntity = new RsiBreakEntity();
         }

@@ -1,14 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Windows.Forms;
-using System.Drawing;
+﻿using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Drawing.Text;
+using System.Windows.Forms;
 
 namespace HZH_Controls.Controls
 {
-    public class ProfessionalToolStripRendererEx 
+    public class ProfessionalToolStripRendererEx
         : ToolStripRenderer
     {
         private static readonly int OffsetMargin = 24;
@@ -48,7 +44,7 @@ namespace HZH_Controls.Controls
 
         protected override void OnRenderToolStripBackground(
             ToolStripRenderEventArgs e)
-        {           
+        {
             ToolStrip toolStrip = e.ToolStrip;
             Graphics g = e.Graphics;
             Rectangle bounds = e.AffectedBounds;
@@ -62,7 +58,7 @@ namespace HZH_Controls.Controls
                 }
             }
             else if (toolStrip is MenuStrip)
-            {              
+            {
                 RenderHelper.RenderBackgroundInternal(
                     g,
                     bounds,
@@ -151,7 +147,7 @@ namespace HZH_Controls.Controls
 
                         using (Brush brush = new SolidBrush(ColorTable.Fore))
                         {
-                            using (TextRenderingHintGraphics tg = 
+                            using (TextRenderingHintGraphics tg =
                                 new TextRenderingHintGraphics(g))
                             {
                                 g.DrawString(
@@ -375,7 +371,7 @@ namespace HZH_Controls.Controls
                     rect.X += offsetMargin + 2;
                 }
 
-                using (InterpolationModeGraphics ig = 
+                using (InterpolationModeGraphics ig =
                     new InterpolationModeGraphics(g))
                 {
                     ToolStripItemImageRenderEventArgs ne =
@@ -415,10 +411,10 @@ namespace HZH_Controls.Controls
                 }
                 rect.Height = e.Item.Height;
                 rect.Y = 0;
-               
+
                 e.TextRectangle = rect;
             }
-            e.Graphics.DrawString(e.Text, e.TextFont, new SolidBrush(e.TextColor), e.TextRectangle, new StringFormat() { LineAlignment= StringAlignment.Center });
+            e.Graphics.DrawString(e.Text, e.TextFont, new SolidBrush(e.TextColor), e.TextRectangle, new StringFormat() { LineAlignment = StringAlignment.Center });
             //base.OnRenderItemText(e);
         }
 
@@ -523,7 +519,7 @@ namespace HZH_Controls.Controls
             {
                 bool bDrawLogo = NeedDrawLogo(toolStrip);
 
-                int offsetMargin = bDrawLogo ? 
+                int offsetMargin = bDrawLogo ?
                     OffsetMargin * 2 : OffsetMargin;
 
                 if (e.Item.RightToLeft != RightToLeft.Yes)

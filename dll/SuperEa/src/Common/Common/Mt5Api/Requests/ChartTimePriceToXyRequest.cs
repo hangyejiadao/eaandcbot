@@ -6,7 +6,7 @@ namespace MtApi5.Requests
     {
         public override RequestType RequestType => RequestType.ChartTimePriceToXY;
 
-        public long ChartId { get; set; } 
+        public long ChartId { get; set; }
         public int SubWindow { get; set; }
         public DateTime? Time { get; set; }
         public double Price { get; set; }

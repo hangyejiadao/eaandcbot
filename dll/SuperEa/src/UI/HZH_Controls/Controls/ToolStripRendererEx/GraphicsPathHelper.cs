@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Drawing;
+﻿using System.Drawing;
 using System.Drawing.Drawing2D;
 
 namespace HZH_Controls.Controls
@@ -118,9 +115,9 @@ namespace HZH_Controls.Controls
                         90);
                     path.AddLine(rect.X, rect.Y, rect.Right - radiusCorrection, rect.Y);
                     path.AddLine(
-                        rect.Right - radiusCorrection, 
-                        rect.Y, 
-                        rect.Right - radiusCorrection, 
+                        rect.Right - radiusCorrection,
+                        rect.Y,
+                        rect.Right - radiusCorrection,
                         rect.Bottom - radiusCorrection);
                     break;
                 case RoundStyle.BottomRight:

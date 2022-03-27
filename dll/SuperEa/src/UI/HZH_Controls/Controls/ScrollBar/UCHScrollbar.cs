@@ -1,9 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 
 namespace HZH_Controls.Controls
@@ -425,7 +422,7 @@ namespace HZH_Controls.Controls
                     float fPerc = (float)moThumbLeft / (float)nPixelRange;
                     float fValue = fPerc * (Maximum - (nNewThumbLeft == nPixelRange ? 0 : LargeChange));
                     //float fValue = fPerc * (Maximum - LargeChange);
-                     if (Math.Abs(moValue - fValue) < 1)
+                    if (Math.Abs(moValue - fValue) < 1)
                     {
                         return;
                     }

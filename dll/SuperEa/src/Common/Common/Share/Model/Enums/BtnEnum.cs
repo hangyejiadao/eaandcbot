@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.ComponentModel;
 
 namespace Common.Share.Model.Enums
 {
@@ -13,7 +8,7 @@ namespace Common.Share.Model.Enums
         /// 上破多单
         /// </summary>
         [Description("上实破多单")]
-        UpRealBreakBuy=1,
+        UpRealBreakBuy = 1,
 
 
         [Description("下实破空单")]

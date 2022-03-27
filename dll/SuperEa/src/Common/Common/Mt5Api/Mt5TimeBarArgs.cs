@@ -2,7 +2,7 @@
 
 namespace MtApi5
 {
-    public class Mt5TimeBarArgs: EventArgs
+    public class Mt5TimeBarArgs : EventArgs
     {
         internal Mt5TimeBarArgs(int expertHandle, string symbol, MqlRates rates)
         {

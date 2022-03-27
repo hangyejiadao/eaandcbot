@@ -2,9 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.Data;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 
 namespace HZH_Controls.Controls
@@ -159,14 +157,14 @@ namespace HZH_Controls.Controls
             }
             //渐变色
             int _intPenWidth = rouletteHeight;
-           
+
             int intCount = _intPenWidth / 2 / 4;
             for (int i = 0; i < intCount; i++)
             {
                 int _penWidth = _intPenWidth / 2 - 4 * i;
                 if (_penWidth <= 0)
                     _penWidth = 1;
-                g.DrawLine(new Pen(new SolidBrush(Color.FromArgb(40, Color.White.R, Color.White.G, Color.White.B)), _penWidth),new Point(0,this.Height/2),new Point(this.Width,this.Height/2));
+                g.DrawLine(new Pen(new SolidBrush(Color.FromArgb(40, Color.White.R, Color.White.G, Color.White.B)), _penWidth), new Point(0, this.Height / 2), new Point(this.Width, this.Height / 2));
                 if (_penWidth == 1)
                     break;
             }

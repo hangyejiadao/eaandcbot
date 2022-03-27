@@ -53,7 +53,8 @@ using System.Windows.Forms;
 
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension {
+namespace WinformControlLibraryExtension
+{
     /// <summary>
     /// RadioButtonExt控件
     /// </summary>
@@ -62,7 +63,8 @@ namespace WinformControlLibraryExtension {
     [DefaultProperty("Checked")]
     [DefaultEvent("CheckedChanged")]
     [Designer(typeof(RadioButtonExtDesigner))]
-    public class RadioButtonExt : Control {
+    public class RadioButtonExt : Control
+    {
         #region 新增事件
 
         public delegate void CheckedChangedEventHandler(object sender, CheckedChangedEventArgs e);
@@ -72,7 +74,8 @@ namespace WinformControlLibraryExtension {
         /// 控件状态更改事件
         /// </summary>
         [Description("控件状态更改事件")]
-        public event CheckedChangedEventHandler CheckedChanged {
+        public event CheckedChangedEventHandler CheckedChanged
+        {
             add { this.checkedChanged += value; }
             remove { this.checkedChanged -= value; }
         }
@@ -83,21 +86,24 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged {
+        public new event EventHandler ForeColorChanged
+        {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged {
+        public new event EventHandler RightToLeftChanged
+        {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged {
+        public new event EventHandler ImeModeChanged
+        {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -114,9 +120,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(Styles.Default)]
         [Description("控件风格")]
-        public Styles Style {
+        public Styles Style
+        {
             get { return this.style; }
-            set {
+            set
+            {
                 if (this.style == value)
                     return;
 
@@ -132,9 +140,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(OperateScopes.Box)]
         [Description("更改状态操作范围")]
-        public OperateScopes OperateScope {
+        public OperateScopes OperateScope
+        {
             get { return this.operateScope; }
-            set {
+            set
+            {
                 if (this.operateScope == value)
                     return;
 
@@ -152,17 +162,21 @@ namespace WinformControlLibraryExtension {
         [Localizable(true)]
         [RefreshProperties(RefreshProperties.All)]
         [Description("否自动调整控件的大小以显示其完整内容。")]
-        public override bool AutoSize {
+        public override bool AutoSize
+        {
             get { return base.AutoSize; }
-            set {
+            set
+            {
                 if (base.AutoSize == value)
                     return;
 
                 base.AutoSize = value;
-                if (base.AutoSize) {
+                if (base.AutoSize)
+                {
                     this.UpdateAutoSize();
                 }
-                else {
+                else
+                {
                     this.InitializeRectangle();
                     this.Invalidate();
                 }
@@ -175,9 +189,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(0)]
         [Description("控件圆角大小")]
-        public int Circular {
+        public int Circular
+        {
             get { return this.circular; }
-            set {
+            set
+            {
                 if (this.circular == value || value < 0)
                     return;
 
@@ -192,17 +208,21 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(TextAligns.Right)]
         [Description("文本对齐方式")]
-        public TextAligns TextAlign {
+        public TextAligns TextAlign
+        {
             get { return this.textAlign; }
-            set {
+            set
+            {
                 if (this.textAlign == value)
                     return;
 
                 this.textAlign = value;
-                if (this.AutoSize) {
+                if (this.AutoSize)
+                {
                     this.UpdateAutoSize();
                 }
-                else {
+                else
+                {
                     this.InitializeRectangle();
                     this.Invalidate();
                 }
@@ -215,21 +235,26 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(false)]
         [Description("状态")]
-        public bool Checked {
+        public bool Checked
+        {
             get { return this._checked; }
-            set {
+            set
+            {
                 if (this._checked == value)
                     return;
 
-                if (value == false || this.Parent == null) {
+                if (value == false || this.Parent == null)
+                {
                     this._checked = value;
                     this.Invalidate();
                 }
-                else if (this.Parent != null) {
+                else if (this.Parent != null)
+                {
                     this.UpdateChecked(value);
                 }
 
-                if (!this.DesignMode) {
+                if (!this.DesignMode)
+                {
                     this.OnCheckedChanged(new CheckedChangedEventArgs() { Checked = value });
                 }
             }
@@ -242,9 +267,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "Gray")]
         [Description("控件激活的虚线框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ActivateColor {
+        public Color ActivateColor
+        {
             get { return this.activateColor; }
-            set {
+            set
+            {
                 if (this.activateColor == value)
                     return;
 
@@ -261,17 +288,21 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(10)]
         [Description("图标半径大小")]
-        public int BoxRadius {
+        public int BoxRadius
+        {
             get { return this.boxRadius; }
-            set {
+            set
+            {
                 if (this.boxRadius == value || value < 1)
                     return;
 
                 this.boxRadius = value;
-                if (this.AutoSize) {
+                if (this.AutoSize)
+                {
                     this.UpdateAutoSize();
                 }
-                else {
+                else
+                {
                     this.InitializeRectangle();
                     this.Invalidate();
                 }
@@ -284,9 +315,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(1)]
         [Description("图标边框画笔大小")]
-        public int BoxBorder {
+        public int BoxBorder
+        {
             get { return this.boxBorder; }
-            set {
+            set
+            {
                 if (this.boxBorder == value || value < 0)
                     return;
 
@@ -302,14 +335,17 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(10)]
         [Description("图标与文本的间距")]
-        public int BoxSpace {
+        public int BoxSpace
+        {
             get { return this.boxSpace; }
-            set {
+            set
+            {
                 if (this.boxSpace == value || value < 0)
                     return;
 
                 this.boxSpace = value;
-                if (this.AutoSize) {
+                if (this.AutoSize)
+                {
                     this.UpdateAutoSize();
                 }
                 this.InitializeRectangle();
@@ -323,9 +359,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(BoxTypes.DefaultChar)]
         [Description("图标类型")]
-        public BoxTypes BoxType {
+        public BoxTypes BoxType
+        {
             get { return this.boxType; }
-            set {
+            set
+            {
                 if (this.boxType == value)
                     return;
 
@@ -344,32 +382,39 @@ namespace WinformControlLibraryExtension {
         [Description("自定义图片")]
         [DefaultValue(null)]
         [RefreshProperties(RefreshProperties.Repaint)]
-        public ImageList ImageList {
-            get {
+        public ImageList ImageList
+        {
+            get
+            {
                 return this.imageList;
             }
-            set {
+            set
+            {
                 if (this.imageList == value)
                     return;
 
                 EventHandler eventHandler1 = new EventHandler(this.ImageListRecreateHandle);
                 EventHandler eventHandler2 = new EventHandler(this.DetachImageList);
-                if (this.imageList != null) {
+                if (this.imageList != null)
+                {
                     this.imageList.RecreateHandle -= eventHandler1;
                     this.imageList.Disposed -= eventHandler2;
                 }
-                if (value != null) {
+                if (value != null)
+                {
                     this.customCheckedImage = (Image)null;
                     this.customUnCheckedImage = (Image)null;
                 }
                 this.imageList = value;
                 this.customCheckedImageIndex.ImageList = value;
                 this.customUnCheckedImageIndex.ImageList = value;
-                if (value != null) {
+                if (value != null)
+                {
                     value.RecreateHandle += eventHandler1;
                     value.Disposed += eventHandler2;
                 }
-                else {
+                else
+                {
                     this.customCheckedImageIndex.Index = -1;
                     this.customCheckedImageIndex.Key = string.Empty;
                     this.customUnCheckedImageIndex.Index = -1;
@@ -385,13 +430,18 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(null)]
         [Description("已选中状态图标图片")]
-        public Image CustomCheckedImage {
-            get {
-                if (this.customCheckedImage != null) {
+        public Image CustomCheckedImage
+        {
+            get
+            {
+                if (this.customCheckedImage != null)
+                {
                     return this.customCheckedImage;
                 }
-                else {
-                    if (this.imageList != null) {
+                else
+                {
+                    if (this.imageList != null)
+                    {
                         int index = this.customCheckedImageIndex.ActualIndex;
                         if (index >= this.imageList.Images.Count)
                             return null;
@@ -401,7 +451,8 @@ namespace WinformControlLibraryExtension {
                     return null;
                 }
             }
-            set {
+            set
+            {
                 if (this.customCheckedImage == value)
                     return;
 
@@ -421,13 +472,16 @@ namespace WinformControlLibraryExtension {
         [Localizable(true)]
         [RefreshProperties(RefreshProperties.Repaint)]
         [TypeConverter(typeof(ImageIndexConverter))]
-        public int CustomCheckedImageIndex {
-            get {
+        public int CustomCheckedImageIndex
+        {
+            get
+            {
                 if (this.customCheckedImageIndex.Index != -1 && this.imageList != null && this.customCheckedImageIndex.Index >= this.imageList.Images.Count)
                     return this.imageList.Images.Count - 1;
                 return this.customCheckedImageIndex.Index;
             }
-            set {
+            set
+            {
                 if (this.customCheckedImageIndex.Index == value || value < -1)
                     return;
 
@@ -444,11 +498,14 @@ namespace WinformControlLibraryExtension {
         [Localizable(true)]
         [RefreshProperties(RefreshProperties.Repaint)]
         [TypeConverter(typeof(ImageKeyConverter))]
-        public string CustomCheckedImageKey {
-            get {
+        public string CustomCheckedImageKey
+        {
+            get
+            {
                 return this.customCheckedImageIndex.Key;
             }
-            set {
+            set
+            {
                 if (this.customCheckedImageIndex.Key == value)
                     return;
 
@@ -465,13 +522,18 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(null)]
         [Description("未选中状态图标图片")]
-        public Image CustomUnCheckedImage {
-            get {
-                if (this.customUnCheckedImage != null) {
+        public Image CustomUnCheckedImage
+        {
+            get
+            {
+                if (this.customUnCheckedImage != null)
+                {
                     return this.customUnCheckedImage;
                 }
-                else {
-                    if (this.imageList != null) {
+                else
+                {
+                    if (this.imageList != null)
+                    {
                         int index = this.customUnCheckedImageIndex.ActualIndex;
                         if (index >= this.imageList.Images.Count)
                             return null;
@@ -481,7 +543,8 @@ namespace WinformControlLibraryExtension {
                     return null;
                 }
             }
-            set {
+            set
+            {
                 if (this.customUnCheckedImage == value)
                     return;
 
@@ -501,13 +564,16 @@ namespace WinformControlLibraryExtension {
         [Localizable(true)]
         [RefreshProperties(RefreshProperties.Repaint)]
         [TypeConverter(typeof(ImageIndexConverter))]
-        public int CustomUnCheckedImageIndex {
-            get {
+        public int CustomUnCheckedImageIndex
+        {
+            get
+            {
                 if (this.customUnCheckedImageIndex.Index != -1 && this.imageList != null && this.customUnCheckedImageIndex.Index >= this.imageList.Images.Count)
                     return this.imageList.Images.Count - 1;
                 return this.customUnCheckedImageIndex.Index;
             }
-            set {
+            set
+            {
                 if (this.customUnCheckedImageIndex.Index == value || value < -1)
                     return;
 
@@ -524,11 +590,14 @@ namespace WinformControlLibraryExtension {
         [Localizable(true)]
         [RefreshProperties(RefreshProperties.Repaint)]
         [TypeConverter(typeof(ImageKeyConverter))]
-        public string CustomUnCheckedImageKey {
-            get {
+        public string CustomUnCheckedImageKey
+        {
+            get
+            {
                 return this.customUnCheckedImageIndex.Key;
             }
-            set {
+            set
+            {
                 if (this.customUnCheckedImageIndex.Key == value)
                     return;
 
@@ -551,9 +620,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "Empty")]
         [Description("背景颜色（未选中）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color UnCheckedBackColor {
+        public Color UnCheckedBackColor
+        {
             get { return this.unCheckedBackColor; }
-            set {
+            set
+            {
                 if (this.unCheckedBackColor == value)
                     return;
 
@@ -569,9 +640,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "64, 64, 64")]
         [Description("文本颜色（未选中）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color UnCheckedTextColor {
+        public Color UnCheckedTextColor
+        {
             get { return this.unCheckedTextColor; }
-            set {
+            set
+            {
                 if (this.unCheckedTextColor == value)
                     return;
 
@@ -588,9 +661,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "Empty")]
         [Description("图标颜色（未选中）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color UnCheckedBoxBackColor {
+        public Color UnCheckedBoxBackColor
+        {
             get { return this.unCheckedBoxBackColor; }
-            set {
+            set
+            {
                 if (this.unCheckedBoxBackColor == value)
                     return;
 
@@ -606,9 +681,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "221, 216, 206")]
         [Description("图标边框颜色（未选中）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color UnCheckedBoxBorderColor {
+        public Color UnCheckedBoxBorderColor
+        {
             get { return this.unCheckedBoxBorderColor; }
-            set {
+            set
+            {
                 if (this.unCheckedBoxBorderColor == value)
                     return;
 
@@ -624,9 +701,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("图标符号颜色（未选中）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color UnCheckedBoxCharColor {
+        public Color UnCheckedBoxCharColor
+        {
             get { return this.unCheckedBoxCharColor; }
-            set {
+            set
+            {
                 if (this.unCheckedBoxCharColor == value)
                     return;
 
@@ -646,9 +725,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "Empty")]
         [Description("背景颜色（选中）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color CheckedBackColor {
+        public Color CheckedBackColor
+        {
             get { return this.checkedBackColor; }
-            set {
+            set
+            {
                 if (this.checkedBackColor == value)
                     return;
 
@@ -664,9 +745,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "64, 64, 64")]
         [Description("文本颜色（选中）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color CheckedTextColor {
+        public Color CheckedTextColor
+        {
             get { return this.checkedTextColor; }
-            set {
+            set
+            {
                 if (this.checkedTextColor == value)
                     return;
 
@@ -683,9 +766,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "205, 220, 57")]
         [Description("图标颜色（选中）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color CheckedBoxBackColor {
+        public Color CheckedBoxBackColor
+        {
             get { return this.checkedBoxBackColor; }
-            set {
+            set
+            {
                 if (this.checkedBoxBackColor == value)
                     return;
 
@@ -701,9 +786,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "205, 220, 57")]
         [Description("图标边框颜色（选中）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color CheckedBoxBorderColor {
+        public Color CheckedBoxBorderColor
+        {
             get { return this.checkedBoxBorderColor; }
-            set {
+            set
+            {
                 if (this.checkedBoxBorderColor == value)
                     return;
 
@@ -719,9 +806,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("图标符号颜色（选中）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color CheckedBoxCharColor {
+        public Color CheckedBoxCharColor
+        {
             get { return this.checkedBoxCharColor; }
-            set {
+            set
+            {
                 if (this.checkedBoxCharColor == value)
                     return;
 
@@ -741,9 +830,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "192, 210, 27")]
         [Description("背景颜色（鼠标进入）限于Styles.Button")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color EnterBackColor {
+        public Color EnterBackColor
+        {
             get { return this.enterBackColor; }
-            set {
+            set
+            {
                 if (this.enterBackColor == value)
                     return;
 
@@ -759,9 +850,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "205, 220, 57")]
         [Description("图标边框颜色（鼠标进入）限于Styles.Default")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color EnterBoxBorderColor {
+        public Color EnterBoxBorderColor
+        {
             get { return this.enterBoxBorderColor; }
-            set {
+            set
+            {
                 if (this.enterBoxBorderColor == value)
                     return;
 
@@ -780,9 +873,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "224, 224, 224")]
         [Description("背景颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color DisableBackColor {
+        public Color DisableBackColor
+        {
             get { return this.disableBackColor; }
-            set {
+            set
+            {
                 if (this.disableBackColor == value)
                     return;
 
@@ -798,9 +893,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "192, 192, 192")]
         [Description("文本颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color DisableTextColor {
+        public Color DisableTextColor
+        {
             get { return this.disableTextColor; }
-            set {
+            set
+            {
                 if (this.disableTextColor == value)
                     return;
 
@@ -816,9 +913,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "224, 224, 224")]
         [Description("图标颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color DisableBoxBackColor {
+        public Color DisableBoxBackColor
+        {
             get { return this.disableBoxBackColor; }
-            set {
+            set
+            {
                 if (this.disableBoxBackColor == value)
                     return;
 
@@ -834,9 +933,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("图标边框颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color DisableBoxBorderColor {
+        public Color DisableBoxBorderColor
+        {
             get { return this.disableBoxBorderColor; }
-            set {
+            set
+            {
                 if (this.disableBoxBorderColor == value)
                     return;
 
@@ -852,9 +953,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("图标符号颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color DisableBoxCharColor {
+        public Color DisableBoxCharColor
+        {
             get { return this.disableBoxCharColor; }
-            set {
+            set
+            {
                 if (this.disableBoxCharColor == value)
                     return;
 
@@ -871,25 +974,32 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode {
-            get {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
+        protected new bool DesignMode
+        {
+            get
+            {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
+                {
                     return true;   //界面设计模式
                 }
-                else {
+                else
+                {
                     return false;//运行时模式
                 }
             }
         }
 
-        public new Size Size {
+        public new Size Size
+        {
             get { return base.Size; }
-            set {
+            set
+            {
                 if (this.AutoSize || base.Size == value)
                     return;
 
                 base.Size = value;
-                if (this.AutoSize) {
+                if (this.AutoSize)
+                {
                     this.UpdateAutoSize();
                 }
             }
@@ -900,47 +1010,58 @@ namespace WinformControlLibraryExtension {
         /// 内边距限于AutoSize
         /// </summary>
         [Description("内边距限于AutoSize")]
-        public new Padding Padding {
+        public new Padding Padding
+        {
             get { return base.Padding; }
-            set {
+            set
+            {
                 if (base.Padding == value)
                     return;
 
                 base.Padding = value;
-                if (this.AutoSize) {
+                if (this.AutoSize)
+                {
                     this.UpdateAutoSize();
                 }
             }
 
         }
 
-        public override string Text {
+        public override string Text
+        {
             get { return base.Text; }
-            set {
+            set
+            {
                 if (base.Text == value)
                     return;
 
                 base.Text = value;
-                if (this.AutoSize) {
+                if (this.AutoSize)
+                {
                     this.UpdateAutoSize();
                 }
-                else {
+                else
+                {
                     this.InitializeRectangle();
                     this.Invalidate();
                 }
             }
         }
 
-        protected override Size DefaultSize {
-            get {
+        protected override Size DefaultSize
+        {
+            get
+            {
                 return new Size(120, 23);
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        protected override ImeMode DefaultImeMode {
-            get {
+        protected override ImeMode DefaultImeMode
+        {
+            get
+            {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -951,33 +1072,42 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor {
-            get {
+        public override Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft {
-            get {
+        public override RightToLeft RightToLeft
+        {
+            get
+            {
                 return base.RightToLeft;
             }
-            set {
+            set
+            {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode {
-            get {
+        public new ImeMode ImeMode
+        {
+            get
+            {
                 return base.ImeMode;
             }
-            set {
+            set
+            {
                 base.ImeMode = value;
             }
         }
@@ -1005,7 +1135,8 @@ namespace WinformControlLibraryExtension {
 
         #endregion
 
-        public RadioButtonExt() {
+        public RadioButtonExt()
+        {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -1018,7 +1149,8 @@ namespace WinformControlLibraryExtension {
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
@@ -1032,21 +1164,25 @@ namespace WinformControlLibraryExtension {
             Color box_border_color = Color.Empty;
             Color box_char_color = Color.Empty;
 
-            if (this.Enabled) {
+            if (this.Enabled)
+            {
                 back_color = this.Checked == true ? this.CheckedBackColor : this.UnCheckedBackColor;
-                if (this.Style == Styles.Button && this.mouseEnter) {
+                if (this.Style == Styles.Button && this.mouseEnter)
+                {
                     back_color = this.EnterBackColor;
                 }
                 text_color = this.Checked == true ? this.CheckedTextColor : this.UnCheckedTextColor;
 
                 box_back_color = this.Checked == true ? this.CheckedBoxBackColor : this.UnCheckedBoxBackColor;
                 box_border_color = this.Checked == true ? this.CheckedBoxBorderColor : this.UnCheckedBoxBorderColor;
-                if (this.Style == Styles.Default && this.mouseEnter) {
+                if (this.Style == Styles.Default && this.mouseEnter)
+                {
                     box_border_color = this.EnterBoxBorderColor;
                 }
                 box_char_color = this.Checked == true ? this.CheckedBoxCharColor : this.UnCheckedBoxCharColor;
             }
-            else {
+            else
+            {
                 back_color = this.DisableBackColor;
                 text_color = this.DisableTextColor;
 
@@ -1058,9 +1194,11 @@ namespace WinformControlLibraryExtension {
             #endregion
 
             #region back
-            if (back_color != Color.Empty) {
+            if (back_color != Color.Empty)
+            {
                 SolidBrush back_sb = new SolidBrush(back_color);
-                if (this.Circular > 0) {
+                if (this.Circular > 0)
+                {
                     SmoothingMode sm = g.SmoothingMode;
                     g.SmoothingMode = SmoothingMode.AntiAlias;
                     GraphicsPath back_rect_gp = ControlCommom.TransformCircular(this.ClientRectangle, this.Circular);
@@ -1068,7 +1206,8 @@ namespace WinformControlLibraryExtension {
                     g.SmoothingMode = sm;
                     back_rect_gp.Dispose();
                 }
-                else {
+                else
+                {
                     g.FillRectangle(back_sb, this.ClientRectangle);
                 }
                 back_sb.Dispose();
@@ -1076,7 +1215,8 @@ namespace WinformControlLibraryExtension {
             #endregion
 
             #region text
-            if (text_color != Color.Empty) {
+            if (text_color != Color.Empty)
+            {
                 SolidBrush text_sb = new SolidBrush(text_color);
                 g.DrawString(this.Text, this.Font, text_sb, this.text_rect);
                 text_sb.Dispose();
@@ -1088,7 +1228,8 @@ namespace WinformControlLibraryExtension {
             RectangleF box_rect_tmp = ControlCommom.TransformRectangleF(this.box_rect, this.BoxBorder);
 
             #region back
-            if (this.Style == Styles.Default && box_back_color != Color.Empty) {
+            if (this.Style == Styles.Default && box_back_color != Color.Empty)
+            {
                 SolidBrush box_back_sb = new SolidBrush(box_back_color);
                 g.FillEllipse(box_back_sb, box_rect_tmp);
                 box_back_sb.Dispose();
@@ -1096,8 +1237,10 @@ namespace WinformControlLibraryExtension {
             #endregion
 
             #region border
-            if (box_border_color != Color.Empty) {
-                if (this.Style == Styles.Default && this.BoxBorder > 0) {
+            if (box_border_color != Color.Empty)
+            {
+                if (this.Style == Styles.Default && this.BoxBorder > 0)
+                {
                     Pen box_border_pen = new Pen(box_border_color, this.BoxBorder);
                     g.DrawEllipse(box_border_pen, box_rect_tmp);
                     box_border_pen.Dispose();
@@ -1108,11 +1251,14 @@ namespace WinformControlLibraryExtension {
             #region char
 
             #region 默认符号
-            if (this.BoxType == BoxTypes.DefaultChar) {
-                if (box_char_color != Color.Empty) {
+            if (this.BoxType == BoxTypes.DefaultChar)
+            {
+                if (box_char_color != Color.Empty)
+                {
                     float min_grid = (this.BoxRadius * 2) / 9f;
                     Pen box_char_pen = new Pen(box_char_color, this.BoxRadius / 4f - 0.5f);
-                    if (this.Checked) {
+                    if (this.Checked)
+                    {
                         PointF[] box_char_line = new PointF[] {
                         new PointF(this.box_rect.X+min_grid*2,this.box_rect.Y+ min_grid * 4.5f),
                         new PointF(this.box_rect.X+min_grid *4,this.box_rect.Y+  min_grid * 6),
@@ -1121,8 +1267,10 @@ namespace WinformControlLibraryExtension {
 
                         g.DrawLines(box_char_pen, box_char_line);
                     }
-                    else {
-                        if (this.Style == Styles.Button) {
+                    else
+                    {
+                        if (this.Style == Styles.Button)
+                        {
                             PointF line_left_s = new PointF(this.box_rect.X + min_grid * 2, this.box_rect.Y + min_grid * 2);
                             PointF line_left_e = new PointF(this.box_rect.X + min_grid * 6, this.box_rect.Y + min_grid * 6);
 
@@ -1137,7 +1285,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region 正常圆点
-            else if (this.BoxType == BoxTypes.NormalDot) {
+            else if (this.BoxType == BoxTypes.NormalDot)
+            {
                 SolidBrush box_char_sb = new SolidBrush(box_char_color);
                 float diameter = this.BoxRadius * 2f / 3f;
                 RectangleF radius_rectf = new RectangleF(
@@ -1151,14 +1300,19 @@ namespace WinformControlLibraryExtension {
             }
             #endregion 
             #region 自定义图案
-            else {
-                if (this.Checked) {
-                    if (this.CustomCheckedImage != null) {
+            else
+            {
+                if (this.Checked)
+                {
+                    if (this.CustomCheckedImage != null)
+                    {
                         g.DrawImage(this.CustomCheckedImage, this.box_rect);
                     }
                 }
-                else {
-                    if (this.CustomUnCheckedImage != null) {
+                else
+                {
+                    if (this.CustomUnCheckedImage != null)
+                    {
                         g.DrawImage(this.CustomUnCheckedImage, this.box_rect);
                     }
                 }
@@ -1170,7 +1324,8 @@ namespace WinformControlLibraryExtension {
             #endregion
 
             #region 激活边框
-            if (this.activatedState) {
+            if (this.activatedState)
+            {
                 Pen activate_pen = new Pen(this.ActivateColor) { DashStyle = DashStyle.Dash };
                 g.DrawRectangle(activate_pen, this.text_rect.X - 1, this.text_rect.Y - 1, this.text_rect.Width + 2, this.text_rect.Height + 2);
                 activate_pen.Dispose();
@@ -1178,7 +1333,8 @@ namespace WinformControlLibraryExtension {
             #endregion
         }
 
-        protected override void OnEnter(EventArgs e) {
+        protected override void OnEnter(EventArgs e)
+        {
             base.OnEnter(e);
 
             if (this.DesignMode)
@@ -1188,7 +1344,8 @@ namespace WinformControlLibraryExtension {
             this.Invalidate();
         }
 
-        protected override void OnLeave(EventArgs e) {
+        protected override void OnLeave(EventArgs e)
+        {
             base.OnLeave(e);
 
             if (this.DesignMode)
@@ -1198,7 +1355,8 @@ namespace WinformControlLibraryExtension {
             this.Invalidate();
         }
 
-        protected override void OnGotFocus(EventArgs e) {
+        protected override void OnGotFocus(EventArgs e)
+        {
             base.OnGotFocus(e);
 
             if (this.DesignMode)
@@ -1208,7 +1366,8 @@ namespace WinformControlLibraryExtension {
             this.Invalidate();
         }
 
-        protected override void OnLostFocus(EventArgs e) {
+        protected override void OnLostFocus(EventArgs e)
+        {
             base.OnLostFocus(e);
 
             if (this.DesignMode)
@@ -1218,7 +1377,8 @@ namespace WinformControlLibraryExtension {
             this.Invalidate();
         }
 
-        protected override void OnMouseClick(MouseEventArgs e) {
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
             base.OnMouseClick(e);
 
             if (this.DesignMode)
@@ -1227,46 +1387,59 @@ namespace WinformControlLibraryExtension {
             this.Select();
             this.activatedState = false;
 
-            if (this.Style == Styles.Button) {
+            if (this.Style == Styles.Button)
+            {
                 this.UpdateChecked(!this.Checked);
             }
-            else {
-                if (this.OperateScope == OperateScopes.Box) {
-                    if (this.box_rect.Contains(e.Location)) {
+            else
+            {
+                if (this.OperateScope == OperateScopes.Box)
+                {
+                    if (this.box_rect.Contains(e.Location))
+                    {
                         this.UpdateChecked(!this.Checked);
                     }
                 }
-                else {
-                    if (this.box_rect.Contains(e.Location) || this.text_rect.Contains(e.Location)) {
+                else
+                {
+                    if (this.box_rect.Contains(e.Location) || this.text_rect.Contains(e.Location))
+                    {
                         this.UpdateChecked(!this.Checked);
                     }
                 }
             }
         }
 
-        protected override void OnMouseDoubleClick(MouseEventArgs e) {
+        protected override void OnMouseDoubleClick(MouseEventArgs e)
+        {
             if (this.DesignMode)
                 return;
 
             base.OnMouseClick(e);
         }
 
-        protected override void OnMouseEnter(EventArgs e) {
+        protected override void OnMouseEnter(EventArgs e)
+        {
             base.OnMouseEnter(e);
 
             if (this.DesignMode)
                 return;
 
-            if (this.Style == Styles.Button) {
-                if (this.mouseEnter == false) {
+            if (this.Style == Styles.Button)
+            {
+                if (this.mouseEnter == false)
+                {
                     this.mouseEnter = true;
                     this.Cursor = Cursors.Hand;
                     this.Invalidate();
                 }
             }
-            else {
-                if (this.box_rect.Contains(this.PointToClient(Control.MousePosition))) {
-                    if (this.mouseEnter == true) {
+            else
+            {
+                if (this.box_rect.Contains(this.PointToClient(Control.MousePosition)))
+                {
+                    if (this.mouseEnter == true)
+                    {
                         this.mouseEnter = false;
                         this.Cursor = Cursors.Hand;
                         this.Invalidate();
@@ -1275,14 +1448,16 @@ namespace WinformControlLibraryExtension {
             }
         }
 
-        protected override void OnMouseLeave(EventArgs e) {
+        protected override void OnMouseLeave(EventArgs e)
+        {
             base.OnMouseLeave(e);
 
             if (this.DesignMode)
                 return;
 
             this.activatedState = false;
-            if (this.mouseEnter == true) {
+            if (this.mouseEnter == true)
+            {
                 this.mouseEnter = false;
                 this.Cursor = Cursors.Default;
                 this.Invalidate();
@@ -1290,28 +1465,34 @@ namespace WinformControlLibraryExtension {
 
         }
 
-        protected override void OnMouseMove(MouseEventArgs e) {
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
             base.OnMouseMove(e);
 
             if (this.DesignMode)
                 return;
 
-            if (this.Style == Styles.Default) {
+            if (this.Style == Styles.Default)
+            {
                 bool result = this.box_rect.Contains(this.PointToClient(Control.MousePosition));
-                if (this.mouseEnter != result) {
+                if (this.mouseEnter != result)
+                {
                     this.mouseEnter = result;
                     this.Invalidate();
                 }
             }
         }
 
-        protected override bool ProcessDialogKey(Keys keyData) {
+        protected override bool ProcessDialogKey(Keys keyData)
+        {
             if (this.DesignMode)
                 return base.ProcessDialogKey(keyData);
 
-            if (this.activatedState) {
+            if (this.activatedState)
+            {
                 #region Space
-                if (keyData == Keys.Space) {
+                if (keyData == Keys.Space)
+                {
                     this.UpdateChecked(!this.Checked);
                     return false;
                 }
@@ -1321,14 +1502,17 @@ namespace WinformControlLibraryExtension {
             return base.ProcessDialogKey(keyData);
         }
 
-        protected override void OnParentChanged(EventArgs e) {
+        protected override void OnParentChanged(EventArgs e)
+        {
             base.OnParentChanged(e);
-            if (this.Parent != null) {
+            if (this.Parent != null)
+            {
                 this.UpdateChecked(this.Checked);
             }
         }
 
-        protected override void OnResize(EventArgs e) {
+        protected override void OnResize(EventArgs e)
+        {
             base.OnResize(e);
 
             this.InitializeRectangle();
@@ -1339,8 +1523,10 @@ namespace WinformControlLibraryExtension {
 
         #region 虚方法
 
-        protected virtual void OnCheckedChanged(CheckedChangedEventArgs e) {
-            if (this.checkedChanged != null) {
+        protected virtual void OnCheckedChanged(CheckedChangedEventArgs e)
+        {
+            if (this.checkedChanged != null)
+            {
                 this.checkedChanged(this, e);
             }
         }
@@ -1352,15 +1538,19 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 初始化Rectangle
         /// </summary>
-        private void InitializeRectangle() {
+        private void InitializeRectangle()
+        {
             RectangleF rectf = this.AutoSize ? new RectangleF(this.ClientRectangle.X + this.Padding.Left, this.ClientRectangle.Y + this.Padding.Top, this.ClientRectangle.Width - this.Padding.Left - this.Padding.Right, this.ClientRectangle.Height - this.Padding.Top - this.Padding.Bottom) : this.ClientRectangle;
             SizeF box_sizef = new SizeF(this.boxRadius * 2, this.boxRadius * 2);
             SizeF text_sizef = this.GetTextSize();
 
-            switch (this.TextAlign) {
+            switch (this.TextAlign)
+            {
                 case TextAligns.Top:
-                case TextAligns.Bottom: {
-                        if (this.textAlign == TextAligns.Top) {
+                case TextAligns.Bottom:
+                    {
+                        if (this.textAlign == TextAligns.Top)
+                        {
                             this.text_rect = new RectangleF(
                                rectf.X + (rectf.Width - text_sizef.Width) / 2f,
                                rectf.Y + (rectf.Height - text_sizef.Height - this.BoxSpace - box_sizef.Height) / 2f,
@@ -1373,7 +1563,8 @@ namespace WinformControlLibraryExtension {
                                box_sizef.Width,
                                box_sizef.Height);
                         }
-                        else if (this.textAlign == TextAligns.Bottom) {
+                        else if (this.textAlign == TextAligns.Bottom)
+                        {
                             this.box_rect = new RectangleF(
                                rectf.X + (rectf.Width - box_sizef.Width) / 2f,
                                rectf.Y + (rectf.Height - box_sizef.Height - this.BoxSpace - text_sizef.Height) / 2f,
@@ -1389,8 +1580,10 @@ namespace WinformControlLibraryExtension {
                         break;
                     }
                 case TextAligns.Left:
-                case TextAligns.Right: {
-                        if (this.textAlign == TextAligns.Right) {
+                case TextAligns.Right:
+                    {
+                        if (this.textAlign == TextAligns.Right)
+                        {
                             this.box_rect = new RectangleF(
                                rectf.X,
                                rectf.Y + (rectf.Height - box_sizef.Height) / 2f,
@@ -1403,7 +1596,8 @@ namespace WinformControlLibraryExtension {
                                text_sizef.Width,
                                text_sizef.Height);
                         }
-                        else if (this.textAlign == TextAligns.Left) {
+                        else if (this.textAlign == TextAligns.Left)
+                        {
                             this.text_rect = new RectangleF(
                                rectf.X,
                                rectf.Y + (rectf.Height - text_sizef.Height) / 2f,
@@ -1424,7 +1618,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 更新控件size
         /// </summary>
-        private void UpdateAutoSize() {
+        private void UpdateAutoSize()
+        {
             if (!this.AutoSize && ((this.Anchor & (AnchorStyles.Left | AnchorStyles.Right)) == (AnchorStyles.Left | AnchorStyles.Right) || (this.Anchor & (AnchorStyles.Top | AnchorStyles.Bottom)) == (AnchorStyles.Top | AnchorStyles.Bottom)))
                 return;
 
@@ -1432,14 +1627,17 @@ namespace WinformControlLibraryExtension {
             SizeF text_sizef = this.GetTextSize();
             SizeF size = SizeF.Empty;
             float text_border = 2;
-            switch (this.TextAlign) {
+            switch (this.TextAlign)
+            {
                 case TextAligns.Top:
-                case TextAligns.Bottom: {
+                case TextAligns.Bottom:
+                    {
                         size = new SizeF(Math.Max(box_sizef.Width, text_sizef.Width) + this.Padding.Left + this.Padding.Right + text_border * 2, box_sizef.Height + this.BoxSpace + text_sizef.Height + this.Padding.Top + this.Padding.Bottom + text_border * 2);
                         break;
                     }
                 case TextAligns.Left:
-                case TextAligns.Right: {
+                case TextAligns.Right:
+                    {
                         size = new SizeF(box_sizef.Width + this.BoxSpace + text_sizef.Width + this.Padding.Left + this.Padding.Right + text_border * 2, Math.Max(box_sizef.Height, text_sizef.Height) + this.Padding.Top + this.Padding.Bottom + text_border * 2);
                         break;
                     }
@@ -1452,7 +1650,8 @@ namespace WinformControlLibraryExtension {
         /// 获取文本size
         /// </summary>
         /// <returns></returns>
-        private SizeF GetTextSize() {
+        private SizeF GetTextSize()
+        {
             IntPtr hDC = WindowNavigate.GetWindowDC(this.Handle);
             Graphics g = Graphics.FromHdc(hDC);
 
@@ -1468,16 +1667,22 @@ namespace WinformControlLibraryExtension {
         /// 更新checked状态
         /// </summary>
         /// <param name="_checked"></param>
-        private void UpdateChecked(bool _checked) {
+        private void UpdateChecked(bool _checked)
+        {
             #region 选中
-            if (_checked) {
-                if (this.Parent != null) {
+            if (_checked)
+            {
+                if (this.Parent != null)
+                {
                     Type t = typeof(RadioButtonExt);
                     ControlCollection cs = this.Parent.Controls;
-                    foreach (Control c in cs) {
-                        if (c.GetType() == t && !c.Equals(this)) {
+                    foreach (Control c in cs)
+                    {
+                        if (c.GetType() == t && !c.Equals(this))
+                        {
                             RadioButtonExt rb = ((RadioButtonExt)c);
-                            if (rb._checked) {
+                            if (rb._checked)
+                            {
                                 rb._checked = false;
                                 rb.Invalidate();
                             }
@@ -1485,29 +1690,35 @@ namespace WinformControlLibraryExtension {
                     }
                     this._checked = _checked;
                 }
-                else {
+                else
+                {
                     this._checked = _checked;
                 }
                 this.Invalidate();
             }
             #endregion
             #region 取消
-            else {
+            else
+            {
                 if (this.Parent == null)
                     return;
 
                 Type t = typeof(RadioButtonExt);
                 bool selected = false;
                 ControlCollection cs = this.Parent.Controls;
-                foreach (Control c in cs) {
-                    if (c.GetType() == t && !c.Equals(this)) {
-                        if (((RadioButtonExt)c).Checked) {
+                foreach (Control c in cs)
+                {
+                    if (c.GetType() == t && !c.Equals(this))
+                    {
+                        if (((RadioButtonExt)c).Checked)
+                        {
                             selected = true;
                             break;
                         }
                     }
                 }
-                if (selected) {
+                if (selected)
+                {
                     this._checked = _checked;
                     this.Invalidate();
                 }
@@ -1521,7 +1732,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void ImageListRecreateHandle(object sender, EventArgs e) {
+        private void ImageListRecreateHandle(object sender, EventArgs e)
+        {
             if (!this.IsHandleCreated)
                 return;
             this.Invalidate();
@@ -1532,7 +1744,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void DetachImageList(object sender, EventArgs e) {
+        private void DetachImageList(object sender, EventArgs e)
+        {
             this.ImageList = (ImageList)null;
         }
 
@@ -1544,45 +1757,57 @@ namespace WinformControlLibraryExtension {
         /// ImageList自定义索引管理
         /// </summary>
         [Description("ImageList自定义索引管理")]
-        public class Indexer {
+        public class Indexer
+        {
             private string key = string.Empty;
             private int index = -1;
             private bool useIntegerIndex = true;
             private ImageList imageList;
 
-            public virtual ImageList ImageList {
-                get {
+            public virtual ImageList ImageList
+            {
+                get
+                {
                     return this.imageList;
                 }
-                set {
+                set
+                {
                     this.imageList = value;
                 }
             }
 
-            public virtual string Key {
-                get {
+            public virtual string Key
+            {
+                get
+                {
                     return this.key;
                 }
-                set {
+                set
+                {
                     this.index = -1;
                     this.key = value == null ? string.Empty : value;
                     this.useIntegerIndex = false;
                 }
             }
 
-            public virtual int Index {
-                get {
+            public virtual int Index
+            {
+                get
+                {
                     return this.index;
                 }
-                set {
+                set
+                {
                     this.key = string.Empty;
                     this.index = value;
                     this.useIntegerIndex = true;
                 }
             }
 
-            public virtual int ActualIndex {
-                get {
+            public virtual int ActualIndex
+            {
+                get
+                {
                     if (this.useIntegerIndex)
                         return this.Index;
                     if (this.ImageList != null)
@@ -1596,7 +1821,8 @@ namespace WinformControlLibraryExtension {
         /// 控件状态更改事件参数
         /// </summary>
         [Description("控件状态更改事件参数")]
-        public class CheckedChangedEventArgs : EventArgs {
+        public class CheckedChangedEventArgs : EventArgs
+        {
             /// <summary>
             /// 控件状态
             /// </summary>
@@ -1612,7 +1838,8 @@ namespace WinformControlLibraryExtension {
         /// 文本对齐方式
         /// </summary>
         [Description("文本对齐方式")]
-        public enum TextAligns {
+        public enum TextAligns
+        {
             /// <summary>
             /// 顶部
             /// </summary>
@@ -1635,7 +1862,8 @@ namespace WinformControlLibraryExtension {
         /// 图标的类型
         /// </summary>
         [Description("图标的类型")]
-        public enum BoxTypes {
+        public enum BoxTypes
+        {
             /// <summary>
             /// 正常圆点
             /// </summary>
@@ -1654,7 +1882,8 @@ namespace WinformControlLibraryExtension {
         /// 控件风格
         /// </summary>
         [Description("控件风格")]
-        public enum Styles {
+        public enum Styles
+        {
             /// <summary>
             /// 默认
             /// </summary>
@@ -1669,7 +1898,8 @@ namespace WinformControlLibraryExtension {
         /// 更改状态操作范围
         /// </summary>
         [Description("更改状态操作范围")]
-        public enum OperateScopes {
+        public enum OperateScopes
+        {
             /// <summary>
             /// 图标范围
             /// </summary>

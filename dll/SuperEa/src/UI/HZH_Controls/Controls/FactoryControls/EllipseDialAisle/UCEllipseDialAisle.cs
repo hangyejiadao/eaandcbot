@@ -2,11 +2,9 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Windows.Forms;
 using System.Drawing.Drawing2D;
+using System.Linq;
+using System.Windows.Forms;
 
 namespace HZH_Controls.Controls
 {
@@ -193,8 +191,8 @@ namespace HZH_Controls.Controls
                 //上
                 for (int i = 0; i < c1; i++)
                 {
-                    float fltAngle = (fltSplitValue * i  + fltSplitValue / 2) % 360;
-                    float fltFY1 = (float)(this.Width / 2  - ((this.Width / 2 - 15) * Math.Sin(Math.PI * (fltAngle / 180.00F))));
+                    float fltAngle = (fltSplitValue * i + fltSplitValue / 2) % 360;
+                    float fltFY1 = (float)(this.Width / 2 - ((this.Width / 2 - 15) * Math.Sin(Math.PI * (fltAngle / 180.00F))));
                     float fltFX1 = (float)(this.Width / 2 - itemSize / 2 - ((this.Width / 2 - 10) * Math.Cos(Math.PI * (fltAngle / 180.00F))));
                     var rect = new RectangleF(fltFX1, fltFY1, itemSize, itemSize);
                     m_lstItemRectCache[items[index]] = rect;
@@ -203,22 +201,22 @@ namespace HZH_Controls.Controls
                 //右
                 for (int i = 0; i < c2; i++)
                 {
-                    var rect = new RectangleF(this.Width - itemSize - 5, this.Width / 2+(this.Height-this.Width)/c2/2+ i * ((this.Height-this.Width) / c2)-itemSize/2, itemSize, itemSize);
+                    var rect = new RectangleF(this.Width - itemSize - 5, this.Width / 2 + (this.Height - this.Width) / c2 / 2 + i * ((this.Height - this.Width) / c2) - itemSize / 2, itemSize, itemSize);
                     m_lstItemRectCache[items[index]] = rect;
                     index++;
                 }
                 //下
                 for (int i = 0; i < c1; i++)
                 {
-                    float fltAngle = (fltSplitValue * i+180 + fltSplitValue / 2) % 360;
-                    float fltFY1 = (float)(this.Height - this.Width/2  - itemSize  - ((this.Width / 2 - 15) * Math.Sin(Math.PI * (fltAngle / 180.00F))));
+                    float fltAngle = (fltSplitValue * i + 180 + fltSplitValue / 2) % 360;
+                    float fltFY1 = (float)(this.Height - this.Width / 2 - itemSize - ((this.Width / 2 - 15) * Math.Sin(Math.PI * (fltAngle / 180.00F))));
                     float fltFX1 = (float)(this.Width / 2 - itemSize / 2 - ((this.Width / 2 - 10) * Math.Cos(Math.PI * (fltAngle / 180.00F))));
                     var rect = new RectangleF(fltFX1, fltFY1, itemSize, itemSize);
                     m_lstItemRectCache[items[index]] = rect;
                     index++;
                 }
                 //左
-                for (int i = c2-1; i >=0; i--)
+                for (int i = c2 - 1; i >= 0; i--)
                 {
                     var rect = new RectangleF(5, this.Width / 2 + (this.Height - this.Width) / c2 / 2 + i * ((this.Height - this.Width) / c2) - itemSize / 2, itemSize, itemSize);
                     m_lstItemRectCache[items[index]] = rect;
@@ -238,8 +236,8 @@ namespace HZH_Controls.Controls
 
             if (this.Width > this.Height)
             {
-                borderpath.AddArc(new Rectangle(1, 1, this.Height, this.Height-2), 90, 180);
-                borderpath.AddArc(new Rectangle(this.Width - this.Height-2, 1, this.Height, this.Height-2), 270, 180);
+                borderpath.AddArc(new Rectangle(1, 1, this.Height, this.Height - 2), 90, 180);
+                borderpath.AddArc(new Rectangle(this.Width - this.Height - 2, 1, this.Height, this.Height - 2), 270, 180);
                 borderpath.CloseAllFigures();
                 path.AddArc(new Rectangle(0, 0, this.Height, this.Height), 90, 180);
                 path.AddArc(new Rectangle(this.Width - this.Height, 0, this.Height, this.Height), 270, 180);
@@ -247,8 +245,8 @@ namespace HZH_Controls.Controls
             }
             else
             {
-                borderpath.AddArc(new Rectangle(1, 1, this.Width-2, this.Width), 180, 180);
-                borderpath.AddArc(new Rectangle(1, this.Height - this.Width-2, this.Width-2, this.Width), 0, 180);
+                borderpath.AddArc(new Rectangle(1, 1, this.Width - 2, this.Width), 180, 180);
+                borderpath.AddArc(new Rectangle(1, this.Height - this.Width - 2, this.Width - 2, this.Width), 0, 180);
                 borderpath.CloseAllFigures();
 
                 path.AddArc(new Rectangle(0, 0, this.Width, this.Width), 180, 180);
@@ -257,7 +255,7 @@ namespace HZH_Controls.Controls
             }
             base.Region = new Region(path);
 
-           
+
             foreach (var item in m_lstItemRectCache)
             {
                 if (item.Key.Selected)

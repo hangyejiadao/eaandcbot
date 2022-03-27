@@ -1,6 +1,6 @@
 ﻿namespace MtApi5.Requests
 {
-    internal class MarketBookGetRequest: RequestBase
+    internal class MarketBookGetRequest : RequestBase
     {
         public override RequestType RequestType => RequestType.MarketBookGet;
 

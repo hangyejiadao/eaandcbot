@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 
 namespace HZH_Controls.Controls
@@ -107,7 +106,7 @@ namespace HZH_Controls.Controls
             {
                 ListBox lb = (ListBox)control;
                 lb.DataSourceChanged += Lb_DataSourceChanged;
-                lb.SelectedIndexChanged += Lb_SelectedIndexChanged;                
+                lb.SelectedIndexChanged += Lb_SelectedIndexChanged;
             }
             //else if (control is ListView)
             //{
@@ -750,8 +749,8 @@ namespace HZH_Controls.Controls
                 else if (c is DataGridView)
                 {
                     var dgv = (DataGridView)c;
-                    if(bar.Value>0)
-                    dgv.FirstDisplayedScrollingRowIndex = bar.Value - 1;
+                    if (bar.Value > 0)
+                        dgv.FirstDisplayedScrollingRowIndex = bar.Value - 1;
                 }
             }
         }

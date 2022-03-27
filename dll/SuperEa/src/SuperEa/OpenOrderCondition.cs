@@ -1,30 +1,36 @@
-﻿using System;
-using System.Drawing;
-using System.Linq;
-using System.Windows.Forms;
-
-using Common.Entities;
+﻿using Common.Entities;
 using Common.Helper;
 using Common.Share.Model.Enums;
 
 using HZH_Controls.Controls;
 
-namespace SuperEa {
-    public partial class OpenOrderCondition : Form {
+using System;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace SuperEa
+{
+    public partial class OpenOrderCondition : Form
+    {
         private Data mData;
         private Action<Data> mCallBack;
-        public OpenOrderCondition(Data data, Action<Data> CallBack) {
+        public OpenOrderCondition(Data data, Action<Data> CallBack)
+        {
             InitializeComponent();
             mData = data;
             mCallBack = CallBack;
         }
-        public OpenOrderCondition() {
+        public OpenOrderCondition()
+        {
             InitializeComponent();
             mData = new Data();
         }
 
-        private void btnMoveAverage_Click(object sender, EventArgs e) {
-            Action<Data> macallback = (data) => {
+        private void btnMoveAverage_Click(object sender, EventArgs e)
+        {
+            Action<Data> macallback = (data) =>
+            {
                 mData = data;
                 SetBtnMaColor();
             };
@@ -32,10 +38,13 @@ namespace SuperEa {
             avergeLine.ShowDialog();
         }
 
-        private void btnRsi_Click(object sender, EventArgs e) {
-            Action<Data> RsiCallBack = (_data) => {
+        private void btnRsi_Click(object sender, EventArgs e)
+        {
+            Action<Data> RsiCallBack = (_data) =>
+            {
                 mData = _data;
-                if (mCallBack != null) {
+                if (mCallBack != null)
+                {
                     mCallBack(mData);
                     SetBtnRsiColor();
                 }
@@ -44,13 +53,16 @@ namespace SuperEa {
             rsiForm.ShowDialog();
         }
 
-        private void btnLine_Click(object sender, EventArgs e) {
+        private void btnLine_Click(object sender, EventArgs e)
+        {
             DrawLineDialog drawLineDialog = new DrawLineDialog(mData);
             drawLineDialog.Show();
         }
 
-        private void buttonExt1_Click(object sender, EventArgs e) {
-            Action<Data> callBack = (_data) => {
+        private void buttonExt1_Click(object sender, EventArgs e)
+        {
+            Action<Data> callBack = (_data) =>
+            {
                 mData = _data;
 
                 SetBtnMacdColor();
@@ -60,16 +72,21 @@ namespace SuperEa {
         }
 
 
-        private void SetBtnRsiColor() {
-            if (mData.RsiBreakEntity.IsActive || mData.RsiBreakEntity.IsActive) {
+        private void SetBtnRsiColor()
+        {
+            if (mData.RsiBreakEntity.IsActive || mData.RsiBreakEntity.IsActive)
+            {
                 btnRsi.BackColor = Color.Red;
-            } else {
+            }
+            else
+            {
                 btnRsi.BackColor = Color.Gray;
             }
         }
 
 
-        private void SetBtnMaColor() {
+        private void SetBtnMaColor()
+        {
             var isArrage = mData.MaArrangeEntity.Any(t => t.IsActive);
             var isCross = mData.MaCrossEntity.Any(t => t.IsActive);
             if (isArrage || isCross)
@@ -78,7 +95,8 @@ namespace SuperEa {
         }
 
 
-        private void SetBtnMacdColor() {
+        private void SetBtnMacdColor()
+        {
             var isArrage = mData.MacdCrossEntities.Any(t => t.IsActive);
             var isCross = mData.MacdZeroEntities.Any(t => t.IsActive);
             if (isArrage || isCross)
@@ -87,7 +105,8 @@ namespace SuperEa {
         }
 
 
-        private void OpenOrderCondition_Load(object sender, EventArgs e) {
+        private void OpenOrderCondition_Load(object sender, EventArgs e)
+        {
             MaximizeBox = false;
             SetBtnRsiColor();
             SetBtnMaColor();
@@ -98,8 +117,9 @@ namespace SuperEa {
 
         }
 
-        private void cbxTradeFrequency_SelectedChangedEvent(object sender, EventArgs e) {
-            mData.TradeFrequency = (sender as UCCombox).SelectedValue.StringToEnum<TradeFrequencyEnum>(); 
+        private void cbxTradeFrequency_SelectedChangedEvent(object sender, EventArgs e)
+        {
+            mData.TradeFrequency = (sender as UCCombox).SelectedValue.StringToEnum<TradeFrequencyEnum>();
         }
     }
 }

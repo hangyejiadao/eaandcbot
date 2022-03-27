@@ -51,7 +51,8 @@ using System.Drawing.Design;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace WinformControlLibraryExtension {
+namespace WinformControlLibraryExtension
+{
     /// <summary>
     /// 分割线控件
     /// </summary>
@@ -59,40 +60,46 @@ namespace WinformControlLibraryExtension {
     [Description("分割线控件")]
     [DefaultProperty("Text")]
     [DefaultEvent("TextChanged")]
-    public class HalvingLineExt : Control {
+    public class HalvingLineExt : Control
+    {
         #region 停用事件
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged {
+        public new event EventHandler PaddingChanged
+        {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged {
+        public new event EventHandler TabIndexChanged
+        {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged {
+        public new event EventHandler TabStopChanged
+        {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged {
+        public new event EventHandler RightToLeftChanged
+        {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged {
+        public new event EventHandler ImeModeChanged
+        {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -109,14 +116,17 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(LineOrientations.Horizontal)]
         [Description("线条方向")]
-        public LineOrientations LineOrientation {
+        public LineOrientations LineOrientation
+        {
             get { return this.lineOrientation; }
-            set {
+            set
+            {
                 if (this.lineOrientation == value)
                     return;
 
                 this.lineOrientation = value;
-                if (this.DesignMode) {
+                if (this.DesignMode)
+                {
                     this.SetBounds(this.Location.X, this.Location.Y, this.Height, this.Width, BoundsSpecified.Size);
                 }
                 this.Invalidate();
@@ -129,9 +139,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(2)]
         [Description("线条厚度")]
-        public int LineThickness {
+        public int LineThickness
+        {
             get { return this.lineThickness; }
-            set {
+            set
+            {
                 if (this.lineThickness == value || value < 1)
                     return;
 
@@ -146,9 +158,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(false)]
         [Description("线条圆角")]
-        public bool LineCircular {
+        public bool LineCircular
+        {
             get { return this.lineCircular; }
-            set {
+            set
+            {
                 if (this.lineCircular == value)
                     return;
 
@@ -164,9 +178,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "YellowGreen")]
         [Description("线条颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color LineColor {
+        public Color LineColor
+        {
             get { return this.lineColor; }
-            set {
+            set
+            {
                 if (this.lineColor == value)
                     return;
                 this.lineColor = value;
@@ -184,9 +200,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(TextOrientations.Left)]
         [Description("文本方向")]
-        public TextOrientations TextOrientation {
+        public TextOrientations TextOrientation
+        {
             get { return this.textOrientation; }
-            set {
+            set
+            {
                 if (this.textOrientation == value)
                     return;
 
@@ -201,9 +219,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(TextAligns.Center)]
         [Description("文本对齐方式")]
-        public TextAligns TextAlign {
+        public TextAligns TextAlign
+        {
             get { return this.textAlign; }
-            set {
+            set
+            {
                 if (this.textAlign == value)
                     return;
 
@@ -218,9 +238,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(40)]
         [Description("文本间距")]
-        public int TextDistance {
+        public int TextDistance
+        {
             get { return this.textDistance; }
-            set {
+            set
+            {
                 if (this.textDistance == value || value < 0)
                     return;
                 this.textDistance = value;
@@ -234,15 +256,19 @@ namespace WinformControlLibraryExtension {
 
         #region 重写属性
 
-        protected override Size DefaultSize {
-            get {
+        protected override Size DefaultSize
+        {
+            get
+            {
                 return new Size(200, 23); ;
             }
         }
 
-        public override string Text {
+        public override string Text
+        {
             get { return base.Text; }
-            set {
+            set
+            {
 
                 if (base.Text == value)
                     return;
@@ -254,14 +280,16 @@ namespace WinformControlLibraryExtension {
 
         [DefaultValue(typeof(Color), "Transparent")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public override Color BackColor {
+        public override Color BackColor
+        {
             get { return base.BackColor; }
             set { base.BackColor = value; }
         }
 
         [DefaultValue(typeof(Color), "109, 109, 109")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public override Color ForeColor {
+        public override Color ForeColor
+        {
             get { return base.ForeColor; }
             set { base.ForeColor = value; }
         }
@@ -272,54 +300,66 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding {
-            get {
+        public new Padding Padding
+        {
+            get
+            {
                 return base.Padding;
             }
-            set {
+            set
+            {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex {
+        public new int TabIndex
+        {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop {
+        public new bool TabStop
+        {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft {
-            get {
+        public override RightToLeft RightToLeft
+        {
+            get
+            {
                 return base.RightToLeft;
             }
-            set {
+            set
+            {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode {
-            get {
+        public new ImeMode ImeMode
+        {
+            get
+            {
                 return base.ImeMode;
             }
-            set {
+            set
+            {
                 base.ImeMode = value;
             }
         }
 
         #endregion
 
-        public HalvingLineExt() {
+        public HalvingLineExt()
+        {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -332,7 +372,8 @@ namespace WinformControlLibraryExtension {
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
@@ -349,53 +390,66 @@ namespace WinformControlLibraryExtension {
             PointF line_right_e = PointF.Empty;
 
             #region 文字
-            if (!String.IsNullOrEmpty(this.Text)) {
+            if (!String.IsNullOrEmpty(this.Text))
+            {
                 SolidBrush text_sb = new SolidBrush(this.ForeColor);
                 StringFormat text_sf = null;
 
                 #region
-                if (this.LineOrientation == LineOrientations.Horizontal) {
+                if (this.LineOrientation == LineOrientations.Horizontal)
+                {
                     text_size = g.MeasureString(this.Text, this.Font, 1000, text_sf);
                     #region
                     float y = 0;
-                    if (this.textAlign == TextAligns.Top) {
+                    if (this.textAlign == TextAligns.Top)
+                    {
                         y = (this.ClientRectangle.Height - (this.lineThickness + text_size.Height)) / 2f;
                     }
-                    else if (this.textAlign == TextAligns.Center) {
+                    else if (this.textAlign == TextAligns.Center)
+                    {
                         y = (this.ClientRectangle.Height - text_size.Height) / 2f;
                     }
-                    else if (this.textAlign == TextAligns.Bottom) {
+                    else if (this.textAlign == TextAligns.Bottom)
+                    {
                         y = (this.ClientRectangle.Height - (this.lineThickness + text_padding + text_size.Height)) / 2f + this.lineThickness + text_padding;
                     }
                     #endregion
-                    if (this.TextOrientation == TextOrientations.Left) {
+                    if (this.TextOrientation == TextOrientations.Left)
+                    {
                         text_rect = new RectangleF(this.ClientRectangle.X + this.textDistance, y, text_size.Width, text_size.Height);
                     }
-                    else {
+                    else
+                    {
                         text_rect = new RectangleF(this.ClientRectangle.Right - this.textDistance - text_size.Width, y, text_size.Width, text_size.Height);
                     }
                 }
                 #endregion
                 #region
-                else {
+                else
+                {
                     text_sf = new StringFormat() { FormatFlags = StringFormatFlags.DirectionVertical };
                     text_size = g.MeasureString(this.Text, this.Font, 1000, text_sf);
                     #region
                     float x = 0;
-                    if (this.textAlign == TextAligns.Top) {
+                    if (this.textAlign == TextAligns.Top)
+                    {
                         x = (this.ClientRectangle.Width - (this.lineThickness + text_size.Width)) / 2f;
                     }
-                    else if (this.textAlign == TextAligns.Center) {
+                    else if (this.textAlign == TextAligns.Center)
+                    {
                         x = (this.ClientRectangle.Width - text_size.Width) / 2f;
                     }
-                    else if (this.textAlign == TextAligns.Bottom) {
+                    else if (this.textAlign == TextAligns.Bottom)
+                    {
                         x = (this.ClientRectangle.Width - (this.lineThickness + text_padding + text_size.Width)) / 2f + this.lineThickness + text_padding;
                     }
                     #endregion
-                    if (this.TextOrientation == TextOrientations.Left) {
+                    if (this.TextOrientation == TextOrientations.Left)
+                    {
                         text_rect = new RectangleF(x, this.ClientRectangle.Y + this.textDistance, text_size.Width, text_size.Height);
                     }
-                    else {
+                    else
+                    {
                         text_rect = new RectangleF(x, this.ClientRectangle.Bottom - this.textDistance - text_size.Height, text_size.Width, text_size.Height);
                     }
                 }
@@ -403,7 +457,8 @@ namespace WinformControlLibraryExtension {
 
                 g.DrawString(this.Text, this.Font, text_sb, text_rect, text_sf);
                 text_sb.Dispose();
-                if (text_sf != null) {
+                if (text_sf != null)
+                {
                     text_sf.Dispose();
                 }
             }
@@ -411,17 +466,22 @@ namespace WinformControlLibraryExtension {
 
             #region 线条
             #region 两条线
-            if (!String.IsNullOrEmpty(this.Text) && this.textAlign == TextAligns.Center) {
-                if (this.LineOrientation == LineOrientations.Horizontal) {
+            if (!String.IsNullOrEmpty(this.Text) && this.textAlign == TextAligns.Center)
+            {
+                if (this.LineOrientation == LineOrientations.Horizontal)
+                {
                     #region
                     float y = 0;
-                    if (this.textAlign == TextAligns.Top) {
+                    if (this.textAlign == TextAligns.Top)
+                    {
                         y = text_rect.Bottom + this.LineThickness / 2f;
                     }
-                    else if (this.textAlign == TextAligns.Center) {
+                    else if (this.textAlign == TextAligns.Center)
+                    {
                         y = this.ClientRectangle.Height / 2f;
                     }
-                    else if (this.textAlign == TextAligns.Bottom) {
+                    else if (this.textAlign == TextAligns.Bottom)
+                    {
                         y = text_rect.Y - this.LineThickness / 2f;
                     }
                     #endregion
@@ -430,16 +490,20 @@ namespace WinformControlLibraryExtension {
                     line_right_s = new PointF(text_rect.Right + text_padding, y);
                     line_right_e = new PointF(this.ClientRectangle.Right - circular, y);
                 }
-                else {
+                else
+                {
                     #region
                     float x = 0;
-                    if (this.textAlign == TextAligns.Top) {
+                    if (this.textAlign == TextAligns.Top)
+                    {
                         x = text_rect.Right + this.LineThickness / 2f;
                     }
-                    else if (this.textAlign == TextAligns.Center) {
+                    else if (this.textAlign == TextAligns.Center)
+                    {
                         x = this.ClientRectangle.Width / 2f;
                     }
-                    else if (this.textAlign == TextAligns.Bottom) {
+                    else if (this.textAlign == TextAligns.Bottom)
+                    {
                         x = text_rect.X - this.LineThickness / 2f;
                     }
                     #endregion
@@ -448,7 +512,8 @@ namespace WinformControlLibraryExtension {
                     line_right_s = new PointF(x, text_rect.Bottom + text_padding);
                     line_right_e = new PointF(x, this.ClientRectangle.Bottom - circular);
                 }
-                if (this.lineCircular) {
+                if (this.lineCircular)
+                {
                     g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
                     line_pen.StartCap = LineCap.Round;
                     g.DrawLine(line_pen, line_left_s, line_left_e);
@@ -456,47 +521,58 @@ namespace WinformControlLibraryExtension {
                     line_pen.EndCap = LineCap.Round;
                     g.DrawLine(line_pen, line_right_s, line_right_e);
                 }
-                else {
+                else
+                {
                     g.DrawLine(line_pen, line_left_s, line_left_e);
                     g.DrawLine(line_pen, line_right_s, line_right_e);
                 }
             }
             #endregion
             #region 一条线
-            else {
-                if (this.LineOrientation == LineOrientations.Horizontal) {
+            else
+            {
+                if (this.LineOrientation == LineOrientations.Horizontal)
+                {
                     #region
                     float y = 0;
-                    if (this.textAlign == TextAligns.Top) {
+                    if (this.textAlign == TextAligns.Top)
+                    {
                         y = text_rect.Bottom + this.LineThickness / 2f;
                     }
-                    else if (this.textAlign == TextAligns.Center) {
+                    else if (this.textAlign == TextAligns.Center)
+                    {
                         y = this.ClientRectangle.Height / 2f;
                     }
-                    else if (this.textAlign == TextAligns.Bottom) {
+                    else if (this.textAlign == TextAligns.Bottom)
+                    {
                         y = text_rect.Y - text_padding - this.LineThickness / 2f;
                     }
                     #endregion
                     line_left_s = new PointF(this.ClientRectangle.X + circular, y);
                     line_left_e = new PointF(this.ClientRectangle.Right - circular, y);
                 }
-                else {
+                else
+                {
                     #region
                     float x = 0;
-                    if (this.textAlign == TextAligns.Top) {
+                    if (this.textAlign == TextAligns.Top)
+                    {
                         x = text_rect.Right + this.LineThickness / 2f;
                     }
-                    else if (this.textAlign == TextAligns.Center) {
+                    else if (this.textAlign == TextAligns.Center)
+                    {
                         x = this.ClientRectangle.Width / 2f;
                     }
-                    else if (this.textAlign == TextAligns.Bottom) {
+                    else if (this.textAlign == TextAligns.Bottom)
+                    {
                         x = text_rect.X - text_padding - this.LineThickness / 2f;
                     }
                     #endregion
                     line_left_s = new PointF(x, this.ClientRectangle.Y + circular);
                     line_left_e = new PointF(x, this.ClientRectangle.Bottom - circular);
                 }
-                if (this.lineCircular) {
+                if (this.lineCircular)
+                {
                     g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
                     line_pen.StartCap = LineCap.Round;
                     line_pen.EndCap = LineCap.Round;
@@ -518,7 +594,8 @@ namespace WinformControlLibraryExtension {
         /// 线条方向
         /// </summary>
         [Description("线条方向")]
-        public enum LineOrientations {
+        public enum LineOrientations
+        {
             /// <summary>
             /// 水平
             /// </summary>
@@ -533,7 +610,8 @@ namespace WinformControlLibraryExtension {
         /// 文本方向
         /// </summary>
         [Description("文本方向")]
-        public enum TextOrientations {
+        public enum TextOrientations
+        {
             /// <summary>
             /// 左边
             /// </summary>
@@ -548,7 +626,8 @@ namespace WinformControlLibraryExtension {
         /// 文本对齐方式
         /// </summary>
         [Description("文本对齐方式")]
-        public enum TextAligns {
+        public enum TextAligns
+        {
             /// <summary>
             /// 顶部
             /// </summary>

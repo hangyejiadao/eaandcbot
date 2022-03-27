@@ -2,10 +2,10 @@
 
 namespace MtApi5
 {
-    public class ExecutionException: Exception
+    public class ExecutionException : Exception
     {
         public ExecutionException(ErrorCode errorCode, string message)
-            :base(message)
+            : base(message)
         {
             ErrorCode = errorCode;
         }

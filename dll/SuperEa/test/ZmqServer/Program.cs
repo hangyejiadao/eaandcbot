@@ -2,10 +2,6 @@
 using NetMQ.Sockets;
 
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ZmqServer
 {
@@ -27,7 +23,7 @@ namespace ZmqServer
 
                     }
                 }
-             
+
             }
         }
     }

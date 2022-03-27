@@ -22,11 +22,9 @@ using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
-using HZH_Controls.Controls;
 
 namespace HZH_Controls
 {
@@ -1562,8 +1560,8 @@ namespace HZH_Controls
 
             return Color.FromArgb(color.A, (int)red, (int)green, (int)blue);
         }
-        
-        
+
+
         /// <summary>
         /// 相对于屏幕显示的位置
         /// </summary>
@@ -1571,7 +1569,7 @@ namespace HZH_Controls
         /// <param name="left">left</param>
         /// <param name="top">top</param>
         /// <returns></returns>
-        public static Point GetScreenLocation(Screen screen,int left,int top)
+        public static Point GetScreenLocation(Screen screen, int left, int top)
         {
             return new Point(screen.Bounds.Left + left, screen.Bounds.Top + top);
         }

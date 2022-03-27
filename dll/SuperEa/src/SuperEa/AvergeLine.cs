@@ -44,7 +44,7 @@ namespace SuperEa
             ValidateCross2();
             ValidateArrage();
             ValidateArrage1();
-            if (mCallback!=null)
+            if (mCallback != null)
             {
                 mCallback.Invoke(mData);
             }
@@ -259,7 +259,7 @@ namespace SuperEa
             isDoubleMaCross1.Checked = maCross.IsActive;
             txtMaArrageLongPeriod.InputType = HZH_Controls.TextInputType.Number;
             txtMaCrossShortPeriod.Text = maCross.ShortMaPeriod.ToString();
-      
+
             txtMaCrossLongPeriod.Text = maCross.LongMaPeriod.ToString();
             txtMaCrossLongPeriod.InputType = HZH_Controls.TextInputType.Number;
             maShiftMa1.Text = maCross.MaShift.ToString();
@@ -295,7 +295,7 @@ namespace SuperEa
             txtMaCrossLongPeriod.InputType = HZH_Controls.TextInputType.Number;
 
 
-          
+
             txtMaCrossShortPeriod1.Text = maCross1.ShortMaPeriod.ToString();
             txtMaCrossLongPeriod1.Text = maCross1.LongMaPeriod.ToString();
             txtMaCrossShift1.Text = maCross1.MaShift.ToString();

@@ -53,7 +53,8 @@ using System.Windows.Forms;
 
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension {
+namespace WinformControlLibraryExtension
+{
     /// <summary>
     /// 动态图片显示控件
     /// </summary>
@@ -62,7 +63,8 @@ namespace WinformControlLibraryExtension {
     [DefaultProperty("Image")]
     [DefaultEvent("ImageChanged")]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class ImageExt : Control {
+    public class ImageExt : Control
+    {
         #region 新增事件
 
         public delegate void ImageChangedEventHandler(object sender, ImageChangedEventArgs e);
@@ -71,7 +73,8 @@ namespace WinformControlLibraryExtension {
         /// 图片引更改事件
         /// </summary>
         [Description("图片引更改事件")]
-        public event ImageChangedEventHandler ImageChanged {
+        public event ImageChangedEventHandler ImageChanged
+        {
             add { this.imageChanged += value; }
             remove { this.imageChanged -= value; }
         }
@@ -82,7 +85,8 @@ namespace WinformControlLibraryExtension {
         /// 活动帧的索引更改事件
         /// </summary>
         [Description("活动帧的索引更改事件")]
-        public event FrameIndexChangedEventHandler FrameIndexChanged {
+        public event FrameIndexChangedEventHandler FrameIndexChanged
+        {
             add { this.frameIndexChanged += value; }
             remove { this.frameIndexChanged -= value; }
         }
@@ -93,56 +97,64 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged {
+        public new event EventHandler PaddingChanged
+        {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged {
+        public new event EventHandler TabIndexChanged
+        {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged {
+        public new event EventHandler TabStopChanged
+        {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged {
+        public new event EventHandler TextChanged
+        {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler FontChanged {
+        public new event EventHandler FontChanged
+        {
             add { base.FontChanged += value; }
             remove { base.FontChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged {
+        public new event EventHandler ForeColorChanged
+        {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged {
+        public new event EventHandler RightToLeftChanged
+        {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged {
+        public new event EventHandler ImeModeChanged
+        {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -157,9 +169,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(false)]
         [Description("是否显示边框")]
-        public bool BorderShow {
+        public bool BorderShow
+        {
             get { return this.borderShow; }
-            set {
+            set
+            {
                 if (this.borderShow == value)
                     return;
                 this.borderShow = value;
@@ -174,9 +188,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "192, 192, 192")]
         [Description("边框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color BorderColor {
+        public Color BorderColor
+        {
             get { return this.borderColor; }
-            set {
+            set
+            {
                 if (this.borderColor == value)
                     return;
                 this.borderColor = value;
@@ -191,7 +207,8 @@ namespace WinformControlLibraryExtension {
         [Browsable(false)]
         [DefaultValue(false)]
         [Description("是否为动态图片")]
-        public bool IsAnimation {
+        public bool IsAnimation
+        {
             get { return this.isAnimation; }
         }
 
@@ -202,36 +219,43 @@ namespace WinformControlLibraryExtension {
         [Browsable(true)]
         [DefaultValue(null)]
         [Description("要显示的图片")]
-        public Image Image {
+        public Image Image
+        {
             get { return this.image; }
-            set {
+            set
+            {
                 if (this.image == value)
                     return;
 
                 if (value == null)//清除图片
                 {
-                    if (this.isAnimation) {
+                    if (this.isAnimation)
+                    {
                         this.StopAnimation();
                     }
                     this.image = value;
                     this.Invalidate();
 
-                    if (!this.DesignMode) {
+                    if (!this.DesignMode)
+                    {
                         this.OnImageChanged(new ImageChangedEventArgs() { Image = this.image });
                     }
                 }
                 else//加载图片
                 {
-                    if (this.isAnimation) {
+                    if (this.isAnimation)
+                    {
                         this.StopAnimation();
                     }
                     this.image = value;
 
-                    if (!this.DesignMode) {
+                    if (!this.DesignMode)
+                    {
                         this.OnImageChanged(new ImageChangedEventArgs() { Image = this.image });
                     }
 
-                    lock (this.image) {
+                    lock (this.image)
+                    {
                         this.isAnimation = ImageAnimator.CanAnimate(this.image);
                         if (this.isAnimation)//gif图片
                         {
@@ -261,7 +285,8 @@ namespace WinformControlLibraryExtension {
         [Browsable(false)]
         [DefaultValue(1)]
         [Description("图片总帧数")]
-        public int FrameCount {
+        public int FrameCount
+        {
             get { return this.frameCount; }
         }
 
@@ -272,7 +297,8 @@ namespace WinformControlLibraryExtension {
         [Browsable(false)]
         [DefaultValue(0)]
         [Description("当前播放的帧数")]
-        public int CurrentFrame {
+        public int CurrentFrame
+        {
             get { return this.currentFrame; }
         }
 
@@ -283,36 +309,47 @@ namespace WinformControlLibraryExtension {
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
         [DefaultValue(typeof(Color), "Transparent")]
-        public override Color BackColor {
-            get {
+        public override Color BackColor
+        {
+            get
+            {
                 return base.BackColor;
             }
-            set {
+            set
+            {
                 base.BackColor = value;
             }
         }
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode {
-            get {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
+        protected new bool DesignMode
+        {
+            get
+            {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
+                {
                     return true;   //界面设计模式
                 }
-                else {
+                else
+                {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize {
-            get {
+        protected override Size DefaultSize
+        {
+            get
+            {
                 return new Size(100, 100);
             }
         }
 
-        protected override ImeMode DefaultImeMode {
-            get {
+        protected override ImeMode DefaultImeMode
+        {
+            get
+            {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -323,80 +360,100 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding {
-            get {
+        public new Padding Padding
+        {
+            get
+            {
                 return base.Padding;
             }
-            set {
+            set
+            {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex {
+        public new int TabIndex
+        {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop {
+        public new bool TabStop
+        {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text {
-            get {
+        public override string Text
+        {
+            get
+            {
                 return base.Text;
             }
-            set {
+            set
+            {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Font Font {
-            get {
+        public override Font Font
+        {
+            get
+            {
                 return base.Font;
             }
-            set {
+            set
+            {
                 base.Font = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor {
-            get {
+        public override Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft {
-            get {
+        public override RightToLeft RightToLeft
+        {
+            get
+            {
                 return base.RightToLeft;
             }
-            set {
+            set
+            {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode {
-            get {
+        public new ImeMode ImeMode
+        {
+            get
+            {
                 return base.ImeMode;
             }
-            set {
+            set
+            {
                 base.ImeMode = value;
             }
         }
@@ -412,7 +469,8 @@ namespace WinformControlLibraryExtension {
 
         #endregion
 
-        public ImageExt() {
+        public ImageExt()
+        {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -424,18 +482,22 @@ namespace WinformControlLibraryExtension {
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             Graphics g = e.Graphics;
 
-            if (this.Image != null) {
-                lock (this.Image) {
+            if (this.Image != null)
+            {
+                lock (this.Image)
+                {
                     g.DrawImage(this.Image, new Point(0, 0));
                 }
             }
 
             #region 边框
-            if (this.BorderShow) {
+            if (this.BorderShow)
+            {
                 Pen border_pen = new Pen(this.BorderColor, 1);
                 g.DrawRectangle(border_pen, this.ClientRectangle.X, this.ClientRectangle.Y, this.ClientRectangle.Width - 1, this.ClientRectangle.Height - 1);
 
@@ -450,14 +512,18 @@ namespace WinformControlLibraryExtension {
 
         #region 虚方法
 
-        protected virtual void OnImageChanged(ImageChangedEventArgs e) {
-            if (this.imageChanged != null) {
+        protected virtual void OnImageChanged(ImageChangedEventArgs e)
+        {
+            if (this.imageChanged != null)
+            {
                 this.imageChanged(this, e);
             }
         }
 
-        protected virtual void OnFrameIndexChanged(FrameIndexChangedEventArgs e) {
-            if (this.frameIndexChanged != null) {
+        protected virtual void OnFrameIndexChanged(FrameIndexChangedEventArgs e)
+        {
+            if (this.frameIndexChanged != null)
+            {
                 this.frameIndexChanged(this, e);
             }
         }
@@ -469,21 +535,25 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 刷新图片
         /// </summary>
-        public void ResetImage() {
+        public void ResetImage()
+        {
             if (this.Image == null)//清除图片
             {
-                if (this.isAnimation) {
+                if (this.isAnimation)
+                {
                     this.StopAnimation();
                 }
                 this.Invalidate();
             }
             else//加载图片
             {
-                if (this.isAnimation) {
+                if (this.isAnimation)
+                {
                     this.StopAnimation();
                 }
 
-                lock (this.image) {
+                lock (this.image)
+                {
                     this.isAnimation = ImageAnimator.CanAnimate(this.image);
                     if (this.isAnimation)//gif图片
                     {
@@ -512,12 +582,15 @@ namespace WinformControlLibraryExtension {
         /// <summary>   
         /// 开始循环播放动态图片   
         /// </summary>   
-        private void StartAnimation() {
-            lock (this.Image) {
+        private void StartAnimation()
+        {
+            lock (this.Image)
+            {
                 ImageAnimator.Animate(this.Image, new EventHandler(this.FrameChanged));
 
 
-                if (!this.DesignMode) {
+                if (!this.DesignMode)
+                {
                     this.OnFrameIndexChanged(new FrameIndexChangedEventArgs() { FrameIndex = currentFrame });
                 }
             }
@@ -526,12 +599,15 @@ namespace WinformControlLibraryExtension {
         /// <summary>   
         /// 停止循环播放动态图片  
         /// </summary>   
-        private void StopAnimation() {
-            lock (this.Image) {
+        private void StopAnimation()
+        {
+            lock (this.Image)
+            {
                 ImageAnimator.StopAnimate(this.Image, new EventHandler(this.FrameChanged));
                 this.resetProperty();
 
-                if (!this.DesignMode) {
+                if (!this.DesignMode)
+                {
                     this.OnFrameIndexChanged(new FrameIndexChangedEventArgs() { FrameIndex = currentFrame });
                 }
             }
@@ -540,7 +616,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 重置图片信息
         /// </summary>
-        private void resetProperty() {
+        private void resetProperty()
+        {
             this.frameDimension = null;
             this.isAnimation = false;
             this.frameCount = 0;
@@ -552,9 +629,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void FrameChanged(object sender, EventArgs e) {
+        private void FrameChanged(object sender, EventArgs e)
+        {
             this.currentFrame = this.currentFrame + 1 >= this.frameCount ? 0 : this.currentFrame + 1;
-            lock (this.image) {
+            lock (this.image)
+            {
                 this.image.SelectActiveFrame(this.frameDimension, this.currentFrame);
                 this.Invalidate();
             }
@@ -568,7 +647,8 @@ namespace WinformControlLibraryExtension {
         /// 图片更改事件参数
         /// </summary>
         [Description("图片更改事件参数")]
-        public class ImageChangedEventArgs : EventArgs {
+        public class ImageChangedEventArgs : EventArgs
+        {
             /// <summary>
             /// 图片
             /// </summary>
@@ -580,7 +660,8 @@ namespace WinformControlLibraryExtension {
         /// 活动帧的索引更改事件参数
         /// </summary>
         [Description("活动帧的索引更改事件参数")]
-        public class FrameIndexChangedEventArgs : EventArgs {
+        public class FrameIndexChangedEventArgs : EventArgs
+        {
             /// <summary>
             /// 活动帧的索引
             /// </summary>

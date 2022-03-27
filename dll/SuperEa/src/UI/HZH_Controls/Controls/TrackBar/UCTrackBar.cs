@@ -14,13 +14,10 @@
 // If you use this code, please keep this note.
 // ***********************************************************************
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Windows.Forms;
+using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.ComponentModel;
+using System.Windows.Forms;
 
 namespace HZH_Controls.Controls
 {
@@ -133,9 +130,9 @@ namespace HZH_Controls.Controls
             set
             {
                 float val;
-                if(value < minValue)
+                if (value < minValue)
                     val = minValue;
-                else if(value > maxValue)
+                else if (value > maxValue)
                     val = maxValue;
                 else
                     val = value;
@@ -259,7 +256,7 @@ namespace HZH_Controls.Controls
             {
                 blnDown = true;
                 blnDownValue = Value;
-                Value = minValue+((float)e.Location.X / (float)this.Width) * (maxValue - minValue);
+                Value = minValue + ((float)e.Location.X / (float)this.Width) * (maxValue - minValue);
                 ShowTips();
             }
         }
@@ -284,7 +281,7 @@ namespace HZH_Controls.Controls
         void UCTrackBar_MouseUp(object sender, MouseEventArgs e)
         {
             blnDown = false;
-            if(Value != blnDownValue && ValueChangedDone != null)
+            if (Value != blnDownValue && ValueChangedDone != null)
             {
                 ValueChangedDone(this, null);
             }

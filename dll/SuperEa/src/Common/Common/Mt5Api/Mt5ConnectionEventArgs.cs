@@ -2,7 +2,7 @@
 
 namespace MtApi5
 {
-    public class Mt5ConnectionEventArgs: EventArgs
+    public class Mt5ConnectionEventArgs : EventArgs
     {
         public Mt5ConnectionState Status { get; }
         public string ConnectionMessage { get; }

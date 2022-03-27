@@ -14,14 +14,11 @@
 // If you use this code, please keep this note.
 // ***********************************************************************
 using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Windows.Forms;
 
 namespace HZH_Controls.Controls
@@ -495,7 +492,7 @@ namespace HZH_Controls.Controls
         /// <param name="m">一个 Windows 消息对象。</param>
         protected override void WndProc(ref Message m)
         {
-			 base.WndProc(ref m);
+            base.WndProc(ref m);
             if (m.Msg == 0x0201) // WM_LBUTTONDOWN
             {
                 if (!DesignMode)
@@ -523,7 +520,7 @@ namespace HZH_Controls.Controls
                 }
             }
 
-           
+
         }
         /// <summary>
         /// 在调度键盘或输入消息之前，在消息循环内对它们进行预处理。
