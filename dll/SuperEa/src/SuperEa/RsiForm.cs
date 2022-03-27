@@ -22,7 +22,7 @@ namespace SuperEa {
         }
 
         private void RsiForm_Load(object sender, EventArgs e) {
-
+             
             var risPeriod = EnumHelper.ConverEnumToKeyPair(typeof(ENUM_TIMEFRAMES)).ToList();
             var dicts = EnumHelper.ConverEnumToKeyPair(typeof(ENUM_APPLIED_PRICE)).ToList();
 

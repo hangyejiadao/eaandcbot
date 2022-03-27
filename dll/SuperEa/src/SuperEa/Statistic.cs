@@ -8,7 +8,7 @@ namespace SuperEa {
 
         private void Statistic_Load(object sender, System.EventArgs e)
         {
-
+            MaximizeBox = false;
         }
     }
 }

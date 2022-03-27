@@ -15,12 +15,14 @@ namespace SuperEa
         private Action<Data> mCallback;
         public AvergeLine()
         {
+            MaximizeBox = false;
             InitializeComponent();
             mData = new Data();
         }
 
         public AvergeLine(Data data, Action<Data> callback)
         {
+            MaximizeBox = false;
             mData = data;
             mCallback = callback;
             InitializeComponent();

@@ -88,6 +88,7 @@ namespace SuperEa {
 
 
         private void OpenOrderCondition_Load(object sender, EventArgs e) {
+            MaximizeBox = false;
             SetBtnRsiColor();
             SetBtnMaColor();
             SetBtnMacdColor();

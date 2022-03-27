@@ -176,9 +176,10 @@
             this.ClientSize = new System.Drawing.Size(719, 372);
             this.Controls.Add(this.groupPanelExt2);
             this.Controls.Add(this.groupPanelExt1);
+            this.MaximizeBox = false;
             this.Name = "DrawLineDialog";
             this.Text = "画线面板";
-           
+            this.Load += new System.EventHandler(this.DrawLineDialog_Load);
             this.groupPanelExt1.ResumeLayout(false);
             this.groupPanelExt2.ResumeLayout(false);
             this.ResumeLayout(false);

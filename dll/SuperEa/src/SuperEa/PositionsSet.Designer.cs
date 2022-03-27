@@ -247,6 +247,7 @@
             this.Controls.Add(this.txtFixedPosition);
             this.Controls.Add(this.ucBtnExt1);
             this.Controls.Add(this.txtPercentage);
+            this.MaximizeBox = false;
             this.Name = "PositionsSet";
             this.Text = "仓位设置";
             this.Load += new System.EventHandler(this.PositionsSet_Load);

@@ -30,8 +30,8 @@
             this.btnMacd = new WinformControlLibraryExtension.ButtonExt();
             this.btnRsi = new WinformControlLibraryExtension.ButtonExt();
             this.groupPanelExt3 = new WinformControlLibraryExtension.GroupPanelExt();
-            this.label1 = new System.Windows.Forms.Label();
             this.cbxTradeFrequency = new HZH_Controls.Controls.UCCombox();
+            this.label1 = new System.Windows.Forms.Label();
             this.groupPanelExt1.SuspendLayout();
             this.groupPanelExt2.SuspendLayout();
             this.groupPanelExt3.SuspendLayout();
@@ -125,15 +125,6 @@
             this.groupPanelExt3.Title = "震荡类";
             this.groupPanelExt3.TitleTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             // 
-            // label1
-            // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(66, 33);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(53, 12);
-            this.label1.TabIndex = 0;
-            this.label1.Text = "循环周期";
-            // 
             // cbxTradeFrequency
             // 
             this.cbxTradeFrequency.BackColor = System.Drawing.Color.OrangeRed;
@@ -160,6 +151,15 @@
             this.cbxTradeFrequency.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
             this.cbxTradeFrequency.SelectedChangedEvent += new System.EventHandler(this.cbxTradeFrequency_SelectedChangedEvent);
             // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Location = new System.Drawing.Point(66, 33);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(53, 12);
+            this.label1.TabIndex = 0;
+            this.label1.Text = "循环周期";
+            // 
             // OpenOrderCondition
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
@@ -168,6 +168,7 @@
             this.Controls.Add(this.groupPanelExt3);
             this.Controls.Add(this.groupPanelExt2);
             this.Controls.Add(this.groupPanelExt1);
+            this.MaximizeBox = false;
             this.Name = "OpenOrderCondition";
             this.Text = "OpenOrderCondition";
             this.Load += new System.EventHandler(this.OpenOrderCondition_Load);

@@ -96,6 +96,7 @@ namespace SuperEa
 
         private void PositionsSet_Load(object sender, EventArgs e)
         {
+            MaximizeBox = false;
             if (mData.PositionSet.IsFixedPosition)
             {
                 rbIsFixedPosition.Checked = true;

@@ -1046,6 +1046,7 @@
             this.Controls.Add(this.groupPanelExt5);
             this.Controls.Add(this.groupPanelExt1);
             this.Controls.Add(this.groupPanelExt2);
+            this.MaximizeBox = false;
             this.Name = "AvergeLine";
             this.Text = "均线指标";
             this.Load += new System.EventHandler(this.AvergeLine_Load);

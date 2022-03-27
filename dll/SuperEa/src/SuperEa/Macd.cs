@@ -32,7 +32,7 @@ namespace SuperEa {
         }
 
         private void Macd_Load(object sender, EventArgs e) {
-
+            MaximizeBox = false;
             var time = EnumHelper.ConverEnumToKeyPair(typeof(ENUM_TIMEFRAMES)).ToList();
             var prices = EnumHelper.ConverEnumToKeyPair(typeof(ENUM_APPLIED_PRICE)).ToList();
             MacdCrossLoadData(time, prices);

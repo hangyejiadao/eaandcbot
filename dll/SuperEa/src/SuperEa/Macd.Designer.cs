@@ -1163,6 +1163,7 @@
             this.Controls.Add(this.buttonExt1);
             this.Controls.Add(this.groupPanelExt2);
             this.Controls.Add(this.groupPanelExt1);
+            this.MaximizeBox = false;
             this.Name = "Macd";
             this.Text = "Macd";
             this.Load += new System.EventHandler(this.Macd_Load);

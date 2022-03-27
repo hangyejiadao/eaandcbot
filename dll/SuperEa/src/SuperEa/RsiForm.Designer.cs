@@ -306,7 +306,6 @@
             this.groupPanelExt2.TabStop = false;
             this.groupPanelExt2.Title = "突破进场";
             this.groupPanelExt2.TitleTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-       
             // 
             // txtRsiBreakSell
             // 
@@ -591,6 +590,7 @@
             this.Controls.Add(this.btnSave);
             this.Controls.Add(this.groupPanelExt2);
             this.Controls.Add(this.groupPanelExt1);
+            this.MaximizeBox = false;
             this.Name = "RsiForm";
             this.Text = "Rsi策略";
             this.Load += new System.EventHandler(this.RsiForm_Load);

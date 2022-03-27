@@ -242,6 +242,8 @@
             this.Controls.Add(this.lbl);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
+            this.MaximizeBox = false;
+            this.MinimizeBox = false;
             this.Name = "AutoDialog";
             this.Text = "自动面板";
             this.Load += new System.EventHandler(this.AutoDialog_Load);

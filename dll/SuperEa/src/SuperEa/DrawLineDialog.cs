@@ -94,6 +94,9 @@ namespace SuperEa {
             });
         }
 
-
+        private void DrawLineDialog_Load(object sender, System.EventArgs e)
+        {
+            MaximizeBox = false;
+        }
     }
 }
