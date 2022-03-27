@@ -5,76 +5,100 @@ using Common;
 using Common.Entities;
 using Common.Helper;
 
-namespace SuperEa {
-    public partial class PositionsSet : Form {
-        private Data mData;
-        private Action<Data> mCallBack;
-        public PositionsSet(Data data, Action<Data> callBack) {
+namespace SuperEa
+{
+    public partial class PositionsSet : Form
+    {
+        private readonly Data mData;
+        private readonly Action<Data> mCallBack;
+        public PositionsSet(Data data, Action<Data> callBack)
+        {
             mData = data;
             mCallBack = callBack;
             InitializeComponent();
         }
 
-        public PositionsSet() {
+        public PositionsSet()
+        {
             mData = new Data();
             InitializeComponent();
         }
 
 
 
-        private async void ucBtnExt1_BtnClick(object sender, EventArgs e) {
+        private async void ucBtnExt1_BtnClick(object sender, EventArgs e)
+        {
             mData.PositionSet.IsFixedPosition = rbIsFixedPosition.Checked;
-            mData.PositionSet.IsPercentage = rbIsPercentage.Checked; 
-            if (mData.PositionSet.IsPercentage) {
+            mData.PositionSet.IsPercentage = rbIsPercentage.Checked;
+            if (mData.PositionSet.IsPercentage)
+            {
                 mData.PositionSet.PercentageValue = txtPercentage.Text.StringToInt();
-                if (txtPercentage.Text.IsNullOrWhiteSpace()) {
+                if (txtPercentage.Text.IsNullOrWhiteSpace())
+                {
                     MessageBox.Show("请填写固定百分比");
                     return;
                 }
-                if (mData.PositionSet.PercentageValue > 10) {
+                if (mData.PositionSet.PercentageValue > 10)
+                {
                     MessageBox.Show("固定百分比不能大于10");
                     return;
-                } 
-            } 
-            if (mData.PositionSet.IsFixedPosition) {
-                if (txtFixedPosition.Text.IsNullOrWhiteSpace()) {
+                }
+            }
+            if (mData.PositionSet.IsFixedPosition)
+            {
+                if (txtFixedPosition.Text.IsNullOrWhiteSpace())
+                {
                     MessageBox.Show("请填写固定仓位");
                     return;
                 }
-                await ZmqHelper.Response("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.ACCOUNTBALANCE(), (res) => {
+                await ZmqHelper.Response("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.ACCOUNTBALANCE(), (res) =>
+                {
                     var money = res.StringToInt();
                     var position = txtFixedPosition.Text.StringToDouble();
-                    if (money > 100) {
-                        if (position > money / 10000) {
+                    if (money > 100)
+                    {
+                        if (position > money / 10000)
+                        {
                             MessageBox.Show("仓位不能超过总仓位的百分之10%");
                             return;
-                        } else mData.PositionSet.FixedPositionValue = position;
-                    } else {
-                        if (position > 0.01) {
+                        }
+                        else mData.PositionSet.FixedPositionValue = position;
+                    }
+                    else
+                    {
+                        if (position > 0.01)
+                        {
                             MessageBox.Show("本金小于100仓位不能超过0.01");
                             return;
-                        } else mData.PositionSet.FixedPositionValue = position;
+                        }
+                        else mData.PositionSet.FixedPositionValue = position;
                     }
                 });
             }
-            if (mCallBack != null) {
+            if (mCallBack != null)
+            {
                 mCallBack(mData);
                 this.Close();
             }
         }
 
-        private void PositionsSet_Load(object sender, EventArgs e) {
-            if (mData.PositionSet.IsFixedPosition) {
+        private void PositionsSet_Load(object sender, EventArgs e)
+        {
+            if (mData.PositionSet.IsFixedPosition)
+            {
                 rbIsFixedPosition.Checked = true;
                 txtFixedPosition.Text = mData.PositionSet.FixedPositionValue.ToString();
             }
-            if (mData.PositionSet.IsPercentage) {
+            if (mData.PositionSet.IsPercentage)
+            {
                 rbIsPercentage.Checked = true;
                 txtPercentage.Text = mData.PositionSet.PercentageValue.ToString();
             }
+
         }
 
-        private void ucBtnExt2_BtnClick(object sender, EventArgs e) {
+        private void UcBtnExt2_BtnClick(object sender, EventArgs e)
+        {
             this.Close();
         }
     }

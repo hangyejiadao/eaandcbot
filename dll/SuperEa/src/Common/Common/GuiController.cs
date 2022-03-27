@@ -18,11 +18,11 @@ namespace Common {
         /// <summary>
         /// One controller for each windows form
         /// </summary>
-        private static Dictionary<string, GuiController> m_controllers = new Dictionary<string, GuiController>();
+        private static readonly Dictionary<string, GuiController> m_controllers = new Dictionary<string, GuiController>();
         /// <summary>
         /// Events list
         /// </summary>
-        private static Queue<GuiEvent> m_global_events = new Queue<GuiEvent>();
+        private static readonly Queue<GuiEvent> m_global_events = new Queue<GuiEvent>();
 
         #region private methods
         /// <summary>
@@ -162,7 +162,7 @@ namespace Common {
         /// <summary>
         /// 
         /// </summary>
-        private Assembly m_assembly = null;
+        private readonly Assembly m_assembly = null;
         /// <summary>
         /// Windows form
         /// </summary>

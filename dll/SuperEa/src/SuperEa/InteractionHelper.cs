@@ -119,7 +119,7 @@ namespace SuperEa {
                 Log.Warn("日志系统配置成功");
             } catch (Exception ex) {
                 MessageBox.Show("日志文件配置失败");
-                throw new Exception("日志配置文件缺失");
+                throw new Exception("日志配置文件缺失:"+ ex.ToString());
 
             }
         }

@@ -92,7 +92,7 @@
             this.ucBtnExt2.TabStop = false;
             this.ucBtnExt2.TipsColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(30)))), ((int)(((byte)(99)))));
             this.ucBtnExt2.TipsText = "";
-            this.ucBtnExt2.BtnClick += new System.EventHandler(this.ucBtnExt2_BtnClick);
+            this.ucBtnExt2.BtnClick += new System.EventHandler(this.UcBtnExt2_BtnClick);
             // 
             // rbIsPercentage
             // 
