@@ -1,5 +1,6 @@
 ﻿namespace SuperEa {
-    partial class Statistic {
+    partial class Statistic
+    {
         /// <summary>
         /// Required designer variable.
         /// </summary>
@@ -32,7 +33,7 @@
             this.ClientSize = new System.Drawing.Size(674, 443);
             this.MaximizeBox = false;
             this.Name = "Statistic";
-            this.Text = "Statistic";
+            this.Text = "指标统计";
             this.Load += new System.EventHandler(this.Statistic_Load);
             this.ResumeLayout(false);
 

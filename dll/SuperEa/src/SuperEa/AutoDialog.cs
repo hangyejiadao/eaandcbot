@@ -128,5 +128,11 @@ namespace SuperEa {
 
 
         }
+
+        private void btnIndicator_Click(object sender, EventArgs e)
+        {
+            Statistic statistic = new Statistic();
+            statistic.Show();
+        }
     }
 }

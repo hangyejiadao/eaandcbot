@@ -170,7 +170,7 @@
             this.Controls.Add(this.groupPanelExt1);
             this.MaximizeBox = false;
             this.Name = "OpenOrderCondition";
-            this.Text = "OpenOrderCondition";
+            this.Text = "开仓条件";
             this.Load += new System.EventHandler(this.OpenOrderCondition_Load);
             this.groupPanelExt1.ResumeLayout(false);
             this.groupPanelExt2.ResumeLayout(false);

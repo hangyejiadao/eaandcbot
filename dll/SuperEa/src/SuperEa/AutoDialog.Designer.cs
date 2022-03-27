@@ -35,6 +35,7 @@
             this.btnPositionSet = new WinformControlLibraryExtension.ButtonExt();
             this.btnSaveConfig = new WinformControlLibraryExtension.ButtonExt();
             this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
+            this.btnIndicator = new WinformControlLibraryExtension.ButtonExt();
             this.SuspendLayout();
             // 
             // label1
@@ -225,11 +226,26 @@
             this.buttonExt1.UseVisualStyleBackColor = true;
             this.buttonExt1.Click += new System.EventHandler(this.buttonExt1_Click_1);
             // 
+            // btnIndicator
+            // 
+            this.btnIndicator.Animation.Options.AllTransformTime = 250D;
+            this.btnIndicator.Animation.Options.Data = null;
+            this.btnIndicator.Animation.ZoomValue = 4;
+            this.btnIndicator.BackColor = System.Drawing.Color.DarkGray;
+            this.btnIndicator.FlatAppearance.BorderSize = 0;
+            this.btnIndicator.Location = new System.Drawing.Point(373, 150);
+            this.btnIndicator.Name = "btnIndicator";
+            this.btnIndicator.Size = new System.Drawing.Size(100, 32);
+            this.btnIndicator.TabIndex = 34;
+            this.btnIndicator.Text = "指标统计";
+            this.btnIndicator.Click += new System.EventHandler(this.btnIndicator_Click);
+            // 
             // AutoDialog
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(532, 304);
+            this.Controls.Add(this.btnIndicator);
             this.Controls.Add(this.buttonExt1);
             this.Controls.Add(this.btnSaveConfig);
             this.Controls.Add(this.btnPositionSet);
@@ -265,5 +281,6 @@
         private WinformControlLibraryExtension.ButtonExt btnPositionSet;
         private WinformControlLibraryExtension.ButtonExt btnSaveConfig;
         private WinformControlLibraryExtension.ButtonExt buttonExt1;
+        private WinformControlLibraryExtension.ButtonExt btnIndicator;
     }
 }
