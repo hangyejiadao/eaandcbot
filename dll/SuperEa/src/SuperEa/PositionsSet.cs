@@ -61,7 +61,7 @@ namespace SuperEa
                     MessageBox.Show("请填写固定仓位");
                     return;
                 }
-                await ZmqHelper.Response("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.ACCOUNTBALANCE(), (res) =>
+                await InteractionHelper.Response("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.ACCOUNTBALANCE(), (res) =>
                 {
                     var money = res.StringToInt();
                     var position = txtFixedPosition.Text.StringToDouble();

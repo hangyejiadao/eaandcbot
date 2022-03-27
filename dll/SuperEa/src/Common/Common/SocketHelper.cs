@@ -10,30 +10,27 @@ namespace Common
         /// </summary>
         /// <param name="port"></param>
         /// <returns></returns>
-        public static bool IsPortOccupedFun2(out Int32 port)
-        {
-            bool result = false;
-            port = 0;
+        public static int IsPortOccupedFun2(Int32 port)
+        { 
             try
             {
                 System.Net.NetworkInformation.IPGlobalProperties iproperties = System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties();
                 System.Net.IPEndPoint[] ipEndPoints = iproperties.GetActiveTcpListeners();
                 foreach (var item in ipEndPoints)
                 {
-                    if (item.Port == port)
-                    {
-                        result = true;
+                    if (item.Port == port)  { 
                         int next = port++;
-                        IsPortOccupedFun2(out next);
+                        IsPortOccupedFun2(next);
                         port = next;
-                        break;
+                        return port;
                     }
                 }
             }
             catch (Exception)
             {
+                return 0;
             }
-            return result;
+            return 0;
         }
     }
 }

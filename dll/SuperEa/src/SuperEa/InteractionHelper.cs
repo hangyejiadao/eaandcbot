@@ -2,6 +2,9 @@
 using Common.Entities;
 using Common.Helper;
 
+using NetMQ;
+using NetMQ.Sockets;
+
 using Newtonsoft.Json;
 
 using System;
@@ -33,8 +36,8 @@ namespace SuperEa
                     #region 应用程序的主入口点 
                     SetLogHelper(path);
                     //如果端口被占用  
-                    SocketHelper.IsPortOccupedFun2(out Port);
-                    Port = mPort;
+                    Port = SocketHelper.IsPortOccupedFun2(mPort);
+                    
                     Application.Run(mAutoDialog);
                     #endregion
                 });
@@ -246,6 +249,68 @@ namespace SuperEa
             mAutoDialog.SetAskBidPrice(ask, bid);
 
         }
+
+
+        static ResponseSocket server;
+
+        public static bool CreateServer(string path)
+        {
+
+            server = new ResponseSocket(path);
+            return true;
+
+        }
+
+        public static bool ReceiveFrameString(out string res)
+        {
+            bool t = server.TryReceiveFrameString(out res);
+            return t;
+        }
+
+
+        public static void SendFrame(string txt)
+        {
+            server.SendFrame(txt);
+        }
+
+
+        public static void Dispose(string path)
+        {
+            server.Disconnect(path);
+            server.Close();
+            server.Dispose();
+        }
+
+
+        /// <summary>
+        ///Response
+        /// </summary>
+        /// <param name="path"></param>
+        /// <param name="api"></param>
+        /// <param name="action"></param>
+        /// <returns></returns>
+        public static async Task Response(string path, string api, Action<string> action)
+        {
+            await Task.Run(() =>
+            {
+                using (var client = new RequestSocket(path))
+                {
+
+                    client.SendFrame(api);
+                    var res = client.ReceiveFrameString();
+                    action(res);
+
+                }
+            });
+        }
+
+
+
+
+
+
+
+
     }
 
 }
