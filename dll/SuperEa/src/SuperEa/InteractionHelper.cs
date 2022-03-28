@@ -228,8 +228,7 @@ namespace SuperEa
             {
                 item.IsActive = false;
             }
-            mAutoDialog.mData.IsOpenBuy = false;
-            mAutoDialog.mData.IsOpenSell = false;
+         
 
         }
 
