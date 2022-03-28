@@ -1,7 +1,5 @@
 ﻿using Common.Entities;
-
 using Newtonsoft.Json;
-
 using System;
 using System.IO;
 using System.Text;
@@ -14,7 +12,7 @@ namespace SuperEa
     {
         public Data mData;
         public Action<Data> mCallBack;
-
+        Statistic statistic = new Statistic();
         public AutoDialog(Data data)
         {
             MaximizeBox = false;
@@ -134,9 +132,9 @@ namespace SuperEa
 
         private void AutoDialog_Load(object sender, EventArgs e)
         {
-            InteractionHelper.GetLog().Warn("开始初始化");
+
             Init(mData);
-            InteractionHelper.GetLog().Warn("初始化结束");
+
         }
 
 
@@ -157,17 +155,15 @@ namespace SuperEa
 
         private void btnIndicator_Click(object sender, EventArgs e)
         {
-            Statistic statistic = new Statistic();
-            statistic.Show();
+
+            statistic.ShowDialog();
         }
 
 
         public void SetAskBidPrice(double ask, double bid)
         {
-            //var threadParameters = new System.Threading.ThreadStart(delegate { WriteTextSafe(ask, bid); });
-            //var thread2 = new System.Threading.Thread(threadParameters);
-            //thread2.Start();
-            AskLabel.Invoke((MethodInvoker)delegate { AskLabel.Text = ask.ToString(); }); 
+
+            AskLabel.Invoke((MethodInvoker)delegate { AskLabel.Text = ask.ToString(); });
             BidLabel.Invoke((MethodInvoker)delegate { BidLabel.Text = bid.ToString(); });
         }
 
@@ -177,5 +173,9 @@ namespace SuperEa
             AskLabel.Text = ask.ToString();
             BidLabel.Text = bid.ToString();
         }
+
+
+
+
     }
 }

@@ -33,6 +33,10 @@ namespace SuperEa
             {
                 mData = data;
                 SetBtnMaColor();
+                if (mCallBack != null)
+                {
+                    mCallBack(mData);
+                }
             };
             AvergeLine avergeLine = new AvergeLine(mData, macallback);
             avergeLine.ShowDialog();
@@ -63,9 +67,12 @@ namespace SuperEa
         {
             Action<Data> callBack = (_data) =>
             {
-                mData = _data;
-
+                mData = _data; 
                 SetBtnMacdColor();
+                if (mCallBack!=null)
+                {
+                    mCallBack(mData);
+                }
             };
             Macd rsiForm = new Macd(mData, callBack);
             rsiForm.ShowDialog();
