@@ -269,7 +269,7 @@ namespace SuperEa
         void MacdZero1()
         {
             var macdEntity = mData.MacdZeroEntities[1];
-            macdEntity.IsActive = isMacdZeroActive.Checked;
+            macdEntity.IsActive = isMacdZeroActive1.Checked;
             if (macdEntity.IsActive)
             {
                 if (txtSlowEmaPeriod3.InputText.IsNullOrWhiteSpace())
