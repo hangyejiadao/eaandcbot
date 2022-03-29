@@ -228,7 +228,7 @@ namespace SuperEa
             {
                 item.IsActive = false;
             }
-         
+
 
         }
 
@@ -236,9 +236,9 @@ namespace SuperEa
         public static void SetAskBidPrice(double ask, double bid)
         {
             if (mAutoDialog.IsHandleCreated)
-            { 
+            {
                 mAutoDialog.SetAskBidPrice(ask, bid);
-            } 
+            }
         }
 
 
