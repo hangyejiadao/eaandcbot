@@ -38,9 +38,11 @@ namespace SuperEa
                     //如果端口被占用  
                     Port = SocketHelper.IsPortOccupedFun2(mPort);
                     CreateServer();
+                     
                     Application.Run(mAutoDialog);
                     #endregion
                 });
+             
                 thread.SetApartmentState(ApartmentState.STA);
                 thread.Start();
                 return String.Empty;
@@ -233,11 +235,11 @@ namespace SuperEa
         }
 
 
-        public static void SetAskBidPrice(double ask, double bid)
+        public static void SetAskBidPrice(double ask, double bid,double balance,double profit)
         {
             if (mAutoDialog.IsHandleCreated)
             {
-                mAutoDialog.SetAskBidPrice(ask, bid);
+                mAutoDialog.SetAskBidPrice(ask, bid,balance,profit);
             }
         }
 

@@ -1,5 +1,7 @@
 ﻿using Common.Entities;
+
 using Newtonsoft.Json;
+
 using System;
 using System.IO;
 using System.Text;
@@ -15,6 +17,7 @@ namespace SuperEa
         Statistic statistic = new Statistic();
         public AutoDialog(Data data)
         {
+            CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
             mData = data;
             InitializeComponent();
@@ -22,10 +25,11 @@ namespace SuperEa
         }
         public AutoDialog()
         {
+            CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
             mData = new Data();
             InitializeComponent();
-
+            Console.WriteLine();
         }
 
         #region 隐藏关闭按钮的代码
@@ -160,11 +164,13 @@ namespace SuperEa
         }
 
 
-        public void SetAskBidPrice(double ask, double bid)
+        public void SetAskBidPrice(double ask, double bid, double banlance, double profit)
         {
 
             AskLabel.Invoke((MethodInvoker)delegate { AskLabel.Text = ask.ToString(); });
             BidLabel.Invoke((MethodInvoker)delegate { BidLabel.Text = bid.ToString(); });
+            txtBalance.Invoke((MethodInvoker)delegate { txtBalance.Text = banlance.ToString(); });
+            txtProfit.Invoke((MethodInvoker)delegate { txtProfit.Text = profit.ToString(); });
         }
 
         public void WriteTextSafe(double ask, double bid)
