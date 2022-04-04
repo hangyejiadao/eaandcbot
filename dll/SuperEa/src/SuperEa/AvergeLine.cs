@@ -257,7 +257,7 @@ namespace SuperEa
 
 
             isDoubleMaCross1.Checked = maCross.IsActive;
-            txtMaArrageLongPeriod.InputType = HZH_Controls.TextInputType.Number;
+            txtMaCrossShortPeriod.InputType = HZH_Controls.TextInputType.Number;
             txtMaCrossShortPeriod.Text = maCross.ShortMaPeriod.ToString();
 
             txtMaCrossLongPeriod.Text = maCross.LongMaPeriod.ToString();
@@ -288,11 +288,11 @@ namespace SuperEa
 
 
             MaCrossIsActive1.Checked = maCross1.IsActive;
-            txtMaCrossShortPeriod.Text = maCross1.ShortMaPeriod.ToString();
-            txtMaCrossLongPeriod.Text = maCross1.LongMaPeriod.ToString();
+            txtMaCrossShortPeriod1.Text = maCross1.ShortMaPeriod.ToString();
+            txtMaCrossLongPeriod1.Text = maCross1.LongMaPeriod.ToString();
 
-            txtMaCrossShortPeriod.InputType = HZH_Controls.TextInputType.Number;
-            txtMaCrossLongPeriod.InputType = HZH_Controls.TextInputType.Number;
+            txtMaCrossShortPeriod1.InputType = HZH_Controls.TextInputType.Number;
+            txtMaCrossLongPeriod1.InputType = HZH_Controls.TextInputType.Number;
 
 
 

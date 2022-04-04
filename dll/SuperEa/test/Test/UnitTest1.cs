@@ -9,6 +9,7 @@ using Newtonsoft.Json;
 
 using System;
 using System.Collections;
+using System.Collections.Generic;
 
 namespace Test
 {
@@ -53,9 +54,8 @@ namespace Test
         [TestMethod]
         public void Test3()
         {
-            var mData = new Data();
-            var dataq = JsonConvert.SerializeObject(mData);
-            Console.WriteLine(dataq);
+
+
 
 
         }
@@ -69,7 +69,11 @@ namespace Test
 
         }
 
-
+        IEnumerable<int> Generate(int n)
+        {
+            int a = 1;int b = 1;
+            yield return a + b;
+        }
 
 
 
