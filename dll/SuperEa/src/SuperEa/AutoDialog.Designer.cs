@@ -297,6 +297,7 @@
             this.buttonExt4.Size = new System.Drawing.Size(100, 32);
             this.buttonExt4.TabIndex = 49;
             this.buttonExt4.Text = "一键平仓";
+            this.buttonExt4.Click += new System.EventHandler(this.buttonExt4_Click);
             // 
             // buttonExt3
             // 
@@ -310,6 +311,7 @@
             this.buttonExt3.Size = new System.Drawing.Size(100, 32);
             this.buttonExt3.TabIndex = 48;
             this.buttonExt3.Text = "全平空单";
+            this.buttonExt3.Click += new System.EventHandler(this.buttonExt3_ClickAsync);
             // 
             // buttonExt2
             // 
@@ -323,6 +325,7 @@
             this.buttonExt2.Size = new System.Drawing.Size(100, 32);
             this.buttonExt2.TabIndex = 44;
             this.buttonExt2.Text = "全平多单";
+            this.buttonExt2.Click += new System.EventHandler(this.buttonExt2_Click_1);
             // 
             // txtBalance
             // 

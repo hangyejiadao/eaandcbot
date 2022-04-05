@@ -43,10 +43,9 @@ namespace Common.Share.Model.Enums
 
 
         [Description("下虚破多单")]
-        DownVirtualBreakTrendLineBuy
+        DownVirtualBreakTrendLineBuy,
 
 
-
-
+  
     }
 }

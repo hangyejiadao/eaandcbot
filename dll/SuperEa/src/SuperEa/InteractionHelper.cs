@@ -36,13 +36,14 @@ namespace SuperEa
                     #region 应用程序的主入口点 
                     SetLogHelper(path);
                     //如果端口被占用  
+                    SetInitJson(path);
                     Port = SocketHelper.IsPortOccupedFun2(mPort);
                     CreateServer();
-                     
+
                     Application.Run(mAutoDialog);
                     #endregion
                 });
-             
+
                 thread.SetApartmentState(ApartmentState.STA);
                 thread.Start();
                 return String.Empty;
@@ -54,6 +55,29 @@ namespace SuperEa
                 Log.Error(str);
                 MessageBox.Show(str, "系统错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return error;
+            }
+        }
+
+        private static void SetInitJson(string path)
+        {
+            var file = new FileInfo(path);
+            var existsDire = file.Directory.Exists;
+            if (existsDire)
+            {
+                var configfile = file.DirectoryName + "\\config.json";
+                if (new FileInfo(configfile).Exists)
+                {
+                    try
+                    {
+                        var content = File.ReadAllText(configfile); 
+                        var da = JsonConvert.DeserializeObject<Data>(content);
+                        mAutoDialog.mData = da;
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error(ex.ToString());
+                    }
+                }
             }
         }
 
@@ -235,11 +259,11 @@ namespace SuperEa
         }
 
 
-        public static void SetAskBidPrice(double ask, double bid,double balance,double profit)
+        public static void SetAskBidPrice(double ask, double bid, double balance, double profit)
         {
             if (mAutoDialog.IsHandleCreated)
             {
-                mAutoDialog.SetAskBidPrice(ask, bid,balance,profit);
+                mAutoDialog.SetAskBidPrice(ask, bid, balance, profit);
             }
         }
 
@@ -288,7 +312,7 @@ namespace SuperEa
         /// <param name="api"></param>
         /// <param name="action"></param>
         /// <returns></returns>
-        public static async Task Response(string path, string api, Action<string> action)
+        public static async Task Request(string path, string api, Action<string> action)
         {
             await Task.Run(() =>
             {

@@ -1,4 +1,6 @@
-﻿using Common.Entities;
+﻿using Common;
+using Common.Entities;
+using Common.Share.Model.Enums;
 
 using Newtonsoft.Json;
 
@@ -88,7 +90,7 @@ namespace SuperEa
             mData.IsCloseSell = e.Checked;
         }
 
-        private async void btnSaveConfig_Click(object sender, EventArgs e)
+        private void btnSaveConfig_Click(object sender, EventArgs e)
         {
             var json = JsonConvert.SerializeObject(mData);
             SaveFileDialog sfd = new SaveFileDialog();
@@ -102,12 +104,14 @@ namespace SuperEa
             {
                 //获得保存文件的路径
                 string filePath = sfd.FileName;
+                File.WriteAllText(filePath, json);
                 //保存
-                using (FileStream fsWrite = new FileStream(filePath, FileMode.OpenOrCreate, FileAccess.Write))
-                {
-                    byte[] buffer = Encoding.Default.GetBytes(json);
-                    await fsWrite.WriteAsync(buffer, 0, buffer.Length);
-                }
+                //using (FileStream fsWrite = new FileStream(filePath, FileMode.OpenOrCreate, FileAccess.ReadWrite))
+                //{
+                //   // byte[] buffer = Encoding.Default.GetBytes(json);
+                
+                     
+                //}
             }
         }
 
@@ -180,8 +184,47 @@ namespace SuperEa
             BidLabel.Text = bid.ToString();
         }
 
+        private async void buttonExt2_Click_1(object sender, EventArgs e)
+        {
+            if (MessageBox.Show("你确定要平掉所有多单?") == DialogResult.OK)
+            {
 
+                await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllBuyOrder(), (res) =>
+                 {
+                     if (res == "OK")
+                     {
+                         MessageBox.Show("操作成功");
+                     }
+                 });
+            }
+        }
 
+        private async void buttonExt3_ClickAsync(object sender, EventArgs e)
+        {
+            if (MessageBox.Show("你确定要平掉所有空单?") == DialogResult.OK)
+            {
+                await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllSellOrder(), (res) =>
+                {
+                    if (res == "OK")
+                    {
+                        MessageBox.Show("操作成功");
+                    }
+                });
+            }
+        }
 
+        private async void buttonExt4_Click(object sender, EventArgs e)
+        {
+            if (MessageBox.Show("你确定要平掉所有订单?") == DialogResult.OK)
+            {
+                await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllOrder(), (res) =>
+                {
+                    if (res == "OK")
+                    {
+                        MessageBox.Show("操作成功");
+                    }
+                });
+            }
+        }
     }
 }
