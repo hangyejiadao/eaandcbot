@@ -9,9 +9,25 @@ namespace Common.Entities
 
         public Data()
         {
+            
+        }
+
+
+        public void Init()
+        {
             RsiOverEntity = new RsiOverBuyOverSellEntity();
             RsiBreakEntity = new RsiBreakEntity();
+            //MacdZeroEntities = new List<MacdZeroEntity>()
+            //{
+            //    new MacdZeroEntity(),
+            //    new MacdZeroEntity()
+            //};
+            MaArrangeEntity = new List<MaArrangeEntity>() { new Entities.MaArrangeEntity(), new Entities.MaArrangeEntity() };
+            MaCrossEntity = new List<MaCrossEntity>() { new Entities.MaCrossEntity(), new Entities.MaCrossEntity() };
+            MacdZeroEntities = new List<MacdZeroEntity>() { new MacdZeroEntity(), new MacdZeroEntity() };
+            MacdCrossEntities = new List<MacdCrossEnttiy>() { new MacdCrossEnttiy(), new MacdCrossEnttiy() };
         }
+
 
         /// <summary>
         /// 是否开多单
@@ -56,14 +72,14 @@ namespace Common.Entities
         public RsiBreakEntity RsiBreakEntity { get; set; }
 
 
-        public IList<MaArrangeEntity> MaArrangeEntity { get; set; } = new List<MaArrangeEntity>() { new Entities.MaArrangeEntity(), new Entities.MaArrangeEntity() };
+        public IList<MaArrangeEntity> MaArrangeEntity { get; set; }
 
 
 
-        public IList<MaCrossEntity> MaCrossEntity { get; set; } = new List<MaCrossEntity>() { new Entities.MaCrossEntity(), new Entities.MaCrossEntity() };
+        public IList<MaCrossEntity> MaCrossEntity { get; set; }
 
-        public IList<MacdCrossEnttiy> MacdCrossEntities = new List<MacdCrossEnttiy>() { new MacdCrossEnttiy(), new MacdCrossEnttiy() };
-        public IList<MacdZeroEntity> MacdZeroEntities = new List<MacdZeroEntity>() { new MacdZeroEntity(), new MacdZeroEntity() };
+        public IList<MacdCrossEnttiy> MacdCrossEntities { get; set; }
+        public IList<MacdZeroEntity> MacdZeroEntities { get; set; }
 
 
 

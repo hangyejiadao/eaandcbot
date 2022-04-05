@@ -30,6 +30,7 @@ namespace SuperEa
             CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
             mData = new Data();
+            mData.Init();
             InitializeComponent();
             Console.WriteLine();
         }
@@ -129,7 +130,8 @@ namespace SuperEa
                     StreamReader reader = new StreamReader(stream);
                     string text = await reader.ReadToEndAsync();
                     Console.WriteLine(text);
-                    mData = JsonConvert.DeserializeObject<Data>(text);
+                    var jsonDe = JsonConvert.DeserializeObject<Data>(text);
+                    mData = jsonDe;
                     Init(mData);
                 }
                 MessageBox.Show("已选择文件:" + file, "选择文件提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
