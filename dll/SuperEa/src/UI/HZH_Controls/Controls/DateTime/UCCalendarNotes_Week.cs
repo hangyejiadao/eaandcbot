@@ -6,11 +6,9 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     [DefaultEvent("ClickNote")]
-    public partial class UCCalendarNotes_Week : UserControl
-    {
+    public partial class UCCalendarNotes_Week : UserControl {
         /// <summary>
         /// 点击节点委托
         /// </summary>
@@ -42,22 +40,16 @@ namespace HZH_Controls.Controls
         int maxSplit = 1;
         int splitWidth = 1;
         [Description("数据源List<NoteEntity>"), Category("自定义")]
-        public object DataSource
-        {
+        public object DataSource {
             get { return dataSource; }
-            set
-            {
+            set {
                 dataSource = value;
-                if (value != null)
-                {
-                    if (value is List<NoteEntity>)
-                    {
+                if (value != null) {
+                    if (value is List<NoteEntity>) {
                         _dataSource = (List<NoteEntity>)value;
                         ResetCurrentDataSource();
                         Invalidate();
-                    }
-                    else
-                    {
+                    } else {
                         throw new Exception("不是有效的数据源类型");
                     }
                 }
@@ -70,16 +62,13 @@ namespace HZH_Controls.Controls
         DateTime m_dt = DateTime.Now;
 
         [Description("当前日期"), Category("自定义")]
-        public DateTime CurrentTime
-        {
+        public DateTime CurrentTime {
             get { return m_dt; }
-            set
-            {
+            set {
                 string old = m_dt.ToString("yyyy-MM-dd");
                 string newStr = value.ToString("yyyy-MM-dd");
                 bool blnRefresh = false;
-                if (old != newStr)
-                {
+                if (old != newStr) {
                     blnRefresh = true;
                 }
                 m_dt = value;
@@ -93,11 +82,9 @@ namespace HZH_Controls.Controls
         private Color splitLineColor = Color.FromArgb(153, 153, 153);
 
         [Description("分割线颜色"), Category("自定义")]
-        public Color SplitLineColor
-        {
+        public Color SplitLineColor {
             get { return splitLineColor; }
-            set
-            {
+            set {
                 splitLineColor = value;
                 Invalidate();
             }
@@ -106,42 +93,33 @@ namespace HZH_Controls.Controls
         private Color splitTimeForeColor = Color.FromArgb(153, 153, 153);
 
         [Description("分割时间文字颜色"), Category("自定义")]
-        public Color SplitTimeForeColor
-        {
+        public Color SplitTimeForeColor {
             get { return splitTimeForeColor; }
-            set
-            {
+            set {
                 splitTimeForeColor = value;
                 Invalidate();
             }
         }
 
-        private void ResetCurrentDataSource()
-        {
+        private void ResetCurrentDataSource() {
             string newStr = m_dt.ToString("yyyy-MM-dd");
             m_lstHourSource.Clear();
             m_lstRects.Clear();
             maxSplit = 1;
-            if (_dataSource != null)
-            {
+            if (_dataSource != null) {
                 _currentDataSource = _dataSource.FindAll(p => p.BeginTimeStr == newStr || p.EndTimeStr == newStr || (CurrentTime >= p.BeginTime && CurrentTime <= p.EndTime));
-                foreach (var item in _currentDataSource)
-                {
+                foreach (var item in _currentDataSource) {
                     DateTime dt2 = DateTime.Parse(item.EndTime.Value.ToString("yyyy-MM-dd") + " " + item.EndTime.Value.Hour + ":00:00");
                     int beginHour = 0;
                     if (item.BeginTime.Day == CurrentTime.Day)
                         beginHour = item.BeginTime.Hour;
-                    for (int i = beginHour; i < 24; i++)
-                    {
+                    for (int i = beginHour; i < 24; i++) {
                         DateTime dt1 = DateTime.Parse(item.BeginTime.ToString("yyyy-MM-dd") + " " + i + ":00:00");
-                        if (dt1 <= dt2)
-                        {
+                        if (dt1 <= dt2) {
                             if (!m_lstHourSource.ContainsKey(i))
                                 m_lstHourSource[i] = new List<NoteEntity>();
                             m_lstHourSource[i].Add(item);
-                        }
-                        else
-                        {
+                        } else {
                             break;
                         }
                     }
@@ -154,8 +132,7 @@ namespace HZH_Controls.Controls
 
 
 
-        public UCCalendarNotes_Week()
-        {
+        public UCCalendarNotes_Week() {
             InitializeComponent();
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
@@ -166,23 +143,18 @@ namespace HZH_Controls.Controls
             this.SizeChanged += UCCalendarNotes_Week_SizeChanged;
         }
 
-        void UCCalendarNotes_Week_SizeChanged(object sender, EventArgs e)
-        {
+        void UCCalendarNotes_Week_SizeChanged(object sender, EventArgs e) {
             splitWidth = this.Width / maxSplit;
             CheckCom();
         }
 
-        private void CheckCom()
-        {
+        private void CheckCom() {
             splitWidth = this.Width / maxSplit;
-            for (int i = 0; i < 24; i++)
-            {
-                if (m_lstHourSource.ContainsKey(i))
-                {
+            for (int i = 0; i < 24; i++) {
+                if (m_lstHourSource.ContainsKey(i)) {
                     int index = 0;
                     var lst = m_lstHourSource[i].OrderBy(p => p.BeginTime);
-                    foreach (var item in lst)
-                    {
+                    foreach (var item in lst) {
                         if ((item.BeginTime.Hour == i && item.BeginTime.Day == CurrentTime.Day) || i == 0)//如果开始时间在当前区间测画矩形
                         {
                             int y1 = (int)((item.BeginTime.Day == CurrentTime.Day ? item.BeginTime.Minute : 0) / 60.000f * 50.0000f);
@@ -206,8 +178,7 @@ namespace HZH_Controls.Controls
 
 
 
-        private void SetTimeToControl()
-        {
+        private void SetTimeToControl() {
             int week = (int)m_dt.DayOfWeek;
             DateTime _dt = m_dt.AddDays(-week);
 
@@ -232,30 +203,23 @@ namespace HZH_Controls.Controls
             lblWeek_7.Text = "周六\n\r" + _dt.ToString("M-d");
             lblWeek_7.Tag = _dt;
 
-            foreach (Control item in this.panWeek.Controls)
-            {
-                if (item.Name.StartsWith("lblWeek_"))
-                {
-                    if (item.Name == "lblWeek_" + (week + 1))
-                    {
+            foreach (Control item in this.panWeek.Controls) {
+                if (item.Name.StartsWith("lblWeek_")) {
+                    if (item.Name == "lblWeek_" + (week + 1)) {
                         item.ForeColor = Color.White;
                         item.BackColor = Color.FromArgb(255, 77, 59);
-                    }
-                    else
-                    {
+                    } else {
                         item.BackColor = Color.White;
                         item.ForeColor = Color.FromArgb(255, 77, 59);
                     }
                 }
             }
         }
-        private void panMain_Paint(object sender, PaintEventArgs e)
-        {
+        private void panMain_Paint(object sender, PaintEventArgs e) {
             var g = e.Graphics;
             g.SetGDIHigh();
             //画基础线
-            for (int i = 0; i < 24; i++)
-            {
+            for (int i = 0; i < 24; i++) {
                 g.DrawString(i.ToString().PadLeft(2, '0') + ":00", new Font("Arial Unicode MS", 9), new SolidBrush(splitTimeForeColor), new PointF(5, 2 + i * 50));
                 g.DrawLine(new Pen(new SolidBrush(splitLineColor), 1), new Point(40, 10 + i * 50), new Point(panMain.Width, 10 + i * 50));
 
@@ -263,46 +227,36 @@ namespace HZH_Controls.Controls
             g.DrawString("00:00", new Font("Arial Unicode MS", 9), new SolidBrush(splitTimeForeColor), new PointF(5, 2 + 24 * 50));
             g.DrawLine(new Pen(new SolidBrush(splitLineColor), 1), new Point(40, 10 + 24 * 50), new Point(panMain.Width, 10 + 24 * 50));
 
-            foreach (var item in m_lstRects)
-            {
+            foreach (var item in m_lstRects) {
                 g.FillPath(new SolidBrush(item.Key.NoteColor), item.Value.CreateRoundedRectanglePath(5));
                 g.DrawLine(new Pen(new SolidBrush(item.Key.NoteLeftLineColor), 2), new Point(item.Value.Left + 1, item.Value.Top + 2), new Point(item.Value.Left + 1, item.Value.Bottom - 2));
                 g.DrawString(item.Key.Title, new Font("微软雅黑", 9), new SolidBrush(item.Key.NoteForeColor), new Rectangle(item.Value.Left + 4, item.Value.Top + 1, item.Value.Width - 4, item.Value.Height - 1));
             }
 
-            foreach (var item in m_lstAddRect)
-            {
+            foreach (var item in m_lstAddRect) {
                 g.DrawString("+", new Font("微软雅黑", 15), new SolidBrush(splitTimeForeColor), item.Value, new StringFormat() { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center });
             }
         }
 
-        private void lblLeft_MouseClick(object sender, MouseEventArgs e)
-        {
+        private void lblLeft_MouseClick(object sender, MouseEventArgs e) {
             CurrentTime = CurrentTime.AddDays(-7);
         }
 
-        private void lblRight_MouseClick(object sender, MouseEventArgs e)
-        {
+        private void lblRight_MouseClick(object sender, MouseEventArgs e) {
             CurrentTime = CurrentTime.AddDays(7);
         }
 
-        private void panMain_MouseClick(object sender, MouseEventArgs e)
-        {
-            if (!this.panMain.Focused)
-            {
+        private void panMain_MouseClick(object sender, MouseEventArgs e) {
+            if (!this.panMain.Focused) {
                 //this.FindForm().ActiveControl = this;
                 //this.ActiveControl = panMain;
                 panMain.Focus();
             }
 
-            if (e.Button == System.Windows.Forms.MouseButtons.Left)
-            {
-                foreach (var item in m_lstAddRect)
-                {
-                    if (item.Value.Contains(e.Location))
-                    {
-                        if (AddClick != null)
-                        {
+            if (e.Button == System.Windows.Forms.MouseButtons.Left) {
+                foreach (var item in m_lstAddRect) {
+                    if (item.Value.Contains(e.Location)) {
+                        if (AddClick != null) {
                             AddClick(DateTime.Parse(CurrentTime.ToString("yyyy-MM-dd") + " " + item.Key + ":00:00"));
                             panMain.Invalidate();
                         }
@@ -310,20 +264,15 @@ namespace HZH_Controls.Controls
                     }
                 }
 
-                foreach (var item in m_lstRects)
-                {
-                    if (item.Value.Contains(e.Location))
-                    {
-                        if (ClickNote != null)
-                        {
+                foreach (var item in m_lstRects) {
+                    if (item.Value.Contains(e.Location)) {
+                        if (ClickNote != null) {
                             int y = panel1.VerticalScroll.Value;
                             ControlHelper.FreezeControl(panel1, true);
-                            if (ClickNote(item.Key))
-                            {
+                            if (ClickNote(item.Key)) {
                                 panMain.Invalidate();
                             }
-                            if (y != panel1.VerticalScroll.Value)
-                            {
+                            if (y != panel1.VerticalScroll.Value) {
                                 panel1.VerticalScroll.Value = y;
                                 panel1.VerticalScroll.Value = y;
                             }
@@ -335,32 +284,26 @@ namespace HZH_Controls.Controls
             }
         }
 
-        private void lblWeek_Click(object sender, EventArgs e)
-        {
+        private void lblWeek_Click(object sender, EventArgs e) {
             Control c = (Control)sender;
             CurrentTime = (DateTime)c.Tag;
         }
 
-        private void lblClose_Click(object sender, EventArgs e)
-        {
+        private void lblClose_Click(object sender, EventArgs e) {
             if (CloseClick != null)
                 CloseClick(this, e);
         }
 
-        private void UCCalendarNotes_Week_VisibleChanged(object sender, EventArgs e)
-        {
-            if (this.Visible)
-            {
+        private void UCCalendarNotes_Week_VisibleChanged(object sender, EventArgs e) {
+            if (this.Visible) {
                 //this.FindForm().ActiveControl = this;
                 //this.ActiveControl = panMain;
                 panMain.Focus();
             }
         }
 
-        private void lblAdd_Click(object sender, EventArgs e)
-        {
-            if (AddClick != null)
-            {
+        private void lblAdd_Click(object sender, EventArgs e) {
+            if (AddClick != null) {
                 AddClick(DateTime.Parse(CurrentTime.ToString("yyyy-MM-dd")));
                 panMain.Invalidate();
             }

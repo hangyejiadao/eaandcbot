@@ -19,15 +19,13 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCValve.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public class UCValve : UserControl
-    {
+    public class UCValve : UserControl {
         /// <summary>
         /// Occurs when [open checked].
         /// </summary>
@@ -43,11 +41,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The valve style.</value>
         [Description("阀门样式"), Category("自定义")]
-        public ValveStyle ValveStyle
-        {
+        public ValveStyle ValveStyle {
             get { return valveStyle; }
-            set
-            {
+            set {
                 valveStyle = value;
                 Refresh();
             }
@@ -63,11 +59,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the valve.</value>
         [Description("阀门颜色"), Category("自定义")]
-        public Color ValveColor
-        {
+        public Color ValveColor {
             get { return valveColor; }
-            set
-            {
+            set {
                 valveColor = value;
                 Refresh();
             }
@@ -83,11 +77,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the switch.</value>
         [Description("开关把手颜色"), Category("自定义")]
-        public Color SwitchColor
-        {
+        public Color SwitchColor {
             get { return switchColor; }
-            set
-            {
+            set {
                 switchColor = value;
                 Refresh();
             }
@@ -103,11 +95,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the axis.</value>
         [Description("轴颜色"), Category("自定义")]
-        public Color AxisColor
-        {
+        public Color AxisColor {
             get { return axisColor; }
-            set
-            {
+            set {
                 axisColor = value;
                 Refresh();
             }
@@ -123,8 +113,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the asis bottom.</value>
         [Description("轴底座颜色"), Category("自定义")]
-        public Color AsisBottomColor
-        {
+        public Color AsisBottomColor {
             get { return asisBottomColor; }
             set { asisBottomColor = value; }
         }
@@ -139,15 +128,12 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value><c>true</c> if opened; otherwise, <c>false</c>.</value>
         [Description("是否打开"), Category("自定义")]
-        public bool Opened
-        {
+        public bool Opened {
             get { return opened; }
-            set
-            {
+            set {
                 opened = value;
                 Refresh();
-                if (OpenChecked != null)
-                {
+                if (OpenChecked != null) {
                     OpenChecked(this, null);
                 }
             }
@@ -163,11 +149,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The liquid direction.</value>
         [Description("液体流动方向"), Category("自定义")]
-        public LiquidDirection LiquidDirection
-        {
+        public LiquidDirection LiquidDirection {
             get { return liquidDirection; }
-            set
-            {
+            set {
                 liquidDirection = value;
                 if (value == LiquidDirection.None)
                     m_timer.Enabled = false;
@@ -187,11 +171,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The liquid speed.</value>
         [Description("液体流速，越小，速度越快"), Category("自定义")]
-        public int LiquidSpeed
-        {
+        public int LiquidSpeed {
             get { return liquidSpeed; }
-            set
-            {
+            set {
                 if (value <= 0)
                     return;
                 liquidSpeed = value;
@@ -209,11 +191,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the liquid.</value>
         [Description("液体颜色"), Category("自定义")]
-        public Color LiquidColor
-        {
+        public Color LiquidColor {
             get { return liquidColor; }
-            set
-            {
+            set {
                 liquidColor = value;
                 if (liquidDirection != LiquidDirection.None)
                     Refresh();
@@ -231,8 +211,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCValve" /> class.
         /// </summary>
-        public UCValve()
-        {
+        public UCValve() {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -252,8 +231,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void timer_Tick(object sender, EventArgs e)
-        {
+        void timer_Tick(object sender, EventArgs e) {
             intLineLeft += 2;
             if (intLineLeft > 12)
                 intLineLeft = 0;
@@ -265,8 +243,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
             var g = e.Graphics;
             Rectangle rectGuan = Rectangle.Empty;//管道
@@ -276,8 +253,7 @@ namespace HZH_Controls.Controls
             GraphicsPath linePath = new GraphicsPath();//管道中心线
             GraphicsPath dzPath = new GraphicsPath();//轴底座
             GraphicsPath bsPath = new GraphicsPath();//开关把手
-            switch (valveStyle)
-            {
+            switch (valveStyle) {
                 case ValveStyle.Horizontal_Top:
                     rectGuan = new Rectangle(0, this.Height / 2, this.Width, this.Height / 2 - this.Height / 8);
                     rectJK1 = new Rectangle(this.Height / 8, rectGuan.Top - this.Height / 8, rectGuan.Height / 2, rectGuan.Height + this.Height / 4);
@@ -293,12 +269,9 @@ namespace HZH_Controls.Controls
                     };
                     dzPath.AddLines(psTop);
                     dzPath.CloseAllFigures();
-                    if (opened)
-                    {
+                    if (opened) {
                         bsPath.AddLine(rectGuan.Left + (rectGuan.Width - rectGuan.Height - 10) / 2, 10 + (rectGuan.Height / 3) / 2, rectGuan.Left + (rectGuan.Width - rectGuan.Height - 10) / 2 + rectGuan.Height + 10, 10 + (rectGuan.Height / 3) / 2);
-                    }
-                    else
-                    {
+                    } else {
                         bsPath.AddLine(new Point(rectGuan.Left + rectGuan.Width / 2 - 3, 1), new Point(rectGuan.Left + rectGuan.Width / 2 + 4, rectGuan.Height + 10));
                     }
                     break;
@@ -317,12 +290,9 @@ namespace HZH_Controls.Controls
                     };
                     dzPath.AddLines(psBottom);
                     dzPath.CloseAllFigures();
-                    if (opened)
-                    {
+                    if (opened) {
                         bsPath.AddLine(rectGuan.Left + (rectGuan.Width - rectGuan.Height - 10) / 2, this.Height - (10 + (rectGuan.Height / 3) / 2), rectGuan.Left + (rectGuan.Width - rectGuan.Height - 10) / 2 + rectGuan.Height + 10, this.Height - (10 + (rectGuan.Height / 3) / 2));
-                    }
-                    else
-                    {
+                    } else {
                         bsPath.AddLine(new Point(rectGuan.Left + rectGuan.Width / 2 - 3, this.Height - 1), new Point(rectGuan.Left + rectGuan.Width / 2 + 4, this.Height - (rectGuan.Height + 10)));
                     }
                     break;
@@ -341,12 +311,9 @@ namespace HZH_Controls.Controls
                     };
                     dzPath.AddLines(psLeft);
                     dzPath.CloseAllFigures();
-                    if (opened)
-                    {
+                    if (opened) {
                         bsPath.AddLine(this.Width - (10 + (rectGuan.Width / 3) / 2), rectGuan.Top + (rectGuan.Height - rectGuan.Width - 10) / 2, this.Width - (10 + (rectGuan.Width / 3) / 2), rectGuan.Top + (rectGuan.Height - rectGuan.Width - 10) / 2 + rectGuan.Width + 10);
-                    }
-                    else
-                    {
+                    } else {
                         bsPath.AddLine(new Point(this.Width - 1, rectGuan.Top + rectGuan.Height / 2 - 3), new Point(this.Width - (rectGuan.Width + 10), rectGuan.Top + rectGuan.Height / 2 + 4));
                     }
                     break;
@@ -366,12 +333,9 @@ namespace HZH_Controls.Controls
                     dzPath.AddLines(psRight);
                     dzPath.CloseAllFigures();
 
-                    if (opened)
-                    {
+                    if (opened) {
                         bsPath.AddLine((10 + (rectGuan.Width / 3) / 2), rectGuan.Top + (rectGuan.Height - rectGuan.Width - 10) / 2, (10 + (rectGuan.Width / 3) / 2), rectGuan.Top + (rectGuan.Height - rectGuan.Width - 10) / 2 + rectGuan.Width + 10);
-                    }
-                    else
-                    {
+                    } else {
                         bsPath.AddLine(new Point(1, rectGuan.Top + rectGuan.Height / 2 - 3), new Point((rectGuan.Width + 10), rectGuan.Top + rectGuan.Height / 2 + 4));
                     }
                     break;
@@ -388,8 +352,7 @@ namespace HZH_Controls.Controls
 
             //高亮
             int intCount = (valveStyle.ToString().StartsWith("H") ? rectGuan.Height : rectGuan.Width) / 2 / 4;
-            for (int i = 0; i < intCount; i++)
-            {
+            for (int i = 0; i < intCount; i++) {
                 int _penWidth = (valveStyle.ToString().StartsWith("H") ? rectGuan.Height : rectGuan.Width) / 2 - 4 * i;
                 if (_penWidth <= 0)
                     _penWidth = 1;
@@ -410,8 +373,7 @@ namespace HZH_Controls.Controls
             g.DrawPath(new Pen(new SolidBrush(switchColor), (valveStyle.ToString().StartsWith("H") ? rectGuan.Height : rectGuan.Width) / 3), bsPath);
 
             //液体流动
-            if (opened)
-            {
+            if (opened) {
                 Pen p = new Pen(new SolidBrush(liquidColor), 4);
                 p.DashPattern = new float[] { 6, 6 };
                 p.DashOffset = intLineLeft * (LiquidDirection == LiquidDirection.Forward ? -1 : 1);
@@ -423,8 +385,7 @@ namespace HZH_Controls.Controls
     /// <summary>
     /// Enum ValveStyle
     /// </summary>
-    public enum ValveStyle
-    {
+    public enum ValveStyle {
         /// <summary>
         /// 横向，开关在上方
         /// </summary>

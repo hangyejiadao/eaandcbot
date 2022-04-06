@@ -1,6 +1,4 @@
-﻿namespace Common.Share.Model.Enums
-{
-    internal class DrawLineEnum
-    {
+﻿namespace Common.Share.Model.Enums {
+    internal class DrawLineEnum {
     }
 }

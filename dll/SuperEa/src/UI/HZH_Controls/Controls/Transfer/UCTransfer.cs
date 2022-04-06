@@ -19,16 +19,14 @@ using System.ComponentModel;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCTransfer.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     [DefaultEvent("Transfered")]
-    public partial class UCTransfer : UserControl
-    {
+    public partial class UCTransfer : UserControl {
         /// <summary>
         /// 移动数据事件
         /// </summary>
@@ -45,11 +43,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The left columns.</value>
         [Description("左侧列表列"), Category("自定义")]
-        public DataGridViewColumnEntity[] LeftColumns
-        {
+        public DataGridViewColumnEntity[] LeftColumns {
             get { return leftColumns; }
-            set
-            {
+            set {
                 leftColumns = value;
                 this.dgvLeft.Columns = leftColumns.ToList();
             }
@@ -65,11 +61,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The right columns.</value>
         [Description("右侧列表列"), Category("自定义")]
-        public DataGridViewColumnEntity[] RightColumns
-        {
+        public DataGridViewColumnEntity[] RightColumns {
             get { return rightColumns; }
-            set
-            {
+            set {
                 rightColumns = value;
                 this.dgvRight.Columns = rightColumns.ToList();
             }
@@ -84,11 +78,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The left data source.</value>
         [Description("左侧列表数据源"), Category("自定义"), Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
-        public object[] LeftDataSource
-        {
+        public object[] LeftDataSource {
             get { return leftDataSource; }
-            set
-            {
+            set {
                 leftDataSource = value;
                 dgvLeft.DataSource = value;
             }
@@ -103,11 +95,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The left data source.</value>
         [Description("右侧列表数据源"), Category("自定义"), Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
-        public object[] RightDataSource
-        {
+        public object[] RightDataSource {
             get { return rightDataSource; }
-            set
-            {
+            set {
                 rightDataSource = value;
                 dgvRight.DataSource = value;
             }
@@ -116,8 +106,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCTransfer"/> class.
         /// </summary>
-        public UCTransfer()
-        {
+        public UCTransfer() {
             InitializeComponent();
             LeftColumns = new DataGridViewColumnEntity[0];
             RightColumns = new DataGridViewColumnEntity[0];
@@ -135,21 +124,17 @@ namespace HZH_Controls.Controls
         /// or
         /// 左右数据源列表类型不一致，无法进行操作
         /// </exception>
-        private void btnRight_BtnClick(object sender, EventArgs e)
-        {
-            if (LeftDataSource == null || RightDataSource == null)
-            {
+        private void btnRight_BtnClick(object sender, EventArgs e) {
+            if (LeftDataSource == null || RightDataSource == null) {
                 throw new Exception("左右数据源列表不能为空");
             }
-            if (LeftDataSource.GetType() != RightDataSource.GetType())
-            {
+            if (LeftDataSource.GetType() != RightDataSource.GetType()) {
                 throw new Exception("左右数据源列表类型不一致，无法进行操作");
             }
             if (dgvLeft.SelectRows == null || dgvLeft.SelectRows.Count <= 0)
                 return;
             List<object> lst = new List<object>();
-            dgvLeft.SelectRows.ForEach(p =>
-            {
+            dgvLeft.SelectRows.ForEach(p => {
                 lst.Add(p.DataSource);
                 p.IsChecked = false;
             });
@@ -159,8 +144,7 @@ namespace HZH_Controls.Controls
             lstLeft.RemoveAll(p => lst.Contains(p));
             RightDataSource = lstRight.ToArray();
             LeftDataSource = lstLeft.ToArray();
-            if (Transfered != null)
-            {
+            if (Transfered != null) {
                 Transfered(this, new TransferEventArgs() { TransferDataSource = lst.ToArray(), ToRightOrLeft = true });
             }
         }
@@ -175,21 +159,17 @@ namespace HZH_Controls.Controls
         /// or
         /// 左右数据源列表类型不一致，无法进行操作
         /// </exception>
-        private void btnLeft_BtnClick(object sender, EventArgs e)
-        {
-            if (LeftDataSource == null || RightDataSource == null)
-            {
+        private void btnLeft_BtnClick(object sender, EventArgs e) {
+            if (LeftDataSource == null || RightDataSource == null) {
                 throw new Exception("左右数据源列表不能为空");
             }
-            if (LeftDataSource.GetType() != RightDataSource.GetType())
-            {
+            if (LeftDataSource.GetType() != RightDataSource.GetType()) {
                 throw new Exception("左右数据源列表类型不一致，无法进行操作");
             }
             if (dgvRight.SelectRows == null || dgvRight.SelectRows.Count <= 0)
                 return;
             List<object> lst = new List<object>();
-            dgvRight.SelectRows.ForEach(p =>
-            {
+            dgvRight.SelectRows.ForEach(p => {
                 lst.Add(p.DataSource);
                 p.IsChecked = false;
             });
@@ -199,8 +179,7 @@ namespace HZH_Controls.Controls
             lstRight.RemoveAll(p => lst.Contains(p));
             RightDataSource = lstRight.ToArray();
             LeftDataSource = lstLeft.ToArray();
-            if (Transfered != null)
-            {
+            if (Transfered != null) {
                 Transfered(this, new TransferEventArgs() { TransferDataSource = lst.ToArray(), ToRightOrLeft = false });
             }
         }

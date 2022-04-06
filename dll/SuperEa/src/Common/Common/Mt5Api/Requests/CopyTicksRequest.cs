@@ -1,7 +1,5 @@
-﻿namespace MtApi5.Requests
-{
-    internal class CopyTicksRequest : RequestBase
-    {
+﻿namespace MtApi5.Requests {
+    internal class CopyTicksRequest : RequestBase {
         public override RequestType RequestType => RequestType.CopyTicks;
 
         public string SymbolName { get; set; }

@@ -19,8 +19,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCBtnExt.
     /// Implements the <see cref="HZH_Controls.Controls.UCControlBase" />
@@ -28,13 +27,11 @@ namespace HZH_Controls.Controls
     /// <seealso cref="HZH_Controls.Controls.UCControlBase" />
     [DefaultEvent("BtnClick")]
 
-    public partial class UCBtnExt : UCControlBase
-    {
+    public partial class UCBtnExt : UCControlBase {
         #region 字段属性
         private bool enabledMouseEffect = false;
         [Description("是否启用鼠标效果"), Category("自定义")]
-        public bool EnabledMouseEffect
-        {
+        public bool EnabledMouseEffect {
             get { return enabledMouseEffect; }
             set { enabledMouseEffect = value; }
         }
@@ -44,14 +41,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value><c>true</c> if this instance is show tips; otherwise, <c>false</c>.</value>
         [Description("是否显示角标"), Category("自定义")]
-        public bool IsShowTips
-        {
-            get
-            {
+        public bool IsShowTips {
+            get {
                 return this.lblTips.Visible;
             }
-            set
-            {
+            set {
                 this.lblTips.Visible = value;
             }
         }
@@ -60,14 +54,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The tips text.</value>
         [Description("角标文字"), Category("自定义")]
-        public string TipsText
-        {
-            get
-            {
+        public string TipsText {
+            get {
                 return this.lblTips.Text;
             }
-            set
-            {
+            set {
                 this.lblTips.Text = value;
             }
         }
@@ -81,11 +72,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the BTN back.</value>
         [Description("按钮背景色"), Category("自定义")]
-        public Color BtnBackColor
-        {
+        public Color BtnBackColor {
             get { return _btnBackColor; }
-            set
-            {
+            set {
                 _btnBackColor = value;
                 this.BackColor = value;
             }
@@ -100,11 +89,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the BTN fore.</value>
         [Description("按钮字体颜色"), Category("自定义")]
-        public virtual Color BtnForeColor
-        {
+        public virtual Color BtnForeColor {
             get { return _btnForeColor; }
-            set
-            {
+            set {
                 _btnForeColor = value;
                 this.lbl.ForeColor = value;
             }
@@ -119,11 +106,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The BTN font.</value>
         [Description("按钮字体"), Category("自定义")]
-        public Font BtnFont
-        {
+        public Font BtnFont {
             get { return _btnFont; }
-            set
-            {
+            set {
                 _btnFont = value;
                 this.lbl.Font = value;
             }
@@ -144,11 +129,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The BTN text.</value>
         [Description("按钮文字"), Category("自定义")]
-        public virtual string BtnText
-        {
+        public virtual string BtnText {
             get { return _btnText; }
-            set
-            {
+            set {
                 _btnText = value;
                 lbl.Text = value;
             }
@@ -163,8 +146,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the tips.</value>
         [Description("角标颜色"), Category("自定义")]
-        public Color TipsColor
-        {
+        public Color TipsColor {
             get { return m_tipsColor; }
             set { m_tipsColor = value; }
         }
@@ -176,8 +158,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCBtnExt" /> class.
         /// </summary>
-        public UCBtnExt()
-        {
+        public UCBtnExt() {
             InitializeComponent();
             this.TabStop = false;
             lblTips.Paint += lblTips_Paint;
@@ -185,18 +166,12 @@ namespace HZH_Controls.Controls
             this.lbl.MouseLeave += lbl_MouseLeave;
         }
         Color m_cacheColor = Color.Empty;
-        void lbl_MouseLeave(object sender, EventArgs e)
-        {
-            if (enabledMouseEffect)
-            {
-                if (MouseEffecting != null && MouseEffected != null)
-                {
+        void lbl_MouseLeave(object sender, EventArgs e) {
+            if (enabledMouseEffect) {
+                if (MouseEffecting != null && MouseEffected != null) {
                     MouseEffected(this, e);
-                }
-                else
-                {
-                    if (m_cacheColor != Color.Empty)
-                    {
+                } else {
+                    if (m_cacheColor != Color.Empty) {
                         this.FillColor = m_cacheColor;
                         m_cacheColor = Color.Empty;
                     }
@@ -204,18 +179,12 @@ namespace HZH_Controls.Controls
             }
         }
 
-        void lbl_MouseEnter(object sender, EventArgs e)
-        {
-            if (enabledMouseEffect)
-            {
-                if (MouseEffecting != null && MouseEffected != null)
-                {
+        void lbl_MouseEnter(object sender, EventArgs e) {
+            if (enabledMouseEffect) {
+                if (MouseEffecting != null && MouseEffected != null) {
                     MouseEffecting(this, e);
-                }
-                else
-                {
-                    if (FillColor != Color.Empty && FillColor != null)
-                    {
+                } else {
+                    if (FillColor != Color.Empty && FillColor != null) {
                         m_cacheColor = this.FillColor;
                         this.FillColor = this.FillColor.ChangeColor(-0.2f);
                     }
@@ -228,8 +197,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="PaintEventArgs" /> instance containing the event data.</param>
-        void lblTips_Paint(object sender, PaintEventArgs e)
-        {
+        void lblTips_Paint(object sender, PaintEventArgs e) {
             e.Graphics.SetGDIHigh();
             e.Graphics.FillEllipse(new SolidBrush(m_tipsColor), new Rectangle(0, 0, lblTips.Width - 1, lblTips.Height - 1));
             System.Drawing.SizeF sizeEnd = e.Graphics.MeasureString(TipsText, lblTips.Font);
@@ -242,8 +210,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void lbl_MouseDown(object sender, MouseEventArgs e)
-        {
+        private void lbl_MouseDown(object sender, MouseEventArgs e) {
             if (this.BtnClick != null)
                 BtnClick(this, e);
         }

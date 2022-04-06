@@ -1,8 +1,6 @@
 ﻿// ReSharper disable InconsistentNaming
-namespace MtApi5
-{
-    internal enum Mt5CommandType
-    {
+namespace MtApi5 {
+    internal enum Mt5CommandType {
         //NoCommand = 0
 
         //trade operations

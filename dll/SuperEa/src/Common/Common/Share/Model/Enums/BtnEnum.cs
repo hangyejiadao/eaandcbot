@@ -1,9 +1,7 @@
 ﻿using System.ComponentModel;
 
-namespace Common.Share.Model.Enums
-{
-    public enum BtnEnum
-    {
+namespace Common.Share.Model.Enums {
+    public enum BtnEnum {
         /// <summary>
         /// 上破多单
         /// </summary>
@@ -46,6 +44,6 @@ namespace Common.Share.Model.Enums
         DownVirtualBreakTrendLineBuy,
 
 
-  
+
     }
 }

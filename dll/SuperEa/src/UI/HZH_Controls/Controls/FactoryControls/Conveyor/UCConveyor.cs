@@ -19,15 +19,13 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCConveyor.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public class UCConveyor : UserControl
-    {
+    public class UCConveyor : UserControl {
         /// <summary>
         /// The conveyor color
         /// </summary>
@@ -38,11 +36,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the conveyor.</value>
         [Description("传送带颜色"), Category("自定义")]
-        public Color ConveyorColor
-        {
+        public Color ConveyorColor {
             get { return conveyorColor; }
-            set
-            {
+            set {
                 conveyorColor = value;
                 Refresh();
             }
@@ -58,11 +54,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The inclination.</value>
         [Description("传送带角度（-90<=value<=90）"), Category("自定义")]
-        public double Inclination
-        {
+        public double Inclination {
             get { return inclination; }
-            set
-            {
+            set {
                 if (value > 90 || value < -90)
                     return;
                 inclination = value;
@@ -81,11 +75,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The height of the conveyor.</value>
         [Description("传送带高度"), Category("自定义")]
-        public int ConveyorHeight
-        {
+        public int ConveyorHeight {
             get { return conveyorHeight; }
-            set
-            {
+            set {
                 conveyorHeight = value;
                 ResetWorkingRect();
                 Refresh();
@@ -102,19 +94,14 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The conveyor direction.</value>
         [Description("传送带运行方向"), Category("自定义")]
-        public ConveyorDirection ConveyorDirection
-        {
+        public ConveyorDirection ConveyorDirection {
             get { return conveyorDirection; }
-            set
-            {
+            set {
                 conveyorDirection = value;
-                if (value == HZH_Controls.Controls.ConveyorDirection.None)
-                {
+                if (value == HZH_Controls.Controls.ConveyorDirection.None) {
                     m_timer.Enabled = false;
                     Refresh();
-                }
-                else
-                {
+                } else {
                     m_timer.Enabled = true;
                 }
             }
@@ -130,11 +117,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The liquid speed.</value>
         [Description("传送带运行速度，越小，速度越快"), Category("自定义")]
-        public int ConveyorSpeed
-        {
+        public int ConveyorSpeed {
             get { return conveyorSpeed; }
-            set
-            {
+            set {
                 if (value <= 0)
                     return;
                 conveyorSpeed = value;
@@ -157,8 +142,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCConveyor" /> class.
         /// </summary>
-        public UCConveyor()
-        {
+        public UCConveyor() {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -178,8 +162,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void timer_Tick(object sender, EventArgs e)
-        {
+        void timer_Tick(object sender, EventArgs e) {
             intLineLeft += 2;
             if (intLineLeft > 12)
                 intLineLeft = 0;
@@ -191,26 +174,19 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCConveyor_SizeChanged(object sender, EventArgs e)
-        {
+        void UCConveyor_SizeChanged(object sender, EventArgs e) {
             ResetWorkingRect();
         }
 
         /// <summary>
         /// Resets the working rect.
         /// </summary>
-        private void ResetWorkingRect()
-        {
-            if (inclination == 90 || inclination == -90)
-            {
+        private void ResetWorkingRect() {
+            if (inclination == 90 || inclination == -90) {
                 m_workingRect = new Rectangle((this.Width - conveyorHeight) / 2, 1, conveyorHeight, this.Height - 2);
-            }
-            else if (inclination == 0)
-            {
+            } else if (inclination == 0) {
                 m_workingRect = new Rectangle(1, (this.Height - conveyorHeight) / 2 + 1, this.Width - 2, conveyorHeight);
-            }
-            else
-            {
+            } else {
                 //根据角度计算需要的高度
                 int intHeight = (int)(Math.Tan(Math.PI * (Math.Abs(inclination) / 180.00000)) * (this.Width));
                 if (intHeight >= this.Height)
@@ -228,8 +204,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
             var g = e.Graphics;
             g.SetGDIHigh();
@@ -261,8 +236,7 @@ namespace HZH_Controls.Controls
             g.DrawPath(new Pen(new SolidBrush(conveyorColor), 3), path);
 
             //液体流动
-            if (ConveyorDirection != ConveyorDirection.None)
-            {
+            if (ConveyorDirection != ConveyorDirection.None) {
                 Pen p = new Pen(new SolidBrush(Color.FromArgb(150, this.BackColor)), 4);
                 p.DashPattern = new float[] { 6, 6 };
                 p.DashOffset = intLineLeft * (ConveyorDirection == ConveyorDirection.Forward ? -1 : 1);
@@ -274,8 +248,7 @@ namespace HZH_Controls.Controls
     /// <summary>
     /// Enum ConveyorDirection
     /// </summary>
-    public enum ConveyorDirection
-    {
+    public enum ConveyorDirection {
         /// <summary>
         /// The none
         /// </summary>

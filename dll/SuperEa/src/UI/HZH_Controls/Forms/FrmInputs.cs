@@ -18,15 +18,13 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Forms
-{
+namespace HZH_Controls.Forms {
     /// <summary>
     /// Class FrmInputs.
     /// Implements the <see cref="HZH_Controls.Forms.FrmWithOKCancel1" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Forms.FrmWithOKCancel1" />
-    public partial class FrmInputs : FrmWithOKCancel1
-    {
+    public partial class FrmInputs : FrmWithOKCancel1 {
         /// <summary>
         /// Gets the values.
         /// </summary>
@@ -59,21 +57,17 @@ namespace HZH_Controls.Forms
             Dictionary<string, string> regexs = null,
             Dictionary<string, HZH_Controls.Controls.KeyBoardType> keyBoards = null,
             List<string> mastInputs = null,
-            Dictionary<string, string> defaultValues = null)
-        {
+            Dictionary<string, string> defaultValues = null) {
             InitializeComponent();
             this.Title = strTitle;
-            if (inPutLabels.Length <= 0)
-            {
+            if (inPutLabels.Length <= 0) {
                 throw new Exception("输入数量不能为空");
             }
-            try
-            {
+            try {
                 Values = new string[inPutLabels.Length];
                 HZH_Controls.ControlHelper.FreezeControl(this, true);
 
-                for (int i = inPutLabels.Length - 1; i >= 0; i--)
-                {
+                for (int i = inPutLabels.Length - 1; i >= 0; i--) {
                     Panel p = new Panel();
                     p.Dock = DockStyle.Top;
                     p.Height = 62;
@@ -85,16 +79,14 @@ namespace HZH_Controls.Forms
                     txt.IsShowClearBtn = true;
                     txt.Name = "txt_" + i;
                     txt.TabIndex = i;
-                    if (inTypes != null && inTypes.ContainsKey(inPutLabels[i]))
-                    {
+                    if (inTypes != null && inTypes.ContainsKey(inPutLabels[i])) {
                         txt.InputType = inTypes[inPutLabels[i]];
                         if (txt.InputType == TextInputType.Regex && regexs != null && regexs.ContainsKey(inPutLabels[i]))
                             txt.RegexPattern = regexs[inPutLabels[i]];
                     }
                     if (keyBoards != null && keyBoards.ContainsKey(inPutLabels[i]))
                         txt.KeyBoardType = keyBoards[inPutLabels[i]];
-                    if (mastInputs != null && mastInputs.Contains(inPutLabels[i]))
-                    {
+                    if (mastInputs != null && mastInputs.Contains(inPutLabels[i])) {
                         m_mastInputs[i] = inPutLabels[i];
                     }
                     if (defaultValues != null && defaultValues.ContainsKey(inPutLabels[i]))
@@ -112,12 +104,9 @@ namespace HZH_Controls.Forms
                     p.Controls.Add(lbl);
 
                     Label lblT = new Label();
-                    if (mastInputs != null && mastInputs.Contains(inPutLabels[i]))
-                    {
+                    if (mastInputs != null && mastInputs.Contains(inPutLabels[i])) {
                         lblT.Text = "*";
-                    }
-                    else
-                    {
+                    } else {
                         lblT.Text = "";
                     }
                     lblT.AutoSize = false;
@@ -132,9 +121,7 @@ namespace HZH_Controls.Forms
                 }
 
                 this.Height = 124 + inPutLabels.Length * 62;
-            }
-            finally
-            {
+            } finally {
                 HZH_Controls.ControlHelper.FreezeControl(this, false);
             }
         }
@@ -143,17 +130,13 @@ namespace HZH_Controls.Forms
         /// <summary>
         /// Does the enter.
         /// </summary>
-        protected override void DoEnter()
-        {
-            for (int i = 0; i < Values.Length; i++)
-            {
+        protected override void DoEnter() {
+            for (int i = 0; i < Values.Length; i++) {
                 var cs = this.panel3.Controls.Find("txt_" + i, true);
-                if (cs.Length > 0)
-                {
+                if (cs.Length > 0) {
                     var txt = cs[0] as HZH_Controls.Controls.UCTextBoxEx;
                     Values[i] = txt.InputText;
-                    if (m_mastInputs.ContainsKey(i) && string.IsNullOrWhiteSpace(txt.InputText))
-                    {
+                    if (m_mastInputs.ContainsKey(i) && string.IsNullOrWhiteSpace(txt.InputText)) {
                         HZH_Controls.Forms.FrmTips.ShowTipsInfo(this, "[" + m_mastInputs[i] + "]必须输入。");
                         this.ActiveControl = txt.txtInput;
                         return;

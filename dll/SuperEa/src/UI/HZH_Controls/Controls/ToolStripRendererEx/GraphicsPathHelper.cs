@@ -1,10 +1,8 @@
 ﻿using System.Drawing;
 using System.Drawing.Drawing2D;
 
-namespace HZH_Controls.Controls
-{
-    public static class GraphicsPathHelper
-    {
+namespace HZH_Controls.Controls {
+    public static class GraphicsPathHelper {
         /// <summary>
         /// 建立带有圆角样式的路径。
         /// </summary>
@@ -14,12 +12,10 @@ namespace HZH_Controls.Controls
         /// <param name="correction">是否把矩形长宽减 1,以便画出边框。</param>
         /// <returns>建立的路径。</returns>
         public static GraphicsPath CreatePath(
-            Rectangle rect, int radius, RoundStyle style, bool correction)
-        {
+            Rectangle rect, int radius, RoundStyle style, bool correction) {
             GraphicsPath path = new GraphicsPath();
             int radiusCorrection = correction ? 1 : 0;
-            switch (style)
-            {
+            switch (style) {
                 case RoundStyle.None:
                     path.AddRectangle(rect);
                     break;

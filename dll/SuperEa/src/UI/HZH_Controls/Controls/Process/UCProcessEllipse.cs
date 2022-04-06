@@ -18,15 +18,13 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCProcessEllipse.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public partial class UCProcessEllipse : UserControl
-    {
+    public partial class UCProcessEllipse : UserControl {
         /// <summary>
         /// Occurs when [value changed].
         /// </summary>
@@ -42,11 +40,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the back ellipse.</value>
         [Description("圆背景色"), Category("自定义")]
-        public Color BackEllipseColor
-        {
+        public Color BackEllipseColor {
             get { return m_backEllipseColor; }
-            set
-            {
+            set {
                 m_backEllipseColor = value;
                 Refresh();
             }
@@ -61,11 +57,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the core ellipse.</value>
         [Description("内圆颜色，ShowType=Ring 有效"), Category("自定义")]
-        public Color CoreEllipseColor
-        {
+        public Color CoreEllipseColor {
             get { return m_coreEllipseColor; }
-            set
-            {
+            set {
                 m_coreEllipseColor = value;
                 Refresh();
             }
@@ -81,11 +75,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the value.</value>
         [Description("值圆颜色"), Category("自定义")]
-        public Color ValueColor
-        {
+        public Color ValueColor {
             get { return m_valueColor; }
-            set
-            {
+            set {
                 m_valueColor = value;
                 Refresh();
             }
@@ -100,11 +92,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value><c>true</c> if this instance is show core ellipse border; otherwise, <c>false</c>.</value>
         [Description("内圆是否显示边框，ShowType=Ring 有效"), Category("自定义")]
-        public bool IsShowCoreEllipseBorder
-        {
+        public bool IsShowCoreEllipseBorder {
             get { return m_isShowCoreEllipseBorder; }
-            set
-            {
+            set {
                 m_isShowCoreEllipseBorder = value;
                 Refresh();
             }
@@ -119,11 +109,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The type of the value.</value>
         [Description("值文字类型"), Category("自定义")]
-        public ValueType ValueType
-        {
+        public ValueType ValueType {
             get { return m_valueType; }
-            set
-            {
+            set {
                 m_valueType = value;
                 Refresh();
             }
@@ -138,11 +126,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The width of the value.</value>
         [Description("外圆值宽度，ShowType=Ring 有效"), Category("自定义")]
-        public int ValueWidth
-        {
+        public int ValueWidth {
             get { return m_valueWidth; }
-            set
-            {
+            set {
                 if (value <= 0 || value > Math.Min(this.Width, this.Height))
                     return;
                 m_valueWidth = value;
@@ -159,11 +145,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The value margin.</value>
         [Description("外圆值间距"), Category("自定义")]
-        public int ValueMargin
-        {
+        public int ValueMargin {
             get { return m_valueMargin; }
-            set
-            {
+            set {
                 if (value < 0 || m_valueMargin >= m_valueWidth)
                     return;
                 m_valueMargin = value;
@@ -180,11 +164,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The maximum value.</value>
         [Description("最大值"), Category("自定义")]
-        public int MaxValue
-        {
+        public int MaxValue {
             get { return m_maxValue; }
-            set
-            {
+            set {
                 if (value > m_value || value <= 0)
                     return;
                 m_maxValue = value;
@@ -201,19 +183,16 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The value.</value>
         [Description("当前值"), Category("自定义")]
-        public int Value
-        {
+        public int Value {
             get { return m_value; }
-            set
-            {
+            set {
                 if (value < 0)
                     m_value = 0;
                 else if (value > m_maxValue)
                     m_value = m_maxValue;
                 else
                     m_value = value;
-                if (ValueChanged != null)
-                {
+                if (ValueChanged != null) {
                     ValueChanged(this, null);
                 }
                 Refresh();
@@ -234,14 +213,11 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("文字字体"), Category("自定义")]
-        public override Font Font
-        {
-            get
-            {
+        public override Font Font {
+            get {
                 return base.Font;
             }
-            set
-            {
+            set {
                 base.Font = value;
                 Refresh();
             }
@@ -254,14 +230,11 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("文字颜色"), Category("自定义"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible), Localizable(true)]
-        public override Color ForeColor
-        {
-            get
-            {
+        public override Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 base.ForeColor = value;
                 Refresh();
             }
@@ -277,11 +250,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The type of the show.</value>
         [Description("显示类型"), Category("自定义")]
-        public ShowType ShowType
-        {
+        public ShowType ShowType {
             get { return m_showType; }
-            set
-            {
+            set {
                 m_showType = value;
                 Refresh();
             }
@@ -290,8 +261,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCProcessEllipse" /> class.
         /// </summary>
-        public UCProcessEllipse()
-        {
+        public UCProcessEllipse() {
             InitializeComponent();
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
@@ -307,8 +277,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
 
             var g = e.Graphics;
@@ -317,21 +286,17 @@ namespace HZH_Controls.Controls
             int intWidth = Math.Min(this.Size.Width, this.Size.Height) - 1;
             //底圆
             g.FillEllipse(new SolidBrush(m_backEllipseColor), new Rectangle(new Point(0, 0), new Size(intWidth, intWidth)));
-            if (m_showType == HZH_Controls.Controls.ShowType.Ring)
-            {
+            if (m_showType == HZH_Controls.Controls.ShowType.Ring) {
                 //中心圆
                 int intCore = intWidth - m_valueWidth * 2;
                 g.FillEllipse(new SolidBrush(m_coreEllipseColor), new Rectangle(new Point(m_valueWidth, m_valueWidth), new Size(intCore, intCore)));
                 //中心圆边框
-                if (m_isShowCoreEllipseBorder)
-                {
+                if (m_isShowCoreEllipseBorder) {
                     g.DrawEllipse(new Pen(m_valueColor, 2), new Rectangle(new Point(m_valueWidth + 1, m_valueWidth + 1), new Size(intCore - 1, intCore - 1)));
                 }
-                if (m_value >= 0 && m_maxValue > 0)
-                {
+                if (m_value >= 0 && m_maxValue > 0) {
                     float fltPercent = (float)m_value / (float)m_maxValue;
-                    if (fltPercent > 1)
-                    {
+                    if (fltPercent > 1) {
                         fltPercent = 1;
                     }
 
@@ -341,14 +306,10 @@ namespace HZH_Controls.Controls
                     System.Drawing.SizeF _txtSize = g.MeasureString(strValueText, this.Font);
                     g.DrawString(strValueText, this.Font, new SolidBrush(this.ForeColor), new PointF((intWidth - _txtSize.Width) / 2 + 1, (intWidth - _txtSize.Height) / 2 + 1));
                 }
-            }
-            else
-            {
-                if (m_value >= 0 && m_maxValue > 0)
-                {
+            } else {
+                if (m_value >= 0 && m_maxValue > 0) {
                     float fltPercent = (float)m_value / (float)m_maxValue;
-                    if (fltPercent > 1)
-                    {
+                    if (fltPercent > 1) {
                         fltPercent = 1;
                     }
 
@@ -366,8 +327,7 @@ namespace HZH_Controls.Controls
     /// <summary>
     /// Enum ValueType
     /// </summary>
-    public enum ValueType
-    {
+    public enum ValueType {
         /// <summary>
         /// 百分比
         /// </summary>
@@ -381,8 +341,7 @@ namespace HZH_Controls.Controls
     /// <summary>
     /// Enum ShowType
     /// </summary>
-    public enum ShowType
-    {
+    public enum ShowType {
         /// <summary>
         /// 圆环
         /// </summary>

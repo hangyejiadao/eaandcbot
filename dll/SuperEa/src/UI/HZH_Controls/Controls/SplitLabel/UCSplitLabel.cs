@@ -18,28 +18,23 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCSplitLabel.
     /// Implements the <see cref="System.Windows.Forms.Label" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.Label" />
-    public class UCSplitLabel : Label
-    {
+    public class UCSplitLabel : Label {
         /// <summary>
         /// Gets or sets the text.
         /// </summary>
         /// <value>The text.</value>
         [Localizable(true)]
-        public override string Text
-        {
-            get
-            {
+        public override string Text {
+            get {
                 return base.Text;
             }
-            set
-            {
+            set {
                 base.Text = value;
                 ResetMaxSize();
             }
@@ -55,14 +50,11 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Localizable(true)]
-        public override Font Font
-        {
-            get
-            {
+        public override Font Font {
+            get {
                 return base.Font;
             }
-            set
-            {
+            set {
                 base.Font = value;
                 ResetMaxSize();
             }
@@ -72,14 +64,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The minimum size.</value>
         [Localizable(true)]
-        public override Size MinimumSize
-        {
-            get
-            {
+        public override Size MinimumSize {
+            get {
                 return base.MinimumSize;
             }
-            set
-            {
+            set {
                 base.MinimumSize = value;
                 ResetMaxSize();
             }
@@ -91,14 +80,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The maximum size.</value>
         [Localizable(true)]
-        public override Size MaximumSize
-        {
-            get
-            {
+        public override Size MaximumSize {
+            get {
                 return base.MaximumSize;
             }
-            set
-            {
+            set {
                 base.MaximumSize = value;
                 ResetMaxSize();
             }
@@ -114,14 +100,11 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [EditorBrowsable(EditorBrowsableState.Never), Browsable(false)]
-        public override bool AutoSize
-        {
-            get
-            {
+        public override bool AutoSize {
+            get {
                 return base.AutoSize;
             }
-            set
-            {
+            set {
                 base.AutoSize = value;
             }
         }
@@ -136,11 +119,9 @@ namespace HZH_Controls.Controls
         /// Gets or sets the color of the line.
         /// </summary>
         /// <value>The color of the line.</value>
-        public Color LineColor
-        {
+        public Color LineColor {
             get { return lineColor; }
-            set
-            {
+            set {
                 lineColor = value;
                 Invalidate();
             }
@@ -149,10 +130,8 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Resets the maximum size.
         /// </summary>
-        private void ResetMaxSize()
-        {
-            using (var g = this.CreateGraphics())
-            {
+        private void ResetMaxSize() {
+            using (var g = this.CreateGraphics()) {
                 var _width = Width;
                 var size = g.MeasureString(string.IsNullOrEmpty(Text) ? "A" : Text, Font);
                 if (MinimumSize.Height != (int)size.Height)
@@ -166,10 +145,8 @@ namespace HZH_Controls.Controls
         /// Initializes a new instance of the <see cref="UCSplitLabel"/> class.
         /// </summary>
         public UCSplitLabel()
-            : base()
-        {
-            if (ControlHelper.IsDesignMode())
-            {
+            : base() {
+            if (ControlHelper.IsDesignMode()) {
                 Text = "分割线";
                 Font = new Font("微软雅黑", 8f);
             }
@@ -185,10 +162,8 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        void UCSplitLabel_PaddingChanged(object sender, EventArgs e)
-        {
-            if (Padding.Left < 20)
-            {
+        void UCSplitLabel_PaddingChanged(object sender, EventArgs e) {
+            if (Padding.Left < 20) {
                 Padding = new Padding(20, Padding.Top, Padding.Right, Padding.Bottom);
             }
         }
@@ -197,8 +172,7 @@ namespace HZH_Controls.Controls
         /// Handles the <see cref="E:Paint" /> event.
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
             var g = e.Graphics;
             g.SetGDIHigh();

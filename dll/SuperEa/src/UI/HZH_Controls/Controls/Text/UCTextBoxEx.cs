@@ -21,16 +21,14 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCTextBoxEx.
     /// Implements the <see cref="HZH_Controls.Controls.UCControlBase" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Controls.UCControlBase" />
     [DefaultEvent("TextChanged")]
-    public partial class UCTextBoxEx : UCControlBase
-    {
+    public partial class UCTextBoxEx : UCControlBase {
         /// <summary>
         /// The m is show clear BTN
         /// </summary>
@@ -50,18 +48,13 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value><c>true</c> if this instance is show clear BTN; otherwise, <c>false</c>.</value>
         [Description("是否显示清理按钮"), Category("自定义")]
-        public bool IsShowClearBtn
-        {
+        public bool IsShowClearBtn {
             get { return m_isShowClearBtn; }
-            set
-            {
+            set {
                 m_isShowClearBtn = value;
-                if (value)
-                {
+                if (value) {
                     btnClear.Visible = !(txtInput.Text == "\r\n") && !string.IsNullOrEmpty(txtInput.Text);
-                }
-                else
-                {
+                } else {
                     btnClear.Visible = false;
                 }
             }
@@ -77,11 +70,9 @@ namespace HZH_Controls.Controls
         /// <value><c>true</c> if this instance is show search BTN; otherwise, <c>false</c>.</value>
 
         [Description("是否显示查询按钮"), Category("自定义")]
-        public bool IsShowSearchBtn
-        {
+        public bool IsShowSearchBtn {
             get { return m_isShowSearchBtn; }
-            set
-            {
+            set {
                 m_isShowSearchBtn = value;
                 btnSearch.Visible = value;
             }
@@ -92,27 +83,21 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value><c>true</c> if this instance is show keyboard; otherwise, <c>false</c>.</value>
         [Description("是否显示键盘"), Category("自定义")]
-        public bool IsShowKeyboard
-        {
-            get
-            {
+        public bool IsShowKeyboard {
+            get {
                 return btnKeybord.Visible;
             }
-            set
-            {
+            set {
                 btnKeybord.Visible = value;
             }
         }
 
         [Description("获取或设置一个字符，该值指示文本框中的密码。")]
-        public char PasswordChar
-        {
-            get
-            {
+        public char PasswordChar {
+            get {
                 return txtInput.PasswordChar;
             }
-            set
-            {
+            set {
                 txtInput.PasswordChar = value;
             }
         }
@@ -127,14 +112,11 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("字体"), Category("自定义")]
-        public new Font Font
-        {
-            get
-            {
+        public new Font Font {
+            get {
                 return this.txtInput.Font;
             }
-            set
-            {
+            set {
                 this.txtInput.Font = value;
             }
         }
@@ -144,8 +126,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The type of the input.</value>
         [Description("输入类型"), Category("自定义")]
-        public TextInputType InputType
-        {
+        public TextInputType InputType {
             get { return txtInput.InputType; }
             set { txtInput.InputType = value; }
         }
@@ -155,14 +136,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The prompt text.</value>
         [Description("水印文字"), Category("自定义")]
-        public string PromptText
-        {
-            get
-            {
+        public string PromptText {
+            get {
                 return this.txtInput.PromptText;
             }
-            set
-            {
+            set {
                 this.txtInput.PromptText = value;
             }
         }
@@ -172,14 +150,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The prompt font.</value>
         [Description("水印字体"), Category("自定义")]
-        public Font PromptFont
-        {
-            get
-            {
+        public Font PromptFont {
+            get {
                 return this.txtInput.PromptFont;
             }
-            set
-            {
+            set {
                 this.txtInput.PromptFont = value;
             }
         }
@@ -189,14 +164,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the prompt.</value>
         [Description("水印颜色"), Category("自定义")]
-        public Color PromptColor
-        {
-            get
-            {
+        public Color PromptColor {
+            get {
                 return this.txtInput.PromptColor;
             }
-            set
-            {
+            set {
                 this.txtInput.PromptColor = value;
             }
         }
@@ -206,14 +178,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The regex pattern.</value>
         [Description("获取或设置一个值，该值指示当输入类型InputType=Regex时，使用的正则表达式。")]
-        public string RegexPattern
-        {
-            get
-            {
+        public string RegexPattern {
+            get {
                 return this.txtInput.RegexPattern;
             }
-            set
-            {
+            set {
                 this.txtInput.RegexPattern = value;
             }
         }
@@ -222,14 +191,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The maximum value.</value>
         [Description("当InputType为数字类型时，能输入的最大值。")]
-        public decimal MaxValue
-        {
-            get
-            {
+        public decimal MaxValue {
+            get {
                 return this.txtInput.MaxValue;
             }
-            set
-            {
+            set {
                 this.txtInput.MaxValue = value;
             }
         }
@@ -238,14 +204,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The minimum value.</value>
         [Description("当InputType为数字类型时，能输入的最小值。")]
-        public decimal MinValue
-        {
-            get
-            {
+        public decimal MinValue {
+            get {
                 return this.txtInput.MinValue;
             }
-            set
-            {
+            set {
                 this.txtInput.MinValue = value;
             }
         }
@@ -254,14 +217,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The length of the decimal.</value>
         [Description("当InputType为数字类型时，小数位数。")]
-        public int DecLength
-        {
-            get
-            {
+        public int DecLength {
+            get {
                 return this.txtInput.DecLength;
             }
-            set
-            {
+            set {
                 this.txtInput.DecLength = value;
             }
         }
@@ -275,8 +235,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The type of the key board.</value>
         [Description("键盘打开样式"), Category("自定义")]
-        public KeyBoardType KeyBoardType
-        {
+        public KeyBoardType KeyBoardType {
             get { return keyBoardType; }
             set { keyBoardType = value; }
         }
@@ -302,14 +261,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The input text.</value>
         [Description("文本"), Category("自定义")]
-        public string InputText
-        {
-            get
-            {
+        public string InputText {
+            get {
                 return txtInput.Text;
             }
-            set
-            {
+            set {
                 txtInput.Text = value;
             }
         }
@@ -324,8 +280,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the focus border.</value>
         [Description("获取焦点时边框颜色，当IsFocusColor=true有效"), Category("自定义")]
-        public Color FocusBorderColor
-        {
+        public Color FocusBorderColor {
             get { return focusBorderColor; }
             set { focusBorderColor = value; }
         }
@@ -339,8 +294,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value><c>true</c> if this instance is focus color; otherwise, <c>false</c>.</value>
         [Description("获取焦点是否变色"), Category("自定义")]
-        public bool IsFocusColor
-        {
+        public bool IsFocusColor {
             get { return isFocusColor; }
             set { isFocusColor = value; }
         }
@@ -352,14 +306,11 @@ namespace HZH_Controls.Controls
         /// 当使用边框时填充颜色，当值为背景色或透明色或空值则不填充
         /// </summary>
         /// <value>The color of the fill.</value>
-        public new Color FillColor
-        {
-            get
-            {
+        public new Color FillColor {
+            get {
                 return _FillColor;
             }
-            set
-            {
+            set {
                 _FillColor = value;
                 base.FillColor = value;
                 this.txtInput.BackColor = value;
@@ -368,18 +319,15 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCTextBoxEx" /> class.
         /// </summary>
-        public UCTextBoxEx()
-        {
+        public UCTextBoxEx() {
             InitializeComponent();
             txtInput.SizeChanged += UCTextBoxEx_SizeChanged;
             this.SizeChanged += UCTextBoxEx_SizeChanged;
-            txtInput.GotFocus += (a, b) =>
-            {
+            txtInput.GotFocus += (a, b) => {
                 if (isFocusColor)
                     this.RectColor = focusBorderColor;
             };
-            txtInput.LostFocus += (a, b) =>
-            {
+            txtInput.LostFocus += (a, b) => {
                 if (isFocusColor)
                     this.RectColor = Color.FromArgb(220, 220, 220);
             };
@@ -390,8 +338,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCTextBoxEx_SizeChanged(object sender, EventArgs e)
-        {
+        void UCTextBoxEx_SizeChanged(object sender, EventArgs e) {
             this.txtInput.Location = new Point(this.txtInput.Location.X, (this.Height - txtInput.Height) / 2);
         }
 
@@ -401,14 +348,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void txtInput_TextChanged(object sender, EventArgs e)
-        {
-            if (m_isShowClearBtn)
-            {
+        private void txtInput_TextChanged(object sender, EventArgs e) {
+            if (m_isShowClearBtn) {
                 btnClear.Visible = !(txtInput.Text == "\r\n") && !string.IsNullOrEmpty(txtInput.Text);
             }
-            if (TextChanged != null)
-            {
+            if (TextChanged != null) {
                 TextChanged(sender, e);
             }
         }
@@ -418,8 +362,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void btnClear_MouseDown(object sender, MouseEventArgs e)
-        {
+        private void btnClear_MouseDown(object sender, MouseEventArgs e) {
             txtInput.Clear();
             txtInput.Focus();
         }
@@ -429,10 +372,8 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void btnSearch_MouseDown(object sender, MouseEventArgs e)
-        {
-            if (SearchClick != null)
-            {
+        private void btnSearch_MouseDown(object sender, MouseEventArgs e) {
+            if (SearchClick != null) {
                 SearchClick(sender, e);
             }
         }
@@ -445,32 +386,25 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void btnKeybord_MouseDown(object sender, MouseEventArgs e)
-        {
+        private void btnKeybord_MouseDown(object sender, MouseEventArgs e) {
             if (keyBoardType == HZH_Controls.Controls.KeyBoardType.Null)
                 return;
             m_intSelectionStart = this.txtInput.SelectionStart;
             m_intSelectionLength = this.txtInput.SelectionLength;
             this.FindForm().ActiveControl = this;
             this.FindForm().ActiveControl = this.txtInput;
-            switch (keyBoardType)
-            {
+            switch (keyBoardType) {
                 case KeyBoardType.UCKeyBorderAll_EN:
-                    if (m_frmAnchor == null)
-                    {
-                        if (m_frmAnchor == null)
-                        {
+                    if (m_frmAnchor == null) {
+                        if (m_frmAnchor == null) {
                             UCKeyBorderAll key = new UCKeyBorderAll();
                             key.CharType = KeyBorderCharType.CHAR;
-                            key.RetractClike += (a, b) =>
-                            {
+                            key.RetractClike += (a, b) => {
                                 m_frmAnchor.Hide();
                             };
                             m_frmAnchor = new Forms.FrmAnchor(this, key);
-                            m_frmAnchor.VisibleChanged += (a, b) =>
-                            {
-                                if (m_frmAnchor.Visible)
-                                {
+                            m_frmAnchor.VisibleChanged += (a, b) => {
+                                if (m_frmAnchor.Visible) {
                                     this.txtInput.SelectionStart = m_intSelectionStart;
                                     this.txtInput.SelectionLength = m_intSelectionLength;
                                 }
@@ -480,19 +414,15 @@ namespace HZH_Controls.Controls
                     break;
                 case KeyBoardType.UCKeyBorderAll_Num:
 
-                    if (m_frmAnchor == null)
-                    {
+                    if (m_frmAnchor == null) {
                         UCKeyBorderAll key = new UCKeyBorderAll();
                         key.CharType = KeyBorderCharType.NUMBER;
-                        key.RetractClike += (a, b) =>
-                        {
+                        key.RetractClike += (a, b) => {
                             m_frmAnchor.Hide();
                         };
                         m_frmAnchor = new Forms.FrmAnchor(this, key);
-                        m_frmAnchor.VisibleChanged += (a, b) =>
-                        {
-                            if (m_frmAnchor.Visible)
-                            {
+                        m_frmAnchor.VisibleChanged += (a, b) => {
+                            if (m_frmAnchor.Visible) {
                                 this.txtInput.SelectionStart = m_intSelectionStart;
                                 this.txtInput.SelectionLength = m_intSelectionLength;
                             }
@@ -501,18 +431,14 @@ namespace HZH_Controls.Controls
 
                     break;
                 case KeyBoardType.UCKeyBorderNum:
-                    if (m_frmAnchor == null)
-                    {
+                    if (m_frmAnchor == null) {
                         UCKeyBorderNum key = new UCKeyBorderNum();
                         m_frmAnchor = new Forms.FrmAnchor(this, key);
-                        key.EnterClick += (a, b) =>
-                        {
+                        key.EnterClick += (a, b) => {
                             m_frmAnchor.Hide();
                         };
-                        m_frmAnchor.VisibleChanged += (a, b) =>
-                        {
-                            if (m_frmAnchor.Visible)
-                            {
+                        m_frmAnchor.VisibleChanged += (a, b) => {
+                            if (m_frmAnchor.Visible) {
                                 this.txtInput.SelectionStart = m_intSelectionStart;
                                 this.txtInput.SelectionLength = m_intSelectionLength;
                             }
@@ -540,8 +466,7 @@ namespace HZH_Controls.Controls
                     btnDelete.Location = new Point(198, 332);
                     btnDelete.BtnFont = new System.Drawing.Font("微软雅黑", 8);
                     btnDelete.BtnText = "删除";
-                    btnDelete.BtnClick += (a, b) =>
-                    {
+                    btnDelete.BtnClick += (a, b) => {
                         SendKeys.Send("{BACKSPACE}");
                     };
                     m_frmAnchor.Controls.Add(btnDelete);
@@ -558,17 +483,14 @@ namespace HZH_Controls.Controls
                     btnEnter.Location = new Point(278, 332);
                     btnEnter.BtnFont = new System.Drawing.Font("微软雅黑", 8);
                     btnEnter.BtnText = "确定";
-                    btnEnter.BtnClick += (a, b) =>
-                    {
+                    btnEnter.BtnClick += (a, b) => {
                         SendKeys.Send("{ENTER}");
                         m_frmAnchor.Hide();
                     };
                     m_frmAnchor.Controls.Add(btnEnter);
                     btnEnter.BringToFront();
-                    m_frmAnchor.VisibleChanged += (a, b) =>
-                    {
-                        if (m_frmAnchor.Visible)
-                        {
+                    m_frmAnchor.VisibleChanged += (a, b) => {
+                        if (m_frmAnchor.Visible) {
                             this.txtInput.SelectionStart = m_intSelectionStart;
                             this.txtInput.SelectionLength = m_intSelectionLength;
                         }
@@ -577,8 +499,7 @@ namespace HZH_Controls.Controls
             }
             if (!m_frmAnchor.Visible)
                 m_frmAnchor.Show(this.FindForm());
-            if (KeyboardClick != null)
-            {
+            if (KeyboardClick != null) {
                 KeyboardClick(sender, e);
             }
         }
@@ -588,10 +509,8 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void m_frmAnchor_Disposed(object sender, EventArgs e)
-        {
-            if (m_HandAppWin != IntPtr.Zero)
-            {
+        void m_frmAnchor_Disposed(object sender, EventArgs e) {
+            if (m_HandAppWin != IntPtr.Zero) {
                 if (m_HandPWin != null && !m_HandPWin.HasExited)
                     m_HandPWin.Kill();
                 m_HandPWin = null;
@@ -618,29 +537,23 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void m_frmAnchor_VisibleChanged(object sender, EventArgs e)
-        {
-            if (m_frmAnchor.Visible)
-            {
+        void m_frmAnchor_VisibleChanged(object sender, EventArgs e) {
+            if (m_frmAnchor.Visible) {
                 var lstP = Process.GetProcessesByName("handinput");
-                if (lstP.Length > 0)
-                {
-                    foreach (var item in lstP)
-                    {
+                if (lstP.Length > 0) {
+                    foreach (var item in lstP) {
                         item.Kill();
                     }
                 }
                 m_HandAppWin = IntPtr.Zero;
 
-                if (m_HandPWin == null)
-                {
+                if (m_HandPWin == null) {
                     m_HandPWin = null;
 
                     m_HandPWin = System.Diagnostics.Process.Start(this.m_HandExeName);
                     m_HandPWin.WaitForInputIdle();
                 }
-                while (m_HandPWin.MainWindowHandle == IntPtr.Zero)
-                {
+                while (m_HandPWin.MainWindowHandle == IntPtr.Zero) {
                     Thread.Sleep(10);
                 }
                 m_HandAppWin = m_HandPWin.MainWindowHandle;
@@ -648,11 +561,8 @@ namespace HZH_Controls.Controls
                 SetParent(m_HandAppWin, p.Handle);
                 ControlHelper.SetForegroundWindow(this.FindForm().Handle);
                 MoveWindow(m_HandAppWin, -111, -41, 626, 412, true);
-            }
-            else
-            {
-                if (m_HandAppWin != IntPtr.Zero)
-                {
+            } else {
+                if (m_HandAppWin != IntPtr.Zero) {
                     if (m_HandPWin != null && !m_HandPWin.HasExited)
                         m_HandPWin.Kill();
                     m_HandPWin = null;
@@ -666,8 +576,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void UCTextBoxEx_MouseDown(object sender, MouseEventArgs e)
-        {
+        private void UCTextBoxEx_MouseDown(object sender, MouseEventArgs e) {
             this.ActiveControl = txtInput;
         }
 
@@ -676,15 +585,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void UCTextBoxEx_Load(object sender, EventArgs e)
-        {
-            if (!Enabled)
-            {
+        private void UCTextBoxEx_Load(object sender, EventArgs e) {
+            if (!Enabled) {
                 base.FillColor = Color.FromArgb(240, 240, 240);
                 txtInput.BackColor = Color.FromArgb(240, 240, 240);
-            }
-            else
-            {
+            } else {
                 FillColor = _FillColor;
                 txtInput.BackColor = _FillColor;
             }

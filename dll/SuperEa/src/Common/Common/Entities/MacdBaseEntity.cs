@@ -1,9 +1,7 @@
 ﻿using MtApi5;
 
-namespace Common.Entities
-{
-    public class MacdBaseEntity
-    {
+namespace Common.Entities {
+    public class MacdBaseEntity {
 
         public int Fast_EMA_PERIOD { get; set; } = 12;
         public int SLOW_EMA_PERIOD { get; set; } = 26;

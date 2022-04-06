@@ -2,10 +2,8 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 
-namespace HZH_Controls.Controls
-{
-    internal class RenderHelper
-    {
+namespace HZH_Controls.Controls {
+    internal class RenderHelper {
         internal static void RenderBackgroundInternal(
             Graphics g,
             Rectangle rect,
@@ -13,8 +11,7 @@ namespace HZH_Controls.Controls
             Color borderColor,
             RoundStyle style,
             bool drawBorder,
-            bool drawGlass)
-        {
+            bool drawGlass) {
             RenderBackgroundInternal(
                 g,
                 rect,
@@ -34,8 +31,7 @@ namespace HZH_Controls.Controls
            RoundStyle style,
            int roundWidth,
            bool drawBorder,
-           bool drawGlass)
-        {
+           bool drawGlass) {
             RenderBackgroundInternal(
                  g,
                  rect,
@@ -57,20 +53,16 @@ namespace HZH_Controls.Controls
            int roundWidth,
            float basePosition,
            bool drawBorder,
-           bool drawGlass)
-        {
-            if (drawBorder)
-            {
+           bool drawGlass) {
+            if (drawBorder) {
                 rect.Width--;
                 rect.Height--;
             }
 
 
-            if (style != RoundStyle.None)
-            {
+            if (style != RoundStyle.None) {
                 using (GraphicsPath path =
-                    GraphicsPathHelper.CreatePath(rect, roundWidth, style, false))
-                {
+                    GraphicsPathHelper.CreatePath(rect, roundWidth, style, false)) {
                     g.FillPath(new SolidBrush(baseColor), path);
                 }
 
@@ -105,13 +97,10 @@ namespace HZH_Controls.Controls
                 //    ControlPaintEx.DrawGlass(g, glassRect, 170, 0);
                 //}
 
-                if (drawBorder)
-                {
+                if (drawBorder) {
                     using (GraphicsPath path =
-                        GraphicsPathHelper.CreatePath(rect, roundWidth, style, false))
-                    {
-                        using (Pen pen = new Pen(borderColor))
-                        {
+                        GraphicsPathHelper.CreatePath(rect, roundWidth, style, false)) {
+                        using (Pen pen = new Pen(borderColor)) {
                             g.DrawPath(pen, path);
                         }
                     }
@@ -126,9 +115,7 @@ namespace HZH_Controls.Controls
                     //    }
                     //}
                 }
-            }
-            else
-            {
+            } else {
                 g.FillRectangle(new SolidBrush(baseColor), rect);
                 //if (baseColor.A > 80)
                 //{
@@ -164,10 +151,8 @@ namespace HZH_Controls.Controls
                 //    ControlPaintEx.DrawGlass(g, glassRect, 200, 0);
                 //}
 
-                if (drawBorder)
-                {
-                    using (Pen pen = new Pen(borderColor))
-                    {
+                if (drawBorder) {
+                    using (Pen pen = new Pen(borderColor)) {
                         g.DrawRectangle(pen, rect);
                     }
 
@@ -181,8 +166,7 @@ namespace HZH_Controls.Controls
 
         }
 
-        internal static Color GetColor(Color colorBase, int a, int r, int g, int b)
-        {
+        internal static Color GetColor(Color colorBase, int a, int r, int g, int b) {
             int a0 = colorBase.A;
             int r0 = colorBase.R;
             int g0 = colorBase.G;

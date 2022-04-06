@@ -1,10 +1,8 @@
 ﻿using System.Drawing;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
 
-    public class ToolStripColorTable
-    {
+    public class ToolStripColorTable {
         private static readonly Color _base = Color.FromArgb(49, 56, 82);
         private static readonly Color _border = Color.FromArgb(49, 56, 82);
         private static readonly Color _backNormal = Color.FromArgb(49, 56, 82);
@@ -16,43 +14,35 @@ namespace HZH_Controls.Controls
 
         public ToolStripColorTable() { }
 
-        public virtual Color Base
-        {
+        public virtual Color Base {
             get { return _base; }
         }
 
-        public virtual Color Border
-        {
+        public virtual Color Border {
             get { return _border; }
         }
 
-        public virtual Color BackNormal
-        {
+        public virtual Color BackNormal {
             get { return _backNormal; }
         }
 
-        public virtual Color BackHover
-        {
+        public virtual Color BackHover {
             get { return _backHover; }
         }
 
-        public virtual Color BackPressed
-        {
+        public virtual Color BackPressed {
             get { return _backPressed; }
         }
 
-        public virtual Color Fore
-        {
+        public virtual Color Fore {
             get { return _fore; }
         }
 
-        public virtual Color DropDownImageBack
-        {
+        public virtual Color DropDownImageBack {
             get { return _dropDownImageBack; }
         }
 
-        public virtual Color DropDownImageSeparator
-        {
+        public virtual Color DropDownImageSeparator {
             get { return _dropDownImageSeparator; }
         }
     }

@@ -14,13 +14,11 @@
 // If you use this code, please keep this note.
 // ***********************************************************************
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class FunelChartItem.
     /// </summary>
-    public class FunelChartItem
-    {
+    public class FunelChartItem {
         /// <summary>
         /// Gets or sets the text.
         /// </summary>

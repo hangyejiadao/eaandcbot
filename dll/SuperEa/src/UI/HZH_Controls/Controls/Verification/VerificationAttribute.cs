@@ -15,22 +15,19 @@
 // ***********************************************************************
 using System;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class VerificationAttribute.
     /// Implements the <see cref="System.Attribute" />
     /// </summary>
     /// <seealso cref="System.Attribute" />
-    public class VerificationAttribute : Attribute
-    {
+    public class VerificationAttribute : Attribute {
         /// <summary>
         /// Initializes a new instance of the <see cref="VerificationAttribute"/> class.
         /// </summary>
         /// <param name="strRegex">The string regex.</param>
         /// <param name="strErrorMsg">The string error MSG.</param>
-        public VerificationAttribute(string strRegex = "", string strErrorMsg = "")
-        {
+        public VerificationAttribute(string strRegex = "", string strErrorMsg = "") {
             Regex = strRegex;
             ErrorMsg = strErrorMsg;
         }

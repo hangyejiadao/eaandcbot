@@ -20,15 +20,13 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCTimeLine.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public partial class UCTimeLine : UserControl
-    {
+    public partial class UCTimeLine : UserControl {
         /// <summary>
         /// The line color
         /// </summary>
@@ -39,11 +37,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the line.</value>
         [Description("连接线颜色"), Category("自定义")]
-        public Color LineColor
-        {
+        public Color LineColor {
             get { return lineColor; }
-            set
-            {
+            set {
                 lineColor = value;
                 Invalidate();
             }
@@ -58,11 +54,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The title font.</value>
         [Description("标题字体"), Category("自定义")]
-        public Font TitleFont
-        {
+        public Font TitleFont {
             get { return titleFont; }
-            set
-            {
+            set {
                 titleFont = value;
                 ReloadItems();
             }
@@ -78,11 +72,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The title forcolor.</value>
         [Description("标题颜色"), Category("自定义")]
-        public Color TitleForcolor
-        {
+        public Color TitleForcolor {
             get { return titleForcolor; }
-            set
-            {
+            set {
                 titleForcolor = value;
                 ReloadItems();
             }
@@ -98,11 +90,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The details font.</value>
         [Description("详情字体"), Category("自定义")]
-        public Font DetailsFont
-        {
+        public Font DetailsFont {
             get { return detailsFont; }
-            set
-            {
+            set {
                 detailsFont = value;
                 ReloadItems();
             }
@@ -118,11 +108,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The details forcolor.</value>
         [Description("详情颜色"), Category("自定义")]
-        public Color DetailsForcolor
-        {
+        public Color DetailsForcolor {
             get { return detailsForcolor; }
-            set
-            {
+            set {
                 detailsForcolor = value;
                 ReloadItems();
             }
@@ -138,11 +126,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The items.</value>
         [Description("项列表"), Category("自定义")]
-        public TimeLineItem[] Items
-        {
+        public TimeLineItem[] Items {
             get { return items; }
-            set
-            {
+            set {
                 items = value;
                 ReloadItems();
             }
@@ -150,8 +136,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCTimeLine"/> class.
         /// </summary>
-        public UCTimeLine()
-        {
+        public UCTimeLine() {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -160,13 +145,10 @@ namespace HZH_Controls.Controls
             this.SetStyle(ControlStyles.UserPaint, true);
             InitializeComponent();
             items = new TimeLineItem[0];
-            if (ControlHelper.IsDesignMode())
-            {
+            if (ControlHelper.IsDesignMode()) {
                 items = new TimeLineItem[4];
-                for (int i = 0; i < 4; i++)
-                {
-                    items[i] = new TimeLineItem()
-                    {
+                for (int i = 0; i < 4; i++) {
+                    items[i] = new TimeLineItem() {
                         Title = DateTime.Now.AddMonths(-1 * (3 - i)).ToString("yyyy年MM月"),
                         Details = DateTime.Now.AddMonths(-1 * (3 - i)).ToString("yyyy年MM月") + "发生了一件大事，咔嚓一声打了一个炸雷，咔嚓一声打了一个炸雷，咔嚓一声打了一个炸雷，咔嚓一声打了一个炸雷，咔嚓一声打了一个炸雷，咔嚓一声打了一个炸雷，咔嚓一声打了一个炸雷，咔嚓一声打了一个炸雷，咔嚓一声打了一个炸雷，然后王二麻子他爹王咔嚓出生了。"
                     };
@@ -178,16 +160,12 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Reloads the items.
         /// </summary>
-        private void ReloadItems()
-        {
-            try
-            {
+        private void ReloadItems() {
+            try {
                 ControlHelper.FreezeControl(this, true);
                 this.Controls.Clear();
-                if (items != null)
-                {
-                    foreach (var item in items)
-                    {
+                if (items != null) {
+                    foreach (var item in items) {
                         FlowLayoutPanel panelTitle = new FlowLayoutPanel();
                         panelTitle.Dock = DockStyle.Top;
                         panelTitle.AutoScroll = false;
@@ -224,9 +202,7 @@ namespace HZH_Controls.Controls
 
                     }
                 }
-            }
-            finally
-            {
+            } finally {
                 ControlHelper.FreezeControl(this, false);
             }
         }
@@ -236,8 +212,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        void item_SizeChanged(object sender, EventArgs e)
-        {
+        void item_SizeChanged(object sender, EventArgs e) {
             Label lbl = (Label)sender;
             lbl.Parent.Height = lbl.Height + 10;
         }
@@ -246,19 +221,16 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
             var g = e.Graphics;
             g.SetGDIHigh();
             var lst = this.Controls.ToArray().Where(p => p.Name.StartsWith("title_")).ToList();
-            for (int i = 0; i < lst.Count; i++)
-            {
+            for (int i = 0; i < lst.Count; i++) {
                 //画圆
                 g.DrawEllipse(new Pen(new SolidBrush(lineColor)), new Rectangle(7, lst[i].Location.Y + 10, 16, 16));
                 //划线
-                if (i != lst.Count - 1)
-                {
+                if (i != lst.Count - 1) {
                     g.DrawLine(new Pen(new SolidBrush(lineColor)), new Point(7 + 8, lst[i].Location.Y + 10 - 2), new Point(7 + 8, lst[i + 1].Location.Y + 10 + 16 + 2));
                 }
             }
@@ -268,8 +240,7 @@ namespace HZH_Controls.Controls
     /// <summary>
     /// Class TimeLineItem.
     /// </summary>
-    public class TimeLineItem
-    {
+    public class TimeLineItem {
         /// <summary>
         /// Gets or sets the title.
         /// </summary>

@@ -2,25 +2,20 @@
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
-    public static class RegionHelper
-    {
+namespace HZH_Controls.Controls {
+    public static class RegionHelper {
         public static void CreateRegion(
             Control control,
             Rectangle bounds,
             int radius,
-            RoundStyle roundStyle)
-        {
+            RoundStyle roundStyle) {
             using (GraphicsPath path =
                 GraphicsPathHelper.CreatePath(
-                bounds, radius, roundStyle, true))
-            {
+                bounds, radius, roundStyle, true)) {
                 Region region = new Region(path);
                 path.Widen(Pens.White);
                 region.Union(path);
-                if (control.Region != null)
-                {
+                if (control.Region != null) {
                     control.Region.Dispose();
                 }
                 control.Region = region;
@@ -30,8 +25,7 @@ namespace HZH_Controls.Controls
         public static void CreateRegion(
             Control control,
             Rectangle bounds,
-            int radius)
-        {
+            int radius) {
             CreateRegion(control, bounds, radius, RoundStyle.All);
         }
     }

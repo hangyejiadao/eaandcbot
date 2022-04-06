@@ -18,23 +18,20 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCListItemExt.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     [ToolboxItem(false)]
-    public partial class UCListItemExt : UserControl
-    {
+    public partial class UCListItemExt : UserControl {
         /// <summary>
         /// Gets or sets the title.
         /// </summary>
         /// <value>The title.</value>
         [Description("标题"), Category("自定义")]
-        public string Title
-        {
+        public string Title {
             get { return label1.Text; }
             set { label1.Text = value; }
         }
@@ -43,11 +40,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The title2.</value>
         [Description("副标题"), Category("自定义")]
-        public string Title2
-        {
+        public string Title2 {
             get { return label3.Text; }
-            set
-            {
+            set {
                 label3.Text = value;
                 label3.Visible = !string.IsNullOrEmpty(value);
                 var g = label3.CreateGraphics();
@@ -61,11 +56,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The title font.</value>
         [Description("标题字体"), Category("自定义")]
-        public Font TitleFont
-        {
+        public Font TitleFont {
             get { return label1.Font; }
-            set
-            {
+            set {
                 label1.Font = value;
             }
         }
@@ -75,11 +68,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The title2 font.</value>
         [Description("副标题字体"), Category("自定义")]
-        public Font Title2Font
-        {
+        public Font Title2Font {
             get { return label3.Font; }
-            set
-            {
+            set {
                 label3.Font = value;
             }
         }
@@ -89,11 +80,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the item back.</value>
         [Description("背景色"), Category("自定义")]
-        public Color ItemBackColor
-        {
+        public Color ItemBackColor {
             get { return this.BackColor; }
-            set
-            {
+            set {
                 this.BackColor = value;
             }
         }
@@ -103,8 +92,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the item fore.</value>
         [Description("标题文本色"), Category("自定义")]
-        public Color ItemForeColor
-        {
+        public Color ItemForeColor {
             get { return label1.ForeColor; }
             set { label1.ForeColor = value; }
         }
@@ -114,8 +102,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The item fore color2.</value>
         [Description("副标题文本色"), Category("自定义")]
-        public Color ItemForeColor2
-        {
+        public Color ItemForeColor2 {
             get { return label3.ForeColor; }
             set { label3.ForeColor = value; }
         }
@@ -125,8 +112,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value><c>true</c> if [show more BTN]; otherwise, <c>false</c>.</value>
         [Description("是否显示右侧更多箭头"), Category("自定义")]
-        public bool ShowMoreBtn
-        {
+        public bool ShowMoreBtn {
             get { return label2.Visible; }
             set { label2.Visible = value; ; }
         }
@@ -144,8 +130,7 @@ namespace HZH_Controls.Controls
         public ListEntity DataSource { get; private set; }
 
         [Description("分割线颜色"), Category("自定义")]
-        public Color SplitColor
-        {
+        public Color SplitColor {
             get { return this.splitLine_H1.BackColor; }
             set { this.splitLine_H1.BackColor = value; }
         }
@@ -153,8 +138,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCListItemExt" /> class.
         /// </summary>
-        public UCListItemExt()
-        {
+        public UCListItemExt() {
             InitializeComponent();
             SetStyle(ControlStyles.DoubleBuffer | ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
             this.UpdateStyles();
@@ -165,10 +149,8 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void item_MouseDown(object sender, MouseEventArgs e)
-        {
-            if (ItemClick != null)
-            {
+        private void item_MouseDown(object sender, MouseEventArgs e) {
+            if (ItemClick != null) {
                 ItemClick(this, e);
             }
         }
@@ -181,8 +163,7 @@ namespace HZH_Controls.Controls
         /// 任务编号:POS
         /// </summary>
         /// <param name="data">data</param>
-        public void SetData(ListEntity data)
-        {
+        public void SetData(ListEntity data) {
             this.Title = data.Title;
             this.Title2 = data.Title2;
             this.ShowMoreBtn = data.ShowMoreBtn;

@@ -1,7 +1,5 @@
-﻿namespace MtApi5.Requests
-{
-    internal class SellRequest : RequestBase
-    {
+﻿namespace MtApi5.Requests {
+    internal class SellRequest : RequestBase {
         public override RequestType RequestType => RequestType.Sell;
 
         public double Volume { get; set; }

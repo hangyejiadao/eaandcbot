@@ -15,13 +15,11 @@
 // ***********************************************************************
 using System.Collections.Generic;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Interface IDataGridViewRow
     /// </summary>
-    public interface IDataGridViewRow
-    {
+    public interface IDataGridViewRow {
         /// <summary>
         /// Occurs when [row custom event].
         /// </summary>

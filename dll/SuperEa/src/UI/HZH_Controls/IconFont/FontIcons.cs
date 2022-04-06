@@ -16,14 +16,12 @@
 
 #pragma warning disable 1591
 
-namespace HZH_Controls
-{
+namespace HZH_Controls {
     /// <summary>
     /// 图标枚举，包含Awesome图标和Elegant图标，分别以A和E开头
     /// 图标样式可参照  http://www.fontawesome.com.cn/faicons/  和  https://www.elegantthemes.com/blog/resources/elegant-icon-font
     /// </summary>
-    public enum FontIcons
-    {
+    public enum FontIcons {
         #region Awesome    English:Awesome
         /// <summary>
         /// a fa 500PX

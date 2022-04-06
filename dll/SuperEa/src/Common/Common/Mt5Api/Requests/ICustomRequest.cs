@@ -1,11 +1,8 @@
 ﻿using System.Collections;
 
-namespace MtApi5.Requests
-{
-    internal class ICustomRequest : RequestBase
-    {
-        public enum ParametersType
-        {
+namespace MtApi5.Requests {
+    internal class ICustomRequest : RequestBase {
+        public enum ParametersType {
             Int = 0,
             Double = 1,
             String = 2,

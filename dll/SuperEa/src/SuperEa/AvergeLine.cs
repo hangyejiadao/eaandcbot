@@ -1,79 +1,65 @@
-﻿using Common.Entities;
+﻿using System;
+using System.Linq;
+using System.Windows.Forms;
+
+using Common.Entities;
 using Common.Helper;
 
 using MtApi5;
 
-using System;
-using System.Linq;
-using System.Windows.Forms;
-
-namespace SuperEa
-{
-    public partial class AvergeLine : Form
-    {
+namespace SuperEa {
+    public partial class AvergeLine : Form {
         private Data mData;
         private Action<Data> mCallback;
-        public AvergeLine()
-        {
+        public AvergeLine() {
             MaximizeBox = false;
             InitializeComponent();
             mData = new Data();
         }
 
-        public AvergeLine(Data data, Action<Data> callback)
-        {
+        public AvergeLine(Data data, Action<Data> callback) {
             MaximizeBox = false;
             mData = data;
             mCallback = callback;
             InitializeComponent();
         }
 
-        private void ucBtnsGroup1_Load(object sender, System.EventArgs e)
-        {
+        private void ucBtnsGroup1_Load(object sender, System.EventArgs e) {
 
         }
 
-        private void buttonExt2_Click(object sender, System.EventArgs e)
-        {
+        private void buttonExt2_Click(object sender, System.EventArgs e) {
             this.Close();
         }
 
-        private void buttonExt1_Click(object sender, System.EventArgs e)
-        {
+        private void buttonExt1_Click(object sender, System.EventArgs e) {
             ValidateCross1();
             ValidateCross2();
             ValidateArrage();
             ValidateArrage1();
-            if (mCallback != null)
-            {
+            if (mCallback != null) {
                 mCallback.Invoke(mData);
             }
             this.Close();
         }
 
-        private void ValidateArrage()
-        {
+        private void ValidateArrage() {
             var maArrange = new MaArrangeEntity();
             maArrange.IsActive = isMaArrage.Checked;
-            if (isMaArrage.Checked)
-            {
-                if (string.IsNullOrWhiteSpace(txtMaArrangeShortPeriod.Text))
-                {
+            if (isMaArrage.Checked) {
+                if (string.IsNullOrWhiteSpace(txtMaArrangeShortPeriod.Text)) {
                     MessageBox.Show("请填写短周期");
                     return;
                 }
-                if (string.IsNullOrWhiteSpace(txtMaArrageMiddlePeriod.Text))
-                {
+                if (string.IsNullOrWhiteSpace(txtMaArrageMiddlePeriod.Text)) {
                     MessageBox.Show("请填写三均线排列中周期");
                     return;
                 }
-                if (string.IsNullOrWhiteSpace(txtMaArrageLongPeriod.Text))
-                {
+                if (string.IsNullOrWhiteSpace(txtMaArrageLongPeriod.Text)) {
                     MessageBox.Show("请填写三均线排列长周期");
                     return;
                 }
-                if (string.IsNullOrWhiteSpace(txtMaArrageShift.Text))
-                {
+                if (string.IsNullOrWhiteSpace(txtMaArrageShift.Text)) {
                     MessageBox.Show("请填写三均线转换");
                     return;
                 }
@@ -81,13 +67,11 @@ namespace SuperEa
                 var shortPeriod = txtMaArrangeShortPeriod.Text.StringToInt();
                 var middlePeriod = txtMaArrageMiddlePeriod.Text.StringToInt();
                 var longPeriod = txtMaArrageLongPeriod.Text.StringToInt();
-                if (shortPeriod >= middlePeriod)
-                {
+                if (shortPeriod >= middlePeriod) {
                     MessageBox.Show("短周期必须小于中周期");
                     return;
                 }
-                if (longPeriod <= middlePeriod)
-                {
+                if (longPeriod <= middlePeriod) {
                     MessageBox.Show("长周期必须大于中周期");
                     return;
                 }
@@ -102,29 +86,23 @@ namespace SuperEa
 
             mData.MaArrangeEntity[0] = maArrange;
         }
-        private void ValidateArrage1()
-        {
+        private void ValidateArrage1() {
             var maArrange = new MaArrangeEntity();
             maArrange.IsActive = isMaArrage1.Checked;
-            if (isMaArrage1.Checked)
-            {
-                if (string.IsNullOrWhiteSpace(txtMaArrangeShortPeriod1.Text))
-                {
+            if (isMaArrage1.Checked) {
+                if (string.IsNullOrWhiteSpace(txtMaArrangeShortPeriod1.Text)) {
                     MessageBox.Show("请填写短周期");
                     return;
                 }
-                if (string.IsNullOrWhiteSpace(txtMaArrageMiddlePeriod1.Text))
-                {
+                if (string.IsNullOrWhiteSpace(txtMaArrageMiddlePeriod1.Text)) {
                     MessageBox.Show("请填写三均线排列中周期");
                     return;
                 }
-                if (string.IsNullOrWhiteSpace(txtMaArrageLongPeriod1.Text))
-                {
+                if (string.IsNullOrWhiteSpace(txtMaArrageLongPeriod1.Text)) {
                     MessageBox.Show("请填写三均线排列长周期");
                     return;
                 }
-                if (string.IsNullOrWhiteSpace(txtMaArrageShift1.Text))
-                {
+                if (string.IsNullOrWhiteSpace(txtMaArrageShift1.Text)) {
                     MessageBox.Show("请填写三均线转换");
                     return;
                 }
@@ -132,13 +110,11 @@ namespace SuperEa
                 var shortPeriod = txtMaArrangeShortPeriod1.Text.StringToInt();
                 var middlePeriod = txtMaArrageMiddlePeriod1.Text.StringToInt();
                 var longPeriod = txtMaArrageLongPeriod1.Text.StringToInt();
-                if (shortPeriod >= middlePeriod)
-                {
+                if (shortPeriod >= middlePeriod) {
                     MessageBox.Show("短周期必须小于中周期");
                     return;
                 }
-                if (longPeriod <= middlePeriod)
-                {
+                if (longPeriod <= middlePeriod) {
                     MessageBox.Show("长周期必须大于中周期");
                     return;
                 }
@@ -153,32 +129,26 @@ namespace SuperEa
 
             mData.MaArrangeEntity[1] = maArrange;
         }
-        private void ValidateCross1()
-        {
+        private void ValidateCross1() {
             var macrossEntity = new MaCrossEntity();
             macrossEntity.IsActive = isDoubleMaCross1.Checked;
-            if (isDoubleMaCross1.Checked)
-            {
-                if (string.IsNullOrEmpty(txtMaCrossShortPeriod.Text))
-                {
+            if (isDoubleMaCross1.Checked) {
+                if (string.IsNullOrEmpty(txtMaCrossShortPeriod.Text)) {
                     MessageBox.Show("请填写短周期");
                     return;
                 }
-                if (string.IsNullOrWhiteSpace(txtMaCrossLongPeriod.Text))
-                {
+                if (string.IsNullOrWhiteSpace(txtMaCrossLongPeriod.Text)) {
                     MessageBox.Show("请填写长周期");
                     return;
                 }
                 int shortPeriod = txtMaCrossShortPeriod.Text.StringToInt();
                 int longPeriod = txtMaCrossLongPeriod.Text.StringToInt();
-                if (shortPeriod > longPeriod)
-                {
+                if (shortPeriod > longPeriod) {
                     MessageBox.Show("短周期必须小于长周期");
                     return;
                 }
 
-                if (string.IsNullOrWhiteSpace(maShiftMa1.Text))
-                {
+                if (string.IsNullOrWhiteSpace(maShiftMa1.Text)) {
                     MessageBox.Show("请填写转换");
                     return;
                 }
@@ -191,32 +161,26 @@ namespace SuperEa
             }
             mData.MaCrossEntity[0] = macrossEntity;
         }
-        private void ValidateCross2()
-        {
+        private void ValidateCross2() {
             var macrossEntity = new MaCrossEntity();
             macrossEntity.IsActive = MaCrossIsActive1.Checked;
-            if (MaCrossIsActive1.Checked)
-            {
-                if (string.IsNullOrEmpty(txtMaCrossShortPeriod1.Text))
-                {
+            if (MaCrossIsActive1.Checked) {
+                if (string.IsNullOrEmpty(txtMaCrossShortPeriod1.Text)) {
                     MessageBox.Show("请填写短周期");
                     return;
                 }
-                if (string.IsNullOrWhiteSpace(txtMaCrossLongPeriod1.Text))
-                {
+                if (string.IsNullOrWhiteSpace(txtMaCrossLongPeriod1.Text)) {
                     MessageBox.Show("请填写长周期");
                     return;
                 }
                 int shortPeriod = txtMaCrossShortPeriod1.Text.StringToInt();
                 int longPeriod = txtMaCrossLongPeriod1.Text.StringToInt();
-                if (shortPeriod > longPeriod)
-                {
+                if (shortPeriod > longPeriod) {
                     MessageBox.Show("短周期必须小于长周期");
                     return;
                 }
 
-                if (string.IsNullOrWhiteSpace(txtMaCrossShift1.Text))
-                {
+                if (string.IsNullOrWhiteSpace(txtMaCrossShift1.Text)) {
                     MessageBox.Show("请填写转换");
                     return;
                 }
@@ -230,8 +194,7 @@ namespace SuperEa
             mData.MaCrossEntity[1] = macrossEntity;
         }
 
-        private void AvergeLine_Load(object sender, System.EventArgs e)
-        {
+        private void AvergeLine_Load(object sender, System.EventArgs e) {
             var time = EnumHelper.ConverEnumToKeyPair(typeof(ENUM_TIMEFRAMES)).ToList();
             var prices = EnumHelper.ConverEnumToKeyPair(typeof(ENUM_APPLIED_PRICE)).ToList();
             var methods = EnumHelper.ConverEnumToKeyPair(typeof(ENUM_MA_METHOD)).ToList();

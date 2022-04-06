@@ -14,13 +14,11 @@
 // If you use this code, please keep this note.
 // ***********************************************************************
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class DataGridViewCellEntity.
     /// </summary>
-    public class DataGridViewCellEntity
-    {
+    public class DataGridViewCellEntity {
         /// <summary>
         /// Gets or sets the title.
         /// </summary>

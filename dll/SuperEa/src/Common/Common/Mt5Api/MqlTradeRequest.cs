@@ -1,12 +1,10 @@
 ﻿// ReSharper disable InconsistentNaming
-using Newtonsoft.Json;
-
 using System;
 
-namespace MtApi5
-{
-    public class MqlTradeRequest
-    {
+using Newtonsoft.Json;
+
+namespace MtApi5 {
+    public class MqlTradeRequest {
         public ENUM_TRADE_REQUEST_ACTIONS Action { get; set; }           // Trade operation type
         public ulong Magic { get; set; }                                 // Expert Advisor ID (magic number)
         public ulong Order { get; set; }                                 // Order ticket
@@ -34,8 +32,7 @@ namespace MtApi5
 
         public int MtExpiration { get; private set; }
 
-        public override string ToString()
-        {
+        public override string ToString() {
             return $"Action={Action}; Magic={Magic}; Order={Order}; Symbol={Symbol}; Volume={Volume}; Price={Price}; Stoplimit={Stoplimit}; Sl={Sl}; Tp={Tp}; Deviation={Deviation}; Type={Type}; Type_filling={Type_filling}; Type_time={Type_time}; Expiration={Expiration}; Comment={Comment}; Position={Position}; PositionBy={PositionBy}";
         }
     }

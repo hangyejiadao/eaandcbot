@@ -13,13 +13,11 @@
 //
 // If you use this code, please keep this note.
 // ***********************************************************************
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Enum ZoomType
     /// </summary>
-	public enum ZoomType
-    {
+	public enum ZoomType {
         /// <summary>
         /// The none
         /// </summary>
