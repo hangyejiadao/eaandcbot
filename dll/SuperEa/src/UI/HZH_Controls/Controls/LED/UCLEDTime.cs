@@ -17,15 +17,13 @@ using System;
 using System.ComponentModel;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCLEDTime.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public partial class UCLEDTime : UserControl
-    {
+    public partial class UCLEDTime : UserControl {
         /// <summary>
         /// The m value
         /// </summary>
@@ -36,15 +34,12 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The value.</value>
         [Description("值"), Category("自定义")]
-        public DateTime Value
-        {
+        public DateTime Value {
             get { return m_value; }
-            set
-            {
+            set {
                 m_value = value;
                 string str = value.ToString("HH:mm:ss");
-                for (int i = 0; i < str.Length; i++)
-                {
+                for (int i = 0; i < str.Length; i++) {
                     ((UCLEDNum)this.tableLayoutPanel1.Controls.Find("D" + (i + 1), false)[0]).Value = str[i];
                 }
             }
@@ -60,14 +55,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The width of the line.</value>
         [Description("线宽度，为了更好的显示效果，请使用偶数"), Category("自定义")]
-        public int LineWidth
-        {
+        public int LineWidth {
             get { return m_lineWidth; }
-            set
-            {
+            set {
                 m_lineWidth = value;
-                foreach (UCLEDNum c in this.tableLayoutPanel1.Controls)
-                {
+                foreach (UCLEDNum c in this.tableLayoutPanel1.Controls) {
                     c.LineWidth = value;
                 }
             }
@@ -81,17 +73,13 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("颜色"), Category("自定义")]
-        public override System.Drawing.Color ForeColor
-        {
-            get
-            {
+        public override System.Drawing.Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 base.ForeColor = value;
-                foreach (UCLEDNum c in this.tableLayoutPanel1.Controls)
-                {
+                foreach (UCLEDNum c in this.tableLayoutPanel1.Controls) {
                     c.ForeColor = value;
                 }
             }
@@ -99,8 +87,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCLEDTime" /> class.
         /// </summary>
-        public UCLEDTime()
-        {
+        public UCLEDTime() {
             InitializeComponent();
             Value = DateTime.Now;
         }

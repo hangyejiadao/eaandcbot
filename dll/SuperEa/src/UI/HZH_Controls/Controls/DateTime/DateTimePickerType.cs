@@ -14,13 +14,11 @@
 // If you use this code, please keep this note.
 // ***********************************************************************
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Enum DateTimePickerType
     /// </summary>
-    public enum DateTimePickerType
-    {
+    public enum DateTimePickerType {
         /// <summary>
         /// The date time
         /// </summary>

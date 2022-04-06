@@ -55,8 +55,7 @@ using System.Windows.Forms;
 
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     ///  图案滑屏解锁控件
     /// </summary>
@@ -65,8 +64,7 @@ namespace WinformControlLibraryExtension
     [DefaultProperty("Value")]
     [DefaultEvent("UnLock")]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class PatternLockExt : Control
-    {
+    public class PatternLockExt : Control {
         #region 新增事件
 
         public delegate void UnLockEventHandler(object sender, UnLockEventArgs e);
@@ -77,8 +75,7 @@ namespace WinformControlLibraryExtension
         /// 图案滑屏解锁事件
         /// </summary>
         [Description("图案滑屏解锁事件")]
-        public event UnLockEventHandler UnLock
-        {
+        public event UnLockEventHandler UnLock {
             add { this.unLock += value; }
             remove { this.unLock -= value; }
         }
@@ -89,64 +86,56 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged
-        {
+        public new event EventHandler PaddingChanged {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged
-        {
+        public new event EventHandler TabIndexChanged {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged
-        {
+        public new event EventHandler TabStopChanged {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged
-        {
+        public new event EventHandler TextChanged {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler FontChanged
-        {
+        public new event EventHandler FontChanged {
             add { base.FontChanged += value; }
             remove { base.FontChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged
-        {
+        public new event EventHandler ForeColorChanged {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged
-        {
+        public new event EventHandler RightToLeftChanged {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged
-        {
+        public new event EventHandler ImeModeChanged {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -161,11 +150,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(FunctionTypes.Valid)]
         [Description("功能类型")]
-        public FunctionTypes Type
-        {
+        public FunctionTypes Type {
             get { return this.type; }
-            set
-            {
+            set {
                 if (this.type == value)
                     return;
                 this.type = value;
@@ -179,11 +166,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(UnLockPatternTypes.Pattern)]
         [Description("解锁类型")]
-        public UnLockPatternTypes UnLockType
-        {
+        public UnLockPatternTypes UnLockType {
             get { return this.unLockType; }
-            set
-            {
+            set {
                 if (this.unLockType == value)
                     return;
                 this.unLockType = value;
@@ -197,11 +182,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("显示解锁路径")]
-        public bool ShowLine
-        {
+        public bool ShowLine {
             get { return this.showLine; }
-            set
-            {
+            set {
                 if (this.showLine == value)
                     return;
                 this.showLine = value;
@@ -215,11 +198,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue("")]
         [Description("解锁正确值")]
-        public string Value
-        {
+        public string Value {
             get { return this.value; }
-            set
-            {
+            set {
                 if (this.value == value)
                     return;
                 this.value = value;
@@ -232,11 +213,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Font), "宋体, 20pt")]
         [Description("解锁数字字体")]
-        public Font UnLockFont
-        {
+        public Font UnLockFont {
             get { return this.unLockFont; }
-            set
-            {
+            set {
                 if (this.unLockFont == value)
                     return;
                 this.unLockFont = value;
@@ -251,11 +230,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("解锁颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color NormalColor
-        {
+        public Color NormalColor {
             get { return this.normalColor; }
-            set
-            {
+            set {
                 if (this.normalColor == value)
                     return;
                 this.normalColor = value;
@@ -270,11 +247,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "153, 204, 153")]
         [Description("解锁颜色（通过）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color PassColor
-        {
+        public Color PassColor {
             get { return this.passColor; }
-            set
-            {
+            set {
                 if (this.passColor == value)
                     return;
                 this.passColor = value;
@@ -289,11 +264,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "255, 128, 128")]
         [Description("解锁颜色（错误）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ErrorColor
-        {
+        public Color ErrorColor {
             get { return this.errorColor; }
-            set
-            {
+            set {
                 if (this.errorColor == value)
                     return;
                 this.errorColor = value;
@@ -307,16 +280,11 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode
-        {
-            get
-            {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-                {
+        protected new bool DesignMode {
+            get {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
                     return true;   //界面设计模式
-                }
-                else
-                {
+                } else {
                     return false;//运行时模式
                 }
             }
@@ -328,14 +296,11 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "64, 64, 64")]
         [Description("内圆背景颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public override Color BackColor
-        {
-            get
-            {
+        public override Color BackColor {
+            get {
                 return base.BackColor;
             }
-            set
-            {
+            set {
                 base.BackColor = value;
             }
         }
@@ -344,18 +309,14 @@ namespace WinformControlLibraryExtension
         /// 重写默认Size
         /// </summary>
         [Description("重写默认Size")]
-        protected override Size DefaultSize
-        {
-            get
-            {
+        protected override Size DefaultSize {
+            get {
                 return new Size(300, 300);
             }
         }
 
-        protected override ImeMode DefaultImeMode
-        {
-            get
-            {
+        protected override ImeMode DefaultImeMode {
+            get {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -366,100 +327,80 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding
-        {
-            get
-            {
+        public new Padding Padding {
+            get {
                 return base.Padding;
             }
-            set
-            {
+            set {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex
-        {
+        public new int TabIndex {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop
-        {
+        public new bool TabStop {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text
-        {
-            get
-            {
+        public override string Text {
+            get {
                 return base.Text;
             }
-            set
-            {
+            set {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Font Font
-        {
-            get
-            {
+        public override Font Font {
+            get {
                 return base.Font;
             }
-            set
-            {
+            set {
                 base.Font = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor
-        {
-            get
-            {
+        public override Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft
-        {
-            get
-            {
+        public override RightToLeft RightToLeft {
+            get {
                 return base.RightToLeft;
             }
-            set
-            {
+            set {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode
-        {
-            get
-            {
+        public new ImeMode ImeMode {
+            get {
                 return base.ImeMode;
             }
-            set
-            {
+            set {
                 base.ImeMode = value;
             }
         }
@@ -501,8 +442,7 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        public PatternLockExt()
-        {
+        public PatternLockExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -516,8 +456,7 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -525,17 +464,12 @@ namespace WinformControlLibraryExtension
             StringFormat sf = (this.UnLockType == UnLockPatternTypes.Pattern) ? null : new StringFormat() { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
 
             #region
-            if (!this.ShowLine)
-            {
+            if (!this.ShowLine) {
                 SolidBrush Normal_sb_inBackColor = new SolidBrush(this.NormalColor);
-                for (int i = 0; i < this.unLockItemList.Count; i++)
-                {
-                    if (this.UnLockType == UnLockPatternTypes.Pattern)
-                    {
+                for (int i = 0; i < this.unLockItemList.Count; i++) {
+                    if (this.UnLockType == UnLockPatternTypes.Pattern) {
                         g.FillEllipse(Normal_sb_inBackColor, this.unLockItemList[i].in_rectf);
-                    }
-                    else
-                    {
+                    } else {
                         g.DrawString(this.unLockItemList[i].value, this.UnLockFont, Normal_sb_inBackColor, this.unLockItemList[i].out_rectf, sf);
                     }
                 }
@@ -543,8 +477,7 @@ namespace WinformControlLibraryExtension
             }
             #endregion
             #region
-            else
-            {
+            else {
                 #region 画笔
                 float lineSize = this.unLockItemList[0].in_rectf.Width;
 
@@ -561,8 +494,7 @@ namespace WinformControlLibraryExtension
                 SolidBrush Pass_sb_outBackColor = null;
                 Pen Pass_pen_outLineColor = null;
                 Pen Pass_pen_lineColor = null;
-                if (this.unLockStatus == UnLockStatus.Pass)
-                {
+                if (this.unLockStatus == UnLockStatus.Pass) {
                     Pass_sb_inBackColor = new SolidBrush(this.PassColor);
                     Pass_sb_outBackColor = new SolidBrush(Color.FromArgb(50, this.PassColor));
                     Pass_pen_outLineColor = new Pen(this.PassColor, lineSize / 3f);
@@ -577,8 +509,7 @@ namespace WinformControlLibraryExtension
                 SolidBrush Error_sb_outBackColor = null;
                 Pen Error_pen_outLineColor = null;
                 Pen Error_pen_lineColor = null;
-                if (this.unLockStatus == UnLockStatus.Error)
-                {
+                if (this.unLockStatus == UnLockStatus.Error) {
                     Error_sb_inBackColor = new SolidBrush(this.ErrorColor);
                     Error_sb_outBackColor = new SolidBrush(Color.FromArgb(50, this.ErrorColor));
                     Error_pen_outLineColor = new Pen(this.ErrorColor, lineSize / 3f);
@@ -591,19 +522,13 @@ namespace WinformControlLibraryExtension
                 #endregion
 
                 #region 绘制
-                switch (this.unLockStatus)
-                {
-                    case UnLockStatus.Normal:
-                        {
+                switch (this.unLockStatus) {
+                    case UnLockStatus.Normal: {
                             #region
-                            for (int i = 0; i < this.unLockItemList.Count; i++)
-                            {
-                                if (this.UnLockType == UnLockPatternTypes.Pattern)
-                                {
+                            for (int i = 0; i < this.unLockItemList.Count; i++) {
+                                if (this.UnLockType == UnLockPatternTypes.Pattern) {
                                     g.FillEllipse(Normal_sb_inBackColor, this.unLockItemList[i].in_rectf);
-                                }
-                                else
-                                {
+                                } else {
                                     g.DrawString(this.unLockItemList[i].value, this.UnLockFont, Normal_sb_inBackColor, this.unLockItemList[i].out_rectf, sf);
                                 }
                             }
@@ -611,22 +536,16 @@ namespace WinformControlLibraryExtension
                             #endregion
                         }
                     case UnLockStatus.UnLock:
-                    case UnLockStatus.Finish:
-                        {
+                    case UnLockStatus.Finish: {
                             #region
-                            for (int i = 0; i < this.unLockItemList.Count; i++)
-                            {
-                                if (this.unLockItemList[i].status == UnLockItemStatuss.Select)
-                                {
+                            for (int i = 0; i < this.unLockItemList.Count; i++) {
+                                if (this.unLockItemList[i].status == UnLockItemStatuss.Select) {
                                     g.FillEllipse(Normal_sb_outBackColor, this.unLockItemList[i].out_rectf);
                                     g.DrawEllipse(Normal_pen_outLineColor, this.unLockItemList[i].out_rectf);
                                 }
-                                if (this.UnLockType == UnLockPatternTypes.Pattern)
-                                {
+                                if (this.UnLockType == UnLockPatternTypes.Pattern) {
                                     g.FillEllipse(Normal_sb_inBackColor, this.unLockItemList[i].in_rectf);
-                                }
-                                else
-                                {
+                                } else {
                                     g.DrawString(this.unLockItemList[i].value, this.UnLockFont, Normal_sb_inBackColor, this.unLockItemList[i].out_rectf, sf);
                                 }
                             }
@@ -634,26 +553,18 @@ namespace WinformControlLibraryExtension
                             break;
                             #endregion
                         }
-                    case UnLockStatus.Pass:
-                        {
+                    case UnLockStatus.Pass: {
                             #region
-                            for (int i = 0; i < this.unLockItemList.Count; i++)
-                            {
-                                if (this.unLockItemList[i].status == UnLockItemStatuss.Select)
-                                {
+                            for (int i = 0; i < this.unLockItemList.Count; i++) {
+                                if (this.unLockItemList[i].status == UnLockItemStatuss.Select) {
                                     g.FillEllipse(Pass_sb_outBackColor, this.unLockItemList[i].out_rectf);
                                     g.DrawEllipse(Pass_pen_outLineColor, this.unLockItemList[i].out_rectf);
-                                    if (this.UnLockType == UnLockPatternTypes.Pattern)
-                                    {
+                                    if (this.UnLockType == UnLockPatternTypes.Pattern) {
                                         g.FillEllipse(Pass_sb_inBackColor, this.unLockItemList[i].in_rectf);
-                                    }
-                                    else
-                                    {
+                                    } else {
                                         g.DrawString(this.unLockItemList[i].value, this.UnLockFont, Pass_sb_inBackColor, this.unLockItemList[i].out_rectf, sf);
                                     }
-                                }
-                                else
-                                {
+                                } else {
                                     g.FillEllipse(Normal_sb_inBackColor, this.unLockItemList[i].in_rectf);
                                 }
                             }
@@ -661,26 +572,18 @@ namespace WinformControlLibraryExtension
                             break;
                             #endregion
                         }
-                    case UnLockStatus.Error:
-                        {
+                    case UnLockStatus.Error: {
                             #region
-                            for (int i = 0; i < this.unLockItemList.Count; i++)
-                            {
-                                if (this.unLockItemList[i].status == UnLockItemStatuss.Select)
-                                {
+                            for (int i = 0; i < this.unLockItemList.Count; i++) {
+                                if (this.unLockItemList[i].status == UnLockItemStatuss.Select) {
                                     g.FillEllipse(Error_sb_outBackColor, this.unLockItemList[i].out_rectf);
                                     g.DrawEllipse(Error_pen_outLineColor, this.unLockItemList[i].out_rectf);
-                                    if (this.UnLockType == UnLockPatternTypes.Pattern)
-                                    {
+                                    if (this.UnLockType == UnLockPatternTypes.Pattern) {
                                         g.FillEllipse(Error_sb_inBackColor, this.unLockItemList[i].in_rectf);
-                                    }
-                                    else
-                                    {
+                                    } else {
                                         g.DrawString(this.unLockItemList[i].value, this.UnLockFont, Error_sb_inBackColor, this.unLockItemList[i].out_rectf, sf);
                                     }
-                                }
-                                else
-                                {
+                                } else {
                                     g.FillEllipse(Normal_sb_inBackColor, this.unLockItemList[i].in_rectf);
                                 }
                             }
@@ -727,24 +630,19 @@ namespace WinformControlLibraryExtension
 
         }
 
-        protected override void OnMouseDown(MouseEventArgs e)
-        {
+        protected override void OnMouseDown(MouseEventArgs e) {
             base.OnMouseDown(e);
 
             if (this.DesignMode)
                 return;
 
-            if (this.unLockStatus == UnLockStatus.Normal)
-            {
+            if (this.unLockStatus == UnLockStatus.Normal) {
                 this.moveDown = true;
                 this.unLockStatus = UnLockStatus.UnLock;
 
-                for (int i = 0; i < this.unLockItemList.Count; i++)
-                {
-                    if (this.unLockItemList[i].gp.IsVisible(e.Location))
-                    {
-                        if (this.unLockItemList[i].status == UnLockItemStatuss.Normal)
-                        {
+                for (int i = 0; i < this.unLockItemList.Count; i++) {
+                    if (this.unLockItemList[i].gp.IsVisible(e.Location)) {
+                        if (this.unLockItemList[i].status == UnLockItemStatuss.Normal) {
                             this.unLockItemList[i].status = UnLockItemStatuss.Select;
                             this.selectList.Add(i, this.unLockItemList[i].value);
                             this.moveDownPoint = e.Location;
@@ -756,55 +654,44 @@ namespace WinformControlLibraryExtension
             }
         }
 
-        protected override void OnMouseUp(MouseEventArgs e)
-        {
+        protected override void OnMouseUp(MouseEventArgs e) {
             base.OnMouseUp(e);
 
             if (this.DesignMode)
                 return;
 
             this.moveDown = false;
-            if (this.unLockStatus == UnLockStatus.UnLock)
-            {
+            if (this.unLockStatus == UnLockStatus.UnLock) {
                 this.unLockStatus = UnLockStatus.Finish;
-                if (this.selectList.Count > 0)
-                {
+                if (this.selectList.Count > 0) {
                     this.UnLockValid();
                 }
             }
         }
 
-        protected override void OnMouseLeave(EventArgs e)
-        {
+        protected override void OnMouseLeave(EventArgs e) {
             base.OnMouseLeave(e);
 
             if (this.DesignMode)
                 return;
 
             this.moveDown = false;
-            if (this.unLockStatus == UnLockStatus.UnLock)
-            {
+            if (this.unLockStatus == UnLockStatus.UnLock) {
                 this.unLockStatus = UnLockStatus.Finish;
             }
         }
 
-        protected override void OnMouseMove(MouseEventArgs e)
-        {
+        protected override void OnMouseMove(MouseEventArgs e) {
             base.OnMouseMove(e);
 
             if (this.DesignMode)
                 return;
 
-            if (this.moveDown)
-            {
-                if (this.unLockStatus == UnLockStatus.UnLock)
-                {
-                    for (int i = 0; i < this.unLockItemList.Count; i++)
-                    {
-                        if (this.unLockItemList[i].gp.IsVisible(e.Location))
-                        {
-                            if (this.unLockItemList[i].status == UnLockItemStatuss.Normal)
-                            {
+            if (this.moveDown) {
+                if (this.unLockStatus == UnLockStatus.UnLock) {
+                    for (int i = 0; i < this.unLockItemList.Count; i++) {
+                        if (this.unLockItemList[i].gp.IsVisible(e.Location)) {
+                            if (this.unLockItemList[i].status == UnLockItemStatuss.Normal) {
                                 this.unLockItemList[i].status = UnLockItemStatuss.Select;
                                 this.selectList.Add(i, this.unLockItemList[i].value);
                             }
@@ -819,8 +706,7 @@ namespace WinformControlLibraryExtension
             }
         }
 
-        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
-        {
+        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified) {
             base.SetBoundsCore(x, y, width, width, specified);
             this.InitializeUnLockRectangle();
             this.Invalidate();
@@ -830,10 +716,8 @@ namespace WinformControlLibraryExtension
 
         #region 虚方法
 
-        protected virtual void OnUnLock(UnLockEventArgs e)
-        {
-            if (this.unLock != null)
-            {
+        protected virtual void OnUnLock(UnLockEventArgs e) {
+            if (this.unLock != null) {
                 this.unLock(this, e);
             }
         }
@@ -845,16 +729,13 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 重置解锁
         /// </summary>
-        public void UnLockReset()
-        {
+        public void UnLockReset() {
             this.unLockStatus = UnLockStatus.Normal;
             this.selectList.Clear();
-            for (int i = 0; i < this.unLockItemList.Count; i++)
-            {
+            for (int i = 0; i < this.unLockItemList.Count; i++) {
                 this.unLockItemList[i].status = UnLockItemStatuss.Normal;
             }
-            if (this.Type == FunctionTypes.Create)
-            {
+            if (this.Type == FunctionTypes.Create) {
                 this.Value = String.Empty;
             }
             this.Invalidate();
@@ -867,8 +748,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 初始化所有解锁选项Rectangle
         /// </summary>
-        private void InitializeUnLockRectangle()
-        {
+        private void InitializeUnLockRectangle() {
             /*解锁圆形的直径自动计算方式（解锁圆形包括内圆、外圆、外圆边厚度）
             1.解锁圆形的内圆直径=解锁圆形的外圆直径五分之一
             2.解锁圆形之间间距=解锁圆形的外圆直径十分之七
@@ -884,10 +764,8 @@ namespace WinformControlLibraryExtension
             float circle_in_diameter = circle_out_diameter / 5f;//内圆直径
             float circle_interval = circle_out_diameter * 0.7f;//圆形间距
             float circle_border = circle_out_diameter / (5f * 3f);//外圆边厚度
-            for (int x = 0; x < 3; x++)
-            {
-                for (int y = 0; y < 3; y++)
-                {
+            for (int x = 0; x < 3; x++) {
+                for (int y = 0; y < 3; y++) {
                     int index = x * 3 + y;
                     RectangleF out_rectf = new RectangleF(draw_padding + circle_border + y * circle_out_diameter + circle_interval * y, draw_padding + circle_border + x * circle_out_diameter + circle_interval * x, circle_out_diameter, circle_out_diameter);
                     RectangleF in_rectf = new RectangleF(out_rectf.Left + circle_in_diameter * 2f, out_rectf.Top + circle_in_diameter * 2f, circle_in_diameter, circle_in_diameter);
@@ -904,18 +782,14 @@ namespace WinformControlLibraryExtension
         /// 解锁验证
         /// </summary>
         /// <returns></returns>
-        private void UnLockValid()
-        {
+        private void UnLockValid() {
             string str = String.Concat(this.selectList.Values.ToList<string>());
             UnLockEventArgs data = new UnLockEventArgs();
             data.Value = str;
-            if (this.Type == FunctionTypes.Valid)
-            {
+            if (this.Type == FunctionTypes.Valid) {
                 data.Result = (this.Value == str);
                 this.unLockStatus = data.Result ? UnLockStatus.Pass : UnLockStatus.Error;
-            }
-            else
-            {
+            } else {
                 data.Result = true;
             }
             this.Invalidate();
@@ -928,14 +802,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="g"></param>
         /// <param name="pen"></param>
-        private void DrawUnLockLine(Graphics g, Pen pen)
-        {
-            for (int j = 0; j < this.selectList.Count - 1; j++)
-            {
+        private void DrawUnLockLine(Graphics g, Pen pen) {
+            for (int j = 0; j < this.selectList.Count - 1; j++) {
                 g.DrawLine(pen, this.unLockItemList[this.selectList.ElementAt(j).Key].pointf, this.unLockItemList[this.selectList.ElementAt(j + 1).Key].pointf);
             }
-            if (this.selectList.Count > 0 && this.unLockStatus == UnLockStatus.UnLock)
-            {
+            if (this.selectList.Count > 0 && this.unLockStatus == UnLockStatus.UnLock) {
                 g.DrawLine(pen, this.unLockItemList[this.selectList.ElementAt(this.selectList.Count - 1).Key].pointf, this.moveDownPoint);
             }
         }
@@ -948,8 +819,7 @@ namespace WinformControlLibraryExtension
         /// 解锁选项
         /// </summary>
         [Description("解锁选项")]
-        public class UnLockItem
-        {
+        public class UnLockItem {
             /// <summary>
             /// 图案外rectf
             /// </summary>
@@ -980,8 +850,7 @@ namespace WinformControlLibraryExtension
         /// 解锁事件参数
         /// </summary>
         [Description("解锁事件参数")]
-        public class UnLockEventArgs : EventArgs
-        {
+        public class UnLockEventArgs : EventArgs {
             /// <summary>
             /// 解锁验证结果
             /// </summary>
@@ -1002,8 +871,7 @@ namespace WinformControlLibraryExtension
         /// 功能类型
         /// </summary>
         [Description("功能类型")]
-        public enum FunctionTypes
-        {
+        public enum FunctionTypes {
             /// <summary>
             /// 验证
             /// </summary>
@@ -1018,8 +886,7 @@ namespace WinformControlLibraryExtension
         /// 解锁图案类型
         /// </summary>
         [Description("解锁图案类型")]
-        public enum UnLockPatternTypes
-        {
+        public enum UnLockPatternTypes {
             /// <summary>
             /// 数字
             /// </summary>
@@ -1034,8 +901,7 @@ namespace WinformControlLibraryExtension
         /// 解锁状态
         /// </summary>
         [Description("解锁状态")]
-        public enum UnLockStatus
-        {
+        public enum UnLockStatus {
             /// <summary>
             /// 正常(默认)
             /// </summary>
@@ -1062,8 +928,7 @@ namespace WinformControlLibraryExtension
         /// 解锁选项状态
         /// </summary>
         [Description("解锁选项状态")]
-        public enum UnLockItemStatuss
-        {
+        public enum UnLockItemStatuss {
             /// <summary>
             /// 正常
             /// </summary>

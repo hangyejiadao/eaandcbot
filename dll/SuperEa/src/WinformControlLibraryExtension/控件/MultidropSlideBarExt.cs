@@ -55,8 +55,7 @@ using System.Windows.Forms;
 
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// 多点滑块滑杆控件
     /// </summary>
@@ -65,8 +64,7 @@ namespace WinformControlLibraryExtension
     [DefaultProperty("Items")]
     [DefaultEvent("ValueChanged")]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class MultidropSlideBarExt : Control
-    {
+    public class MultidropSlideBarExt : Control {
         #region 新增事件
 
         public delegate void ValueChangedEventHandler(object sender, ValueChangedEventArgs e);
@@ -76,8 +74,7 @@ namespace WinformControlLibraryExtension
         /// 滑块选项值更改事件
         /// </summary>
         [Description("滑块选项值更改事件")]
-        public event ValueChangedEventHandler ValueChanged
-        {
+        public event ValueChangedEventHandler ValueChanged {
             add { this.valueChanged += value; }
             remove { this.valueChanged -= value; }
         }
@@ -89,8 +86,7 @@ namespace WinformControlLibraryExtension
         /// 滑块选项值更改事件参数(根据全局值修改)
         /// </summary>
         [Description("滑块选项值更改事件参数(根据全局值修改)")]
-        public event GlobalEventHandler GlobalValueChanged
-        {
+        public event GlobalEventHandler GlobalValueChanged {
             add { this.globalValueChanged += value; }
             remove { this.globalValueChanged -= value; }
         }
@@ -101,48 +97,42 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged
-        {
+        public new event EventHandler PaddingChanged {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged
-        {
+        public new event EventHandler TextChanged {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler FontChanged
-        {
+        public new event EventHandler FontChanged {
             add { base.FontChanged += value; }
             remove { base.FontChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged
-        {
+        public new event EventHandler ForeColorChanged {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged
-        {
+        public new event EventHandler RightToLeftChanged {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged
-        {
+        public new event EventHandler ImeModeChanged {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -157,11 +147,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(SlideOrientation.HorizontalBottom)]
         [Description("滑块方向位置")]
-        public SlideOrientation Orientation
-        {
+        public SlideOrientation Orientation {
             get { return this.orientation; }
-            set
-            {
+            set {
                 if (this.orientation == value)
                     return;
                 this.orientation = value;
@@ -177,11 +165,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "128, 128, 128")]
         [Description("控件激活的虚线框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ActivateColor
-        {
+        public Color ActivateColor {
             get { return this.activateColor; }
-            set
-            {
+            set {
                 if (this.activateColor == value)
                     return;
                 this.activateColor = value;
@@ -196,11 +182,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "115, 255, 255, 255")]
         [Description(" 滑块锁定背景颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color SlideLockNormalBackColor
-        {
+        public Color SlideLockNormalBackColor {
             get { return this.slideLockNormalBackColor; }
-            set
-            {
+            set {
                 if (this.slideLockNormalBackColor == value)
                     return;
                 this.slideLockNormalBackColor = value;
@@ -215,11 +199,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "128, 128, 128")]
         [Description(" 滑块锁定背景颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color SlideLockDisableBackColor
-        {
+        public Color SlideLockDisableBackColor {
             get { return this.slideLockDisableBackColor; }
-            set
-            {
+            set {
                 if (this.slideLockDisableBackColor == value)
                     return;
                 this.slideLockDisableBackColor = value;
@@ -233,11 +215,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(6)]
         [Description("控件边距")]
-        public int SlidePadding
-        {
+        public int SlidePadding {
             get { return this.slidePadding; }
-            set
-            {
+            set {
                 if (this.slidePadding == value || value < 0)
                     return;
                 this.slidePadding = value;
@@ -252,11 +232,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(0)]
         [Description("控件边框")]
-        public int Border
-        {
+        public int Border {
             get { return this.border; }
-            set
-            {
+            set {
                 if (this.border == value || value < 0)
                     return;
                 this.border = value;
@@ -271,11 +249,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "128, 128, 128")]
         [Description("控件边框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color BorderColor
-        {
+        public Color BorderColor {
             get { return this.borderColor; }
-            set
-            {
+            set {
                 if (this.borderColor == value)
                     return;
                 this.borderColor = value;
@@ -289,11 +265,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(1f)]
         [Description("鼠标滚轮或键盘上下键移动间隔值")]
-        public float ScrollInterval
-        {
+        public float ScrollInterval {
             get { return this.scrollInterval; }
-            set
-            {
+            set {
                 if (this.scrollInterval == value || value < 0)
                     return;
                 this.scrollInterval = value;
@@ -306,11 +280,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(100f)]
         [Description("最大值")]
-        public float MaxValue
-        {
+        public float MaxValue {
             get { return this.maxValue; }
-            set
-            {
+            set {
                 if (this.maxValue == value || value < this.minValue)
                     return;
                 this.maxValue = value;
@@ -324,11 +296,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(0f)]
         [Description("最小值")]
-        public float MinValue
-        {
+        public float MinValue {
             get { return this.minValue; }
-            set
-            {
+            set {
                 if (this.minValue == value || value > this.maxValue)
                     return;
                 this.minValue = value;
@@ -344,10 +314,8 @@ namespace WinformControlLibraryExtension
         [DefaultValue(null)]
         [Description("滑块条颜色级别配置集合")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public MultidropSlideBarColorItemCollection BarColorItems
-        {
-            get
-            {
+        public MultidropSlideBarColorItemCollection BarColorItems {
+            get {
                 if (this.multidropSlideBarColorItemCollection == null)
                     this.multidropSlideBarColorItemCollection = new MultidropSlideBarColorItemCollection(this);
                 return this.multidropSlideBarColorItemCollection;
@@ -361,10 +329,8 @@ namespace WinformControlLibraryExtension
         [DefaultValue(null)]
         [Description("滑块条进度颜色级别配置集合")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public MultidropSlideBarColorItemCollection BarProgressColorItems
-        {
-            get
-            {
+        public MultidropSlideBarColorItemCollection BarProgressColorItems {
+            get {
                 if (this.multidropSlideBarProgressColorItemCollection == null)
                     this.multidropSlideBarProgressColorItemCollection = new MultidropSlideBarColorItemCollection(this);
                 return this.multidropSlideBarProgressColorItemCollection;
@@ -379,11 +345,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(8)]
         [Description("滑条背景大小")]
-        public int SlideBarThickness
-        {
+        public int SlideBarThickness {
             get { return this.slideBarThickness; }
-            set
-            {
+            set {
                 if (this.slideBarThickness == value || value < 0)
                     return;
                 this.slideBarThickness = value;
@@ -397,11 +361,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("背景是否为圆角")]
-        public bool SlideBarRadius
-        {
+        public bool SlideBarRadius {
             get { return this.slideBarRadius; }
-            set
-            {
+            set {
                 if (this.slideBarRadius == value)
                     return;
                 this.slideBarRadius = value;
@@ -416,11 +378,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "76, 240, 128, 128")]
         [Description("滑条背景颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color SlideBarNormalBackColor
-        {
+        public Color SlideBarNormalBackColor {
             get { return this.slideBarNormalBackColor; }
-            set
-            {
+            set {
                 if (this.slideBarNormalBackColor == value)
                     return;
                 this.slideBarNormalBackColor = value;
@@ -436,11 +396,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "224, 224, 224")]
         [Description("滑条背景颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color SlideBarDisableBackColor
-        {
+        public Color SlideBarDisableBackColor {
             get { return this.slideBarDisableBackColor; }
-            set
-            {
+            set {
                 if (this.slideBarDisableBackColor == value)
                     return;
                 this.slideBarDisableBackColor = value;
@@ -458,11 +416,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(20)]
         [Description("滑块宽度")]
-        public int SlideWidth
-        {
+        public int SlideWidth {
             get { return this.slideWidth; }
-            set
-            {
+            set {
                 if (this.slideWidth == value || value < 0)
                     return;
                 this.slideWidth = value;
@@ -477,11 +433,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(20)]
         [Description("滑块高度")]
-        public int SlideHeight
-        {
+        public int SlideHeight {
             get { return this.slideHeight; }
-            set
-            {
+            set {
                 if (this.slideHeight == value || value < 0)
                     return;
                 this.slideHeight = value;
@@ -496,11 +450,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(10)]
         [Description("滑块圆角大小")]
-        public int SlideRadius
-        {
+        public int SlideRadius {
             get { return this.slideRadius; }
-            set
-            {
+            set {
                 if (this.slideRadius == value || value < 0)
                     return;
                 this.slideRadius = value;
@@ -516,11 +468,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "255, 128, 128")]
         [Description("滑块背景颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color SlideNormalBackColor
-        {
+        public Color SlideNormalBackColor {
             get { return this.slideNormalBackColor; }
-            set
-            {
+            set {
                 if (this.slideNormalBackColor == value)
                     return;
                 this.slideNormalBackColor = value;
@@ -535,11 +485,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "192, 192, 192")]
         [Description("滑块背景颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color SlideDisableBackColor
-        {
+        public Color SlideDisableBackColor {
             get { return this.slideDisableBackColor; }
-            set
-            {
+            set {
                 if (this.slideDisableBackColor == value)
                     return;
                 this.slideDisableBackColor = value;
@@ -554,10 +502,8 @@ namespace WinformControlLibraryExtension
         [DefaultValue(null)]
         [Description("滑块选项集合")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public MultidropSlideBarItemCollection Items
-        {
-            get
-            {
+        public MultidropSlideBarItemCollection Items {
+            get {
                 if (this.multidropSlideBarItemCollection == null)
                     this.multidropSlideBarItemCollection = new MultidropSlideBarItemCollection(this);
                 return this.multidropSlideBarItemCollection;
@@ -575,11 +521,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "175, 240, 128, 128")]
         [Description("滑块进度背景颜色(仅限于只有一个滑块)（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color SlideProgressNormalBackColor
-        {
+        public Color SlideProgressNormalBackColor {
             get { return this.slideProgressNormalBackColor; }
-            set
-            {
+            set {
                 if (this.slideProgressNormalBackColor == value)
                     return;
                 this.slideProgressNormalBackColor = value;
@@ -594,11 +538,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "128, 128, 128")]
         [Description("滑块进度背景颜色(仅限于只有一个滑块)（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color SlideProgressDisableBackColor
-        {
+        public Color SlideProgressDisableBackColor {
             get { return this.slideProgressDisableBackColor; }
-            set
-            {
+            set {
                 if (this.slideProgressDisableBackColor == value)
                     return;
                 this.slideProgressDisableBackColor = value;
@@ -616,11 +558,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("是否显示提示信息")]
-        public bool TipShow
-        {
+        public bool TipShow {
             get { return this.tipShow; }
-            set
-            {
+            set {
                 if (this.tipShow == value)
                     return;
                 this.tipShow = value;
@@ -634,11 +574,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Font), "宋体,11pt,style=Regular")]
         [Description("提示信息字体")]
-        public Font TipFont
-        {
+        public Font TipFont {
             get { return this.tipFont; }
-            set
-            {
+            set {
                 if (this.tipFont == value)
                     return;
                 this.tipFont = value;
@@ -653,11 +591,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "180, 255, 128, 128")]
         [Description("提示信息背景颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color TipNormalBackColor
-        {
+        public Color TipNormalBackColor {
             get { return this.tipNormalBackColor; }
-            set
-            {
+            set {
                 if (this.tipNormalBackColor == value)
                     return;
                 this.tipNormalBackColor = value;
@@ -673,11 +609,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "224, 224, 224")]
         [Description("提示信息背景颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color TipDisableBackColor
-        {
+        public Color TipDisableBackColor {
             get { return this.tipDisableBackColor; }
-            set
-            {
+            set {
                 if (this.tipDisableBackColor == value)
                     return;
                 this.tipDisableBackColor = value;
@@ -692,11 +626,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "150,255, 255, 255")]
         [Description("提示信息文本颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color TipNormalTextColor
-        {
+        public Color TipNormalTextColor {
             get { return this.tipNormalTextColor; }
-            set
-            {
+            set {
                 if (this.tipNormalTextColor == value)
                     return;
                 this.tipNormalTextColor = value;
@@ -712,11 +644,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "128, 128, 128")]
         [Description("提示信息文本颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color TipDisableTextColor
-        {
+        public Color TipDisableTextColor {
             get { return this.tipDisableTextColor; }
-            set
-            {
+            set {
                 if (this.tipDisableTextColor == value)
                     return;
                 this.tipDisableTextColor = value;
@@ -732,33 +662,24 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode
-        {
-            get
-            {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-                {
+        protected new bool DesignMode {
+            get {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
                     return true;   //界面设计模式
-                }
-                else
-                {
+                } else {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize
-        {
-            get
-            {
+        protected override Size DefaultSize {
+            get {
                 return new Size(300, 60);
             }
         }
 
-        protected override ImeMode DefaultImeMode
-        {
-            get
-            {
+        protected override ImeMode DefaultImeMode {
+            get {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -769,84 +690,66 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding
-        {
-            get
-            {
+        public new Padding Padding {
+            get {
                 return base.Padding;
             }
-            set
-            {
+            set {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text
-        {
-            get
-            {
+        public override string Text {
+            get {
                 return base.Text;
             }
-            set
-            {
+            set {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Font Font
-        {
-            get
-            {
+        public override Font Font {
+            get {
                 return base.Font;
             }
-            set
-            {
+            set {
                 base.Font = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor
-        {
-            get
-            {
+        public override Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft
-        {
-            get
-            {
+        public override RightToLeft RightToLeft {
+            get {
                 return base.RightToLeft;
             }
-            set
-            {
+            set {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode
-        {
-            get
-            {
+        public new ImeMode ImeMode {
+            get {
                 return base.ImeMode;
             }
-            set
-            {
+            set {
                 base.ImeMode = value;
             }
         }
@@ -881,8 +784,7 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        public MultidropSlideBarExt()
-        {
+        public MultidropSlideBarExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -892,8 +794,7 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
@@ -903,17 +804,14 @@ namespace WinformControlLibraryExtension
             #region 滑条
 
             #region
-            if (this.Orientation == SlideOrientation.HorizontalTop || this.Orientation == SlideOrientation.HorizontalBottom)
-            {
+            if (this.Orientation == SlideOrientation.HorizontalTop || this.Orientation == SlideOrientation.HorizontalBottom) {
                 int bar_back_x_start = rectf.X;
                 int bar_back_x_end = rectf.Right;
                 int bar_back_y = (this.Orientation == SlideOrientation.HorizontalTop) ? this.SlidePadding + this.SlideHeight / 2 : rectf.Bottom - this.SlideHeight / 2 - this.SlidePadding;
 
-                if (this.BarColorItems.Count < 2)
-                {
+                if (this.BarColorItems.Count < 2) {
                     Pen bar_back_pen = new Pen(this.Enabled ? this.SlideBarNormalBackColor : this.SlideBarDisableBackColor, this.SlideBarThickness);
-                    if (this.SlideBarRadius)
-                    {
+                    if (this.SlideBarRadius) {
                         bar_back_pen.StartCap = LineCap.Round;
                         bar_back_pen.EndCap = LineCap.Round;
                         bar_back_x_start += this.SlideBarThickness / 2;
@@ -921,26 +819,21 @@ namespace WinformControlLibraryExtension
                     }
                     g.DrawLine(bar_back_pen, bar_back_x_start, bar_back_y, bar_back_x_end, bar_back_y);
                     bar_back_pen.Dispose();
-                }
-                else
-                {
+                } else {
                     RectangleF bar_back_rectf = new RectangleF(bar_back_x_start, bar_back_y - (float)this.SlideBarThickness / 2f, bar_back_x_end - bar_back_x_start, this.SlideBarThickness);
                     this.DrawBarLinearGradient(g, bar_back_rectf, true);
                 }
             }
             #endregion
             #region
-            else
-            {
+            else {
                 int bar_back_x_start = rectf.Y;
                 int bar_back_x_end = rectf.Bottom;
                 int bar_back_y = (this.Orientation == SlideOrientation.VerticalLeft) ? this.SlidePadding + this.SlideWidth / 2 : rectf.Right - this.SlideWidth / 2 - this.SlidePadding;
 
-                if (this.BarColorItems.Count < 2)
-                {
+                if (this.BarColorItems.Count < 2) {
                     Pen bar_back_pen = new Pen(this.Enabled ? this.SlideBarNormalBackColor : this.SlideBarDisableBackColor, this.SlideBarThickness);
-                    if (this.SlideBarRadius)
-                    {
+                    if (this.SlideBarRadius) {
                         bar_back_pen.StartCap = LineCap.Round;
                         bar_back_pen.EndCap = LineCap.Round;
                         bar_back_x_start += this.SlideBarThickness / 2;
@@ -948,9 +841,7 @@ namespace WinformControlLibraryExtension
                     }
                     g.DrawLine(bar_back_pen, bar_back_y, bar_back_x_start, bar_back_y, bar_back_x_end);
                     bar_back_pen.Dispose();
-                }
-                else
-                {
+                } else {
                     RectangleF bar_back_rectf = new RectangleF(bar_back_y - (float)this.SlideBarThickness / 2f, bar_back_x_start, this.SlideBarThickness, bar_back_x_end - bar_back_x_start);
                     this.DrawBarLinearGradient(g, bar_back_rectf, false);
                 }
@@ -960,52 +851,41 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 滑条进度值
-            if (this.Items.Count == 1)
-            {
+            if (this.Items.Count == 1) {
                 #region
-                if (this.Orientation == SlideOrientation.HorizontalTop || this.Orientation == SlideOrientation.HorizontalBottom)
-                {
+                if (this.Orientation == SlideOrientation.HorizontalTop || this.Orientation == SlideOrientation.HorizontalBottom) {
                     int bar_progress_x_start = rectf.X;
                     int bar_progress_x_end = (int)(this.Items[0].SlideRect.Right - this.Items[0].SlideRect.Width) + this.SlideWidth / 2;
                     int bar_progress_y = (this.Orientation == SlideOrientation.HorizontalTop) ? this.SlidePadding + this.SlideHeight / 2 : rectf.Bottom - this.SlideHeight / 2 - this.SlidePadding;
 
-                    if (this.BarProgressColorItems.Count < 2)
-                    {
+                    if (this.BarProgressColorItems.Count < 2) {
                         Pen bar_progress_pen = new Pen(this.Enabled ? this.SlideProgressNormalBackColor : this.SlideProgressDisableBackColor, this.SlideBarThickness);
-                        if (this.SlideBarRadius)
-                        {
+                        if (this.SlideBarRadius) {
                             bar_progress_pen.StartCap = LineCap.Round;
                             bar_progress_x_start += this.SlideBarThickness / 2;
                         }
                         g.DrawLine(bar_progress_pen, bar_progress_x_start, bar_progress_y, bar_progress_x_end, bar_progress_y);
                         bar_progress_pen.Dispose();
-                    }
-                    else
-                    {
+                    } else {
                         RectangleF bar_progress_rectf = new RectangleF(bar_progress_x_start, bar_progress_y - (float)this.SlideBarThickness / 2f, bar_progress_x_end - bar_progress_x_start, this.SlideBarThickness);
                         this.DrawProgressLinearGradient(g, bar_progress_rectf, true);
                     }
                 }
                 #endregion
                 #region
-                else
-                {
+                else {
                     int bar_progress_x_start = rectf.Bottom;
                     int bar_progress_x_end = (int)(this.Items[0].SlideRect.Bottom - this.Items[0].SlideRect.Height);
                     int bar_progress_y = (this.Orientation == SlideOrientation.VerticalLeft) ? this.SlidePadding + this.SlideWidth / 2 : rectf.Right - this.SlideWidth / 2 - this.SlidePadding;
-                    if (this.BarProgressColorItems.Count < 2)
-                    {
+                    if (this.BarProgressColorItems.Count < 2) {
                         Pen bar_progress_pen = new Pen(this.Enabled ? this.SlideProgressNormalBackColor : this.SlideProgressDisableBackColor, this.SlideBarThickness);
-                        if (this.SlideBarRadius)
-                        {
+                        if (this.SlideBarRadius) {
                             bar_progress_pen.StartCap = LineCap.Round;
                             bar_progress_x_start -= this.SlideBarThickness / 2;
                         }
                         g.DrawLine(bar_progress_pen, bar_progress_y, bar_progress_x_start, bar_progress_y, bar_progress_x_end);
                         bar_progress_pen.Dispose();
-                    }
-                    else
-                    {
+                    } else {
                         RectangleF bar_progress_rectf = new RectangleF(bar_progress_y - (float)this.SlideBarThickness / 2f, bar_progress_x_end, this.SlideBarThickness, bar_progress_x_start - bar_progress_x_end);
                         this.DrawProgressLinearGradient(g, bar_progress_rectf, false);
                     }
@@ -1041,17 +921,14 @@ namespace WinformControlLibraryExtension
             bool subitemsTipLinePen = false;
 
             #region 全局颜色
-            if (this.Enabled)
-            {
+            if (this.Enabled) {
                 normal_slide_back_sb = new SolidBrush(this.SlideNormalBackColor);
                 normal_tip_back_sb = new SolidBrush(this.TipNormalBackColor);
                 normal_tip_text_sb = new SolidBrush(this.TipNormalTextColor);
                 normal_tip_line_pen = new Pen(this.TipNormalBackColor, 2);
 
                 activate_border_pen = new Pen(this.ActivateColor, 1) { DashStyle = DashStyle.Dash };
-            }
-            else
-            {
+            } else {
                 disable_slide_back_sb = new SolidBrush(this.SlideDisableBackColor);
                 disable_tip_back_sb = new SolidBrush(this.TipDisableBackColor);
                 disable_tip_text_sb = new SolidBrush(this.TipDisableTextColor);
@@ -1060,34 +937,24 @@ namespace WinformControlLibraryExtension
             #endregion
 
             int line_area = 6;//连线区域大小
-            for (int i = 0; i < this.Items.Count; i++)
-            {
+            for (int i = 0; i < this.Items.Count; i++) {
                 #region 滑块
-                if (this.Enabled)
-                {
+                if (this.Enabled) {
                     #region
-                    if (this.Items[i].SlideNormalBackColor == Color.Empty)
-                    {
+                    if (this.Items[i].SlideNormalBackColor == Color.Empty) {
                         subitemsSlideBackBrush = false;
                         commom_slide_back_sb = normal_slide_back_sb;
-                    }
-                    else
-                    {
+                    } else {
                         subitemsSlideBackBrush = true;
                         commom_slide_back_sb = new SolidBrush(this.Items[i].SlideNormalBackColor);
                     }
                     #endregion
-                }
-                else
-                {
+                } else {
                     #region
-                    if (this.Items[i].SlideDisableBackColor == Color.Empty)
-                    {
+                    if (this.Items[i].SlideDisableBackColor == Color.Empty) {
                         subitemsSlideBackBrush = false;
                         commom_slide_back_sb = disable_slide_back_sb;
-                    }
-                    else
-                    {
+                    } else {
                         subitemsSlideBackBrush = true;
                         commom_slide_back_sb = new SolidBrush(this.Items[i].SlideDisableBackColor);
                     }
@@ -1097,15 +964,13 @@ namespace WinformControlLibraryExtension
                 RectangleF slide_rectf = new RectangleF(this.Items[i].SlideRect.X, this.Items[i].SlideRect.Y, this.Items[i].SlideRect.Width, this.Items[i].SlideRect.Height);
                 GraphicsPath slide_gp = ControlCommom.TransformCircular(slide_rectf, this.SlideRadius);
                 g.FillPath(commom_slide_back_sb, slide_gp);
-                if (this.Enabled && this.activatedState && this.activatedStateIndex == i)
-                {
+                if (this.Enabled && this.activatedState && this.activatedStateIndex == i) {
                     g.DrawPath(activate_border_pen, slide_gp);
                 }
                 slide_gp.Dispose();
 
                 #region 锁
-                if (this.Items[i].SlideLock)
-                {
+                if (this.Items[i].SlideLock) {
                     float min_lock_diameter = Math.Min(this.Items[i].SlideRect.Width, this.Items[i].SlideRect.Height) / 3f;
                     RectangleF slide_lock_rectf = new RectangleF(this.Items[i].SlideRect.X + (this.Items[i].SlideRect.Width - min_lock_diameter) / 2f, this.Items[i].SlideRect.Y + (this.Items[i].SlideRect.Height - min_lock_diameter) / 2f, min_lock_diameter, min_lock_diameter);
                     g.FillEllipse(lock_slide_sb, slide_lock_rectf);
@@ -1113,8 +978,7 @@ namespace WinformControlLibraryExtension
                 #endregion
 
                 #region 释放
-                if (subitemsSlideBackBrush && commom_slide_back_sb != null)
-                {
+                if (subitemsSlideBackBrush && commom_slide_back_sb != null) {
                     commom_slide_back_sb.Dispose();
                     commom_slide_back_sb = null;
                 }
@@ -1123,53 +987,41 @@ namespace WinformControlLibraryExtension
                 #endregion
 
                 #region 计算提示信息的位置
-                if (this.TipShow)
-                {
+                if (this.TipShow) {
                     string tooltiptext_str = this.Items[i].Value.ToString("F2");
                     Size tooltiptext_size = g.MeasureString(tooltiptext_str, this.TipFont, new SizeF()).ToSize();
 
                     Rectangle tooltipback_rect = new Rectangle(0, 0, tooltiptext_size.Width, tooltiptext_size.Height);
-                    if (this.Orientation == SlideOrientation.HorizontalTop)
-                    {
+                    if (this.Orientation == SlideOrientation.HorizontalTop) {
                         tooltipback_rect.X = (int)this.Items[i].SlideRect.X + ((int)this.Items[i].SlideRect.Width - tooltipback_rect.Width) / 2;
                         if (tooltipback_rect.X < 0)
                             tooltipback_rect.X = 0;
                         tooltipback_rect.Y = (int)this.Items[i].SlideRect.Bottom + line_area;
-                        if (i > 0 && (tooltipback_rect.X < this.Items[i - 1].TipRect.Right + line_area))
-                        {
+                        if (i > 0 && (tooltipback_rect.X < this.Items[i - 1].TipRect.Right + line_area)) {
                             tooltipback_rect.X = (int)this.Items[i - 1].TipRect.Right + line_area;
                         }
-                    }
-                    else if (this.Orientation == SlideOrientation.HorizontalBottom)
-                    {
+                    } else if (this.Orientation == SlideOrientation.HorizontalBottom) {
                         tooltipback_rect.X = (int)this.Items[i].SlideRect.X + ((int)this.Items[i].SlideRect.Width - tooltipback_rect.Width) / 2;
                         if (tooltipback_rect.X < 0)
                             tooltipback_rect.X = 0;
                         tooltipback_rect.Y = (int)this.Items[i].SlideRect.Y - line_area - tooltipback_rect.Height;
-                        if (i > 0 && (tooltipback_rect.X < this.Items[i - 1].TipRect.Right + line_area))
-                        {
+                        if (i > 0 && (tooltipback_rect.X < this.Items[i - 1].TipRect.Right + line_area)) {
                             tooltipback_rect.X = (int)this.Items[i - 1].TipRect.Right + line_area;
                         }
-                    }
-                    else if (this.Orientation == SlideOrientation.VerticalLeft)
-                    {
+                    } else if (this.Orientation == SlideOrientation.VerticalLeft) {
                         tooltipback_rect.X = (int)this.Items[i].SlideRect.Right + line_area;
                         tooltipback_rect.Y = (int)this.Items[i].SlideRect.Y + ((int)this.Items[i].SlideRect.Height - tooltipback_rect.Height) / 2;
                         if (tooltipback_rect.Y > rectf.Bottom - tooltipback_rect.Height)
                             tooltipback_rect.Y = rectf.Bottom - tooltipback_rect.Height;
-                        if (i > 0 && (tooltipback_rect.Y > (int)this.Items[i - 1].TipRect.Y - line_area - tooltipback_rect.Height))
-                        {
+                        if (i > 0 && (tooltipback_rect.Y > (int)this.Items[i - 1].TipRect.Y - line_area - tooltipback_rect.Height)) {
                             tooltipback_rect.Y = (int)this.Items[i - 1].TipRect.Y - line_area - tooltipback_rect.Height;
                         }
-                    }
-                    else if (this.Orientation == SlideOrientation.VerticalRight)
-                    {
+                    } else if (this.Orientation == SlideOrientation.VerticalRight) {
                         tooltipback_rect.X = (int)this.Items[i].SlideRect.X - line_area - tooltipback_rect.Width;
                         tooltipback_rect.Y = (int)this.Items[i].SlideRect.Y + ((int)this.Items[i].SlideRect.Height - tooltipback_rect.Height) / 2;
                         if (tooltipback_rect.Y > rectf.Bottom - tooltipback_rect.Height)
                             tooltipback_rect.Y = rectf.Bottom - tooltipback_rect.Height;
-                        if (i > 0 && (tooltipback_rect.Y > (int)this.Items[i - 1].TipRect.Y - line_area - tooltipback_rect.Height))
-                        {
+                        if (i > 0 && (tooltipback_rect.Y > (int)this.Items[i - 1].TipRect.Y - line_area - tooltipback_rect.Height)) {
                             tooltipback_rect.Y = (int)this.Items[i - 1].TipRect.Y - line_area - tooltipback_rect.Height;
                         }
                     }
@@ -1180,66 +1032,49 @@ namespace WinformControlLibraryExtension
             }
 
             #region 提示信息
-            if (this.TipShow)
-            {
-                for (int i = this.Items.Count - 1; i >= 0; i--)
-                {
+            if (this.TipShow) {
+                for (int i = this.Items.Count - 1; i >= 0; i--) {
                     #region
-                    if (this.Enabled)
-                    {
+                    if (this.Enabled) {
                         #region
-                        if (this.Items[i].TipNormalBackColor == Color.Empty)
-                        {
+                        if (this.Items[i].TipNormalBackColor == Color.Empty) {
                             subitemsTipBackBrush = false;
                             commom_tip_back_sb = normal_tip_back_sb;
                             subitemsTipLinePen = false;
                             commom_tip_line_pen = normal_tip_line_pen;
-                        }
-                        else
-                        {
+                        } else {
                             subitemsTipBackBrush = true;
                             commom_tip_back_sb = new SolidBrush(this.Items[i].TipNormalBackColor);
                             subitemsTipLinePen = true;
                             commom_tip_line_pen = new Pen(this.Items[i].TipNormalBackColor, 2);
                         }
 
-                        if (this.Items[i].TipNormalTextColor == Color.Empty)
-                        {
+                        if (this.Items[i].TipNormalTextColor == Color.Empty) {
                             subitemsTipTextBrush = false;
                             commom_tip_text_sb = normal_tip_text_sb;
-                        }
-                        else
-                        {
+                        } else {
                             subitemsTipTextBrush = true;
                             commom_tip_text_sb = new SolidBrush(this.Items[i].TipNormalTextColor);
                         }
                         #endregion
-                    }
-                    else
-                    {
+                    } else {
                         #region
-                        if (this.Items[i].TipDisableBackColor == Color.Empty)
-                        {
+                        if (this.Items[i].TipDisableBackColor == Color.Empty) {
                             subitemsTipBackBrush = false;
                             commom_tip_back_sb = disable_tip_back_sb;
                             subitemsTipLinePen = false;
                             commom_tip_line_pen = disable_tip_line_pen;
-                        }
-                        else
-                        {
+                        } else {
                             subitemsTipBackBrush = true;
                             commom_tip_back_sb = new SolidBrush(this.Items[i].TipDisableBackColor);
                             subitemsTipLinePen = true;
                             commom_tip_line_pen = new Pen(this.Items[i].TipDisableBackColor, 2);
                         }
 
-                        if (this.Items[i].TipDisableTextColor == Color.Empty)
-                        {
+                        if (this.Items[i].TipDisableTextColor == Color.Empty) {
                             subitemsTipTextBrush = false;
                             commom_tip_text_sb = disable_tip_text_sb;
-                        }
-                        else
-                        {
+                        } else {
                             subitemsTipTextBrush = true;
                             commom_tip_text_sb = new SolidBrush(this.Items[i].TipDisableTextColor);
                         }
@@ -1248,44 +1083,33 @@ namespace WinformControlLibraryExtension
                     #endregion
 
                     #region
-                    if (this.Orientation == SlideOrientation.HorizontalTop || this.Orientation == SlideOrientation.HorizontalBottom)
-                    {
-                        if ((i == this.Items.Count - 1))
-                        {
+                    if (this.Orientation == SlideOrientation.HorizontalTop || this.Orientation == SlideOrientation.HorizontalBottom) {
+                        if ((i == this.Items.Count - 1)) {
                             if (this.Items[i].TipRect.Right > rectf.Right)
                                 this.Items[i].TipRect = new Rectangle((int)(rectf.Right - this.Items[i].TipRect.Width), this.Items[i].TipRect.Y, this.Items[i].TipRect.Width, this.Items[i].TipRect.Height);
-                        }
-                        else
-                        {
+                        } else {
                             if (this.Items[i].TipRect.Right + line_area > this.Items[i + 1].TipRect.X)
                                 this.Items[i].TipRect = new Rectangle((this.Items[i + 1].TipRect.X - this.Items[i].TipRect.Width - line_area), this.Items[i].TipRect.Y, this.Items[i].TipRect.Width, this.Items[i].TipRect.Height);
                         }
 
                         this.Items[i].Slidepoint = new PointF(this.Items[i].SlideRect.X + this.Items[i].SlideRect.Width / 2, this.Items[i].SlideRect.Bottom);
                         this.Items[i].TipPoint = new PointF(this.Items[i].TipRect.X + this.Items[i].TipRect.Width / 2, this.Items[i].TipRect.Y);
-                        if (this.Orientation == SlideOrientation.HorizontalBottom)
-                        {
+                        if (this.Orientation == SlideOrientation.HorizontalBottom) {
                             this.Items[i].Slidepoint = new PointF(this.Items[i].SlideRect.X + this.Items[i].SlideRect.Width / 2, this.Items[i].SlideRect.Y);
                             this.Items[i].TipPoint = new PointF(this.Items[i].TipRect.X + this.Items[i].TipRect.Width / 2, this.Items[i].TipRect.Bottom);
                         }
-                    }
-                    else if (this.Orientation == SlideOrientation.VerticalLeft || this.Orientation == SlideOrientation.VerticalRight)
-                    {
-                        if (i == this.Items.Count - 1)
-                        {
+                    } else if (this.Orientation == SlideOrientation.VerticalLeft || this.Orientation == SlideOrientation.VerticalRight) {
+                        if (i == this.Items.Count - 1) {
                             if (this.Items[i].TipRect.Y < rectf.Y)
                                 this.Items[i].TipRect = new Rectangle(this.Items[i].TipRect.X, rectf.Y, this.Items[i].TipRect.Width, this.Items[i].TipRect.Height);
-                        }
-                        else
-                        {
+                        } else {
                             if (this.Items[i].TipRect.Y < this.Items[i + 1].TipRect.Bottom + line_area)
                                 this.Items[i].TipRect = new Rectangle(this.Items[i].TipRect.X, this.Items[i + 1].TipRect.Bottom + line_area, this.Items[i].TipRect.Width, this.Items[i].TipRect.Height);
                         }
 
                         this.Items[i].Slidepoint = new PointF(this.Items[i].SlideRect.Right, this.Items[i].SlideRect.Bottom - this.Items[i].SlideRect.Height / 2);
                         this.Items[i].TipPoint = new PointF(this.Items[i].TipRect.Left, this.Items[i].TipRect.Bottom - this.Items[i].TipRect.Height / 2);
-                        if (this.Orientation == SlideOrientation.VerticalRight)
-                        {
+                        if (this.Orientation == SlideOrientation.VerticalRight) {
                             this.Items[i].Slidepoint = new PointF(this.Items[i].SlideRect.X, this.Items[i].SlideRect.Bottom - this.Items[i].SlideRect.Height / 2);
                             this.Items[i].TipPoint = new PointF(this.Items[i].TipRect.Right, this.Items[i].TipRect.Bottom - this.Items[i].TipRect.Height / 2);
                         }
@@ -1298,18 +1122,15 @@ namespace WinformControlLibraryExtension
                     g.DrawString(tooltiptext_str, this.TipFont, commom_tip_text_sb, this.Items[i].TipRect);
 
                     #region 释放
-                    if (subitemsTipLinePen && commom_tip_line_pen != null)
-                    {
+                    if (subitemsTipLinePen && commom_tip_line_pen != null) {
                         commom_tip_line_pen.Dispose();
                         commom_tip_line_pen = null;
                     }
-                    if (subitemsTipBackBrush && commom_tip_back_sb != null)
-                    {
+                    if (subitemsTipBackBrush && commom_tip_back_sb != null) {
                         commom_tip_back_sb.Dispose();
                         commom_tip_back_sb = null;
                     }
-                    if (subitemsTipTextBrush && commom_tip_text_sb != null)
-                    {
+                    if (subitemsTipTextBrush && commom_tip_text_sb != null) {
                         commom_tip_text_sb.Dispose();
                         commom_tip_text_sb = null;
                     }
@@ -1360,8 +1181,7 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 边框
-            if (this.Border > 0)
-            {
+            if (this.Border > 0) {
                 Pen border_pen = new Pen(this.BorderColor, this.Border);
                 g.DrawRectangle(border_pen, new Rectangle(this.ClientRectangle.X, this.ClientRectangle.Y, this.Width - this.Border, this.ClientRectangle.Height - this.Border));
                 border_pen.Dispose();
@@ -1370,17 +1190,14 @@ namespace WinformControlLibraryExtension
             #endregion
         }
 
-        protected override void OnEnter(EventArgs e)
-        {
+        protected override void OnEnter(EventArgs e) {
             base.OnEnter(e);
 
             if (this.DesignMode)
                 return;
 
-            for (int i = 0; i < this.Items.Count; i++)
-            {
-                if (!this.Items[i].SlideLock)
-                {
+            for (int i = 0; i < this.Items.Count; i++) {
+                if (!this.Items[i].SlideLock) {
                     this.activatedState = true;
                     this.activatedStateIndex = i;
                     this.Invalidate();
@@ -1390,8 +1207,7 @@ namespace WinformControlLibraryExtension
 
         }
 
-        protected override void OnLeave(EventArgs e)
-        {
+        protected override void OnLeave(EventArgs e) {
             base.OnLeave(e);
 
             if (this.DesignMode)
@@ -1402,8 +1218,7 @@ namespace WinformControlLibraryExtension
             this.Invalidate();
         }
 
-        protected override void OnGotFocus(EventArgs e)
-        {
+        protected override void OnGotFocus(EventArgs e) {
             base.OnGotFocus(e);
 
             if (this.DesignMode)
@@ -1413,8 +1228,7 @@ namespace WinformControlLibraryExtension
             this.Invalidate();
         }
 
-        protected override void OnLostFocus(EventArgs e)
-        {
+        protected override void OnLostFocus(EventArgs e) {
             base.OnLostFocus(e);
 
             if (this.DesignMode)
@@ -1424,34 +1238,24 @@ namespace WinformControlLibraryExtension
             this.Invalidate();
         }
 
-        protected override bool ProcessDialogKey(Keys keyData)
-        {
-            if (this.DesignMode)
-            {
+        protected override bool ProcessDialogKey(Keys keyData) {
+            if (this.DesignMode) {
                 return base.ProcessDialogKey(keyData);
             }
 
-            if (this.activatedState)
-            {
+            if (this.activatedState) {
                 #region Left
-                if (keyData == Keys.Left)
-                {
+                if (keyData == Keys.Left) {
                     int tmp_index = this.activatedStateIndex - 1;
-                    for (int i = tmp_index; i >= -1; i--)
-                    {
+                    for (int i = tmp_index; i >= -1; i--) {
                         int index = (i > -1) ? i : this.Items.Count - 1;
-                        if (!this.Items[index].SlideLock)
-                        {
+                        if (!this.Items[index].SlideLock) {
                             this.activatedStateIndex = index;
                             this.Invalidate();
                             break;
-                        }
-                        else if (index == this.Items.Count - 1)
-                        {
-                            for (int j = index; j > this.activatedStateIndex; j--)
-                            {
-                                if (!this.Items[j].SlideLock)
-                                {
+                        } else if (index == this.Items.Count - 1) {
+                            for (int j = index; j > this.activatedStateIndex; j--) {
+                                if (!this.Items[j].SlideLock) {
                                     this.activatedStateIndex = j;
                                     this.Invalidate();
                                     break;
@@ -1463,24 +1267,17 @@ namespace WinformControlLibraryExtension
                 }
                 #endregion
                 #region Right
-                else if (keyData == Keys.Right)
-                {
+                else if (keyData == Keys.Right) {
                     int tmp_index = this.activatedStateIndex + 1;
-                    for (int i = tmp_index; i <= this.Items.Count; i++)
-                    {
+                    for (int i = tmp_index; i <= this.Items.Count; i++) {
                         int index = (i < this.Items.Count) ? i : 0;
-                        if (!this.Items[index].SlideLock)
-                        {
+                        if (!this.Items[index].SlideLock) {
                             this.activatedStateIndex = index;
                             this.Invalidate();
                             break;
-                        }
-                        else if (index == 0)
-                        {
-                            for (int j = index; j < this.activatedStateIndex; j++)
-                            {
-                                if (!this.Items[j].SlideLock)
-                                {
+                        } else if (index == 0) {
+                            for (int j = index; j < this.activatedStateIndex; j++) {
+                                if (!this.Items[j].SlideLock) {
                                     this.activatedStateIndex = j;
                                     this.Invalidate();
                                     break;
@@ -1492,54 +1289,40 @@ namespace WinformControlLibraryExtension
                 }
                 #endregion
                 #region Up
-                else if (keyData == Keys.Up)
-                {
+                else if (keyData == Keys.Up) {
                     float value_tmp = this.Items[this.activatedStateIndex].Value + this.ScrollInterval;
 
-                    if (this.activatedStateIndex >= this.Items.Count - 1)
-                    {
-                        if (value_tmp > this.MaxValue)
-                        {
+                    if (this.activatedStateIndex >= this.Items.Count - 1) {
+                        if (value_tmp > this.MaxValue) {
                             value_tmp = this.MinValue;
                         }
-                    }
-                    else
-                    {
-                        if (value_tmp > this.Items[this.activatedStateIndex + 1].Value)
-                        {
+                    } else {
+                        if (value_tmp > this.Items[this.activatedStateIndex + 1].Value) {
                             value_tmp = this.Items[this.activatedStateIndex + 1].Value;
                         }
                     }
 
-                    if (value_tmp != this.Items[this.activatedStateIndex].Value)
-                    {
+                    if (value_tmp != this.Items[this.activatedStateIndex].Value) {
                         this.Items[this.activatedStateIndex].UpdateValue(value_tmp);
                     }
                     return false;
                 }
                 #endregion
                 #region Down
-                else if (keyData == Keys.Down)
-                {
+                else if (keyData == Keys.Down) {
                     float value_tmp = this.Items[this.activatedStateIndex].Value - this.ScrollInterval;
 
-                    if (this.activatedStateIndex <= 0)
-                    {
-                        if (value_tmp < this.minValue)
-                        {
+                    if (this.activatedStateIndex <= 0) {
+                        if (value_tmp < this.minValue) {
                             value_tmp = this.minValue;
                         }
-                    }
-                    else
-                    {
-                        if (value_tmp < this.Items[this.activatedStateIndex - 1].Value)
-                        {
+                    } else {
+                        if (value_tmp < this.Items[this.activatedStateIndex - 1].Value) {
                             value_tmp = this.Items[this.activatedStateIndex - 1].Value;
                         }
                     }
 
-                    if (value_tmp != this.Items[this.activatedStateIndex].Value)
-                    {
+                    if (value_tmp != this.Items[this.activatedStateIndex].Value) {
                         this.Items[this.activatedStateIndex].UpdateValue(value_tmp);
                     }
                     return false;
@@ -1550,8 +1333,7 @@ namespace WinformControlLibraryExtension
             return base.ProcessDialogKey(keyData);
         }
 
-        protected override void OnMouseEnter(EventArgs e)
-        {
+        protected override void OnMouseEnter(EventArgs e) {
             base.OnMouseEnter(e);
 
             if (this.DesignMode)
@@ -1560,8 +1342,7 @@ namespace WinformControlLibraryExtension
             this.move_status = SlideMoveStatus.Enter;
         }
 
-        protected override void OnMouseLeave(EventArgs e)
-        {
+        protected override void OnMouseLeave(EventArgs e) {
             base.OnMouseLeave(e);
 
             if (this.DesignMode)
@@ -1571,8 +1352,7 @@ namespace WinformControlLibraryExtension
             this.selectIndex = -1;
         }
 
-        protected override void OnMouseDown(MouseEventArgs e)
-        {
+        protected override void OnMouseDown(MouseEventArgs e) {
             base.OnMouseDown(e);
 
             if (this.DesignMode)
@@ -1583,10 +1363,8 @@ namespace WinformControlLibraryExtension
             this.move_point = point;
             int active_index = this.GetSelectedSlideIndex(point);
 
-            if (active_index > -1)
-            {
-                if (!this.Items[active_index].SlideLock)
-                {
+            if (active_index > -1) {
+                if (!this.Items[active_index].SlideLock) {
                     this.selectIndex = active_index;
                     this.Select();
                     this.activatedStateIndex = active_index;
@@ -1595,8 +1373,7 @@ namespace WinformControlLibraryExtension
             }
         }
 
-        protected override void OnMouseUp(MouseEventArgs e)
-        {
+        protected override void OnMouseUp(MouseEventArgs e) {
             base.OnMouseUp(e);
 
             if (this.DesignMode)
@@ -1606,63 +1383,47 @@ namespace WinformControlLibraryExtension
             this.selectIndex = -1;
         }
 
-        protected override void OnMouseWheel(MouseEventArgs e)
-        {
+        protected override void OnMouseWheel(MouseEventArgs e) {
             base.OnMouseWheel(e);
 
             if (this.DesignMode)
                 return;
 
-            if (this.activatedState)
-            {
+            if (this.activatedState) {
                 #region Up
-                if (e.Delta > 0)
-                {
+                if (e.Delta > 0) {
                     float value_tmp = this.Items[this.activatedStateIndex].Value + this.ScrollInterval;
 
-                    if (this.activatedStateIndex >= this.Items.Count - 1)
-                    {
-                        if (value_tmp > this.MaxValue)
-                        {
+                    if (this.activatedStateIndex >= this.Items.Count - 1) {
+                        if (value_tmp > this.MaxValue) {
                             value_tmp = this.MinValue;
                         }
-                    }
-                    else
-                    {
-                        if (value_tmp > this.Items[this.activatedStateIndex + 1].Value)
-                        {
+                    } else {
+                        if (value_tmp > this.Items[this.activatedStateIndex + 1].Value) {
                             value_tmp = this.Items[this.activatedStateIndex + 1].Value;
                         }
                     }
 
-                    if (value_tmp != this.Items[this.activatedStateIndex].Value)
-                    {
+                    if (value_tmp != this.Items[this.activatedStateIndex].Value) {
                         this.Items[this.activatedStateIndex].UpdateValue(value_tmp);
                     }
                 }
                 #endregion
                 #region Down
-                else if (e.Delta < 0)
-                {
+                else if (e.Delta < 0) {
                     float value_tmp = this.Items[this.activatedStateIndex].Value - this.ScrollInterval;
 
-                    if (this.activatedStateIndex <= 0)
-                    {
-                        if (value_tmp < this.minValue)
-                        {
+                    if (this.activatedStateIndex <= 0) {
+                        if (value_tmp < this.minValue) {
                             value_tmp = this.minValue;
                         }
-                    }
-                    else
-                    {
-                        if (value_tmp < this.Items[this.activatedStateIndex - 1].Value)
-                        {
+                    } else {
+                        if (value_tmp < this.Items[this.activatedStateIndex - 1].Value) {
                             value_tmp = this.Items[this.activatedStateIndex - 1].Value;
                         }
                     }
 
-                    if (value_tmp != this.Items[this.activatedStateIndex].Value)
-                    {
+                    if (value_tmp != this.Items[this.activatedStateIndex].Value) {
                         this.Items[this.activatedStateIndex].UpdateValue(value_tmp);
                     }
                 }
@@ -1670,22 +1431,17 @@ namespace WinformControlLibraryExtension
             }
         }
 
-        protected override void OnMouseMove(MouseEventArgs e)
-        {
+        protected override void OnMouseMove(MouseEventArgs e) {
             base.OnMouseMove(e);
 
             if (this.DesignMode)
                 return;
 
-            if (this.move_status == SlideMoveStatus.Down)
-            {
-                if (this.selectIndex > -1)
-                {
+            if (this.move_status == SlideMoveStatus.Down) {
+                if (this.selectIndex > -1) {
                     this.InitializeSlideValueByPoint(this.Items[this.selectIndex], (e.Button == System.Windows.Forms.MouseButtons.Right));
                 }
-            }
-            else
-            {
+            } else {
                 Point point = this.PointToClient(Control.MousePosition);
                 int index = this.GetSelectedSlideIndex(point);
                 this.Cursor = (index > -1 && !this.Items[index].SlideLock) ? Cursors.Hand : Cursors.Default;
@@ -1693,8 +1449,7 @@ namespace WinformControlLibraryExtension
 
         }
 
-        protected override void OnResize(EventArgs e)
-        {
+        protected override void OnResize(EventArgs e) {
             base.OnResize(e);
 
             this.InitializeMultidropSlideBarRectangle();
@@ -1704,18 +1459,14 @@ namespace WinformControlLibraryExtension
 
         #region 虚方法
 
-        protected virtual void OnSlideValueChanged(ValueChangedEventArgs e)
-        {
-            if (this.valueChanged != null)
-            {
+        protected virtual void OnSlideValueChanged(ValueChangedEventArgs e) {
+            if (this.valueChanged != null) {
                 this.valueChanged(this, e);
             }
         }
 
-        protected virtual void OnSlideGlobalValueChanged(GlobalValueChangedEventArgs e)
-        {
-            if (this.globalValueChanged != null)
-            {
+        protected virtual void OnSlideGlobalValueChanged(GlobalValueChangedEventArgs e) {
+            if (this.globalValueChanged != null) {
                 this.globalValueChanged(this, e);
             }
         }
@@ -1728,10 +1479,8 @@ namespace WinformControlLibraryExtension
         /// 初始化所有滑块Rectangle
         /// </summary>
         /// <param name="item"></param>
-        private void InitializeMultidropSlideBarRectangle()
-        {
-            for (int i = 0; i < this.Items.Count; i++)
-            {
+        private void InitializeMultidropSlideBarRectangle() {
+            for (int i = 0; i < this.Items.Count; i++) {
                 this.InitializeMultidropSlideBarItemRectangle(this.Items[i]);
             }
         }
@@ -1740,13 +1489,11 @@ namespace WinformControlLibraryExtension
         /// 初始化指定滑块Rectangle
         /// </summary>
         /// <param name="item"></param>
-        private void InitializeMultidropSlideBarItemRectangle(MultidropSlideBarItem item)
-        {
+        private void InitializeMultidropSlideBarItemRectangle(MultidropSlideBarItem item) {
             Rectangle rect = new Rectangle(this.SlidePadding, this.SlidePadding, this.ClientRectangle.Width - this.SlidePadding * 2, this.ClientRectangle.Height - this.SlidePadding * 2);
 
             int index = this.Items.IndexOf(item);
-            if (this.Orientation == SlideOrientation.HorizontalBottom || this.Orientation == SlideOrientation.HorizontalTop)
-            {
+            if (this.Orientation == SlideOrientation.HorizontalBottom || this.Orientation == SlideOrientation.HorizontalTop) {
                 float back_l = rect.Width - this.SlideWidth - (this.Items.Count - 1) * this.SlideWidth;
                 int slide_x = this.SlidePadding + (this.SlideWidth / 2) + (int)(item.Value / (Math.Abs(this.MinValue) + Math.Abs(this.MaxValue)) * back_l);
                 if (slide_x < 0)
@@ -1756,9 +1503,7 @@ namespace WinformControlLibraryExtension
 
                 int slide_y = (this.Orientation == SlideOrientation.HorizontalTop) ? rect.Y : rect.Bottom - this.SlideHeight - this.SlidePadding;
                 item.SlideRect = new RectangleF(slide_x - (this.SlideWidth / 2) + index * this.SlideWidth, slide_y, this.SlideWidth, this.SlideHeight);
-            }
-            else
-            {
+            } else {
                 float back_l = rect.Height - this.SlideHeight - (this.Items.Count - 1) * this.SlideHeight;
                 int slide_y = rect.Bottom - (this.SlideHeight / 2) - (int)(item.Value / (Math.Abs(this.MinValue) + Math.Abs(this.MaxValue)) * back_l);
                 if (slide_y < 0)
@@ -1775,13 +1520,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="item">当前滑块</param>
         /// <param name="isGlobal">是否为全局值</param>
-        private void InitializeSlideValueByPoint(MultidropSlideBarItem item, bool isGlobal)
-        {
+        private void InitializeSlideValueByPoint(MultidropSlideBarItem item, bool isGlobal) {
             Rectangle rect = new Rectangle(this.SlidePadding, this.SlidePadding, this.ClientRectangle.Width - this.SlidePadding * 2, this.ClientRectangle.Height - this.SlidePadding * 2);
             Point point = this.PointToClient(Control.MousePosition);
 
-            if (this.Orientation == SlideOrientation.HorizontalTop || this.Orientation == SlideOrientation.HorizontalBottom)
-            {
+            if (this.Orientation == SlideOrientation.HorizontalTop || this.Orientation == SlideOrientation.HorizontalBottom) {
                 if (point.X == this.move_point.X)
                     return;
 
@@ -1798,9 +1541,7 @@ namespace WinformControlLibraryExtension
                     item.UpdateGlobalValue(value);
                 else
                     item.UpdateValue(value);
-            }
-            else
-            {
+            } else {
                 if (point.Y == this.move_point.Y)
                     return;
 
@@ -1825,10 +1566,8 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="point">当前鼠标坐标</param>
         /// <returns></returns>
-        private int GetSelectedSlideIndex(Point point)
-        {
-            for (int i = 0; i < this.Items.Count; i++)
-            {
+        private int GetSelectedSlideIndex(Point point) {
+            for (int i = 0; i < this.Items.Count; i++) {
                 if (this.Items[i].SlideRect.Contains(point))
                     return i;
             }
@@ -1841,46 +1580,33 @@ namespace WinformControlLibraryExtension
         /// <param name="g"></param>
         /// <param name="rectf">渐变背景色rectf</param>
         /// <param name="ishorizontal">是否横向</param>
-        private void DrawBarLinearGradient(Graphics g, RectangleF rectf, bool ishorizontal)
-        {
-            if (this.SlideBarRadius)
-            {
+        private void DrawBarLinearGradient(Graphics g, RectangleF rectf, bool ishorizontal) {
+            if (this.SlideBarRadius) {
                 GraphicsPath bar_back_gp = new GraphicsPath();
-                if (ishorizontal)
-                {
+                if (ishorizontal) {
                     bar_back_gp.AddArc(new RectangleF(rectf.X, rectf.Y, (float)this.SlideBarThickness, (float)this.SlideBarThickness), 90, 180);
                     bar_back_gp.AddArc(new RectangleF(rectf.Right - this.SlideBarThickness, rectf.Top, (float)this.SlideBarThickness, (float)this.SlideBarThickness), 270, 180);
-                }
-                else
-                {
+                } else {
                     bar_back_gp.AddArc(new RectangleF(rectf.X, rectf.Y, (float)this.SlideBarThickness, (float)this.SlideBarThickness), 180, 180);
                     bar_back_gp.AddArc(new RectangleF(rectf.X, rectf.Bottom - (float)this.SlideBarThickness, (float)this.SlideBarThickness, (float)this.SlideBarThickness), 0, 180);
                 }
                 bar_back_gp.CloseFigure();
-                if (this.Enabled)
-                {
+                if (this.Enabled) {
                     LinearGradientBrush bar_back_lgb = this.GetLinearGradientBrush(this.BarColorItems, rectf, ishorizontal ? 0f : 270f);
                     g.FillPath(bar_back_lgb, bar_back_gp);
                     bar_back_lgb.Dispose();
-                }
-                else
-                {
+                } else {
                     SolidBrush bar_back_sb = new SolidBrush(this.SlideBarDisableBackColor);
                     g.FillPath(bar_back_sb, bar_back_gp);
                     bar_back_sb.Dispose();
                 }
                 bar_back_gp.Dispose();
-            }
-            else
-            {
-                if (this.Enabled)
-                {
+            } else {
+                if (this.Enabled) {
                     LinearGradientBrush bar_back_lgb = this.GetLinearGradientBrush(this.BarColorItems, rectf, ishorizontal ? 0f : 270f);
                     g.FillRectangle(bar_back_lgb, rectf);
                     bar_back_lgb.Dispose();
-                }
-                else
-                {
+                } else {
                     SolidBrush bar_back_sb = new SolidBrush(this.SlideBarDisableBackColor);
                     g.FillRectangle(bar_back_sb, rectf);
                     bar_back_sb.Dispose();
@@ -1894,47 +1620,34 @@ namespace WinformControlLibraryExtension
         /// <param name="g"></param>
         /// <param name="rectf">渐变背景色rectf</param>
         /// <param name="ishorizontal">是否横向</param>
-        private void DrawProgressLinearGradient(Graphics g, RectangleF rectf, bool ishorizontal)
-        {
-            if (this.SlideBarRadius)
-            {
+        private void DrawProgressLinearGradient(Graphics g, RectangleF rectf, bool ishorizontal) {
+            if (this.SlideBarRadius) {
                 GraphicsPath bar_progress_gp = new GraphicsPath();
-                if (ishorizontal)
-                {
+                if (ishorizontal) {
                     bar_progress_gp.AddArc(new RectangleF(rectf.X, rectf.Y, (float)this.SlideBarThickness, (float)this.SlideBarThickness), 90, 180);
                     bar_progress_gp.AddLine(new PointF(rectf.Right, rectf.Top), new PointF(rectf.Right, rectf.Bottom));
-                }
-                else
-                {
+                } else {
                     bar_progress_gp.AddArc(new RectangleF(rectf.X, rectf.Bottom - this.SlideBarThickness, (float)this.SlideBarThickness, (float)this.SlideBarThickness), 0, 180);
                     bar_progress_gp.AddLine(new PointF(rectf.X, rectf.Y), new PointF(rectf.Right, rectf.Y));
 
                 }
                 bar_progress_gp.CloseFigure();
-                if (this.Enabled)
-                {
+                if (this.Enabled) {
                     LinearGradientBrush bar_progress_lgb = this.GetLinearGradientBrush(this.BarProgressColorItems, rectf, ishorizontal ? 0f : 270f);
                     g.FillPath(bar_progress_lgb, bar_progress_gp);
                     bar_progress_lgb.Dispose();
-                }
-                else
-                {
+                } else {
                     SolidBrush bar_progress_sb = new SolidBrush(this.SlideBarDisableBackColor);
                     g.FillPath(bar_progress_sb, bar_progress_gp);
                     bar_progress_sb.Dispose();
                 }
                 bar_progress_gp.Dispose();
-            }
-            else
-            {
-                if (this.Enabled)
-                {
+            } else {
+                if (this.Enabled) {
                     LinearGradientBrush bar_progress_lgb = this.GetLinearGradientBrush(this.BarProgressColorItems, rectf, ishorizontal ? 0f : 270f);
                     g.FillRectangle(bar_progress_lgb, rectf);
                     bar_progress_lgb.Dispose();
-                }
-                else
-                {
+                } else {
                     SolidBrush bar_progress_sb = new SolidBrush(this.SlideBarDisableBackColor);
                     g.FillRectangle(bar_progress_sb, rectf);
                     bar_progress_sb.Dispose();
@@ -1949,11 +1662,9 @@ namespace WinformControlLibraryExtension
         /// <param name="rectf"></param>
         /// <param name="angle"></param>
         /// <returns></returns>
-        private LinearGradientBrush GetLinearGradientBrush(MultidropSlideBarColorItemCollection list, RectangleF rectf, float angle)
-        {
+        private LinearGradientBrush GetLinearGradientBrush(MultidropSlideBarColorItemCollection list, RectangleF rectf, float angle) {
             LinearGradientBrush lgb = null;
-            if (list.Count > 1)
-            {
+            if (list.Count > 1) {
                 if (list[0].Position != 0)
                     list[0].Position = 0;
                 if (list[list.Count - 1].Position != 1)
@@ -1961,8 +1672,7 @@ namespace WinformControlLibraryExtension
 
                 Color[] colors = new Color[list.Count];
                 float[] positions = new float[list.Count];
-                for (int i = 0; i < list.Count; i++)
-                {
+                for (int i = 0; i < list.Count; i++) {
                     colors[i] = list[i].Color;
                     positions[i] = list[i].Position;
                 }
@@ -1981,23 +1691,19 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("滑块选项集合")]
         [Editor(typeof(CollectionEditorExt), typeof(UITypeEditor))]
-        public sealed class MultidropSlideBarItemCollection : IList, ICollection, IEnumerable
-        {
+        public sealed class MultidropSlideBarItemCollection : IList, ICollection, IEnumerable {
             private ArrayList multidropSlideBarItemList = new ArrayList();
             private MultidropSlideBarExt owner;
 
-            public MultidropSlideBarItemCollection(MultidropSlideBarExt owner)
-            {
+            public MultidropSlideBarItemCollection(MultidropSlideBarExt owner) {
                 this.owner = owner;
             }
 
             #region IEnumerable
 
-            public IEnumerator GetEnumerator()
-            {
+            public IEnumerator GetEnumerator() {
                 MultidropSlideBarItem[] listArray = new MultidropSlideBarItem[this.Count];
-                for (int index = 0; index < listArray.Length; ++index)
-                {
+                for (int index = 0; index < listArray.Length; ++index) {
                     listArray[index] = (MultidropSlideBarItem)this.multidropSlideBarItemList[index];
                 }
                 return listArray.GetEnumerator();
@@ -2007,34 +1713,26 @@ namespace WinformControlLibraryExtension
 
             #region ICollection
 
-            public void CopyTo(Array array, int index)
-            {
-                for (int i = 0; i < this.Count; i++)
-                {
+            public void CopyTo(Array array, int index) {
+                for (int i = 0; i < this.Count; i++) {
                     array.SetValue(this.multidropSlideBarItemList[i], i + index);
                 }
             }
 
-            public int Count
-            {
-                get
-                {
+            public int Count {
+                get {
                     return this.multidropSlideBarItemList.Count;
                 }
             }
 
-            public bool IsSynchronized
-            {
-                get
-                {
+            public bool IsSynchronized {
+                get {
                     return false;
                 }
             }
 
-            public object SyncRoot
-            {
-                get
-                {
+            public object SyncRoot {
+                get {
                     return (object)this;
                 }
             }
@@ -2048,10 +1746,8 @@ namespace WinformControlLibraryExtension
             /// </summary>
             /// <param name="value"></param>
             /// <returns></returns>
-            public int Add(object value)
-            {
-                if (!(value is MultidropSlideBarItem))
-                {
+            public int Add(object value) {
+                if (!(value is MultidropSlideBarItem)) {
                     throw new ArgumentException("MultidropSlideBarItem");
                 }
                 return this.Add((MultidropSlideBarItem)value);
@@ -2062,10 +1758,8 @@ namespace WinformControlLibraryExtension
             /// </summary>
             /// <param name="item"></param>
             /// <returns></returns>
-            public int Add(MultidropSlideBarItem item)
-            {
-                if (item == null)
-                {
+            public int Add(MultidropSlideBarItem item) {
+                if (item == null) {
                     throw new ArgumentNullException("item");
                 }
 
@@ -2079,40 +1773,28 @@ namespace WinformControlLibraryExtension
 
                 int insert_index = 0;
                 ArrayList multidropSlideBarItemList_tmp = new ArrayList();
-                if (this.multidropSlideBarItemList.Count == 0)
-                {
+                if (this.multidropSlideBarItemList.Count == 0) {
                     multidropSlideBarItemList_tmp.Add(item);
                     item.UpdateDefaultValue(value_tmp);
-                }
-                else
-                {
+                } else {
                     #region 获取插入的索引
-                    for (int i = 0; i < multidropSlideBarItemList.Count; i++)
-                    {
-                        if (value_tmp >= ((MultidropSlideBarItem)this.multidropSlideBarItemList[i]).Value)
-                        {
+                    for (int i = 0; i < multidropSlideBarItemList.Count; i++) {
+                        if (value_tmp >= ((MultidropSlideBarItem)this.multidropSlideBarItemList[i]).Value) {
                             insert_index += 1;
-                        }
-                        else
-                        {
+                        } else {
                             break;
                         }
                     }
                     #endregion
 
-                    for (int i = 0; i < this.multidropSlideBarItemList.Count; i++)
-                    {
-                        if (insert_index == 0 && i == 0)
-                        {
+                    for (int i = 0; i < this.multidropSlideBarItemList.Count; i++) {
+                        if (insert_index == 0 && i == 0) {
                             multidropSlideBarItemList_tmp.Add(item);
                             item.UpdateDefaultValue(value_tmp);
                             multidropSlideBarItemList_tmp.Add(this.multidropSlideBarItemList[i]);
-                        }
-                        else
-                        {
+                        } else {
                             multidropSlideBarItemList_tmp.Add(this.multidropSlideBarItemList[i]);
-                            if (i + 1 == insert_index)
-                            {
+                            if (i + 1 == insert_index) {
                                 multidropSlideBarItemList_tmp.Add(item);
                                 item.UpdateDefaultValue(value_tmp);
                             }
@@ -2125,90 +1807,72 @@ namespace WinformControlLibraryExtension
                 return insert_index;
             }
 
-            public void Clear()
-            {
+            public void Clear() {
                 this.multidropSlideBarItemList.Clear();
                 this.owner.Invalidate();
             }
 
-            public bool Contains(object value)
-            {
+            public bool Contains(object value) {
                 if (value == null)
                     throw new ArgumentNullException("value");
                 return this.IndexOf(value) != -1;
             }
 
-            bool IList.Contains(object item)
-            {
-                if (item is MultidropSlideBarItem)
-                {
+            bool IList.Contains(object item) {
+                if (item is MultidropSlideBarItem) {
                     return this.Contains((MultidropSlideBarItem)item);
                 }
                 return false;
             }
 
-            public int IndexOf(object item)
-            {
-                if (item is MultidropSlideBarItem)
-                {
+            public int IndexOf(object item) {
+                if (item is MultidropSlideBarItem) {
                     return this.multidropSlideBarItemList.IndexOf(item);
                 }
                 return -1;
             }
 
-            public void Insert(int index, object value)
-            {
+            public void Insert(int index, object value) {
                 throw new NotImplementedException();
             }
 
-            public bool IsFixedSize
-            {
+            public bool IsFixedSize {
                 get { return false; }
             }
 
-            public bool IsReadOnly
-            {
+            public bool IsReadOnly {
                 get { return false; }
             }
 
-            public void Remove(object value)
-            {
-                if (!(value is MultidropSlideBarItem))
-                {
+            public void Remove(object value) {
+                if (!(value is MultidropSlideBarItem)) {
                     throw new ArgumentException("MultidropSlideBarItem");
                 }
                 this.multidropSlideBarItemList.Remove((MultidropSlideBarItem)value);
                 this.owner.Invalidate();
             }
 
-            public void Remove(MultidropSlideBarItem item)
-            {
+            public void Remove(MultidropSlideBarItem item) {
                 this.multidropSlideBarItemList.Remove(item);
                 this.owner.Invalidate();
             }
 
-            public void RemoveAt(int index)
-            {
+            public void RemoveAt(int index) {
                 this.multidropSlideBarItemList.RemoveAt(index);
                 this.owner.Invalidate();
             }
 
-            public MultidropSlideBarItem this[int index]
-            {
-                get
-                {
+            public MultidropSlideBarItem this[int index] {
+                get {
                     return (MultidropSlideBarItem)this.multidropSlideBarItemList[index];
                 }
             }
 
-            object IList.this[int index]
-            {
-                get
-                {
+            object IList.this[int index] {
+                get {
                     return (object)this.multidropSlideBarItemList[index];
                 }
-                set
-                {
+                set {
                     throw new NotImplementedException();
                 }
             }
@@ -2222,23 +1886,19 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("滑块条颜色级别配置集合")]
         [Editor(typeof(CollectionEditorExt), typeof(UITypeEditor))]
-        public sealed class MultidropSlideBarColorItemCollection : IList, ICollection, IEnumerable
-        {
+        public sealed class MultidropSlideBarColorItemCollection : IList, ICollection, IEnumerable {
             private ArrayList multidropSlideBarColorItemList = new ArrayList();
             private MultidropSlideBarExt owner;
 
-            public MultidropSlideBarColorItemCollection(MultidropSlideBarExt owner)
-            {
+            public MultidropSlideBarColorItemCollection(MultidropSlideBarExt owner) {
                 this.owner = owner;
             }
 
             #region IEnumerable
 
-            public IEnumerator GetEnumerator()
-            {
+            public IEnumerator GetEnumerator() {
                 MultidropSlideBarColorItem[] listArray = new MultidropSlideBarColorItem[this.Count];
-                for (int index = 0; index < listArray.Length; ++index)
-                {
+                for (int index = 0; index < listArray.Length; ++index) {
                     listArray[index] = (MultidropSlideBarColorItem)this.multidropSlideBarColorItemList[index];
                 }
                 return listArray.GetEnumerator();
@@ -2248,34 +1908,26 @@ namespace WinformControlLibraryExtension
 
             #region ICollection
 
-            public void CopyTo(Array array, int index)
-            {
-                for (int i = 0; i < this.Count; i++)
-                {
+            public void CopyTo(Array array, int index) {
+                for (int i = 0; i < this.Count; i++) {
                     array.SetValue(this.multidropSlideBarColorItemList[i], i + index);
                 }
             }
 
-            public int Count
-            {
-                get
-                {
+            public int Count {
+                get {
                     return this.multidropSlideBarColorItemList.Count;
                 }
             }
 
-            public bool IsSynchronized
-            {
-                get
-                {
+            public bool IsSynchronized {
+                get {
                     return false;
                 }
             }
 
-            public object SyncRoot
-            {
-                get
-                {
+            public object SyncRoot {
+                get {
                     return (object)this;
                 }
             }
@@ -2284,19 +1936,15 @@ namespace WinformControlLibraryExtension
 
             #region IList
 
-            public int Add(object value)
-            {
-                if (!(value is MultidropSlideBarColorItem))
-                {
+            public int Add(object value) {
+                if (!(value is MultidropSlideBarColorItem)) {
                     throw new ArgumentException("MultidropSlideBarColorItem");
                 }
                 return this.Add((MultidropSlideBarColorItem)value);
             }
 
-            public int Add(MultidropSlideBarColorItem item)
-            {
-                if (item == null)
-                {
+            public int Add(MultidropSlideBarColorItem item) {
+                if (item == null) {
                     throw new ArgumentNullException("item");
                 }
                 this.multidropSlideBarColorItemList.Add(item);
@@ -2304,94 +1952,75 @@ namespace WinformControlLibraryExtension
                 return this.Count - 1;
             }
 
-            public void Clear()
-            {
+            public void Clear() {
                 this.multidropSlideBarColorItemList.Clear();
                 this.owner.Invalidate();
             }
 
-            public bool Contains(object value)
-            {
+            public bool Contains(object value) {
                 if (value == null)
                     throw new ArgumentNullException("value");
                 return this.IndexOf(value) != -1;
             }
 
-            bool IList.Contains(object item)
-            {
-                if (item is MultidropSlideBarColorItem)
-                {
+            bool IList.Contains(object item) {
+                if (item is MultidropSlideBarColorItem) {
                     return this.Contains((MultidropSlideBarColorItem)item);
                 }
                 return false;
             }
 
-            public int IndexOf(object item)
-            {
-                if (item is MultidropSlideBarColorItem)
-                {
+            public int IndexOf(object item) {
+                if (item is MultidropSlideBarColorItem) {
                     return this.multidropSlideBarColorItemList.IndexOf(item);
                 }
                 return -1;
             }
 
-            public void Insert(int index, object value)
-            {
+            public void Insert(int index, object value) {
                 throw new NotImplementedException();
             }
 
-            public bool IsFixedSize
-            {
+            public bool IsFixedSize {
                 get { return false; }
             }
 
-            public bool IsReadOnly
-            {
+            public bool IsReadOnly {
                 get { return false; }
             }
 
-            public void Remove(object value)
-            {
-                if (!(value is MultidropSlideBarColorItem))
-                {
+            public void Remove(object value) {
+                if (!(value is MultidropSlideBarColorItem)) {
                     throw new ArgumentException("MultidropSlideBarColorItem");
                 }
                 this.Remove((MultidropSlideBarColorItem)value);
             }
 
-            public void Remove(MultidropSlideBarColorItem item)
-            {
+            public void Remove(MultidropSlideBarColorItem item) {
                 this.multidropSlideBarColorItemList.Remove(item);
                 this.owner.Invalidate();
             }
 
-            public void RemoveAt(int index)
-            {
+            public void RemoveAt(int index) {
                 this.multidropSlideBarColorItemList.RemoveAt(index);
                 this.owner.Invalidate();
             }
 
-            public MultidropSlideBarColorItem this[int index]
-            {
-                get
-                {
+            public MultidropSlideBarColorItem this[int index] {
+                get {
                     return (MultidropSlideBarColorItem)this.multidropSlideBarColorItemList[index];
                 }
-                set
-                {
+                set {
                     this.multidropSlideBarColorItemList[index] = (MultidropSlideBarColorItem)value;
                     this.owner.Invalidate();
                 }
             }
 
-            object IList.this[int index]
-            {
-                get
-                {
+            object IList.this[int index] {
+                get {
                     return (object)this.multidropSlideBarColorItemList[index];
                 }
-                set
-                {
+                set {
                     this.multidropSlideBarColorItemList[index] = (MultidropSlideBarColorItem)value;
                     this.owner.Invalidate();
                 }
@@ -2404,12 +2033,10 @@ namespace WinformControlLibraryExtension
         /// 滑块选项
         /// </summary>
         [Description("滑块选项")]
-        public class MultidropSlideBarItem
-        {
+        public class MultidropSlideBarItem {
             private MultidropSlideBarExt owner;
 
-            public MultidropSlideBarItem()
-            {
+            public MultidropSlideBarItem() {
 
             }
 
@@ -2422,11 +2049,9 @@ namespace WinformControlLibraryExtension
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("滑块rect")]
-            public RectangleF SlideRect
-            {
+            public RectangleF SlideRect {
                 get { return this.slideRect; }
-                set
-                {
+                set {
                     if (this.slideRect == value)
                         return;
                     this.slideRect = value;
@@ -2440,16 +2065,13 @@ namespace WinformControlLibraryExtension
             [Browsable(true)]
             [DefaultValue(false)]
             [Description("滑块是否锁定")]
-            public bool SlideLock
-            {
+            public bool SlideLock {
                 get { return this.slideLock; }
-                set
-                {
+                set {
                     if (this.slideLock == value)
                         return;
                     this.slideLock = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -2461,10 +2083,8 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Browsable(false)]
             [Description("滑块值")]
-            public float Value
-            {
-                get
-                {
+            public float Value {
+                get {
                     return this.DefaultValueInit ? this.value : this.defaultValue;
                 }
             }
@@ -2477,11 +2097,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DefaultValue(0)]
             [Description("滑块初始化值")]
-            public float DefaultValue
-            {
+            public float DefaultValue {
                 get { return this.defaultValue; }
-                set
-                {
+                set {
                     this.defaultValue = value;
                 }
             }
@@ -2494,11 +2112,9 @@ namespace WinformControlLibraryExtension
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DefaultValue(false)]
             [Description("滑块初始化值是否已初始化到滑块上")]
-            public bool DefaultValueInit
-            {
+            public bool DefaultValueInit {
                 get { return this.defaultValueInit; }
-                set
-                {
+                set {
                     this.defaultValueInit = value;
                 }
             }
@@ -2510,11 +2126,9 @@ namespace WinformControlLibraryExtension
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("滑块连线的坐标")]
-            public PointF Slidepoint
-            {
+            public PointF Slidepoint {
                 get { return this.slidePoint; }
-                set
-                {
+                set {
                     if (this.slidePoint == value)
                         return;
                     this.slidePoint = value;
@@ -2528,11 +2142,9 @@ namespace WinformControlLibraryExtension
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [Description("提示信息连线的坐标")]
-            public PointF TipPoint
-            {
+            public PointF TipPoint {
                 get { return this.tipPoint; }
-                set
-                {
+                set {
                     if (this.tipPoint == value)
                         return;
                     this.tipPoint = value;
@@ -2547,16 +2159,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("滑块颜色")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color SlideNormalBackColor
-            {
+            public Color SlideNormalBackColor {
                 get { return this.slideNormalBackColor; }
-                set
-                {
+                set {
                     if (this.slideNormalBackColor == value)
                         return;
                     this.slideNormalBackColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -2569,16 +2178,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("滑块背景颜色（禁止）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color SlideDisableBackColor
-            {
+            public Color SlideDisableBackColor {
                 get { return this.slideDisableBackColor; }
-                set
-                {
+                set {
                     if (this.slideDisableBackColor == value)
                         return;
                     this.slideDisableBackColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -2594,11 +2200,9 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Browsable(false)]
             [Description("提示信息rect")]
-            public Rectangle TipRect
-            {
+            public Rectangle TipRect {
                 get { return this.tipRect; }
-                set
-                {
+                set {
                     if (this.tipRect == value)
                         return;
                     this.tipRect = value;
@@ -2612,16 +2216,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("提示信息背景颜色（正常）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color TipNormalBackColor
-            {
+            public Color TipNormalBackColor {
                 get { return this.tipNormalBackColor; }
-                set
-                {
+                set {
                     if (this.tipNormalBackColor == value)
                         return;
                     this.tipNormalBackColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -2635,16 +2236,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("提示信息背景颜色（禁止）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color TipDisableBackColor
-            {
+            public Color TipDisableBackColor {
                 get { return this.tipDisableBackColor; }
-                set
-                {
+                set {
                     if (this.tipDisableBackColor == value)
                         return;
                     this.tipDisableBackColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -2657,16 +2255,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("提示信息文本颜色（正常）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color TipNormalTextColor
-            {
+            public Color TipNormalTextColor {
                 get { return this.tipNormalTextColor; }
-                set
-                {
+                set {
                     if (this.tipNormalTextColor == value)
                         return;
                     this.tipNormalTextColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -2680,16 +2275,13 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "Empty")]
             [Description("提示信息文本颜色（禁止）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color TipDisableTextColor
-            {
+            public Color TipDisableTextColor {
                 get { return this.tipDisableTextColor; }
-                set
-                {
+                set {
                     if (this.tipDisableTextColor == value)
                         return;
                     this.tipDisableTextColor = value;
-                    if (this.owner != null)
-                    {
+                    if (this.owner != null) {
                         this.owner.Invalidate();
                     }
                 }
@@ -2704,8 +2296,7 @@ namespace WinformControlLibraryExtension
             /// </summary>
             /// <param name="owner"></param>
             [Description("更改主容器控件")]
-            internal void UpdateOwner(MultidropSlideBarExt owner)
-            {
+            internal void UpdateOwner(MultidropSlideBarExt owner) {
                 this.owner = owner;
             }
 
@@ -2714,13 +2305,11 @@ namespace WinformControlLibraryExtension
             /// </summary>
             /// <param name="value"></param>
             [Description("初始化滑块初始化值")]
-            internal void UpdateDefaultValue(float value)
-            {
+            internal void UpdateDefaultValue(float value) {
                 this.DefaultValueInit = true;
                 this.value = value;
 
-                if (!this.owner.DesignMode)
-                {
+                if (!this.owner.DesignMode) {
                     this.owner.OnSlideValueChanged(new ValueChangedEventArgs() { Item = this });
                 }
             }
@@ -2730,10 +2319,8 @@ namespace WinformControlLibraryExtension
             /// </summary>
             /// <param name="value"></param>
             [Description("更改值")]
-            public void UpdateValue(float value)
-            {
-                if (this.owner == null)
-                {
+            public void UpdateValue(float value) {
+                if (this.owner == null) {
                     throw new ArgumentNullException("滑块选项值修改方法调用必须在添加到集合之后");
                 }
 
@@ -2751,27 +2338,20 @@ namespace WinformControlLibraryExtension
 
                 int index = this.owner.Items.IndexOf(this);
 
-                if (this.owner.Items.Count > 1)
-                {
+                if (this.owner.Items.Count > 1) {
                     #region 防止大于右边滑块值
-                    if (value > this.value)
-                    {
-                        if (index < this.owner.Items.Count - 1)
-                        {
-                            if (value > this.owner.Items[index + 1].Value)
-                            {
+                    if (value > this.value) {
+                        if (index < this.owner.Items.Count - 1) {
+                            if (value > this.owner.Items[index + 1].Value) {
                                 value = this.owner.Items[index + 1].Value;
                             }
                         }
                     }
                     #endregion
                     #region 防止大于左边滑块值
-                    else if (value < this.value)
-                    {
-                        if (index > 0)
-                        {
-                            if (value < this.owner.Items[index - 1].Value)
-                            {
+                    else if (value < this.value) {
+                        if (index > 0) {
+                            if (value < this.owner.Items[index - 1].Value) {
                                 value = this.owner.Items[index - 1].Value;
                             }
                         }
@@ -2783,8 +2363,7 @@ namespace WinformControlLibraryExtension
                 this.owner.InitializeMultidropSlideBarItemRectangle(this);
                 this.owner.Invalidate();
 
-                if (!this.owner.DesignMode)
-                {
+                if (!this.owner.DesignMode) {
                     this.owner.OnSlideValueChanged(new ValueChangedEventArgs() { Item = this });
                 }
             }
@@ -2793,10 +2372,8 @@ namespace WinformControlLibraryExtension
             /// 更改全局值值
             /// </summary>
             /// <param name="value"></param>
-            public void UpdateGlobalValue(float value)
-            {
-                if (this.owner == null)
-                {
+            public void UpdateGlobalValue(float value) {
+                if (this.owner == null) {
                     throw new ArgumentNullException("滑块选项值修改方法调用必须在添加到集合之后");
                 }
 
@@ -2812,30 +2389,23 @@ namespace WinformControlLibraryExtension
                     return;
 
                 List<int> updateIndexList = new List<int>();
-                if (this.owner.Items.Count > 1)
-                {
+                if (this.owner.Items.Count > 1) {
                     #region 防止大于右边禁止滑块值
-                    if (value > this.value)
-                    {
+                    if (value > this.value) {
                         int index = this.owner.Items.IndexOf(this);
                         int lock_index = this.owner.Items.Count - 1;
 
-                        for (int i = index + 1; i < this.owner.Items.Count; i++)
-                        {
-                            if (this.owner.Items[i].SlideLock)
-                            {
+                        for (int i = index + 1; i < this.owner.Items.Count; i++) {
+                            if (this.owner.Items[i].SlideLock) {
                                 lock_index = i;
-                                if (value > this.owner.Items[i].value)
-                                {
+                                if (value > this.owner.Items[i].value) {
                                     value = this.owner.Items[i].value;
                                 }
                                 break;
                             }
                         }
-                        for (int i = index + 1; i <= lock_index; i++)
-                        {
-                            if (value > this.owner.Items[i].Value)
-                            {
+                        for (int i = index + 1; i <= lock_index; i++) {
+                            if (value > this.owner.Items[i].Value) {
                                 updateIndexList.Add(i);
                                 this.owner.Items[i].value = value;
                                 this.owner.InitializeMultidropSlideBarItemRectangle(this.owner.Items[i]);
@@ -2844,27 +2414,21 @@ namespace WinformControlLibraryExtension
                     }
                     #endregion
                     #region 防止大于左边禁止滑块值
-                    else if (value < this.value)
-                    {
+                    else if (value < this.value) {
                         int index = this.owner.Items.IndexOf(this);
                         int lock_index = 0;
 
-                        for (int i = index - 1; i > -1; i--)
-                        {
-                            if (this.owner.Items[i].SlideLock)
-                            {
+                        for (int i = index - 1; i > -1; i--) {
+                            if (this.owner.Items[i].SlideLock) {
                                 lock_index = i;
-                                if (value < this.owner.Items[i].value)
-                                {
+                                if (value < this.owner.Items[i].value) {
                                     value = this.owner.Items[i].value;
                                 }
                                 break;
                             }
                         }
-                        for (int i = index - 1; i >= lock_index; i--)
-                        {
-                            if (value < this.owner.Items[i].Value)
-                            {
+                        for (int i = index - 1; i >= lock_index; i--) {
+                            if (value < this.owner.Items[i].Value) {
                                 updateIndexList.Add(i);
                                 this.owner.Items[i].value = value;
                                 this.owner.InitializeMultidropSlideBarItemRectangle(this.owner.Items[i]);
@@ -2878,8 +2442,7 @@ namespace WinformControlLibraryExtension
                 this.owner.InitializeMultidropSlideBarItemRectangle(this);
                 this.owner.Invalidate();
 
-                if (!this.owner.DesignMode)
-                {
+                if (!this.owner.DesignMode) {
                     this.owner.OnSlideGlobalValueChanged(new GlobalValueChangedEventArgs() { Item = this, UpdateIndexList = updateIndexList });
                 }
             }
@@ -2891,19 +2454,16 @@ namespace WinformControlLibraryExtension
         /// 滑块条颜色级别配置
         /// </summary>
         [Description("滑块条颜色级别配置")]
-        public class MultidropSlideBarColorItem
-        {
+        public class MultidropSlideBarColorItem {
             private float position = 0f;
             /// <summary>
             /// 渐变值0-1
             /// </summary>
             [DefaultValue(0f)]
             [Description("渐变值0-1")]
-            public float Position
-            {
+            public float Position {
                 get { return this.position; }
-                set
-                {
+                set {
                     if (this.position == value || value < 0 || value > 1)
                         return;
                     this.position = value;
@@ -2916,11 +2476,9 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [DefaultValue(typeof(Color), "255, 128, 128")]
             [Description("渐变值对应渐变颜色")]
-            public Color Color
-            {
+            public Color Color {
                 get { return this.color; }
-                set
-                {
+                set {
                     if (this.color == value)
                         return;
                     this.color = value;
@@ -2932,8 +2490,7 @@ namespace WinformControlLibraryExtension
         /// 滑块选项值更改事件参数
         /// </summary>
         [Description("滑块选项值更改事件参数")]
-        public class ValueChangedEventArgs : EventArgs
-        {
+        public class ValueChangedEventArgs : EventArgs {
             /// <summary>
             /// 滑块选项
             /// </summary>
@@ -2945,8 +2502,7 @@ namespace WinformControlLibraryExtension
         /// 滑块选项值更改事件参数(根据全局值修改)
         /// </summary>
         [Description("滑块选项值更改事件参数(根据全局值修改)")]
-        public class GlobalValueChangedEventArgs : EventArgs
-        {
+        public class GlobalValueChangedEventArgs : EventArgs {
             /// <summary>
             /// 滑块选项
             /// </summary>
@@ -2968,8 +2524,7 @@ namespace WinformControlLibraryExtension
         /// 滑块鼠标状态
         /// </summary>
         [Description("滑块鼠标状态")]
-        private enum SlideMoveStatus
-        {
+        private enum SlideMoveStatus {
             /// <summary>
             /// 鼠标进入
             /// </summary>
@@ -2992,8 +2547,7 @@ namespace WinformControlLibraryExtension
         /// 滑块方向位置
         /// </summary>
         [Description("滑块方向位置")]
-        public enum SlideOrientation
-        {
+        public enum SlideOrientation {
             /// <summary>
             ///水平放置靠近上边
             /// </summary>

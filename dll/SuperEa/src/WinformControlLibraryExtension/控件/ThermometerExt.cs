@@ -53,8 +53,7 @@ using WcleAnimationLibrary;
 
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// 温度计控件
     /// </summary>
@@ -63,8 +62,7 @@ namespace WinformControlLibraryExtension
     [DefaultProperty("Value")]
     [DefaultEvent("ValueChanged")]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class ThermometerExt : Control, IAnimationStaticTimer
-    {
+    public class ThermometerExt : Control, IAnimationStaticTimer {
         #region 新增事件
 
         public delegate void ValueChangedEventHandler(object sender, ValueChangedEventArgs e);
@@ -74,8 +72,7 @@ namespace WinformControlLibraryExtension
         /// 温度值更改事件
         /// </summary>
         [Description("温度值更改事件")]
-        public event ValueChangedEventHandler ValueChanged
-        {
+        public event ValueChangedEventHandler ValueChanged {
             add { this.valueChanged += value; }
             remove { this.valueChanged -= value; }
         }
@@ -86,40 +83,35 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged
-        {
+        public new event EventHandler PaddingChanged {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged
-        {
+        public new event EventHandler TabIndexChanged {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged
-        {
+        public new event EventHandler TabStopChanged {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged
-        {
+        public new event EventHandler RightToLeftChanged {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged
-        {
+        public new event EventHandler ImeModeChanged {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -134,11 +126,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(150)]
         [Description("动画时间(毫秒)")]
-        public int AnimationTime
-        {
+        public int AnimationTime {
             get { return this.animationTime; }
-            set
-            {
+            set {
                 if (this.animationTime == value)
                     return;
 
@@ -153,11 +143,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("是否启动动画")]
-        public bool AnimationActive
-        {
+        public bool AnimationActive {
             get { return this.animationActive; }
-            set
-            {
+            set {
                 if (this.animationActive == value)
                     return;
 
@@ -171,11 +159,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(10)]
         [Description("温度计圆点半径")]
-        public int CircleRadius
-        {
+        public int CircleRadius {
             get { return this.circleRadius; }
-            set
-            {
+            set {
                 if (this.circleRadius == value)
                     return;
 
@@ -190,11 +176,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("是否显示文本")]
-        public bool TextShow
-        {
+        public bool TextShow {
             get { return this.textShow; }
-            set
-            {
+            set {
                 if (this.textShow == value)
                     return;
                 this.textShow = value;
@@ -208,11 +192,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("是否显示刻度线")]
-        public bool ScaleShow
-        {
+        public bool ScaleShow {
             get { return this.scaleShow; }
-            set
-            {
+            set {
                 if (this.scaleShow == value)
                     return;
                 this.scaleShow = value;
@@ -226,11 +208,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(ScaleDirection.Left)]
         [Description("刻度线显示位置")]
-        public ScaleDirection ScaleDirectionType
-        {
+        public ScaleDirection ScaleDirectionType {
             get { return this.scaleDirectionType; }
-            set
-            {
+            set {
                 if (this.scaleDirectionType == value)
                     return;
                 this.scaleDirectionType = value;
@@ -244,11 +224,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "DimGray")]
         [Description("刻度线颜色")]
-        public Color ScaleLineColor
-        {
+        public Color ScaleLineColor {
             get { return this.scaleLineColor; }
-            set
-            {
+            set {
                 if (this.scaleLineColor == value)
                     return;
                 this.scaleLineColor = value;
@@ -262,11 +240,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(5)]
         [Description("一个间隔刻度分割成多少个子刻度")]
-        public int ScaleCutCount
-        {
+        public int ScaleCutCount {
             get { return this.scaleCutCount; }
-            set
-            {
+            set {
                 if (this.scaleCutCount == value || value < 1)
                     return;
                 this.scaleCutCount = value;
@@ -280,11 +256,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "DimGray")]
         [Description("子刻度颜色")]
-        public Color TcaleCutLineColor
-        {
+        public Color TcaleCutLineColor {
             get { return this.scaleCutLineColor; }
-            set
-            {
+            set {
                 if (this.scaleCutLineColor == value)
                     return;
                 this.scaleCutLineColor = value;
@@ -298,11 +272,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(true)]
         [Description("是否显示刻度线值")]
-        public bool ScaleTextShow
-        {
+        public bool ScaleTextShow {
             get { return this.scaleTextShow; }
-            set
-            {
+            set {
                 if (this.scaleTextShow == value)
                     return;
                 this.scaleTextShow = value;
@@ -316,11 +288,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Font), "宋体, 10pt")]
         [Description("刻度线值字体")]
-        public Font ScaleTextFont
-        {
+        public Font ScaleTextFont {
             get { return this.scaleTextFont; }
-            set
-            {
+            set {
                 if (this.scaleTextFont == value)
                     return;
                 this.scaleTextFont = value;
@@ -334,11 +304,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "DimGray")]
         [Description("刻度线文字颜色")]
-        public Color ScaleTextColor
-        {
+        public Color ScaleTextColor {
             get { return this.scaleTextColor; }
-            set
-            {
+            set {
                 if (this.scaleTextColor == value)
                     return;
                 this.scaleTextColor = value;
@@ -352,11 +320,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(10f)]
         [Description("间隔刻度大小")]
-        public float IntervalValue
-        {
+        public float IntervalValue {
             get { return this.intervalValue; }
-            set
-            {
+            set {
                 if (this.intervalValue == value)
                     return;
                 this.intervalValue = value;
@@ -371,11 +337,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "White")]
         [Description("管内背景颜色")]
-        public Color PipeBackColor
-        {
+        public Color PipeBackColor {
             get { return this.pipeBackColor; }
-            set
-            {
+            set {
                 if (this.pipeBackColor == value)
                     return;
 
@@ -391,11 +355,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(3)]
         [Description("边框宽度")]
-        public int BorderWidth
-        {
+        public int BorderWidth {
             get { return this.borderWidth; }
-            set
-            {
+            set {
                 if (this.borderWidth == value)
                     return;
                 this.borderWidth = value;
@@ -409,11 +371,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "DimGray")]
         [Description("边框颜色")]
-        public Color BorderColor
-        {
+        public Color BorderColor {
             get { return this.borderColor; }
-            set
-            {
+            set {
                 if (this.borderColor == value)
                     return;
                 this.borderColor = value;
@@ -427,11 +387,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "Tomato")]
         [Description("值背景颜色")]
-        public Color ValueBackColor
-        {
+        public Color ValueBackColor {
             get { return this.valueBackColor; }
-            set
-            {
+            set {
                 if (this.valueBackColor == value)
                     return;
                 this.valueBackColor = value;
@@ -445,11 +403,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(100f)]
         [Description("最大值")]
-        public float MaxValue
-        {
+        public float MaxValue {
             get { return this.maxValue; }
-            set
-            {
+            set {
                 if (this.maxValue == value || value < this.minValue)
                     return;
                 this.maxValue = value;
@@ -463,11 +419,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(-20f)]
         [Description("最小值")]
-        public float MinValue
-        {
+        public float MinValue {
             get { return this.minValue; }
-            set
-            {
+            set {
                 if (this.minValue == value || value > this.maxValue)
                     return;
                 this.minValue = value;
@@ -481,17 +435,14 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(0f)]
         [Description("当前值")]
-        public float Value
-        {
+        public float Value {
             get { return this.value; }
-            set
-            {
+            set {
                 if (this.value == value)
                     return;
 
                 this.value = value;
-                if (this.AnimationActive && this.Enabled && this.Visible && this.DesignMode == false)
-                {
+                if (this.AnimationActive && this.Enabled && this.Visible && this.DesignMode == false) {
                     this.animation_start_value = this.animation_current_value;
                     this.animation_current_value = this.animation_start_value;
                     this.animation_end_value = value;
@@ -499,9 +450,7 @@ namespace WinformControlLibraryExtension
                     this.usedTime = 0;
                     AnimationStaticTimer.AnimationStart(this);
                     this.Invalidate();
-                }
-                else
-                {
+                } else {
                     this.animation_current_value = value;
                     this.Invalidate();
                 }
@@ -514,14 +463,11 @@ namespace WinformControlLibraryExtension
 
         #region 重写属性
 
-        public override string Text
-        {
-            get
-            {
+        public override string Text {
+            get {
                 return base.Text;
             }
-            set
-            {
+            set {
                 if (base.Text == value)
                     return;
 
@@ -530,18 +476,14 @@ namespace WinformControlLibraryExtension
             }
         }
 
-        protected override Size DefaultSize
-        {
-            get
-            {
+        protected override Size DefaultSize {
+            get {
                 return new Size(80, 220);
             }
         }
 
-        protected override ImeMode DefaultImeMode
-        {
-            get
-            {
+        protected override ImeMode DefaultImeMode {
+            get {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -552,58 +494,47 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding
-        {
-            get
-            {
+        public new Padding Padding {
+            get {
                 return base.Padding;
             }
-            set
-            {
+            set {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex
-        {
+        public new int TabIndex {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop
-        {
+        public new bool TabStop {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft
-        {
-            get
-            {
+        public override RightToLeft RightToLeft {
+            get {
                 return base.RightToLeft;
             }
-            set
-            {
+            set {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode
-        {
-            get
-            {
+        public new ImeMode ImeMode {
+            get {
                 return base.ImeMode;
             }
-            set
-            {
+            set {
                 base.ImeMode = value;
             }
         }
@@ -642,8 +573,7 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        public ThermometerExt()
-        {
+        public ThermometerExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -653,8 +583,7 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
@@ -664,8 +593,7 @@ namespace WinformControlLibraryExtension
             int diameter = this.circleRadius * 2;
             Rectangle bounds_rect = this.ClientRectangle;
             RectangleF text_rect = new RectangleF(0, 0, 0, 0);//文本rect
-            if (this.TextShow)
-            {
+            if (this.TextShow) {
                 SizeF text_size = g.MeasureString(this.Text, this.Font);
                 text_rect.Width = text_size.Width;
                 text_rect.Height = text_size.Height;
@@ -675,29 +603,22 @@ namespace WinformControlLibraryExtension
             float scale_width = (float)Math.Sqrt(Math.Pow(this.CircleRadius, 2) * 2);//温度计刻度部分rect的宽度
             float scale_height = bounds_rect.Height - this.paddingBottom - text_rect.Height - this.CircleRadius - scale_width / 2f - scale_width / 2f - this.paddingTop;
             Rectangle circle_rect = new Rectangle(this.paddingLeft, bounds_rect.Bottom - this.paddingBottom - (int)text_rect.Height - diameter, diameter, diameter);//圆的rect
-            if (this.scaleDirectionType == ScaleDirection.Right)
-            {
+            if (this.scaleDirectionType == ScaleDirection.Right) {
                 circle_rect.X = bounds_rect.Right - this.paddingRight - diameter;
             }
             RectangleF scale_rect = new RectangleF(circle_rect.X + (this.circleRadius - scale_width / 2f), bounds_rect.Y + this.paddingTop + scale_width / 2f, scale_width, scale_height);//温度计刻度部分rect
 
             float sumValue = 0;
-            if (this.MaxValue > 0 && this.MinValue >= 0)
-            {
+            if (this.MaxValue > 0 && this.MinValue >= 0) {
                 sumValue = this.MaxValue - this.MinValue;
-            }
-            else if (this.MaxValue > 0 && this.MinValue < 0)
-            {
+            } else if (this.MaxValue > 0 && this.MinValue < 0) {
                 sumValue = this.MaxValue - this.MinValue;
-            }
-            else if (this.MaxValue < 0 && this.MinValue < 0)
-            {
+            } else if (this.MaxValue < 0 && this.MinValue < 0) {
                 sumValue = Math.Abs(this.MinValue) - Math.Abs(this.MaxValue);
             }
 
             #region Text
-            if (this.TextShow)
-            {
+            if (this.TextShow) {
                 SolidBrush text_sb = new SolidBrush(this.ForeColor);
                 g.DrawString(this.Text, this.Font, text_sb, text_rect.X, text_rect.Y);
                 text_sb.Dispose();
@@ -718,14 +639,11 @@ namespace WinformControlLibraryExtension
             SolidBrush value_sb = new SolidBrush(this.ValueBackColor);
             GraphicsPath value_gp = new GraphicsPath();
             value_gp.AddArc(circle_rect, 270 + (90 - this.angle), 360 - (90 - this.angle) * 2);
-            if (this.animation_current_value < this.MaxValue)
-            {
+            if (this.animation_current_value < this.MaxValue) {
                 float x = circle_rect.X + (circle_rect.Width - scale_width) / 2f;
                 float y = scale_rect.Bottom - scale_height / (sumValue / (this.animation_current_value + Math.Abs(this.MinValue)));
                 value_gp.AddLine(x, y, x + scale_width, y);
-            }
-            else
-            {
+            } else {
                 float x = circle_rect.X + (circle_rect.Width - scale_width) / 2f;
                 float y = this.paddingTop;
                 value_gp.AddArc(new RectangleF(x, y, scale_width, scale_width), 180, 180);
@@ -748,8 +666,7 @@ namespace WinformControlLibraryExtension
 
             #region  刻度
 
-            if (this.ScaleShow)
-            {
+            if (this.ScaleShow) {
                 Pen scaleLine_pen = new Pen(this.ScaleLineColor, 2);
                 Pen scaleCutLine_pen = new Pen(this.scaleCutLineColor, 1);
                 SolidBrush scaleLineText_sb = new SolidBrush(this.ScaleTextColor);
@@ -773,47 +690,32 @@ namespace WinformControlLibraryExtension
                     count++;
                 float line_y = scale_rect.Bottom;
                 float str = 0;
-                for (int i = 0; i <= count; i++)
-                {
-                    if (i == 0)
-                    {
+                for (int i = 0; i <= count; i++) {
+                    if (i == 0) {
                         str = this.MinValue;
-                    }
-                    else if (i == 1)
-                    {
-                        if (minValueYU != 0)
-                        {
+                    } else if (i == 1) {
+                        if (minValueYU != 0) {
                             line_y -= (minValueYU / this.IntervalValue) * pixel;
                             str += minValueYU;
-                        }
-                        else
-                        {
+                        } else {
                             line_y -= pixel;
                             str += this.IntervalValue;
                         }
-                    }
-                    else if (i == count)
-                    {
-                        if (maxValueYU != 0)
-                        {
+                    } else if (i == count) {
+                        if (maxValueYU != 0) {
                             line_y -= (maxValueYU / this.IntervalValue) * pixel;
                             str += maxValueYU;
-                        }
-                        else
-                        {
+                        } else {
                             line_y -= pixel;
                             str += this.IntervalValue;
                         }
-                    }
-                    else
-                    {
+                    } else {
                         line_y -= pixel;
                         str += this.IntervalValue;
                     }
                     float line_x1 = scale_rect.Right;
                     float line_x2 = scale_rect.Right + this.lineExtent;
-                    if (this.scaleDirectionType == ScaleDirection.Right)
-                    {
+                    if (this.scaleDirectionType == ScaleDirection.Right) {
                         line_x1 = scale_rect.X - this.lineExtent;
                         line_x2 = scale_rect.X;
                     }
@@ -821,18 +723,15 @@ namespace WinformControlLibraryExtension
 
 
                     #region 子刻度线
-                    if (this.ScaleCutCount > 1)
-                    {
+                    if (this.ScaleCutCount > 1) {
                         float group_y = line_y;
                         if (!((i == 0) || (i == 1 && minValueYU != 0) || (i == count && maxValueYU != 0)))//排除第一个和不完整的
                         {
-                            for (int j = 0; j < this.ScaleCutCount - 1; j++)
-                            {
+                            for (int j = 0; j < this.ScaleCutCount - 1; j++) {
                                 group_y += pixel / this.ScaleCutCount;
                                 float group_x1 = scale_rect.Right;
                                 float group_x2 = scale_rect.Right + (float)this.lineExtent / 2f;
-                                if (this.scaleDirectionType == ScaleDirection.Right)
-                                {
+                                if (this.scaleDirectionType == ScaleDirection.Right) {
                                     group_x1 = scale_rect.X - (float)this.lineExtent / 2f;
                                     group_x2 = scale_rect.X;
                                 }
@@ -843,12 +742,10 @@ namespace WinformControlLibraryExtension
                     #endregion
 
                     #region  刻度值
-                    if (this.scaleTextShow)
-                    {
+                    if (this.scaleTextShow) {
                         SizeF str_size = g.MeasureString(str.ToString(), this.Font);
                         float text_x1 = line_x2;
-                        if (this.scaleDirectionType == ScaleDirection.Right)
-                        {
+                        if (this.scaleDirectionType == ScaleDirection.Right) {
                             text_x1 = scale_rect.X - this.lineExtent - str_size.Width;
                         }
                         g.DrawString(str.ToString(), this.ScaleTextFont, scaleLineText_sb, text_x1, line_y - str_size.Height / 2f);
@@ -865,37 +762,29 @@ namespace WinformControlLibraryExtension
 
         }
 
-        protected override void OnEnabledChanged(EventArgs e)
-        {
+        protected override void OnEnabledChanged(EventArgs e) {
             base.OnEnabledChanged(e);
 
             if (this.DesignMode)
                 return;
 
-            if (this.Enabled)
-            {
+            if (this.Enabled) {
 
-            }
-            else
-            {
+            } else {
                 this.animation_current_value = this.Value;
                 AnimationStaticTimer.AnimationStop(this);
             }
         }
 
-        protected override void OnVisibleChanged(EventArgs e)
-        {
+        protected override void OnVisibleChanged(EventArgs e) {
             base.OnVisibleChanged(e);
 
             if (this.DesignMode)
                 return;
 
-            if (this.Visible)
-            {
+            if (this.Visible) {
 
-            }
-            else
-            {
+            } else {
                 this.animation_current_value = this.Value;
                 AnimationStaticTimer.AnimationStop(this);
             }
@@ -905,10 +794,8 @@ namespace WinformControlLibraryExtension
 
         #region 虚方法
 
-        protected virtual void OnValueChanged(ValueChangedEventArgs e)
-        {
-            if (this.valueChanged != null)
-            {
+        protected virtual void OnValueChanged(ValueChangedEventArgs e) {
+            if (this.valueChanged != null) {
                 this.valueChanged(this, e);
             }
         }
@@ -922,20 +809,17 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("值更改动画中(禁止手动调用)")]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public void Animationing()
-        {
+        public void Animationing() {
             bool finish = false;
             this.usedTime += AnimationStaticTimer.timer.Interval;
-            if (this.usedTime > this.options.AllTransformTime)
-            {
+            if (this.usedTime > this.options.AllTransformTime) {
                 this.usedTime = this.options.AllTransformTime;
                 AnimationStaticTimer.AnimationStop(this);
                 finish = true;
             }
 
             double progress = AnimationTimer.GetProgress(AnimationTypes.EaseOut, this.options, this.usedTime);
-            if (finish)
-            {
+            if (finish) {
                 if (progress < 0)
                     progress = 0;
                 if (progress > 1)
@@ -955,8 +839,7 @@ namespace WinformControlLibraryExtension
         /// 温度值更改事件参数
         /// </summary>
         [Description("温度值更改事件参数")]
-        public class ValueChangedEventArgs : EventArgs
-        {
+        public class ValueChangedEventArgs : EventArgs {
             /// <summary>
             /// 温度值
             /// </summary>
@@ -972,8 +855,7 @@ namespace WinformControlLibraryExtension
         /// 刻度线显示位置
         /// </summary>
         [Description("刻度线显示位置")]
-        public enum ScaleDirection
-        {
+        public enum ScaleDirection {
             /// <summary>
             /// 左
             /// </summary>

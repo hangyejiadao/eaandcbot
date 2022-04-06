@@ -19,15 +19,13 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCMindMapping.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    internal class UCMindMapping : UserControl
-    {
+    internal class UCMindMapping : UserControl {
         /// <summary>
         /// The item context menu strip
         /// </summary>
@@ -38,8 +36,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The item context menu strip.</value>
         [Description("节点关联的右键菜单"), Category("自定义")]
-        public ContextMenuStrip ItemContextMenuStrip
-        {
+        public ContextMenuStrip ItemContextMenuStrip {
             get { return itemContextMenuStrip; }
             set { itemContextMenuStrip = value; }
         }
@@ -53,11 +50,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The item backcolor.</value>
         [Description("节点背景色，优先级小于数据源中设置的背景色"), Category("自定义")]
-        public Color ItemBackcolor
-        {
+        public Color ItemBackcolor {
             get { return itemBackcolor; }
-            set
-            {
+            set {
                 itemBackcolor = value;
                 Refresh();
             }
@@ -72,11 +67,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the line.</value>
         [Description("线条颜色"), Category("自定义")]
-        public Color LineColor
-        {
+        public Color LineColor {
             get { return lineColor; }
-            set
-            {
+            set {
                 lineColor = value;
                 Refresh();
             }
@@ -113,8 +106,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The select entity.</value>
         [Description("选中的数据源"), Category("自定义")]
-        public MindMappingItemEntity SelectEntity
-        {
+        public MindMappingItemEntity SelectEntity {
             get { return selectEntity; }
             private set { selectEntity = value; }
         }
@@ -123,11 +115,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The data source.</value>
         [Description("数据源"), Category("自定义")]
-        public MindMappingItemEntity DataSource
-        {
+        public MindMappingItemEntity DataSource {
             get { return dataSource; }
-            set
-            {
+            set {
                 dataSource = value;
 
                 ResetSize();
@@ -136,8 +126,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCMindMapping" /> class.
         /// </summary>
-        public UCMindMapping()
-        {
+        public UCMindMapping() {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -158,13 +147,10 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCMindMapping_Load(object sender, EventArgs e)
-        {
-            if (this.Parent != null)
-            {
+        void UCMindMapping_Load(object sender, EventArgs e) {
+            if (this.Parent != null) {
                 //父控件大小改变时重置大小和位置
-                this.Parent.SizeChanged += (a, b) =>
-                {
+                this.Parent.SizeChanged += (a, b) => {
                     ResetSize();
                 };
             }
@@ -175,13 +161,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCMindMapping_DoubleClick(object sender, EventArgs e)
-        {
+        void UCMindMapping_DoubleClick(object sender, EventArgs e) {
             var mouseLocation = this.PointToClient(Control.MousePosition);
 
             bool bln = CheckDrawRectClick(dataSource, mouseLocation);
-            if (bln)
-            {
+            if (bln) {
                 ResetSize();
                 this.Parent.Refresh();
             }
@@ -192,13 +176,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCMindMapping_Click(object sender, EventArgs e)
-        {
+        void UCMindMapping_Click(object sender, EventArgs e) {
             var mouseLocation = this.PointToClient(Control.MousePosition);
 
             bool bln = CheckExpansionClick(dataSource, mouseLocation);
-            if (bln)
-            {
+            if (bln) {
                 ResetSize();
                 this.Parent.Refresh();
             }
@@ -209,13 +191,10 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs"/> instance containing the event data.</param>
-        void UCMindMapping_MouseClick(object sender, MouseEventArgs e)
-        {
-            if (itemContextMenuStrip != null && e.Button == System.Windows.Forms.MouseButtons.Right)
-            {
+        void UCMindMapping_MouseClick(object sender, MouseEventArgs e) {
+            if (itemContextMenuStrip != null && e.Button == System.Windows.Forms.MouseButtons.Right) {
                 bool bln = CheckDrawRectClick(dataSource, e.Location, false);
-                if (bln)
-                {
+                if (bln) {
                     itemContextMenuStrip.Show(this.PointToScreen(e.Location));
                 }
             }
@@ -228,22 +207,17 @@ namespace HZH_Controls.Controls
         /// <param name="mouseLocation">The mouse location.</param>
         /// <param name="blnDoExpansion">if set to <c>true</c> [BLN do expansion].</param>
         /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
-        private bool CheckDrawRectClick(MindMappingItemEntity item, Point mouseLocation, bool blnDoExpansion = true)
-        {
+        private bool CheckDrawRectClick(MindMappingItemEntity item, Point mouseLocation, bool blnDoExpansion = true) {
             if (item == null)
                 return false;
-            else
-            {
-                if (item.DrawRectangle.Contains(mouseLocation))
-                {
+            else {
+                if (item.DrawRectangle.Contains(mouseLocation)) {
                     if (blnDoExpansion)
                         item.IsExpansion = !item.IsExpansion;
                     return true;
                 }
-                if (item.Childrens != null && item.Childrens.Length > 0)
-                {
-                    foreach (var child in item.Childrens)
-                    {
+                if (item.Childrens != null && item.Childrens.Length > 0) {
+                    foreach (var child in item.Childrens) {
                         var bln = CheckDrawRectClick(child, mouseLocation, blnDoExpansion);
                         if (bln)
                             return bln;
@@ -259,30 +233,23 @@ namespace HZH_Controls.Controls
         /// <param name="item">The item.</param>
         /// <param name="mouseLocation">The mouse location.</param>
         /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
-        private bool CheckExpansionClick(MindMappingItemEntity item, Point mouseLocation)
-        {
+        private bool CheckExpansionClick(MindMappingItemEntity item, Point mouseLocation) {
             if (item == null)
                 return false;
-            else
-            {
-                if (item.DrawRectangle.Contains(mouseLocation))
-                {
+            else {
+                if (item.DrawRectangle.Contains(mouseLocation)) {
                     selectEntity = item;
-                    if (ItemClicked != null)
-                    {
+                    if (ItemClicked != null) {
                         ItemClicked(item, null);
                     }
                 }
 
-                if (item.ExpansionRectangle.Contains(mouseLocation))
-                {
+                if (item.ExpansionRectangle.Contains(mouseLocation)) {
                     item.IsExpansion = !item.IsExpansion;
                     return true;
                 }
-                if (item.Childrens != null && item.Childrens.Length > 0)
-                {
-                    foreach (var child in item.Childrens)
-                    {
+                if (item.Childrens != null && item.Childrens.Length > 0) {
+                    foreach (var child in item.Childrens) {
                         var bln = CheckExpansionClick(child, mouseLocation);
                         if (bln)
                             return bln;
@@ -296,10 +263,8 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            try
-            {
+        protected override void OnPaint(PaintEventArgs e) {
+            try {
                 base.OnPaint(e);
                 if (m_rectWorking == Rectangle.Empty || m_rectWorking == null)
                     return;
@@ -310,9 +275,7 @@ namespace HZH_Controls.Controls
                 dataSource.WorkingRectangle = new RectangleF(m_rectWorking.Left, m_rectWorking.Top + (m_rectWorking.Height - intHeight) / 2, m_rectWorking.Width, intHeight);
 
                 DrawItem(dataSource, g);
-            }
-            catch (Exception exc)
-            {
+            } catch (Exception exc) {
                 MessageBox.Show(exc.ToString(), "错误");
             }
         }
@@ -322,8 +285,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="item">The item.</param>
         /// <param name="g">The g.</param>
-        private void DrawItem(MindMappingItemEntity item, Graphics g)
-        {
+        private void DrawItem(MindMappingItemEntity item, Graphics g) {
             //节点
             var size = g.MeasureString(item.Text, item.Font);
             item.DrawRectangle = new RectangleF(item.WorkingRectangle.Left + 2, item.WorkingRectangle.Top + (item.WorkingRectangle.Height - size.Height) / 2 + 2, size.Width + 4, size.Height + 4);
@@ -335,25 +297,19 @@ namespace HZH_Controls.Controls
 
             g.DrawString(item.Text, item.Font, new SolidBrush(item.ForeColor), item.DrawRectangle.Location.X + 2, item.DrawRectangle.Location.Y + 2);
             //子节点
-            if (item.Childrens != null && item.IsExpansion)
-            {
-                for (int i = 0; i < item.Childrens.Length; i++)
-                {
+            if (item.Childrens != null && item.IsExpansion) {
+                for (int i = 0; i < item.Childrens.Length; i++) {
                     var child = item.Childrens[i];
-                    if (i == 0)
-                    {
+                    if (i == 0) {
                         child.WorkingRectangle = new RectangleF(item.DrawRectangle.Right + splitWidth, item.WorkingRectangle.Top, item.WorkingRectangle.Width - (item.DrawRectangle.Width + splitWidth), child.AllChildrensMaxShowHeight);
-                    }
-                    else
-                    {
+                    } else {
                         child.WorkingRectangle = new RectangleF(item.DrawRectangle.Right + splitWidth, item.Childrens[i - 1].WorkingRectangle.Bottom, item.WorkingRectangle.Width - (item.DrawRectangle.Width + splitWidth), child.AllChildrensMaxShowHeight);
                     }
                     DrawItem(child, g);
                 }
             }
             //连线
-            if (item.ParentItem != null)
-            {
+            if (item.ParentItem != null) {
                 g.DrawLines(new Pen(new SolidBrush(lineColor), 1), new PointF[]
                 {
                     new PointF(item.ParentItem.DrawRectangle.Right,item.ParentItem.DrawRectangle.Top+item.ParentItem.DrawRectangle.Height/2),
@@ -364,15 +320,13 @@ namespace HZH_Controls.Controls
                 });
             }
             //展开折叠按钮
-            if (item.Childrens != null && item.Childrens.Length > 0)
-            {
+            if (item.Childrens != null && item.Childrens.Length > 0) {
                 RectangleF _rect = new RectangleF(item.DrawRectangle.Right + 1, item.DrawRectangle.Top + (item.DrawRectangle.Height - 10) / 2, 10, 10);
                 item.ExpansionRectangle = _rect;
                 g.FillEllipse(new SolidBrush(this.BackColor), _rect);
                 g.DrawEllipse(new Pen(new SolidBrush(Color.Black)), _rect);
                 g.DrawLine(new Pen(new SolidBrush(lineColor)), _rect.Left + 2, _rect.Y + _rect.Height / 2, _rect.Right - 2, _rect.Y + _rect.Height / 2);
-                if (!item.IsExpansion)
-                {
+                if (!item.IsExpansion) {
                     g.DrawLine(new Pen(new SolidBrush(lineColor)), _rect.Left + _rect.Width / 2, _rect.Top + 2, _rect.Left + _rect.Width / 2, _rect.Bottom - 2);
                 }
             }
@@ -382,20 +336,15 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// 重置大小
         /// </summary>
-        private void ResetSize()
-        {
+        private void ResetSize() {
             if (this.Parent == null)
                 return;
-            try
-            {
+            try {
                 ControlHelper.FreezeControl(this, true);
-                if (dataSource == null)
-                {
+                if (dataSource == null) {
                     m_rectWorking = Rectangle.Empty;
                     this.Size = this.Parent.Size;
-                }
-                else
-                {
+                } else {
                     int intWidth = dataSource.AllChildrensMaxShowWidth;
                     int intHeight = dataSource.AllChildrensMaxShowHeight;
                     this.Width = intWidth + padding * 2;
@@ -403,16 +352,12 @@ namespace HZH_Controls.Controls
                     if (this.Width < this.Parent.Width)
                         this.Width = this.Parent.Width;
                     m_rectWorking = new Rectangle(padding, padding, intWidth, intHeight);
-                    if (this.Height > this.Parent.Height)
-                    {
+                    if (this.Height > this.Parent.Height) {
                         //this.Location = new Point(0, 0);
-                    }
-                    else
+                    } else
                         this.Location = new Point(0, (this.Parent.Height - this.Height) / 2);
                 }
-            }
-            finally
-            {
+            } finally {
                 ControlHelper.FreezeControl(this, false);
             }
         }

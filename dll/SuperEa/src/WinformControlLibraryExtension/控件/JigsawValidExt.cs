@@ -55,8 +55,7 @@ using System.Windows.Forms;
 
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     ///  拼图滑块验证控件
     /// </summary>
@@ -65,8 +64,7 @@ namespace WinformControlLibraryExtension
     [DefaultProperty("ValidImage")]
     [DefaultEvent("Valided")]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class JigsawValidExt : Control
-    {
+    public class JigsawValidExt : Control {
         #region 新增事件
 
         public delegate void ValidedEventHandler(object sender, ValidedEventArgs e);
@@ -77,8 +75,7 @@ namespace WinformControlLibraryExtension
         /// 拼图验证事件
         /// </summary>
         [Description("拼图验证事件")]
-        public event ValidedEventHandler Valided
-        {
+        public event ValidedEventHandler Valided {
             add { this.valided += value; }
             remove { this.valided -= value; }
         }
@@ -89,64 +86,56 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged
-        {
+        public new event EventHandler PaddingChanged {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged
-        {
+        public new event EventHandler TabIndexChanged {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged
-        {
+        public new event EventHandler TabStopChanged {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged
-        {
+        public new event EventHandler TextChanged {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler FontChanged
-        {
+        public new event EventHandler FontChanged {
             add { base.FontChanged += value; }
             remove { base.FontChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged
-        {
+        public new event EventHandler ForeColorChanged {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged
-        {
+        public new event EventHandler RightToLeftChanged {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged
-        {
+        public new event EventHandler ImeModeChanged {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -161,11 +150,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(false)]
         [Description("是否显示边框")]
-        public bool BorderShow
-        {
+        public bool BorderShow {
             get { return this.borderShow; }
-            set
-            {
+            set {
                 if (this.borderShow == value)
                     return;
                 this.borderShow = value;
@@ -180,11 +167,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "192, 192, 192")]
         [Description("边框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color BorderColor
-        {
+        public Color BorderColor {
             get { return this.borderColor; }
-            set
-            {
+            set {
                 if (this.borderColor == value)
                     return;
                 this.borderColor = value;
@@ -198,11 +183,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(SlideTypes.One)]
         [Description("滑块类型")]
-        public SlideTypes SlideType
-        {
+        public SlideTypes SlideType {
             get { return this.slideType; }
-            set
-            {
+            set {
                 this.slideType = value;
                 this.ResetJigsaw();
                 this.InitializeRectangle();
@@ -216,11 +199,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(36)]
         [Description("滑块大小")]
-        public int SlideSize
-        {
+        public int SlideSize {
             get { return this.slideSize; }
-            set
-            {
+            set {
                 if (this.slideSize == value || value < 0)
                     return;
                 this.slideSize = value;
@@ -236,11 +217,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "60, 0, 0, 0")]
         [Description("验证拼图背景颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ValidBlackColor
-        {
+        public Color ValidBlackColor {
             get { return this.validBlackColor; }
-            set
-            {
+            set {
                 if (this.validBlackColor == value)
                     return;
                 this.validBlackColor = value;
@@ -255,11 +234,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "60, 0, 0, 0")]
         [Description("滑块拼图边框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color SlideBorderColor
-        {
+        public Color SlideBorderColor {
             get { return this.slideBorderColor; }
-            set
-            {
+            set {
                 if (this.slideBorderColor == value)
                     return;
                 this.slideBorderColor = value;
@@ -273,8 +250,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Browsable(false)]
         [Description("验证结果")]
-        public bool Pass
-        {
+        public bool Pass {
             get { return this.pass; }
         }
 
@@ -283,11 +259,9 @@ namespace WinformControlLibraryExtension
         /// 验证图片
         /// </summary>
         [Description("验证图片")]
-        public Image ValidImage
-        {
+        public Image ValidImage {
             get { return this.validImage; }
-            set
-            {
+            set {
                 if (this.validImage == value)
                     return;
                 this.validImage = value;
@@ -302,33 +276,24 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode
-        {
-            get
-            {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-                {
+        protected new bool DesignMode {
+            get {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
                     return true;   //界面设计模式
-                }
-                else
-                {
+                } else {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize
-        {
-            get
-            {
+        protected override Size DefaultSize {
+            get {
                 return new Size(300, 200); ;
             }
         }
 
-        protected override ImeMode DefaultImeMode
-        {
-            get
-            {
+        protected override ImeMode DefaultImeMode {
+            get {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -339,100 +304,80 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding
-        {
-            get
-            {
+        public new Padding Padding {
+            get {
                 return base.Padding;
             }
-            set
-            {
+            set {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex
-        {
+        public new int TabIndex {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop
-        {
+        public new bool TabStop {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text
-        {
-            get
-            {
+        public override string Text {
+            get {
                 return base.Text;
             }
-            set
-            {
+            set {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Font Font
-        {
-            get
-            {
+        public override Font Font {
+            get {
                 return base.Font;
             }
-            set
-            {
+            set {
                 base.Font = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor
-        {
-            get
-            {
+        public override Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft
-        {
-            get
-            {
+        public override RightToLeft RightToLeft {
+            get {
                 return base.RightToLeft;
             }
-            set
-            {
+            set {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode
-        {
-            get
-            {
+        public new ImeMode ImeMode {
+            get {
                 return base.ImeMode;
             }
-            set
-            {
+            set {
                 base.ImeMode = value;
             }
         }
@@ -570,8 +515,7 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        public JigsawValidExt()
-        {
+        public JigsawValidExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -584,8 +528,7 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
             if (this.ValidImage == null || this.shapeIndexList.Count < 1)
                 return;
@@ -604,43 +547,34 @@ namespace WinformControlLibraryExtension
             g.FillPath(sb_valid, this.valid_gp);
             sb_valid.Dispose();
 
-            if (this.slideType == SlideTypes.One || this.slideType == SlideTypes.Two || this.slideType == SlideTypes.Three)
-            {
-                if (this.one_bmp != null)
-                {
+            if (this.slideType == SlideTypes.One || this.slideType == SlideTypes.Two || this.slideType == SlideTypes.Three) {
+                if (this.one_bmp != null) {
                     g.DrawImage(this.one_bmp, this.one_gp.GetBounds().Location);
                 }
                 float x = this.one_start_pointf.X + this.one_move_pointf.X;
-                if (x < this.valid_start_pointf.X - this.one_gp.GetBounds().Width / 5f || x > this.valid_start_pointf.X + this.one_gp.GetBounds().Width / 5f)
-                {
+                if (x < this.valid_start_pointf.X - this.one_gp.GetBounds().Width / 5f || x > this.valid_start_pointf.X + this.one_gp.GetBounds().Width / 5f) {
                     Pen pen_one = new Pen(this.SlideBorderColor);
                     g.DrawPath(pen_one, this.one_gp);
                     pen_one.Dispose();
                 }
             }
-            if (this.slideType == SlideTypes.Two || this.slideType == SlideTypes.Three)
-            {
-                if (this.two_bmp != null)
-                {
+            if (this.slideType == SlideTypes.Two || this.slideType == SlideTypes.Three) {
+                if (this.two_bmp != null) {
                     g.DrawImage(this.two_bmp, this.two_gp.GetBounds().Location);
                 }
                 float x = this.two_start_pointf.X + this.two_move_pointf.X;
-                if (x < this.valid_start_pointf.X - this.two_gp.GetBounds().Width / 5f || x > this.valid_start_pointf.X + this.two_gp.GetBounds().Width / 5f)
-                {
+                if (x < this.valid_start_pointf.X - this.two_gp.GetBounds().Width / 5f || x > this.valid_start_pointf.X + this.two_gp.GetBounds().Width / 5f) {
                     Pen pen_two = new Pen(this.SlideBorderColor);
                     g.DrawPath(pen_two, this.two_gp);
                     pen_two.Dispose();
                 }
             }
-            if (this.slideType == SlideTypes.Three)
-            {
-                if (this.three_bmp != null)
-                {
+            if (this.slideType == SlideTypes.Three) {
+                if (this.three_bmp != null) {
                     g.DrawImage(this.three_bmp, this.three_gp.GetBounds().Location);
                 }
                 float x = this.three_start_pointf.X + this.three_move_pointf.X;
-                if (x < this.valid_start_pointf.X - this.three_gp.GetBounds().Width / 5f || x > this.valid_start_pointf.X + this.three_gp.GetBounds().Width / 5f)
-                {
+                if (x < this.valid_start_pointf.X - this.three_gp.GetBounds().Width / 5f || x > this.valid_start_pointf.X + this.three_gp.GetBounds().Width / 5f) {
                     Pen pen_three = new Pen(this.SlideBorderColor);
                     g.DrawPath(pen_three, this.three_gp);
                     pen_three.Dispose();
@@ -649,8 +583,7 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 边框
-            if (this.BorderShow)
-            {
+            if (this.BorderShow) {
                 Pen border_pen = new Pen(this.BorderColor, 1);
                 g.DrawRectangle(border_pen, this.ClientRectangle.X, this.ClientRectangle.Y, this.ClientRectangle.Width - 1, this.ClientRectangle.Height - 1);
 
@@ -662,8 +595,7 @@ namespace WinformControlLibraryExtension
 
         }
 
-        protected override void OnMouseDown(MouseEventArgs e)
-        {
+        protected override void OnMouseDown(MouseEventArgs e) {
             base.OnMouseDown(e);
 
             if (this.DesignMode)
@@ -672,48 +604,33 @@ namespace WinformControlLibraryExtension
             if (this.pass == true)
                 return;
 
-            if (!this.moveDown)
-            {
-                if (this.slideType == SlideTypes.One)
-                {
-                    if (this.one_gp.IsVisible(e.Location))
-                    {
+            if (!this.moveDown) {
+                if (this.slideType == SlideTypes.One) {
+                    if (this.one_gp.IsVisible(e.Location)) {
                         this.moveDownSlideIndex = 1;
                         this.moveDown = true;
                         this.moveDownPoint = e.Location;
                     }
-                }
-                else if (this.slideType == SlideTypes.Two)
-                {
-                    if (this.one_gp.IsVisible(e.Location))
-                    {
+                } else if (this.slideType == SlideTypes.Two) {
+                    if (this.one_gp.IsVisible(e.Location)) {
                         this.moveDownSlideIndex = 1;
                         this.moveDown = true;
                         this.moveDownPoint = e.Location;
-                    }
-                    else if (this.two_gp.IsVisible(e.Location))
-                    {
+                    } else if (this.two_gp.IsVisible(e.Location)) {
                         this.moveDownSlideIndex = 2;
                         this.moveDown = true;
                         this.moveDownPoint = e.Location;
                     }
-                }
-                else if (this.slideType == SlideTypes.Three)
-                {
-                    if (this.one_gp.IsVisible(e.Location))
-                    {
+                } else if (this.slideType == SlideTypes.Three) {
+                    if (this.one_gp.IsVisible(e.Location)) {
                         this.moveDownSlideIndex = 1;
                         this.moveDown = true;
                         this.moveDownPoint = e.Location;
-                    }
-                    else if (this.two_gp.IsVisible(e.Location))
-                    {
+                    } else if (this.two_gp.IsVisible(e.Location)) {
                         this.moveDownSlideIndex = 2;
                         this.moveDown = true;
                         this.moveDownPoint = e.Location;
-                    }
-                    else if (this.three_gp.IsVisible(e.Location))
-                    {
+                    } else if (this.three_gp.IsVisible(e.Location)) {
                         this.moveDownSlideIndex = 3;
                         this.moveDown = true;
                         this.moveDownPoint = e.Location;
@@ -723,8 +640,7 @@ namespace WinformControlLibraryExtension
             }
         }
 
-        protected override void OnMouseUp(MouseEventArgs e)
-        {
+        protected override void OnMouseUp(MouseEventArgs e) {
             base.OnMouseUp(e);
 
             if (this.DesignMode)
@@ -733,32 +649,25 @@ namespace WinformControlLibraryExtension
             if (this.pass == true)
                 return;
 
-            if (this.moveDown)
-            {
+            if (this.moveDown) {
                 this.moveDown = false;
                 this.ValidJigsaw();
-                if (!this.pass)
-                {
+                if (!this.pass) {
                     this.one_move_pointf = new PointF(0, 0);
                     this.two_move_pointf = new PointF(0, 0);
                     this.three_move_pointf = new PointF(0, 0);
 
                     float radius = this.SlideSize / 4f;
                     #region
-                    if (this.moveDownSlideIndex == 1)
-                    {
+                    if (this.moveDownSlideIndex == 1) {
                         RectangleF rectf_one = new RectangleF(this.one_start_pointf.X + this.one_move_pointf.X, this.one_start_pointf.Y + (this.one_move_pointf.X * (this.valid_start_pointf.Y - this.one_start_pointf.Y) / (this.valid_start_pointf.X - this.one_start_pointf.X)), this.SlideSize + radius * 2f, this.SlideSize + radius * 2f);
                         this.one_gp.Reset();
                         this.GetPath(this.shapeIndexList[0], this.one_gp, rectf_one);
-                    }
-                    else if (this.moveDownSlideIndex == 2)
-                    {
+                    } else if (this.moveDownSlideIndex == 2) {
                         RectangleF rectf_two = new RectangleF(this.two_start_pointf.X + this.two_move_pointf.X, this.two_start_pointf.Y - (this.two_move_pointf.X * (this.valid_start_pointf.Y - this.two_start_pointf.Y) / (this.valid_start_pointf.X - this.two_start_pointf.X)), this.SlideSize + radius * 2f, this.SlideSize + radius * 2f);
                         this.two_gp.Reset();
                         this.GetPath(this.shapeIndexList[1], this.two_gp, rectf_two);
-                    }
-                    else if (this.moveDownSlideIndex == 3)
-                    {
+                    } else if (this.moveDownSlideIndex == 3) {
                         RectangleF rectf_three = new RectangleF(this.three_start_pointf.X, this.three_start_pointf.Y, this.SlideSize + radius * 2f, this.SlideSize + radius * 2f);
                         this.three_gp.Reset();
                         this.GetPath(this.shapeIndexList[2], this.three_gp, rectf_three);
@@ -770,8 +679,7 @@ namespace WinformControlLibraryExtension
             }
         }
 
-        protected override void OnMouseLeave(EventArgs e)
-        {
+        protected override void OnMouseLeave(EventArgs e) {
             base.OnMouseLeave(e);
 
             if (this.DesignMode)
@@ -784,8 +692,7 @@ namespace WinformControlLibraryExtension
             this.moveDownSlideIndex = -1;
         }
 
-        protected override void OnMouseMove(MouseEventArgs e)
-        {
+        protected override void OnMouseMove(MouseEventArgs e) {
             base.OnMouseMove(e);
 
             if (this.DesignMode)
@@ -794,28 +701,22 @@ namespace WinformControlLibraryExtension
             if (this.pass == true)
                 return;
 
-            if (this.moveDown)
-            {
+            if (this.moveDown) {
                 #region 更新选中滑块移动距离
                 PointF p = new PointF(e.Location.X - this.moveDownPoint.X, e.Location.Y - this.moveDownPoint.Y);
-                if (this.moveDownSlideIndex == 1)
-                {
+                if (this.moveDownSlideIndex == 1) {
                     if (this.one_start_pointf.X + p.X < this.one_start_pointf.X)
                         p.X = this.one_start_pointf.X;
                     if (this.one_start_pointf.X + p.X > this.ClientRectangle.Right - this.one_rectf.Width)
                         p.X = this.ClientRectangle.Right - this.one_rectf.Width;
                     this.one_move_pointf = p;
-                }
-                else if (this.moveDownSlideIndex == 2)
-                {
+                } else if (this.moveDownSlideIndex == 2) {
                     if (this.two_start_pointf.X + p.X < this.two_start_pointf.X)
                         p.X = this.two_start_pointf.X;
                     if (this.two_start_pointf.X + p.X > this.ClientRectangle.Right - this.two_rectf.Width)
                         p.X = this.ClientRectangle.Right - this.two_rectf.Width;
                     this.two_move_pointf = p;
-                }
-                else if (this.moveDownSlideIndex == 3)
-                {
+                } else if (this.moveDownSlideIndex == 3) {
                     if (this.three_start_pointf.X + p.X < this.three_start_pointf.X)
                         p.X = this.three_start_pointf.X;
                     if (this.three_start_pointf.X + p.X > this.ClientRectangle.Right - this.three_rectf.Width)
@@ -827,46 +728,34 @@ namespace WinformControlLibraryExtension
                 #region 更新滑块GraphicsPath
 
                 float radius = this.SlideSize / 4f;
-                if (this.SlideType == SlideTypes.One)
-                {
-                    if (this.moveDownSlideIndex == 1)
-                    {
+                if (this.SlideType == SlideTypes.One) {
+                    if (this.moveDownSlideIndex == 1) {
                         RectangleF rectf_one = new RectangleF(this.one_start_pointf.X + this.one_move_pointf.X, this.one_start_pointf.Y, this.SlideSize + radius * 2, this.SlideSize + radius * 2);
                         this.one_gp.Reset();
                         this.GetPath(this.shapeIndexList[0], this.one_gp, rectf_one);
                     }
                 }
-                if (this.SlideType == SlideTypes.Two)
-                {
-                    if (this.moveDownSlideIndex == 1)
-                    {
+                if (this.SlideType == SlideTypes.Two) {
+                    if (this.moveDownSlideIndex == 1) {
                         RectangleF rectf_one = new RectangleF(this.one_start_pointf.X + this.one_move_pointf.X, this.one_start_pointf.Y + (this.one_move_pointf.X * (this.valid_start_pointf.Y - this.one_start_pointf.Y) / (this.valid_start_pointf.X - this.one_start_pointf.X)), this.SlideSize + radius * 2, this.SlideSize + radius * 2);
                         this.one_gp.Reset();
                         this.GetPath(this.shapeIndexList[0], this.one_gp, rectf_one);
-                    }
-                    else if (this.moveDownSlideIndex == 2)
-                    {
+                    } else if (this.moveDownSlideIndex == 2) {
                         RectangleF rectf_two = new RectangleF(this.two_start_pointf.X + this.two_move_pointf.X, this.two_start_pointf.Y + (this.two_move_pointf.X * (this.valid_start_pointf.Y - this.two_start_pointf.Y) / (this.valid_start_pointf.X - this.two_start_pointf.X)), this.SlideSize + radius * 2, this.SlideSize + radius * 2);
                         this.two_gp.Reset();
                         this.GetPath(this.shapeIndexList[1], this.two_gp, rectf_two);
                     }
                 }
-                if (this.SlideType == SlideTypes.Three)
-                {
-                    if (this.moveDownSlideIndex == 1)
-                    {
+                if (this.SlideType == SlideTypes.Three) {
+                    if (this.moveDownSlideIndex == 1) {
                         RectangleF rectf_one = new RectangleF(this.one_start_pointf.X + this.one_move_pointf.X, this.one_start_pointf.Y + (this.one_move_pointf.X * (this.valid_start_pointf.Y - this.one_start_pointf.Y) / (this.valid_start_pointf.X - this.one_start_pointf.X)), this.SlideSize + radius * 2, this.SlideSize + radius * 2);
                         this.one_gp.Reset();
                         this.GetPath(this.shapeIndexList[0], this.one_gp, rectf_one);
-                    }
-                    else if (this.moveDownSlideIndex == 2)
-                    {
+                    } else if (this.moveDownSlideIndex == 2) {
                         RectangleF rectf_two = new RectangleF(this.two_start_pointf.X + this.two_move_pointf.X, this.two_start_pointf.Y + (this.two_move_pointf.X * (this.valid_start_pointf.Y - this.two_start_pointf.Y) / (this.valid_start_pointf.X - this.two_start_pointf.X)), this.SlideSize + radius * 2, this.SlideSize + radius * 2);
                         this.two_gp.Reset();
                         this.GetPath(this.shapeIndexList[1], this.two_gp, rectf_two);
-                    }
-                    else if (this.moveDownSlideIndex == 3)
-                    {
+                    } else if (this.moveDownSlideIndex == 3) {
                         RectangleF rectf_three = new RectangleF(this.three_start_pointf.X + this.three_move_pointf.X, this.three_start_pointf.Y + (this.three_move_pointf.X * (this.valid_start_pointf.Y - this.three_start_pointf.Y) / (this.valid_start_pointf.X - this.three_start_pointf.X)), this.SlideSize + radius * 2, this.SlideSize + radius * 2);
                         this.three_gp.Reset();
                         this.GetPath(this.shapeIndexList[2], this.three_gp, rectf_three);
@@ -885,10 +774,8 @@ namespace WinformControlLibraryExtension
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
+        protected override void Dispose(bool disposing) {
+            if (disposing) {
                 if (valid_gp != null)
                     valid_gp.Dispose();
 
@@ -914,10 +801,8 @@ namespace WinformControlLibraryExtension
 
         #region 虚方法
 
-        protected virtual void OnValided(ValidedEventArgs e)
-        {
-            if (this.valided != null)
-            {
+        protected virtual void OnValided(ValidedEventArgs e) {
+            if (this.valided != null) {
                 this.valided(this, e);
             }
         }
@@ -929,8 +814,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 初始化拼图滑块信息
         /// </summary>
-        protected void InitializeRectangle()
-        {
+        protected void InitializeRectangle() {
             if (this.ValidImage == null || this.shapeIndexList.Count < 1)
                 return;
 
@@ -950,15 +834,13 @@ namespace WinformControlLibraryExtension
             if (this.SlideType == SlideTypes.One)//一个滑块
             {
                 this.one_start_pointf.Y = (float)(rect.Height - this.SlideSize) / 2f;
-            }
-            else if (this.SlideType == SlideTypes.Two)//二个滑块
-            {
+            } else if (this.SlideType == SlideTypes.Two)//二个滑块
+              {
                 float height = (float)(rect.Height - this.SlideSize * 2);
                 this.one_start_pointf.Y = height / 3f;
                 this.two_start_pointf.Y = height / 3f + this.SlideSize + height / 3f;
-            }
-            else if (this.SlideType == SlideTypes.Three)//三个滑块
-            {
+            } else if (this.SlideType == SlideTypes.Three)//三个滑块
+              {
                 float height = (float)(rect.Height - this.SlideSize * 3);
                 this.one_start_pointf.Y = height / 4f;
                 this.two_start_pointf.Y = height / 4f + this.SlideSize + height / 4f;
@@ -974,8 +856,7 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region
-            if (this.SlideType == SlideTypes.One || this.SlideType == SlideTypes.Two || this.SlideType == SlideTypes.Three)
-            {
+            if (this.SlideType == SlideTypes.One || this.SlideType == SlideTypes.Two || this.SlideType == SlideTypes.Three) {
                 this.one_rectf = new RectangleF(this.one_start_pointf.X, this.one_start_pointf.Y, this.SlideSize + radius * 2f, this.SlideSize + radius * 2f);
 
                 this.one_gp.Reset();
@@ -988,8 +869,7 @@ namespace WinformControlLibraryExtension
                 gp_one_tmp.Dispose();
                 matrix.Dispose();
             }
-            if (this.SlideType == SlideTypes.Two || this.SlideType == SlideTypes.Three)
-            {
+            if (this.SlideType == SlideTypes.Two || this.SlideType == SlideTypes.Three) {
                 this.two_rectf = new RectangleF(this.two_start_pointf.X, this.two_start_pointf.Y, this.SlideSize + radius * 2f, this.SlideSize + radius * 2f);
 
                 this.two_gp.Reset();
@@ -1002,8 +882,7 @@ namespace WinformControlLibraryExtension
                 gp_two_tmp.Dispose();
                 matrix.Dispose();
             }
-            if (this.SlideType == SlideTypes.Three)
-            {
+            if (this.SlideType == SlideTypes.Three) {
                 this.three_rectf = new RectangleF(this.three_start_pointf.X, this.three_start_pointf.Y, this.SlideSize + radius * 2, this.SlideSize + radius * 2);
 
                 this.three_gp.Reset();
@@ -1023,8 +902,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 更新验证码
         /// </summary>
-        public void ResetJigsaw()
-        {
+        public void ResetJigsaw() {
             this.pass = false;
 
             this.one_move_pointf = new PointF(20, 0);
@@ -1045,36 +923,26 @@ namespace WinformControlLibraryExtension
         /// 通过验证
         /// </summary>
         /// <returns></returns>
-        private void ValidJigsaw()
-        {
-            if (this.moveDownSlideIndex > -1)
-            {
+        private void ValidJigsaw() {
+            if (this.moveDownSlideIndex > -1) {
                 ValidedEventArgs data = new ValidedEventArgs();
-                if (this.moveDownSlideIndex == 1 && this.passSlideIndex == 1)
-                {
+                if (this.moveDownSlideIndex == 1 && this.passSlideIndex == 1) {
                     PointF p = new PointF(this.one_start_pointf.X + this.one_move_pointf.X, this.one_start_pointf.Y + this.one_move_pointf.Y);
                     this.pass = (Math.Abs(this.valid_start_pointf.X - p.X) < 2);
                     data.Pass = this.pass;
-                }
-                else if (this.moveDownSlideIndex == 2 && this.passSlideIndex == 2)
-                {
+                } else if (this.moveDownSlideIndex == 2 && this.passSlideIndex == 2) {
                     PointF p = new PointF(this.two_start_pointf.X + this.two_move_pointf.X, this.two_start_pointf.Y + this.two_move_pointf.Y);
                     this.pass = (Math.Abs(this.valid_start_pointf.X - p.X) < 2);
                     data.Pass = this.pass;
-                }
-                else if (this.moveDownSlideIndex == 3 && this.passSlideIndex == 3)
-                {
+                } else if (this.moveDownSlideIndex == 3 && this.passSlideIndex == 3) {
                     PointF p = new PointF(this.three_start_pointf.X + this.three_move_pointf.X, this.three_start_pointf.Y + this.three_move_pointf.Y);
                     this.pass = (Math.Abs(this.valid_start_pointf.X - p.X) < 2);
                     data.Pass = this.pass;
-                }
-                else
-                {
+                } else {
                     this.pass = false;
                 }
 
-                if (!this.DesignMode)
-                {
+                if (!this.DesignMode) {
                     this.OnValided(data);
                 }
             }
@@ -1087,8 +955,7 @@ namespace WinformControlLibraryExtension
         /// <param name="bmp">原图</param>
         /// <param name="gp">截取路径</param>
         /// <returns></returns>
-        private Bitmap CutBitmap(Bitmap bmp, GraphicsPath gp)
-        {
+        private Bitmap CutBitmap(Bitmap bmp, GraphicsPath gp) {
             RectangleF rect = gp.GetBounds();
             int top = (int)rect.Top;
             int left = (int)rect.Left; ;
@@ -1097,16 +964,11 @@ namespace WinformControlLibraryExtension
 
             Bitmap bmp_result = new Bitmap(width, height);
             Color transparent = Color.FromArgb(0, 255, 255, 255);
-            for (int i = left; i < left + width; i++)
-            {
-                for (int j = top; j < top + height; j++)
-                {
-                    if (i < bmp.Width && j < bmp.Height && gp.IsVisible(i, j))
-                    {
+            for (int i = left; i < left + width; i++) {
+                for (int j = top; j < top + height; j++) {
+                    if (i < bmp.Width && j < bmp.Height && gp.IsVisible(i, j)) {
                         bmp_result.SetPixel(i - left, j - top, bmp.GetPixel(i, j));
-                    }
-                    else
-                    {
+                    } else {
                         bmp_result.SetPixel(i - left, j - top, transparent);
                     }
                 }
@@ -1119,11 +981,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="slideType">拼图滑块类型</param>
         /// <returns></returns>
-        private List<int> GetSlideIndex(SlideTypes slideType)
-        {
+        private List<int> GetSlideIndex(SlideTypes slideType) {
             int length = 0;
-            switch (slideType)
-            {
+            switch (slideType) {
                 case SlideTypes.One:
                     length = 1;
                     break;
@@ -1137,14 +997,11 @@ namespace WinformControlLibraryExtension
 
             List<int> indexList = new List<int>();
             int index = 0;
-            for (int i = 0; i < length; i++)
-            {
-                while (true)
-                {
+            for (int i = 0; i < length; i++) {
+                while (true) {
                     Random rd_index = new Random();
                     index = rd_index.Next(JigsawAllShape.Keys.First(), JigsawAllShape.Keys.Last());
-                    if (indexList.IndexOf(index) == -1)
-                    {
+                    if (indexList.IndexOf(index) == -1) {
                         indexList.Add(index);
                         break;
                     }
@@ -1164,8 +1021,7 @@ namespace WinformControlLibraryExtension
         /// <param name="gp"></param>
         /// <param name="rectf"></param>
         /// <returns></returns>
-        private GraphicsPath GetPath(int shapeIndex, GraphicsPath gp, RectangleF rectf)
-        {
+        private GraphicsPath GetPath(int shapeIndex, GraphicsPath gp, RectangleF rectf) {
             rectf = new RectangleF(rectf.Left + rectf.Width / 8, rectf.Top + rectf.Height / 8, rectf.Width / 4f * 3f, rectf.Height / 4f * 3f);
             this.Draw_Jiao_LtftTop(gp, rectf);
             this.DrawSlide(SlideOrientation.Top, JigsawAllShape[shapeIndex][0], gp, rectf);
@@ -1186,26 +1042,19 @@ namespace WinformControlLibraryExtension
         /// <param name="shapeType">填充拼图指定边的指定形状（6、8、9）</param>
         /// <param name="gp"></param>
         /// <param name="rectf">拼图rectf</param>
-        private void DrawSlide(SlideOrientation orientation, int shapeType, GraphicsPath gp, RectangleF rectf)
-        {
-            switch (orientation)
-            {
+        private void DrawSlide(SlideOrientation orientation, int shapeType, GraphicsPath gp, RectangleF rectf) {
+            switch (orientation) {
                 #region
-                case SlideOrientation.Top:
-                    {
-                        switch (shapeType)
-                        {
-                            case 6:
-                                {
+                case SlideOrientation.Top: {
+                        switch (shapeType) {
+                            case 6: {
                                     this.Draw_TU_Top(gp, rectf);
                                     break;
                                 }
-                            case 8:
-                                {
+                            case 8: {
                                     break;
                                 }
-                            case 9:
-                                {
+                            case 9: {
                                     this.Draw_AO_Top(gp, rectf);
                                     break;
                                 }
@@ -1214,21 +1063,16 @@ namespace WinformControlLibraryExtension
                     }
                 #endregion
                 #region
-                case SlideOrientation.Right:
-                    {
-                        switch (shapeType)
-                        {
-                            case 6:
-                                {
+                case SlideOrientation.Right: {
+                        switch (shapeType) {
+                            case 6: {
                                     this.Draw_TU_Right(gp, rectf);
                                     break;
                                 }
-                            case 8:
-                                {
+                            case 8: {
                                     break;
                                 }
-                            case 9:
-                                {
+                            case 9: {
                                     this.Draw_AO_Right(gp, rectf);
                                     break;
                                 }
@@ -1237,21 +1081,16 @@ namespace WinformControlLibraryExtension
                     }
                 #endregion
                 #region
-                case SlideOrientation.Bottom:
-                    {
-                        switch (shapeType)
-                        {
-                            case 6:
-                                {
+                case SlideOrientation.Bottom: {
+                        switch (shapeType) {
+                            case 6: {
                                     this.Draw_TU_Bottom(gp, rectf);
                                     break;
                                 }
-                            case 8:
-                                {
+                            case 8: {
                                     break;
                                 }
-                            case 9:
-                                {
+                            case 9: {
                                     this.Draw_AO_Bottom(gp, rectf);
                                     break;
                                 }
@@ -1260,21 +1099,16 @@ namespace WinformControlLibraryExtension
                     }
                 #endregion
                 #region
-                case SlideOrientation.Left:
-                    {
-                        switch (shapeType)
-                        {
-                            case 6:
-                                {
+                case SlideOrientation.Left: {
+                        switch (shapeType) {
+                            case 6: {
                                     this.Draw_TU_Left(gp, rectf);
                                     break;
                                 }
-                            case 8:
-                                {
+                            case 8: {
                                     break;
                                 }
-                            case 9:
-                                {
+                            case 9: {
                                     this.Draw_AO_Left(gp, rectf);
                                     break;
                                 }
@@ -1291,8 +1125,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="gp"></param>
         /// <param name="rectf"></param>
-        private void Draw_Jiao_LtftTop(GraphicsPath gp, RectangleF rectf)
-        {
+        private void Draw_Jiao_LtftTop(GraphicsPath gp, RectangleF rectf) {
             gp.AddLine(new PointF(rectf.Left, rectf.Top), new PointF(rectf.Left, rectf.Top));
         }
         /// <summary>
@@ -1300,8 +1133,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="gp"></param>
         /// <param name="rectf"></param>
-        private void Draw_Jiao_RightTop(GraphicsPath gp, RectangleF rectf)
-        {
+        private void Draw_Jiao_RightTop(GraphicsPath gp, RectangleF rectf) {
             gp.AddLine(new PointF(rectf.Right, rectf.Top), new PointF(rectf.Right, rectf.Top));
         }
         /// <summary>
@@ -1309,8 +1141,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="gp"></param>
         /// <param name="rectf"></param>
-        private void Draw_Jiao_RightBottom(GraphicsPath gp, RectangleF rectf)
-        {
+        private void Draw_Jiao_RightBottom(GraphicsPath gp, RectangleF rectf) {
             gp.AddLine(new PointF(rectf.Right, rectf.Bottom), new PointF(rectf.Right, rectf.Bottom));
         }
         /// <summary>
@@ -1318,8 +1149,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="gp"></param>
         /// <param name="rectf"></param>
-        private void Draw_Jiao_LeftBottom(GraphicsPath gp, RectangleF rectf)
-        {
+        private void Draw_Jiao_LeftBottom(GraphicsPath gp, RectangleF rectf) {
             gp.AddLine(new PointF(rectf.Left, rectf.Bottom), new PointF(rectf.Left, rectf.Bottom));
         }
         #endregion
@@ -1330,8 +1160,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="gp"></param>
         /// <param name="rect"></param>
-        private void Draw_TU_Top(GraphicsPath gp, RectangleF rect)
-        {
+        private void Draw_TU_Top(GraphicsPath gp, RectangleF rect) {
             gp.AddArc(new RectangleF(rect.Left + rect.Width / 3f, (rect.Top - rect.Width / 3f / 2f), rect.Width / 3f, rect.Width / 3f), 180, 180);
         }
         /// <summary>
@@ -1339,8 +1168,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="gp"></param>
         /// <param name="rect"></param>
-        private void Draw_TU_Right(GraphicsPath gp, RectangleF rect)
-        {
+        private void Draw_TU_Right(GraphicsPath gp, RectangleF rect) {
             gp.AddArc(new RectangleF(rect.Right - rect.Width / 3f / 2f, rect.Top + rect.Height / 3f, rect.Width / 3f, rect.Width / 3f), 270, 180);
         }
         /// <summary>
@@ -1348,8 +1176,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="gp"></param>
         /// <param name="rect"></param>
-        private void Draw_TU_Bottom(GraphicsPath gp, RectangleF rect)
-        {
+        private void Draw_TU_Bottom(GraphicsPath gp, RectangleF rect) {
             gp.AddArc(new RectangleF(rect.Left + rect.Width / 3f, (rect.Bottom - rect.Width / 3f / 2f), rect.Width / 3f, rect.Width / 3f), 0, 180);
         }
         /// <summary>
@@ -1357,8 +1184,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="gp"></param>
         /// <param name="rect"></param>
-        private void Draw_TU_Left(GraphicsPath gp, RectangleF rect)
-        {
+        private void Draw_TU_Left(GraphicsPath gp, RectangleF rect) {
             gp.AddArc(new RectangleF(rect.Left - rect.Width / 3f / 2f, rect.Top + rect.Height / 3f, rect.Width / 3f, rect.Width / 3f), 90, 180);
         }
         #endregion
@@ -1369,8 +1195,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="gp"></param>
         /// <param name="rectf"></param>
-        private void Draw_AO_Top(GraphicsPath gp, RectangleF rectf)
-        {
+        private void Draw_AO_Top(GraphicsPath gp, RectangleF rectf) {
             GraphicsPath gp_tmp = new GraphicsPath();
             gp_tmp.AddArc(new RectangleF(rectf.Left + rectf.Width / 3f, (rectf.Top - rectf.Width / 3f / 2f), rectf.Width / 3f, rectf.Width / 3f), 0, 180);
             gp_tmp.Reverse();
@@ -1381,8 +1206,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="gp"></param>
         /// <param name="rectf"></param>
-        private void Draw_AO_Right(GraphicsPath gp, RectangleF rectf)
-        {
+        private void Draw_AO_Right(GraphicsPath gp, RectangleF rectf) {
             GraphicsPath gp_tmp = new GraphicsPath();
             gp_tmp.AddArc(new RectangleF(rectf.Right - rectf.Width / 3f / 2f, rectf.Top + rectf.Height / 3f, rectf.Width / 3f, rectf.Width / 3f), 90, 180);
             gp_tmp.Reverse();
@@ -1393,8 +1217,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="gp"></param>
         /// <param name="rectf"></param>
-        private void Draw_AO_Bottom(GraphicsPath gp, RectangleF rectf)
-        {
+        private void Draw_AO_Bottom(GraphicsPath gp, RectangleF rectf) {
 
             GraphicsPath gp_tmp = new GraphicsPath();
             gp_tmp.AddArc(new RectangleF(rectf.Left + rectf.Width / 3f, (rectf.Bottom - rectf.Width / 3f / 2f), rectf.Width / 3f, rectf.Width / 3f), 180, 180);
@@ -1406,8 +1229,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="gp"></param>
         /// <param name="rectf"></param>
-        private void Draw_AO_Left(GraphicsPath gp, RectangleF rectf)
-        {
+        private void Draw_AO_Left(GraphicsPath gp, RectangleF rectf) {
             GraphicsPath gp_tmp = new GraphicsPath();
             gp_tmp.AddArc(new RectangleF(rectf.Left - rectf.Width / 3f / 2f, rectf.Top + rectf.Height / 3f, rectf.Width / 3f, rectf.Width / 3f), 270, 180);
             gp_tmp.Reverse();
@@ -1423,8 +1245,7 @@ namespace WinformControlLibraryExtension
         /// 拼图验证事件参数
         /// </summary>
         [Description("拼图验证事件参数")]
-        public class ValidedEventArgs : EventArgs
-        {
+        public class ValidedEventArgs : EventArgs {
             /// <summary>
             /// 验证结果
             /// </summary>
@@ -1440,8 +1261,7 @@ namespace WinformControlLibraryExtension
         /// 拼图滑块类型
         /// </summary>
         [Description("拼图滑块类型")]
-        public enum SlideTypes
-        {
+        public enum SlideTypes {
             /// <summary>
             /// 一个拼图滑块
             /// </summary>
@@ -1461,8 +1281,7 @@ namespace WinformControlLibraryExtension
         /// 拼图四边方向
         /// </summary>
         [Description("拼图四边方向")]
-        public enum SlideOrientation
-        {
+        public enum SlideOrientation {
             /// <summary>
             /// 顶部
             /// </summary>

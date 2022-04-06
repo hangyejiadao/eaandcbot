@@ -16,13 +16,11 @@
 using System;
 using System.Drawing;
 
-namespace HZH_Controls
-{
+namespace HZH_Controls {
     /// <summary>
     /// Class ColorExt.
     /// </summary>
-    public static class ColorExt
-    {
+    public static class ColorExt {
         #region 重置内置的颜色    English:Reset color
         /// <summary>
         /// Resets the color.
@@ -35,8 +33,7 @@ namespace HZH_Controls
             this BasisColors type,
             Color light,
             Color medium,
-            Color dark)
-        {
+            Color dark) {
             BasisColors.Light = light;
             BasisColors.Medium = medium;
             BasisColors.Dark = dark;
@@ -55,8 +52,7 @@ namespace HZH_Controls
             Color green,
             Color blue,
             Color red,
-            Color yellow)
-        {
+            Color yellow) {
             BorderColors.Green = green;
             BorderColors.Blue = blue;
             BorderColors.Red = red;
@@ -85,8 +81,7 @@ namespace HZH_Controls
             Color[] lightViolet,
             Color[] violet,
             Color[] gray
-            )
-        {
+            ) {
             if (orange != null && orange.Length == 2)
                 GradientColors.Orange = orange;
             if (orange != null && orange.Length == 2)
@@ -117,8 +112,7 @@ namespace HZH_Controls
             Color moreLight,
             Color light,
             Color dark,
-            Color moreDark)
-        {
+            Color moreDark) {
             LineColors.MoreLight = moreLight;
             LineColors.Light = light;
             LineColors.Dark = dark;
@@ -140,8 +134,7 @@ namespace HZH_Controls
             Color warning,
             Color danger,
             Color info
-        )
-        {
+        ) {
             StatusColors.Primary = primary;
             StatusColors.Success = success;
             StatusColors.Warning = warning;
@@ -164,8 +157,7 @@ namespace HZH_Controls
             Color red,
             Color yellow,
             Color gray
-       )
-        {
+       ) {
             TableColors.Green = green;
             TableColors.Blue = blue;
             TableColors.Red = red;
@@ -186,8 +178,7 @@ namespace HZH_Controls
             Color moreLight,
             Color light,
             Color dark,
-            Color moreDark)
-        {
+            Color moreDark) {
             TextColors.MoreLight = moreLight;
             TextColors.Light = light;
             TextColors.Dark = dark;
@@ -205,47 +196,31 @@ namespace HZH_Controls
         /// <typeparam name="T"></typeparam>
         /// <param name="t">t</param>
         /// <returns>颜色列表</returns>
-        public static Color[] GetInternalColor<T>(T t)
-        {
+        public static Color[] GetInternalColor<T>(T t) {
             Type type = null;
-            if (t is BasisColorsTypes)
-            {
+            if (t is BasisColorsTypes) {
                 type = typeof(BasisColors);
-            }
-            else if (t is BorderColorsTypes)
-            {
+            } else if (t is BorderColorsTypes) {
                 type = typeof(BorderColors);
-            }
-            else if (t is GradientColorsTypes)
-            {
+            } else if (t is GradientColorsTypes) {
                 type = typeof(GradientColors);
-            }
-            else if (t is LineColorsTypes)
-            {
+            } else if (t is LineColorsTypes) {
                 type = typeof(LineColors);
-            }
-            else if (t is StatusColorsTypes)
-            {
+            } else if (t is StatusColorsTypes) {
                 type = typeof(StatusColors);
-            }
-            else if (t is TableColorsTypes)
-            {
+            } else if (t is TableColorsTypes) {
                 type = typeof(TableColors);
-            }
-            else if (t is TextColorsTypes)
-            {
+            } else if (t is TextColorsTypes) {
                 type = typeof(TextColors);
             }
             if (type == null)
                 return new Color[] { Color.Empty };
-            else
-            {
+            else {
                 string strName = t.ToString();
                 var pi = type.GetProperty(strName);
                 if (pi == null)
                     return new Color[] { Color.Empty };
-                else
-                {
+                else {
                     var c = pi.GetValue(null, null);
                     if (c == null)
                         return new Color[] { Color.Empty };

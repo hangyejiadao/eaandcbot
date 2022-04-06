@@ -1,10 +1,8 @@
-﻿namespace HZH_Controls.Controls
-{
+﻿namespace HZH_Controls.Controls {
     /// <summary>
     /// 建立圆角路径的样式。
     /// </summary>
-    public enum RoundStyle
-    {
+    public enum RoundStyle {
         /// <summary>
         /// 四个角都不是圆角。
         /// </summary>

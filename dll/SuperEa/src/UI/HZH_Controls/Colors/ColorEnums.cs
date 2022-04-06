@@ -14,13 +14,11 @@
 // If you use this code, please keep this note.
 // ***********************************************************************
 
-namespace HZH_Controls
-{
+namespace HZH_Controls {
     /// <summary>
     /// Enum BasisColorsTypes
     /// </summary>
-    public enum BasisColorsTypes
-    {
+    public enum BasisColorsTypes {
         /// <summary>
         /// The light
         /// </summary>
@@ -38,8 +36,7 @@ namespace HZH_Controls
     /// <summary>
     /// Enum BorderColorsTypes
     /// </summary>
-    public enum BorderColorsTypes
-    {
+    public enum BorderColorsTypes {
         /// <summary>
         /// The green
         /// </summary>
@@ -61,8 +58,7 @@ namespace HZH_Controls
     /// <summary>
     /// Enum GradientColorsTypes
     /// </summary>
-    public enum GradientColorsTypes
-    {
+    public enum GradientColorsTypes {
         /// <summary>
         /// The orange
         /// </summary>
@@ -100,8 +96,7 @@ namespace HZH_Controls
     /// <summary>
     /// Enum LineColorsTypes
     /// </summary>
-    public enum LineColorsTypes
-    {
+    public enum LineColorsTypes {
         /// <summary>
         /// The more light
         /// </summary>
@@ -123,8 +118,7 @@ namespace HZH_Controls
     /// <summary>
     /// Enum StatusColorsTypes
     /// </summary>
-    public enum StatusColorsTypes
-    {
+    public enum StatusColorsTypes {
         /// <summary>
         /// The primary
         /// </summary>
@@ -150,8 +144,7 @@ namespace HZH_Controls
     /// <summary>
     /// Enum TableColorsTypes
     /// </summary>
-    public enum TableColorsTypes
-    {
+    public enum TableColorsTypes {
         /// <summary>
         /// The green
         /// </summary>
@@ -177,8 +170,7 @@ namespace HZH_Controls
     /// <summary>
     /// Enum TextColorsTypes
     /// </summary>
-    public enum TextColorsTypes
-    {
+    public enum TextColorsTypes {
         /// <summary>
         /// The more light
         /// </summary>

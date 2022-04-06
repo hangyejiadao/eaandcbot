@@ -5,11 +5,9 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     [ToolboxItem(false)]
-    public partial class UCDateTimeSelectPan2 : UserControl
-    {
+    public partial class UCDateTimeSelectPan2 : UserControl {
         /// <summary>
         /// Occurs when [selected time event].
         /// </summary>
@@ -29,11 +27,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The type of the time.</value>
         [Description("时间类型"), Category("自定义")]
-        public DateTimePickerType TimeType
-        {
+        public DateTimePickerType TimeType {
             get { return m_type; }
-            set
-            {
+            set {
                 m_type = value;
                 panTime.Visible = value != DateTimePickerType.Date;
             }
@@ -47,11 +43,9 @@ namespace HZH_Controls.Controls
         /// Gets or sets the current time.
         /// </summary>
         /// <value>The current time.</value>
-        public DateTime CurrentTime
-        {
+        public DateTime CurrentTime {
             get { return m_dt; }
-            set
-            {
+            set {
                 m_dt = value;
                 SetTimeToControl();
             }
@@ -59,42 +53,32 @@ namespace HZH_Controls.Controls
 
         private Color selectColor = Color.FromArgb(255, 77, 59);
 
-        public Color SelectColor
-        {
+        public Color SelectColor {
             get { return selectColor; }
-            set
-            {
+            set {
                 selectColor = value;
                 panTop.BackColor = value;
-                foreach (Label lbl in panWeek.Controls)
-                {
+                foreach (Label lbl in panWeek.Controls) {
                     lbl.ForeColor = value;
                 }
-                foreach (Control item in panTime.Controls)
-                {
-                    if (item is Label)
-                    {
+                foreach (Control item in panTime.Controls) {
+                    if (item is Label) {
                         item.ForeColor = value;
                     }
                 }
 
-                foreach (var item in panBtns.Controls)
-                {
-                    if (item is UCBtnExt)
-                    {
+                foreach (var item in panBtns.Controls) {
+                    if (item is UCBtnExt) {
                         ((UCBtnExt)item).BtnForeColor = value;
                     }
                 }
-                foreach (Control item in panSelectHourList.Controls)
-                {
+                foreach (Control item in panSelectHourList.Controls) {
                     item.ForeColor = value;
                 }
-                foreach (Control item in panSelectMinuteList.Controls)
-                {
+                foreach (Control item in panSelectMinuteList.Controls) {
                     item.ForeColor = value;
                 }
-                foreach (Control item in panSelectSecondList.Controls)
-                {
+                foreach (Control item in panSelectSecondList.Controls) {
                     item.ForeColor = value;
                 }
                 panSelectYear.BackColor = value;
@@ -104,23 +88,18 @@ namespace HZH_Controls.Controls
                 ucSplitLine_V5.BackColor = value;
             }
         }
-        public UCDateTimeSelectPan2()
-        {
+        public UCDateTimeSelectPan2() {
             InitializeComponent();
-            foreach (Label lblDay in panDay.Controls)
-            {
+            foreach (Label lblDay in panDay.Controls) {
                 lblDay.MouseClick += lblDay_MouseClick;
             }
-            foreach (Label lblMonthItem in panSelectMonthList.Controls)
-            {
+            foreach (Label lblMonthItem in panSelectMonthList.Controls) {
                 lblMonthItem.MouseClick += lblMonthItem_MouseClick;
             }
-            foreach (Label lblYearItem in panSelectYearList.Controls)
-            {
+            foreach (Label lblYearItem in panSelectYearList.Controls) {
                 lblYearItem.MouseClick += lblYearItem_MouseClick;
             }
-            for (int i = 0; i < 24; i++)
-            {
+            for (int i = 0; i < 24; i++) {
                 Label lblHourItem = new Label();
                 lblHourItem.AutoSize = false;
                 lblHourItem.Dock = DockStyle.Fill;
@@ -132,8 +111,7 @@ namespace HZH_Controls.Controls
                 lblHourItem.Margin = new Padding(0);
                 this.panSelectHourList.Controls.Add(lblHourItem, i % 5, i / 5);
             }
-            for (int i = 0; i < 60; i++)
-            {
+            for (int i = 0; i < 60; i++) {
                 Label lblMinuteItem = new Label();
                 lblMinuteItem.AutoSize = false;
                 lblMinuteItem.Dock = DockStyle.Fill;
@@ -145,8 +123,7 @@ namespace HZH_Controls.Controls
                 lblMinuteItem.Margin = new Padding(0);
                 this.panSelectMinuteList.Controls.Add(lblMinuteItem, i % 10, i / 10);
             }
-            for (int i = 0; i < 60; i++)
-            {
+            for (int i = 0; i < 60; i++) {
                 Label lblSecondItem = new Label();
                 lblSecondItem.AutoSize = false;
                 lblSecondItem.Dock = DockStyle.Fill;
@@ -160,54 +137,44 @@ namespace HZH_Controls.Controls
             }
         }
 
-        void lblSecondItem_MouseClick(object sender, MouseEventArgs e)
-        {
+        void lblSecondItem_MouseClick(object sender, MouseEventArgs e) {
             panSelectSecond.Visible = false;
             CurrentTime = DateTime.Parse(m_dt.ToString("yyyy-MM-dd HH:mm") + ":" + ((Label)sender).Text);
         }
 
-        void lblMinuteItem_MouseClick(object sender, MouseEventArgs e)
-        {
+        void lblMinuteItem_MouseClick(object sender, MouseEventArgs e) {
             panSelectMinute.Visible = false;
             CurrentTime = DateTime.Parse(m_dt.ToString("yyyy-MM-dd") + " " + m_dt.Hour + ":" + ((Label)sender).Text + ":" + m_dt.Second);
         }
 
-        void lblHourItem_MouseClick(object sender, MouseEventArgs e)
-        {
+        void lblHourItem_MouseClick(object sender, MouseEventArgs e) {
             panSelectHour.Visible = false;
             CurrentTime = DateTime.Parse(m_dt.ToString("yyyy-MM-dd") + " " + ((Label)sender).Text + ":" + m_dt.ToString("mm:ss"));
         }
 
-        void lblYearItem_MouseClick(object sender, MouseEventArgs e)
-        {
+        void lblYearItem_MouseClick(object sender, MouseEventArgs e) {
             panSelectYear.Visible = false;
             CurrentTime = DateTime.Parse(((Label)sender).Tag + "-" + m_dt.Month + "-" + m_dt.Day + " " + m_dt.ToString("HH:mm:ss"));
         }
 
-        void lblMonthItem_MouseClick(object sender, MouseEventArgs e)
-        {
+        void lblMonthItem_MouseClick(object sender, MouseEventArgs e) {
             panSelectMonth.Visible = false;
             CurrentTime = DateTime.Parse(m_dt.Year + "-" + ((Label)sender).Tag + "-" + m_dt.Day + " " + m_dt.ToString("HH:mm:ss"));
         }
 
-        void lblDay_MouseClick(object sender, MouseEventArgs e)
-        {
+        void lblDay_MouseClick(object sender, MouseEventArgs e) {
             Label lbl = (Label)sender;
-            if (m_dt.Month + "-" + m_dt.Day != lbl.Tag.ToString())
-            {
+            if (m_dt.Month + "-" + m_dt.Day != lbl.Tag.ToString()) {
                 CurrentTime = DateTime.Parse(m_dt.Year + "-" + lbl.Tag + " " + m_dt.ToString("HH:mm:ss"));
             }
         }
 
-        private void SetTimeToControl()
-        {
-            if (lblYear.Tag.ToInt() != m_dt.Year)
-            {
+        private void SetTimeToControl() {
+            if (lblYear.Tag.ToInt() != m_dt.Year) {
                 lblYear.Tag = m_dt.Year;
                 lblYear.Text = m_dt.Year + "年 ▼";
             }
-            if (lblMouth.Tag.ToInt() != m_dt.Month)
-            {
+            if (lblMouth.Tag.ToInt() != m_dt.Month) {
                 lblMouth.Tag = m_dt.Month;
                 lblMouth.Text = m_dt.Month.ToString().PadLeft(2, '0') + "月 ▼";
             }
@@ -215,23 +182,16 @@ namespace HZH_Controls.Controls
             //if (panDay.Tag.ToInt() != m_dt.Day)
             //{
             panDay.Tag = m_dt.Day;
-            panDay.Controls.ToArray().ToList().ForEach(p =>
-            {
+            panDay.Controls.ToArray().ToList().ForEach(p => {
                 Label lbl = (Label)p;
-                if (p.Tag.ToStringExt() == (m_dt.Month + "-" + m_dt.Day))
-                {
+                if (p.Tag.ToStringExt() == (m_dt.Month + "-" + m_dt.Day)) {
                     lbl.BackColor = selectColor;
                     lbl.ForeColor = Color.White;
-                }
-                else
-                {
+                } else {
                     lbl.BackColor = Color.White;
-                    if (p.Tag.ToStringExt().Split('-')[0].ToInt() != m_dt.Month)
-                    {
+                    if (p.Tag.ToStringExt().Split('-')[0].ToInt() != m_dt.Month) {
                         lbl.ForeColor = Color.FromArgb(153, 153, 153);
-                    }
-                    else
-                    {
+                    } else {
                         lbl.ForeColor = selectColor;
                     }
                 }
@@ -240,25 +200,21 @@ namespace HZH_Controls.Controls
             //btnDay.Tag = m_dt.Day;
             //btnDay.BtnText = m_dt.Day.ToString().PadLeft(2, '0') + "日";
 
-            if (lblHour.Tag.ToInt() != m_dt.Hour)
-            {
+            if (lblHour.Tag.ToInt() != m_dt.Hour) {
                 lblHour.Tag = m_dt.Hour;
                 lblHour.Text = m_dt.Hour.ToString().PadLeft(2, '0');
             }
-            if (lblMinute.Tag.ToInt() != m_dt.Minute)
-            {
+            if (lblMinute.Tag.ToInt() != m_dt.Minute) {
                 lblMinute.Tag = m_dt.Minute;
                 lblMinute.Text = m_dt.Minute.ToString().PadLeft(2, '0');
             }
-            if (lblSecond.Tag.ToInt() != m_dt.Second)
-            {
+            if (lblSecond.Tag.ToInt() != m_dt.Second) {
                 lblSecond.Tag = m_dt.Second;
                 lblSecond.Text = m_dt.Second.ToString().PadLeft(2, '0');
             }
         }
 
-        private void lblMouth_TextChanged(object sender, EventArgs e)
-        {
+        private void lblMouth_TextChanged(object sender, EventArgs e) {
             int mouth = ((Label)sender).Tag.ToInt();
             CurrentTime = DateTime.Parse(m_dt.Year + "-" + mouth + "-" + m_dt.Day + " " + m_dt.ToString("HH:mm:ss"));
             int intDayCount = DateTime.DaysInMonth(m_dt.Year, m_dt.Month);
@@ -270,41 +226,30 @@ namespace HZH_Controls.Controls
             haveLastDay = intIndex;
 
             List<KeyValuePair<int, int>> lst = new List<KeyValuePair<int, int>>();
-            for (int i = 0; i < haveLastDay; i++)
-            {
+            for (int i = 0; i < haveLastDay; i++) {
                 lst.Add(new KeyValuePair<int, int>(dtlastMonth.Month, intlasyMonthDayCount - (haveLastDay - i) + 1));
             }
-            for (int i = 0; i < intDayCount; i++)
-            {
+            for (int i = 0; i < intDayCount; i++) {
                 lst.Add(new KeyValuePair<int, int>(mouth, i + 1));
             }
-            if (lst.Count < 42)
-            {
+            if (lst.Count < 42) {
                 DateTime dtNextMonth = m_dt.AddMonths(1);
                 int cha = 42 - lst.Count;
-                for (int i = 0; i < cha; i++)
-                {
+                for (int i = 0; i < cha; i++) {
                     lst.Add(new KeyValuePair<int, int>(dtNextMonth.Month, i + 1));
                 }
             }
-            for (int i = 0; i < lst.Count; i++)
-            {
+            for (int i = 0; i < lst.Count; i++) {
                 var lbl = (Label)this.panDay.Controls[this.panDay.Controls.Count - i - 1];
                 lbl.Text = lst[i].Value.ToString();
-                if (lst[i].Key != mouth)
-                {
+                if (lst[i].Key != mouth) {
                     lbl.ForeColor = Color.FromArgb(153, 153, 153);
-                }
-                else
-                {
+                } else {
                     lbl.ForeColor = selectColor;
                 }
-                if (lst[i].Key + ":" + lst[i].Value != m_dt.Month + "-" + m_dt.Day)
-                {
+                if (lst[i].Key + ":" + lst[i].Value != m_dt.Month + "-" + m_dt.Day) {
                     lbl.BackColor = Color.White;
-                }
-                else
-                {
+                } else {
                     lbl.BackColor = selectColor;
                     lbl.ForeColor = Color.White;
                 }
@@ -312,50 +257,42 @@ namespace HZH_Controls.Controls
             }
         }
 
-        private void lblYear_TextChanged(object sender, EventArgs e)
-        {
+        private void lblYear_TextChanged(object sender, EventArgs e) {
             CurrentTime = DateTime.Parse(lblYear.Tag + "-" + m_dt.ToString("MM-dd HH:mm:ss"));
             lblMouth_TextChanged(lblMouth, null);
         }
 
-        private void btnOK_BtnClick(object sender, EventArgs e)
-        {
-            if (SelectedTimeEvent != null)
-            {
+        private void btnOK_BtnClick(object sender, EventArgs e) {
+            if (SelectedTimeEvent != null) {
                 SelectedTimeEvent(null, null);
             }
         }
 
-        private void btbMouthLast_BtnClick(object sender, EventArgs e)
-        {
+        private void btbMouthLast_BtnClick(object sender, EventArgs e) {
             panSelectYear.Visible = false;
             panSelectMonth.Visible = false;
             CurrentTime = CurrentTime.AddMonths(-1);
         }
 
-        private void btnMouthNext_BtnClick(object sender, EventArgs e)
-        {
+        private void btnMouthNext_BtnClick(object sender, EventArgs e) {
             panSelectYear.Visible = false;
             panSelectMonth.Visible = false;
             CurrentTime = CurrentTime.AddMonths(1);
         }
 
-        private void btnYearNext_BtnClick(object sender, EventArgs e)
-        {
+        private void btnYearNext_BtnClick(object sender, EventArgs e) {
             panSelectYear.Visible = false;
             panSelectMonth.Visible = false;
             CurrentTime = CurrentTime.AddYears(1);
         }
 
-        private void btnYearLast_BtnClick(object sender, EventArgs e)
-        {
+        private void btnYearLast_BtnClick(object sender, EventArgs e) {
             panSelectYear.Visible = false;
             panSelectMonth.Visible = false;
             CurrentTime = CurrentTime.AddYears(-1);
         }
 
-        private void lblMouth_Click(object sender, EventArgs e)
-        {
+        private void lblMouth_Click(object sender, EventArgs e) {
             panSelectHour.Visible = false;
             panSelectMonth.Visible = !panSelectMonth.Visible;
             panSelectYear.Visible = false;
@@ -363,30 +300,24 @@ namespace HZH_Controls.Controls
             panSelectSecond.Visible = false;
         }
 
-        private void panSelectYear_VisibleChanged(object sender, EventArgs e)
-        {
-            if (panSelectYear.Visible)
-            {
+        private void panSelectYear_VisibleChanged(object sender, EventArgs e) {
+            if (panSelectYear.Visible) {
                 BindYearList(CurrentTime.Year);
             }
         }
 
-        private void BindYearList(int year)
-        {
+        private void BindYearList(int year) {
             List<int> lst = new List<int>();
-            for (int i = year - 7; i < year + 7; i++)
-            {
+            for (int i = year - 7; i < year + 7; i++) {
                 lst.Add(i);
             }
-            for (int i = 0; i < lst.Count; i++)
-            {
+            for (int i = 0; i < lst.Count; i++) {
                 ((Label)this.panSelectYearList.Controls[this.panSelectYearList.Controls.Count - i - 1]).Text = lst[i] + "年";
                 this.panSelectYearList.Controls[this.panSelectYearList.Controls.Count - i - 1].Tag = lst[i];
             }
         }
 
-        private void lblYear_Click(object sender, EventArgs e)
-        {
+        private void lblYear_Click(object sender, EventArgs e) {
             panSelectHour.Visible = false;
             panSelectMonth.Visible = false;
             panSelectYear.Visible = !panSelectYear.Visible;
@@ -394,16 +325,13 @@ namespace HZH_Controls.Controls
             panSelectSecond.Visible = false;
         }
 
-        private void btnNow_BtnClick(object sender, EventArgs e)
-        {
+        private void btnNow_BtnClick(object sender, EventArgs e) {
             CurrentTime = DateTime.Now;
             btnOK_BtnClick(null, null);
         }
 
-        private void UCDateTimeSelectPan2_VisibleChanged(object sender, EventArgs e)
-        {
-            if (Visible)
-            {
+        private void UCDateTimeSelectPan2_VisibleChanged(object sender, EventArgs e) {
+            if (Visible) {
                 panSelectMonth.Visible = false;
                 panSelectYear.Visible = false;
                 panSelectHour.Visible = false;
@@ -412,8 +340,7 @@ namespace HZH_Controls.Controls
             }
         }
 
-        private void lblHour_Click(object sender, EventArgs e)
-        {
+        private void lblHour_Click(object sender, EventArgs e) {
             panSelectHour.Visible = !panSelectHour.Visible;
             panSelectMonth.Visible = false;
             panSelectYear.Visible = false;
@@ -421,24 +348,17 @@ namespace HZH_Controls.Controls
             panSelectSecond.Visible = false;
         }
 
-        private void label74_Click(object sender, EventArgs e)
-        {
+        private void label74_Click(object sender, EventArgs e) {
             panSelectHour.Visible = false;
         }
 
-        private void panSelectHour_VisibleChanged(object sender, EventArgs e)
-        {
-            if (panSelectHour.Visible)
-            {
-                foreach (Label item in panSelectHourList.Controls)
-                {
-                    if (item.Text == m_dt.Hour.ToString())
-                    {
+        private void panSelectHour_VisibleChanged(object sender, EventArgs e) {
+            if (panSelectHour.Visible) {
+                foreach (Label item in panSelectHourList.Controls) {
+                    if (item.Text == m_dt.Hour.ToString()) {
                         item.BackColor = selectColor;
                         item.ForeColor = Color.White;
-                    }
-                    else
-                    {
+                    } else {
                         item.BackColor = Color.White;
                         item.ForeColor = selectColor;
                     }
@@ -446,19 +366,13 @@ namespace HZH_Controls.Controls
             }
         }
 
-        private void panSelectMinute_VisibleChanged(object sender, EventArgs e)
-        {
-            if (panSelectMinute.Visible)
-            {
-                foreach (Label item in panSelectMinuteList.Controls)
-                {
-                    if (item.Text == m_dt.Minute.ToString())
-                    {
+        private void panSelectMinute_VisibleChanged(object sender, EventArgs e) {
+            if (panSelectMinute.Visible) {
+                foreach (Label item in panSelectMinuteList.Controls) {
+                    if (item.Text == m_dt.Minute.ToString()) {
                         item.BackColor = selectColor;
                         item.ForeColor = Color.White;
-                    }
-                    else
-                    {
+                    } else {
                         item.BackColor = Color.White;
                         item.ForeColor = selectColor;
                     }
@@ -466,8 +380,7 @@ namespace HZH_Controls.Controls
             }
         }
 
-        private void lblMinute_Click(object sender, EventArgs e)
-        {
+        private void lblMinute_Click(object sender, EventArgs e) {
             panSelectHour.Visible = false;
             panSelectMonth.Visible = false;
             panSelectYear.Visible = false;
@@ -475,13 +388,11 @@ namespace HZH_Controls.Controls
             panSelectSecond.Visible = false;
         }
 
-        private void label76_Click(object sender, EventArgs e)
-        {
+        private void label76_Click(object sender, EventArgs e) {
             panSelectMinute.Visible = false;
         }
 
-        private void lblSecond_Click(object sender, EventArgs e)
-        {
+        private void lblSecond_Click(object sender, EventArgs e) {
             panSelectHour.Visible = false;
             panSelectMonth.Visible = false;
             panSelectYear.Visible = false;
@@ -489,24 +400,17 @@ namespace HZH_Controls.Controls
             panSelectSecond.Visible = !panSelectSecond.Visible;
         }
 
-        private void label77_Click(object sender, EventArgs e)
-        {
+        private void label77_Click(object sender, EventArgs e) {
             panSelectSecond.Visible = false;
         }
 
-        private void panSelectSecond_VisibleChanged(object sender, EventArgs e)
-        {
-            if (panSelectSecond.Visible)
-            {
-                foreach (Label item in panSelectSecondList.Controls)
-                {
-                    if (item.Text == m_dt.Second.ToString())
-                    {
+        private void panSelectSecond_VisibleChanged(object sender, EventArgs e) {
+            if (panSelectSecond.Visible) {
+                foreach (Label item in panSelectSecondList.Controls) {
+                    if (item.Text == m_dt.Second.ToString()) {
                         item.BackColor = selectColor;
                         item.ForeColor = Color.White;
-                    }
-                    else
-                    {
+                    } else {
                         item.BackColor = Color.White;
                         item.ForeColor = selectColor;
                     }
@@ -514,16 +418,13 @@ namespace HZH_Controls.Controls
             }
         }
 
-        private void btnClear_BtnClick(object sender, EventArgs e)
-        {
-            if (CancelTimeEvent != null)
-            {
+        private void btnClear_BtnClick(object sender, EventArgs e) {
+            if (CancelTimeEvent != null) {
                 CancelTimeEvent(this, null);
             }
         }
 
-        private void lblYearLastList_Click(object sender, EventArgs e)
-        {
+        private void lblYearLastList_Click(object sender, EventArgs e) {
             int year = this.panSelectYearList.Controls[6].Tag.ToInt();
             year -= 14;
             if (year - 7 < 1990)
@@ -531,8 +432,7 @@ namespace HZH_Controls.Controls
             BindYearList(year);
         }
 
-        private void lblYearNextList_Click(object sender, EventArgs e)
-        {
+        private void lblYearNextList_Click(object sender, EventArgs e) {
             int year = this.panSelectYearList.Controls[6].Tag.ToInt();
             year += 14;
             if (year + 6 > 2099)

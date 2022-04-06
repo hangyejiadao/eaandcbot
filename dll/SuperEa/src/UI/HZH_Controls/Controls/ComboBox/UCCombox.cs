@@ -20,16 +20,14 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCCombox.
     /// Implements the <see cref="HZH_Controls.Controls.UCControlBase" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Controls.UCControlBase" />
     [DefaultEvent("SelectedChangedEvent")]
-    public partial class UCCombox : UCControlBase
-    {
+    public partial class UCCombox : UCControlBase {
         /// <summary>
         /// The fore color
         /// </summary>
@@ -42,14 +40,11 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("文字颜色"), Category("自定义")]
-        public override Color ForeColor
-        {
-            get
-            {
+        public override Color ForeColor {
+            get {
                 return _ForeColor;
             }
-            set
-            {
+            set {
                 _ForeColor = value;
                 lblInput.ForeColor = value;
                 txtInput.ForeColor = value;
@@ -75,31 +70,23 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The box style.</value>
         [Description("控件样式"), Category("自定义")]
-        public ComboBoxStyle BoxStyle
-        {
+        public ComboBoxStyle BoxStyle {
             get { return _BoxStyle; }
-            set
-            {
+            set {
                 _BoxStyle = value;
-                if (value == ComboBoxStyle.DropDownList)
-                {
+                if (value == ComboBoxStyle.DropDownList) {
                     lblInput.Visible = true;
                     txtInput.Visible = false;
-                }
-                else
-                {
+                } else {
                     lblInput.Visible = false;
                     txtInput.Visible = true;
                 }
 
-                if (this._BoxStyle == ComboBoxStyle.DropDownList)
-                {
+                if (this._BoxStyle == ComboBoxStyle.DropDownList) {
                     txtInput.BackColor = _BackColor;
                     base.FillColor = _BackColor;
                     base.RectColor = _BackColor;
-                }
-                else
-                {
+                } else {
                     txtInput.BackColor = Color.White;
                     base.FillColor = Color.White;
                     base.RectColor = Color.FromArgb(220, 220, 220);
@@ -122,11 +109,9 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("字体"), Category("自定义")]
-        public new Font Font
-        {
+        public new Font Font {
             get { return _Font; }
-            set
-            {
+            set {
                 _Font = value;
                 lblInput.Font = value;
                 txtInput.Font = value;
@@ -143,8 +128,7 @@ namespace HZH_Controls.Controls
         /// <value>The color of the fill.</value>
         [Obsolete("不再可用的属性")]
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
-        private new Color FillColor
-        {
+        private new Color FillColor {
             get;
             set;
         }
@@ -155,8 +139,7 @@ namespace HZH_Controls.Controls
         /// <value>The color of the rect.</value>
         [Obsolete("不再可用的属性")]
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
-        private new Color RectColor
-        {
+        private new Color RectColor {
             get;
             set;
         }
@@ -170,11 +153,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The text value.</value>
         [Description("文字"), Category("自定义")]
-        public string TextValue
-        {
+        public string TextValue {
             get { return _TextValue; }
-            set
-            {
+            set {
                 _TextValue = value;
                 if (lblInput.Text != value)
                     lblInput.Text = value;
@@ -192,11 +173,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The source.</value>
         [Description("数据源"), Category("自定义")]
-        public List<KeyValuePair<string, string>> Source
-        {
+        public List<KeyValuePair<string, string>> Source {
             get { return _source; }
-            set
-            {
+            set {
                 _source = value;
                 _selectedIndex = -1;
                 _selectedValue = "";
@@ -221,23 +200,17 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The index of the selected.</value>
         [Description("选中的数据下标"), Category("自定义")]
-        public int SelectedIndex
-        {
-            get
-            {
+        public int SelectedIndex {
+            get {
                 return _selectedIndex;
             }
-            set
-            {
-                if (value < 0 || _source == null || _source.Count <= 0 || value >= _source.Count)
-                {
+            set {
+                if (value < 0 || _source == null || _source.Count <= 0 || value >= _source.Count) {
                     _selectedIndex = -1;
                     _selectedValue = "";
                     _selectedItem = new KeyValuePair<string, string>();
                     SelectedText = "";
-                }
-                else
-                {
+                } else {
                     _selectedIndex = value;
                     _selectedItem = _source[value];
                     _selectedValue = _source[value].Key;
@@ -255,27 +228,19 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The selected value.</value>
         [Description("选中的值"), Category("自定义")]
-        public string SelectedValue
-        {
-            get
-            {
+        public string SelectedValue {
+            get {
                 return _selectedValue;
             }
-            set
-            {
-                if (_source == null || _source.Count <= 0)
-                {
+            set {
+                if (_source == null || _source.Count <= 0) {
                     SelectedText = "";
                     _selectedValue = "";
                     _selectedIndex = -1;
                     _selectedItem = new KeyValuePair<string, string>();
-                }
-                else
-                {
-                    for (int i = 0; i < _source.Count; i++)
-                    {
-                        if (_source[i].Key == value)
-                        {
+                } else {
+                    for (int i = 0; i < _source.Count; i++) {
+                        if (_source[i].Key == value) {
                             _selectedValue = value;
                             _selectedIndex = i;
                             _selectedItem = _source[i];
@@ -300,16 +265,13 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The selected text.</value>
         [Description("选中的文本"), Category("自定义")]
-        public string SelectedText
-        {
+        public string SelectedText {
             get { return _selectedText; }
-            private set
-            {
+            private set {
                 _selectedText = value;
                 lblInput.Text = _selectedText;
                 txtInput.Text = _selectedText;
-                if (SelectedChangedEvent != null)
-                {
+                if (SelectedChangedEvent != null) {
                     SelectedChangedEvent(this, null);
                 }
             }
@@ -324,8 +286,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The width of the item.</value>
         [Description("项宽度"), Category("自定义")]
-        public int ItemWidth
-        {
+        public int ItemWidth {
             get { return _ItemWidth; }
             set { _ItemWidth = value; }
         }
@@ -339,8 +300,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The height of the drop panel.</value>
         [Description("下拉面板高度"), Category("自定义")]
-        public int DropPanelHeight
-        {
+        public int DropPanelHeight {
             get { return _dropPanelHeight; }
             set { _dropPanelHeight = value; }
         }
@@ -353,14 +313,11 @@ namespace HZH_Controls.Controls
         /// </PermissionSet>
         [Obsolete("不再可用的属性,如需要改变背景色，请使用BackColorExt")]
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
-        private new Color BackColor
-        {
-            get
-            {
+        private new Color BackColor {
+            get {
                 return base.BackColor;
             }
-            set
-            {
+            set {
                 base.BackColor = Color.Transparent;
             }
         }
@@ -374,27 +331,21 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The back color ext.</value>
         [Description("背景色"), Category("自定义")]
-        public Color BackColorExt
-        {
-            get
-            {
+        public Color BackColorExt {
+            get {
                 return _BackColor;
             }
-            set
-            {
+            set {
                 if (value == Color.Transparent)
                     return;
                 _BackColor = value;
                 lblInput.BackColor = value;
 
-                if (this._BoxStyle == ComboBoxStyle.DropDownList)
-                {
+                if (this._BoxStyle == ComboBoxStyle.DropDownList) {
                     txtInput.BackColor = value;
                     base.FillColor = value;
                     base.RectColor = value;
-                }
-                else
-                {
+                } else {
                     txtInput.BackColor = Color.White;
                     base.FillColor = Color.White;
                     base.RectColor = Color.FromArgb(220, 220, 220);
@@ -411,11 +362,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the triangle.</value>
         [Description("三角颜色"), Category("自定义")]
-        public Color TriangleColor
-        {
+        public Color TriangleColor {
             get { return triangleColor; }
-            set
-            {
+            set {
                 triangleColor = value;
                 Bitmap bit = new Bitmap(12, 10);
                 Graphics g = Graphics.FromImage(bit);
@@ -437,18 +386,14 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCCombox" /> class.
         /// </summary>
-        public UCCombox()
-        {
+        public UCCombox() {
             InitializeComponent();
             lblInput.BackColor = _BackColor;
-            if (this._BoxStyle == ComboBoxStyle.DropDownList)
-            {
+            if (this._BoxStyle == ComboBoxStyle.DropDownList) {
                 txtInput.BackColor = _BackColor;
                 base.FillColor = _BackColor;
                 base.RectColor = _BackColor;
-            }
-            else
-            {
+            } else {
                 txtInput.BackColor = Color.White;
                 base.FillColor = Color.White;
                 base.RectColor = Color.FromArgb(220, 220, 220);
@@ -461,8 +406,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void UCComboBox_SizeChanged(object sender, EventArgs e)
-        {
+        private void UCComboBox_SizeChanged(object sender, EventArgs e) {
             this.txtInput.Location = new Point(this.txtInput.Location.X, (this.Height - txtInput.Height) / 2);
             this.lblInput.Location = new Point(this.lblInput.Location.X, (this.Height - lblInput.Height) / 2);
         }
@@ -472,11 +416,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void txtInput_TextChanged(object sender, EventArgs e)
-        {
+        private void txtInput_TextChanged(object sender, EventArgs e) {
             TextValue = txtInput.Text;
-            if (TextChangedEvent != null)
-            {
+            if (TextChangedEvent != null) {
                 TextChangedEvent(this, null);
             }
         }
@@ -486,22 +428,17 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        protected virtual void click_MouseDown(object sender, MouseEventArgs e)
-        {
-            if (_frmAnchor == null || _frmAnchor.IsDisposed || _frmAnchor.Visible == false)
-            {
+        protected virtual void click_MouseDown(object sender, MouseEventArgs e) {
+            if (_frmAnchor == null || _frmAnchor.IsDisposed || _frmAnchor.Visible == false) {
 
-                if (this.Source != null && this.Source.Count > 0)
-                {
+                if (this.Source != null && this.Source.Count > 0) {
                     int intRow = 0;
                     int intCom = 1;
                     var p = this.PointToScreen(this.Location);
-                    while (true)
-                    {
+                    while (true) {
                         int intScreenHeight = Screen.PrimaryScreen.Bounds.Height;
                         if ((p.Y + this.Height + this.Source.Count / intCom * 50 < intScreenHeight || p.Y - this.Source.Count / intCom * 50 > 0)
-                            && (_dropPanelHeight <= 0 ? true : (this.Source.Count / intCom * 50 <= _dropPanelHeight)))
-                        {
+                            && (_dropPanelHeight <= 0 ? true : (this.Source.Count / intCom * 50 <= _dropPanelHeight))) {
                             intRow = this.Source.Count / intCom + (this.Source.Count % intCom != 0 ? 1 : 0);
                             break;
                         }
@@ -519,8 +456,7 @@ namespace HZH_Controls.Controls
                     ucTime.Row = intRow;
                     ucTime.Column = intCom;
                     List<KeyValuePair<string, string>> lst = new List<KeyValuePair<string, string>>();
-                    foreach (var item in this.Source)
-                    {
+                    foreach (var item in this.Source) {
                         lst.Add(new KeyValuePair<string, string>(item.Key, item.Value));
                     }
                     ucTime.Source = lst;
@@ -533,9 +469,7 @@ namespace HZH_Controls.Controls
                     _frmAnchor.Show(this.FindForm());
 
                 }
-            }
-            else
-            {
+            } else {
                 _frmAnchor.Close();
             }
         }
@@ -550,10 +484,8 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void ucTime_SelectSourceEvent(object sender, EventArgs e)
-        {
-            if (_frmAnchor != null && !_frmAnchor.IsDisposed && _frmAnchor.Visible)
-            {
+        void ucTime_SelectSourceEvent(object sender, EventArgs e) {
+            if (_frmAnchor != null && !_frmAnchor.IsDisposed && _frmAnchor.Visible) {
                 SelectedValue = sender.ToString();
                 _frmAnchor.Close();
             }
@@ -564,16 +496,12 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void UCComboBox_Load(object sender, EventArgs e)
-        {
-            if (this._BoxStyle == ComboBoxStyle.DropDownList)
-            {
+        private void UCComboBox_Load(object sender, EventArgs e) {
+            if (this._BoxStyle == ComboBoxStyle.DropDownList) {
                 txtInput.BackColor = _BackColor;
                 base.FillColor = _BackColor;
                 base.RectColor = _BackColor;
-            }
-            else
-            {
+            } else {
                 txtInput.BackColor = Color.White;
                 base.FillColor = Color.White;
                 base.RectColor = Color.FromArgb(220, 220, 220);

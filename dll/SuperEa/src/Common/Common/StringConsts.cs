@@ -1,17 +1,13 @@
-﻿namespace Common
-{
-    public static class StringConsts
-    {
+﻿namespace Common {
+    public static class StringConsts {
 
         public const string BasePath = "tcp://localhost:";
 
-        public static string ACCOUNTBALANCE()
-        {
+        public static string ACCOUNTBALANCE() {
             return "/api/ACCOUNTBALANCE";
         }
 
-        public static string GetAccount()
-        {
+        public static string GetAccount() {
             return "/api/GetAccount";
         }
 
@@ -20,8 +16,7 @@
         /// 关闭所有订单
         /// </summary>
         //[Description("关闭所有订单")]
-        public static string CloseAllOrder()
-        {
+        public static string CloseAllOrder() {
             return "/api/CloseAllOrder";
         }
 
@@ -29,8 +24,7 @@
         /// 关闭所有多单
         /// </summary>
         //[Description("关闭所有多单")
-        public static string CloseAllBuyOrder()
-        {
+        public static string CloseAllBuyOrder() {
             return "/api/CloseAllBuyOrder";
         }
 
@@ -40,10 +34,9 @@
         //[Description("关闭所有空单")]
 
 
-        public static string CloseAllSellOrder()
-        {
+        public static string CloseAllSellOrder() {
             return "/api/CloseAllSellOrder";
         }
-         
+
     }
 }

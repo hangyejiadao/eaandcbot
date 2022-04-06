@@ -21,15 +21,13 @@ using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCFunnelChart.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public class UCFunnelChart : UserControl
-    {
+    public class UCFunnelChart : UserControl {
         /// <summary>
         /// The title
         /// </summary>
@@ -41,11 +39,9 @@ namespace HZH_Controls.Controls
         [Browsable(true)]
         [Category("自定义")]
         [Description("获取或设置标题")]
-        public string Title
-        {
+        public string Title {
             get { return title; }
-            set
-            {
+            set {
                 title = value;
                 ResetTitleSize();
                 Invalidate();
@@ -63,11 +59,9 @@ namespace HZH_Controls.Controls
         [Browsable(true)]
         [Category("自定义")]
         [Description("获取或设置标题字体")]
-        public Font TitleFont
-        {
+        public Font TitleFont {
             get { return titleFont; }
-            set
-            {
+            set {
                 titleFont = value;
                 ResetTitleSize();
                 Invalidate();
@@ -85,11 +79,9 @@ namespace HZH_Controls.Controls
         [Browsable(true)]
         [Category("自定义")]
         [Description("获取或设置标题文字颜色")]
-        public Color TitleForeColor
-        {
+        public Color TitleForeColor {
             get { return titleForeColor; }
-            set
-            {
+            set {
                 titleForeColor = value;
                 Invalidate();
             }
@@ -105,11 +97,9 @@ namespace HZH_Controls.Controls
         [Browsable(true)]
         [Category("自定义")]
         [Description("获取或设置项目")]
-        public FunelChartItem[] Items
-        {
+        public FunelChartItem[] Items {
             get { return items; }
-            set
-            {
+            set {
                 items = value;
                 Invalidate();
             }
@@ -126,11 +116,9 @@ namespace HZH_Controls.Controls
         [Browsable(true)]
         [Category("自定义")]
         [Description("获取或设置方向")]
-        public FunelChartDirection Direction
-        {
+        public FunelChartDirection Direction {
             get { return direction; }
-            set
-            {
+            set {
                 direction = value;
                 Invalidate();
             }
@@ -147,11 +135,9 @@ namespace HZH_Controls.Controls
         [Browsable(true)]
         [Category("自定义")]
         [Description("获取或设置对齐方式")]
-        public FunelChartAlignment Alignment
-        {
+        public FunelChartAlignment Alignment {
             get { return alignment; }
-            set
-            {
+            set {
                 alignment = value;
                 Invalidate();
             }
@@ -168,11 +154,9 @@ namespace HZH_Controls.Controls
         [Browsable(true)]
         [Category("自定义")]
         [Description("获取或设置文字位置")]
-        public FunelChartAlignment ItemTextAlign
-        {
+        public FunelChartAlignment ItemTextAlign {
             get { return itemTextAlign; }
-            set
-            {
+            set {
                 itemTextAlign = value;
                 ResetWorkingRect();
                 Invalidate();
@@ -189,11 +173,9 @@ namespace HZH_Controls.Controls
         [Browsable(true)]
         [Category("自定义")]
         [Description("获取或设置是否显示值")]
-        public bool ShowValue
-        {
+        public bool ShowValue {
             get { return showValue; }
-            set
-            {
+            set {
                 showValue = value;
                 Invalidate();
             }
@@ -211,11 +193,9 @@ namespace HZH_Controls.Controls
         [Browsable(true)]
         [Category("自定义")]
         [Description("获取或设置值格式化")]
-        public string ValueFormat
-        {
+        public string ValueFormat {
             get { return valueFormat; }
-            set
-            {
+            set {
                 valueFormat = value;
                 Invalidate();
             }
@@ -237,8 +217,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCFunnelChart"/> class.
         /// </summary>
-        public UCFunnelChart()
-        {
+        public UCFunnelChart() {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -252,13 +231,10 @@ namespace HZH_Controls.Controls
             this.SizeChanged += UCFunnelChart_SizeChanged;
             Size = new System.Drawing.Size(150, 150);
             items = new FunelChartItem[0];
-            if (ControlHelper.IsDesignMode())
-            {
+            if (ControlHelper.IsDesignMode()) {
                 items = new FunelChartItem[5];
-                for (int i = 0; i < 5; i++)
-                {
-                    items[i] = new FunelChartItem()
-                    {
+                for (int i = 0; i < 5; i++) {
+                    items[i] = new FunelChartItem() {
                         Text = "item" + i,
                         Value = 10 * (i + 1)
                     };
@@ -271,8 +247,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        void UCFunnelChart_FontChanged(object sender, EventArgs e)
-        {
+        void UCFunnelChart_FontChanged(object sender, EventArgs e) {
             ResetWorkingRect();
         }
 
@@ -281,39 +256,28 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        void UCFunnelChart_SizeChanged(object sender, EventArgs e)
-        {
+        void UCFunnelChart_SizeChanged(object sender, EventArgs e) {
             ResetWorkingRect();
         }
 
         /// <summary>
         /// Resets the working rect.
         /// </summary>
-        private void ResetWorkingRect()
-        {
-            if (itemTextAlign == FunelChartAlignment.Center)
-            {
+        private void ResetWorkingRect() {
+            if (itemTextAlign == FunelChartAlignment.Center) {
                 m_rectWorking = new RectangleF(0, m_titleSize.Height == 0 ? 0 : (m_titleSize.Height + 10), this.Width, this.Height - (m_titleSize.Height == 0 ? 0 : (m_titleSize.Height + 10)));
-            }
-            else if (itemTextAlign == FunelChartAlignment.Left)
-            {
+            } else if (itemTextAlign == FunelChartAlignment.Left) {
                 float fltMax = 0;
-                if (items != null && items.Length > 0)
-                {
-                    using (Graphics g = this.CreateGraphics())
-                    {
+                if (items != null && items.Length > 0) {
+                    using (Graphics g = this.CreateGraphics()) {
                         fltMax = items.Max(p => g.MeasureString(p.Text, Font).Width);
                     }
                 }
                 m_rectWorking = new RectangleF(fltMax, m_titleSize.Height == 0 ? 0 : (m_titleSize.Height + 10), this.Width - fltMax, this.Height - (m_titleSize.Height == 0 ? 0 : (m_titleSize.Height + 10)));
-            }
-            else
-            {
+            } else {
                 float fltMax = 0;
-                if (items != null && items.Length > 0)
-                {
-                    using (Graphics g = this.CreateGraphics())
-                    {
+                if (items != null && items.Length > 0) {
+                    using (Graphics g = this.CreateGraphics()) {
                         fltMax = items.Max(p => g.MeasureString(p.Text, Font).Width);
                     }
                 }
@@ -324,16 +288,11 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Resets the size of the title.
         /// </summary>
-        private void ResetTitleSize()
-        {
-            if (string.IsNullOrEmpty(title))
-            {
+        private void ResetTitleSize() {
+            if (string.IsNullOrEmpty(title)) {
                 m_titleSize = SizeF.Empty;
-            }
-            else
-            {
-                using (Graphics g = this.CreateGraphics())
-                {
+            } else {
+                using (Graphics g = this.CreateGraphics()) {
                     m_titleSize = g.MeasureString(title, titleFont);
                     m_titleSize.Height += 20;
                 }
@@ -345,30 +304,24 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
             var g = e.Graphics;
             g.SetGDIHigh();
 
-            if (!string.IsNullOrEmpty(title))
-            {
+            if (!string.IsNullOrEmpty(title)) {
                 g.DrawString(title, titleFont, new SolidBrush(titleForeColor), new RectangleF(0, 0, this.Width, m_titleSize.Height), new StringFormat() { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center });
             }
 
-            if (items == null || items.Length <= 0)
-            {
+            if (items == null || items.Length <= 0) {
                 g.DrawString("没有数据", Font, new SolidBrush(Color.Black), this.m_rectWorking, new StringFormat() { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center });
                 return;
             }
 
             List<FunelChartItem> lstItems;
-            if (direction == FunelChartDirection.UP)
-            {
+            if (direction == FunelChartDirection.UP) {
                 lstItems = items.OrderBy(p => p.Value).ToList();
-            }
-            else
-            {
+            } else {
                 lstItems = items.OrderByDescending(p => p.Value).ToList();
             }
 
@@ -376,14 +329,12 @@ namespace HZH_Controls.Controls
             List<GraphicsPath> lstPaths = new List<GraphicsPath>();
             float maxValue = lstItems.Max(p => p.Value);
             float dblSplitHeight = m_rectWorking.Height / lstItems.Count;
-            for (int i = 0; i < lstItems.Count; i++)
-            {
+            for (int i = 0; i < lstItems.Count; i++) {
                 FunelChartItem item = lstItems[i];
                 if (item.ValueColor == null || item.ValueColor == Color.Empty || item.ValueColor == Color.Transparent)
                     item.ValueColor = ControlHelper.Colors[i];
 
-                switch (alignment)
-                {
+                switch (alignment) {
                     case FunelChartAlignment.Left:
                         lstRects.Add(new RectangleF(m_rectWorking.Left, m_rectWorking.Top + dblSplitHeight * i, item.Value / maxValue * m_rectWorking.Width, dblSplitHeight));
                         break;
@@ -396,40 +347,30 @@ namespace HZH_Controls.Controls
                 }
             }
 
-            for (int i = 0; i < lstRects.Count; i++)
-            {
+            for (int i = 0; i < lstRects.Count; i++) {
                 var rect = lstRects[i];
                 GraphicsPath path = new GraphicsPath();
                 List<PointF> lstPoints = new List<PointF>();
-                if (direction == FunelChartDirection.UP)
-                {
-                    switch (alignment)
-                    {
+                if (direction == FunelChartDirection.UP) {
+                    switch (alignment) {
                         case FunelChartAlignment.Left:
                             lstPoints.Add(new PointF(rect.Left, rect.Top));
-                            if (i != 0)
-                            {
+                            if (i != 0) {
                                 lstPoints.Add(new PointF(lstRects[i - 1].Right, rect.Top));
                             }
                             break;
                         case FunelChartAlignment.Center:
-                            if (i == 0)
-                            {
+                            if (i == 0) {
                                 lstPoints.Add(new PointF(rect.Left + rect.Width / 2, rect.Top));
-                            }
-                            else
-                            {
+                            } else {
                                 lstPoints.Add(new PointF(lstRects[i - 1].Left, rect.Top));
                                 lstPoints.Add(new PointF(lstRects[i - 1].Right, rect.Top));
                             }
                             break;
                         case FunelChartAlignment.Right:
-                            if (i == 0)
-                            {
+                            if (i == 0) {
                                 lstPoints.Add(new PointF(rect.Right, rect.Top));
-                            }
-                            else
-                            {
+                            } else {
                                 lstPoints.Add(new PointF(rect.Right - lstRects[i - 1].Width, rect.Top));
                                 lstPoints.Add(new PointF(rect.Right, rect.Top));
                             }
@@ -437,42 +378,30 @@ namespace HZH_Controls.Controls
                     }
                     lstPoints.Add(new PointF(rect.Right, rect.Bottom - intSplitWidth));
                     lstPoints.Add(new PointF(rect.Left, rect.Bottom - intSplitWidth));
-                }
-                else
-                {
+                } else {
                     lstPoints.Add(new PointF(rect.Left, rect.Top + intSplitWidth));
                     lstPoints.Add(new PointF(rect.Right, rect.Top + intSplitWidth));
-                    switch (alignment)
-                    {
+                    switch (alignment) {
                         case FunelChartAlignment.Left:
-                            if (i == lstRects.Count - 1)
-                            {
+                            if (i == lstRects.Count - 1) {
                                 lstPoints.Add(new PointF(rect.Left, rect.Bottom));
-                            }
-                            else
-                            {
+                            } else {
                                 lstPoints.Add(new PointF(lstRects[i + 1].Right, rect.Bottom));
                                 lstPoints.Add(new PointF(rect.Left, rect.Bottom));
                             }
                             break;
                         case FunelChartAlignment.Center:
-                            if (i == lstRects.Count - 1)
-                            {
+                            if (i == lstRects.Count - 1) {
                                 lstPoints.Add(new PointF(rect.Left + rect.Width / 2, rect.Bottom));
-                            }
-                            else
-                            {
+                            } else {
                                 lstPoints.Add(new PointF(lstRects[i + 1].Right, rect.Bottom));
                                 lstPoints.Add(new PointF(lstRects[i + 1].Left, rect.Bottom));
                             }
                             break;
                         case FunelChartAlignment.Right:
-                            if (i == lstRects.Count - 1)
-                            {
+                            if (i == lstRects.Count - 1) {
                                 lstPoints.Add(new PointF(rect.Right, rect.Bottom));
-                            }
-                            else
-                            {
+                            } else {
                                 lstPoints.Add(new PointF(rect.Right, rect.Bottom));
                                 lstPoints.Add(new PointF(lstRects[i + 1].Left, rect.Bottom));
                             }
@@ -485,17 +414,12 @@ namespace HZH_Controls.Controls
                 g.FillPath(new SolidBrush(lstItems[i].ValueColor.Value), path);
 
                 //写字
-                if (itemTextAlign == FunelChartAlignment.Center)
-                {
+                if (itemTextAlign == FunelChartAlignment.Center) {
                     g.DrawString(lstItems[i].Text + (ShowValue ? lstItems[i].Value.ToString("\n" + valueFormat) : ""), Font, new SolidBrush((lstItems[i].TextForeColor == null || lstItems[i].TextForeColor == Color.Empty || lstItems[i].TextForeColor == Color.Transparent) ? Color.White : lstItems[i].TextForeColor.Value), rect, new StringFormat() { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center });
-                }
-                else if (itemTextAlign == FunelChartAlignment.Left)
-                {
+                } else if (itemTextAlign == FunelChartAlignment.Left) {
                     g.DrawString(lstItems[i].Text + (ShowValue ? lstItems[i].Value.ToString("\n" + valueFormat) : ""), Font, new SolidBrush((lstItems[i].TextForeColor == null || lstItems[i].TextForeColor == Color.Empty || lstItems[i].TextForeColor == Color.Transparent) ? lstItems[i].ValueColor.Value : lstItems[i].TextForeColor.Value), new RectangleF(0, rect.Top, rect.Left, rect.Height), new StringFormat() { Alignment = StringAlignment.Far, LineAlignment = StringAlignment.Center });
                     g.DrawLine(new Pen(new SolidBrush((lstItems[i].TextForeColor == null || lstItems[i].TextForeColor == Color.Empty || lstItems[i].TextForeColor == Color.Transparent) ? lstItems[i].ValueColor.Value : lstItems[i].TextForeColor.Value)), rect.Left, rect.Top + rect.Height / 2, rect.Left + rect.Width / 2, rect.Top + rect.Height / 2);
-                }
-                else
-                {
+                } else {
                     g.DrawString(lstItems[i].Text + (ShowValue ? lstItems[i].Value.ToString("\n" + valueFormat) : ""), Font, new SolidBrush((lstItems[i].TextForeColor == null || lstItems[i].TextForeColor == Color.Empty || lstItems[i].TextForeColor == Color.Transparent) ? lstItems[i].ValueColor.Value : lstItems[i].TextForeColor.Value), new RectangleF(rect.Right, rect.Top, this.Width - rect.Right, rect.Height), new StringFormat() { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center });
                     g.DrawLine(new Pen(new SolidBrush((lstItems[i].TextForeColor == null || lstItems[i].TextForeColor == Color.Empty || lstItems[i].TextForeColor == Color.Transparent) ? lstItems[i].ValueColor.Value : lstItems[i].TextForeColor.Value)), rect.Left + rect.Width / 2, rect.Top + rect.Height / 2, rect.Right, rect.Top + rect.Height / 2);
                 }

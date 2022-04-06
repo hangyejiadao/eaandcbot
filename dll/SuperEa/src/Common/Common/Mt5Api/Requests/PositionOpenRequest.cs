@@ -1,7 +1,5 @@
-﻿namespace MtApi5.Requests
-{
-    internal class PositionOpenRequest : RequestBase
-    {
+﻿namespace MtApi5.Requests {
+    internal class PositionOpenRequest : RequestBase {
         public override RequestType RequestType => RequestType.PositionOpen;
 
         public string Symbol { get; set; }

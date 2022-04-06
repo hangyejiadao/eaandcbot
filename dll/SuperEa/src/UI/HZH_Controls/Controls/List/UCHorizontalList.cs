@@ -19,15 +19,13 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCHorizontalList.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public partial class UCHorizontalList : UserControl
-    {
+    public partial class UCHorizontalList : UserControl {
         /// <summary>
         /// Gets or sets the selected item.
         /// </summary>
@@ -50,8 +48,7 @@ namespace HZH_Controls.Controls
         /// Gets or sets a value indicating whether this instance is automatic select first.
         /// </summary>
         /// <value><c>true</c> if this instance is automatic select first; otherwise, <c>false</c>.</value>
-        public bool IsAutoSelectFirst
-        {
+        public bool IsAutoSelectFirst {
             get { return isAutoSelectFirst; }
             set { isAutoSelectFirst = value; }
         }
@@ -65,11 +62,9 @@ namespace HZH_Controls.Controls
         /// Gets or sets the data source.
         /// </summary>
         /// <value>The data source.</value>
-        public List<KeyValuePair<string, string>> DataSource
-        {
+        public List<KeyValuePair<string, string>> DataSource {
             get { return dataSource; }
-            set
-            {
+            set {
                 dataSource = value;
                 ReloadSource();
             }
@@ -77,34 +72,28 @@ namespace HZH_Controls.Controls
         private Color selectedColor = Color.FromArgb(255, 77, 59);
 
         [Description("选中颜色"), Category("自定义")]
-        public Color SelectedColor
-        {
+        public Color SelectedColor {
             get { return selectedColor; }
             set { selectedColor = value; }
         }
         /// <summary>
         /// Initializes a new instance of the <see cref="UCHorizontalList" /> class.
         /// </summary>
-        public UCHorizontalList()
-        {
+        public UCHorizontalList() {
             InitializeComponent();
         }
 
         /// <summary>
         /// Reloads the source.
         /// </summary>
-        public void ReloadSource()
-        {
-            try
-            {
+        public void ReloadSource() {
+            try {
                 ControlHelper.FreezeControl(this, true);
                 this.panList.SuspendLayout();
                 this.panList.Controls.Clear();
                 this.panList.Width = this.panMain.Width;
-                if (DataSource != null)
-                {
-                    foreach (var item in DataSource)
-                    {
+                if (DataSource != null) {
+                    foreach (var item in DataSource) {
                         UCHorizontalListItem uc = new UCHorizontalListItem();
                         uc.SelectedColor = selectedColor;
                         uc.DataSource = item;
@@ -124,13 +113,10 @@ namespace HZH_Controls.Controls
                 panLeft.Visible = false;
                 panList.SendToBack();
                 panRight.SendToBack();
-                if (isAutoSelectFirst && DataSource != null && DataSource.Count > 0)
-                {
+                if (isAutoSelectFirst && DataSource != null && DataSource.Count > 0) {
                     SelectItem((UCHorizontalListItem)this.panList.Controls[0]);
                 }
-            }
-            finally
-            {
+            } finally {
                 ControlHelper.FreezeControl(this, false);
             }
         }
@@ -140,8 +126,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void uc_SelectItem(object sender, EventArgs e)
-        {
+        void uc_SelectItem(object sender, EventArgs e) {
             SelectItem(sender as UCHorizontalListItem);
         }
 
@@ -149,8 +134,7 @@ namespace HZH_Controls.Controls
         /// Selects the item.
         /// </summary>
         /// <param name="item">The item.</param>
-        private void SelectItem(UCHorizontalListItem item)
-        {
+        private void SelectItem(UCHorizontalListItem item) {
             if (SelectedItem != null && !SelectedItem.IsDisposed)
                 SelectedItem.SetSelect(false);
             SelectedItem = item;
@@ -164,35 +148,27 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void panLeft_MouseDown(object sender, MouseEventArgs e)
-        {
-            if (this.panList.Location.X >= 0)
-            {
+        private void panLeft_MouseDown(object sender, MouseEventArgs e) {
+            if (this.panList.Location.X >= 0) {
                 this.panList.Location = new Point(0, 0);
                 return;
             }
 
-            for (int i = m_startItemIndex; i >= 0; i--)
-            {
-                if (this.panList.Controls[i].Location.X < this.panList.Controls[m_startItemIndex].Location.X - panMain.Width)
-                {
+            for (int i = m_startItemIndex; i >= 0; i--) {
+                if (this.panList.Controls[i].Location.X < this.panList.Controls[m_startItemIndex].Location.X - panMain.Width) {
                     m_startItemIndex = i + 1;
                     break; ;
                 }
-                if (i == 0)
-                {
+                if (i == 0) {
                     m_startItemIndex = 0;
                 }
             }
 
             ResetListLocation();
             panRight.Visible = true;
-            if (this.panList.Location.X >= 0)
-            {
+            if (this.panList.Location.X >= 0) {
                 panLeft.Visible = false;
-            }
-            else
-            {
+            } else {
                 panLeft.Visible = true;
             }
             panList.SendToBack();
@@ -204,16 +180,13 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void panRight_MouseDown(object sender, MouseEventArgs e)
-        {
+        private void panRight_MouseDown(object sender, MouseEventArgs e) {
             if (this.panList.Location.X + this.panList.Width <= this.panMain.Width)
                 return;
             if (this.panList.Controls.Count <= 0)
                 return;
-            for (int i = m_startItemIndex; i < this.panList.Controls.Count; i++)
-            {
-                if (this.panList.Location.X + this.panList.Controls[i].Location.X + this.panList.Controls[i].Width > panMain.Width)
-                {
+            for (int i = m_startItemIndex; i < this.panList.Controls.Count; i++) {
+                if (this.panList.Location.X + this.panList.Controls[i].Location.X + this.panList.Controls[i].Width > panMain.Width) {
                     m_startItemIndex = i;
                     break;
                 }
@@ -231,10 +204,8 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Resets the list location.
         /// </summary>
-        private void ResetListLocation()
-        {
-            if (this.panList.Controls.Count > 0)
-            {
+        private void ResetListLocation() {
+            if (this.panList.Controls.Count > 0) {
                 this.panList.Location = new Point(this.panList.Controls[m_startItemIndex].Location.X * -1, 0);
             }
         }
@@ -243,12 +214,9 @@ namespace HZH_Controls.Controls
         /// Sets the select.
         /// </summary>
         /// <param name="strKey">The string key.</param>
-        public void SetSelect(string strKey)
-        {
-            foreach (UCHorizontalListItem item in this.panList.Controls)
-            {
-                if (item.DataSource.Key == strKey)
-                {
+        public void SetSelect(string strKey) {
+            foreach (UCHorizontalListItem item in this.panList.Controls) {
+                if (item.DataSource.Key == strKey) {
                     SelectItem(item);
                     return;
                 }

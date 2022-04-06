@@ -21,21 +21,18 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class TabControlExt.
     /// Implements the <see cref="System.Windows.Forms.TabControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.TabControl" />
-    public class TabControlExt : TabControl
-    {
+    public class TabControlExt : TabControl {
         /// <summary>
         /// Initializes a new instance of the <see cref="TabControlExt" /> class.
         /// </summary>
         public TabControlExt()
-            : base()
-        {
+            : base() {
             SetStyles();
             //this.Multiline = true;
             this.ItemSize = new Size(this.ItemSize.Width, 50);
@@ -43,8 +40,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Sets the styles.
         /// </summary>
-        private void SetStyles()
-        {
+        private void SetStyles() {
             base.SetStyle(
                 ControlStyles.UserPaint |
                 ControlStyles.DoubleBuffer |
@@ -74,11 +70,9 @@ namespace HZH_Controls.Controls
         [Browsable(true)]
         [EditorBrowsable(EditorBrowsableState.Always)]
         [DefaultValue(typeof(Color), "White")]
-        public override Color BackColor
-        {
+        public override Color BackColor {
             get { return _backColor; }
-            set
-            {
+            set {
                 _backColor = value;
                 base.Invalidate(true);
             }
@@ -87,8 +81,7 @@ namespace HZH_Controls.Controls
         private Color closeBtnColor = Color.FromArgb(255, 85, 51);
 
         [Description("关闭按钮颜色")]
-        public Color CloseBtnColor
-        {
+        public Color CloseBtnColor {
             get { return closeBtnColor; }
             set { closeBtnColor = value; }
         }
@@ -103,11 +96,9 @@ namespace HZH_Controls.Controls
         /// <value>The color of the border.</value>
         [DefaultValue(typeof(Color), "232, 232, 232")]
         [Description("TabContorl边框色")]
-        public Color BorderColor
-        {
+        public Color BorderColor {
             get { return _borderColor; }
-            set
-            {
+            set {
                 _borderColor = value;
                 base.Invalidate(true);
             }
@@ -123,8 +114,7 @@ namespace HZH_Controls.Controls
         /// <value>The color of the head selected back.</value>
         [DefaultValue(typeof(Color), "255, 85, 51")]
         [Description("TabPage头部选中后的背景颜色")]
-        public Color HeadSelectedBackColor
-        {
+        public Color HeadSelectedBackColor {
             get { return _headSelectedBackColor; }
             set { _headSelectedBackColor = value; }
         }
@@ -139,8 +129,7 @@ namespace HZH_Controls.Controls
         /// <value>The color of the head selected border.</value>
         [DefaultValue(typeof(Color), "232, 232, 232")]
         [Description("TabPage头部选中后的边框颜色")]
-        public Color HeadSelectedBorderColor
-        {
+        public Color HeadSelectedBorderColor {
             get { return _headSelectedBorderColor; }
             set { _headSelectedBorderColor = value; }
         }
@@ -155,8 +144,7 @@ namespace HZH_Controls.Controls
         /// <value>The color of the header back.</value>
         [DefaultValue(typeof(Color), "White")]
         [Description("TabPage头部默认背景颜色")]
-        public Color HeaderBackColor
-        {
+        public Color HeaderBackColor {
             get { return _headerBackColor; }
             set { _headerBackColor = value; }
         }
@@ -165,10 +153,8 @@ namespace HZH_Controls.Controls
         /// 绘制控件的背景。
         /// </summary>
         /// <param name="pevent">包含有关要绘制的控件的信息的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaintBackground(PaintEventArgs pevent)
-        {
-            if (this.DesignMode == true)
-            {
+        protected override void OnPaintBackground(PaintEventArgs pevent) {
+            if (this.DesignMode == true) {
                 LinearGradientBrush backBrush = new LinearGradientBrush(
                             this.Bounds,
                             SystemColors.ControlLightLight,
@@ -176,9 +162,7 @@ namespace HZH_Controls.Controls
                             LinearGradientMode.Vertical);
                 pevent.Graphics.FillRectangle(backBrush, this.Bounds);
                 backBrush.Dispose();
-            }
-            else
-            {
+            } else {
                 this.PaintTransparentBackground(pevent.Graphics, this.ClientRectangle);
             }
         }
@@ -188,34 +172,26 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="g">The g.</param>
         /// <param name="clipRect">The clip rect.</param>
-        protected void PaintTransparentBackground(Graphics g, Rectangle clipRect)
-        {
-            if ((this.Parent != null))
-            {
+        protected void PaintTransparentBackground(Graphics g, Rectangle clipRect) {
+            if ((this.Parent != null)) {
                 clipRect.Offset(this.Location);
                 PaintEventArgs e = new PaintEventArgs(g, clipRect);
                 GraphicsState state = g.Save();
                 g.SmoothingMode = SmoothingMode.HighSpeed;
-                try
-                {
+                try {
                     g.TranslateTransform((float)-this.Location.X, (float)-this.Location.Y);
                     this.InvokePaintBackground(this.Parent, e);
                     this.InvokePaint(this.Parent, e);
-                }
-                finally
-                {
+                } finally {
                     g.Restore(state);
                     clipRect.Offset(-this.Location.X, -this.Location.Y);
                     //新加片段,待测试
-                    using (SolidBrush brush = new SolidBrush(_backColor))
-                    {
+                    using (SolidBrush brush = new SolidBrush(_backColor)) {
                         clipRect.Inflate(1, 1);
                         g.FillRectangle(brush, clipRect);
                     }
                 }
-            }
-            else
-            {
+            } else {
                 System.Drawing.Drawing2D.LinearGradientBrush backBrush = new System.Drawing.Drawing2D.LinearGradientBrush(this.Bounds, SystemColors.ControlLightLight, SystemColors.ControlLight, System.Drawing.Drawing2D.LinearGradientMode.Vertical);
                 g.FillRectangle(backBrush, this.Bounds);
                 backBrush.Dispose();
@@ -226,8 +202,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             // Paint the Background 
             base.OnPaint(e);
             this.PaintTransparentBackground(e.Graphics, this.ClientRectangle);
@@ -240,12 +215,9 @@ namespace HZH_Controls.Controls
         /// Paints all the tabs.
         /// </summary>
         /// <param name="e">The <see cref="System.Windows.Forms.PaintEventArgs" /> instance containing the event data.</param>
-        private void PaintAllTheTabs(System.Windows.Forms.PaintEventArgs e)
-        {
-            if (this.TabCount > 0)
-            {
-                for (int index = 0; index < this.TabCount; index++)
-                {
+        private void PaintAllTheTabs(System.Windows.Forms.PaintEventArgs e) {
+            if (this.TabCount > 0) {
+                for (int index = 0; index < this.TabCount; index++) {
                     this.PaintTab(e, index);
                 }
             }
@@ -256,17 +228,14 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="e">The <see cref="System.Windows.Forms.PaintEventArgs" /> instance containing the event data.</param>
         /// <param name="index">The index.</param>
-        private void PaintTab(System.Windows.Forms.PaintEventArgs e, int index)
-        {
+        private void PaintTab(System.Windows.Forms.PaintEventArgs e, int index) {
             GraphicsPath path = this.GetTabPath(index);
             this.PaintTabBackground(e.Graphics, index, path);
             this.PaintTabBorder(e.Graphics, index, path);
             this.PaintTabText(e.Graphics, index);
             this.PaintTabImage(e.Graphics, index);
-            if (IsShowCloseBtn)
-            {
-                if (UncloseTabIndexs != null)
-                {
+            if (IsShowCloseBtn) {
+                if (UncloseTabIndexs != null) {
                     if (UncloseTabIndexs.ToList().Contains(index))
                         return;
                 }
@@ -282,8 +251,7 @@ namespace HZH_Controls.Controls
         /// <param name="graph">The graph.</param>
         /// <param name="index">The index.</param>
         /// <param name="path">The path.</param>
-        private void PaintTabBackground(System.Drawing.Graphics graph, int index, System.Drawing.Drawing2D.GraphicsPath path)
-        {
+        private void PaintTabBackground(System.Drawing.Graphics graph, int index, System.Drawing.Drawing2D.GraphicsPath path) {
             Rectangle rect = this.GetTabRect(index);
             if (rect.Width == 0 || rect.Height == 0) return;
             System.Drawing.Brush buttonBrush = new System.Drawing.Drawing2D.LinearGradientBrush(rect, _headerBackColor, _headerBackColor, LinearGradientMode.Vertical);  //非选中时候的 TabPage 页头部背景色
@@ -302,11 +270,9 @@ namespace HZH_Controls.Controls
         /// <param name="graph">The graph.</param>
         /// <param name="index">The index.</param>
         /// <param name="path">The path.</param>
-        private void PaintTabBorder(System.Drawing.Graphics graph, int index, System.Drawing.Drawing2D.GraphicsPath path)
-        {
+        private void PaintTabBorder(System.Drawing.Graphics graph, int index, System.Drawing.Drawing2D.GraphicsPath path) {
             Pen borderPen = new Pen(_borderColor);// TabPage 非选中时候的 TabPage 头部边框色
-            if (index == this.SelectedIndex)
-            {
+            if (index == this.SelectedIndex) {
                 borderPen = new Pen(_headSelectedBorderColor); // TabPage 选中后的 TabPage 头部边框色
             }
             graph.DrawPath(borderPen, path);
@@ -318,19 +284,14 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="g">The g.</param>
         /// <param name="index">The index.</param>
-        private void PaintTabImage(System.Drawing.Graphics g, int index)
-        {
+        private void PaintTabImage(System.Drawing.Graphics g, int index) {
             Image tabImage = null;
-            if (this.TabPages[index].ImageIndex > -1 && this.ImageList != null)
-            {
+            if (this.TabPages[index].ImageIndex > -1 && this.ImageList != null) {
                 tabImage = this.ImageList.Images[this.TabPages[index].ImageIndex];
-            }
-            else if (this.TabPages[index].ImageKey.Trim().Length > 0 && this.ImageList != null)
-            {
+            } else if (this.TabPages[index].ImageKey.Trim().Length > 0 && this.ImageList != null) {
                 tabImage = this.ImageList.Images[this.TabPages[index].ImageKey];
             }
-            if (tabImage != null)
-            {
+            if (tabImage != null) {
                 Rectangle rect = this.GetTabRect(index);
                 g.DrawImage(tabImage, rect.Right - rect.Height - 4, 4, rect.Height - 2, rect.Height - 2);
             }
@@ -341,8 +302,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="graph">The graph.</param>
         /// <param name="index">The index.</param>
-        private void PaintTabText(System.Drawing.Graphics graph, int index)
-        {
+        private void PaintTabText(System.Drawing.Graphics graph, int index) {
             string tabtext = this.TabPages[index].Text;
 
             System.Drawing.StringFormat format = new System.Drawing.StringFormat();
@@ -352,20 +312,15 @@ namespace HZH_Controls.Controls
 
             Brush forebrush = null;
 
-            if (this.TabPages[index].Enabled == false)
-            {
+            if (this.TabPages[index].Enabled == false) {
                 forebrush = SystemBrushes.ControlDark;
-            }
-            else
-            {
+            } else {
                 forebrush = SystemBrushes.ControlText;
             }
 
             Font tabFont = this.Font;
-            if (index == this.SelectedIndex)
-            {
-                if (this.TabPages[index].Enabled != false)
-                {
+            if (index == this.SelectedIndex) {
+                if (this.TabPages[index].Enabled != false) {
                     forebrush = new SolidBrush(_headSelectedBackColor);
                 }
             }
@@ -382,10 +337,8 @@ namespace HZH_Controls.Controls
         /// 设置 TabPage 内容页边框色
         /// </summary>
         /// <param name="e">The <see cref="System.Windows.Forms.PaintEventArgs" /> instance containing the event data.</param>
-        private void PaintTheTabPageBorder(System.Windows.Forms.PaintEventArgs e)
-        {
-            if (this.TabCount > 0)
-            {
+        private void PaintTheTabPageBorder(System.Windows.Forms.PaintEventArgs e) {
+            if (this.TabCount > 0) {
                 Rectangle borderRect = this.TabPages[0].Bounds;
                 //borderRect.Inflate(1, 1);
                 Rectangle rect = new Rectangle(borderRect.X - 2, borderRect.Y - 1, borderRect.Width + 5, borderRect.Height + 2);
@@ -397,8 +350,7 @@ namespace HZH_Controls.Controls
         /// Paints the selected tab.
         /// </summary>
         /// <param name="e">The <see cref="System.Windows.Forms.PaintEventArgs" /> instance containing the event data.</param>
-        private void PaintTheSelectedTab(System.Windows.Forms.PaintEventArgs e)
-        {
+        private void PaintTheSelectedTab(System.Windows.Forms.PaintEventArgs e) {
             if (this.SelectedIndex == -1 || this.SelectedIndex >= this.TabCount)
                 return;
             Rectangle selrect;
@@ -413,15 +365,13 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="index">The index.</param>
         /// <returns>GraphicsPath.</returns>
-        private GraphicsPath GetTabPath(int index)
-        {
+        private GraphicsPath GetTabPath(int index) {
             System.Drawing.Drawing2D.GraphicsPath path = new System.Drawing.Drawing2D.GraphicsPath();
             path.Reset();
 
             Rectangle rect = this.GetTabRect(index);
 
-            switch (Alignment)
-            {
+            switch (Alignment) {
                 case TabAlignment.Top:
 
                     break;
@@ -467,8 +417,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// 引发 <see cref="M:System.Windows.Forms.Control.CreateControl" /> 方法。
         /// </summary>
-        protected override void OnCreateControl()
-        {
+        protected override void OnCreateControl() {
             base.OnCreateControl();
             this.OnFontChanged(EventArgs.Empty);
         }
@@ -477,8 +426,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.FontChanged" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.EventArgs" />。</param>
-        protected override void OnFontChanged(EventArgs e)
-        {
+        protected override void OnFontChanged(EventArgs e) {
             base.OnFontChanged(e);
             IntPtr hFont = this.Font.ToHfont();
             SendMessage(this.Handle, WM_SETFONT, hFont, (IntPtr)(-1));
@@ -490,28 +438,22 @@ namespace HZH_Controls.Controls
         /// 此成员重写 <see cref="M:System.Windows.Forms.Control.WndProc(System.Windows.Forms.Message@)" />。
         /// </summary>
         /// <param name="m">一个 Windows 消息对象。</param>
-        protected override void WndProc(ref Message m)
-        {
+        protected override void WndProc(ref Message m) {
             base.WndProc(ref m);
             if (m.Msg == 0x0201) // WM_LBUTTONDOWN
             {
-                if (!DesignMode)
-                {
-                    if (IsShowCloseBtn)
-                    {
+                if (!DesignMode) {
+                    if (IsShowCloseBtn) {
                         var mouseLocation = this.PointToClient(Control.MousePosition);
                         int index = GetMouseDownTabHead(mouseLocation);
-                        if (index >= 0)
-                        {
-                            if (UncloseTabIndexs != null)
-                            {
+                        if (index >= 0) {
+                            if (UncloseTabIndexs != null) {
                                 if (UncloseTabIndexs.ToList().Contains(index))
                                     return;
                             }
                             Rectangle rect = this.GetTabRect(index);
                             var closeRect = new Rectangle(rect.Right - 15, rect.Top + 5, 10, 10);
-                            if (closeRect.Contains(mouseLocation))
-                            {
+                            if (closeRect.Contains(mouseLocation)) {
                                 this.TabPages.RemoveAt(index);
                                 return;
                             }
@@ -533,8 +475,7 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Security.Permissions.SecurityPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Flags="UnmanagedCode, ControlEvidence" />
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public override bool PreProcessMessage(ref Message msg)
-        {
+        public override bool PreProcessMessage(ref Message msg) {
 
             return base.PreProcessMessage(ref msg);
         }
@@ -544,13 +485,10 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="point">The point.</param>
         /// <returns>System.Int32.</returns>
-        private int GetMouseDownTabHead(Point point)
-        {
-            for (int i = 0; i < this.TabCount; i++)
-            {
+        private int GetMouseDownTabHead(Point point) {
+            for (int i = 0; i < this.TabCount; i++) {
                 Rectangle rect = this.GetTabRect(i);
-                if (rect.Contains(point))
-                {
+                if (rect.Contains(point)) {
                     return i;
                 }
             }

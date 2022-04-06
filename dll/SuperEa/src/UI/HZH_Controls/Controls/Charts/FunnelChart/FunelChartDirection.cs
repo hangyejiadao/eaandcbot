@@ -14,13 +14,11 @@
 // If you use this code, please keep this note.
 // ***********************************************************************
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Enum FunelChartDirection
     /// </summary>
-    public enum FunelChartDirection
-    {
+    public enum FunelChartDirection {
         /// <summary>
         /// Up
         /// </summary>

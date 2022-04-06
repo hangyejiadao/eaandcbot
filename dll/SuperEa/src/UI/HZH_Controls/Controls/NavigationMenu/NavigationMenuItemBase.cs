@@ -1,10 +1,8 @@
 ﻿using System.ComponentModel;
 using System.Drawing;
 
-namespace HZH_Controls.Controls
-{
-    public class NavigationMenuItemBase
-    {
+namespace HZH_Controls.Controls {
+    public class NavigationMenuItemBase {
         /// <summary>
         /// The icon
         /// </summary>
@@ -14,8 +12,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The icon.</value>
         [Description("图标，仅顶级节点有效")]
-        public Image Icon
-        {
+        public Image Icon {
             get { return icon; }
             set { icon = value; }
         }
@@ -30,8 +27,7 @@ namespace HZH_Controls.Controls
         /// <value>The text.</value>
 
         [Description("文本")]
-        public string Text
-        {
+        public string Text {
             get { return text; }
             set { text = value; }
         }
@@ -45,8 +41,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value><c>true</c> if [show tip]; otherwise, <c>false</c>.</value>
         [Description("是否显示角标，仅顶级节点有效")]
-        public bool ShowTip
-        {
+        public bool ShowTip {
             get { return showTip; }
             set { showTip = value; }
         }
@@ -60,8 +55,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The tip text.</value>
         [Description("角标文字，仅顶级节点有效")]
-        public string TipText
-        {
+        public string TipText {
             get { return tipText; }
             set { tipText = value; }
         }
@@ -76,8 +70,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value><c>true</c> if [anchor right]; otherwise, <c>false</c>.</value>
         [Description("是否靠右对齐")]
-        public bool AnchorRight
-        {
+        public bool AnchorRight {
             get { return anchorRight; }
             set { anchorRight = value; }
         }
@@ -92,8 +85,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The width of the item.</value>
         [Description("宽度")]
-        public int ItemWidth
-        {
+        public int ItemWidth {
             get { return itemWidth; }
             set { itemWidth = value; }
         }

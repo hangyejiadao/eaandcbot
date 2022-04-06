@@ -1,16 +1,13 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-
-using System.IO;
+﻿using System.IO;
 using System.Linq;
 
-namespace SuperEa.Tests
-{
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace SuperEa.Tests {
     [TestClass()]
-    public class InteractionHelperTests
-    {
+    public class InteractionHelperTests {
         [TestMethod()]
-        public void RunAutoDialogTest()
-        {
+        public void RunAutoDialogTest() {
 
             string path = @"../../../../SuperEa";
 

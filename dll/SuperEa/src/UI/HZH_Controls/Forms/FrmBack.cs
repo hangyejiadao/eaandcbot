@@ -17,16 +17,14 @@ using System;
 using System.ComponentModel;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Forms
-{
+namespace HZH_Controls.Forms {
     /// <summary>
     /// Class FrmBack.
     /// Implements the <see cref="HZH_Controls.Forms.FrmBase" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Forms.FrmBase" />
     [Designer("System.Windows.Forms.Design.ParentControlDesigner, System.Design", typeof(System.ComponentModel.Design.IDesigner))]
-    public partial class FrmBack : FrmBase
-    {
+    public partial class FrmBack : FrmBase {
         /// <summary>
         /// The FRM title
         /// </summary>
@@ -36,11 +34,9 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <value>The FRM title.</value>
         [Description("窗体标题"), Category("自定义")]
-        public string FrmTitle
-        {
+        public string FrmTitle {
             get { return _frmTitle; }
-            set
-            {
+            set {
                 _frmTitle = value;
                 btnBack1.BtnText = "   " + value;
             }
@@ -54,8 +50,7 @@ namespace HZH_Controls.Forms
         /// <summary>
         /// Initializes a new instance of the <see cref="FrmBack" /> class.
         /// </summary>
-        public FrmBack()
-        {
+        public FrmBack() {
             InitializeComponent();
             InitFormMove(this.panTop);
         }
@@ -65,8 +60,7 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void btnBack1_btnClick(object sender, EventArgs e)
-        {
+        private void btnBack1_btnClick(object sender, EventArgs e) {
             this.Close();
         }
 
@@ -75,8 +69,7 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void label1_MouseDown(object sender, MouseEventArgs e)
-        {
+        private void label1_MouseDown(object sender, MouseEventArgs e) {
             if (BtnHelpClick != null)
                 BtnHelpClick(sender, e);
         }

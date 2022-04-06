@@ -15,13 +15,11 @@
 // ***********************************************************************
 using System.Drawing;
 
-namespace HZH_Controls
-{
+namespace HZH_Controls {
     /// <summary>
     /// Class TableColors.
     /// </summary>
-    public class TableColors
-    {
+    public class TableColors {
         /// <summary>
         /// The green
         /// </summary>
@@ -31,8 +29,7 @@ namespace HZH_Controls
         /// Gets the green.
         /// </summary>
         /// <value>The green.</value>
-        public static Color Green
-        {
+        public static Color Green {
             get { return green; }
             internal set { green = value; }
         }
@@ -45,8 +42,7 @@ namespace HZH_Controls
         /// Gets the blue.
         /// </summary>
         /// <value>The blue.</value>
-        public static Color Blue
-        {
+        public static Color Blue {
             get { return blue; }
             internal set { blue = value; }
         }
@@ -59,8 +55,7 @@ namespace HZH_Controls
         /// Gets the red.
         /// </summary>
         /// <value>The red.</value>
-        public static Color Red
-        {
+        public static Color Red {
             get { return red; }
             internal set { red = value; }
         }
@@ -73,8 +68,7 @@ namespace HZH_Controls
         /// Gets the yellow.
         /// </summary>
         /// <value>The yellow.</value>
-        public static Color Yellow
-        {
+        public static Color Yellow {
             get { return yellow; }
             internal set { yellow = value; }
         }
@@ -87,8 +81,7 @@ namespace HZH_Controls
         /// Gets the gray.
         /// </summary>
         /// <value>The gray.</value>
-        public static Color Gray
-        {
+        public static Color Gray {
             get { return gray; }
             internal set { gray = value; }
         }
