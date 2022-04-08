@@ -19,7 +19,9 @@ namespace SuperEa {
         public static AutoDialog mAutoDialog = new AutoDialog();
         private static int Port;
         private static LogHelper Log;
-        public static string RunAutoDialog(string path, int mPort) {
+        public static string RunAutoDialog( int mPort) {
+            var tmpath = AppDomain.CurrentDomain.BaseDirectory;
+            MessageBox.Show(tmpath);
             try {
                 Thread thread = new Thread(() => {
                     //设置应用程序处理异常方式：ThreadException处理
@@ -29,9 +31,9 @@ namespace SuperEa {
                     //处理非UI线程异常
                     AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
                     #region 应用程序的主入口点 
-                    SetLogHelper(path);
+                    SetLogHelper();
                     //如果端口被占用  
-                    SetInitJson(path);
+                    SetInitJson( );
                     Port = SocketHelper.IsPortOccupedFun2(mPort);
                     CreateServer();
 
@@ -51,7 +53,8 @@ namespace SuperEa {
             }
         }
 
-        private static void SetInitJson(string path) {
+        private static void SetInitJson() {
+            var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.SuperEa;
             var file = new FileInfo(path);
             var existsDire = file.Directory.Exists;
             if (existsDire) {
@@ -137,9 +140,10 @@ namespace SuperEa {
 
 
 
-        public static void SetLogHelper(string path) {
-            FileInfo file = new FileInfo(path);
-            var configpath = file.DirectoryName + "\\lib\\";
+        public static void SetLogHelper() {
+            var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.SuperEa;
+            var dir = new DirectoryInfo(path);
+            var configpath = dir.FullName;
             try {
                 Log = new LogHelper(configpath, typeof(InteractionHelper));
 

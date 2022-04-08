@@ -3,6 +3,9 @@
 
         public const string BasePath = "tcp://localhost:";
 
+        public const string SuperEa = "\\MQL5\\Libraries\\";
+
+
         public static string ACCOUNTBALANCE() {
             return "/api/ACCOUNTBALANCE";
         }
