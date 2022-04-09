@@ -117,7 +117,7 @@ class JSONValue : public HashValue {
    /// @param val : String object from which value will be extracted.
    /// @param out : The string than was extracted.
    /// @return true if OK else false
-   static bool getString(JSONValue *val, string &out) {
+   static bool getStringValue(JSONValue *val, string &out) {
       if(val != NULL && val.isString()) {
          out = val.getString();
          return true;
@@ -128,7 +128,7 @@ class JSONValue : public HashValue {
    /// @param val : String object from which value will be extracted.
    /// @param out : The bool than was extracted.
    /// @return true if OK else false
-   static bool getBool(JSONValue *val, bool &out) {
+   static bool getBoolValue(JSONValue *val, bool &out) {
       if(val != NULL && val.isBool()) {
          out = val.getBool();
          return true;
@@ -139,7 +139,7 @@ class JSONValue : public HashValue {
    /// @param val : String object from which value will be extracted.
    /// @param out : The double than was extracted.
    /// @return true if OK else false
-   static bool getDouble(JSONValue *val, double &out) {
+   static bool getDoubleValue(JSONValue *val, double &out) {
       if(val != NULL && val.isNumber()) {
          out = val.getDouble();
          return true;
@@ -150,7 +150,7 @@ class JSONValue : public HashValue {
    /// @param val : String object from which value will be extracted.
    /// @param out : The long than was extracted.
    /// @return true if OK else false
-   static bool getLong(JSONValue *val, long &out) {
+   static bool getLongValue(JSONValue *val, long &out) {
       if(val != NULL && val.isNumber()) {
          out = val.getLong();
          return true;
@@ -161,7 +161,7 @@ class JSONValue : public HashValue {
    /// @param val : String object from which value will be extracted.
    /// @param out : The int than was extracted.
    /// @return true if OK else false
-   static bool getInt(JSONValue *val, int &out) {
+   static bool getIntValue(JSONValue *val, int &out) {
       if(val != NULL && val.isNumber()) {
          out = val.getInt();
          return true;
@@ -321,23 +321,23 @@ class JSONObject : public JSONValue {
 
    /// Lookup key and get associated string value, return false if failure.
    bool getString(string key, string &out) {
-      return getString(getValue(key), out);
+      return getStringValue(getValue(key), out);
    }
    /// Lookup key and get associated bool value, return false if failure.
    bool getBool(string key, bool &out) {
-      return getBool(getValue(key), out);
+      return getBoolValue(getValue(key), out);
    }
    /// Lookup key and get associated double value, return false if failure.
    bool getDouble(string key, double &out) {
-      return getDouble(getValue(key), out);
+      return getDoubleValue(getValue(key), out);
    }
    /// Lookup key and get associated long value, return false if failure.
    bool getLong(string key, long &out) {
-      return getLong(getValue(key), out);
+      return getLongValue(getValue(key), out);
    }
    /// Lookup key and get associated int value, return false if failure.
    bool getInt(string key, int &out) {
-      return getInt(getValue(key), out);
+      return getIntValue(getValue(key), out);
    }
 
    /// Lookup key and get associated array, NULL if not present. Cast failure if not an Array.
@@ -424,23 +424,23 @@ class JSONArray : public JSONValue {
 
    /// Lookup JSONString by array index. NULL if not present. Cast failure if not an Object.
    bool getString(int index, string &out) {
-      return getString(getValue(index), out);
+      return getStringValue(getValue(index), out);
    }
    /// Lookup JSONBool by array index. NULL if not present. Cast failure if not an Object.
    bool getBool(int index, bool &out) {
-      return getBool(getValue(index), out);
+      return getBoolValue(getValue(index), out);
    }
    /// Lookup JSONNumber by array index. NULL if not present. Cast failure if not an Object.
    bool getDouble(int index, double &out) {
-      return getDouble(getValue(index), out);
+      return getDoubleValue(getValue(index), out);
    }
    /// Lookup JSONNumber by array index. NULL if not present. Cast failure if not an Object.
    bool getLong(int index, long &out) {
-      return getLong(getValue(index), out);
+      return getLongValue(getValue(index), out);
    }
    /// Lookup JSONNumber by array index. NULL if not present. Cast failure if not an Object.
    bool getInt(int index, int &out) {
-      return getInt(getValue(index), out);
+      return getIntValue(getValue(index), out);
    }
 
    /// Lookup array child by index, NULL if not present. Cast failure if not an Array.
