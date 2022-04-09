@@ -24,7 +24,7 @@ namespace SuperEa
         public static string RunAutoDialog(int mPort)
         {
             var tmpath = AppDomain.CurrentDomain.BaseDirectory;
-            MessageBox.Show(tmpath);
+          
 
             try
             {
