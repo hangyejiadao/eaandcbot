@@ -1,5 +1,7 @@
-﻿namespace HZH_Controls.Controls {
-    public interface IDataGridViewCustomCell {
+﻿namespace HZH_Controls.Controls
+{
+    public interface IDataGridViewCustomCell
+    {
         /// <summary>
         /// 绑定行关联的数据
         /// </summary>

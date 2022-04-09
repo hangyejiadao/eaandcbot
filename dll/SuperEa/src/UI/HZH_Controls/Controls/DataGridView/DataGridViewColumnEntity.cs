@@ -16,11 +16,13 @@
 using System;
 using System.Drawing;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class DataGridViewColumnEntity.
     /// </summary>
-    public class DataGridViewColumnEntity {
+    public class DataGridViewColumnEntity
+    {
         /// <summary>
         /// Gets or sets the head text.
         /// </summary>
@@ -60,11 +62,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The custom cell.</value>
         private Type customCellType = null;
-        public Type CustomCellType {
-            get {
+        public Type CustomCellType
+        {
+            get
+            {
                 return customCellType;
             }
-            set {
+            set
+            {
                 if (!typeof(IDataGridViewCustomCell).IsAssignableFrom(value) || !value.IsSubclassOf(typeof(System.Windows.Forms.Control)))
                     throw new Exception("行控件没有实现IDataGridViewCustomCell接口");
                 customCellType = value;

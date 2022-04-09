@@ -15,11 +15,13 @@
 // ***********************************************************************
 using System.Drawing;
 
-namespace HZH_Controls {
+namespace HZH_Controls
+{
     /// <summary>
     /// Class TextColor.
     /// </summary>
-    public class TextColors {
+    public class TextColors
+    {
         /// <summary>
         /// The more light
         /// </summary>
@@ -29,7 +31,8 @@ namespace HZH_Controls {
         /// Gets the more light.
         /// </summary>
         /// <value>The more light.</value>
-        public static Color MoreLight {
+        public static Color MoreLight
+        {
             get { return _MoreLight; }
             internal set { _MoreLight = value; }
         }
@@ -42,7 +45,8 @@ namespace HZH_Controls {
         /// Gets the light.
         /// </summary>
         /// <value>The light.</value>
-        public static Color Light {
+        public static Color Light
+        {
             get { return _Light; }
             internal set { _Light = value; }
         }
@@ -55,7 +59,8 @@ namespace HZH_Controls {
         /// Gets the dark.
         /// </summary>
         /// <value>The dark.</value>
-        public static Color Dark {
+        public static Color Dark
+        {
             get { return _Dark; }
             internal set { _Dark = value; }
         }
@@ -68,7 +73,8 @@ namespace HZH_Controls {
         /// Gets the more dark.
         /// </summary>
         /// <value>The more dark.</value>
-        public static Color MoreDark {
+        public static Color MoreDark
+        {
             get { return _MoreDark; }
             internal set { _MoreDark = value; }
         }

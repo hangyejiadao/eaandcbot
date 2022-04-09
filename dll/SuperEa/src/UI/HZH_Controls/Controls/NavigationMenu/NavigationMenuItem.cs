@@ -15,11 +15,13 @@
 // ***********************************************************************
 using System.ComponentModel;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class NavigationMenuItem.
     /// </summary>
-    public class NavigationMenuItem : NavigationMenuItemBase {
+    public class NavigationMenuItem : NavigationMenuItemBase
+    {
         /// <summary>
         /// The items
         /// </summary>
@@ -29,12 +31,16 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The items.</value>
         [Description("子项列表")]
-        public NavigationMenuItem[] Items {
+        public NavigationMenuItem[] Items
+        {
             get { return items; }
-            set {
+            set
+            {
                 items = value;
-                if (value != null) {
-                    foreach (var item in value) {
+                if (value != null)
+                {
+                    foreach (var item in value)
+                    {
                         item.ParentItem = this;
                     }
                 }

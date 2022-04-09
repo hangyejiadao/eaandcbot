@@ -18,13 +18,15 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class TextBoxEx.
     /// Implements the <see cref="System.Windows.Forms.TextBox" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.TextBox" />
-    public partial class TextBoxEx : TextBox {
+    public partial class TextBoxEx : TextBox
+    {
         /// <summary>
         /// The BLN focus
         /// </summary>
@@ -85,11 +87,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The prompt text.</value>
         [Description("水印文字"), Category("自定义")]
-        public string PromptText {
-            get {
+        public string PromptText
+        {
+            get
+            {
                 return this._promptText;
             }
-            set {
+            set
+            {
                 this._promptText = value;
                 this.OnPaint(null);
             }
@@ -100,11 +105,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The prompt font.</value>
         [Description("水印字体"), Category("自定义")]
-        public Font PromptFont {
-            get {
+        public Font PromptFont
+        {
+            get
+            {
                 return this._promptFont;
             }
-            set {
+            set
+            {
                 this._promptFont = value;
             }
         }
@@ -114,11 +122,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the prompt.</value>
         [Description("水印颜色"), Category("自定义")]
-        public Color PromptColor {
-            get {
+        public Color PromptColor
+        {
+            get
+            {
                 return this._promptColor;
             }
-            set {
+            set
+            {
                 this._promptColor = value;
             }
         }
@@ -127,7 +138,8 @@ namespace HZH_Controls.Controls {
         /// Gets or sets my rectangle.
         /// </summary>
         /// <value>My rectangle.</value>
-        public Rectangle MyRectangle {
+        public Rectangle MyRectangle
+        {
             get;
             set;
         }
@@ -136,7 +148,8 @@ namespace HZH_Controls.Controls {
         /// Gets or sets the old text.
         /// </summary>
         /// <value>The old text.</value>
-        public string OldText {
+        public string OldText
+        {
             get;
             set;
         }
@@ -146,16 +159,22 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The type of the input.</value>
         [Description("获取或设置一个值，该值指示文本框中的文本输入类型。")]
-        public TextInputType InputType {
-            get {
+        public TextInputType InputType
+        {
+            get
+            {
                 return this._inputType;
             }
-            set {
+            set
+            {
                 this._inputType = value;
-                if (value != TextInputType.NotControl) {
+                if (value != TextInputType.NotControl)
+                {
                     TextChanged -= new EventHandler(this.TextBoxEx_TextChanged);
                     TextChanged += new EventHandler(this.TextBoxEx_TextChanged);
-                } else {
+                }
+                else
+                {
                     TextChanged -= new EventHandler(this.TextBoxEx_TextChanged);
                 }
             }
@@ -165,11 +184,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The regex pattern.</value>
         [Description("获取或设置一个值，该值指示当输入类型InputType=Regex时，使用的正则表达式。")]
-        public string RegexPattern {
-            get {
+        public string RegexPattern
+        {
+            get
+            {
                 return this._regexPattern;
             }
-            set {
+            set
+            {
                 this._regexPattern = value;
             }
         }
@@ -178,11 +200,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The maximum value.</value>
         [Description("当InputType为数字类型时，能输入的最大值。")]
-        public decimal MaxValue {
-            get {
+        public decimal MaxValue
+        {
+            get
+            {
                 return this._maxValue;
             }
-            set {
+            set
+            {
                 this._maxValue = value;
             }
         }
@@ -191,11 +216,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The minimum value.</value>
         [Description("当InputType为数字类型时，能输入的最小值。")]
-        public decimal MinValue {
-            get {
+        public decimal MinValue
+        {
+            get
+            {
                 return this._minValue;
             }
-            set {
+            set
+            {
                 this._minValue = value;
             }
         }
@@ -204,11 +232,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The length of the decimal.</value>
         [Description("当InputType为数字类型时，小数位数。")]
-        public int DecLength {
-            get {
+        public int DecLength
+        {
+            get
+            {
                 return this._decLength;
             }
-            set {
+            set
+            {
                 this._decLength = value;
             }
         }
@@ -216,7 +247,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="TextBoxEx" /> class.
         /// </summary>
-        public TextBoxEx() {
+        public TextBoxEx()
+        {
             this.InitializeComponent();
             base.GotFocus += new EventHandler(this.TextBoxEx_GotFocus);
             base.MouseUp += new MouseEventHandler(this.TextBoxEx_MouseUp);
@@ -228,9 +260,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="KeyPressEventArgs" /> instance containing the event data.</param>
-        void TextBoxEx_KeyPress(object sender, KeyPressEventArgs e) {
+        void TextBoxEx_KeyPress(object sender, KeyPressEventArgs e)
+        {
             //以下代码  取消按下回车或esc的“叮”声
-            if (e.KeyChar == System.Convert.ToChar(13) || e.KeyChar == System.Convert.ToChar(27)) {
+            if (e.KeyChar == System.Convert.ToChar(13) || e.KeyChar == System.Convert.ToChar(27))
+            {
                 e.Handled = true;
             }
         }
@@ -240,8 +274,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void TextBoxEx_MouseUp(object sender, MouseEventArgs e) {
-            if (this.blnFocus) {
+        private void TextBoxEx_MouseUp(object sender, MouseEventArgs e)
+        {
+            if (this.blnFocus)
+            {
                 base.SelectAll();
                 this.blnFocus = false;
             }
@@ -252,7 +288,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void TextBoxEx_GotFocus(object sender, EventArgs e) {
+        private void TextBoxEx_GotFocus(object sender, EventArgs e)
+        {
             this.blnFocus = true;
             base.SelectAll();
         }
@@ -262,25 +299,36 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void TextBoxEx_TextChanged(object sender, EventArgs e) {
-            if (this.Text == "") {
+        private void TextBoxEx_TextChanged(object sender, EventArgs e)
+        {
+            if (this.Text == "")
+            {
                 this.m_strOldValue = this.Text;
-            } else if (this.m_strOldValue != this.Text) {
-                if (!ControlHelper.CheckInputType(this.Text, this._inputType, this._maxValue, this._minValue, this._decLength, this._regexPattern)) {
+            }
+            else if (this.m_strOldValue != this.Text)
+            {
+                if (!ControlHelper.CheckInputType(this.Text, this._inputType, this._maxValue, this._minValue, this._decLength, this._regexPattern))
+                {
                     int num = base.SelectionStart;
-                    if (this.m_strOldValue.Length < this.Text.Length) {
+                    if (this.m_strOldValue.Length < this.Text.Length)
+                    {
                         num--;
-                    } else {
+                    }
+                    else
+                    {
                         num++;
                     }
                     base.TextChanged -= new EventHandler(this.TextBoxEx_TextChanged);
                     this.Text = this.m_strOldValue;
                     base.TextChanged += new EventHandler(this.TextBoxEx_TextChanged);
-                    if (num < 0) {
+                    if (num < 0)
+                    {
                         num = 0;
                     }
                     base.SelectionStart = num;
-                } else {
+                }
+                else
+                {
                     this.m_strOldValue = this.Text;
                 }
             }
@@ -290,14 +338,20 @@ namespace HZH_Controls.Controls {
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
-            if (string.IsNullOrEmpty(this.Text) && !string.IsNullOrEmpty(this._promptText)) {
-                if (e == null) {
-                    using (Graphics graphics = Graphics.FromHwnd(base.Handle)) {
-                        if (this.Text.Length == 0 && !string.IsNullOrEmpty(this.PromptText)) {
+            if (string.IsNullOrEmpty(this.Text) && !string.IsNullOrEmpty(this._promptText))
+            {
+                if (e == null)
+                {
+                    using (Graphics graphics = Graphics.FromHwnd(base.Handle))
+                    {
+                        if (this.Text.Length == 0 && !string.IsNullOrEmpty(this.PromptText))
+                        {
                             TextFormatFlags textFormatFlags = TextFormatFlags.EndEllipsis | TextFormatFlags.VerticalCenter;
-                            if (this.RightToLeft == RightToLeft.Yes) {
+                            if (this.RightToLeft == RightToLeft.Yes)
+                            {
                                 textFormatFlags |= (TextFormatFlags.Right | TextFormatFlags.RightToLeft);
                             }
                             TextRenderer.DrawText(graphics, this.PromptText, this._promptFont, base.ClientRectangle, this._promptColor, textFormatFlags);
@@ -311,9 +365,11 @@ namespace HZH_Controls.Controls {
         /// 处理 Windows 消息。
         /// </summary>
         /// <param name="m">一个 Windows 消息对象。</param>
-        protected override void WndProc(ref Message m) {
+        protected override void WndProc(ref Message m)
+        {
             base.WndProc(ref m);
-            if (m.Msg == 15 || m.Msg == 7 || m.Msg == 8) {
+            if (m.Msg == 15 || m.Msg == 7 || m.Msg == 8)
+            {
                 this.OnPaint(null);
                 //Invalidate();
             }
@@ -323,7 +379,8 @@ namespace HZH_Controls.Controls {
         /// Handles the <see cref="E:TextChanged" /> event.
         /// </summary>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        protected override void OnTextChanged(EventArgs e) {
+        protected override void OnTextChanged(EventArgs e)
+        {
             base.OnTextChanged(e);
             base.Invalidate();
         }

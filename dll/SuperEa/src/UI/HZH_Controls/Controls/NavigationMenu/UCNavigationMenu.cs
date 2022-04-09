@@ -13,6 +13,8 @@
 //
 // If you use this code, please keep this note.
 // ***********************************************************************
+using HZH_Controls.Forms;
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -20,16 +22,16 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
-using HZH_Controls.Forms;
-
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCNavigationMenu.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     [DefaultEvent("ClickItemed")]
-    public partial class UCNavigationMenu : UserControl {
+    public partial class UCNavigationMenu : UserControl
+    {
         /// <summary>
         /// Occurs when [click itemed].
         /// </summary>
@@ -46,7 +48,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The select item.</value>
         [Description("选中的节点"), Category("自定义")]
-        public NavigationMenuItem SelectItem {
+        public NavigationMenuItem SelectItem
+        {
             get { return selectItem; }
             private set { selectItem = value; }
         }
@@ -62,9 +65,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The items.</value>
         [Description("节点列表"), Category("自定义")]
-        public NavigationMenuItem[] Items {
+        public NavigationMenuItem[] Items
+        {
             get { return items; }
-            set {
+            set
+            {
                 items = value;
                 ReloadMenu();
             }
@@ -80,7 +85,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the tip.</value>
         [Description("角标颜色"), Category("自定义")]
-        public Color TipColor {
+        public Color TipColor
+        {
             get { return tipColor; }
             set { tipColor = value; }
         }
@@ -92,13 +98,17 @@ namespace HZH_Controls.Controls {
         /// <PermissionSet>
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public override System.Drawing.Color ForeColor {
-            get {
+        public override System.Drawing.Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
-                foreach (Control c in this.Controls) {
+                foreach (Control c in this.Controls)
+                {
                     c.ForeColor = value;
                 }
             }
@@ -113,13 +123,17 @@ namespace HZH_Controls.Controls {
         ///   <IPermission class="System.Security.Permissions.SecurityPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Flags="UnmanagedCode, ControlEvidence" />
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public override Font Font {
-            get {
+        public override Font Font
+        {
+            get
+            {
                 return base.Font;
             }
-            set {
+            set
+            {
                 base.Font = value;
-                foreach (Control c in this.Controls) {
+                foreach (Control c in this.Controls)
+                {
                     c.Font = value;
                 }
             }
@@ -133,13 +147,17 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCNavigationMenu"/> class.
         /// </summary>
-        public UCNavigationMenu() {
+        public UCNavigationMenu()
+        {
             InitializeComponent();
             items = new NavigationMenuItem[0];
-            if (ControlHelper.IsDesignMode()) {
+            if (ControlHelper.IsDesignMode())
+            {
                 items = new NavigationMenuItem[4];
-                for (int i = 0; i < 4; i++) {
-                    items[i] = new NavigationMenuItem() {
+                for (int i = 0; i < 4; i++)
+                {
+                    items[i] = new NavigationMenuItem()
+                    {
                         Text = "菜单" + (i + 1),
                         AnchorRight = i >= 2
                     };
@@ -150,12 +168,16 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Reloads the menu.
         /// </summary>
-        private void ReloadMenu() {
-            try {
+        private void ReloadMenu()
+        {
+            try
+            {
                 ControlHelper.FreezeControl(this, true);
                 this.Controls.Clear();
-                if (items != null && items.Length > 0) {
-                    foreach (var item in items) {
+                if (items != null && items.Length > 0)
+                {
+                    foreach (var item in items)
+                    {
                         var menu = (NavigationMenuItem)item;
                         Label lbl = new Label();
                         lbl.AutoSize = false;
@@ -170,9 +192,12 @@ namespace HZH_Controls.Controls {
                         lbl.MouseEnter += lbl_MouseEnter;
                         lbl.Tag = menu;
                         lbl.Click += lbl_Click;
-                        if (menu.AnchorRight) {
+                        if (menu.AnchorRight)
+                        {
                             lbl.Dock = DockStyle.Right;
-                        } else {
+                        }
+                        else
+                        {
                             lbl.Dock = DockStyle.Left;
                         }
                         this.Controls.Add(lbl);
@@ -182,7 +207,9 @@ namespace HZH_Controls.Controls {
 
 
                 }
-            } finally {
+            }
+            finally
+            {
                 ControlHelper.FreezeControl(this, false);
             }
         }
@@ -194,29 +221,41 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        void lbl_Click(object sender, EventArgs e) {
+        void lbl_Click(object sender, EventArgs e)
+        {
             Label lbl = sender as Label;
-            if (lbl.Tag != null) {
+            if (lbl.Tag != null)
+            {
                 var menu = (NavigationMenuItem)lbl.Tag;
-                if (menu.Items == null || menu.Items.Length <= 0) {
+                if (menu.Items == null || menu.Items.Length <= 0)
+                {
                     selectItem = menu;
 
-                    while (m_lstAnchors.Count > 0) {
-                        try {
-                            foreach (var item in m_lstAnchors) {
+                    while (m_lstAnchors.Count > 0)
+                    {
+                        try
+                        {
+                            foreach (var item in m_lstAnchors)
+                            {
                                 item.Value.Close();
                                 m_lstAnchors.Remove(item.Key);
                             }
-                        } catch { }
+                        }
+                        catch { }
                     }
 
-                    if (ClickItemed != null) {
+                    if (ClickItemed != null)
+                    {
                         ClickItemed(this, e);
                     }
-                } else {
+                }
+                else
+                {
                     CloseList(menu);
-                    if (m_lstAnchors.ContainsKey(menu)) {
-                        if (m_lstAnchors[menu] != null && !m_lstAnchors[menu].IsDisposed) {
+                    if (m_lstAnchors.ContainsKey(menu))
+                    {
+                        if (m_lstAnchors[menu] != null && !m_lstAnchors[menu].IsDisposed)
+                        {
                             m_lstAnchors[menu].Close();
                         }
                         m_lstAnchors.Remove(menu);
@@ -231,7 +270,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        void lbl_MouseEnter(object sender, EventArgs e) {
+        void lbl_MouseEnter(object sender, EventArgs e)
+        {
             Label lbl = sender as Label;
             ShowMoreMenu(lbl);
         }
@@ -241,27 +281,39 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="menu">The menu.</param>
         /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
-        private bool CheckShow(NavigationMenuItem menu) {
+        private bool CheckShow(NavigationMenuItem menu)
+        {
             //检查已经打开的节点
-            if (m_lstAnchors.ContainsKey(menu)) {
+            if (m_lstAnchors.ContainsKey(menu))
+            {
                 CloseList(menu);
                 return false;
             }
-            if (HasInCacheChild(menu)) {
-                if (m_lstAnchors.ContainsKey(menu.ParentItem)) {
+            if (HasInCacheChild(menu))
+            {
+                if (m_lstAnchors.ContainsKey(menu.ParentItem))
+                {
                     CloseList(menu.ParentItem);
                     return true;
                 }
                 return false;
-            } else {
-                for (int i = 0; i < 1;) {
-                    try {
-                        foreach (var item in m_lstAnchors) {
-                            if (m_lstAnchors[item.Key] != null && !m_lstAnchors[item.Key].IsDisposed) {
+            }
+            else
+            {
+                for (int i = 0; i < 1;)
+                {
+                    try
+                    {
+                        foreach (var item in m_lstAnchors)
+                        {
+                            if (m_lstAnchors[item.Key] != null && !m_lstAnchors[item.Key].IsDisposed)
+                            {
                                 m_lstAnchors[item.Key].Close();
                             }
                         }
-                    } catch {
+                    }
+                    catch
+                    {
                         continue;
                     }
                     i++;
@@ -276,12 +328,18 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="menu">The menu.</param>
         /// <returns><c>true</c> if [has in cache child] [the specified menu]; otherwise, <c>false</c>.</returns>
-        private bool HasInCacheChild(NavigationMenuItem menu) {
-            foreach (var item in m_lstAnchors) {
-                if (item.Key == menu) {
+        private bool HasInCacheChild(NavigationMenuItem menu)
+        {
+            foreach (var item in m_lstAnchors)
+            {
+                if (item.Key == menu)
+                {
                     return true;
-                } else {
-                    if (item.Key.Items != null) {
+                }
+                else
+                {
+                    if (item.Key.Items != null)
+                    {
                         if (item.Key.Items.Contains(menu))
                             return true;
                     }
@@ -294,12 +352,17 @@ namespace HZH_Controls.Controls {
         /// Closes the list.
         /// </summary>
         /// <param name="menu">The menu.</param>
-        private void CloseList(NavigationMenuItem menu) {
-            if (menu.Items != null) {
-                foreach (var item in menu.Items) {
+        private void CloseList(NavigationMenuItem menu)
+        {
+            if (menu.Items != null)
+            {
+                foreach (var item in menu.Items)
+                {
                     CloseList(item);
-                    if (m_lstAnchors.ContainsKey(item)) {
-                        if (m_lstAnchors[item] != null && !m_lstAnchors[item].IsDisposed) {
+                    if (m_lstAnchors.ContainsKey(item))
+                    {
+                        if (m_lstAnchors[item] != null && !m_lstAnchors[item].IsDisposed)
+                        {
                             m_lstAnchors[item].Close();
                             m_lstAnchors[item] = null;
                             m_lstAnchors.Remove(item);
@@ -313,10 +376,13 @@ namespace HZH_Controls.Controls {
         /// Shows the more menu.
         /// </summary>
         /// <param name="lbl">The label.</param>
-        private void ShowMoreMenu(Label lbl) {
+        private void ShowMoreMenu(Label lbl)
+        {
             var menu = (NavigationMenuItem)lbl.Tag;
-            if (CheckShow(menu)) {
-                if (menu.Items != null && menu.Items.Length > 0) {
+            if (CheckShow(menu))
+            {
+                if (menu.Items != null && menu.Items.Length > 0)
+                {
                     Panel panel = new Panel();
                     panel.BackColor = Color.White;
                     panel.Paint += panel_Paint;
@@ -328,8 +394,10 @@ namespace HZH_Controls.Controls {
                         size.Width = lbl.Width;
                     panel.Size = new Size(size.Width, height);
 
-                    foreach (var item in menu.Items) {
-                        if (item.HasSplitLintAtTop) {
+                    foreach (var item in menu.Items)
+                    {
+                        if (item.HasSplitLintAtTop)
+                        {
                             UCSplitLine_H line = new UCSplitLine_H();
                             line.Dock = DockStyle.Top;
                             panel.Controls.Add(line);
@@ -354,11 +422,15 @@ namespace HZH_Controls.Controls {
                     }
                     Point point = Point.Empty;
 
-                    if (menu.ParentItem != null) {
+                    if (menu.ParentItem != null)
+                    {
                         Point p = lbl.Parent.PointToScreen(lbl.Location);
-                        if (p.X + lbl.Width + panel.Width > Screen.PrimaryScreen.Bounds.Width) {
+                        if (p.X + lbl.Width + panel.Width > Screen.PrimaryScreen.Bounds.Width)
+                        {
                             point = new Point(-1 * panel.Width - 2, -1 * lbl.Height);
-                        } else {
+                        }
+                        else
+                        {
                             point = new Point(panel.Width + 2, -1 * lbl.Height);
                         }
                     }
@@ -376,11 +448,15 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="FormClosingEventArgs"/> instance containing the event data.</param>
-        void UCNavigationMenu_FormClosing(object sender, FormClosingEventArgs e) {
+        void UCNavigationMenu_FormClosing(object sender, FormClosingEventArgs e)
+        {
             FrmAnchor frm = sender as FrmAnchor;
-            if (m_lstAnchors.ContainsValue(frm)) {
-                foreach (var item in m_lstAnchors) {
-                    if (item.Value == frm) {
+            if (m_lstAnchors.ContainsValue(frm))
+            {
+                foreach (var item in m_lstAnchors)
+                {
+                    if (item.Value == frm)
+                    {
                         m_lstAnchors.Remove(item.Key);
                         return;
                     }
@@ -393,7 +469,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="PaintEventArgs"/> instance containing the event data.</param>
-        void panel_Paint(object sender, PaintEventArgs e) {
+        void panel_Paint(object sender, PaintEventArgs e)
+        {
             e.Graphics.SetGDIHigh();
             Rectangle rect = new Rectangle(0, 0, e.ClipRectangle.Width - 1, e.ClipRectangle.Height - 1);
             var path = rect.CreateRoundedRectanglePath(2);
@@ -407,16 +484,22 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="items">The items.</param>
         /// <returns>Size.</returns>
-        private Size GetItemsSize(NavigationMenuItem[] items) {
+        private Size GetItemsSize(NavigationMenuItem[] items)
+        {
             Size size = Size.Empty;
-            if (items != null && items.Length > 0) {
-                using (var g = this.CreateGraphics()) {
-                    foreach (NavigationMenuItem item in items) {
+            if (items != null && items.Length > 0)
+            {
+                using (var g = this.CreateGraphics())
+                {
+                    foreach (NavigationMenuItem item in items)
+                    {
                         var s = g.MeasureString(item.Text, Font);
-                        if (s.Width + 25 > size.Width) {
+                        if (s.Width + 25 > size.Width)
+                        {
                             size.Width = (int)s.Width + 25;
                         }
-                        if (s.Height + 10 > size.Height) {
+                        if (s.Height + 10 > size.Height)
+                        {
                             size.Height = (int)s.Height + 10;
                         }
                     }
@@ -431,28 +514,36 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="PaintEventArgs"/> instance containing the event data.</param>
-        void lbl_Paint(object sender, PaintEventArgs e) {
+        void lbl_Paint(object sender, PaintEventArgs e)
+        {
             Label lbl = sender as Label;
-            if (lbl.Tag != null) {
+            if (lbl.Tag != null)
+            {
                 var menu = (NavigationMenuItem)lbl.Tag;
                 e.Graphics.SetGDIHigh();
                 if (menu.ParentItem == null)//顶级节点支持图标和角标
                 {
-                    if (menu.ShowTip) {
-                        if (!string.IsNullOrEmpty(menu.TipText)) {
+                    if (menu.ShowTip)
+                    {
+                        if (!string.IsNullOrEmpty(menu.TipText))
+                        {
                             var rect = new Rectangle(lbl.Width - 25, lbl.Height / 2 - 10, 20, 20);
                             var path = rect.CreateRoundedRectanglePath(5);
                             e.Graphics.FillPath(new SolidBrush(tipColor), path);
                             e.Graphics.DrawString(menu.TipText, new Font("微软雅黑", 8f), new SolidBrush(Color.White), rect, new StringFormat() { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center });
-                        } else {
+                        }
+                        else
+                        {
                             e.Graphics.FillEllipse(new SolidBrush(tipColor), new Rectangle(lbl.Width - 20, lbl.Height / 2 - 10, 10, 10));
                         }
                     }
-                    if (menu.Icon != null) {
+                    if (menu.Icon != null)
+                    {
                         e.Graphics.DrawImage(menu.Icon, new Rectangle(1, (lbl.Height - 25) / 2, 25, 25), 0, 0, menu.Icon.Width, menu.Icon.Height, GraphicsUnit.Pixel);
                     }
                 }
-                if (menu.ParentItem != null && menu.Items != null && menu.Items.Length > 0) {
+                if (menu.ParentItem != null && menu.Items != null && menu.Items.Length > 0)
+                {
                     ControlHelper.PaintTriangle(e.Graphics, new SolidBrush(this.BackColor), new Point(lbl.Width - 11, (lbl.Height - 5) / 2), 5, GraphDirection.Rightward);
                 }
             }

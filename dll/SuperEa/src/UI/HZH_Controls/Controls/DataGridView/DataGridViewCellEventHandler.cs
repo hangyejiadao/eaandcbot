@@ -16,7 +16,8 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Delegate DataGridViewEventHandler
     /// </summary>

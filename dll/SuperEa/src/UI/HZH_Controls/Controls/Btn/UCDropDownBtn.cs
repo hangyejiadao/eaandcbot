@@ -20,14 +20,16 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCDropDownBtn.
     /// Implements the <see cref="HZH_Controls.Controls.UCBtnImg" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Controls.UCBtnImg" />
     [DefaultEvent("BtnClick")]
-    public partial class UCDropDownBtn : UCBtnImg {
+    public partial class UCDropDownBtn : UCBtnImg
+    {
         /// <summary>
         /// The FRM anchor
         /// </summary>
@@ -45,7 +47,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The height of the drop panel.</value>
         [Description("下拉框高度"), Category("自定义")]
-        public int DropPanelHeight {
+        public int DropPanelHeight
+        {
             get { return _dropPanelHeight; }
             set { _dropPanelHeight = value; }
         }
@@ -58,7 +61,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The BTNS.</value>
         [Description("需要显示的按钮文字"), Category("自定义")]
-        public string[] Btns {
+        public string[] Btns
+        {
             get { return btns; }
             set { btns = value; }
         }
@@ -68,7 +72,8 @@ namespace HZH_Controls.Controls {
         /// <value>The image.</value>
         [Obsolete("不再可用的属性")]
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
-        public override Image Image {
+        public override Image Image
+        {
             get;
             set;
         }
@@ -78,7 +83,8 @@ namespace HZH_Controls.Controls {
         /// <value>The image align.</value>
         [Obsolete("不再可用的属性")]
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
-        public override ContentAlignment ImageAlign {
+        public override ContentAlignment ImageAlign
+        {
             get;
             set;
         }
@@ -87,11 +93,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the BTN fore.</value>
         [Description("按钮字体颜色"), Category("自定义")]
-        public override Color BtnForeColor {
-            get {
+        public override Color BtnForeColor
+        {
+            get
+            {
                 return base.BtnForeColor;
             }
-            set {
+            set
+            {
                 base.BtnForeColor = value;
                 Bitmap bit = new Bitmap(12, 10);
                 Graphics g = Graphics.FromImage(bit);
@@ -113,7 +122,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCDropDownBtn" /> class.
         /// </summary>
-        public UCDropDownBtn() {
+        public UCDropDownBtn()
+        {
             InitializeComponent();
             IsShowTips = false;
             this.lbl.ImageAlign = ContentAlignment.MiddleRight;
@@ -125,17 +135,22 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCDropDownBtn_BtnClick(object sender, EventArgs e) {
-            if (_frmAnchor == null || _frmAnchor.IsDisposed || _frmAnchor.Visible == false) {
+        void UCDropDownBtn_BtnClick(object sender, EventArgs e)
+        {
+            if (_frmAnchor == null || _frmAnchor.IsDisposed || _frmAnchor.Visible == false)
+            {
 
-                if (Btns != null && Btns.Length > 0) {
+                if (Btns != null && Btns.Length > 0)
+                {
                     int intRow = 0;
                     int intCom = 1;
                     var p = this.PointToScreen(this.Location);
-                    while (true) {
+                    while (true)
+                    {
                         int intScreenHeight = Screen.PrimaryScreen.Bounds.Height;
                         if ((p.Y + this.Height + Btns.Length / intCom * 50 < intScreenHeight || p.Y - Btns.Length / intCom * 50 > 0)
-                            && (_dropPanelHeight <= 0 ? true : (Btns.Length / intCom * 50 <= _dropPanelHeight))) {
+                            && (_dropPanelHeight <= 0 ? true : (Btns.Length / intCom * 50 <= _dropPanelHeight)))
+                        {
                             intRow = Btns.Length / intCom + (Btns.Length % intCom != 0 ? 1 : 0);
                             break;
                         }
@@ -153,7 +168,8 @@ namespace HZH_Controls.Controls {
                     ucTime.Column = intCom;
 
                     List<KeyValuePair<string, string>> lst = new List<KeyValuePair<string, string>>();
-                    foreach (var item in Btns) {
+                    foreach (var item in Btns)
+                    {
                         lst.Add(new KeyValuePair<string, string>(item, item));
                     }
                     ucTime.Source = lst;
@@ -164,7 +180,9 @@ namespace HZH_Controls.Controls {
                     _frmAnchor.Show(this.FindForm());
 
                 }
-            } else {
+            }
+            else
+            {
                 _frmAnchor.Close();
             }
         }
@@ -173,11 +191,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void ucTime_SelectSourceEvent(object sender, EventArgs e) {
-            if (_frmAnchor != null && !_frmAnchor.IsDisposed && _frmAnchor.Visible) {
+        void ucTime_SelectSourceEvent(object sender, EventArgs e)
+        {
+            if (_frmAnchor != null && !_frmAnchor.IsDisposed && _frmAnchor.Visible)
+            {
                 _frmAnchor.Close();
 
-                if (BtnClick != null) {
+                if (BtnClick != null)
+                {
                     BtnClick(sender.ToString(), e);
                 }
             }

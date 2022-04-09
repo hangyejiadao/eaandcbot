@@ -18,14 +18,16 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCCrumbNavigation.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     [DefaultEvent("ClickItemed")]
-    public partial class UCCrumbNavigation : UserControl {
+    public partial class UCCrumbNavigation : UserControl
+    {
         /// <summary>
         /// The m nav color
         /// </summary>
@@ -35,9 +37,11 @@ namespace HZH_Controls.Controls {
         /// Gets or sets the color of the nav.
         /// </summary>
         /// <value>The color of the nav.</value>
-        public Color NavColor {
+        public Color NavColor
+        {
             get { return m_navColor; }
-            set {
+            set
+            {
                 if (value == Color.Empty || value == Color.Transparent)
                     return;
                 m_navColor = value;
@@ -54,9 +58,11 @@ namespace HZH_Controls.Controls {
 
         private CrumbNavigationItem[] items;
 
-        public CrumbNavigationItem[] Items {
+        public CrumbNavigationItem[] Items
+        {
             get { return items; }
-            set {
+            set
+            {
                 items = value;
                 if (value == null)
                     m_paths = new GraphicsPath[0];
@@ -76,11 +82,14 @@ namespace HZH_Controls.Controls {
         ///   <IPermission class="System.Security.Permissions.SecurityPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Flags="UnmanagedCode, ControlEvidence" />
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public override Font Font {
-            get {
+        public override Font Font
+        {
+            get
+            {
                 return base.Font;
             }
-            set {
+            set
+            {
                 base.Font = value;
                 Refresh();
             }
@@ -93,11 +102,14 @@ namespace HZH_Controls.Controls {
         /// <PermissionSet>
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public override System.Drawing.Color ForeColor {
-            get {
+        public override System.Drawing.Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
                 Refresh();
             }
@@ -109,7 +121,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCCrumbNavigation" /> class.
         /// </summary>
-        public UCCrumbNavigation() {
+        public UCCrumbNavigation()
+        {
             InitializeComponent();
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
@@ -119,9 +132,11 @@ namespace HZH_Controls.Controls {
             this.SetStyle(ControlStyles.UserPaint, true);
             this.MouseDown += UCCrumbNavigation_MouseDown;
             Items = new CrumbNavigationItem[0];
-            if (ControlHelper.IsDesignMode()) {
+            if (ControlHelper.IsDesignMode())
+            {
                 Items = new CrumbNavigationItem[3];
-                for (int i = 0; i < 3; i++) {
+                for (int i = 0; i < 3; i++)
+                {
                     Items[i] = new CrumbNavigationItem() { Text = "item" + (i + 1), Key = i.ToString() };
                 }
             }
@@ -132,12 +147,18 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        void UCCrumbNavigation_MouseDown(object sender, MouseEventArgs e) {
-            if (ClickItemed != null) {
-                if (!DesignMode) {
-                    if (m_paths != null && m_paths.Length > 0) {
-                        for (int i = 0; i < m_paths.Length; i++) {
-                            if (m_paths[i].IsVisible(e.Location)) {
+        void UCCrumbNavigation_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (ClickItemed != null)
+            {
+                if (!DesignMode)
+                {
+                    if (m_paths != null && m_paths.Length > 0)
+                    {
+                        for (int i = 0; i < m_paths.Length; i++)
+                        {
+                            if (m_paths[i].IsVisible(e.Location))
+                            {
                                 ClickItemed(this, new CrumbNavigationClickEventArgs() { Index = i, Item = items[i] });
                             }
                         }
@@ -150,15 +171,18 @@ namespace HZH_Controls.Controls {
         /// Handles the <see cref="E:Paint" /> event.
         /// </summary>
         /// <param name="e">The <see cref="PaintEventArgs" /> instance containing the event data.</param>
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
 
-            if (items != null && items.Length > 0) {
+            if (items != null && items.Length > 0)
+            {
                 var g = e.Graphics;
                 g.SetGDIHigh();
                 int intLastX = 0;
                 int intLength = items.Length;
-                for (int i = 0; i < items.Length; i++) {
+                for (int i = 0; i < items.Length; i++)
+                {
                     GraphicsPath path = new GraphicsPath();
                     string strText = items[i].Text;
                     System.Drawing.SizeF sizeF = g.MeasureString(strText.Replace(" ", "A"), Font);
@@ -177,10 +201,13 @@ namespace HZH_Controls.Controls {
 
                     path.AddLine(new Point(intLastX + 1 + (i == 0 ? 0 : 10) + intTextWidth, this.Height - 1), new Point(intLastX + 1, this.Height - 1));
 
-                    if (i != 0) {
+                    if (i != 0)
+                    {
                         path.AddLine(new Point(intLastX, this.Height - 1), new Point(intLastX + 1 + 10, this.Height / 2));
                         path.AddLine(new Point(intLastX + 1 + 10, this.Height / 2), new Point(intLastX + 1, 1));
-                    } else {
+                    }
+                    else
+                    {
                         path.AddLine(new Point(intLastX + 1, this.Height - 1), new Point(intLastX + 1, 1));
                     }
                     g.FillPath(new SolidBrush((items[i].ItemColor == null || items[i].ItemColor == Color.Empty || items[i].ItemColor == Color.Transparent) ? m_navColor : items[i].ItemColor.Value), path);

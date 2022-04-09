@@ -1,9 +1,11 @@
-﻿using System;
+﻿using Newtonsoft.Json;
 
-using Newtonsoft.Json;
+using System;
 
-namespace MtApi5 {
-    public class MqlTradeTransaction {
+namespace MtApi5
+{
+    public class MqlTradeTransaction
+    {
         public ulong Deal { get; set; }                         // Deal ticket 
         public ulong Order { get; set; }                        // Order ticket 
         public string Symbol { get; set; }                      // Trade symbol name
@@ -30,7 +32,8 @@ namespace MtApi5 {
 
         public int MtTimeExpiration { get; private set; }
 
-        public override string ToString() {
+        public override string ToString()
+        {
             return $"Deal={Deal}; Order={Order}; Symbol={Symbol}; Type={Type}; OrderType={OrderType}; OrderState={OrderState}; DealType={DealType}; TimeType={TimeType}; TimeExpiration={TimeExpiration}; Price={Price}; PriceTrigger{PriceTrigger}; PriceSl={PriceSl}; PriceTp={PriceTp}; Volume={Volume}; Position={Position}; PositionBy={PositionBy}";
         }
     }

@@ -46,14 +46,18 @@
 using System.ComponentModel;
 using System.Windows.Forms.Design;
 
-namespace WinformControlLibraryExtension.Design {
+namespace WinformControlLibraryExtension.Design
+{
     /// <summary>
     /// DateExt控件设计模式行为
     /// </summary>
     [Description("DateExt控件设计模式行为")]
-    public class DateExtDesigner : ControlDesigner {
-        public override SelectionRules SelectionRules {
-            get {
+    public class DateExtDesigner : ControlDesigner
+    {
+        public override SelectionRules SelectionRules
+        {
+            get
+            {
                 return SelectionRules.LeftSizeable | SelectionRules.Moveable | SelectionRules.RightSizeable;
             }
         }

@@ -1,5 +1,7 @@
-﻿namespace Common.Entities {
-    public class PositionSetEntity {
+﻿namespace Common.Entities
+{
+    public class PositionSetEntity
+    {
         public bool IsFixedPosition { get; set; }
 
 

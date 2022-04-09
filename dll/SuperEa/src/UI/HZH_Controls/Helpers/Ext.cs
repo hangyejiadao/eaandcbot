@@ -17,26 +17,33 @@ using System;
 using System.Reflection;
 using System.Text;
 
-namespace HZH_Controls {
+namespace HZH_Controls
+{
     /// <summary>
     /// Class Ext.
     /// </summary>
-    public static partial class Ext {
+    public static partial class Ext
+    {
         /// <summary>
         /// Clones the model.
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="classObject">The class object.</param>
         /// <returns>T.</returns>
-        public static T CloneModel<T>(this T classObject) where T : class {
+        public static T CloneModel<T>(this T classObject) where T : class
+        {
             T result;
-            if (classObject == null) {
+            if (classObject == null)
+            {
                 result = default(T);
-            } else {
+            }
+            else
+            {
                 object obj = Activator.CreateInstance(typeof(T));
                 PropertyInfo[] properties = typeof(T).GetProperties();
                 PropertyInfo[] array = properties;
-                for (int i = 0; i < array.Length; i++) {
+                for (int i = 0; i < array.Length; i++)
+                {
                     PropertyInfo propertyInfo = array[i];
                     if (propertyInfo.CanWrite)
                         propertyInfo.SetValue(obj, propertyInfo.GetValue(classObject, null), null);
@@ -50,7 +57,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="s">字符串</param>
         /// <returns>结果</returns>
-        public static string ToEnString(this byte[] s) {
+        public static string ToEnString(this byte[] s)
+        {
             return ToEncodeString(s, Encoding.ASCII).Trim('\0').Trim();
         }
 
@@ -60,7 +68,8 @@ namespace HZH_Controls {
         /// <param name="dealBytes">数组</param>
         /// <param name="encode">编码</param>
         /// <returns>结果</returns>
-        public static string ToEncodeString(this byte[] dealBytes, Encoding encode) {
+        public static string ToEncodeString(this byte[] dealBytes, Encoding encode)
+        {
             return encode.GetString(dealBytes);
         }
         #region 转换为base64字符串
@@ -72,7 +81,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="data">data</param>
         /// <returns>返回值</returns>
-        public static string ToBase64Str(this string data) {
+        public static string ToBase64Str(this string data)
+        {
             if (data.IsEmpty())
                 return string.Empty;
             byte[] buffer = Encoding.Default.GetBytes(data);
@@ -84,10 +94,14 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="data">The data.</param>
         /// <returns>System.Drawing.Point.</returns>
-        public static System.Drawing.Point ToPoint(this string data) {
-            if (!System.Text.RegularExpressions.Regex.IsMatch(data, @"^\s*\d+(\.\d+)?\s*\,\s*\d+(\.\d+)?\s*$")) {
+        public static System.Drawing.Point ToPoint(this string data)
+        {
+            if (!System.Text.RegularExpressions.Regex.IsMatch(data, @"^\s*\d+(\.\d+)?\s*\,\s*\d+(\.\d+)?\s*$"))
+            {
                 return System.Drawing.Point.Empty;
-            } else {
+            }
+            else
+            {
                 string[] strs = data.Split(',');
                 return new System.Drawing.Point(strs[0].ToInt(), strs[1].ToInt());
             }
@@ -99,19 +113,24 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="data">数据</param>
         /// <returns>System.Int32.</returns>
-        public static int ToInt(this object data) {
+        public static int ToInt(this object data)
+        {
             if (data == null)
                 return 0;
-            if (data is bool) {
+            if (data is bool)
+            {
                 return (bool)data ? 1 : 0;
             }
             int result;
             var success = int.TryParse(data.ToString(), out result);
             if (success)
                 return result;
-            try {
+            try
+            {
                 return Convert.ToInt32(ToDouble(data, 0));
-            } catch (Exception) {
+            }
+            catch (Exception)
+            {
                 return 0;
             }
         }
@@ -121,7 +140,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="data">数据</param>
         /// <returns>System.Nullable&lt;System.Int32&gt;.</returns>
-        public static int? ToIntOrNull(this object data) {
+        public static int? ToIntOrNull(this object data)
+        {
             if (data == null)
                 return null;
             int result;
@@ -136,7 +156,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="data">数据</param>
         /// <returns>System.Double.</returns>
-        public static double ToDouble(this object data) {
+        public static double ToDouble(this object data)
+        {
             if (data == null)
                 return 0;
             double result;
@@ -149,7 +170,8 @@ namespace HZH_Controls {
         /// <param name="data">数据</param>
         /// <param name="digits">小数位数</param>
         /// <returns>System.Double.</returns>
-        public static double ToDouble(this object data, int digits) {
+        public static double ToDouble(this object data, int digits)
+        {
             return Math.Round(ToDouble(data), digits, System.MidpointRounding.AwayFromZero);
         }
 
@@ -158,7 +180,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="data">数据</param>
         /// <returns>System.Nullable&lt;System.Double&gt;.</returns>
-        public static double? ToDoubleOrNull(this object data) {
+        public static double? ToDoubleOrNull(this object data)
+        {
             if (data == null)
                 return null;
             double result;
@@ -173,7 +196,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="data">数据</param>
         /// <returns>System.Decimal.</returns>
-        public static decimal ToDecimal(this object data) {
+        public static decimal ToDecimal(this object data)
+        {
             if (data == null)
                 return 0;
             decimal result;
@@ -186,7 +210,8 @@ namespace HZH_Controls {
         /// <param name="data">数据</param>
         /// <param name="digits">小数位数</param>
         /// <returns>System.Decimal.</returns>
-        public static decimal ToDecimal(this object data, int digits) {
+        public static decimal ToDecimal(this object data, int digits)
+        {
             return Math.Round(ToDecimal(data), digits, System.MidpointRounding.AwayFromZero);
         }
 
@@ -195,7 +220,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="data">数据</param>
         /// <returns>System.Nullable&lt;System.Decimal&gt;.</returns>
-        public static decimal? ToDecimalOrNull(this object data) {
+        public static decimal? ToDecimalOrNull(this object data)
+        {
             if (data == null)
                 return null;
             decimal result;
@@ -211,7 +237,8 @@ namespace HZH_Controls {
         /// <param name="data">数据</param>
         /// <param name="digits">小数位数</param>
         /// <returns>System.Nullable&lt;System.Decimal&gt;.</returns>
-        public static decimal? ToDecimalOrNull(this object data, int digits) {
+        public static decimal? ToDecimalOrNull(this object data, int digits)
+        {
             var result = ToDecimalOrNull(data);
             if (result == null)
                 return null;
@@ -226,17 +253,22 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="data">数据</param>
         /// <returns>DateTime.</returns>
-        public static DateTime ToDate(this object data) {
-            try {
+        public static DateTime ToDate(this object data)
+        {
+            try
+            {
                 if (data == null)
                     return DateTime.MinValue;
-                if (System.Text.RegularExpressions.Regex.IsMatch(data.ToStringExt(), @"^\d{8}$")) {
+                if (System.Text.RegularExpressions.Regex.IsMatch(data.ToStringExt(), @"^\d{8}$"))
+                {
                     string strValue = data.ToStringExt();
                     return new DateTime(strValue.Substring(0, 4).ToInt(), strValue.Substring(4, 2).ToInt(), strValue.Substring(6, 2).ToInt());
                 }
                 DateTime result;
                 return DateTime.TryParse(data.ToString(), out result) ? result : DateTime.MinValue;
-            } catch {
+            }
+            catch
+            {
                 return DateTime.MinValue;
             }
         }
@@ -246,11 +278,14 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="data">数据</param>
         /// <returns>System.Nullable&lt;DateTime&gt;.</returns>
-        public static DateTime? ToDateOrNull(this object data) {
-            try {
+        public static DateTime? ToDateOrNull(this object data)
+        {
+            try
+            {
                 if (data == null)
                     return null;
-                if (System.Text.RegularExpressions.Regex.IsMatch(data.ToStringExt(), @"^\d{8}$")) {
+                if (System.Text.RegularExpressions.Regex.IsMatch(data.ToStringExt(), @"^\d{8}$"))
+                {
                     string strValue = data.ToStringExt();
                     return new DateTime(strValue.Substring(0, 4).ToInt(), strValue.Substring(4, 2).ToInt(), strValue.Substring(6, 2).ToInt());
                 }
@@ -259,7 +294,9 @@ namespace HZH_Controls {
                 if (isValid)
                     return result;
                 return null;
-            } catch {
+            }
+            catch
+            {
                 return null;
             }
         }
@@ -272,7 +309,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="data">数据</param>
         /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
-        public static bool ToBool(this object data) {
+        public static bool ToBool(this object data)
+        {
             if (data == null)
                 return false;
             bool? value = GetBool(data);
@@ -287,8 +325,10 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="data">The data.</param>
         /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
-        private static bool? GetBool(this object data) {
-            switch (data.ToString().Trim().ToLower()) {
+        private static bool? GetBool(this object data)
+        {
+            switch (data.ToString().Trim().ToLower())
+            {
                 case "0":
                     return false;
                 case "1":
@@ -311,7 +351,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="data">数据</param>
         /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
-        public static bool? ToBoolOrNull(this object data) {
+        public static bool? ToBoolOrNull(this object data)
+        {
             if (data == null)
                 return null;
             bool? value = GetBool(data);
@@ -332,7 +373,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="data">The data.</param>
         /// <returns>System.Byte[].</returns>
-        public static byte[] ToBytes(this string data) {
+        public static byte[] ToBytes(this string data)
+        {
             return System.Text.Encoding.GetEncoding("GBK").GetBytes(data);
         }
         /// <summary>
@@ -340,7 +382,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="data">The data.</param>
         /// <returns>System.Byte[].</returns>
-        public static byte[] ToBytesDefault(this string data) {
+        public static byte[] ToBytesDefault(this string data)
+        {
             return System.Text.Encoding.Default.GetBytes(data);
         }
         /// <summary>
@@ -348,7 +391,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="data">数据</param>
         /// <returns>System.String.</returns>
-        public static string ToStringExt(this object data) {
+        public static string ToStringExt(this object data)
+        {
             return data == null ? string.Empty : data.ToString();
         }
         #endregion
@@ -359,7 +403,8 @@ namespace HZH_Controls {
         /// <typeparam name="T"></typeparam>
         /// <param name="value">可空值</param>
         /// <returns>T.</returns>
-        public static T SafeValue<T>(this T? value) where T : struct {
+        public static T SafeValue<T>(this T? value) where T : struct
+        {
             return value ?? default(T);
         }
         /// <summary>
@@ -367,7 +412,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="value">值</param>
         /// <returns><c>true</c> if the specified value is empty; otherwise, <c>false</c>.</returns>
-        public static bool IsEmpty(this string value) {
+        public static bool IsEmpty(this string value)
+        {
             return string.IsNullOrWhiteSpace(value);
         }
         /// <summary>
@@ -375,7 +421,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="value">值</param>
         /// <returns><c>true</c> if the specified value is empty; otherwise, <c>false</c>.</returns>
-        public static bool IsEmpty(this Guid? value) {
+        public static bool IsEmpty(this Guid? value)
+        {
             if (value == null)
                 return true;
             return IsEmpty(value.Value);
@@ -385,7 +432,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="value">值</param>
         /// <returns><c>true</c> if the specified value is empty; otherwise, <c>false</c>.</returns>
-        public static bool IsEmpty(this Guid value) {
+        public static bool IsEmpty(this Guid value)
+        {
             if (value == Guid.Empty)
                 return true;
             return false;
@@ -395,10 +443,14 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="value">值</param>
         /// <returns><c>true</c> if the specified value is empty; otherwise, <c>false</c>.</returns>
-        public static bool IsEmpty(this object value) {
-            if (value != null && !string.IsNullOrEmpty(value.ToString())) {
+        public static bool IsEmpty(this object value)
+        {
+            if (value != null && !string.IsNullOrEmpty(value.ToString()))
+            {
                 return false;
-            } else {
+            }
+            else
+            {
                 return true;
             }
         }
@@ -412,7 +464,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="value">value</param>
         /// <returns>返回值</returns>
-        public static bool IsNum(this string value) {
+        public static bool IsNum(this string value)
+        {
             return System.Text.RegularExpressions.Regex.IsMatch(value, @"^\d+(\.\d*)?$");
         }
         #endregion

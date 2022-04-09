@@ -2,11 +2,13 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace HZH_Controls {
+namespace HZH_Controls
+{
     /// <summary>
     /// 钩子类型
     /// </summary>
-    public enum HookType : int {
+    public enum HookType : int
+    {
         /// <summary>
         /// 安装一个钩子过程，该过程监视由于对话框，消息框，菜单或滚动条中的输入事件而生成的消息。 
         /// 有关更多信息，请参阅MessageProc（https://docs.microsoft.com/previous-versions/windows/desktop/legacy/ms644987(v=vs.85)）挂接过程。
@@ -85,7 +87,8 @@ namespace HZH_Controls {
         /// </summary>
         WH_MOUSE_LL = 14,
     }
-    public class WindowsHook {
+    public class WindowsHook
+    {
         public delegate int HookProc(int nCode, IntPtr wParam, IntPtr lParam);
         // 装置钩子的函数
         [DllImport("user32.dll", CharSet = CharSet.Auto, CallingConvention = CallingConvention.StdCall)]
@@ -119,15 +122,20 @@ namespace HZH_Controls {
         /// <param name="strHookName">钩子名称</param>
         /// <returns>钩子句柄（消耗钩子时需要使用）</returns>
         /// <exception cref="Exception">SetWindowsHookEx failed.</exception>
-        public static int StartHook(HookType hookType, int wParam = 0, int pid = 0, string strHookName = "") {
+        public static int StartHook(HookType hookType, int wParam = 0, int pid = 0, string strHookName = "")
+        {
             int _hHook = 0;
             // 生成一个HookProc的实例.
-            var _hookProcedure = new HookProc((nCode, msg, lParam) => {
+            var _hookProcedure = new HookProc((nCode, msg, lParam) =>
+            {
 
-                if (HookMsgChanged != null) {
-                    try {
+                if (HookMsgChanged != null)
+                {
+                    try
+                    {
                         HookMsgChanged(strHookName, nCode, msg, lParam);
-                    } catch { }
+                    }
+                    catch { }
                 }
 
                 int inext = CallNextHookEx(_hHook, nCode, msg, lParam);
@@ -138,7 +146,8 @@ namespace HZH_Controls {
             _hHook = SetWindowsHookEx((int)hookType, _hookProcedure, wParam, pid);
 
             //假设装置失败停止钩子
-            if (_hHook == 0) {
+            if (_hHook == 0)
+            {
                 StopHook(_hHook);
             }
             return _hHook;
@@ -149,10 +158,12 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="_hHook">StartHook函数返回的钩子句柄</param>
         /// <returns><c>true</c> if 停止成功, <c>false</c> 否则.</returns>
-        public static bool StopHook(int _hHook) {
+        public static bool StopHook(int _hHook)
+        {
             bool ret = true;
 
-            if (_hHook != 0) {
+            if (_hHook != 0)
+            {
                 ret = UnhookWindowsHookEx(_hHook);
             }
 

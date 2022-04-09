@@ -17,11 +17,13 @@ using System;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace HZH_Controls {
+namespace HZH_Controls
+{
     /// <summary>
     /// 鼠标全局钩子
     /// </summary>
-    public static class MouseHook {
+    public static class MouseHook
+    {
         /// <summary>
         /// The wm mousemove
         /// </summary>
@@ -67,7 +69,8 @@ namespace HZH_Controls {
         /// 点
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        public class POINT {
+        public class POINT
+        {
             /// <summary>
             /// The x
             /// </summary>
@@ -82,7 +85,8 @@ namespace HZH_Controls {
         /// 钩子结构体
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        public class MouseHookStruct {
+        public class MouseHookStruct
+        {
             /// <summary>
             /// The pt
             /// </summary>
@@ -118,9 +122,11 @@ namespace HZH_Controls {
         /// </summary>
         /// <exception cref="System.Exception">SetWindowsHookEx failed.</exception>
         /// <exception cref="Exception">SetWindowsHookEx failed.</exception>
-        public static void Start() {
+        public static void Start()
+        {
             // 安装鼠标钩子
-            if (_hMouseHook != 0) {
+            if (_hMouseHook != 0)
+            {
                 Stop();
             }
             // 生成一个HookProc的实例.
@@ -128,18 +134,22 @@ namespace HZH_Controls {
             _hMouseHook = WindowsHook.StartHook(HookType.WH_MOUSE_LL);
 
             //假设装置失败停止钩子
-            if (_hMouseHook == 0) {
+            if (_hMouseHook == 0)
+            {
                 Stop();
             }
         }
 
-        static void WindowsHook_HookMsgChanged(string strHookName, int nCode, IntPtr msg, IntPtr lParam) {
+        static void WindowsHook_HookMsgChanged(string strHookName, int nCode, IntPtr msg, IntPtr lParam)
+        {
             // 假设正常执行而且用户要监听鼠标的消息
-            if (nCode >= 0 && OnMouseActivity != null) {
+            if (nCode >= 0 && OnMouseActivity != null)
+            {
                 MouseButtons button = MouseButtons.None;
                 int clickCount = 0;
 
-                switch ((int)msg) {
+                switch ((int)msg)
+                {
                     case WM_LBUTTONDOWN:
                         button = MouseButtons.Left;
                         clickCount = 1;
@@ -165,7 +175,8 @@ namespace HZH_Controls {
                         clickCount = 2;
                         break;
                 }
-                if (button != MouseButtons.None && clickCount > 0) {
+                if (button != MouseButtons.None && clickCount > 0)
+                {
                     // 从回调函数中得到鼠标的信息
                     MouseHookStruct MyMouseHookStruct = (MouseHookStruct)Marshal.PtrToStructure(lParam, typeof(MouseHookStruct));
                     MouseEventArgs e = new MouseEventArgs(button, clickCount, MyMouseHookStruct.pt.x, MyMouseHookStruct.pt.y, 0);
@@ -179,10 +190,12 @@ namespace HZH_Controls {
         /// </summary>
         /// <exception cref="System.Exception">UnhookWindowsHookEx failed.</exception>
         /// <exception cref="Exception">UnhookWindowsHookEx failed.</exception>
-        public static void Stop() {
+        public static void Stop()
+        {
             bool retMouse = true;
 
-            if (_hMouseHook != 0) {
+            if (_hMouseHook != 0)
+            {
                 retMouse = WindowsHook.StopHook(_hMouseHook);
                 _hMouseHook = 0;
             }

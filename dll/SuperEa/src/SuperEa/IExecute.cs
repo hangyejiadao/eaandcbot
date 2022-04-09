@@ -1,5 +1,7 @@
-﻿namespace SuperEa {
-    internal interface IExecute {
+﻿namespace SuperEa
+{
+    internal interface IExecute
+    {
         void Execute();
     }
 }

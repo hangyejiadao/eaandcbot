@@ -46,14 +46,18 @@
 using System.ComponentModel;
 using System.Windows.Forms.Design;
 
-namespace WinformControlLibraryExtension.Design {
+namespace WinformControlLibraryExtension.Design
+{
     /// <summary>
     /// RadioButton控件设计模式行为
     /// </summary>
     [Description("RadioButton控件设计模式行为")]
-    internal class RadioButtonExtDesigner : ControlDesigner {
-        public override SelectionRules SelectionRules {
-            get {
+    internal class RadioButtonExtDesigner : ControlDesigner
+    {
+        public override SelectionRules SelectionRules
+        {
+            get
+            {
                 SelectionRules selectionRules = base.SelectionRules;
                 object component = (object)this.Component;
                 PropertyDescriptor propertyDescriptor = TypeDescriptor.GetProperties(component)["AutoSize"];
@@ -63,7 +67,8 @@ namespace WinformControlLibraryExtension.Design {
             }
         }
 
-        public RadioButtonExtDesigner() {
+        public RadioButtonExtDesigner()
+        {
             this.AutoResizeHandles = true;
         }
 

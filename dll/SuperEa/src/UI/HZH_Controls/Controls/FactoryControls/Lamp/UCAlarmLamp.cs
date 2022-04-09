@@ -19,13 +19,15 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCAlarmLamp.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public class UCAlarmLamp : UserControl {
+    public class UCAlarmLamp : UserControl
+    {
         /// <summary>
         /// The lamp color
         /// </summary>
@@ -36,9 +38,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the lamp.</value>
         [Description("灯颜色，当需要闪烁时，至少需要2个及以上颜色，不需要闪烁则至少需要1个颜色"), Category("自定义")]
-        public Color[] LampColor {
+        public Color[] LampColor
+        {
             get { return lampColor; }
-            set {
+            set
+            {
                 if (value == null || value.Length <= 0)
                     return;
                 lampColor = value;
@@ -56,7 +60,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The lampstand.</value>
         [Description("灯座颜色"), Category("自定义")]
-        public Color Lampstand {
+        public Color Lampstand
+        {
             get { return lampstand; }
             set { lampstand = value; }
         }
@@ -71,15 +76,20 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The twinkle speed.</value>
         [Description("闪烁间隔时间（毫秒），当为0时不闪烁"), Category("自定义")]
-        public int TwinkleSpeed {
+        public int TwinkleSpeed
+        {
             get { return twinkleSpeed; }
-            set {
+            set
+            {
                 if (value < 0)
                     return;
                 twinkleSpeed = value;
-                if (value == 0 || lampColor.Length <= 1) {
+                if (value == 0 || lampColor.Length <= 1)
+                {
                     timer.Enabled = false;
-                } else {
+                }
+                else
+                {
                     intColorIndex = 0;
                     timer.Interval = value;
                     timer.Enabled = true;
@@ -102,7 +112,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCAlarmLamp" /> class.
         /// </summary>
-        public UCAlarmLamp() {
+        public UCAlarmLamp()
+        {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -122,7 +133,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCAlarmLamp_SizeChanged(object sender, EventArgs e) {
+        void UCAlarmLamp_SizeChanged(object sender, EventArgs e)
+        {
             m_rectWorking = new Rectangle(10, 0, this.Width - 20, this.Height);
         }
         /// <summary>
@@ -130,7 +142,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void timer_Tick(object sender, EventArgs e) {
+        void timer_Tick(object sender, EventArgs e)
+        {
             intColorIndex++;
             if (intColorIndex >= lampColor.Length)
                 intColorIndex = 0;
@@ -140,7 +153,8 @@ namespace HZH_Controls.Controls {
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             var g = e.Graphics;
             g.SetGDIHigh();

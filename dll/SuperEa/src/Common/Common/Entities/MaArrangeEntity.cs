@@ -1,7 +1,9 @@
 ﻿using MtApi5;
 
-namespace Common.Entities {
-    public class MaArrangeEntity {
+namespace Common.Entities
+{
+    public class MaArrangeEntity
+    {
         public bool IsActive { get; set; } = false;
 
         public int ShortMaPeriod { get; set; }

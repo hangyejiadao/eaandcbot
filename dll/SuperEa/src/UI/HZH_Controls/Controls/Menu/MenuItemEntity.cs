@@ -16,12 +16,14 @@
 using System;
 using System.Collections.Generic;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class MenuItemEntity.
     /// </summary>
     [Serializable]
-    public class MenuItemEntity {
+    public class MenuItemEntity
+    {
         /// <summary>
         /// 键
         /// </summary>
@@ -40,11 +42,14 @@ namespace HZH_Controls.Controls {
         /// 子节点
         /// </summary>
         /// <value>The childrens.</value>
-        public List<MenuItemEntity> Childrens {
-            get {
+        public List<MenuItemEntity> Childrens
+        {
+            get
+            {
                 return m_childrens ?? (new List<MenuItemEntity>());
             }
-            set {
+            set
+            {
                 m_childrens = value;
             }
         }

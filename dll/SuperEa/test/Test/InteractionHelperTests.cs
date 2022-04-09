@@ -1,13 +1,16 @@
-﻿using System.IO;
+﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using System.IO;
 using System.Linq;
 
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-
-namespace SuperEa.Tests {
+namespace SuperEa.Tests
+{
     [TestClass()]
-    public class InteractionHelperTests {
+    public class InteractionHelperTests
+    {
         [TestMethod()]
-        public void RunAutoDialogTest() {
+        public void RunAutoDialogTest()
+        {
 
             string path = @"D:\Program Files\MetaTrader 5\MQL5\Libraries";
 

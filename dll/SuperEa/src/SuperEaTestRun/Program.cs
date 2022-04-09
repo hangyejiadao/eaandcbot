@@ -1,20 +1,23 @@
-﻿using System;
+﻿using SuperEa;
+
+using System;
 using System.Windows.Forms;
 
-using SuperEa;
-
-namespace SuperEaTestRun {
-    internal static class Program {
+namespace SuperEaTestRun
+{
+    internal static class Program
+    {
         /// <summary>
         /// 应用程序的主入口点。
         /// </summary>
         [STAThread]
-        static void Main() {
+        static void Main()
+        {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             //Application.Run(new RsiForm());
             // Application.Run(new DrawLineDialog());
-            InteractionHelper.RunAutoDialog(  5556);
+            InteractionHelper.RunAutoDialog(5556);
             // Application.Run(new AutoDialog());
             //SortedList list = new SortedList();
             //list.Add(1, 1);

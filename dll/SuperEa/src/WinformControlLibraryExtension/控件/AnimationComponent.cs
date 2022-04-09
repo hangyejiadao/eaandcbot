@@ -49,21 +49,24 @@ using System.ComponentModel.Design;
 
 using WcleAnimationLibrary;
 
-namespace WinformControlLibraryExtension {
+namespace WinformControlLibraryExtension
+{
     /// <summary>
     /// 动画定时器组件
     /// </summary>
     [Category("动画定时器组件")]
     [DefaultProperty("Options")]
     [DefaultEvent("Animationing")]
-    public class AnimationComponent : Component {
+    public class AnimationComponent : Component
+    {
         #region 新增事件
 
         /// <summary>
         /// 动画开始前事件
         /// </summary>
         [Description("动画开始前事件")]
-        public event AnimationTimer.AnimationEventHandler AnimationStart {
+        public event AnimationTimer.AnimationEventHandler AnimationStart
+        {
             add { this.AnimationTimerObject.AnimationStart += value; }
             remove { this.AnimationTimerObject.AnimationStart -= value; }
         }
@@ -72,7 +75,8 @@ namespace WinformControlLibraryExtension {
         /// 动画时间间隔发生事件
         /// </summary>
         [Description("动画时间间隔发生事件")]
-        public event AnimationTimer.AnimationEventHandler Animationing {
+        public event AnimationTimer.AnimationEventHandler Animationing
+        {
             add { this.AnimationTimerObject.Animationing += value; }
             remove { this.AnimationTimerObject.Animationing -= value; }
         }
@@ -81,7 +85,8 @@ namespace WinformControlLibraryExtension {
         /// 动画结束时事件
         /// </summary>
         [Description("动画结束时事件")]
-        public event AnimationTimer.AnimationEventHandler AnimationEnding {
+        public event AnimationTimer.AnimationEventHandler AnimationEnding
+        {
             add { this.AnimationTimerObject.AnimationEnding += value; }
             remove { this.AnimationTimerObject.AnimationEnding -= value; }
         }
@@ -90,7 +95,8 @@ namespace WinformControlLibraryExtension {
         /// 动画重复间隔时事件
         /// </summary>
         [Description("动画重复间隔时事件")]
-        public event AnimationTimer.AnimationEventHandler AnimationRepetition {
+        public event AnimationTimer.AnimationEventHandler AnimationRepetition
+        {
             add { this.AnimationTimerObject.AnimationRepetition += value; }
             remove { this.AnimationTimerObject.AnimationRepetition -= value; }
         }
@@ -104,7 +110,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(AnimationTypes.EaseIn)]
         [Description("动画类型")]
-        public AnimationTypes AnimationType {
+        public AnimationTypes AnimationType
+        {
             get { return this.AnimationTimerObject.AnimationType; }
             set { this.AnimationTimerObject.AnimationType = value; }
         }
@@ -114,7 +121,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(null)]
         [Description("动画所属控件")]
-        public System.Windows.Forms.Control Control {
+        public System.Windows.Forms.Control Control
+        {
             get { return this.AnimationTimerObject.Control; }
             set { this.AnimationTimerObject.Control = value; }
         }
@@ -123,8 +131,10 @@ namespace WinformControlLibraryExtension {
         /// 动画设置参数
         /// </summary>
         [Description("动画设置参数")]
-        public AnimationOptions Options {
-            get {
+        public AnimationOptions Options
+        {
+            get
+            {
                 if (this.AnimationTimerObject.Options == null)
                     this.AnimationTimerObject.Options = new AnimationOptions();
 
@@ -138,9 +148,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(20)]
         [Description("动画定时器时间间隔")]
-        public int Interval {
+        public int Interval
+        {
             get { return this.AnimationTimerObject.Interval; }
-            set {
+            set
+            {
                 if (this.AnimationTimerObject.Interval == value)
                     return;
                 this.AnimationTimerObject.Interval = value;
@@ -152,13 +164,16 @@ namespace WinformControlLibraryExtension {
         /// 动画播放定时器
         /// </summary>
         [Browsable(false)]
-        public AnimationTimer AnimationTimerObject {
-            get {
+        public AnimationTimer AnimationTimerObject
+        {
+            get
+            {
                 if (this.animationTimerObject == null)
                     this.animationTimerObject = new AnimationTimer();
                 return this.animationTimerObject;
             }
-            set {
+            set
+            {
                 if (this.animationTimerObject == value)
                     return;
                 this.animationTimerObject = value;
@@ -171,11 +186,16 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode {
-            get {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
+        protected new bool DesignMode
+        {
+            get
+            {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
+                {
                     return true;   //界面设计模式
-                } else {
+                }
+                else
+                {
                     return false;//运行时模式
                 }
             }
@@ -183,7 +203,8 @@ namespace WinformControlLibraryExtension {
 
         #endregion
 
-        public AnimationComponent(IContainer container) {
+        public AnimationComponent(IContainer container)
+        {
             if (container == null)
                 throw new ArgumentNullException("container");
             container.Add(this);
@@ -196,8 +217,10 @@ namespace WinformControlLibraryExtension {
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing) {
-            if (disposing) {
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
                 if (this.AnimationTimerObject != null)
                     this.AnimationTimerObject.Dispose();
             }
@@ -213,7 +236,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="_intervalTypes">添加还是减少动画时间间隔(决定动画方向)</param>
         /// <param name="_usedTime">动画已经使用了多少时间(默认值0.0毫秒)</param>
-        public void Start(AnimationIntervalTypes _intervalTypes, double _usedTime) {
+        public void Start(AnimationIntervalTypes _intervalTypes, double _usedTime)
+        {
             if (this.DesignMode)
                 return;
 
@@ -226,7 +250,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 动画停止
         /// </summary>
-        public void Stop() {
+        public void Stop()
+        {
             if (this.DesignMode)
                 return;
 
@@ -239,7 +264,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 暂停
         /// </summary>
-        public void Suspend() {
+        public void Suspend()
+        {
             if (this.DesignMode)
                 return;
 
@@ -252,7 +278,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 继续
         /// </summary>
-        public void Continue() {
+        public void Continue()
+        {
             if (this.DesignMode)
                 return;
 
@@ -269,7 +296,8 @@ namespace WinformControlLibraryExtension {
         /// <param name="_options">动画参数</param>
         /// <param name="_usedTime">动画已经使用了多少时间</param>
         /// <returns></returns>
-        public double GetProgress(AnimationTypes _animationType, AnimationOptions _options, double _usedTime) {
+        public double GetProgress(AnimationTypes _animationType, AnimationOptions _options, double _usedTime)
+        {
             if (this.DesignMode)
                 throw new ArgumentNullException("设计模式不允许使用该方法");
 

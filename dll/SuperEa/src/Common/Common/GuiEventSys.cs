@@ -1,27 +1,34 @@
-﻿using System.Collections.Generic;
+﻿using Common.Share.Model;
 
-using Common.Share.Model;
+using System.Collections.Generic;
 
-namespace Common {
-    public static class GuiEventSys {
+namespace Common
+{
+    public static class GuiEventSys
+    {
         public static Queue<GuiEvent> events = new Queue<GuiEvent>();
 
 
-        public static void Equeue(GuiEvent ve) {
+        public static void Equeue(GuiEvent ve)
+        {
             events.Enqueue(ve);
         }
 
 
-        public static GuiEvent Dqueue() {
-            if (events.Count > 0) {
+        public static GuiEvent Dqueue()
+        {
+            if (events.Count > 0)
+            {
                 var tem = events.Dequeue();
                 return tem;
-            } else return null;
+            }
+            else return null;
         }
 
 
 
-        public static int GetCount() {
+        public static int GetCount()
+        {
 
             return events.Count;
         }
@@ -35,7 +42,8 @@ namespace Common {
         /// <param name="lparam">long value</param>
         /// <param name="dparam">double value</param>
         /// <param name="sparam">string value</param>
-        public static void GetEvent(ref string el_name, ref int id, ref long lparam, ref double dparam, ref string sparam) {
+        public static void GetEvent(ref string el_name, ref int id, ref long lparam, ref double dparam, ref string sparam)
+        {
             GuiEvent e = events.Dequeue();
             el_name = e.el_name;
             id = (int)e.id;

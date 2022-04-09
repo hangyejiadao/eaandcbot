@@ -1,7 +1,9 @@
 ﻿// ReSharper disable InconsistentNaming
 
-namespace MtApi5 {
-    public class MqlTradeCheckResult {
+namespace MtApi5
+{
+    public class MqlTradeCheckResult
+    {
         public uint Retcode { get; set; }               // Reply code
         public double Balance { get; set; }             // Balance after the execution of the deal
         public double Equity { get; set; }              // Equity after the execution of the deal
@@ -18,7 +20,8 @@ namespace MtApi5 {
             , double margin
             , double margin_free
             , double margin_level
-            , string comment) {
+            , string comment)
+        {
             Retcode = retcode;
             Balance = balance;
             Equity = equity;
@@ -31,7 +34,8 @@ namespace MtApi5 {
 
         public MqlTradeCheckResult() { }
 
-        public override string ToString() {
+        public override string ToString()
+        {
             return $"Retcode={Retcode}; Comment={Comment}; Balance={Balance}; Equity={Equity}; Profit={Profit}; Margin={Margin}; Margin_free={Margin_free}; Margin_level={Margin_level}";
         }
     }

@@ -1,5 +1,7 @@
-﻿namespace MtApi5.Requests {
-    internal class SymbolInfoStringRequest : RequestBase {
+﻿namespace MtApi5.Requests
+{
+    internal class SymbolInfoStringRequest : RequestBase
+    {
         public override RequestType RequestType => RequestType.SymbolInfoString;
 
         public string SymbolName { get; set; }

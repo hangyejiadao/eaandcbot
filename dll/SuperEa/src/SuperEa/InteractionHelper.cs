@@ -1,11 +1,4 @@
-﻿using System;
-using System.IO;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-
-using Common;
+﻿using Common;
 using Common.Entities;
 using Common.Helper;
 
@@ -13,6 +6,13 @@ using NetMQ;
 using NetMQ.Sockets;
 
 using Newtonsoft.Json;
+
+using System;
+using System.IO;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace SuperEa
 {
@@ -25,7 +25,7 @@ namespace SuperEa
         {
             var tmpath = AppDomain.CurrentDomain.BaseDirectory;
             MessageBox.Show(tmpath);
-           
+
             try
             {
                 Thread thread = new Thread(() =>
@@ -87,9 +87,9 @@ namespace SuperEa
 
 
 
-      
 
-      
+
+
 
 
 

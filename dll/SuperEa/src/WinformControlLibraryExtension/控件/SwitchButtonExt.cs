@@ -54,7 +54,8 @@ using System.Windows.Forms;
 
 using WcleAnimationLibrary;
 
-namespace WinformControlLibraryExtension {
+namespace WinformControlLibraryExtension
+{
     /// <summary>
     /// Switch开关按钮控件
     /// </summary>
@@ -62,7 +63,8 @@ namespace WinformControlLibraryExtension {
     [Description("Switch开关按钮控件")]
     [DefaultProperty("Status")]
     [DefaultEvent("StatusChanged")]
-    public class SwitchButtonExt : Control, IAnimationStaticTimer {
+    public class SwitchButtonExt : Control, IAnimationStaticTimer
+    {
         #region 新增事件
 
         public delegate void CheckedChangedEventHandler(object sender, CheckedChangedEventArgs e);
@@ -72,7 +74,8 @@ namespace WinformControlLibraryExtension {
         /// 开关状态更改事件
         /// </summary>
         [Description("开关状态更改事件")]
-        public event CheckedChangedEventHandler CheckedChanged {
+        public event CheckedChangedEventHandler CheckedChanged
+        {
             add { this.checkedChanged += value; }
             remove { this.checkedChanged -= value; }
         }
@@ -83,42 +86,48 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged {
+        public new event EventHandler PaddingChanged
+        {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler BackColorChanged {
+        public new event EventHandler BackColorChanged
+        {
             add { base.BackColorChanged += value; }
             remove { base.BackColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged {
+        public new event EventHandler TextChanged
+        {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged {
+        public new event EventHandler ForeColorChanged
+        {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged {
+        public new event EventHandler RightToLeftChanged
+        {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged {
+        public new event EventHandler ImeModeChanged
+        {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -133,9 +142,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(SwitchSlideStyles.Quadrangle)]
         [Description("开关类型")]
-        public SwitchSlideStyles Style {
+        public SwitchSlideStyles Style
+        {
             get { return this.style; }
-            set {
+            set
+            {
                 if (this.style == value)
                     return;
                 this.style = value;
@@ -150,9 +161,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(0)]
         [Description("背景边框画笔大小")]
-        public int BorderThickness {
+        public int BorderThickness
+        {
             get { return this.borderThickness; }
-            set {
+            set
+            {
                 if (this.borderThickness == value || value < 0)
                     return;
                 this.borderThickness = value;
@@ -166,9 +179,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(150)]
         [Description("滑块动画滑动时间(毫秒)")]
-        public int SlideTime {
+        public int SlideTime
+        {
             get { return (int)this.options.AllTransformTime; }
-            set {
+            set
+            {
                 if (this.options.AllTransformTime == value)
                     return;
                 this.options.AllTransformTime = value;
@@ -181,13 +196,16 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(5)]
         [Description("滑块圆角大小(限于SwitchButtomTypes.Quadrangle)")]
-        public int SlideRadius {
+        public int SlideRadius
+        {
             get { return this.slideRadius; }
-            set {
+            set
+            {
                 if (this.slideRadius == value)
                     return;
                 this.slideRadius = value;
-                if (this.Style == SwitchSlideStyles.Quadrangle) {
+                if (this.Style == SwitchSlideStyles.Quadrangle)
+                {
                     this.InitializeButtomSwitchRectangle();
                     this.Invalidate();
                 }
@@ -200,9 +218,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(0)]
         [Description("滑块边框画笔大小")]
-        public int SlideBorderThickness {
+        public int SlideBorderThickness
+        {
             get { return this.slideBorderThickness; }
-            set {
+            set
+            {
                 if (this.slideBorderThickness == value || value < 0)
                     return;
                 this.slideBorderThickness = value;
@@ -218,9 +238,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "Gray")]
         [Description("控件激活的虚线框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ActivateColor {
+        public Color ActivateColor
+        {
             get { return this.activateColor; }
-            set {
+            set
+            {
                 if (this.activateColor == value)
                     return;
                 this.activateColor = value;
@@ -234,9 +256,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue("开")]
         [Description("开启文本")]
-        public string CheckedText {
+        public string CheckedText
+        {
             get { return this.checkedText; }
-            set {
+            set
+            {
                 if (this.checkedText == value)
                     return;
                 this.checkedText = value;
@@ -250,9 +274,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue("关")]
         [Description("关闭文本")]
-        public string UnCheckedText {
+        public string UnCheckedText
+        {
             get { return this.unCheckedText; }
-            set {
+            set
+            {
                 if (this.unCheckedText == value)
                     return;
                 this.unCheckedText = value;
@@ -266,9 +292,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(false)]
         [Description("开关状态")]
-        public bool Checked {
+        public bool Checked
+        {
             get { return this._Checked; }
-            set {
+            set
+            {
                 if (this._Checked == value)
                     return;
                 this._Checked = value;
@@ -276,7 +304,8 @@ namespace WinformControlLibraryExtension {
                 this.InitializeButtomSwitchRectangle();
                 this.Invalidate();
 
-                if (!this.DesignMode) {
+                if (!this.DesignMode)
+                {
                     this.OnCheckedChanged(new CheckedChangedEventArgs() { Checked = this._Checked });
                 }
             }
@@ -291,9 +320,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "245, 165, 166")]
         [Description("背景颜色（关闭）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color UnCheckedBackColor {
+        public Color UnCheckedBackColor
+        {
             get { return this.unCheckedBackColor; }
-            set {
+            set
+            {
                 if (this.unCheckedBackColor == value)
                     return;
                 this.unCheckedBackColor = value;
@@ -308,9 +339,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "245, 165, 166")]
         [Description("背景边框颜色（关闭）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color UnCheckedBorderColor {
+        public Color UnCheckedBorderColor
+        {
             get { return this.unCheckedBorderColor; }
-            set {
+            set
+            {
                 if (this.unCheckedBorderColor == value)
                     return;
                 this.unCheckedBorderColor = value;
@@ -325,9 +358,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("滑块颜色（关闭）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color UnCheckedSlideBackColor {
+        public Color UnCheckedSlideBackColor
+        {
             get { return this.unCheckedSlideBackColor; }
-            set {
+            set
+            {
                 if (this.unCheckedSlideBackColor == value)
                     return;
                 this.unCheckedSlideBackColor = value;
@@ -342,9 +377,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("滑块边框颜色（关闭）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color UnCheckedSlideBorderColor {
+        public Color UnCheckedSlideBorderColor
+        {
             get { return this.unCheckedSlideBorderColor; }
-            set {
+            set
+            {
                 if (this.unCheckedSlideBorderColor == value)
                     return;
                 this.unCheckedSlideBorderColor = value;
@@ -360,9 +397,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("文本颜色（关闭）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color UnCheckedTextColor {
+        public Color UnCheckedTextColor
+        {
             get { return this.unCheckedTextColor; }
-            set {
+            set
+            {
                 if (this.unCheckedTextColor == value)
                     return;
                 this.unCheckedTextColor = value;
@@ -380,9 +419,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "167, 204, 233")]
         [Description("背景颜色颜色（开启）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color CheckedBackColor {
+        public Color CheckedBackColor
+        {
             get { return this.checkedBackColor; }
-            set {
+            set
+            {
                 if (this.checkedBackColor == value)
                     return;
                 this.checkedBackColor = value;
@@ -397,9 +438,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("滑块颜色（开启）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color CheckedSlideBackColor {
+        public Color CheckedSlideBackColor
+        {
             get { return this.checkedSlideBackColor; }
-            set {
+            set
+            {
                 if (this.checkedSlideBackColor == value)
                     return;
                 this.checkedSlideBackColor = value;
@@ -417,9 +460,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "224, 224, 224")]
         [Description("背景颜色颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color DisableBackColor {
+        public Color DisableBackColor
+        {
             get { return this.disableBackColor; }
-            set {
+            set
+            {
                 if (this.disableBackColor == value)
                     return;
                 this.disableBackColor = value;
@@ -434,9 +479,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "192, 192, 192")]
         [Description("背景边框颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color DisableBorderColor {
+        public Color DisableBorderColor
+        {
             get { return this.disableBorderColor; }
-            set {
+            set
+            {
                 if (this.disableBorderColor == value)
                     return;
                 this.disableBorderColor = value;
@@ -451,9 +498,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("滑块颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color DisableSlideBackColor {
+        public Color DisableSlideBackColor
+        {
             get { return this.disableSlideBackColor; }
-            set {
+            set
+            {
                 if (this.disableSlideBackColor == value)
                     return;
                 this.disableSlideBackColor = value;
@@ -468,9 +517,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("滑块边框颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color DisableSlideBorderColor {
+        public Color DisableSlideBorderColor
+        {
             get { return this.disableSlideBorderColor; }
-            set {
+            set
+            {
                 if (this.disableSlideBorderColor == value)
                     return;
                 this.disableSlideBorderColor = value;
@@ -486,9 +537,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "192, 192, 192")]
         [Description("文本颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color DisableTextColor {
+        public Color DisableTextColor
+        {
             get { return this.disableTextColor; }
-            set {
+            set
+            {
                 if (this.disableTextColor == value)
                     return;
                 this.disableTextColor = value;
@@ -504,24 +557,33 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode {
-            get {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
+        protected new bool DesignMode
+        {
+            get
+            {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
+                {
                     return true;   //界面设计模式
-                } else {
+                }
+                else
+                {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize {
-            get {
+        protected override Size DefaultSize
+        {
+            get
+            {
                 return new Size(90, 30);
             }
         }
 
-        protected override ImeMode DefaultImeMode {
-            get {
+        protected override ImeMode DefaultImeMode
+        {
+            get
+            {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -532,66 +594,84 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding {
-            get {
+        public new Padding Padding
+        {
+            get
+            {
                 return base.Padding;
             }
-            set {
+            set
+            {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color BackColor {
-            get {
+        public override Color BackColor
+        {
+            get
+            {
                 return Color.Transparent;
             }
-            set {
+            set
+            {
                 base.BackColor = Color.Transparent;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text {
-            get {
+        public override string Text
+        {
+            get
+            {
                 return base.Text;
             }
-            set {
+            set
+            {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor {
-            get {
+        public override Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft {
-            get {
+        public override RightToLeft RightToLeft
+        {
+            get
+            {
                 return base.RightToLeft;
             }
-            set {
+            set
+            {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode {
-            get {
+        public new ImeMode ImeMode
+        {
+            get
+            {
                 return base.ImeMode;
             }
-            set {
+            set
+            {
                 base.ImeMode = value;
             }
         }
@@ -629,7 +709,8 @@ namespace WinformControlLibraryExtension {
         private AnimationOptions options = new AnimationOptions() { AllTransformTime = 150 };
         #endregion
 
-        public SwitchButtonExt() {
+        public SwitchButtonExt()
+        {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -643,7 +724,8 @@ namespace WinformControlLibraryExtension {
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
@@ -656,13 +738,16 @@ namespace WinformControlLibraryExtension {
             Color slide_back_color = Color.Empty;
             Color slide_border_color = Color.Empty;
             Color text_color = Color.Empty;
-            if (this.Enabled) {
+            if (this.Enabled)
+            {
                 back_color = this.Checked ? this.CheckedBackColor : this.UnCheckedBackColor;
                 border_color = this.UnCheckedBorderColor;
                 slide_back_color = this.Checked ? this.CheckedSlideBackColor : this.UnCheckedSlideBackColor;
                 slide_border_color = this.UnCheckedSlideBorderColor;
                 text_color = this.UnCheckedTextColor;
-            } else {
+            }
+            else
+            {
                 back_color = this.DisableBackColor;
                 border_color = this.DisableBorderColor;
                 slide_back_color = this.DisableSlideBackColor;
@@ -670,47 +755,59 @@ namespace WinformControlLibraryExtension {
                 text_color = this.DisableTextColor;
             }
 
-            switch (this.Style) {
-                case SwitchSlideStyles.Quadrangle: {
+            switch (this.Style)
+            {
+                case SwitchSlideStyles.Quadrangle:
+                    {
                         this.DrawQuadrangle(g, back_color, border_color, slide_back_color, slide_border_color, text_color);
                         break;
                     }
-                case SwitchSlideStyles.Excircle: {
+                case SwitchSlideStyles.Excircle:
+                    {
                         this.DrawExcircle(g, back_color, border_color, slide_back_color, slide_border_color, text_color);
                         break;
                     }
-                case SwitchSlideStyles.Dot: {
+                case SwitchSlideStyles.Dot:
+                    {
                         this.DrawDot(g, back_color, border_color, slide_back_color, slide_border_color, text_color);
                         break;
                     }
-                case SwitchSlideStyles.Annular: {
+                case SwitchSlideStyles.Annular:
+                    {
                         this.DrawAnnular(g, back_color, border_color, slide_back_color, text_color);
                         break;
                     }
-                case SwitchSlideStyles.Internal: {
+                case SwitchSlideStyles.Internal:
+                    {
                         this.DrawInternal(g, back_color, slide_back_color, text_color);
                         break;
                     }
             }
 
 
-            if (this.activatedState) {
+            if (this.activatedState)
+            {
                 Pen activate_pen = new Pen(this.ActivateColor) { DashStyle = DashStyle.Dash };
                 g.DrawRectangle(activate_pen, this.ClientRectangle.X, this.ClientRectangle.Y, this.ClientRectangle.Width - 1, this.ClientRectangle.Height - 1);
                 activate_pen.Dispose();
             }
         }
 
-        protected override void OnMouseClick(MouseEventArgs e) {
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
             base.OnMouseClick(e);
 
             if (this.DesignMode)
                 return;
 
-            if (e.Button == MouseButtons.Left) {
-                if (this.slideing) {
+            if (e.Button == MouseButtons.Left)
+            {
+                if (this.slideing)
+                {
                     this.usedTime = this.options.AllTransformTime - this.usedTime;
-                } else {
+                }
+                else
+                {
                     this.usedTime = 0;
                 }
                 this.slideing = true;
@@ -721,55 +818,66 @@ namespace WinformControlLibraryExtension {
             }
         }
 
-        protected override void OnMouseDoubleClick(MouseEventArgs e) {
+        protected override void OnMouseDoubleClick(MouseEventArgs e)
+        {
             base.OnMouseDoubleClick(e);
 
             if (this.DesignMode)
                 return;
-            if (e.Button == MouseButtons.Left) {
+            if (e.Button == MouseButtons.Left)
+            {
                 this.OnMouseClick(new MouseEventArgs(e.Button, 1, e.X, e.Y, e.Delta));
             }
         }
 
-        protected override void OnMouseEnter(EventArgs e) {
+        protected override void OnMouseEnter(EventArgs e)
+        {
             base.OnMouseEnter(e);
             this.Cursor = Cursors.Hand;
         }
 
-        protected override void OnMouseLeave(EventArgs e) {
+        protected override void OnMouseLeave(EventArgs e)
+        {
             base.OnMouseLeave(e);
             this.Cursor = Cursors.Default;
         }
 
-        protected override void OnEnter(EventArgs e) {
+        protected override void OnEnter(EventArgs e)
+        {
             this.activatedState = true;
             this.Invalidate();
             base.OnEnter(e);
         }
 
-        protected override void OnLeave(EventArgs e) {
+        protected override void OnLeave(EventArgs e)
+        {
             this.activatedState = false;
             this.Invalidate();
             base.OnLeave(e);
         }
 
-        protected override void OnGotFocus(EventArgs e) {
+        protected override void OnGotFocus(EventArgs e)
+        {
             this.activatedState = true;
             this.Invalidate();
             base.OnGotFocus(e);
         }
 
-        protected override void OnLostFocus(EventArgs e) {
+        protected override void OnLostFocus(EventArgs e)
+        {
             this.activatedState = false;
             this.Invalidate();
             base.OnLostFocus(e);
         }
 
-        protected override bool ProcessDialogKey(Keys keyData) {
-            if (this.activatedState) {
+        protected override bool ProcessDialogKey(Keys keyData)
+        {
+            if (this.activatedState)
+            {
 
                 #region Enter、Space
-                if (keyData == Keys.Enter || keyData == Keys.Space) {
+                if (keyData == Keys.Enter || keyData == Keys.Space)
+                {
 
                     this.Checked = !this.Checked;
                     return false;
@@ -780,7 +888,8 @@ namespace WinformControlLibraryExtension {
             return base.ProcessDialogKey(keyData);
         }
 
-        protected override void OnResize(EventArgs e) {
+        protected override void OnResize(EventArgs e)
+        {
             base.OnResize(e);
             this.InitializeButtomSwitchRectangle();
         }
@@ -789,8 +898,10 @@ namespace WinformControlLibraryExtension {
 
         #region 虚方法
 
-        protected virtual void OnCheckedChanged(CheckedChangedEventArgs e) {
-            if (this.checkedChanged != null) {
+        protected virtual void OnCheckedChanged(CheckedChangedEventArgs e)
+        {
+            if (this.checkedChanged != null)
+            {
                 this.checkedChanged(this, e);
             }
         }
@@ -804,16 +915,19 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("禁止手动调用")]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public void Animationing() {
+        public void Animationing()
+        {
             this.usedTime += AnimationStaticTimer.timer.Interval;
-            if (this.usedTime > this.options.AllTransformTime) {
+            if (this.usedTime > this.options.AllTransformTime)
+            {
                 this.usedTime = this.options.AllTransformTime;
                 AnimationStaticTimer.AnimationStop(this);
                 this.slideing = false;
             }
 
             double progress = AnimationTimer.GetProgress(AnimationTypes.EaseOut, this.options, this.usedTime);
-            if (this.slideing == false) {
+            if (this.slideing == false)
+            {
                 if (progress < 0)
                     progress = 0;
                 if (progress > 1)
@@ -822,18 +936,25 @@ namespace WinformControlLibraryExtension {
                 this.usedTime = 0;
             }
 
-            if (this.Checked) {
+            if (this.Checked)
+            {
                 switchSlide.slide_current.X = (float)(this.switchSlide.slide_prepare.X + (this.switchSlide.slide_on.X - this.switchSlide.slide_prepare.X) * progress);
-            } else {
+            }
+            else
+            {
                 switchSlide.slide_current.X = (float)(this.switchSlide.slide_prepare.X - (this.switchSlide.slide_prepare.X - this.switchSlide.slide_off.X) * progress);
             }
 
-            if (Style == SwitchSlideStyles.Internal) {
-                if (this.Checked) {
+            if (Style == SwitchSlideStyles.Internal)
+            {
+                if (this.Checked)
+                {
                     switchSlide.slide_current.Y = (float)(this.switchSlide.slide_prepare.Y + (this.switchSlide.slide_on.Y - this.switchSlide.slide_prepare.Y) * progress);
                     switchSlide.slide_current.Width = (float)(switchSlide.slide_prepare.Width + (this.switchSlide.slide_on.Width - this.switchSlide.slide_prepare.Width) * progress);
                     switchSlide.slide_current.Height = switchSlide.slide_current.Width;
-                } else {
+                }
+                else
+                {
                     switchSlide.slide_current.Y = (float)(this.switchSlide.slide_prepare.Y - (this.switchSlide.slide_prepare.Y - this.switchSlide.slide_off.Y) * progress);
                     switchSlide.slide_current.Width = (float)(switchSlide.slide_prepare.Width - (this.switchSlide.slide_prepare.Width - this.switchSlide.slide_off.Width) * progress);
                     switchSlide.slide_current.Height = switchSlide.slide_current.Width;
@@ -849,10 +970,12 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 初始化开关按钮Rectangle
         /// </summary>
-        private void InitializeButtomSwitchRectangle() {
+        private void InitializeButtomSwitchRectangle()
+        {
             RectangleF rectf = this.ClientRectangle;
             #region Quadrangle
-            if (this.Style == SwitchSlideStyles.Quadrangle) {
+            if (this.Style == SwitchSlideStyles.Quadrangle)
+            {
                 int padding = 3;
 
                 this.switchSlide.slide_back.Width = rectf.Width;
@@ -872,7 +995,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region Internal
-            else if (this.Style == SwitchSlideStyles.Internal) {
+            else if (this.Style == SwitchSlideStyles.Internal)
+            {
                 float padding = 4;
 
                 this.switchSlide.slide_back.Width = rectf.Width;
@@ -892,7 +1016,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region Excircle
-            else if (this.Style == SwitchSlideStyles.Excircle) {
+            else if (this.Style == SwitchSlideStyles.Excircle)
+            {
                 int padding = 5;
 
                 this.switchSlide.slide_back.Width = rectf.Width - padding * 2;
@@ -912,7 +1037,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region Dot
-            else if (this.Style == SwitchSlideStyles.Dot) {
+            else if (this.Style == SwitchSlideStyles.Dot)
+            {
                 float padding = 2;
                 this.switchSlide.slide_back.Width = rectf.Width - padding * 2;
                 this.switchSlide.slide_back.Height = rectf.Height / 5f;
@@ -931,7 +1057,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region Annular
-            else if (this.Style == SwitchSlideStyles.Annular) {
+            else if (this.Style == SwitchSlideStyles.Annular)
+            {
                 float padding = rectf.Height / 8f;
 
                 this.switchSlide.slide_back.Width = rectf.Width;
@@ -962,12 +1089,14 @@ namespace WinformControlLibraryExtension {
         /// <param name="slide_back_color"></param>
         /// <param name="slide_border_color"></param>
         /// <param name="text_color"></param>
-        private void DrawQuadrangle(Graphics g, Color back_color, Color border_color, Color slide_back_color, Color slide_border_color, Color text_color) {
+        private void DrawQuadrangle(Graphics g, Color back_color, Color border_color, Color slide_back_color, Color slide_border_color, Color text_color)
+        {
             //背景
             SolidBrush back_sb = new SolidBrush(back_color);
             GraphicsPath back_gp = ControlCommom.TransformCircular(ControlCommom.TransformRectangleF(this.switchSlide.slide_back, this.BorderThickness), this.SlideRadius);
             g.FillPath(back_sb, back_gp);
-            if (this.BorderThickness > 0) {
+            if (this.BorderThickness > 0)
+            {
                 Pen back_border_pen = new Pen(border_color, this.BorderThickness);
                 g.DrawPath(back_border_pen, back_gp);
                 back_border_pen.Dispose();
@@ -975,14 +1104,16 @@ namespace WinformControlLibraryExtension {
             back_gp.Dispose();
 
             //开启文本
-            if (!String.IsNullOrWhiteSpace(this.CheckedText)) {
+            if (!String.IsNullOrWhiteSpace(this.CheckedText))
+            {
                 Rectangle on_text_rect = new Rectangle((int)this.switchSlide.slide_off.X, (int)this.switchSlide.slide_off.Y, (int)this.switchSlide.slide_off.Width, (int)this.switchSlide.slide_off.Height);
                 SolidBrush text_sb = new SolidBrush(text_color);
                 g.DrawString(this.CheckedText, this.Font, text_sb, on_text_rect, text_sf);
                 text_sb.Dispose();
             }
             //关闭文本
-            if (!String.IsNullOrWhiteSpace(this.UnCheckedText)) {
+            if (!String.IsNullOrWhiteSpace(this.UnCheckedText))
+            {
                 Rectangle off_text_rect = new Rectangle((int)this.switchSlide.slide_on.X, (int)this.switchSlide.slide_on.Y, (int)this.switchSlide.slide_on.Width, (int)this.switchSlide.slide_on.Height);
                 SolidBrush text_sb = new SolidBrush(text_color);
                 g.DrawString(this.UnCheckedText, this.Font, text_sb, off_text_rect, text_sf);
@@ -995,7 +1126,8 @@ namespace WinformControlLibraryExtension {
             SolidBrush slide_back_sb = new SolidBrush(slide_back_color);
             GraphicsPath slide_back_gp = ControlCommom.TransformCircular(ControlCommom.TransformRectangleF(this.switchSlide.slide_current, this.SlideBorderThickness), this.SlideRadius);
             g.FillPath(slide_back_sb, slide_back_gp);
-            if (this.BorderThickness > 0) {
+            if (this.BorderThickness > 0)
+            {
                 Pen slide_border_pen = new Pen(slide_border_color, this.SlideBorderThickness);
                 g.DrawPath(slide_border_pen, slide_back_gp);
                 slide_border_pen.Dispose();
@@ -1030,7 +1162,8 @@ namespace WinformControlLibraryExtension {
         /// <param name="back_color"></param>
         /// <param name="slide_back_color"></param>
         /// <param name="text_color"></param>
-        private void DrawInternal(Graphics g, Color back_color, Color slide_back_color, Color text_color) {
+        private void DrawInternal(Graphics g, Color back_color, Color slide_back_color, Color text_color)
+        {
             //背景
             SolidBrush back_sb = new SolidBrush(back_color);
             RectangleF back_tmp = new RectangleF(this.switchSlide.slide_back.X, this.switchSlide.slide_back.Y, this.switchSlide.slide_back.Width - 1, this.switchSlide.slide_back.Height - 1);
@@ -1057,13 +1190,15 @@ namespace WinformControlLibraryExtension {
         /// <param name="slide_back_color"></param>
         /// <param name="slide_border_color"></param>
         /// <param name="text_color"></param>
-        private void DrawExcircle(Graphics g, Color back_color, Color border_color, Color slide_back_color, Color slide_border_color, Color text_color) {
+        private void DrawExcircle(Graphics g, Color back_color, Color border_color, Color slide_back_color, Color slide_border_color, Color text_color)
+        {
             //背景
             SolidBrush back_sb = new SolidBrush(back_color);
             RectangleF back_tmp = ControlCommom.TransformRectangleF(this.switchSlide.slide_back, this.BorderThickness);
             GraphicsPath back_gp = ControlCommom.TransformCircular(back_tmp, back_tmp.Height / 2f);
             g.FillPath(back_sb, back_gp);
-            if (this.BorderThickness > 0) {
+            if (this.BorderThickness > 0)
+            {
                 Pen back_border_pen = new Pen(border_color, this.BorderThickness);
                 g.DrawPath(back_border_pen, back_gp);
                 back_border_pen.Dispose();
@@ -1073,14 +1208,16 @@ namespace WinformControlLibraryExtension {
 
 
             //开启文本
-            if (!String.IsNullOrWhiteSpace(this.CheckedText)) {
+            if (!String.IsNullOrWhiteSpace(this.CheckedText))
+            {
                 Rectangle on_text_rect = new Rectangle((int)this.switchSlide.slide_off.X, (int)this.switchSlide.slide_off.Y, (int)this.switchSlide.slide_off.Width, (int)this.switchSlide.slide_off.Height);
                 SolidBrush text_sb = new SolidBrush(text_color);
                 g.DrawString(this.CheckedText, this.Font, text_sb, on_text_rect, text_sf);
                 text_sb.Dispose();
             }
             //关闭文本 
-            if (!String.IsNullOrWhiteSpace(this.UnCheckedText)) {
+            if (!String.IsNullOrWhiteSpace(this.UnCheckedText))
+            {
                 Rectangle off_text_rect = new Rectangle((int)this.switchSlide.slide_on.X, (int)this.switchSlide.slide_on.Y, (int)this.switchSlide.slide_on.Width, (int)this.switchSlide.slide_on.Height);
                 SolidBrush text_sb = new SolidBrush(text_color);
                 g.DrawString(this.UnCheckedText, this.Font, text_sb, off_text_rect, text_sf);
@@ -1093,7 +1230,8 @@ namespace WinformControlLibraryExtension {
             RectangleF slide_back_current_rectf = ControlCommom.TransformRectangleF(slide_back_tmp, this.SlideBorderThickness);
             GraphicsPath slide_back_gp = ControlCommom.TransformCircular(slide_back_current_rectf, slide_back_current_rectf.Height / 2f);
             g.FillPath(slide_back_sb, slide_back_gp);
-            if (this.SlideBorderThickness > 0) {
+            if (this.SlideBorderThickness > 0)
+            {
                 Pen slide_border_pen = new Pen(slide_border_color, this.SlideBorderThickness);
                 g.DrawPath(slide_border_pen, slide_back_gp);
                 slide_border_pen.Dispose();
@@ -1111,13 +1249,15 @@ namespace WinformControlLibraryExtension {
         /// <param name="slide_back_color"></param>
         /// <param name="slide_border_color"></param>
         /// <param name="text_color"></param>
-        private void DrawDot(Graphics g, Color back_color, Color border_color, Color slide_back_color, Color slide_border_color, Color text_color) {
+        private void DrawDot(Graphics g, Color back_color, Color border_color, Color slide_back_color, Color slide_border_color, Color text_color)
+        {
             //背景
             SolidBrush back_sb = new SolidBrush(back_color);
             RectangleF back_tmp = ControlCommom.TransformRectangleF(this.switchSlide.slide_back, this.BorderThickness);
             GraphicsPath backdrop_gp = ControlCommom.TransformCircular(back_tmp, back_tmp.Height / 2f);
             g.FillPath(back_sb, backdrop_gp);
-            if (this.BorderThickness > 0) {
+            if (this.BorderThickness > 0)
+            {
                 Pen back_border_pen = new Pen(border_color, this.BorderThickness);
                 g.DrawPath(back_border_pen, backdrop_gp);
                 back_border_pen.Dispose();
@@ -1131,7 +1271,8 @@ namespace WinformControlLibraryExtension {
             RectangleF slide_back_current_rectf = ControlCommom.TransformRectangleF(slide_back_tmp, this.SlideBorderThickness);
             GraphicsPath slide_back_gp = ControlCommom.TransformCircular(slide_back_current_rectf, slide_back_current_rectf.Height / 2f);
             g.FillPath(slide_back_sb, slide_back_gp);
-            if (this.SlideBorderThickness > 0) {
+            if (this.SlideBorderThickness > 0)
+            {
                 Pen slide_border_pen = new Pen(slide_border_color, this.SlideBorderThickness);
                 g.DrawPath(slide_border_pen, slide_back_gp);
                 slide_border_pen.Dispose();
@@ -1148,7 +1289,8 @@ namespace WinformControlLibraryExtension {
         /// <param name="border_color"></param>
         /// <param name="text_color"></param>
         /// <param name="slide_back_color"></param>
-        private void DrawAnnular(Graphics g, Color back_color, Color border_color, Color slide_back_color, Color text_color) {
+        private void DrawAnnular(Graphics g, Color back_color, Color border_color, Color slide_back_color, Color text_color)
+        {
             //背景
             float padding = this.switchSlide.slide_back.Height / 8;
             SolidBrush back_sb = new SolidBrush(back_color);
@@ -1178,7 +1320,8 @@ namespace WinformControlLibraryExtension {
         /// 滑块信息
         /// </summary>
         [Description("滑块信息")]
-        public class SwitchSlide {
+        public class SwitchSlide
+        {
             /// <summary>
             ///滑块背景rect 
             /// </summary>
@@ -1210,7 +1353,8 @@ namespace WinformControlLibraryExtension {
         /// 开关状态更改事件参数
         /// </summary>
         [Description("开关状态更改事件参数")]
-        public class CheckedChangedEventArgs : EventArgs {
+        public class CheckedChangedEventArgs : EventArgs
+        {
             /// <summary>
             /// 开关状态
             /// </summary>
@@ -1226,7 +1370,8 @@ namespace WinformControlLibraryExtension {
         /// 开关显示风格类型
         /// </summary>
         [Description("开关显示风格类型")]
-        public enum SwitchSlideStyles {
+        public enum SwitchSlideStyles
+        {
             /// <summary>
             /// 四边
             /// </summary>

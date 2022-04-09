@@ -17,13 +17,15 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCPanelQuote.
     /// Implements the <see cref="System.Windows.Forms.Panel" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.Panel" />
-    public class UCPanelQuote : Panel {
+    public class UCPanelQuote : Panel
+    {
         /// <summary>
         /// The border color
         /// </summary>
@@ -34,9 +36,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the border.</value>
         [Description("边框颜色"), Category("自定义")]
-        public Color BorderColor {
+        public Color BorderColor
+        {
             get { return borderColor; }
-            set {
+            set
+            {
                 borderColor = value;
                 this.Invalidate();
             }
@@ -52,9 +56,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the left.</value>
         [Description("左侧颜色"), Category("自定义")]
-        public Color LeftColor {
+        public Color LeftColor
+        {
             get { return leftColor; }
-            set {
+            set
+            {
                 leftColor = value;
                 this.Invalidate();
             }
@@ -63,7 +69,8 @@ namespace HZH_Controls.Controls {
         /// Initializes a new instance of the <see cref="UCPanelQuote"/> class.
         /// </summary>
         public UCPanelQuote()
-            : base() {
+            : base()
+        {
             Padding = new Padding(5, 1, 1, 1);
         }
 
@@ -71,7 +78,8 @@ namespace HZH_Controls.Controls {
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             e.Graphics.SetGDIHigh();
 

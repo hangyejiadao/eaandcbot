@@ -1,8 +1,11 @@
 ﻿// ReSharper disable InconsistentNaming
 
-namespace MtApi5 {
-    public class MqlTradeResult {
-        public MqlTradeResult(uint retcode, ulong deal, ulong order, double volume, double price, double bid, double ask, string comment, uint request_id) {
+namespace MtApi5
+{
+    public class MqlTradeResult
+    {
+        public MqlTradeResult(uint retcode, ulong deal, ulong order, double volume, double price, double bid, double ask, string comment, uint request_id)
+        {
             Retcode = retcode;
             Deal = deal;
             Order = order;
@@ -14,7 +17,8 @@ namespace MtApi5 {
             Request_id = request_id;
         }
 
-        internal MqlTradeResult(MqlTradeResult o) {
+        internal MqlTradeResult(MqlTradeResult o)
+        {
             Retcode = o.Retcode;
             Deal = o.Deal;
             Order = o.Order;
@@ -36,7 +40,8 @@ namespace MtApi5 {
         public string Comment { get; }        // Broker comment to operation (by default it is filled by the operation description)
         public uint Request_id { get; }       // Request ID set by the terminal during the dispatch
 
-        public override string ToString() {
+        public override string ToString()
+        {
             return $"Retcode={Retcode}; Comment={Comment}; Deal={Deal}; Order={Order}; Volume={Volume}; Price={Price}; Bid={Bid}; Ask={Ask}; Request_id={Request_id}";
         }
     }

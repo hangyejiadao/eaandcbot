@@ -1,7 +1,9 @@
 ﻿using System;
 
-namespace HZH_Controls.Controls {
-    public class TransferEventArgs : EventArgs {
+namespace HZH_Controls.Controls
+{
+    public class TransferEventArgs : EventArgs
+    {
         public object[] TransferDataSource { get; set; }
         /// <summary>
         /// true:right  false:left

@@ -53,7 +53,8 @@ using System.Windows.Forms;
 
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension {
+namespace WinformControlLibraryExtension
+{
     /// <summary>
     /// 数字时间控件
     /// </summary>
@@ -62,7 +63,8 @@ namespace WinformControlLibraryExtension {
     [DefaultProperty("Value")]
     [DefaultEvent("ValueChanged")]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class NumberTimeExt : Control {
+    public class NumberTimeExt : Control
+    {
         #region 新增事件
 
         public delegate void ValueChangedEventHandler(object sender, ValueChangedEventArgs e);
@@ -72,7 +74,8 @@ namespace WinformControlLibraryExtension {
         /// 时间更改事件
         /// </summary>
         [Description("时间更改事件")]
-        public event ValueChangedEventHandler ValueChanged {
+        public event ValueChangedEventHandler ValueChanged
+        {
             add { this.valueChanged += value; }
             remove { this.valueChanged -= value; }
         }
@@ -83,56 +86,64 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged {
+        public new event EventHandler PaddingChanged
+        {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged {
+        public new event EventHandler TabIndexChanged
+        {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged {
+        public new event EventHandler TabStopChanged
+        {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged {
+        public new event EventHandler TextChanged
+        {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler FontChanged {
+        public new event EventHandler FontChanged
+        {
             add { base.FontChanged += value; }
             remove { base.FontChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged {
+        public new event EventHandler ForeColorChanged
+        {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged {
+        public new event EventHandler RightToLeftChanged
+        {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged {
+        public new event EventHandler ImeModeChanged
+        {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -147,9 +158,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(6)]
         [Description("线宽度(必须偶数)")]
-        public int LineWidth {
+        public int LineWidth
+        {
             get { return this.lineWidth; }
-            set {
+            set
+            {
                 if (this.lineWidth == value || value % 2 != 0)
                     return;
                 this.lineWidth = value;
@@ -165,9 +178,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "147, 112, 219")]
         [Description("线高亮颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color LineHighlightColor {
+        public Color LineHighlightColor
+        {
             get { return this.lineHighlightColor; }
-            set {
+            set
+            {
                 if (this.lineHighlightColor == value)
                     return;
                 this.lineHighlightColor = value;
@@ -191,9 +206,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(true)]
         [Description("是否显示线阴影")]
-        public bool ShadowShow {
+        public bool ShadowShow
+        {
             get { return this.shadowShow; }
-            set {
+            set
+            {
                 if (this.shadowShow == value)
                     return;
                 this.shadowShow = value;
@@ -208,9 +225,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "220, 220, 220")]
         [Description("线阴影颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color LineShadowColor {
+        public Color LineShadowColor
+        {
             get { return this.lineShadowColor; }
-            set {
+            set
+            {
                 if (this.lineShadowColor == value)
                     return;
                 this.lineShadowColor = value;
@@ -225,9 +244,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "Empty")]
         [Description("小时高亮颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color HourLineHighlightColor {
+        public Color HourLineHighlightColor
+        {
             get { return this.hourLineHighlightColor; }
-            set {
+            set
+            {
                 if (this.hourLineHighlightColor == value)
                     return;
                 this.hourLineHighlightColor = value;
@@ -246,9 +267,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "Empty")]
         [Description("分钟高亮颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color MinuteLineHighlightColor {
+        public Color MinuteLineHighlightColor
+        {
             get { return this.minuteLineHighlightColor; }
-            set {
+            set
+            {
                 if (this.minuteLineHighlightColor == value)
                     return;
                 this.minuteLineHighlightColor = value;
@@ -267,9 +290,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "Empty")]
         [Description("秒高亮颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color SecondLineHighlightColor {
+        public Color SecondLineHighlightColor
+        {
             get { return this.secondLineHighlightColor; }
-            set {
+            set
+            {
                 if (this.secondLineHighlightColor == value)
                     return;
                 this.secondLineHighlightColor = value;
@@ -288,9 +313,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "Empty")]
         [Description("毫秒高亮颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color MillisecondLineHighlightColor {
+        public Color MillisecondLineHighlightColor
+        {
             get { return this.millisecondLineHighlightColor; }
-            set {
+            set
+            {
                 if (this.millisecondLineHighlightColor == value)
                     return;
                 this.millisecondLineHighlightColor = value;
@@ -307,9 +334,11 @@ namespace WinformControlLibraryExtension {
         /// 时间
         /// </summary>
         [Description("时间")]
-        public DateTime Value {
+        public DateTime Value
+        {
             get { return this.value; }
-            set {
+            set
+            {
                 if (this.value == value)
                     return;
                 this.value = value;
@@ -325,9 +354,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(NumberTimeFormats.HourMinuteSecond)]
         [Description("时间显示格式")]
-        public NumberTimeFormats TimeTypeFormat {
+        public NumberTimeFormats TimeTypeFormat
+        {
             get { return this.timeTypeFormat; }
-            set {
+            set
+            {
                 if (this.timeTypeFormat == value)
                     return;
                 this.timeTypeFormat = value;
@@ -342,24 +373,33 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode {
-            get {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
+        protected new bool DesignMode
+        {
+            get
+            {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
+                {
                     return true;   //界面设计模式
-                } else {
+                }
+                else
+                {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize {
-            get {
+        protected override Size DefaultSize
+        {
+            get
+            {
                 return new Size(280, 80);
             }
         }
 
-        protected override ImeMode DefaultImeMode {
-            get {
+        protected override ImeMode DefaultImeMode
+        {
+            get
+            {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -370,80 +410,100 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding {
-            get {
+        public new Padding Padding
+        {
+            get
+            {
                 return base.Padding;
             }
-            set {
+            set
+            {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex {
+        public new int TabIndex
+        {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop {
+        public new bool TabStop
+        {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text {
-            get {
+        public override string Text
+        {
+            get
+            {
                 return base.Text;
             }
-            set {
+            set
+            {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Font Font {
-            get {
+        public override Font Font
+        {
+            get
+            {
                 return base.Font;
             }
-            set {
+            set
+            {
                 base.Font = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor {
-            get {
+        public override Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft {
-            get {
+        public override RightToLeft RightToLeft
+        {
+            get
+            {
                 return base.RightToLeft;
             }
-            set {
+            set
+            {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode {
-            get {
+        public new ImeMode ImeMode
+        {
+            get
+            {
                 return base.ImeMode;
             }
-            set {
+            set
+            {
                 base.ImeMode = value;
             }
         }
@@ -489,7 +549,8 @@ namespace WinformControlLibraryExtension {
         private SolidBrush split_sb;
         #endregion
 
-        public NumberTimeExt() {
+        public NumberTimeExt()
+        {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -519,7 +580,8 @@ namespace WinformControlLibraryExtension {
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
 
             if (this.Value == null)
@@ -528,17 +590,22 @@ namespace WinformControlLibraryExtension {
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
-            if (this.TimeTypeFormat == NumberTimeFormats.Hour) {
+            if (this.TimeTypeFormat == NumberTimeFormats.Hour)
+            {
                 this.draw_num(g, this.highlight_hour_pen, this.hour1_rect, this.shadow_pen, int.Parse(this.Value.ToString("HH").Substring(0, 1)));
                 this.draw_num(g, this.highlight_hour_pen, this.hour2_rect, this.shadow_pen, int.Parse(this.Value.ToString("HH").Substring(1, 1)));
-            } else if (this.TimeTypeFormat == NumberTimeFormats.HourMinute) {
+            }
+            else if (this.TimeTypeFormat == NumberTimeFormats.HourMinute)
+            {
                 this.draw_num(g, this.highlight_hour_pen, this.hour1_rect, this.shadow_pen, int.Parse(this.Value.ToString("HH").Substring(0, 1)));
                 this.draw_num(g, this.highlight_hour_pen, this.hour2_rect, this.shadow_pen, int.Parse(this.Value.ToString("HH").Substring(1, 1)));
 
                 this.draw_split(g, split_sb, this.split1_rect);
                 this.draw_num(g, this.highlight_minute_pen, this.minute1_rect, this.shadow_pen, int.Parse(this.Value.ToString("mm").Substring(0, 1)));
                 this.draw_num(g, this.highlight_minute_pen, this.minute2_rect, this.shadow_pen, int.Parse(this.Value.ToString("mm").Substring(1, 1)));
-            } else if (this.TimeTypeFormat == NumberTimeFormats.HourMinuteSecond) {
+            }
+            else if (this.TimeTypeFormat == NumberTimeFormats.HourMinuteSecond)
+            {
                 this.draw_num(g, this.highlight_hour_pen, this.hour1_rect, this.shadow_pen, int.Parse(this.Value.ToString("HH").Substring(0, 1)));
                 this.draw_num(g, this.highlight_hour_pen, this.hour2_rect, this.shadow_pen, int.Parse(this.Value.ToString("HH").Substring(1, 1)));
 
@@ -549,7 +616,9 @@ namespace WinformControlLibraryExtension {
                 this.draw_split(g, split_sb, this.split2_rect);
                 this.draw_num(g, this.highlight_second_pen, this.second1_rect, this.shadow_pen, int.Parse(this.Value.ToString("ss").Substring(0, 1)));
                 this.draw_num(g, this.highlight_second_pen, this.second2_rect, this.shadow_pen, int.Parse(this.Value.ToString("ss").Substring(1, 1)));
-            } else if (this.TimeTypeFormat == NumberTimeFormats.HourMinuteSecondMillisecond) {
+            }
+            else if (this.TimeTypeFormat == NumberTimeFormats.HourMinuteSecondMillisecond)
+            {
                 this.draw_num(g, this.highlight_hour_pen, this.hour1_rect, this.shadow_pen, int.Parse(this.Value.ToString("HH").Substring(0, 1)));
                 this.draw_num(g, this.highlight_hour_pen, this.hour2_rect, this.shadow_pen, int.Parse(this.Value.ToString("HH").Substring(1, 1)));
 
@@ -569,7 +638,8 @@ namespace WinformControlLibraryExtension {
 
         }
 
-        protected override void OnResize(EventArgs e) {
+        protected override void OnResize(EventArgs e)
+        {
             base.OnResize(e);
             this.InitializeNumberTimeRectangle();
         }
@@ -578,8 +648,10 @@ namespace WinformControlLibraryExtension {
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing) {
-            if (disposing) {
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
                 if (this.highlight_hour_pen != null)
                     this.highlight_hour_pen.Dispose();
                 if (this.highlight_minute_pen != null)
@@ -600,8 +672,10 @@ namespace WinformControlLibraryExtension {
 
         #region 虚方法
 
-        protected virtual void OnValueChanged(ValueChangedEventArgs e) {
-            if (this.valueChanged != null) {
+        protected virtual void OnValueChanged(ValueChangedEventArgs e)
+        {
+            if (this.valueChanged != null)
+            {
                 this.valueChanged(this, e);
             }
         }
@@ -613,7 +687,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 初始化数字时间Rectangle
         /// </summary>
-        private void InitializeNumberTimeRectangle() {
+        private void InitializeNumberTimeRectangle()
+        {
             this.cap_c = (float)this.LineWidth / 2f;
             this.line_w = (float)this.LineWidth * 4;
             this.line_h = this.line_w;
@@ -624,13 +699,20 @@ namespace WinformControlLibraryExtension {
             float split_w = this.LineWidth * 3;
 
             float start_x = 0f;
-            if (this.TimeTypeFormat == NumberTimeFormats.Hour) {
+            if (this.TimeTypeFormat == NumberTimeFormats.Hour)
+            {
                 start_x = (this.ClientRectangle.Width - (rectf_w * 2 + this.LineWidth)) / 2f;
-            } else if (this.TimeTypeFormat == NumberTimeFormats.HourMinute) {
+            }
+            else if (this.TimeTypeFormat == NumberTimeFormats.HourMinute)
+            {
                 start_x = (this.ClientRectangle.Width - (rectf_w * 4 + this.LineWidth * 2 + split_w)) / 2f;
-            } else if (this.TimeTypeFormat == NumberTimeFormats.HourMinuteSecond) {
+            }
+            else if (this.TimeTypeFormat == NumberTimeFormats.HourMinuteSecond)
+            {
                 start_x = (this.ClientRectangle.Width - (rectf_w * 6 + this.LineWidth * 3 + split_w * 2)) / 2f;
-            } else if (this.TimeTypeFormat == NumberTimeFormats.HourMinuteSecondMillisecond) {
+            }
+            else if (this.TimeTypeFormat == NumberTimeFormats.HourMinuteSecondMillisecond)
+            {
                 start_x = (this.ClientRectangle.Width - (rectf_w * 9 + this.LineWidth * 5 + split_w * 3)) / 2f;
             }
             float start_y = (this.ClientRectangle.Height - rectf_h) / 2f;
@@ -663,14 +745,16 @@ namespace WinformControlLibraryExtension {
         //    | |      21  22
         //    ---        3
         //
-        private void draw_vertical_11(Graphics g, Pen pen, RectangleF bounds_rect) {
+        private void draw_vertical_11(Graphics g, Pen pen, RectangleF bounds_rect)
+        {
             float x1 = bounds_rect.X + this.cap_c;
             float y1 = bounds_rect.Y + this.LineWidth + 1;
             float x2 = bounds_rect.X + this.cap_c;
             float y2 = bounds_rect.Y + this.line_h + 1;
             g.DrawLine(pen, x1, y1, x2, y2);
         }
-        private void draw_vertical_21(Graphics g, Pen pen, RectangleF bounds_rect) {
+        private void draw_vertical_21(Graphics g, Pen pen, RectangleF bounds_rect)
+        {
             float x1 = bounds_rect.X + this.cap_c;
             float y1 = bounds_rect.Y + this.LineWidth + this.line_h + 3;
             float x2 = bounds_rect.X + this.cap_c;
@@ -678,21 +762,24 @@ namespace WinformControlLibraryExtension {
             g.DrawLine(pen, x1, y1, x2, y2);
         }
 
-        private void draw_horizontal_1(Graphics g, Pen pen, RectangleF bounds_rect) {
+        private void draw_horizontal_1(Graphics g, Pen pen, RectangleF bounds_rect)
+        {
             float x1 = 1 + bounds_rect.X + this.LineWidth;
             float y1 = bounds_rect.Y + this.cap_c;
             float x2 = 1 + bounds_rect.X + this.line_w;
             float y2 = bounds_rect.Y + this.cap_c;
             g.DrawLine(pen, x1, y1, x2, y2);
         }
-        private void draw_horizontal_2(Graphics g, Pen pen, RectangleF bounds_rect) {
+        private void draw_horizontal_2(Graphics g, Pen pen, RectangleF bounds_rect)
+        {
             float x1 = 1 + bounds_rect.X + this.LineWidth;
             float y1 = 2 + bounds_rect.Y + this.cap_c + this.line_h;
             float x2 = 1 + bounds_rect.X + this.line_w;
             float y2 = 2 + bounds_rect.Y + this.cap_c + this.line_h;
             g.DrawLine(pen, x1, y1, x2, y2);
         }
-        private void draw_horizontal_3(Graphics g, Pen pen, RectangleF bounds_rect) {
+        private void draw_horizontal_3(Graphics g, Pen pen, RectangleF bounds_rect)
+        {
             float x1 = 1 + bounds_rect.X + this.LineWidth;
             float y1 = 4 + bounds_rect.Y + this.cap_c + this.line_h + this.line_h;
             float x2 = 1 + bounds_rect.X + this.line_w;
@@ -700,14 +787,16 @@ namespace WinformControlLibraryExtension {
             g.DrawLine(pen, x1, y1, x2, y2);
         }
 
-        private void draw_vertical_12(Graphics g, Pen pen, RectangleF bounds_rect) {
+        private void draw_vertical_12(Graphics g, Pen pen, RectangleF bounds_rect)
+        {
             float x1 = bounds_rect.X + this.cap_c + 2 + this.line_w;
             float y1 = bounds_rect.Y + this.LineWidth + 1;
             float x2 = bounds_rect.X + this.cap_c + 2 + this.line_w;
             float y2 = bounds_rect.Y + this.line_h + 1;
             g.DrawLine(pen, x1, y1, x2, y2);
         }
-        private void draw_vertical_22(Graphics g, Pen pen, RectangleF bounds_rect) {
+        private void draw_vertical_22(Graphics g, Pen pen, RectangleF bounds_rect)
+        {
             float x1 = bounds_rect.X + this.cap_c + 2 + this.line_w;
             float y1 = bounds_rect.Y + this.LineWidth + this.line_h + +3;
             float x2 = bounds_rect.X + this.cap_c + 2 + this.line_w;
@@ -717,7 +806,8 @@ namespace WinformControlLibraryExtension {
         #endregion
 
         #region 绘制数字
-        private void draw_0(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen) {
+        private void draw_0(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen)
+        {
             this.draw_vertical_11(g, highlight_pen, bounds_rect);
             this.draw_vertical_21(g, highlight_pen, bounds_rect);
 
@@ -729,7 +819,8 @@ namespace WinformControlLibraryExtension {
             this.draw_vertical_12(g, highlight_pen, bounds_rect);
             this.draw_vertical_22(g, highlight_pen, bounds_rect);
         }
-        private void draw_1(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen) {
+        private void draw_1(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen)
+        {
             if (this.ShadowShow)
                 this.draw_vertical_11(g, shadow_pen, bounds_rect);
             if (this.ShadowShow)
@@ -745,7 +836,8 @@ namespace WinformControlLibraryExtension {
             this.draw_vertical_12(g, highlight_pen, bounds_rect);
             this.draw_vertical_22(g, highlight_pen, bounds_rect);
         }
-        private void draw_2(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen) {
+        private void draw_2(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen)
+        {
             if (this.ShadowShow)
                 this.draw_vertical_11(g, shadow_pen, bounds_rect);
             this.draw_vertical_21(g, highlight_pen, bounds_rect);
@@ -758,7 +850,8 @@ namespace WinformControlLibraryExtension {
             if (this.ShadowShow)
                 this.draw_vertical_22(g, shadow_pen, bounds_rect);
         }
-        private void draw_3(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen) {
+        private void draw_3(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen)
+        {
             if (this.ShadowShow)
                 this.draw_vertical_11(g, shadow_pen, bounds_rect);
             if (this.ShadowShow)
@@ -771,7 +864,8 @@ namespace WinformControlLibraryExtension {
             this.draw_vertical_12(g, highlight_pen, bounds_rect);
             this.draw_vertical_22(g, highlight_pen, bounds_rect);
         }
-        private void draw_4(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen) {
+        private void draw_4(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen)
+        {
             this.draw_vertical_11(g, highlight_pen, bounds_rect);
             if (this.ShadowShow)
                 this.draw_vertical_21(g, shadow_pen, bounds_rect);
@@ -785,7 +879,8 @@ namespace WinformControlLibraryExtension {
             this.draw_vertical_12(g, highlight_pen, bounds_rect);
             this.draw_vertical_22(g, highlight_pen, bounds_rect);
         }
-        private void draw_5(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen) {
+        private void draw_5(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen)
+        {
             this.draw_vertical_11(g, highlight_pen, bounds_rect);
             if (this.ShadowShow)
                 this.draw_vertical_21(g, shadow_pen, bounds_rect);
@@ -798,7 +893,8 @@ namespace WinformControlLibraryExtension {
                 this.draw_vertical_12(g, shadow_pen, bounds_rect);
             this.draw_vertical_22(g, highlight_pen, bounds_rect);
         }
-        private void draw_6(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen) {
+        private void draw_6(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen)
+        {
             this.draw_vertical_11(g, highlight_pen, bounds_rect);
             this.draw_vertical_21(g, highlight_pen, bounds_rect);
 
@@ -810,7 +906,8 @@ namespace WinformControlLibraryExtension {
                 this.draw_vertical_12(g, shadow_pen, bounds_rect);
             this.draw_vertical_22(g, highlight_pen, bounds_rect);
         }
-        private void draw_7(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen) {
+        private void draw_7(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen)
+        {
             if (this.ShadowShow)
                 this.draw_vertical_11(g, shadow_pen, bounds_rect);
             if (this.ShadowShow)
@@ -825,7 +922,8 @@ namespace WinformControlLibraryExtension {
             this.draw_vertical_12(g, highlight_pen, bounds_rect);
             this.draw_vertical_22(g, highlight_pen, bounds_rect);
         }
-        private void draw_8(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen) {
+        private void draw_8(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen)
+        {
             this.draw_vertical_11(g, highlight_pen, bounds_rect);
             this.draw_vertical_21(g, highlight_pen, bounds_rect);
 
@@ -836,7 +934,8 @@ namespace WinformControlLibraryExtension {
             this.draw_vertical_12(g, highlight_pen, bounds_rect);
             this.draw_vertical_22(g, highlight_pen, bounds_rect);
         }
-        private void draw_9(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen) {
+        private void draw_9(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen)
+        {
             this.draw_vertical_11(g, highlight_pen, bounds_rect);
             if (this.ShadowShow)
                 this.draw_vertical_21(g, shadow_pen, bounds_rect);
@@ -848,7 +947,8 @@ namespace WinformControlLibraryExtension {
             this.draw_vertical_12(g, highlight_pen, bounds_rect);
             this.draw_vertical_22(g, highlight_pen, bounds_rect);
         }
-        private void draw_split(Graphics g, SolidBrush highlight_sb, RectangleF bounds_rect) {
+        private void draw_split(Graphics g, SolidBrush highlight_sb, RectangleF bounds_rect)
+        {
             RectangleF top_rect = new RectangleF(bounds_rect.X + (bounds_rect.Width - this.LineWidth) / 2, bounds_rect.Y + (bounds_rect.Height / 2 - this.LineWidth) / 2, this.LineWidth, this.LineWidth);
             RectangleF bottom_rect = new RectangleF(bounds_rect.X + (bounds_rect.Width - this.LineWidth) / 2, bounds_rect.Y + bounds_rect.Height / 2 + (bounds_rect.Height / 2 - this.LineWidth) / 2, this.LineWidth, this.LineWidth);
             g.FillEllipse(highlight_sb, top_rect);
@@ -863,45 +963,57 @@ namespace WinformControlLibraryExtension {
         /// <param name="bounds_rect">数字的rect</param>
         /// <param name="shadow_pen">数字阴影颜色</param>
         /// <param name="num">数字</param>
-        private void draw_num(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen, int num) {
-            switch (num) {
-                case 0: {
+        private void draw_num(Graphics g, Pen highlight_pen, RectangleF bounds_rect, Pen shadow_pen, int num)
+        {
+            switch (num)
+            {
+                case 0:
+                    {
                         this.draw_0(g, highlight_pen, bounds_rect, shadow_pen);
                         break;
                     }
-                case 1: {
+                case 1:
+                    {
                         this.draw_1(g, highlight_pen, bounds_rect, shadow_pen);
                         break;
                     }
-                case 2: {
+                case 2:
+                    {
                         this.draw_2(g, highlight_pen, bounds_rect, shadow_pen);
                         break;
                     }
-                case 3: {
+                case 3:
+                    {
                         this.draw_3(g, highlight_pen, bounds_rect, shadow_pen);
                         break;
                     }
-                case 4: {
+                case 4:
+                    {
                         this.draw_4(g, highlight_pen, bounds_rect, shadow_pen);
                         break;
                     }
-                case 5: {
+                case 5:
+                    {
                         this.draw_5(g, highlight_pen, bounds_rect, shadow_pen);
                         break;
                     }
-                case 6: {
+                case 6:
+                    {
                         this.draw_6(g, highlight_pen, bounds_rect, shadow_pen);
                         break;
                     }
-                case 7: {
+                case 7:
+                    {
                         this.draw_7(g, highlight_pen, bounds_rect, shadow_pen);
                         break;
                     }
-                case 8: {
+                case 8:
+                    {
                         this.draw_8(g, highlight_pen, bounds_rect, shadow_pen);
                         break;
                     }
-                case 9: {
+                case 9:
+                    {
                         this.draw_9(g, highlight_pen, bounds_rect, shadow_pen);
                         break;
                     }
@@ -917,7 +1029,8 @@ namespace WinformControlLibraryExtension {
         /// 时间更改事件参数
         /// </summary>
         [Description("时间更改事件参数")]
-        public class ValueChangedEventArgs : EventArgs {
+        public class ValueChangedEventArgs : EventArgs
+        {
             /// <summary>
             /// 时间值
             /// </summary>
@@ -933,7 +1046,8 @@ namespace WinformControlLibraryExtension {
         /// 时间显示格式
         /// </summary>
         [Description("时间显示格式")]
-        public enum NumberTimeFormats {
+        public enum NumberTimeFormats
+        {
             /// <summary>
             /// 时
             /// </summary>

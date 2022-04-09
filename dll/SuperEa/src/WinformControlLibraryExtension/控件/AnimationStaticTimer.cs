@@ -48,13 +48,15 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Windows.Forms;
 
-namespace WinformControlLibraryExtension {
+namespace WinformControlLibraryExtension
+{
     /// <summary>
     /// 静态动画控件共用定时器(ButtonExt、SwitchButtonExt、WaveRippleExt)
     /// </summary>
     [ToolboxItem(false)]
     [Description("静态动画控件共用定时器(ButtonExt、SwitchButtonExt)")]
-    public class AnimationStaticTimer : Control {
+    public class AnimationStaticTimer : Control
+    {
         #region 字段
         /// <summary>
         /// 动画对象列表锁
@@ -89,7 +91,8 @@ namespace WinformControlLibraryExtension {
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing) {
+        protected override void Dispose(bool disposing)
+        {
             base.Dispose(disposing);
         }
 
@@ -102,18 +105,24 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        protected internal static void Timer_Tick(object sender, EventArgs e) {
+        protected internal static void Timer_Tick(object sender, EventArgs e)
+        {
             leisure_time += timer.Interval;
-            lock (buttonExtList_object) {
-                for (int i = 0; i < buttonExtList.Count; i++) {
-                    if (buttonExtList[i] != null) {
+            lock (buttonExtList_object)
+            {
+                for (int i = 0; i < buttonExtList.Count; i++)
+                {
+                    if (buttonExtList[i] != null)
+                    {
                         ((IAnimationStaticTimer)buttonExtList[i]).Animationing();
                         leisure_time = 0;
                     }
                 }
             }
-            if (leisure_time > leisure_maxtime) {
-                lock (buttonExtList_object) {
+            if (leisure_time > leisure_maxtime)
+            {
+                lock (buttonExtList_object)
+                {
                     timer.Enabled = false;
                     buttonExtList.Clear();
                 }
@@ -123,17 +132,22 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 开始指定控件动画
         /// </summary>
-        protected internal static void AnimationStart(object control) {
-            if (timer == null) {
-                lock (timer_object) {
+        protected internal static void AnimationStart(object control)
+        {
+            if (timer == null)
+            {
+                lock (timer_object)
+                {
                     timer = new Timer();
                     timer.Interval = 20;
                     timer.Tick += Timer_Tick;
                 }
             }
             timer.Enabled = true;
-            lock (buttonExtList_object) {
-                if (buttonExtList.IndexOf(control) < 0) {
+            lock (buttonExtList_object)
+            {
+                if (buttonExtList.IndexOf(control) < 0)
+                {
                     buttonExtList.Add(control);
                 }
             }
@@ -143,9 +157,12 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 停止指定控件动画
         /// </summary>
-        protected internal static void AnimationStop(object control) {
-            for (int i = 0; i < buttonExtList.Count; i++) {
-                if (buttonExtList[i] == control) {
+        protected internal static void AnimationStop(object control)
+        {
+            for (int i = 0; i < buttonExtList.Count; i++)
+            {
+                if (buttonExtList[i] == control)
+                {
                     buttonExtList[i] = null;
                 }
             }
@@ -158,7 +175,8 @@ namespace WinformControlLibraryExtension {
     /// <summary>
     /// 动画控件一般要继承该接口
     /// </summary>
-    public interface IAnimationStaticTimer {
+    public interface IAnimationStaticTimer
+    {
         /// <summary>
         /// 动画控件动画中要处理的内容
         /// </summary>

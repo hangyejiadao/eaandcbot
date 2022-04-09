@@ -1,16 +1,20 @@
-﻿using System.Collections.Generic;
+﻿using Common.Share.Model.Enums;
 
-using Common.Share.Model.Enums;
+using System.Collections.Generic;
 
-namespace Common.Entities {
-    public class Data {
+namespace Common.Entities
+{
+    public class Data
+    {
 
-        public Data() {
+        public Data()
+        {
 
         }
 
 
-        public void Init() {
+        public void Init()
+        {
             RsiOverEntity = new RsiOverBuyOverSellEntity();
             RsiBreakEntity = new RsiBreakEntity();
             //MacdZeroEntities = new List<MacdZeroEntity>()

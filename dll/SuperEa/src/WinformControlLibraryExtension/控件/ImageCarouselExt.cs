@@ -57,7 +57,8 @@ using WcleAnimationLibrary;
 
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension {
+namespace WinformControlLibraryExtension
+{
     /// <summary>
     /// 走马灯图片轮播控件
     /// </summary>
@@ -66,7 +67,8 @@ namespace WinformControlLibraryExtension {
     [DefaultProperty("Images")]
     [DefaultEvent("NavigationBarBtnClick")]
     [Designer(typeof(ImageCarouselExtDesigner))]
-    public class ImageCarouselExt : Control {
+    public class ImageCarouselExt : Control
+    {
         #region 新增事件
 
         public delegate void ImageFrameEventHandler(object sender, ImageFrameIndexChangedEventArgs e);
@@ -76,7 +78,8 @@ namespace WinformControlLibraryExtension {
         /// 图片轮播选项索引更改事件
         /// </summary>
         [Description("图片轮播选项索引更改事件")]
-        public event ImageFrameEventHandler ImageFrameIndexChanged {
+        public event ImageFrameEventHandler ImageFrameIndexChanged
+        {
             add { this.imageFrameIndexChanged += value; }
             remove { this.imageFrameIndexChanged -= value; }
         }
@@ -88,7 +91,8 @@ namespace WinformControlLibraryExtension {
         /// 导航栏按钮单击事件
         /// </summary>
         [Description("导航栏按钮单击事件")]
-        public event NavigationBarBtnClickEventHandler NavigationBarBtnClick {
+        public event NavigationBarBtnClickEventHandler NavigationBarBtnClick
+        {
             add { this.navigationBarBtnClick += value; }
             remove { this.navigationBarBtnClick -= value; }
         }
@@ -99,42 +103,48 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged {
+        public new event EventHandler PaddingChanged
+        {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged {
+        public new event EventHandler TextChanged
+        {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler FontChanged {
+        public new event EventHandler FontChanged
+        {
             add { base.FontChanged += value; }
             remove { base.FontChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged {
+        public new event EventHandler ForeColorChanged
+        {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged {
+        public new event EventHandler RightToLeftChanged
+        {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged {
+        public new event EventHandler ImeModeChanged
+        {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -149,9 +159,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(Orientations.RightToLeft)]
         [Description("图片轮播播放方向")]
-        public Orientations Orientation {
+        public Orientations Orientation
+        {
             get { return this.orientation; }
-            set {
+            set
+            {
                 if (this.orientation == value)
                     return;
 
@@ -170,9 +182,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(false)]
         [Description("是否显示边框")]
-        public bool BorderShow {
+        public bool BorderShow
+        {
             get { return this.borderShow; }
-            set {
+            set
+            {
                 if (this.borderShow == value)
                     return;
                 this.borderShow = value;
@@ -187,9 +201,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "192, 192, 192")]
         [Description("边框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color BorderColor {
+        public Color BorderColor
+        {
             get { return this.borderColor; }
-            set {
+            set
+            {
                 if (this.borderColor == value)
                     return;
                 this.borderColor = value;
@@ -204,9 +220,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "Gray")]
         [Description("控件激活的虚线框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ActivateColor {
+        public Color ActivateColor
+        {
             get { return this.activateColor; }
-            set {
+            set
+            {
                 if (this.activateColor == value)
                     return;
                 this.activateColor = value;
@@ -220,9 +238,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(false)]
         [Description("鼠标进入是是否停止自动切换")]
-        public bool EnterStop {
+        public bool EnterStop
+        {
             get { return this.enterStop; }
-            set {
+            set
+            {
                 if (this.enterStop == value)
                     return;
                 this.enterStop = value;
@@ -235,9 +255,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(500d)]
         [Description("动画播放的总时间(默认500毫秒)")]
-        public double AnimationTime {
+        public double AnimationTime
+        {
             get { return this.animationTime; }
-            set {
+            set
+            {
                 if (this.animationTime == value || value < 0)
                     return;
                 this.animationTime = value;
@@ -250,9 +272,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(1000)]
         [Description("图片轮播的时间间隔(默认1000毫秒)")]
-        public int IntervalTime {
+        public int IntervalTime
+        {
             get { return this.intervalTime; }
-            set {
+            set
+            {
                 if (this.intervalTime == value || value < 0)
                     return;
                 this.intervalTime = value;
@@ -265,9 +289,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(0)]
         [Description("已启用图片列表的当前显示区的开始图片的索引（负向第一个为最左边、正向第一个为最右边）")]
-        public int EnableImageCurrentIndex {
+        public int EnableImageCurrentIndex
+        {
             get { return this.enableImageCurrentIndex; }
-            set {
+            set
+            {
                 if (value < 0 || value >= this.enableImageList.Count)
                     return;
 
@@ -278,7 +304,8 @@ namespace WinformControlLibraryExtension {
                 //跳过更新索引
                 this.Invalidate();
 
-                if (!this.DesignMode) {
+                if (!this.DesignMode)
+                {
                     this.OnFrameIndexChanged(new ImageFrameIndexChangedEventArgs() { index = value, Item = this.Images[value] });
                 }
             }
@@ -291,8 +318,10 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(null)]
         [Description("图片选项集合")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public ImageItemCollection Images {
-            get {
+        public ImageItemCollection Images
+        {
+            get
+            {
                 if (this.imageItemCollection == null)
                     this.imageItemCollection = new ImageItemCollection(this);
                 return this.imageItemCollection;
@@ -307,9 +336,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(1)]
         [Description("显示区要显示的图片框数量(最小值1)")]
-        public int ImageFrameCount {
+        public int ImageFrameCount
+        {
             get { return this.imageFrameCount; }
-            set {
+            set
+            {
                 if (this.imageFrameCount == value || value < 1)
                     return;
                 this.imageFrameCount = value;
@@ -326,9 +357,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(400)]
         [Description("图片框宽度")]
-        public int ImageFrameWidth {
+        public int ImageFrameWidth
+        {
             get { return this.imageFrameWidth; }
-            set {
+            set
+            {
                 if (this.imageFrameWidth == value || value < 0)
                     return;
                 this.imageFrameWidth = value;
@@ -345,9 +378,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(200)]
         [Description("图片框高度")]
-        public int ImageFrameHeight {
+        public int ImageFrameHeight
+        {
             get { return this.imageFrameHeight; }
-            set {
+            set
+            {
                 if (this.imageFrameHeight == value || value < 0)
                     return;
                 this.imageFrameHeight = value;
@@ -368,9 +403,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(true)]
         [Description("是否显示图片文字")]
-        public bool TextShow {
+        public bool TextShow
+        {
             get { return this.textShow; }
-            set {
+            set
+            {
                 if (this.textShow == value)
                     return;
                 this.textShow = value;
@@ -385,9 +422,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "70, 128, 128, 128")]
         [Description("图片文字背景颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color TextBackColor {
+        public Color TextBackColor
+        {
             get { return this.textBackColor; }
-            set {
+            set
+            {
                 if (this.textBackColor == value)
                     return;
                 this.textBackColor = value;
@@ -402,9 +441,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "100, 255, 99, 71")]
         [Description("图片文字颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color TextForeColor {
+        public Color TextForeColor
+        {
             get { return this.textForeColor; }
-            set {
+            set
+            {
                 if (this.textForeColor == value)
                     return;
                 this.textForeColor = value;
@@ -418,9 +459,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(typeof(Font), "宋体,18pt,style=Regular")]
         [Description("图片文字字体")]
-        public Font TextFont {
+        public Font TextFont
+        {
             get { return this.textFont; }
-            set {
+            set
+            {
                 if (this.textFont == value)
                     return;
                 this.textFont = value;
@@ -438,17 +481,23 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(NavigationBarShowTypes.Normal)]
         [Description("导航栏按钮显示类型")]
-        public NavigationBarShowTypes NavigationBarShowType {
+        public NavigationBarShowTypes NavigationBarShowType
+        {
             get { return this.navigationBarShowType; }
-            set {
+            set
+            {
                 if (this.navigationBarShowType == value)
                     return;
 
                 this.navigationBarShowType = value;
-                if (this.navigationBarShowType != NavigationBarShowTypes.Normal && this.TabStop) {
+                if (this.navigationBarShowType != NavigationBarShowTypes.Normal && this.TabStop)
+                {
                     this.TabStop = false;
-                } else {
-                    if (this.TabStop != true) {
+                }
+                else
+                {
+                    if (this.TabStop != true)
+                    {
                         this.TabStop = true;
                     }
                 }
@@ -466,9 +515,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(30)]
         [Description("按钮宽度")]
-        public int NavigationBarBtnWidth {
+        public int NavigationBarBtnWidth
+        {
             get { return this.navigationBarBtnWidth; }
-            set {
+            set
+            {
                 if (this.navigationBarBtnWidth == value || value < 0)
                     return;
                 this.navigationBarBtnWidth = value;
@@ -483,9 +534,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(60)]
         [Description("按钮高度")]
-        public int NavigationBarBtnHeight {
+        public int NavigationBarBtnHeight
+        {
             get { return this.navigationBarBtnHeight; }
-            set {
+            set
+            {
                 if (this.navigationBarBtnHeight == value || value < 0)
                     return;
                 this.navigationBarBtnHeight = value;
@@ -501,9 +554,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(2)]
         [Description("按钮高度")]
-        public int NavigationBarBtnLineThickness {
+        public int NavigationBarBtnLineThickness
+        {
             get { return this.navigationBarBtnLineThickness; }
-            set {
+            set
+            {
                 if (this.navigationBarBtnLineThickness == value || value < 0)
                     return;
                 this.navigationBarBtnLineThickness = value;
@@ -520,9 +575,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "70, 128, 128, 128")]
         [Description("导航栏按钮背景颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color NavigationBarBtnNormalBackColor {
+        public Color NavigationBarBtnNormalBackColor
+        {
             get { return this.navigationBarBtnNormalBackColor; }
-            set {
+            set
+            {
                 if (this.navigationBarBtnNormalBackColor == value)
                     return;
                 this.navigationBarBtnNormalBackColor = value;
@@ -537,9 +594,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "70, 64, 64, 64")]
         [Description("导航栏按钮背景颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color NavigationBarBtnEnterBackColor {
+        public Color NavigationBarBtnEnterBackColor
+        {
             get { return this.navigationBarBtnEnterBackColor; }
-            set {
+            set
+            {
                 if (this.navigationBarBtnEnterBackColor == value)
                     return;
                 this.navigationBarBtnEnterBackColor = value;
@@ -554,9 +613,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "100, 255, 255, 255")]
         [Description("导航栏按钮线条颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color NavigationBarBtnNormalLineColor {
+        public Color NavigationBarBtnNormalLineColor
+        {
             get { return this.navigationBarBtnNormalLineColor; }
-            set {
+            set
+            {
                 if (this.navigationBarBtnNormalLineColor == value)
                     return;
                 this.navigationBarBtnNormalLineColor = value;
@@ -571,9 +632,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "100, 255, 255, 255")]
         [Description("导航栏按钮线条颜色（鼠标进入）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color NavigationBarBtnEnterLineColor {
+        public Color NavigationBarBtnEnterLineColor
+        {
             get { return this.navigationBarBtnEnterLineColor; }
-            set {
+            set
+            {
                 if (this.navigationBarBtnEnterLineColor == value)
                     return;
                 this.navigationBarBtnEnterLineColor = value;
@@ -591,9 +654,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(true)]
         [Description("状态栏是否显示")]
-        public bool StatusBarShow {
+        public bool StatusBarShow
+        {
             get { return this.statusBarShow; }
-            set {
+            set
+            {
                 if (this.statusBarShow == value)
                     return;
                 this.statusBarShow = value;
@@ -608,9 +673,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(StatusBarTypes.Circular)]
         [Description("状态栏选项外观类型")]
-        public StatusBarTypes StatusBarType {
+        public StatusBarTypes StatusBarType
+        {
             get { return this.statusBarType; }
-            set {
+            set
+            {
                 if (this.statusBarType == value)
                     return;
                 this.statusBarType = value;
@@ -625,9 +692,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(12)]
         [Description("状态栏选项直径")]
-        public int StatusBarDiameter {
+        public int StatusBarDiameter
+        {
             get { return this.statusBarDiameter; }
-            set {
+            set
+            {
                 if (this.statusBarDiameter == value || value < 0)
                     return;
                 this.statusBarDiameter = value;
@@ -642,9 +711,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(10)]
         [Description("状态栏选项内边距")]
-        public int StatusBarPadding {
+        public int StatusBarPadding
+        {
             get { return this.statusBarPadding; }
-            set {
+            set
+            {
                 if (this.statusBarPadding == value || value < 0)
                     return;
                 this.statusBarPadding = value;
@@ -660,9 +731,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "70, 128, 128, 128")]
         [Description("状态栏选项颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color StatusBarNormalBackColor {
+        public Color StatusBarNormalBackColor
+        {
             get { return this.statusBarNormalBackColor; }
-            set {
+            set
+            {
                 if (this.statusBarNormalBackColor == value)
                     return;
                 this.statusBarNormalBackColor = value;
@@ -677,9 +750,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "100, 255, 99, 71")]
         [Description("状态栏选项颜色（当前）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color StatusBarCurrentBackColor {
+        public Color StatusBarCurrentBackColor
+        {
             get { return this.statusBarCurrentBackColor; }
-            set {
+            set
+            {
                 if (this.statusBarCurrentBackColor == value)
                     return;
                 this.statusBarCurrentBackColor = value;
@@ -695,24 +770,33 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode {
-            get {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
+        protected new bool DesignMode
+        {
+            get
+            {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
+                {
                     return true;   //界面设计模式
-                } else {
+                }
+                else
+                {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize {
-            get {
+        protected override Size DefaultSize
+        {
+            get
+            {
                 return new Size(400, 200); ;
             }
         }
 
-        protected override ImeMode DefaultImeMode {
-            get {
+        protected override ImeMode DefaultImeMode
+        {
+            get
+            {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -723,66 +807,84 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding {
-            get {
+        public new Padding Padding
+        {
+            get
+            {
                 return base.Padding;
             }
-            set {
+            set
+            {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text {
-            get {
+        public override string Text
+        {
+            get
+            {
                 return base.Text;
             }
-            set {
+            set
+            {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Font Font {
-            get {
+        public override Font Font
+        {
+            get
+            {
                 return base.Font;
             }
-            set {
+            set
+            {
                 base.Font = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor {
-            get {
+        public override Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft {
-            get {
+        public override RightToLeft RightToLeft
+        {
+            get
+            {
                 return base.RightToLeft;
             }
-            set {
+            set
+            {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode {
-            get {
+        public new ImeMode ImeMode
+        {
+            get
+            {
                 return base.ImeMode;
             }
-            set {
+            set
+            {
                 base.ImeMode = value;
             }
         }
@@ -857,14 +959,16 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 导航栏
         /// </summary>
-        private NavigationBar navigationBar = new NavigationBar() {
+        private NavigationBar navigationBar = new NavigationBar()
+        {
             pre_btn = new NavigationBarItem() { type = NavigationBarBtnTypes.Pre },
             next_btn = new NavigationBarItem() { type = NavigationBarBtnTypes.Next }
         };
 
         #endregion
 
-        public ImageCarouselExt() {
+        public ImageCarouselExt()
+        {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -878,7 +982,8 @@ namespace WinformControlLibraryExtension {
             this.LoadEnableImageIndex();
             this.InitializeDisplayRectangle();
 
-            if (!this.DesignMode) {
+            if (!this.DesignMode)
+            {
                 this.intervalTimer = new Timer();
                 this.intervalTimer.Interval = 50;
                 this.intervalTimer.Tick += new EventHandler(this.intervalTimer_Tick);
@@ -891,7 +996,8 @@ namespace WinformControlLibraryExtension {
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
@@ -906,18 +1012,22 @@ namespace WinformControlLibraryExtension {
             StringFormat text_sf = new StringFormat() { Alignment = StringAlignment.Center, };
             SolidBrush text_back_sb = null;
             SolidBrush text_fore_sb = null;
-            if (this.TextShow) {
+            if (this.TextShow)
+            {
                 text_back_sb = new SolidBrush(this.TextBackColor);
                 text_fore_sb = new SolidBrush(this.TextForeColor);
             }
-            for (int i = 0; i < this.imageFrameList.Count; i++) {
+            for (int i = 0; i < this.imageFrameList.Count; i++)
+            {
                 #region 图片
-                if (this.Images[this.GetEnableImageRealityIndex(this.imageFrameList[i].image_index)].Image != null) {
+                if (this.Images[this.GetEnableImageRealityIndex(this.imageFrameList[i].image_index)].Image != null)
+                {
                     g.DrawImage(this.Images[this.GetEnableImageRealityIndex(this.imageFrameList[i].image_index)].Image, this.imageFrameList[i].current_rectf);
                 }
                 #endregion
                 #region 文本
-                if (this.TextShow) {
+                if (this.TextShow)
+                {
                     SizeF text_size = g.MeasureString(this.Images[this.GetEnableImageRealityIndex(this.imageFrameList[i].image_index)].Text, this.TextFont, new SizeF(), text_sf);
                     RectangleF text_rectf = new RectangleF(this.imageFrameList[i].current_rectf.X, this.imageFrameList[i].current_rectf.Y, this.imageFrameList[i].current_rectf.Width, text_size.Height);
                     g.FillRectangle(text_back_sb, text_rectf);
@@ -935,24 +1045,29 @@ namespace WinformControlLibraryExtension {
             #endregion
 
             #region 状态栏
-            if (this.StatusBarShow) {
+            if (this.StatusBarShow)
+            {
                 SolidBrush bar_normal_back_sb = new SolidBrush(this.StatusBarNormalBackColor);
                 SolidBrush bar_current_back_sb = new SolidBrush(this.StatusBarCurrentBackColor);
 
                 int current_index = this.IsNegative(this.Orientation) ? this.EnableImageCurrentIndex : Math.Abs(this.enableImageList.Count - 1 - this.EnableImageCurrentIndex);
                 #region 圆形
-                if (this.StatusBarType == StatusBarTypes.Circular) {
+                if (this.StatusBarType == StatusBarTypes.Circular)
+                {
                     SmoothingMode sm = g.SmoothingMode;
                     g.SmoothingMode = SmoothingMode.AntiAlias;
-                    for (int i = 0; i < this.enableImageList.Count; i++) {
+                    for (int i = 0; i < this.enableImageList.Count; i++)
+                    {
                         g.FillEllipse(i == current_index ? bar_current_back_sb : bar_normal_back_sb, this.statusBarList[i]);
                     }
                     g.SmoothingMode = sm;
                 }
                 #endregion
                 #region 四边形
-                else if (this.StatusBarType == StatusBarTypes.Quadrangle) {
-                    for (int i = 0; i < this.enableImageList.Count; i++) {
+                else if (this.StatusBarType == StatusBarTypes.Quadrangle)
+                {
+                    for (int i = 0; i < this.enableImageList.Count; i++)
+                    {
                         g.FillRectangle(i == current_index ? bar_current_back_sb : bar_normal_back_sb, this.statusBarList[i]);
                     }
                 }
@@ -972,12 +1087,14 @@ namespace WinformControlLibraryExtension {
             Pen active_barbtn_line_pen = (this.activatedStateIndex > -1 && this.activatedStateIndex < this.navigationBar.GetBtnCount()) ? new Pen(this.ActivateColor, 1) { DashStyle = DashStyle.Dash } : null;
 
             #region
-            if (this.NavigationBarShowType == NavigationBarShowTypes.Normal || (this.NavigationBarShowType == NavigationBarShowTypes.Enter && this.navigationBar.IsShow)) {
+            if (this.NavigationBarShowType == NavigationBarShowTypes.Normal || (this.NavigationBarShowType == NavigationBarShowTypes.Enter && this.navigationBar.IsShow))
+            {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 #region 画笔
                 normal_barbtn_back_sb = new SolidBrush(this.NavigationBarBtnNormalBackColor);
                 normal_barbtn_fore_pen = new Pen(this.NavigationBarBtnNormalLineColor, this.NavigationBarBtnLineThickness) { StartCap = LineCap.Round, EndCap = LineCap.Round };
-                if (this.navigationBar.pre_btn.status == NavigationBarBtnStatus.Enter || this.navigationBar.next_btn.status == NavigationBarBtnStatus.Enter) {
+                if (this.navigationBar.pre_btn.status == NavigationBarBtnStatus.Enter || this.navigationBar.next_btn.status == NavigationBarBtnStatus.Enter)
+                {
                     enter_barbtn_back_sb = new SolidBrush(this.NavigationBarBtnEnterBackColor);
                     enter_barbtn_fore_pen = new Pen(this.NavigationBarBtnEnterLineColor, this.NavigationBarBtnLineThickness) { StartCap = LineCap.Round, EndCap = LineCap.Round };
                 }
@@ -986,14 +1103,16 @@ namespace WinformControlLibraryExtension {
                 #region 向前按钮
                 g.FillRectangle(this.navigationBar.pre_btn.status == NavigationBarBtnStatus.Enter ? enter_barbtn_back_sb : normal_barbtn_back_sb, this.navigationBar.pre_btn.btn_rectf);
                 g.DrawLines(this.navigationBar.pre_btn.status == NavigationBarBtnStatus.Enter ? enter_barbtn_fore_pen : normal_barbtn_fore_pen, this.navigationBar.pre_btn.btn_line_rectf);
-                if (this.activatedStateIndex == 0) {
+                if (this.activatedStateIndex == 0)
+                {
                     g.DrawRectangle(active_barbtn_line_pen, this.navigationBar.pre_btn.btn_rectf.X, this.navigationBar.pre_btn.btn_rectf.Y, this.navigationBar.pre_btn.btn_rectf.Width, this.navigationBar.pre_btn.btn_rectf.Height);
                 }
                 #endregion
                 #region 向后按钮
                 g.FillRectangle(this.navigationBar.next_btn.status == NavigationBarBtnStatus.Enter ? enter_barbtn_back_sb : normal_barbtn_back_sb, this.navigationBar.next_btn.btn_rectf);
                 g.DrawLines(this.navigationBar.next_btn.status == NavigationBarBtnStatus.Enter ? enter_barbtn_fore_pen : normal_barbtn_fore_pen, this.navigationBar.next_btn.btn_line_rectf);
-                if (this.activatedStateIndex == 1) {
+                if (this.activatedStateIndex == 1)
+                {
                     g.DrawRectangle(active_barbtn_line_pen, this.navigationBar.next_btn.btn_rectf.X, this.navigationBar.next_btn.btn_rectf.Y, this.navigationBar.next_btn.btn_rectf.Width, this.navigationBar.next_btn.btn_rectf.Height);
                 }
                 #endregion
@@ -1014,7 +1133,8 @@ namespace WinformControlLibraryExtension {
 
             border:
             #region 边框
-            if (this.BorderShow) {
+            if (this.BorderShow)
+            {
                 Pen border_pen = new Pen(this.BorderColor, 1);
                 g.DrawRectangle(border_pen, this.display_rectf.X, this.display_rectf.Y, this.display_rectf.Width - 1, this.display_rectf.Height - 1);
 
@@ -1026,7 +1146,8 @@ namespace WinformControlLibraryExtension {
 
         }
 
-        protected override void OnEnter(EventArgs e) {
+        protected override void OnEnter(EventArgs e)
+        {
             base.OnEnter(e);
 
             if (this.DesignMode)
@@ -1037,7 +1158,8 @@ namespace WinformControlLibraryExtension {
             this.Invalidate();
         }
 
-        protected override void OnLeave(EventArgs e) {
+        protected override void OnLeave(EventArgs e)
+        {
             base.OnLeave(e);
 
             if (this.DesignMode)
@@ -1048,7 +1170,8 @@ namespace WinformControlLibraryExtension {
             this.Invalidate();
         }
 
-        protected override void OnGotFocus(EventArgs e) {
+        protected override void OnGotFocus(EventArgs e)
+        {
             base.OnGotFocus(e);
 
             if (this.DesignMode)
@@ -1058,7 +1181,8 @@ namespace WinformControlLibraryExtension {
             this.Invalidate();
         }
 
-        protected override void OnLostFocus(EventArgs e) {
+        protected override void OnLostFocus(EventArgs e)
+        {
             base.OnLostFocus(e);
 
             if (this.DesignMode)
@@ -1068,17 +1192,23 @@ namespace WinformControlLibraryExtension {
             this.Invalidate();
         }
 
-        protected override bool ProcessDialogKey(Keys keyData) {
-            if (this.DesignMode) {
+        protected override bool ProcessDialogKey(Keys keyData)
+        {
+            if (this.DesignMode)
+            {
                 base.ProcessDialogKey(keyData);
             }
 
-            if (this.activatedState) {
+            if (this.activatedState)
+            {
                 #region Left
-                if (keyData == Keys.Left) {
-                    if (this.NavigationBarShowType == NavigationBarShowTypes.Normal) {
+                if (keyData == Keys.Left)
+                {
+                    if (this.NavigationBarShowType == NavigationBarShowTypes.Normal)
+                    {
                         this.activatedStateIndex--;
-                        if (this.activatedStateIndex < 0) {
+                        if (this.activatedStateIndex < 0)
+                        {
                             this.activatedStateIndex = this.navigationBar.GetBtnCount() - 1;
                         }
                         this.Invalidate();
@@ -1087,10 +1217,13 @@ namespace WinformControlLibraryExtension {
                 }
                 #endregion
                 #region Right
-                else if (keyData == Keys.Right) {
-                    if (this.NavigationBarShowType == NavigationBarShowTypes.Normal) {
+                else if (keyData == Keys.Right)
+                {
+                    if (this.NavigationBarShowType == NavigationBarShowTypes.Normal)
+                    {
                         this.activatedStateIndex++;
-                        if (this.activatedStateIndex > this.navigationBar.GetBtnCount() - 1) {
+                        if (this.activatedStateIndex > this.navigationBar.GetBtnCount() - 1)
+                        {
                             this.activatedStateIndex = 0;
                         }
                         this.Invalidate();
@@ -1099,8 +1232,10 @@ namespace WinformControlLibraryExtension {
                 }
                 #endregion
                 #region Enter、Space
-                else if (keyData == Keys.Enter || keyData == Keys.Space) {
-                    if (this.NavigationBarShowType == NavigationBarShowTypes.Normal && this.activatedStateIndex > -1 && this.activatedStateIndex < this.navigationBar.GetBtnCount()) {
+                else if (keyData == Keys.Enter || keyData == Keys.Space)
+                {
+                    if (this.NavigationBarShowType == NavigationBarShowTypes.Normal && this.activatedStateIndex > -1 && this.activatedStateIndex < this.navigationBar.GetBtnCount())
+                    {
                         this.OnImageCarouseBarBtnClick(new NavigationBarBtnClickEventArgs() { index = this.EnableImageCurrentIndex, Btn = this.navigationBar.GetBtn(this.activatedStateIndex) });
                     }
                     return false;
@@ -1111,41 +1246,51 @@ namespace WinformControlLibraryExtension {
             return base.ProcessDialogKey(keyData);
         }
 
-        protected override void OnTabStopChanged(EventArgs e) {
+        protected override void OnTabStopChanged(EventArgs e)
+        {
             base.OnTabStopChanged(e);
 
             if (this.DesignMode)
                 return;
 
-            if (this.navigationBarShowType != NavigationBarShowTypes.Normal && this.TabStop) {
+            if (this.navigationBarShowType != NavigationBarShowTypes.Normal && this.TabStop)
+            {
                 this.TabStop = false;
             }
         }
 
-        protected override void OnEnabledChanged(EventArgs e) {
+        protected override void OnEnabledChanged(EventArgs e)
+        {
             base.OnEnabledChanged(e);
 
             if (this.DesignMode)
                 return;
 
-            if (!this.Enabled) {
+            if (!this.Enabled)
+            {
                 this.Stop();
             }
         }
 
-        protected override void OnMouseClick(MouseEventArgs e) {
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
             base.OnMouseClick(e);
 
             if (this.DesignMode)
                 return;
 
-            if (e.Button == System.Windows.Forms.MouseButtons.Left) {
+            if (e.Button == System.Windows.Forms.MouseButtons.Left)
+            {
                 #region 导航栏
-                if (this.NavigationBarShowType != NavigationBarShowTypes.None) {
+                if (this.NavigationBarShowType != NavigationBarShowTypes.None)
+                {
                     Point point = this.PointToClient(Control.MousePosition);
-                    if (this.navigationBar.pre_btn.btn_rectf.Contains(point)) {
+                    if (this.navigationBar.pre_btn.btn_rectf.Contains(point))
+                    {
                         this.OnImageCarouseBarBtnClick(new NavigationBarBtnClickEventArgs() { index = this.EnableImageCurrentIndex, Btn = this.navigationBar.pre_btn });
-                    } else if (this.navigationBar.next_btn.btn_rectf.Contains(point)) {
+                    }
+                    else if (this.navigationBar.next_btn.btn_rectf.Contains(point))
+                    {
                         this.OnImageCarouseBarBtnClick(new NavigationBarBtnClickEventArgs() { index = this.EnableImageCurrentIndex, Btn = this.navigationBar.next_btn });
                     }
                 }
@@ -1153,7 +1298,8 @@ namespace WinformControlLibraryExtension {
             }
         }
 
-        protected override void OnMouseEnter(EventArgs e) {
+        protected override void OnMouseEnter(EventArgs e)
+        {
             base.OnMouseEnter(e);
 
             if (this.DesignMode)
@@ -1164,9 +1310,11 @@ namespace WinformControlLibraryExtension {
             bool isReset = false;
 
             #region 导航栏
-            if (this.NavigationBarShowType == NavigationBarShowTypes.Enter) {
+            if (this.NavigationBarShowType == NavigationBarShowTypes.Enter)
+            {
                 bool tmp = this.display_rectf.Contains(point) ? true : false;
-                if (this.navigationBar.IsShow != tmp) {
+                if (this.navigationBar.IsShow != tmp)
+                {
                     isReset = true;
                 }
                 this.navigationBar.IsShow = tmp;
@@ -1174,17 +1322,20 @@ namespace WinformControlLibraryExtension {
             #endregion
 
             #region 停止轮播
-            if (this.EnterStop) {
+            if (this.EnterStop)
+            {
                 this.StopIntervalTimer();
             }
             #endregion
 
-            if (isReset) {
+            if (isReset)
+            {
                 this.Invalidate();
             }
         }
 
-        protected override void OnMouseLeave(EventArgs e) {
+        protected override void OnMouseLeave(EventArgs e)
+        {
             base.OnMouseLeave(e);
 
             if (this.DesignMode)
@@ -1195,14 +1346,19 @@ namespace WinformControlLibraryExtension {
             bool isReset = false;
 
             #region 导航栏
-            if (this.NavigationBarShowType == NavigationBarShowTypes.Enter) {
+            if (this.NavigationBarShowType == NavigationBarShowTypes.Enter)
+            {
                 bool tmp = this.display_rectf.Contains(point) ? true : false;
-                if (this.navigationBar.IsShow != tmp) {
+                if (this.navigationBar.IsShow != tmp)
+                {
                     isReset = true;
                 }
                 this.navigationBar.IsShow = tmp;
-            } else if (this.NavigationBarShowType == NavigationBarShowTypes.Normal) {
-                if (this.navigationBar.pre_btn.status != NavigationBarBtnStatus.Normal || this.navigationBar.next_btn.status != NavigationBarBtnStatus.Normal) {
+            }
+            else if (this.NavigationBarShowType == NavigationBarShowTypes.Normal)
+            {
+                if (this.navigationBar.pre_btn.status != NavigationBarBtnStatus.Normal || this.navigationBar.next_btn.status != NavigationBarBtnStatus.Normal)
+                {
                     this.navigationBar.pre_btn.status = NavigationBarBtnStatus.Normal;
                     this.navigationBar.next_btn.status = NavigationBarBtnStatus.Normal;
                     isReset = true;
@@ -1211,17 +1367,20 @@ namespace WinformControlLibraryExtension {
             #endregion
 
             #region 停止轮播定时器
-            if (this.allowPlay && this.EnterStop) {
+            if (this.allowPlay && this.EnterStop)
+            {
                 this.StartIntervalTimer();
             }
             #endregion
 
-            if (isReset) {
+            if (isReset)
+            {
                 this.Invalidate();
             }
         }
 
-        protected override void OnMouseMove(MouseEventArgs e) {
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
             base.OnMouseMove(e);
 
             if (this.DesignMode)
@@ -1234,27 +1393,33 @@ namespace WinformControlLibraryExtension {
 
             #region 导航栏
             #region Enter
-            if (this.NavigationBarShowType == NavigationBarShowTypes.Enter) {
-                if (this.navigationBar.IsShow != tmp) {
+            if (this.NavigationBarShowType == NavigationBarShowTypes.Enter)
+            {
+                if (this.navigationBar.IsShow != tmp)
+                {
                     this.navigationBar.IsShow = tmp;
                     isReset = true;
                 }
 
-                if (this.navigationBar.IsShow) {
+                if (this.navigationBar.IsShow)
+                {
                     NavigationBarBtnStatus pre_status = this.navigationBar.pre_btn.btn_rectf.Contains(e.Location) ? NavigationBarBtnStatus.Enter : NavigationBarBtnStatus.Normal;
-                    if (this.navigationBar.pre_btn.status != pre_status) {
+                    if (this.navigationBar.pre_btn.status != pre_status)
+                    {
                         this.navigationBar.pre_btn.status = pre_status;
                         this.Cursor = Cursors.Hand;
                         isReset = true;
                     }
                     NavigationBarBtnStatus next_status = this.navigationBar.next_btn.btn_rectf.Contains(e.Location) ? NavigationBarBtnStatus.Enter : NavigationBarBtnStatus.Normal;
-                    if (this.navigationBar.next_btn.status != next_status) {
+                    if (this.navigationBar.next_btn.status != next_status)
+                    {
                         this.navigationBar.next_btn.status = next_status;
                         this.Cursor = Cursors.Hand;
                         isReset = true;
                     }
 
-                    if (this.navigationBar.pre_btn.status != NavigationBarBtnStatus.Enter && this.navigationBar.next_btn.status != NavigationBarBtnStatus.Enter && this.Cursor != Cursors.Default) {
+                    if (this.navigationBar.pre_btn.status != NavigationBarBtnStatus.Enter && this.navigationBar.next_btn.status != NavigationBarBtnStatus.Enter && this.Cursor != Cursors.Default)
+                    {
                         this.Cursor = Cursors.Default;
                         isReset = true;
                     }
@@ -1263,21 +1428,25 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region Normal
-            else if (this.NavigationBarShowType == NavigationBarShowTypes.Normal) {
+            else if (this.NavigationBarShowType == NavigationBarShowTypes.Normal)
+            {
                 NavigationBarBtnStatus pre_status = this.navigationBar.pre_btn.btn_rectf.Contains(e.Location) ? NavigationBarBtnStatus.Enter : NavigationBarBtnStatus.Normal;
-                if (this.navigationBar.pre_btn.status != pre_status) {
+                if (this.navigationBar.pre_btn.status != pre_status)
+                {
                     this.navigationBar.pre_btn.status = pre_status;
                     this.Cursor = Cursors.Hand;
                     isReset = true;
                 }
                 NavigationBarBtnStatus next_status = this.navigationBar.next_btn.btn_rectf.Contains(e.Location) ? NavigationBarBtnStatus.Enter : NavigationBarBtnStatus.Normal;
-                if (this.navigationBar.next_btn.status != next_status) {
+                if (this.navigationBar.next_btn.status != next_status)
+                {
                     this.navigationBar.next_btn.status = next_status;
                     this.Cursor = Cursors.Hand;
                     isReset = true;
                 }
 
-                if (this.navigationBar.pre_btn.status != NavigationBarBtnStatus.Enter && this.navigationBar.next_btn.status != NavigationBarBtnStatus.Enter && this.Cursor != Cursors.Default) {
+                if (this.navigationBar.pre_btn.status != NavigationBarBtnStatus.Enter && this.navigationBar.next_btn.status != NavigationBarBtnStatus.Enter && this.Cursor != Cursors.Default)
+                {
                     this.Cursor = Cursors.Default;
                     isReset = true;
                 }
@@ -1285,12 +1454,14 @@ namespace WinformControlLibraryExtension {
             #endregion
             #endregion
 
-            if (isReset) {
+            if (isReset)
+            {
                 this.Invalidate();
             }
         }
 
-        protected override void OnResize(EventArgs e) {
+        protected override void OnResize(EventArgs e)
+        {
             base.OnResize(e);
 
             this.InitializeDisplayRectangle();
@@ -1301,8 +1472,10 @@ namespace WinformControlLibraryExtension {
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing) {
-            if (disposing) {
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
                 if (this.intervalTimer != null)
                     this.intervalTimer.Dispose();
                 if (this.animation != null)
@@ -1315,34 +1488,47 @@ namespace WinformControlLibraryExtension {
 
         #region 虚方法
 
-        protected virtual void OnFrameIndexChanged(ImageFrameIndexChangedEventArgs e) {
-            if (this.imageFrameIndexChanged != null) {
+        protected virtual void OnFrameIndexChanged(ImageFrameIndexChangedEventArgs e)
+        {
+            if (this.imageFrameIndexChanged != null)
+            {
                 this.imageFrameIndexChanged(this, e);
             }
         }
 
-        protected virtual void OnImageCarouseBarBtnClick(NavigationBarBtnClickEventArgs e) {
+        protected virtual void OnImageCarouseBarBtnClick(NavigationBarBtnClickEventArgs e)
+        {
             if (this.intervalTimeValue == -1)//动画进行中
                 return;
             this.intervalTimeValue = -1;
 
             #region 获取当前滑动方向
-            if (e.Btn.type == NavigationBarBtnTypes.Pre) {
-                if (this.Orientation == Orientations.LeftToRight) {
+            if (e.Btn.type == NavigationBarBtnTypes.Pre)
+            {
+                if (this.Orientation == Orientations.LeftToRight)
+                {
                     this.current_orientation = Orientations.RightToLeft;
-                } else if (this.Orientation == Orientations.TopToBottom) {
+                }
+                else if (this.Orientation == Orientations.TopToBottom)
+                {
                     this.current_orientation = Orientations.BottomToTop;
                 }
-            } else {
-                if (this.Orientation == Orientations.RightToLeft) {
+            }
+            else
+            {
+                if (this.Orientation == Orientations.RightToLeft)
+                {
                     this.current_orientation = Orientations.LeftToRight;
-                } else if (this.Orientation == Orientations.BottomToTop) {
+                }
+                else if (this.Orientation == Orientations.BottomToTop)
+                {
                     this.current_orientation = Orientations.TopToBottom;
                 }
             }
             #endregion
 
-            if (this.navigationBarBtnClick != null) {
+            if (this.navigationBarBtnClick != null)
+            {
                 this.navigationBarBtnClick(this, e);
             }
 
@@ -1365,11 +1551,13 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 开始轮播图片
         /// </summary>
-        public void Play() {
+        public void Play()
+        {
             if (!this.Enabled)
                 return;
 
-            if (!this.allowPlay) {
+            if (!this.allowPlay)
+            {
                 this.allowPlay = true;
                 this.intervalTimer.Enabled = true;
             }
@@ -1379,11 +1567,13 @@ namespace WinformControlLibraryExtension {
         /// 指定索引开始轮播图片
         /// </summary>
         /// <param name="index">已启用图片列表索引值</param>
-        public void Play(int index) {
+        public void Play(int index)
+        {
             if (!this.Enabled)
                 return;
 
-            if (!this.allowPlay) {
+            if (!this.allowPlay)
+            {
                 this.allowPlay = true;
                 this.intervalTimer.Enabled = true;
                 this.EnableImageCurrentIndex = index;
@@ -1393,7 +1583,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 停止轮播图片
         /// </summary>
-        public void Stop() {
+        public void Stop()
+        {
             this.allowPlay = false;
             this.intervalTimer.Enabled = false;
         }
@@ -1402,7 +1593,8 @@ namespace WinformControlLibraryExtension {
         /// 获取图片显示区
         /// </summary>
         /// <returns></returns>
-        public RectangleF GetDisplayRectangle() {
+        public RectangleF GetDisplayRectangle()
+        {
             return this.display_rectf;
         }
 
@@ -1411,7 +1603,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="index">在启用的图片列表中的索引</param>
         /// <returns></returns>
-        public int GetEnableImageRealityIndex(int index) {
+        public int GetEnableImageRealityIndex(int index)
+        {
             if (index < 0 || index >= this.enableImageList.Count)
                 return -1;
             return this.enableImageList[index];
@@ -1420,7 +1613,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 获取所有已启用的图片列表索引
         /// </summary>
-        public List<int> GetEnableImagesIndex() {
+        public List<int> GetEnableImagesIndex()
+        {
             List<int> resultList = new List<int>();
             this.enableImageList.ForEach(a => resultList.Add(a));
             return resultList;
@@ -1435,12 +1629,14 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void intervalTimer_Tick(object sender, EventArgs e) {
+        private void intervalTimer_Tick(object sender, EventArgs e)
+        {
             if (this.intervalTimeValue == -1)//动画进行中
                 return;
 
             this.intervalTimeValue += this.intervalTimer.Interval;
-            if (this.intervalTimeValue >= this.IntervalTime) {
+            if (this.intervalTimeValue >= this.IntervalTime)
+            {
                 this.intervalTimeValue = -1;
 
                 this.RestoreOrientation();
@@ -1460,18 +1656,22 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        protected void animationTimer_Animationing(object sender, AnimationEventArgs e) {
+        protected void animationTimer_Animationing(object sender, AnimationEventArgs e)
+        {
             Orientations _orientation = (Orientations)e.Data;
             float dis = (float)(e.AllTransformValue * e.ProgressValue);//计算动画值
-            for (int i = 0; i < this.imageFrameList.Count; i++) {
+            for (int i = 0; i < this.imageFrameList.Count; i++)
+            {
                 RectangleF current_rectf = new RectangleF(this.imageFrameList[i].before_point + dis, this.imageFrameList[i].current_rectf.Y, this.imageFrameList[i].current_rectf.Width, this.imageFrameList[i].current_rectf.Height);
-                if (this.IsVertical(_orientation)) {
+                if (this.IsVertical(_orientation))
+                {
                     current_rectf = new RectangleF(this.imageFrameList[i].current_rectf.X, this.imageFrameList[i].before_point + dis, this.imageFrameList[i].current_rectf.Width, this.imageFrameList[i].current_rectf.Height);
                 }
                 this.imageFrameList[i].current_rectf = current_rectf;
             }
 
-            if (this.Enabled && this.Visible) {
+            if (this.Enabled && this.Visible)
+            {
                 this.Invalidate();
             }
         }
@@ -1481,7 +1681,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        protected void animationTimer_AnimationEnding(object sender, AnimationEventArgs e) {
+        protected void animationTimer_AnimationEnding(object sender, AnimationEventArgs e)
+        {
             this.RestoreOrientation();
 
             this.intervalTimeValue = 0;
@@ -1490,13 +1691,16 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 加载已启用图片索引集合
         /// </summary>
-        internal void LoadEnableImageIndex() {
+        internal void LoadEnableImageIndex()
+        {
             List<int> old_enableImageList = this.enableImageList;
             List<int> new_enableImageList = new List<int>();
             List<RectangleF> old_statusBarList = this.statusBarList;
             List<RectangleF> new_statusBarList = new List<RectangleF>();
-            for (int i = 0; i < this.Images.Count; i++) {
-                if (this.Images[i].Enable) {
+            for (int i = 0; i < this.Images.Count; i++)
+            {
+                if (this.Images[i].Enable)
+                {
                     new_enableImageList.Add(i);
                     new_statusBarList.Add(RectangleF.Empty);
                 }
@@ -1510,11 +1714,13 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 加载图片框集合(图片框要比现实的数量多一个)
         /// </summary>
-        private void LoadImageFrame() {
+        private void LoadImageFrame()
+        {
             List<ImageFrameItem> old_imageFrameList = this.imageFrameList;
             List<ImageFrameItem> new_imageFrameList = new List<ImageFrameItem>();
             this.imageFrameList = new List<ImageFrameItem>();
-            for (int i = 0; i < this.ImageFrameCount + 1; i++) {
+            for (int i = 0; i < this.ImageFrameCount + 1; i++)
+            {
                 new_imageFrameList.Add(new ImageFrameItem());
             }
             this.imageFrameList = new_imageFrameList;
@@ -1525,31 +1731,39 @@ namespace WinformControlLibraryExtension {
         /// 初始化播放显示区Rectangle
         /// </summary>
         /// <returns></returns>
-        public void InitializeDisplayRectangle() {
+        public void InitializeDisplayRectangle()
+        {
             RectangleF rectf = RectangleF.Empty;
-            if (this.IsHorizonta(this.Orientation)) {
+            if (this.IsHorizonta(this.Orientation))
+            {
                 float width = this.ImageFrameWidth * this.ImageFrameCount;
                 float x = this.ClientRectangle.X;
                 float y = this.ClientRectangle.Y;
 
-                if (this.ClientRectangle.Width != width) {
+                if (this.ClientRectangle.Width != width)
+                {
                     x = (this.ClientRectangle.Width - width) / 2f;
                 }
 
-                if (this.ClientRectangle.Height != this.ImageFrameHeight) {
+                if (this.ClientRectangle.Height != this.ImageFrameHeight)
+                {
                     y = (this.ClientRectangle.Height - this.ImageFrameHeight) / 2f;
                 }
                 rectf = new RectangleF(x, y, width, this.ImageFrameHeight);
-            } else {
+            }
+            else
+            {
                 float height = this.ImageFrameHeight * this.ImageFrameCount;
                 float x = this.ClientRectangle.X;
                 float y = this.ClientRectangle.Y;
 
-                if (this.ClientRectangle.Height != height) {
+                if (this.ClientRectangle.Height != height)
+                {
                     y = (this.ClientRectangle.Height - height) / 2f;
                 }
 
-                if (this.ClientRectangle.Width != this.ImageFrameWidth) {
+                if (this.ClientRectangle.Width != this.ImageFrameWidth)
+                {
                     x = (this.ClientRectangle.Width - this.ImageFrameWidth) / 2f;
                 }
                 rectf = new RectangleF(x, y, this.ImageFrameWidth, height);
@@ -1563,10 +1777,13 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 初始化导航栏Rectangle
         /// </summary>
-        private void InitializeNavigationBarRectangle() {
-            if (this.NavigationBarShowType != NavigationBarShowTypes.None) {
+        private void InitializeNavigationBarRectangle()
+        {
+            if (this.NavigationBarShowType != NavigationBarShowTypes.None)
+            {
                 #region
-                if (this.IsHorizonta(this.Orientation)) {
+                if (this.IsHorizonta(this.Orientation))
+                {
                     float padding = this.NavigationBarBtnWidth / 5f;
                     this.navigationBar.pre_btn.btn_rectf = new RectangleF(this.display_rectf.X + padding, this.display_rectf.Y + (this.display_rectf.Height - this.NavigationBarBtnHeight) / 2f, this.NavigationBarBtnWidth, this.NavigationBarBtnHeight);
                     this.navigationBar.next_btn.btn_rectf = new RectangleF(this.display_rectf.Right - this.NavigationBarBtnWidth - padding, this.display_rectf.Y + (this.display_rectf.Height - this.NavigationBarBtnHeight) / 2f, this.NavigationBarBtnWidth, this.NavigationBarBtnHeight);
@@ -1590,7 +1807,8 @@ namespace WinformControlLibraryExtension {
                 }
                 #endregion
                 #region
-                else if (this.IsVertical(this.Orientation)) {
+                else if (this.IsVertical(this.Orientation))
+                {
                     float padding = this.NavigationBarBtnWidth / 5f;
                     this.navigationBar.pre_btn.btn_rectf = new RectangleF(this.display_rectf.X + (this.display_rectf.Width - this.NavigationBarBtnHeight) / 2f, this.display_rectf.Y + padding, this.NavigationBarBtnHeight, this.NavigationBarBtnWidth);
                     this.navigationBar.next_btn.btn_rectf = new RectangleF(this.display_rectf.X + (this.display_rectf.Width - this.NavigationBarBtnHeight) / 2f, this.display_rectf.Bottom - this.NavigationBarBtnWidth - padding, this.NavigationBarBtnHeight, this.NavigationBarBtnWidth);
@@ -1622,18 +1840,24 @@ namespace WinformControlLibraryExtension {
         /// 初始化状态栏Rectangle
         /// </summary>
         /// <returns></returns>
-        private void InitializeStatusBarRectangle() {
-            if (this.StatusBarShow) {
-                for (int i = 0; i < this.statusBarList.Count; i++) {
+        private void InitializeStatusBarRectangle()
+        {
+            if (this.StatusBarShow)
+            {
+                for (int i = 0; i < this.statusBarList.Count; i++)
+                {
                     RectangleF statusbar_item_rectf = RectangleF.Empty;
                     float interval = this.StatusBarDiameter / 2f;
                     float statusbar_width = (this.StatusBarDiameter + interval) * this.enableImageList.Count - interval;
                     float statusbar_item_start_x = (this.display_rectf.Width - statusbar_width) / 2f;
                     float statusbar_item_start_y = this.display_rectf.Y + (this.display_rectf.Height - statusbar_width) / 2f;
 
-                    if (this.IsVertical(this.current_orientation)) {
+                    if (this.IsVertical(this.current_orientation))
+                    {
                         statusbar_item_rectf = new RectangleF(this.display_rectf.Right - this.StatusBarDiameter - this.statusBarPadding, this.display_rectf.Y + statusbar_item_start_y + i * this.StatusBarDiameter + (i - 1) * interval, this.StatusBarDiameter, this.StatusBarDiameter);
-                    } else {
+                    }
+                    else
+                    {
                         statusbar_item_rectf = new RectangleF(this.display_rectf.X + statusbar_item_start_x + i * this.StatusBarDiameter + (i - 1) * interval, this.display_rectf.Bottom - this.StatusBarDiameter - this.statusBarPadding, this.StatusBarDiameter, this.StatusBarDiameter);
                     }
                     this.statusBarList[i] = statusbar_item_rectf;
@@ -1644,21 +1868,27 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 初始化图片框滑动距离
         /// </summary>
-        private void InitializeSlideDirection() {
-            switch (this.current_orientation) {
-                case Orientations.BottomToTop: {
+        private void InitializeSlideDirection()
+        {
+            switch (this.current_orientation)
+            {
+                case Orientations.BottomToTop:
+                    {
                         this.distance = -this.ImageFrameHeight;
                         break;
                     }
-                case Orientations.TopToBottom: {
+                case Orientations.TopToBottom:
+                    {
                         this.distance = this.ImageFrameHeight;
                         break;
                     }
-                case Orientations.RightToLeft: {
+                case Orientations.RightToLeft:
+                    {
                         this.distance = -this.ImageFrameWidth;
                         break;
                     }
-                case Orientations.LeftToRight: {
+                case Orientations.LeftToRight:
+                    {
                         this.distance = this.ImageFrameWidth;
                         break;
                     }
@@ -1669,22 +1899,29 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 初始化播放前每一个图片框的Rectangle和图片索引
         /// </summary>
-        private void InitializeImageFrameRectangleIndex() {
+        private void InitializeImageFrameRectangleIndex()
+        {
             // 当前显示区的开始图片的索引（负向第一个为最左边、正向第一个为最右边）
 
             if (this.enableImageList.Count < 1)
                 return;
 
             #region 负方向
-            if (this.IsNegative(this.current_orientation)) {
+            if (this.IsNegative(this.current_orientation))
+            {
                 #region 负方向的同向
-                if (!this.IsReverse(this.Orientation, this.current_orientation)) {
+                if (!this.IsReverse(this.Orientation, this.current_orientation))
+                {
                     #region 图片框
-                    for (int i = 0; i < this.imageFrameList.Count; i++) {
-                        if (this.current_orientation == Orientations.RightToLeft) {
+                    for (int i = 0; i < this.imageFrameList.Count; i++)
+                    {
+                        if (this.current_orientation == Orientations.RightToLeft)
+                        {
                             this.imageFrameList[i].before_point = this.display_rectf.X + (i * -this.distance);
                             this.imageFrameList[i].current_rectf = new RectangleF(this.imageFrameList[i].before_point, this.display_rectf.Y, this.ImageFrameWidth, this.ImageFrameHeight);
-                        } else if (this.current_orientation == Orientations.BottomToTop) {
+                        }
+                        else if (this.current_orientation == Orientations.BottomToTop)
+                        {
                             this.imageFrameList[i].before_point = this.display_rectf.Y + (i * -this.distance);
                             this.imageFrameList[i].current_rectf = new RectangleF(this.display_rectf.X, this.imageFrameList[i].before_point, this.ImageFrameWidth, this.ImageFrameHeight);
                         }
@@ -1692,20 +1929,26 @@ namespace WinformControlLibraryExtension {
                     #endregion
 
                     #region 图片索引
-                    for (int i = 0; i < this.imageFrameList.Count; i++) {
+                    for (int i = 0; i < this.imageFrameList.Count; i++)
+                    {
                         this.imageFrameList[i].image_index = this.ValidImageEnableIndex(this.EnableImageCurrentIndex + i);//增加指定偏移量
                     }
                     #endregion
                 }
                 #endregion
                 #region 正方向的反向
-                else {
-                    for (int i = this.imageFrameList.Count - 1; i >= 0; i--) {
+                else
+                {
+                    for (int i = this.imageFrameList.Count - 1; i >= 0; i--)
+                    {
                         #region 图片框
-                        if (this.current_orientation == Orientations.RightToLeft) {
+                        if (this.current_orientation == Orientations.RightToLeft)
+                        {
                             this.imageFrameList[i].before_point = this.display_rectf.X + (i * -this.distance);
                             this.imageFrameList[i].current_rectf = new RectangleF(this.imageFrameList[i].before_point, this.display_rectf.Y, this.ImageFrameWidth, this.ImageFrameHeight);
-                        } else if (this.current_orientation == Orientations.BottomToTop) {
+                        }
+                        else if (this.current_orientation == Orientations.BottomToTop)
+                        {
                             this.imageFrameList[i].before_point = this.display_rectf.Y + (i * -this.distance);
                             this.imageFrameList[i].current_rectf = new RectangleF(this.display_rectf.X, this.imageFrameList[i].before_point, this.ImageFrameWidth, this.ImageFrameHeight);
                         }
@@ -1721,15 +1964,21 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region 正方向
-            else {
+            else
+            {
                 #region 正方向的同向
-                if (!this.IsReverse(this.Orientation, this.current_orientation)) {
+                if (!this.IsReverse(this.Orientation, this.current_orientation))
+                {
                     #region 图片框
-                    for (int i = this.imageFrameList.Count - 1; i >= 0; i--) {
-                        if (this.current_orientation == Orientations.LeftToRight) {
+                    for (int i = this.imageFrameList.Count - 1; i >= 0; i--)
+                    {
+                        if (this.current_orientation == Orientations.LeftToRight)
+                        {
                             this.imageFrameList[i].before_point = this.display_rectf.X + (i - 1) * this.distance;
                             this.imageFrameList[i].current_rectf = new RectangleF(this.imageFrameList[i].before_point, this.display_rectf.Y, this.ImageFrameWidth, this.ImageFrameHeight);
-                        } else if (this.current_orientation == Orientations.TopToBottom) {
+                        }
+                        else if (this.current_orientation == Orientations.TopToBottom)
+                        {
                             this.imageFrameList[i].before_point = this.display_rectf.Y + (i - 1) * this.distance;
                             this.imageFrameList[i].current_rectf = new RectangleF(this.display_rectf.X, this.imageFrameList[i].before_point, this.ImageFrameWidth, this.ImageFrameHeight);
                         }
@@ -1737,20 +1986,26 @@ namespace WinformControlLibraryExtension {
                     #endregion
 
                     #region 图片索引
-                    for (int i = this.imageFrameList.Count - 1; i >= 0; i--) {
+                    for (int i = this.imageFrameList.Count - 1; i >= 0; i--)
+                    {
                         this.imageFrameList[i].image_index = this.ValidImageEnableIndex(this.EnableImageCurrentIndex + (this.imageFrameList.Count - 1 - i));//增加指定偏移量
                     }
                     #endregion
                 }
                 #endregion
                 #region 负方向的反向
-                else {
-                    for (int i = this.imageFrameList.Count - 1; i >= 0; i--) {
+                else
+                {
+                    for (int i = this.imageFrameList.Count - 1; i >= 0; i--)
+                    {
                         #region 图片框
-                        if (this.current_orientation == Orientations.LeftToRight) {
+                        if (this.current_orientation == Orientations.LeftToRight)
+                        {
                             this.imageFrameList[i].before_point = this.display_rectf.X + (i - 1) * this.distance;
                             this.imageFrameList[i].current_rectf = new RectangleF(this.imageFrameList[i].before_point, this.display_rectf.Y, this.ImageFrameWidth, this.ImageFrameHeight);
-                        } else if (this.current_orientation == Orientations.TopToBottom) {
+                        }
+                        else if (this.current_orientation == Orientations.TopToBottom)
+                        {
                             this.imageFrameList[i].before_point = this.display_rectf.Y + (i - 1) * this.distance;
                             this.imageFrameList[i].current_rectf = new RectangleF(this.display_rectf.X, this.imageFrameList[i].before_point, this.ImageFrameWidth, this.ImageFrameHeight);
                         }
@@ -1771,14 +2026,16 @@ namespace WinformControlLibraryExtension {
         /// 自动更新已启用图片列表的当前显示区的开始图片的索引(用于定时器和按钮切换时索引加减1)
         /// </summary>
         /// <param name="_orientation">播放方向</param>
-        private void AutoUpdateImageEnableCurrentIndex(Orientations _orientation) {
+        private void AutoUpdateImageEnableCurrentIndex(Orientations _orientation)
+        {
             #region 索引同向
             if (!this.IsReverse(this.Orientation, _orientation))//同向滑动后当前图片索引加1
             {
                 int display_index_tmp = this.ValidImageEnableIndex(this.EnableImageCurrentIndex + 1);
                 this.enableImageCurrentIndex = display_index_tmp;
 
-                if (!this.DesignMode) {
+                if (!this.DesignMode)
+                {
                     this.OnFrameIndexChanged(new ImageFrameIndexChangedEventArgs() { index = display_index_tmp, Item = this.Images[display_index_tmp] });
                 }
             }
@@ -1789,7 +2046,8 @@ namespace WinformControlLibraryExtension {
                 int display_index_tmp = this.ValidImageEnableIndex(this.EnableImageCurrentIndex - 1);
                 this.enableImageCurrentIndex = display_index_tmp;
 
-                if (!this.DesignMode) {
+                if (!this.DesignMode)
+                {
                     this.OnFrameIndexChanged(new ImageFrameIndexChangedEventArgs() { index = display_index_tmp, Item = this.Images[display_index_tmp] });
                 }
             }
@@ -1801,7 +2059,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="index">已启用图片列表的索引</param>
         /// <returns></returns>
-        private int ValidImageEnableIndex(int index) {
+        private int ValidImageEnableIndex(int index)
+        {
             while (index >= this.enableImageList.Count)
                 index -= this.enableImageList.Count;
             while (index < 0)
@@ -1812,8 +2071,10 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 还原默认方向
         /// </summary>
-        private void RestoreOrientation() {
-            if (this.Orientation != this.current_orientation) {
+        private void RestoreOrientation()
+        {
+            if (this.Orientation != this.current_orientation)
+            {
                 this.current_orientation = this.Orientation;
                 this.InitializeSlideDirection();
             }
@@ -1824,7 +2085,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="_orientation"></param>
         /// <returns></returns>
-        private bool IsHorizonta(Orientations _orientation) {
+        private bool IsHorizonta(Orientations _orientation)
+        {
             return (_orientation == Orientations.LeftToRight || _orientation == Orientations.RightToLeft);
         }
 
@@ -1833,7 +2095,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="_orientation"></param>
         /// <returns></returns>
-        private bool IsVertical(Orientations _orientation) {
+        private bool IsVertical(Orientations _orientation)
+        {
             return (_orientation == Orientations.TopToBottom || _orientation == Orientations.BottomToTop);
         }
 
@@ -1842,7 +2105,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="_orientation"></param>
         /// <returns></returns>
-        private bool IsNegative(Orientations _orientation) {
+        private bool IsNegative(Orientations _orientation)
+        {
             return (_orientation == Orientations.RightToLeft || _orientation == Orientations.BottomToTop);
         }
 
@@ -1851,7 +2115,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="_orientation"></param>
         /// <returns></returns>
-        private bool IsPositive(Orientations _orientation) {
+        private bool IsPositive(Orientations _orientation)
+        {
             return (_orientation == Orientations.LeftToRight || _orientation == Orientations.TopToBottom);
         }
 
@@ -1861,7 +2126,8 @@ namespace WinformControlLibraryExtension {
         /// <param name="old_orientation"></param>
         /// <param name="new_orientation"></param>
         /// <returns></returns>
-        private bool IsReverse(Orientations old_orientation, Orientations new_orientation) {
+        private bool IsReverse(Orientations old_orientation, Orientations new_orientation)
+        {
             bool _old = this.IsNegative(old_orientation);
             bool _new = this.IsNegative(new_orientation);
 
@@ -1874,8 +2140,10 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 开始动画间隔定时器
         /// </summary>
-        private void StartIntervalTimer() {
-            if (!this.allowPlay) {
+        private void StartIntervalTimer()
+        {
+            if (!this.allowPlay)
+            {
                 this.allowPlay = true;
                 this.intervalTimer.Enabled = true;
                 this.intervalTimeValue = 0;
@@ -1885,8 +2153,10 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 停止动画间隔定时器
         /// </summary>
-        private void StopIntervalTimer() {
-            if (this.allowPlay) {
+        private void StopIntervalTimer()
+        {
+            if (this.allowPlay)
+            {
                 this.allowPlay = false;
                 this.intervalTimer.Enabled = false;
                 this.intervalTimeValue = 0;
@@ -1902,19 +2172,23 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("图片选项集合")]
         [Editor(typeof(CollectionEditorExt), typeof(UITypeEditor))]
-        public sealed class ImageItemCollection : IList, ICollection, IEnumerable {
+        public sealed class ImageItemCollection : IList, ICollection, IEnumerable
+        {
             private ArrayList imageItemList = new ArrayList();
             private ImageCarouselExt owner;
 
-            public ImageItemCollection(ImageCarouselExt owner) {
+            public ImageItemCollection(ImageCarouselExt owner)
+            {
                 this.owner = owner;
             }
 
             #region IEnumerable
 
-            public IEnumerator GetEnumerator() {
+            public IEnumerator GetEnumerator()
+            {
                 ImageItem[] listArray = new ImageItem[this.imageItemList.Count];
-                for (int index = 0; index < listArray.Length; ++index) {
+                for (int index = 0; index < listArray.Length; ++index)
+                {
                     listArray[index] = (ImageItem)this.imageItemList[index];
                 }
                 return listArray.GetEnumerator();
@@ -1924,26 +2198,34 @@ namespace WinformControlLibraryExtension {
 
             #region ICollection
 
-            public void CopyTo(Array array, int index) {
-                for (int i = 0; i < this.Count; i++) {
+            public void CopyTo(Array array, int index)
+            {
+                for (int i = 0; i < this.Count; i++)
+                {
                     array.SetValue(this.imageItemList[i], i + index);
                 }
             }
 
-            public int Count {
-                get {
+            public int Count
+            {
+                get
+                {
                     return this.imageItemList.Count;
                 }
             }
 
-            public bool IsSynchronized {
-                get {
+            public bool IsSynchronized
+            {
+                get
+                {
                     return false;
                 }
             }
 
-            public object SyncRoot {
-                get {
+            public object SyncRoot
+            {
+                get
+                {
                     return (object)this;
                 }
             }
@@ -1952,20 +2234,25 @@ namespace WinformControlLibraryExtension {
 
             #region IList
 
-            public int Add(object value) {
-                if (!(value is ImageItem)) {
+            public int Add(object value)
+            {
+                if (!(value is ImageItem))
+                {
                     throw new ArgumentException("ImageItem");
                 }
                 return this.Add((ImageItem)value);
             }
 
-            public int Add(ImageItem item) {
-                if (item == null) {
+            public int Add(ImageItem item)
+            {
+                if (item == null)
+                {
                     throw new ArgumentNullException("item");
                 }
                 this.imageItemList.Add(item);
                 item.owner = owner;
-                if (item.Enable) {
+                if (item.Enable)
+                {
                     this.owner.LoadEnableImageIndex();
                 }
                 this.owner.InitializeImageFrameRectangleIndex();
@@ -1973,79 +2260,98 @@ namespace WinformControlLibraryExtension {
                 return this.Count - 1;
             }
 
-            public void Clear() {
+            public void Clear()
+            {
                 this.imageItemList.Clear();
                 this.owner.LoadEnableImageIndex();
                 this.owner.Invalidate();
             }
 
-            public bool Contains(object value) {
+            public bool Contains(object value)
+            {
                 if (value == null)
                     throw new ArgumentNullException("value");
                 return this.IndexOf(value) != -1;
             }
 
-            bool IList.Contains(object item) {
-                if (item is ImageItem) {
+            bool IList.Contains(object item)
+            {
+                if (item is ImageItem)
+                {
                     return this.Contains((ImageItem)item);
                 }
                 return false;
             }
 
-            public int IndexOf(object item) {
-                if (item is ImageItem) {
+            public int IndexOf(object item)
+            {
+                if (item is ImageItem)
+                {
                     return this.imageItemList.IndexOf(item);
                 }
                 return -1;
             }
 
-            public void Insert(int index, object value) {
+            public void Insert(int index, object value)
+            {
                 throw new NotImplementedException();
             }
 
-            public bool IsFixedSize {
+            public bool IsFixedSize
+            {
                 get { return false; }
             }
 
-            public bool IsReadOnly {
+            public bool IsReadOnly
+            {
                 get { return false; }
             }
 
-            public void Remove(object value) {
-                if (!(value is ImageItem)) {
+            public void Remove(object value)
+            {
+                if (!(value is ImageItem))
+                {
                     throw new ArgumentException("ImageItem");
                 }
                 this.Remove((ImageItem)value);
             }
 
-            public void Remove(ImageItem item) {
+            public void Remove(ImageItem item)
+            {
                 this.imageItemList.Remove(item);
                 this.owner.LoadEnableImageIndex();
                 this.owner.InitializeImageFrameRectangleIndex();
                 this.owner.Invalidate();
             }
 
-            public void RemoveAt(int index) {
+            public void RemoveAt(int index)
+            {
                 this.imageItemList.RemoveAt(index);
                 this.owner.LoadEnableImageIndex();
                 this.owner.InitializeImageFrameRectangleIndex();
                 this.owner.Invalidate();
             }
 
-            public ImageItem this[int index] {
-                get {
+            public ImageItem this[int index]
+            {
+                get
+                {
                     return (ImageItem)this.imageItemList[index];
                 }
-                set {
+                set
+                {
                     this.imageItemList[index] = (ImageItem)value;
                 }
             }
 
-            object IList.this[int index] {
-                get {
+            object IList.this[int index]
+            {
+                get
+                {
                     return (object)this.imageItemList[index];
                 }
-                set {
+                set
+                {
                     this.imageItemList[index] = (ImageItem)value;
                 }
             }
@@ -2057,7 +2363,8 @@ namespace WinformControlLibraryExtension {
         /// 图片选项
         /// </summary>
         [Description("图片选项")]
-        public class ImageItem {
+        public class ImageItem
+        {
             internal ImageCarouselExt owner;
 
             private Image image = null;
@@ -2066,9 +2373,11 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [DefaultValue(null)]
             [Description("图片")]
-            public Image Image {
+            public Image Image
+            {
                 get { return this.image; }
-                set {
+                set
+                {
                     if (this.image == value)
                         return;
                     this.image = value;
@@ -2080,9 +2389,11 @@ namespace WinformControlLibraryExtension {
             /// 图片文本
             /// </summary>
             [Description("图片文本")]
-            public string Text {
+            public string Text
+            {
                 get { return this.text; }
-                set {
+                set
+                {
                     if (this.text == value)
                         return;
                     this.text = value;
@@ -2095,13 +2406,16 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [DefaultValue(true)]
             [Description("是否启用")]
-            public bool Enable {
+            public bool Enable
+            {
                 get { return this.enable; }
-                set {
+                set
+                {
                     if (this.enable == value)
                         return;
                     this.enable = value;
-                    if (this.owner != null) {
+                    if (this.owner != null)
+                    {
                         this.owner.LoadEnableImageIndex();
                     }
                 }
@@ -2112,7 +2426,8 @@ namespace WinformControlLibraryExtension {
         /// 图片轮播选项
         /// </summary>
         [Description("图片轮播选项")]
-        public class ImageFrameItem {
+        public class ImageFrameItem
+        {
             /// <summary>
             /// 运动前坐标
             /// </summary>
@@ -2140,7 +2455,8 @@ namespace WinformControlLibraryExtension {
         /// 导航栏
         /// </summary>
         [Description("导航栏")]
-        public class NavigationBar {
+        public class NavigationBar
+        {
             /// <summary>
             /// 向前按钮
             /// </summary>
@@ -2166,7 +2482,8 @@ namespace WinformControlLibraryExtension {
             /// 获取导航栏按钮数量
             /// </summary>
             /// <returns></returns>
-            public int GetBtnCount() {
+            public int GetBtnCount()
+            {
                 return 2;
             }
 
@@ -2175,7 +2492,8 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             /// <param name="index"></param>
             /// <returns></returns>
-            public NavigationBarItem GetBtn(int index) {
+            public NavigationBarItem GetBtn(int index)
+            {
                 if (index == 1)
                     return pre_btn;
                 else return next_btn;
@@ -2186,7 +2504,8 @@ namespace WinformControlLibraryExtension {
         /// 导航栏选项
         /// </summary>
         [Description("导航栏选项")]
-        public class NavigationBarItem {
+        public class NavigationBarItem
+        {
             /// <summary>
             /// 按钮rectf
             /// </summary>
@@ -2222,7 +2541,8 @@ namespace WinformControlLibraryExtension {
         /// 图片轮播选项索引更改事件参数
         /// </summary>
         [Description("图片轮播选项索引更改事件参数")]
-        public class ImageFrameIndexChangedEventArgs : EventArgs {
+        public class ImageFrameIndexChangedEventArgs : EventArgs
+        {
             /// <summary>
             /// 图片选项在已启动图片列表的索引
             /// </summary>
@@ -2239,7 +2559,8 @@ namespace WinformControlLibraryExtension {
         /// 导航栏按钮单击事件参数
         /// </summary>
         [Description("导航栏按钮单击事件参数")]
-        public class NavigationBarBtnClickEventArgs : EventArgs {
+        public class NavigationBarBtnClickEventArgs : EventArgs
+        {
             /// <summary>
             /// 图片选项在已启动图片列表的索引
             /// </summary>
@@ -2261,7 +2582,8 @@ namespace WinformControlLibraryExtension {
         /// 图片轮播方向
         /// </summary>
         [Description("图片轮播方向")]
-        public enum Orientations {
+        public enum Orientations
+        {
             /// <summary>
             /// 由右往左
             /// </summary>
@@ -2284,7 +2606,8 @@ namespace WinformControlLibraryExtension {
         /// 状态栏选项外观类型
         /// </summary>
         [Description("状态栏选项外观类型")]
-        public enum StatusBarTypes {
+        public enum StatusBarTypes
+        {
             /// <summary>
             /// 四边形
             /// </summary>
@@ -2299,7 +2622,8 @@ namespace WinformControlLibraryExtension {
         /// 导航栏按钮显示类型
         /// </summary>
         [Description("导航栏按钮状态")]
-        public enum NavigationBarShowTypes {
+        public enum NavigationBarShowTypes
+        {
             /// <summary>
             /// 不显示
             /// </summary>
@@ -2318,7 +2642,8 @@ namespace WinformControlLibraryExtension {
         /// 导航栏按钮状态
         /// </summary>
         [Description("导航栏按钮状态")]
-        public enum NavigationBarBtnStatus {
+        public enum NavigationBarBtnStatus
+        {
             /// <summary>
             /// 正常
             /// </summary>
@@ -2333,7 +2658,8 @@ namespace WinformControlLibraryExtension {
         /// 导航栏按钮类型
         /// </summary>
         [Description("导航栏按钮类型")]
-        public enum NavigationBarBtnTypes {
+        public enum NavigationBarBtnTypes
+        {
             /// <summary>
             /// 向前按钮
             /// </summary>
