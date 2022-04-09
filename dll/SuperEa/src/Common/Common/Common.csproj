@@ -99,6 +99,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CommonHelper.cs" />
     <Compile Include="Entities\BaseMacdCross.cs" />
     <Compile Include="Entities\Data.cs" />
     <Compile Include="Entities\DrawLineEntity.cs" />
