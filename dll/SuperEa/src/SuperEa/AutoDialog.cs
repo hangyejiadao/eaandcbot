@@ -185,7 +185,7 @@ namespace SuperEa
 
         private async void buttonExt2_Click_1(object sender, EventArgs e)
         {
-            if (MessageBox.Show("你确定要平掉所有多单?") == DialogResult.OK)
+          //  if (MessageBox.Show("你确定要平掉所有多单?") == DialogResult.OK)
             {
 
                 await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllBuyOrder(), (res) =>
@@ -200,7 +200,7 @@ namespace SuperEa
 
         private async void buttonExt3_ClickAsync(object sender, EventArgs e)
         {
-            if (MessageBox.Show("你确定要平掉所有空单?") == DialogResult.OK)
+         //   if (MessageBox.Show("你确定要平掉所有空单?") == DialogResult.OK)
             {
                 await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllSellOrder(), (res) =>
                 {
@@ -214,7 +214,7 @@ namespace SuperEa
 
         private async void buttonExt4_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("你确定要平掉所有订单?") == DialogResult.OK)
+           // if (MessageBox.Show("你确定要平掉所有订单?") == DialogResult.OK)
             {
                 await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllOrder(), (res) =>
                 {
