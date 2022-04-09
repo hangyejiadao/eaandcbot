@@ -1,0 +1,33 @@
+单策略:
+macd金叉死叉
+macd0轴
+均线金叉死叉
+均线排列
+rsi超买 rsi超卖 
+画线突破
+
+
+
+
+两种策略组合策略:
+macd金叉死叉  macd0轴
+macd金叉死叉  均线金叉死叉
+macd金叉死叉  均线排列
+macd金叉死叉  rsi超买
+macd金叉死叉  rsi超卖
+macd金叉死叉  画线突破
+
+
+
+
+三种策略组合策略:
+macd金叉死叉   macd0轴  均线金叉死叉
+macd金叉死叉   macd0轴  均线排列
+macd金叉死叉   macd0轴  rsi超买 rsi超卖  
+macd金叉死叉   macd0轴  画线突破
+
+
+四种策略组合策略:
+
+
+

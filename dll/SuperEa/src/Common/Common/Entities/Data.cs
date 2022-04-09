@@ -1,0 +1,97 @@
+﻿using Common.Share.Model.Enums;
+
+using System.Collections.Generic;
+
+namespace Common.Entities
+{
+    public class Data
+    {
+
+        public Data()
+        {
+
+        }
+
+
+        public void Init()
+        {
+            RsiOverEntity = new RsiOverBuyOverSellEntity();
+            RsiBreakEntity = new RsiBreakEntity();
+            //MacdZeroEntities = new List<MacdZeroEntity>()
+            //{
+            //    new MacdZeroEntity(),
+            //    new MacdZeroEntity()
+            //};
+            MaArrangeEntity = new List<MaArrangeEntity>() { new Entities.MaArrangeEntity(), new Entities.MaArrangeEntity() };
+            MaCrossEntity = new List<MaCrossEntity>() { new Entities.MaCrossEntity(), new Entities.MaCrossEntity() };
+            MacdZeroEntities = new List<MacdZeroEntity>() { new MacdZeroEntity(), new MacdZeroEntity() };
+            MacdCrossEntities = new List<MacdCrossEnttiy>() { new MacdCrossEnttiy(), new MacdCrossEnttiy() };
+        }
+
+
+        /// <summary>
+        /// 是否开多单
+        /// </summary>
+        public bool IsOpenBuy { get; set; } = false;
+
+
+
+        /// <summary>
+        /// 是否开空单
+        /// </summary>
+        public bool IsOpenSell { get; set; } = false;
+
+
+
+        /// <summary>
+        /// 是否关闭多单
+        /// </summary>
+        public bool IsCloseBuy { get; set; } = false;
+
+
+        /// <summary>
+        /// 是否关闭空单
+        /// </summary>
+        public bool IsCloseSell { get; set; } = false;
+
+
+
+
+
+
+        /// <summary>
+        /// 超买超卖
+        /// </summary>
+        public RsiOverBuyOverSellEntity RsiOverEntity { get; set; }
+
+
+
+        /// <summary>
+        /// Rsi突破开仓
+        /// </summary>
+        public RsiBreakEntity RsiBreakEntity { get; set; }
+
+
+        public IList<MaArrangeEntity> MaArrangeEntity { get; set; }
+
+
+
+        public IList<MaCrossEntity> MaCrossEntity { get; set; }
+
+        public IList<MacdCrossEnttiy> MacdCrossEntities { get; set; }
+        public IList<MacdZeroEntity> MacdZeroEntities { get; set; }
+
+
+
+        public PositionSetEntity PositionSet { get; set; } = new PositionSetEntity();
+
+
+        public TradeFrequencyEnum TradeFrequency { get; set; } = TradeFrequencyEnum.Once;
+
+        public int StopLossPoint { get; set; } = 800;
+        public int ProfitPoint { get; set; } = 1500;
+
+
+
+    }
+}
