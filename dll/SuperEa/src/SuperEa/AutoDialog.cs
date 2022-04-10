@@ -103,13 +103,7 @@ namespace SuperEa
                 //获得保存文件的路径
                 string filePath = sfd.FileName;
                 File.WriteAllText(filePath, json);
-                //保存
-                //using (FileStream fsWrite = new FileStream(filePath, FileMode.OpenOrCreate, FileAccess.ReadWrite))
-                //{
-                //   // byte[] buffer = Encoding.Default.GetBytes(json);
-
-
-                //}
+                //保存 
             }
         }
 
@@ -185,7 +179,7 @@ namespace SuperEa
 
         private async void buttonExt2_Click_1(object sender, EventArgs e)
         {
-          //  if (MessageBox.Show("你确定要平掉所有多单?") == DialogResult.OK)
+            //  if (MessageBox.Show("你确定要平掉所有多单?") == DialogResult.OK)
             {
 
                 await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllBuyOrder(), (res) =>
@@ -200,7 +194,7 @@ namespace SuperEa
 
         private async void buttonExt3_ClickAsync(object sender, EventArgs e)
         {
-         //   if (MessageBox.Show("你确定要平掉所有空单?") == DialogResult.OK)
+            //   if (MessageBox.Show("你确定要平掉所有空单?") == DialogResult.OK)
             {
                 await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllSellOrder(), (res) =>
                 {
@@ -214,7 +208,7 @@ namespace SuperEa
 
         private async void buttonExt4_Click(object sender, EventArgs e)
         {
-           // if (MessageBox.Show("你确定要平掉所有订单?") == DialogResult.OK)
+            // if (MessageBox.Show("你确定要平掉所有订单?") == DialogResult.OK)
             {
                 await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllOrder(), (res) =>
                 {
@@ -224,6 +218,11 @@ namespace SuperEa
                     }
                 });
             }
+        }
+
+        private void buttonExt5_Click(object sender, EventArgs e)
+        {
+            InteractionHelper.SaveDefault(); 
         }
     }
 }

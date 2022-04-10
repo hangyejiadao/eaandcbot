@@ -10,11 +10,16 @@ using System.Windows.Forms;
 
 namespace DoubleVarietiesHedging
 {
-    public partial class Form1 : Form
+    public partial class Hedge : Form
     {
-        public Form1()
+        public Hedge()
         {
             InitializeComponent();
+        }
+
+        private void Hedge_Load(object sender, EventArgs e)
+        {
+             
         }
     }
 }

@@ -1,9 +1,12 @@
 ﻿using Common;
 using Common.Entities;
 using Common.Helper;
+
 using NetMQ;
 using NetMQ.Sockets;
+
 using Newtonsoft.Json;
+
 using System;
 using System.IO;
 using System.Text;
@@ -56,9 +59,9 @@ namespace SuperEa
             }
         }
 
-        private static void SetInitJson()
+        public static void SetInitJson()
         {
-            var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.SuperEa;
+            var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.Libraries;
             var file = new FileInfo(path);
             var existsDire = file.Directory.Exists;
             if (existsDire)
@@ -82,7 +85,27 @@ namespace SuperEa
 
 
 
-
+        public static void SaveDefault()
+        {
+            var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.Libraries;
+            var file = new FileInfo(path);
+            var existsDire = file.Directory.Exists;
+            if (existsDire)
+            {
+                var configfile = file.DirectoryName + StringConsts.Config;
+                var exists = new FileInfo(configfile).Exists;
+                File.Create(configfile);
+                try
+                {
+                    var content = JsonConvert.SerializeObject(mAutoDialog.mData);
+                    File.WriteAllText(configfile, content);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex.ToString());
+                }
+            }
+        }
 
 
 
@@ -170,7 +193,7 @@ namespace SuperEa
 
         public static void SetLogHelper()
         {
-            var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.SuperEa;
+            var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.Libraries;
             var dir = new DirectoryInfo(path);
             var configpath = dir.FullName;
             try

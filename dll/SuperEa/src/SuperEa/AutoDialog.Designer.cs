@@ -46,6 +46,7 @@
             this.label6 = new System.Windows.Forms.Label();
             this.txtProfit = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
+            this.buttonExt5 = new WinformControlLibraryExtension.ButtonExt();
             this.SuspendLayout();
             // 
             // label1
@@ -278,7 +279,7 @@
             this.buttonExt7.Animation.Options.Data = null;
             this.buttonExt7.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt7.FlatAppearance.BorderSize = 0;
-            this.buttonExt7.Location = new System.Drawing.Point(376, 423);
+            this.buttonExt7.Location = new System.Drawing.Point(449, 423);
             this.buttonExt7.Name = "buttonExt7";
             this.buttonExt7.Size = new System.Drawing.Size(100, 32);
             this.buttonExt7.TabIndex = 38;
@@ -365,11 +366,26 @@
             this.label4.TabIndex = 43;
             this.label4.Text = "盈利:";
             // 
+            // buttonExt5
+            // 
+            this.buttonExt5.Animation.Options.AllTransformTime = 250D;
+            this.buttonExt5.Animation.Options.Data = null;
+            this.buttonExt5.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt5.FlatAppearance.BorderSize = 0;
+            this.buttonExt5.Location = new System.Drawing.Point(334, 423);
+            this.buttonExt5.Name = "buttonExt5";
+            this.buttonExt5.Size = new System.Drawing.Size(100, 32);
+            this.buttonExt5.TabIndex = 50;
+            this.buttonExt5.Text = "保存默认";
+            this.buttonExt5.UseVisualStyleBackColor = true;
+            this.buttonExt5.Click += new System.EventHandler(this.buttonExt5_Click);
+            // 
             // AutoDialog
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(561, 499);
+            this.Controls.Add(this.buttonExt5);
             this.Controls.Add(this.buttonExt4);
             this.Controls.Add(this.buttonExt3);
             this.Controls.Add(this.buttonExt2);
@@ -428,5 +444,6 @@
         private System.Windows.Forms.Label label6;
         private System.Windows.Forms.Label txtProfit;
         private System.Windows.Forms.Label label4;
+        private WinformControlLibraryExtension.ButtonExt buttonExt5;
     }
 }
