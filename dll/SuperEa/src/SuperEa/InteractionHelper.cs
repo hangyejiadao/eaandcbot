@@ -1,12 +1,9 @@
 ﻿using Common;
 using Common.Entities;
 using Common.Helper;
-
 using NetMQ;
 using NetMQ.Sockets;
-
 using Newtonsoft.Json;
-
 using System;
 using System.IO;
 using System.Text;
@@ -24,8 +21,6 @@ namespace SuperEa
         public static string RunAutoDialog(int mPort)
         {
             var tmpath = AppDomain.CurrentDomain.BaseDirectory;
-          
-
             try
             {
                 Thread thread = new Thread(() =>
@@ -267,8 +262,6 @@ namespace SuperEa
             {
                 item.IsActive = false;
             }
-
-
         }
 
 
@@ -331,11 +324,9 @@ namespace SuperEa
             {
                 using (var client = new RequestSocket(path))
                 {
-
                     client.SendFrame(api);
                     var res = client.ReceiveFrameString();
                     action(res);
-
                 }
             });
         }
