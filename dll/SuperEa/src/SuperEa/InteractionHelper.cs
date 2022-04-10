@@ -73,10 +73,15 @@ namespace SuperEa
                     {
                         var content = File.ReadAllText(configfile);
                         var da = JsonConvert.DeserializeObject<Data>(content);
-                        mAutoDialog.mData = da;
+                        if (da!=null)
+                        {
+                            mAutoDialog.mData = da;
+                        } 
                     }
                     catch (Exception ex)
                     {
+                        mAutoDialog.mData=new Data();
+                        mAutoDialog.mData.Init();
                         Log.Error(ex.ToString());
                     }
                 }
@@ -92,18 +97,11 @@ namespace SuperEa
             var existsDire = file.Directory.Exists;
             if (existsDire)
             {
-                var configfile = file.DirectoryName + StringConsts.Config;
-                var exists = new FileInfo(configfile).Exists;
-                File.Create(configfile);
-                try
-                {
-                    var content = JsonConvert.SerializeObject(mAutoDialog.mData);
-                    File.WriteAllText(configfile, content);
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex.ToString());
-                }
+                var configfile = file.DirectoryName + StringConsts.Config; 
+                var content = JsonConvert.SerializeObject(mAutoDialog.mData);
+                File.WriteAllText(configfile, content);
+
+
             }
         }
 
