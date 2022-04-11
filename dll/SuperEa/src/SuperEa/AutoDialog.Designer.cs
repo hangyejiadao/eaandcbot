@@ -47,6 +47,7 @@
             this.txtProfit = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
             this.buttonExt5 = new WinformControlLibraryExtension.ButtonExt();
+            this.lblSymbol = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
             // label1
@@ -256,7 +257,7 @@
             this.BidLabel.AutoSize = true;
             this.BidLabel.BackColor = System.Drawing.Color.CornflowerBlue;
             this.BidLabel.Font = new System.Drawing.Font("Microsoft Sans Serif", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.BidLabel.Location = new System.Drawing.Point(287, 26);
+            this.BidLabel.Location = new System.Drawing.Point(376, 18);
             this.BidLabel.Name = "BidLabel";
             this.BidLabel.Size = new System.Drawing.Size(112, 31);
             this.BidLabel.TabIndex = 36;
@@ -267,7 +268,7 @@
             this.AskLabel.AutoSize = true;
             this.AskLabel.BackColor = System.Drawing.Color.IndianRed;
             this.AskLabel.Font = new System.Drawing.Font("Microsoft Sans Serif", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.AskLabel.Location = new System.Drawing.Point(158, 26);
+            this.AskLabel.Location = new System.Drawing.Point(247, 18);
             this.AskLabel.Name = "AskLabel";
             this.AskLabel.Size = new System.Drawing.Size(112, 31);
             this.AskLabel.TabIndex = 35;
@@ -380,11 +381,22 @@
             this.buttonExt5.UseVisualStyleBackColor = true;
             this.buttonExt5.Click += new System.EventHandler(this.buttonExt5_Click);
             // 
+            // lblSymbol
+            // 
+            this.lblSymbol.AutoSize = true;
+            this.lblSymbol.BackColor = System.Drawing.Color.IndianRed;
+            this.lblSymbol.Font = new System.Drawing.Font("Microsoft Sans Serif", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.lblSymbol.Location = new System.Drawing.Point(86, 18);
+            this.lblSymbol.Name = "lblSymbol";
+            this.lblSymbol.Size = new System.Drawing.Size(0, 31);
+            this.lblSymbol.TabIndex = 51;
+            // 
             // AutoDialog
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(561, 499);
+            this.ClientSize = new System.Drawing.Size(579, 493);
+            this.Controls.Add(this.lblSymbol);
             this.Controls.Add(this.buttonExt5);
             this.Controls.Add(this.buttonExt4);
             this.Controls.Add(this.buttonExt3);
@@ -445,5 +457,6 @@
         private System.Windows.Forms.Label txtProfit;
         private System.Windows.Forms.Label label4;
         private WinformControlLibraryExtension.ButtonExt buttonExt5;
+        private System.Windows.Forms.Label lblSymbol;
     }
 }
