@@ -19,6 +19,7 @@ namespace SuperEa
     public static class InteractionHelper
     {
         public static AutoDialog mAutoDialog = new AutoDialog();
+        private static string mSymbol;
         private static int Port;
         private static LogHelper Log;
         public static string RunAutoDialog(int mPort)
@@ -61,12 +62,12 @@ namespace SuperEa
 
         public static void SetInitJson()
         {
-            var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.Libraries;
+            var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.SuperEa;
             var file = new FileInfo(path);
             var existsDire = file.Directory.Exists;
             if (existsDire)
             {
-                var configfile = file.DirectoryName + "\\config.json";
+                var configfile = file.DirectoryName + string.Format(StringConsts.Config, mSymbol); ;
                 if (new FileInfo(configfile).Exists)
                 {
                     try
@@ -92,22 +93,21 @@ namespace SuperEa
 
         public static void SaveDefault()
         {
-            var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.Libraries;
+            var path = AppDomain.CurrentDomain.BaseDirectory  + StringConsts.SuperEa;
             var file = new FileInfo(path);
             var existsDire = file.Directory.Exists;
             if (existsDire)
             {
-                var configfile = file.DirectoryName + StringConsts.Config;
+                var configfile = file.DirectoryName + string.Format( StringConsts.Config,mSymbol);
                 var content = JsonConvert.SerializeObject(mAutoDialog.mData);
                 File.WriteAllText(configfile, content);
-
-
             }
         }
 
 
         public static void SetSymbol(string symbol)
         {
+            mSymbol = symbol;
             mAutoDialog.SetSymbol(symbol);
         }
 
@@ -194,7 +194,7 @@ namespace SuperEa
 
         public static void SetLogHelper()
         {
-            var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.Libraries;
+            var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.SuperEa;
             var dir = new DirectoryInfo(path);
             var configpath = dir.FullName;
             try

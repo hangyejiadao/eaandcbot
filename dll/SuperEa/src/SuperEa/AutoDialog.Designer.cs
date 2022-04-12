@@ -91,7 +91,7 @@
             this.BidLabel.AutoSize = true;
             this.BidLabel.BackColor = System.Drawing.Color.CornflowerBlue;
             this.BidLabel.Font = new System.Drawing.Font("Microsoft Sans Serif", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.BidLabel.Location = new System.Drawing.Point(451, 18);
+            this.BidLabel.Location = new System.Drawing.Point(570, 18);
             this.BidLabel.Name = "BidLabel";
             this.BidLabel.Size = new System.Drawing.Size(112, 31);
             this.BidLabel.TabIndex = 36;
@@ -112,7 +112,7 @@
             // 
             this.txtBalance.BackColor = System.Drawing.Color.IndianRed;
             this.txtBalance.Font = new System.Drawing.Font("Microsoft Sans Serif", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.txtBalance.Location = new System.Drawing.Point(155, 99);
+            this.txtBalance.Location = new System.Drawing.Point(213, 99);
             this.txtBalance.Name = "txtBalance";
             this.txtBalance.Size = new System.Drawing.Size(112, 31);
             this.txtBalance.TabIndex = 47;
@@ -131,7 +131,7 @@
             this.txtProfit.AutoSize = true;
             this.txtProfit.BackColor = System.Drawing.Color.IndianRed;
             this.txtProfit.Font = new System.Drawing.Font("Microsoft Sans Serif", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.txtProfit.Location = new System.Drawing.Point(376, 99);
+            this.txtProfit.Location = new System.Drawing.Point(620, 104);
             this.txtProfit.Name = "txtProfit";
             this.txtProfit.Size = new System.Drawing.Size(112, 31);
             this.txtProfit.TabIndex = 45;
@@ -140,7 +140,7 @@
             // label4
             // 
             this.label4.Font = new System.Drawing.Font("宋体", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label4.Location = new System.Drawing.Point(287, 104);
+            this.label4.Location = new System.Drawing.Point(445, 104);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(74, 26);
             this.label4.TabIndex = 43;
@@ -151,7 +151,7 @@
             this.lblSymbol.AutoSize = true;
             this.lblSymbol.BackColor = System.Drawing.Color.Silver;
             this.lblSymbol.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.lblSymbol.Location = new System.Drawing.Point(26, 18);
+            this.lblSymbol.Location = new System.Drawing.Point(66, 18);
             this.lblSymbol.Name = "lblSymbol";
             this.lblSymbol.Size = new System.Drawing.Size(48, 24);
             this.lblSymbol.TabIndex = 51;
@@ -163,7 +163,7 @@
             this.buttonExt5.Animation.Options.Data = null;
             this.buttonExt5.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt5.FlatAppearance.BorderSize = 0;
-            this.buttonExt5.Location = new System.Drawing.Point(334, 423);
+            this.buttonExt5.Location = new System.Drawing.Point(405, 423);
             this.buttonExt5.Name = "buttonExt5";
             this.buttonExt5.Size = new System.Drawing.Size(100, 32);
             this.buttonExt5.TabIndex = 50;
@@ -178,7 +178,7 @@
             this.buttonExt4.Animation.ZoomValue = 4;
             this.buttonExt4.BackColor = System.Drawing.Color.LightCoral;
             this.buttonExt4.FlatAppearance.BorderSize = 0;
-            this.buttonExt4.Location = new System.Drawing.Point(373, 155);
+            this.buttonExt4.Location = new System.Drawing.Point(626, 162);
             this.buttonExt4.Name = "buttonExt4";
             this.buttonExt4.Size = new System.Drawing.Size(100, 32);
             this.buttonExt4.TabIndex = 49;
@@ -192,7 +192,7 @@
             this.buttonExt3.Animation.ZoomValue = 4;
             this.buttonExt3.BackColor = System.Drawing.Color.LightCoral;
             this.buttonExt3.FlatAppearance.BorderSize = 0;
-            this.buttonExt3.Location = new System.Drawing.Point(237, 155);
+            this.buttonExt3.Location = new System.Drawing.Point(334, 162);
             this.buttonExt3.Name = "buttonExt3";
             this.buttonExt3.Size = new System.Drawing.Size(100, 32);
             this.buttonExt3.TabIndex = 48;
@@ -206,7 +206,7 @@
             this.buttonExt2.Animation.ZoomValue = 4;
             this.buttonExt2.BackColor = System.Drawing.Color.LightCoral;
             this.buttonExt2.FlatAppearance.BorderSize = 0;
-            this.buttonExt2.Location = new System.Drawing.Point(98, 155);
+            this.buttonExt2.Location = new System.Drawing.Point(70, 162);
             this.buttonExt2.Name = "buttonExt2";
             this.buttonExt2.Size = new System.Drawing.Size(100, 32);
             this.buttonExt2.TabIndex = 44;
@@ -219,7 +219,7 @@
             this.buttonExt7.Animation.Options.Data = null;
             this.buttonExt7.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt7.FlatAppearance.BorderSize = 0;
-            this.buttonExt7.Location = new System.Drawing.Point(449, 423);
+            this.buttonExt7.Location = new System.Drawing.Point(636, 423);
             this.buttonExt7.Name = "buttonExt7";
             this.buttonExt7.Size = new System.Drawing.Size(100, 32);
             this.buttonExt7.TabIndex = 38;
@@ -233,7 +233,7 @@
             this.btnIndicator.Animation.ZoomValue = 4;
             this.btnIndicator.BackColor = System.Drawing.Color.DarkGray;
             this.btnIndicator.FlatAppearance.BorderSize = 0;
-            this.btnIndicator.Location = new System.Drawing.Point(376, 360);
+            this.btnIndicator.Location = new System.Drawing.Point(632, 369);
             this.btnIndicator.Name = "btnIndicator";
             this.btnIndicator.Size = new System.Drawing.Size(100, 32);
             this.btnIndicator.TabIndex = 34;
@@ -307,7 +307,7 @@
             this.isCloseSell.DisableSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isCloseSell.DisableTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
             this.isCloseSell.Font = new System.Drawing.Font("宋体", 11F, System.Drawing.FontStyle.Bold);
-            this.isCloseSell.Location = new System.Drawing.Point(386, 300);
+            this.isCloseSell.Location = new System.Drawing.Point(636, 309);
             this.isCloseSell.Name = "isCloseSell";
             this.isCloseSell.Size = new System.Drawing.Size(90, 35);
             this.isCloseSell.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
@@ -331,7 +331,7 @@
             this.isOpenSell.DisableSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isOpenSell.DisableTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
             this.isOpenSell.Font = new System.Drawing.Font("宋体", 11F, System.Drawing.FontStyle.Bold);
-            this.isOpenSell.Location = new System.Drawing.Point(386, 243);
+            this.isOpenSell.Location = new System.Drawing.Point(636, 252);
             this.isOpenSell.Name = "isOpenSell";
             this.isOpenSell.Size = new System.Drawing.Size(90, 35);
             this.isOpenSell.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
@@ -396,7 +396,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(579, 493);
+            this.ClientSize = new System.Drawing.Size(948, 551);
             this.Controls.Add(this.lblSymbol);
             this.Controls.Add(this.buttonExt5);
             this.Controls.Add(this.buttonExt4);

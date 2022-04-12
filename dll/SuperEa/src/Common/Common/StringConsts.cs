@@ -5,10 +5,10 @@
 
         public const string BasePath = "tcp://localhost:";
 
-        public const string Libraries = "\\MQL5\\Libraries\\";
+        public const string SuperEa = "\\MQL5\\Libraries\\SuperEa";
 
 
-        public const string Config = "\\config.json";
+        public const string Config = "\\{0}Config.json";
 
         public static string ACCOUNTBALANCE()
         {
