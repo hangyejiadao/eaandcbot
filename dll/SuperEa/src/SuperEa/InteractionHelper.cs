@@ -73,14 +73,14 @@ namespace SuperEa
                     {
                         var content = File.ReadAllText(configfile);
                         var da = JsonConvert.DeserializeObject<Data>(content);
-                        if (da!=null)
+                        if (da != null)
                         {
                             mAutoDialog.mData = da;
-                        } 
+                        }
                     }
                     catch (Exception ex)
                     {
-                        mAutoDialog.mData=new Data();
+                        mAutoDialog.mData = new Data();
                         mAutoDialog.mData.Init();
                         Log.Error(ex.ToString());
                     }
@@ -97,7 +97,7 @@ namespace SuperEa
             var existsDire = file.Directory.Exists;
             if (existsDire)
             {
-                var configfile = file.DirectoryName + StringConsts.Config; 
+                var configfile = file.DirectoryName + StringConsts.Config;
                 var content = JsonConvert.SerializeObject(mAutoDialog.mData);
                 File.WriteAllText(configfile, content);
 
@@ -106,7 +106,10 @@ namespace SuperEa
         }
 
 
-
+        public static void SetSymbol(string symbol)
+        {
+            mAutoDialog.SetSymbol(symbol);
+        }
 
 
         public static int GetPort()

@@ -160,7 +160,10 @@ namespace SuperEa
             statistic.ShowDialog();
         }
 
-
+        public void SetSymbol(string symbol)
+        {
+            lblSymbol.Text= symbol;
+        }
         public void SetAskBidPrice(double ask, double bid, double banlance, double profit)
         {
 
