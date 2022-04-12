@@ -91,7 +91,7 @@
             this.BidLabel.AutoSize = true;
             this.BidLabel.BackColor = System.Drawing.Color.CornflowerBlue;
             this.BidLabel.Font = new System.Drawing.Font("Microsoft Sans Serif", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.BidLabel.Location = new System.Drawing.Point(414, 18);
+            this.BidLabel.Location = new System.Drawing.Point(451, 18);
             this.BidLabel.Name = "BidLabel";
             this.BidLabel.Size = new System.Drawing.Size(112, 31);
             this.BidLabel.TabIndex = 36;
@@ -102,7 +102,7 @@
             this.AskLabel.AutoSize = true;
             this.AskLabel.BackColor = System.Drawing.Color.IndianRed;
             this.AskLabel.Font = new System.Drawing.Font("Microsoft Sans Serif", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.AskLabel.Location = new System.Drawing.Point(285, 18);
+            this.AskLabel.Location = new System.Drawing.Point(322, 18);
             this.AskLabel.Name = "AskLabel";
             this.AskLabel.Size = new System.Drawing.Size(112, 31);
             this.AskLabel.TabIndex = 35;
@@ -150,10 +150,10 @@
             // 
             this.lblSymbol.AutoSize = true;
             this.lblSymbol.BackColor = System.Drawing.Color.Silver;
-            this.lblSymbol.Font = new System.Drawing.Font("Microsoft Sans Serif", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.lblSymbol.Location = new System.Drawing.Point(34, 18);
+            this.lblSymbol.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.lblSymbol.Location = new System.Drawing.Point(26, 18);
             this.lblSymbol.Name = "lblSymbol";
-            this.lblSymbol.Size = new System.Drawing.Size(68, 31);
+            this.lblSymbol.Size = new System.Drawing.Size(48, 24);
             this.lblSymbol.TabIndex = 51;
             this.lblSymbol.Text = "品种";
             // 
