@@ -194,7 +194,7 @@ namespace SuperEa
 
         public static void SetLogHelper()
         {
-            var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.SuperEa;
+            var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.Libraries;
             var dir = new DirectoryInfo(path);
             var configpath = dir.FullName;
             try
