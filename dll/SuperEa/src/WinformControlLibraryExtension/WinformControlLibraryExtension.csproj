@@ -71,7 +71,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="B.cs" />
     <Compile Include="Commom\ControlCommom.cs" />
     <Compile Include="Design\EmptyConverter.cs" />
     <Compile Include="Design\MenuExtEditor.cs" />

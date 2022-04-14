@@ -55,9 +55,6 @@
     <Reference Include="AsyncIO, Version=0.1.69.0, Culture=neutral, PublicKeyToken=44a94435bd6f33f8, processorArchitecture=MSIL">
       <HintPath>..\..\packages\AsyncIO.0.1.69\lib\net40\AsyncIO.dll</HintPath>
     </Reference>
-    <Reference Include="HZH_Controls">
-      <HintPath>..\UI\HZH_Controls\obj\Debug\HZH_Controls.dll</HintPath>
-    </Reference>
     <Reference Include="NaCl, Version=0.1.13.0, Culture=neutral, PublicKeyToken=827c20e50a9775fa, processorArchitecture=MSIL">
       <HintPath>..\..\packages\NaCl.Net.0.1.13\lib\net472\NaCl.dll</HintPath>
     </Reference>
@@ -187,6 +184,10 @@
     <ProjectReference Include="..\Common\Common\Common.csproj">
       <Project>{C923F624-1302-4ECD-ACF7-3AB37B4D2AA6}</Project>
       <Name>Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\UI\HZH_Controls\HZH_Controls.csproj">
+      <Project>{af32e163-c577-4cbc-a072-0dc1ce0e1da3}</Project>
+      <Name>HZH_Controls</Name>
     </ProjectReference>
     <ProjectReference Include="..\WcleAnimationLibrary\WcleAnimationLibrary.csproj">
       <Project>{bca4d193-8e66-4335-b553-d8778e950688}</Project>
