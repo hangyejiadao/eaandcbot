@@ -93,12 +93,12 @@ namespace SuperEa
 
         public static void SaveDefault()
         {
-            var path = AppDomain.CurrentDomain.BaseDirectory  + StringConsts.SuperEa;
+            var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.SuperEa;
             var file = new FileInfo(path);
             var existsDire = file.Directory.Exists;
             if (existsDire)
             {
-                var configfile = file.DirectoryName + string.Format( StringConsts.Config,mSymbol);
+                var configfile = file.DirectoryName + string.Format(StringConsts.Config, mSymbol);
                 var content = JsonConvert.SerializeObject(mAutoDialog.mData);
                 File.WriteAllText(configfile, content);
             }

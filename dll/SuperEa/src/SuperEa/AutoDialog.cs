@@ -162,7 +162,7 @@ namespace SuperEa
 
         public void SetSymbol(string symbol)
         {
-            lblSymbol.Text= symbol;
+            lblSymbol.Text = symbol;
         }
         public void SetAskBidPrice(double ask, double bid, double banlance, double profit)
         {
@@ -225,7 +225,7 @@ namespace SuperEa
 
         private void buttonExt5_Click(object sender, EventArgs e)
         {
-            InteractionHelper.SaveDefault(); 
+            InteractionHelper.SaveDefault();
         }
     }
 }
