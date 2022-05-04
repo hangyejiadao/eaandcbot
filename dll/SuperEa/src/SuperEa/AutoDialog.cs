@@ -227,5 +227,27 @@ namespace SuperEa
         {
             InteractionHelper.SaveDefault();
         }
+
+        private async void btnBuy_BtnClick(object sender, EventArgs e)
+        {
+            await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.Buy(), (res) =>
+             {
+                 if (res=="OK")
+                 {
+                     MessageBox.Show("开仓成功");
+                 }
+             });
+        }
+
+        private async void btnSell_BtnClick(object sender, EventArgs e)
+        {
+            await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.Sell(), (res) =>
+            {
+                if (res == "OK")
+                {
+                    MessageBox.Show("开仓成功");
+                }
+            });
+        }
     }
 }

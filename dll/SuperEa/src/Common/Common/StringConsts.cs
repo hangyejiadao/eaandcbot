@@ -53,5 +53,24 @@
             return "/api/CloseAllSellOrder";
         }
 
+
+
+        public static string LocalHost()
+        {
+            return "tcp://localhost";
+        }
+
+
+
+        public static string Buy()
+        {
+            return "/api/Buy";
+        }
+
+
+        public static string Sell()
+        {
+            return "/api/Sell";
+        }
     }
 }

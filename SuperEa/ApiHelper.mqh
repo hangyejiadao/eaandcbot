@@ -8,14 +8,17 @@
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
- 
+
 #include "../Include/Jiaoyi.mqh"
+#import "SuperEa.dll"
+#include "./JAson.mqh"
 class ApiHelper {
  public:
-   int Magic;
-   jiaoyi mJiaoyi;
+   int               Magic;
+   jiaoyi            mJiaoyi;
    string            Execute(string method);
-
+ private:
+   void              Buy();
 };
 //+------------------------------------------------------------------+
 
@@ -38,9 +41,23 @@ string ApiHelper::Execute(string txt) {
    } else if(txt == StringConsts::CloseAllOrder()) {
       mJiaoyi.closeall(Symbol(), 0);
       return "OK";
+   } else if(txt == StringConsts::Buy()) {
+      string res = InteractionHelper::GetData();
+   } else if(txt == StringConsts::Sell()) {
    } else if(txt == "Test") {
       return "Test";
    }
    return "";
+}
+
+
+
+//+------------------------------------------------------------------+
+//|                                                                  |
+//+------------------------------------------------------------------+
+void ApiHelper::Buy(){
+    string params = InteractionHelper::GetData();
+    
+
 }
 //+------------------------------------------------------------------+
