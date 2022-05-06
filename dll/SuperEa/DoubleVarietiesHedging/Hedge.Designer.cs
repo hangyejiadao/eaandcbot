@@ -47,7 +47,7 @@
             this.ClientSize = new System.Drawing.Size(565, 563);
             this.Controls.Add(this.groupBox1);
             this.Name = "Hedge";
-            this.Text = "双品种对冲";
+            this.Text = "1         ";
             this.Load += new System.EventHandler(this.Hedge_Load);
             this.ResumeLayout(false);
 
