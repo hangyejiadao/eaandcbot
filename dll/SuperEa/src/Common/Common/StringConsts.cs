@@ -57,7 +57,7 @@
 
         public static string LocalHost()
         {
-            return "tcp://localhost";
+            return "tcp://localhost:";
         }
 
 
