@@ -182,7 +182,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Common\Common\Common.csproj">
-      <Project>{C923F624-1302-4ECD-ACF7-3AB37B4D2AA6}</Project>
+      <Project>{c923f624-1302-4ecd-acf7-3ab37b4d2aa6}</Project>
       <Name>Common</Name>
     </ProjectReference>
     <ProjectReference Include="..\UI\HZH_Controls\HZH_Controls.csproj">
