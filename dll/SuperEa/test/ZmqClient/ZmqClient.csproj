@@ -100,7 +100,7 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\src\Common\Common\Common.csproj">
+    <ProjectReference Include="..\..\src\Common\Common\Common.csproj">
       <Project>{C923F624-1302-4ECD-ACF7-3AB37B4D2AA6}</Project>
       <Name>Common</Name>
     </ProjectReference>
