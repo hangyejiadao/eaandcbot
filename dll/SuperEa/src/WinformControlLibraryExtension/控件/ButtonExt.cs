@@ -49,8 +49,6 @@ using System.ComponentModel.Design;
 using System.Drawing;
 using System.Windows.Forms;
 
-using WcleAnimationLibrary;
-
 using WinformControlLibraryExtension.Design;
 
 namespace WinformControlLibraryExtension

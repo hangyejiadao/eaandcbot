@@ -46,7 +46,7 @@
 using System;
 using System.ComponentModel;
 
-namespace WcleAnimationLibrary
+namespace WinformControlLibraryExtension
 {
     /// <summary>
     /// 线性动画函数(算法基本由Silverlight提取出来)
@@ -118,7 +118,7 @@ namespace WcleAnimationLibrary
         /// <returns></returns>
         public static double EaseOut(double origin, double transform, double usedTime, double allTime, double power)
         {
-            return origin + transform * (EaseOutCore(usedTime / allTime, power));
+            return origin + transform * EaseOutCore(usedTime / allTime, power);
         }
         /// <summary>
         /// 变速
@@ -172,7 +172,7 @@ namespace WcleAnimationLibrary
         /// <returns></returns>
         public static double BackIn(double origin, double transform, double usedTime, double allTime, double power, double amplitude)
         {
-            return origin + transform * BackInCore((usedTime / allTime), power, amplitude);
+            return origin + transform * BackInCore(usedTime / allTime, power, amplitude);
         }
         /// <summary>
         /// 收缩
@@ -198,7 +198,7 @@ namespace WcleAnimationLibrary
         /// <returns></returns>
         public static double BackOut(double origin, double transform, double usedTime, double allTime, double power, double amplitude)
         {
-            return origin + transform * BackOutCore((usedTime / allTime), power, amplitude);
+            return origin + transform * BackOutCore(usedTime / allTime, power, amplitude);
         }
         /// <summary>
         /// 收缩
@@ -255,7 +255,7 @@ namespace WcleAnimationLibrary
         /// <returns></returns>
         public static double BounceIn(double origin, double transform, double usedTime, double allTime, int bounces, double bounciness)
         {
-            return origin + transform * BounceInCore((usedTime / allTime), bounces, bounciness);
+            return origin + transform * BounceInCore(usedTime / allTime, bounces, bounciness);
         }
         /// <summary>
         /// 弹球减振 加速
@@ -266,7 +266,7 @@ namespace WcleAnimationLibrary
         /// <returns></returns>
         public static double BounceInCore(double progressTime, int bounces, double bounciness)
         {
-            double y1 = Math.Max(0.0, (double)bounces);
+            double y1 = Math.Max(0.0, bounces);
             double num1 = bounciness;
             if (num1 < 1.0 || Math.Abs(num1 - 1.0) < 2.22044604925031E-15)
                 num1 = 1001.0 / 1000.0;
@@ -294,7 +294,7 @@ namespace WcleAnimationLibrary
         /// <returns></returns>
         public static double BounceOut(double origin, double transform, double usedTime, double allTime, int bounces, double bounciness)
         {
-            return origin + transform * BounceOutCore((usedTime / allTime), bounces, bounciness);
+            return origin + transform * BounceOutCore(usedTime / allTime, bounces, bounciness);
         }
         /// <summary>
         /// 加速 弹球减振
@@ -351,7 +351,7 @@ namespace WcleAnimationLibrary
         /// <returns></returns>
         public static double ElasticIn(double origin, double transform, double usedTime, double allTime, int oscillations, double springiness)
         {
-            return origin + transform * ElasticInCore((usedTime / allTime), oscillations, springiness);
+            return origin + transform * ElasticInCore(usedTime / allTime, oscillations, springiness);
         }
         /// <summary>
         /// Elastic
@@ -378,7 +378,7 @@ namespace WcleAnimationLibrary
         /// <returns></returns>
         public static double ElasticOut(double origin, double transform, double usedTime, double allTime, int oscillations, double springiness)
         {
-            return origin + transform * ElasticOutCore((usedTime / allTime), oscillations, springiness);
+            return origin + transform * ElasticOutCore(usedTime / allTime, oscillations, springiness);
         }
         /// <summary>
         /// Elastic
@@ -442,7 +442,7 @@ namespace WcleAnimationLibrary
         /// <returns></returns>
         public static double QuadraticInCore(double progressTime)
         {
-            return -4 * Math.Pow((progressTime - 0.5), 2.0) + 1.0;
+            return -4 * Math.Pow(progressTime - 0.5, 2.0) + 1.0;
         }
         /// <summary>
         /// 二次
@@ -465,9 +465,9 @@ namespace WcleAnimationLibrary
         {
             if (progressTime >= 0.5)
             {
-                return 4 * Math.Pow((progressTime - 0.5 - 0.5), 2.0);
+                return 4 * Math.Pow(progressTime - 0.5 - 0.5, 2.0);
             }
-            return 4 * Math.Pow((progressTime), 2.0);
+            return 4 * Math.Pow(progressTime, 2.0);
         }
 
         #endregion

@@ -54,8 +54,6 @@ using System.Linq;
 using System.Media;
 using System.Windows.Forms;
 
-using WcleAnimationLibrary;
-
 namespace WinformControlLibraryExtension
 {
     /// <summary>

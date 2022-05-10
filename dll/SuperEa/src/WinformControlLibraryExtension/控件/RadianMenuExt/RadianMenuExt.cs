@@ -53,8 +53,6 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.Windows.Forms;
 
-using WcleAnimationLibrary;
-
 using WinformControlLibraryExtension.Design;
 
 namespace WinformControlLibraryExtension

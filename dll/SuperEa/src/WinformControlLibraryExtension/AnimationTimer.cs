@@ -46,7 +46,7 @@
 using System;
 using System.ComponentModel;
 
-namespace WcleAnimationLibrary
+namespace WinformControlLibraryExtension
 {
     /// <summary>
     /// 动画定时器类
@@ -68,8 +68,8 @@ namespace WcleAnimationLibrary
         [Description("动画开始前事件")]
         public event AnimationEventHandler AnimationStart
         {
-            add { this.animationStart += value; }
-            remove { this.animationStart -= value; }
+            add { animationStart += value; }
+            remove { animationStart -= value; }
         }
 
         private event AnimationEventHandler animationing = null;
@@ -79,8 +79,8 @@ namespace WcleAnimationLibrary
         [Description("动画时间间隔发生事件")]
         public event AnimationEventHandler Animationing
         {
-            add { this.animationing += value; }
-            remove { this.animationing -= value; }
+            add { animationing += value; }
+            remove { animationing -= value; }
         }
 
         private event AnimationEventHandler animationEnding = null;
@@ -90,8 +90,8 @@ namespace WcleAnimationLibrary
         [Description("动画结束时事件")]
         public event AnimationEventHandler AnimationEnding
         {
-            add { this.animationEnding += value; }
-            remove { this.animationEnding -= value; }
+            add { animationEnding += value; }
+            remove { animationEnding -= value; }
         }
 
         private event AnimationEventHandler animationRepetition = null;
@@ -101,8 +101,8 @@ namespace WcleAnimationLibrary
         [Description("动画重复间隔时事件")]
         public event AnimationEventHandler AnimationRepetition
         {
-            add { this.animationRepetition += value; }
-            remove { this.animationRepetition -= value; }
+            add { animationRepetition += value; }
+            remove { animationRepetition -= value; }
         }
 
         #endregion
@@ -117,8 +117,8 @@ namespace WcleAnimationLibrary
         [DefaultValue(AnimationTypes.EaseIn)]
         public AnimationTypes AnimationType
         {
-            get { return this.animationType; }
-            set { this.animationType = value; }
+            get { return animationType; }
+            set { animationType = value; }
         }
 
         public System.Windows.Forms.Control _control = null;
@@ -129,8 +129,8 @@ namespace WcleAnimationLibrary
         [DefaultValue(null)]
         public System.Windows.Forms.Control Control
         {
-            get { return this._control; }
-            set { this._control = value; }
+            get { return _control; }
+            set { _control = value; }
         }
 
         private AnimationOptions options;
@@ -140,8 +140,8 @@ namespace WcleAnimationLibrary
         [Description("动画设置参数")]
         public AnimationOptions Options
         {
-            get { return this.options; }
-            set { this.options = value; }
+            get { return options; }
+            set { options = value; }
         }
 
         private int interval = 20;
@@ -152,14 +152,14 @@ namespace WcleAnimationLibrary
         [DefaultValue(20)]
         public int Interval
         {
-            get { return this.interval; }
+            get { return interval; }
             set
             {
-                if (this.interval == value)
+                if (interval == value)
                     return;
-                this.interval = value;
-                if (this.timer != null)
-                    this.timer.Interval = this.interval;
+                interval = value;
+                if (timer != null)
+                    timer.Interval = interval;
             }
         }
 
@@ -172,7 +172,7 @@ namespace WcleAnimationLibrary
         [DefaultValue(0.0)]
         public double AnimationUsedTime
         {
-            get { return this.animationUsedTime; }
+            get { return animationUsedTime; }
         }
 
         #endregion
@@ -218,7 +218,7 @@ namespace WcleAnimationLibrary
         public AnimationTimer(System.Windows.Forms.Control _control, AnimationOptions _options)
         {
             this._control = _control;
-            this.options = _options;
+            options = _options;
         }
 
         #endregion
@@ -232,20 +232,20 @@ namespace WcleAnimationLibrary
         /// <param name="_usedTime">动画已经使用了多少时间(默认值0.0毫秒)</param>
         public void Start(AnimationIntervalTypes _intervalTypes, double _usedTime)
         {
-            this.intervalTypes = _intervalTypes;
-            this.Stop();
-            this.runTime = _usedTime;
-            if (this.animationStart != null)
+            intervalTypes = _intervalTypes;
+            Stop();
+            runTime = _usedTime;
+            if (animationStart != null)
             {
-                this.animationStart.Invoke(this._control, new AnimationEventArgs() { Data = this.options.Data, AllTransformValue = this.options.AllTransformValue, AnimationUsedTime = this.runTime, ProgressValue = GetProgress(this.AnimationType, this.options, this.runTime) });
+                animationStart.Invoke(_control, new AnimationEventArgs() { Data = options.Data, AllTransformValue = options.AllTransformValue, AnimationUsedTime = runTime, ProgressValue = GetProgress(AnimationType, options, runTime) });
             }
-            if (this.timer == null || this.options.EveryNewTimer)
+            if (timer == null || options.EveryNewTimer)
             {
-                this.timer = new System.Windows.Forms.Timer();
-                this.timer.Tick += new EventHandler(this.timer_Tick);
-                this.timer.Interval = this.interval;
+                timer = new System.Windows.Forms.Timer();
+                timer.Tick += new EventHandler(timer_Tick);
+                timer.Interval = interval;
             }
-            this.timer.Start();
+            timer.Start();
         }
 
         /// <summary>
@@ -253,12 +253,12 @@ namespace WcleAnimationLibrary
         /// </summary>
         public void Stop()
         {
-            if (this.timer != null)
+            if (timer != null)
             {
-                this.timer.Enabled = false;
-                if (this.options.EveryNewTimer)
+                timer.Enabled = false;
+                if (options.EveryNewTimer)
                 {
-                    this.timer.Dispose();
+                    timer.Dispose();
                 }
             }
         }
@@ -268,9 +268,9 @@ namespace WcleAnimationLibrary
         /// </summary>
         public void Suspend()
         {
-            if (this.timer != null)
+            if (timer != null)
             {
-                this.timer.Enabled = false;
+                timer.Enabled = false;
             }
         }
 
@@ -279,9 +279,9 @@ namespace WcleAnimationLibrary
         /// </summary>
         public void Continue()
         {
-            if (this.timer != null)
+            if (timer != null)
             {
-                this.timer.Enabled = true;
+                timer.Enabled = true;
             }
         }
 
@@ -364,42 +364,42 @@ namespace WcleAnimationLibrary
         /// <param name="e"></param>
         private void timer_Tick(object sender, EventArgs e)
         {
-            if (this.intervalTypes == AnimationIntervalTypes.Add)
-                this.runTime += this.timer.Interval;
+            if (intervalTypes == AnimationIntervalTypes.Add)
+                runTime += timer.Interval;
             else
-                this.runTime -= this.timer.Interval;
+                runTime -= timer.Interval;
 
-            if ((this.runTime >= 0 && this.runTime < this.options.AllTransformTime) || this.options.AnimationTimerType == AnimationTimerTypes.AlwaysAnimation)
+            if (runTime >= 0 && runTime < options.AllTransformTime || options.AnimationTimerType == AnimationTimerTypes.AlwaysAnimation)
             {
-                if (this.animationing != null)
+                if (animationing != null)
                 {
-                    this.animationUsedTime = this.runTime;
-                    this.animationing.Invoke(this._control, new AnimationEventArgs() { Data = this.options.Data, AllTransformValue = this.options.AllTransformValue, AnimationUsedTime = this.runTime, ProgressValue = GetProgress(this.AnimationType, this.options, this.runTime) });
+                    animationUsedTime = runTime;
+                    animationing.Invoke(_control, new AnimationEventArgs() { Data = options.Data, AllTransformValue = options.AllTransformValue, AnimationUsedTime = runTime, ProgressValue = GetProgress(AnimationType, options, runTime) });
                 }
             }
             else
             {
-                if (this.animationing != null)//保证最后一次百分百变化
+                if (animationing != null)//保证最后一次百分百变化
                 {
-                    this.animationUsedTime = this.runTime < 0 ? 0.0 : this.options.AllTransformTime;
-                    this.animationing.Invoke(this._control, new AnimationEventArgs() { Data = this.options.Data, AllTransformValue = this.options.AllTransformValue, AnimationUsedTime = this.runTime, ProgressValue = GetProgress(this.AnimationType, this.options, this.runTime) });
+                    animationUsedTime = runTime < 0 ? 0.0 : options.AllTransformTime;
+                    animationing.Invoke(_control, new AnimationEventArgs() { Data = options.Data, AllTransformValue = options.AllTransformValue, AnimationUsedTime = runTime, ProgressValue = GetProgress(AnimationType, options, runTime) });
                 }
 
-                if (this.options.AnimationTimerType == AnimationTimerTypes.AlwaysRepeatAnimation)
+                if (options.AnimationTimerType == AnimationTimerTypes.AlwaysRepeatAnimation)
                 {
-                    this.runTime = 0.0;
-                    if (this.animationRepetition != null)
+                    runTime = 0.0;
+                    if (animationRepetition != null)
                     {
-                        this.animationRepetition.Invoke(this._control, new AnimationEventArgs() { Data = this.options.Data, AllTransformValue = this.options.AllTransformValue, AnimationUsedTime = this.runTime, ProgressValue = GetProgress(this.AnimationType, this.options, this.runTime) });
+                        animationRepetition.Invoke(_control, new AnimationEventArgs() { Data = options.Data, AllTransformValue = options.AllTransformValue, AnimationUsedTime = runTime, ProgressValue = GetProgress(AnimationType, options, runTime) });
                     }
                 }
                 else
                 {
-                    this.Stop();
-                    if (this.animationEnding != null)
+                    Stop();
+                    if (animationEnding != null)
                     {
-                        this.animationUsedTime = this.runTime < 0 ? 0.0 : this.options.AllTransformTime;
-                        this.animationEnding.Invoke(this._control, new AnimationEventArgs() { Data = this.options.Data, AllTransformValue = this.options.AllTransformValue, AnimationUsedTime = this.animationUsedTime, ProgressValue = this.runTime < 0 ? 0.0 : 1.0 });
+                        animationUsedTime = runTime < 0 ? 0.0 : options.AllTransformTime;
+                        animationEnding.Invoke(_control, new AnimationEventArgs() { Data = options.Data, AllTransformValue = options.AllTransformValue, AnimationUsedTime = animationUsedTime, ProgressValue = runTime < 0 ? 0.0 : 1.0 });
                     }
                 }
             }
@@ -411,28 +411,28 @@ namespace WcleAnimationLibrary
 
         ~AnimationTimer()
         {
-            this.Dispose(false);
+            Dispose(false);
         }
 
         public void Dispose()
         {
-            this.Dispose(true);
-            GC.SuppressFinalize((object)this);
+            Dispose(true);
+            GC.SuppressFinalize(this);
         }
 
         protected virtual void Dispose(bool disposing)
         {
-            if (this.disposed)
+            if (disposed)
                 return;
             if (disposing)
             {
-                if (this.timer != null)
+                if (timer != null)
                 {
-                    this.timer.Dispose();
-                    this.timer = (System.Windows.Forms.Timer)null;
+                    timer.Dispose();
+                    timer = null;
                 }
             }
-            this.disposed = true;
+            disposed = true;
         }
 
         #endregion
@@ -456,8 +456,8 @@ namespace WcleAnimationLibrary
         [DefaultValue(true)]
         public bool EveryNewTimer
         {
-            get { return this.everyNewTimer; }
-            set { this.everyNewTimer = value; }
+            get { return everyNewTimer; }
+            set { everyNewTimer = value; }
         }
 
         private AnimationTimerTypes animationTimerType = AnimationTimerTypes.Normal;
@@ -468,8 +468,8 @@ namespace WcleAnimationLibrary
         [DefaultValue(AnimationTimerTypes.Normal)]
         public AnimationTimerTypes AnimationTimerType
         {
-            get { return this.animationTimerType; }
-            set { this.animationTimerType = value; }
+            get { return animationTimerType; }
+            set { animationTimerType = value; }
         }
 
         private double allTransformTime = 300.0;
@@ -480,8 +480,8 @@ namespace WcleAnimationLibrary
         [DefaultValue(300.0)]
         public double AllTransformTime
         {
-            get { return this.allTransformTime; }
-            set { this.allTransformTime = value; }
+            get { return allTransformTime; }
+            set { allTransformTime = value; }
         }
 
         private double allTransformValue = 10.0;
@@ -492,8 +492,8 @@ namespace WcleAnimationLibrary
         [DefaultValue(10.0)]
         public double AllTransformValue
         {
-            get { return this.allTransformValue; }
-            set { this.allTransformValue = value; }
+            get { return allTransformValue; }
+            set { allTransformValue = value; }
         }
 
         private object data = null;
@@ -504,8 +504,8 @@ namespace WcleAnimationLibrary
         [Browsable(false)]
         public object Data
         {
-            get { return this.data; }
-            set { this.data = value; }
+            get { return data; }
+            set { data = value; }
         }
 
         private double power = 3.0;
@@ -517,8 +517,8 @@ namespace WcleAnimationLibrary
         [DefaultValue(3.0)]
         public double Power
         {
-            get { return this.power; }
-            set { this.power = value; }
+            get { return power; }
+            set { power = value; }
         }
 
         private double amplitude = 1.0;
@@ -530,8 +530,8 @@ namespace WcleAnimationLibrary
         [DefaultValue(1.0)]
         public double Amplitude
         {
-            get { return this.amplitude; }
-            set { this.amplitude = value; }
+            get { return amplitude; }
+            set { amplitude = value; }
         }
 
         private int bounces = 3;
@@ -543,8 +543,8 @@ namespace WcleAnimationLibrary
         [DefaultValue(3)]
         public int Bounces
         {
-            get { return this.bounces; }
-            set { this.bounces = value; }
+            get { return bounces; }
+            set { bounces = value; }
         }
 
         private double bounciness = 2.0;
@@ -556,8 +556,8 @@ namespace WcleAnimationLibrary
         [DefaultValue(2.0)]
         public double Bounciness
         {
-            get { return this.bounciness; }
-            set { this.bounciness = value; }
+            get { return bounciness; }
+            set { bounciness = value; }
         }
 
         private int oscillations = 3;
@@ -569,8 +569,8 @@ namespace WcleAnimationLibrary
         [DefaultValue(3)]
         public int Oscillations
         {
-            get { return this.oscillations; }
-            set { this.oscillations = value; }
+            get { return oscillations; }
+            set { oscillations = value; }
         }
 
         private double springiness = 3.0;
@@ -582,8 +582,8 @@ namespace WcleAnimationLibrary
         [DefaultValue(3.0)]
         public double Springiness
         {
-            get { return this.springiness; }
-            set { this.springiness = value; }
+            get { return springiness; }
+            set { springiness = value; }
         }
 
     }
@@ -670,10 +670,10 @@ namespace WcleAnimationLibrary
         /// <param name="value"></param>
         /// <param name="destinationType"></param>
         /// <returns></returns>
-        public override object ConvertTo(ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, System.Type destinationType)
+        public override object ConvertTo(ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, Type destinationType)
         {
             if (destinationType == typeof(string))
-                return (object)"";
+                return "";
             return base.ConvertTo(context, culture, value, destinationType);
         }
     }

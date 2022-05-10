@@ -177,10 +177,6 @@
       <Project>{af32e163-c577-4cbc-a072-0dc1ce0e1da3}</Project>
       <Name>HZH_Controls</Name>
     </ProjectReference>
-    <ProjectReference Include="..\WcleAnimationLibrary\WcleAnimationLibrary.csproj">
-      <Project>{bca4d193-8e66-4335-b553-d8778e950688}</Project>
-      <Name>WcleAnimationLibrary</Name>
-    </ProjectReference>
     <ProjectReference Include="..\WinformControlLibraryExtension\WinformControlLibraryExtension.csproj">
       <Project>{35145425-d3a3-43e1-bd52-d3446bd37974}</Project>
       <Name>WinformControlLibraryExtension</Name>

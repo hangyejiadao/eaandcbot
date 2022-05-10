@@ -53,8 +53,6 @@ using System.Drawing.Design;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-using WcleAnimationLibrary;
-
 using WinformControlLibraryExtension.Design;
 
 namespace WinformControlLibraryExtension
@@ -2254,7 +2252,7 @@ namespace WinformControlLibraryExtension
                             int children_container_height = this.RecursionSetNodeContainerHeight(node.Children[i]);
                             if (node.Children[i].ItemType == NodeTypes.Menu && (node.Children[i].ECAnimationStatus == NodeECAnimationStatuss.Expanding || node.Children[i].ECAnimationStatus == NodeECAnimationStatuss.Collapseing))
                             {
-                                children_container_height = (int)(children_container_height * WcleAnimationLibrary.AnimationTimer.GetProgress(AnimationTypes.UniformMotion, ecAnimationOptions, node.Children[i].ECAnimationTime));
+                                children_container_height = (int)(children_container_height * AnimationTimer.GetProgress(AnimationTypes.UniformMotion, ecAnimationOptions, node.Children[i].ECAnimationTime));
                             }
                             if (node.Children[i].Display)
                             {
@@ -2269,7 +2267,7 @@ namespace WinformControlLibraryExtension
                 }
                 else if (node.ECAnimationStatus == NodeECAnimationStatuss.Expanding || node.ECAnimationStatus == NodeECAnimationStatuss.Collapseing)//动画中
                 {
-                    double progress = WcleAnimationLibrary.AnimationTimer.GetProgress(AnimationTypes.UniformMotion, ecAnimationOptions, node.ECAnimationTime);
+                    double progress = AnimationTimer.GetProgress(AnimationTypes.UniformMotion, ecAnimationOptions, node.ECAnimationTime);
                     if (progress > 1)
                     {
                         progress = 1;

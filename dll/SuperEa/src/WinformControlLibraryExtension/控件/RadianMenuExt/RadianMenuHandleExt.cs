@@ -54,8 +54,6 @@ using System.Drawing.Text;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-using WcleAnimationLibrary;
-
 using WinformControlLibraryExtension.Design;
 
 namespace WinformControlLibraryExtension

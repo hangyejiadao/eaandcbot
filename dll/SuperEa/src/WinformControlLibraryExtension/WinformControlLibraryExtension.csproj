@@ -71,6 +71,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AnimationCore.cs" />
+    <Compile Include="AnimationTimer.cs" />
     <Compile Include="Commom\ControlCommom.cs" />
     <Compile Include="Design\EmptyConverter.cs" />
     <Compile Include="Design\MenuExtEditor.cs" />
@@ -328,12 +330,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\message_warning.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\WcleAnimationLibrary\WcleAnimationLibrary.csproj">
-      <Project>{bca4d193-8e66-4335-b553-d8778e950688}</Project>
-      <Name>WcleAnimationLibrary</Name>
-    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\message_error.png" />

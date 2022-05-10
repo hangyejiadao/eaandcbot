@@ -58,10 +58,6 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\WcleAnimationLibrary\WcleAnimationLibrary.csproj">
-      <Project>{bca4d193-8e66-4335-b553-d8778e950688}</Project>
-      <Name>WcleAnimationLibrary</Name>
-    </ProjectReference>
     <ProjectReference Include="..\WinformControlLibraryExtension\WinformControlLibraryExtension.csproj">
       <Project>{35145425-d3a3-43e1-bd52-d3446bd37974}</Project>
       <Name>WinformControlLibraryExtension</Name>
