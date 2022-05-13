@@ -227,6 +227,7 @@
             this.buttonExt7.TabIndex = 38;
             this.buttonExt7.Text = "平仓面板";
             this.buttonExt7.UseVisualStyleBackColor = true;
+            this.buttonExt7.Click += new System.EventHandler(this.buttonExt7_Click);
             // 
             // btnIndicator
             // 
@@ -396,7 +397,7 @@
             // 
             // btnBuy
             // 
-            this.btnBuy.BackColor = System.Drawing.Color.Transparent;
+            this.btnBuy.BackColor = System.Drawing.Color.White;
             this.btnBuy.BtnBackColor = System.Drawing.Color.White;
             this.btnBuy.BtnFont = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
             this.btnBuy.BtnForeColor = System.Drawing.Color.White;
