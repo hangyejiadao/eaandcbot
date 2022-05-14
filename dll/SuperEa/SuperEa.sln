@@ -29,10 +29,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IncreasePosition", "src\Inc
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DoubleVarietiesHedging", "src\DoubleVarietiesHedging\DoubleVarietiesHedging.csproj", "{DDF692F3-56AB-44D3-837A-E5E684BB6217}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "python", "python", "{765C07DE-2F7F-47B4-9E00-1B9BF2206467}"
-EndProject
-Project("{888888A0-9F3D-457C-B088-3A5042F75D52}") = "demo", "python\demo\demo.pyproj", "{EDC57E0D-EB87-41E9-83B3-B0845D543348}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -121,10 +117,6 @@ Global
 		{DDF692F3-56AB-44D3-837A-E5E684BB6217}.Release|Any CPU.Build.0 = Release|Any CPU
 		{DDF692F3-56AB-44D3-837A-E5E684BB6217}.Release|x64.ActiveCfg = Release|Any CPU
 		{DDF692F3-56AB-44D3-837A-E5E684BB6217}.Release|x64.Build.0 = Release|Any CPU
-		{EDC57E0D-EB87-41E9-83B3-B0845D543348}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{EDC57E0D-EB87-41E9-83B3-B0845D543348}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{EDC57E0D-EB87-41E9-83B3-B0845D543348}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{EDC57E0D-EB87-41E9-83B3-B0845D543348}.Release|x64.ActiveCfg = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -140,7 +132,6 @@ Global
 		{EAC4A3C8-AA1B-4480-BA6F-DB13E36D985A} = {B57E4DE0-9E9A-4380-A7BA-31AE6AE4F81B}
 		{E1115923-9F5E-4DAD-9126-501A56CAC859} = {B57E4DE0-9E9A-4380-A7BA-31AE6AE4F81B}
 		{DDF692F3-56AB-44D3-837A-E5E684BB6217} = {B57E4DE0-9E9A-4380-A7BA-31AE6AE4F81B}
-		{EDC57E0D-EB87-41E9-83B3-B0845D543348} = {765C07DE-2F7F-47B4-9E00-1B9BF2206467}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {3B0DCDDF-6CAF-40D2-805B-5A0EF51E405E}

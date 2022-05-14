@@ -13,5 +13,13 @@ namespace IncreasePosition {
         public IncreasePositionForm() {
             InitializeComponent();
         }
+
+        private void buttonExt2_Click(object sender, EventArgs e) {
+
+        }
+
+        private void buttonExt4_Click(object sender, EventArgs e) {
+
+        }
     }
 }

@@ -54,6 +54,7 @@
             this.buttonExt2.TabIndex = 1;
             this.buttonExt2.Text = "buttonExt2";
             this.buttonExt2.UseVisualStyleBackColor = true;
+            this.buttonExt2.Click += new System.EventHandler(this.buttonExt2_Click);
             // 
             // buttonExt3
             // 
@@ -80,6 +81,7 @@
             this.buttonExt4.TabIndex = 3;
             this.buttonExt4.Text = "buttonExt4";
             this.buttonExt4.UseVisualStyleBackColor = true;
+            this.buttonExt4.Click += new System.EventHandler(this.buttonExt4_Click);
             // 
             // IncreasePositionForm
             // 
