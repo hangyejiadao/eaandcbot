@@ -130,6 +130,7 @@
             this.cbxMacdCrossTime.TabIndex = 22;
             this.cbxMacdCrossTime.TextValue = null;
             this.cbxMacdCrossTime.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.cbxMacdCrossTime.SelectedChangedEvent += new System.EventHandler(this.cbxMacdCrossTime_SelectedChangedEvent);
             // 
             // label17
             // 
@@ -981,6 +982,7 @@
             this.cbxMacdApplyPrice3.TabIndex = 29;
             this.cbxMacdApplyPrice3.TextValue = null;
             this.cbxMacdApplyPrice3.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.cbxMacdApplyPrice3.SelectedChangedEvent += new System.EventHandler(this.cbxMacdApplyPrice3_SelectedChangedEvent);
             // 
             // txtSlowEmaPeriod3
             // 

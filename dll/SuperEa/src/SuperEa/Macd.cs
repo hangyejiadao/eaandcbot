@@ -265,5 +265,13 @@ namespace SuperEa {
         private void groupPanelExt1_Click(object sender, EventArgs e) {
 
         }
+
+        private void cbxMacdCrossTime_SelectedChangedEvent(object sender, EventArgs e) {
+
+        }
+
+        private void cbxMacdApplyPrice3_SelectedChangedEvent(object sender, EventArgs e) {
+
+        }
     }
 }
