@@ -19,15 +19,13 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCThermometer.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public class UCThermometer : UserControl
-    {
+    public class UCThermometer : UserControl {
         /// <summary>
         /// The glass tube color
         /// </summary>
@@ -38,11 +36,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the glass tube.</value>
         [Description("玻璃管颜色"), Category("自定义")]
-        public Color GlassTubeColor
-        {
+        public Color GlassTubeColor {
             get { return glassTubeColor; }
-            set
-            {
+            set {
                 glassTubeColor = value;
                 Refresh();
             }
@@ -58,11 +54,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the mercury.</value>
         [Description("水印颜色"), Category("自定义")]
-        public Color MercuryColor
-        {
+        public Color MercuryColor {
             get { return mercuryColor; }
-            set
-            {
+            set {
                 mercuryColor = value;
                 Refresh();
             }
@@ -77,11 +71,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The minimum value.</value>
         [Description("左侧刻度最小值"), Category("自定义")]
-        public decimal MinValue
-        {
+        public decimal MinValue {
             get { return minValue; }
-            set
-            {
+            set {
                 minValue = value;
                 Refresh();
             }
@@ -96,11 +88,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The maximum value.</value>
         [Description("左侧刻度最大值"), Category("自定义")]
-        public decimal MaxValue
-        {
+        public decimal MaxValue {
             get { return maxValue; }
-            set
-            {
+            set {
                 maxValue = value;
                 Refresh();
             }
@@ -115,11 +105,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The value.</value>
         [Description("左侧刻度值"), Category("自定义")]
-        public decimal Value
-        {
+        public decimal Value {
             get { return m_value; }
-            set
-            {
+            set {
                 if (value < minValue)
                     m_value = minValue;
                 else if (value > maxValue)
@@ -139,11 +127,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The split count.</value>
         [Description("刻度分隔份数"), Category("自定义")]
-        public int SplitCount
-        {
+        public int SplitCount {
             get { return splitCount; }
-            set
-            {
+            set {
                 if (value <= 0)
                     return;
                 splitCount = value;
@@ -162,14 +148,11 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("获取或设置控件显示的文字的字体"), Category("自定义")]
-        public override Font Font
-        {
-            get
-            {
+        public override Font Font {
+            get {
                 return base.Font;
             }
-            set
-            {
+            set {
                 base.Font = value;
                 Refresh();
             }
@@ -183,14 +166,11 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("获取或设置控件的文字及刻度颜色"), Category("自定义")]
-        public override System.Drawing.Color ForeColor
-        {
-            get
-            {
+        public override System.Drawing.Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 base.ForeColor = value;
                 Refresh();
             }
@@ -205,11 +185,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The left temperature unit.</value>
         [Description("左侧刻度单位，不可为none"), Category("自定义")]
-        public TemperatureUnit LeftTemperatureUnit
-        {
+        public TemperatureUnit LeftTemperatureUnit {
             get { return leftTemperatureUnit; }
-            set
-            {
+            set {
                 if (value == TemperatureUnit.None)
                     return;
                 leftTemperatureUnit = value;
@@ -226,11 +204,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The right temperature unit.</value>
         [Description("右侧刻度单位，当为none时，不显示"), Category("自定义")]
-        public TemperatureUnit RightTemperatureUnit
-        {
+        public TemperatureUnit RightTemperatureUnit {
             get { return rightTemperatureUnit; }
-            set
-            {
+            set {
                 rightTemperatureUnit = value;
                 Refresh();
             }
@@ -251,8 +227,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCThermometer" /> class.
         /// </summary>
-        public UCThermometer()
-        {
+        public UCThermometer() {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -269,8 +244,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCThermometer_SizeChanged(object sender, EventArgs e)
-        {
+        void UCThermometer_SizeChanged(object sender, EventArgs e) {
             m_rectWorking = new Rectangle(this.Width / 2 - this.Width / 8, this.Width / 4, this.Width / 4, this.Height - this.Width / 2);
             m_rectLeft = new Rectangle(0, m_rectWorking.Top + m_rectWorking.Width / 2, (this.Width - this.Width / 4) / 2 - 2, m_rectWorking.Height - m_rectWorking.Width * 2);
             m_rectRight = new Rectangle(this.Width - (this.Width - this.Width / 4) / 2 + 2, m_rectWorking.Top + m_rectWorking.Width / 2, (this.Width - this.Width / 4) / 2 - 2, m_rectWorking.Height - m_rectWorking.Width * 2);
@@ -280,8 +254,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
             var g = e.Graphics;
             g.SetGDIHigh();
@@ -302,51 +275,38 @@ namespace HZH_Controls.Controls
             //刻度
             decimal decSplit = (maxValue - minValue) / splitCount;
             decimal decSplitHeight = m_rectLeft.Height / splitCount;
-            for (int i = 0; i <= splitCount; i++)
-            {
+            for (int i = 0; i <= splitCount; i++) {
                 g.DrawLine(new Pen(new SolidBrush(ForeColor), 1), new PointF(m_rectLeft.Left + 2, (float)(m_rectLeft.Bottom - decSplitHeight * i)), new PointF(m_rectLeft.Right, (float)(m_rectLeft.Bottom - decSplitHeight * i)));
 
                 var valueLeft = (minValue + decSplit * i).ToString("0.##");
                 var sizeLeft = g.MeasureString(valueLeft, Font);
                 g.DrawString(valueLeft, Font, new SolidBrush(ForeColor), new PointF(m_rectLeft.Left, m_rectLeft.Bottom - (float)decSplitHeight * i - sizeLeft.Height - 1));
 
-                if (rightTemperatureUnit != TemperatureUnit.None)
-                {
+                if (rightTemperatureUnit != TemperatureUnit.None) {
                     g.DrawLine(new Pen(new SolidBrush(Color.Black), 1), new PointF(m_rectRight.Left + 2, (float)(m_rectRight.Bottom - decSplitHeight * i)), new PointF(m_rectRight.Right, (float)(m_rectRight.Bottom - decSplitHeight * i)));
                     var valueRight = GetRightValue(minValue + decSplit * i).ToString("0.##");
                     var sizeRight = g.MeasureString(valueRight, Font);
                     g.DrawString(valueRight, Font, new SolidBrush(ForeColor), new PointF(m_rectRight.Right - sizeRight.Width - 1, m_rectRight.Bottom - (float)decSplitHeight * i - sizeRight.Height - 1));
                 }
-                if (i != splitCount)
-                {
-                    if (decSplitHeight > 40)
-                    {
+                if (i != splitCount) {
+                    if (decSplitHeight > 40) {
                         var decSp1 = decSplitHeight / 10;
-                        for (int j = 1; j < 10; j++)
-                        {
-                            if (j == 5)
-                            {
+                        for (int j = 1; j < 10; j++) {
+                            if (j == 5) {
                                 g.DrawLine(new Pen(new SolidBrush(ForeColor), 1), new PointF(m_rectLeft.Right - 10, (m_rectLeft.Bottom - (float)decSplitHeight * i - ((float)decSp1 * j))), new PointF(m_rectLeft.Right, (m_rectLeft.Bottom - (float)decSplitHeight * i - ((float)decSp1 * j))));
-                                if (rightTemperatureUnit != TemperatureUnit.None)
-                                {
+                                if (rightTemperatureUnit != TemperatureUnit.None) {
                                     g.DrawLine(new Pen(new SolidBrush(ForeColor), 1), new PointF(m_rectRight.Left + 10, (m_rectRight.Bottom - (float)decSplitHeight * i - ((float)decSp1 * j))), new PointF(m_rectRight.Left, (m_rectRight.Bottom - (float)decSplitHeight * i - ((float)decSp1 * j))));
                                 }
-                            }
-                            else
-                            {
+                            } else {
                                 g.DrawLine(new Pen(new SolidBrush(ForeColor), 1), new PointF(m_rectLeft.Right - 5, (m_rectLeft.Bottom - (float)decSplitHeight * i - ((float)decSp1 * j))), new PointF(m_rectLeft.Right, (m_rectLeft.Bottom - (float)decSplitHeight * i - ((float)decSp1 * j))));
-                                if (rightTemperatureUnit != TemperatureUnit.None)
-                                {
+                                if (rightTemperatureUnit != TemperatureUnit.None) {
                                     g.DrawLine(new Pen(new SolidBrush(ForeColor), 1), new PointF(m_rectRight.Left + 5, (m_rectRight.Bottom - (float)decSplitHeight * i - ((float)decSp1 * j))), new PointF(m_rectRight.Left, (m_rectRight.Bottom - (float)decSplitHeight * i - ((float)decSp1 * j))));
                                 }
                             }
                         }
-                    }
-                    else if (decSplitHeight > 10)
-                    {
+                    } else if (decSplitHeight > 10) {
                         g.DrawLine(new Pen(new SolidBrush(ForeColor), 1), new PointF(m_rectLeft.Right - 5, (m_rectLeft.Bottom - (float)decSplitHeight * i - (float)decSplitHeight / 2)), new PointF(m_rectLeft.Right, (m_rectLeft.Bottom - (float)decSplitHeight * i - (float)decSplitHeight / 2)));
-                        if (rightTemperatureUnit != TemperatureUnit.None)
-                        {
+                        if (rightTemperatureUnit != TemperatureUnit.None) {
                             g.DrawLine(new Pen(new SolidBrush(ForeColor), 1), new PointF(m_rectRight.Left + 5, (m_rectRight.Bottom - (float)decSplitHeight * i - (float)decSplitHeight / 2)), new PointF(m_rectRight.Left, (m_rectRight.Bottom - (float)decSplitHeight * i - (float)decSplitHeight / 2)));
                         }
                     }
@@ -355,8 +315,7 @@ namespace HZH_Controls.Controls
             //单位
             string strLeftUnit = GetUnitChar(leftTemperatureUnit);
             g.DrawString(strLeftUnit, Font, new SolidBrush(ForeColor), new PointF(m_rectLeft.Left + 2, 2));
-            if (rightTemperatureUnit != TemperatureUnit.None)
-            {
+            if (rightTemperatureUnit != TemperatureUnit.None) {
                 string strRightUnit = GetUnitChar(rightTemperatureUnit);
                 var rightSize = g.MeasureString(strRightUnit, Font);
                 g.DrawString(strRightUnit, Font, new SolidBrush(ForeColor), new PointF(m_rectRight.Right - 2 - rightSize.Width, 2));
@@ -376,11 +335,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="unit">The unit.</param>
         /// <returns>System.String.</returns>
-        private string GetUnitChar(TemperatureUnit unit)
-        {
+        private string GetUnitChar(TemperatureUnit unit) {
             string strUnit = "℃";
-            switch (unit)
-            {
+            switch (unit) {
                 case TemperatureUnit.C:
                     strUnit = "℃";
                     break;
@@ -405,12 +362,10 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="decValue">The decimal value.</param>
         /// <returns>System.Decimal.</returns>
-        private decimal GetRightValue(decimal decValue)
-        {
+        private decimal GetRightValue(decimal decValue) {
             //先将左侧的换算为摄氏度
             var dec = decValue;
-            switch (leftTemperatureUnit)
-            {
+            switch (leftTemperatureUnit) {
                 case TemperatureUnit.F:
                     dec = (decValue - 32) / (9M / 5M);
                     break;
@@ -427,8 +382,7 @@ namespace HZH_Controls.Controls
                     break;
             }
 
-            switch (rightTemperatureUnit)
-            {
+            switch (rightTemperatureUnit) {
                 case TemperatureUnit.C:
                     return dec;
                 case TemperatureUnit.F:
@@ -447,8 +401,7 @@ namespace HZH_Controls.Controls
     /// <summary>
     /// Enum TemperatureUnit
     /// </summary>
-    public enum TemperatureUnit
-    {
+    public enum TemperatureUnit {
         /// <summary>
         /// 不显示
         /// </summary>

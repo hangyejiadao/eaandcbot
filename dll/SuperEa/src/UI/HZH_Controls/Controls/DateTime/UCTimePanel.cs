@@ -19,16 +19,14 @@ using System.ComponentModel;
 using System.Windows.Forms;
 
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCTimePanel.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     [ToolboxItem(false)]
-    public partial class UCTimePanel : UserControl
-    {
+    public partial class UCTimePanel : UserControl {
         /// <summary>
         /// Occurs when [select source event].
         /// </summary>
@@ -47,11 +45,9 @@ namespace HZH_Controls.Controls
         /// Gets or sets the source.
         /// </summary>
         /// <value>The source.</value>
-        public List<KeyValuePair<string, string>> Source
-        {
+        public List<KeyValuePair<string, string>> Source {
             get { return source; }
-            set
-            {
+            set {
                 source = value;
                 SetSource(value);
             }
@@ -66,11 +62,9 @@ namespace HZH_Controls.Controls
         /// Gets or sets a value indicating whether this instance is show border.
         /// </summary>
         /// <value><c>true</c> if this instance is show border; otherwise, <c>false</c>.</value>
-        public bool IsShowBorder
-        {
+        public bool IsShowBorder {
             get { return _IsShowBorder; }
-            set
-            {
+            set {
                 _IsShowBorder = value;
                 ucSplitLine_H1.Visible = value;
                 ucSplitLine_H2.Visible = value;
@@ -87,21 +81,17 @@ namespace HZH_Controls.Controls
         /// 选中按钮
         /// </summary>
         /// <value>The select BTN.</value>
-        public UCBtnExt SelectBtn
-        {
+        public UCBtnExt SelectBtn {
             get { return selectBtn; }
-            set
-            {
-                if (selectBtn != null && !selectBtn.IsDisposed)
-                {
+            set {
+                if (selectBtn != null && !selectBtn.IsDisposed) {
                     selectBtn.FillColor = System.Drawing.Color.White;
                     selectBtn.RectColor = System.Drawing.Color.White;
                     selectBtn.BtnForeColor = System.Drawing.Color.FromArgb(66, 66, 66);
                 }
                 bool blnEvent = FirstEvent ? true : (selectBtn != null);
                 selectBtn = value;
-                if (value != null)
-                {
+                if (value != null) {
                     selectBtn.FillColor = System.Drawing.Color.FromArgb(255, 77, 59);
                     selectBtn.RectColor = System.Drawing.Color.FromArgb(255, 77, 59);
                     selectBtn.BtnForeColor = System.Drawing.Color.White;
@@ -113,8 +103,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCTimePanel" /> class.
         /// </summary>
-        public UCTimePanel()
-        {
+        public UCTimePanel() {
             InitializeComponent();
             this.SizeChanged += UCTimePanel_SizeChanged;
         }
@@ -124,8 +113,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCTimePanel_SizeChanged(object sender, EventArgs e)
-        {
+        void UCTimePanel_SizeChanged(object sender, EventArgs e) {
 
         }
 
@@ -138,11 +126,9 @@ namespace HZH_Controls.Controls
         /// Gets or sets the row.
         /// </summary>
         /// <value>The row.</value>
-        public int Row
-        {
+        public int Row {
             get { return row; }
-            set
-            {
+            set {
                 row = value;
                 ReloadPanel();
             }
@@ -158,11 +144,9 @@ namespace HZH_Controls.Controls
         /// Gets or sets the column.
         /// </summary>
         /// <value>The column.</value>
-        public int Column
-        {
+        public int Column {
             get { return column; }
-            set
-            {
+            set {
                 column = value;
                 ReloadPanel();
             }
@@ -173,8 +157,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void UCTimePanel_Load(object sender, EventArgs e)
-        {
+        private void UCTimePanel_Load(object sender, EventArgs e) {
 
         }
 
@@ -186,10 +169,8 @@ namespace HZH_Controls.Controls
         /// 任务编号:POS
         /// </summary>
         /// <param name="lstSource">lstSource</param>
-        public void SetSource(List<KeyValuePair<string, string>> lstSource)
-        {
-            try
-            {
+        public void SetSource(List<KeyValuePair<string, string>> lstSource) {
+            try {
                 ControlHelper.FreezeControl(this, true);
                 if (row <= 0 || column <= 0)
                     return;
@@ -197,23 +178,17 @@ namespace HZH_Controls.Controls
                     Source = lstSource;
                 int index = 0;
                 SelectBtn = null;
-                foreach (UCBtnExt btn in this.panMain.Controls)
-                {
-                    if (lstSource != null && index < lstSource.Count)
-                    {
+                foreach (UCBtnExt btn in this.panMain.Controls) {
+                    if (lstSource != null && index < lstSource.Count) {
                         btn.BtnText = lstSource[index].Value;
                         btn.Tag = lstSource[index].Key;
                         index++;
-                    }
-                    else
-                    {
+                    } else {
                         btn.BtnText = "";
                         btn.Tag = null;
                     }
                 }
-            }
-            finally
-            {
+            } finally {
                 ControlHelper.FreezeControl(this, false);
             }
         }
@@ -222,12 +197,9 @@ namespace HZH_Controls.Controls
         /// 设置选中项
         /// </summary>
         /// <param name="strKey">The string key.</param>
-        public void SetSelect(string strKey)
-        {
-            foreach (UCBtnExt item in this.panMain.Controls)
-            {
-                if (item.Tag != null && item.Tag.ToStringExt() == strKey)
-                {
+        public void SetSelect(string strKey) {
+            foreach (UCBtnExt item in this.panMain.Controls) {
+                if (item.Tag != null && item.Tag.ToStringExt() == strKey) {
                     SelectBtn = item;
                     return;
                 }
@@ -242,30 +214,25 @@ namespace HZH_Controls.Controls
         /// 创建日期:2019-06-25 15:02:05
         /// 任务编号:POS
         /// </summary>
-        public void ReloadPanel()
-        {
+        public void ReloadPanel() {
             if (row <= 0 || column <= 0)
                 return;
             SelectBtn = null;
             this.panMain.Controls.Clear();
             this.panMain.ColumnCount = column;
             this.panMain.ColumnStyles.Clear();
-            for (int i = 0; i < column; i++)
-            {
+            for (int i = 0; i < column; i++) {
                 this.panMain.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
             }
 
             this.panMain.RowCount = row;
             this.panMain.RowStyles.Clear();
-            for (int i = 0; i < row; i++)
-            {
+            for (int i = 0; i < row; i++) {
                 this.panMain.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
             }
 
-            for (int i = 0; i < row; i++)
-            {
-                for (int j = 0; j < column; j++)
-                {
+            for (int i = 0; i < row; i++) {
+                for (int j = 0; j < column; j++) {
                     UCBtnExt btn = new UCBtnExt();
                     btn.BackColor = System.Drawing.Color.Transparent;
                     btn.BtnBackColor = System.Drawing.Color.Transparent;
@@ -290,8 +257,7 @@ namespace HZH_Controls.Controls
                 }
             }
 
-            if (Source != null)
-            {
+            if (Source != null) {
                 SetSource(Source);
             }
         }
@@ -302,8 +268,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void btn_BtnClick(object sender, EventArgs e)
-        {
+        void btn_BtnClick(object sender, EventArgs e) {
             var btn = (UCBtnExt)sender;
             if (btn.Tag == null)
                 return;

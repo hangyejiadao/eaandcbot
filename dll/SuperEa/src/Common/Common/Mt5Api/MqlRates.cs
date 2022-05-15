@@ -1,12 +1,9 @@
 ﻿// ReSharper disable InconsistentNaming
 using System;
 
-namespace MtApi5
-{
-    public class MqlRates
-    {
-        public MqlRates(DateTime time, double open, double high, double low, double close, long tick_volume, int spread, long real_volume)
-        {
+namespace MtApi5 {
+    public class MqlRates {
+        public MqlRates(DateTime time, double open, double high, double low, double close, long tick_volume, int spread, long real_volume) {
             mt_time = Mt5TimeConverter.ConvertToMtTime(time);
             this.open = open;
             this.high = high;
@@ -17,8 +14,7 @@ namespace MtApi5
             this.real_volume = real_volume;
         }
 
-        internal MqlRates(long time, double open, double high, double low, double close, long tick_volume, int spread, long real_volume)
-        {
+        internal MqlRates(long time, double open, double high, double low, double close, long tick_volume, int spread, long real_volume) {
             mt_time = time;
             this.open = open;
             this.high = high;
@@ -29,8 +25,7 @@ namespace MtApi5
             this.real_volume = real_volume;
         }
 
-        public MqlRates()
-        {
+        public MqlRates() {
         }
 
         public DateTime time => Mt5TimeConverter.ConvertFromMtTime(mt_time); // Period start time              

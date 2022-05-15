@@ -1,7 +1,6 @@
 ﻿using System.ComponentModel;
 
-namespace Common.Share.Model
-{
+namespace Common.Share.Model {
     //public Enum ExecuteFrequence {
 
     //    /// <summary>
@@ -16,8 +15,7 @@ namespace Common.Share.Model
 
     //}
 
-    public enum ExecuteFrequence
-    {
+    public enum ExecuteFrequence {
         /// <summary>
         /// 一次性
         /// </summary>

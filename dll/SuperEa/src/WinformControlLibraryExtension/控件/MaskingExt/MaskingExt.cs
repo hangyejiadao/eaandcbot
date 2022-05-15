@@ -56,14 +56,12 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// 加载等待蒙版
     /// </summary>
     [Description("加载等待蒙版")]
-    public static class MaskingExt
-    {
+    public static class MaskingExt {
         #region 字段
 
         private static object maskingClassList_object = new object();
@@ -79,8 +77,7 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        static MaskingExt()
-        {
+        static MaskingExt() {
             maskingKeyHook.FormList = maskingClassList;
             rotateTimer.Interval = 20;
             rotateTimer.Tick += rotateTimer_Tick;
@@ -92,8 +89,7 @@ namespace WinformControlLibraryExtension
         /// 显示加载等待蒙版
         /// </summary>
         /// <param name="form">窗体</param>
-        public static void Show(Form form)
-        {
+        public static void Show(Form form) {
             Show(form, new MaskingSettings());
         }
 
@@ -102,8 +98,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="form">窗体</param>
         /// <param name="form">文本</param>
-        public static void Show(Form form, string text)
-        {
+        public static void Show(Form form, string text) {
             Show(form, new MaskingSettings() { Text = text });
         }
 
@@ -112,8 +107,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="form">窗体</param>
         /// <param name="ms">配置</param>
-        public static void Show(Form form, MaskingSettings ms)
-        {
+        public static void Show(Form form, MaskingSettings ms) {
             Hide(form);
 
             ms.InitializeAngles();
@@ -128,8 +122,7 @@ namespace WinformControlLibraryExtension
 
             AddSLEvent(mc.owner_form, mc);
 
-            lock (maskingClassList_object)
-            {
+            lock (maskingClassList_object) {
                 maskingClassList.Add(mc);
             }
             mp.Show(form);
@@ -138,8 +131,7 @@ namespace WinformControlLibraryExtension
             mp.SetBounds(point.X, point.Y, size.Width, size.Height);
 
             maskingKeyHook.HookStart();
-            if (rotateTimer.Enabled == false)
-            {
+            if (rotateTimer.Enabled == false) {
                 rotateTimer.Enabled = true;
             }
         }
@@ -148,33 +140,27 @@ namespace WinformControlLibraryExtension
         /// 隐藏加载等待蒙版
         /// </summary>
         /// <param name="form">窗体</param>
-        public static void Hide(Form form)
-        {
+        public static void Hide(Form form) {
             MaskingClass mc = maskingClassList.Where(a => a.owner_form == form).FirstOrDefault();
-            if (mc != null)
-            {
+            if (mc != null) {
                 RemoveSLEvent(mc.owner_form, mc);
 
                 mc.masking_form.Hide();
                 mc.masking_form.Dispose();
 
-                lock (maskingClassList_object)
-                {
+                lock (maskingClassList_object) {
                     maskingClassList.Remove(mc);
                     //移除加载等待蒙版所属窗体为null的选项
                     List<MaskingClass> mcList = maskingClassList.Where(a => a.owner_form == null).ToList<MaskingClass>();
-                    for (int i = 0; i < mcList.Count; i++)
-                    {
-                        if (mc.masking_form != null)
-                        {
+                    for (int i = 0; i < mcList.Count; i++) {
+                        if (mc.masking_form != null) {
                             mc.masking_form.Hide();
                             mc.masking_form.Dispose();
                         }
                         maskingClassList.Remove(mcList[i]);
                     }
 
-                    if (maskingClassList.Count < 1)
-                    {
+                    if (maskingClassList.Count < 1) {
                         rotateTimer.Enabled = false;
                         maskingKeyHook.HookStop();
                     }
@@ -187,11 +173,9 @@ namespace WinformControlLibraryExtension
         /// 更改加载等待蒙版文本
         /// </summary>
         /// <param name="form">窗体</param>
-        public static void UpdateText(Form form, string text)
-        {
+        public static void UpdateText(Form form, string text) {
             MaskingClass mc = maskingClassList.Where(a => a.owner_form == form).FirstOrDefault();
-            if (mc != null)
-            {
+            if (mc != null) {
                 mc.masking_form.MaskingSetting.Text = text;
                 mc.masking_form.InvalidateLayer();
             }
@@ -200,12 +184,9 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 清除所有加载等待蒙版
         /// </summary>
-        public static void Clear()
-        {
-            lock (maskingClassList_object)
-            {
-                foreach (MaskingClass mc in maskingClassList)
-                {
+        public static void Clear() {
+            lock (maskingClassList_object) {
+                foreach (MaskingClass mc in maskingClassList) {
                     RemoveSLEvent(mc.owner_form, mc);
 
                     mc.masking_form.Hide();
@@ -223,8 +204,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="form">蒙版窗体</param>
         /// <returns></returns>
-        public static MaskingClass GetMasking(MaskingForm form)
-        {
+        public static MaskingClass GetMasking(MaskingForm form) {
             return maskingClassList.Where(a => a.masking_form == form).FirstOrDefault();
         }
 
@@ -233,8 +213,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="form">拥有窗体</param>
         /// <returns></returns>
-        public static List<MaskingClass> GetMaskingClass(Control control)
-        {
+        public static List<MaskingClass> GetMaskingClass(Control control) {
             return maskingClassList.Where(a => a.event_control.Contains(control)).ToList<MaskingClass>();
         }
 
@@ -243,15 +222,13 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="control"></param>
         /// <param name="mc"></param>
-        private static void AddSLEvent(Control control, MaskingClass mc)
-        {
+        private static void AddSLEvent(Control control, MaskingClass mc) {
             mc.event_control.Add(control);
             control.Resize += mc.masking_form.Owner_Resize;
             control.LocationChanged += mc.masking_form.Owner_LocationChanged;
             control.VisibleChanged += mc.masking_form.Owner_VisibleChanged;
             control.ParentChanged += mc.masking_form.Owner_ParentChanged;
-            if (control.Parent != null)
-            {
+            if (control.Parent != null) {
                 AddSLEvent(control.Parent, mc);
             }
         }
@@ -262,15 +239,13 @@ namespace WinformControlLibraryExtension
         /// <param name="control"></param>
         /// <param name="mc"></param>
         /// <param name="controlList"></param>
-        public static void UpdateSLEvent(Control control, MaskingExt.MaskingClass mc, List<Control> controlList)
-        {
+        public static void UpdateSLEvent(Control control, MaskingExt.MaskingClass mc, List<Control> controlList) {
             controlList.Add(control);
             control.Resize += mc.masking_form.Owner_Resize;
             control.LocationChanged += mc.masking_form.Owner_LocationChanged;
             control.VisibleChanged += mc.masking_form.Owner_VisibleChanged;
             control.ParentChanged += mc.masking_form.Owner_ParentChanged;
-            if (control.Parent != null)
-            {
+            if (control.Parent != null) {
                 UpdateSLEvent(control.Parent, mc, controlList);
             }
         }
@@ -281,19 +256,16 @@ namespace WinformControlLibraryExtension
         /// <param name="control"></param>
         /// <param name="mc"></param>
         /// <param name="isfirst"></param>
-        private static void RemoveSLEvent(Control control, MaskingClass mc, bool isfirst = true)
-        {
+        private static void RemoveSLEvent(Control control, MaskingClass mc, bool isfirst = true) {
             mc.event_control.Add(control);
             control.Resize -= mc.masking_form.Owner_Resize;
             control.LocationChanged -= mc.masking_form.Owner_LocationChanged;
             control.VisibleChanged -= mc.masking_form.Owner_VisibleChanged;
             control.ParentChanged -= mc.masking_form.Owner_ParentChanged;
-            if (control.Parent != null)
-            {
+            if (control.Parent != null) {
                 RemoveSLEvent(control.Parent, mc, false);
             }
-            if (isfirst)
-            {
+            if (isfirst) {
                 mc.event_control.Clear();
             }
         }
@@ -302,18 +274,14 @@ namespace WinformControlLibraryExtension
 
         #region 私有方法
 
-        private static void rotateTimer_Tick(object sender, EventArgs e)
-        {
-            for (int i = 0; i < maskingClassList.Count; i++)
-            {
+        private static void rotateTimer_Tick(object sender, EventArgs e) {
+            for (int i = 0; i < maskingClassList.Count; i++) {
                 maskingClassList[i].masking_form.MaskingSetting.AccumulationTime += rotateTimer.Interval;
-                if (maskingClassList[i].masking_form.MaskingSetting.AccumulationTime >= 100)
-                {
+                if (maskingClassList[i].masking_form.MaskingSetting.AccumulationTime >= 100) {
                     maskingClassList[i].masking_form.MaskingSetting.AccumulationTime = 0;
 
                     maskingClassList[i].masking_form.MaskingSetting.Progress += 1;
-                    if (maskingClassList[i].masking_form.MaskingSetting.Progress > maskingClassList[i].masking_form.MaskingSetting.LineDotNumber - 1)
-                    {
+                    if (maskingClassList[i].masking_form.MaskingSetting.Progress > maskingClassList[i].masking_form.MaskingSetting.LineDotNumber - 1) {
                         maskingClassList[i].masking_form.MaskingSetting.Progress -= maskingClassList[i].masking_form.MaskingSetting.LineDotNumber - 1;
                     }
                     maskingClassList[i].masking_form.InvalidateLayer();
@@ -329,10 +297,8 @@ namespace WinformControlLibraryExtension
         /// 蒙版信息
         /// </summary>
         [Description("蒙版信息")]
-        public class MaskingClass
-        {
-            public MaskingClass()
-            {
+        public class MaskingClass {
+            public MaskingClass() {
                 this.event_control = new List<Control>();
             }
 
@@ -356,8 +322,7 @@ namespace WinformControlLibraryExtension
         /// 加载等待界面配置
         /// </summary>
         [Description("加载等待界面配置")]
-        public class MaskingSettings
-        {
+        public class MaskingSettings {
             #region
 
             private List<double> lineAngles = new List<double>();
@@ -368,11 +333,9 @@ namespace WinformControlLibraryExtension
             [DefaultValue(8)]
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
-            public List<double> LineAngles
-            {
+            public List<double> LineAngles {
                 get { return this.lineAngles; }
-                set
-                {
+                set {
                     if (this.lineAngles == value)
                         return;
 
@@ -387,11 +350,9 @@ namespace WinformControlLibraryExtension
             [Description("直线或圆点的颜色")]
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
-            public List<Color> LineColors
-            {
+            public List<Color> LineColors {
                 get { return this.lineColors; }
-                set
-                {
+                set {
                     if (this.lineColors == value)
                         return;
 
@@ -406,11 +367,9 @@ namespace WinformControlLibraryExtension
             [Description("旋转进度条值")]
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
-            public int Progress
-            {
+            public int Progress {
                 get { return this.progress; }
-                set
-                {
+                set {
                     if (this.progress == value)
                         return;
 
@@ -425,11 +384,9 @@ namespace WinformControlLibraryExtension
             [Description("旋转动画已累加的时间")]
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
-            public double AccumulationTime
-            {
+            public double AccumulationTime {
                 get { return this.accumulationTime; }
-                set
-                {
+                set {
                     if (this.accumulationTime == value)
                         return;
 
@@ -447,11 +404,9 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Description("加载等待条风格类型")]
             [DefaultValue(typeof(MaskingLoadStyles), "Line")]
-            public MaskingLoadStyles LoadStyle
-            {
+            public MaskingLoadStyles LoadStyle {
                 get { return this.loadStyle; }
-                set
-                {
+                set {
                     if (this.loadStyle == value)
                         return;
 
@@ -468,11 +423,9 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "50, 0, 0, 0")]
             [Description("背景颜色")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color BackColor
-            {
+            public Color BackColor {
                 get { return this.backColor; }
-                set
-                {
+                set {
                     if (this.backColor == value)
                         return;
 
@@ -486,14 +439,11 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Description("绘制直线或圆点画板半径大小")]
             [DefaultValue(16)]
-            public int LineDotCircleRadius
-            {
-                get
-                {
+            public int LineDotCircleRadius {
+                get {
                     return this.lineDotCircleRadius;
                 }
-                set
-                {
+                set {
                     if (this.lineDotCircleRadius == value && value < 1)
                         return;
                     this.lineDotCircleRadius = value;
@@ -507,11 +457,9 @@ namespace WinformControlLibraryExtension
             [Description("直线或圆点的数量")]
             [DefaultValue(8)]
             [Browsable(false)]
-            public int LineDotNumber
-            {
+            public int LineDotNumber {
                 get { return this.lineDotNumber; }
-                set
-                {
+                set {
                     if (this.lineDotNumber == value)
                         return;
 
@@ -531,14 +479,11 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Description("文本")]
             [DefaultValue("加载中...")]
-            public string Text
-            {
-                get
-                {
+            public string Text {
+                get {
                     return this.text;
                 }
-                set
-                {
+                set {
                     if (this.text == value)
                         return;
                     this.text = value;
@@ -551,11 +496,9 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Description("文本方位")]
             [DefaultValue(MaskingTextOrientations.Bottom)]
-            public MaskingTextOrientations TextOrientation
-            {
+            public MaskingTextOrientations TextOrientation {
                 get { return this.textOrientation; }
-                set
-                {
+                set {
                     if (this.textOrientation == value)
                         return;
 
@@ -568,14 +511,11 @@ namespace WinformControlLibraryExtension
             /// 文本字体
             /// </summary>
             [Description("文本字体")]
-            public Font TextFont
-            {
-                get
-                {
+            public Font TextFont {
+                get {
                     return this.textFont;
                 }
-                set
-                {
+                set {
                     if (this.textFont == value)
                         return;
                     this.textFont = value;
@@ -589,11 +529,9 @@ namespace WinformControlLibraryExtension
             [DefaultValue(typeof(Color), "White")]
             [Description("文本颜色")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color TextColor
-            {
+            public Color TextColor {
                 get { return this.textColor; }
-                set
-                {
+                set {
                     if (this.textColor == value)
                         return;
 
@@ -611,14 +549,11 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Description("画笔粗细程度")]
             [DefaultValue(4)]
-            public int BrushThickness
-            {
-                get
-                {
+            public int BrushThickness {
+                get {
                     return this.brushThickness;
                 }
-                set
-                {
+                set {
                     if (this.brushThickness == value || value < 1)
                         return;
                     this.brushThickness = value;
@@ -631,14 +566,11 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Description("画笔长度(仅限Line)")]
             [DefaultValue(8)]
-            public int BrushLenght
-            {
-                get
-                {
+            public int BrushLenght {
+                get {
                     return this.brushLenght;
                 }
-                set
-                {
+                set {
                     if (this.brushLenght == value)
                         return;
                     this.brushLenght = value;
@@ -651,19 +583,15 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Description("画笔颜色")]
             [DefaultValue(typeof(Color), "White")]
-            public Color BrushColor
-            {
-                get
-                {
+            public Color BrushColor {
+                get {
                     return this.brushColor;
                 }
-                set
-                {
+                set {
                     if (this.brushColor == value)
                         return;
                     this.brushColor = value;
-                    if (this.LoadStyle == MaskingLoadStyles.Line || this.LoadStyle == MaskingLoadStyles.Dot)
-                    {
+                    if (this.LoadStyle == MaskingLoadStyles.Line || this.LoadStyle == MaskingLoadStyles.Dot) {
                         this.InitializeColors();
                     }
                 }
@@ -677,12 +605,10 @@ namespace WinformControlLibraryExtension
             /// 初始化每条直线或圆点角度
             /// </summary>
             /// <returns></returns>
-            public void InitializeAngles()
-            {
+            public void InitializeAngles() {
                 this.LineAngles = new List<double>();
                 double avgAngle = 360d / (double)this.LineDotNumber;
-                for (int i = 0; i < this.LineDotNumber; i++)
-                {
+                for (int i = 0; i < this.LineDotNumber; i++) {
                     this.LineAngles.Add((i + 1) * avgAngle);
                 }
             }
@@ -691,17 +617,14 @@ namespace WinformControlLibraryExtension
             /// 初始化每条直线或圆点颜色
             /// </summary>
             /// <returns></returns>
-            public void InitializeColors()
-            {
+            public void InitializeColors() {
                 this.LineColors = new List<Color>();
 
                 byte transparent = 0;//颜色透明度
                 byte transparentIncrement = (byte)(byte.MaxValue / this.LineDotNumber);//颜色透明度增量
-                for (int i = 0; i < this.LineDotNumber; i++)
-                {
+                for (int i = 0; i < this.LineDotNumber; i++) {
                     Color color = this.BrushColor;
-                    if (i > 0)
-                    {
+                    if (i > 0) {
                         transparent += transparentIncrement;
                         transparent = Math.Min(transparent, byte.MaxValue);
                         color = Color.FromArgb(transparent, Math.Min(this.BrushColor.R, byte.MaxValue), Math.Min(this.BrushColor.G, byte.MaxValue), Math.Min(this.BrushColor.B, byte.MaxValue));
@@ -718,16 +641,14 @@ namespace WinformControlLibraryExtension
         /// 加载等待蒙版钩子
         /// </summary>
         [Description("加载等待蒙版钩子")]
-        public class MaskingKeyHook : IDisposable
-        {
+        public class MaskingKeyHook : IDisposable {
             #region 结构
 
             /// <summary>
             /// 键盘钩子返回信息结构体
             /// </summary>
             [StructLayout(LayoutKind.Sequential)]
-            public class KeyHookStruct
-            {
+            public class KeyHookStruct {
                 public int vkCode;
                 public int scanCode;
                 public int flags;
@@ -831,11 +752,9 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [DefaultValue(null)]
             [Description("出现加载等待蒙版的窗体集合")]
-            public List<MaskingClass> FormList
-            {
+            public List<MaskingClass> FormList {
                 get { return formList; }
-                set
-                {
+                set {
                     if (formList == value)
                         return;
 
@@ -850,10 +769,8 @@ namespace WinformControlLibraryExtension
             /// <summary>
             /// 安装钩子
             /// </summary>
-            public void HookStart()
-            {
-                if (this.keyDownHookStatus == 0)
-                {
+            public void HookStart() {
+                if (this.keyDownHookStatus == 0) {
                     this.keyList.Clear();
                     this.KeyDownHookProcedure = new HookProc(this.KeyDownHookProc);
                     this.keyDownHookStatus = SetWindowsHookEx(WH_KEYBOARD_LL, this.KeyDownHookProcedure, GetModuleHandle(Process.GetCurrentProcess().MainModule.ModuleName), 0);
@@ -863,10 +780,8 @@ namespace WinformControlLibraryExtension
             /// <summary>  
             /// 取消钩子  
             /// </summary>  
-            public void HookStop()
-            {
-                if (this.keyDownHookStatus != 0)
-                {
+            public void HookStop() {
+                if (this.keyDownHookStatus != 0) {
                     UnhookWindowsHookEx(this.keyDownHookStatus);
                     this.keyDownHookStatus = 0;
                 }
@@ -883,8 +798,7 @@ namespace WinformControlLibraryExtension
             /// <param name="wParam"></param>
             /// <param name="lParam"></param>
             /// <returns></returns>
-            private int KeyDownHookProc(int nCode, Int32 wParam, IntPtr lParam)
-            {
+            private int KeyDownHookProc(int nCode, Int32 wParam, IntPtr lParam) {
                 bool is_ctrl = ((GetKeyState(VK_CONTROL) & 0x80) != 0);
                 bool is_shift = ((GetKeyState(VK_SHIFT) & 0x80) != 0);
                 bool is_alt = ((GetKeyState(VK_MENU) & 0x80) != 0);
@@ -899,8 +813,7 @@ namespace WinformControlLibraryExtension
 
                 #region 禁用 Tab键
                 IntPtr activeHandle = GetActiveWindow();
-                if (e.KeyCode == Keys.Tab && this.formList != null && this.formList.Where(a => a.owner_form.Handle == activeHandle).Count() > 0)
-                {
+                if (e.KeyCode == Keys.Tab && this.formList != null && this.formList.Where(a => a.owner_form.Handle == activeHandle).Count() > 0) {
                     return 1;
                 }
                 #endregion
@@ -918,24 +831,20 @@ namespace WinformControlLibraryExtension
             /// </summary>
             protected bool _disposed;
 
-            public void Dispose()
-            {
+            public void Dispose() {
                 Dispose(true);
                 GC.SuppressFinalize(this);
             }
 
-            ~MaskingKeyHook()
-            {
+            ~MaskingKeyHook() {
                 Dispose(false);
             }
 
-            protected virtual void Dispose(bool disposing)
-            {
+            protected virtual void Dispose(bool disposing) {
                 if (_disposed)//如果已经被回收，就中断执行
                     return;
 
-                if (disposing)
-                {
+                if (disposing) {
                     this.HookStop();
                     _disposed = true;
                 }
@@ -953,8 +862,7 @@ namespace WinformControlLibraryExtension
         /// 加载等待条风格类型
         /// </summary>
         [Description("加载等待条风格类型")]
-        public enum MaskingLoadStyles
-        {
+        public enum MaskingLoadStyles {
             /// <summary>
             /// 直线
             /// </summary>
@@ -969,8 +877,7 @@ namespace WinformControlLibraryExtension
         /// 文本方位
         /// </summary>
         [Description("文本方位")]
-        public enum MaskingTextOrientations
-        {
+        public enum MaskingTextOrientations {
             /// <summary>
             /// 右边
             /// </summary>
@@ -989,8 +896,7 @@ namespace WinformControlLibraryExtension
     /// 蒙版窗体
     /// </summary>
     [Description("蒙版窗体")]
-    public class MaskingForm : Form
-    {
+    public class MaskingForm : Form {
         #region 扩展
 
         /// <summary>
@@ -1009,8 +915,7 @@ namespace WinformControlLibraryExtension
         /// 该BLENDFUNCTION结构控制通过指定源和目的地的位图的混合函数共混。
         /// </summary>
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
-        public struct BLENDFUNCTION
-        {
+        public struct BLENDFUNCTION {
             /// <summary>
             /// 源混合操作。当前，唯一已定义的源和目标混合操作是AC_SRC_OVER。有关详细信息，请参见以下“备注”部分。
             /// </summary>
@@ -1112,11 +1017,9 @@ namespace WinformControlLibraryExtension
         /// 加载等待界面配置 
         /// </summary>
         [Description("加载等待界面配置")]
-        public MaskingExt.MaskingSettings MaskingSetting
-        {
+        public MaskingExt.MaskingSettings MaskingSetting {
             get { return this._MaskingSetting; }
-            set
-            {
+            set {
                 if (this._MaskingSetting == value)
                     return;
 
@@ -1135,16 +1038,14 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        public MaskingForm()
-        {
+        public MaskingForm() {
             this.FormBorderStyle = FormBorderStyle.None;
             this.ShowInTaskbar = false;
         }
 
         #region 重写
 
-        protected override void OnHandleCreated(EventArgs e)
-        {
+        protected override void OnHandleCreated(EventArgs e) {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -1157,41 +1058,33 @@ namespace WinformControlLibraryExtension
             this.InvalidateLayer();
         }
 
-        protected override void OnVisibleChanged(EventArgs e)
-        {
+        protected override void OnVisibleChanged(EventArgs e) {
             base.OnVisibleChanged(e);
-            if (this.Visible)
-            {
+            if (this.Visible) {
                 this.InvalidateLayer();
             }
         }
 
-        protected override void OnResize(EventArgs e)
-        {
+        protected override void OnResize(EventArgs e) {
             base.OnResize(e);
             this.InvalidateLayer();
         }
 
-        protected override void OnLocationChanged(EventArgs e)
-        {
+        protected override void OnLocationChanged(EventArgs e) {
             base.OnLocationChanged(e);
             this.InvalidateLayer();
         }
 
-        protected override void OnActivated(EventArgs e)
-        {
+        protected override void OnActivated(EventArgs e) {
             base.OnActivated(e);
             MaskingExt.MaskingClass mc = MaskingExt.GetMasking(this);
-            if (mc != null && mc.owner_form != null)
-            {
+            if (mc != null && mc.owner_form != null) {
                 mc.owner_form.Activate();
             }
         }
 
-        protected override CreateParams CreateParams
-        {
-            get
-            {
+        protected override CreateParams CreateParams {
+            get {
                 CreateParams cParms = base.CreateParams;
                 cParms.ExStyle |= WS_EX_LAYERED;
                 return cParms;
@@ -1205,79 +1098,61 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 使分层控件的整个图面无效并导致重绘控件（Invalidate已失效）。
         /// </summary>
-        public void InvalidateLayer()
-        {
-            if (this.isHandleCreate && this.Visible)
-            {
+        public void InvalidateLayer() {
+            if (this.isHandleCreate && this.Visible) {
                 this.DrawImageToLayer();
             }
         }
 
-        public void Owner_Resize(object sender, EventArgs e)
-        {
+        public void Owner_Resize(object sender, EventArgs e) {
             List<MaskingExt.MaskingClass> mcList = MaskingExt.GetMaskingClass((Control)sender);
-            for (int i = 0; i < mcList.Count; i++)
-            {
+            for (int i = 0; i < mcList.Count; i++) {
                 Size size = GetMaskingSize(mcList[i].owner_form);
                 Point point = GetMaskingLocation(mcList[i].owner_form);
                 mcList[i].masking_form.SetBounds(point.X, point.Y, size.Width, size.Height);
             }
         }
 
-        public void Owner_LocationChanged(object sender, EventArgs e)
-        {
+        public void Owner_LocationChanged(object sender, EventArgs e) {
             List<MaskingExt.MaskingClass> mcList = MaskingExt.GetMaskingClass((Control)sender);
-            for (int i = 0; i < mcList.Count; i++)
-            {
+            for (int i = 0; i < mcList.Count; i++) {
                 mcList[i].masking_form.Location = GetMaskingLocation(mcList[i].owner_form);
             }
         }
 
-        public void Owner_VisibleChanged(object sender, EventArgs e)
-        {
+        public void Owner_VisibleChanged(object sender, EventArgs e) {
             Control control = (Control)sender;
             List<MaskingExt.MaskingClass> mcList = MaskingExt.GetMaskingClass(control);
-            for (int i = 0; i < mcList.Count; i++)
-            {
-                if (mcList[i] != null && mcList[i].masking_form != null)
-                {
-                    if (control.Visible)
-                    {
+            for (int i = 0; i < mcList.Count; i++) {
+                if (mcList[i] != null && mcList[i].masking_form != null) {
+                    if (control.Visible) {
                         mcList[i].masking_form.Show();
-                    }
-                    else
-                    {
+                    } else {
                         mcList[i].masking_form.Hide();
                     }
                 }
             }
         }
 
-        public void Owner_ParentChanged(object sender, EventArgs e)
-        {
+        public void Owner_ParentChanged(object sender, EventArgs e) {
             Control control = (Control)sender;
             List<MaskingExt.MaskingClass> mcList = MaskingExt.GetMaskingClass((Control)sender);
-            for (int i = 0; i < mcList.Count; i++)
-            {
+            for (int i = 0; i < mcList.Count; i++) {
                 int index = mcList[i].event_control.IndexOf(control);
-                if (index < 0)
-                {
+                if (index < 0) {
                     continue;
                 }
                 List<Control> controlList = new List<Control>();
-                for (int j = 0; j < index; j++)
-                {
+                for (int j = 0; j < index; j++) {
                     controlList.Add(mcList[i].event_control[j]);
                 }
-                for (int j = index; j < mcList[i].event_control.Count; j++)
-                {
+                for (int j = index; j < mcList[i].event_control.Count; j++) {
                     mcList[i].event_control[j].Resize -= mcList[i].masking_form.Owner_Resize;
                     mcList[i].event_control[j].LocationChanged -= mcList[i].masking_form.Owner_LocationChanged;
                     mcList[i].event_control[j].VisibleChanged -= mcList[i].masking_form.Owner_VisibleChanged;
                     mcList[i].event_control[j].ParentChanged -= mcList[i].masking_form.Owner_ParentChanged;
                 }
-                if (control.Parent != null)
-                {
+                if (control.Parent != null) {
                     MaskingExt.UpdateSLEvent(control.Parent, mcList[i], controlList);
                     mcList[i].event_control = controlList;
                 }
@@ -1289,16 +1164,12 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="form"></param>
         /// <returns></returns>
-        public static Size GetMaskingSize(Form form)
-        {
+        public static Size GetMaskingSize(Form form) {
             Size size = Size.Empty;
-            if (form is IFormExt)
-            {
+            if (form is IFormExt) {
                 FormExt fe = (FormExt)form;
                 size = new Size(form.ClientRectangle.Size.Width - fe.BorderWidth * 2, fe.ClientRectangle.Size.Height - fe.BorderWidth * 2 - fe.CaptionBox.Height);
-            }
-            else
-            {
+            } else {
                 size = form.ClientRectangle.Size;
             }
             return size;
@@ -1309,16 +1180,12 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="form"></param>
         /// <returns></returns>
-        public static Point GetMaskingLocation(Form form)
-        {
+        public static Point GetMaskingLocation(Form form) {
             Point point = Point.Empty;
-            if (form is IFormExt)
-            {
+            if (form is IFormExt) {
                 FormExt fe = (FormExt)form;
                 point = form.PointToScreen(new Point(form.ClientRectangle.X + fe.BorderWidth, fe.ClientRectangle.Y + fe.BorderWidth + fe.CaptionBox.Height));
-            }
-            else
-            {
+            } else {
                 point = form.PointToScreen(form.ClientRectangle.Location);
             }
             return point;
@@ -1332,8 +1199,7 @@ namespace WinformControlLibraryExtension
         /// 绘制图片到分层控件上
         /// </summary>
         /// <param name="bitmap"></param>
-        private void DrawImageToLayer()
-        {
+        private void DrawImageToLayer() {
             #region 绘制界面
             Bitmap bitmap = new Bitmap(this.Width, this.Height);
             Graphics g = Graphics.FromImage(bitmap);
@@ -1358,8 +1224,7 @@ namespace WinformControlLibraryExtension
 
             UpdateLayeredWindow(this.Handle, hdcDst, ref pptDst, ref psize, hdcSrc, ref pptSrc, 0, ref pblend, ULW_ALPHA);
 
-            if (oldBitmap != IntPtr.Zero)
-            {
+            if (oldBitmap != IntPtr.Zero) {
                 if (oldBitmap != IntPtr.Zero)
                     DeleteObject(newBitmap);
                 if (oldBitmap != IntPtr.Zero)
@@ -1377,8 +1242,7 @@ namespace WinformControlLibraryExtension
         /// 绘制蒙版内容
         /// </summary>
         /// <param name="g"></param>
-        private void DrawMasking(Graphics g)
-        {
+        private void DrawMasking(Graphics g) {
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             #region 背景
@@ -1391,15 +1255,12 @@ namespace WinformControlLibraryExtension
 
             #region 图案
 
-            switch (this.MaskingSetting.LoadStyle)
-            {
-                case MaskingExt.MaskingLoadStyles.Line:
-                    {
+            switch (this.MaskingSetting.LoadStyle) {
+                case MaskingExt.MaskingLoadStyles.Line: {
                         #region
                         int node = this.MaskingSetting.Progress;
                         Pen line_pen = new Pen(Color.Transparent, this.MaskingSetting.BrushThickness);
-                        for (int i = 0; i < this.MaskingSetting.LineDotNumber; i++)
-                        {
+                        for (int i = 0; i < this.MaskingSetting.LineDotNumber; i++) {
                             node = node % this.MaskingSetting.LineDotNumber;
                             PointF point1 = this.GetCoordinate(this.ClientRectangle, this.MaskingSetting.LineDotCircleRadius - this.MaskingSetting.BrushLenght, this.MaskingSetting.LineAngles[node]);
                             PointF point2 = this.GetCoordinate(this.ClientRectangle, this.MaskingSetting.LineDotCircleRadius, this.MaskingSetting.LineAngles[node]);
@@ -1415,13 +1276,11 @@ namespace WinformControlLibraryExtension
                         break;
                         #endregion
                     }
-                case MaskingExt.MaskingLoadStyles.Dot:
-                    {
+                case MaskingExt.MaskingLoadStyles.Dot: {
                         #region
                         int node = this.MaskingSetting.Progress;
                         SolidBrush dot_sb = new SolidBrush(Color.Transparent);
-                        for (int i = 0; i < this.MaskingSetting.LineDotNumber; i++)
-                        {
+                        for (int i = 0; i < this.MaskingSetting.LineDotNumber; i++) {
                             node = node % this.MaskingSetting.LineDotNumber;
                             PointF point = this.GetCoordinate(this.ClientRectangle, this.MaskingSetting.LineDotCircleRadius, this.MaskingSetting.LineAngles[node]);
 
@@ -1440,16 +1299,14 @@ namespace WinformControlLibraryExtension
 
             #region 文本
 
-            if (!String.IsNullOrWhiteSpace(this.MaskingSetting.Text))
-            {
+            if (!String.IsNullOrWhiteSpace(this.MaskingSetting.Text)) {
                 SolidBrush text_sb = new SolidBrush(this.MaskingSetting.TextColor);
                 StringFormat text_sf = new StringFormat() { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Far, Trimming = StringTrimming.EllipsisCharacter };
                 SizeF text_sizef = g.MeasureString(this.MaskingSetting.Text, this.MaskingSetting.TextFont);
 
                 Point center = new Point(this.ClientRectangle.X + this.ClientRectangle.Width / 2, this.ClientRectangle.Y + this.ClientRectangle.Height / 2);
                 Rectangle text_rect = new Rectangle(center.X - (int)(text_sizef.Width / 2), center.Y + this.MaskingSetting.LineDotCircleRadius + this.MaskingSetting.BrushThickness + 4, (int)text_sizef.Width, (int)text_sizef.Height);
-                if (this.MaskingSetting.TextOrientation == MaskingExt.MaskingTextOrientations.Right)
-                {
+                if (this.MaskingSetting.TextOrientation == MaskingExt.MaskingTextOrientations.Right) {
                     text_rect = new Rectangle(center.X + this.MaskingSetting.LineDotCircleRadius + this.MaskingSetting.BrushThickness, center.Y, (int)text_sizef.Width, (int)text_sizef.Height);
                 }
                 g.DrawString(this.MaskingSetting.Text, this.MaskingSetting.TextFont, text_sb, text_rect, text_sf);
@@ -1467,8 +1324,7 @@ namespace WinformControlLibraryExtension
         /// <param name="radius">圆环半径</param>
         /// <param name="angle">角度</param>
         /// <returns>圆环上对应坐标</returns>
-        private PointF GetCoordinate(Rectangle rect, int radius, double angle)
-        {
+        private PointF GetCoordinate(Rectangle rect, int radius, double angle) {
             //经纬度转化成弧度(弧度=经纬度 * Math.PI / 180d);
             double dblAngle = angle * Math.PI / 180d;
             return new PointF(rect.Width / 2 + radius * (float)Math.Cos(dblAngle), rect.Height / 2 + radius * (float)Math.Sin(dblAngle));

@@ -1,9 +1,9 @@
-﻿using Common;
+﻿using System.IO;
+using System.Linq;
+
+using Common;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-
-using System.IO;
-using System.Linq;
 
 namespace SuperEa.Tests {
     [TestClass()]
@@ -22,7 +22,7 @@ namespace SuperEa.Tests {
         [TestMethod()]
         public void TestA() {
             var res = WebHelper.QiyeWx("adf", @"https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=97858adb-bb8a-4db0-9c90-7104f41e279f");
-                     
+
         }
     }
 

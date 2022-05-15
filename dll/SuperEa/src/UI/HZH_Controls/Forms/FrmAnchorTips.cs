@@ -20,15 +20,13 @@ using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Forms
-{
+namespace HZH_Controls.Forms {
     /// <summary>
     /// Class FrmAnchorTips.
     /// Implements the <see cref="System.Windows.Forms.Form" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.Form" />
-    public partial class FrmAnchorTips : Form
-    {
+    public partial class FrmAnchorTips : Form {
         /// <summary>
         /// The m string MSG
         /// </summary>
@@ -38,11 +36,9 @@ namespace HZH_Controls.Forms
         /// Gets or sets the string MSG.
         /// </summary>
         /// <value>The string MSG.</value>
-        public string StrMsg
-        {
+        public string StrMsg {
             get { return m_strMsg; }
-            set
-            {
+            set {
                 m_strMsg = value;
                 if (string.IsNullOrEmpty(value))
                     return;
@@ -61,11 +57,9 @@ namespace HZH_Controls.Forms
         /// Gets or sets the rect control.
         /// </summary>
         /// <value>The rect control.</value>
-        public Rectangle RectControl
-        {
+        public Rectangle RectControl {
             get { return m_rectControl; }
-            set
-            {
+            set {
                 m_rectControl = value;
             }
         }
@@ -103,8 +97,7 @@ namespace HZH_Controls.Forms
             Color? background = null,
             Color? foreColor = null,
             int fontSize = 10,
-            int autoCloseTime = 5000)
-        {
+            int autoCloseTime = 5000) {
             InitializeComponent();
             m_rectControl = rectControl;
             m_location = location;
@@ -112,12 +105,10 @@ namespace HZH_Controls.Forms
             m_foreColor = foreColor;
             m_fontSize = fontSize;
             StrMsg = strMsg;
-            if (autoCloseTime > 0)
-            {
+            if (autoCloseTime > 0) {
                 Timer t = new Timer();
                 t.Interval = autoCloseTime;
-                t.Tick += (a, b) =>
-                {
+                t.Tick += (a, b) => {
                     this.Close();
                 };
                 t.Enabled = true;
@@ -128,8 +119,7 @@ namespace HZH_Controls.Forms
         /// Resets the form.
         /// </summary>
         /// <param name="strMsg">The string MSG.</param>
-        private void ResetForm(string strMsg)
-        {
+        private void ResetForm(string strMsg) {
             Graphics g = this.CreateGraphics();
             Font _font = new Font("微软雅黑", m_fontSize);
             Color _background = m_background == null ? Color.FromArgb(255, 77, 58) : m_background.Value;
@@ -141,20 +131,16 @@ namespace HZH_Controls.Forms
                 formSize.Width = 10;
             if (formSize.Height < 10)
                 formSize.Height = 10;
-            if (m_location == AnchorTipsLocation.LEFT || m_location == AnchorTipsLocation.RIGHT)
-            {
+            if (m_location == AnchorTipsLocation.LEFT || m_location == AnchorTipsLocation.RIGHT) {
                 formSize.Width += 20;
-            }
-            else
-            {
+            } else {
                 formSize.Height += 20;
             }
 
             #region 获取窗体path    English:Get the form path
             GraphicsPath path = new GraphicsPath();
             Rectangle rect;
-            switch (m_location)
-            {
+            switch (m_location) {
                 case AnchorTipsLocation.TOP:
                     rect = new Rectangle(1, 1, formSize.Width - 2, formSize.Height - 20 - 1);
                     this.Location = new Point(m_rectControl.X + (m_rectControl.Width - rect.Width) / 2, m_rectControl.Y - rect.Height - 20);
@@ -176,57 +162,45 @@ namespace HZH_Controls.Forms
 
             path.AddArc(rect.X, rect.Y, cornerRadius * 2, cornerRadius * 2, 180, 90);//左上角
             #region 上边
-            if (m_location == AnchorTipsLocation.BOTTOM)
-            {
+            if (m_location == AnchorTipsLocation.BOTTOM) {
                 path.AddLine(rect.X + cornerRadius, rect.Y, rect.Left + rect.Width / 2 - 10, rect.Y);//上
                 path.AddLine(rect.Left + rect.Width / 2 - 10, rect.Y, rect.Left + rect.Width / 2, rect.Y - 19);//上
                 path.AddLine(rect.Left + rect.Width / 2, rect.Y - 19, rect.Left + rect.Width / 2 + 10, rect.Y);//上
                 path.AddLine(rect.Left + rect.Width / 2 + 10, rect.Y, rect.Right - cornerRadius * 2, rect.Y);//上
-            }
-            else
-            {
+            } else {
                 path.AddLine(rect.X + cornerRadius, rect.Y, rect.Right - cornerRadius * 2, rect.Y);//上
             }
             #endregion
             path.AddArc(rect.X + rect.Width - cornerRadius * 2, rect.Y, cornerRadius * 2, cornerRadius * 2, 270, 90);//右上角
             #region 右边
-            if (m_location == AnchorTipsLocation.LEFT)
-            {
+            if (m_location == AnchorTipsLocation.LEFT) {
                 path.AddLine(rect.Right, rect.Y + cornerRadius * 2, rect.Right, rect.Y + rect.Height / 2 - 10);//右
                 path.AddLine(rect.Right, rect.Y + rect.Height / 2 - 10, rect.Right + 19, rect.Y + rect.Height / 2);//右
                 path.AddLine(rect.Right + 19, rect.Y + rect.Height / 2, rect.Right, rect.Y + rect.Height / 2 + 10);//右
                 path.AddLine(rect.Right, rect.Y + rect.Height / 2 + 10, rect.Right, rect.Y + rect.Height - cornerRadius * 2);//右            
-            }
-            else
-            {
+            } else {
                 path.AddLine(rect.Right, rect.Y + cornerRadius * 2, rect.Right, rect.Y + rect.Height - cornerRadius * 2);//右
             }
             #endregion
             path.AddArc(rect.X + rect.Width - cornerRadius * 2, rect.Y + rect.Height - cornerRadius * 2, cornerRadius * 2, cornerRadius * 2, 0, 90);//右下角
             #region 下边
-            if (m_location == AnchorTipsLocation.TOP)
-            {
+            if (m_location == AnchorTipsLocation.TOP) {
                 path.AddLine(rect.Right - cornerRadius * 2, rect.Bottom, rect.Left + rect.Width / 2 + 10, rect.Bottom);
                 path.AddLine(rect.Left + rect.Width / 2 + 10, rect.Bottom, rect.Left + rect.Width / 2, rect.Bottom + 19);
                 path.AddLine(rect.Left + rect.Width / 2, rect.Bottom + 19, rect.Left + rect.Width / 2 - 10, rect.Bottom);
                 path.AddLine(rect.Left + rect.Width / 2 - 10, rect.Bottom, rect.X + cornerRadius * 2, rect.Bottom);
-            }
-            else
-            {
+            } else {
                 path.AddLine(rect.Right - cornerRadius * 2, rect.Bottom, rect.X + cornerRadius * 2, rect.Bottom);
             }
             #endregion
             path.AddArc(rect.X, rect.Bottom - cornerRadius * 2, cornerRadius * 2, cornerRadius * 2, 90, 90);//左下角
             #region 左边
-            if (m_location == AnchorTipsLocation.RIGHT)
-            {
+            if (m_location == AnchorTipsLocation.RIGHT) {
                 path.AddLine(rect.Left, rect.Y + cornerRadius * 2, rect.Left, rect.Y + rect.Height / 2 - 10);//左
                 path.AddLine(rect.Left, rect.Y + rect.Height / 2 - 10, rect.Left - 19, rect.Y + rect.Height / 2);//左
                 path.AddLine(rect.Left - 19, rect.Y + rect.Height / 2, rect.Left, rect.Y + rect.Height / 2 + 10);//左
                 path.AddLine(rect.Left, rect.Y + rect.Height / 2 + 10, rect.Left, rect.Y + rect.Height - cornerRadius * 2);//左          
-            }
-            else
-            {
+            } else {
                 path.AddLine(rect.X, rect.Bottom - cornerRadius * 2, rect.X, rect.Y + cornerRadius * 2);//左
             }
             #endregion
@@ -271,19 +245,14 @@ namespace HZH_Controls.Forms
             Size? deviation = null,
             int fontSize = 10,
             int autoCloseTime = 5000,
-            bool blnTopMost = true)
-        {
+            bool blnTopMost = true) {
             Point p;
-            if (anchorControl is Form)
-            {
+            if (anchorControl is Form) {
                 p = anchorControl.Location;
-            }
-            else
-            {
+            } else {
                 p = anchorControl.Parent.PointToScreen(anchorControl.Location);
             }
-            if (deviation != null)
-            {
+            if (deviation != null) {
                 p = p + deviation.Value;
             }
             return ShowTips(new Rectangle(p, anchorControl.Size), strMsg, location, background, foreColor, fontSize, autoCloseTime, anchorControl.Parent, blnTopMost);
@@ -313,8 +282,7 @@ namespace HZH_Controls.Forms
             int fontSize = 10,
             int autoCloseTime = 5000,
             Control parentControl = null,
-            bool blnTopMost = true)
-        {
+            bool blnTopMost = true) {
             FrmAnchorTips frm = new FrmAnchorTips(rectControl, strMsg, location, background, foreColor, fontSize, autoCloseTime);
             frm.TopMost = blnTopMost;
             frm.Show(parentControl);
@@ -339,14 +307,12 @@ namespace HZH_Controls.Forms
             return frm;
         }
 
-        private static bool CheckControlClose(Control c)
-        {
+        private static bool CheckControlClose(Control c) {
             if (c.IsDisposed || !c.Visible)
                 return true;
             else if (c.Parent != null)
                 return CheckControlClose(c.Parent);
-            else
-            {
+            else {
                 if (c is Form)
                     return false;
                 else
@@ -361,8 +327,7 @@ namespace HZH_Controls.Forms
         /// 引发 <see cref="E:System.Windows.Forms.Form.Closing" /> 事件。
         /// </summary>
         /// <param name="e">一个包含事件数据的 <see cref="T:System.ComponentModel.CancelEventArgs" />。</param>
-        protected override void OnClosing(CancelEventArgs e)
-        {
+        protected override void OnClosing(CancelEventArgs e) {
             e.Cancel = true;
             base.OnClosing(e);
             haveHandle = false;
@@ -373,8 +338,7 @@ namespace HZH_Controls.Forms
         /// Handles the <see cref="E:HandleCreated" /> event.
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.EventArgs" />。</param>
-        protected override void OnHandleCreated(EventArgs e)
-        {
+        protected override void OnHandleCreated(EventArgs e) {
             InitializeStyles();
             base.OnHandleCreated(e);
             haveHandle = true;
@@ -384,10 +348,8 @@ namespace HZH_Controls.Forms
         /// Gets the create parameters.
         /// </summary>
         /// <value>The create parameters.</value>
-        protected override CreateParams CreateParams
-        {
-            get
-            {
+        protected override CreateParams CreateParams {
+            get {
                 CreateParams cParms = base.CreateParams;
                 cParms.ExStyle |= 0x00080000; // WS_EX_LAYERED
                 return cParms;
@@ -399,8 +361,7 @@ namespace HZH_Controls.Forms
         /// <summary>
         /// Initializes the styles.
         /// </summary>
-        private void InitializeStyles()
-        {
+        private void InitializeStyles() {
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.UserPaint, true);
             UpdateStyles();
@@ -416,8 +377,7 @@ namespace HZH_Controls.Forms
         /// <param name="bitmap">bitmap</param>
         /// <exception cref="System.ApplicationException">The picture must be 32bit picture with alpha channel.</exception>
         /// <exception cref="ApplicationException">The picture must be 32bit picture with alpha channel.</exception>
-        private void SetBits(Bitmap bitmap)
-        {
+        private void SetBits(Bitmap bitmap) {
             if (!haveHandle) return;
 
             if (!Bitmap.IsCanonicalPixelFormat(bitmap.PixelFormat) || !Bitmap.IsAlphaPixelFormat(bitmap.PixelFormat))
@@ -428,8 +388,7 @@ namespace HZH_Controls.Forms
             IntPtr hBitmap = IntPtr.Zero;
             IntPtr memDc = Win32.CreateCompatibleDC(screenDC);
 
-            try
-            {
+            try {
                 Win32.Point topLoc = new Win32.Point(Left, Top);
                 Win32.Size bitMapSize = new Win32.Size(bitmap.Width, bitmap.Height);
                 Win32.BLENDFUNCTION blendFunc = new Win32.BLENDFUNCTION();
@@ -444,11 +403,8 @@ namespace HZH_Controls.Forms
                 blendFunc.BlendFlags = 0;
 
                 Win32.UpdateLayeredWindow(Handle, screenDC, ref topLoc, ref bitMapSize, memDc, ref srcLoc, 0, ref blendFunc, Win32.ULW_ALPHA);
-            }
-            finally
-            {
-                if (hBitmap != IntPtr.Zero)
-                {
+            } finally {
+                if (hBitmap != IntPtr.Zero) {
                     Win32.SelectObject(memDc, oldBits);
                     Win32.DeleteObject(hBitmap);
                 }
@@ -495,23 +451,15 @@ namespace HZH_Controls.Forms
         /// WNDs the proc.
         /// </summary>
         /// <param name="m">要处理的 Windows <see cref="T:System.Windows.Forms.Message" />。</param>
-        protected override void WndProc(ref Message m)
-        {
-            if (m.Msg == WM_MOUSEACTIVATE)
-            {
+        protected override void WndProc(ref Message m) {
+            if (m.Msg == WM_MOUSEACTIVATE) {
                 m.Result = new IntPtr(MA_NOACTIVATE);
                 return;
-            }
-            else if (m.Msg == WM_NCACTIVATE)
-            {
-                if (((int)m.WParam & 0xFFFF) != WA_INACTIVE)
-                {
-                    if (m.LParam != IntPtr.Zero)
-                    {
+            } else if (m.Msg == WM_NCACTIVATE) {
+                if (((int)m.WParam & 0xFFFF) != WA_INACTIVE) {
+                    if (m.LParam != IntPtr.Zero) {
                         SetActiveWindow(m.LParam);
-                    }
-                    else
-                    {
+                    } else {
                         SetActiveWindow(IntPtr.Zero);
                     }
                 }
@@ -525,8 +473,7 @@ namespace HZH_Controls.Forms
     /// <summary>
     /// Enum AnchorTipsLocation
     /// </summary>
-    public enum AnchorTipsLocation
-    {
+    public enum AnchorTipsLocation {
         /// <summary>
         /// The left
         /// </summary>
@@ -548,14 +495,12 @@ namespace HZH_Controls.Forms
     /// <summary>
     /// Class Win32.
     /// </summary>
-    class Win32
-    {
+    class Win32 {
         /// <summary>
         /// Struct Size
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        public struct Size
-        {
+        public struct Size {
             /// <summary>
             /// The cx
             /// </summary>
@@ -570,8 +515,7 @@ namespace HZH_Controls.Forms
             /// </summary>
             /// <param name="x">The x.</param>
             /// <param name="y">The y.</param>
-            public Size(Int32 x, Int32 y)
-            {
+            public Size(Int32 x, Int32 y) {
                 cx = x;
                 cy = y;
             }
@@ -581,8 +525,7 @@ namespace HZH_Controls.Forms
         /// Struct BLENDFUNCTION
         /// </summary>
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
-        public struct BLENDFUNCTION
-        {
+        public struct BLENDFUNCTION {
             /// <summary>
             /// The blend op
             /// </summary>
@@ -605,8 +548,7 @@ namespace HZH_Controls.Forms
         /// Struct Point
         /// </summary>
         [StructLayout(LayoutKind.Sequential)]
-        public struct Point
-        {
+        public struct Point {
             /// <summary>
             /// The x
             /// </summary>
@@ -621,8 +563,7 @@ namespace HZH_Controls.Forms
             /// </summary>
             /// <param name="x">The x.</param>
             /// <param name="y">The y.</param>
-            public Point(Int32 x, Int32 y)
-            {
+            public Point(Int32 x, Int32 y) {
                 this.x = x;
                 this.y = y;
             }

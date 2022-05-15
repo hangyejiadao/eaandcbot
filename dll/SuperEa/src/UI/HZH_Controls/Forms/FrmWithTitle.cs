@@ -17,29 +17,24 @@ using System;
 using System.ComponentModel;
 using System.Drawing;
 
-namespace HZH_Controls.Forms
-{
+namespace HZH_Controls.Forms {
     /// <summary>
     /// Class FrmWithTitle.
     /// Implements the <see cref="HZH_Controls.Forms.FrmBase" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Forms.FrmBase" />
     [Designer("System.Windows.Forms.Design.ParentControlDesigner, System.Design", typeof(System.ComponentModel.Design.IDesigner))]
-    public partial class FrmWithTitle : FrmBase
-    {
+    public partial class FrmWithTitle : FrmBase {
         /// <summary>
         /// Gets or sets the title.
         /// </summary>
         /// <value>The title.</value>
         [Description("窗体标题"), Category("自定义")]
-        public string Title
-        {
-            get
-            {
+        public string Title {
+            get {
                 return lblTitle.Text;
             }
-            set
-            {
+            set {
                 lblTitle.Text = value;
             }
         }
@@ -52,18 +47,14 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <value><c>true</c> if this instance is show close BTN; otherwise, <c>false</c>.</value>
         [Description("是否显示右上角关闭按钮"), Category("自定义")]
-        public bool IsShowCloseBtn
-        {
-            get
-            {
+        public bool IsShowCloseBtn {
+            get {
                 return _isShowCloseBtn;
             }
-            set
-            {
+            set {
                 _isShowCloseBtn = value;
                 btnClose.Visible = value;
-                if (value)
-                {
+                if (value) {
                     btnClose.Location = new Point(this.Width - btnClose.Width - 10, 0);
                     btnClose.BringToFront();
                 }
@@ -73,8 +64,7 @@ namespace HZH_Controls.Forms
         /// <summary>
         /// Initializes a new instance of the <see cref="FrmWithTitle" /> class.
         /// </summary>
-        public FrmWithTitle()
-        {
+        public FrmWithTitle() {
             InitializeComponent();
             InitFormMove(this.lblTitle);
         }
@@ -85,10 +75,8 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void FrmWithTitle_Shown(object sender, EventArgs e)
-        {
-            if (IsShowCloseBtn)
-            {
+        private void FrmWithTitle_Shown(object sender, EventArgs e) {
+            if (IsShowCloseBtn) {
                 btnClose.Location = new Point(this.Width - btnClose.Width - 10, 0);
                 btnClose.BringToFront();
             }
@@ -100,17 +88,14 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void FrmWithTitle_VisibleChanged(object sender, EventArgs e)
-        {
+        private void FrmWithTitle_VisibleChanged(object sender, EventArgs e) {
         }
 
-        private void btnClose_Click(object sender, EventArgs e)
-        {
+        private void btnClose_Click(object sender, EventArgs e) {
             this.Close();
         }
 
-        private void FrmWithTitle_SizeChanged(object sender, EventArgs e)
-        {
+        private void FrmWithTitle_SizeChanged(object sender, EventArgs e) {
             btnClose.Location = new Point(this.Width - btnClose.Width, btnClose.Location.Y);
         }
     }

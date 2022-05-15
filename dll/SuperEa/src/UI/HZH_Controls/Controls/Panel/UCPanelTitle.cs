@@ -19,15 +19,13 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCPanelTitle.
     /// Implements the <see cref="HZH_Controls.Controls.UCControlBase" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Controls.UCControlBase" />
-    public partial class UCPanelTitle : UCControlBase, IContainerControl
-    {
+    public partial class UCPanelTitle : UCControlBase, IContainerControl {
         /// <summary>
         /// The m int maximum height
         /// </summary>
@@ -42,18 +40,13 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value><c>true</c> if this instance is can expand; otherwise, <c>false</c>.</value>
         [Description("是否可折叠"), Category("自定义")]
-        public bool IsCanExpand
-        {
+        public bool IsCanExpand {
             get { return isCanExpand; }
-            set
-            {
+            set {
                 isCanExpand = value;
-                if (value)
-                {
+                if (value) {
                     lblTitle.Image = GetImg();
-                }
-                else
-                {
+                } else {
                     lblTitle.Image = null;
                 }
             }
@@ -68,28 +61,20 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value><c>true</c> if this instance is expand; otherwise, <c>false</c>.</value>
         [Description("是否已折叠"), Category("自定义")]
-        public bool IsExpand
-        {
+        public bool IsExpand {
             get { return isExpand; }
-            set
-            {
+            set {
                 isExpand = value;
-                if (value)
-                {
+                if (value) {
                     m_intMaxHeight = this.Height;
                     this.Height = lblTitle.Height;
-                }
-                else
-                {
+                } else {
                     this.Height = m_intMaxHeight;
                 }
 
-                if (isCanExpand)
-                {
+                if (isCanExpand) {
                     lblTitle.Image = GetImg();
-                }
-                else
-                {
+                } else {
                     lblTitle.Image = null;
                 }
             }
@@ -100,11 +85,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the border.</value>
         [Description("边框颜色"), Category("自定义")]
-        public Color BorderColor
-        {
+        public Color BorderColor {
             get { return this.RectColor; }
-            set
-            {
+            set {
                 this.RectColor = value;
                 this.lblTitle.BackColor = value;
             }
@@ -115,8 +98,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The title.</value>
         [Description("面板标题"), Category("自定义")]
-        public string Title
-        {
+        public string Title {
             get { return lblTitle.Text; }
             set { lblTitle.Text = value; }
         }
@@ -128,22 +110,16 @@ namespace HZH_Controls.Controls
         /// <PermissionSet>
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public override Color ForeColor
-        {
-            get
-            {
+        public override Color ForeColor {
+            get {
                 return this.lblTitle.ForeColor;
             }
-            set
-            {
+            set {
                 this.lblTitle.ForeColor = value;
                 GetImg(true);
-                if (isCanExpand)
-                {
+                if (isCanExpand) {
                     lblTitle.Image = GetImg();
-                }
-                else
-                {
+                } else {
                     lblTitle.Image = null;
                 }
             }
@@ -151,16 +127,12 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCPanelTitle" /> class.
         /// </summary>
-        public UCPanelTitle()
-        {
+        public UCPanelTitle() {
             InitializeComponent();
             this.SizeChanged += UCPanelTitle_SizeChanged;
-            if (isCanExpand)
-            {
+            if (isCanExpand) {
                 lblTitle.Image = GetImg();
-            }
-            else
-            {
+            } else {
                 lblTitle.Image = null;
             }
         }
@@ -178,12 +150,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="blnRefresh">if set to <c>true</c> [BLN refresh].</param>
         /// <returns>Bitmap.</returns>
-        private Bitmap GetImg(bool blnRefresh = false)
-        {
-            if (isExpand)
-            {
-                if (bitDown == null || blnRefresh)
-                {
+        private Bitmap GetImg(bool blnRefresh = false) {
+            if (isExpand) {
+                if (bitDown == null || blnRefresh) {
                     bitDown = new Bitmap(24, 24);
                     Graphics g = Graphics.FromImage(bitDown);
                     g.SetGDIHigh();
@@ -195,11 +164,8 @@ namespace HZH_Controls.Controls
                     g.Dispose();
                 }
                 return bitDown;
-            }
-            else
-            {
-                if (bitUp == null || blnRefresh)
-                {
+            } else {
+                if (bitUp == null || blnRefresh) {
                     bitUp = new Bitmap(24, 24);
                     Graphics g = Graphics.FromImage(bitUp);
                     g.SetGDIHigh();
@@ -220,10 +186,8 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void lblTitle_MouseDown(object sender, MouseEventArgs e)
-        {
-            if (isCanExpand)
-            {
+        private void lblTitle_MouseDown(object sender, MouseEventArgs e) {
+            if (isCanExpand) {
                 IsExpand = !IsExpand;
             }
         }
@@ -233,10 +197,8 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void UCPanelTitle_SizeChanged(object sender, EventArgs e)
-        {
-            if (this.Height != lblTitle.Height)
-            {
+        private void UCPanelTitle_SizeChanged(object sender, EventArgs e) {
+            if (this.Height != lblTitle.Height) {
                 m_intMaxHeight = this.Height;
             }
             lblTitle.Width = this.Width;

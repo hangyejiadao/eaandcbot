@@ -18,16 +18,14 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCNumTextBox.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     [DefaultEvent("NumChanged")]
-    public partial class UCNumTextBox : UserControl
-    {
+    public partial class UCNumTextBox : UserControl {
         /// <summary>
         /// Occurs when [show key border event].
         /// </summary>
@@ -48,16 +46,12 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The type of the input.</value>
         [Description("输入类型"), Category("自定义")]
-        public TextInputType InputType
-        {
-            get
-            {
+        public TextInputType InputType {
+            get {
                 return txtNum.InputType;
             }
-            set
-            {
-                if (value == TextInputType.NotControl)
-                {
+            set {
+                if (value == TextInputType.NotControl) {
                     return;
                 }
                 txtNum.InputType = value;
@@ -69,14 +63,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value><c>true</c> if this instance is number can input; otherwise, <c>false</c>.</value>
         [Description("数字是否可手动编辑"), Category("自定义")]
-        public bool IsNumCanInput
-        {
-            get
-            {
+        public bool IsNumCanInput {
+            get {
                 return txtNum.Enabled;
             }
-            set
-            {
+            set {
                 txtNum.Enabled = value;
             }
         }
@@ -85,14 +76,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The maximum value.</value>
         [Description("当InputType为数字类型时，能输入的最大值。")]
-        public decimal MaxValue
-        {
-            get
-            {
+        public decimal MaxValue {
+            get {
                 return this.txtNum.MaxValue;
             }
-            set
-            {
+            set {
                 this.txtNum.MaxValue = value;
             }
         }
@@ -101,14 +89,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The minimum value.</value>
         [Description("当InputType为数字类型时，能输入的最小值。")]
-        public decimal MinValue
-        {
-            get
-            {
+        public decimal MinValue {
+            get {
                 return this.txtNum.MinValue;
             }
-            set
-            {
+            set {
                 this.txtNum.MinValue = value;
             }
         }
@@ -121,8 +106,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The type of the key board.</value>
         [Description("键盘样式"), Category("自定义")]
-        public KeyBoardType KeyBoardType
-        {
+        public KeyBoardType KeyBoardType {
             get { return keyBoardType; }
             set { keyBoardType = value; }
         }
@@ -132,11 +116,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The number.</value>
         [Description("数值"), Category("自定义")]
-        public decimal Num
-        {
+        public decimal Num {
             get { return txtNum.Text.ToDecimal(); }
-            set
-            {
+            set {
                 if (value < txtNum.MinValue)
                     txtNum.Text = txtNum.MinValue.ToString();
                 else if (value > txtNum.MaxValue)
@@ -156,14 +138,11 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("字体"), Category("自定义")]
-        public new Font Font
-        {
-            get
-            {
+        public new Font Font {
+            get {
                 return txtNum.Font;
             }
-            set
-            {
+            set {
                 txtNum.Font = value;
             }
         }
@@ -181,11 +160,9 @@ namespace HZH_Controls.Controls
 
         private decimal increment = 1;
         [Description("递增量，大于0的数值"), Category("自定义")]
-        public decimal Increment
-        {
+        public decimal Increment {
             get { return increment; }
-            set
-            {
+            set {
                 if (value <= 0)
                     return;
                 increment = value;
@@ -194,8 +171,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCNumTextBox" /> class.
         /// </summary>
-        public UCNumTextBox()
-        {
+        public UCNumTextBox() {
             InitializeComponent();
             txtNum.TextChanged += txtNum_TextChanged;
         }
@@ -205,10 +181,8 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void txtNum_TextChanged(object sender, EventArgs e)
-        {
-            if (NumChanged != null)
-            {
+        void txtNum_TextChanged(object sender, EventArgs e) {
+            if (NumChanged != null) {
                 NumChanged(txtNum.Text.ToString(), e);
             }
         }
@@ -221,14 +195,10 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void txtNum_MouseDown(object sender, MouseEventArgs e)
-        {
-            if (IsNumCanInput)
-            {
-                if (KeyBoardType != HZH_Controls.Controls.KeyBoardType.Null)
-                {
-                    switch (keyBoardType)
-                    {
+        private void txtNum_MouseDown(object sender, MouseEventArgs e) {
+            if (IsNumCanInput) {
+                if (KeyBoardType != HZH_Controls.Controls.KeyBoardType.Null) {
+                    switch (keyBoardType) {
                         case KeyBoardType.UCKeyBorderAll_EN:
 
                             UCKeyBorderAll keyAll = new UCKeyBorderAll();
@@ -257,19 +227,13 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void m_frmAnchor_VisibleChanged(object sender, EventArgs e)
-        {
-            if (m_frmAnchor.Visible)
-            {
-                if (ShowKeyBorderEvent != null)
-                {
+        void m_frmAnchor_VisibleChanged(object sender, EventArgs e) {
+            if (m_frmAnchor.Visible) {
+                if (ShowKeyBorderEvent != null) {
                     ShowKeyBorderEvent(this, null);
                 }
-            }
-            else
-            {
-                if (HideKeyBorderEvent != null)
-                {
+            } else {
+                if (HideKeyBorderEvent != null) {
                     HideKeyBorderEvent(this, null);
                 }
             }
@@ -278,16 +242,14 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Numbers the add click.
         /// </summary>
-        public void NumAddClick()
-        {
+        public void NumAddClick() {
             btnAdd_MouseDown(null, null);
         }
 
         /// <summary>
         /// Numbers the minus click.
         /// </summary>
-        public void NumMinusClick()
-        {
+        public void NumMinusClick() {
             btnMinus_MouseDown(null, null);
         }
 
@@ -296,13 +258,10 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void btnAdd_MouseDown(object sender, MouseEventArgs e)
-        {
+        private void btnAdd_MouseDown(object sender, MouseEventArgs e) {
             decimal dec = this.txtNum.Text.ToDecimal();
-            if (dec < this.txtNum.MaxValue)
-            {
-                if (AddClick != null)
-                {
+            if (dec < this.txtNum.MaxValue) {
+                if (AddClick != null) {
                     AddClick(this, e);
                 }
                 dec += increment;
@@ -315,13 +274,10 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void btnMinus_MouseDown(object sender, MouseEventArgs e)
-        {
+        private void btnMinus_MouseDown(object sender, MouseEventArgs e) {
             decimal dec = this.txtNum.Text.ToDecimal();
-            if (dec > this.txtNum.MinValue)
-            {
-                if (MinusClick != null)
-                {
+            if (dec > this.txtNum.MinValue) {
+                if (MinusClick != null) {
                     MinusClick(this, e);
                 }
                 dec -= increment; ;
@@ -334,8 +290,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void UCNumTextBox_Load(object sender, EventArgs e)
-        {
+        private void UCNumTextBox_Load(object sender, EventArgs e) {
             if (this.BackColor == Color.Transparent)
                 this.txtNum.BackColor = Color.White;
             else
@@ -347,8 +302,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void txtNum_FontChanged(object sender, EventArgs e)
-        {
+        private void txtNum_FontChanged(object sender, EventArgs e) {
             txtNum.Location = new Point(txtNum.Location.X, (this.Height - txtNum.Height) / 2);
         }
 
@@ -357,12 +311,10 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void UCNumTextBox_BackColorChanged(object sender, EventArgs e)
-        {
+        private void UCNumTextBox_BackColorChanged(object sender, EventArgs e) {
             Color c = this.BackColor;
             Control control = this;
-            while (c == Color.Transparent)
-            {
+            while (c == Color.Transparent) {
                 control = control.Parent;
                 if (control == null)
                     break;

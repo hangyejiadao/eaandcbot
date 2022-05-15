@@ -1,11 +1,11 @@
-﻿using Common;
+﻿using System;
+using System.IO;
+using System.Windows.Forms;
+
+using Common;
 using Common.Entities;
 
 using Newtonsoft.Json;
-
-using System;
-using System.IO;
-using System.Windows.Forms;
 
 namespace SuperEa {
     public partial class AutoDialog : Form {

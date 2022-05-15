@@ -47,15 +47,13 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// ToolStripExt工具栏
     /// </summary>
     [Description("ToolStripExt工具栏")]
     [ToolboxItem(true)]
-    public class ToolStripExt : ToolStrip
-    {
+    public class ToolStripExt : ToolStrip {
         #region 重写属性
 
         /// <summary>
@@ -63,14 +61,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Browsable(true)]
-        public new Color ForeColor
-        {
-            get
-            {
+        public new Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 if (base.ForeColor == value)
                     return;
 
@@ -84,22 +79,18 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ToolStripRenderMode RenderMode
-        {
-            get
-            {
+        public new ToolStripRenderMode RenderMode {
+            get {
                 return ToolStripRenderMode.Professional;
             }
-            set
-            {
+            set {
                 base.RenderMode = ToolStripRenderMode.Professional;
             }
         }
 
         #endregion
 
-        public ToolStripExt()
-        {
+        public ToolStripExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -117,8 +108,7 @@ namespace WinformControlLibraryExtension
     /// ToolStripExt渲染器
     /// </summary>
     [Description("ToolStripExt渲染器")]
-    public class ToolStripExtRenderer : ToolStripProfessionalRenderer
-    {
+    public class ToolStripExtRenderer : ToolStripProfessionalRenderer {
         #region 属性
 
         private ToolStripExtColorTable colorTable;
@@ -126,17 +116,14 @@ namespace WinformControlLibraryExtension
         /// 用于绘制的调色板
         /// </summary>
         [Description("用于绘制的调色板")]
-        public new ToolStripExtColorTable ColorTable
-        {
-            get
-            {
+        public new ToolStripExtColorTable ColorTable {
+            get {
                 if (this.colorTable == null)
                     this.colorTable = new ToolStripExtColorTable();
 
                 return this.colorTable;
             }
-            set
-            {
+            set {
                 if (this.colorTable == value)
                     return;
 
@@ -148,13 +135,11 @@ namespace WinformControlLibraryExtension
 
         #region 构造器
 
-        public ToolStripExtRenderer() : base()
-        {
+        public ToolStripExtRenderer() : base() {
 
         }
 
-        public ToolStripExtRenderer(ToolStripExtColorTable customColorTable) : base(customColorTable)
-        {
+        public ToolStripExtRenderer(ToolStripExtColorTable customColorTable) : base(customColorTable) {
             this.colorTable = customColorTable;
             this.RoundedEdges = false;
         }
@@ -163,17 +148,14 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
-        {
+        protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e) {
             e.ArrowColor = this.colorTable.ArrowColor;
             base.OnRenderArrow(e);
         }
 
-        protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
-        {
+        protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e) {
             bool istop = ((e.ToolStrip is MenuStripExt) || (e.ToolStrip is ToolStripExt) || (e.ToolStrip is StatusStripExt));
-            if ((!istop) || (istop && e.Item.Pressed))
-            {
+            if ((!istop) || (istop && e.Item.Pressed)) {
                 e.TextColor = this.colorTable.MenuItemText;
             }
 
@@ -187,10 +169,8 @@ namespace WinformControlLibraryExtension
     /// ToolStripExt调色板
     /// </summary>
     [Description("ToolStripExt调色板")]
-    public class ToolStripExtColorTable : ProfessionalColorTable
-    {
-        public ToolStripExtColorTable() : base()
-        {
+    public class ToolStripExtColorTable : ProfessionalColorTable {
+        public ToolStripExtColorTable() : base() {
 
         }
 

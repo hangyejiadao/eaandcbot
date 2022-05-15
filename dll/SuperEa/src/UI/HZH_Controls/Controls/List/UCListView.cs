@@ -20,16 +20,14 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCListView.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     [DefaultEvent("SelectedItemEvent")]
-    public partial class UCListView : UserControl
-    {
+    public partial class UCListView : UserControl {
         /// <summary>
         /// The m int cell width
         /// </summary>
@@ -51,11 +49,9 @@ namespace HZH_Controls.Controls
         /// <exception cref="System.Exception">单元格控件没有继承实现接口IListViewItem</exception>
         /// <exception cref="Exception">单元格控件没有继承实现接口IListViewItem</exception>
         [Description("单元格类型，如果无法满足您的需求，你可以自定义单元格控件，并实现接口IListViewItem"), Category("自定义")]
-        public Type ItemType
-        {
+        public Type ItemType {
             get { return m_itemType; }
-            set
-            {
+            set {
                 if (!typeof(IListViewItem).IsAssignableFrom(value) || !value.IsSubclassOf(typeof(Control)))
                     throw new Exception("单元格控件没有继承实现接口IListViewItem");
                 m_itemType = value;
@@ -73,14 +69,11 @@ namespace HZH_Controls.Controls
         /// <exception cref="System.Exception">翻页控件没有继承UCPagerControlBase</exception>
         /// <exception cref="Exception">翻页控件没有继承UCPagerControlBase</exception>
         [Description("翻页控件，如果UCPagerControl不满足你的需求，请自定义翻页控件并继承UCPagerControlBase"), Category("自定义")]
-        public UCPagerControlBase Page
-        {
+        public UCPagerControlBase Page {
             get { return m_page; }
-            set
-            {
+            set {
                 m_page = value;
-                if (value != null)
-                {
+                if (value != null) {
                     if (!typeof(IPageControl).IsAssignableFrom(value.GetType()) || !value.GetType().IsSubclassOf(typeof(UCPagerControlBase)))
                         throw new Exception("翻页控件没有继承UCPagerControlBase");
                     this.panMain.AutoScroll = false;
@@ -92,9 +85,7 @@ namespace HZH_Controls.Controls
                     this.panPage.Controls.Add(m_page);
                     GetCellCount();
                     this.DataSource = m_page.GetCurrentSource();
-                }
-                else
-                {
+                } else {
                     this.panMain.AutoScroll = true;
                     m_page = null;
                     panPage.Visible = false;
@@ -114,19 +105,15 @@ namespace HZH_Controls.Controls
         /// <exception cref="System.Exception">数据源不是有效的数据类型，列表</exception>
         /// <exception cref="Exception">数据源不是有效的数据类型，列表</exception>
         [Description("数据源,如果使用翻页控件，请使用翻页控件的DataSource"), Category("自定义")]
-        public object DataSource
-        {
+        public object DataSource {
             get { return m_dataSource; }
-            set
-            {
-                if (value == null)
-                {
+            set {
+                if (value == null) {
                     m_dataSource = value;
                     ReloadSource();
                     return;
                 }
-                if (!typeof(IList).IsAssignableFrom(value.GetType()))
-                {
+                if (!typeof(IList).IsAssignableFrom(value.GetType())) {
                     throw new Exception("数据源不是有效的数据类型，列表");
                 }
                 m_dataSource = value;
@@ -143,14 +130,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The cell count.</value>
         [Description("单元格总数"), Category("自定义")]
-        public int CellCount
-        {
+        public int CellCount {
             get { return m_intCellCount; }
-            private set
-            {
+            private set {
                 m_intCellCount = value;
-                if (value > 0 && m_page != null)
-                {
+                if (value > 0 && m_page != null) {
                     m_page.PageSize = m_intCellCount;
                     m_page.Reload();
                 }
@@ -167,11 +151,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The selected source.</value>
         [Description("选中的数据"), Category("自定义")]
-        public List<object> SelectedSource
-        {
+        public List<object> SelectedSource {
             get { return m_selectedSource; }
-            set
-            {
+            set {
                 m_selectedSource = value;
                 ReloadSource();
             }
@@ -187,8 +169,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value><c>true</c> if this instance is multiple; otherwise, <c>false</c>.</value>
         [Description("是否多选"), Category("自定义")]
-        public bool IsMultiple
-        {
+        public bool IsMultiple {
             get { return m_isMultiple; }
             set { m_isMultiple = value; }
         }
@@ -211,16 +192,14 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCListView" /> class.
         /// </summary>
-        public UCListView()
-        {
+        public UCListView() {
             InitializeComponent();
         }
         /// <summary>
         /// ms the page show source changed.
         /// </summary>
         /// <param name="currentSource">The current source.</param>
-        void m_page_ShowSourceChanged(object currentSource)
-        {
+        void m_page_ShowSourceChanged(object currentSource) {
             this.DataSource = currentSource;
         }
         #region 重新加载数据源
@@ -230,22 +209,17 @@ namespace HZH_Controls.Controls
         /// 创建日期:2019-06-27 16:47:32
         /// 任务编号:POS
         /// </summary>
-        public void ReloadSource()
-        {
-            try
-            {
+        public void ReloadSource() {
+            try {
                 if (DesignMode)
                     return;
                 ControlHelper.FreezeControl(this, true);
 
-                if (this.panMain.Controls.Count <= 0)
-                {
+                if (this.panMain.Controls.Count <= 0) {
                     ReloadGridStyle();
                 }
-                if (m_dataSource == null || ((IList)m_dataSource).Count <= 0)
-                {
-                    for (int i = this.panMain.Controls.Count - 1; i >= 0; i--)
-                    {
+                if (m_dataSource == null || ((IList)m_dataSource).Count <= 0) {
+                    for (int i = this.panMain.Controls.Count - 1; i >= 0; i--) {
                         this.panMain.Controls[i].Visible = false;
                     }
 
@@ -253,29 +227,22 @@ namespace HZH_Controls.Controls
                 }
                 int intCount = Math.Min(((IList)m_dataSource).Count, this.panMain.Controls.Count);
 
-                for (int i = 0; i < intCount; i++)
-                {
+                for (int i = 0; i < intCount; i++) {
                     ((IListViewItem)this.panMain.Controls[i]).DataSource = ((IList)m_dataSource)[i];
-                    if (m_selectedSource.Contains(((IList)m_dataSource)[i]))
-                    {
+                    if (m_selectedSource.Contains(((IList)m_dataSource)[i])) {
                         ((IListViewItem)this.panMain.Controls[i]).SetSelected(true);
-                    }
-                    else
-                    {
+                    } else {
                         ((IListViewItem)this.panMain.Controls[i]).SetSelected(false);
                     }
                     this.panMain.Controls[i].Visible = true;
                 }
 
-                for (int i = this.panMain.Controls.Count - 1; i >= intCount; i--)
-                {
+                for (int i = this.panMain.Controls.Count - 1; i >= intCount; i--) {
                     if (this.panMain.Controls[i].Visible)
                         this.panMain.Controls[i].Visible = false;
                 }
 
-            }
-            finally
-            {
+            } finally {
                 ControlHelper.FreezeControl(this, false);
             }
         }
@@ -288,22 +255,17 @@ namespace HZH_Controls.Controls
         /// 创建日期:2019-06-27 16:35:25
         /// 任务编号:POS
         /// </summary>
-        public void ReloadGridStyle()
-        {
+        public void ReloadGridStyle() {
             if (DesignMode)
                 return;
             Form frmMain = this.FindForm();
-            if (frmMain != null && !frmMain.IsDisposed && frmMain.Visible && this.Visible)
-            {
+            if (frmMain != null && !frmMain.IsDisposed && frmMain.Visible && this.Visible) {
                 GetCellCount();
-                try
-                {
+                try {
                     ControlHelper.FreezeControl(this, true);
-                    if (this.panMain.Controls.Count < m_intCellCount)
-                    {
+                    if (this.panMain.Controls.Count < m_intCellCount) {
                         int intControlsCount = this.panMain.Controls.Count;
-                        for (int i = 0; i < m_intCellCount - intControlsCount; i++)
-                        {
+                        for (int i = 0; i < m_intCellCount - intControlsCount; i++) {
                             Control uc = (Control)Activator.CreateInstance(m_itemType);
                             uc.Margin = new System.Windows.Forms.Padding(5, 5, 5, 5);
 
@@ -311,26 +273,19 @@ namespace HZH_Controls.Controls
                             uc.Visible = false;
                             this.panMain.Controls.Add(uc);
                         }
-                    }
-                    else if (this.panMain.Controls.Count > m_intCellCount)
-                    {
+                    } else if (this.panMain.Controls.Count > m_intCellCount) {
                         int intControlsCount = this.panMain.Controls.Count;
-                        for (int i = intControlsCount - 1; i > m_intCellCount - 1; i--)
-                        {
+                        for (int i = intControlsCount - 1; i > m_intCellCount - 1; i--) {
                             this.panMain.Controls.RemoveAt(i);
                         }
                     }
-                    foreach (Control item in this.panMain.Controls)
-                    {
+                    foreach (Control item in this.panMain.Controls) {
                         item.Size = new Size(m_intCellWidth, m_intCellHeight);
                     }
-                }
-                finally
-                {
+                } finally {
                     ControlHelper.FreezeControl(this, false);
                 }
-                if (ReloadGridStyleEvent != null)
-                {
+                if (ReloadGridStyleEvent != null) {
                     ReloadGridStyleEvent(m_intCellCount);
                 }
             }
@@ -342,32 +297,22 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCListView_SelectedItemEvent(object sender, EventArgs e)
-        {
+        void UCListView_SelectedItemEvent(object sender, EventArgs e) {
             var selectedItem = sender as IListViewItem;
 
-            if (m_selectedSource.Contains(selectedItem.DataSource))
-            {
+            if (m_selectedSource.Contains(selectedItem.DataSource)) {
                 m_selectedSource.Remove(selectedItem.DataSource);
                 selectedItem.SetSelected(false);
-            }
-            else
-            {
-                if (m_isMultiple)
-                {
+            } else {
+                if (m_isMultiple) {
                     m_selectedSource.Add(selectedItem.DataSource);
                     selectedItem.SetSelected(true);
-                }
-                else
-                {
-                    if (m_selectedSource.Count > 0)
-                    {
+                } else {
+                    if (m_selectedSource.Count > 0) {
                         int intCount = Math.Min(((IList)m_dataSource).Count, this.panMain.Controls.Count);
-                        for (int i = 0; i < intCount; i++)
-                        {
+                        for (int i = 0; i < intCount; i++) {
                             var item = ((IListViewItem)this.panMain.Controls[i]);
-                            if (m_selectedSource.Contains(item.DataSource))
-                            {
+                            if (m_selectedSource.Contains(item.DataSource)) {
                                 item.SetSelected(false);
                                 break;
                             }
@@ -380,8 +325,7 @@ namespace HZH_Controls.Controls
                 }
             }
 
-            if (SelectedItemEvent != null)
-            {
+            if (SelectedItemEvent != null) {
                 SelectedItemEvent(sender, e);
             }
         }
@@ -394,8 +338,7 @@ namespace HZH_Controls.Controls
         /// 创建日期:2019-06-27 16:28:58
         /// 任务编号:POS
         /// </summary>
-        private void GetCellCount()
-        {
+        private void GetCellCount() {
             if (DesignMode)
                 return;
             if (this.panMain.Width == 0)
@@ -410,16 +353,11 @@ namespace HZH_Controls.Controls
             m_intCellHeight = item.Height + ((this.panMain.Height - 10) % (item.Height + 10)) / intYCount;
             int intCount = intXCount * intYCount;
 
-            if (Page == null)
-            {
-                if (m_dataSource == null)
-                {
+            if (Page == null) {
+                if (m_dataSource == null) {
                     intCount = 0;
-                }
-                else
-                {
-                    if (((IList)m_dataSource).Count > intCount)
-                    {
+                } else {
+                    if (((IList)m_dataSource).Count > intCount) {
                         intXCount = (this.panMain.Width - 10 - 20) / (item.Width + 10);
                         m_intCellWidth = item.Width + ((this.panMain.Width - 10 - 20) % (item.Width + 10)) / intXCount;
                     }
@@ -436,8 +374,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void panMain_Resize(object sender, EventArgs e)
-        {
+        private void panMain_Resize(object sender, EventArgs e) {
             ReloadGridStyle();
         }
 
@@ -446,8 +383,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void UCListView_Load(object sender, EventArgs e)
-        {
+        private void UCListView_Load(object sender, EventArgs e) {
 
         }
     }

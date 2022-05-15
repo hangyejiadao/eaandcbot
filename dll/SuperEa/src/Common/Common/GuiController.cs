@@ -1,21 +1,18 @@
-﻿using Common.Helper;
-using Common.Share.Model;
-using Common.Share.Model.Enums;
-
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace Common
-{
+using Common.Helper;
+using Common.Share.Model;
+using Common.Share.Model.Enums;
 
-    public partial class GuiController
-    {
+namespace Common {
+
+    public partial class GuiController {
         private static LogHelper logHelper;
-        public static void setLog(LogHelper log)
-        {
+        public static void setLog(LogHelper log) {
             logHelper = log;
         }
         /// <summary>
@@ -34,8 +31,7 @@ namespace Common
         /// <param name="assembly_path">Path to assembly</param>
         /// <param name="form_name">Windows Form's name</param>
         /// <returns></returns>
-        private static GuiController GetGuiController(string assembly_path, string form_name)
-        {
+        private static GuiController GetGuiController(string assembly_path, string form_name) {
             Assembly assembly = Assembly.LoadFile(assembly_path);
             Form form = FindForm(assembly, form_name);
             GuiController controller = new GuiController(assembly, form, m_global_events);
@@ -46,14 +42,11 @@ namespace Common
         /// </summary>
         /// <param name="assembly">Assembly</param>
         /// <returns></returns>
-        private static Form FindForm(Assembly assembly, string form_name)
-        {
+        private static Form FindForm(Assembly assembly, string form_name) {
             Type[] types = assembly.GetTypes();
-            foreach (Type type in types)
-            {
+            foreach (Type type in types) {
                 //assembly.CreateInstance()
-                if (type.BaseType == typeof(Form) && type.Name == form_name)
-                {
+                if (type.BaseType == typeof(Form) && type.Name == form_name) {
                     object obj_form = type.Assembly.CreateInstance(type.FullName);
                     return (Form)obj_form;
                 }
@@ -64,10 +57,8 @@ namespace Common
         /// 
         /// </summary>
         /// <param name="ex"></param>
-        private static void SendExceptionEvent(Exception ex)
-        {
-            GuiEvent ex_event = new GuiEvent()
-            {
+        private static void SendExceptionEvent(Exception ex) {
+            GuiEvent ex_event = new GuiEvent() {
                 id = (int)GuiEventType.Exception,
                 sparam = ex.Message
             };
@@ -80,16 +71,12 @@ namespace Common
         /// Show Windows form
         /// </summary>
         [STAThread]
-        public static string ShowForm(string assembly_path, string form_name)
-        {
+        public static string ShowForm(string assembly_path, string form_name) {
             GuiController controller = GetGuiController(assembly_path, form_name);
             string full_path = assembly_path + "/" + form_name;
-            if (m_controllers.ContainsKey(full_path))
-            {
+            if (m_controllers.ContainsKey(full_path)) {
                 return controller.RunForm();
-            }
-            else
-            {
+            } else {
                 m_controllers.Add(full_path, controller);
                 return controller.RunForm();
             }
@@ -98,19 +85,15 @@ namespace Common
         /// <summary>
         /// Hide Windows Form
         /// </summary>
-        public static void HideForm(string assembly_path, string form_name)
-        {
-            try
-            {
+        public static void HideForm(string assembly_path, string form_name) {
+            try {
                 string full_path = assembly_path + "/" + form_name;
                 if (!m_controllers.ContainsKey(full_path))
                     return;
                 GuiController controller = m_controllers[full_path];
                 controller.DisposeForm();
                 m_controllers.Remove(full_path);
-            }
-            catch (Exception ex)
-            {
+            } catch (Exception ex) {
                 SendExceptionEvent(ex);
             }
         }
@@ -123,15 +106,11 @@ namespace Common
         /// <param name="lparam">long value</param>
         /// <param name="dparam">double value</param>
         /// <param name="sparam">string value</param>
-        public static void SendEvent(string el_name, int id, long lparam, double dparam, string sparam)
-        {
-            try
-            {
-                foreach (var kvp in m_controllers)
-                {
+        public static void SendEvent(string el_name, int id, long lparam, double dparam, string sparam) {
+            try {
+                foreach (var kvp in m_controllers) {
                     GuiController controller = kvp.Value;
-                    if (controller.IsDiposed)
-                    {
+                    if (controller.IsDiposed) {
                         m_controllers.Remove(kvp.Key);
                         return;
                     }
@@ -141,16 +120,13 @@ namespace Common
                     if (!controller.m_controls.TryGetValue(el_name, out control))
                         return;
                     GuiEventType event_type = (GuiEventType)id;
-                    switch (event_type)
-                    {
+                    switch (event_type) {
                         case GuiEventType.TextChange:
                             control.Invoke((MethodInvoker)delegate { control.Text = sparam; });
                             break;
                     }
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch (Exception ex) {
                 SendExceptionEvent(ex);
             }
         }
@@ -163,8 +139,7 @@ namespace Common
         /// <param name="lparam">long value</param>
         /// <param name="dparam">double value</param>
         /// <param name="sparam">string value</param>
-        public static void GetEvent(ref string el_name, ref int id, ref long lparam, ref double dparam, ref string sparam)
-        {
+        public static void GetEvent(ref string el_name, ref int id, ref long lparam, ref double dparam, ref string sparam) {
             GuiEvent e = m_global_events.Dequeue();
             el_name = e.el_name;
             id = (int)e.id;
@@ -176,8 +151,7 @@ namespace Common
         /// 
         /// </summary>
         /// <returns></returns>
-        public static int EventsTotal()
-        {
+        public static int EventsTotal() {
             return m_global_events.Count;
         }
         #endregion
@@ -219,15 +193,13 @@ namespace Common
         /// </summary>
         /// <param name="sender">ScrollBar element</param>
         /// <param name="e">Params of scroll</param>
-        private void OnScroll(object sender, EventArgs e)
-        {
+        private void OnScroll(object sender, EventArgs e) {
             Control control = (Control)sender;
             ScrollEventArgs scroll_args = (ScrollEventArgs)e;
             if (scroll_args.Type != ScrollEventType.SmallIncrement &&
                 scroll_args.Type != ScrollEventType.SmallDecrement)
                 return;
-            GuiEvent evnt = new GuiEvent
-            {
+            GuiEvent evnt = new GuiEvent {
                 // id = GuiEventType.ScrollChange,
                 el_name = control.Name,
                 lparam = scroll_args.OldValue,
@@ -240,11 +212,9 @@ namespace Common
         /// </summary>
         /// <param name="sender">Any winform element</param>
         /// <param name="e"></param>
-        private void OnClick(object sender, EventArgs e)
-        {
+        private void OnClick(object sender, EventArgs e) {
             Control control = (Control)sender;
-            GuiEvent evnt = new GuiEvent
-            {
+            GuiEvent evnt = new GuiEvent {
                 //  id = GuiEventType.ClickOnElement,
                 el_name = control.Name
             };
@@ -255,10 +225,8 @@ namespace Common
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTextChange(Control control)
-        {
-            GuiEvent evnt = new GuiEvent
-            {
+        private void OnTextChange(Control control) {
+            GuiEvent evnt = new GuiEvent {
                 // id = GuiEventType.TextChange,
                 el_name = control.Name,
                 sparam = control.Text
@@ -270,8 +238,7 @@ namespace Common
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnLostFocus(object sender, EventArgs e)
-        {
+        private void OnLostFocus(object sender, EventArgs e) {
             Control control = (Control)sender;
             OnTextChange(control);
         }
@@ -280,8 +247,7 @@ namespace Common
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnKeyDown(object sender, EventArgs e)
-        {
+        private void OnKeyDown(object sender, EventArgs e) {
             KeyEventArgs key_args = (KeyEventArgs)e;
             if (key_args.KeyCode == Keys.Enter)
                 OnTextChange((Control)sender);
@@ -291,8 +257,7 @@ namespace Common
         /// <summary>
         /// Create new gui controller
         /// </summary>
-        private GuiController(Assembly assembly, Form form, Queue<GuiEvent> global_events_list)
-        {
+        private GuiController(Assembly assembly, Form form, Queue<GuiEvent> global_events_list) {
             m_assembly = assembly;
             m_form = form;
             m_events = global_events_list;
@@ -302,18 +267,15 @@ namespace Common
         /// Subscribe on supported events
         /// </summary>
         /// <param name="form">Windows form</param>
-        private void SubscribeOnElements(Form form)
-        {
+        private void SubscribeOnElements(Form form) {
             form.FormClosing += OnClosingForm;
             Dictionary<Type, List<HandlerControl>> types_and_events = new Dictionary<Type, List<HandlerControl>>();
             types_and_events.Add(typeof(VScrollBar), new List<HandlerControl>() { vscrol => ((VScrollBar)vscrol).Scroll += OnScroll });
             types_and_events.Add(typeof(Button), new List<HandlerControl>() { button => ((Button)button).Click += OnClick });
             types_and_events.Add(typeof(Label), new List<HandlerControl>());
             types_and_events.Add(typeof(TextBox), new List<HandlerControl>() { text_box => text_box.LostFocus += OnLostFocus, text_box => text_box.KeyDown += OnKeyDown });
-            foreach (Control control in form.Controls)
-            {
-                if (types_and_events.ContainsKey(control.GetType()))
-                {
+            foreach (Control control in form.Controls) {
+                if (types_and_events.ContainsKey(control.GetType())) {
                     types_and_events[control.GetType()].ForEach(el => el.Invoke(control));
                     m_controls.Add(control.Name, control);
                 }
@@ -322,10 +284,8 @@ namespace Common
         /// <summary>
         /// Run form
         /// </summary>
-        public string RunForm()
-        {
-            Thread thread = new Thread(() =>
-            {
+        public string RunForm() {
+            Thread thread = new Thread(() => {
                 Application.Run(m_form);
             });
             thread.SetApartmentState(ApartmentState.STA);
@@ -340,8 +300,7 @@ namespace Common
         /// <summary>
         /// Dispose form
         /// </summary>
-        public void DisposeForm()
-        {
+        public void DisposeForm() {
             m_form.Dispose();
         }
 
@@ -350,18 +309,15 @@ namespace Common
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnClosingForm(object sender, EventArgs e)
-        {
+        private void OnClosingForm(object sender, EventArgs e) {
             m_is_closing = true;
             m_controls.Clear();
         }
         /// <summary>
         /// Dispose status
         /// </summary>
-        private bool IsDiposed
-        {
-            get
-            {
+        private bool IsDiposed {
+            get {
                 if (m_is_closing)
                     return true;
                 if (m_form == null)

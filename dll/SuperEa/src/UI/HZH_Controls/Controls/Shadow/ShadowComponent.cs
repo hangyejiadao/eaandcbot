@@ -21,8 +21,7 @@ using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class ShadowComponent.
     /// Implements the <see cref="System.ComponentModel.Component" />
@@ -31,8 +30,7 @@ namespace HZH_Controls.Controls
     /// <seealso cref="System.ComponentModel.Component" />
     /// <seealso cref="System.ComponentModel.IExtenderProvider" />
     [ProvideProperty("ShowShadow", typeof(Control))]
-    public class ShadowComponent : Component, IExtenderProvider
-    {
+    public class ShadowComponent : Component, IExtenderProvider {
         /// <summary>
         /// The m control cache
         /// </summary>
@@ -42,8 +40,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="ShadowComponent" /> class.
         /// </summary>
-        public ShadowComponent()
-        {
+        public ShadowComponent() {
 
         }
 
@@ -52,8 +49,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="container">The container.</param>
         public ShadowComponent(IContainer container)
-            : this()
-        {
+            : this() {
             container.Add(this);
         }
         #endregion
@@ -63,8 +59,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="extendee">要接收扩展程序属性的 <see cref="T:System.Object" />。</param>
         /// <returns>如果此对象可以扩展程序属性提供给指定对象，则为 true；否则为 false。</returns>
-        public bool CanExtend(object extendee)
-        {
+        public bool CanExtend(object extendee) {
             if (extendee is Control && !(extendee is Form))
                 return true;
             return false;
@@ -76,8 +71,7 @@ namespace HZH_Controls.Controls
         /// <param name="control">The control.</param>
         /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         [Browsable(true), Category("自定义属性"), Description("是否显示倒影"), DisplayName("ShowShadow"), Localizable(true)]
-        public bool GetShowShadow(Control control)
-        {
+        public bool GetShowShadow(Control control) {
             if (m_controlCache.ContainsKey(control))
                 return m_controlCache[control];
             else
@@ -89,8 +83,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="control">The control.</param>
         /// <param name="isShowShadow">if set to <c>true</c> [is show shadow].</param>
-        public void SetShowShadow(Control control, bool isShowShadow)
-        {
+        public void SetShowShadow(Control control, bool isShowShadow) {
             control.ParentChanged += control_ParentChanged;
             m_controlCache[control] = isShowShadow;
         }
@@ -100,13 +93,10 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        void control_ParentChanged(object sender, EventArgs e)
-        {
+        void control_ParentChanged(object sender, EventArgs e) {
             Control control = sender as Control;
-            if (control.Parent != null && m_controlCache[control])
-            {
-                if (!lstPaintEventControl.Contains(control.Parent))
-                {
+            if (control.Parent != null && m_controlCache[control]) {
+                if (!lstPaintEventControl.Contains(control.Parent)) {
                     lstPaintEventControl.Add(control.Parent);
                     Type type = control.Parent.GetType();
                     System.Reflection.PropertyInfo pi = type.GetProperty("DoubleBuffered", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
@@ -130,8 +120,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The height of the shadow.</value>
         [Browsable(true), Category("自定义属性"), Description("倒影高度，0-1"), Localizable(true)]
-        public float ShadowHeight
-        {
+        public float ShadowHeight {
             get { return shadowHeight; }
             set { shadowHeight = value; }
         }
@@ -144,29 +133,22 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="PaintEventArgs"/> instance containing the event data.</param>
-        void Parent_Paint(object sender, PaintEventArgs e)
-        {
+        void Parent_Paint(object sender, PaintEventArgs e) {
             if (blnLoading)
                 return;
-            if (shadowHeight > 0)
-            {
+            if (shadowHeight > 0) {
                 var control = sender as Control;
                 var lst = m_controlCache.Where(p => p.Key.Parent == control && p.Value);
-                if (lst != null && lst.Count() > 0)
-                {
+                if (lst != null && lst.Count() > 0) {
                     blnLoading = true;
                     e.Graphics.SetGDIHigh();
-                    foreach (var item in lst)
-                    {
+                    foreach (var item in lst) {
                         Control _control = item.Key;
 
-                        using (Bitmap bit = new Bitmap(_control.Width, _control.Height))
-                        {
+                        using (Bitmap bit = new Bitmap(_control.Width, _control.Height)) {
                             _control.DrawToBitmap(bit, _control.ClientRectangle);
-                            using (Bitmap bitNew = new Bitmap(bit.Width, (int)(bit.Height * shadowHeight)))
-                            {
-                                using (var g = Graphics.FromImage(bitNew))
-                                {
+                            using (Bitmap bitNew = new Bitmap(bit.Width, (int)(bit.Height * shadowHeight))) {
+                                using (var g = Graphics.FromImage(bitNew)) {
                                     g.DrawImage(bit, new RectangleF(0, 0, bitNew.Width, bitNew.Height), new RectangleF(0, bit.Height - bit.Height * shadowHeight, bit.Width, bit.Height * shadowHeight), GraphicsUnit.Pixel);
                                 }
                                 bitNew.RotateFlip(RotateFlipType.RotateNoneFlipY);
@@ -187,10 +169,8 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="c">The c.</param>
         /// <returns>Color.</returns>
-        private Color GetParentColor(Control c)
-        {
-            if (c.Parent.BackColor != Color.Transparent)
-            {
+        private Color GetParentColor(Control c) {
+            if (c.Parent.BackColor != Color.Transparent) {
                 return c.Parent.BackColor;
             }
             return GetParentColor(c.Parent);

@@ -19,16 +19,14 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCHorizontalListItem.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     [ToolboxItem(false)]
-    public partial class UCHorizontalListItem : UserControl
-    {
+    public partial class UCHorizontalListItem : UserControl {
         /// <summary>
         /// Occurs when [selected item].
         /// </summary>
@@ -41,11 +39,9 @@ namespace HZH_Controls.Controls
         /// Gets or sets the data source.
         /// </summary>
         /// <value>The data source.</value>
-        public KeyValuePair<string, string> DataSource
-        {
+        public KeyValuePair<string, string> DataSource {
             get { return _DataSource; }
-            set
-            {
+            set {
                 _DataSource = value;
                 var g = lblTitle.CreateGraphics();
                 int intWidth = ControlHelper.GetStringWidth(value.Value, g, lblTitle.Font);
@@ -60,16 +56,14 @@ namespace HZH_Controls.Controls
 
         private Color selectedColor = Color.FromArgb(255, 77, 59);
 
-        public Color SelectedColor
-        {
+        public Color SelectedColor {
             get { return selectedColor; }
             set { selectedColor = value; }
         }
         /// <summary>
         /// Initializes a new instance of the <see cref="UCHorizontalListItem" /> class.
         /// </summary>
-        public UCHorizontalListItem()
-        {
+        public UCHorizontalListItem() {
             InitializeComponent();
             this.Dock = DockStyle.Right;
             this.MouseDown += Item_MouseDown;
@@ -82,8 +76,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        void Item_MouseDown(object sender, MouseEventArgs e)
-        {
+        void Item_MouseDown(object sender, MouseEventArgs e) {
             if (SelectedItem != null)
                 SelectedItem(this, e);
         }
@@ -92,17 +85,13 @@ namespace HZH_Controls.Controls
         /// Sets the select.
         /// </summary>
         /// <param name="bln">if set to <c>true</c> [BLN].</param>
-        public void SetSelect(bool bln)
-        {
-            if (bln)
-            {
+        public void SetSelect(bool bln) {
+            if (bln) {
                 lblTitle.ForeColor = selectedColor;
                 ucSplitLine_H1.BackColor = selectedColor;
                 ucSplitLine_H1.Visible = true;
                 this.lblTitle.Padding = new Padding(0, 0, 0, 5);
-            }
-            else
-            {
+            } else {
                 lblTitle.ForeColor = Color.FromArgb(64, 64, 64);
                 ucSplitLine_H1.Visible = false;
                 this.lblTitle.Padding = new Padding(0, 0, 0, 0);

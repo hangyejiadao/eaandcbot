@@ -1,12 +1,10 @@
 ﻿using System.ComponentModel;
 
-namespace Common.Share.Model.Enums
-{
+namespace Common.Share.Model.Enums {
     /// <summary>
     /// 
     /// </summary>
-    public enum TradeFrequencyEnum
-    {
+    public enum TradeFrequencyEnum {
 
         /// <summary>
         /// 一次性

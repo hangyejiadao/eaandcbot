@@ -1,12 +1,9 @@
 ﻿using System;
 
-namespace MtApi5
-{
-    public class ExecutionException : Exception
-    {
+namespace MtApi5 {
+    public class ExecutionException : Exception {
         public ExecutionException(ErrorCode errorCode, string message)
-            : base(message)
-        {
+            : base(message) {
             ErrorCode = errorCode;
         }
 

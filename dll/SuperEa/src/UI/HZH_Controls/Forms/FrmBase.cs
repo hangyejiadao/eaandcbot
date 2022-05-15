@@ -21,16 +21,14 @@ using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Forms
-{
+namespace HZH_Controls.Forms {
     /// <summary>
     /// Class FrmBase.
     /// Implements the <see cref="System.Windows.Forms.Form" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.Form" />
     [Designer("System.Windows.Forms.Design.ParentControlDesigner, System.Design", typeof(System.ComponentModel.Design.IDesigner))]
-    public partial class FrmBase : Form
-    {
+    public partial class FrmBase : Form {
         /// <summary>
         /// Gets or sets the hot keys.
         /// </summary>
@@ -87,14 +85,11 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <value><c>true</c> if this instance is show mask dialog; otherwise, <c>false</c>.</value>
         [Description("是否显示蒙版窗体")]
-        public bool IsShowMaskDialog
-        {
-            get
-            {
+        public bool IsShowMaskDialog {
+            get {
                 return this._isShowMaskDialog;
             }
-            set
-            {
+            set {
                 this._isShowMaskDialog = value;
             }
         }
@@ -103,14 +98,11 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <value>The size of the border style.</value>
         [Description("边框宽度")]
-        public int BorderStyleSize
-        {
-            get
-            {
+        public int BorderStyleSize {
+            get {
                 return this._borderStyleSize;
             }
-            set
-            {
+            set {
                 this._borderStyleSize = value;
             }
         }
@@ -119,14 +111,11 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <value>The color of the border style.</value>
         [Description("边框颜色")]
-        public Color BorderStyleColor
-        {
-            get
-            {
+        public Color BorderStyleColor {
+            get {
                 return this._borderStyleColor;
             }
-            set
-            {
+            set {
                 this._borderStyleColor = value;
             }
         }
@@ -135,14 +124,11 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <value>The type of the border style.</value>
         [Description("边框样式")]
-        public ButtonBorderStyle BorderStyleType
-        {
-            get
-            {
+        public ButtonBorderStyle BorderStyleType {
+            get {
                 return this._borderStyleType;
             }
-            set
-            {
+            set {
                 this._borderStyleType = value;
             }
         }
@@ -151,14 +137,11 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <value>The region radius.</value>
         [Description("边框圆角")]
-        public int RegionRadius
-        {
-            get
-            {
+        public int RegionRadius {
+            get {
                 return this._regionRadius;
             }
-            set
-            {
+            set {
                 this._regionRadius = Math.Max(value, 1);
             }
         }
@@ -167,14 +150,11 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <value><c>true</c> if this instance is show region; otherwise, <c>false</c>.</value>
         [Description("是否显示自定义绘制内容")]
-        public bool IsShowRegion
-        {
-            get
-            {
+        public bool IsShowRegion {
+            get {
                 return this._isShowRegion;
             }
-            set
-            {
+            set {
                 this._isShowRegion = value;
             }
         }
@@ -183,14 +163,11 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <value><c>true</c> if redraw; otherwise, <c>false</c>.</value>
         [Description("是否显示重绘边框")]
-        public bool Redraw
-        {
-            get
-            {
+        public bool Redraw {
+            get {
                 return this._redraw;
             }
-            set
-            {
+            set {
                 this._redraw = value;
             }
         }
@@ -204,8 +181,7 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <value><c>true</c> if this instance is full size; otherwise, <c>false</c>.</value>
         [Description("是否全屏")]
-        public bool IsFullSize
-        {
+        public bool IsFullSize {
             get { return _isFullSize; }
             set { _isFullSize = value; }
         }
@@ -214,14 +190,11 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <value><c>true</c> if this instance is lose focus close; otherwise, <c>false</c>.</value>
         [Description("失去焦点自动关闭")]
-        public bool IsLoseFocusClose
-        {
-            get
-            {
+        public bool IsLoseFocusClose {
+            get {
                 return this._isLoseFocusClose;
             }
-            set
-            {
+            set {
                 this._isLoseFocusClose = value;
             }
         }
@@ -231,10 +204,8 @@ namespace HZH_Controls.Forms
         /// Gets a value indicating whether this instance is desing mode.
         /// </summary>
         /// <value><c>true</c> if this instance is desing mode; otherwise, <c>false</c>.</value>
-        private bool IsDesingMode
-        {
-            get
-            {
+        private bool IsDesingMode {
+            get {
                 bool ReturnFlag = false;
                 if (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
                     ReturnFlag = true;
@@ -248,8 +219,7 @@ namespace HZH_Controls.Forms
         /// <summary>
         /// Initializes a new instance of the <see cref="FrmBase" /> class.
         /// </summary>
-        public FrmBase()
-        {
+        public FrmBase() {
             InitializeComponent();
             base.SetStyle(ControlStyles.UserPaint, true);
             base.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
@@ -265,10 +235,8 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="FormClosingEventArgs" /> instance containing the event data.</param>
-        void FrmBase_FormClosing(object sender, FormClosingEventArgs e)
-        {
-            if (_isLoseFocusClose)
-            {
+        void FrmBase_FormClosing(object sender, FormClosingEventArgs e) {
+            if (_isLoseFocusClose) {
                 MouseHook.OnMouseActivity -= hook_OnMouseActivity;
             }
         }
@@ -279,15 +247,12 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void FrmBase_Load(object sender, EventArgs e)
-        {
-            if (!IsDesingMode)
-            {
+        private void FrmBase_Load(object sender, EventArgs e) {
+            if (!IsDesingMode) {
                 if (_isFullSize)
                     SetFullSize();
             }
-            if (_isLoseFocusClose)
-            {
+            if (_isLoseFocusClose) {
                 MouseHook.OnMouseActivity += hook_OnMouseActivity;
             }
         }
@@ -302,33 +267,25 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        void hook_OnMouseActivity(object sender, MouseEventArgs e)
-        {
-            try
-            {
-                if (this._isLoseFocusClose && e.Clicks > 0)
-                {
-                    if (e.Button == System.Windows.Forms.MouseButtons.Left || e.Button == System.Windows.Forms.MouseButtons.Right)
-                    {
-                        if (!this.IsDisposed)
-                        {
-                            if (!this.ClientRectangle.Contains(this.PointToClient(e.Location)))
-                            {
+        void hook_OnMouseActivity(object sender, MouseEventArgs e) {
+            try {
+                if (this._isLoseFocusClose && e.Clicks > 0) {
+                    if (e.Button == System.Windows.Forms.MouseButtons.Left || e.Button == System.Windows.Forms.MouseButtons.Right) {
+                        if (!this.IsDisposed) {
+                            if (!this.ClientRectangle.Contains(this.PointToClient(e.Location))) {
                                 base.Close();
                             }
                         }
                     }
                 }
-            }
-            catch { }
+            } catch { }
         }
 
 
         /// <summary>
         /// 全屏
         /// </summary>
-        public void SetFullSize()
-        {
+        public void SetFullSize() {
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
 
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
@@ -336,23 +293,20 @@ namespace HZH_Controls.Forms
         /// <summary>
         /// Does the escape.
         /// </summary>
-        protected virtual void DoEsc()
-        {
+        protected virtual void DoEsc() {
             base.Close();
         }
 
         /// <summary>
         /// Does the enter.
         /// </summary>
-        protected virtual void DoEnter()
-        {
+        protected virtual void DoEnter() {
         }
 
         /// <summary>
         /// 设置重绘区域
         /// </summary>
-        public void SetWindowRegion()
-        {
+        public void SetWindowRegion() {
             GraphicsPath path = new GraphicsPath();
             Rectangle rect = new Rectangle(-1, -1, base.Width + 1, base.Height);
             path = this.GetRoundedRectPath(rect, this._regionRadius);
@@ -364,8 +318,7 @@ namespace HZH_Controls.Forms
         /// <param name="rect">The rect.</param>
         /// <param name="radius">The radius.</param>
         /// <returns>GraphicsPath.</returns>
-        private GraphicsPath GetRoundedRectPath(Rectangle rect, int radius)
-        {
+        private GraphicsPath GetRoundedRectPath(Rectangle rect, int radius) {
             Rectangle rect2 = new Rectangle(rect.Location, new Size(radius, radius));
             GraphicsPath graphicsPath = new GraphicsPath();
             graphicsPath.AddArc(rect2, 180f, 90f);
@@ -393,12 +346,9 @@ namespace HZH_Controls.Forms
         ///   <IPermission class="System.Security.Permissions.UIPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public new DialogResult ShowDialog(IWin32Window owner)
-        {
-            try
-            {
-                if (this._isShowMaskDialog && owner != null)
-                {
+        public new DialogResult ShowDialog(IWin32Window owner) {
+            try {
+                if (this._isShowMaskDialog && owner != null) {
                     var frmOwner = (Control)owner;
                     FrmTransparent _frmTransparent = new FrmTransparent();
                     _frmTransparent.Width = frmOwner.Width;
@@ -408,14 +358,10 @@ namespace HZH_Controls.Forms
                     _frmTransparent.frmchild = this;
                     _frmTransparent.IsShowMaskDialog = false;
                     return _frmTransparent.ShowDialog(owner);
-                }
-                else
-                {
+                } else {
                     return base.ShowDialog(owner);
                 }
-            }
-            catch (NullReferenceException)
-            {
+            } catch (NullReferenceException) {
                 return System.Windows.Forms.DialogResult.None;
             }
         }
@@ -431,8 +377,7 @@ namespace HZH_Controls.Forms
         ///   <IPermission class="System.Security.Permissions.UIPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public new DialogResult ShowDialog()
-        {
+        public new DialogResult ShowDialog() {
             return base.ShowDialog();
         }
         #endregion
@@ -444,11 +389,9 @@ namespace HZH_Controls.Forms
         /// 关闭时发生
         /// </summary>
         /// <param name="e">一个包含事件数据的 <see cref="T:System.EventArgs" />。</param>
-        protected override void OnClosed(EventArgs e)
-        {
+        protected override void OnClosed(EventArgs e) {
             base.OnClosed(e);
-            if (base.Owner != null && base.Owner is FrmTransparent)
-            {
+            if (base.Owner != null && base.Owner is FrmTransparent) {
                 (base.Owner as FrmTransparent).Close();
             }
         }
@@ -459,27 +402,20 @@ namespace HZH_Controls.Forms
         /// <param name="msg">通过引用传递的 <see cref="T:System.Windows.Forms.Message" />，它表示要处理的 Win32 消息。</param>
         /// <param name="keyData"><see cref="T:System.Windows.Forms.Keys" /> 值之一，它表示要处理的键。</param>
         /// <returns>如果控件处理并使用击键，则为 true；否则为 false，以允许进一步处理。</returns>
-        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
-        {
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData) {
             int num = 256;
             int num2 = 260;
             bool result;
-            if (msg.Msg == num | msg.Msg == num2)
-            {
-                if (keyData == (Keys)262259)
-                {
+            if (msg.Msg == num | msg.Msg == num2) {
+                if (keyData == (Keys)262259) {
                     result = true;
                     return result;
                 }
-                if (keyData != Keys.Enter)
-                {
-                    if (keyData == Keys.Escape)
-                    {
+                if (keyData != Keys.Enter) {
+                    if (keyData == Keys.Escape) {
                         this.DoEsc();
                     }
-                }
-                else
-                {
+                } else {
                     this.DoEnter();
                 }
             }
@@ -495,10 +431,8 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="KeyEventArgs" /> instance containing the event data.</param>
-        protected void FrmBase_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (HotKeyDown != null && HotKeys != null)
-            {
+        protected void FrmBase_KeyDown(object sender, KeyEventArgs e) {
+            if (HotKeyDown != null && HotKeys != null) {
                 bool blnCtrl = false;
                 bool blnAlt = false;
                 bool blnShift = false;
@@ -508,25 +442,20 @@ namespace HZH_Controls.Forms
                     blnAlt = true;
                 if (e.Shift)
                     blnShift = true;
-                if (HotKeys.ContainsKey(e.KeyValue))
-                {
+                if (HotKeys.ContainsKey(e.KeyValue)) {
                     string strKey = string.Empty;
-                    if (blnCtrl)
-                    {
+                    if (blnCtrl) {
                         strKey += "Ctrl+";
                     }
-                    if (blnAlt)
-                    {
+                    if (blnAlt) {
                         strKey += "Alt+";
                     }
-                    if (blnShift)
-                    {
+                    if (blnShift) {
                         strKey += "Shift+";
                     }
                     strKey += HotKeys[e.KeyValue];
 
-                    if (HotKeyDown(strKey))
-                    {
+                    if (HotKeyDown(strKey)) {
                         e.Handled = true;
                         e.SuppressKeyPress = true;
                     }
@@ -538,15 +467,12 @@ namespace HZH_Controls.Forms
         /// 重绘事件
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            if (this._isShowRegion)
-            {
+        protected override void OnPaint(PaintEventArgs e) {
+            if (this._isShowRegion) {
                 this.SetWindowRegion();
             }
             base.OnPaint(e);
-            if (this._redraw)
-            {
+            if (this._redraw) {
                 ControlPaint.DrawBorder(e.Graphics, base.ClientRectangle, this._borderStyleColor, this._borderStyleSize, this._borderStyleType, this._borderStyleColor, this._borderStyleSize, this._borderStyleType, this._borderStyleColor, this._borderStyleSize, this._borderStyleType, this._borderStyleColor, this._borderStyleSize, this._borderStyleType);
             }
         }
@@ -588,8 +514,7 @@ namespace HZH_Controls.Forms
         /// 通过Windows的API控制窗体的拖动
         /// </summary>
         /// <param name="hwnd">The HWND.</param>
-        public static void MouseDown(IntPtr hwnd)
-        {
+        public static void MouseDown(IntPtr hwnd) {
             ReleaseCapture();
             SendMessage(hwnd, WM_SYSCOMMAND, SC_MOVE + HTCAPTION, 0);
         }
@@ -599,10 +524,8 @@ namespace HZH_Controls.Forms
         /// 在构造函数中调用设置窗体移动
         /// </summary>
         /// <param name="cs">The cs.</param>
-        protected void InitFormMove(params Control[] cs)
-        {
-            foreach (Control c in cs)
-            {
+        protected void InitFormMove(params Control[] cs) {
+            foreach (Control c in cs) {
                 if (c != null && !c.IsDisposed)
                     c.MouseDown += c_MouseDown;
             }
@@ -613,8 +536,7 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        void c_MouseDown(object sender, MouseEventArgs e)
-        {
+        void c_MouseDown(object sender, MouseEventArgs e) {
             MouseDown(this.Handle);
         }
     }

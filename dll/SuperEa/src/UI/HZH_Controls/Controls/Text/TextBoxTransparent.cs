@@ -19,15 +19,13 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class TextBoxTransparent.
     /// Implements the <see cref="HZH_Controls.Controls.TextBoxEx" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Controls.TextBoxEx" />
-    public class TextBoxTransparent : TextBoxEx
-    {
+    public class TextBoxTransparent : TextBoxEx {
         #region private variables
 
         /// <summary>
@@ -93,8 +91,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="TextBoxTransparent" /> class.
         /// </summary>
-        public TextBoxTransparent()
-        {
+        public TextBoxTransparent() {
             // This call is required by the Windows.Forms Form Designer.
             InitializeComponent();
             // TODO: Add any initialization after the InitializeComponent call
@@ -116,8 +113,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.Resize" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.EventArgs" />。</param>
-        protected override void OnResize(EventArgs e)
-        {
+        protected override void OnResize(EventArgs e) {
 
             base.OnResize(e);
             this.myBitmap = new Bitmap(this.ClientRectangle.Width, this.ClientRectangle.Height);//(this.Width,this.Height);
@@ -133,8 +129,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.KeyDown" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.KeyEventArgs" />。</param>
-        protected override void OnKeyDown(KeyEventArgs e)
-        {
+        protected override void OnKeyDown(KeyEventArgs e) {
             base.OnKeyDown(e);
             myUpToDate = false;
             this.Invalidate();
@@ -144,8 +139,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.KeyUp" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.KeyEventArgs" />。</param>
-        protected override void OnKeyUp(KeyEventArgs e)
-        {
+        protected override void OnKeyUp(KeyEventArgs e) {
             base.OnKeyUp(e);
             myUpToDate = false;
             this.Invalidate();
@@ -156,8 +150,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.KeyPress" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.KeyPressEventArgs" />。</param>
-        protected override void OnKeyPress(KeyPressEventArgs e)
-        {
+        protected override void OnKeyPress(KeyPressEventArgs e) {
             base.OnKeyPress(e);
             myUpToDate = false;
             this.Invalidate();
@@ -167,8 +160,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.MouseUp" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.MouseEventArgs" />。</param>
-        protected override void OnMouseUp(MouseEventArgs e)
-        {
+        protected override void OnMouseUp(MouseEventArgs e) {
             base.OnMouseUp(e);
             this.Invalidate();
         }
@@ -177,8 +169,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.GiveFeedback" /> 事件。
         /// </summary>
         /// <param name="gfbevent">包含事件数据的 <see cref="T:System.Windows.Forms.GiveFeedbackEventArgs" />。</param>
-        protected override void OnGiveFeedback(GiveFeedbackEventArgs gfbevent)
-        {
+        protected override void OnGiveFeedback(GiveFeedbackEventArgs gfbevent) {
             base.OnGiveFeedback(gfbevent);
             myUpToDate = false;
             this.Invalidate();
@@ -189,8 +180,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.MouseLeave" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.EventArgs" />。</param>
-        protected override void OnMouseLeave(EventArgs e)
-        {
+        protected override void OnMouseLeave(EventArgs e) {
             //found this code to find the current cursor location
             //at http://www.syncfusion.com/FAQ/WinForms/FAQ_c50c.asp#q597q
 
@@ -207,8 +197,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.ChangeUICues" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.UICuesEventArgs" />。</param>
-        protected override void OnChangeUICues(UICuesEventArgs e)
-        {
+        protected override void OnChangeUICues(UICuesEventArgs e) {
             base.OnChangeUICues(e);
             myUpToDate = false;
             this.Invalidate();
@@ -220,8 +209,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.GotFocus" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.EventArgs" />。</param>
-        protected override void OnGotFocus(EventArgs e)
-        {
+        protected override void OnGotFocus(EventArgs e) {
             base.OnGotFocus(e);
             myCaretUpToDate = false;
             myUpToDate = false;
@@ -240,8 +228,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.LostFocus" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.EventArgs" />。</param>
-        protected override void OnLostFocus(EventArgs e)
-        {
+        protected override void OnLostFocus(EventArgs e) {
             base.OnLostFocus(e);
             myCaretUpToDate = false;
             myUpToDate = false;
@@ -256,8 +243,7 @@ namespace HZH_Controls.Controls
         /// 引发 <see cref="E:System.Windows.Forms.Control.FontChanged" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.EventArgs" />。</param>
-        protected override void OnFontChanged(EventArgs e)
-        {
+        protected override void OnFontChanged(EventArgs e) {
             if (this.myPaintedFirstTime)
                 this.SetStyle(ControlStyles.UserPaint, false);
 
@@ -278,8 +264,7 @@ namespace HZH_Controls.Controls
         /// Handles the <see cref="E:TextChanged" /> event.
         /// </summary>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        protected override void OnTextChanged(EventArgs e)
-        {
+        protected override void OnTextChanged(EventArgs e) {
             base.OnTextChanged(e);
             myUpToDate = false;
             this.Invalidate();
@@ -290,15 +275,13 @@ namespace HZH_Controls.Controls
         /// 处理 Windows 消息。
         /// </summary>
         /// <param name="m">一个 Windows 消息对象。</param>
-        protected override void WndProc(ref Message m)
-        {
+        protected override void WndProc(ref Message m) {
 
             base.WndProc(ref m);
 
             // need to rewrite as a big switch
 
-            if (m.Msg == win32.WM_PAINT)
-            {
+            if (m.Msg == win32.WM_PAINT) {
 
                 myPaintedFirstTime = true;
 
@@ -310,36 +293,27 @@ namespace HZH_Controls.Controls
                 if (myPictureBox.Image != null) myPictureBox.Image.Dispose();
 
 
-                if (string.IsNullOrEmpty(this.Text) && !string.IsNullOrEmpty(this.PromptText))
-                {
+                if (string.IsNullOrEmpty(this.Text) && !string.IsNullOrEmpty(this.PromptText)) {
                     Bitmap bit = (Bitmap)myAlphaBitmap.Clone();
                     Graphics g = Graphics.FromImage(bit);
                     SizeF sizet1 = g.MeasureString(this.PromptText, this.PromptFont);
                     g.DrawString(this.PromptText, this.PromptFont, new SolidBrush(PromptColor), new PointF(3, (bit.Height - sizet1.Height) / 2));
                     g.Dispose();
                     myPictureBox.Image = bit;
-                }
-                else
-                {
+                } else {
                     myPictureBox.Image = (Image)myAlphaBitmap.Clone();
                 }
-            }
-            else if (m.Msg == win32.WM_HSCROLL || m.Msg == win32.WM_VSCROLL)
-            {
+            } else if (m.Msg == win32.WM_HSCROLL || m.Msg == win32.WM_VSCROLL) {
                 myUpToDate = false;
                 this.Invalidate();
-            }
-            else if (m.Msg == win32.WM_LBUTTONDOWN
-                || m.Msg == win32.WM_RBUTTONDOWN
-                || m.Msg == win32.WM_LBUTTONDBLCLK
-                //  || m.Msg == win32.WM_MOUSELEAVE  ///****
-                )
-            {
+            } else if (m.Msg == win32.WM_LBUTTONDOWN
+                  || m.Msg == win32.WM_RBUTTONDOWN
+                  || m.Msg == win32.WM_LBUTTONDBLCLK
+                  //  || m.Msg == win32.WM_MOUSELEAVE  ///****
+                  ) {
                 myUpToDate = false;
                 this.Invalidate();
-            }
-            else if (m.Msg == win32.WM_MOUSEMOVE)
-            {
+            } else if (m.Msg == win32.WM_MOUSEMOVE) {
                 if (m.WParam.ToInt32() != 0)  //shift key or other buttons
                 {
                     myUpToDate = false;
@@ -347,8 +321,7 @@ namespace HZH_Controls.Controls
                 }
             }
 
-            if (m.Msg == 15 || m.Msg == 7 || m.Msg == 8)
-            {
+            if (m.Msg == 15 || m.Msg == 7 || m.Msg == 8) {
                 base.OnPaint(null);
             }
 
@@ -360,13 +333,10 @@ namespace HZH_Controls.Controls
         /// Clean up any resources being used.
         /// </summary>
         /// <param name="disposing">为 true 则释放托管资源和非托管资源；为 false 则仅释放非托管资源。</param>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
+        protected override void Dispose(bool disposing) {
+            if (disposing) {
                 //this.BackColor = Color.Pink;
-                if (components != null)
-                {
+                if (components != null) {
                     components.Dispose();
                 }
             }
@@ -388,11 +358,9 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Security.Permissions.SecurityPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Flags="UnmanagedCode, ControlEvidence" />
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public new BorderStyle BorderStyle
-        {
+        public new BorderStyle BorderStyle {
             get { return base.BorderStyle; }
-            set
-            {
+            set {
                 if (this.myPaintedFirstTime)
                     this.SetStyle(ControlStyles.UserPaint, false);
 
@@ -415,14 +383,11 @@ namespace HZH_Controls.Controls
         /// <PermissionSet>
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public new Color BackColor
-        {
-            get
-            {
+        public new Color BackColor {
+            get {
                 return Color.FromArgb(base.BackColor.R, base.BackColor.G, base.BackColor.B);
             }
-            set
-            {
+            set {
                 myBackColor = value;
                 base.BackColor = value;
                 myUpToDate = false;
@@ -438,11 +403,9 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Security.Permissions.SecurityPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Flags="UnmanagedCode, ControlEvidence" />
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public override bool Multiline
-        {
+        public override bool Multiline {
             get { return base.Multiline; }
-            set
-            {
+            set {
                 if (this.myPaintedFirstTime)
                     this.SetStyle(ControlStyles.UserPaint, false);
 
@@ -468,8 +431,7 @@ namespace HZH_Controls.Controls
         /// Gets the height of the font.
         /// </summary>
         /// <returns>System.Int32.</returns>
-        private int GetFontHeight()
-        {
+        private int GetFontHeight() {
             Graphics g = this.CreateGraphics();
             SizeF sf_font = g.MeasureString("X", this.Font);
             g.Dispose();
@@ -480,31 +442,27 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Gets the bitmaps.
         /// </summary>
-        private void GetBitmaps()
-        {
+        private void GetBitmaps() {
 
             if (myBitmap == null
                 || myAlphaBitmap == null
                 || myBitmap.Width != Width
                 || myBitmap.Height != Height
                 || myAlphaBitmap.Width != Width
-                || myAlphaBitmap.Height != Height)
-            {
+                || myAlphaBitmap.Height != Height) {
                 myBitmap = null;
                 myAlphaBitmap = null;
             }
 
 
 
-            if (myBitmap == null)
-            {
+            if (myBitmap == null) {
                 myBitmap = new Bitmap(this.ClientRectangle.Width, this.ClientRectangle.Height);//(Width,Height);
                 myUpToDate = false;
             }
 
 
-            if (!myUpToDate)
-            {
+            if (!myUpToDate) {
                 //Capture the TextBox control window
 
                 this.SetStyle(ControlStyles.UserPaint, false);
@@ -547,11 +505,9 @@ namespace HZH_Controls.Controls
 
             //----
 
-            if (this.Focused && (this.SelectionLength == 0))
-            {
+            if (this.Focused && (this.SelectionLength == 0)) {
                 Graphics tempGraphics2 = Graphics.FromImage(myAlphaBitmap);
-                if (myCaretState)
-                {
+                if (myCaretState) {
                     //Draw the caret
                     Point caret = this.findCaret();
                     Pen p = new Pen(this.ForeColor, 3);
@@ -571,8 +527,7 @@ namespace HZH_Controls.Controls
         /// Finds the caret.
         /// </summary>
         /// <returns>Point.</returns>
-        private Point findCaret()
-        {
+        private Point findCaret() {
             /*  Find the caret translated from code at 
              * http://www.vb-helper.com/howto_track_textbox_caret.html
              * 
@@ -592,12 +547,9 @@ namespace HZH_Controls.Controls
             int i_point = win32.SendMessage(this.Handle, win32.EM_POSFROMCHAR, pi_char_loc, IntPtr.Zero);
             pointCaret = new Point(i_point);
 
-            if (i_char_loc == 0)
-            {
+            if (i_char_loc == 0) {
                 pointCaret = new Point(0);
-            }
-            else if (i_char_loc >= this.Text.Length)
-            {
+            } else if (i_char_loc >= this.Text.Length) {
                 pi_char_loc = new IntPtr(i_char_loc - 1);
                 i_point = win32.SendMessage(this.Handle, win32.EM_POSFROMCHAR, pi_char_loc, IntPtr.Zero);
                 pointCaret = new Point(i_point);
@@ -610,11 +562,9 @@ namespace HZH_Controls.Controls
                 int xoffset = (int)(sizet1.Width - sizex.Width);
                 pointCaret.X = pointCaret.X + xoffset;
 
-                if (i_char_loc == this.Text.Length)
-                {
+                if (i_char_loc == this.Text.Length) {
                     String slast = this.Text.Substring(Text.Length - 1, 1);
-                    if (slast == "\n")
-                    {
+                    if (slast == "\n") {
                         pointCaret.X = 1;
                         pointCaret.Y = pointCaret.Y + myFontHeight;
                     }
@@ -633,8 +583,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void myTimer1_Tick(object sender, EventArgs e)
-        {
+        private void myTimer1_Tick(object sender, EventArgs e) {
             //Timer used to turn caret on and off for focused control
 
             myCaretState = !myCaretState;
@@ -648,13 +597,11 @@ namespace HZH_Controls.Controls
         /// Implements the <see cref="System.Windows.Forms.PictureBox" />
         /// </summary>
         /// <seealso cref="System.Windows.Forms.PictureBox" />
-        private class uPictureBox : PictureBox
-        {
+        private class uPictureBox : PictureBox {
             /// <summary>
             /// Initializes a new instance of the <see cref="uPictureBox" /> class.
             /// </summary>
-            public uPictureBox()
-            {
+            public uPictureBox() {
                 this.SetStyle(ControlStyles.Selectable, false);
                 this.SetStyle(ControlStyles.UserPaint, true);
                 this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
@@ -674,19 +621,15 @@ namespace HZH_Controls.Controls
             /// 处理 Windows 消息。
             /// </summary>
             /// <param name="m">要处理的 Windows<see cref="T:System.Windows.Forms.Message" />。</param>
-            protected override void WndProc(ref Message m)
-            {
+            protected override void WndProc(ref Message m) {
                 if (m.Msg == win32.WM_LBUTTONDOWN
                     || m.Msg == win32.WM_RBUTTONDOWN
                     || m.Msg == win32.WM_LBUTTONDBLCLK
                     || m.Msg == win32.WM_MOUSELEAVE
-                    || m.Msg == win32.WM_MOUSEMOVE)
-                {
+                    || m.Msg == win32.WM_MOUSEMOVE) {
                     //Send the above messages back to the parent control
                     win32.PostMessage(this.Parent.Handle, (uint)m.Msg, m.WParam, m.LParam);
-                }
-                else if (m.Msg == win32.WM_LBUTTONUP)
-                {
+                } else if (m.Msg == win32.WM_LBUTTONUP) {
                     //??  for selects and such
                     this.Parent.Invalidate();
                 }
@@ -707,8 +650,7 @@ namespace HZH_Controls.Controls
         /// Required method for Designer support - do not modify
         /// the contents of this method with the code editor.
         /// </summary>
-        private void InitializeComponent()
-        {
+        private void InitializeComponent() {
             components = new System.ComponentModel.Container();
         }
         #endregion
@@ -727,11 +669,9 @@ namespace HZH_Controls.Controls
         DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)
 
         ]
-        public int BackAlpha
-        {
+        public int BackAlpha {
             get { return myBackAlpha; }
-            set
-            {
+            set {
                 int v = value;
                 if (v > 255)
                     v = 255;

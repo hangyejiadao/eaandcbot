@@ -19,15 +19,13 @@ using System.ComponentModel;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCComboxGrid.
     /// Implements the <see cref="HZH_Controls.Controls.UCCombox" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Controls.UCCombox" />
-    public partial class UCComboxGrid : UCCombox
-    {
+    public partial class UCComboxGrid : UCCombox {
 
         /// <summary>
         /// The m row type
@@ -38,11 +36,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The type of the grid row.</value>
         [Description("表格行类型"), Category("自定义")]
-        public Type GridRowType
-        {
+        public Type GridRowType {
             get { return m_rowType; }
-            set
-            {
+            set {
                 m_rowType = value;
             }
         }
@@ -60,11 +56,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The grid columns.</value>
         [Description("表格列"), Category("自定义")]
-        public List<DataGridViewColumnEntity> GridColumns
-        {
+        public List<DataGridViewColumnEntity> GridColumns {
             get { return m_columns; }
-            set
-            {
+            set {
                 m_columns = value;
                 if (value != null)
                     intWidth = value.Sum(p => p.WidthType == SizeType.Absolute ? p.Width : (p.Width < 80 ? 80 : p.Width));
@@ -79,8 +73,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The grid data source.</value>
         [Description("表格数据源"), Category("自定义")]
-        public List<object> GridDataSource
-        {
+        public List<object> GridDataSource {
             get { return m_dataSource; }
             set { m_dataSource = value; }
         }
@@ -94,11 +87,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The text field.</value>
         [Description("显示值字段名称"), Category("自定义")]
-        public string TextField
-        {
+        public string TextField {
             get { return m_textField; }
-            set
-            {
+            set {
                 m_textField = value;
                 SetText();
             }
@@ -109,8 +100,7 @@ namespace HZH_Controls.Controls
         /// <value>The box style.</value>
         [Obsolete("不再可用的属性")]
         [Browsable(false), EditorBrowsable(EditorBrowsableState.Never)]
-        private new ComboBoxStyle BoxStyle
-        {
+        private new ComboBoxStyle BoxStyle {
             get;
             set;
         }
@@ -123,15 +113,12 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The select source.</value>
         [Description("选中的数据源"), Category("自定义")]
-        public object SelectSource
-        {
+        public object SelectSource {
             get { return selectSource; }
-            set
-            {
+            set {
                 selectSource = value;
                 SetText();
-                if (SelectedChangedEvent != null)
-                {
+                if (SelectedChangedEvent != null) {
                     SelectedChangedEvent(value, null);
                 }
             }
@@ -146,8 +133,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCComboxGrid" /> class.
         /// </summary>
-        public UCComboxGrid()
-        {
+        public UCComboxGrid() {
             InitializeComponent();
         }
         /// <summary>
@@ -163,12 +149,10 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        protected override void click_MouseDown(object sender, MouseEventArgs e)
-        {
+        protected override void click_MouseDown(object sender, MouseEventArgs e) {
             if (m_columns == null || m_columns.Count <= 0)
                 return;
-            if (m_ucPanel == null)
-            {
+            if (m_ucPanel == null) {
                 var p = this.Parent.PointToScreen(this.Location);
                 int intScreenHeight = Screen.PrimaryScreen.Bounds.Height;
                 int intHeight = Math.Max(p.Y, intScreenHeight - p.Y - this.Height);
@@ -179,8 +163,7 @@ namespace HZH_Controls.Controls
                 m_ucPanel.Width = intWidth;
                 m_ucPanel.Columns = m_columns;
                 m_ucPanel.RowType = m_rowType;
-                if (m_dataSource != null && m_dataSource.Count > 0)
-                {
+                if (m_dataSource != null && m_dataSource.Count > 0) {
                     int _intHeight = Math.Min(110 + m_dataSource.Count * 36, m_ucPanel.Height);
                     if (_intHeight <= 0)
                         _intHeight = 100;
@@ -188,8 +171,7 @@ namespace HZH_Controls.Controls
                 }
             }
             m_ucPanel.DataSource = m_dataSource;
-            if (_frmAnchor == null || _frmAnchor.IsDisposed || _frmAnchor.Visible == false)
-            {
+            if (_frmAnchor == null || _frmAnchor.IsDisposed || _frmAnchor.Visible == false) {
                 _frmAnchor = new Forms.FrmAnchor(this, m_ucPanel, isNotFocus: false);
                 _frmAnchor.Show(this.FindForm());
             }
@@ -201,8 +183,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="DataGridViewEventArgs" /> instance containing the event data.</param>
-        void m_ucPanel_ItemClick(object sender, DataGridViewEventArgs e)
-        {
+        void m_ucPanel_ItemClick(object sender, DataGridViewEventArgs e) {
             _frmAnchor.Hide();
             SelectSource = sender;
         }
@@ -210,13 +191,10 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Sets the text.
         /// </summary>
-        private void SetText()
-        {
-            if (!string.IsNullOrEmpty(m_textField) && selectSource != null)
-            {
+        private void SetText() {
+            if (!string.IsNullOrEmpty(m_textField) && selectSource != null) {
                 var pro = selectSource.GetType().GetProperty(m_textField);
-                if (pro != null)
-                {
+                if (pro != null) {
                     TextValue = pro.GetValue(selectSource, null).ToStringExt();
                 }
             }

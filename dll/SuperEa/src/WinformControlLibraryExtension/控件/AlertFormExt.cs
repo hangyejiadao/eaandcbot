@@ -54,14 +54,12 @@ using System.Linq;
 using System.Media;
 using System.Windows.Forms;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// 提示信息窗体
     /// </summary>
     [Description("提示信息窗体")]
-    public partial class AlertFormExt : Form
-    {
+    public partial class AlertFormExt : Form {
         #region 新增属性
 
         #region 滚动条
@@ -72,11 +70,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(10)]
         [Description("滚动条厚度")]
-        public int ScrollThickness
-        {
+        public int ScrollThickness {
             get { return this.scrollThickness; }
-            set
-            {
+            set {
                 if (this.scrollThickness == value || value < 0)
                     return;
                 this.scrollThickness = value;
@@ -92,11 +88,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "68, 128, 128, 128")]
         [Description("滑条背景颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ScrollNormalBackColor
-        {
+        public Color ScrollNormalBackColor {
             get { return this.scrollNormalBackColor; }
-            set
-            {
+            set {
                 if (this.scrollNormalBackColor == value)
                     return;
                 this.scrollNormalBackColor = value;
@@ -114,11 +108,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(10)]
         [Description("滑块条厚度")]
-        public int ScrollSlideThickness
-        {
+        public int ScrollSlideThickness {
             get { return this.scrollSlideThickness; }
-            set
-            {
+            set {
                 if (this.scrollSlideThickness == value || value < 0)
                     return;
                 this.scrollSlideThickness = value;
@@ -134,11 +126,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "120, 64, 64, 64")]
         [Description("滑块背景颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ScrollSlideNormalBackColor
-        {
+        public Color ScrollSlideNormalBackColor {
             get { return this.scrollSlideNormalBackColor; }
-            set
-            {
+            set {
                 if (this.scrollSlideNormalBackColor == value)
                     return;
                 this.scrollSlideNormalBackColor = value;
@@ -153,11 +143,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "160, 64, 64, 64")]
         [Description("滑块背景颜色（鼠标进入）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ScrollSlideEnterBackColor
-        {
+        public Color ScrollSlideEnterBackColor {
             get { return this.scrollSlideEnterBackColor; }
-            set
-            {
+            set {
                 if (this.scrollSlideEnterBackColor == value)
                     return;
                 this.scrollSlideEnterBackColor = value;
@@ -175,11 +163,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(false)]
         [Description("是否显示按钮")]
-        public bool ScrollBtnShow
-        {
+        public bool ScrollBtnShow {
             get { return this.scrollBtnShow; }
-            set
-            {
+            set {
                 if (this.scrollBtnShow == value)
                     return;
                 this.scrollBtnShow = value;
@@ -194,11 +180,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(10)]
         [Description("/// 按钮高度")]
-        public int ScrollBtnHeight
-        {
+        public int ScrollBtnHeight {
             get { return this.scrollBtnHeight; }
-            set
-            {
+            set {
                 if (this.scrollBtnHeight == value || value < 0)
                     return;
                 this.scrollBtnHeight = value;
@@ -214,11 +198,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "128, 128, 128")]
         [Description("按钮背景颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ScrollBtnNormalBackColor
-        {
+        public Color ScrollBtnNormalBackColor {
             get { return this.scrollBtnNormalBackColor; }
-            set
-            {
+            set {
                 if (this.scrollBtnNormalBackColor == value)
                     return;
                 this.scrollBtnNormalBackColor = value;
@@ -233,11 +215,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "128, 128, 128")]
         [Description("按钮背景颜色（鼠标进入）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ScrollBtnEnterBackColor
-        {
+        public Color ScrollBtnEnterBackColor {
             get { return this.scrollBtnEnterBackColor; }
-            set
-            {
+            set {
                 if (this.scrollBtnEnterBackColor == value)
                     return;
                 this.scrollBtnEnterBackColor = value;
@@ -252,11 +232,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "64, 64, 64")]
         [Description("按钮颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ScrollBtnNormalForeColor
-        {
+        public Color ScrollBtnNormalForeColor {
             get { return this.scrollBtnNormalForeColor; }
-            set
-            {
+            set {
                 if (this.scrollBtnNormalForeColor == value)
                     return;
                 this.scrollBtnNormalForeColor = value;
@@ -271,11 +249,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("按钮颜色（鼠标进入）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ScrollBtnEnterForeColor
-        {
+        public Color ScrollBtnEnterForeColor {
             get { return this.scrollBtnEnterForeColor; }
-            set
-            {
+            set {
                 if (this.scrollBtnEnterForeColor == value)
                     return;
                 this.scrollBtnEnterForeColor = value;
@@ -291,16 +267,11 @@ namespace WinformControlLibraryExtension
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode
-        {
-            get
-            {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-                {
+        protected new bool DesignMode {
+            get {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
                     return true;   //界面设计模式
-                }
-                else
-                {
+                } else {
                     return false;//运行时模式
                 }
             }
@@ -477,13 +448,11 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        public AlertFormExt()
-        {
+        public AlertFormExt() {
             InitializeComponent();
         }
 
-        public AlertFormExt(DesktopAlert.AlertItem ai)
-        {
+        public AlertFormExt(DesktopAlert.AlertItem ai) {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -510,8 +479,7 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
 
             if (this.ai == null)
@@ -533,8 +501,7 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 滚动条
-            if (this.scroll.Rect.Height > this.scroll_slide.Rect.Height)
-            {
+            if (this.scroll.Rect.Height > this.scroll_slide.Rect.Height) {
                 #region 画笔
                 Pen scroll_normal_back_pen = new Pen(this.ScrollNormalBackColor, this.ScrollThickness);
                 Pen scroll_slide_back_pen = new Pen(this.scroll_slide.Status == MoveStatus.Normal ? this.ScrollSlideNormalBackColor : this.ScrollSlideEnterBackColor, this.ScrollSlideThickness);
@@ -591,15 +558,13 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 工具栏图标
-            if (this.ai.Image != null)
-            {
+            if (this.ai.Image != null) {
                 g.DrawImage(this.ai.Image, this.tool_ico_rect);
             }
             #endregion
 
             #region 工具栏标题
-            if (!String.IsNullOrWhiteSpace(this.ai.Title))
-            {
+            if (!String.IsNullOrWhiteSpace(this.ai.Title)) {
                 SolidBrush title_sb = new SolidBrush(this.ai.TextColor);
                 StringFormat title_sf = new StringFormat(StringFormatFlags.NoWrap | StringFormatFlags.MeasureTrailingSpaces) { LineAlignment = StringAlignment.Center };
                 g.DrawString(this.ai.Title, this.Font, title_sb, this.tool_title_rect, title_sf);
@@ -609,8 +574,7 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 工具栏复制按钮
-            if (this.tool_copy_status == MoveStatus.Enter)
-            {
+            if (this.tool_copy_status == MoveStatus.Enter) {
                 SolidBrush tool_copy_enter_sb = new SolidBrush(this.tool_copy_enter_color);
                 g.FillRectangle(tool_copy_enter_sb, this.tool_copy_rect);
                 tool_copy_enter_sb.Dispose();
@@ -619,8 +583,7 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 工具栏关闭按钮
-            if (this.tool_close_status == MoveStatus.Enter)
-            {
+            if (this.tool_close_status == MoveStatus.Enter) {
                 SolidBrush tool_close_enter_sb = new SolidBrush(this.tool_close_enter_color);
                 g.FillRectangle(tool_close_enter_sb, this.tool_close_rect);
                 tool_close_enter_sb.Dispose();
@@ -633,36 +596,30 @@ namespace WinformControlLibraryExtension
             back_sb.Dispose();
         }
 
-        protected override void OnMouseLeave(EventArgs e)
-        {
+        protected override void OnMouseLeave(EventArgs e) {
             base.OnMouseLeave(e);
 
             if (this.DesignMode)
                 return;
 
             #region 关闭
-            if (this.tool_close_status != MoveStatus.Normal)
-            {
+            if (this.tool_close_status != MoveStatus.Normal) {
                 this.tool_close_status = MoveStatus.Normal;
             }
             #endregion
             #region 复制
-            if (this.tool_copy_status != MoveStatus.Normal)
-            {
+            if (this.tool_copy_status != MoveStatus.Normal) {
                 this.tool_copy_status = MoveStatus.Normal;
             }
             #endregion
             #region 滚动条
-            if (this.scroll_pre.Status != MoveStatus.Normal)
-            {
+            if (this.scroll_pre.Status != MoveStatus.Normal) {
                 this.scroll_pre.Status = MoveStatus.Normal;
             }
-            if (this.scroll_next.Status != MoveStatus.Normal)
-            {
+            if (this.scroll_next.Status != MoveStatus.Normal) {
                 this.scroll_next.Status = MoveStatus.Normal;
             }
-            if (this.scroll_slide.Status != MoveStatus.Normal)
-            {
+            if (this.scroll_slide.Status != MoveStatus.Normal) {
                 this.scroll_slide.Status = MoveStatus.Normal;
             }
             #endregion
@@ -670,8 +627,7 @@ namespace WinformControlLibraryExtension
             this.ismovedown = false;
         }
 
-        protected override void OnMouseDown(MouseEventArgs e)
-        {
+        protected override void OnMouseDown(MouseEventArgs e) {
             base.OnMouseDown(e);
 
             if (this.DesignMode)
@@ -681,8 +637,7 @@ namespace WinformControlLibraryExtension
             this.movedownpoint = e.Location;
         }
 
-        protected override void OnMouseUp(MouseEventArgs e)
-        {
+        protected override void OnMouseUp(MouseEventArgs e) {
             base.OnMouseUp(e);
 
             if (this.DesignMode)
@@ -691,8 +646,7 @@ namespace WinformControlLibraryExtension
             this.ismovedown = false;
         }
 
-        protected override void OnMouseMove(MouseEventArgs e)
-        {
+        protected override void OnMouseMove(MouseEventArgs e) {
             base.OnMouseMove(e);
 
             if (this.DesignMode)
@@ -700,22 +654,16 @@ namespace WinformControlLibraryExtension
 
             bool isreset = false;
 
-            if (!ismovedown)
-            {
+            if (!ismovedown) {
                 #region 关闭
-                if (this.tool_close_rect.Contains(e.Location))
-                {
-                    if (this.tool_close_status != MoveStatus.Enter)
-                    {
+                if (this.tool_close_rect.Contains(e.Location)) {
+                    if (this.tool_close_status != MoveStatus.Enter) {
                         this.tool_close_status = MoveStatus.Enter;
                         this.Cursor = Cursors.Hand;
                         isreset = true;
                     }
-                }
-                else
-                {
-                    if (this.tool_close_status != MoveStatus.Normal)
-                    {
+                } else {
+                    if (this.tool_close_status != MoveStatus.Normal) {
                         this.tool_close_status = MoveStatus.Normal;
                         this.Cursor = Cursors.Default;
                         isreset = true;
@@ -723,19 +671,14 @@ namespace WinformControlLibraryExtension
                 }
                 #endregion
                 #region 复制
-                if (this.tool_copy_rect.Contains(e.Location))
-                {
-                    if (this.tool_copy_status != MoveStatus.Enter)
-                    {
+                if (this.tool_copy_rect.Contains(e.Location)) {
+                    if (this.tool_copy_status != MoveStatus.Enter) {
                         this.tool_copy_status = MoveStatus.Enter;
                         this.Cursor = Cursors.Hand;
                         isreset = true;
                     }
-                }
-                else
-                {
-                    if (this.tool_copy_status != MoveStatus.Normal)
-                    {
+                } else {
+                    if (this.tool_copy_status != MoveStatus.Normal) {
                         this.tool_copy_status = MoveStatus.Normal;
                         this.Cursor = Cursors.Default;
                         isreset = true;
@@ -744,19 +687,14 @@ namespace WinformControlLibraryExtension
                 #endregion
                 #region 滚动条
                 #region  scroll
-                if (this.scroll.Rect.Contains(e.Location))
-                {
-                    if (this.scroll.Status != MoveStatus.Enter)
-                    {
+                if (this.scroll.Rect.Contains(e.Location)) {
+                    if (this.scroll.Status != MoveStatus.Enter) {
                         this.scroll.Status = MoveStatus.Enter;
                         isreset = true;
                         this.Focus();
                     }
-                }
-                else
-                {
-                    if (this.scroll.Status != MoveStatus.Normal)
-                    {
+                } else {
+                    if (this.scroll.Status != MoveStatus.Normal) {
                         this.scroll.Status = MoveStatus.Normal;
                         isreset = true;
                         this.Focus();
@@ -764,54 +702,39 @@ namespace WinformControlLibraryExtension
                 }
                 #endregion
                 #region scroll_pre
-                if (this.scroll_pre.Rect.Contains(e.Location))
-                {
-                    if (this.scroll_pre.Status != MoveStatus.Enter)
-                    {
+                if (this.scroll_pre.Rect.Contains(e.Location)) {
+                    if (this.scroll_pre.Status != MoveStatus.Enter) {
                         this.scroll_pre.Status = MoveStatus.Enter;
                         isreset = true;
                     }
-                }
-                else
-                {
-                    if (this.scroll_pre.Status != MoveStatus.Normal)
-                    {
+                } else {
+                    if (this.scroll_pre.Status != MoveStatus.Normal) {
                         this.scroll_pre.Status = MoveStatus.Normal;
                         isreset = true;
                     }
                 }
                 #endregion
                 #region scroll_next
-                if (this.scroll_next.Rect.Contains(e.Location))
-                {
-                    if (this.scroll_next.Status != MoveStatus.Enter)
-                    {
+                if (this.scroll_next.Rect.Contains(e.Location)) {
+                    if (this.scroll_next.Status != MoveStatus.Enter) {
                         this.scroll_next.Status = MoveStatus.Enter;
                         isreset = true;
                     }
-                }
-                else
-                {
-                    if (this.scroll_next.Status != MoveStatus.Normal)
-                    {
+                } else {
+                    if (this.scroll_next.Status != MoveStatus.Normal) {
                         this.scroll_next.Status = MoveStatus.Normal;
                         isreset = true;
                     }
                 }
                 #endregion
                 #region scroll_slide
-                if (this.scroll_slide.Rect.Contains(e.Location))
-                {
-                    if (this.scroll_slide.Status != MoveStatus.Enter)
-                    {
+                if (this.scroll_slide.Rect.Contains(e.Location)) {
+                    if (this.scroll_slide.Status != MoveStatus.Enter) {
                         this.scroll_slide.Status = MoveStatus.Enter;
                         isreset = true;
                     }
-                }
-                else
-                {
-                    if (this.scroll_slide.Status != MoveStatus.Normal)
-                    {
+                } else {
+                    if (this.scroll_slide.Status != MoveStatus.Normal) {
                         this.scroll_slide.Status = MoveStatus.Normal;
                         isreset = true;
                     }
@@ -819,51 +742,40 @@ namespace WinformControlLibraryExtension
                 #endregion
                 #endregion
                 #region 文本
-                if (this.text_rect.Contains(e.Location))
-                {
-                    if (this.text_status != MoveStatus.Enter)
-                    {
+                if (this.text_rect.Contains(e.Location)) {
+                    if (this.text_status != MoveStatus.Enter) {
                         this.text_status = MoveStatus.Enter;
                     }
-                }
-                else
-                {
-                    if (this.text_status != MoveStatus.Normal)
-                    {
+                } else {
+                    if (this.text_status != MoveStatus.Normal) {
                         this.text_status = MoveStatus.Normal;
                     }
                 }
                 #endregion
             }
 
-            if (this.ismovedown && this.scroll.Status == MoveStatus.Enter)
-            {
+            if (this.ismovedown && this.scroll.Status == MoveStatus.Enter) {
                 int offset = (int)((e.Location.Y - this.movedownpoint.Y));
-                if (this.IsResetScroll(offset))
-                {
+                if (this.IsResetScroll(offset)) {
                     this.movedownpoint = e.Location;
                     isreset = true;
                 }
             }
 
-            if (isreset)
-            {
+            if (isreset) {
                 this.Invalidate();
             }
         }
 
-        protected override void OnMouseClick(MouseEventArgs e)
-        {
+        protected override void OnMouseClick(MouseEventArgs e) {
             base.OnMouseClick(e);
 
             if (this.DesignMode)
                 return;
 
-            if (e.Button == System.Windows.Forms.MouseButtons.Left)
-            {
+            if (e.Button == System.Windows.Forms.MouseButtons.Left) {
                 #region 关闭
-                if (this.tool_close_status == MoveStatus.Enter)
-                {
+                if (this.tool_close_status == MoveStatus.Enter) {
                     this.ai.Status = this.ai.Status | DesktopAlert.AnimationStatuss.Closeing;
                     this.ai.Close_origin = this.Opacity;
                     this.ai.Close_transform = -this.Opacity;
@@ -874,32 +786,26 @@ namespace WinformControlLibraryExtension
                     this.ai.Slide_usedTime = 0;
                     this.ai.Slide_allTime = 0;
 
-                    if (!DesktopAlert.AnimationTime.Enabled)
-                    {
+                    if (!DesktopAlert.AnimationTime.Enabled) {
                         DesktopAlert.AnimationTime.Enabled = true;
                     }
                 }
                 #endregion
                 #region 复制
-                else if (this.tool_copy_status == MoveStatus.Enter)
-                {
+                else if (this.tool_copy_status == MoveStatus.Enter) {
                     Clipboard.SetDataObject(this.ai.Text);
                 }
                 #endregion
                 #region 上滚动
-                else if (this.scroll_pre.Status == MoveStatus.Enter)
-                {
-                    if (this.IsResetScroll(-1))
-                    {
+                else if (this.scroll_pre.Status == MoveStatus.Enter) {
+                    if (this.IsResetScroll(-1)) {
                         this.Invalidate();
                     }
                 }
                 #endregion
                 #region 下滚动
-                else if (this.scroll_next.Status == MoveStatus.Enter)
-                {
-                    if (this.IsResetScroll(1))
-                    {
+                else if (this.scroll_next.Status == MoveStatus.Enter) {
+                    if (this.IsResetScroll(1)) {
                         this.Invalidate();
                     }
                 }
@@ -907,34 +813,27 @@ namespace WinformControlLibraryExtension
             }
         }
 
-        protected override void OnMouseWheel(MouseEventArgs e)
-        {
+        protected override void OnMouseWheel(MouseEventArgs e) {
             base.OnMouseWheel(e);
 
             if (this.DesignMode)
                 return;
 
-            if (this.scroll.Status == MoveStatus.Enter || this.text_status == MoveStatus.Enter)
-            {
+            if (this.scroll.Status == MoveStatus.Enter || this.text_status == MoveStatus.Enter) {
                 int offset = e.Delta > 1 ? -1 : 1;
-                if (this.IsResetScroll(offset))
-                {
+                if (this.IsResetScroll(offset)) {
                     this.Invalidate();
                 }
             }
         }
 
-        protected override void WndProc(ref Message m)
-        {
-            switch (m.Msg)
-            {
-                case WM_NCHITTEST:
-                    {
+        protected override void WndProc(ref Message m) {
+            switch (m.Msg) {
+                case WM_NCHITTEST: {
                         base.WndProc(ref m);
                         Point vPoint = new Point((int)m.LParam & 0xFFFF, (int)m.LParam >> 16 & 0xFFFF);
                         vPoint = this.PointToClient(vPoint);
-                        if (vPoint.X <= 10)
-                        {
+                        if (vPoint.X <= 10) {
                             m.Result = (IntPtr)HTLEFT;//窗体左拉伸
                         }
                         break;
@@ -945,8 +844,7 @@ namespace WinformControlLibraryExtension
             }
         }
 
-        protected override void OnResize(EventArgs e)
-        {
+        protected override void OnResize(EventArgs e) {
             base.OnResize(e);
 
             this.InitializeRectangle();
@@ -957,10 +855,8 @@ namespace WinformControlLibraryExtension
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing && (components != null))
-            {
+        protected override void Dispose(bool disposing) {
+            if (disposing && (components != null)) {
                 components.Dispose();
             }
             base.Dispose(disposing);
@@ -973,8 +869,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 重置信息窗体大小和坐标
         /// </summary>
-        public void ResetAlertLocationSize()
-        {
+        public void ResetAlertLocationSize() {
             this.SetBoundsCore(this.ai.Win_Location.X, this.ai.Win_Location.Y, this.ai.Win_Size.Width, this.ai.Win_Size.Height, BoundsSpecified.All);
             this.InitializeRectangle();
             this.Invalidate();
@@ -987,8 +882,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 初始化控件布局
         /// </summary>
-        private void InitializeRectangle()
-        {
+        private void InitializeRectangle() {
             this.tool_rect = new RectangleF(this.ClientRectangle.X, this.ClientRectangle.Y, this.ClientRectangle.Width, this.tool_height);
 
 
@@ -1023,20 +917,16 @@ namespace WinformControlLibraryExtension
             this.text_reality_rect = new RectangleF(text_rect.Location, text_size);
 
 
-            if (this.ScrollBtnShow)
-            {
+            if (this.ScrollBtnShow) {
                 this.scroll_pre.Rect = new RectangleF(this.ClientRectangle.Right - this.ScrollThickness, this.tool_rect.Bottom, this.ScrollThickness, this.ScrollBtnHeight);
                 this.scroll_next.Rect = new RectangleF(this.ClientRectangle.Right - this.ScrollThickness, this.ClientRectangle.Bottom - this.ScrollBtnHeight, this.ScrollThickness, this.ScrollBtnHeight);
-            }
-            else
-            {
+            } else {
                 this.scroll_pre.Rect = new RectangleF(0, this.content_rect.Y, 0, 0);
                 this.scroll_next.Rect = new RectangleF(this.ClientRectangle.Right - this.ScrollThickness, this.ClientRectangle.Bottom, 0, 0);
             }
             this.scroll.Rect = new RectangleF(this.content_rect.Right - this.ScrollThickness, this.content_rect.Y + this.scroll_pre.Rect.Height, this.ScrollThickness, this.content_rect.Height - this.scroll_pre.Rect.Height - this.scroll_next.Rect.Height);
             float slide_h = (this.text_rect.Height / this.text_reality_rect.Height * this.scroll.Rect.Height);
-            if (this.text_reality_rect.Height <= this.text_rect.Height)
-            {
+            if (this.text_reality_rect.Height <= this.text_rect.Height) {
                 slide_h = this.scroll.Rect.Height;
             }
             this.scroll_slide.Rect = new RectangleF(this.scroll.Rect.X, this.scroll_pre.Rect.Bottom, this.ScrollThickness, slide_h);
@@ -1047,8 +937,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="offset">滚动条滑块偏移量</param>
         /// <returns>是否要刷新</returns>
-        private bool IsResetScroll(int offset)
-        {
+        private bool IsResetScroll(int offset) {
             float y = this.scroll_slide.Rect.Y + offset;
             if (y < this.scroll.Rect.Y)
                 y = this.scroll.Rect.Y;
@@ -1064,11 +953,9 @@ namespace WinformControlLibraryExtension
         /// 获取文本Y坐标
         /// </summary>
         /// <returns></returns>
-        private int GetDisplayY()
-        {
+        private int GetDisplayY() {
             float y = 0;
-            if (this.scroll.Rect.Height > this.scroll_slide.Rect.Height)
-            {
+            if (this.scroll.Rect.Height > this.scroll_slide.Rect.Height) {
                 y = -(this.scroll_slide.Rect.Y - this.scroll_pre.Rect.Bottom) / (this.scroll.Rect.Height - this.scroll_slide.Rect.Height) * (this.text_reality_rect.Height - this.text_rect.Height);
             }
             return (int)(this.text_rect.Y + y);
@@ -1078,8 +965,7 @@ namespace WinformControlLibraryExtension
         /// 获取文本rect
         /// </summary>
         /// <returns></returns>
-        private Rectangle GetDisplayRectangle()
-        {
+        private Rectangle GetDisplayRectangle() {
             return new Rectangle(this.text_left_padding, this.GetDisplayY(), (int)this.text_rect.Width, (int)this.text_reality_rect.Height);
         }
 
@@ -1091,14 +977,12 @@ namespace WinformControlLibraryExtension
         /// 滚动条选项信息
         /// </summary>
         [Description("滚动条选项信息")]
-        public class ScrollItem
-        {
+        public class ScrollItem {
             private RectangleF rect = RectangleF.Empty;
             /// <summary>
             /// 选项rect
             /// </summary>
-            public RectangleF Rect
-            {
+            public RectangleF Rect {
                 get { return this.rect; }
                 set { this.rect = value; }
             }
@@ -1107,8 +991,7 @@ namespace WinformControlLibraryExtension
             /// <summary>
             /// 选项鼠标状态
             /// </summary>
-            public MoveStatus Status
-            {
+            public MoveStatus Status {
                 get { return this.status; }
                 set { this.status = value; }
             }
@@ -1122,8 +1005,7 @@ namespace WinformControlLibraryExtension
         /// 鼠标状态
         /// </summary>
         [Description("鼠标状态")]
-        public enum MoveStatus
-        {
+        public enum MoveStatus {
             /// <summary>
             /// 正常
             /// </summary>
@@ -1141,8 +1023,7 @@ namespace WinformControlLibraryExtension
     /// 提示信息工具类
     /// </summary>
     [Description("提示信息工具类")]
-    public static class DesktopAlert
-    {
+    public static class DesktopAlert {
         #region 属性
 
         #region  通知栏
@@ -1150,8 +1031,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 通知栏
         /// </summary>
-        public static NotifyIcon Notify
-        {
+        public static NotifyIcon Notify {
             get { return DesktopAlert.notify; }
             set { DesktopAlert.notify = value; }
         }
@@ -1160,8 +1040,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 通知栏右键菜单
         /// </summary>
-        public static ContextMenuStrip Cms
-        {
+        public static ContextMenuStrip Cms {
             get { return DesktopAlert.cms; }
             set { DesktopAlert.cms = value; }
         }
@@ -1174,8 +1053,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         ///  提示信息窗体默认size
         /// </summary>
-        public static Size DefaultSize
-        {
+        public static Size DefaultSize {
             get { return DesktopAlert.defaultSize; }
             set { DesktopAlert.defaultSize = value; }
         }
@@ -1184,8 +1062,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         ///  动画总默认时间
         /// </summary>
-        public static double DefaultAllTime
-        {
+        public static double DefaultAllTime {
             get { return DesktopAlert.defaultAllTime; }
             set { DesktopAlert.defaultAllTime = value; }
         }
@@ -1194,8 +1071,7 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 动画定时器
         /// </summary>
-        public static Timer AnimationTime
-        {
+        public static Timer AnimationTime {
             get { return DesktopAlert.snimationTime; }
             set { DesktopAlert.snimationTime = value; }
         }
@@ -1206,8 +1082,7 @@ namespace WinformControlLibraryExtension
         /// 提示信息集合
         /// </summary>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public static List<AlertItem> AlertItemList
-        {
+        public static List<AlertItem> AlertItemList {
             get { return DesktopAlert.alertItemList; }
             set { DesktopAlert.alertItemList = value; }
         }
@@ -1330,8 +1205,7 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        static DesktopAlert()
-        {
+        static DesktopAlert() {
             AnimationTime.Interval = 20;
             AnimationTime.Tick += new EventHandler(AnimationTime_Tick);
             Notify.Icon = normalNotifyIco;
@@ -1386,16 +1260,13 @@ namespace WinformControlLibraryExtension
         /// <param name="type">提示信息类型</param>
         /// <param name="customAlertBackColor">自定义背景颜色</param>
         /// <param name="customAlertTextColor">自定义文本颜色</param>
-        public static void ShowAlert(string title, string text, MessageType type, Color? customAlertBackColor = null, Color? customAlertTextColor = null)
-        {
-            if (Notify.Visible)
-            {
+        public static void ShowAlert(string title, string text, MessageType type, Color? customAlertBackColor = null, Color? customAlertTextColor = null) {
+            if (Notify.Visible) {
                 SetCount(AlertItemList.Count + 1);
                 CurrentMessageType = type;
 
                 Point location = new Point(SystemInformation.WorkingArea.Right - DefaultSize.Width - margin, (AlertItemList.Count == 0 ? SystemInformation.WorkingArea.Bottom : AlertItemList[AlertItemList.Count - 1].Win_Location.Y) - DefaultSize.Height - margin);
-                AlertItem ai = new AlertItem()
-                {
+                AlertItem ai = new AlertItem() {
                     MsgType = type,
                     Title = title,
                     Text = text,
@@ -1408,8 +1279,7 @@ namespace WinformControlLibraryExtension
                 AlertFormExt awe = new AlertFormExt(ai) { TopMost = isTopMost };
                 ai.Win = awe;
                 ai.Handle = awe.Handle;
-                switch (type)
-                {
+                switch (type) {
                     case MessageType.错误:
                         ai.Image = Resources.错误;
                         ai.BackColor = ColorTranslator.FromHtml("#f56c6d");
@@ -1444,15 +1314,13 @@ namespace WinformControlLibraryExtension
 
                 AlertItemList.Add(ai);
                 awe.ResetAlertLocationSize();
-                if (!isHideAlert || ai.IsShow)
-                {
+                if (!isHideAlert || ai.IsShow) {
                     awe.Show();
                     currentWinCount += 1;
                 }
 
                 isNewAlert = true;
-                if (isNewAlert)
-                {
+                if (isNewAlert) {
                     AnimationTime.Enabled = true;
                 }
 
@@ -1465,20 +1333,13 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 播放提示音
         /// </summary>
-        public static void PlayMisc()
-        {
-            using (SoundPlayer sp = new SoundPlayer())
-            {
-                if (misc_shake_ToolStripItem.CheckState == CheckState.Checked)
-                {
+        public static void PlayMisc() {
+            using (SoundPlayer sp = new SoundPlayer()) {
+                if (misc_shake_ToolStripItem.CheckState == CheckState.Checked) {
                     sp.Stream = Resources.shake;
-                }
-                else if (misc_msg_ToolStripItem.CheckState == CheckState.Checked)
-                {
+                } else if (misc_msg_ToolStripItem.CheckState == CheckState.Checked) {
                     sp.Stream = Resources.msg;
-                }
-                else
-                {
+                } else {
                     sp.Stream = Resources.Global;
                 }
                 sp.LoadAsync();
@@ -1489,12 +1350,9 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 显示通知栏图标
         /// </summary>
-        public static void ShowNotify()
-        {
-            if (!Notify.Visible)
-            {
-                lock (AlertItemList)
-                {
+        public static void ShowNotify() {
+            if (!Notify.Visible) {
+                lock (AlertItemList) {
                     AlertItemList.Clear();
                 }
                 Notify.Visible = true;
@@ -1504,15 +1362,11 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 隐藏通知栏图标
         /// </summary>
-        public static void HideNotify()
-        {
-            if (Notify.Visible)
-            {
+        public static void HideNotify() {
+            if (Notify.Visible) {
                 AnimationTime.Enabled = false;
-                lock (AlertItemList)
-                {
-                    foreach (AlertItem item in AlertItemList)
-                    {
+                lock (AlertItemList) {
+                    foreach (AlertItem item in AlertItemList) {
                         item.Win.Close();
                     }
                     AlertItemList.Clear();
@@ -1530,14 +1384,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void AnimationTime_Tick(object sender, EventArgs e)
-        {
+        private static void AnimationTime_Tick(object sender, EventArgs e) {
             List<int> closeedlist = new List<int>();
-            for (int i = 0; i < AlertItemList.Count; i++)
-            {
+            for (int i = 0; i < AlertItemList.Count; i++) {
                 #region 关闭
-                if (AlertItemList[i].Status.HasFlag(AnimationStatuss.Closeing))
-                {
+                if (AlertItemList[i].Status.HasFlag(AnimationStatuss.Closeing)) {
                     if (AlertItemList[i].Close_usedTime > AlertItemList[i].Close_allTime)//已关闭
                     {
                         closeedlist.Add(i);
@@ -1550,17 +1401,15 @@ namespace WinformControlLibraryExtension
                         AlertItemList[i].Win = null;
                         tmp_daw.Close();
 
-                        for (int k = i + 1; k < AlertItemList.Count; k++)
-                        {
+                        for (int k = i + 1; k < AlertItemList.Count; k++) {
                             AlertItemList[k].Slide_allTime += DesktopAlert.DefaultAllTime;
                             AlertItemList[k].Slide_transform += tmp_size.Height + margin;
                             AlertItemList[k].Status = AlertItemList[k].Status | AnimationStatuss.Slideing;
                         }
                         currentWinCount -= 1;
                         AutoShowAlert();
-                    }
-                    else//关闭中
-                    {
+                    } else//关闭中
+                      {
                         AlertItemList[i].Win.Opacity = AnimationCore.EaseOut(AlertItemList[i].Close_origin, AlertItemList[i].Close_transform, AlertItemList[i].Close_usedTime, AlertItemList[i].Close_allTime, 2);
                         AlertItemList[i].Close_usedTime += AnimationTime.Interval;
                     }
@@ -1568,15 +1417,11 @@ namespace WinformControlLibraryExtension
                 #endregion
 
                 #region 滑动
-                if (AlertItemList[i].Status.HasFlag(AnimationStatuss.Slideing))
-                {
-                    if (AlertItemList[i].Slide_usedTime > AlertItemList[i].Slide_allTime)
-                    {
+                if (AlertItemList[i].Status.HasFlag(AnimationStatuss.Slideing)) {
+                    if (AlertItemList[i].Slide_usedTime > AlertItemList[i].Slide_allTime) {
                         AlertItemList[i].Status = AlertItemList[i].Status & ~AnimationStatuss.Slideing;
                         AlertItemList[i].Status = AlertItemList[i].Status | AnimationStatuss.Slideed;
-                    }
-                    else
-                    {
+                    } else {
                         AlertItemList[i].Win_Location = new Point(AlertItemList[i].Win_Location.X, (int)AnimationCore.EaseOut(AlertItemList[i].Slide_origin, AlertItemList[i].Slide_transform, AlertItemList[i].Slide_usedTime, AlertItemList[i].Slide_allTime, 2));
                         AlertItemList[i].Slide_usedTime += AnimationTime.Interval;
                         AlertItemList[i].Win.ResetAlertLocationSize();
@@ -1586,15 +1431,12 @@ namespace WinformControlLibraryExtension
             }
 
             #region 移除已关闭窗体
-            if (closeedlist.Count > 0)
-            {
-                lock (alert_obj)
-                {
+            if (closeedlist.Count > 0) {
+                lock (alert_obj) {
                     AlertItem[] alertArr = new AlertItem[DesktopAlert.AlertItemList.Count];
                     DesktopAlert.AlertItemList.CopyTo(alertArr, 0);
                     List<AlertItem> cpList = alertArr.ToList<AlertItem>();
-                    for (int i = 0; i < closeedlist.Count; i++)
-                    {
+                    for (int i = 0; i < closeedlist.Count; i++) {
                         cpList.Remove(cpList[closeedlist[i]]);
                     }
                     AlertItemList = cpList;
@@ -1604,18 +1446,13 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region  通知栏
-            if (isNewAlert)
-            {
-                if (Notify != null && Notify.Visible)
-                {
+            if (isNewAlert) {
+                if (Notify != null && Notify.Visible) {
                     notifyAccumulationTime += AnimationTime.Interval;
-                    if (notifyAccumulationTime >= 300)
-                    {
+                    if (notifyAccumulationTime >= 300) {
                         notifyAccumulationTime = 0;
-                        if (currentNormalNotifyIco)
-                        {
-                            switch (AlertItemList[AlertItemList.Count - 1].MsgType)
-                            {
+                        if (currentNormalNotifyIco) {
+                            switch (AlertItemList[AlertItemList.Count - 1].MsgType) {
                                 case MessageType.错误:
                                     Notify.Icon = twink_cuowuNotifyIco;
                                     break;
@@ -1636,9 +1473,7 @@ namespace WinformControlLibraryExtension
                                     break;
                             }
                             currentNormalNotifyIco = false;
-                        }
-                        else
-                        {
+                        } else {
                             Notify.Icon = normalNotifyIco;
                             currentNormalNotifyIco = true;
                         }
@@ -1646,16 +1481,14 @@ namespace WinformControlLibraryExtension
                 }
 
                 RectangleF rect = new RectangleF(AlertItemList[AlertItemList.Count - 1].Win.Location.X, AlertItemList[AlertItemList.Count - 1].Win.Location.Y, DefaultSize.Width, AlertItemList[0].Win.Location.Y + AlertItemList[0].Win.Height);
-                if (rect.Contains(Control.MousePosition))
-                {
+                if (rect.Contains(Control.MousePosition)) {
                     isNewAlert = false;
                     Notify.Icon = normalNotifyIco;
                 }
             }
             #endregion 
 
-            if (isNewAlert == false && AlertItemList.Select(a => a.Status == AnimationStatuss.Slideing || a.Status == AnimationStatuss.Closeing).Count() == 0)
-            {
+            if (isNewAlert == false && AlertItemList.Select(a => a.Status == AnimationStatuss.Slideing || a.Status == AnimationStatuss.Closeing).Count() == 0) {
                 AnimationTime.Enabled = false;
             }
 
@@ -1666,8 +1499,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void Notify_Click(object sender, EventArgs e)
-        {
+        private static void Notify_Click(object sender, EventArgs e) {
             isNewAlert = false;
             Notify.Icon = normalNotifyIco;
             AutoShowAlert();
@@ -1678,22 +1510,16 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void ToolStripItem_MiscTypeClick(object sender, EventArgs e)
-        {
-            try
-            {
+        private static void ToolStripItem_MiscTypeClick(object sender, EventArgs e) {
+            try {
                 ToolStripMenuItem obj = (ToolStripMenuItem)sender;
-                if (obj.CheckState == CheckState.Unchecked)
-                {
-                    foreach (ToolStripMenuItem item in misctype_ToolStripItem.DropDownItems)
-                    {
+                if (obj.CheckState == CheckState.Unchecked) {
+                    foreach (ToolStripMenuItem item in misctype_ToolStripItem.DropDownItems) {
                         item.CheckState = CheckState.Unchecked;
                     }
                     obj.CheckState = CheckState.Checked;
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch (Exception ex) {
                 MessageBox.Show(ex.Message, "错误");
             }
         }
@@ -1703,15 +1529,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void ToolStripItem_MiscClick(object sender, EventArgs e)
-        {
-            try
-            {
+        private static void ToolStripItem_MiscClick(object sender, EventArgs e) {
+            try {
                 misc_ToolStripItem.CheckState = misc_ToolStripItem.CheckState == CheckState.Checked ? CheckState.Unchecked : CheckState.Checked;
                 isPlayMisc = misc_ToolStripItem.CheckState == CheckState.Checked ? true : false;
-            }
-            catch (Exception ex)
-            {
+            } catch (Exception ex) {
                 MessageBox.Show(ex.Message, "错误");
             }
         }
@@ -1721,23 +1543,17 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void ToolStripItem_CloseClick(object sender, EventArgs e)
-        {
-            try
-            {
-                lock (AlertItemList)
-                {
-                    foreach (AlertItem item in AlertItemList)
-                    {
+        private static void ToolStripItem_CloseClick(object sender, EventArgs e) {
+            try {
+                lock (AlertItemList) {
+                    foreach (AlertItem item in AlertItemList) {
                         item.Win.Close();
                     }
                     AlertItemList.Clear();
                 }
                 currentWinCount = 0;
                 SetCount(0);
-            }
-            catch (Exception ex)
-            {
+            } catch (Exception ex) {
                 MessageBox.Show(ex.Message, "错误");
             }
         }
@@ -1747,19 +1563,14 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void ToolStripItem_HideClick(object sender, EventArgs e)
-        {
-            try
-            {
+        private static void ToolStripItem_HideClick(object sender, EventArgs e) {
+            try {
                 hide_ToolStripItem.CheckState = hide_ToolStripItem.CheckState == CheckState.Checked ? CheckState.Unchecked : CheckState.Checked;
                 isHideAlert = hide_ToolStripItem.CheckState == CheckState.Checked ? true : false;
-                if (!isHideAlert)
-                {
+                if (!isHideAlert) {
                     AutoShowAlert();
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch (Exception ex) {
                 MessageBox.Show(ex.Message, "错误");
             }
         }
@@ -1769,22 +1580,16 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void ToolStripItem_TopMostClick(object sender, EventArgs e)
-        {
-            try
-            {
+        private static void ToolStripItem_TopMostClick(object sender, EventArgs e) {
+            try {
                 topMost_ToolStripItem.CheckState = topMost_ToolStripItem.CheckState == CheckState.Checked ? CheckState.Unchecked : CheckState.Checked;
                 isTopMost = topMost_ToolStripItem.CheckState == CheckState.Checked ? true : false;
-                lock (AlertItemList)
-                {
-                    foreach (AlertItem item in AlertItemList)
-                    {
+                lock (AlertItemList) {
+                    foreach (AlertItem item in AlertItemList) {
                         item.Win.TopMost = isTopMost;
                     }
                 }
-            }
-            catch (Exception ex)
-            {
+            } catch (Exception ex) {
                 MessageBox.Show(ex.Message, "错误");
             }
         }
@@ -1792,16 +1597,12 @@ namespace WinformControlLibraryExtension
         /// <summary>
         /// 自动显示剩下提示信息
         /// </summary>
-        private static void AutoShowAlert()
-        {
-            lock (AlertItemList)
-            {
-                foreach (AlertItem item in AlertItemList)
-                {
+        private static void AutoShowAlert() {
+            lock (AlertItemList) {
+                foreach (AlertItem item in AlertItemList) {
                     if (currentWinCount >= maxWinCount)
                         return;
-                    if (!item.IsShow)
-                    {
+                    if (!item.IsShow) {
                         item.IsShow = true;
                         currentWinCount += 1;
                         item.Win.ResetAlertLocationSize();
@@ -1816,8 +1617,7 @@ namespace WinformControlLibraryExtension
         /// 设置信息数量
         /// </summary>
         /// <param name="count"></param>
-        private static void SetCount(int count)
-        {
+        private static void SetCount(int count) {
             close_ToolStripItem.Text = String.Format("关闭全部信息（{0}）条", count);
         }
 
@@ -1829,8 +1629,7 @@ namespace WinformControlLibraryExtension
         /// 提示信息
         /// </summary>
         [Description("提示信息")]
-        public class AlertItem
-        {
+        public class AlertItem {
             /// <summary>
             /// 提示信息类型
             /// </summary>
@@ -1924,8 +1723,7 @@ namespace WinformControlLibraryExtension
         /// 提示信息类型
         /// </summary>
         [Description("提示信息类型")]
-        public enum MessageType
-        {
+        public enum MessageType {
             /// <summary>
             /// 错误信息
             /// </summary>
@@ -1961,8 +1759,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Flags]
         [Description("动画状态")]
-        public enum AnimationStatuss
-        {
+        public enum AnimationStatuss {
             /// <summary>
             /// 默认
             /// </summary>

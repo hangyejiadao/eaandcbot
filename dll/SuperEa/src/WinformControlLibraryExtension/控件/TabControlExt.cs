@@ -50,15 +50,13 @@ using System.Drawing.Design;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// TabControl美化扩展
     /// </summary>
     [ToolboxItem(true)]
     [Description("TabControl美化扩展")]
-    public class TabControlExt : TabControl
-    {
+    public class TabControlExt : TabControl {
 
         #region 新增属性
 
@@ -71,11 +69,9 @@ namespace WinformControlLibraryExtension
         [Description("TabContorl背景颜色")]
         [DefaultValue(typeof(Color), "White")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public override Color BackColor
-        {
+        public override Color BackColor {
             get { return this.backColor; }
-            set
-            {
+            set {
                 if (this.backColor == value)
                     return;
                 this.backColor = value;
@@ -90,11 +86,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "153, 204, 153")]
         [Description("TabContorl边框色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color TabPageBorderColor
-        {
+        public Color TabPageBorderColor {
             get { return this.tabPageBorderColor; }
-            set
-            {
+            set {
                 if (this.tabPageBorderColor == value)
                     return;
                 this.tabPageBorderColor = value;
@@ -110,11 +104,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("左上角圆角")]
         [DefaultValue(0)]
-        public int TabRadiusLeftTop
-        {
+        public int TabRadiusLeftTop {
             get { return this.tabRadiusLeftTop; }
-            set
-            {
+            set {
                 if (this.tabRadiusLeftTop == value)
                     return;
                 this.tabRadiusLeftTop = value;
@@ -128,11 +120,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("右上角圆角")]
         [DefaultValue(0)]
-        public int TabRadiusRightTop
-        {
+        public int TabRadiusRightTop {
             get { return this.tabRadiusRightTop; }
-            set
-            {
+            set {
                 if (this.tabRadiusRightTop == value)
                     return;
                 this.tabRadiusRightTop = value;
@@ -146,11 +136,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("右下角圆角")]
         [DefaultValue(0)]
-        public int TabRadiusRightBottom
-        {
+        public int TabRadiusRightBottom {
             get { return this.tabRadiusRightBottom; }
-            set
-            {
+            set {
                 if (this.tabRadiusRightBottom == value)
                     return;
                 this.tabRadiusRightBottom = value;
@@ -164,11 +152,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("左下角圆角")]
         [DefaultValue(0)]
-        public int TabRadiusLeftBottom
-        {
+        public int TabRadiusLeftBottom {
             get { return this.tabRadiusLeftBottom; }
-            set
-            {
+            set {
                 if (this.tabRadiusLeftBottom == value)
                     return;
                 this.tabRadiusLeftBottom = value;
@@ -187,11 +173,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "153, 204, 153")]
         [Description("Tab选项背景颜色(正常)")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color TabBackNormalColor
-        {
+        public Color TabBackNormalColor {
             get { return this.tabBackNormalColor; }
-            set
-            {
+            set {
                 if (this.tabBackNormalColor == value)
                     return;
                 this.tabBackNormalColor = value;
@@ -206,11 +190,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "201, 153, 204, 153")]
         [Description("Tab选项背景颜色(选中)")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color TabBackSelectedColor
-        {
+        public Color TabBackSelectedColor {
             get { return this.tabBackSelectedColor; }
-            set
-            {
+            set {
                 if (this.tabBackSelectedColor == value)
                     return;
                 this.tabBackSelectedColor = value;
@@ -225,11 +207,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("Tab选项文本颜色(正常)")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color TabTextNormalColor
-        {
+        public Color TabTextNormalColor {
             get { return this.tabTextNormalColor; }
-            set
-            {
+            set {
                 if (this.tabTextNormalColor == value)
                     return;
                 this.tabTextNormalColor = value;
@@ -244,11 +224,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("Tab选项文本颜色(选中)")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color TabTextSelectedColor
-        {
+        public Color TabTextSelectedColor {
             get { return this.tabTextSelectedColor; }
-            set
-            {
+            set {
                 if (this.tabTextSelectedColor == value)
                     return;
                 this.tabTextSelectedColor = value;
@@ -262,11 +240,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [DefaultValue(StringAlignment.Near)]
         [Description("Tab选项文本对齐方式")]
-        public StringAlignment TabTextAlignment
-        {
+        public StringAlignment TabTextAlignment {
             get { return this.tabTextAlignment; }
-            set
-            {
+            set {
                 if (this.tabTextAlignment == value)
                     return;
                 this.tabTextAlignment = value;
@@ -280,11 +256,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("Tab选项文本是否垂直")]
         [DefaultValue(false)]
-        public bool TextVertical
-        {
+        public bool TextVertical {
             get { return this.textVertical; }
-            set
-            {
+            set {
                 if (this.textVertical == value)
                     return;
                 this.textVertical = value;
@@ -298,11 +272,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("左下角圆角")]
         [DefaultValue(typeof(Size), "16,16")]
-        public Size TabImageSize
-        {
+        public Size TabImageSize {
             get { return this.tabImageSize; }
-            set
-            {
+            set {
                 if (this.tabImageSize == value)
                     return;
                 this.tabImageSize = value;
@@ -320,11 +292,9 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("Tab选项关闭按钮是否显示")]
         [DefaultValue(false)]
-        public bool TabCloseShow
-        {
+        public bool TabCloseShow {
             get { return this.tabCloseShow; }
-            set
-            {
+            set {
                 if (this.tabCloseShow == value)
                     return;
                 this.tabCloseShow = value;
@@ -339,11 +309,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Size), "10, 10")]
         [Description("Tab关闭按钮Size")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Size TabCloseSize
-        {
+        public Size TabCloseSize {
             get { return this.tabCloseSize; }
-            set
-            {
+            set {
                 if (this.tabCloseSize == value)
                     return;
                 this.tabCloseSize = value;
@@ -357,11 +325,9 @@ namespace WinformControlLibraryExtension
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("Tab关闭按钮背景颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color TabCloseBackColor
-        {
+        public Color TabCloseBackColor {
             get { return this.tabCloseBackColor; }
-            set
-            {
+            set {
                 if (this.tabCloseBackColor == value)
                     return;
                 this.tabCloseBackColor = value;
@@ -378,8 +344,7 @@ namespace WinformControlLibraryExtension
         [DefaultValue(TabDrawMode.OwnerDrawFixed)]
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new TabDrawMode DrawMode
-        {
+        public new TabDrawMode DrawMode {
             get { return TabDrawMode.OwnerDrawFixed; }
             set { base.DrawMode = TabDrawMode.OwnerDrawFixed; }
         }
@@ -387,33 +352,25 @@ namespace WinformControlLibraryExtension
         [DefaultValue(TabSizeMode.Fixed)]
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new TabSizeMode SizeMode
-        {
+        public new TabSizeMode SizeMode {
             get { return TabSizeMode.Fixed; }
             set { base.SizeMode = TabSizeMode.Fixed; }
         }
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode
-        {
-            get
-            {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-                {
+        protected new bool DesignMode {
+            get {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
                     return true;   //界面设计模式
-                }
-                else
-                {
+                } else {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize
-        {
-            get
-            {
+        protected override Size DefaultSize {
+            get {
                 return new Size(300, 200);
             }
         }
@@ -430,8 +387,7 @@ namespace WinformControlLibraryExtension
 
         #endregion
 
-        public TabControlExt()
-        {
+        public TabControlExt() {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -444,8 +400,7 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
@@ -463,15 +418,13 @@ namespace WinformControlLibraryExtension
             Rectangle tab_rect = this.GetTabRectangle();
             Region client_region = null;
             Region tabitem_region = null;
-            if (this.Alignment == TabAlignment.Top || this.Alignment == TabAlignment.Bottom)
-            {
+            if (this.Alignment == TabAlignment.Top || this.Alignment == TabAlignment.Bottom) {
                 client_region = g.Clip.Clone();
                 tabitem_region = new Region(tab_rect);
                 g.Clip = tabitem_region;
 
             }
-            for (int i = 0; i < this.TabCount; i++)
-            {
+            for (int i = 0; i < this.TabCount; i++) {
                 Rectangle rect = this.GetTabRect(i);
                 GraphicsPath path = ControlCommom.TransformCircular(rect, this.TabRadiusLeftTop, this.TabRadiusRightTop, this.TabRadiusRightBottom, this.TabRadiusLeftBottom);
 
@@ -480,51 +433,40 @@ namespace WinformControlLibraryExtension
                 #endregion
 
                 #region 绘制Tab选项图片
-                if (this.ImageList != null && this.ImageList.Images.Count > 0)
-                {
+                if (this.ImageList != null && this.ImageList.Images.Count > 0) {
                     Image img = null;
-                    if (this.TabPages[i].ImageIndex > -1)
-                    {
+                    if (this.TabPages[i].ImageIndex > -1) {
                         img = this.ImageList.Images[this.TabPages[i].ImageIndex];
-                    }
-                    else if (this.TabPages[i].ImageKey.Trim().Length > 0)
-                    {
+                    } else if (this.TabPages[i].ImageKey.Trim().Length > 0) {
                         img = this.ImageList.Images[this.TabPages[i].ImageKey];
                     }
-                    if (img != null)
-                    {
+                    if (img != null) {
                         g.DrawImage(img, rect.X + this.tabImageMarginLeft, rect.Y + (rect.Height - this.TabImageSize.Height) / 2, this.TabImageSize.Width, this.TabImageSize.Height);
                     }
                 }
                 #endregion
 
                 #region 绘制Tab选项文本
-                if (this.ImageList != null && ((this.TabPages[i].ImageIndex > -1) || (this.TabPages[i].ImageKey.Trim().Length > 0)))
-                {
+                if (this.ImageList != null && ((this.TabPages[i].ImageIndex > -1) || (this.TabPages[i].ImageKey.Trim().Length > 0))) {
                     rect = new Rectangle(rect.Left + this.TabImageSize.Width + this.tabImageMarginLeft * 2, rect.Top, rect.Width - this.TabImageSize.Width - this.tabImageMarginLeft * 2, rect.Height);
                 }
 
-                if (this.TextVertical)
-                {
+                if (this.TextVertical) {
                     string text = this.TabPages[i].Text;
                     float sum = 0;
                     SizeF text_size = g.MeasureString(text, this.Font, new PointF(), text_sf);
-                    for (int j = 0; j < text.Length; j++)
-                    {
+                    for (int j = 0; j < text.Length; j++) {
                         RectangleF char_rect = new RectangleF(this.Padding.X + rect.X, this.Padding.Y + rect.Y + sum, text_size.Width, text_size.Height + 1);
                         g.DrawString(text.Substring(j, 1), this.Font, (i == this.SelectedIndex) ? text_selected_sb : text_normal_sb, char_rect, text_sf);
                         sum += text_size.Height + 1;
                     }
-                }
-                else
-                {
+                } else {
                     g.DrawString(this.TabPages[i].Text, this.Font, (i == this.SelectedIndex) ? text_selected_sb : text_normal_sb, rect, text_sf);
                 }
                 #endregion
 
                 #region 绘制关闭按钮
-                if (this.TabCloseShow)
-                {
+                if (this.TabCloseShow) {
                     RectangleF close_rect = this.GetTabCloseRectangle(i);
                     g.DrawLine(close_pen, new PointF(close_rect.X, close_rect.Y), new PointF(close_rect.Right, close_rect.Bottom));
                     g.DrawLine(close_pen, new PointF(close_rect.Right, close_rect.Y), new PointF(close_rect.Left, close_rect.Bottom));
@@ -532,8 +474,7 @@ namespace WinformControlLibraryExtension
                 #endregion
             }
 
-            if (tabitem_region != null)
-            {
+            if (tabitem_region != null) {
                 g.Clip = client_region;
                 tabitem_region.Dispose();
             }
@@ -553,8 +494,7 @@ namespace WinformControlLibraryExtension
             #endregion
 
             #region 设置TabPage内容页边框色
-            if (this.TabCount > 0)
-            {
+            if (this.TabCount > 0) {
                 Pen border_pen = new Pen(this.TabPageBorderColor, 1);
                 Rectangle borderRect = this.TabPages[0].Bounds;
                 borderRect.Inflate(1, 1);
@@ -564,31 +504,21 @@ namespace WinformControlLibraryExtension
             #endregion
         }
 
-        protected override void OnMouseClick(MouseEventArgs e)
-        {
-            if (!this.DesignMode)
-            {
-                if (this.TabCloseShow && e.Button == System.Windows.Forms.MouseButtons.Left)
-                {
+        protected override void OnMouseClick(MouseEventArgs e) {
+            if (!this.DesignMode) {
+                if (this.TabCloseShow && e.Button == System.Windows.Forms.MouseButtons.Left) {
                     #region 关闭
                     Rectangle tab_rect = this.GetTabRectangle();
-                    if (tab_rect.Contains(e.Location))
-                    {
-                        for (int i = 0; i < this.TabPages.Count; i++)
-                        {
-                            if (this.GetTabCloseRectangle(i).Contains(e.Location))
-                            {
+                    if (tab_rect.Contains(e.Location)) {
+                        for (int i = 0; i < this.TabPages.Count; i++) {
+                            if (this.GetTabCloseRectangle(i).Contains(e.Location)) {
                                 int index = 0;
-                                if (i >= this.TabPages.Count - 1)
-                                {
+                                if (i >= this.TabPages.Count - 1) {
                                     index = i - 1;
-                                    if (i < 0)
-                                    {
+                                    if (i < 0) {
                                         i = 0;
                                     }
-                                }
-                                else
-                                {
+                                } else {
                                     index = i + 1;
                                 }
                                 this.SelectedIndex = index;
@@ -612,13 +542,10 @@ namespace WinformControlLibraryExtension
         /// 获取Tab选项区Rectangle
         /// </summary>
         /// <returns></returns>
-        private Rectangle GetTabRectangle()
-        {
+        private Rectangle GetTabRectangle() {
             int tabitem_width = this.TabPages.Count * this.ItemSize.Width;
-            if (this.Alignment == TabAlignment.Top || this.Alignment == TabAlignment.Bottom)
-            {
-                if (tabitem_width > this.ClientRectangle.Width - this.pd * 2)
-                {
+            if (this.Alignment == TabAlignment.Top || this.Alignment == TabAlignment.Bottom) {
+                if (tabitem_width > this.ClientRectangle.Width - this.pd * 2) {
                     tabitem_width = this.ClientRectangle.Width - this.preNextBtnWidth - this.pd * 2;
                 }
             }
@@ -636,8 +563,7 @@ namespace WinformControlLibraryExtension
         /// </summary>
         /// <param name="index"></param>
         /// <returns></returns>
-        private RectangleF GetTabCloseRectangle(int index)
-        {
+        private RectangleF GetTabCloseRectangle(int index) {
             Rectangle rect = this.GetTabRect(index);
             RectangleF close_rect = new RectangleF(rect.Right - 10 - this.TabCloseSize.Width, rect.Y + (rect.Height - this.TabCloseSize.Height) / 2f, this.TabCloseSize.Width, this.TabCloseSize.Height);
             return close_rect;

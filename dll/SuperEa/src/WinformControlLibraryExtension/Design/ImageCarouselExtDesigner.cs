@@ -49,16 +49,13 @@ using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using System.Windows.Forms.Design;
 
-namespace WinformControlLibraryExtension.Design
-{
+namespace WinformControlLibraryExtension.Design {
     /// <summary>
     /// ImageCarousel控件设计模式行为
     /// </summary>
     [Description("ImageCarousel控件设计模式行为")]
-    public class ImageCarouselExtDesigner : ControlDesigner
-    {
-        protected override void OnPaintAdornments(PaintEventArgs pe)
-        {
+    public class ImageCarouselExtDesigner : ControlDesigner {
+        protected override void OnPaintAdornments(PaintEventArgs pe) {
             base.OnPaintAdornments(pe);
             this.DrawTipText(pe.Graphics);
             this.DrawBorder(pe.Graphics);
@@ -68,8 +65,7 @@ namespace WinformControlLibraryExtension.Design
         /// 绘制虚线边框
         /// </summary>
         /// <param name="graphics"></param>
-        private void DrawBorder(Graphics graphics)
-        {
+        private void DrawBorder(Graphics graphics) {
             ImageCarouselExt control = (ImageCarouselExt)this.Control;
             Rectangle clientRectangle = control.ClientRectangle;
             Pen pen = new Pen((double)control.BackColor.GetBrightness() >= 0.5 ? ControlPaint.Dark(control.BackColor) : ControlPaint.Light(control.BackColor));
@@ -92,12 +88,10 @@ namespace WinformControlLibraryExtension.Design
         /// 绘制提示文本
         /// </summary>
         /// <param name="graphics"></param>
-        private void DrawTipText(Graphics graphics)
-        {
+        private void DrawTipText(Graphics graphics) {
             ImageCarouselExt _control = (ImageCarouselExt)this.Control;
             Control control = this.Control;
-            if (_control.Images.Count < 1)
-            {
+            if (_control.Images.Count < 1) {
                 string text = "请添加图片";
                 SizeF text_size = graphics.MeasureString(text, _control.Font);
                 SolidBrush text_sb = new SolidBrush((double)control.BackColor.GetBrightness() >= 0.5 ? ControlPaint.Dark(control.BackColor) : ControlPaint.Light(control.BackColor));

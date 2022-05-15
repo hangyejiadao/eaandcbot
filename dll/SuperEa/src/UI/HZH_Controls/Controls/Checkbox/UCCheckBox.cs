@@ -18,16 +18,14 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCCheckBox.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     [DefaultEvent("CheckedChangeEvent")]
-    public partial class UCCheckBox : UserControl
-    {
+    public partial class UCCheckBox : UserControl {
         /// <summary>
         /// 选中改变事件
         /// </summary>
@@ -44,14 +42,11 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("字体"), Category("自定义")]
-        public override Font Font
-        {
-            get
-            {
+        public override Font Font {
+            get {
                 return base.Font;
             }
-            set
-            {
+            set {
                 base.Font = value;
                 label1.Font = value;
             }
@@ -69,11 +64,9 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("字体颜色"), Category("自定义")]
-        public new Color ForeColor
-        {
+        public new Color ForeColor {
             get { return _ForeColor; }
-            set
-            {
+            set {
                 base.ForeColor = value;
                 label1.ForeColor = value;
                 _ForeColor = value;
@@ -88,11 +81,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The text value.</value>
         [Description("文本"), Category("自定义")]
-        public string TextValue
-        {
+        public string TextValue {
             get { return _Text; }
-            set
-            {
+            set {
                 label1.Text = value;
                 _Text = value;
             }
@@ -106,42 +97,28 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value><c>true</c> if checked; otherwise, <c>false</c>.</value>
         [Description("是否选中"), Category("自定义")]
-        public bool Checked
-        {
-            get
-            {
+        public bool Checked {
+            get {
                 return _checked;
             }
-            set
-            {
-                if (_checked != value)
-                {
+            set {
+                if (_checked != value) {
                     _checked = value;
-                    if (base.Enabled)
-                    {
-                        if (_checked)
-                        {
+                    if (base.Enabled) {
+                        if (_checked) {
                             panel1.BackgroundImage = Properties.Resources.checkbox1;
-                        }
-                        else
-                        {
+                        } else {
                             panel1.BackgroundImage = Properties.Resources.checkbox0;
                         }
-                    }
-                    else
-                    {
-                        if (_checked)
-                        {
+                    } else {
+                        if (_checked) {
                             panel1.BackgroundImage = Properties.Resources.checkbox10;
-                        }
-                        else
-                        {
+                        } else {
                             panel1.BackgroundImage = Properties.Resources.checkbox00;
                         }
                     }
 
-                    if (CheckedChangeEvent != null)
-                    {
+                    if (CheckedChangeEvent != null) {
                         CheckedChangeEvent(this, null);
                     }
                 }
@@ -158,34 +135,22 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Security.Permissions.SecurityPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Flags="UnmanagedCode, ControlEvidence" />
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public new bool Enabled
-        {
-            get
-            {
+        public new bool Enabled {
+            get {
                 return base.Enabled;
             }
-            set
-            {
+            set {
                 base.Enabled = value;
-                if (value)
-                {
-                    if (_checked)
-                    {
+                if (value) {
+                    if (_checked) {
                         panel1.BackgroundImage = Properties.Resources.checkbox1;
-                    }
-                    else
-                    {
+                    } else {
                         panel1.BackgroundImage = Properties.Resources.checkbox0;
                     }
-                }
-                else
-                {
-                    if (_checked)
-                    {
+                } else {
+                    if (_checked) {
                         panel1.BackgroundImage = Properties.Resources.checkbox10;
-                    }
-                    else
-                    {
+                    } else {
                         panel1.BackgroundImage = Properties.Resources.checkbox00;
                     }
                 }
@@ -194,8 +159,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCCheckBox" /> class.
         /// </summary>
-        public UCCheckBox()
-        {
+        public UCCheckBox() {
             InitializeComponent();
         }
 
@@ -204,8 +168,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void CheckBox_MouseDown(object sender, MouseEventArgs e)
-        {
+        private void CheckBox_MouseDown(object sender, MouseEventArgs e) {
             Checked = !Checked;
         }
     }

@@ -19,15 +19,13 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCProcessWave.
     /// Implements the <see cref="HZH_Controls.Controls.UCControlBase" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Controls.UCControlBase" />
-    public partial class UCProcessWave : UCControlBase
-    {
+    public partial class UCProcessWave : UCControlBase {
         /// <summary>
         /// The m is rectangle
         /// </summary>
@@ -37,18 +35,13 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value><c>true</c> if this instance is rectangle; otherwise, <c>false</c>.</value>
         [Description("是否矩形"), Category("自定义")]
-        public bool IsRectangle
-        {
+        public bool IsRectangle {
             get { return m_isRectangle; }
-            set
-            {
+            set {
                 m_isRectangle = value;
-                if (value)
-                {
+                if (value) {
                     base.ConerRadius = 10;
-                }
-                else
-                {
+                } else {
                     base.ConerRadius = Math.Min(this.Width, this.Height);
                 }
             }
@@ -59,8 +52,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The coner radius.</value>
         [Browsable(false)]
-        public new int ConerRadius
-        {
+        public new int ConerRadius {
             get;
             set;
         }
@@ -69,8 +61,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value><c>true</c> if this instance is radius; otherwise, <c>false</c>.</value>
         [Browsable(false)]
-        public new bool IsRadius
-        {
+        public new bool IsRadius {
             get;
             set;
         }
@@ -80,8 +71,7 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the fill.</value>
         [Browsable(false)]
-        public new Color FillColor
-        {
+        public new Color FillColor {
             get;
             set;
         }
@@ -102,10 +92,8 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The value.</value>
         [Description("当前属性"), Category("自定义")]
-        public int Value
-        {
-            set
-            {
+        public int Value {
+            set {
                 if (value > m_maxValue)
                     m_value = m_maxValue;
                 else if (value < 0)
@@ -117,8 +105,7 @@ namespace HZH_Controls.Controls
                 ucWave1.Height = (int)((double)m_value / (double)m_maxValue * this.Height) + ucWave1.WaveHeight;
                 Refresh();
             }
-            get
-            {
+            get {
                 return m_value;
             }
         }
@@ -133,11 +120,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The maximum value.</value>
         [Description("最大值"), Category("自定义")]
-        public int MaxValue
-        {
+        public int MaxValue {
             get { return m_maxValue; }
-            set
-            {
+            set {
                 if (value < m_value)
                     m_maxValue = m_value;
                 else
@@ -156,14 +141,11 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Security.Permissions.SecurityPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Flags="UnmanagedCode, ControlEvidence" />
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public override Font Font
-        {
-            get
-            {
+        public override Font Font {
+            get {
                 return base.Font;
             }
-            set
-            {
+            set {
                 base.Font = value;
             }
         }
@@ -175,14 +157,11 @@ namespace HZH_Controls.Controls
         /// <PermissionSet>
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public override Color ForeColor
-        {
-            get
-            {
+        public override Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 base.ForeColor = value;
             }
         }
@@ -192,11 +171,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the value.</value>
         [Description("值颜色"), Category("自定义")]
-        public Color ValueColor
-        {
+        public Color ValueColor {
             get { return this.ucWave1.WaveColor; }
-            set
-            {
+            set {
                 this.ucWave1.WaveColor = value;
             }
         }
@@ -206,14 +183,11 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The width of the rect.</value>
         [Description("边框宽度"), Category("自定义")]
-        public override int RectWidth
-        {
-            get
-            {
+        public override int RectWidth {
+            get {
                 return base.RectWidth;
             }
-            set
-            {
+            set {
                 if (value < 4)
                     base.RectWidth = 4;
                 else
@@ -224,8 +198,7 @@ namespace HZH_Controls.Controls
         /// <summary>
         /// Initializes a new instance of the <see cref="UCProcessWave" /> class.
         /// </summary>
-        public UCProcessWave()
-        {
+        public UCProcessWave() {
             InitializeComponent();
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
@@ -249,13 +222,10 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="PaintEventArgs" /> instance containing the event data.</param>
-        void ucWave1_Painted(object sender, PaintEventArgs e)
-        {
+        void ucWave1_Painted(object sender, PaintEventArgs e) {
             e.Graphics.SetGDIHigh();
-            if (IsShowRect)
-            {
-                if (m_isRectangle)
-                {
+            if (IsShowRect) {
+                if (m_isRectangle) {
                     Color rectColor = RectColor;
                     Pen pen = new Pen(rectColor, (float)RectWidth);
                     Rectangle clientRectangle = new Rectangle(0, this.ucWave1.Height - this.Height, this.Width, this.Height);
@@ -266,16 +236,13 @@ namespace HZH_Controls.Controls
                     graphicsPath.AddArc(clientRectangle.X, clientRectangle.Bottom - 10 - 1, 10, 10, 90f, 90f);
                     graphicsPath.CloseFigure();
                     e.Graphics.DrawPath(pen, graphicsPath);
-                }
-                else
-                {
+                } else {
                     SolidBrush solidBrush = new SolidBrush(RectColor);
                     e.Graphics.DrawEllipse(new Pen(solidBrush, RectWidth), new Rectangle(0, this.ucWave1.Height - this.Height, this.Width, this.Height));
                 }
             }
 
-            if (!m_isRectangle)
-            {
+            if (!m_isRectangle) {
                 //这里曲线救国，因为设置了控件区域导致的毛边，通过画一个没有毛边的圆遮挡
                 SolidBrush solidBrush1 = new SolidBrush(RectColor);
                 e.Graphics.DrawEllipse(new Pen(solidBrush1, 2), new Rectangle(-1, this.ucWave1.Height - this.Height - 1, this.Width + 2, this.Height + 2));
@@ -290,13 +257,10 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCProcessWave_SizeChanged(object sender, EventArgs e)
-        {
-            if (!m_isRectangle)
-            {
+        void UCProcessWave_SizeChanged(object sender, EventArgs e) {
+            if (!m_isRectangle) {
                 base.ConerRadius = Math.Min(this.Width, this.Height);
-                if (this.Width != this.Height)
-                {
+                if (this.Width != this.Height) {
                     this.Size = new Size(Math.Min(this.Width, this.Height), Math.Min(this.Width, this.Height));
                 }
             }
@@ -306,12 +270,10 @@ namespace HZH_Controls.Controls
         /// Handles the <see cref="E:Paint" /> event.
         /// </summary>
         /// <param name="e">The <see cref="PaintEventArgs" /> instance containing the event data.</param>
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
             e.Graphics.SetGDIHigh();
-            if (!m_isRectangle)
-            {
+            if (!m_isRectangle) {
                 //这里曲线救国，因为设置了控件区域导致的毛边，通过画一个没有毛边的圆遮挡
                 SolidBrush solidBrush = new SolidBrush(RectColor);
                 e.Graphics.DrawEllipse(new Pen(solidBrush, 2), new Rectangle(-1, -1, this.Width + 2, this.Height + 2));

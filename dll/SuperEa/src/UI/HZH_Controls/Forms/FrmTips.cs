@@ -19,15 +19,13 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Forms
-{
+namespace HZH_Controls.Forms {
     /// <summary>
     /// Class FrmTips.
     /// Implements the <see cref="HZH_Controls.Forms.FrmBase" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Forms.FrmBase" />
-    public partial class FrmTips : FrmBase
-    {
+    public partial class FrmTips : FrmBase {
         /// <summary>
         /// The m show align
         /// </summary>
@@ -37,8 +35,7 @@ namespace HZH_Controls.Forms
         /// 显示位置
         /// </summary>
         /// <value>The show align.</value>
-        public ContentAlignment ShowAlign
-        {
+        public ContentAlignment ShowAlign {
             get { return m_showAlign; }
             set { m_showAlign = value; }
         }
@@ -57,11 +54,9 @@ namespace HZH_Controls.Forms
         /// Gets or sets the close time.
         /// </summary>
         /// <value>The close time.</value>
-        public int CloseTime
-        {
+        public int CloseTime {
             get { return m_CloseTime; }
-            set
-            {
+            set {
                 m_CloseTime = value;
                 if (value > 0)
                     timer1.Interval = value;
@@ -71,8 +66,7 @@ namespace HZH_Controls.Forms
         /// <summary>
         /// Initializes a new instance of the <see cref="FrmTips" /> class.
         /// </summary>
-        public FrmTips()
-        {
+        public FrmTips() {
             base.SetStyle(ControlStyles.UserPaint, true);
             base.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             base.SetStyle(ControlStyles.DoubleBuffer, true);
@@ -86,13 +80,10 @@ namespace HZH_Controls.Forms
         /// 创建日期:2019-02-28 15:11:03
         /// 任务编号:POS
         /// </summary>
-        public static void ClearTips()
-        {
-            for (int i = m_lstTips.Count - 1; i >= 0; i--)
-            {
+        public static void ClearTips() {
+            for (int i = m_lstTips.Count - 1; i >= 0; i--) {
                 FrmTips current = m_lstTips[i];
-                if (!current.IsDisposed)
-                {
+                if (!current.IsDisposed) {
                     current.Close();
                     current.Dispose();
                 }
@@ -104,10 +95,8 @@ namespace HZH_Controls.Forms
         /// <summary>
         /// 重置倒计时
         /// </summary>
-        public void ResetTimer()
-        {
-            if (m_CloseTime > 0)
-            {
+        public void ResetTimer() {
+            if (m_CloseTime > 0) {
                 timer1.Enabled = false;
                 timer1.Enabled = true;
             }
@@ -140,19 +129,14 @@ namespace HZH_Controls.Forms
             Point? point = null,
             TipsSizeMode mode = TipsSizeMode.Small,
             Size? size = null,
-            TipsState state = TipsState.Default)
-        {
+            TipsState state = TipsState.Default) {
 
-            if (m_lastTips.Key == strMsg + state && !m_lastTips.Value.IsDisposed && m_lastTips.Value.Visible)
-            {
+            if (m_lastTips.Key == strMsg + state && !m_lastTips.Value.IsDisposed && m_lastTips.Value.Visible) {
                 m_lastTips.Value.ResetTimer();
                 return m_lastTips.Value;
-            }
-            else
-            {
+            } else {
                 FrmTips frmTips = new FrmTips();
-                switch (mode)
-                {
+                switch (mode) {
                     case TipsSizeMode.Small:
                         frmTips.Size = new Size(350, 35);
                         break;
@@ -163,12 +147,9 @@ namespace HZH_Controls.Forms
                         frmTips.Size = new Size(350, 65);
                         break;
                     case TipsSizeMode.None:
-                        if (!size.HasValue)
-                        {
+                        if (!size.HasValue) {
                             frmTips.Size = new Size(350, 35);
-                        }
-                        else
-                        {
+                        } else {
                             frmTips.Size = size.Value;
                         }
                         break;
@@ -176,16 +157,12 @@ namespace HZH_Controls.Forms
 
                 frmTips.BackColor = Color.FromArgb((int)state);
 
-                if (state == TipsState.Default)
-                {
+                if (state == TipsState.Default) {
                     frmTips.lblMsg.ForeColor = SystemColors.ControlText;
-                }
-                else
-                {
+                } else {
                     frmTips.lblMsg.ForeColor = Color.White;
                 }
-                switch (state)
-                {
+                switch (state) {
                     case TipsState.Default:
                         frmTips.pctStat.Image = HZH_Controls.Properties.Resources.alarm;
                         break;
@@ -216,8 +193,7 @@ namespace HZH_Controls.Forms
                 FrmTips.m_lstTips.Add(frmTips);
                 FrmTips.ReshowTips();
                 frmTips.Show(frm);
-                if (frm != null && !frm.IsDisposed)
-                {
+                if (frm != null && !frm.IsDisposed) {
                     ControlHelper.SetForegroundWindow(frm.Handle);
                 }
                 //frmTips.BringToFront();
@@ -233,37 +209,28 @@ namespace HZH_Controls.Forms
         /// 创建日期:2019-02-28 15:33:06
         /// 任务编号:POS
         /// </summary>
-        public static void ReshowTips()
-        {
-            lock (FrmTips.m_lstTips)
-            {
+        public static void ReshowTips() {
+            lock (FrmTips.m_lstTips) {
                 FrmTips.m_lstTips.RemoveAll(p => p.IsDisposed == true);
                 var enumerable = from p in FrmTips.m_lstTips
-                                 group p by new
-                                 {
+                                 group p by new {
                                      p.ShowAlign
                                  };
                 Screen currentScreen = Screen.PrimaryScreen;
 
                 var firstTip = FrmTips.m_lstTips.FirstOrDefault();
-                if (firstTip != null && firstTip.Owner != null)
-                {
+                if (firstTip != null && firstTip.Owner != null) {
                     currentScreen = Screen.FromControl(firstTip.Owner);
                 }
 
                 Size size = currentScreen.Bounds.Size;
-                foreach (var item in enumerable)
-                {
+                foreach (var item in enumerable) {
                     List<FrmTips> list = FrmTips.m_lstTips.FindAll((FrmTips p) => p.ShowAlign == item.Key.ShowAlign);
-                    for (int i = 0; i < list.Count; i++)
-                    {
+                    for (int i = 0; i < list.Count; i++) {
                         FrmTips frmTips = list[i];
-                        if (frmTips.InvokeRequired)
-                        {
-                            frmTips.BeginInvoke(new MethodInvoker(delegate ()
-                            {
-                                switch (item.Key.ShowAlign)
-                                {
+                        if (frmTips.InvokeRequired) {
+                            frmTips.BeginInvoke(new MethodInvoker(delegate () {
+                                switch (item.Key.ShowAlign) {
                                     case ContentAlignment.BottomCenter:
                                         frmTips.Location = ControlHelper.GetScreenLocation(currentScreen, (size.Width - frmTips.Width) / 2, size.Height - 100 - (i + 1) * (frmTips.Height + 10));
                                         break;
@@ -295,11 +262,8 @@ namespace HZH_Controls.Forms
                                         break;
                                 }
                             }));
-                        }
-                        else
-                        {
-                            switch (item.Key.ShowAlign)
-                            {
+                        } else {
+                            switch (item.Key.ShowAlign) {
                                 case ContentAlignment.BottomCenter:
                                     frmTips.Location = ControlHelper.GetScreenLocation(currentScreen, (size.Width - frmTips.Width) / 2, size.Height - 100 - (i + 1) * (frmTips.Height + 10));
                                     break;
@@ -343,26 +307,20 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="FormClosingEventArgs" /> instance containing the event data.</param>
-        private void FrmTips_FormClosing(object sender, FormClosingEventArgs e)
-        {
+        private void FrmTips_FormClosing(object sender, FormClosingEventArgs e) {
             if (m_lastTips.Value == this)
                 m_lastTips = new KeyValuePair<string, FrmTips>();
             m_lstTips.Remove(this);
             ReshowTips();
 
-            for (int i = Application.OpenForms.Count - 1; i >= 0; i--)
-            {
-                if (Application.OpenForms[i].IsDisposed || !Application.OpenForms[i].Visible || Application.OpenForms[i] is FrmTips)
-                {
+            for (int i = Application.OpenForms.Count - 1; i >= 0; i--) {
+                if (Application.OpenForms[i].IsDisposed || !Application.OpenForms[i].Visible || Application.OpenForms[i] is FrmTips) {
                     continue;
-                }
-                else
-                {
+                } else {
                     Timer t = new Timer();
                     t.Interval = 100;
                     var frm = Application.OpenForms[i];
-                    t.Tick += (a, b) =>
-                    {
+                    t.Tick += (a, b) => {
                         t.Enabled = false;
                         if (!frm.IsDisposed)
                             ControlHelper.SetForegroundWindow(frm.Handle);
@@ -378,10 +336,8 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void FrmTips_Load(object sender, EventArgs e)
-        {
-            if (m_CloseTime > 0)
-            {
+        private void FrmTips_Load(object sender, EventArgs e) {
+            if (m_CloseTime > 0) {
                 this.timer1.Interval = m_CloseTime;
                 this.timer1.Enabled = true;
             }
@@ -392,8 +348,7 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void timer1_Tick(object sender, EventArgs e)
-        {
+        private void timer1_Tick(object sender, EventArgs e) {
             this.timer1.Enabled = false;
             this.Close();
         }
@@ -403,8 +358,7 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void btnClose_MouseDown(object sender, MouseEventArgs e)
-        {
+        private void btnClose_MouseDown(object sender, MouseEventArgs e) {
             this.timer1.Enabled = false;
             this.Close();
         }
@@ -415,8 +369,7 @@ namespace HZH_Controls.Forms
         /// <param name="frm">The FRM.</param>
         /// <param name="strMsg">The string MSG.</param>
         /// <returns>FrmTips.</returns>
-        public static FrmTips ShowTipsSuccess(Form frm, string strMsg)
-        {
+        public static FrmTips ShowTipsSuccess(Form frm, string strMsg) {
             return FrmTips.ShowTips(frm, strMsg, 3000, false, ContentAlignment.BottomCenter, null, TipsSizeMode.Large, null, TipsState.Success);
         }
 
@@ -426,8 +379,7 @@ namespace HZH_Controls.Forms
         /// <param name="frm">The FRM.</param>
         /// <param name="strMsg">The string MSG.</param>
         /// <returns>FrmTips.</returns>
-        public static FrmTips ShowTipsError(Form frm, string strMsg)
-        {
+        public static FrmTips ShowTipsError(Form frm, string strMsg) {
             return FrmTips.ShowTips(frm, strMsg, 3000, false, ContentAlignment.BottomCenter, null, TipsSizeMode.Large, null, TipsState.Error);
         }
 
@@ -437,8 +389,7 @@ namespace HZH_Controls.Forms
         /// <param name="frm">The FRM.</param>
         /// <param name="strMsg">The string MSG.</param>
         /// <returns>FrmTips.</returns>
-        public static FrmTips ShowTipsInfo(Form frm, string strMsg)
-        {
+        public static FrmTips ShowTipsInfo(Form frm, string strMsg) {
             return FrmTips.ShowTips(frm, strMsg, 3000, false, ContentAlignment.BottomCenter, null, TipsSizeMode.Large, null, TipsState.Info);
         }
         /// <summary>
@@ -447,8 +398,7 @@ namespace HZH_Controls.Forms
         /// <param name="frm">The FRM.</param>
         /// <param name="strMsg">The string MSG.</param>
         /// <returns>FrmTips.</returns>
-        public static FrmTips ShowTipsWarning(Form frm, string strMsg)
-        {
+        public static FrmTips ShowTipsWarning(Form frm, string strMsg) {
             return FrmTips.ShowTips(frm, strMsg, 3000, false, ContentAlignment.BottomCenter, null, TipsSizeMode.Large, null, TipsState.Warning);
         }
 
@@ -457,8 +407,7 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="FormClosedEventArgs" /> instance containing the event data.</param>
-        private void FrmTips_FormClosed(object sender, FormClosedEventArgs e)
-        {
+        private void FrmTips_FormClosed(object sender, FormClosedEventArgs e) {
             this.Dispose();
             GC.Collect();
         }
@@ -468,8 +417,7 @@ namespace HZH_Controls.Forms
     /// <summary>
     /// Enum TipsSizeMode
     /// </summary>
-    public enum TipsSizeMode
-    {
+    public enum TipsSizeMode {
         /// <summary>
         /// The small
         /// </summary>
@@ -490,8 +438,7 @@ namespace HZH_Controls.Forms
     /// <summary>
     /// Enum TipsState
     /// </summary>
-    public enum TipsState
-    {
+    public enum TipsState {
         Default = -12542209,
         Success = -9977286,
         Info = -7299687,

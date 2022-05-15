@@ -17,15 +17,13 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Forms
-{
+namespace HZH_Controls.Forms {
     /// <summary>
     /// Class FrmDialog.
     /// Implements the <see cref="HZH_Controls.Forms.FrmBase" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Forms.FrmBase" />
-    public partial class FrmDialog : FrmBase
-    {
+    public partial class FrmDialog : FrmBase {
         /// <summary>
         /// The BLN enter close
         /// </summary>
@@ -43,20 +41,16 @@ namespace HZH_Controls.Forms
             string strTitle,
             bool blnShowCancel = false,
             bool blnShowClose = false,
-            bool blnisEnterClose = true)
-        {
+            bool blnisEnterClose = true) {
             InitializeComponent();
             InitFormMove(this.lblTitle);
             if (!string.IsNullOrWhiteSpace(strTitle))
                 lblTitle.Text = strTitle;
             lblMsg.Text = strMessage;
-            if (blnShowCancel)
-            {
+            if (blnShowCancel) {
                 this.tableLayoutPanel1.ColumnStyles[1].Width = 1;
                 this.tableLayoutPanel1.ColumnStyles[2].Width = 50;
-            }
-            else
-            {
+            } else {
                 this.tableLayoutPanel1.ColumnStyles[1].Width = 0;
                 this.tableLayoutPanel1.ColumnStyles[2].Width = 0;
             }
@@ -94,38 +88,29 @@ namespace HZH_Controls.Forms
             bool isShowMaskDialog = true,
             bool blnShowClose = false,
             bool blnIsEnterClose = true,
-            Size? deviationSize = null)
-        {
+            Size? deviationSize = null) {
             DialogResult result = DialogResult.Cancel;
-            if (owner == null || (owner is Control && (owner as Control).IsDisposed))
-            {
-                var frm = new FrmDialog(strMessage, strTitle, blnShowCancel, blnShowClose, blnIsEnterClose)
-                {
+            if (owner == null || (owner is Control && (owner as Control).IsDisposed)) {
+                var frm = new FrmDialog(strMessage, strTitle, blnShowCancel, blnShowClose, blnIsEnterClose) {
                     StartPosition = FormStartPosition.CenterScreen,
                     IsShowMaskDialog = isShowMaskDialog,
                     TopMost = true
                 };
-                if (deviationSize != null)
-                {
+                if (deviationSize != null) {
                     frm.Width += deviationSize.Value.Width;
                     frm.Height += deviationSize.Value.Height;
                 }
                 result = frm.ShowDialog();
-            }
-            else
-            {
-                if (owner is Control)
-                {
+            } else {
+                if (owner is Control) {
                     owner = (owner as Control).FindForm();
                 }
-                var frm = new FrmDialog(strMessage, strTitle, blnShowCancel, blnShowClose, blnIsEnterClose)
-                {
+                var frm = new FrmDialog(strMessage, strTitle, blnShowCancel, blnShowClose, blnIsEnterClose) {
                     StartPosition = (owner != null) ? FormStartPosition.CenterParent : FormStartPosition.CenterScreen,
                     IsShowMaskDialog = isShowMaskDialog,
                     TopMost = true
                 };
-                if (deviationSize != null)
-                {
+                if (deviationSize != null) {
                     frm.Width += deviationSize.Value.Width;
                     frm.Height += deviationSize.Value.Height;
                 }
@@ -140,8 +125,7 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void btnOK_BtnClick(object sender, EventArgs e)
-        {
+        private void btnOK_BtnClick(object sender, EventArgs e) {
             this.DialogResult = System.Windows.Forms.DialogResult.OK;
         }
 
@@ -150,8 +134,7 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void btnCancel_BtnClick(object sender, EventArgs e)
-        {
+        private void btnCancel_BtnClick(object sender, EventArgs e) {
             this.DialogResult = System.Windows.Forms.DialogResult.Cancel;
         }
 
@@ -160,16 +143,14 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void btnClose_MouseDown(object sender, MouseEventArgs e)
-        {
+        private void btnClose_MouseDown(object sender, MouseEventArgs e) {
             this.DialogResult = System.Windows.Forms.DialogResult.Cancel;
         }
 
         /// <summary>
         /// Does the enter.
         /// </summary>
-        protected override void DoEnter()
-        {
+        protected override void DoEnter() {
             if (blnEnterClose)
                 this.DialogResult = System.Windows.Forms.DialogResult.OK;
         }
@@ -179,8 +160,7 @@ namespace HZH_Controls.Forms
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void FrmDialog_VisibleChanged(object sender, EventArgs e)
-        {
+        private void FrmDialog_VisibleChanged(object sender, EventArgs e) {
 
         }
     }

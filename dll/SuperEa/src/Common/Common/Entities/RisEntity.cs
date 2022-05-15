@@ -1,10 +1,8 @@
 ﻿
 using MtApi5;
 
-namespace Common.Entities
-{
-    public class RsiBaseEntity
-    {
+namespace Common.Entities {
+    public class RsiBaseEntity {
 
         /// <summary>
         ///平均周期
@@ -23,8 +21,7 @@ namespace Common.Entities
 
 
 
-    public class RsiOverBuyOverSellEntity : RsiBaseEntity
-    {
+    public class RsiOverBuyOverSellEntity : RsiBaseEntity {
         /// <summary>
         /// 超买超卖
         /// </summary>
@@ -45,8 +42,7 @@ namespace Common.Entities
 
 
 
-    public class RsiBreakEntity : RsiBaseEntity
-    {
+    public class RsiBreakEntity : RsiBaseEntity {
         /// <summary>
         /// 超买超卖
         /// </summary>

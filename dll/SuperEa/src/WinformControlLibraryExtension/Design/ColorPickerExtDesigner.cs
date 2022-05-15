@@ -46,18 +46,14 @@
 using System.ComponentModel;
 using System.Windows.Forms.Design;
 
-namespace WinformControlLibraryExtension.Design
-{
+namespace WinformControlLibraryExtension.Design {
     /// <summary>
     /// ColorPickerExt控件设计模式行为
     /// </summary>
     [Description("ColorPickerExt控件设计模式行为")]
-    public class ColorPickerExtDesigner : ControlDesigner
-    {
-        public override SelectionRules SelectionRules
-        {
-            get
-            {
+    public class ColorPickerExtDesigner : ControlDesigner {
+        public override SelectionRules SelectionRules {
+            get {
                 return SelectionRules.Moveable;
             }
         }

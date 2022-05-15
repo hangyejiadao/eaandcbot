@@ -18,26 +18,22 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls
-{
+namespace HZH_Controls.Controls {
     /// <summary>
     /// Class UCMeter.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public class UCMeter : UserControl
-    {
+    public class UCMeter : UserControl {
         private int splitCount = 10;
         /// <summary>
         /// Gets or sets the split count.
         /// </summary>
         /// <value>The split count.</value>
         [Description("分隔刻度数量，>1"), Category("自定义")]
-        public int SplitCount
-        {
+        public int SplitCount {
             get { return splitCount; }
-            set
-            {
+            set {
                 if (value < 1)
                     return;
                 splitCount = value;
@@ -51,11 +47,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The meter degrees.</value>
         [Description("表盘跨度角度，0-360"), Category("自定义")]
-        public int MeterDegrees
-        {
+        public int MeterDegrees {
             get { return meterDegrees; }
-            set
-            {
+            set {
                 if (value > 360 || value <= 0)
                     return;
                 meterDegrees = value;
@@ -69,11 +63,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The minimum value.</value>
         [Description("最小值,<MaxValue"), Category("自定义")]
-        public decimal MinValue
-        {
+        public decimal MinValue {
             get { return minValue; }
-            set
-            {
+            set {
                 if (value >= maxValue)
                     return;
                 minValue = value;
@@ -87,11 +79,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The maximum value.</value>
         [Description("最大值,>MinValue"), Category("自定义")]
-        public decimal MaxValue
-        {
+        public decimal MaxValue {
             get { return maxValue; }
-            set
-            {
+            set {
                 if (value <= minValue)
                     return;
                 maxValue = value;
@@ -109,14 +99,11 @@ namespace HZH_Controls.Controls
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("刻度字体"), Category("自定义")]
-        public override Font Font
-        {
-            get
-            {
+        public override Font Font {
+            get {
                 return base.Font;
             }
-            set
-            {
+            set {
                 base.Font = value;
                 Refresh();
             }
@@ -128,11 +115,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The value.</value>
         [Description("值，>=MinValue并且<=MaxValue"), Category("自定义")]
-        public decimal Value
-        {
+        public decimal Value {
             get { return m_value; }
-            set
-            {
+            set {
                 if (value < minValue)
                     m_value = minValue;
                 else if (value > maxValue)
@@ -149,11 +134,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The text location.</value>
         [Description("值和固定文字显示位置"), Category("自定义")]
-        public MeterTextLocation TextLocation
-        {
+        public MeterTextLocation TextLocation {
             get { return textLocation; }
-            set
-            {
+            set {
                 textLocation = value;
                 Refresh();
             }
@@ -165,11 +148,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The fixed text.</value>
         [Description("固定文字"), Category("自定义")]
-        public string FixedText
-        {
+        public string FixedText {
             get { return fixedText; }
-            set
-            {
+            set {
                 fixedText = value;
                 Refresh();
             }
@@ -181,11 +162,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The text font.</value>
         [Description("值和固定文字字体"), Category("自定义")]
-        public Font TextFont
-        {
+        public Font TextFont {
             get { return textFont; }
-            set
-            {
+            set {
                 textFont = value;
                 Refresh();
             }
@@ -197,11 +176,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the external round.</value>
         [Description("外圆颜色"), Category("自定义")]
-        public Color ExternalRoundColor
-        {
+        public Color ExternalRoundColor {
             get { return externalRoundColor; }
-            set
-            {
+            set {
                 externalRoundColor = value;
                 Refresh();
             }
@@ -213,11 +190,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the inside round.</value>
         [Description("内圆颜色"), Category("自定义")]
-        public Color InsideRoundColor
-        {
+        public Color InsideRoundColor {
             get { return insideRoundColor; }
-            set
-            {
+            set {
                 insideRoundColor = value;
                 Refresh();
             }
@@ -229,11 +204,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the boundary line.</value>
         [Description("边界线颜色"), Category("自定义")]
-        public Color BoundaryLineColor
-        {
+        public Color BoundaryLineColor {
             get { return boundaryLineColor; }
-            set
-            {
+            set {
                 boundaryLineColor = value;
                 Refresh();
             }
@@ -245,11 +218,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the scale.</value>
         [Description("刻度颜色"), Category("自定义")]
-        public Color ScaleColor
-        {
+        public Color ScaleColor {
             get { return scaleColor; }
-            set
-            {
+            set {
                 scaleColor = value;
                 Refresh();
             }
@@ -261,11 +232,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the scale value.</value>
         [Description("刻度值文字颜色"), Category("自定义")]
-        public Color ScaleValueColor
-        {
+        public Color ScaleValueColor {
             get { return scaleValueColor; }
-            set
-            {
+            set {
                 scaleValueColor = value;
                 Refresh();
             }
@@ -277,11 +246,9 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the pointer.</value>
         [Description("指针颜色"), Category("自定义")]
-        public Color PointerColor
-        {
+        public Color PointerColor {
             get { return pointerColor; }
-            set
-            {
+            set {
                 pointerColor = value;
                 Refresh();
             }
@@ -293,19 +260,16 @@ namespace HZH_Controls.Controls
         /// </summary>
         /// <value>The color of the text.</value>
         [Description("值和固定文字颜色"), Category("自定义")]
-        public Color TextColor
-        {
+        public Color TextColor {
             get { return textColor; }
-            set
-            {
+            set {
                 textColor = value;
                 Refresh();
             }
         }
 
         Rectangle m_rectWorking;
-        public UCMeter()
-        {
+        public UCMeter() {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -317,14 +281,12 @@ namespace HZH_Controls.Controls
             this.Size = new Size(350, 200);
         }
 
-        void UCMeter1_SizeChanged(object sender, EventArgs e)
-        {
+        void UCMeter1_SizeChanged(object sender, EventArgs e) {
             m_rectWorking = new Rectangle(10, 10, this.Width - 20, this.Height - 20);
         }
 
 
-        protected override void OnPaint(PaintEventArgs e)
-        {
+        protected override void OnPaint(PaintEventArgs e) {
             base.OnPaint(e);
             var g = e.Graphics;
             g.SetGDIHigh();
@@ -338,8 +300,7 @@ namespace HZH_Controls.Controls
             g.DrawArc(new Pen(new SolidBrush(insideRoundColor), 1), r2, fltStartAngle, meterDegrees);
 
             //边界线
-            if (meterDegrees != 360)
-            {
+            if (meterDegrees != 360) {
                 float fltAngle = fltStartAngle - 180;
 
                 float intY = (float)(m_rectWorking.Top + m_rectWorking.Width / 2 - ((m_rectWorking.Width / 2 - m_rectWorking.Width / 8) * Math.Sin(Math.PI * (fltAngle / 180.00F))));
@@ -355,28 +316,23 @@ namespace HZH_Controls.Controls
             //分割线
             int _splitCount = splitCount * 2;
             float fltSplitValue = (float)meterDegrees / (float)_splitCount;
-            for (int i = 0; i <= _splitCount; i++)
-            {
+            for (int i = 0; i <= _splitCount; i++) {
                 float fltAngle = (fltStartAngle + fltSplitValue * i - 180) % 360;
                 float fltY1 = (float)(m_rectWorking.Top + m_rectWorking.Width / 2 - ((m_rectWorking.Width / 2) * Math.Sin(Math.PI * (fltAngle / 180.00F))));
                 float fltX1 = (float)(m_rectWorking.Left + (m_rectWorking.Width / 2 - ((m_rectWorking.Width / 2) * Math.Cos(Math.PI * (fltAngle / 180.00F)))));
                 float fltY2 = 0;
                 float fltX2 = 0;
-                if (i % 2 == 0)
-                {
+                if (i % 2 == 0) {
                     fltY2 = (float)(m_rectWorking.Top + m_rectWorking.Width / 2 - ((m_rectWorking.Width / 2 - 10) * Math.Sin(Math.PI * (fltAngle / 180.00F))));
                     fltX2 = (float)(m_rectWorking.Left + (m_rectWorking.Width / 2 - ((m_rectWorking.Width / 2 - 10) * Math.Cos(Math.PI * (fltAngle / 180.00F)))));
-                    if (!(meterDegrees == 360 && i == _splitCount))
-                    {
+                    if (!(meterDegrees == 360 && i == _splitCount)) {
                         decimal decValue = minValue + (maxValue - minValue) / _splitCount * i;
                         var txtSize = g.MeasureString(decValue.ToString("0.##"), this.Font);
                         float fltFY1 = (float)(m_rectWorking.Top - txtSize.Height / 2 + m_rectWorking.Width / 2 - ((m_rectWorking.Width / 2 - 20) * Math.Sin(Math.PI * (fltAngle / 180.00F))));
                         float fltFX1 = (float)(m_rectWorking.Left - txtSize.Width / 2 + (m_rectWorking.Width / 2 - ((m_rectWorking.Width / 2 - 20) * Math.Cos(Math.PI * (fltAngle / 180.00F)))));
                         g.DrawString(decValue.ToString("0.##"), Font, new SolidBrush(scaleValueColor), fltFX1, fltFY1);
                     }
-                }
-                else
-                {
+                } else {
                     fltY2 = (float)(m_rectWorking.Top + m_rectWorking.Width / 2 - ((m_rectWorking.Width / 2 - 5) * Math.Sin(Math.PI * (fltAngle / 180.00F))));
                     fltX2 = (float)(m_rectWorking.Left + (m_rectWorking.Width / 2 - ((m_rectWorking.Width / 2 - 5) * Math.Cos(Math.PI * (fltAngle / 180.00F)))));
                 }
@@ -384,16 +340,14 @@ namespace HZH_Controls.Controls
             }
 
             //值文字和固定文字
-            if (textLocation != MeterTextLocation.None)
-            {
+            if (textLocation != MeterTextLocation.None) {
                 string str = m_value.ToString("0.##");
                 var txtSize = g.MeasureString(str, textFont);
                 float fltY = m_rectWorking.Top + m_rectWorking.Width / 4 - txtSize.Height / 2;
                 float fltX = m_rectWorking.Left + m_rectWorking.Width / 2 - txtSize.Width / 2;
                 g.DrawString(str, textFont, new SolidBrush(textColor), new PointF(fltX, fltY));
 
-                if (!string.IsNullOrEmpty(fixedText))
-                {
+                if (!string.IsNullOrEmpty(fixedText)) {
                     str = fixedText;
                     txtSize = g.MeasureString(str, textFont);
                     fltY = m_rectWorking.Top + m_rectWorking.Width / 4 + txtSize.Height / 2;
@@ -415,8 +369,7 @@ namespace HZH_Controls.Controls
     /// <summary>
     /// Enum MeterTextLocation
     /// </summary>
-    public enum MeterTextLocation
-    {
+    public enum MeterTextLocation {
         /// <summary>
         /// The none
         /// </summary>

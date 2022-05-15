@@ -17,18 +17,15 @@ using System;
 using System.Drawing;
 using System.Runtime.InteropServices;
 
-namespace HZH_Controls
-{
+namespace HZH_Controls {
     /// <summary>
     /// Class NativeMethods.
     /// </summary>
-    internal class NativeMethods
-    {
+    internal class NativeMethods {
         /// <summary>
         /// Enum ComboBoxButtonState
         /// </summary>
-        public enum ComboBoxButtonState
-        {
+        public enum ComboBoxButtonState {
             /// <summary>
             /// The state system none
             /// </summary>
@@ -46,8 +43,7 @@ namespace HZH_Controls
         /// <summary>
         /// Struct RECT
         /// </summary>
-        public struct RECT
-        {
+        public struct RECT {
             /// <summary>
             /// The left
             /// </summary>
@@ -72,10 +68,8 @@ namespace HZH_Controls
             /// Gets the rect.
             /// </summary>
             /// <value>The rect.</value>
-            public Rectangle Rect
-            {
-                get
-                {
+            public Rectangle Rect {
+                get {
                     return new Rectangle(this.Left, this.Top, this.Right - this.Left, this.Bottom - this.Top);
                 }
             }
@@ -84,10 +78,8 @@ namespace HZH_Controls
             /// Gets the size.
             /// </summary>
             /// <value>The size.</value>
-            public Size Size
-            {
-                get
-                {
+            public Size Size {
+                get {
                     return new Size(this.Right - this.Left, this.Bottom - this.Top);
                 }
             }
@@ -99,8 +91,7 @@ namespace HZH_Controls
             /// <param name="top">The top.</param>
             /// <param name="right">The right.</param>
             /// <param name="bottom">The bottom.</param>
-            public RECT(int left, int top, int right, int bottom)
-            {
+            public RECT(int left, int top, int right, int bottom) {
                 this.Left = left;
                 this.Top = top;
                 this.Right = right;
@@ -111,8 +102,7 @@ namespace HZH_Controls
             /// Initializes a new instance of the <see cref="RECT" /> struct.
             /// </summary>
             /// <param name="rect">The rect.</param>
-            public RECT(Rectangle rect)
-            {
+            public RECT(Rectangle rect) {
                 this.Left = rect.Left;
                 this.Top = rect.Top;
                 this.Right = rect.Right;
@@ -127,8 +117,7 @@ namespace HZH_Controls
             /// <param name="width">The width.</param>
             /// <param name="height">The height.</param>
             /// <returns>NativeMethods.RECT.</returns>
-            public static NativeMethods.RECT FromXYWH(int x, int y, int width, int height)
-            {
+            public static NativeMethods.RECT FromXYWH(int x, int y, int width, int height) {
                 return new NativeMethods.RECT(x, y, x + width, y + height);
             }
 
@@ -137,8 +126,7 @@ namespace HZH_Controls
             /// </summary>
             /// <param name="rect">The rect.</param>
             /// <returns>NativeMethods.RECT.</returns>
-            public static NativeMethods.RECT FromRectangle(Rectangle rect)
-            {
+            public static NativeMethods.RECT FromRectangle(Rectangle rect) {
                 return new NativeMethods.RECT(rect.Left, rect.Top, rect.Right, rect.Bottom);
             }
         }
@@ -146,8 +134,7 @@ namespace HZH_Controls
         /// <summary>
         /// Struct PAINTSTRUCT
         /// </summary>
-        public struct PAINTSTRUCT
-        {
+        public struct PAINTSTRUCT {
             /// <summary>
             /// The HDC
             /// </summary>
@@ -217,8 +204,7 @@ namespace HZH_Controls
         /// <summary>
         /// Struct ComboBoxInfo
         /// </summary>
-        public struct ComboBoxInfo
-        {
+        public struct ComboBoxInfo {
             /// <summary>
             /// The cb size
             /// </summary>

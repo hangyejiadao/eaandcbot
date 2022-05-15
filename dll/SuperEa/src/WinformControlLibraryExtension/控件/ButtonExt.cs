@@ -51,14 +51,12 @@ using System.Windows.Forms;
 
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension
-{
+namespace WinformControlLibraryExtension {
     /// <summary>
     /// Button缩放动画扩展
     /// </summary>
     [Description("Button缩放动画扩展")]
-    public class ButtonExt : Button, IAnimationStaticTimer
-    {
+    public class ButtonExt : Button, IAnimationStaticTimer {
         #region 新增属性
 
         private AnimationClass animation = new AnimationClass();
@@ -67,14 +65,11 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("动画设置")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public AnimationClass Animation
-        {
-            get
-            {
+        public AnimationClass Animation {
+            get {
                 return this.animation;
             }
-            set
-            {
+            set {
                 this.animation = value;
             }
         }
@@ -84,78 +79,59 @@ namespace WinformControlLibraryExtension
         #region 重写属性
 
         [DefaultValue(FlatStyle.Flat)]
-        public new FlatStyle FlatStyle
-        {
-            get
-            {
+        public new FlatStyle FlatStyle {
+            get {
                 return base.FlatStyle;
             }
-            set
-            {
+            set {
                 base.FlatStyle = value;
             }
         }
 
         [DefaultValue(false)]
-        public new bool UseVisualStyleBackColor
-        {
-            get
-            {
+        public new bool UseVisualStyleBackColor {
+            get {
                 return base.UseVisualStyleBackColor;
             }
-            set
-            {
+            set {
                 base.UseVisualStyleBackColor = value;
             }
         }
 
         [DefaultValue(typeof(Color), "245, 168, 154")]
-        public override Color BackColor
-        {
-            get
-            {
+        public override Color BackColor {
+            get {
                 return base.BackColor;
             }
-            set
-            {
+            set {
                 base.BackColor = value;
             }
         }
 
         [DefaultValue(typeof(Color), "White")]
-        public override System.Drawing.Color ForeColor
-        {
-            get
-            {
+        public override System.Drawing.Color ForeColor {
+            get {
                 return base.ForeColor;
             }
-            set
-            {
+            set {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode
-        {
-            get
-            {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-                {
+        protected new bool DesignMode {
+            get {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
                     return true;   //界面设计模式
-                }
-                else
-                {
+                } else {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize
-        {
-            get
-            {
+        protected override Size DefaultSize {
+            get {
                 return new Size(100, 40);
             }
         }
@@ -179,8 +155,7 @@ namespace WinformControlLibraryExtension
         private int original_y = 0;// 动画对象开始制定属性原始值
         #endregion
 
-        public ButtonExt()
-        {
+        public ButtonExt() {
             this.BackColor = Color.OliveDrab;
             this.FlatAppearance.BorderSize = 0;
             this.FlatStyle = FlatStyle.Flat;
@@ -189,8 +164,7 @@ namespace WinformControlLibraryExtension
 
         #region 重写
 
-        protected override void OnMouseEnter(EventArgs e)
-        {
+        protected override void OnMouseEnter(EventArgs e) {
             base.OnMouseEnter(e);
 
             if (this.DesignMode)
@@ -201,8 +175,7 @@ namespace WinformControlLibraryExtension
             AnimationStaticTimer.AnimationStart(this);
         }
 
-        protected override void OnMouseLeave(EventArgs e)
-        {
+        protected override void OnMouseLeave(EventArgs e) {
             base.OnMouseLeave(e);
 
             if (this.DesignMode)
@@ -222,24 +195,18 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("缩放动画中(禁止手动调用)")]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public void Animationing()
-        {
+        public void Animationing() {
             bool finish = false;
-            if (this.animationIntervalTypes == AnimationIntervalTypes.Add)
-            {
+            if (this.animationIntervalTypes == AnimationIntervalTypes.Add) {
                 this.usedTime += AnimationStaticTimer.timer.Interval;
-                if (this.usedTime > this.Animation.ZoomTime)
-                {
+                if (this.usedTime > this.Animation.ZoomTime) {
                     this.usedTime = this.Animation.ZoomTime;
                     AnimationStaticTimer.AnimationStop(this);
                     finish = true;
                 }
-            }
-            else
-            {
+            } else {
                 this.usedTime -= AnimationStaticTimer.timer.Interval;
-                if (this.usedTime < 0)
-                {
+                if (this.usedTime < 0) {
                     this.usedTime = 0;
                     AnimationStaticTimer.AnimationStop(this);
                     finish = true;
@@ -247,8 +214,7 @@ namespace WinformControlLibraryExtension
             }
 
             double progress = AnimationTimer.GetProgress(this.animationIntervalTypes == AnimationIntervalTypes.Add ? this.Animation.ZoomMagnifyTypes : this.Animation.ZoomShrinkTypes, this.Animation.Options, this.usedTime);
-            if (finish)
-            {
+            if (finish) {
                 if (progress < 0)
                     progress = 0;
                 if (progress > 1)
@@ -271,10 +237,8 @@ namespace WinformControlLibraryExtension
         /// 初始化控件原始位置信息
         /// </summary>
         /// <param name="_isload"></param>
-        private void LoadOriginal(bool _isload)
-        {
-            if (!_isload)
-            {
+        private void LoadOriginal(bool _isload) {
+            if (!_isload) {
                 this.original_w = this.Width;
                 this.original_h = this.Height;
                 this.original_x = this.Location.X;
@@ -292,22 +256,18 @@ namespace WinformControlLibraryExtension
         /// </summary>
         [Description("动画设置")]
         [TypeConverter(typeof(EmptyConverter))]
-        public class AnimationClass
-        {
+        public class AnimationClass {
             private int zoomValue = 10;
             /// <summary>
             /// 缩放值
             /// </summary>
             [Description("缩放值")]
             [DefaultValue(10)]
-            public int ZoomValue
-            {
-                get
-                {
+            public int ZoomValue {
+                get {
                     return this.zoomValue;
                 }
-                set
-                {
+                set {
                     this.zoomValue = value;
                 }
             }
@@ -317,11 +277,9 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Description("动画要变换的总时间(默认值250.0)")]
             [DefaultValue(250.0)]
-            public double ZoomTime
-            {
+            public double ZoomTime {
                 get { return this.Options.AllTransformTime; }
-                set
-                {
+                set {
                     if (value > AnimationStaticTimer.leisure_maxtime / 2)
                         value = AnimationStaticTimer.leisure_maxtime / 2;
 
@@ -335,14 +293,11 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Description("放大动画类型")]
             [DefaultValue(AnimationTypes.ElasticOut)]
-            public AnimationTypes ZoomMagnifyTypes
-            {
-                get
-                {
+            public AnimationTypes ZoomMagnifyTypes {
+                get {
                     return this.zoomMagnifyTypes;
                 }
-                set
-                {
+                set {
                     this.zoomMagnifyTypes = value;
                 }
             }
@@ -353,14 +308,11 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Description("缩小动画类型")]
             [DefaultValue(AnimationTypes.BackIn)]
-            public AnimationTypes ZoomShrinkTypes
-            {
-                get
-                {
+            public AnimationTypes ZoomShrinkTypes {
+                get {
                     return this.zoomShrinkTypes;
                 }
-                set
-                {
+                set {
                     this.zoomShrinkTypes = value;
                 }
             }
@@ -371,8 +323,7 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Description("动画曲线幂(默认值3)")]
             [DefaultValue(3.0)]
-            public double Power
-            {
+            public double Power {
                 get { return this.Options.Power; }
                 set { this.Options.Power = value; }
             }
@@ -383,8 +334,7 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Description("收缩与相关联的幅度动画。此值必须大于或等于 0。 默认值为 1.0")]
             [DefaultValue(1.0)]
-            public double Amplitude
-            {
+            public double Amplitude {
                 get { return this.Options.Amplitude; }
                 set { this.Options.Amplitude = value; }
             }
@@ -395,8 +345,7 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Description("反弹次数。值必须大于或等于零(默认值为3)")]
             [DefaultValue(3)]
-            public int Bounces
-            {
+            public int Bounces {
                 get { return this.Options.Bounces; }
                 set { this.Options.Bounces = value; }
             }
@@ -407,8 +356,7 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Description("指定反弹动画的弹性大小。虽然较高的值都会导致反弹 （弹性较小），此属性中的结果很少或者反弹低值会丢失反弹 （弹性较大） 之间的高度。此值必须是正数(默认值为 2.0)")]
             [DefaultValue(2.0)]
-            public double Bounciness
-            {
+            public double Bounciness {
                 get { return this.Options.Bounciness; }
                 set { this.Options.Bounciness = value; }
             }
@@ -419,8 +367,7 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Description("目标来回滑过动画目标的次数。此值必须大于或等于0 (默认值为3)")]
             [DefaultValue(3)]
-            public int Oscillations
-            {
+            public int Oscillations {
                 get { return this.Options.Oscillations; }
                 set { this.Options.Oscillations = value; }
             }
@@ -431,8 +378,7 @@ namespace WinformControlLibraryExtension
             /// </summary>
             [Description("弹簧铡度。 越小的 Springiness 值为，严格 spring，通过每个振动的强度减小的速度越快弹性。一个正数(默认值为3.0)")]
             [DefaultValue(3.0)]
-            public double Springiness
-            {
+            public double Springiness {
                 get { return this.Options.Springiness; }
                 set { this.Options.Springiness = value; }
             }
@@ -441,8 +387,7 @@ namespace WinformControlLibraryExtension
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-            public AnimationOptions Options
-            {
+            public AnimationOptions Options {
                 get { return this.options; }
                 set { this.options = value; }
             }
