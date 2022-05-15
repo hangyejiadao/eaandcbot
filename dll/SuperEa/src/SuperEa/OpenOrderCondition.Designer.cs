@@ -86,6 +86,7 @@
             this.groupPanelExt2.TabStop = false;
             this.groupPanelExt2.Title = "震荡类";
             this.groupPanelExt2.TitleTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.groupPanelExt2.Click += new System.EventHandler(this.groupPanelExt2_Click);
             // 
             // btnMacd
             // 
@@ -124,6 +125,7 @@
             this.groupPanelExt3.TabStop = false;
             this.groupPanelExt3.Title = "震荡类";
             this.groupPanelExt3.TitleTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.groupPanelExt3.Click += new System.EventHandler(this.groupPanelExt3_Click);
             // 
             // cbxTradeFrequency
             // 

@@ -106,5 +106,13 @@ namespace SuperEa {
         private void cbxTradeFrequency_SelectedChangedEvent(object sender, EventArgs e) {
             mData.TradeFrequency = (sender as UCCombox).SelectedValue.StringToEnum<TradeFrequencyEnum>();
         }
+
+        private void groupPanelExt3_Click(object sender, EventArgs e) {
+
+        }
+
+        private void groupPanelExt2_Click(object sender, EventArgs e) {
+
+        }
     }
 }
