@@ -29,39 +29,125 @@
         private void InitializeComponent()
         {
             this.groupBox1 = new System.Windows.Forms.GroupBox();
-            this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
+            this.label1 = new System.Windows.Forms.Label();
+            this.lblSymbol = new System.Windows.Forms.Label();
+            this.label3 = new System.Windows.Forms.Label();
+            this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
+            this.buttonExt2 = new WinformControlLibraryExtension.ButtonExt();
+            this.buttonExt3 = new WinformControlLibraryExtension.ButtonExt();
+            this.buttonExt4 = new WinformControlLibraryExtension.ButtonExt();
             this.groupBox1.SuspendLayout();
             this.SuspendLayout();
             // 
             // groupBox1
             // 
+            this.groupBox1.Controls.Add(this.buttonExt3);
+            this.groupBox1.Controls.Add(this.buttonExt4);
+            this.groupBox1.Controls.Add(this.buttonExt2);
+            this.groupBox1.Controls.Add(this.buttonExt1);
+            this.groupBox1.Controls.Add(this.label3);
+            this.groupBox1.Controls.Add(this.lblSymbol);
             this.groupBox1.Controls.Add(this.label2);
             this.groupBox1.Controls.Add(this.label1);
             this.groupBox1.Location = new System.Drawing.Point(58, 41);
             this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(437, 168);
+            this.groupBox1.Size = new System.Drawing.Size(442, 222);
             this.groupBox1.TabIndex = 0;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "统计";
             // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.Location = new System.Drawing.Point(216, 23);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(47, 12);
+            this.label2.TabIndex = 3;
+            this.label2.Text = "从品种:";
+            // 
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(48, 23);
+            this.label1.Location = new System.Drawing.Point(26, 23);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(47, 12);
             this.label1.TabIndex = 2;
             this.label1.Text = "主品种:";
             // 
-            // label2
+            // lblSymbol
             // 
-            this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(279, 23);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(47, 12);
-            this.label2.TabIndex = 3;
-            this.label2.Text = "从品种:";
+            this.lblSymbol.AutoSize = true;
+            this.lblSymbol.BackColor = System.Drawing.Color.Silver;
+            this.lblSymbol.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.lblSymbol.Location = new System.Drawing.Point(112, 23);
+            this.lblSymbol.Name = "lblSymbol";
+            this.lblSymbol.Size = new System.Drawing.Size(67, 24);
+            this.lblSymbol.TabIndex = 52;
+            this.lblSymbol.Text = "主品种";
+            // 
+            // label3
+            // 
+            this.label3.AutoSize = true;
+            this.label3.BackColor = System.Drawing.Color.Silver;
+            this.label3.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.label3.Location = new System.Drawing.Point(302, 17);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(67, 24);
+            this.label3.TabIndex = 53;
+            this.label3.Text = "从品种";
+            // 
+            // buttonExt1
+            // 
+            this.buttonExt1.Animation.Options.AllTransformTime = 250D;
+            this.buttonExt1.Animation.Options.Data = null;
+            this.buttonExt1.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt1.FlatAppearance.BorderSize = 0;
+            this.buttonExt1.Location = new System.Drawing.Point(79, 83);
+            this.buttonExt1.Name = "buttonExt1";
+            this.buttonExt1.Size = new System.Drawing.Size(100, 40);
+            this.buttonExt1.TabIndex = 54;
+            this.buttonExt1.Text = "buttonExt1";
+            this.buttonExt1.UseVisualStyleBackColor = true;
+            // 
+            // buttonExt2
+            // 
+            this.buttonExt2.Animation.Options.AllTransformTime = 250D;
+            this.buttonExt2.Animation.Options.Data = null;
+            this.buttonExt2.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt2.FlatAppearance.BorderSize = 0;
+            this.buttonExt2.Location = new System.Drawing.Point(269, 83);
+            this.buttonExt2.Name = "buttonExt2";
+            this.buttonExt2.Size = new System.Drawing.Size(100, 40);
+            this.buttonExt2.TabIndex = 55;
+            this.buttonExt2.Text = "buttonExt2";
+            this.buttonExt2.UseVisualStyleBackColor = true;
+            // 
+            // buttonExt3
+            // 
+            this.buttonExt3.Animation.Options.AllTransformTime = 250D;
+            this.buttonExt3.Animation.Options.Data = null;
+            this.buttonExt3.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt3.FlatAppearance.BorderSize = 0;
+            this.buttonExt3.Location = new System.Drawing.Point(269, 147);
+            this.buttonExt3.Name = "buttonExt3";
+            this.buttonExt3.Size = new System.Drawing.Size(100, 40);
+            this.buttonExt3.TabIndex = 57;
+            this.buttonExt3.Text = "buttonExt3";
+            this.buttonExt3.UseVisualStyleBackColor = true;
+            // 
+            // buttonExt4
+            // 
+            this.buttonExt4.Animation.Options.AllTransformTime = 250D;
+            this.buttonExt4.Animation.Options.Data = null;
+            this.buttonExt4.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt4.FlatAppearance.BorderSize = 0;
+            this.buttonExt4.Location = new System.Drawing.Point(79, 147);
+            this.buttonExt4.Name = "buttonExt4";
+            this.buttonExt4.Size = new System.Drawing.Size(100, 40);
+            this.buttonExt4.TabIndex = 56;
+            this.buttonExt4.Text = "buttonExt4";
+            this.buttonExt4.UseVisualStyleBackColor = true;
             // 
             // Hedge
             // 
@@ -83,6 +169,12 @@
         private System.Windows.Forms.GroupBox groupBox1;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label lblSymbol;
+        private System.Windows.Forms.Label label3;
+        private WinformControlLibraryExtension.ButtonExt buttonExt3;
+        private WinformControlLibraryExtension.ButtonExt buttonExt4;
+        private WinformControlLibraryExtension.ButtonExt buttonExt2;
+        private WinformControlLibraryExtension.ButtonExt buttonExt1;
     }
 }
 
