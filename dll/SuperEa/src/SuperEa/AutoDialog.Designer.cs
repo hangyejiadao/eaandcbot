@@ -34,6 +34,8 @@
             this.txtProfit = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
             this.lblSymbol = new System.Windows.Forms.Label();
+            this.btnSell = new HZH_Controls.Controls.UCBtnExt();
+            this.btnBuy = new HZH_Controls.Controls.UCBtnExt();
             this.buttonExt5 = new WinformControlLibraryExtension.ButtonExt();
             this.buttonExt4 = new WinformControlLibraryExtension.ButtonExt();
             this.buttonExt3 = new WinformControlLibraryExtension.ButtonExt();
@@ -48,8 +50,6 @@
             this.isOpenSell = new WinformControlLibraryExtension.SwitchButtonExt();
             this.isCloseBuy = new WinformControlLibraryExtension.SwitchButtonExt();
             this.isOpenBuy = new WinformControlLibraryExtension.SwitchButtonExt();
-            this.btnBuy = new HZH_Controls.Controls.UCBtnExt();
-            this.btnSell = new HZH_Controls.Controls.UCBtnExt();
             this.SuspendLayout();
             // 
             // label1
@@ -158,6 +158,60 @@
             this.lblSymbol.Size = new System.Drawing.Size(48, 24);
             this.lblSymbol.TabIndex = 51;
             this.lblSymbol.Text = "品种";
+            // 
+            // btnSell
+            // 
+            this.btnSell.BackColor = System.Drawing.Color.White;
+            this.btnSell.BtnBackColor = System.Drawing.Color.White;
+            this.btnSell.BtnFont = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.btnSell.BtnForeColor = System.Drawing.Color.White;
+            this.btnSell.BtnText = "Sell";
+            this.btnSell.ConerRadius = 5;
+            this.btnSell.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnSell.EnabledMouseEffect = false;
+            this.btnSell.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.btnSell.Font = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.btnSell.IsRadius = true;
+            this.btnSell.IsShowRect = true;
+            this.btnSell.IsShowTips = false;
+            this.btnSell.Location = new System.Drawing.Point(507, 156);
+            this.btnSell.Margin = new System.Windows.Forms.Padding(0);
+            this.btnSell.Name = "btnSell";
+            this.btnSell.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
+            this.btnSell.RectWidth = 1;
+            this.btnSell.Size = new System.Drawing.Size(154, 52);
+            this.btnSell.TabIndex = 53;
+            this.btnSell.TabStop = false;
+            this.btnSell.TipsColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(30)))), ((int)(((byte)(99)))));
+            this.btnSell.TipsText = "";
+            this.btnSell.BtnClick += new System.EventHandler(this.btnSell_BtnClick);
+            // 
+            // btnBuy
+            // 
+            this.btnBuy.BackColor = System.Drawing.Color.White;
+            this.btnBuy.BtnBackColor = System.Drawing.Color.White;
+            this.btnBuy.BtnFont = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.btnBuy.BtnForeColor = System.Drawing.Color.White;
+            this.btnBuy.BtnText = "Buy";
+            this.btnBuy.ConerRadius = 5;
+            this.btnBuy.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnBuy.EnabledMouseEffect = false;
+            this.btnBuy.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.btnBuy.Font = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.btnBuy.IsRadius = true;
+            this.btnBuy.IsShowRect = true;
+            this.btnBuy.IsShowTips = false;
+            this.btnBuy.Location = new System.Drawing.Point(209, 156);
+            this.btnBuy.Margin = new System.Windows.Forms.Padding(0);
+            this.btnBuy.Name = "btnBuy";
+            this.btnBuy.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
+            this.btnBuy.RectWidth = 1;
+            this.btnBuy.Size = new System.Drawing.Size(154, 52);
+            this.btnBuy.TabIndex = 52;
+            this.btnBuy.TabStop = false;
+            this.btnBuy.TipsColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(30)))), ((int)(((byte)(99)))));
+            this.btnBuy.TipsText = "";
+            this.btnBuy.BtnClick += new System.EventHandler(this.btnBuy_BtnClick);
             // 
             // buttonExt5
             // 
@@ -304,6 +358,7 @@
             this.isCloseSell.BackColor = System.Drawing.Color.Transparent;
             this.isCloseSell.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
             this.isCloseSell.CausesValidation = false;
+            this.isCloseSell.CheckedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
             this.isCloseSell.CheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isCloseSell.DisableBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(192)))), ((int)(((byte)(192)))));
             this.isCloseSell.DisableSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
@@ -316,7 +371,6 @@
             this.isCloseSell.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
             this.isCloseSell.TabIndex = 29;
             this.isCloseSell.Text = "switchButtonExt3";
-            this.isCloseSell.UnCheckedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(72)))), ((int)(((byte)(209)))), ((int)(((byte)(204)))));
             this.isCloseSell.UnCheckedBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(191)))), ((int)(((byte)(220)))), ((int)(((byte)(189)))));
             this.isCloseSell.UnCheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isCloseSell.UnCheckedSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
@@ -328,6 +382,7 @@
             this.isOpenSell.BackColor = System.Drawing.Color.Transparent;
             this.isOpenSell.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
             this.isOpenSell.CausesValidation = false;
+            this.isOpenSell.CheckedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
             this.isOpenSell.CheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isOpenSell.DisableBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(192)))), ((int)(((byte)(192)))));
             this.isOpenSell.DisableSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
@@ -340,7 +395,6 @@
             this.isOpenSell.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
             this.isOpenSell.TabIndex = 28;
             this.isOpenSell.Text = "switchButtonExt2";
-            this.isOpenSell.UnCheckedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(72)))), ((int)(((byte)(209)))), ((int)(((byte)(204)))));
             this.isOpenSell.UnCheckedBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(191)))), ((int)(((byte)(220)))), ((int)(((byte)(189)))));
             this.isOpenSell.UnCheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isOpenSell.UnCheckedSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
@@ -352,6 +406,7 @@
             this.isCloseBuy.BackColor = System.Drawing.Color.Transparent;
             this.isCloseBuy.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
             this.isCloseBuy.CausesValidation = false;
+            this.isCloseBuy.CheckedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
             this.isCloseBuy.CheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isCloseBuy.DisableBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(192)))), ((int)(((byte)(192)))));
             this.isCloseBuy.DisableSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
@@ -364,7 +419,6 @@
             this.isCloseBuy.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
             this.isCloseBuy.TabIndex = 27;
             this.isCloseBuy.Text = "switchButtonExt1";
-            this.isCloseBuy.UnCheckedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(72)))), ((int)(((byte)(209)))), ((int)(((byte)(204)))));
             this.isCloseBuy.UnCheckedBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(191)))), ((int)(((byte)(220)))), ((int)(((byte)(189)))));
             this.isCloseBuy.UnCheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isCloseBuy.UnCheckedSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
@@ -376,6 +430,7 @@
             this.isOpenBuy.BackColor = System.Drawing.Color.Transparent;
             this.isOpenBuy.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
             this.isOpenBuy.CausesValidation = false;
+            this.isOpenBuy.CheckedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
             this.isOpenBuy.CheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isOpenBuy.DisableBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(192)))), ((int)(((byte)(192)))));
             this.isOpenBuy.DisableSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
@@ -388,66 +443,11 @@
             this.isOpenBuy.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
             this.isOpenBuy.TabIndex = 26;
             this.isOpenBuy.Text = "switchExt3";
-            this.isOpenBuy.UnCheckedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(72)))), ((int)(((byte)(209)))), ((int)(((byte)(204)))));
             this.isOpenBuy.UnCheckedBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(191)))), ((int)(((byte)(220)))), ((int)(((byte)(189)))));
             this.isOpenBuy.UnCheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isOpenBuy.UnCheckedSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isOpenBuy.UnCheckedTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isOpenBuy.CheckedChanged += new WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventHandler(this.switchExt3_CheckedChanged);
-            // 
-            // btnBuy
-            // 
-            this.btnBuy.BackColor = System.Drawing.Color.White;
-            this.btnBuy.BtnBackColor = System.Drawing.Color.White;
-            this.btnBuy.BtnFont = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.btnBuy.BtnForeColor = System.Drawing.Color.White;
-            this.btnBuy.BtnText = "Buy";
-            this.btnBuy.ConerRadius = 5;
-            this.btnBuy.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnBuy.EnabledMouseEffect = false;
-            this.btnBuy.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.btnBuy.Font = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.btnBuy.IsRadius = true;
-            this.btnBuy.IsShowRect = true;
-            this.btnBuy.IsShowTips = false;
-            this.btnBuy.Location = new System.Drawing.Point(209, 156);
-            this.btnBuy.Margin = new System.Windows.Forms.Padding(0);
-            this.btnBuy.Name = "btnBuy";
-            this.btnBuy.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
-            this.btnBuy.RectWidth = 1;
-            this.btnBuy.Size = new System.Drawing.Size(154, 52);
-            this.btnBuy.TabIndex = 52;
-            this.btnBuy.TabStop = false;
-            this.btnBuy.TipsColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(30)))), ((int)(((byte)(99)))));
-            this.btnBuy.TipsText = "";
-            this.btnBuy.BtnClick += new System.EventHandler(this.btnBuy_BtnClick);
-            // 
-            // btnSell
-            // 
-            this.btnSell.BackColor = System.Drawing.Color.White;
-            this.btnSell.BtnBackColor = System.Drawing.Color.White;
-            this.btnSell.BtnFont = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.btnSell.BtnForeColor = System.Drawing.Color.White;
-            this.btnSell.BtnText = "Sell";
-            this.btnSell.ConerRadius = 5;
-            this.btnSell.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnSell.EnabledMouseEffect = false;
-            this.btnSell.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
-            this.btnSell.Font = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.btnSell.IsRadius = true;
-            this.btnSell.IsShowRect = true;
-            this.btnSell.IsShowTips = false;
-            this.btnSell.Location = new System.Drawing.Point(507, 156);
-            this.btnSell.Margin = new System.Windows.Forms.Padding(0);
-            this.btnSell.Name = "btnSell";
-            this.btnSell.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
-            this.btnSell.RectWidth = 1;
-            this.btnSell.Size = new System.Drawing.Size(154, 52);
-            this.btnSell.TabIndex = 53;
-            this.btnSell.TabStop = false;
-            this.btnSell.TipsColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(30)))), ((int)(((byte)(99)))));
-            this.btnSell.TipsText = "";
-            this.btnSell.BtnClick += new System.EventHandler(this.btnSell_BtnClick);
             // 
             // AutoDialog
             // 

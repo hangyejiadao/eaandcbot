@@ -282,11 +282,11 @@ namespace WinformControlLibraryExtension {
 
         #region（关闭）
 
-        private Color unCheckedBackColor = Color.FromArgb(245, 165, 166);
+        private Color unCheckedBackColor = Color.FromArgb(224, 224, 224);
         /// <summary>
         /// 背景颜色（关闭）
         /// </summary>
-        [DefaultValue(typeof(Color), "245, 165, 166")]
+        [DefaultValue(typeof(Color), "224, 224, 224")]
         [Description("背景颜色（关闭）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
         public Color UnCheckedBackColor {
@@ -371,7 +371,7 @@ namespace WinformControlLibraryExtension {
 
         #region （开启）
 
-        private Color checkedBackColor = Color.FromArgb(167, 204, 233);
+        private Color checkedBackColor = Color.FromArgb(255, 0, 0);
         /// <summary>
         /// 背景颜色颜色（开启）
         /// </summary>
