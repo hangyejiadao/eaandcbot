@@ -24,13 +24,34 @@
         /// the contents of this method with the code editor.
         /// </summary>
         private void InitializeComponent() {
+            this.ucDataGridView1 = new HZH_Controls.Controls.UCDataGridView();
             this.SuspendLayout();
+            // 
+            // ucDataGridView1
+            // 
+            this.ucDataGridView1.BackColor = System.Drawing.Color.White;
+            this.ucDataGridView1.Columns = null;
+            this.ucDataGridView1.DataSource = null;
+            this.ucDataGridView1.HeadFont = new System.Drawing.Font("微软雅黑", 12F);
+            this.ucDataGridView1.HeadHeight = 40;
+            this.ucDataGridView1.HeadPadingLeft = 0;
+            this.ucDataGridView1.HeadTextColor = System.Drawing.Color.Black;
+            this.ucDataGridView1.IsShowCheckBox = false;
+            this.ucDataGridView1.IsShowHead = true;
+            this.ucDataGridView1.Location = new System.Drawing.Point(31, 33);
+            this.ucDataGridView1.Name = "ucDataGridView1";
+            this.ucDataGridView1.Padding = new System.Windows.Forms.Padding(0, 40, 0, 0);
+            this.ucDataGridView1.RowHeight = 40;
+            this.ucDataGridView1.RowType = typeof(HZH_Controls.Controls.UCDataGridViewRow);
+            this.ucDataGridView1.Size = new System.Drawing.Size(621, 627);
+            this.ucDataGridView1.TabIndex = 1;
             // 
             // Statistic
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(674, 443);
+            this.ClientSize = new System.Drawing.Size(694, 702);
+            this.Controls.Add(this.ucDataGridView1);
             this.MaximizeBox = false;
             this.Name = "Statistic";
             this.Text = "指标统计";
@@ -40,5 +61,7 @@
         }
 
         #endregion
+
+        private HZH_Controls.Controls.UCDataGridView ucDataGridView1;
     }
 }
