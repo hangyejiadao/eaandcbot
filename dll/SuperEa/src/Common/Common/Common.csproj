@@ -103,6 +103,7 @@
     <Compile Include="Entities\BaseMacdCross.cs" />
     <Compile Include="Entities\Data.cs" />
     <Compile Include="Entities\DrawLineEntity.cs" />
+    <Compile Include="Entities\IndicatorStaticData.cs" />
     <Compile Include="Entities\MaArrangeEntity.cs" />
     <Compile Include="Entities\MacdBaseEntity.cs" />
     <Compile Include="Entities\MacdZeroEntity.cs" />
