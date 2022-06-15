@@ -306,11 +306,20 @@ namespace SuperEa {
 
 
 
+        public static int AddTest(Demo d) {
+            return d.A + 1;
+        }
 
 
+        public static int AddDDD(int a) {
+            return 0;
+        }
 
-
-
+        public static int AddEE(int a) {
+            return 0;
+        }
     }
-
+    public struct Demo {
+        public int A { get; set; }
+    }
 }
