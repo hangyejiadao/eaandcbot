@@ -62,5 +62,10 @@
         public static string Sell() {
             return "/api/Sell";
         }
+
+
+        public static string IndicatorData() {
+            return "/api/indicatordata";
+        }
     }
 }

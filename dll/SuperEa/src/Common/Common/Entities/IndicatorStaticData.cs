@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 namespace Common.Entities {
     public class IndicatorStaticData {
 
+        public string Label { get; set; }
+
+
         /// <summary>
         /// 半小时图值
         /// </summary>
