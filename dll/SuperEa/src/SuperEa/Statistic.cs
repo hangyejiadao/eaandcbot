@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Windows.Forms;
 
 using Common;
+using Common.Entities;
+using Common.Helper;
 
 using HZH_Controls.Controls;
 
@@ -22,23 +24,22 @@ namespace SuperEa {
 
         private async void DrawIndicatorData() {
             await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.GetIndicatorData(), (e) => {
-                MessageBox.Show(JsonConvert.SerializeObject(e));
+                InteractionHelper.GetLog().Error(e);
+                var data = JsonConvert.DeserializeObject<IndicatorStaticData[]>(e);
+
+
                 this.ucDataGridView1.RowType = typeof(UCDataGridViewTreeRow);
                 List<DataGridViewColumnEntity> lstCulumns = new List<DataGridViewColumnEntity>();
-                lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "ID", HeadText = "编号", Width = 100, WidthType = SizeType.Absolute });
-                lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Name", HeadText = "姓名", Width = 150, WidthType = SizeType.Absolute });
-                lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Age", HeadText = "年龄", Width = 150, WidthType = SizeType.Absolute });
-                lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Birthday", HeadText = "生日", Width = 150, WidthType = SizeType.Absolute, Format = (a) => { return ((DateTime)a).ToString("yyyy-MM-dd"); } });
-                lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Sex", HeadText = "性别", Width = 150, WidthType = SizeType.Absolute, Format = (a) => { return ((int)a) == 0 ? "女" : "男"; } });
+                lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.Label), HeadText = "名称", Width = 100, WidthType = SizeType.Absolute });
+                lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.ThirtyMinuteValue), HeadText = "三十分钟", Width = 150, WidthType = SizeType.Absolute });
+                lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.HourValue), HeadText = "小时候", Width = 150, WidthType = SizeType.Absolute });
+                lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.FourHourMinuteValue), HeadText = "四小时", Width = 150, WidthType = SizeType.Absolute, Format = (a) => { return ((DateTime)a).ToString("yyyy-MM-dd"); } });
+                lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.DayValue), HeadText = "日", Width = 150, WidthType = SizeType.Absolute, Format = (a) => { return ((int)a) == 0 ? "女" : "男"; } });
                 this.ucDataGridView1.Columns = lstCulumns;
                 this.ucDataGridView1.IsShowCheckBox = true;
-                List<object> lstSource = new List<object>();
-                for (int i = 0; i < 50; i++) {
+                this.ucDataGridView1.DataSource = data;
 
-                    // AddChilds(model, 5);
-                }
 
-                this.ucDataGridView1.DataSource = lstSource;
             });
         }
 
