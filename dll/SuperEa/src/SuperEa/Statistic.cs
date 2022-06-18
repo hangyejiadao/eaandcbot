@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Windows.Forms;
 
 using Common;
@@ -28,16 +29,29 @@ namespace SuperEa {
                 var data = JsonConvert.DeserializeObject<IndicatorStaticData[]>(e);
 
 
-                this.ucDataGridView1.RowType = typeof(UCDataGridViewTreeRow);
-                List<DataGridViewColumnEntity> lstCulumns = new List<DataGridViewColumnEntity>();
-                lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.Label), HeadText = "名称", Width = 100, WidthType = SizeType.Absolute });
-                lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.ThirtyMinuteValue), HeadText = "三十分钟", Width = 150, WidthType = SizeType.Absolute });
-                lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.HourValue), HeadText = "小时候", Width = 150, WidthType = SizeType.Absolute });
-                lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.FourHourMinuteValue), HeadText = "四小时", Width = 150, WidthType = SizeType.Absolute, Format = (a) => { return ((DateTime)a).ToString("yyyy-MM-dd"); } });
-                lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.DayValue), HeadText = "日", Width = 150, WidthType = SizeType.Absolute, Format = (a) => { return ((int)a) == 0 ? "女" : "男"; } });
-                this.ucDataGridView1.Columns = lstCulumns;
-                this.ucDataGridView1.IsShowCheckBox = true;
-                this.ucDataGridView1.DataSource = data;
+                Action action = () => { 
+                    this.ucDataGridView1.RowType = typeof(UCDataGridViewTreeRow);
+                    List<DataGridViewColumnEntity> lstCulumns = new List<DataGridViewColumnEntity>();
+                    lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.Label), HeadText = "名称", Width = 100, WidthType = SizeType.Absolute });
+                    lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.ThirtyMinuteValue), HeadText = "三十分钟", Width = 150, WidthType = SizeType.Absolute });
+                    lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.HourValue), HeadText = "小时候", Width = 150, WidthType = SizeType.Absolute });
+                    lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.FourHourMinuteValue), HeadText = "四小时", Width = 150, WidthType = SizeType.Absolute    });
+                    lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.DayValue), HeadText = "日", Width = 150, WidthType = SizeType.Absolute  });
+                    this.ucDataGridView1.Columns = lstCulumns;
+                    this.ucDataGridView1.IsShowCheckBox = false;
+                    this.ucDataGridView1.DataSource = data;
+                };
+
+
+
+                //使用异步多线程更新
+                if (this.InvokeRequired) {
+                    //新建一个线程，线程里面调用拉姆达表达式，拉姆达表达式里面使用异步的形式调用委托，委托里面再修改控件的父级
+                    new Thread(() => this.Invoke(action)).Start();
+                } else {
+                    action();
+                }
+
 
 
             });

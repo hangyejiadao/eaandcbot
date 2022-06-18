@@ -134,7 +134,7 @@ namespace SuperEa {
 
         private void btnIndicator_Click(object sender, EventArgs e) {
 
-            statistic.ShowDialog();
+            statistic.Show();
         }
 
         public void SetSymbol(string symbol) {
