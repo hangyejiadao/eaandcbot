@@ -10,6 +10,9 @@ using System.Windows.Forms;
 
 using HZH_Controls.Controls;
 
+using NetMQ;
+using NetMQ.Sockets;
+
 namespace TestTable {
     public partial class Form1 : Form {
         public Form1() {
@@ -17,7 +20,10 @@ namespace TestTable {
         }
 
         private void Form1_Load(object sender, EventArgs e) {
-
+            using (var client = new RequestSocket("tcp://127.0.0.1:1080")) {
+                client.SendFrame("asdfadf");
+                var res = client.ReceiveFrameString();
+            }
             this.ucDataGridView1.RowType = typeof(UCDataGridViewTreeRow);
             List<DataGridViewColumnEntity> lstCulumns = new List<DataGridViewColumnEntity>();
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "ID", HeadText = "编号", Width = 100, WidthType = SizeType.Absolute });
@@ -37,7 +43,7 @@ namespace TestTable {
                     Sex = i % 2
                 };
                 lstSource.Add(model);
-               // AddChilds(model, 5);
+                // AddChilds(model, 5);
             }
 
             this.ucDataGridView1.DataSource = lstSource;

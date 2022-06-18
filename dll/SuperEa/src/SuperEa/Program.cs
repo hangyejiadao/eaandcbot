@@ -1,13 +1,15 @@
-﻿//using System;
-//using System.Windows.Forms;
+﻿using System;
+using System.Windows.Forms;
 
-//namespace SuperEa {
-//    public class Program {
-//        [STAThread]
-//        public static void Main(string[] args) {
-//            Application.EnableVisualStyles();
-//            Application.SetCompatibleTextRenderingDefault(false);
-//            Application.Run(new AutoDialog());
-//        }
-//    }
-//}
+namespace SuperEa {
+    public class Program {
+        [STAThread]
+        public static void Main(string[] args) {
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            //Application.Run(new RsiForm());
+            // Application.Run(new DrawLineDialog());
+            InteractionHelper.RunAutoDialog(5556);
+        }
+    }
+}

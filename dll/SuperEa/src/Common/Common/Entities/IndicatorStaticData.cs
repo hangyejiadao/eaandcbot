@@ -29,5 +29,11 @@ namespace Common.Entities {
         /// </summary>
         public string DayValue { get; set; }
 
+    } 
+
+
+
+    public class IndicatorStaticModel {
+        public IList<IndicatorStaticData> datas { get; set; }
     }
 }
