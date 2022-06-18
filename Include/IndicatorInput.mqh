@@ -25,13 +25,16 @@
 //   string ErrorDescription(int error_code);
 // #import
 //+------------------------------------------------------------------+
-class IndicatorInput{
-public:
-  int rsiPeriod;
-  ENUM_APPLIED_PRICE rsiAppliedPrice;
- 
-
-
+class IndicatorInput {
+ public:
+   int               rsiPeriod;
+   ENUM_APPLIED_PRICE rsiAppliedPrice;
+    /*macd */
+   int               MacdFast;
+   int               MacdSlow;
+   int               MacdSignal;
+   ENUM_APPLIED_PRICE  macdApplyPrice;
 
 
 };
+//+------------------------------------------------------------------+
