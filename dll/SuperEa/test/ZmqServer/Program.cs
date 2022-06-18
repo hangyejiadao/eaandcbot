@@ -3,7 +3,7 @@
 using NetMQ;
 using NetMQ.Sockets;
 
-namespace ZmqServer {
+namespace ZmqServer { 
     internal class Program {
         static void Main(string[] args) {
             using (var server = new ResponseSocket("@tcp://localhost:5556")) {

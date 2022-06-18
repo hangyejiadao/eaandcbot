@@ -64,8 +64,8 @@
         }
 
 
-        public static string IndicatorData() {
-            return "/api/indicatordata";
+        public static string GetIndicatorData() {
+            return "/api/GetIndicatorData";
         }
     }
 }
