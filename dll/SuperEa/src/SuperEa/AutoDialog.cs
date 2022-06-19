@@ -11,7 +11,7 @@ namespace SuperEa {
     public partial class AutoDialog : Form {
         public Data mData;
         public Action<Data> mCallBack;
-        Statistic statistic = new Statistic();
+     
         public AutoDialog(Data data) {
             CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
@@ -133,8 +133,13 @@ namespace SuperEa {
         }
 
         private void btnIndicator_Click(object sender, EventArgs e) {
-
-            statistic.Show();
+            Statistic statistic = new Statistic();
+            if (!statistic.IsDisposed) {
+                statistic.Show(); 
+            } else {
+                statistic = new Statistic();
+                statistic.Show();
+            }
         }
 
         public void SetSymbol(string symbol) {

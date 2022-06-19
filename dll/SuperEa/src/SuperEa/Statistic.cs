@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 using Common;
@@ -14,22 +15,51 @@ using Newtonsoft.Json;
 
 namespace SuperEa {
     public partial class Statistic : Form {
+
+        private readonly CancellationTokenSource tokenSource ;
+        private readonly CancellationToken token;
         public Statistic() {
             InitializeComponent();
+            tokenSource=new CancellationTokenSource();
+            token = tokenSource.Token;
         }
+
 
         private void Statistic_Load(object sender, System.EventArgs e) {
             MaximizeBox = false;
             DrawIndicatorData();
+            int i = 0;
+            try {
+                var task = Task.Run(() => {
+
+                    InteractionHelper.GetLog().Error("测试" + i);
+                    //  if (DateTime.Now.Minute == 30 || DateTime.Now.Minute == 0) {
+                    while (true) {
+                        if (!token.IsCancellationRequested) {
+                            DrawIndicatorData();
+                            MessageBox.Show("asdfdsf");
+                        }
+                    }
+                    // }
+                }, token);
+            } catch (Exception ex) {
+
+                 
+            }
+      
+
         }
 
 
+
+
+
+
         private async void DrawIndicatorData() {
+
             await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.GetIndicatorData(), (e) => {
                 InteractionHelper.GetLog().Error(e);
                 var data = JsonConvert.DeserializeObject<IndicatorStaticData[]>(e);
-
-
                 Action action = () => {
                     this.ucDataGridView1.RowType = typeof(UCDataGridViewTreeRow);
                     List<DataGridViewColumnEntity> lstCulumns = new List<DataGridViewColumnEntity>();
@@ -43,8 +73,6 @@ namespace SuperEa {
                     this.ucDataGridView1.DataSource = data;
                 };
 
-
-
                 //使用异步多线程更新
                 if (this.InvokeRequired) {
                     //新建一个线程，线程里面调用拉姆达表达式，拉姆达表达式里面使用异步的形式调用委托，委托里面再修改控件的父级
@@ -52,12 +80,20 @@ namespace SuperEa {
                 } else {
                     action();
                 }
-
             });
         }
 
         private void ucDataGridView1_Load(object sender, EventArgs e) {
 
+        }
+
+
+        protected override void OnFormClosed(FormClosedEventArgs e) {
+            tokenSource.Cancel();
+            tokenSource.Dispose();
+            this.Dispose();
+
+            base.OnFormClosed(e);
         }
     }
 
