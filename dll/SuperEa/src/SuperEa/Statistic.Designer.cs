@@ -43,14 +43,15 @@
             this.ucDataGridView1.Padding = new System.Windows.Forms.Padding(0, 40, 0, 0);
             this.ucDataGridView1.RowHeight = 40;
             this.ucDataGridView1.RowType = typeof(HZH_Controls.Controls.UCDataGridViewRow);
-            this.ucDataGridView1.Size = new System.Drawing.Size(621, 627);
+            this.ucDataGridView1.Size = new System.Drawing.Size(1038, 627);
             this.ucDataGridView1.TabIndex = 1;
+            this.ucDataGridView1.Load += new System.EventHandler(this.ucDataGridView1_Load);
             // 
             // Statistic
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(694, 702);
+            this.ClientSize = new System.Drawing.Size(1113, 702);
             this.Controls.Add(this.ucDataGridView1);
             this.MaximizeBox = false;
             this.Name = "Statistic";

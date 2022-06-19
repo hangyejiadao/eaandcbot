@@ -33,10 +33,10 @@ namespace SuperEa {
                     this.ucDataGridView1.RowType = typeof(UCDataGridViewTreeRow);
                     List<DataGridViewColumnEntity> lstCulumns = new List<DataGridViewColumnEntity>();
                     lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.Label), HeadText = "名称", Width = 100, WidthType = SizeType.Absolute });
-                    lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.ThirtyMinuteValue), HeadText = "三十分钟", Width = 150, WidthType = SizeType.Absolute });
-                    lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.HourValue), HeadText = "小时候", Width = 150, WidthType = SizeType.Absolute });
-                    lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.FourHourMinuteValue), HeadText = "四小时", Width = 150, WidthType = SizeType.Absolute    });
-                    lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.DayValue), HeadText = "日", Width = 150, WidthType = SizeType.Absolute  });
+                    lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.ThirtyMinuteValue), HeadText = "30M", Width = 150, WidthType = SizeType.Absolute });
+                    lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.HourValue), HeadText = "1H", Width = 150, WidthType = SizeType.Absolute });
+                    lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.FourHourMinuteValue), HeadText = "4H", Width = 150, WidthType = SizeType.Absolute    });
+                    lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.DayValue), HeadText = "1D", Width = 150, WidthType = SizeType.Absolute  });
                     this.ucDataGridView1.Columns = lstCulumns;
                     this.ucDataGridView1.IsShowCheckBox = false;
                     this.ucDataGridView1.DataSource = data;
@@ -57,7 +57,8 @@ namespace SuperEa {
             });
         }
 
+        private void ucDataGridView1_Load(object sender, EventArgs e) {
 
-
+        }
     }
 }
