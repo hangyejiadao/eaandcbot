@@ -16,11 +16,11 @@ using Newtonsoft.Json;
 namespace SuperEa {
     public partial class Statistic : Form {
 
-        private readonly CancellationTokenSource tokenSource ;
+        private readonly CancellationTokenSource tokenSource;
         private readonly CancellationToken token;
         public Statistic() {
             InitializeComponent();
-            tokenSource=new CancellationTokenSource();
+            tokenSource = new CancellationTokenSource();
             token = tokenSource.Token;
         }
 
@@ -30,23 +30,22 @@ namespace SuperEa {
             DrawIndicatorData();
             int i = 0;
             try {
-                var task = Task.Run(() => {
-
+                var task = Task.Run(() => { 
                     InteractionHelper.GetLog().Error("测试" + i);
-                    //  if (DateTime.Now.Minute == 30 || DateTime.Now.Minute == 0) {
-                    while (true) {
-                        if (!token.IsCancellationRequested) {
-                            DrawIndicatorData();
-                            MessageBox.Show("asdfdsf");
+                    if (DateTime.Now.Minute == 30 || DateTime.Now.Minute == 0) {
+                        while (true) {
+                            if (!token.IsCancellationRequested) {
+                                DrawIndicatorData();
+                                
+                            }
                         }
                     }
-                    // }
                 }, token);
             } catch (Exception ex) {
 
-                 
+
             }
-      
+
 
         }
 
