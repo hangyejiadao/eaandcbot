@@ -162,11 +162,19 @@ namespace HZH_Controls.Controls {
                     }
                 }
             }
-            foreach (Control item in this.panCells.Controls) {
+            //foreach (Control item in this.panCells.Controls) {
+            //    if (item is IDataGridViewCustomCell) {
+            //        IDataGridViewCustomCell cell = item as IDataGridViewCustomCell;
+            //        cell.RowCustomEvent += cell_RowCustomEvent;
+            //        cell.SetBindSource(DataSource, Columns[RowIndex]);
+            //    }
+            //}
+            for (int i = 0; i < this.panCells.Controls.Count; i++) {
+                var item = this.panCells.Controls[i];
                 if (item is IDataGridViewCustomCell) {
                     IDataGridViewCustomCell cell = item as IDataGridViewCustomCell;
                     cell.RowCustomEvent += cell_RowCustomEvent;
-                    cell.SetBindSource(DataSource);
+                    cell.SetBindSource(DataSource, Columns[i]);
                 }
             }
         }

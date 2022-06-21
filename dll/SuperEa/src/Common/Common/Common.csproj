@@ -72,6 +72,7 @@
     </Reference>
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
     <Reference Include="System.Memory, Version=4.0.1.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\..\..\packages\System.Memory.4.5.3\lib\netstandard2.0\System.Memory.dll</HintPath>
     </Reference>
@@ -178,6 +179,12 @@
     <Compile Include="StringConsts.cs" />
     <Compile Include="SocketHelper.cs" />
     <Compile Include="Test.cs" />
+    <Compile Include="UserControls\RsiValueLabel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControls\RsiValueLabel.Designer.cs">
+      <DependentUpon>RsiValueLabel.cs</DependentUpon>
+    </Compile>
     <Compile Include="WebHelper.cs" />
     <Compile Include="ZmqHelper.cs" />
   </ItemGroup>
@@ -190,6 +197,20 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <ProjectReference Include="..\..\UI\HZH_Controls\HZH_Controls.csproj">
+      <Project>{af32e163-c577-4cbc-a072-0dc1ce0e1da3}</Project>
+      <Name>HZH_Controls</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\WinformControlLibraryExtension\WinformControlLibraryExtension.csproj">
+      <Project>{35145425-d3a3-43e1-bd52-d3446bd37974}</Project>
+      <Name>WinformControlLibraryExtension</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="UserControls\RsiValueLabel.resx">
+      <DependentUpon>RsiValueLabel.cs</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

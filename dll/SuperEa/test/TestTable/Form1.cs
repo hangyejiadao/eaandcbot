@@ -8,6 +8,8 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
+using Common.UserControls;
+
 using HZH_Controls.Controls;
 
 using NetMQ;
@@ -25,8 +27,8 @@ namespace TestTable {
         private void Form1_Load(object sender, EventArgs e) {
             var lstCulumns = new List<DataGridViewColumnEntity>();
 
-            lstCulumns.Add(new DataGridViewColumnEntity() { CustomCellType = typeof(CustomControl1), HeadText = "编号", Width = 250, WidthType = SizeType.Absolute });
-            lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Name", HeadText = "姓名", Width = 50, WidthType = SizeType.Percent });
+            lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "ID", CustomCellType = typeof(RsiValueLabel), HeadText = "编号", Width = 250, WidthType = SizeType.Absolute });
+            lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Name", CustomCellType = typeof(RsiValueLabel), HeadText = "姓名", Width = 50, WidthType = SizeType.Percent });
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Age", HeadText = "年龄", Width = 50, WidthType = SizeType.Percent });
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Birthday", HeadText = "生日", Width = 50, WidthType = SizeType.Percent, Format = (a) => { return ((DateTime)a).ToString("yyyy-MM-dd"); } });
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Sex", HeadText = "性别", Width = 50, WidthType = SizeType.Percent, Format = (a) => { return ((int)a) == 0 ? "女" : "男"; } });

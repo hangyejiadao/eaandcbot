@@ -193,7 +193,7 @@ namespace HZH_Controls.Controls {
                 if (item is IDataGridViewCustomCell) {
                     IDataGridViewCustomCell cell = item as IDataGridViewCustomCell;
                     cell.RowCustomEvent += cell_RowCustomEvent;
-                    cell.SetBindSource(DataSource);
+                    cell.SetBindSource(DataSource, Columns[RowIndex]);
                 }
             }
             IsOpened = false;

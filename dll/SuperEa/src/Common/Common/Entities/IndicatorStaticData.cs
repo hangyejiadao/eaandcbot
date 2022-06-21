@@ -23,7 +23,7 @@ namespace Common.Entities {
         /// <summary>
         /// 四小时
         /// </summary>
-        public string FourHourMinuteValue { get; set; }
+        public string FourHourValue { get; set; }
         /// <summary>
         ///
         /// </summary>

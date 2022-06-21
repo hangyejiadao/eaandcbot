@@ -23,25 +23,21 @@
         /// 使用代码编辑器修改此方法的内容。
         /// </summary>
         private void InitializeComponent() {
-            this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
+            this.label1 = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
-            // buttonExt1
+            // label1
             // 
-            this.buttonExt1.Animation.Options.AllTransformTime = 250D;
-            this.buttonExt1.Animation.Options.Data = null;
-            this.buttonExt1.BackColor = System.Drawing.Color.OliveDrab;
-            this.buttonExt1.FlatAppearance.BorderSize = 0;
-            this.buttonExt1.Location = new System.Drawing.Point(24, 3);
-            this.buttonExt1.Name = "buttonExt1";
-            this.buttonExt1.Size = new System.Drawing.Size(100, 40);
-            this.buttonExt1.TabIndex = 0;
-            this.buttonExt1.Text = "buttonExt1";
-            this.buttonExt1.UseVisualStyleBackColor = true;
+            this.label1.Font = new System.Drawing.Font("宋体", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.label1.Location = new System.Drawing.Point(0, 4);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(130, 43);
+            this.label1.TabIndex = 0;
+            this.label1.Text = "label1";
             // 
             // CustomControl1
             // 
-            this.Controls.Add(this.buttonExt1);
+            this.Controls.Add(this.label1);
             this.Name = "CustomControl1";
             this.Size = new System.Drawing.Size(133, 47);
             this.ResumeLayout(false);
@@ -50,6 +46,6 @@
 
         #endregion
 
-        private WinformControlLibraryExtension.ButtonExt buttonExt1;
+        private System.Windows.Forms.Label label1;
     }
 }

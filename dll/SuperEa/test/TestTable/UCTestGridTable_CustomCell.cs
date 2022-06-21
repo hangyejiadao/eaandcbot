@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 using TestTable;
+using HZH_Controls.Controls;
 
 namespace Test.UC
 {
@@ -26,7 +27,7 @@ namespace Test.UC
             InitializeComponent();
         }
 
-        public void SetBindSource(object obj)
+        public void SetBindSource(object obj, DataGridViewColumnEntity pams)
         {
             if (obj is TestModel)
                 m_object = (TestModel)obj;

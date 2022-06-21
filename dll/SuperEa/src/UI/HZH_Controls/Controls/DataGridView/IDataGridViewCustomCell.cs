@@ -1,10 +1,12 @@
-﻿namespace HZH_Controls.Controls {
+﻿using System.Collections.Generic;
+
+namespace HZH_Controls.Controls {
     public interface IDataGridViewCustomCell {
         /// <summary>
         /// 绑定行关联的数据
         /// </summary>
         /// <param name="obj">The object.</param>
-        void SetBindSource(object obj);
+        void SetBindSource(object obj, DataGridViewColumnEntity pams);
         /// <summary>
         /// 自定义事件传递，用于单元格向行中传递此事件
         /// </summary>
