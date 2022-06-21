@@ -45,6 +45,9 @@
     <Reference Include="NetMQ, Version=4.0.1.8, Culture=neutral, PublicKeyToken=a6decef4ddc58b3a, processorArchitecture=MSIL">
       <HintPath>..\..\packages\NetMQ.4.0.1.8\lib\net47\NetMQ.dll</HintPath>
     </Reference>
+    <Reference Include="SuperEa">
+      <HintPath>..\..\src\SuperEa\obj\Debug\SuperEa.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.2.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\..\packages\System.Buffers.4.4.0\lib\netstandard2.0\System.Buffers.dll</HintPath>
@@ -79,10 +82,22 @@
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
     <Reference Include="WinformControlLibraryExtension">
-      <HintPath>..\..\src\WinformControlLibraryExtension\obj\x64\Debug\WinformControlLibraryExtension.dll</HintPath>
+      <HintPath>..\..\src\WinformControlLibraryExtension\obj\Debug\WinformControlLibraryExtension.dll</HintPath>
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="CustomControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="CustomControl.Designer.cs">
+      <DependentUpon>CustomControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="CustomControl1.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="CustomControl1.Designer.cs">
+      <DependentUpon>CustomControl1.cs</DependentUpon>
+    </Compile>
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -92,6 +107,18 @@
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="TestModel.cs" />
+    <Compile Include="UCTestGridTable_CustomCell.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UCTestGridTable_CustomCell.designer.cs">
+      <DependentUpon>UCTestGridTable_CustomCell.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="CustomControl.resx">
+      <DependentUpon>CustomControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="CustomControl1.resx">
+      <DependentUpon>CustomControl1.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
     </EmbeddedResource>
@@ -104,6 +131,9 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <EmbeddedResource Include="UCTestGridTable_CustomCell.resx">
+      <DependentUpon>UCTestGridTable_CustomCell.cs</DependentUpon>
+    </EmbeddedResource>
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
