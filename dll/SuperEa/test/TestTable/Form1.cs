@@ -20,13 +20,13 @@ namespace TestTable {
         }
 
         private void Form1_Load(object sender, EventArgs e) {
-            using (var client = new RequestSocket("tcp://127.0.0.1:1080")) {
-                client.SendFrame("asdfadf");
-                var res = client.ReceiveFrameString();
-            }
+            //using (var client = new RequestSocket("tcp://127.0.0.1:1080")) {
+            //    client.SendFrame("asdfadf");
+            //    var res = client.ReceiveFrameString();
+            //}
             this.ucDataGridView1.RowType = typeof(UCDataGridViewTreeRow);
             List<DataGridViewColumnEntity> lstCulumns = new List<DataGridViewColumnEntity>();
-            lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "ID", HeadText = "编号", Width = 100, WidthType = SizeType.Absolute });
+            lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "ID", HeadText = "编号", Width = 100,  WidthType = SizeType.Absolute });
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Name", HeadText = "姓名", Width = 150, WidthType = SizeType.Absolute });
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Age", HeadText = "年龄", Width = 150, WidthType = SizeType.Absolute });
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Birthday", HeadText = "生日", Width = 150, WidthType = SizeType.Absolute, Format = (a) => { return ((DateTime)a).ToString("yyyy-MM-dd"); } });
@@ -63,6 +63,37 @@ namespace TestTable {
                 };
                 tm.Childrens.Add(model);
                 AddChilds(model, intCount - 1);
+            }
+        }
+
+
+        public class Style : UserControl, IDataGridViewCustomCell {
+            public object DataSource { get; set; }
+
+            public event DataGridViewRowCustomEventHandler RowCustomEvent;
+
+            public Style() {
+                this.SuspendLayout();
+                // 
+                // UCTestGridTable_CustomCellIcon
+                // 
+                //this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
+                //this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+                //this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Center;
+                
+                //this.Name = "UCTestGridTable_CustomCellIcon";
+                //this.Size = new System.Drawing.Size(28, 28);
+                this.ResumeLayout(false);
+                //ucBtnExt1.BtnClick += new System.EventHandler(this.ucBtnExt1_BtnClick);
+            }
+
+            public void SetBindSource(object obj) {
+                if (obj != null) {
+                    DataSource = obj;
+                     this.BackColor = Color.Green;
+                    //this.ForeColor = Color.Hi;
+                    
+                }
             }
         }
     }

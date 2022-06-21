@@ -31,6 +31,7 @@
             this.ucDataGridView1.BackColor = System.Drawing.Color.White;
             this.ucDataGridView1.Columns = null;
             this.ucDataGridView1.DataSource = null;
+            this.ucDataGridView1.ForeColor = System.Drawing.SystemColors.ActiveCaption;
             this.ucDataGridView1.HeadFont = new System.Drawing.Font("微软雅黑", 12F);
             this.ucDataGridView1.HeadHeight = 40;
             this.ucDataGridView1.HeadPadingLeft = 0;
