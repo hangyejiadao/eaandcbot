@@ -34,8 +34,11 @@ namespace SuperEa {
                     SetLogHelper();
                     //如果端口被占用  
                     SetInitJson();
+#if !DEBUG
                     Port = SocketHelper.IsPortOccupedFun2(mPort);
-                    CreateServer();
+                    MessageBox.Show(Port.ToString());
+                    CreateServer(); 
+#endif
 
                     Application.Run(mAutoDialog);
                     #endregion
@@ -169,6 +172,9 @@ namespace SuperEa {
 
         public static void SetLogHelper() {
             var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.Libraries;
+#if DEBUG
+            path = AppDomain.CurrentDomain.BaseDirectory;
+#endif
             var dir = new DirectoryInfo(path);
             var configpath = dir.FullName;
             try {

@@ -16,10 +16,7 @@ namespace Common.Entities {
         public string ThirtyMinuteValue { get; set; }
 
 
-        /// <summary>
-        /// 是第一个
-        /// </summary>
-        public bool IsFirst { get; set; }
+ 
 
 
         /// <summary>
@@ -27,10 +24,7 @@ namespace Common.Entities {
         /// </summary>
         public string HourValue { get; set; }
 
-        /// <summary>
-        /// 是第二个
-        /// </summary>
-        public bool IsSecond { get; set; }
+ 
 
 
         /// <summary>
@@ -38,10 +32,7 @@ namespace Common.Entities {
         /// </summary>
         public string FourHourValue { get; set; }
 
-        /// <summary>
-        /// 是第三个
-        /// </summary>
-        public bool IsThird { get; set; }
+      
 
         /// <summary>
         ///
@@ -50,19 +41,14 @@ namespace Common.Entities {
 
 
 
-        public IList<bool> Bulls { get; set; }
+        public IList<bool?> Bulls { get; set; }
 
 
-        /// <summary>
-        /// 是第四个
-        /// </summary>
-        public bool IsFourth { get; set; }
+      
 
     }
 
 
 
-    public class IndicatorStaticModel {
-        public IList<IndicatorStaticData> datas { get; set; }
-    }
+   
 }
