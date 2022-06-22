@@ -23,7 +23,7 @@ namespace TestTable {
             InitializeComponent();
         }
 
-        public void SetBindSource(object obj, DataGridViewColumnEntity pams) {
+        public void SetBindSource(object obj, int index) {
             if (obj is TestModel)
                 m_object = (TestModel)obj;
         }

@@ -174,7 +174,7 @@ namespace HZH_Controls.Controls {
                 if (item is IDataGridViewCustomCell) {
                     IDataGridViewCustomCell cell = item as IDataGridViewCustomCell;
                     cell.RowCustomEvent += cell_RowCustomEvent;
-                    cell.SetBindSource(DataSource, Columns[i]);
+                    cell.SetBindSource(DataSource, i);
                 }
             }
         }

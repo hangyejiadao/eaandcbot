@@ -189,13 +189,16 @@ namespace HZH_Controls.Controls {
                     }
                 }
             }
-            foreach (Control item in this.panCells.Controls) {
+            for (int i = 0; i < this.panCells.Controls.Count; i++) {
+                var item = this.panCells.Controls[i];
                 if (item is IDataGridViewCustomCell) {
                     IDataGridViewCustomCell cell = item as IDataGridViewCustomCell;
                     cell.RowCustomEvent += cell_RowCustomEvent;
-                    cell.SetBindSource(DataSource, Columns[RowIndex]);
+                    cell.SetBindSource(DataSource, i);
                 }
             }
+            
+            
             IsOpened = false;
             var proChildrens = DataSource.GetType().GetProperty("Childrens");
             if (proChildrens != null) {

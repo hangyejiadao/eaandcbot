@@ -6,7 +6,7 @@ namespace HZH_Controls.Controls {
         /// 绑定行关联的数据
         /// </summary>
         /// <param name="obj">The object.</param>
-        void SetBindSource(object obj, DataGridViewColumnEntity pams);
+        void SetBindSource(object obj, int index);
         /// <summary>
         /// 自定义事件传递，用于单元格向行中传递此事件
         /// </summary>

@@ -1,5 +1,5 @@
 ﻿namespace Common.UserControls {
-    partial class RsiValueLabel {
+    partial class UserValueLabel {
         /// <summary>
         /// 必需的设计器变量。
         /// </summary>

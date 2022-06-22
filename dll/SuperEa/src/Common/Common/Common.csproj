@@ -179,11 +179,11 @@
     <Compile Include="StringConsts.cs" />
     <Compile Include="SocketHelper.cs" />
     <Compile Include="Test.cs" />
-    <Compile Include="UserControls\RsiValueLabel.cs">
+    <Compile Include="UserControls\UserValueLabel.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="UserControls\RsiValueLabel.Designer.cs">
-      <DependentUpon>RsiValueLabel.cs</DependentUpon>
+    <Compile Include="UserControls\UserValueLabel.Designer.cs">
+      <DependentUpon>UserValueLabel.cs</DependentUpon>
     </Compile>
     <Compile Include="WebHelper.cs" />
     <Compile Include="ZmqHelper.cs" />
@@ -208,8 +208,8 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="UserControls\RsiValueLabel.resx">
-      <DependentUpon>RsiValueLabel.cs</DependentUpon>
+    <EmbeddedResource Include="UserControls\UserValueLabel.resx">
+      <DependentUpon>UserValueLabel.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

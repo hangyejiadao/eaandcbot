@@ -13,8 +13,8 @@ using Common.Entities;
 using HZH_Controls.Controls;
 
 namespace Common.UserControls {
-    public partial class RsiValueLabel : UserControl, IDataGridViewCustomCell {
-        public RsiValueLabel() {
+    public partial class UserValueLabel : UserControl, IDataGridViewCustomCell {
+        public UserValueLabel() {
             InitializeComponent();
         }
 
@@ -22,9 +22,9 @@ namespace Common.UserControls {
 
         public event DataGridViewRowCustomEventHandler RowCustomEvent;
 
-        public void SetBindSource(object obj, DataGridViewColumnEntity pams) {
+        public void SetBindSource(object obj, int index) {
             if (obj != null && obj is IndicatorStaticData data) {
-                DataSource = obj;
+                DataSource = obj; 
                 this.label1.Text = data.FourHourValue;
                  
             }
