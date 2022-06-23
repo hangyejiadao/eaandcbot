@@ -43,7 +43,7 @@ namespace Common.UserControls {
                     if (data.Bulls[index - 1].Value) {
                         this.label1.BackColor = Color.Red;
                     }
-                    else if (data.Bulls[index - 1].Value) {
+                    else {
                         this.label1.BackColor = Color.Green;
                     } 
                 } else {
