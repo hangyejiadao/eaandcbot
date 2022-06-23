@@ -1,0 +1,42 @@
+[
+  {
+    "Label": "RsiValue",
+    "ThirtyMinuteValue": "52.24985257",
+    "HourValue": "52.24985257",
+    "FourHourValue": "48.56957340",
+    "DayValue": "60.65830161",
+    "Bulls": [ true, true, false, true ]
+  },
+  {
+    "Label": "macd0轴",
+    "ThirtyMinuteValue": "0轴下方",
+    "HourValue": "0轴下方",
+    "FourHourValue": "0轴上方",
+    "DayValue": "0轴上方",
+    "Bulls": [ false, false, true, true ]
+  },
+  {
+    "Label": "macd金叉死叉",
+    "ThirtyMinuteValue": "死叉",
+    "HourValue": "金叉",
+    "FourHourValue": "死叉",
+    "DayValue": "金叉",
+    "Bulls": [ false, true, false, true ]
+  },
+  {
+    "Label": "均线交叉",
+    "ThirtyMinuteValue": "死叉",
+    "HourValue": "死叉",
+    "FourHourValue": "死叉",
+    "DayValue": "死叉",
+    "Bulls": [ false, false, false, false ]
+  },
+  {
+    "Label": "均线排列",
+    "ThirtyMinuteValue": "均线空头排列",
+    "HourValue": "均线空头排列",
+    "FourHourValue": "均线多头排列",
+    "DayValue": "均线排列不明",
+    "Bulls": [ false, false, true, null ]
+  }
+]
