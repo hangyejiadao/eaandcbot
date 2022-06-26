@@ -44,6 +44,7 @@
             this.ucDataGridView2.RowType = typeof(HZH_Controls.Controls.UCDataGridViewRow);
             this.ucDataGridView2.Size = new System.Drawing.Size(1291, 582);
             this.ucDataGridView2.TabIndex = 0;
+            this.ucDataGridView2.Load += new System.EventHandler(this.ucDataGridView2_Load);
             // 
             // Form1
             // 

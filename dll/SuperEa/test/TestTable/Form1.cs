@@ -49,9 +49,9 @@ namespace TestTable {
             this.ucDataGridView2.DataSource = lstSource;
         }
 
-      
+        private void ucDataGridView2_Load(object sender, EventArgs e) {
 
-
+        }
     }
 
 
