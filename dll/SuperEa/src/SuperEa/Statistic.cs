@@ -31,13 +31,13 @@ namespace SuperEa {
             DrawIndicatorData();
             int i = 0;
             try {
-                var task = Task.Run(() => { 
+                var task = Task.Run(() => {
                     InteractionHelper.GetLog().Error("测试" + i);
-                    if (DateTime.Now.Minute == 30 || DateTime.Now.Minute == 0) {
-                        while (true) {
+                    while (true) {
+                        if ((DateTime.Now.Minute == 30 && DateTime.Now.Second == 0) || (DateTime.Now.Minute == 0 && DateTime.Now.Second == 0)) {
                             if (!token.IsCancellationRequested) {
                                 DrawIndicatorData();
-                                
+
                             }
                         }
                     }
@@ -50,7 +50,7 @@ namespace SuperEa {
 
         }
 
-         
+
         private async void DrawIndicatorData() {
 
             await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.GetIndicatorData(), (e) => {
@@ -60,7 +60,7 @@ namespace SuperEa {
                     this.ucDataGridView1.RowType = typeof(UCDataGridViewTreeRow);
                     List<DataGridViewColumnEntity> lstCulumns = new List<DataGridViewColumnEntity>();
                     lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.Label), HeadText = "名称", Width = 100, WidthType = SizeType.Absolute });
-                    lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.ThirtyMinuteValue), HeadText = "30M", Width = 150, WidthType = SizeType.Absolute,CustomCellType=typeof(UserValueLabel) });
+                    lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.ThirtyMinuteValue), HeadText = "30M", Width = 150, WidthType = SizeType.Absolute, CustomCellType = typeof(UserValueLabel) });
                     lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.HourValue), HeadText = "1H", Width = 150, WidthType = SizeType.Absolute, CustomCellType = typeof(UserValueLabel) });
                     lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.FourHourValue), HeadText = "4H", Width = 150, WidthType = SizeType.Absolute, CustomCellType = typeof(UserValueLabel) });
                     lstCulumns.Add(new DataGridViewColumnEntity() { DataField = nameof(IndicatorStaticData.DayValue), HeadText = "1D", Width = 150, WidthType = SizeType.Absolute, CustomCellType = typeof(UserValueLabel) });
@@ -94,7 +94,7 @@ namespace SuperEa {
     }
 
 
- 
+
 
 
 }
