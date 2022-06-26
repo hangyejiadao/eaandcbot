@@ -67,5 +67,29 @@
         public static string GetIndicatorData() {
             return "/api/GetIndicatorData";
         }
+
+
+
+        public static string SetAllTp() {
+            return "/api/SetAllTp";
+        }
+
+
+
+        public static bool StartWith(string data, string txt) {
+            return data.StartsWith(txt);
+        }
+
+
+
+        /// <summary>
+        /// getData
+        /// </summary>
+        /// <param name="data"></param>
+        /// <returns></returns>
+        public static string getData(string data) {
+            var txt = data.Substring(data.IndexOf('?')+1, data.Length - data.IndexOf('?')-1);
+            return txt;
+        }
     }
 }

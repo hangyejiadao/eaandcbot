@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 using Common;
@@ -97,6 +98,35 @@ namespace SuperEa {
 
         private void UcBtnExt2_BtnClick(object sender, EventArgs e) {
             this.Close();
+        }
+
+        private async void ucBtnExt3_BtnClickAsync(object sender, EventArgs e) {
+            if (txtAllTp.Text.IsNullOrWhiteSpace()) {
+                MessageBox.Show("请填写统一止损");
+                return;
+            }
+            await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.SetAllTp()+"?"+ txtAllTp.Text, (res) => {
+                    
+               
+                //if (money > 100) {
+                //    if (position > money / 10000) {
+                //        MessageBox.Show("仓位不能超过总仓位的百分之10%");
+                //        return;
+                //    } else mData.PositionSet.FixedPositionValue = position;
+                //} else {
+                //    if (position > 0.01) {
+                //        MessageBox.Show("本金小于100仓位不能超过0.01");
+                //        return;
+                //    } else mData.PositionSet.FixedPositionValue = position;
+                //}
+                //mData.ProfitPoint = txtProfitPoint.Text.StringToInt();
+                //mData.StopLossPoint = txtStopLoss.Text.StringToInt();
+                //if (mCallBack != null) {
+                //    mCallBack(mData);
+                //    this.Close();
+                //}
+                 
+            });
         }
     }
 }

@@ -38,6 +38,8 @@
             this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.txtProfitPoint = new HZH_Controls.Controls.TextBoxEx();
+            this.ucBtnExt3 = new HZH_Controls.Controls.UCBtnExt();
+            this.txtAllTp = new HZH_Controls.Controls.TextBoxEx();
             this.SuspendLayout();
             // 
             // ucBtnExt1
@@ -55,7 +57,7 @@
             this.ucBtnExt1.IsRadius = true;
             this.ucBtnExt1.IsShowRect = true;
             this.ucBtnExt1.IsShowTips = false;
-            this.ucBtnExt1.Location = new System.Drawing.Point(132, 279);
+            this.ucBtnExt1.Location = new System.Drawing.Point(38, 237);
             this.ucBtnExt1.Margin = new System.Windows.Forms.Padding(0);
             this.ucBtnExt1.Name = "ucBtnExt1";
             this.ucBtnExt1.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
@@ -82,7 +84,7 @@
             this.ucBtnExt2.IsRadius = true;
             this.ucBtnExt2.IsShowRect = true;
             this.ucBtnExt2.IsShowTips = false;
-            this.ucBtnExt2.Location = new System.Drawing.Point(303, 279);
+            this.ucBtnExt2.Location = new System.Drawing.Point(209, 237);
             this.ucBtnExt2.Margin = new System.Windows.Forms.Padding(0);
             this.ucBtnExt2.Name = "ucBtnExt2";
             this.ucBtnExt2.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
@@ -98,7 +100,7 @@
             // 
             this.rbIsPercentage.Checked = false;
             this.rbIsPercentage.GroupName = null;
-            this.rbIsPercentage.Location = new System.Drawing.Point(132, 122);
+            this.rbIsPercentage.Location = new System.Drawing.Point(38, 80);
             this.rbIsPercentage.Name = "rbIsPercentage";
             this.rbIsPercentage.Size = new System.Drawing.Size(118, 21);
             this.rbIsPercentage.TabIndex = 12;
@@ -108,7 +110,7 @@
             // 
             this.rbIsFixedPosition.Checked = false;
             this.rbIsFixedPosition.GroupName = null;
-            this.rbIsFixedPosition.Location = new System.Drawing.Point(132, 63);
+            this.rbIsFixedPosition.Location = new System.Drawing.Point(38, 21);
             this.rbIsFixedPosition.Name = "rbIsFixedPosition";
             this.rbIsFixedPosition.Size = new System.Drawing.Size(118, 21);
             this.rbIsFixedPosition.TabIndex = 11;
@@ -118,7 +120,7 @@
             // 
             this.txtFixedPosition.DecLength = 2;
             this.txtFixedPosition.InputType = HZH_Controls.TextInputType.Number;
-            this.txtFixedPosition.Location = new System.Drawing.Point(296, 63);
+            this.txtFixedPosition.Location = new System.Drawing.Point(202, 21);
             this.txtFixedPosition.MaxValue = new decimal(new int[] {
             1000000,
             0,
@@ -143,7 +145,7 @@
             // 
             this.txtPercentage.DecLength = 2;
             this.txtPercentage.InputType = HZH_Controls.TextInputType.Number;
-            this.txtPercentage.Location = new System.Drawing.Point(296, 122);
+            this.txtPercentage.Location = new System.Drawing.Point(202, 80);
             this.txtPercentage.MaxValue = new decimal(new int[] {
             1000000,
             0,
@@ -168,7 +170,7 @@
             // 
             this.txtStopLoss.DecLength = 2;
             this.txtStopLoss.InputType = HZH_Controls.TextInputType.Number;
-            this.txtStopLoss.Location = new System.Drawing.Point(296, 178);
+            this.txtStopLoss.Location = new System.Drawing.Point(202, 136);
             this.txtStopLoss.MaxValue = new decimal(new int[] {
             1000000,
             0,
@@ -192,7 +194,7 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(130, 181);
+            this.label1.Location = new System.Drawing.Point(36, 139);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(53, 12);
             this.label1.TabIndex = 14;
@@ -201,7 +203,7 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(130, 230);
+            this.label2.Location = new System.Drawing.Point(36, 188);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(53, 12);
             this.label2.TabIndex = 16;
@@ -211,7 +213,7 @@
             // 
             this.txtProfitPoint.DecLength = 2;
             this.txtProfitPoint.InputType = HZH_Controls.TextInputType.Number;
-            this.txtProfitPoint.Location = new System.Drawing.Point(296, 227);
+            this.txtProfitPoint.Location = new System.Drawing.Point(202, 185);
             this.txtProfitPoint.MaxValue = new decimal(new int[] {
             1000000,
             0,
@@ -232,11 +234,65 @@
             this.txtProfitPoint.Size = new System.Drawing.Size(100, 21);
             this.txtProfitPoint.TabIndex = 15;
             // 
+            // ucBtnExt3
+            // 
+            this.ucBtnExt3.BackColor = System.Drawing.Color.White;
+            this.ucBtnExt3.BtnBackColor = System.Drawing.Color.White;
+            this.ucBtnExt3.BtnFont = new System.Drawing.Font("微软雅黑", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.ucBtnExt3.BtnForeColor = System.Drawing.Color.White;
+            this.ucBtnExt3.BtnText = "设置统一止损";
+            this.ucBtnExt3.ConerRadius = 5;
+            this.ucBtnExt3.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.ucBtnExt3.EnabledMouseEffect = false;
+            this.ucBtnExt3.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.ucBtnExt3.Font = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.ucBtnExt3.IsRadius = true;
+            this.ucBtnExt3.IsShowRect = true;
+            this.ucBtnExt3.IsShowTips = false;
+            this.ucBtnExt3.Location = new System.Drawing.Point(362, 21);
+            this.ucBtnExt3.Margin = new System.Windows.Forms.Padding(0);
+            this.ucBtnExt3.Name = "ucBtnExt3";
+            this.ucBtnExt3.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
+            this.ucBtnExt3.RectWidth = 1;
+            this.ucBtnExt3.Size = new System.Drawing.Size(130, 47);
+            this.ucBtnExt3.TabIndex = 12;
+            this.ucBtnExt3.TabStop = false;
+            this.ucBtnExt3.TipsColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(30)))), ((int)(((byte)(99)))));
+            this.ucBtnExt3.TipsText = "";
+            this.ucBtnExt3.BtnClick += new System.EventHandler(this.ucBtnExt3_BtnClickAsync);
+            // 
+            // txtAllTp
+            // 
+            this.txtAllTp.DecLength = 2;
+            this.txtAllTp.InputType = HZH_Controls.TextInputType.Number;
+            this.txtAllTp.Location = new System.Drawing.Point(533, 31);
+            this.txtAllTp.MaxValue = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            0});
+            this.txtAllTp.MinValue = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            -2147483648});
+            this.txtAllTp.MyRectangle = new System.Drawing.Rectangle(0, 0, 0, 0);
+            this.txtAllTp.Name = "txtAllTp";
+            this.txtAllTp.OldText = null;
+            this.txtAllTp.PromptColor = System.Drawing.Color.Gray;
+            this.txtAllTp.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtAllTp.PromptText = "";
+            this.txtAllTp.RegexPattern = "";
+            this.txtAllTp.Size = new System.Drawing.Size(124, 21);
+            this.txtAllTp.TabIndex = 17;
+            // 
             // PositionsSet
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(525, 371);
+            this.ClientSize = new System.Drawing.Size(841, 515);
+            this.Controls.Add(this.txtAllTp);
+            this.Controls.Add(this.ucBtnExt3);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.txtProfitPoint);
             this.Controls.Add(this.label1);
@@ -268,5 +324,7 @@
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label label2;
         private HZH_Controls.Controls.TextBoxEx txtProfitPoint;
+        private HZH_Controls.Controls.UCBtnExt ucBtnExt3;
+        private HZH_Controls.Controls.TextBoxEx txtAllTp;
     }
 }

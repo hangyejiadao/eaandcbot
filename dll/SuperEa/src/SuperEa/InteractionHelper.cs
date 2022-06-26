@@ -308,6 +308,22 @@ namespace SuperEa {
             });
         }
 
+        ///// <summary>
+        /////Response
+        ///// </summary>
+        ///// <param name="path"></param>
+        ///// <param name="api"></param>
+        ///// <param name="action"></param>
+        ///// <returns></returns>
+        //public static async Task Request(string path, string api, Action<string> action) {
+        //    await Task.Run(() => {
+        //        using (var client = new RequestSocket(path)) {
+        //            client.SendFrame(api);
+        //            var res = client.ReceiveFrameString();
+        //            action(res);
+        //        }
+        //    });
+        //}
 
 
         public static int AddTest(Demo d) {
