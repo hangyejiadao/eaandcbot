@@ -43,11 +43,7 @@ namespace SuperEa {
                     }
                 }, token);
             } catch (Exception ex) {
-
-
             }
-
-
         }
 
 
