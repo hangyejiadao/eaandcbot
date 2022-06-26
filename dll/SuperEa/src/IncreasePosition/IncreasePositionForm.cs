@@ -14,5 +14,13 @@ namespace IncreasePosition {
         private void buttonExt4_Click(object sender, EventArgs e) {
 
         }
+
+        private void buttonExt3_Click(object sender, EventArgs e) {
+
+        }
+
+        private void buttonExt1_Click(object sender, EventArgs e) {
+
+        }
     }
 }

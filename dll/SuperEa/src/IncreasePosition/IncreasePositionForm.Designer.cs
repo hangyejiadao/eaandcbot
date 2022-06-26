@@ -41,6 +41,7 @@
             this.buttonExt1.TabIndex = 0;
             this.buttonExt1.Text = "buttonExt1";
             this.buttonExt1.UseVisualStyleBackColor = true;
+            this.buttonExt1.Click += new System.EventHandler(this.buttonExt1_Click);
             // 
             // buttonExt2
             // 
@@ -68,6 +69,7 @@
             this.buttonExt3.TabIndex = 2;
             this.buttonExt3.Text = "buttonExt3";
             this.buttonExt3.UseVisualStyleBackColor = true;
+            this.buttonExt3.Click += new System.EventHandler(this.buttonExt3_Click);
             // 
             // buttonExt4
             // 
