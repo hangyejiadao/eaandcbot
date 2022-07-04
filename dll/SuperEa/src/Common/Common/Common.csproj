@@ -167,6 +167,7 @@
     <Compile Include="Mt5Api\Requests\SymbolInfoStringRequest.cs" />
     <Compile Include="Mt5Api\Requests\SymbolInfoStringResult.cs" />
     <Compile Include="Mt5Api\Requests\SymbolInfoTickRequest.cs" />
+    <Compile Include="Notify.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Share\Model\ComboxModel.cs" />
     <Compile Include="Share\Model\Enums\BtnEnum.cs" />
@@ -198,6 +199,14 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\FlaUI.Core\FlaUI.Core.csproj">
+      <Project>{2695fce3-b0a9-46da-b743-faa2a14d494b}</Project>
+      <Name>FlaUI.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\FlaUI.UIA3\FlaUI.UIA3.csproj">
+      <Project>{3c582b15-fc9e-4151-acbc-24b29c0da855}</Project>
+      <Name>FlaUI.UIA3</Name>
+    </ProjectReference>
     <ProjectReference Include="..\..\UI\HZH_Controls\HZH_Controls.csproj">
       <Project>{af32e163-c577-4cbc-a072-0dc1ce0e1da3}</Project>
       <Name>HZH_Controls</Name>
