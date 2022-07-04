@@ -32,6 +32,6 @@ namespace Common {
                     GetSubDirectory(item.FullName, action);
                 }
             }
-        }
+        } 
     }
 }
