@@ -12,9 +12,12 @@ namespace SuperEaTestRun {
         static void Main() {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            //Application.Run(new RsiForm());
+
+            TestForm d = new TestForm();
+            //d.ShowDialog();
+            Application.Run(d);
             // Application.Run(new DrawLineDialog());
-            InteractionHelper.RunAutoDialog(5556);
+
             // Application.Run(new AutoDialog());
             //SortedList list = new SortedList();
             //list.Add(1, 1);

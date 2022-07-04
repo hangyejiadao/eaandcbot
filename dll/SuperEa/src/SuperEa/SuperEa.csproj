@@ -153,6 +153,12 @@
     <Compile Include="Statistic.Designer.cs">
       <DependentUpon>Statistic.cs</DependentUpon>
     </Compile>
+    <Compile Include="TestForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="TestForm.Designer.cs">
+      <DependentUpon>TestForm.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="AutoDialog.resx">
@@ -179,11 +185,22 @@
     <EmbeddedResource Include="Statistic.resx">
       <DependentUpon>Statistic.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="TestForm.resx">
+      <DependentUpon>TestForm.cs</DependentUpon>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Common\Common\Common.csproj">
       <Project>{c923f624-1302-4ecd-acf7-3ab37b4d2aa6}</Project>
       <Name>Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FlaUI.Core\FlaUI.Core.csproj">
+      <Project>{2695FCE3-B0A9-46DA-B743-FAA2A14D494B}</Project>
+      <Name>FlaUI.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\FlaUI.UIA3\FlaUI.UIA3.csproj">
+      <Project>{3C582B15-FC9E-4151-ACBC-24B29C0DA855}</Project>
+      <Name>FlaUI.UIA3</Name>
     </ProjectReference>
     <ProjectReference Include="..\UI\HZH_Controls\HZH_Controls.csproj">
       <Project>{af32e163-c577-4cbc-a072-0dc1ce0e1da3}</Project>
