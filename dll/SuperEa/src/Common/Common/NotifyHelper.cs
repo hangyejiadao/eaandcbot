@@ -17,7 +17,7 @@ namespace Common {
                 Console.WriteLine("微信未启动或启动多个微信");
             } else {
                 //1.附加到微信进程 
-                for (int i = 0; i < 10000; i++) {
+                //for (int i = 0; i < 10000; i++) {
                     using (var app = FlaUI.Core.Application.Attach(processes.First().Id)) {
                         using (var automation = new UIA3Automation()) {
 
@@ -71,10 +71,7 @@ namespace Common {
                     }
                 }
             }
-        }
-
-        
-
+        //} 
          
     }
 }

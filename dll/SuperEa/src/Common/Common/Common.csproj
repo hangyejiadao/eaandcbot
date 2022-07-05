@@ -168,7 +168,6 @@
     <Compile Include="Mt5Api\Requests\SymbolInfoStringRequest.cs" />
     <Compile Include="Mt5Api\Requests\SymbolInfoStringResult.cs" />
     <Compile Include="Mt5Api\Requests\SymbolInfoTickRequest.cs" />
-    <Compile Include="Notify.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Share\Model\ComboxModel.cs" />
     <Compile Include="Share\Model\Enums\BtnEnum.cs" />
