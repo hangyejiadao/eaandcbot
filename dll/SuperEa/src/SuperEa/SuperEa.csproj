@@ -190,17 +190,25 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\AddPosition\AddPosition.csproj">
+      <Project>{eac4a3c8-aa1b-4480-ba6f-db13e36d985a}</Project>
+      <Name>AddPosition</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Common\Common\Common.csproj">
       <Project>{c923f624-1302-4ecd-acf7-3ab37b4d2aa6}</Project>
       <Name>Common</Name>
     </ProjectReference>
     <ProjectReference Include="..\FlaUI.Core\FlaUI.Core.csproj">
-      <Project>{2695FCE3-B0A9-46DA-B743-FAA2A14D494B}</Project>
+      <Project>{2695fce3-b0a9-46da-b743-faa2a14d494b}</Project>
       <Name>FlaUI.Core</Name>
     </ProjectReference>
     <ProjectReference Include="..\FlaUI.UIA3\FlaUI.UIA3.csproj">
-      <Project>{3C582B15-FC9E-4151-ACBC-24B29C0DA855}</Project>
+      <Project>{3c582b15-fc9e-4151-acbc-24b29c0da855}</Project>
       <Name>FlaUI.UIA3</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\IncreasePosition\IncreasePosition.csproj">
+      <Project>{e1115923-9f5e-4dad-9126-501a56cac859}</Project>
+      <Name>IncreasePosition</Name>
     </ProjectReference>
     <ProjectReference Include="..\UI\HZH_Controls\HZH_Controls.csproj">
       <Project>{af32e163-c577-4cbc-a072-0dc1ce0e1da3}</Project>

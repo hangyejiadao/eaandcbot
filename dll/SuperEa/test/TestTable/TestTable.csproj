@@ -45,9 +45,6 @@
     <Reference Include="NetMQ, Version=4.0.1.8, Culture=neutral, PublicKeyToken=a6decef4ddc58b3a, processorArchitecture=MSIL">
       <HintPath>..\..\packages\NetMQ.4.0.1.8\lib\net47\NetMQ.dll</HintPath>
     </Reference>
-    <Reference Include="SuperEa">
-      <HintPath>..\..\src\SuperEa\obj\Debug\SuperEa.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.2.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\..\packages\System.Buffers.4.4.0\lib\netstandard2.0\System.Buffers.dll</HintPath>
@@ -152,6 +149,10 @@
     <ProjectReference Include="..\..\src\Common\Common\Common.csproj">
       <Project>{C923F624-1302-4ECD-ACF7-3AB37B4D2AA6}</Project>
       <Name>Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\SuperEa\SuperEa.csproj">
+      <Project>{c2c18c19-d0f3-4bcc-b996-341bcc5ee153}</Project>
+      <Name>SuperEa</Name>
     </ProjectReference>
     <ProjectReference Include="..\..\src\UI\HZH_Controls\HZH_Controls.csproj">
       <Project>{af32e163-c577-4cbc-a072-0dc1ce0e1da3}</Project>

@@ -116,6 +116,7 @@
     <Compile Include="GuiEventSys.cs" />
     <Compile Include="Helper\EnumHelper.cs" />
     <Compile Include="Helper\LogHelper.cs" />
+    <Compile Include="NotifyAAA.cs" />
     <Compile Include="NotifyHelper.cs" />
     <Compile Include="Helper\StringHelper.cs" />
     <Compile Include="Mt5Api\CopyTicksFlag.cs" />

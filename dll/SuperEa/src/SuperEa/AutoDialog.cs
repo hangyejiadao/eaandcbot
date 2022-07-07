@@ -11,7 +11,7 @@ namespace SuperEa {
     public partial class AutoDialog : Form {
         public Data mData;
         public Action<Data> mCallBack;
-     
+
         public AutoDialog(Data data) {
             CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
@@ -113,7 +113,8 @@ namespace SuperEa {
         }
 
         private void AutoDialog_Load(object sender, EventArgs e) {
-
+            var res = Test1.Abc();
+            MessageBox.Show(res.ToString());
             Init(mData);
 
         }
@@ -135,7 +136,7 @@ namespace SuperEa {
         private void btnIndicator_Click(object sender, EventArgs e) {
             Statistic statistic = new Statistic();
             if (!statistic.IsDisposed) {
-                statistic.Show(); 
+                statistic.Show();
             } else {
                 statistic = new Statistic();
                 statistic.Show();
@@ -185,6 +186,8 @@ namespace SuperEa {
         private async void buttonExt4_Click(object sender, EventArgs e) {
             // if (MessageBox.Show("你确定要平掉所有订单?") == DialogResult.OK)
             {
+                var data = NotifyAAA.Test();
+                MessageBox.Show(data);
                 await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllOrder(), (res) => {
                     if (res == "OK") {
                         MessageBox.Show("操作成功");
@@ -215,6 +218,13 @@ namespace SuperEa {
 
         private void buttonExt7_Click(object sender, EventArgs e) {
 
+        }
+
+        private void buttonExt6_Click(object sender, EventArgs e) {
+            var res = NotifyAAA.Test();
+            MessageBox.Show(res);
+            TestForm d = new TestForm();
+            d.ShowDialog();
         }
     }
 }
