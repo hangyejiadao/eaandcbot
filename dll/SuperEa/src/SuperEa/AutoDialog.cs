@@ -220,7 +220,9 @@ namespace SuperEa {
 
         }
 
-        private void buttonExt6_Click(object sender, EventArgs e) {
+        
+
+        private void buttonExt6_Click_1(object sender, EventArgs e) {
             NotifyHelper.Notify("四人组", "asdfasdf");
         }
     }

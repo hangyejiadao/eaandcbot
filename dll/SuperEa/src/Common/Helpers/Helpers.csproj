@@ -4,11 +4,11 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{155AA0E0-22AC-4F90-94C7-434B9CE7A2DB}</ProjectGuid>
+    <ProjectGuid>{3F264926-B198-44B0-A4C1-0A16BE486207}</ProjectGuid>
     <OutputType>Library</OutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>ClassLibrary1</RootNamespace>
-    <AssemblyName>ClassLibrary1</AssemblyName>
+    <RootNamespace>Helpers</RootNamespace>
+    <AssemblyName>Helpers</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
@@ -35,7 +35,6 @@
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Drawing.Design" />
-    <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -49,11 +48,11 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\FlaUI.Core\FlaUI.Core.csproj">
-      <Project>{2695FCE3-B0A9-46DA-B743-FAA2A14D494B}</Project>
+      <Project>{2695fce3-b0a9-46da-b743-faa2a14d494b}</Project>
       <Name>FlaUI.Core</Name>
     </ProjectReference>
     <ProjectReference Include="..\..\FlaUI.UIA3\FlaUI.UIA3.csproj">
-      <Project>{3C582B15-FC9E-4151-ACBC-24B29C0DA855}</Project>
+      <Project>{3c582b15-fc9e-4151-acbc-24b29c0da855}</Project>
       <Name>FlaUI.UIA3</Name>
     </ProjectReference>
   </ItemGroup>
