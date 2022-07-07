@@ -122,7 +122,6 @@
     <Compile Include="GuiEventSys.cs" />
     <Compile Include="Helper\EnumHelper.cs" />
     <Compile Include="Helper\LogHelper.cs" />
-    <Compile Include="NotifyAAA.cs" />
     <Compile Include="Helper\StringHelper.cs" />
     <Compile Include="Mt5Api\CopyTicksFlag.cs" />
     <Compile Include="Mt5Api\ErrorCode.cs" />
@@ -185,7 +184,6 @@
     <Compile Include="Share\Model\KeyValueModel.cs" />
     <Compile Include="StringConsts.cs" />
     <Compile Include="SocketHelper.cs" />
-    <Compile Include="NotifyHelper.cs" />
     <Compile Include="UserControls\UserValueLabel.cs">
       <SubType>UserControl</SubType>
     </Compile>

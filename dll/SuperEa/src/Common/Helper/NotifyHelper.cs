@@ -10,7 +10,7 @@ using FlaUI.Core.Input;
 using FlaUI.Core.WindowsAPI;
 using FlaUI.UIA3;
 
-namespace Helpers {
+namespace Helper {
     public static class NotifyHelper {
 
 

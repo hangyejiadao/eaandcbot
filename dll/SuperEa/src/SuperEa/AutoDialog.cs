@@ -5,7 +5,7 @@ using System.Windows.Forms;
 using Common;
 using Common.Entities;
 
-using Helpers;
+using Helper;
 
 using Newtonsoft.Json;
 
@@ -220,8 +220,6 @@ namespace SuperEa {
 
         }
 
-        private void buttonExt6_Click(object sender, EventArgs e) {
-            NotifyHelper.Notify("四人组", "asdfasdf");
-        }
+     
     }
 }
