@@ -50,7 +50,6 @@
             this.isOpenSell = new WinformControlLibraryExtension.SwitchButtonExt();
             this.isCloseBuy = new WinformControlLibraryExtension.SwitchButtonExt();
             this.isOpenBuy = new WinformControlLibraryExtension.SwitchButtonExt();
-            this.buttonExt6 = new WinformControlLibraryExtension.ButtonExt();
             this.SuspendLayout();
             // 
             // label1
@@ -74,7 +73,7 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(491, 420);
+            this.label3.Location = new System.Drawing.Point(497, 411);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(53, 12);
             this.label3.TabIndex = 7;
@@ -83,7 +82,7 @@
             // lbl
             // 
             this.lbl.AutoSize = true;
-            this.lbl.Location = new System.Drawing.Point(491, 355);
+            this.lbl.Location = new System.Drawing.Point(497, 346);
             this.lbl.Name = "lbl";
             this.lbl.Size = new System.Drawing.Size(53, 12);
             this.lbl.TabIndex = 6;
@@ -366,7 +365,7 @@
             this.isCloseSell.DisableSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isCloseSell.DisableTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
             this.isCloseSell.Font = new System.Drawing.Font("宋体", 11F, System.Drawing.FontStyle.Bold);
-            this.isCloseSell.Location = new System.Drawing.Point(636, 406);
+            this.isCloseSell.Location = new System.Drawing.Point(642, 397);
             this.isCloseSell.Name = "isCloseSell";
             this.isCloseSell.Size = new System.Drawing.Size(90, 35);
             this.isCloseSell.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
@@ -390,7 +389,7 @@
             this.isOpenSell.DisableSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isOpenSell.DisableTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
             this.isOpenSell.Font = new System.Drawing.Font("宋体", 11F, System.Drawing.FontStyle.Bold);
-            this.isOpenSell.Location = new System.Drawing.Point(636, 349);
+            this.isOpenSell.Location = new System.Drawing.Point(642, 340);
             this.isOpenSell.Name = "isOpenSell";
             this.isOpenSell.Size = new System.Drawing.Size(90, 35);
             this.isOpenSell.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
@@ -450,26 +449,11 @@
             this.isOpenBuy.UnCheckedTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isOpenBuy.CheckedChanged += new WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventHandler(this.switchExt3_CheckedChanged);
             // 
-            // buttonExt6
-            // 
-            this.buttonExt6.Animation.Options.AllTransformTime = 250D;
-            this.buttonExt6.Animation.Options.Data = null;
-            this.buttonExt6.BackColor = System.Drawing.Color.OliveDrab;
-            this.buttonExt6.FlatAppearance.BorderSize = 0;
-            this.buttonExt6.Location = new System.Drawing.Point(391, 457);
-            this.buttonExt6.Name = "buttonExt6";
-            this.buttonExt6.Size = new System.Drawing.Size(128, 39);
-            this.buttonExt6.TabIndex = 54;
-            this.buttonExt6.Text = "buttonExt6";
-            this.buttonExt6.UseVisualStyleBackColor = true;
-            this.buttonExt6.Click += new System.EventHandler(this.buttonExt6_Click);
-            // 
             // AutoDialog
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(939, 606);
-            this.Controls.Add(this.buttonExt6);
             this.Controls.Add(this.btnSell);
             this.Controls.Add(this.btnBuy);
             this.Controls.Add(this.lblSymbol);
@@ -536,6 +520,5 @@
         private System.Windows.Forms.Label lblSymbol;
         private HZH_Controls.Controls.UCBtnExt btnBuy;
         private HZH_Controls.Controls.UCBtnExt btnSell;
-        private WinformControlLibraryExtension.ButtonExt buttonExt6;
     }
 }

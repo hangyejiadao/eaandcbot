@@ -198,6 +198,10 @@
       <Project>{c923f624-1302-4ecd-acf7-3ab37b4d2aa6}</Project>
       <Name>Common</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Common\Helpers\Helpers.csproj">
+      <Project>{155AA0E0-22AC-4F90-94C7-434B9CE7A2DB}</Project>
+      <Name>Helpers</Name>
+    </ProjectReference>
     <ProjectReference Include="..\FlaUI.Core\FlaUI.Core.csproj">
       <Project>{2695fce3-b0a9-46da-b743-faa2a14d494b}</Project>
       <Name>FlaUI.Core</Name>

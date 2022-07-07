@@ -5,6 +5,8 @@ using System.Windows.Forms;
 using Common;
 using Common.Entities;
 
+using Helpers;
+
 using Newtonsoft.Json;
 
 namespace SuperEa {
@@ -113,8 +115,7 @@ namespace SuperEa {
         }
 
         private void AutoDialog_Load(object sender, EventArgs e) {
-            var res = Test1.Abc();
-            MessageBox.Show(res.ToString());
+
             Init(mData);
 
         }
@@ -185,15 +186,14 @@ namespace SuperEa {
 
         private async void buttonExt4_Click(object sender, EventArgs e) {
             // if (MessageBox.Show("你确定要平掉所有订单?") == DialogResult.OK)
-            {
-                var data = NotifyAAA.Test();
-                MessageBox.Show(data);
-                await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllOrder(), (res) => {
-                    if (res == "OK") {
-                        MessageBox.Show("操作成功");
-                    }
-                });
-            }
+
+
+            await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllOrder(), (res) => {
+                if (res == "OK") {
+                    MessageBox.Show("操作成功");
+                }
+            });
+
         }
 
         private void buttonExt5_Click(object sender, EventArgs e) {
@@ -221,10 +221,7 @@ namespace SuperEa {
         }
 
         private void buttonExt6_Click(object sender, EventArgs e) {
-            var res = NotifyAAA.Test();
-            MessageBox.Show(res);
-            TestForm d = new TestForm();
-            d.ShowDialog();
+            NotifyHelper.Notify("四人组", "asdfasdf");
         }
     }
 }
