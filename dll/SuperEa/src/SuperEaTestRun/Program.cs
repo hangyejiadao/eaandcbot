@@ -14,11 +14,11 @@ namespace SuperEaTestRun {
             Application.SetCompatibleTextRenderingDefault(false);
 
             TestForm d = new TestForm();
-            //d.ShowDialog();
-            Application.Run(d);
-            // Application.Run(new DrawLineDialog());
+           // d.ShowDialog();
+          //  Application.Run(d);
+          //  Application.Run(new DrawLineDialog(5556));
 
-            // Application.Run(new AutoDialog());
+           InteractionHelper.RunAutoDialog(6666);
             //SortedList list = new SortedList();
             //list.Add(1, 1);
             //list.Add(2, 2);

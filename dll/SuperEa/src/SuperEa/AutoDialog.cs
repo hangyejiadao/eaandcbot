@@ -5,13 +5,15 @@ using System.Windows.Forms;
 using Common;
 using Common.Entities;
 
+using Helpers;
+
 using Newtonsoft.Json;
 
 namespace SuperEa {
     public partial class AutoDialog : Form {
         public Data mData;
         public Action<Data> mCallBack;
-     
+
         public AutoDialog(Data data) {
             CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
@@ -135,7 +137,7 @@ namespace SuperEa {
         private void btnIndicator_Click(object sender, EventArgs e) {
             Statistic statistic = new Statistic();
             if (!statistic.IsDisposed) {
-                statistic.Show(); 
+                statistic.Show();
             } else {
                 statistic = new Statistic();
                 statistic.Show();
@@ -184,13 +186,14 @@ namespace SuperEa {
 
         private async void buttonExt4_Click(object sender, EventArgs e) {
             // if (MessageBox.Show("你确定要平掉所有订单?") == DialogResult.OK)
-            {
-                await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllOrder(), (res) => {
-                    if (res == "OK") {
-                        MessageBox.Show("操作成功");
-                    }
-                });
-            }
+
+
+            await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllOrder(), (res) => {
+                if (res == "OK") {
+                    MessageBox.Show("操作成功");
+                }
+            });
+
         }
 
         private void buttonExt5_Click(object sender, EventArgs e) {
@@ -215,6 +218,10 @@ namespace SuperEa {
 
         private void buttonExt7_Click(object sender, EventArgs e) {
 
+        }
+
+        private void buttonExt6_Click(object sender, EventArgs e) {
+            NotifyHelper.Notify("四人组", "asdfasdf");
         }
     }
 }
