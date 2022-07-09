@@ -198,9 +198,9 @@
       <Project>{c923f624-1302-4ecd-acf7-3ab37b4d2aa6}</Project>
       <Name>Common</Name>
     </ProjectReference>
-    <ProjectReference Include="..\Common\Helpers\Helpers.csproj">
+    <ProjectReference Include="..\Common\Helper\Helper.csproj">
       <Project>{3f264926-b198-44b0-a4c1-0a16be486207}</Project>
-      <Name>Helpers</Name>
+      <Name>Helper</Name>
     </ProjectReference>
     <ProjectReference Include="..\FlaUI.Core\FlaUI.Core.csproj">
       <Project>{2695fce3-b0a9-46da-b743-faa2a14d494b}</Project>

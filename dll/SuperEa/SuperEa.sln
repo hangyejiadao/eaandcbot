@@ -31,7 +31,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FlaUI.Core", "src\FlaUI.Cor
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FlaUI.UIA3", "src\FlaUI.UIA3\FlaUI.UIA3.csproj", "{3C582B15-FC9E-4151-ACBC-24B29C0DA855}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Helpers", "src\Common\Helpers\Helpers.csproj", "{3F264926-B198-44B0-A4C1-0A16BE486207}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Helper", "src\Common\Helper\Helper.csproj", "{3F264926-B198-44B0-A4C1-0A16BE486207}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
