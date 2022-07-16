@@ -1,0 +1,6 @@
+{
+    "files.associations": {
+        "*.mqh": "cpp",
+        "*.mq5": "c"
+    }
+}
