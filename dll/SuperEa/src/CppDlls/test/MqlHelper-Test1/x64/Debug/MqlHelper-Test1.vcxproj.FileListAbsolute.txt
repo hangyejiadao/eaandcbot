@@ -1,0 +1,1 @@
+D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\dll\SuperEa\src\CppDlls\test\MqlHelper-Test1\x64\Debug\MqlHelper-Test1.vcxproj.CopyComplete
