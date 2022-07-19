@@ -43,3 +43,5 @@ _declspec(dllexport)double getLot(int percent, double account) {
 	return lot;
 
 }
+
+	
