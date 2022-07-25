@@ -1,0 +1,146 @@
+[2022-07-21T14:37:24.504] [DEBUG] cpptips - needLoadDir: []
+[2022-07-21T14:37:24.505] [DEBUG] cpptips - needLoadLinkDir: []
+[2022-07-21T14:37:24.518] [DEBUG] cpptips - 回调消息： [
+  {
+    text: 'dll',
+    data: '8',
+    state: { opened: false, checked: true },
+    children: [ [Object] ]
+  },
+  {
+    text: 'Include',
+    data: '0',
+    state: { opened: false, checked: true },
+    children: []
+  },
+  {
+    text: 'Indicator',
+    data: '0',
+    state: { opened: false, checked: true },
+    children: []
+  },
+  {
+    text: 'SuperEa',
+    data: '0',
+    state: { opened: false, checked: true },
+    children: []
+  },
+  {
+    text: 'SuperIndicator',
+    data: '0',
+    state: { opened: false, checked: true },
+    children: []
+  },
+  {
+    text: 'Test',
+    data: '0',
+    state: { opened: false, checked: true },
+    children: []
+  },
+  {
+    text: 'TestA',
+    data: '0',
+    state: { opened: false, checked: true },
+    children: []
+  },
+  {
+    text: '课堂代码',
+    data: '2',
+    state: { opened: false, checked: true },
+    children: [
+      [Object], [Object], [Object], [Object],
+      [Object], [Object], [Object], [Object],
+      [Object], [Object], [Object], [Object],
+      [Object], [Object], [Object], [Object],
+      [Object], [Object], [Object], [Object],
+      [Object], [Object], [Object], [Object],
+      [Object], [Object], [Object], [Object],
+      [Object], [Object], [Object], [Object],
+      [Object], [Object], [Object], [Object],
+      [Object]
+    ]
+  }
+]
+[2022-07-21T14:37:24.520] [DEBUG] cpptips - {
+  needLoadLinkDir: [],
+  needLoadDir: [],
+  ignorDir: [],
+  ignoreFileAndDir: [
+    '^[.~]{1,1}[.]{1,128}$',
+    '^.*_tools_pb\\.(cpp|h)$',
+    '^.*testimpl_pb\\.(cpp|h)$',
+    '^.*\\.pb\\.(cc|h)$',
+    '^(sk_|sm_)[a-z0-9_.]{1,128}$',
+    '^mm3rd$',
+    '^lib32$',
+    '^lib64$',
+    '^lib64_debug$',
+    '^lib64_release$',
+    '^lib32_debug$',
+    '^lib32_release$',
+    '^debug$',
+    '^release$',
+    '^win32$',
+    '^bin$',
+    '^\\.svn$',
+    '^\\.git$',
+    '^\\.vscode$',
+    '^build64_fastbuild$'
+  ],
+  updateCheckIntervalTime: 600000000,
+  defaultbuildscript: 'function GetBuildCommands(hander, dirname, isCommd = true){\n' +
+    '\tlet commids = {\n' +
+    "\t\t'make':'make clean; make -j 8;mv a.out /tmp/;'\n" +
+    '\t};\n' +
+    '\thander.CallBack(0, commids, dirname);\n' +
+    '}',
+  updateCheckUrl: 'http://9.134.38.144:8888',
+  buildParams: ''
+}
+[2022-07-21T14:37:24.520] [DEBUG] cpptips - 回调消息： [
+  '^[.~]{1,1}[.]{1,128}$',
+  '^.*_tools_pb\\.(cpp|h)$',
+  '^.*testimpl_pb\\.(cpp|h)$',
+  '^.*\\.pb\\.(cc|h)$',
+  '^(sk_|sm_)[a-z0-9_.]{1,128}$',
+  '^mm3rd$',
+  '^lib32$',
+  '^lib64$',
+  '^lib64_debug$',
+  '^lib64_release$',
+  '^lib32_debug$',
+  '^lib32_release$',
+  '^debug$',
+  '^release$',
+  '^win32$',
+  '^bin$',
+  '^\\.svn$',
+  '^\\.git$',
+  '^\\.vscode$',
+  '^build64_fastbuild$'
+]
+[2022-07-21T14:37:30.499] [DEBUG] cpptips - {
+  cmd: 'saveIndexConfig',
+  config: [
+    '/dll/',
+    '/Include/',
+    '/Indicator/',
+    '/SuperEa/',
+    '/SuperIndicator/',
+    '/Test/',
+    '/TestA/',
+    '/课堂代码/'
+  ]
+}
+[2022-07-21T14:37:30.500] [DEBUG] cpptips - _newIndexConfig: [
+  '/dll/',
+  '/Include/',
+  '/Indicator/',
+  '/SuperEa/',
+  '/SuperIndicator/',
+  '/Test/',
+  '/TestA/',
+  '/课堂代码/'
+]
+[2022-07-21T14:37:30.500] [DEBUG] cpptips - save config.
+[2022-07-21T14:37:33.857] [DEBUG] cpptips - close webview.

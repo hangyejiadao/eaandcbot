@@ -1,6 +1,6 @@
-﻿D:\VisualStudio\Enterprise\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(500,5): warning MSB8004: Output 目录未以斜杠结尾。  此生成实例将添加斜杠，因为必须有这个斜杠才能正确计算 Output 目录。
+﻿  pch.cpp
   test.cpp
-D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\dll\SuperEa\src\CppDlls\test\MqlHelper-Test1\test.cpp(10,13): warning C4305: “=”: 从“double”到“float”截断
-D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\dll\SuperEa\src\CppDlls\test\MqlHelper-Test1\test.cpp(14,33): warning C4244: “=”: 从“double”转换到“float”，可能丢失数据
-D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\dll\SuperEa\src\CppDlls\test\MqlHelper-Test1\test.cpp(27,20): warning C4244: “参数”: 从“double”转换到“float”，可能丢失数据
-  MqlHelper-Test1.vcxproj -> D:\Program Files\MetaTrader 5\MQL5\Experts\mql5\dll\SuperEa\x64\Debug\MqlHelper-Test1.exe
+D:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\dll\SuperEa\src\CppDlls\test\MqlHelper-Test1\test.cpp(10,13): warning C4305: “=”: 从“double”到“float”截断
+D:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\dll\SuperEa\src\CppDlls\test\MqlHelper-Test1\test.cpp(14,33): warning C4244: “=”: 从“double”转换到“float”，可能丢失数据
+D:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\dll\SuperEa\src\CppDlls\test\MqlHelper-Test1\test.cpp(27,20): warning C4244: “参数”: 从“double”转换到“float”，可能丢失数据
+  MqlHelper-Test1.vcxproj -> D:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\dll\SuperEa\x64\Debug\MqlHelper-Test1.exe
