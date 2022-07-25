@@ -7,6 +7,6 @@
 
 
         public double FixedPositionValue { get; set; }
-        public int PercentageValue { get; set; } = 1;
+        public int PercentageValue { get; set; } = 10;
     }
 }
