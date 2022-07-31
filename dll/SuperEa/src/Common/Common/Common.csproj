@@ -124,6 +124,7 @@
     <Compile Include="GuiEventSys.cs" />
     <Compile Include="Helper\EnumHelper.cs" />
     <Compile Include="Helper\LogHelper.cs" />
+    <Compile Include="Helper\Position.cs" />
     <Compile Include="Helper\StringHelper.cs" />
     <Compile Include="Mt5Api\CopyTicksFlag.cs" />
     <Compile Include="Mt5Api\ErrorCode.cs" />
@@ -175,6 +176,7 @@
     <Compile Include="Mt5Api\Requests\SymbolInfoStringRequest.cs" />
     <Compile Include="Mt5Api\Requests\SymbolInfoStringResult.cs" />
     <Compile Include="Mt5Api\Requests\SymbolInfoTickRequest.cs" />
+    <Compile Include="PositionHelper.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Share\Model\ComboxModel.cs" />
     <Compile Include="Share\Model\Enums\BtnEnum.cs" />

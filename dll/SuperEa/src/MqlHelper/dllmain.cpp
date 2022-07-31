@@ -2,6 +2,27 @@
 #include "pch.h"
 #include<math.h>
 #include"dllmain.h"
+#include"Order.h"
+#include <string>
+ 
+#include<vector>
+class Position
+{
+public:
+	Position();
+	~Position();
+
+private:
+
+};
+
+Position::Position()
+{
+}
+
+Position::~Position()
+{
+}
 using namespace std;
 BOOL APIENTRY DllMain(HMODULE hModule,
 	DWORD  ul_reason_for_call,
@@ -18,7 +39,7 @@ BOOL APIENTRY DllMain(HMODULE hModule,
 	}
 	return TRUE;
 }
-
+ 
 _declspec(dllexport)double add(double a, double b) {
 	return a + b;
 }
@@ -40,8 +61,19 @@ _declspec(dllexport)double getLot(int percent, double account) {
 	{
 		lot = account * percent / 100 / 1000;
 	}
-	return lot;
-
+	return lot; 
 }
 
-	
+
+_declspec(dllexport) int Test(Order& m) { 
+	return  123123123;
+}
+
+_declspec(dllexport)void clear() {
+ 
+}
+
+ 
+_declspec(dllexport)void Handle(string key,int reduceLot) { 
+ 
+}
