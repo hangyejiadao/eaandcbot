@@ -101,9 +101,11 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="CommonHelper.cs" />
+    <Compile Include="Entities\AddPositionagainstTrendModel.cs" />
     <Compile Include="Entities\BaseMacdCross.cs" />
     <Compile Include="Entities\Data.cs" />
     <Compile Include="Entities\DrawLineEntity.cs" />
+    <Compile Include="Entities\GuaModel.cs" />
     <Compile Include="Entities\IndicatorStaticData.cs" />
     <Compile Include="Entities\MaArrangeEntity.cs" />
     <Compile Include="Entities\MacdBaseEntity.cs" />
@@ -184,6 +186,12 @@
     <Compile Include="Share\Model\KeyValueModel.cs" />
     <Compile Include="StringConsts.cs" />
     <Compile Include="SocketHelper.cs" />
+    <Compile Include="UserControls\UserLabel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UserControls\UserLabel.Designer.cs">
+      <DependentUpon>UserLabel.cs</DependentUpon>
+    </Compile>
     <Compile Include="UserControls\UserValueLabel.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -223,6 +231,9 @@
   <ItemGroup>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UserControls\UserLabel.resx">
+      <DependentUpon>UserLabel.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="UserControls\UserValueLabel.resx">
       <DependentUpon>UserValueLabel.cs</DependentUpon>

@@ -16,7 +16,7 @@ macd金叉死叉  均线排列
 macd金叉死叉  rsi超买
 macd金叉死叉  rsi超卖
 macd金叉死叉  画线突破
-
+ 
 
 
 

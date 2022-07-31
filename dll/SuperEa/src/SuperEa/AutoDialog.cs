@@ -1,9 +1,13 @@
 ﻿using System;
+using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 
+using AddPosition;
+
 using Common;
 using Common.Entities;
+using Common.Helper;
 
 using Helper;
 
@@ -126,7 +130,14 @@ namespace SuperEa {
             isOpenSell.Checked = data.IsOpenSell;
             isCloseBuy.Checked = data.IsCloseBuy;
             isCloseSell.Checked = data.IsCloseSell;
+
             mData = data;
+            var gua = new GuaModel();
+            txtGuaCount.Text = gua.GuaCount.ToString();
+            txtGuaInterval.Text = gua.GuaInterval.ToString();
+            txtGuaLot.Text = gua.GuaLot.ToString();
+            txtGuaSl.Text = gua.GuaSl.ToString();
+            txtGuaTp.Text = gua.GuaTp.ToString();
         }
 
         private void buttonExt2_Click(object sender, EventArgs e) {
@@ -220,10 +231,101 @@ namespace SuperEa {
 
         }
 
-        
+
 
         private void buttonExt6_Click_1(object sender, EventArgs e) {
             NotifyHelper.Notify("四人组", "asdfasdf");
         }
+
+        private async void btnGuaBuy_Click(object sender, EventArgs e) {
+            var result = ValidateGua();
+            if (result) {
+                var dto = new GuaModel() {
+                    GuaCount = txtGuaCount.Text.StringToInt(),
+                    GuaInterval = txtGuaInterval.Text.StringToInt(),
+                    GuaLot = txtGuaLot.Text.StringToDouble(),
+                    GuaStartPrice = txtGuaStartPrice.Text.StringToDouble(),
+                    GuaSl = txtGuaSl.Text.StringToInt(),
+                    GuaTp = txtGuaTp.Text.StringToInt()
+                };
+                string data = JsonConvert.SerializeObject(dto);
+                await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.GuaBuy() + "?" + data, (res) => {
+                    MessageBox.Show(res);
+                });
+            }
+
+        }
+
+
+
+
+
+
+
+        private async void txtGuaSell_ClickAsync(object sender, EventArgs e) {
+            var result = ValidateGua();
+            if (result) {
+                var dto = new GuaModel() {
+                    GuaCount = txtGuaCount.Text.StringToInt(),
+                    GuaInterval = txtGuaInterval.Text.StringToInt(),
+                    GuaLot = txtGuaLot.Text.StringToDouble(),
+                    GuaStartPrice = txtGuaStartPrice.Text.StringToDouble(),
+                    GuaSl = txtGuaSl.Text.StringToInt(),
+                    GuaTp = txtGuaTp.Text.StringToInt()
+                };
+                string data = JsonConvert.SerializeObject(dto);
+                await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.GuaSell() + "?" + data, (res) => {
+                    MessageBox.Show(res);
+                });
+            }
+        }
+
+
+        private bool ValidateGua() {
+            if (string.IsNullOrWhiteSpace(txtGuaStartPrice.Text)) {
+                MessageBox.Show("请输入开始挂单价格");
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(txtGuaInterval.Text)) {
+                MessageBox.Show("请输入挂单间隔");
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(txtGuaLot.Text)) {
+                MessageBox.Show("请输入挂单手数");
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(txtGuaCount.Text)) {
+                MessageBox.Show("请输入挂单数量");
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(txtGuaTp.Text)) {
+                MessageBox.Show("请输入挂单盈利点数");
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtGuaSl.Text)) {
+                MessageBox.Show("请输入挂单止损点数");
+                return false;
+            }
+            return true;
+        }
+
+
+
+        private void buttonExt8_Click_1(object sender, EventArgs e) {
+            Action<AddPositionagainstTrendModel> addPositionCallBack = (res) => {
+                mData.AddPositionagainstTrend = res;
+                if (res.IsActive) {
+                    this.buttonExt8.BackColor = Color.LightCoral;
+                } else {
+                    this.buttonExt8.BackColor = Color.DarkGray;
+                }
+            };
+            AddFormDialog form = new AddFormDialog(addPositionCallBack, mData.AddPositionagainstTrend);
+            form.ShowDialog();
+
+        }
+
+
     }
 }

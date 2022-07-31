@@ -33,13 +33,10 @@ namespace SuperEa {
                     #region 应用程序的主入口点 
                     SetLogHelper();
                     //如果端口被占用  
-                    SetInitJson();
-
+                    SetInitJson(); 
                     Port = SocketHelper.IsPortOccupedFun2(mPort);
-                    MessageBox.Show(Port.ToString());
-                    CreateServer();
-
- 
+                    //MessageBox.Show(Port.ToString());
+                    CreateServer(); 
                     Application.Run(mAutoDialog);
                     #endregion
                 });

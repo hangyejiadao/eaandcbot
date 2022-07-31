@@ -18,6 +18,13 @@
             return result;
         }
 
+  
+
+        public static long StringToLong(this string str) {
+            long.TryParse(str, out long result);
+            return result;
+        }
+
 
     }
 }

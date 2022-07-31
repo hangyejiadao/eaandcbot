@@ -76,6 +76,20 @@
 
 
 
+        public static string GuaBuy() {
+            return "/api/GuaBuy";
+        }
+
+
+
+        public static string GuaSell() {
+            return "/api/GuaSell";
+        }
+
+
+
+
+
         public static bool StartWith(string data, string txt) {
             return data.StartsWith(txt);
         }
@@ -88,8 +102,13 @@
         /// <param name="data"></param>
         /// <returns></returns>
         public static string getData(string data) {
-            var txt = data.Substring(data.IndexOf('?')+1, data.Length - data.IndexOf('?')-1);
+            var txt = data.Substring(data.IndexOf('?') + 1, data.Length - data.IndexOf('?') - 1);
             return txt;
+        }
+
+
+        public static void getGuaData(string txt, ref string guaStartPrice) {
+
         }
     }
 }

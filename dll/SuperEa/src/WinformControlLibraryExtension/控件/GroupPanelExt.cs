@@ -148,7 +148,7 @@ namespace WinformControlLibraryExtension {
                 if (this.title == value)
                     return;
                 this.title = value;
-                this.Send_WM_NCPAINT_Message();
+                //this.Send_WM_NCPAINT_Message();
             }
         }
 

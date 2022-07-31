@@ -13,7 +13,7 @@ namespace Common.Helper {
             var file = new FileInfo(filePath);
             if (file.Exists) {
                 log4net.Config.XmlConfigurator.Configure(file);
-                MessageBox.Show("日志配置成功");
+                 
             } else throw new Exception(file.FullName + "日志配置路径异常");
             log = LogManager.GetLogger(type);
 
