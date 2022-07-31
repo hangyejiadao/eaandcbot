@@ -77,12 +77,8 @@ namespace Common {
                     type = ENUM_POSITION_TYPE.POSITION_TYPE_SELL;
                 }
                 var orders = positions.Where(x => x.symbol == symbol && x.PostionType == type).OrderByDescending(x => x.Time);
-
-            }
-
-        }
-
-
-
+                
+            } 
+        } 
     }
 }
