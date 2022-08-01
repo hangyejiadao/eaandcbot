@@ -6,7 +6,7 @@
 
 //+------------------------------------------------------------------+
 #include <Object.mqh>
-class Position: public CObject {
+class PositionEntity: public CObject {
  public:
    datetime          Time;
    ENUM_POSITION_TYPE  PostionType;
@@ -18,10 +18,11 @@ class Position: public CObject {
    double            TP;
    double            PriceCurrent;
    double            Profit;
-   int               index;
-   string            symbol;
+   int               Index;
+   string            SymbolStr;
+   int               Compare(const CObject *node, const int mode = 0) const override ;
+                     PositionEntity();
 
-                     Position();
 };
 //+------------------------------------------------------------------+
 
@@ -29,6 +30,26 @@ class Position: public CObject {
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-Position::Position( ) {
+PositionEntity::PositionEntity( ) {
 }
+//+------------------------------------------------------------------+
+int PositionEntity::Compare(const CObject *node, const int mode = 0)const override {
+   PositionEntity *pNode = *node;
+   PositionEntity *position = dynamic_cast<PositionEntity*>(pNode);
+   if(mode == 0) {
+      if(Time<position.Time ) {
+         return -1;
+      } else if(Time>position.Time) {
+         return 1;
+      } else {
+         return 0;
+      }
+   }
+   return -1;
+}
+
+//+------------------------------------------------------------------+
+//|                                                                  |
+//+------------------------------------------------------------------+
+
 //+------------------------------------------------------------------+

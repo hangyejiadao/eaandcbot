@@ -48,9 +48,11 @@ namespace Test {
 
         [TestMethod]
         public void Test3() {
+          string res= DateTime.Now.ToString("yyyy.mm.dd [hh:mi]");
+            var a = 1;
 
-
-
+          
+ 
 
         }
 
