@@ -45,7 +45,7 @@ namespace Common.Entities {
 
         public double PriceCurrent { get; set; }
 
-      
+
 
         /// <summary>
         /// 品种
@@ -67,19 +67,19 @@ namespace Common.Entities {
         /// </summary>
         public string Comment { get; set; }
 
-    
+
 
 
         /// <summary>
         /// 
         /// </summary>
-        public List<Position> Children { get; set; }
+        public List<Position> Children { get; set; } 
 
 
         /// <summary>
         /// 挂单
         /// </summary>
-        public List<OrderInfo> GuaOrders { get; set; }
+        public List<OrderInfo> GuaOrders { get; set; }  
 
 
 

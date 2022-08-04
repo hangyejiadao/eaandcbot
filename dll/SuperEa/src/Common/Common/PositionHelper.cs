@@ -136,22 +136,31 @@ namespace Common {
 
         public string SetTpOrSl() {
             //则设置止损止盈  
-            var addPositions = positions.Where(x => x.Comment.StartsWith(From));
-            var sourcePosition = positions.Where(x => !x.Comment.StartsWith(From));
+            var addPositions = positions.Where(x => (x.Comment ?? "").StartsWith(From));
+            var sourcePosition = positions.Where(x => !(x.Comment ?? "").StartsWith(From));
             var datas = sourcePosition.GroupBy(x => x.Key);
             var result = new List<PositionSetSlOrTp>();
 #if DEBUG
             var test = JsonConvert.SerializeObject(datas);
-            _log.Error(test);
+            _log?.Error(test);
 #endif
 
             foreach (var item in datas) {
                 if (!positionTree.ContainsKey(item.Key)) {
                     var firstItem = item.OrderBy(x => x.Time).FirstOrDefault();
                     var leftItems = item.Skip(1);
-                    firstItem.Children.ToList().AddRange(leftItems);
+                    if (firstItem.Children != null) {
+                        firstItem.Children = new List<Position>();
+                       
+                    }
+                    if (leftItems?.Any()??false) {
+                        firstItem.Children.AddRange(leftItems);
+                    }
+                  
                     var addPositionsDatas = addPositions.Where(x => x.Key == item.Key);
-                    firstItem.Children.AddRange(addPositionsDatas);
+                    if (addPositionsDatas?.Any()??false) {
+                        firstItem.Children.AddRange(addPositionsDatas);
+                    } 
                     //先判断key是否需要设置止损
 
                     if (firstItem.Sl == 0 || firstItem.Tp == 0) {

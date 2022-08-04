@@ -40,10 +40,14 @@ namespace SuperEa {
                     Port = SocketHelper.IsPortOccupedFun2(mPort);
                     //MessageBox.Show(Port.ToString());
                     CreateServer();
+                    if (Log!=null) {
+                        MessageBox.Show("注入日志");
+                        mPositionHelper.SetLogHelper(Log);
+                    } 
                     Application.Run(mAutoDialog);
                     #endregion
                 });
-
+      
                 thread.SetApartmentState(ApartmentState.STA);
                 thread.Start();
                 return String.Empty;
