@@ -1,4 +1,6 @@
-﻿namespace Common.Helper {
+﻿using System;
+
+namespace Common.Helper {
     public static class StringHelper {
 
         public static int StringToInt(this string txt) {
@@ -18,13 +20,16 @@
             return result;
         }
 
-  
+
 
         public static long StringToLong(this string str) {
             long.TryParse(str, out long result);
             return result;
         }
 
-
+        public static DateTime StringToTime(this string str) {
+            DateTime.TryParse(str, out DateTime result);
+            return result;
+        }
     }
 }

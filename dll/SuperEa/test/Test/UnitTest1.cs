@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 
 using Common.Helper;
 
@@ -21,18 +22,26 @@ namespace Test {
              ad
              
              */
-            var d = Enum.TryParse("1", out ENUM_APPLIED_PRICE t);
-            Console.WriteLine(t);
-            SortedList list = new SortedList();
-            list.Add(1, 1);
-            list.Add(2, 2);
-            list.Add(4, 4);
-            list.Add(9, 9);
-            list.Add(1, "123");
-            list.Add(1, "123");
-            foreach (var item in list) {
-                Console.WriteLine(item);
-            }
+            //var d = Enum.TryParse("1", out ENUM_APPLIED_PRICE t);
+            //Console.WriteLine(t);
+            //SortedList list = new SortedList();
+            //list.Add(1, 1);
+            //list.Add(2, 2);
+            //list.Add(4, 4);
+            //list.Add(9, 9);
+            //list.Add(1, "123");
+            //list.Add(1, "123");
+            //foreach (var item in list) {
+            //    Console.WriteLine(item);
+            //}
+
+
+            var datas = new List<int>();
+            datas.Add(1);
+            datas.Add(2);
+            datas.Add(3);
+            var datasss = datas.Skip(1);
+            
         }
 
 
@@ -48,12 +57,12 @@ namespace Test {
 
         [TestMethod]
         public void Test3() {
-          string res= DateTime.Now.ToString("yyyy.mm.dd [hh:mi]");
+            string res = DateTime.Now.ToString("yyyy.mm.dd [hh:mi]");
             var a = 1;
 
-          
- 
+            double d = 3.0 / 100.0;
 
+            var da = 1;
         }
 
         public class TestP {

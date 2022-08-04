@@ -16,15 +16,20 @@ double getLot(int percent, double account) {
 	return lot;
 
 }
-double roundA(float number,   int bits) {
+double roundA(double number, int bits) {
 	stringstream ss;
-	ss << fixed << setprecision(bits) << number;
+	ss << fixed << showpoint << setprecision(bits) << number;
 	ss >> number;
 	return number;
 }
 TEST(TestCaseName, TestName) {
-	double res = getLot(10, 8891);
-	double a = roundA(res, 2); 
+	double A = 0.01;
+	double B = 0.02;
+	double res = A + B;
+	double dddddd = 3.0 / 100.0;
+	float resAA = 0.03 - dddddd;
+double ccc=	roundA(dddddd, 2);
+	double i = 0;
 
 }
 

@@ -36,9 +36,6 @@
     <Reference Include="Common">
       <HintPath>..\Common\Common\obj\Debug\Common.dll</HintPath>
     </Reference>
-    <Reference Include="HZH_Controls">
-      <HintPath>..\UI\HZH_Controls\obj\Debug\HZH_Controls.dll</HintPath>
-    </Reference>
     <Reference Include="NaCl, Version=0.1.13.0, Culture=neutral, PublicKeyToken=827c20e50a9775fa, processorArchitecture=MSIL">
       <HintPath>..\..\packages\NaCl.Net.0.1.13\lib\net472\NaCl.dll</HintPath>
     </Reference>
@@ -100,6 +97,12 @@
     <EmbeddedResource Include="AddFormDialog.resx">
       <DependentUpon>AddFormDialog.cs</DependentUpon>
     </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\UI\HZH_Controls\HZH_Controls.csproj">
+      <Project>{af32e163-c577-4cbc-a072-0dc1ce0e1da3}</Project>
+      <Name>HZH_Controls</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -101,18 +101,24 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="CommonHelper.cs" />
+    <Compile Include="Entities\AccoutInfo.cs" />
     <Compile Include="Entities\AddPositionagainstTrendModel.cs" />
+    <Compile Include="Entities\AddPositionResult.cs" />
     <Compile Include="Entities\BaseMacdCross.cs" />
     <Compile Include="Entities\Data.cs" />
     <Compile Include="Entities\DrawLineEntity.cs" />
     <Compile Include="Entities\GuaModel.cs" />
     <Compile Include="Entities\IndicatorStaticData.cs" />
+    <Compile Include="Entities\InputModel.cs" />
     <Compile Include="Entities\MaArrangeEntity.cs" />
     <Compile Include="Entities\MacdBaseEntity.cs" />
     <Compile Include="Entities\MacdZeroEntity.cs" />
     <Compile Include="Entities\MaCrossEntity.cs" />
+    <Compile Include="Entities\OrderInfo.cs" />
     <Compile Include="Entities\PositionSetEntity.cs" />
+    <Compile Include="Entities\PositionSetSlOrTp.cs" />
     <Compile Include="Entities\RisEntity.cs" />
+    <Compile Include="Entities\SymbolInfo.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -124,7 +130,7 @@
     <Compile Include="GuiEventSys.cs" />
     <Compile Include="Helper\EnumHelper.cs" />
     <Compile Include="Helper\LogHelper.cs" />
-    <Compile Include="Helper\Position.cs" />
+    <Compile Include="Entities\Position.cs" />
     <Compile Include="Helper\StringHelper.cs" />
     <Compile Include="Mt5Api\CopyTicksFlag.cs" />
     <Compile Include="Mt5Api\ErrorCode.cs" />
@@ -186,6 +192,7 @@
     <Compile Include="Share\Model\GuiEvent.cs" />
     <Compile Include="Share\Model\Enums\GuiEventType.cs" />
     <Compile Include="Share\Model\KeyValueModel.cs" />
+    <Compile Include="StrategyHelper.cs" />
     <Compile Include="StringConsts.cs" />
     <Compile Include="SocketHelper.cs" />
     <Compile Include="UserControls\UserLabel.cs">
@@ -228,6 +235,10 @@
     <ProjectReference Include="..\..\WinformControlLibraryExtension\WinformControlLibraryExtension.csproj">
       <Project>{35145425-d3a3-43e1-bd52-d3446bd37974}</Project>
       <Name>WinformControlLibraryExtension</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Helper\Helper.csproj">
+      <Project>{3F264926-B198-44B0-A4C1-0A16BE486207}</Project>
+      <Name>Helper</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

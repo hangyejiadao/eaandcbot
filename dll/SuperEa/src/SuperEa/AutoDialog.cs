@@ -313,15 +313,15 @@ namespace SuperEa {
 
 
         private void buttonExt8_Click_1(object sender, EventArgs e) {
-            Action<AddPositionagainstTrendModel> addPositionCallBack = (res) => {
-                mData.AddPositionagainstTrend = res;
+            Action<AddPositionAgainstTrendModel> addPositionCallBack = (res) => {
+                mData.AddPositionAgainstTrend = res;
                 if (res.IsActive) {
                     this.buttonExt8.BackColor = Color.LightCoral;
                 } else {
                     this.buttonExt8.BackColor = Color.DarkGray;
                 }
             };
-            AddFormDialog form = new AddFormDialog(addPositionCallBack, mData.AddPositionagainstTrend);
+            AddFormDialog form = new AddFormDialog(addPositionCallBack, mData.AddPositionAgainstTrend);
             form.ShowDialog();
 
         }

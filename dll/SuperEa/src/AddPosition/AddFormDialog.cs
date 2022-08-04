@@ -6,25 +6,27 @@ using Common.Helper;
 
 namespace AddPosition {
     public partial class AddFormDialog : Form {
-        private Action<AddPositionagainstTrendModel> _callBack;
+        private Action<AddPositionAgainstTrendModel> _callBack;
 
-        public AddFormDialog(Action<AddPositionagainstTrendModel> callback, AddPositionagainstTrendModel data) {
-      
+        public AddFormDialog(Action<AddPositionAgainstTrendModel> callback, AddPositionAgainstTrendModel data) {
+
             _callBack = callback;
             InitializeComponent();
-            this.ucSwitch1.Checked = data.IsActive;
-            this.txtAddPositionCount.Text = data.AddPositionCount.ToString();
+            this.isActive.Checked = data.IsActive;
+            this.txtMaxAddCount.Text = data.MaxAddPositionCount.ToString();
             this.txtAddPositionInterval.Text = data.AddPositionInterval.ToString();
+            this.txtStartPoint.Text = data.StartPoint.ToString();
         }
         public AddFormDialog() {
             InitializeComponent();
         }
 
         private void buttonExt1_Click(object sender, EventArgs e) {
-            var model = new AddPositionagainstTrendModel() {
+            var model = new AddPositionAgainstTrendModel() {
                 AddPositionInterval = txtAddPositionInterval.Text.StringToInt(),
-                AddPositionCount = txtAddPositionCount.Text.StringToInt(),
-                IsActive = ucSwitch1.Checked
+                MaxAddPositionCount = txtMaxAddCount.Text.StringToInt(),
+                StartPoint= txtStartPoint.Text.StringToInt(),  
+                IsActive = isActive.Checked
             };
             _callBack(model);
             this.Dispose();
@@ -35,5 +37,7 @@ namespace AddPosition {
             this.Dispose();
             this.Close();
         }
+
+    
     }
 }

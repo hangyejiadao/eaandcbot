@@ -1,9 +1,12 @@
-﻿using System.IO;
+﻿using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 
 using Common;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Newtonsoft.Json;
 
 namespace SuperEa.Tests {
     [TestClass()]
@@ -28,8 +31,56 @@ namespace SuperEa.Tests {
             System.Console.WriteLine(res);
 
         }
-    }
 
+        [TestMethod]
+        public void TestB() {
+            DemoTest a = new DemoTest() {
+                Age = 1,
+                Id = 1
+            };
+            DemoTest b = new DemoTest() {
+                Age = 2,
+                Id = 3
+            };
+            DemoTest c = new DemoTest() {
+                Age = 2,
+                Id = 3
+            };
+            var a1 = a.Equals(b);
+            var a2 = b.Equals(c);
+            Dictionary<DemoTest, int> arr = new Dictionary<DemoTest, int>();
+            arr.Add(b, 2);
+            var ddd = arr[c];
+
+
+
+        }
+    }
+    public class DemoTest {
+
+
+        public int Id { get; set; }
+
+
+        public int Age { get; set; }
+
+
+        public override bool Equals(object obj) {
+            if (obj is DemoTest entity) {
+                if (Id == entity.Id && Age == entity.Age) {
+                    return true;
+                }
+            } else {
+                return false;
+            }
+            return base.Equals(obj);
+        }
+
+
+        public override string ToString() {
+            return JsonConvert.SerializeObject(this, Formatting.Indented);
+        }
+    }
 
 
 

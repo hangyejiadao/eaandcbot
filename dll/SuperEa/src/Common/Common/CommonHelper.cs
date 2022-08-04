@@ -32,6 +32,31 @@ namespace Common {
                     GetSubDirectory(item.FullName, action);
                 }
             }
-        } 
+        }
+
+        /// <summary>
+        /// 加法
+        /// </summary>
+        /// <param name="A"></param>
+        /// <param name="B"></param>
+        /// <returns></returns>
+        public static double Add(double A, double B) {
+            var resut = A + B;
+            return resut;
+        }
+
+        /// <summary>
+        ///除法
+        /// </summary>
+        /// <param name="A"></param>
+        /// <param name="B"></param>
+        /// <returns></returns>
+        public static double Dived(double A, double B) {
+            var result = A / B; 
+            return result;
+        }
+
+
+       
     }
 }

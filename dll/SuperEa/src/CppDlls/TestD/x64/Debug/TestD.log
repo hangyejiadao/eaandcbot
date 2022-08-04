@@ -1,0 +1,4 @@
+﻿  main.cpp
+D:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\dll\SuperEa\src\CppDlls\TestD\main.cpp(8,10): warning C4067: 预处理器指令后有意外标记 - 应输入换行符
+D:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\dll\SuperEa\src\CppDlls\TestD\main.cpp(51,20): warning C4244: “初始化”: 从“double”转换到“float”，可能丢失数据
+  TestD.vcxproj -> D:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\dll\SuperEa\x64\Debug\TestD.exe

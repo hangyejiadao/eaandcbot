@@ -9,6 +9,8 @@ using Common;
 using Common.Entities;
 using Common.Helper;
 
+using MtApi5;
+
 using NetMQ;
 using NetMQ.Sockets;
 
@@ -20,6 +22,7 @@ namespace SuperEa {
         private static string mSymbol;
         private static int Port;
         private static LogHelper Log;
+        private static PositionHelper mPositionHelper = new PositionHelper();
         public static string RunAutoDialog(int mPort) {
             var tmpath = AppDomain.CurrentDomain.BaseDirectory;
             try {
@@ -33,10 +36,10 @@ namespace SuperEa {
                     #region 应用程序的主入口点 
                     SetLogHelper();
                     //如果端口被占用  
-                    SetInitJson(); 
+                    SetInitJson();
                     Port = SocketHelper.IsPortOccupedFun2(mPort);
                     //MessageBox.Show(Port.ToString());
-                    CreateServer(); 
+                    CreateServer();
                     Application.Run(mAutoDialog);
                     #endregion
                 });
@@ -131,6 +134,12 @@ namespace SuperEa {
             return json;
         }
 
+
+
+        //public static 
+
+
+
         public static void Remove() {
             mAutoDialog.Dispose();
         }
@@ -169,7 +178,7 @@ namespace SuperEa {
 
         public static void SetLogHelper() {
             var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.Libraries;
- 
+
             var dir = new DirectoryInfo(path);
             var configpath = dir.FullName;
             try {
@@ -305,25 +314,89 @@ namespace SuperEa {
             });
         }
 
-        ///// <summary>
-        /////Response
-        ///// </summary>
-        ///// <param name="path"></param>
-        ///// <param name="api"></param>
-        ///// <param name="action"></param>
-        ///// <returns></returns>
-        //public static async Task Request(string path, string api, Action<string> action) {
-        //    await Task.Run(() => {
-        //        using (var client = new RequestSocket(path)) {
-        //            client.SendFrame(api);
-        //            var res = client.ReceiveFrameString();
-        //            action(res);
-        //        }
-        //    });
-        //}
 
 
-      
+
+        public static void AddPosition(
+                    int Index,
+                    string Time,
+                    int Magic,
+                    long Identifier,
+                    double Volume,
+                    double PriceOpen,
+                    long Sl,
+                    long Tp,
+                    double PriceCurrent,
+                    string Symbol,
+                    int PostionType,
+                    string Comment
+            ) {
+            var pos = new Position() {
+                Index = Index,
+                Sl = Sl,
+                Identifier = Identifier,
+                Comment = Comment,
+                Magic = Magic,
+                PostionType = (ENUM_POSITION_TYPE)PostionType,
+                PriceCurrent = PriceCurrent,
+                PriceOpen = PriceOpen,
+                Symbol = Symbol,
+                Time = Time.StringToTime(),
+                Tp = Tp,
+                Volume = Volume
+            };
+            mPositionHelper.AddPosition(pos);
+        }
+        public static void AddSymbol(string key, string sumLot, double ask, double bid, double point) {
+            mPositionHelper.AddSymbol(key, sumLot, ask, bid, point);
+        }
+        public static void Clear() {
+            mPositionHelper.Clear();
+        }
+
+
+        public static string SetTpOrSl() {
+            var res = mPositionHelper.SetTpOrSl();
+            return res;
+        }
+
+
+
+        public static string AddPositonExecute(Data data, InputModel mInput, AccoutInfo mAccount) {
+            return mPositionHelper.AddPositonExecute(data, mInput, mAccount);
+
+        }
+
+        public static void AddOrder(
+         long Id,
+         ENUM_ORDER_TYPE OrderType,
+         string OrderComment,
+         double OpenPrice,
+         double Tp,
+         double Sl,
+         double Volume,
+         string Symbol,
+          long ParentId) {
+            var or = new OrderInfo() {
+                Id = Id,
+                OrderType = OrderType,
+                OrderComment = OrderComment,
+                OpenPrice = OpenPrice,
+                Tp = Tp,
+                Volume = Volume,
+                Symbol = Symbol,
+                Sl = Sl
+            };
+            mPositionHelper.AddOrder(or);
+        }
+
+
+
+
     }
-    
+
+
+
+
+
 }

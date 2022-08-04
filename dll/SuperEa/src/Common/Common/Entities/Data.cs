@@ -88,7 +88,7 @@ namespace Common.Entities {
         public int ProfitPoint { get; set; } = 1500;
 
 
-        public AddPositionagainstTrendModel AddPositionagainstTrend { get; set; } = new AddPositionagainstTrendModel();
+        public AddPositionAgainstTrendModel AddPositionAgainstTrend { get; set; } = new AddPositionAgainstTrendModel();
 
 
  

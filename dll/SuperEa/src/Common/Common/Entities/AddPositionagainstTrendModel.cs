@@ -5,12 +5,24 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace Common.Entities {
-    public class AddPositionagainstTrendModel {
+    public class AddPositionAgainstTrendModel {
+        /// <summary>
+        /// 加仓间隔
+        /// </summary>
         public int AddPositionInterval { get; set; } = 600;
 
-        public int AddPositionCount { get; set; } = 1;
+        /// <summary>
+        /// 最大加仓层数
+        /// </summary>
+        public int MaxAddPositionCount { get; set; } = 1;
 
-
+        /// <summary>
+        /// 开始点数
+        /// </summary>
+        public int StartPoint { get; set; }
+        /// <summary>
+        /// 是否激活
+        /// </summary>
         public bool IsActive { get; set; } = false;
     }
 }

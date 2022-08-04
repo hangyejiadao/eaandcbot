@@ -20,6 +20,8 @@ class PositionEntity: public CObject {
    double            Profit;
    int               Index;
    string            SymbolStr;
+   string            CommentStr;
+   PositionEntity  Children[] ;
    int               Compare(const CObject *node, const int mode = 0) const override ;
                      PositionEntity();
 
@@ -37,9 +39,9 @@ int PositionEntity::Compare(const CObject *node, const int mode = 0)const overri
    PositionEntity *pNode = *node;
    PositionEntity *position = dynamic_cast<PositionEntity*>(pNode);
    if(mode == 0) {
-      if(Time<position.Time ) {
+      if(Time < position.Time ) {
          return -1;
-      } else if(Time>position.Time) {
+      } else if(Time > position.Time) {
          return 1;
       } else {
          return 0;
