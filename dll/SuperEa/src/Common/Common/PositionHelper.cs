@@ -2,6 +2,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Windows.Forms;
 
 using Common.Entities;
 using Common.Helper;
@@ -61,6 +62,7 @@ namespace Common {
             mSymbolInfos.Clear();
             positions = new ConcurrentBag<Position> { };
             positionTree.Clear();
+            GuaPositions = new ConcurrentBag<OrderInfo>();
         }
 
 
@@ -83,14 +85,14 @@ namespace Common {
                         firstItem.Children.AddRange(addPositionsDatas);
 
                         var orderTypes = new List<ENUM_ORDER_TYPE>();
-                        if (firstItem.PostionType == ENUM_POSITION_TYPE.POSITION_TYPE_SELL) {
+                        if (firstItem.PostionType == ENUM_POSITION_TYPE.POSITION_TYPE_BUY) {
                             orderTypes = new List<ENUM_ORDER_TYPE>() {
                              ENUM_ORDER_TYPE.ORDER_TYPE_BUY,
                              ENUM_ORDER_TYPE.ORDER_TYPE_BUY_LIMIT,
                              ENUM_ORDER_TYPE.ORDER_TYPE_BUY_STOP,
                              ENUM_ORDER_TYPE.ORDER_TYPE_BUY_STOP_LIMIT
                             };
-                        } else if (firstItem.PostionType == ENUM_POSITION_TYPE.POSITION_TYPE_BUY) {
+                        } else if (firstItem.PostionType == ENUM_POSITION_TYPE.POSITION_TYPE_SELL) {
                             orderTypes = new List<ENUM_ORDER_TYPE>() {
                              ENUM_ORDER_TYPE.ORDER_TYPE_SELL,
                              ENUM_ORDER_TYPE.ORDER_TYPE_SELL_LIMIT,
@@ -103,13 +105,15 @@ namespace Common {
                         //mInput.maxPositionSumPercent
                         //    account.Account
                         var maxLotSum = UtilHelper.GetLot(maxPositionSumPercent, mAccount.Account) - firstItem.Children.Sum(x => x.Volume) - firstItem.GuaOrders.Sum(x => x.Volume);
+
+                        MessageBox.Show("之和" + maxLotSum.ToString());
                         var everyLot = StrategyHelper.GetEveryOrderOrPositionLot(data.PositionSet, mAccount);
                         //暂时加仓跟设置仓位都一致
                         var addPositionCount = maxLotSum / everyLot;
                         if (addPositionCount > data.AddPositionAgainstTrend.MaxAddPositionCount) {
                             addPositionCount = data.AddPositionAgainstTrend.MaxAddPositionCount;
                         }
-
+                        MessageBox.Show(addPositionCount.ToString());
                         var addPositionCollections = new List<long>();
                         for (int i = 0; i < addPositionCount; i++) {
                             var tmp = data.AddPositionAgainstTrend.StartPoint + data.AddPositionAgainstTrend.AddPositionInterval * i;

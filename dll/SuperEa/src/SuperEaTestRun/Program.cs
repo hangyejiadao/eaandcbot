@@ -11,7 +11,7 @@ namespace SuperEaTestRun {
         [STAThread]
         static void Main() {
             Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
+           // Application.SetCompatibleTextRenderingDefault(true);
 
             TestForm d = new TestForm();
             // d.ShowDialog();
@@ -19,28 +19,13 @@ namespace SuperEaTestRun {
             //  Application.Run(new DrawLineDialog(5556));
 
             InteractionHelper.RunAutoDialog(6666);
-            InteractionHelper.AddPosition(0, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), 23, 12, 0.01, 1.2323, 0, 0, 2.232, "XAUUSD", 0, "");
+            InteractionHelper.mAutoDialog.mData.AddPositionAgainstTrend.MaxAddPositionCount = 3;
+            InteractionHelper.Clear();
+            InteractionHelper.AddPosition(0, "2022.08.05 07:36:45", 0, 23203024, 0.01, 23208.670000000001891749, -1588, 911, 0, "BTCUSDm", 0, "");
+            InteractionHelper.AddOrder(23215376, 2, "from:23203024,point:800", 22408.66999999999825377, 24119.83000000000174623, 21619.83000000000174623, 0.01, "BTCUSDm");
 
-            InteractionHelper.AddPositonExecute(20, 20000);
-            //SortedList list = new SortedList();
-            //list.Add(1, 1);
-            //list.Add(2, 2);
-            //list.Add(4, 4);
-            //list.Add(9, 9);
-            //list.Add(3, "123"); 
-            //foreach (DictionaryEntry item in list)
-            //{ 
-            //    Console.WriteLine(item.Key);
-            //    Console.WriteLine(item.Value);
-            //} 
-            //SortedList data = new SortedList(); 
-            //SortedSet<int> set=new  SortedSet<int>();
-            //set.Add(1);
-            //set.Add(2);
-            //set.Add(0);
-            //set.Add(9);
-            //set.Add(4);
-            //Console.WriteLine(set);
+            InteractionHelper.AddPositonExecute(40, 117);
+            
         }
     }
 }
