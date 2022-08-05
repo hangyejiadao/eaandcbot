@@ -19,10 +19,10 @@ namespace Common.Entities {
         /// <summary>
         /// 开始点数
         /// </summary>
-        public int StartPoint { get; set; }
+        public int StartPoint { get; set; } = 800;
         /// <summary>
         /// 是否激活
         /// </summary>
-        public bool IsActive { get; set; } = false;
+        public bool IsActive { get; set; } = true;
     }
 }

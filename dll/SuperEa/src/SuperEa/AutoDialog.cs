@@ -137,7 +137,12 @@ namespace SuperEa {
             txtGuaInterval.Text = gua.GuaInterval.ToString();
             txtGuaLot.Text = gua.GuaLot.ToString();
             txtGuaSl.Text = gua.GuaSl.ToString();
-            txtGuaTp.Text = gua.GuaTp.ToString();
+            txtGuaTp.Text = gua.GuaTp.ToString(); 
+            if (mData.AddPositionAgainstTrend.IsActive) {
+                this.buttonExt8.BackColor = Color.LightCoral;
+            } else {
+                this.buttonExt8.BackColor = Color.DarkGray;
+            }
         }
 
         private void buttonExt2_Click(object sender, EventArgs e) {

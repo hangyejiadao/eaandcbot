@@ -1,0 +1,468 @@
+[2022-07-21T14:37:24.220] [DEBUG] cpptips - root path d:\Program Files\MetaTrader 5\MQL5\Experts\mql5
+[2022-07-21T14:37:24.245] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\ShuJu.mqh Include\ShuJu.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:24.245] [INFO] cpptips - Include\ShuJu.mqh
+[2022-07-21T14:37:24.245] [DEBUG] cpptips - debug: file:///d%3A/Program%20Files/MetaTrader%205/MQL5/Experts/mql5/Include/ShuJu.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/ Include\ShuJu.mqh
+[2022-07-21T14:37:24.246] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\Recommend.mqh Include\Recommend.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:24.246] [INFO] cpptips - Include\Recommend.mqh
+[2022-07-21T14:37:24.246] [DEBUG] cpptips - debug: file:///d%3A/Program%20Files/MetaTrader%205/MQL5/Experts/mql5/Include/Recommend.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/ Include\Recommend.mqh
+[2022-07-21T14:37:24.247] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\OrderHelper.mqh Include\OrderHelper.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:24.247] [INFO] cpptips - Include\OrderHelper.mqh
+[2022-07-21T14:37:24.247] [DEBUG] cpptips - debug: file:///d%3A/Program%20Files/MetaTrader%205/MQL5/Experts/mql5/Include/OrderHelper.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/ Include\OrderHelper.mqh
+[2022-07-21T14:37:24.247] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\IndicatorRecommend.mqh Include\IndicatorRecommend.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:24.247] [INFO] cpptips - Include\IndicatorRecommend.mqh
+[2022-07-21T14:37:24.247] [DEBUG] cpptips - debug: file:///d%3A/Program%20Files/MetaTrader%205/MQL5/Experts/mql5/Include/IndicatorRecommend.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/ Include\IndicatorRecommend.mqh
+[2022-07-21T14:37:24.248] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\InputModel.mqh Include\InputModel.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:24.248] [INFO] cpptips - Include\InputModel.mqh
+[2022-07-21T14:37:24.248] [DEBUG] cpptips - debug: file:///d%3A/Program%20Files/MetaTrader%205/MQL5/Experts/mql5/Include/InputModel.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/ Include\InputModel.mqh
+[2022-07-21T14:37:24.248] [DEBUG] cpptips - userconfig {"needLoadLinkDir":[],"needLoadDir":[],"ignorDir":[],"ignoreFileAndDir":["^[.~]{1,1}[.]{1,128}$","^.*_tools_pb\\.(cpp|h)$","^.*testimpl_pb\\.(cpp|h)$","^.*\\.pb\\.(cc|h)$","^(sk_|sm_)[a-z0-9_.]{1,128}$","^mm3rd$","^lib32$","^lib64$","^lib64_debug$","^lib64_release$","^lib32_debug$","^lib32_release$","^debug$","^release$","^win32$","^bin$","^\\.svn$","^\\.git$","^\\.vscode$","^build64_fastbuild$"],"updateCheckIntervalTime":600000000,"defaultbuildscript":"function GetBuildCommands(hander, dirname, isCommd = true){\n\tlet commids = {\n\t\t'make':'make clean; make -j 8;mv a.out /tmp/;'\n\t};\n\thander.CallBack(0, commids, dirname);\n}","updateCheckUrl":"http://9.134.38.144:8888","buildParams":""}
+[2022-07-21T14:37:24.249] [INFO] cpptips - config: {
+  basedir: 'd:/Program Files/MetaTrader 5/MQL5/Experts/mql5/',
+  dbpath: 'd:/Program Files/MetaTrader 5/MQL5/Experts/mql5//.vscode/db/cpptips.db',
+  showsql: 0,
+  extpath: 'c:\\Users\\Administrator\\.vscode\\extensions\\widyhu.cpptips-0.4.14',
+  userConfig: {
+    needLoadLinkDir: [],
+    needLoadDir: [],
+    ignorDir: [],
+    ignoreFileAndDir: [
+      '^[.~]{1,1}[.]{1,128}$',
+      '^.*_tools_pb\\.(cpp|h)$',
+      '^.*testimpl_pb\\.(cpp|h)$',
+      '^.*\\.pb\\.(cc|h)$',
+      '^(sk_|sm_)[a-z0-9_.]{1,128}$',
+      '^mm3rd$',
+      '^lib32$',
+      '^lib64$',
+      '^lib64_debug$',
+      '^lib64_release$',
+      '^lib32_debug$',
+      '^lib32_release$',
+      '^debug$',
+      '^release$',
+      '^win32$',
+      '^bin$',
+      '^\\.svn$',
+      '^\\.git$',
+      '^\\.vscode$',
+      '^build64_fastbuild$'
+    ],
+    updateCheckIntervalTime: 600000000,
+    defaultbuildscript: 'function GetBuildCommands(hander, dirname, isCommd = true){\n' +
+      '\tlet commids = {\n' +
+      "\t\t'make':'make clean; make -j 8;mv a.out /tmp/;'\n" +
+      '\t};\n' +
+      '\thander.CallBack(0, commids, dirname);\n' +
+      '}',
+    updateCheckUrl: 'http://9.134.38.144:8888',
+    buildParams: ''
+  }
+}
+[2022-07-21T14:37:24.249] [INFO] cpptips - db path! d:/Program Files/MetaTrader 5/MQL5/Experts/mql5//.vscode/db/cpptips.db d:/Program Files/MetaTrader 5/MQL5/Experts/mql5//.vscode/db
+[2022-07-21T14:37:24.249] [INFO] cpptips - KeyWordStore in constructor
+[2022-07-21T14:37:24.249] [INFO] cpptips - databasepath: d:/Program Files/MetaTrader 5/MQL5/Experts/mql5//.vscode/db/cpptips.db
+[2022-07-21T14:37:24.251] [ERROR] cpptips - not find t_keyword, create table now
+[2022-07-21T14:37:24.270] [INFO] cpptips - FileIndexStore in constructor
+[2022-07-21T14:37:24.276] [ERROR] cpptips - not find t_fileindex, create table now
+[2022-07-21T14:37:24.278] [DEBUG] cpptips - create trigger. on delete
+[2022-07-21T14:37:24.278] [INFO] cpptips - begin _initSystemIncludeIndex!
+[2022-07-21T14:37:24.288] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\IndicatorRecommend.mqh Include\IndicatorRecommend.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:24.288] [DEBUG] cpptips - begin getDocumentTree
+[2022-07-21T14:37:24.288] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:24.288] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-07-21T14:37:24.288] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:24.751] [DEBUG] cpptips - fileerror
+[2022-07-21T14:37:24.751] [DEBUG] cpptips - fileerror
+[2022-07-21T14:37:24.751] [DEBUG] cpptips - fileerror
+[2022-07-21T14:37:24.751] [DEBUG] cpptips - fileerror
+[2022-07-21T14:37:24.751] [DEBUG] cpptips - fileerror
+[2022-07-21T14:37:33.859] [DEBUG] cpptips - {}
+[2022-07-21T14:37:33.859] [DEBUG] cpptips - userconfig {"needLoadLinkDir":[],"needLoadDir":[],"ignorDir":[],"ignoreFileAndDir":["^[.~]{1,1}[.]{1,128}$","^.*_tools_pb\\.(cpp|h)$","^.*testimpl_pb\\.(cpp|h)$","^.*\\.pb\\.(cc|h)$","^(sk_|sm_)[a-z0-9_.]{1,128}$","^mm3rd$","^lib32$","^lib64$","^lib64_debug$","^lib64_release$","^lib32_debug$","^lib32_release$","^debug$","^release$","^win32$","^bin$","^\\.svn$","^\\.git$","^\\.vscode$","^build64_fastbuild$"],"updateCheckIntervalTime":600000000,"defaultbuildscript":"function GetBuildCommands(hander, dirname, isCommd = true){\n\tlet commids = {\n\t\t'make':'make clean; make -j 8;mv a.out /tmp/;'\n\t};\n\thander.CallBack(0, commids, dirname);\n}","updateCheckUrl":"http://9.134.38.144:8888","buildParams":""}
+[2022-07-21T14:37:33.859] [DEBUG] cpptips - 索引加载中，功能暂时不可用
+[2022-07-21T14:37:33.929] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\IndicatorRecommend.mqh Include\IndicatorRecommend.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:33.929] [DEBUG] cpptips - begin getDocumentTree
+[2022-07-21T14:37:33.929] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:33.929] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-07-21T14:37:33.929] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:38.029] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\Recommend.mqh Include\Recommend.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:38.029] [DEBUG] cpptips - begin getDocumentTree
+[2022-07-21T14:37:38.029] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:38.030] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-07-21T14:37:38.030] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:38.610] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\ShuJu.mqh Include\ShuJu.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:38.610] [DEBUG] cpptips - begin getDocumentTree
+[2022-07-21T14:37:38.610] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:38.610] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-07-21T14:37:38.610] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:38.950] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\Notify.mqh Include\Notify.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:38.950] [INFO] cpptips - Include\Notify.mqh
+[2022-07-21T14:37:38.950] [DEBUG] cpptips - debug: file:///d%3A/Program%20Files/MetaTrader%205/MQL5/Experts/mql5/Include/Notify.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/ Include\Notify.mqh
+[2022-07-21T14:37:38.954] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\Notify.mqh Include\Notify.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:38.954] [DEBUG] cpptips - begin getDocumentTree
+[2022-07-21T14:37:38.954] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:38.954] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-07-21T14:37:38.954] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:39.455] [DEBUG] cpptips - fileerror
+[2022-07-21T14:37:40.274] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\Notify.mqh Include\Notify.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:40.274] [INFO] cpptips - Include\Notify.mqh
+[2022-07-21T14:37:40.274] [DEBUG] cpptips - fileerror
+[2022-07-21T14:37:43.425] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\ApiHelper.mqh SuperEa\ApiHelper.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:43.425] [INFO] cpptips - SuperEa\ApiHelper.mqh
+[2022-07-21T14:37:43.425] [DEBUG] cpptips - debug: file:///d%3A/Program%20Files/MetaTrader%205/MQL5/Experts/mql5/SuperEa/ApiHelper.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/ SuperEa\ApiHelper.mqh
+[2022-07-21T14:37:43.431] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\ApiHelper.mqh SuperEa\ApiHelper.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:43.431] [DEBUG] cpptips - begin getDocumentTree
+[2022-07-21T14:37:43.431] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:43.431] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-07-21T14:37:43.431] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:43.809] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\ApiHelper.mqh SuperEa\ApiHelper.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:43.809] [INFO] cpptips - SuperEa\ApiHelper.mqh
+[2022-07-21T14:37:43.809] [DEBUG] cpptips - fileerror
+[2022-07-21T14:37:43.849] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\BtnEnum.mqh SuperEa\BtnEnum.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:43.849] [INFO] cpptips - SuperEa\BtnEnum.mqh
+[2022-07-21T14:37:43.849] [DEBUG] cpptips - debug: file:///d%3A/Program%20Files/MetaTrader%205/MQL5/Experts/mql5/SuperEa/BtnEnum.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/ SuperEa\BtnEnum.mqh
+[2022-07-21T14:37:43.850] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\BtnEnum.mqh SuperEa\BtnEnum.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:43.850] [DEBUG] cpptips - begin getDocumentTree
+[2022-07-21T14:37:43.850] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:43.850] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-07-21T14:37:43.850] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:43.935] [DEBUG] cpptips - fileerror
+[2022-07-21T14:37:43.935] [DEBUG] cpptips - fileerror
+[2022-07-21T14:37:43.990] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\BtnEnum.mqh SuperEa\BtnEnum.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:43.990] [DEBUG] cpptips - begin getDocumentTree
+[2022-07-21T14:37:43.990] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:43.990] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-07-21T14:37:43.990] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:44.668] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\HandleEvent.mqh SuperEa\HandleEvent.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:44.669] [INFO] cpptips - SuperEa\HandleEvent.mqh
+[2022-07-21T14:37:44.669] [DEBUG] cpptips - debug: file:///d%3A/Program%20Files/MetaTrader%205/MQL5/Experts/mql5/SuperEa/HandleEvent.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/ SuperEa\HandleEvent.mqh
+[2022-07-21T14:37:44.670] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\HandleEvent.mqh SuperEa\HandleEvent.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:44.670] [DEBUG] cpptips - begin getDocumentTree
+[2022-07-21T14:37:44.671] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:44.671] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-07-21T14:37:44.671] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:45.039] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\HandleEvent.mqh SuperEa\HandleEvent.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:45.040] [INFO] cpptips - SuperEa\HandleEvent.mqh
+[2022-07-21T14:37:45.040] [DEBUG] cpptips - fileerror
+[2022-07-21T14:37:45.086] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:45.087] [INFO] cpptips - SuperEa\Strategy.mqh
+[2022-07-21T14:37:45.087] [DEBUG] cpptips - debug: file:///d%3A/Program%20Files/MetaTrader%205/MQL5/Experts/mql5/SuperEa/Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/ SuperEa\Strategy.mqh
+[2022-07-21T14:37:45.087] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:45.087] [DEBUG] cpptips - begin getDocumentTree
+[2022-07-21T14:37:45.088] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:45.088] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-07-21T14:37:45.088] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:45.175] [DEBUG] cpptips - fileerror
+[2022-07-21T14:37:45.175] [DEBUG] cpptips - fileerror
+[2022-07-21T14:37:45.210] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:45.210] [DEBUG] cpptips - begin getDocumentTree
+[2022-07-21T14:37:45.210] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:45.210] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-07-21T14:37:45.210] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:47.601] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:47.601] [INFO] cpptips - 450 33
+[2022-07-21T14:37:47.601] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:47.601] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:47.601] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:47.601] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:48.275] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:48.275] [INFO] cpptips - 439 27
+[2022-07-21T14:37:48.275] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:48.275] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:48.275] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:48.275] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:49.542] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:49.542] [INFO] cpptips - 439 53
+[2022-07-21T14:37:49.542] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:49.542] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:49.542] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:49.542] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:50.444] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:50.444] [INFO] cpptips - 422 34
+[2022-07-21T14:37:50.444] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:50.444] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:50.444] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:50.444] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:50.797] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:50.797] [INFO] cpptips - 420 41
+[2022-07-21T14:37:50.797] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:50.797] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:50.797] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:50.797] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:51.773] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:51.773] [INFO] cpptips - 420 64
+[2022-07-21T14:37:51.773] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:51.773] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:51.773] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:51.773] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:53.452] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:53.452] [DEBUG] cpptips - pos: 420 65
+[2022-07-21T14:37:53.452] [DEBUG] cpptips - line: TradeFrequencyEnum frequency = (TradeFrequencyEnum) js.getInt("TradeFrequency");
+[2022-07-21T14:37:53.452] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:53.452] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:53.452] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:53.452] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:54.804] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:54.804] [INFO] cpptips - 43 11
+[2022-07-21T14:37:54.804] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:54.804] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:54.804] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:54.804] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:55.712] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:55.712] [INFO] cpptips - 43 9
+[2022-07-21T14:37:55.712] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:55.712] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:55.712] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:55.712] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:56.055] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:56.055] [INFO] cpptips - 43 11
+[2022-07-21T14:37:56.055] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:56.056] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:56.056] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:56.056] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:56.164] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:56.164] [DEBUG] cpptips - pos: 43 11
+[2022-07-21T14:37:56.164] [DEBUG] cpptips - line: CJAVal js(NULL, jtUNDEF);
+[2022-07-21T14:37:56.164] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:56.164] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:56.164] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:56.164] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:56.844] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:56.844] [DEBUG] cpptips - pos: 43 11
+[2022-07-21T14:37:56.844] [DEBUG] cpptips - line: CJAVal js(NULL, jtUNDEF);
+[2022-07-21T14:37:56.844] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:56.844] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:56.844] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:56.844] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:57.421] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:57.421] [DEBUG] cpptips - pos: 43 10
+[2022-07-21T14:37:57.421] [DEBUG] cpptips - line: CJAVal js(NULL, jtUNDEF);
+[2022-07-21T14:37:57.421] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:57.421] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:57.421] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:57.421] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:57.436] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:57.437] [DEBUG] cpptips - pos: 43 9
+[2022-07-21T14:37:57.437] [DEBUG] cpptips - line: CJAVal js(NULL, jtUNDEF);
+[2022-07-21T14:37:57.437] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:57.437] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:57.437] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:57.437] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:57.461] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:57.461] [INFO] cpptips - Include\JAson.mqh
+[2022-07-21T14:37:57.461] [DEBUG] cpptips - debug: file:///d%3A/Program%20Files/MetaTrader%205/MQL5/Experts/mql5/Include/JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/ Include\JAson.mqh
+[2022-07-21T14:37:57.462] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:57.462] [INFO] cpptips - Include\JAson.mqh
+[2022-07-21T14:37:57.462] [DEBUG] cpptips - fileerror
+[2022-07-21T14:37:57.626] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:57.626] [INFO] cpptips - 43 6
+[2022-07-21T14:37:57.626] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:57.626] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:57.626] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:57.626] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:57.846] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:57.846] [DEBUG] cpptips - pos: 43 7
+[2022-07-21T14:37:57.846] [DEBUG] cpptips - line: CJAVal js(NULL, jtUNDEF);
+[2022-07-21T14:37:57.846] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:57.846] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:57.846] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:57.846] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:57.921] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:57.922] [INFO] cpptips - Include\JAson.mqh
+[2022-07-21T14:37:57.922] [DEBUG] cpptips - debug: file:///d%3A/Program%20Files/MetaTrader%205/MQL5/Experts/mql5/Include/JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/ Include\JAson.mqh
+[2022-07-21T14:37:57.922] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:57.922] [DEBUG] cpptips - begin getDocumentTree
+[2022-07-21T14:37:57.922] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:57.922] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-07-21T14:37:57.922] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:37:57.970] [DEBUG] cpptips - fileerror
+[2022-07-21T14:37:58.667] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:58.667] [DEBUG] cpptips - pos: 14 13
+[2022-07-21T14:37:58.667] [DEBUG] cpptips - line: virtual void Clear(enJAType jt = jtUNDEF, bool savekey = false) {
+[2022-07-21T14:37:58.667] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:58.667] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:58.667] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:58.667] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:58.817] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:58.817] [INFO] cpptips - 14 13
+[2022-07-21T14:37:58.817] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:58.817] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:58.817] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:58.817] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:58.880] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:58.880] [DEBUG] cpptips - pos: 14 16
+[2022-07-21T14:37:58.880] [DEBUG] cpptips - line: virtual void Clear(enJAType jt = jtUNDEF, bool savekey = false) {
+[2022-07-21T14:37:58.880] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:58.880] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:58.880] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:58.880] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:58.982] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:58.983] [DEBUG] cpptips - pos: 14 22
+[2022-07-21T14:37:58.983] [DEBUG] cpptips - line: virtual void Clear(enJAType jt = jtUNDEF, bool savekey = false) {
+[2022-07-21T14:37:58.983] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:58.983] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:58.983] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:58.983] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:59.402] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:59.402] [DEBUG] cpptips - pos: 9 20
+[2022-07-21T14:37:59.402] [DEBUG] cpptips - line: enum enJAType { jtUNDEF, jtNULL, jtBOOL, jtINT, jtDBL, jtSTR, jtARRAY, jtOBJ };
+[2022-07-21T14:37:59.402] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:59.402] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:59.402] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:59.402] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:59.601] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:37:59.601] [INFO] cpptips - 9 19
+[2022-07-21T14:37:59.601] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:37:59.601] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:37:59.601] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:37:59.601] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:00.075] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:00.075] [DEBUG] cpptips - pos: 9 20
+[2022-07-21T14:38:00.075] [DEBUG] cpptips - line: enum enJAType { jtUNDEF, jtNULL, jtBOOL, jtINT, jtDBL, jtSTR, jtARRAY, jtOBJ };
+[2022-07-21T14:38:00.075] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:00.075] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:00.075] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:00.075] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:00.564] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:00.565] [DEBUG] cpptips - pos: 14 28
+[2022-07-21T14:38:00.565] [DEBUG] cpptips - line: virtual void Clear(enJAType jt = jtUNDEF, bool savekey = false) {
+[2022-07-21T14:38:00.565] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:00.565] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:00.565] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:00.565] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:00.591] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:00.591] [DEBUG] cpptips - pos: 14 31
+[2022-07-21T14:38:00.591] [DEBUG] cpptips - line: virtual void Clear(enJAType jt = jtUNDEF, bool savekey = false) {
+[2022-07-21T14:38:00.591] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:00.591] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:00.591] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:00.591] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:00.807] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:00.807] [DEBUG] cpptips - pos: 4 35
+[2022-07-21T14:38:00.807] [DEBUG] cpptips - line: #property copyright "Copyright © 2006-2017"
+[2022-07-21T14:38:00.807] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:00.807] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:00.807] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:00.807] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:00.844] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:00.844] [DEBUG] cpptips - pos: 4 32
+[2022-07-21T14:38:00.844] [DEBUG] cpptips - line: #property copyright "Copyright © 2006-2017"
+[2022-07-21T14:38:00.844] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:00.844] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:00.844] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:00.845] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:00.867] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:00.867] [DEBUG] cpptips - pos: 4 30
+[2022-07-21T14:38:00.867] [DEBUG] cpptips - line: #property copyright "Copyright © 2006-2017"
+[2022-07-21T14:38:00.867] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:00.867] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:00.867] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:00.867] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:01.188] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:01.188] [INFO] cpptips - 4 23
+[2022-07-21T14:38:01.188] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:01.188] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:01.188] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:01.188] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:01.235] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:01.235] [DEBUG] cpptips - pos: 2 28
+[2022-07-21T14:38:01.235] [DEBUG] cpptips - line: //|    This software is licensed under the MIT https://goo.gl/eyJgHe |
+[2022-07-21T14:38:01.235] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:01.235] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:01.235] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:01.235] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:03.541] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:03.541] [INFO] cpptips - 30 26
+[2022-07-21T14:38:03.541] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:03.541] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:03.541] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:03.541] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:03.552] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:03.553] [DEBUG] cpptips - pos: 30 26
+[2022-07-21T14:38:03.553] [DEBUG] cpptips - line: virtual void CopyData(const CJAVal& a) {
+[2022-07-21T14:38:03.553] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:03.553] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:03.553] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:03.553] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:03.612] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:03.612] [DEBUG] cpptips - pos: 30 24
+[2022-07-21T14:38:03.612] [DEBUG] cpptips - line: virtual void CopyData(const CJAVal& a) {
+[2022-07-21T14:38:03.612] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:03.612] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:03.612] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:03.612] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:03.679] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:03.679] [DEBUG] cpptips - pos: 28 13
+[2022-07-21T14:38:03.679] [DEBUG] cpptips - line: return true;
+[2022-07-21T14:38:03.679] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:03.679] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:03.680] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:03.680] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:03.685] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:03.685] [DEBUG] cpptips - pos: 28 12
+[2022-07-21T14:38:03.685] [DEBUG] cpptips - line: return true;
+[2022-07-21T14:38:03.685] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:03.685] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:03.685] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:03.685] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:10.939] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:10.939] [INFO] cpptips - 351 26
+[2022-07-21T14:38:10.939] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:10.939] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:10.939] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:10.939] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:10.987] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:10.987] [DEBUG] cpptips - pos: 351 26
+[2022-07-21T14:38:10.987] [DEBUG] cpptips - line: ENUM_APPLIED_PRICE macdAppliedPrice = (ENUM_APPLIED_PRICE)macdCross.getInt("Applied_Price");
+[2022-07-21T14:38:10.987] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:10.987] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:10.987] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:10.987] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:11.165] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:11.165] [INFO] cpptips - 351 25
+[2022-07-21T14:38:11.165] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:11.165] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:11.165] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:11.165] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:11.350] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:11.350] [DEBUG] cpptips - pos: 351 25
+[2022-07-21T14:38:11.350] [DEBUG] cpptips - line: ENUM_APPLIED_PRICE macdAppliedPrice = (ENUM_APPLIED_PRICE)macdCross.getInt("Applied_Price");
+[2022-07-21T14:38:11.350] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:11.350] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:11.350] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:11.350] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:11.830] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:11.830] [INFO] cpptips - 351 29
+[2022-07-21T14:38:11.831] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:11.831] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:11.831] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:11.831] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:11.918] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:11.918] [DEBUG] cpptips - pos: 351 30
+[2022-07-21T14:38:11.918] [DEBUG] cpptips - line: ENUM_APPLIED_PRICE macdAppliedPrice = (ENUM_APPLIED_PRICE)macdCross.getInt("Applied_Price");
+[2022-07-21T14:38:11.918] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:11.918] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:11.918] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:11.918] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:12.422] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\SuperEa\Strategy.mqh SuperEa\Strategy.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:12.422] [INFO] cpptips - 351 3
+[2022-07-21T14:38:12.422] [DEBUG] cpptips - begin getDefinePoint
+[2022-07-21T14:38:12.422] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:12.422] [DEBUG] cpptips - getDefinePoint file type not match!
+[2022-07-21T14:38:12.422] [MARK] cpptips - getDefinePoint
+[2022-07-21T14:38:47.061] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\JAson.mqh Include\JAson.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:47.061] [INFO] cpptips - Include\JAson.mqh
+[2022-07-21T14:38:47.061] [DEBUG] cpptips - fileerror
+[2022-07-21T14:38:47.092] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\json.mqh Include\json.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:47.092] [INFO] cpptips - Include\json.mqh
+[2022-07-21T14:38:47.092] [DEBUG] cpptips - debug: file:///d%3A/Program%20Files/MetaTrader%205/MQL5/Experts/mql5/Include/json.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/ Include\json.mqh
+[2022-07-21T14:38:47.093] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\json.mqh Include\json.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:47.093] [DEBUG] cpptips - begin getDocumentTree
+[2022-07-21T14:38:47.093] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:38:47.093] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-07-21T14:38:47.093] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:38:47.264] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5\MQL5\Experts\mql5\Include\json.mqh Include\json.mqh d:/Program Files/MetaTrader 5/MQL5/Experts/mql5/
+[2022-07-21T14:38:47.264] [DEBUG] cpptips - begin getDocumentTree
+[2022-07-21T14:38:47.264] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:38:47.264] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-07-21T14:38:47.264] [MARK] cpptips - getDocumentTree
+[2022-07-21T14:38:47.599] [DEBUG] cpptips - fileerror
+[2022-07-21T14:39:12.258] [DEBUG] cpptips - on onShutdown

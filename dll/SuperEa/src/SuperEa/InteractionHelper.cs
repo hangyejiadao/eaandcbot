@@ -40,14 +40,14 @@ namespace SuperEa {
                     Port = SocketHelper.IsPortOccupedFun2(mPort);
                     //MessageBox.Show(Port.ToString());
                     CreateServer();
-                    if (Log!=null) {
-                        MessageBox.Show("注入日志");
+                    if (Log != null) {
+
                         mPositionHelper.SetLogHelper(Log);
-                    } 
+                    }
                     Application.Run(mAutoDialog);
                     #endregion
                 });
-      
+
                 thread.SetApartmentState(ApartmentState.STA);
                 thread.Start();
                 return String.Empty;
@@ -366,30 +366,34 @@ namespace SuperEa {
 
 
 
-        public static string AddPositonExecute(Data data, InputModel mInput, AccoutInfo mAccount) {
-            return mPositionHelper.AddPositonExecute(data, mInput, mAccount);
+        public static string AddPositonExecute(int maxPositionSumPercent, double Account) {
+            var mAccount = new AccoutInfo() {
+                Account = Account,
+            };
+            return mPositionHelper.AddPositonExecute(mAutoDialog.mData, maxPositionSumPercent, mAccount);
 
         }
 
         public static void AddOrder(
          long Id,
-         ENUM_ORDER_TYPE OrderType,
+         int OrderType,
          string OrderComment,
          double OpenPrice,
          double Tp,
          double Sl,
          double Volume,
-         string Symbol,
-          long ParentId) {
+         string Symbol
+          ) {
             var or = new OrderInfo() {
                 Id = Id,
-                OrderType = OrderType,
+                OrderType = (ENUM_ORDER_TYPE)OrderType,
                 OrderComment = OrderComment,
                 OpenPrice = OpenPrice,
                 Tp = Tp,
                 Volume = Volume,
                 Symbol = Symbol,
                 Sl = Sl
+                
             };
             mPositionHelper.AddOrder(or);
         }

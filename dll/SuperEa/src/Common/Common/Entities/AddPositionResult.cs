@@ -21,9 +21,9 @@ namespace Common.Entities {
         /// <summary>
         /// 加仓点数
         /// </summary>
-        public long[] AddPositionPoints { get; set; }
+        public List<long> AddPositionPoints { get; set; } = new List<long>();
 
-         
+
         /// <summary>
         /// 手数
         /// </summary>

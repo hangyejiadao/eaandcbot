@@ -52,8 +52,15 @@ namespace SuperEa.Tests {
             arr.Add(b, 2);
             var ddd = arr[c];
 
+           
+
+        }
 
 
+
+        [TestMethod()]
+        public  void TestC() {
+            //InteractionHelper.
         }
     }
     public class DemoTest {

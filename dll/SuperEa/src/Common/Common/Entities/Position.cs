@@ -7,7 +7,11 @@ using Common.Helper;
 using MtApi5;
 
 namespace Common.Entities {
-    public struct Position {
+    public class Position {
+
+
+
+
 
         public int Index { get; set; }
 
@@ -73,13 +77,13 @@ namespace Common.Entities {
         /// <summary>
         /// 
         /// </summary>
-        public List<Position> Children { get; set; } 
+        public List<Position> Children { get; set; } = new List<Position>();
 
 
         /// <summary>
         /// 挂单
         /// </summary>
-        public List<OrderInfo> GuaOrders { get; set; }  
+        public List<OrderInfo> GuaOrders { get; set; } = new List<OrderInfo> { };
 
 
 

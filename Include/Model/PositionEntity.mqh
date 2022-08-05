@@ -24,8 +24,34 @@ class PositionEntity: public CObject {
    PositionEntity  Children[] ;
    int               Compare(const CObject *node, const int mode = 0) const override ;
                      PositionEntity();
+                     PositionEntity(const PositionEntity&m);
 
 };
+
+//+------------------------------------------------------------------+
+//|                                                                  |
+//+------------------------------------------------------------------+
+PositionEntity::PositionEntity(const PositionEntity &m) {
+   Time = m.Time;
+   PostionType = m.PostionType;
+   Magic = m.Magic;
+   Identifier = m.Identifier;
+   Volume = m.Volume;
+   PriceOpen = m.PriceOpen;
+   Sl = m.Sl;
+   TP = m.TP;
+   PriceCurrent = m.PriceCurrent;
+   Profit = m.Profit;
+   Index = m.Index;
+   SymbolStr = m.SymbolStr;
+   CommentStr = m.CommentStr;
+//Children = m.Children;
+   int size = ArraySize(m.Children);
+   ArrayResize(Children, size);
+   for(int i = 0; i < size; i++) {
+      Children[i] = m.Children[i];
+   }
+}
 //+------------------------------------------------------------------+
 
 

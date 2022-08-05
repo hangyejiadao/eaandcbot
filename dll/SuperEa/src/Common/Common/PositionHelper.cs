@@ -68,7 +68,7 @@ namespace Common {
 
 
 
-        public string AddPositonExecute(Data data, InputModel mInput, AccoutInfo mAccount) {
+        public string AddPositonExecute(Data data, int maxPositionSumPercent, AccoutInfo mAccount) {
             if (data.AddPositionAgainstTrend.IsActive) {
                 var addPositions = positions.Where(x => x.Comment.StartsWith(From));
                 var sourcePosition = positions.Where(x => !x.Comment.StartsWith(From));
@@ -102,7 +102,7 @@ namespace Common {
                         firstItem.GuaOrders = guaDatas.ToList();
                         //mInput.maxPositionSumPercent
                         //    account.Account
-                        var maxLotSum = UtilHelper.GetLot(mInput.maxPositionSumPercent, mAccount.Account) - firstItem.Children.Sum(x => x.Volume) - firstItem.GuaOrders.Sum(x => x.Volume);
+                        var maxLotSum = UtilHelper.GetLot(maxPositionSumPercent, mAccount.Account) - firstItem.Children.Sum(x => x.Volume) - firstItem.GuaOrders.Sum(x => x.Volume);
                         var everyLot = StrategyHelper.GetEveryOrderOrPositionLot(data.PositionSet, mAccount);
                         //暂时加仓跟设置仓位都一致
                         var addPositionCount = maxLotSum / everyLot;
@@ -119,7 +119,7 @@ namespace Common {
                             }
                         }
                         var addPositionResultItem = new AddPositionResult() {
-                            AddPositionPoints = addPositionCollections.ToArray(),
+                            AddPositionPoints = addPositionCollections.ToList(),
                             Identity = firstItem.Identifier,
                             Index = firstItem.Index,
                             Volume = everyLot
@@ -149,18 +149,18 @@ namespace Common {
                 if (!positionTree.ContainsKey(item.Key)) {
                     var firstItem = item.OrderBy(x => x.Time).FirstOrDefault();
                     var leftItems = item.Skip(1);
-                    if (firstItem.Children != null) {
+                    if (firstItem.Children == null) {
                         firstItem.Children = new List<Position>();
-                       
+
                     }
-                    if (leftItems?.Any()??false) {
+                    if (leftItems?.Any() ?? false) {
                         firstItem.Children.AddRange(leftItems);
                     }
-                  
+
                     var addPositionsDatas = addPositions.Where(x => x.Key == item.Key);
-                    if (addPositionsDatas?.Any()??false) {
+                    if (addPositionsDatas?.Any() ?? false) {
                         firstItem.Children.AddRange(addPositionsDatas);
-                    } 
+                    }
                     //先判断key是否需要设置止损
 
                     if (firstItem.Sl == 0 || firstItem.Tp == 0) {
@@ -168,7 +168,7 @@ namespace Common {
                         var setItem = new PositionSetSlOrTp() {
                             Identifier = firstItem.Identifier,
                             Index = firstItem.Index,
-
+                            ChildrenIndexs = new List<int>()
                         };
 
                         if (firstItem.Children.Any(x => x.Sl == 0) || firstItem.Children.Any(x => x.Tp == 0)) {
@@ -182,7 +182,7 @@ namespace Common {
                             var setItem = new PositionSetSlOrTp() {
                                 Identifier = firstItem.Identifier,
                                 Index = firstItem.Index,
-
+                                ChildrenIndexs = new List<int>()
                             };
                             var needEditChildren = firstItem.Children.Where(x => x.Sl == 0 || x.Tp == 0);
                             setItem.ChildrenIndexs = needEditChildren.Select(x => x.Index).ToList();
