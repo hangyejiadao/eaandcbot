@@ -1,0 +1,97 @@
+[2022-08-06T08:27:05.208] [DEBUG] cpptips - root path d:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5
+[2022-08-06T08:27:05.222] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\Include\OrderHelper.mqh Include\OrderHelper.mqh d:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5/
+[2022-08-06T08:27:05.223] [INFO] cpptips - Include\OrderHelper.mqh
+[2022-08-06T08:27:05.223] [DEBUG] cpptips - debug: file:///d%3A/Program%20Files/MetaTrader%205%E5%89%AF%E6%9C%AC/MQL5/Experts/mql5/Include/OrderHelper.mqh d:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5/ Include\OrderHelper.mqh
+[2022-08-06T08:27:05.231] [DEBUG] cpptips - userconfig {"needLoadLinkDir":[],"needLoadDir":["/dll/","/Include/","/Indicator/","/SuperEa/","/SuperIndicator/","/Test/","/TestA/","/课堂代码/"],"ignorDir":[],"ignoreFileAndDir":["^[.~]{1,1}[.]{1,128}$","^.*_tools_pb\\.(cpp|h)$","^.*testimpl_pb\\.(cpp|h)$","^.*\\.pb\\.(cc|h)$","^(sk_|sm_)[a-z0-9_.]{1,128}$","^mm3rd$","^lib32$","^lib64$","^lib64_debug$","^lib64_release$","^lib32_debug$","^lib32_release$","^debug$","^release$","^win32$","^bin$","^\\.svn$","^\\.git$","^\\.vscode$","^build64_fastbuild$"],"updateCheckIntervalTime":600000000,"defaultbuildscript":"function GetBuildCommands(hander, dirname, isCommd = true){\n\tlet commids = {\n\t\t'make':'make clean; make -j 8;mv a.out /tmp/;'\n\t};\n\thander.CallBack(0, commids, dirname);\n}","updateCheckUrl":"http://9.134.38.144:8888","buildParams":""}
+[2022-08-06T08:27:05.232] [INFO] cpptips - config: {
+  basedir: 'd:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5/',
+  dbpath: 'd:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5//.vscode/db/cpptips.db',
+  showsql: 0,
+  extpath: 'c:\\Users\\Administrator\\.vscode\\extensions\\widyhu.cpptips-0.4.14',
+  userConfig: {
+    needLoadLinkDir: [],
+    needLoadDir: [
+      '/dll/',
+      '/Include/',
+      '/Indicator/',
+      '/SuperEa/',
+      '/SuperIndicator/',
+      '/Test/',
+      '/TestA/',
+      '/课堂代码/'
+    ],
+    ignorDir: [],
+    ignoreFileAndDir: [
+      '^[.~]{1,1}[.]{1,128}$',
+      '^.*_tools_pb\\.(cpp|h)$',
+      '^.*testimpl_pb\\.(cpp|h)$',
+      '^.*\\.pb\\.(cc|h)$',
+      '^(sk_|sm_)[a-z0-9_.]{1,128}$',
+      '^mm3rd$',
+      '^lib32$',
+      '^lib64$',
+      '^lib64_debug$',
+      '^lib64_release$',
+      '^lib32_debug$',
+      '^lib32_release$',
+      '^debug$',
+      '^release$',
+      '^win32$',
+      '^bin$',
+      '^\\.svn$',
+      '^\\.git$',
+      '^\\.vscode$',
+      '^build64_fastbuild$'
+    ],
+    updateCheckIntervalTime: 600000000,
+    defaultbuildscript: 'function GetBuildCommands(hander, dirname, isCommd = true){\n' +
+      '\tlet commids = {\n' +
+      "\t\t'make':'make clean; make -j 8;mv a.out /tmp/;'\n" +
+      '\t};\n' +
+      '\thander.CallBack(0, commids, dirname);\n' +
+      '}',
+    updateCheckUrl: 'http://9.134.38.144:8888',
+    buildParams: ''
+  }
+}
+[2022-08-06T08:27:05.232] [INFO] cpptips - db path! d:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5//.vscode/db/cpptips.db d:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5//.vscode/db
+[2022-08-06T08:27:05.233] [INFO] cpptips - KeyWordStore in constructor
+[2022-08-06T08:27:05.233] [INFO] cpptips - databasepath: d:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5//.vscode/db/cpptips.db
+[2022-08-06T08:27:05.255] [INFO] cpptips - FileIndexStore in constructor
+[2022-08-06T08:27:05.256] [INFO] cpptips - begin _initSystemIncludeIndex!
+[2022-08-06T08:27:05.510] [INFO] cpptips - begin _reloadAllIncludeFile!
+[2022-08-06T08:27:05.514] [DEBUG] cpptips - _reloadAllIncludeFile {"msg_type":0,"data":{"basepath":"d:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5/","dbpath":"d:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5//.vscode/db/cpptips.db","userConfig":{"needLoadLinkDir":[],"needLoadDir":["/dll/","/Include/","/Indicator/","/SuperEa/","/SuperIndicator/","/Test/","/TestA/","/课堂代码/"],"ignorDir":[],"ignoreFileAndDir":["^[.~]{1,1}[.]{1,128}$","^.*_tools_pb\\.(cpp|h)$","^.*testimpl_pb\\.(cpp|h)$","^.*\\.pb\\.(cc|h)$","^(sk_|sm_)[a-z0-9_.]{1,128}$","^mm3rd$","^lib32$","^lib64$","^lib64_debug$","^lib64_release$","^lib32_debug$","^lib32_release$","^debug$","^release$","^win32$","^bin$","^\\.svn$","^\\.git$","^\\.vscode$","^build64_fastbuild$"],"updateCheckIntervalTime":600000000,"defaultbuildscript":"function GetBuildCommands(hander, dirname, isCommd = true){\n\tlet commids = {\n\t\t'make':'make clean; make -j 8;mv a.out /tmp/;'\n\t};\n\thander.CallBack(0, commids, dirname);\n}","updateCheckUrl":"http://9.134.38.144:8888","buildParams":""}}}
+[2022-08-06T08:27:05.731] [DEBUG] cpptips - fileerror
+[2022-08-06T08:27:07.275] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\Include\OrderHelper.mqh Include\OrderHelper.mqh d:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5/
+[2022-08-06T08:27:07.275] [DEBUG] cpptips - begin getDocumentTree
+[2022-08-06T08:27:07.275] [MARK] cpptips - getDocumentTree
+[2022-08-06T08:27:07.275] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-08-06T08:27:07.275] [MARK] cpptips - getDocumentTree
+[2022-08-06T08:27:07.580] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\Include\OrderHelper.mqh Include\OrderHelper.mqh d:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5/
+[2022-08-06T08:27:07.580] [INFO] cpptips - Include\OrderHelper.mqh
+[2022-08-06T08:27:07.580] [DEBUG] cpptips - fileerror
+[2022-08-06T08:27:10.027] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\SuperEa\HandleEvent.mqh SuperEa\HandleEvent.mqh d:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5/
+[2022-08-06T08:27:10.027] [INFO] cpptips - SuperEa\HandleEvent.mqh
+[2022-08-06T08:27:10.027] [DEBUG] cpptips - debug: file:///d%3A/Program%20Files/MetaTrader%205%E5%89%AF%E6%9C%AC/MQL5/Experts/mql5/SuperEa/HandleEvent.mqh d:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5/ SuperEa\HandleEvent.mqh
+[2022-08-06T08:27:10.033] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\SuperEa\HandleEvent.mqh SuperEa\HandleEvent.mqh d:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5/
+[2022-08-06T08:27:10.033] [DEBUG] cpptips - begin getDocumentTree
+[2022-08-06T08:27:10.033] [MARK] cpptips - getDocumentTree
+[2022-08-06T08:27:10.033] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-08-06T08:27:10.033] [MARK] cpptips - getDocumentTree
+[2022-08-06T08:27:10.540] [DEBUG] cpptips - fileerror
+[2022-08-06T08:27:14.388] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\Include\IndicatorInput.mqh Include\IndicatorInput.mqh d:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5/
+[2022-08-06T08:27:14.388] [INFO] cpptips - Include\IndicatorInput.mqh
+[2022-08-06T08:27:14.389] [DEBUG] cpptips - debug: file:///d%3A/Program%20Files/MetaTrader%205%E5%89%AF%E6%9C%AC/MQL5/Experts/mql5/Include/IndicatorInput.mqh d:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5/ Include\IndicatorInput.mqh
+[2022-08-06T08:27:14.389] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\Include\IndicatorInput.mqh Include\IndicatorInput.mqh d:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5/
+[2022-08-06T08:27:14.389] [DEBUG] cpptips - begin getDocumentTree
+[2022-08-06T08:27:14.389] [MARK] cpptips - getDocumentTree
+[2022-08-06T08:27:14.389] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-08-06T08:27:14.389] [MARK] cpptips - getDocumentTree
+[2022-08-06T08:27:14.516] [DEBUG] cpptips - path not root: d:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\Include\IndicatorInput.mqh Include\IndicatorInput.mqh d:/Program Files/MetaTrader 5副本/MQL5/Experts/mql5/
+[2022-08-06T08:27:14.516] [DEBUG] cpptips - begin getDocumentTree
+[2022-08-06T08:27:14.516] [MARK] cpptips - getDocumentTree
+[2022-08-06T08:27:14.516] [DEBUG] cpptips - getDocumentTree file type not match!
+[2022-08-06T08:27:14.516] [MARK] cpptips - getDocumentTree
+[2022-08-06T08:27:14.901] [DEBUG] cpptips - fileerror
+[2022-08-06T08:28:27.421] [INFO] cpptips - Set {}
+[2022-08-06T08:31:44.873] [DEBUG] cpptips - on onShutdown
