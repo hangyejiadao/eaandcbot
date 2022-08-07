@@ -137,7 +137,7 @@ namespace SuperEa {
             txtGuaInterval.Text = gua.GuaInterval.ToString();
             txtGuaLot.Text = gua.GuaLot.ToString();
             txtGuaSl.Text = gua.GuaSl.ToString();
-            txtGuaTp.Text = gua.GuaTp.ToString(); 
+            txtGuaTp.Text = gua.GuaTp.ToString();
             if (mData.AddPositionAgainstTrend.IsActive) {
                 this.buttonExt8.BackColor = Color.LightCoral;
             } else {
@@ -255,7 +255,7 @@ namespace SuperEa {
                 };
                 string data = JsonConvert.SerializeObject(dto);
                 await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.GuaBuy() + "?" + data, (res) => {
-                    MessageBox.Show(res);
+
                 });
             }
 
@@ -280,7 +280,7 @@ namespace SuperEa {
                 };
                 string data = JsonConvert.SerializeObject(dto);
                 await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.GuaSell() + "?" + data, (res) => {
-                    MessageBox.Show(res);
+
                 });
             }
         }
