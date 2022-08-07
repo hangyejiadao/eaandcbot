@@ -1,6 +1,0 @@
-﻿  pch.cpp
-  test.cpp
-D:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\dll\SuperEa\src\CppDlls\test\MqlHelper-Test1\test.cpp(10,13): warning C4305: “=”: 从“double”到“float”截断
-D:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\dll\SuperEa\src\CppDlls\test\MqlHelper-Test1\test.cpp(14,33): warning C4244: “=”: 从“double”转换到“float”，可能丢失数据
-D:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\dll\SuperEa\src\CppDlls\test\MqlHelper-Test1\test.cpp(30,14): warning C4244: “初始化”: 从“double”转换到“float”，可能丢失数据
-  MqlHelper-Test1.vcxproj -> D:\Program Files\MetaTrader 5副本\MQL5\Experts\mql5\dll\SuperEa\x64\Debug\MqlHelper-Test1.exe

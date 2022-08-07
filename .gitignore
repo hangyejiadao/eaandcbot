@@ -35,3 +35,6 @@ net40
 net48
 /dll/SuperEa/x64
 /dll/SuperEa/src/MqlHelper/x64
+/dll/SuperEa/artifacts
+/dll/SuperEa/src/CppDlls/TestD/x64
+/dll/SuperEa/src/CppDlls/test/MqlHelper-Test1/x64
