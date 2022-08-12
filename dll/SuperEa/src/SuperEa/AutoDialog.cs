@@ -128,8 +128,8 @@ namespace SuperEa {
         private void Init(Data data) {
             isOpenBuy.Checked = data.IsOpenBuy;
             isOpenSell.Checked = data.IsOpenSell;
-            isCloseBuy.Checked = data.IsCloseBuy;
-            isCloseSell.Checked = data.IsCloseSell;
+            //isCloseBuy.Checked = data.IsCloseBuy;
+            //isCloseSell.Checked = data.IsCloseSell;
 
             mData = data;
             var gua = new GuaModel();
@@ -331,6 +331,16 @@ namespace SuperEa {
 
         }
 
-
+        private void buttonExt6_Click(object sender, EventArgs e) {
+          
+            MessageBoxButtons mess = MessageBoxButtons.OKCancel;
+            DialogResult dr = MessageBox.Show("是否退出面板？", "提示", mess);
+            if (dr == DialogResult.OK) {
+                InteractionHelper.Dispose();
+                this.Close();
+                this.Dispose();
+                Application.Exit(); 
+            }  
+        }
     }
 }

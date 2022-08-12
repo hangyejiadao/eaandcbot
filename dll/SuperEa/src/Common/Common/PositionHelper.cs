@@ -6,11 +6,8 @@ using System.Windows.Forms;
 
 using Common.Entities;
 using Common.Helper;
-
 using Helper;
-
 using MtApi5;
-
 using Newtonsoft.Json;
 
 namespace Common {
@@ -80,7 +77,7 @@ namespace Common {
                     if (!positionTree.ContainsKey(item.Key)) {
                         var firstItem = item.OrderBy(x => x.Time).FirstOrDefault();
                         var leftItems = item.Skip(1);
-                        firstItem.Children.ToList().AddRange(leftItems);
+                        firstItem.Children.AddRange(leftItems);
                         var addPositionsDatas = addPositions.Where(x => x.Key == item.Key);
                         firstItem.Children.AddRange(addPositionsDatas);
 
@@ -104,9 +101,9 @@ namespace Common {
                         firstItem.GuaOrders = guaDatas.ToList();
                         //mInput.maxPositionSumPercent
                         //    account.Account
-                        var maxLotSum = UtilHelper.GetLot(maxPositionSumPercent, mAccount.Account) - firstItem.Children.Sum(x => x.Volume) - firstItem.GuaOrders.Sum(x => x.Volume);
+                        var maxLotSum = UtilHelper.GetLot(maxPositionSumPercent, mAccount.Account) - firstItem.Children.Sum(x => x.Volume) - firstItem.GuaOrders.Sum(x => x.Volume) - firstItem.Volume;
 
-                        //MessageBox.Show("之和" + maxLotSum.ToString());
+                     
                         var everyLot = StrategyHelper.GetEveryOrderOrPositionLot(data.PositionSet, mAccount);
                         //暂时加仓跟设置仓位都一致
                         var addPositionCount = maxLotSum / everyLot;
