@@ -197,6 +197,10 @@ namespace SuperEa {
         }
 
 
+        public  static string Test() {
+            return "dddddd";
+        }
+
 
 
         public static void Application_ThreadException(object sender, System.Threading.ThreadExceptionEventArgs e) {
