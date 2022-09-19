@@ -26,5 +26,13 @@ namespace DoubleVarietiesHedging {
         private void buttonExt4_Click(object sender, EventArgs e) {
 
         }
+
+        private void buttonExt5_Click(object sender, EventArgs e) {
+
+        }
+
+        private void buttonExt6_Click(object sender, EventArgs e) {
+
+        }
     }
 }

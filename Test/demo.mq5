@@ -3,33 +3,32 @@
 //|                                           Copyright 20XX, MyName |
 //|                                          https://www.mysite.com/ |
 //+------------------------------------------------------------------+
-#import "SuperEa.dll"
+#import "ConsoleApp5.dll"
 
+ 
 //+------------------------------------------------------------------+
 //| Expert initialization function                                   |
 //+------------------------------------------------------------------+
-int OnInit() {
-   string s = TerminalInfoString(TERMINAL_PATH);
-   string datap = TerminalInfoString(TERMINAL_DATA_PATH);
-   string ddd = TerminalInfoString(TERMINAL_COMMONDATA_PATH);
-   Print("TERMINAL_PATH = ", TerminalInfoString(TERMINAL_PATH));
-   Print("TERMINAL_DATA_PATH = ", TerminalInfoString(TERMINAL_DATA_PATH));
-   Print("TERMINAL_COMMONDATA_PATH = ", TerminalInfoString(TERMINAL_COMMONDATA_PATH));
-   string res = InteractionHelper::Test();
+int OnInit()
+  {
+   int a= DoSomethings::Add(1,2);
+
    return(INIT_SUCCEEDED);
-}
+  }
 
 //+------------------------------------------------------------------+
 //| Expert deinitialization function                                 |
 //+------------------------------------------------------------------+
-void OnDeinit(const int reason) {
-}
+void OnDeinit(const int reason)
+  {
+  }
 
 //+------------------------------------------------------------------+
 //| Expert tick function                                             |
 //+------------------------------------------------------------------+
-void OnTick() {
-}
+void OnTick()
+  {
+  }
 
 //+------------------------------------------------------------------+
 //+------------------------------------------------------------------+

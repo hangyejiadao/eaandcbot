@@ -29,14 +29,17 @@
         private void InitializeComponent()
         {
             this.groupBox1 = new System.Windows.Forms.GroupBox();
-            this.buttonExt3 = new WinformControlLibraryExtension.ButtonExt();
-            this.buttonExt4 = new WinformControlLibraryExtension.ButtonExt();
-            this.buttonExt2 = new WinformControlLibraryExtension.ButtonExt();
-            this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
             this.label3 = new System.Windows.Forms.Label();
             this.lblSymbol = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
+            this.buttonExt3 = new WinformControlLibraryExtension.ButtonExt();
+            this.buttonExt4 = new WinformControlLibraryExtension.ButtonExt();
+            this.buttonExt2 = new WinformControlLibraryExtension.ButtonExt();
+            this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
+            this.buttonExt5 = new WinformControlLibraryExtension.ButtonExt();
+            this.buttonExt6 = new WinformControlLibraryExtension.ButtonExt();
+            this.buttonExt7 = new WinformControlLibraryExtension.ButtonExt();
             this.groupBox1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -56,6 +59,46 @@
             this.groupBox1.TabIndex = 0;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "统计";
+            // 
+            // label3
+            // 
+            this.label3.AutoSize = true;
+            this.label3.BackColor = System.Drawing.Color.Silver;
+            this.label3.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.label3.Location = new System.Drawing.Point(302, 23);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(67, 24);
+            this.label3.TabIndex = 53;
+            this.label3.Text = "从品种";
+            // 
+            // lblSymbol
+            // 
+            this.lblSymbol.AutoSize = true;
+            this.lblSymbol.BackColor = System.Drawing.Color.Silver;
+            this.lblSymbol.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.lblSymbol.Location = new System.Drawing.Point(112, 23);
+            this.lblSymbol.Name = "lblSymbol";
+            this.lblSymbol.Size = new System.Drawing.Size(67, 24);
+            this.lblSymbol.TabIndex = 52;
+            this.lblSymbol.Text = "主品种";
+            // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.Location = new System.Drawing.Point(216, 23);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(47, 12);
+            this.label2.TabIndex = 3;
+            this.label2.Text = "从品种:";
+            // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Location = new System.Drawing.Point(26, 23);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(47, 12);
+            this.label1.TabIndex = 2;
+            this.label1.Text = "主品种:";
             // 
             // buttonExt3
             // 
@@ -113,51 +156,55 @@
             this.buttonExt1.UseVisualStyleBackColor = true;
             this.buttonExt1.Click += new System.EventHandler(this.buttonExt1_Click);
             // 
-            // label3
+            // buttonExt5
             // 
-            this.label3.AutoSize = true;
-            this.label3.BackColor = System.Drawing.Color.Silver;
-            this.label3.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.label3.Location = new System.Drawing.Point(302, 23);
-            this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(67, 24);
-            this.label3.TabIndex = 53;
-            this.label3.Text = "从品种";
+            this.buttonExt5.Animation.Options.AllTransformTime = 250D;
+            this.buttonExt5.Animation.Options.Data = null;
+            this.buttonExt5.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt5.FlatAppearance.BorderSize = 0;
+            this.buttonExt5.Location = new System.Drawing.Point(137, 293);
+            this.buttonExt5.Name = "buttonExt5";
+            this.buttonExt5.Size = new System.Drawing.Size(100, 40);
+            this.buttonExt5.TabIndex = 58;
+            this.buttonExt5.Text = "开仓面板";
+            this.buttonExt5.UseVisualStyleBackColor = true;
+            this.buttonExt5.Click += new System.EventHandler(this.buttonExt5_Click);
             // 
-            // lblSymbol
+            // buttonExt6
             // 
-            this.lblSymbol.AutoSize = true;
-            this.lblSymbol.BackColor = System.Drawing.Color.Silver;
-            this.lblSymbol.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.lblSymbol.Location = new System.Drawing.Point(112, 23);
-            this.lblSymbol.Name = "lblSymbol";
-            this.lblSymbol.Size = new System.Drawing.Size(67, 24);
-            this.lblSymbol.TabIndex = 52;
-            this.lblSymbol.Text = "主品种";
+            this.buttonExt6.Animation.Options.AllTransformTime = 250D;
+            this.buttonExt6.Animation.Options.Data = null;
+            this.buttonExt6.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt6.FlatAppearance.BorderSize = 0;
+            this.buttonExt6.Location = new System.Drawing.Point(327, 293);
+            this.buttonExt6.Name = "buttonExt6";
+            this.buttonExt6.Size = new System.Drawing.Size(100, 40);
+            this.buttonExt6.TabIndex = 59;
+            this.buttonExt6.Text = "平仓面板";
+            this.buttonExt6.UseVisualStyleBackColor = true;
+            this.buttonExt6.Click += new System.EventHandler(this.buttonExt6_Click);
             // 
-            // label2
+            // buttonExt7
             // 
-            this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(216, 23);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(47, 12);
-            this.label2.TabIndex = 3;
-            this.label2.Text = "从品种:";
-            // 
-            // label1
-            // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(26, 23);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(47, 12);
-            this.label1.TabIndex = 2;
-            this.label1.Text = "主品种:";
+            this.buttonExt7.Animation.Options.AllTransformTime = 250D;
+            this.buttonExt7.Animation.Options.Data = null;
+            this.buttonExt7.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt7.FlatAppearance.BorderSize = 0;
+            this.buttonExt7.Location = new System.Drawing.Point(137, 381);
+            this.buttonExt7.Name = "buttonExt7";
+            this.buttonExt7.Size = new System.Drawing.Size(100, 40);
+            this.buttonExt7.TabIndex = 60;
+            this.buttonExt7.Text = "加仓面板";
+            this.buttonExt7.UseVisualStyleBackColor = true;
             // 
             // Hedge
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(565, 563);
+            this.ClientSize = new System.Drawing.Size(639, 495);
+            this.Controls.Add(this.buttonExt7);
+            this.Controls.Add(this.buttonExt6);
+            this.Controls.Add(this.buttonExt5);
             this.Controls.Add(this.groupBox1);
             this.Name = "Hedge";
             this.Text = "对冲面板";
@@ -179,6 +226,9 @@
         private WinformControlLibraryExtension.ButtonExt buttonExt4;
         private WinformControlLibraryExtension.ButtonExt buttonExt2;
         private WinformControlLibraryExtension.ButtonExt buttonExt1;
+        private WinformControlLibraryExtension.ButtonExt buttonExt5;
+        private WinformControlLibraryExtension.ButtonExt buttonExt6;
+        private WinformControlLibraryExtension.ButtonExt buttonExt7;
     }
 }
 
