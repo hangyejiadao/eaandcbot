@@ -26,7 +26,7 @@ namespace DoubleVarietiesHedging {
                     //设置应用程序处理异常方式：ThreadException处理
                    // Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
                     //处理UI线程异常
-                    Application.ThreadException += new System.Threading.ThreadExceptionEventHandler(Application_ThreadException);
+                   /// Application.ThreadException += new System.Threading.ThreadExceptionEventHandler(Application_ThreadException);
                     //处理非UI线程异常
                    // AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
                     #region 应用程序的主入口点 
@@ -54,6 +54,7 @@ namespace DoubleVarietiesHedging {
              //   MessageBox.Show(str, "系统错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
               //  return error;
             }
+            return "";
         }
 
     }

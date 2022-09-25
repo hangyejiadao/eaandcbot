@@ -215,7 +215,7 @@
             this.Controls.Add(this.groupPanelExt1);
             this.Name = "AddFormDialog";
             this.Text = "AddFormDialog";
-           
+            this.Load += new System.EventHandler(this.AddFormDialog_Load);
             this.groupPanelExt1.ResumeLayout(false);
             this.groupPanelExt1.PerformLayout();
             this.ResumeLayout(false);

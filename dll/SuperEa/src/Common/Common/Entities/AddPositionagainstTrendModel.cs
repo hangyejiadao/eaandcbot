@@ -23,6 +23,6 @@ namespace Common.Entities {
         /// <summary>
         /// 是否激活
         /// </summary>
-        public bool IsActive { get; set; } = true;
+        public bool IsActive { get; set; } = false;
     }
 }

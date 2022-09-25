@@ -38,6 +38,8 @@ namespace AddPosition {
             this.Close();
         }
 
-    
+        private void AddFormDialog_Load(object sender, EventArgs e) {
+
+        }
     }
 }
