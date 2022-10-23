@@ -71,11 +71,10 @@ namespace SuperEa {
                         var content = File.ReadAllText(configfile);
                         var da = JsonConvert.DeserializeObject<Strategy>(content);
                         if (da != null) {
-                            mAutoDialog.mData = da;
+                            
                         }
                     } catch (Exception ex) {
-                        mAutoDialog.mData = new Strategy();
-                        mAutoDialog.mData.Init();
+                  
                         Log.Error(ex.ToString());
                     }
                 }
@@ -93,7 +92,7 @@ namespace SuperEa {
             }
             if (existsDire) {
                 var configfile = path + string.Format(StringConsts.Config, mSymbol);
-                var content = JsonConvert.SerializeObject(mAutoDialog.mData);
+                var content = JsonConvert.SerializeObject(mAutoDialog._mStrageties) ;
                 File.WriteAllText(configfile, content);
             }
         }
@@ -132,11 +131,7 @@ namespace SuperEa {
 
 
 
-        public static string GetData() {
-            string json = JsonConvert.SerializeObject(mAutoDialog.mData);
-
-            return json;
-        }
+        
 
 
 
@@ -247,22 +242,7 @@ namespace SuperEa {
         }
 
         public static void CancleOpenOrder() {
-            foreach (MacdCrossEnttiy obj in mAutoDialog.mData.MacdCrossEntities) {
-                obj.IsActive = false;
-
-            }
-            foreach (MacdZeroEntity obj in mAutoDialog.mData.MacdZeroEntities) {
-                obj.IsActive = false;
-            }
-            mAutoDialog.mData.RsiBreakEntity.IsActive = false;
-
-            mAutoDialog.mData.RsiOverEntity.IsOverBuyOverSell = false;
-            foreach (var item in mAutoDialog.mData.MaArrangeEntity) {
-                item.IsActive = false;
-            }
-            foreach (var item in mAutoDialog.mData.MaCrossEntity) {
-                item.IsActive = false;
-            }
+            
         }
 
 
@@ -374,7 +354,7 @@ namespace SuperEa {
             var mAccount = new AccoutInfo() {
                 Account = Account,
             };
-            return mPositionHelper.AddPositonExecute(mAutoDialog.mData, maxPositionSumPercent, mAccount);
+            return "";
 
         }
 

@@ -21,15 +21,15 @@ using Snowflake;
 
 namespace SuperEa {
     public partial class AutoDialog : Form {
-        public Strategy mData;
+
         public Action<Strategy> mCallBack;
-        private IList<Strategy> _mStrageties;
+        public IList<Strategy> _mStrageties;
         private SnowFlake snowFlake = new SnowFlake(1, 1);
 
         public AutoDialog(Strategy data) {
             CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
-            mData = data;
+
             _mStrageties = new List<Strategy>();
 
             InitializeComponent();
@@ -38,8 +38,7 @@ namespace SuperEa {
         public AutoDialog() {
             CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
-            mData = new Strategy();
-            mData.Init();
+          
             _mStrageties = new List<Strategy>();
             InitializeComponent();
             Console.WriteLine();
@@ -54,19 +53,16 @@ namespace SuperEa {
                 return myCp;
             }
         }
-        # endregion
+        #endregion
 
-        private void switchExt3_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
-            mData.IsOpenBuy = e.Checked;
-        }
 
         private void buttonExt1_Click(object sender, EventArgs e) {
             Action<Strategy> action = (data) => {
-                mData = data;
+
             };
             //仓位设置 
-            PositionsSet set = new PositionsSet(mData, action);
-            set.Show();
+
+
 
         }
         /// <summary>
@@ -80,7 +76,7 @@ namespace SuperEa {
             Action<Strategy> CallBack = (data) => {
                 //= data;
                 data.CreateTime = DateTime.Now;
-                _mStrageties.Add(data); 
+                _mStrageties.Add(data);
                 LoadStrategy(_mStrageties);
             };
             var strategy = new Strategy();
@@ -92,9 +88,13 @@ namespace SuperEa {
         }
 
 
-
+        /// <summary>
+        /// 保存设置
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void btnSaveConfig_Click(object sender, EventArgs e) {
-            var json = JsonConvert.SerializeObject(mData);
+            var json = JsonConvert.SerializeObject(_mStrageties);
             SaveFileDialog sfd = new SaveFileDialog();
             //设置保存文件对话框的标题
             sfd.Title = "请选择要保存的文件路径";
@@ -121,9 +121,9 @@ namespace SuperEa {
                     StreamReader reader = new StreamReader(stream);
                     string text = await reader.ReadToEndAsync();
                     Console.WriteLine(text);
-                    var jsonDe = JsonConvert.DeserializeObject<Strategy>(text);
-                    mData = jsonDe;
-                    Init(mData);
+                    var jsonDe = JsonConvert.DeserializeObject<IList<Strategy>>(text);
+                    _mStrageties = jsonDe;
+                    //Init(mData);
                 }
                 MessageBox.Show("已选择文件:" + file, "选择文件提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -133,12 +133,12 @@ namespace SuperEa {
 
         private void AutoDialog_Load(object sender, EventArgs e) {
 
-            Init(mData);
+         //   Init(mData);
 
         }
         private void LoadStrategy(IList<Strategy> datas) {
             List<DataGridViewColumnEntity> lstCulumns = new List<DataGridViewColumnEntity>();
-            lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Id", HeadText = "编号", Width =270, WidthType = SizeType.Absolute });
+            lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Id", HeadText = "编号", Width = 270, WidthType = SizeType.Absolute });
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "StrategyName", HeadText = "策略名字", Width = 200, WidthType = SizeType.Absolute });
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "CreateTimeDes", HeadText = "创建时间", Width = 200, WidthType = SizeType.Absolute });
             //   lstCulumns.Add(new DataGridViewColumnEntity() { Width = 255, HeadText = "操作", WidthType = SizeType.Absolute, CustomCellType = typeof(OperateColumn) });
@@ -153,18 +153,14 @@ namespace SuperEa {
             //isCloseBuy.Checked = data.IsCloseBuy;
             //isCloseSell.Checked = data.IsCloseSell;
 
-            mData = data;
+            
             var gua = new GuaModel();
             //txtGuaCount.Text = gua.GuaCount.ToString();
             //txtGuaInterval.Text = gua.GuaInterval.ToString();
             //txtGuaLot.Text = gua.GuaLot.ToString();
             //txtGuaSl.Text = gua.GuaSl.ToString();
             //txtGuaTp.Text = gua.GuaTp.ToString();
-            if (mData.AddPositionAgainstTrend.IsActive) {
-
-            } else {
-
-            }
+          
         }
 
         private void buttonExt2_Click(object sender, EventArgs e) {
@@ -223,9 +219,7 @@ namespace SuperEa {
         }
 
         private async void buttonExt4_Click(object sender, EventArgs e) {
-            // if (MessageBox.Show("你确定要平掉所有订单?") == DialogResult.OK)
-
-
+            // if (MessageBox.Show("你确定要平掉所有订单?") == DialogResult.OK) 
             await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllOrder(), (res) => {
                 if (res == "OK") {
                     MessageBox.Show("操作成功");
@@ -341,15 +335,15 @@ namespace SuperEa {
 
         private void buttonExt8_Click_1(object sender, EventArgs e) {
             Action<AddPositionAgainstTrendModel> addPositionCallBack = (res) => {
-                mData.AddPositionAgainstTrend = res;
-                if (res.IsActive) {
+                //mData.AddPositionAgainstTrend = res;
+                //if (res.IsActive) {
 
-                } else {
+                //} else {
 
-                }
+                //}
             };
-            AddFormDialog form = new AddFormDialog(addPositionCallBack, mData.AddPositionAgainstTrend);
-            form.ShowDialog();
+            //AddFormDialog form = new AddFormDialog(addPositionCallBack, mData.AddPositionAgainstTrend);
+            //form.ShowDialog();
 
         }
 

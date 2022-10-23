@@ -19,7 +19,7 @@ namespace SuperEaTestRun {
             //  Application.Run(new DrawLineDialog(5556));
 
             InteractionHelper.RunAutoDialog(6666);
-            InteractionHelper.mAutoDialog.mData.AddPositionAgainstTrend.MaxAddPositionCount = 3;
+            
             InteractionHelper.Clear();
             InteractionHelper.AddPosition(0, "2022.08.05 07:36:45", 0, 23203024, 0.01, 23208.670000000001891749, -1588, 911, 0, "BTCUSDm", 0, "");
             InteractionHelper.AddPosition(0, "2022.08.05 07:36:45", 0, 23203024, 0.01, 23208.670000000001891749, -1588, 911, 0, "BTCUSDm", 0, "");
