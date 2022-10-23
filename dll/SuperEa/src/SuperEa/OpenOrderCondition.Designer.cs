@@ -32,6 +32,12 @@
             this.groupPanelExt3 = new WinformControlLibraryExtension.GroupPanelExt();
             this.cbxTradeFrequency = new HZH_Controls.Controls.UCCombox();
             this.label1 = new System.Windows.Forms.Label();
+            this.isOpenSell = new WinformControlLibraryExtension.SwitchButtonExt();
+            this.isOpenBuy = new WinformControlLibraryExtension.SwitchButtonExt();
+            this.lbl = new System.Windows.Forms.Label();
+            this.label2 = new System.Windows.Forms.Label();
+            this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
+            this.buttonExt8 = new WinformControlLibraryExtension.ButtonExt();
             this.groupPanelExt1.SuspendLayout();
             this.groupPanelExt2.SuspendLayout();
             this.groupPanelExt3.SuspendLayout();
@@ -162,11 +168,108 @@
             this.label1.TabIndex = 0;
             this.label1.Text = "循环周期";
             // 
+            // isOpenSell
+            // 
+            this.isOpenSell.BackColor = System.Drawing.Color.Transparent;
+            this.isOpenSell.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
+            this.isOpenSell.CausesValidation = false;
+            this.isOpenSell.CheckedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+            this.isOpenSell.CheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenSell.DisableBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(192)))), ((int)(((byte)(192)))));
+            this.isOpenSell.DisableSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenSell.DisableSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenSell.DisableTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
+            this.isOpenSell.Font = new System.Drawing.Font("宋体", 11F, System.Drawing.FontStyle.Bold);
+            this.isOpenSell.Location = new System.Drawing.Point(650, 73);
+            this.isOpenSell.Name = "isOpenSell";
+            this.isOpenSell.Size = new System.Drawing.Size(90, 35);
+            this.isOpenSell.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
+            this.isOpenSell.TabIndex = 32;
+            this.isOpenSell.Text = "switchButtonExt2";
+            this.isOpenSell.UnCheckedBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(191)))), ((int)(((byte)(220)))), ((int)(((byte)(189)))));
+            this.isOpenSell.UnCheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenSell.UnCheckedSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenSell.UnCheckedTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            // 
+            // isOpenBuy
+            // 
+            this.isOpenBuy.BackColor = System.Drawing.Color.Transparent;
+            this.isOpenBuy.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
+            this.isOpenBuy.CausesValidation = false;
+            this.isOpenBuy.CheckedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+            this.isOpenBuy.CheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenBuy.DisableBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(192)))), ((int)(((byte)(192)))));
+            this.isOpenBuy.DisableSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenBuy.DisableSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenBuy.DisableTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
+            this.isOpenBuy.Font = new System.Drawing.Font("宋体", 11F, System.Drawing.FontStyle.Bold);
+            this.isOpenBuy.Location = new System.Drawing.Point(650, 15);
+            this.isOpenBuy.Name = "isOpenBuy";
+            this.isOpenBuy.Size = new System.Drawing.Size(90, 35);
+            this.isOpenBuy.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
+            this.isOpenBuy.TabIndex = 31;
+            this.isOpenBuy.Text = "switchExt3";
+            this.isOpenBuy.UnCheckedBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(191)))), ((int)(((byte)(220)))), ((int)(((byte)(189)))));
+            this.isOpenBuy.UnCheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenBuy.UnCheckedSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenBuy.UnCheckedTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            // 
+            // lbl
+            // 
+            this.lbl.AutoSize = true;
+            this.lbl.Location = new System.Drawing.Point(563, 80);
+            this.lbl.Name = "lbl";
+            this.lbl.Size = new System.Drawing.Size(53, 12);
+            this.lbl.TabIndex = 30;
+            this.lbl.Text = "空单开仓";
+            // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.Location = new System.Drawing.Point(563, 24);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(53, 12);
+            this.label2.TabIndex = 29;
+            this.label2.Text = "多单开仓";
+            // 
+            // buttonExt1
+            // 
+            this.buttonExt1.Animation.Options.AllTransformTime = 250D;
+            this.buttonExt1.Animation.Options.Data = null;
+            this.buttonExt1.BackColor = System.Drawing.Color.OliveDrab;
+            this.buttonExt1.FlatAppearance.BorderSize = 0;
+            this.buttonExt1.Location = new System.Drawing.Point(683, 427);
+            this.buttonExt1.Name = "buttonExt1";
+            this.buttonExt1.Size = new System.Drawing.Size(100, 40);
+            this.buttonExt1.TabIndex = 33;
+            this.buttonExt1.Text = "保存";
+            this.buttonExt1.UseVisualStyleBackColor = true;
+            this.buttonExt1.Click += new System.EventHandler(this.buttonExt1_Click_1);
+            // 
+            // buttonExt8
+            // 
+            this.buttonExt8.Animation.Options.AllTransformTime = 250D;
+            this.buttonExt8.Animation.Options.Data = null;
+            this.buttonExt8.Animation.ZoomValue = 4;
+            this.buttonExt8.BackColor = System.Drawing.Color.DarkGray;
+            this.buttonExt8.FlatAppearance.BorderSize = 0;
+            this.buttonExt8.Location = new System.Drawing.Point(683, 277);
+            this.buttonExt8.Name = "buttonExt8";
+            this.buttonExt8.Size = new System.Drawing.Size(100, 32);
+            this.buttonExt8.TabIndex = 56;
+            this.buttonExt8.Text = "加仓面板";
+            // 
             // OpenOrderCondition
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(724, 517);
+            this.ClientSize = new System.Drawing.Size(1072, 517);
+            this.Controls.Add(this.buttonExt8);
+            this.Controls.Add(this.buttonExt1);
+            this.Controls.Add(this.isOpenSell);
+            this.Controls.Add(this.isOpenBuy);
+            this.Controls.Add(this.lbl);
+            this.Controls.Add(this.label2);
             this.Controls.Add(this.groupPanelExt3);
             this.Controls.Add(this.groupPanelExt2);
             this.Controls.Add(this.groupPanelExt1);
@@ -180,6 +283,7 @@
             this.groupPanelExt3.ResumeLayout(false);
             this.groupPanelExt3.PerformLayout();
             this.ResumeLayout(false);
+            this.PerformLayout();
 
         }
 
@@ -194,5 +298,11 @@
         private WinformControlLibraryExtension.GroupPanelExt groupPanelExt3;
         private System.Windows.Forms.Label label1;
         private HZH_Controls.Controls.UCCombox cbxTradeFrequency;
+        private WinformControlLibraryExtension.SwitchButtonExt isOpenSell;
+        private WinformControlLibraryExtension.SwitchButtonExt isOpenBuy;
+        private System.Windows.Forms.Label lbl;
+        private System.Windows.Forms.Label label2;
+        private WinformControlLibraryExtension.ButtonExt buttonExt1;
+        private WinformControlLibraryExtension.ButtonExt buttonExt8;
     }
 }

@@ -10,11 +10,11 @@ using MtApi5;
 
 namespace SuperEa {
     public partial class Macd : Form {
-        private Data mData;
+        private Strategy mData;
 
-        private Action<Data> callBack;
+        private Action<Strategy> callBack;
 
-        public Macd(Data _data, Action<Data> _callBack) {
+        public Macd(Strategy _data, Action<Strategy> _callBack) {
             mData = _data;
             callBack = _callBack;
             InitializeComponent();

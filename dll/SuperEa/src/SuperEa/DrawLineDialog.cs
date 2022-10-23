@@ -8,8 +8,8 @@ using Newtonsoft.Json;
 
 namespace SuperEa {
     public partial class DrawLineDialog : Form {
-        private Data mData;
-        public DrawLineDialog(Data _data) {
+        private Strategy mData;
+        public DrawLineDialog(Strategy _data) {
             InitializeComponent();
             mData = _data;
         }

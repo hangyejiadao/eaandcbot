@@ -1,13 +1,17 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 using Common.Share.Model.Enums;
 
 namespace Common.Entities {
-    public class Data {
+    public class Strategy {
 
-        public Data() {
+        public Strategy() {
 
         }
+
+        public long Id { get; set; }
+        public string StrategyName { get; set; }
 
 
         public void Init() {
@@ -90,7 +94,14 @@ namespace Common.Entities {
 
         public AddPositionAgainstTrendModel AddPositionAgainstTrend { get; set; } = new AddPositionAgainstTrendModel();
 
+        public DateTime CreateTime { get; set; }
 
- 
+
+        /// <summary>
+        /// 创建时间
+        /// </summary>
+        public string CreateTimeDes => CreateTime.ToString("yyyy-MM-dd HH:mm:ss");
+
+
     }
 }

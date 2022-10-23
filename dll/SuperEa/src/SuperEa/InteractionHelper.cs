@@ -69,12 +69,12 @@ namespace SuperEa {
                 if (new FileInfo(configfile).Exists) {
                     try {
                         var content = File.ReadAllText(configfile);
-                        var da = JsonConvert.DeserializeObject<Data>(content);
+                        var da = JsonConvert.DeserializeObject<Strategy>(content);
                         if (da != null) {
                             mAutoDialog.mData = da;
                         }
                     } catch (Exception ex) {
-                        mAutoDialog.mData = new Data();
+                        mAutoDialog.mData = new Strategy();
                         mAutoDialog.mData.Init();
                         Log.Error(ex.ToString());
                     }

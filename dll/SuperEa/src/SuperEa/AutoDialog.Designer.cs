@@ -23,8 +23,6 @@
         /// the contents of this method with the code editor.
         /// </summary>
         private void InitializeComponent() {
-            this.label1 = new System.Windows.Forms.Label();
-            this.lbl = new System.Windows.Forms.Label();
             this.BidLabel = new System.Windows.Forms.Label();
             this.AskLabel = new System.Windows.Forms.Label();
             this.txtBalance = new System.Windows.Forms.Label();
@@ -32,22 +30,6 @@
             this.txtProfit = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
             this.lblSymbol = new System.Windows.Forms.Label();
-            this.buttonExt8 = new WinformControlLibraryExtension.ButtonExt();
-            this.groupPanelExt1 = new WinformControlLibraryExtension.GroupPanelExt();
-            this.txtGuaSl = new System.Windows.Forms.TextBox();
-            this.label11 = new System.Windows.Forms.Label();
-            this.txtGuaTp = new System.Windows.Forms.TextBox();
-            this.label10 = new System.Windows.Forms.Label();
-            this.txtGuaLot = new System.Windows.Forms.TextBox();
-            this.txtGuaCount = new System.Windows.Forms.TextBox();
-            this.txtGuaInterval = new System.Windows.Forms.TextBox();
-            this.txtGuaStartPrice = new System.Windows.Forms.TextBox();
-            this.label9 = new System.Windows.Forms.Label();
-            this.label8 = new System.Windows.Forms.Label();
-            this.label7 = new System.Windows.Forms.Label();
-            this.label5 = new System.Windows.Forms.Label();
-            this.txtGuaSell = new WinformControlLibraryExtension.ButtonExt();
-            this.btnGuaBuy = new WinformControlLibraryExtension.ButtonExt();
             this.btnSell = new HZH_Controls.Controls.UCBtnExt();
             this.btnBuy = new HZH_Controls.Controls.UCBtnExt();
             this.buttonExt5 = new WinformControlLibraryExtension.ButtonExt();
@@ -60,29 +42,8 @@
             this.btnSaveConfig = new WinformControlLibraryExtension.ButtonExt();
             this.btnPositionSet = new WinformControlLibraryExtension.ButtonExt();
             this.btnOpenCondition = new WinformControlLibraryExtension.ButtonExt();
-            this.isOpenSell = new WinformControlLibraryExtension.SwitchButtonExt();
-            this.isOpenBuy = new WinformControlLibraryExtension.SwitchButtonExt();
-            this.buttonExt6 = new WinformControlLibraryExtension.ButtonExt();
-            this.groupPanelExt1.SuspendLayout();
+            this.mStrategyData = new HZH_Controls.Controls.UCDataGridView();
             this.SuspendLayout();
-            // 
-            // label1
-            // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(77, 673);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(53, 12);
-            this.label1.TabIndex = 4;
-            this.label1.Text = "多单开仓";
-            // 
-            // lbl
-            // 
-            this.lbl.AutoSize = true;
-            this.lbl.Location = new System.Drawing.Point(506, 670);
-            this.lbl.Name = "lbl";
-            this.lbl.Size = new System.Drawing.Size(53, 12);
-            this.lbl.TabIndex = 6;
-            this.lbl.Text = "空单开仓";
             // 
             // BidLabel
             // 
@@ -155,168 +116,6 @@
             this.lblSymbol.TabIndex = 51;
             this.lblSymbol.Text = "品种";
             // 
-            // buttonExt8
-            // 
-            this.buttonExt8.Animation.Options.AllTransformTime = 250D;
-            this.buttonExt8.Animation.Options.Data = null;
-            this.buttonExt8.Animation.ZoomValue = 4;
-            this.buttonExt8.BackColor = System.Drawing.Color.DarkGray;
-            this.buttonExt8.FlatAppearance.BorderSize = 0;
-            this.buttonExt8.Location = new System.Drawing.Point(414, 728);
-            this.buttonExt8.Name = "buttonExt8";
-            this.buttonExt8.Size = new System.Drawing.Size(100, 32);
-            this.buttonExt8.TabIndex = 55;
-            this.buttonExt8.Text = "加仓面板";
-            this.buttonExt8.Click += new System.EventHandler(this.buttonExt8_Click_1);
-            // 
-            // groupPanelExt1
-            // 
-            this.groupPanelExt1.Controls.Add(this.txtGuaSl);
-            this.groupPanelExt1.Controls.Add(this.label11);
-            this.groupPanelExt1.Controls.Add(this.txtGuaTp);
-            this.groupPanelExt1.Controls.Add(this.label10);
-            this.groupPanelExt1.Controls.Add(this.txtGuaLot);
-            this.groupPanelExt1.Controls.Add(this.txtGuaCount);
-            this.groupPanelExt1.Controls.Add(this.txtGuaInterval);
-            this.groupPanelExt1.Controls.Add(this.txtGuaStartPrice);
-            this.groupPanelExt1.Controls.Add(this.label9);
-            this.groupPanelExt1.Controls.Add(this.label8);
-            this.groupPanelExt1.Controls.Add(this.label7);
-            this.groupPanelExt1.Controls.Add(this.label5);
-            this.groupPanelExt1.Controls.Add(this.txtGuaSell);
-            this.groupPanelExt1.Controls.Add(this.btnGuaBuy);
-            this.groupPanelExt1.Location = new System.Drawing.Point(79, 313);
-            this.groupPanelExt1.Name = "groupPanelExt1";
-            this.groupPanelExt1.Size = new System.Drawing.Size(759, 326);
-            this.groupPanelExt1.TabIndex = 0;
-            this.groupPanelExt1.TabStop = false;
-            this.groupPanelExt1.Title = "挂单";
-            this.groupPanelExt1.TitleTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            // 
-            // txtGuaSl
-            // 
-            this.txtGuaSl.Location = new System.Drawing.Point(551, 146);
-            this.txtGuaSl.Name = "txtGuaSl";
-            this.txtGuaSl.Size = new System.Drawing.Size(100, 21);
-            this.txtGuaSl.TabIndex = 13;
-            // 
-            // label11
-            // 
-            this.label11.Font = new System.Drawing.Font("宋体", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label11.Location = new System.Drawing.Point(387, 146);
-            this.label11.Name = "label11";
-            this.label11.Size = new System.Drawing.Size(119, 32);
-            this.label11.TabIndex = 12;
-            this.label11.Text = "止损点数:";
-            // 
-            // txtGuaTp
-            // 
-            this.txtGuaTp.Location = new System.Drawing.Point(551, 92);
-            this.txtGuaTp.Name = "txtGuaTp";
-            this.txtGuaTp.Size = new System.Drawing.Size(100, 21);
-            this.txtGuaTp.TabIndex = 11;
-            // 
-            // label10
-            // 
-            this.label10.Font = new System.Drawing.Font("宋体", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label10.Location = new System.Drawing.Point(387, 92);
-            this.label10.Name = "label10";
-            this.label10.Size = new System.Drawing.Size(119, 32);
-            this.label10.TabIndex = 10;
-            this.label10.Text = "盈利点数:";
-            // 
-            // txtGuaLot
-            // 
-            this.txtGuaLot.Location = new System.Drawing.Point(265, 243);
-            this.txtGuaLot.Name = "txtGuaLot";
-            this.txtGuaLot.Size = new System.Drawing.Size(100, 21);
-            this.txtGuaLot.TabIndex = 9;
-            // 
-            // txtGuaCount
-            // 
-            this.txtGuaCount.Location = new System.Drawing.Point(265, 194);
-            this.txtGuaCount.Name = "txtGuaCount";
-            this.txtGuaCount.Size = new System.Drawing.Size(100, 21);
-            this.txtGuaCount.TabIndex = 8;
-            // 
-            // txtGuaInterval
-            // 
-            this.txtGuaInterval.Location = new System.Drawing.Point(265, 146);
-            this.txtGuaInterval.Name = "txtGuaInterval";
-            this.txtGuaInterval.Size = new System.Drawing.Size(100, 21);
-            this.txtGuaInterval.TabIndex = 7;
-            // 
-            // txtGuaStartPrice
-            // 
-            this.txtGuaStartPrice.Location = new System.Drawing.Point(265, 92);
-            this.txtGuaStartPrice.Name = "txtGuaStartPrice";
-            this.txtGuaStartPrice.Size = new System.Drawing.Size(100, 21);
-            this.txtGuaStartPrice.TabIndex = 6;
-            // 
-            // label9
-            // 
-            this.label9.Font = new System.Drawing.Font("宋体", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label9.Location = new System.Drawing.Point(97, 243);
-            this.label9.Name = "label9";
-            this.label9.Size = new System.Drawing.Size(119, 32);
-            this.label9.TabIndex = 5;
-            this.label9.Text = "挂单手数";
-            // 
-            // label8
-            // 
-            this.label8.Font = new System.Drawing.Font("宋体", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label8.Location = new System.Drawing.Point(97, 194);
-            this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(119, 32);
-            this.label8.TabIndex = 4;
-            this.label8.Text = "挂单数量";
-            // 
-            // label7
-            // 
-            this.label7.Font = new System.Drawing.Font("宋体", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label7.Location = new System.Drawing.Point(97, 146);
-            this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(119, 32);
-            this.label7.TabIndex = 3;
-            this.label7.Text = "挂单间隔";
-            // 
-            // label5
-            // 
-            this.label5.Font = new System.Drawing.Font("宋体", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label5.Location = new System.Drawing.Point(97, 92);
-            this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(119, 32);
-            this.label5.TabIndex = 2;
-            this.label5.Text = "开始价格";
-            // 
-            // txtGuaSell
-            // 
-            this.txtGuaSell.Animation.Options.AllTransformTime = 250D;
-            this.txtGuaSell.Animation.Options.Data = null;
-            this.txtGuaSell.BackColor = System.Drawing.Color.OliveDrab;
-            this.txtGuaSell.FlatAppearance.BorderSize = 0;
-            this.txtGuaSell.Location = new System.Drawing.Point(265, 18);
-            this.txtGuaSell.Name = "txtGuaSell";
-            this.txtGuaSell.Size = new System.Drawing.Size(100, 40);
-            this.txtGuaSell.TabIndex = 1;
-            this.txtGuaSell.Text = "挂空单";
-            this.txtGuaSell.UseVisualStyleBackColor = true;
-            this.txtGuaSell.Click += new System.EventHandler(this.txtGuaSell_ClickAsync);
-            // 
-            // btnGuaBuy
-            // 
-            this.btnGuaBuy.Animation.Options.AllTransformTime = 250D;
-            this.btnGuaBuy.Animation.Options.Data = null;
-            this.btnGuaBuy.BackColor = System.Drawing.Color.OliveDrab;
-            this.btnGuaBuy.FlatAppearance.BorderSize = 0;
-            this.btnGuaBuy.Location = new System.Drawing.Point(77, 18);
-            this.btnGuaBuy.Name = "btnGuaBuy";
-            this.btnGuaBuy.Size = new System.Drawing.Size(100, 40);
-            this.btnGuaBuy.TabIndex = 0;
-            this.btnGuaBuy.Text = "挂多单";
-            this.btnGuaBuy.UseVisualStyleBackColor = true;
-            this.btnGuaBuy.Click += new System.EventHandler(this.btnGuaBuy_Click);
-            // 
             // btnSell
             // 
             this.btnSell.BackColor = System.Drawing.Color.White;
@@ -332,12 +131,12 @@
             this.btnSell.IsRadius = true;
             this.btnSell.IsShowRect = true;
             this.btnSell.IsShowTips = false;
-            this.btnSell.Location = new System.Drawing.Point(508, 156);
+            this.btnSell.Location = new System.Drawing.Point(597, 156);
             this.btnSell.Margin = new System.Windows.Forms.Padding(0);
             this.btnSell.Name = "btnSell";
             this.btnSell.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
             this.btnSell.RectWidth = 1;
-            this.btnSell.Size = new System.Drawing.Size(154, 52);
+            this.btnSell.Size = new System.Drawing.Size(154, 38);
             this.btnSell.TabIndex = 53;
             this.btnSell.TabStop = false;
             this.btnSell.TipsColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(30)))), ((int)(((byte)(99)))));
@@ -364,7 +163,7 @@
             this.btnBuy.Name = "btnBuy";
             this.btnBuy.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
             this.btnBuy.RectWidth = 1;
-            this.btnBuy.Size = new System.Drawing.Size(154, 52);
+            this.btnBuy.Size = new System.Drawing.Size(154, 38);
             this.btnBuy.TabIndex = 52;
             this.btnBuy.TabStop = false;
             this.btnBuy.TipsColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(30)))), ((int)(((byte)(99)))));
@@ -377,7 +176,7 @@
             this.buttonExt5.Animation.Options.Data = null;
             this.buttonExt5.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt5.FlatAppearance.BorderSize = 0;
-            this.buttonExt5.Location = new System.Drawing.Point(414, 791);
+            this.buttonExt5.Location = new System.Drawing.Point(359, 875);
             this.buttonExt5.Name = "buttonExt5";
             this.buttonExt5.Size = new System.Drawing.Size(100, 32);
             this.buttonExt5.TabIndex = 50;
@@ -392,7 +191,7 @@
             this.buttonExt4.Animation.ZoomValue = 4;
             this.buttonExt4.BackColor = System.Drawing.Color.LightCoral;
             this.buttonExt4.FlatAppearance.BorderSize = 0;
-            this.buttonExt4.Location = new System.Drawing.Point(626, 241);
+            this.buttonExt4.Location = new System.Drawing.Point(533, 226);
             this.buttonExt4.Name = "buttonExt4";
             this.buttonExt4.Size = new System.Drawing.Size(100, 32);
             this.buttonExt4.TabIndex = 49;
@@ -406,7 +205,7 @@
             this.buttonExt3.Animation.ZoomValue = 4;
             this.buttonExt3.BackColor = System.Drawing.Color.LightCoral;
             this.buttonExt3.FlatAppearance.BorderSize = 0;
-            this.buttonExt3.Location = new System.Drawing.Point(334, 241);
+            this.buttonExt3.Location = new System.Drawing.Point(359, 226);
             this.buttonExt3.Name = "buttonExt3";
             this.buttonExt3.Size = new System.Drawing.Size(100, 32);
             this.buttonExt3.TabIndex = 48;
@@ -420,7 +219,7 @@
             this.buttonExt2.Animation.ZoomValue = 4;
             this.buttonExt2.BackColor = System.Drawing.Color.LightCoral;
             this.buttonExt2.FlatAppearance.BorderSize = 0;
-            this.buttonExt2.Location = new System.Drawing.Point(70, 241);
+            this.buttonExt2.Location = new System.Drawing.Point(210, 226);
             this.buttonExt2.Name = "buttonExt2";
             this.buttonExt2.Size = new System.Drawing.Size(100, 32);
             this.buttonExt2.TabIndex = 44;
@@ -433,7 +232,7 @@
             this.buttonExt7.Animation.Options.Data = null;
             this.buttonExt7.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt7.FlatAppearance.BorderSize = 0;
-            this.buttonExt7.Location = new System.Drawing.Point(645, 791);
+            this.buttonExt7.Location = new System.Drawing.Point(359, 938);
             this.buttonExt7.Name = "buttonExt7";
             this.buttonExt7.Size = new System.Drawing.Size(100, 32);
             this.buttonExt7.TabIndex = 38;
@@ -448,7 +247,7 @@
             this.btnIndicator.Animation.ZoomValue = 4;
             this.btnIndicator.BackColor = System.Drawing.Color.DarkGray;
             this.btnIndicator.FlatAppearance.BorderSize = 0;
-            this.btnIndicator.Location = new System.Drawing.Point(645, 728);
+            this.btnIndicator.Location = new System.Drawing.Point(219, 875);
             this.btnIndicator.Name = "btnIndicator";
             this.btnIndicator.Size = new System.Drawing.Size(100, 32);
             this.btnIndicator.TabIndex = 34;
@@ -461,7 +260,7 @@
             this.buttonExt1.Animation.Options.Data = null;
             this.buttonExt1.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt1.FlatAppearance.BorderSize = 0;
-            this.buttonExt1.Location = new System.Drawing.Point(218, 791);
+            this.buttonExt1.Location = new System.Drawing.Point(224, 938);
             this.buttonExt1.Name = "buttonExt1";
             this.buttonExt1.Size = new System.Drawing.Size(100, 32);
             this.buttonExt1.TabIndex = 33;
@@ -475,7 +274,7 @@
             this.btnSaveConfig.Animation.Options.Data = null;
             this.btnSaveConfig.BackColor = System.Drawing.Color.OliveDrab;
             this.btnSaveConfig.FlatAppearance.BorderSize = 0;
-            this.btnSaveConfig.Location = new System.Drawing.Point(79, 791);
+            this.btnSaveConfig.Location = new System.Drawing.Point(85, 938);
             this.btnSaveConfig.Name = "btnSaveConfig";
             this.btnSaveConfig.Size = new System.Drawing.Size(110, 32);
             this.btnSaveConfig.TabIndex = 32;
@@ -490,7 +289,7 @@
             this.btnPositionSet.Animation.ZoomValue = 4;
             this.btnPositionSet.BackColor = System.Drawing.Color.LightCoral;
             this.btnPositionSet.FlatAppearance.BorderSize = 0;
-            this.btnPositionSet.Location = new System.Drawing.Point(79, 728);
+            this.btnPositionSet.Location = new System.Drawing.Point(85, 875);
             this.btnPositionSet.Name = "btnPositionSet";
             this.btnPositionSet.Size = new System.Drawing.Size(100, 32);
             this.btnPositionSet.TabIndex = 31;
@@ -504,83 +303,38 @@
             this.btnOpenCondition.Animation.ZoomValue = 4;
             this.btnOpenCondition.BackColor = System.Drawing.Color.LightCoral;
             this.btnOpenCondition.FlatAppearance.BorderSize = 0;
-            this.btnOpenCondition.Location = new System.Drawing.Point(218, 728);
+            this.btnOpenCondition.Location = new System.Drawing.Point(50, 226);
             this.btnOpenCondition.Name = "btnOpenCondition";
             this.btnOpenCondition.Size = new System.Drawing.Size(100, 32);
             this.btnOpenCondition.TabIndex = 30;
-            this.btnOpenCondition.Text = "开仓条件";
+            this.btnOpenCondition.Text = "添加策略";
             this.btnOpenCondition.Click += new System.EventHandler(this.buttonExt8_Click);
             // 
-            // isOpenSell
+            // mStrategyData
             // 
-            this.isOpenSell.BackColor = System.Drawing.Color.Transparent;
-            this.isOpenSell.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
-            this.isOpenSell.CausesValidation = false;
-            this.isOpenSell.CheckedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.isOpenSell.CheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.isOpenSell.DisableBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(192)))), ((int)(((byte)(192)))));
-            this.isOpenSell.DisableSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.isOpenSell.DisableSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.isOpenSell.DisableTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
-            this.isOpenSell.Font = new System.Drawing.Font("宋体", 11F, System.Drawing.FontStyle.Bold);
-            this.isOpenSell.Location = new System.Drawing.Point(651, 664);
-            this.isOpenSell.Name = "isOpenSell";
-            this.isOpenSell.Size = new System.Drawing.Size(90, 35);
-            this.isOpenSell.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
-            this.isOpenSell.TabIndex = 28;
-            this.isOpenSell.Text = "switchButtonExt2";
-            this.isOpenSell.UnCheckedBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(191)))), ((int)(((byte)(220)))), ((int)(((byte)(189)))));
-            this.isOpenSell.UnCheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.isOpenSell.UnCheckedSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.isOpenSell.UnCheckedTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.isOpenSell.CheckedChanged += new WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventHandler(this.isOpenSell_CheckedChanged);
-            // 
-            // isOpenBuy
-            // 
-            this.isOpenBuy.BackColor = System.Drawing.Color.Transparent;
-            this.isOpenBuy.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None;
-            this.isOpenBuy.CausesValidation = false;
-            this.isOpenBuy.CheckedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.isOpenBuy.CheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.isOpenBuy.DisableBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(192)))), ((int)(((byte)(192)))));
-            this.isOpenBuy.DisableSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.isOpenBuy.DisableSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.isOpenBuy.DisableTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(128)))), ((int)(((byte)(128)))));
-            this.isOpenBuy.Font = new System.Drawing.Font("宋体", 11F, System.Drawing.FontStyle.Bold);
-            this.isOpenBuy.Location = new System.Drawing.Point(164, 664);
-            this.isOpenBuy.Name = "isOpenBuy";
-            this.isOpenBuy.Size = new System.Drawing.Size(90, 35);
-            this.isOpenBuy.Style = WinformControlLibraryExtension.SwitchButtonExt.SwitchSlideStyles.Excircle;
-            this.isOpenBuy.TabIndex = 26;
-            this.isOpenBuy.Text = "switchExt3";
-            this.isOpenBuy.UnCheckedBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(191)))), ((int)(((byte)(220)))), ((int)(((byte)(189)))));
-            this.isOpenBuy.UnCheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.isOpenBuy.UnCheckedSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.isOpenBuy.UnCheckedTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.isOpenBuy.CheckedChanged += new WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventHandler(this.switchExt3_CheckedChanged);
-            // 
-            // buttonExt6
-            // 
-            this.buttonExt6.Animation.Options.AllTransformTime = 250D;
-            this.buttonExt6.Animation.Options.Data = null;
-            this.buttonExt6.BackColor = System.Drawing.Color.OliveDrab;
-            this.buttonExt6.FlatAppearance.BorderSize = 0;
-            this.buttonExt6.Location = new System.Drawing.Point(771, 9);
-            this.buttonExt6.Name = "buttonExt6";
-            this.buttonExt6.Size = new System.Drawing.Size(100, 40);
-            this.buttonExt6.TabIndex = 56;
-            this.buttonExt6.Text = "退出Ea";
-            this.buttonExt6.UseVisualStyleBackColor = true;
-            this.buttonExt6.Click += new System.EventHandler(this.buttonExt6_Click);
+            this.mStrategyData.BackColor = System.Drawing.Color.White;
+            this.mStrategyData.Columns = null;
+            this.mStrategyData.DataSource = null;
+            this.mStrategyData.HeadFont = new System.Drawing.Font("微软雅黑", 12F);
+            this.mStrategyData.HeadHeight = 40;
+            this.mStrategyData.HeadPadingLeft = 0;
+            this.mStrategyData.HeadTextColor = System.Drawing.Color.Black;
+            this.mStrategyData.IsShowCheckBox = false;
+            this.mStrategyData.IsShowHead = true;
+            this.mStrategyData.Location = new System.Drawing.Point(50, 312);
+            this.mStrategyData.Name = "mStrategyData";
+            this.mStrategyData.Padding = new System.Windows.Forms.Padding(0, 40, 0, 0);
+            this.mStrategyData.RowHeight = 40;
+            this.mStrategyData.RowType = typeof(HZH_Controls.Controls.UCDataGridViewRow);
+            this.mStrategyData.Size = new System.Drawing.Size(1050, 482);
+            this.mStrategyData.TabIndex = 56;
             // 
             // AutoDialog
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(894, 900);
-            this.Controls.Add(this.buttonExt6);
-            this.Controls.Add(this.buttonExt8);
-            this.Controls.Add(this.groupPanelExt1);
+            this.ClientSize = new System.Drawing.Size(1158, 1023);
+            this.Controls.Add(this.mStrategyData);
             this.Controls.Add(this.btnSell);
             this.Controls.Add(this.btnBuy);
             this.Controls.Add(this.lblSymbol);
@@ -600,28 +354,18 @@
             this.Controls.Add(this.btnSaveConfig);
             this.Controls.Add(this.btnPositionSet);
             this.Controls.Add(this.btnOpenCondition);
-            this.Controls.Add(this.isOpenSell);
-            this.Controls.Add(this.isOpenBuy);
-            this.Controls.Add(this.lbl);
-            this.Controls.Add(this.label1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "AutoDialog";
             this.Text = "自动面板";
             this.Load += new System.EventHandler(this.AutoDialog_Load);
-            this.groupPanelExt1.ResumeLayout(false);
-            this.groupPanelExt1.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
         }
 
         #endregion
-        private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.Label lbl;
-        private WinformControlLibraryExtension.SwitchButtonExt isOpenBuy;
-        private WinformControlLibraryExtension.SwitchButtonExt isOpenSell;
         private WinformControlLibraryExtension.ButtonExt btnOpenCondition;
         private WinformControlLibraryExtension.ButtonExt btnPositionSet;
         private WinformControlLibraryExtension.ButtonExt btnSaveConfig;
@@ -641,22 +385,6 @@
         private System.Windows.Forms.Label lblSymbol;
         private HZH_Controls.Controls.UCBtnExt btnBuy;
         private HZH_Controls.Controls.UCBtnExt btnSell;
-        private WinformControlLibraryExtension.GroupPanelExt groupPanelExt1;
-        private WinformControlLibraryExtension.ButtonExt btnGuaBuy;
-        private WinformControlLibraryExtension.ButtonExt txtGuaSell;
-        private System.Windows.Forms.Label label5;
-        private System.Windows.Forms.Label label9;
-        private System.Windows.Forms.Label label8;
-        private System.Windows.Forms.Label label7;
-        private System.Windows.Forms.TextBox txtGuaLot;
-        private System.Windows.Forms.TextBox txtGuaCount;
-        private System.Windows.Forms.TextBox txtGuaInterval;
-        private System.Windows.Forms.TextBox txtGuaStartPrice;
-        private WinformControlLibraryExtension.ButtonExt buttonExt8;
-        private System.Windows.Forms.TextBox txtGuaTp;
-        private System.Windows.Forms.Label label10;
-        private System.Windows.Forms.TextBox txtGuaSl;
-        private System.Windows.Forms.Label label11;
-        private WinformControlLibraryExtension.ButtonExt buttonExt6;
+        private HZH_Controls.Controls.UCDataGridView mStrategyData;
     }
 }

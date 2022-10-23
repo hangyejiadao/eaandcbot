@@ -9,15 +9,15 @@ using MtApi5;
 
 namespace SuperEa {
     public partial class AvergeLine : Form {
-        private Data mData;
-        private Action<Data> mCallback;
+        private Strategy mData;
+        private Action<Strategy> mCallback;
         public AvergeLine() {
             MaximizeBox = false;
             InitializeComponent();
-            mData = new Data();
+            mData = new Strategy();
         }
 
-        public AvergeLine(Data data, Action<Data> callback) {
+        public AvergeLine(Strategy data, Action<Strategy> callback) {
             MaximizeBox = false;
             mData = data;
             mCallback = callback;

@@ -67,7 +67,7 @@ namespace Common {
 
 
 
-        public string AddPositonExecute(Data data, int maxPositionSumPercent, AccoutInfo mAccount) {
+        public string AddPositonExecute(Strategy data, int maxPositionSumPercent, AccoutInfo mAccount) {
             if (data.AddPositionAgainstTrend.IsActive) {
                 var addPositions = positions.Where(x => x.Comment.StartsWith(From));
                 var sourcePosition = positions.Where(x => !x.Comment.StartsWith(From));

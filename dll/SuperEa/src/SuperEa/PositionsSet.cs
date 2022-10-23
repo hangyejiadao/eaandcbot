@@ -7,16 +7,16 @@ using Common.Helper;
 
 namespace SuperEa {
     public partial class PositionsSet : Form {
-        private readonly Data mData;
-        private readonly Action<Data> mCallBack;
-        public PositionsSet(Data data, Action<Data> callBack) {
+        private readonly Strategy mData;
+        private readonly Action<Strategy> mCallBack;
+        public PositionsSet(Strategy data, Action<Strategy> callBack) {
             mData = data;
             mCallBack = callBack;
             InitializeComponent();
         }
 
         public PositionsSet() {
-            mData = new Data();
+            mData = new Strategy();
             InitializeComponent();
         }
 

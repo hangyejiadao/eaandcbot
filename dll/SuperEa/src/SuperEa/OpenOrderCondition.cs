@@ -11,20 +11,20 @@ using HZH_Controls.Controls;
 
 namespace SuperEa {
     public partial class OpenOrderCondition : Form {
-        private Data mData;
-        private Action<Data> mCallBack;
-        public OpenOrderCondition(Data data, Action<Data> CallBack) {
+        private Strategy mData;
+        private Action<Strategy> mCallBack;
+        public OpenOrderCondition(Strategy data, Action<Strategy> CallBack) {
             InitializeComponent();
             mData = data;
             mCallBack = CallBack;
         }
         public OpenOrderCondition() {
             InitializeComponent();
-            mData = new Data();
+            mData = new Strategy();
         }
 
         private void btnMoveAverage_Click(object sender, EventArgs e) {
-            Action<Data> macallback = (data) => {
+            Action<Strategy> macallback = (data) => {
                 mData = data;
                 SetBtnMaColor();
                 if (mCallBack != null) {
@@ -36,7 +36,7 @@ namespace SuperEa {
         }
 
         private void btnRsi_Click(object sender, EventArgs e) {
-            Action<Data> RsiCallBack = (_data) => {
+            Action<Strategy> RsiCallBack = (_data) => {
                 mData = _data;
                 if (mCallBack != null) {
                     mCallBack(mData);
@@ -53,7 +53,7 @@ namespace SuperEa {
         }
 
         private void buttonExt1_Click(object sender, EventArgs e) {
-            Action<Data> callBack = (_data) => {
+            Action<Strategy> callBack = (_data) => {
                 mData = _data;
                 SetBtnMacdColor();
                 if (mCallBack != null) {
@@ -113,6 +113,14 @@ namespace SuperEa {
 
         private void groupPanelExt2_Click(object sender, EventArgs e) {
 
+        }
+
+        private void buttonExt1_Click_1(object sender, EventArgs e) {
+            if (mCallBack != null) {
+                  
+                mCallBack(mData);
+            }
+            this.Close();
         }
     }
 }

@@ -9,16 +9,16 @@ using MtApi5;
 
 namespace SuperEa {
     public partial class RsiForm : Form {
-        private Data mData;
-        private Action<Data> mCallBack;
-        public RsiForm(Data data, Action<Data> CallBack) {
+        private Strategy mData;
+        private Action<Strategy> mCallBack;
+        public RsiForm(Strategy data, Action<Strategy> CallBack) {
             InitializeComponent();
             mData = data;
             mCallBack = CallBack;
         }
         public RsiForm() {
             InitializeComponent();
-            mData = new Data();
+            mData = new Strategy();
         }
 
         private void RsiForm_Load(object sender, EventArgs e) {
