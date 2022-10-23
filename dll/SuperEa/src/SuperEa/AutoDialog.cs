@@ -22,24 +22,26 @@ using Snowflake;
 namespace SuperEa {
     public partial class AutoDialog : Form {
 
+
+        public StrategySummary StrategySummary = new StrategySummary() {
+            Strategies = new List<Strategy>()
+        };
         public Action<Strategy> mCallBack;
-        public IList<Strategy> _mStrageties;
+
         private SnowFlake snowFlake = new SnowFlake(1, 1);
 
         public AutoDialog(Strategy data) {
             CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
-
-            _mStrageties = new List<Strategy>();
-
+            StrategySummary.Strategies = new List<Strategy>();
             InitializeComponent();
 
         }
         public AutoDialog() {
             CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
-          
-            _mStrageties = new List<Strategy>();
+
+            StrategySummary.Strategies = new List<Strategy>();
             InitializeComponent();
             Console.WriteLine();
         }
@@ -76,8 +78,8 @@ namespace SuperEa {
             Action<Strategy> CallBack = (data) => {
                 //= data;
                 data.CreateTime = DateTime.Now;
-                _mStrageties.Add(data);
-                LoadStrategy(_mStrageties);
+                StrategySummary.Strategies.Add(data);
+                LoadStrategy(StrategySummary.Strategies);
             };
             var strategy = new Strategy();
             strategy.Id = snowFlake.NextId();
@@ -94,7 +96,7 @@ namespace SuperEa {
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void btnSaveConfig_Click(object sender, EventArgs e) {
-            var json = JsonConvert.SerializeObject(_mStrageties);
+            var json = JsonConvert.SerializeObject(StrategySummary.Strategies);
             SaveFileDialog sfd = new SaveFileDialog();
             //设置保存文件对话框的标题
             sfd.Title = "请选择要保存的文件路径";
@@ -122,7 +124,7 @@ namespace SuperEa {
                     string text = await reader.ReadToEndAsync();
                     Console.WriteLine(text);
                     var jsonDe = JsonConvert.DeserializeObject<IList<Strategy>>(text);
-                    _mStrageties = jsonDe;
+                    StrategySummary.Strategies = jsonDe;
                     //Init(mData);
                 }
                 MessageBox.Show("已选择文件:" + file, "选择文件提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -133,7 +135,7 @@ namespace SuperEa {
 
         private void AutoDialog_Load(object sender, EventArgs e) {
 
-         //   Init(mData);
+            //   Init(mData);
 
         }
         private void LoadStrategy(IList<Strategy> datas) {
@@ -144,7 +146,7 @@ namespace SuperEa {
             //   lstCulumns.Add(new DataGridViewColumnEntity() { Width = 255, HeadText = "操作", WidthType = SizeType.Absolute, CustomCellType = typeof(OperateColumn) });
             this.mStrategyData.Columns = lstCulumns;
             this.mStrategyData.IsShowCheckBox = false;
-            this.mStrategyData.DataSource = _mStrageties;
+            this.mStrategyData.DataSource = StrategySummary.Strategies;
         }
 
         private void Init(Strategy data) {
@@ -153,14 +155,14 @@ namespace SuperEa {
             //isCloseBuy.Checked = data.IsCloseBuy;
             //isCloseSell.Checked = data.IsCloseSell;
 
-            
+
             var gua = new GuaModel();
             //txtGuaCount.Text = gua.GuaCount.ToString();
             //txtGuaInterval.Text = gua.GuaInterval.ToString();
             //txtGuaLot.Text = gua.GuaLot.ToString();
             //txtGuaSl.Text = gua.GuaSl.ToString();
             //txtGuaTp.Text = gua.GuaTp.ToString();
-          
+
         }
 
         private void buttonExt2_Click(object sender, EventArgs e) {

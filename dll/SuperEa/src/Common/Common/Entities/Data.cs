@@ -4,6 +4,13 @@ using System.Collections.Generic;
 using Common.Share.Model.Enums;
 
 namespace Common.Entities {
+
+
+    public class StrategySummary {
+        public IList<Strategy> Strategies { get; set; }
+    }
+
+
     public class Strategy {
 
         public Strategy() {
