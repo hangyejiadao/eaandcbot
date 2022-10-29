@@ -19,6 +19,8 @@ using Newtonsoft.Json;
 
 using Snowflake;
 
+using Test.UC;
+
 namespace SuperEa {
     public partial class AutoDialog : Form {
 
@@ -143,7 +145,7 @@ namespace SuperEa {
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Id", HeadText = "编号", Width = 270, WidthType = SizeType.Absolute });
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "StrategyName", HeadText = "策略名字", Width = 200, WidthType = SizeType.Absolute });
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "CreateTimeDes", HeadText = "创建时间", Width = 200, WidthType = SizeType.Absolute });
-            //   lstCulumns.Add(new DataGridViewColumnEntity() { Width = 255, HeadText = "操作", WidthType = SizeType.Absolute, CustomCellType = typeof(OperateColumn) });
+            lstCulumns.Add(new DataGridViewColumnEntity() { Width = 255, HeadText = "操作", WidthType = SizeType.Absolute, CustomCellType = typeof(GridTable_CustomCell) });
             this.mStrategyData.Columns = lstCulumns;
             this.mStrategyData.IsShowCheckBox = false;
             this.mStrategyData.DataSource = StrategySummary.Strategies;

@@ -116,6 +116,12 @@
     <Compile Include="AvergeLine.Designer.cs">
       <DependentUpon>AvergeLine.cs</DependentUpon>
     </Compile>
+    <Compile Include="Controls\GridTable_CustomCell.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\GridTable_CustomCell.designer.cs">
+      <DependentUpon>GridTable_CustomCell.cs</DependentUpon>
+    </Compile>
     <Compile Include="IExecute.cs" />
     <Compile Include="Macd.cs">
       <SubType>Form</SubType>
@@ -169,6 +175,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="AvergeLine.resx">
       <DependentUpon>AvergeLine.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Controls\GridTable_CustomCell.resx">
+      <DependentUpon>GridTable_CustomCell.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="DrawLineDialog.resx">
       <DependentUpon>DrawLineDialog.cs</DependentUpon>

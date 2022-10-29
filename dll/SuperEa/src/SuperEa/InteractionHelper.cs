@@ -92,7 +92,7 @@ namespace SuperEa {
             }
             if (existsDire) {
                 var configfile = path + string.Format(StringConsts.Config, mSymbol);
-                var content = JsonConvert.SerializeObject(mAutoDialog._mStrageties) ;
+                var content = JsonConvert.SerializeObject(mAutoDialog.StrategySummary) ;
                 File.WriteAllText(configfile, content);
             }
         }

@@ -267,6 +267,7 @@ namespace HZH_Controls.Controls {
                                 c = lbl;
                             } else {
                                 Control cc = (Control)Activator.CreateInstance(item.CustomCellType);
+                                
                                 cc.Dock = DockStyle.Fill;
                                 c = cc;
                             }

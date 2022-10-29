@@ -116,8 +116,8 @@ namespace SuperEa {
         }
 
         private void buttonExt1_Click_1(object sender, EventArgs e) {
-            if (mCallBack != null) {
-                  
+            mData.StrategyName = txtStrategyName.Text;
+            if (mCallBack != null) { 
                 mCallBack(mData);
             }
             this.Close();

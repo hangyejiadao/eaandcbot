@@ -38,6 +38,8 @@
             this.label2 = new System.Windows.Forms.Label();
             this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
             this.buttonExt8 = new WinformControlLibraryExtension.ButtonExt();
+            this.txtStrategyName = new HZH_Controls.Controls.TextBoxEx();
+            this.label3 = new System.Windows.Forms.Label();
             this.groupPanelExt1.SuspendLayout();
             this.groupPanelExt2.SuspendLayout();
             this.groupPanelExt3.SuspendLayout();
@@ -253,17 +255,53 @@
             this.buttonExt8.Animation.ZoomValue = 4;
             this.buttonExt8.BackColor = System.Drawing.Color.DarkGray;
             this.buttonExt8.FlatAppearance.BorderSize = 0;
-            this.buttonExt8.Location = new System.Drawing.Point(683, 277);
+            this.buttonExt8.Location = new System.Drawing.Point(683, 294);
             this.buttonExt8.Name = "buttonExt8";
             this.buttonExt8.Size = new System.Drawing.Size(100, 32);
             this.buttonExt8.TabIndex = 56;
             this.buttonExt8.Text = "加仓面板";
+            // 
+            // txtStrategyName
+            // 
+            this.txtStrategyName.DecLength = 2;
+            this.txtStrategyName.InputType = HZH_Controls.TextInputType.NotControl;
+            this.txtStrategyName.Location = new System.Drawing.Point(650, 133);
+            this.txtStrategyName.MaxValue = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            0});
+            this.txtStrategyName.MinValue = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            -2147483648});
+            this.txtStrategyName.MyRectangle = new System.Drawing.Rectangle(0, 0, 0, 0);
+            this.txtStrategyName.Name = "txtStrategyName";
+            this.txtStrategyName.OldText = null;
+            this.txtStrategyName.PromptColor = System.Drawing.Color.Gray;
+            this.txtStrategyName.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtStrategyName.PromptText = "";
+            this.txtStrategyName.RegexPattern = "";
+            this.txtStrategyName.Size = new System.Drawing.Size(175, 21);
+            this.txtStrategyName.TabIndex = 57;
+            // 
+            // label3
+            // 
+            this.label3.AutoSize = true;
+            this.label3.Location = new System.Drawing.Point(565, 133);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(53, 12);
+            this.label3.TabIndex = 58;
+            this.label3.Text = "策略名字";
             // 
             // OpenOrderCondition
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1072, 517);
+            this.Controls.Add(this.label3);
+            this.Controls.Add(this.txtStrategyName);
             this.Controls.Add(this.buttonExt8);
             this.Controls.Add(this.buttonExt1);
             this.Controls.Add(this.isOpenSell);
@@ -304,5 +342,7 @@
         private System.Windows.Forms.Label label2;
         private WinformControlLibraryExtension.ButtonExt buttonExt1;
         private WinformControlLibraryExtension.ButtonExt buttonExt8;
+        private HZH_Controls.Controls.TextBoxEx txtStrategyName;
+        private System.Windows.Forms.Label label3;
     }
 }

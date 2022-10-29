@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Macd));
             this.groupPanelExt1 = new WinformControlLibraryExtension.GroupPanelExt();
             this.cbxMacdCrossTime = new HZH_Controls.Controls.UCCombox();
             this.label17 = new System.Windows.Forms.Label();
@@ -1168,7 +1169,7 @@
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             this.Name = "Macd";
-            this.Text = "Macd";
+            this.Text = resources.GetString("$this.Text");
             this.Load += new System.EventHandler(this.Macd_Load);
             this.groupPanelExt1.ResumeLayout(false);
             this.groupPanelExt1.PerformLayout();
