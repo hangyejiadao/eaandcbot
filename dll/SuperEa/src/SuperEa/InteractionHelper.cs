@@ -3,17 +3,13 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms;
-
+using System.Windows.Forms; 
 using Common;
 using Common.Entities;
-using Common.Helper;
-
-using MtApi5;
-
+using Common.Helper; 
+using MtApi5; 
 using NetMQ;
-using NetMQ.Sockets;
-
+using NetMQ.Sockets; 
 using Newtonsoft.Json;
 
 namespace SuperEa {

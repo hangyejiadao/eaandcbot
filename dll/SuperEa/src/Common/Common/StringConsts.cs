@@ -110,5 +110,9 @@
         public static void getGuaData(string txt, ref string guaStartPrice) {
 
         }
+
+        public static string UpBreakBuy() {
+            return "/api/UpBreak";
+        }
     }
 }

@@ -112,6 +112,6 @@ namespace Common.Entities {
         /// </summary>
         public string CreateTimeDes => CreateTime.ToString("yyyy-MM-dd HH:mm:ss");
 
-
+        public LineEntity LineEntity { get; set; }
     }
 }

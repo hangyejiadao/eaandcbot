@@ -101,7 +101,7 @@
             this.btnUpBreakBuy.Size = new System.Drawing.Size(100, 40);
             this.btnUpBreakBuy.TabIndex = 0;
             this.btnUpBreakBuy.Text = "上实破多单";
-            this.btnUpBreakBuy.Click += new System.EventHandler(this.btnMoveAverage_Click);
+            this.btnUpBreakBuy.Click += new System.EventHandler(this.btnMoveAverage_ClickAsync);
             // 
             // groupPanelExt2
             // 

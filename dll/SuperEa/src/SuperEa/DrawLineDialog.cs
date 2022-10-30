@@ -1,4 +1,6 @@
-﻿using System.Windows.Forms;
+﻿using System;
+using System.Threading.Tasks;
+using System.Windows.Forms;
 
 using Common;
 using Common.Entities;
@@ -13,15 +15,19 @@ namespace SuperEa {
             InitializeComponent();
             mData = _data;
         }
-
-        private void btnMoveAverage_Click(object sender, System.EventArgs e) {
-            GuiEventSys.Equeue(new Common.Share.Model.GuiEvent() {
-                form_name = this.Text,
-                id = BtnEnum.UpRealBreakBuy,
-                el_name = btnUpBreakBuy.Text,
-                sparam = JsonConvert.SerializeObject(mData)
+        /// <summary>
+        /// 上实破多单
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private async void btnMoveAverage_ClickAsync(object sender, System.EventArgs e) {
+            var json = JsonConvert.SerializeObject(new LineDto() {
+                StrategyId = mData.Id.ToString()
             });
-
+            await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.UpBreakBuy() + "?" + json, (res) => {
+                Console.WriteLine(res);
+                MessageBox.Show(res);
+            });
         }
 
         private void btnLine_Click(object sender, System.EventArgs e) {
@@ -94,5 +100,9 @@ namespace SuperEa {
         private void groupPanelExt2_Click(object sender, System.EventArgs e) {
 
         }
+    }
+
+    public class LineDto {
+        public string StrategyId { get; set; }
     }
 }
