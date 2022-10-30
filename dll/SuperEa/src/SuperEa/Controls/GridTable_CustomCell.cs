@@ -51,10 +51,7 @@ namespace Test.UC {
             if (RowCustomEvent != null) {
                 RowCustomEvent(this, new DataGridViewRowCustomEventArgs() { EventName = "Delete" });
             }
-            //if (m_object != null)
-            //{
-            //    HZH_Controls.Forms.FrmTips.ShowTipsSuccess(this.FindForm(), "删除：" + m_object.Name);
-            //}
+          
             if (DataSource != null) {
 
             }

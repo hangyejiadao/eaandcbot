@@ -11,6 +11,9 @@ namespace Common.Entities {
     }
 
 
+
+    
+
     public class Strategy {
 
         public Strategy() {

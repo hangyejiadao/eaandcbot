@@ -110,6 +110,7 @@
     <Compile Include="Entities\GuaModel.cs" />
     <Compile Include="Entities\IndicatorStaticData.cs" />
     <Compile Include="Entities\InputModel.cs" />
+    <Compile Include="Entities\LineEntity.cs" />
     <Compile Include="Entities\MaArrangeEntity.cs" />
     <Compile Include="Entities\MacdBaseEntity.cs" />
     <Compile Include="Entities\MacdZeroEntity.cs" />

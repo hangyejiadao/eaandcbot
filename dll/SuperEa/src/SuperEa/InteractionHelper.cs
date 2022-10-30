@@ -81,7 +81,9 @@ namespace SuperEa {
             }
         }
 
-
+        public static string GetData() {
+            return JsonConvert.SerializeObject(mAutoDialog.StrategySummary);
+        }
 
         public static void SaveDefault() {
             var path = AppDomain.CurrentDomain.BaseDirectory + StringConsts.SuperEa;

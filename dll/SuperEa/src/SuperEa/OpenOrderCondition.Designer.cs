@@ -192,6 +192,7 @@
             this.isOpenSell.UnCheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isOpenSell.UnCheckedSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isOpenSell.UnCheckedTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenSell.CheckedChanged += new WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventHandler(this.isOpenSell_CheckedChanged);
             // 
             // isOpenBuy
             // 
@@ -215,6 +216,7 @@
             this.isOpenBuy.UnCheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isOpenBuy.UnCheckedSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.isOpenBuy.UnCheckedTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.isOpenBuy.CheckedChanged += new WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventHandler(this.isOpenBuy_CheckedChanged);
             // 
             // lbl
             // 
@@ -255,7 +257,7 @@
             this.buttonExt8.Animation.ZoomValue = 4;
             this.buttonExt8.BackColor = System.Drawing.Color.DarkGray;
             this.buttonExt8.FlatAppearance.BorderSize = 0;
-            this.buttonExt8.Location = new System.Drawing.Point(683, 294);
+            this.buttonExt8.Location = new System.Drawing.Point(683, 320);
             this.buttonExt8.Name = "buttonExt8";
             this.buttonExt8.Size = new System.Drawing.Size(100, 32);
             this.buttonExt8.TabIndex = 56;

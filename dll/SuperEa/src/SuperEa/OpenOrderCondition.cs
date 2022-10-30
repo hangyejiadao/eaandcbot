@@ -17,11 +17,34 @@ namespace SuperEa {
             InitializeComponent();
             mData = data;
             mCallBack = CallBack;
+            Init(data);
         }
         public OpenOrderCondition() {
             InitializeComponent();
             mData = new Strategy();
+            Init(mData);
         }
+
+
+
+        private void Init(Strategy strategy) {
+            txtStrategyName.Text = strategy.StrategyName;
+            isOpenBuy.Checked = strategy.IsOpenBuy;
+            isOpenSell.Checked = strategy.IsOpenSell;
+             
+
+            MaximizeBox = false;
+            SetBtnRsiColor();
+            SetBtnMaColor();
+            SetBtnMacdColor();
+            var keyPaires = EnumHelper.ConverEnumToKeyPair(typeof(TradeFrequencyEnum));
+            cbxTradeFrequency.Source = keyPaires.ToList();
+            cbxTradeFrequency.SelectedValue = ((int)mData.TradeFrequency).ToString();
+
+             
+        }
+
+
 
         private void btnMoveAverage_Click(object sender, EventArgs e) {
             Action<Strategy> macallback = (data) => {
@@ -93,13 +116,7 @@ namespace SuperEa {
 
 
         private void OpenOrderCondition_Load(object sender, EventArgs e) {
-            MaximizeBox = false;
-            SetBtnRsiColor();
-            SetBtnMaColor();
-            SetBtnMacdColor();
-            var keyPaires = EnumHelper.ConverEnumToKeyPair(typeof(TradeFrequencyEnum));
-            cbxTradeFrequency.Source = keyPaires.ToList();
-            cbxTradeFrequency.SelectedValue = ((int)mData.TradeFrequency).ToString();
+         
 
         }
 
@@ -117,10 +134,18 @@ namespace SuperEa {
 
         private void buttonExt1_Click_1(object sender, EventArgs e) {
             mData.StrategyName = txtStrategyName.Text;
-            if (mCallBack != null) { 
+            if (mCallBack != null) {
                 mCallBack(mData);
             }
             this.Close();
+        }
+
+        private void isOpenSell_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
+            mData.IsOpenSell = e.Checked;
+        }
+
+        private void isOpenBuy_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
+            mData.IsOpenBuy = e.Checked;
         }
     }
 }
