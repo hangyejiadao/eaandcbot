@@ -142,7 +142,7 @@
             this.buttonExt2.Size = new System.Drawing.Size(100, 40);
             this.buttonExt2.TabIndex = 6;
             this.buttonExt2.Text = "上虚破空单";
-            this.buttonExt2.Click += new System.EventHandler(this.buttonExt2_Click);
+            this.buttonExt2.Click += new System.EventHandler(this.buttonExt2_ClickAsync);
             // 
             // buttonExt5
             // 
@@ -155,7 +155,7 @@
             this.buttonExt5.Size = new System.Drawing.Size(100, 40);
             this.buttonExt5.TabIndex = 5;
             this.buttonExt5.Text = "下实破空单";
-            this.buttonExt5.Click += new System.EventHandler(this.buttonExt5_Click);
+            this.buttonExt5.Click += new System.EventHandler(this.buttonExt5_ClickAsync);
             // 
             // buttonExt6
             // 

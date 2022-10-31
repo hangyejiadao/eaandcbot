@@ -114,5 +114,53 @@
         public static string UpBreakBuy() {
             return "/api/UpBreak";
         }
+
+        public static string DownBreakSell() {
+            return "/api/DownBreakSell";
+        }
+
+        /// <summary>
+        /// 上虚破空单
+        /// </summary>
+        /// <returns></returns>
+        public static string UpVirtualBreakSell() {
+            return "/api/UpVirtualBreakSell";
+        }
+        /// <summary>
+        /// 下 虚破多单
+        /// </summary>
+        /// <returns></returns>
+        public static string DownVirtualBreakBuy() {
+            return "/api/DownVirtualBreakBuy";
+        }
+        /// <summary>
+        /// 上实破趋势线多单
+        /// </summary>
+        /// <returns></returns>
+        public static string UpRealBeakTrendLineBuy() {
+            return "/api/UpRealBeakTrendLineBuy";
+        }
+        /// <summary>
+        /// 下实破趋势线空单
+        /// </summary>
+        /// <returns></returns>
+        public static string DownRealBreakTrendLineSell() {
+            return "/api/DownRealBreakTrendLineSell";
+        }
+        /// <summary>
+        /// 上虚破趋势线空单
+        /// </summary>
+        /// <returns></returns>
+        public static string UpVirtualBreakTrendLineSell() {
+            return "/api/UpVirtualBreakTrendLineSell";
+        }
+        /// <summary>
+        /// 下虚破趋势线多单
+        /// </summary>
+        /// <returns></returns>
+        public static string DownVirtualBreakTrendLineBuy() {
+            return "/api/DownVirtualBreakTrendLineBuy";
+        }
+        
     }
 }
