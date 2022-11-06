@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -11,9 +12,11 @@ using Newtonsoft.Json;
 namespace SuperEa {
     public partial class DrawLineDialog : Form {
         private Strategy mData;
-        public DrawLineDialog(Strategy _data) {
+        private Action<Strategy> call;
+        public DrawLineDialog(Strategy _data, Action<Strategy> _call) {
             InitializeComponent();
             mData = _data;
+            call = _call;
         }
         /// <summary>
         /// 上实破多单
@@ -28,8 +31,30 @@ namespace SuperEa {
                 Console.WriteLine(res);
                 MessageBox.Show(res);
                 mData.LineEntity.UpBreakBuy = res;
+                ExecuteCallBack();
             });
         }
+
+
+
+
+
+        public void ExecuteCallBack() {
+            if (call != null) {
+
+                //使用异步多线程更新
+                if (this.InvokeRequired) {
+                    //新建一个线程，线程里面调用拉姆达表达式，拉姆达表达式里面使用异步的形式调用委托，委托里面再修改控件的父级
+                    new Thread(() => this.Invoke(call,mData)).Start();
+                } else {
+                    call(mData);
+                }
+
+                 
+             }
+        }
+
+
         /// <summary>
         ///下实破空单
         /// </summary>
@@ -41,6 +66,7 @@ namespace SuperEa {
             });
             await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.DownBreakSell() + "?" + json, (res) => {
                 mData.LineEntity.DownBreakSell = res;
+                ExecuteCallBack();
             });
         }
 
@@ -56,6 +82,7 @@ namespace SuperEa {
             });
             await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.UpVirtualBreakSell() + "?" + json, (res) => {
                 mData.LineEntity.DownBreakSell = res;
+                ExecuteCallBack();
             });
         }
 
@@ -65,6 +92,7 @@ namespace SuperEa {
             });
             await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.DownVirtualBreakBuy() + "?" + json, (res) => {
                 mData.LineEntity.DownBreakSell = res;
+                ExecuteCallBack();
             });
         }
         /// <summary>
@@ -84,6 +112,7 @@ namespace SuperEa {
             });
             await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.UpRealBeakTrendLineBuy() + "?" + json, (res) => {
                 mData.LineEntity.UpRealBeakTrendLineBuy = res;
+                ExecuteCallBack();
             });
         }
 
@@ -98,6 +127,7 @@ namespace SuperEa {
             });
             await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.DownRealBreakTrendLineSell() + "?" + json, (res) => {
                 mData.LineEntity.DownRealBreakTrendLineSell = res;
+                ExecuteCallBack();
             });
         }
         /// <summary>
@@ -111,6 +141,7 @@ namespace SuperEa {
             });
             await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.UpVirtualBreakTrendLineSell() + "?" + json, (res) => {
                 mData.LineEntity.UpVirtualBreakTrendLineSell = res;
+                ExecuteCallBack();
             });
         }
 
@@ -120,6 +151,7 @@ namespace SuperEa {
             });
             await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.DownVirtualBreakTrendLineBuy() + "?" + json, (res) => {
                 mData.LineEntity.DownVirtualBreakTrendLineBuy = res;
+                ExecuteCallBack();
             });
         }
 

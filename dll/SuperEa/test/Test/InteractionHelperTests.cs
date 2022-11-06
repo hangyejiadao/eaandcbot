@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 
 using Common;
+using Common.Entities;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -52,14 +53,23 @@ namespace SuperEa.Tests {
             arr.Add(b, 2);
             var ddd = arr[c];
 
-           
+
 
         }
 
 
 
         [TestMethod()]
-        public  void TestC() {
+        public void TestC() {
+            StrategySummary dto = new StrategySummary() {
+
+                Strategies = new List<Strategy>() {
+
+                 new Strategy()
+                }
+            };
+            var json = JsonConvert.SerializeObject(dto);
+
             //InteractionHelper.
         }
     }

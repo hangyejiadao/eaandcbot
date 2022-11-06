@@ -71,7 +71,15 @@ namespace SuperEa {
         }
 
         private void btnLine_Click(object sender, EventArgs e) {
-            DrawLineDialog drawLineDialog = new DrawLineDialog(mData);
+
+            Action<Strategy> callBack = (_data) => {
+                mData = _data;
+                if (mCallBack != null) {
+                    mCallBack(mData);
+                   
+                }
+            };
+            DrawLineDialog drawLineDialog = new DrawLineDialog(mData,callBack);
             drawLineDialog.Show();
         }
 
