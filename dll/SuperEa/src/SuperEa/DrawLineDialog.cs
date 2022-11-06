@@ -109,8 +109,8 @@ namespace SuperEa {
             var json = JsonConvert.SerializeObject(new LineDto() {
                 StrategyId = mData.Id.ToString()
             });
-            await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.DownRealBreakTrendLineSell() + "?" + json, (res) => {
-                mData.LineEntity.DownRealBreakTrendLineSell = res;
+            await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.UpVirtualBreakTrendLineSell() + "?" + json, (res) => {
+                mData.LineEntity.UpVirtualBreakTrendLineSell = res;
             });
         }
 
