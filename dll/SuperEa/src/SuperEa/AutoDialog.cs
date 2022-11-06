@@ -26,10 +26,11 @@ namespace SuperEa {
 
 
         public StrategySummary StrategySummary = new StrategySummary() {
-            Strategies = new List<Strategy>()
+            Strategies = new List<Strategy>() {
+                new Strategy()
+            }
         };
         public Action<Strategy> mCallBack;
-
         private SnowFlake snowFlake = new SnowFlake(1, 1);
 
         public AutoDialog(Strategy data) {
