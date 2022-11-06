@@ -11,31 +11,35 @@
 //+------------------------------------------------------------------+
 //| Expert initialization function                                   |
 //+------------------------------------------------------------------+
-int OnInit()
-  {
+int OnInit() {
    printf("______________");
+//ShuJu mshu;
+//double a[];
+//mshu.MA(a,5,"XAUUSDm",PERIOD_H1,5,0,MODE_SMA,PRICE_CLOSE);
+//MqlRates rates[];
+//mshu.getrates(rates,10,"XAUUSDm",PERIOD_H1,true);
+//for(int i=0; i<=4; i++)
+//  {
+//   double sum=0;
+//   for(int j=i; j<=i+4; j++)
+//     {
+//      sum += rates[j].close;
+//     }
+//   double result= sum/5;
+//   printf(result);
+//  }
+
    ShuJu mshu;
-   double a[];
-   mshu.MA(a,5,"XAUUSDm",PERIOD_H1,5,0,MODE_SMA,PRICE_CLOSE);
-   MqlRates rates[];
-   mshu.getrates(rates,10,"XAUUSDm",PERIOD_H1,true);
-   for(int i=0; i<=4; i++)
-     {
-      double sum=0;
-      for(int j=i; j<=i+4; j++)
-        {
-         sum += rates[j].close;
-        }
-      double result= sum/5;
-      printf(result);
-     }
-
-
+   MqlRates rates[60];
+   mshu.getrates(rates,20,"BTCUSDm",PERIOD_H1,true);
+   ArraySetAsSeries(rates,true);
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
+
+   ArraySetAsSeries(rates,false);
    return(INIT_SUCCEEDED);
-  }
+}
 
 
 
