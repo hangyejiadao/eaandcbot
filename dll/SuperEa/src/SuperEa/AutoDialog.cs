@@ -36,7 +36,9 @@ namespace SuperEa {
         public AutoDialog(Strategy data) {
             CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
-            StrategySummary.Strategies = new List<Strategy>();
+            StrategySummary.Strategies = new List<Strategy>() {
+              new Strategy()
+            };
             InitializeComponent();
 
         }
@@ -44,7 +46,9 @@ namespace SuperEa {
             CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
 
-            StrategySummary.Strategies = new List<Strategy>();
+            StrategySummary.Strategies = new List<Strategy>() {
+                new Strategy()
+            };
             InitializeComponent();
             Console.WriteLine();
         }
