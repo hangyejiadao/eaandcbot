@@ -8,6 +8,9 @@ namespace Common.Entities {
 
     public class StrategySummary {
         public IList<Strategy> Strategies { get; set; }
+
+        public PositionSetEntity PositionSet { get; set; } = new PositionSetEntity();
+        public AddPositionAgainstTrendModel AddPositionAgainstTrend { get; set; } = new AddPositionAgainstTrendModel();
     }
 
 
@@ -93,7 +96,7 @@ namespace Common.Entities {
 
 
 
-        public PositionSetEntity PositionSet { get; set; } = new PositionSetEntity();
+
 
 
         public TradeFrequencyEnum TradeFrequency { get; set; } = TradeFrequencyEnum.Once;
@@ -102,7 +105,7 @@ namespace Common.Entities {
         public int ProfitPoint { get; set; } = 1500;
 
 
-        public AddPositionAgainstTrendModel AddPositionAgainstTrend { get; set; } = new AddPositionAgainstTrendModel();
+     
 
         public DateTime CreateTime { get; set; }
 
