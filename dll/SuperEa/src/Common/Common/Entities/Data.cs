@@ -9,8 +9,8 @@ namespace Common.Entities {
     public class StrategySummary {
         public IList<Strategy> Strategies { get; set; }
 
-        public PositionSetEntity PositionSet { get; set; } = new PositionSetEntity();
-        public AddPositionAgainstTrendModel AddPositionAgainstTrend { get; set; } = new AddPositionAgainstTrendModel();
+        public PositionSetEntity DefaultPositionSet { get; set; }=new PositionSetEntity(); 
+        public AddPositionAgainstTrendModel DefaultAddPositionAgainstTrend { get; set; } = new AddPositionAgainstTrendModel();
     }
 
 
@@ -26,7 +26,7 @@ namespace Common.Entities {
         public long Id { get; set; }
         public string StrategyName { get; set; }
 
-
+        public PositionSetEntity PositionSet { get; set; } = new PositionSetEntity();
         public void Init() {
             RsiOverEntity = new RsiOverBuyOverSellEntity();
             RsiBreakEntity = new RsiBreakEntity();
@@ -67,9 +67,9 @@ namespace Common.Entities {
         /// </summary>
         public bool IsCloseSell { get; set; } = false;
 
+ 
 
-
-
+        public AddPositionAgainstTrendModel  PositionAgainstTrend { get; set; } = new AddPositionAgainstTrendModel();
 
 
         /// <summary>

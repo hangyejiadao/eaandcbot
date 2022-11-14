@@ -9,8 +9,7 @@ using AddPosition;
 
 using Common;
 using Common.Entities;
-using Common.Helper;
-
+using Common.Helper; 
 using Helper;
 
 using HZH_Controls.Controls;
@@ -28,7 +27,8 @@ namespace SuperEa {
         public StrategySummary StrategySummary = new StrategySummary() {
             Strategies = new List<Strategy>() {
                 new Strategy()
-            }
+            },
+            
         };
         public Action<Strategy> mCallBack;
         private SnowFlake snowFlake = new SnowFlake(1, 1);
@@ -369,6 +369,10 @@ namespace SuperEa {
         }
 
         private void btnAddStrage_Click(object sender, EventArgs e) {
+
+        }
+
+        private void buttonExt6_Click_2(object sender, EventArgs e) {
 
         }
     }

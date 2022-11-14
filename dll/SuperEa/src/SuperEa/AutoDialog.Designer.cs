@@ -43,6 +43,7 @@
             this.btnPositionSet = new WinformControlLibraryExtension.ButtonExt();
             this.btnOpenCondition = new WinformControlLibraryExtension.ButtonExt();
             this.mStrategyData = new HZH_Controls.Controls.UCDataGridView();
+            this.buttonExt6 = new WinformControlLibraryExtension.ButtonExt();
             this.SuspendLayout();
             // 
             // BidLabel
@@ -293,7 +294,7 @@
             this.btnPositionSet.Name = "btnPositionSet";
             this.btnPositionSet.Size = new System.Drawing.Size(100, 32);
             this.btnPositionSet.TabIndex = 31;
-            this.btnPositionSet.Text = "仓位设置";
+            this.btnPositionSet.Text = "默认仓位设置";
             this.btnPositionSet.Click += new System.EventHandler(this.buttonExt1_Click);
             // 
             // btnOpenCondition
@@ -329,11 +330,26 @@
             this.mStrategyData.Size = new System.Drawing.Size(1050, 482);
             this.mStrategyData.TabIndex = 56;
             // 
+            // buttonExt6
+            // 
+            this.buttonExt6.Animation.Options.AllTransformTime = 250D;
+            this.buttonExt6.Animation.Options.Data = null;
+            this.buttonExt6.Animation.ZoomValue = 4;
+            this.buttonExt6.BackColor = System.Drawing.Color.LightCoral;
+            this.buttonExt6.FlatAppearance.BorderSize = 0;
+            this.buttonExt6.Location = new System.Drawing.Point(509, 875);
+            this.buttonExt6.Name = "buttonExt6";
+            this.buttonExt6.Size = new System.Drawing.Size(100, 32);
+            this.buttonExt6.TabIndex = 57;
+            this.buttonExt6.Text = "默认加仓设置";
+            this.buttonExt6.Click += new System.EventHandler(this.buttonExt6_Click_2);
+            // 
             // AutoDialog
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1158, 1023);
+            this.Controls.Add(this.buttonExt6);
             this.Controls.Add(this.mStrategyData);
             this.Controls.Add(this.btnSell);
             this.Controls.Add(this.btnBuy);
@@ -386,5 +402,6 @@
         private HZH_Controls.Controls.UCBtnExt btnBuy;
         private HZH_Controls.Controls.UCBtnExt btnSell;
         private HZH_Controls.Controls.UCDataGridView mStrategyData;
+        private WinformControlLibraryExtension.ButtonExt buttonExt6;
     }
 }
