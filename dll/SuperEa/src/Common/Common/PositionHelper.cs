@@ -68,7 +68,7 @@ namespace Common {
 
 
         public string AddPositonExecute(StrategySummary data, int maxPositionSumPercent, AccoutInfo mAccount) {
-            if (data.DefaultAddPositionAgainstTrend.IsActive) {
+            if (data.AddPositionAgainstTrend.IsActive) {
                 var addPositions = positions.Where(x => x.Comment.StartsWith(From));
                 var sourcePosition = positions.Where(x => !x.Comment.StartsWith(From));
                 var datas = sourcePosition.GroupBy(x => x.Key);
@@ -104,16 +104,16 @@ namespace Common {
                         var maxLotSum = UtilHelper.GetLot(maxPositionSumPercent, mAccount.Account) - firstItem.Children.Sum(x => x.Volume) - firstItem.GuaOrders.Sum(x => x.Volume) - firstItem.Volume;
 
                      
-                        var everyLot = StrategyHelper.GetEveryOrderOrPositionLot(data.DefaultPositionSet, mAccount);
+                        var everyLot = StrategyHelper.GetEveryOrderOrPositionLot(data.PositionSet, mAccount);
                         //暂时加仓跟设置仓位都一致
                         var addPositionCount = maxLotSum / everyLot;
-                        if (addPositionCount > data.DefaultAddPositionAgainstTrend.MaxAddPositionCount) {
-                            addPositionCount = data.DefaultAddPositionAgainstTrend.MaxAddPositionCount;
+                        if (addPositionCount > data.AddPositionAgainstTrend.MaxAddPositionCount) {
+                            addPositionCount = data.AddPositionAgainstTrend.MaxAddPositionCount;
                         }
                         //MessageBox.Show(addPositionCount.ToString());
                         var addPositionCollections = new List<long>();
                         for (int i = 0; i < addPositionCount; i++) {
-                            var tmp = data.DefaultAddPositionAgainstTrend.StartPoint + data.DefaultAddPositionAgainstTrend.AddPositionInterval * i;
+                            var tmp = data.AddPositionAgainstTrend.StartPoint + data.AddPositionAgainstTrend.AddPositionInterval * i;
                             //校验是否已经存在于加仓的单子中 
                             if (!firstItem.Exists(tmp)) {
                                 addPositionCollections.Add(tmp);
