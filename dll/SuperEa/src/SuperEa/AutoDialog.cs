@@ -1,17 +1,18 @@
-﻿using Common;
-using Common.Entities;
-using Helper;
-using HZH_Controls.Controls;
-using Newtonsoft.Json;
-using Snowflake;
+﻿using AddPosition; 
+using Common;
+using Common.Entities; 
+using Helper; 
+using HZH_Controls.Controls; 
+using Newtonsoft.Json; 
+using Snowflake; 
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Windows.Forms;
+
 using Test.UC;
 
-namespace SuperEa
-{
+namespace SuperEa {
     public partial class AutoDialog : Form {
 
 
@@ -19,7 +20,7 @@ namespace SuperEa
             Strategies = new List<Strategy>() {
                 new Strategy()
             },
-            
+
         };
         public Action<Strategy> mCallBack;
         private SnowFlake snowFlake = new SnowFlake(1, 1);
@@ -62,8 +63,8 @@ namespace SuperEa
             };
             //仓位设置 
 
-            PositionsSet mpositionset=new PositionsSet(StrategySummary, action);
-            mpositionset.Show();
+            PositionsSet mpositionset = new PositionsSet(StrategySummary, action);
+            mpositionset.ShowDialog();
 
         }
         /// <summary>
@@ -95,7 +96,7 @@ namespace SuperEa
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private void btnSaveConfig_Click(object sender, EventArgs e) {
-            var json = JsonConvert.SerializeObject(StrategySummary.Strategies);
+            var json = JsonConvert.SerializeObject(StrategySummary);
             SaveFileDialog sfd = new SaveFileDialog();
             //设置保存文件对话框的标题
             sfd.Title = "请选择要保存的文件路径";
@@ -122,8 +123,8 @@ namespace SuperEa
                     StreamReader reader = new StreamReader(stream);
                     string text = await reader.ReadToEndAsync();
                     Console.WriteLine(text);
-                    var jsonDe = JsonConvert.DeserializeObject<IList<Strategy>>(text);
-                    StrategySummary.Strategies = jsonDe;
+                    var jsonDe = JsonConvert.DeserializeObject<StrategySummary>(text);
+                    StrategySummary = jsonDe;
                     //Init(mData);
                 }
                 MessageBox.Show("已选择文件:" + file, "选择文件提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -133,7 +134,7 @@ namespace SuperEa
         }
 
         private void AutoDialog_Load(object sender, EventArgs e) {
-
+            LoadStrategy(StrategySummary.Strategies);
             //   Init(mData);
 
         }
@@ -365,7 +366,13 @@ namespace SuperEa
         }
 
         private void buttonExt6_Click_2(object sender, EventArgs e) {
-            PositionsSet positionsSet = new PositionsSet();
+             
+            Action<AddPositionAgainstTrendModel> callback = (res) => {
+                StrategySummary.AddPositionAgainstTrend = res;
+            };
+
+            AddFormDialog addFormDialog = new AddFormDialog(callback, StrategySummary.AddPositionAgainstTrend);
+            addFormDialog.ShowDialog();
         }
     }
 }

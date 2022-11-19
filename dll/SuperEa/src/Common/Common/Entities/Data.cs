@@ -107,7 +107,7 @@ namespace Common.Entities {
 
      
 
-        public DateTime CreateTime { get; set; }
+        public DateTime CreateTime { get; set; }=DateTime.Now;
 
 
         /// <summary>

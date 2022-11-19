@@ -36,7 +36,6 @@
             this.buttonExt4 = new WinformControlLibraryExtension.ButtonExt();
             this.buttonExt3 = new WinformControlLibraryExtension.ButtonExt();
             this.buttonExt2 = new WinformControlLibraryExtension.ButtonExt();
-            this.buttonExt7 = new WinformControlLibraryExtension.ButtonExt();
             this.btnIndicator = new WinformControlLibraryExtension.ButtonExt();
             this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
             this.btnSaveConfig = new WinformControlLibraryExtension.ButtonExt();
@@ -177,7 +176,7 @@
             this.buttonExt5.Animation.Options.Data = null;
             this.buttonExt5.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt5.FlatAppearance.BorderSize = 0;
-            this.buttonExt5.Location = new System.Drawing.Point(334, 790);
+            this.buttonExt5.Location = new System.Drawing.Point(986, 727);
             this.buttonExt5.Name = "buttonExt5";
             this.buttonExt5.Size = new System.Drawing.Size(100, 32);
             this.buttonExt5.TabIndex = 50;
@@ -227,20 +226,6 @@
             this.buttonExt2.Text = "全平多单";
             this.buttonExt2.Click += new System.EventHandler(this.buttonExt2_Click_1);
             // 
-            // buttonExt7
-            // 
-            this.buttonExt7.Animation.Options.AllTransformTime = 250D;
-            this.buttonExt7.Animation.Options.Data = null;
-            this.buttonExt7.BackColor = System.Drawing.Color.OliveDrab;
-            this.buttonExt7.FlatAppearance.BorderSize = 0;
-            this.buttonExt7.Location = new System.Drawing.Point(471, 727);
-            this.buttonExt7.Name = "buttonExt7";
-            this.buttonExt7.Size = new System.Drawing.Size(100, 32);
-            this.buttonExt7.TabIndex = 38;
-            this.buttonExt7.Text = "平仓面板";
-            this.buttonExt7.UseVisualStyleBackColor = true;
-            this.buttonExt7.Click += new System.EventHandler(this.buttonExt7_Click);
-            // 
             // btnIndicator
             // 
             this.btnIndicator.Animation.Options.AllTransformTime = 250D;
@@ -261,7 +246,7 @@
             this.buttonExt1.Animation.Options.Data = null;
             this.buttonExt1.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt1.FlatAppearance.BorderSize = 0;
-            this.buttonExt1.Location = new System.Drawing.Point(189, 790);
+            this.buttonExt1.Location = new System.Drawing.Point(841, 727);
             this.buttonExt1.Name = "buttonExt1";
             this.buttonExt1.Size = new System.Drawing.Size(100, 32);
             this.buttonExt1.TabIndex = 33;
@@ -275,7 +260,7 @@
             this.btnSaveConfig.Animation.Options.Data = null;
             this.btnSaveConfig.BackColor = System.Drawing.Color.OliveDrab;
             this.btnSaveConfig.FlatAppearance.BorderSize = 0;
-            this.btnSaveConfig.Location = new System.Drawing.Point(50, 790);
+            this.btnSaveConfig.Location = new System.Drawing.Point(702, 727);
             this.btnSaveConfig.Name = "btnSaveConfig";
             this.btnSaveConfig.Size = new System.Drawing.Size(110, 32);
             this.btnSaveConfig.TabIndex = 32;
@@ -341,7 +326,7 @@
             this.buttonExt6.Name = "buttonExt6";
             this.buttonExt6.Size = new System.Drawing.Size(100, 32);
             this.buttonExt6.TabIndex = 57;
-            this.buttonExt6.Text = "仓位设置";
+            this.buttonExt6.Text = "加仓设置";
             this.buttonExt6.Click += new System.EventHandler(this.buttonExt6_Click_2);
             // 
             // AutoDialog
@@ -362,7 +347,6 @@
             this.Controls.Add(this.label6);
             this.Controls.Add(this.txtProfit);
             this.Controls.Add(this.label4);
-            this.Controls.Add(this.buttonExt7);
             this.Controls.Add(this.BidLabel);
             this.Controls.Add(this.AskLabel);
             this.Controls.Add(this.btnIndicator);
@@ -389,7 +373,6 @@
         private WinformControlLibraryExtension.ButtonExt btnIndicator;
         private System.Windows.Forms.Label BidLabel;
         private System.Windows.Forms.Label AskLabel;
-        private WinformControlLibraryExtension.ButtonExt buttonExt7;
         private WinformControlLibraryExtension.ButtonExt buttonExt4;
         private WinformControlLibraryExtension.ButtonExt buttonExt3;
         private WinformControlLibraryExtension.ButtonExt buttonExt2;

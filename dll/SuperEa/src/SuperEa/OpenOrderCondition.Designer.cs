@@ -37,7 +37,6 @@
             this.lbl = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
-            this.buttonExt8 = new WinformControlLibraryExtension.ButtonExt();
             this.txtStrategyName = new HZH_Controls.Controls.TextBoxEx();
             this.label3 = new System.Windows.Forms.Label();
             this.groupPanelExt1.SuspendLayout();
@@ -250,19 +249,6 @@
             this.buttonExt1.UseVisualStyleBackColor = true;
             this.buttonExt1.Click += new System.EventHandler(this.buttonExt1_Click_1);
             // 
-            // buttonExt8
-            // 
-            this.buttonExt8.Animation.Options.AllTransformTime = 250D;
-            this.buttonExt8.Animation.Options.Data = null;
-            this.buttonExt8.Animation.ZoomValue = 4;
-            this.buttonExt8.BackColor = System.Drawing.Color.DarkGray;
-            this.buttonExt8.FlatAppearance.BorderSize = 0;
-            this.buttonExt8.Location = new System.Drawing.Point(683, 320);
-            this.buttonExt8.Name = "buttonExt8";
-            this.buttonExt8.Size = new System.Drawing.Size(100, 32);
-            this.buttonExt8.TabIndex = 56;
-            this.buttonExt8.Text = "加仓面板";
-            // 
             // txtStrategyName
             // 
             this.txtStrategyName.DecLength = 2;
@@ -304,7 +290,6 @@
             this.ClientSize = new System.Drawing.Size(1072, 517);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.txtStrategyName);
-            this.Controls.Add(this.buttonExt8);
             this.Controls.Add(this.buttonExt1);
             this.Controls.Add(this.isOpenSell);
             this.Controls.Add(this.isOpenBuy);
@@ -343,7 +328,6 @@
         private System.Windows.Forms.Label lbl;
         private System.Windows.Forms.Label label2;
         private WinformControlLibraryExtension.ButtonExt buttonExt1;
-        private WinformControlLibraryExtension.ButtonExt buttonExt8;
         private HZH_Controls.Controls.TextBoxEx txtStrategyName;
         private System.Windows.Forms.Label label3;
     }
