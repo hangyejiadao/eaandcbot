@@ -1,26 +1,17 @@
-﻿using System;
-using System.Collections;
+﻿using Common;
+using Common.Entities;
+using Helper;
+using HZH_Controls.Controls;
+using Newtonsoft.Json;
+using Snowflake;
+using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
-
-using AddPosition;
-
-using Common;
-using Common.Entities;
-using Common.Helper; 
-using Helper;
-
-using HZH_Controls.Controls;
-
-using Newtonsoft.Json;
-
-using Snowflake;
-
 using Test.UC;
 
-namespace SuperEa {
+namespace SuperEa
+{
     public partial class AutoDialog : Form {
 
 
@@ -66,12 +57,13 @@ namespace SuperEa {
 
 
         private void buttonExt1_Click(object sender, EventArgs e) {
-            Action<Strategy> action = (data) => {
-
+            Action<StrategySummary> action = (data) => {
+                StrategySummary = data;
             };
             //仓位设置 
 
-
+            PositionsSet mpositionset=new PositionsSet(StrategySummary, action);
+            mpositionset.Show();
 
         }
         /// <summary>

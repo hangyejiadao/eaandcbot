@@ -177,7 +177,7 @@
             this.buttonExt5.Animation.Options.Data = null;
             this.buttonExt5.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt5.FlatAppearance.BorderSize = 0;
-            this.buttonExt5.Location = new System.Drawing.Point(359, 875);
+            this.buttonExt5.Location = new System.Drawing.Point(468, 727);
             this.buttonExt5.Name = "buttonExt5";
             this.buttonExt5.Size = new System.Drawing.Size(100, 32);
             this.buttonExt5.TabIndex = 50;
@@ -233,7 +233,7 @@
             this.buttonExt7.Animation.Options.Data = null;
             this.buttonExt7.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt7.FlatAppearance.BorderSize = 0;
-            this.buttonExt7.Location = new System.Drawing.Point(359, 938);
+            this.buttonExt7.Location = new System.Drawing.Point(324, 790);
             this.buttonExt7.Name = "buttonExt7";
             this.buttonExt7.Size = new System.Drawing.Size(100, 32);
             this.buttonExt7.TabIndex = 38;
@@ -261,7 +261,7 @@
             this.buttonExt1.Animation.Options.Data = null;
             this.buttonExt1.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt1.FlatAppearance.BorderSize = 0;
-            this.buttonExt1.Location = new System.Drawing.Point(224, 938);
+            this.buttonExt1.Location = new System.Drawing.Point(189, 790);
             this.buttonExt1.Name = "buttonExt1";
             this.buttonExt1.Size = new System.Drawing.Size(100, 32);
             this.buttonExt1.TabIndex = 33;
@@ -275,7 +275,7 @@
             this.btnSaveConfig.Animation.Options.Data = null;
             this.btnSaveConfig.BackColor = System.Drawing.Color.OliveDrab;
             this.btnSaveConfig.FlatAppearance.BorderSize = 0;
-            this.btnSaveConfig.Location = new System.Drawing.Point(85, 938);
+            this.btnSaveConfig.Location = new System.Drawing.Point(50, 790);
             this.btnSaveConfig.Name = "btnSaveConfig";
             this.btnSaveConfig.Size = new System.Drawing.Size(110, 32);
             this.btnSaveConfig.TabIndex = 32;
@@ -290,11 +290,11 @@
             this.btnPositionSet.Animation.ZoomValue = 4;
             this.btnPositionSet.BackColor = System.Drawing.Color.LightCoral;
             this.btnPositionSet.FlatAppearance.BorderSize = 0;
-            this.btnPositionSet.Location = new System.Drawing.Point(85, 875);
+            this.btnPositionSet.Location = new System.Drawing.Point(50, 727);
             this.btnPositionSet.Name = "btnPositionSet";
             this.btnPositionSet.Size = new System.Drawing.Size(100, 32);
             this.btnPositionSet.TabIndex = 31;
-            this.btnPositionSet.Text = "默认仓位设置";
+            this.btnPositionSet.Text = "仓位设置";
             this.btnPositionSet.Click += new System.EventHandler(this.buttonExt1_Click);
             // 
             // btnOpenCondition
@@ -327,7 +327,7 @@
             this.mStrategyData.Padding = new System.Windows.Forms.Padding(0, 40, 0, 0);
             this.mStrategyData.RowHeight = 40;
             this.mStrategyData.RowType = typeof(HZH_Controls.Controls.UCDataGridViewRow);
-            this.mStrategyData.Size = new System.Drawing.Size(1050, 482);
+            this.mStrategyData.Size = new System.Drawing.Size(1031, 353);
             this.mStrategyData.TabIndex = 56;
             // 
             // buttonExt6
