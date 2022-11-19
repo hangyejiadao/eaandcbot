@@ -1,10 +1,16 @@
-﻿using AddPosition; 
+﻿using AddPosition;
+
 using Common;
-using Common.Entities; 
-using Helper; 
-using HZH_Controls.Controls; 
-using Newtonsoft.Json; 
-using Snowflake; 
+using Common.Entities;
+
+using Helper;
+
+using HZH_Controls.Controls;
+
+using Newtonsoft.Json;
+
+using Snowflake;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -159,24 +165,28 @@ namespace SuperEa {
                 CustomCellType = typeof(GridTable_CustomCell),
                 EventHanders = new List<DataGridViewRowCustomEventHandler>() {
                     (e,a)=>{
-                        if (a.EventName=="Delete")
-                        {
-                            if (e!=null&&e is Strategy ms)
-                            {
+                        if (a.EventName=="Delete") {
+                            if (e!=null&&e is Strategy ms){
                                   var tem = StrategySummary.Strategies.FirstOrDefault(x => x.Id ==ms.Id);
                                   StrategySummary.Strategies.Remove(tem);
                                 LoadStrategy(StrategySummary.Strategies);
                              }
+                        }else if (a.EventName=="Modify") {
+                                if (e != null) {
+                                    if (e is Strategy strategy) {
+                                    Action<Strategy> call = t => {
+                                        var tem= StrategySummary.Strategies.FirstOrDefault(x=>x.Id==strategy.Id);
+                                        var index= StrategySummary.Strategies.IndexOf(tem);
+                                        StrategySummary.Strategies[index]=t;
+                                        LoadStrategy(StrategySummary.Strategies);
+                                    };
+                                        OpenOrderCondition dialog = new OpenOrderCondition(strategy, call);
+                                        dialog.ShowDialog();
 
-                        }else if (a.EventName=="Modify")
-                            {
-                         MessageBox.Show("Edit");
-
+                                    }
+                                  }
                             }
-
-
-}
-
+                        }
                 }
             });
             this.mStrategyData.Columns = lstCulumns;

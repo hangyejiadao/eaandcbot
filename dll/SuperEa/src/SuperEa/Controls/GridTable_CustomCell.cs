@@ -26,19 +26,10 @@ namespace Test.UC {
 
         private void ucBtnExt1_BtnClick(object sender, EventArgs e) {
             if (RowCustomEvent != null) {
-                RowCustomEvent(this, new DataGridViewRowCustomEventArgs() { EventName = "Modify" });
+                RowCustomEvent(DataSource, new DataGridViewRowCustomEventArgs() { EventName = "Modify" });
             }
-            //if (m_object != null)
-            //{
-            //    HZH_Controls.Forms.FrmTips.ShowTipsSuccess(this.FindForm(),"修改："+m_object.Name);
-            //}
-            if (DataSource != null) {
-                if (DataSource is Strategy strategy) {
-                    OpenOrderCondition dialog = new OpenOrderCondition(strategy, null);
-                    dialog.ShowDialog();
-
-                }
-            }
+           
+        
         }
 
 
