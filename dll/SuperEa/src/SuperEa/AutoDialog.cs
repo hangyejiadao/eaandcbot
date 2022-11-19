@@ -374,5 +374,10 @@ namespace SuperEa {
             AddFormDialog addFormDialog = new AddFormDialog(callback, StrategySummary.AddPositionAgainstTrend);
             addFormDialog.ShowDialog();
         }
+
+        private void buttonExt2_Click_2(object sender, EventArgs e) {
+            OpenOrderDialog openOrderDialog = new OpenOrderDialog();
+            openOrderDialog.ShowDialog();
+        }
     }
 }

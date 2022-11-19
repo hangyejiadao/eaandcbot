@@ -135,6 +135,12 @@
     <Compile Include="OpenOrderCondition.Designer.cs">
       <DependentUpon>OpenOrderCondition.cs</DependentUpon>
     </Compile>
+    <Compile Include="OpenOrderDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="OpenOrderDialog.Designer.cs">
+      <DependentUpon>OpenOrderDialog.cs</DependentUpon>
+    </Compile>
     <Compile Include="PositionsSet.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -187,6 +193,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="OpenOrderCondition.resx">
       <DependentUpon>OpenOrderCondition.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="OpenOrderDialog.resx">
+      <DependentUpon>OpenOrderDialog.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="PositionsSet.resx">
       <DependentUpon>PositionsSet.cs</DependentUpon>
