@@ -177,7 +177,7 @@
             this.buttonExt5.Animation.Options.Data = null;
             this.buttonExt5.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt5.FlatAppearance.BorderSize = 0;
-            this.buttonExt5.Location = new System.Drawing.Point(468, 727);
+            this.buttonExt5.Location = new System.Drawing.Point(334, 790);
             this.buttonExt5.Name = "buttonExt5";
             this.buttonExt5.Size = new System.Drawing.Size(100, 32);
             this.buttonExt5.TabIndex = 50;
@@ -233,7 +233,7 @@
             this.buttonExt7.Animation.Options.Data = null;
             this.buttonExt7.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt7.FlatAppearance.BorderSize = 0;
-            this.buttonExt7.Location = new System.Drawing.Point(324, 790);
+            this.buttonExt7.Location = new System.Drawing.Point(471, 727);
             this.buttonExt7.Name = "buttonExt7";
             this.buttonExt7.Size = new System.Drawing.Size(100, 32);
             this.buttonExt7.TabIndex = 38;
@@ -248,7 +248,7 @@
             this.btnIndicator.Animation.ZoomValue = 4;
             this.btnIndicator.BackColor = System.Drawing.Color.DarkGray;
             this.btnIndicator.FlatAppearance.BorderSize = 0;
-            this.btnIndicator.Location = new System.Drawing.Point(488, 875);
+            this.btnIndicator.Location = new System.Drawing.Point(334, 727);
             this.btnIndicator.Name = "btnIndicator";
             this.btnIndicator.Size = new System.Drawing.Size(100, 32);
             this.btnIndicator.TabIndex = 34;
@@ -337,7 +337,7 @@
             this.buttonExt6.Animation.ZoomValue = 4;
             this.buttonExt6.BackColor = System.Drawing.Color.LightCoral;
             this.buttonExt6.FlatAppearance.BorderSize = 0;
-            this.buttonExt6.Location = new System.Drawing.Point(224, 875);
+            this.buttonExt6.Location = new System.Drawing.Point(189, 727);
             this.buttonExt6.Name = "buttonExt6";
             this.buttonExt6.Size = new System.Drawing.Size(100, 32);
             this.buttonExt6.TabIndex = 57;
@@ -348,7 +348,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1158, 1023);
+            this.ClientSize = new System.Drawing.Size(1149, 930);
             this.Controls.Add(this.buttonExt6);
             this.Controls.Add(this.mStrategyData);
             this.Controls.Add(this.btnSell);
