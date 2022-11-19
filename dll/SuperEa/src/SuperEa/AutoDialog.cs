@@ -373,7 +373,7 @@ namespace SuperEa {
         }
 
         private void buttonExt6_Click_2(object sender, EventArgs e) {
-
+            PositionsSet positionsSet = new PositionsSet();
         }
     }
 }

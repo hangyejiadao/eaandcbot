@@ -248,7 +248,7 @@
             this.btnIndicator.Animation.ZoomValue = 4;
             this.btnIndicator.BackColor = System.Drawing.Color.DarkGray;
             this.btnIndicator.FlatAppearance.BorderSize = 0;
-            this.btnIndicator.Location = new System.Drawing.Point(219, 875);
+            this.btnIndicator.Location = new System.Drawing.Point(488, 875);
             this.btnIndicator.Name = "btnIndicator";
             this.btnIndicator.Size = new System.Drawing.Size(100, 32);
             this.btnIndicator.TabIndex = 34;
@@ -337,11 +337,11 @@
             this.buttonExt6.Animation.ZoomValue = 4;
             this.buttonExt6.BackColor = System.Drawing.Color.LightCoral;
             this.buttonExt6.FlatAppearance.BorderSize = 0;
-            this.buttonExt6.Location = new System.Drawing.Point(509, 875);
+            this.buttonExt6.Location = new System.Drawing.Point(224, 875);
             this.buttonExt6.Name = "buttonExt6";
             this.buttonExt6.Size = new System.Drawing.Size(100, 32);
             this.buttonExt6.TabIndex = 57;
-            this.buttonExt6.Text = "默认加仓设置";
+            this.buttonExt6.Text = "仓位设置";
             this.buttonExt6.Click += new System.EventHandler(this.buttonExt6_Click_2);
             // 
             // AutoDialog
