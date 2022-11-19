@@ -189,31 +189,11 @@ namespace SuperEa {
                         }
                 }
             });
-            this.mStrategyData.Columns = lstCulumns;
-            this.mStrategyData.IsShowCheckBox = false;
-            this.mStrategyData.DataSource = StrategySummary.Strategies;
+             mStrategyData.Columns = lstCulumns;
+             mStrategyData.IsShowCheckBox = false;
+             mStrategyData.DataSource = StrategySummary.Strategies;
         }
-
-        private void Init(Strategy data) {
-            //isOpenBuy.Checked = data.IsOpenBuy;
-            //isOpenSell.Checked = data.IsOpenSell;
-            //isCloseBuy.Checked = data.IsCloseBuy;
-            //isCloseSell.Checked = data.IsCloseSell;
-
-
-            var gua = new GuaModel();
-            //txtGuaCount.Text = gua.GuaCount.ToString();
-            //txtGuaInterval.Text = gua.GuaInterval.ToString();
-            //txtGuaLot.Text = gua.GuaLot.ToString();
-            //txtGuaSl.Text = gua.GuaSl.ToString();
-            //txtGuaTp.Text = gua.GuaTp.ToString();
-
-        }
-
-        private void buttonExt2_Click(object sender, EventArgs e) {
-
-
-        }
+         
 
         private void btnIndicator_Click(object sender, EventArgs e) {
             Statistic statistic = new Statistic();

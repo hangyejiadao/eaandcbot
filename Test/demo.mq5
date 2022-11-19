@@ -7,7 +7,12 @@
 
 
 #include "../Include/Shuju.mqh"
+#include <Generic\HashMap.mqh>
 
+
+class A {
+
+};
 //+------------------------------------------------------------------+
 //| Expert initialization function                                   |
 //+------------------------------------------------------------------+
@@ -29,15 +34,22 @@ int OnInit() {
 //   printf(result);
 //  }
 
-   ShuJu mshu;
-   MqlRates rates[60];
-   mshu.getrates(rates,20,"BTCUSDm",PERIOD_H1,true);
-   ArraySetAsSeries(rates,true);
-//+------------------------------------------------------------------+
-//|                                                                  |
-//+------------------------------------------------------------------+
+//   ShuJu mshu;
+//   MqlRates rates[60];
+//   mshu.getrates(rates,20,"BTCUSDm",PERIOD_H1,true);
+//   ArraySetAsSeries(rates,true);
+////+------------------------------------------------------------------+
+////|                                                                  |
+////+------------------------------------------------------------------+
+//
+//   ArraySetAsSeries(rates,false);
+   CHashMap<long,bool> map;
+   map.Add(123,true);
+   bool res;
+   map.TryGetValue(123,res);
 
-   ArraySetAsSeries(rates,false);
+//CHashMap<long,A> test;
+
    return(INIT_SUCCEEDED);
 }
 
