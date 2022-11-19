@@ -14,6 +14,7 @@
 // If you use this code, please keep this note.
 // ***********************************************************************
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 
 namespace HZH_Controls.Controls {
@@ -70,5 +71,8 @@ namespace HZH_Controls.Controls {
                 customCellType = value;
             }
         }
+
+
+        public  IList<DataGridViewRowCustomEventHandler> EventHanders { get; set; }
     }
 }

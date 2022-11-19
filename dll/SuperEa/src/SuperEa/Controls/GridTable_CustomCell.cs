@@ -49,7 +49,7 @@ namespace Test.UC {
 
         private void ucBtnExt2_Click(object sender, EventArgs e) {
             if (RowCustomEvent != null) {
-                RowCustomEvent(this, new DataGridViewRowCustomEventArgs() { EventName = "Delete" });
+                RowCustomEvent(DataSource, new DataGridViewRowCustomEventArgs() { EventName = "Delete" });
             }
           
             if (DataSource != null) {

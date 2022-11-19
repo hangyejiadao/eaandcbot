@@ -267,9 +267,18 @@ namespace HZH_Controls.Controls {
                                 c = lbl;
                             } else {
                                 Control cc = (Control)Activator.CreateInstance(item.CustomCellType);
-                                
-                                cc.Dock = DockStyle.Fill;
-                                c = cc;
+                                if (cc!=null) {
+                                    if (cc is IDataGridViewCustomCell customercell) {
+                                        if (item.EventHanders != null && item.EventHanders.Any()) {
+                                            foreach (var eventHandler in item.EventHanders) {
+                                                customercell.RowCustomEvent += eventHandler;
+                                            }
+                                        }
+                                    }
+                                    cc.Dock = DockStyle.Fill;
+                                    c = cc;
+                                }
+                               
                             }
                         }
                         this.panCells.Controls.Add(c, i, 0);

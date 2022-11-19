@@ -8,7 +8,9 @@ using Snowflake;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Windows.Forms; 
+using System.Linq;
+using System.Windows.Forms;
+
 using Test.UC;
 
 namespace SuperEa {
@@ -49,7 +51,7 @@ namespace SuperEa {
             };
             InitializeComponent();
 
-            LoadStrategy(StrategySummary.Strategies); 
+            LoadStrategy(StrategySummary.Strategies);
         }
 
         #region 隐藏关闭按钮的代码
@@ -141,7 +143,7 @@ namespace SuperEa {
         }
 
         private void AutoDialog_Load(object sender, EventArgs e) {
-          
+
             //   Init(mData);
 
         }
@@ -150,7 +152,33 @@ namespace SuperEa {
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Id", HeadText = "编号", Width = 270, WidthType = SizeType.Absolute });
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "StrategyName", HeadText = "策略名字", Width = 200, WidthType = SizeType.Absolute });
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "CreateTimeDes", HeadText = "创建时间", Width = 200, WidthType = SizeType.Absolute });
-            lstCulumns.Add(new DataGridViewColumnEntity() { Width = 255, HeadText = "操作", WidthType = SizeType.Absolute, CustomCellType = typeof(GridTable_CustomCell) });
+            lstCulumns.Add(new DataGridViewColumnEntity() {
+                Width = 255,
+                HeadText = "操作",
+                WidthType = SizeType.Absolute,
+                CustomCellType = typeof(GridTable_CustomCell),
+                EventHanders = new List<DataGridViewRowCustomEventHandler>() {
+                    (e,a)=>{
+                        if (a.EventName=="Delete")
+                        {
+                            if (e!=null&&e is Strategy ms)
+                            {
+                                  var tem = StrategySummary.Strategies.FirstOrDefault(x => x.Id ==ms.Id);
+                                  StrategySummary.Strategies.Remove(tem);
+                                LoadStrategy(StrategySummary.Strategies);
+                             }
+
+                        }else if (a.EventName=="Modify")
+                            {
+                         MessageBox.Show("Edit");
+
+                            }
+
+
+}
+
+                }
+            });
             this.mStrategyData.Columns = lstCulumns;
             this.mStrategyData.IsShowCheckBox = false;
             this.mStrategyData.DataSource = StrategySummary.Strategies;
