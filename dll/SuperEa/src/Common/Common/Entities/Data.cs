@@ -22,7 +22,7 @@ namespace Common.Entities {
     public class Strategy {
  
         public Strategy() {
-
+            Init();
         }
 
         public long Id { get; set; }

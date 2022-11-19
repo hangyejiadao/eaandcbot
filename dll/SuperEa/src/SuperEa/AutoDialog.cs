@@ -8,8 +8,7 @@ using Snowflake;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Windows.Forms;
-
+using System.Windows.Forms; 
 using Test.UC;
 
 namespace SuperEa {
@@ -18,31 +17,39 @@ namespace SuperEa {
 
         public StrategySummary StrategySummary = new StrategySummary() {
             Strategies = new List<Strategy>() {
-                new Strategy()
+                new Strategy() {
+                    Id=snowFlake.NextId()
+                }
             },
 
         };
         public Action<Strategy> mCallBack;
-        private SnowFlake snowFlake = new SnowFlake(1, 1);
+        private static SnowFlake snowFlake = new SnowFlake(1, 1);
 
-        public AutoDialog(Strategy data) {
+        public AutoDialog(StrategySummary _strategySummary) {
+            StrategySummary = _strategySummary;
             CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
             StrategySummary.Strategies = new List<Strategy>() {
-              new Strategy()
+                 new Strategy() {
+                    Id=snowFlake.NextId()
+                }
             };
             InitializeComponent();
-
+            LoadStrategy(StrategySummary.Strategies);
         }
         public AutoDialog() {
             CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
 
             StrategySummary.Strategies = new List<Strategy>() {
-                new Strategy()
+                 new Strategy() {
+                    Id=snowFlake.NextId()
+                }
             };
             InitializeComponent();
-            Console.WriteLine();
+
+            LoadStrategy(StrategySummary.Strategies); 
         }
 
         #region 隐藏关闭按钮的代码
@@ -134,7 +141,7 @@ namespace SuperEa {
         }
 
         private void AutoDialog_Load(object sender, EventArgs e) {
-            LoadStrategy(StrategySummary.Strategies);
+          
             //   Init(mData);
 
         }
@@ -366,7 +373,7 @@ namespace SuperEa {
         }
 
         private void buttonExt6_Click_2(object sender, EventArgs e) {
-             
+
             Action<AddPositionAgainstTrendModel> callback = (res) => {
                 StrategySummary.AddPositionAgainstTrend = res;
             };
