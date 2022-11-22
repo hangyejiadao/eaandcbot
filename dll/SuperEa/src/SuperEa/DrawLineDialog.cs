@@ -1,12 +1,8 @@
 ﻿using System;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-
+using System.Threading; 
+using System.Windows.Forms; 
 using Common;
-using Common.Entities;
-using Common.Share.Model.Enums;
-
+using Common.Entities;  
 using Newtonsoft.Json;
 
 namespace SuperEa {

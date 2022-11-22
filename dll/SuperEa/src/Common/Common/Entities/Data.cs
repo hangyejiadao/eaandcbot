@@ -3,10 +3,12 @@ using System.Collections.Generic;
 
 using Common.Share.Model.Enums;
 
-namespace Common.Entities {
+namespace Common.Entities
+{
 
 
-    public class StrategySummary {
+    public class StrategySummary
+    {
         public IList<Strategy> Strategies { get; set; }
         public PositionSetEntity PositionSet { get; set; } = new PositionSetEntity();
         public int StopLossPoint { get; set; } = 800;
@@ -19,9 +21,11 @@ namespace Common.Entities {
 
 
 
-    public class Strategy {
- 
-        public Strategy() {
+    public class Strategy
+    {
+
+        public Strategy()
+        {
             Init();
         }
 
@@ -29,7 +33,8 @@ namespace Common.Entities {
         public string StrategyName { get; set; }
 
         public PositionSetEntity PositionSet { get; set; } = new PositionSetEntity();
-        public void Init() {
+        public void Init()
+        {
             RsiOverEntity = new RsiOverBuyOverSellEntity();
             RsiBreakEntity = new RsiBreakEntity();
             //MacdZeroEntities = new List<MacdZeroEntity>()
@@ -37,6 +42,10 @@ namespace Common.Entities {
             //    new MacdZeroEntity(),
             //    new MacdZeroEntity()
             //};
+            IsOpenBuy = true;
+            IsCloseBuy = true;
+            IsCloseBuy = true;
+            IsCloseSell = true;
             MaArrangeEntity = new List<MaArrangeEntity>() { new Entities.MaArrangeEntity(), new Entities.MaArrangeEntity() };
             MaCrossEntity = new List<MaCrossEntity>() { new Entities.MaCrossEntity(), new Entities.MaCrossEntity() };
             MacdZeroEntities = new List<MacdZeroEntity>() { new MacdZeroEntity(), new MacdZeroEntity() };
@@ -47,31 +56,31 @@ namespace Common.Entities {
         /// <summary>
         /// 是否开多单
         /// </summary>
-        public bool IsOpenBuy { get; set; } = false;
+        public bool IsOpenBuy { get; set; } = true;
 
 
 
         /// <summary>
         /// 是否开空单
         /// </summary>
-        public bool IsOpenSell { get; set; } = false;
+        public bool IsOpenSell { get; set; } = true;
 
 
 
         /// <summary>
         /// 是否关闭多单
         /// </summary>
-        public bool IsCloseBuy { get; set; } = false;
+        public bool IsCloseBuy { get; set; } = true;
 
 
         /// <summary>
         /// 是否关闭空单
         /// </summary>
-        public bool IsCloseSell { get; set; } = false;
+        public bool IsCloseSell { get; set; } = true;
 
- 
 
-        public AddPositionAgainstTrendModel  PositionAgainstTrend { get; set; } = new AddPositionAgainstTrendModel();
+
+        public AddPositionAgainstTrendModel PositionAgainstTrend { get; set; } = new AddPositionAgainstTrendModel();
 
 
         /// <summary>
@@ -105,9 +114,9 @@ namespace Common.Entities {
 
 
 
-     
 
-        public DateTime CreateTime { get; set; }=DateTime.Now;
+
+        public DateTime CreateTime { get; set; } = DateTime.Now;
 
 
         /// <summary>
