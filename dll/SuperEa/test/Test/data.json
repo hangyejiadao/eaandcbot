@@ -8,35 +8,35 @@
     "Bulls": [ true, true, false, true ]
   },
   {
-    "Label": "macd0Öá",
-    "ThirtyMinuteValue": "0ÖáÏÂ·½",
-    "HourValue": "0ÖáÏÂ·½",
-    "FourHourValue": "0ÖáÉÏ·½",
-    "DayValue": "0ÖáÉÏ·½",
+    "Label": "macd0ï¿½ï¿½",
+    "ThirtyMinuteValue": "0ï¿½ï¿½ï¿½Â·ï¿½",
+    "HourValue": "0ï¿½ï¿½ï¿½Â·ï¿½",
+    "FourHourValue": "0ï¿½ï¿½ï¿½Ï·ï¿½",
+    "DayValue": "0ï¿½ï¿½ï¿½Ï·ï¿½",
     "Bulls": [ false, false, true, true ]
   },
   {
-    "Label": "macd½ð²æËÀ²æ",
-    "ThirtyMinuteValue": "ËÀ²æ",
-    "HourValue": "½ð²æ",
-    "FourHourValue": "ËÀ²æ",
-    "DayValue": "½ð²æ",
+    "Label": "macdï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½",
+    "ThirtyMinuteValue": "ï¿½ï¿½ï¿½ï¿½",
+    "HourValue": "ï¿½ï¿½ï¿½",
+    "FourHourValue": "ï¿½ï¿½ï¿½ï¿½",
+    "DayValue": "ï¿½ï¿½ï¿½",
     "Bulls": [ false, true, false, true ]
   },
   {
-    "Label": "¾ùÏß½»²æ",
-    "ThirtyMinuteValue": "ËÀ²æ",
-    "HourValue": "ËÀ²æ",
-    "FourHourValue": "ËÀ²æ",
-    "DayValue": "ËÀ²æ",
+    "Label": "ï¿½ï¿½ï¿½ß½ï¿½ï¿½ï¿½",
+    "ThirtyMinuteValue": "ï¿½ï¿½ï¿½ï¿½",
+    "HourValue": "ï¿½ï¿½ï¿½ï¿½",
+    "FourHourValue": "ï¿½ï¿½ï¿½ï¿½",
+    "DayValue": "ï¿½ï¿½ï¿½ï¿½",
     "Bulls": [ false, false, false, false ]
   },
   {
-    "Label": "¾ùÏßÅÅÁÐ",
-    "ThirtyMinuteValue": "¾ùÏß¿ÕÍ·ÅÅÁÐ",
-    "HourValue": "¾ùÏß¿ÕÍ·ÅÅÁÐ",
-    "FourHourValue": "¾ùÏß¶àÍ·ÅÅÁÐ",
-    "DayValue": "¾ùÏßÅÅÁÐ²»Ã÷",
+    "Label": "ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½",
+    "ThirtyMinuteValue": "ï¿½ï¿½ï¿½ß¿ï¿½Í·ï¿½ï¿½ï¿½ï¿½",
+    "HourValue": "ï¿½ï¿½ï¿½ß¿ï¿½Í·ï¿½ï¿½ï¿½ï¿½",
+    "FourHourValue": "ï¿½ï¿½ï¿½ß¶ï¿½Í·ï¿½ï¿½ï¿½ï¿½",
+    "DayValue": "ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð²ï¿½ï¿½ï¿½",
     "Bulls": [ false, false, true, null ]
   }
 ]

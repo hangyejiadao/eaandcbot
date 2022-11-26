@@ -38,6 +38,7 @@
             this.ucRadioButton1 = new HZH_Controls.Controls.UCRadioButton();
             this.ucRadioButton2 = new HZH_Controls.Controls.UCRadioButton();
             this.groupPanelExt4 = new WinformControlLibraryExtension.GroupPanelExt();
+            this.switchActive = new WinformControlLibraryExtension.SwitchButtonExt();
             this.groupPanelExt1.SuspendLayout();
             this.groupPanelExt2.SuspendLayout();
             this.groupPanelExt3.SuspendLayout();
@@ -253,11 +254,32 @@
             this.groupPanelExt4.Title = "开仓类型";
             this.groupPanelExt4.TitleTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             // 
+            // switchActive
+            // 
+            this.switchActive.CheckedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+            this.switchActive.CheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.switchActive.CheckedText = "禁用";
+            this.switchActive.DisableBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(192)))), ((int)(((byte)(192)))));
+            this.switchActive.DisableSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.switchActive.DisableSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.switchActive.DisableTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(192)))), ((int)(((byte)(192)))));
+            this.switchActive.Font = new System.Drawing.Font("宋体", 11F, System.Drawing.FontStyle.Bold);
+            this.switchActive.Location = new System.Drawing.Point(913, 15);
+            this.switchActive.Name = "switchActive";
+            this.switchActive.Size = new System.Drawing.Size(90, 30);
+            this.switchActive.TabIndex = 59;
+            this.switchActive.UnCheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.switchActive.UnCheckedSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.switchActive.UnCheckedText = "启用";
+            this.switchActive.UnCheckedTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.switchActive.CheckedChanged += new WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventHandler(this.switchActive_CheckedChanged);
+            // 
             // OpenOrderCondition
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1072, 517);
+            this.Controls.Add(this.switchActive);
             this.Controls.Add(this.groupPanelExt4);
             this.Controls.Add(this.label3);
             this.Controls.Add(this.txtStrategyName);
@@ -297,5 +319,6 @@
         private HZH_Controls.Controls.UCRadioButton ucRadioButton1;
         private HZH_Controls.Controls.UCRadioButton ucRadioButton2;
         private WinformControlLibraryExtension.GroupPanelExt groupPanelExt4;
+        private WinformControlLibraryExtension.SwitchButtonExt switchActive;
     }
 }

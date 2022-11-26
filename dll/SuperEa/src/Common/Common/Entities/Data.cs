@@ -21,7 +21,7 @@ namespace Common.Entities {
         public Strategy() {
             Init();
         }
-
+        public bool IsActive { get; set; }  
 
         public OrderTypeEnum OrderType { get; set; } = OrderTypeEnum.Buy;
         public long Id { get; set; }
@@ -29,7 +29,8 @@ namespace Common.Entities {
 
         public PositionSetEntity PositionSet { get; set; } = new PositionSetEntity();
         public void Init() {
-            RsiBreakEntity = new RsiBreakEntity[2] { new RsiBreakEntity() ,new Entities.RsiBreakEntity()};
+            IsActive = true;
+            RsiBreakEntity = new RsiBreakEntity[2] { new RsiBreakEntity(), new Entities.RsiBreakEntity() };
             IsCloseBuy = true;
             IsCloseBuy = true;
             IsCloseSell = true;

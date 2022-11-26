@@ -1,15 +1,20 @@
 ﻿using System;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms; 
+using System.Windows.Forms;
+
 using Common;
 using Common.Entities;
-using Common.Helper; 
-using MtApi5; 
+using Common.Helper;
+
+using MtApi5;
+
 using NetMQ;
-using NetMQ.Sockets; 
+using NetMQ.Sockets;
+
 using Newtonsoft.Json;
 
 namespace SuperEa {
@@ -67,10 +72,10 @@ namespace SuperEa {
                         var content = File.ReadAllText(configfile);
                         var da = JsonConvert.DeserializeObject<Strategy>(content);
                         if (da != null) {
-                            
+
                         }
                     } catch (Exception ex) {
-                  
+
                         Log.Error(ex.ToString());
                     }
                 }
@@ -90,7 +95,7 @@ namespace SuperEa {
             }
             if (existsDire) {
                 var configfile = path + string.Format(StringConsts.Config, mSymbol);
-                var content = JsonConvert.SerializeObject(mAutoDialog.StrategySummary) ;
+                var content = JsonConvert.SerializeObject(mAutoDialog.StrategySummary);
                 File.WriteAllText(configfile, content);
             }
         }
@@ -129,7 +134,7 @@ namespace SuperEa {
 
 
 
-        
+
 
 
 
@@ -190,7 +195,7 @@ namespace SuperEa {
         }
 
 
-        public  static string Test() {
+        public static string Test() {
             return "dddddd";
         }
 
@@ -240,7 +245,7 @@ namespace SuperEa {
         }
 
         public static void CancleOpenOrder() {
-            
+
         }
 
 
@@ -348,6 +353,14 @@ namespace SuperEa {
 
 
 
+        public static void DisableStrategy(long id) {
+            var strategy = mAutoDialog.StrategySummary.Strategies.FirstOrDefault(x => x.Id == id);
+            if (strategy != null) {
+                strategy.IsActive = false;
+            } 
+        }
+
+
         public static string AddPositonExecute(int maxPositionSumPercent, double Account) {
             var mAccount = new AccoutInfo() {
                 Account = Account,
@@ -375,7 +388,7 @@ namespace SuperEa {
                 Volume = Volume,
                 Symbol = Symbol,
                 Sl = Sl
-                
+
             };
             mPositionHelper.AddOrder(or);
         }

@@ -29,7 +29,7 @@ namespace SuperEa {
 
         private void Init(Strategy strategy) {
             txtStrategyName.Text = strategy.StrategyName;
-            
+            switchActive.Checked = strategy.IsActive;
             MaximizeBox = false;
             SetBtnRsiColor();
             SetBtnMaColor();
@@ -160,6 +160,10 @@ namespace SuperEa {
             if (ucRadioButton2.Checked) {
                 mData.OrderType = OrderTypeEnum.Sell;
             }  
+        }
+
+        private void switchActive_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
+            mData.IsActive=this.switchActive.Checked;
         }
     }
 }
