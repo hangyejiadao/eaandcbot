@@ -29,10 +29,7 @@ namespace SuperEa {
 
         private void Init(Strategy strategy) {
             txtStrategyName.Text = strategy.StrategyName;
-            isOpenBuy.Checked = strategy.IsOpenBuy;
-            isOpenSell.Checked = strategy.IsOpenSell;
-             
-
+            
             MaximizeBox = false;
             SetBtnRsiColor();
             SetBtnMaColor();
@@ -40,8 +37,11 @@ namespace SuperEa {
             var keyPaires = EnumHelper.ConverEnumToKeyPair(typeof(TradeFrequencyEnum));
             cbxTradeFrequency.Source = keyPaires.ToList();
             cbxTradeFrequency.SelectedValue = ((int)mData.TradeFrequency).ToString();
-
-             
+            if (mData.OrderType== OrderTypeEnum.Buy) {
+                ucRadioButton1.Checked = true;
+            } else if ( mData.OrderType== OrderTypeEnum.Sell) {
+                ucRadioButton2.Checked = true; 
+            } 
         }
 
 
@@ -97,11 +97,11 @@ namespace SuperEa {
 
 
         private void SetBtnRsiColor() {
-            if (mData.RsiBreakEntity.IsActive || mData.RsiBreakEntity.IsActive) {
-                btnRsi.BackColor = Color.Red;
-            } else {
-                btnRsi.BackColor = Color.Gray;
-            }
+            //if (mData.RsiBreakEntity.IsActive || mData.RsiBreakEntity.IsActive) {
+            //    btnRsi.BackColor = Color.Red;
+            //} else {
+            //    btnRsi.BackColor = Color.Gray;
+            //}
         }
 
 
@@ -124,7 +124,7 @@ namespace SuperEa {
 
 
         private void OpenOrderCondition_Load(object sender, EventArgs e) {
-         
+            
 
         }
 
@@ -147,13 +147,19 @@ namespace SuperEa {
             }
             this.Close();
         }
-
-        private void isOpenSell_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
-            mData.IsOpenSell = e.Checked;
+ 
+        private void ucRadioButton1_CheckedChangeEvent(object sender, EventArgs e) {
+            if (ucRadioButton1.Checked) {
+                mData.OrderType = OrderTypeEnum.Buy;
+                
+            }
+          
         }
 
-        private void isOpenBuy_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
-            mData.IsOpenBuy = e.Checked;
+        private void ucRadioButton2_CheckedChangeEvent(object sender, EventArgs e) {
+            if (ucRadioButton2.Checked) {
+                mData.OrderType = OrderTypeEnum.Sell;
+            }  
         }
     }
 }

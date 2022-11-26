@@ -3,12 +3,10 @@ using System.Collections.Generic;
 
 using Common.Share.Model.Enums;
 
-namespace Common.Entities
-{
+namespace Common.Entities {
 
 
-    public class StrategySummary
-    {
+    public class StrategySummary {
         public IList<Strategy> Strategies { get; set; }
         public PositionSetEntity PositionSet { get; set; } = new PositionSetEntity();
         public int StopLossPoint { get; set; } = 800;
@@ -18,31 +16,20 @@ namespace Common.Entities
     }
 
 
+    public class Strategy {
 
-
-
-    public class Strategy
-    {
-
-        public Strategy()
-        {
+        public Strategy() {
             Init();
         }
 
+
+        public OrderTypeEnum OrderType { get; set; } = OrderTypeEnum.Buy;
         public long Id { get; set; }
         public string StrategyName { get; set; }
 
         public PositionSetEntity PositionSet { get; set; } = new PositionSetEntity();
-        public void Init()
-        {
-            RsiOverEntity = new RsiOverBuyOverSellEntity();
-            RsiBreakEntity = new RsiBreakEntity();
-            //MacdZeroEntities = new List<MacdZeroEntity>()
-            //{
-            //    new MacdZeroEntity(),
-            //    new MacdZeroEntity()
-            //};
-            IsOpenBuy = true;
+        public void Init() {
+            RsiBreakEntity = new RsiBreakEntity[2] { new RsiBreakEntity() ,new Entities.RsiBreakEntity()};
             IsCloseBuy = true;
             IsCloseBuy = true;
             IsCloseSell = true;
@@ -53,17 +40,17 @@ namespace Common.Entities
         }
 
 
-        /// <summary>
-        /// 是否开多单
-        /// </summary>
-        public bool IsOpenBuy { get; set; } = true;
+        ///// <summary>
+        ///// 是否开多单
+        ///// </summary>
+        //public bool IsOpenBuy { get; set; } = true;
 
 
 
-        /// <summary>
-        /// 是否开空单
-        /// </summary>
-        public bool IsOpenSell { get; set; } = true;
+        ///// <summary>
+        ///// 是否开空单
+        ///// </summary>
+        //public bool IsOpenSell { get; set; } = true;
 
 
 
@@ -83,17 +70,25 @@ namespace Common.Entities
         public AddPositionAgainstTrendModel PositionAgainstTrend { get; set; } = new AddPositionAgainstTrendModel();
 
 
-        /// <summary>
-        /// 超买超卖
-        /// </summary>
-        public RsiOverBuyOverSellEntity RsiOverEntity { get; set; }
+        ///// <summary>
+        ///// 超买超卖
+        ///// </summary>
+        //public RsiOverBuyOverSellEntity RsiOverEntity { get; set; }
 
 
 
         /// <summary>
         /// Rsi突破开仓
         /// </summary>
-        public RsiBreakEntity RsiBreakEntity { get; set; }
+        public RsiBreakEntity[] RsiBreakEntity { get; set; } = new RsiBreakEntity[2]{
+
+            new RsiBreakEntity() {
+
+                IsActive=false
+            },new RsiBreakEntity() {
+                IsActive=false
+            }
+            };
 
 
         public IList<MaArrangeEntity> MaArrangeEntity { get; set; }
@@ -126,4 +121,13 @@ namespace Common.Entities
 
         public LineEntity LineEntity { get; set; } = new LineEntity();
     }
+
+
+    public enum OrderTypeEnum {
+
+        Buy = 1,
+
+        Sell = 2
+    }
+
 }

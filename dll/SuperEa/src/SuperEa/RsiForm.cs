@@ -28,102 +28,122 @@ namespace SuperEa {
 
 
             #region rsi超买超卖
-            rsiOverSwitch.Checked = mData.RsiOverEntity.IsOverBuyOverSell;
-            txtRsiOverPeriod.InputText = mData.RsiOverEntity.Period.ToString();
-            txtRsiOverBuy.InputText = mData.RsiOverEntity.OverBuyValue.ToString();
-            txtRsiOverSell.InputText = mData.RsiOverEntity.OverSellValue.ToString();
-            RsiOverApplyPrice.Source = dicts;
-            RsiOverApplyPrice.SelectedValue = ((int)mData.RsiOverEntity.Applied_Price).ToString();
-            RsiOverApplyPrice.BoxStyle = ComboBoxStyle.DropDownList;
+         
+            #endregion
 
 
-            risOverPeriod.Source = risPeriod;
-            risOverPeriod.SelectedValue = ((int)mData.RsiOverEntity.Time).ToString();
-            risOverPeriod.BoxStyle = ComboBoxStyle.DropDownList;
+            #region rsi突破进场1
+
+            cbRsiApplyPrice.Source = dicts;
+            cbRsiApplyPrice.SelectedValue = ((int)mData.RsiBreakEntity[0].Applied_Price).ToString();
+            cbRsiApplyPrice.BoxStyle = ComboBoxStyle.DropDownList;
+
+            cbRsiBreakPeriod.Source = risPeriod;
+            cbRsiBreakPeriod.SelectedValue = ((int)mData.RsiBreakEntity[0].Time).ToString(); ;
+            cbRsiBreakPeriod.BoxStyle = ComboBoxStyle.DropDownList;
+
+
+            rsiIsBreak.Checked = mData.RsiBreakEntity[0].IsActive;
+            txtRsiBreakPeriod.InputText = mData.RsiBreakEntity[0].Period.ToString();
+            txtRsiBreakBuy.InputText = mData.RsiBreakEntity[0].BreakBuyValue.ToString();
+            txtRsiBreakSell.InputText = mData.RsiBreakEntity[0].BreakSellValue.ToString();
+
             #endregion
 
 
 
-            #region rsi突破进场
+            #region rsi突破进场1
 
-            cbRsiApplyPrice.Source = dicts;
-            cbRsiApplyPrice.SelectedValue = ((int)mData.RsiBreakEntity.Applied_Price).ToString();
-            cbRsiApplyPrice.BoxStyle = ComboBoxStyle.DropDownList;
+            cbRsiApplyPrice1.Source = dicts;
+            cbRsiApplyPrice1.SelectedValue = ((int)mData.RsiBreakEntity[1].Applied_Price).ToString();
+            cbRsiApplyPrice1.BoxStyle = ComboBoxStyle.DropDownList;
+
+            cbRsiBreakPeriod1.Source = risPeriod;
+            cbRsiBreakPeriod1.SelectedValue = ((int)mData.RsiBreakEntity[1].Time).ToString(); ;
+            cbRsiBreakPeriod1.BoxStyle = ComboBoxStyle.DropDownList;
 
 
-            cbRsiBreakPeriod.Source = risPeriod;
-            cbRsiBreakPeriod.SelectedValue = ((int)mData.RsiBreakEntity.Time).ToString(); ;
-            cbRsiBreakPeriod.BoxStyle = ComboBoxStyle.DropDownList;
-
-
-            rsiIsBreak.Checked = mData.RsiBreakEntity.IsActive;
-            txtRsiBreakPeriod.InputText = mData.RsiBreakEntity.Period.ToString();
-            txtRsiBreakBuy.InputText = mData.RsiBreakEntity.BreakBuyValue.ToString();
-            txtRsiBreakSell.InputText = mData.RsiBreakEntity.BreakSellValue.ToString();
+            rsiIsBreak1.Checked = mData.RsiBreakEntity[1].IsActive;
+            txtRsiBreakPeriod1.InputText = mData.RsiBreakEntity[1].Period.ToString();
+            txtRsiBreakBuy1.InputText = mData.RsiBreakEntity[1].BreakBuyValue.ToString();
+            txtRsiBreakSell1.InputText = mData.RsiBreakEntity[1].BreakSellValue.ToString();
 
             #endregion
 
         }
         private void btnSave_BtnClick(object sender, EventArgs e) {
-            SaveOver();
-            SaveBreak();
+            SaveBreak1();
+            SaveBreak2();
             if (mCallBack != null) {
                 mCallBack.Invoke(mData);
             }
             this.Close();
         }
 
-        private void SaveOver() {
-            mData.RsiOverEntity.IsOverBuyOverSell = rsiOverSwitch.Checked;
-            if (rsiOverSwitch.Checked) {
-                var overPeriod = txtRsiOverPeriod.InputText;
+        private void SaveBreak1() {
+            var rsiBreak = new RsiBreakEntity();
+            rsiBreak.IsActive = rsiIsBreak1.Checked;
+            if (rsiIsBreak1.Checked) {
+                var overPeriod = txtRsiBreakPeriod1.InputText;
                 if (string.IsNullOrEmpty(overPeriod)) {
                     MessageBox.Show("请填写平均周期");
                 } else {
-                    mData.RsiOverEntity.Period = int.Parse(overPeriod);
+                    rsiBreak.Period = int.Parse(overPeriod);
                 }
-                var rsiOverBuyValue = txtRsiOverBuy.InputText;
+                var rsiOverBuyValue = txtRsiBreakBuy1.InputText;
+
+
                 if (string.IsNullOrWhiteSpace(rsiOverBuyValue)) {
-                    MessageBox.Show("请填写超买值");
-                } else mData.RsiOverEntity.OverBuyValue = int.Parse(rsiOverBuyValue);
-                var rsiOverSellValue = txtRsiOverSell.InputText;
+                    MessageBox.Show("请填写突破多单值");
+                } else rsiBreak.BreakBuyValue = int.Parse(rsiOverBuyValue);
+                var rsiOverSellValue = txtRsiBreakSell1.InputText;
+
+
                 if (string.IsNullOrWhiteSpace(rsiOverSellValue)) {
-                    MessageBox.Show("请填写超卖值");
-                } else mData.RsiOverEntity.OverSellValue = int.Parse(rsiOverSellValue);
-                Enum.TryParse(risOverPeriod.SelectedValue, out ENUM_TIMEFRAMES t);
-                mData.RsiOverEntity.Time = t;
-                Enum.TryParse(RsiOverApplyPrice.SelectedValue, out ENUM_APPLIED_PRICE rsiOverApply);
-                mData.RsiOverEntity.Applied_Price = rsiOverApply;
+                    MessageBox.Show("请填写突破空单值");
+                } else rsiBreak.BreakSellValue = int.Parse(rsiOverSellValue);
+
+
+                Enum.TryParse(cbRsiBreakPeriod1.SelectedValue, out ENUM_TIMEFRAMES t);
+                rsiBreak.Time = t;
+
+
+                Enum.TryParse(cbRsiApplyPrice1.SelectedValue, out ENUM_APPLIED_PRICE rsiOverApply);
+                rsiBreak.Applied_Price = rsiOverApply;
             }
+
+            mData.RsiBreakEntity[0] = rsiBreak;
         }
 
-        private void SaveBreak() {
-            mData.RsiBreakEntity.IsActive = rsiIsBreak.Checked;
+        private void SaveBreak2() {
+            var rsiBreak = new RsiBreakEntity();
+            rsiBreak.IsActive = rsiIsBreak.Checked;
             if (rsiIsBreak.Checked) {
                 var isBreakPeriod = txtRsiBreakPeriod.InputText;
                 if (string.IsNullOrEmpty(isBreakPeriod)) {
                     MessageBox.Show("请填写平均周期");
                 } else {
-                    mData.RsiBreakEntity.Period = int.Parse(isBreakPeriod);
+                    rsiBreak.Period = int.Parse(isBreakPeriod);
                 }
                 var rsiBreakBuy = txtRsiBreakBuy.InputText;
                 if (string.IsNullOrWhiteSpace(rsiBreakBuy)) {
-                    MessageBox.Show("请填写超买值");
-                } else mData.RsiBreakEntity.BreakBuyValue = int.Parse(rsiBreakBuy);
+                    MessageBox.Show("请填写突破多单值");
+                } else rsiBreak.BreakBuyValue = int.Parse(rsiBreakBuy);
 
 
                 var rsiBreakSell = txtRsiBreakSell.InputText;
                 if (string.IsNullOrWhiteSpace(rsiBreakSell)) {
-                    MessageBox.Show("请填写超卖值");
-                } else mData.RsiBreakEntity.BreakSellValue = int.Parse(rsiBreakSell);
+                    MessageBox.Show("请填写突破空单值");
+                } else rsiBreak.BreakSellValue = int.Parse(rsiBreakSell);
 
 
                 Enum.TryParse(cbRsiBreakPeriod.SelectedValue, out ENUM_TIMEFRAMES rsiBreakTime);
-                mData.RsiBreakEntity.Time = rsiBreakTime;
+                rsiBreak.Time = rsiBreakTime;
                 Enum.TryParse(cbRsiApplyPrice.SelectedValue, out ENUM_APPLIED_PRICE rsiBreakApply);
-                mData.RsiBreakEntity.Applied_Price = rsiBreakApply;
+                rsiBreak.Applied_Price = rsiBreakApply;
 
             }
+            mData.RsiBreakEntity[1]=rsiBreak;   
         }
 
         private void ucBtnExt2_BtnClick(object sender, EventArgs e) {
