@@ -1,15 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Drawing;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Windows.Forms;
+using System.Windows.Forms; 
+using Common.Entities; 
 using HZH_Controls.Controls;
-using SuperEa;
-using Common.Entities;
-using System.ServiceModel.Dispatcher;
 
 namespace Test.UC {
     public partial class GridTable_CustomCell : UserControl, IDataGridViewCustomCell {
