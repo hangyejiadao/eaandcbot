@@ -149,8 +149,13 @@ namespace SuperEa {
         public void Disable(long Id) {
             var strategy = StrategySummary.Strategies.FirstOrDefault(x => x.Id == Id);
             if (strategy != null) {
-                strategy.IsActive = false;                
-                LoadStrategy(StrategySummary.Strategies);
+                strategy.IsActive = false;
+                if (this.InvokeRequired) {
+                    this.Invoke((MethodInvoker)delegate { LoadStrategy(StrategySummary.Strategies); });
+                } else {
+                    LoadStrategy(StrategySummary.Strategies);
+                }
+               ;
             }          
         }
 
