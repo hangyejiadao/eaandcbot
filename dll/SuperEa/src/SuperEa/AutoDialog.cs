@@ -144,9 +144,16 @@ namespace SuperEa {
                 }
                 MessageBox.Show("已选择文件:" + file, "选择文件提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-
-
         }
+
+        public void Disable(long Id) {
+            var strategy = StrategySummary.Strategies.FirstOrDefault(x => x.Id == Id);
+            if (strategy != null) {
+                strategy.IsActive = false;                
+                LoadStrategy(StrategySummary.Strategies);
+            }          
+        }
+
 
         private void AutoDialog_Load(object sender, EventArgs e) {
 
@@ -171,7 +178,7 @@ namespace SuperEa {
                                 if (result== DialogResult.OK)  {
                                      var tem = StrategySummary.Strategies.FirstOrDefault(x => x.Id ==ms.Id);
                                     StrategySummary.Strategies.Remove(tem);
-                                     LoadStrategy(StrategySummary.Strategies);  
+                                     LoadStrategy(StrategySummary.Strategies);
                                 }
                              }
                         }else if (a.EventName == "Modify") {

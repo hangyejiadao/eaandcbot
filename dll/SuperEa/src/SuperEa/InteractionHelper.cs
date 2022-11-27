@@ -4,10 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms; 
+using System.Windows.Forms;
+
 using Common;
 using Common.Entities;
-using Common.Helper; 
+using Common.Helper;
+
 using MtApi5;
 
 using NetMQ;
@@ -352,10 +354,7 @@ namespace SuperEa {
 
 
         public static void DisableStrategy(long id) {
-            var strategy = mAutoDialog.StrategySummary.Strategies.FirstOrDefault(x => x.Id == id);
-            if (strategy != null) {
-                strategy.IsActive = false;
-            } 
+            mAutoDialog.Disable(id);
         }
 
 
