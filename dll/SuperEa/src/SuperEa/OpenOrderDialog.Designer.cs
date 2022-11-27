@@ -217,6 +217,7 @@
             this.btnSell.TabStop = false;
             this.btnSell.TipsColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(30)))), ((int)(((byte)(99)))));
             this.btnSell.TipsText = "";
+            this.btnSell.BtnClick += new System.EventHandler(this.btnSell_BtnClickAsync);
             // 
             // btnBuy
             // 
@@ -243,6 +244,7 @@
             this.btnBuy.TabStop = false;
             this.btnBuy.TipsColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(30)))), ((int)(((byte)(99)))));
             this.btnBuy.TipsText = "";
+            this.btnBuy.BtnClick += new System.EventHandler(this.btnBuy_BtnClick);
             // 
             // buttonExt4
             // 
@@ -256,6 +258,7 @@
             this.buttonExt4.Size = new System.Drawing.Size(100, 32);
             this.buttonExt4.TabIndex = 56;
             this.buttonExt4.Text = "一键平仓";
+            this.buttonExt4.Click += new System.EventHandler(this.buttonExt4_Click);
             // 
             // buttonExt3
             // 
@@ -269,6 +272,7 @@
             this.buttonExt3.Size = new System.Drawing.Size(100, 32);
             this.buttonExt3.TabIndex = 55;
             this.buttonExt3.Text = "全平空单";
+            this.buttonExt3.Click += new System.EventHandler(this.buttonExt3_Click);
             // 
             // buttonExt2
             // 
@@ -282,6 +286,7 @@
             this.buttonExt2.Size = new System.Drawing.Size(100, 32);
             this.buttonExt2.TabIndex = 54;
             this.buttonExt2.Text = "全平多单";
+            this.buttonExt2.Click += new System.EventHandler(this.buttonExt2_Click);
             // 
             // OpenOrderDialog
             // 
