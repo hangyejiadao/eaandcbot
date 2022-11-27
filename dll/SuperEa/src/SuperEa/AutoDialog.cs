@@ -167,33 +167,36 @@ namespace SuperEa {
                     (e,a)=>{
                         if (a.EventName=="Delete") {
                             if (e!=null&&e is Strategy ms){
-                                  var tem = StrategySummary.Strategies.FirstOrDefault(x => x.Id ==ms.Id);
-                                  StrategySummary.Strategies.Remove(tem);
-                                LoadStrategy(StrategySummary.Strategies);
+                             DialogResult result=  MessageBox.Show("你确定删除此策略","提醒", MessageBoxButtons.OKCancel);
+                                if (result== DialogResult.OK)  {
+                                     var tem = StrategySummary.Strategies.FirstOrDefault(x => x.Id ==ms.Id);
+                                    StrategySummary.Strategies.Remove(tem);
+                                     LoadStrategy(StrategySummary.Strategies);  
+                                }
                              }
-                        }else if (a.EventName=="Modify") {
-                                if (e != null) {
-                                    if (e is Strategy strategy) {
-                                    Action<Strategy> call = t => {
-                                        var tem= StrategySummary.Strategies.FirstOrDefault(x=>x.Id==strategy.Id);
-                                        var index= StrategySummary.Strategies.IndexOf(tem);
-                                        StrategySummary.Strategies[index]=t;
-                                        LoadStrategy(StrategySummary.Strategies);
-                                    };
-                                        OpenOrderCondition dialog = new OpenOrderCondition(strategy, call);
-                                        dialog.ShowDialog();
+                        }else if (a.EventName == "Modify") {
+                if (e != null) {
+                    if (e is Strategy strategy) {
+                        Action<Strategy> call = t => {
+                            var tem = StrategySummary.Strategies.FirstOrDefault(x => x.Id == strategy.Id);
+                            var index = StrategySummary.Strategies.IndexOf(tem);
+                            StrategySummary.Strategies[index] = t;
+                            LoadStrategy(StrategySummary.Strategies);
+                        };
+                        OpenOrderCondition dialog = new OpenOrderCondition(strategy, call);
+                        dialog.ShowDialog();
 
-                                    }
-                                  }
-                            }
-                        }
+                    }
                 }
-            });
-             mStrategyData.Columns = lstCulumns;
-             mStrategyData.IsShowCheckBox = false;
-             mStrategyData.DataSource = StrategySummary.Strategies;
+            }
         }
-         
+    }
+            });
+            mStrategyData.Columns = lstCulumns;
+            mStrategyData.IsShowCheckBox = false;
+            mStrategyData.DataSource = StrategySummary.Strategies;
+        }
+
 
         private void btnIndicator_Click(object sender, EventArgs e) {
             Statistic statistic = new Statistic();

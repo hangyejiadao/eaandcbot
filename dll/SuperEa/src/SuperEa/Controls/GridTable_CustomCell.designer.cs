@@ -25,6 +25,7 @@
         private void InitializeComponent() {
             this.ucBtnExt1 = new HZH_Controls.Controls.UCBtnExt();
             this.ucBtnExt2 = new HZH_Controls.Controls.UCBtnExt();
+            this.switchActive = new HZH_Controls.Controls.UCSwitch();
             this.SuspendLayout();
             // 
             // ucBtnExt1
@@ -82,14 +83,33 @@
             this.ucBtnExt2.BtnClick += new System.EventHandler(this.ucBtnExt2_Click);
             this.ucBtnExt2.Click += new System.EventHandler(this.ucBtnExt2_Click);
             // 
+            // switchActive
+            // 
+            this.switchActive.BackColor = System.Drawing.Color.Transparent;
+            this.switchActive.Checked = false;
+            this.switchActive.FalseColor = System.Drawing.Color.FromArgb(((int)(((byte)(189)))), ((int)(((byte)(189)))), ((int)(((byte)(189)))));
+            this.switchActive.FalseTextColr = System.Drawing.Color.White;
+            this.switchActive.Location = new System.Drawing.Point(153, 3);
+            this.switchActive.Name = "switchActive";
+            this.switchActive.Size = new System.Drawing.Size(83, 31);
+            this.switchActive.SwitchType = HZH_Controls.Controls.SwitchType.Ellipse;
+            this.switchActive.TabIndex = 1;
+            this.switchActive.Texts = new string[] {
+        "禁用",
+        "激活"};
+            this.switchActive.TrueColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
+            this.switchActive.TrueTextColr = System.Drawing.Color.White;
+            this.switchActive.CheckedChanged += new System.EventHandler(this.switchActive_CheckedChanged);
+            // 
             // GridTable_CustomCell
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = System.Drawing.Color.Transparent;
+            this.Controls.Add(this.switchActive);
             this.Controls.Add(this.ucBtnExt2);
             this.Controls.Add(this.ucBtnExt1);
             this.Name = "GridTable_CustomCell";
-            this.Size = new System.Drawing.Size(155, 35);
+            this.Size = new System.Drawing.Size(252, 40);
             this.ResumeLayout(false);
 
         }
@@ -98,5 +118,6 @@
 
         private HZH_Controls.Controls.UCBtnExt ucBtnExt1;
         private HZH_Controls.Controls.UCBtnExt ucBtnExt2;
+        private HZH_Controls.Controls.UCSwitch switchActive;
     }
 }
