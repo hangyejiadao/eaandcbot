@@ -47,5 +47,9 @@ namespace SuperEa {
 
             });
         }
+
+        private void OpenOrderDialog_Load(object sender, EventArgs e) {
+
+        }
     }
 }

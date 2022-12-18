@@ -301,6 +301,7 @@
             this.Controls.Add(this.groupPanelExt1);
             this.Name = "OpenOrderDialog";
             this.Text = "下单面板";
+            this.Load += new System.EventHandler(this.OpenOrderDialog_Load);
             this.groupPanelExt1.ResumeLayout(false);
             this.groupPanelExt1.PerformLayout();
             this.ResumeLayout(false);
