@@ -50,7 +50,7 @@ namespace SuperEa {
                     return;
                 }
                 await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.ACCOUNTBALANCE(), (res) => {
-                    var money = res.StringToInt();
+                    var money = res.StringToDouble();
                     var position = txtFixedPosition.Text.StringToDouble();
                     if (money > 100) {
                         if (position > money / 10000) {
@@ -104,9 +104,9 @@ namespace SuperEa {
                 MessageBox.Show("请填写统一止损");
                 return;
             }
-            await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.SetAllTp()+"?"+ txtAllTp.Text, (res) => {
-                    
-               
+            await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.SetAllTp() + "?" + txtAllTp.Text, (res) => {
+
+
                 //if (money > 100) {
                 //    if (position > money / 10000) {
                 //        MessageBox.Show("仓位不能超过总仓位的百分之10%");
@@ -124,7 +124,7 @@ namespace SuperEa {
                 //    mCallBack(mData);
                 //    this.Close();
                 //}
-                 
+
             });
         }
     }

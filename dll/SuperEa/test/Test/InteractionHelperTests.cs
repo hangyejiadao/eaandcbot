@@ -4,6 +4,7 @@ using System.Linq;
 
 using Common;
 using Common.Entities;
+using Common.Helper;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -28,6 +29,7 @@ namespace SuperEa.Tests {
 
             var res = StringConsts.getData("asdfasdf?123");
 
+            var ers = "10000.00".StringToDouble();
 
             System.Console.WriteLine(res);
 

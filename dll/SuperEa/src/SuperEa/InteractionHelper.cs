@@ -300,6 +300,7 @@ namespace SuperEa {
                 using (var client = new RequestSocket(path)) {
                     client.SendFrame(api);
                     var res = client.ReceiveFrameString();
+                    Log.Error($"path:{path}" + $"  api:{api}" + $" res:{res}");
                     action(res);
                 }
             });

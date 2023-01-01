@@ -8,7 +8,10 @@ namespace Common.Helper {
             return result;
         }
 
-
+        public static float StringTofloat(this string txt) {
+            float.TryParse(txt, out var result);
+            return result;
+        }
         public static bool IsNullOrWhiteSpace(this string txt) {
             var res = string.IsNullOrWhiteSpace(txt);
             return res;
