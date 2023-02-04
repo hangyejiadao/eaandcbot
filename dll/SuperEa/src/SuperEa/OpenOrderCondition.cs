@@ -74,10 +74,10 @@ namespace SuperEa {
 
             Action<Strategy> callBack = (_data) => {
                 mData = _data;
-                if (mCallBack != null) {
-                    mCallBack(mData);
+                //if (mCallBack != null) {
+                //    mCallBack(mData);
                    
-                }
+                //}
             };
             DrawLineDialog drawLineDialog = new DrawLineDialog(mData,callBack);
             drawLineDialog.Show();
