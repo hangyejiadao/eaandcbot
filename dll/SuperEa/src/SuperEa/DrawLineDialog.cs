@@ -1,8 +1,10 @@
 ﻿using System;
-using System.Threading; 
-using System.Windows.Forms; 
+using System.Threading;
+using System.Windows.Forms;
+
 using Common;
-using Common.Entities;  
+using Common.Entities;
+
 using Newtonsoft.Json;
 
 namespace SuperEa {
@@ -13,6 +15,23 @@ namespace SuperEa {
             InitializeComponent();
             mData = _data;
             call = _call;
+            if (mData != null) {
+                switch (mData.OrderType) {
+                    case OrderTypeEnum.Buy:
+                        btnLine.Visible = false;
+                        buttonExt4.Visible = false;
+                        buttonExt5.Visible = false;
+                        buttonExt2.Visible = false;
+                        break;
+                    case OrderTypeEnum.Sell:
+                        btnUpBreakBuy.Visible = false;
+                        buttonExt3.Visible = false;
+                        buttonExt6.Visible = false;
+                        buttonExt1.Visible = false; 
+                        break;
+
+                }
+            }
         }
         /// <summary>
         /// 上实破多单
@@ -41,13 +60,13 @@ namespace SuperEa {
                 //使用异步多线程更新
                 if (this.InvokeRequired) {
                     //新建一个线程，线程里面调用拉姆达表达式，拉姆达表达式里面使用异步的形式调用委托，委托里面再修改控件的父级
-                    new Thread(() => this.Invoke(call,mData)).Start();
+                    new Thread(() => this.Invoke(call, mData)).Start();
                 } else {
                     call(mData);
                 }
 
-                 
-             }
+
+            }
         }
 
 
@@ -153,6 +172,7 @@ namespace SuperEa {
 
         private void DrawLineDialog_Load(object sender, System.EventArgs e) {
             MaximizeBox = false;
+
         }
 
         private void groupPanelExt2_Click(object sender, System.EventArgs e) {
