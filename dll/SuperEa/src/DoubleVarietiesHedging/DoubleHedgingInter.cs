@@ -1,14 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-
+using System.Windows.Forms; 
 using Common;
-using Common.Helper;
-
+using Common.Helper; 
 using Newtonsoft.Json;
 
 namespace DoubleVarietiesHedging {

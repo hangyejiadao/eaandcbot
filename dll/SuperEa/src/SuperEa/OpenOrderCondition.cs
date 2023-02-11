@@ -50,9 +50,9 @@ namespace SuperEa {
             Action<Strategy> macallback = (data) => {
                 mData = data;
                 SetBtnMaColor();
-                if (mCallBack != null) {
-                    mCallBack(mData);
-                }
+                //if (mCallBack != null) {
+                //    mCallBack(mData);
+                //}
             };
             AvergeLine avergeLine = new AvergeLine(mData, macallback);
             avergeLine.ShowDialog();
@@ -61,10 +61,11 @@ namespace SuperEa {
         private void btnRsi_Click(object sender, EventArgs e) {
             Action<Strategy> RsiCallBack = (_data) => {
                 mData = _data;
-                if (mCallBack != null) {
-                    mCallBack(mData);
-                    SetBtnRsiColor();
-                }
+                SetBtnRsiColor();
+                //if (mCallBack != null) {
+                //    mCallBack(mData);
+                    
+                //}
             };
             RsiForm rsiForm = new RsiForm(mData, RsiCallBack);
             rsiForm.ShowDialog();
@@ -87,9 +88,9 @@ namespace SuperEa {
             Action<Strategy> callBack = (_data) => {
                 mData = _data;
                 SetBtnMacdColor();
-                if (mCallBack != null) {
-                    mCallBack(mData);
-                }
+                //if (mCallBack != null) {
+                //    mCallBack(mData);
+                //}
             };
             Macd rsiForm = new Macd(mData, callBack);
             rsiForm.ShowDialog();
