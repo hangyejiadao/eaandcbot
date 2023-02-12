@@ -7,5 +7,6 @@ socket.bind('tcp://*:8887') # 端口绑定
 
 
 while TRUE:
-    message = socket.recv() # 收到的是byte类型
+    message = socket. 
+      recv() # 收到的是byte类型
     
