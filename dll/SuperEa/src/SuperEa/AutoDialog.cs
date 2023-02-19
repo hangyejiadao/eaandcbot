@@ -140,7 +140,7 @@ namespace SuperEa {
                     Console.WriteLine(text);
                     var jsonDe = JsonConvert.DeserializeObject<StrategySummary>(text);
                     StrategySummary = jsonDe;
-                    //Init(mData);
+                    LoadStrategy(StrategySummary.Strategies);
                 }
                 MessageBox.Show("已选择文件:" + file, "选择文件提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }

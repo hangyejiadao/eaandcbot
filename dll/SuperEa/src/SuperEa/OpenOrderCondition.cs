@@ -37,11 +37,11 @@ namespace SuperEa {
             var keyPaires = EnumHelper.ConverEnumToKeyPair(typeof(TradeFrequencyEnum));
             cbxTradeFrequency.Source = keyPaires.ToList();
             cbxTradeFrequency.SelectedValue = ((int)mData.TradeFrequency).ToString();
-            if (mData.OrderType== OrderTypeEnum.Buy) {
+            if (mData.OrderType == OrderTypeEnum.Buy) {
                 ucRadioButton1.Checked = true;
-            } else if ( mData.OrderType== OrderTypeEnum.Sell) {
-                ucRadioButton2.Checked = true; 
-            } 
+            } else if (mData.OrderType == OrderTypeEnum.Sell) {
+                ucRadioButton2.Checked = true;
+            }
         }
 
 
@@ -64,7 +64,7 @@ namespace SuperEa {
                 SetBtnRsiColor();
                 //if (mCallBack != null) {
                 //    mCallBack(mData);
-                    
+
                 //}
             };
             RsiForm rsiForm = new RsiForm(mData, RsiCallBack);
@@ -77,10 +77,10 @@ namespace SuperEa {
                 mData = _data;
                 //if (mCallBack != null) {
                 //    mCallBack(mData);
-                   
+
                 //}
             };
-            DrawLineDialog drawLineDialog = new DrawLineDialog(mData,callBack);
+            DrawLineDialog drawLineDialog = new DrawLineDialog(mData, callBack);
             drawLineDialog.Show();
         }
 
@@ -98,11 +98,11 @@ namespace SuperEa {
 
 
         private void SetBtnRsiColor() {
-            //if (mData.RsiBreakEntity.IsActive || mData.RsiBreakEntity.IsActive) {
-            //    btnRsi.BackColor = Color.Red;
-            //} else {
-            //    btnRsi.BackColor = Color.Gray;
-            //}
+            if (mData.RsiBreakEntity.Any(x => x.IsActive)) {
+                btnRsi.BackColor = Color.Red;
+            } else {
+                btnRsi.BackColor = Color.Gray;
+            }
         }
 
 
@@ -125,7 +125,7 @@ namespace SuperEa {
 
 
         private void OpenOrderCondition_Load(object sender, EventArgs e) {
-            
+
 
         }
 
@@ -148,23 +148,23 @@ namespace SuperEa {
             }
             this.Close();
         }
- 
+
         private void ucRadioButton1_CheckedChangeEvent(object sender, EventArgs e) {
             if (ucRadioButton1.Checked) {
                 mData.OrderType = OrderTypeEnum.Buy;
-                
+
             }
-          
+
         }
 
         private void ucRadioButton2_CheckedChangeEvent(object sender, EventArgs e) {
             if (ucRadioButton2.Checked) {
                 mData.OrderType = OrderTypeEnum.Sell;
-            }  
+            }
         }
 
         private void switchActive_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
-            mData.IsActive=this.switchActive.Checked;
+            mData.IsActive = this.switchActive.Checked;
         }
     }
 }
