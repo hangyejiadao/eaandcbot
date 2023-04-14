@@ -31,7 +31,6 @@
             this.label4 = new System.Windows.Forms.Label();
             this.lblSymbol = new System.Windows.Forms.Label();
             this.buttonExt5 = new WinformControlLibraryExtension.ButtonExt();
-            this.btnIndicator = new WinformControlLibraryExtension.ButtonExt();
             this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
             this.btnSaveConfig = new WinformControlLibraryExtension.ButtonExt();
             this.btnPositionSet = new WinformControlLibraryExtension.ButtonExt();
@@ -125,20 +124,6 @@
             this.buttonExt5.Text = "保存默认";
             this.buttonExt5.UseVisualStyleBackColor = true;
             this.buttonExt5.Click += new System.EventHandler(this.buttonExt5_Click);
-            // 
-            // btnIndicator
-            // 
-            this.btnIndicator.Animation.Options.AllTransformTime = 250D;
-            this.btnIndicator.Animation.Options.Data = null;
-            this.btnIndicator.Animation.ZoomValue = 4;
-            this.btnIndicator.BackColor = System.Drawing.Color.DarkGray;
-            this.btnIndicator.FlatAppearance.BorderSize = 0;
-            this.btnIndicator.Location = new System.Drawing.Point(334, 607);
-            this.btnIndicator.Name = "btnIndicator";
-            this.btnIndicator.Size = new System.Drawing.Size(100, 32);
-            this.btnIndicator.TabIndex = 34;
-            this.btnIndicator.Text = "指标统计";
-            this.btnIndicator.Click += new System.EventHandler(this.btnIndicator_Click);
             // 
             // buttonExt1
             // 
@@ -259,7 +244,6 @@
             this.Controls.Add(this.label4);
             this.Controls.Add(this.BidLabel);
             this.Controls.Add(this.AskLabel);
-            this.Controls.Add(this.btnIndicator);
             this.Controls.Add(this.buttonExt1);
             this.Controls.Add(this.btnSaveConfig);
             this.Controls.Add(this.btnPositionSet);
@@ -280,7 +264,6 @@
         private WinformControlLibraryExtension.ButtonExt btnPositionSet;
         private WinformControlLibraryExtension.ButtonExt btnSaveConfig;
         private WinformControlLibraryExtension.ButtonExt buttonExt1;
-        private WinformControlLibraryExtension.ButtonExt btnIndicator;
         private System.Windows.Forms.Label BidLabel;
         private System.Windows.Forms.Label AskLabel;
         private System.Windows.Forms.Label txtBalance;
