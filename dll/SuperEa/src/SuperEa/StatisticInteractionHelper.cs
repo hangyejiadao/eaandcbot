@@ -7,28 +7,23 @@ namespace SuperEa
 {
     public static class StatisticInteractionHelper
     {
-        private static Statistic _mStatistic;
-
-        static StatisticInteractionHelper()
-        {
-            _mStatistic = new Statistic();
-        }
-        public static string RunDialog()
-        {
-            var tmpath = AppDomain.CurrentDomain.BaseDirectory;
+        private static Statistic _mStatistic = new Statistic();
+        private static object _lock = new object();
+        public static string Run(   )
+        { 
             try
             {
-                Thread thread = new Thread(() =>
-                {
+ 
+                    Thread thread = new Thread(() =>
+                    {
 
-
-                    #region 应用程序的主入口点  
-                    Application.Run(_mStatistic);
-                    #endregion
-                });
-
-                thread.SetApartmentState(ApartmentState.STA);
-                thread.Start();
+                        #region 应用程序的主入口点  
+                        Application.Run(GetInstance());
+                        #endregion
+                    });
+                    thread.SetApartmentState(ApartmentState.STA);
+                    thread.Start(); 
+                
                 return String.Empty;
             }
             catch (Exception ex)
@@ -39,10 +34,28 @@ namespace SuperEa
             }
         }
 
+        public static Statistic GetInstance() { 
+            if (_mStatistic == null) {
+                lock (_lock) {
+                    if (_mStatistic == null) {
+                        _mStatistic = new Statistic();
+                    }
+                }
+            }
+            return _mStatistic;
+        }
 
         public static void SetIndicatorData(string json)
         {
-            _mStatistic.SetIndicatorData(json);
+            if (GetInstance().IsHandleCreated) {
+                GetInstance().SetIndicatorData(json);
+            } 
+        }
+
+
+        public static void CloseDialog(string json) {
+            GetInstance()?.Close();
+            GetInstance()?.Dispose();
         }
     }
 }
