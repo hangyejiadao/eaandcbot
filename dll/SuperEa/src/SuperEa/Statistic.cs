@@ -68,7 +68,7 @@ namespace SuperEa {
         }
 
         public void SetIndicatorData(string json) {
-
+           
             var data = JsonConvert.DeserializeObject<IndicatorStaticData[]>(json);
             Action action = () => {
                 this.ucDataGridView1.RowType = typeof(UCDataGridViewTreeRow);
@@ -85,13 +85,14 @@ namespace SuperEa {
 
             //使用异步多线程更新
             if (this.InvokeRequired) {
-
-                //新建一个线程，线程里面调用拉姆达表达式，拉姆达表达式里面使用异步的形式调用委托，委托里面再修改控件的父级
-                new Thread(() => this.Invoke(action)).Start();
-            } else {
-                this.Invoke((MethodInvoker)delegate { 
+                this.Invoke((MethodInvoker)delegate {
                     action();
                 });
+                //新建一个线程，线程里面调用拉姆达表达式，拉姆达表达式里面使用异步的形式调用委托，委托里面再修改控件的父级
+              
+            } else {
+              
+                action();
             }
         }
 

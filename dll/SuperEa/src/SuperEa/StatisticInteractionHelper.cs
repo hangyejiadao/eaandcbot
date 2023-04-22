@@ -47,9 +47,7 @@ namespace SuperEa
 
         public static void SetIndicatorData(string json)
         {
-            if (GetInstance().IsHandleCreated) {
-                GetInstance().SetIndicatorData(json);
-            } 
+            GetInstance().SetIndicatorData(json);
         }
 
 
