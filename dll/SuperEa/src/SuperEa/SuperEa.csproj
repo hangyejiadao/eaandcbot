@@ -116,7 +116,6 @@
     <Compile Include="AvergeLine.Designer.cs">
       <DependentUpon>AvergeLine.cs</DependentUpon>
     </Compile>
-    <Compile Include="StatisticInteractionHelper.cs" />
     <Compile Include="Controls\GridTable_CustomCell.cs">
       <SubType>UserControl</SubType>
     </Compile>
