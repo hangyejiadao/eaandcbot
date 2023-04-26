@@ -38,6 +38,8 @@
             this.mStrategyData = new HZH_Controls.Controls.UCDataGridView();
             this.buttonExt6 = new WinformControlLibraryExtension.ButtonExt();
             this.buttonExt2 = new WinformControlLibraryExtension.ButtonExt();
+            this.lblPort = new System.Windows.Forms.Label();
+            this.label2 = new System.Windows.Forms.Label();
             this.SuspendLayout();
             // 
             // BidLabel
@@ -228,11 +230,33 @@
             this.buttonExt2.Text = "下单面板";
             this.buttonExt2.Click += new System.EventHandler(this.buttonExt2_Click_2);
             // 
+            // lblPort
+            // 
+            this.lblPort.AutoSize = true;
+            this.lblPort.BackColor = System.Drawing.Color.IndianRed;
+            this.lblPort.Font = new System.Drawing.Font("Microsoft Sans Serif", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.lblPort.Location = new System.Drawing.Point(945, 18);
+            this.lblPort.Name = "lblPort";
+            this.lblPort.Size = new System.Drawing.Size(112, 31);
+            this.lblPort.TabIndex = 59;
+            this.lblPort.Text = "1.14068";
+            // 
+            // label2
+            // 
+            this.label2.Font = new System.Drawing.Font("宋体", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.label2.Location = new System.Drawing.Point(837, 23);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(74, 26);
+            this.label2.TabIndex = 60;
+            this.label2.Text = "端口:";
+            // 
             // AutoDialog
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1141, 690);
+            this.Controls.Add(this.label2);
+            this.Controls.Add(this.lblPort);
             this.Controls.Add(this.buttonExt2);
             this.Controls.Add(this.buttonExt6);
             this.Controls.Add(this.mStrategyData);
@@ -275,5 +299,7 @@
         private HZH_Controls.Controls.UCDataGridView mStrategyData;
         private WinformControlLibraryExtension.ButtonExt buttonExt6;
         private WinformControlLibraryExtension.ButtonExt buttonExt2;
+        private System.Windows.Forms.Label lblPort;
+        private System.Windows.Forms.Label label2;
     }
 }
