@@ -1,22 +1,30 @@
 ﻿using System;
 using System.Net;
 
+using HZH_Controls.Controls;
+
 using Newtonsoft.Json;
 
 namespace Common {
     public static class WebHelper {
+        private static WebClient wc = new WebClient();
         public static string QiyeWx(string data, string url) {
-            var sd = new QyWxMsg() {
-                text = new Text() {
-                    content = data
-                }
-            };
-            var json = JsonConvert.SerializeObject(sd);
-            var bytes = System.Text.Encoding.UTF8.GetBytes(json);
-            WebClient wc = new WebClient();
-            var result = wc.UploadData(url, "Post", bytes);
-            var res = BitConverter.ToString(result);
-            return res;
+            try {
+                var sd = new QyWxMsg() {
+                    text = new Text() {
+                        content = data
+                    }
+                };
+                var json = JsonConvert.SerializeObject(sd);
+                var bytes = System.Text.Encoding.UTF8.GetBytes(json); 
+                var result = wc.UploadData(url, "Post", bytes);
+                var res = BitConverter.ToString(result);
+                return res;
+            } catch (Exception ex) {
+                Console.WriteLine("发送失败");
+                return ex.Message;
+            }
+
         }
 
 
