@@ -21,7 +21,12 @@ namespace Common.Entities {
         public Strategy() {
             Init();
         }
-        public bool IsActive { get; set; }  
+        public bool IsActive { get; set; }
+
+        /// <summary>
+        /// 关闭反向订单
+        /// </summary>
+        public bool CloseReverseOrder { get; set; } = true;
 
         public OrderTypeEnum OrderType { get; set; } = OrderTypeEnum.Buy;
         public long Id { get; set; }

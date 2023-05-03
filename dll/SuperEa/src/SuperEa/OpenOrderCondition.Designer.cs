@@ -31,7 +31,6 @@
             this.btnRsi = new WinformControlLibraryExtension.ButtonExt();
             this.groupPanelExt3 = new WinformControlLibraryExtension.GroupPanelExt();
             this.cbxTradeFrequency = new HZH_Controls.Controls.UCCombox();
-            this.label1 = new System.Windows.Forms.Label();
             this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
             this.txtStrategyName = new HZH_Controls.Controls.TextBoxEx();
             this.label3 = new System.Windows.Forms.Label();
@@ -39,6 +38,9 @@
             this.ucRadioButton2 = new HZH_Controls.Controls.UCRadioButton();
             this.groupPanelExt4 = new WinformControlLibraryExtension.GroupPanelExt();
             this.switchActive = new WinformControlLibraryExtension.SwitchButtonExt();
+            this.sbCloseNotSame = new WinformControlLibraryExtension.SwitchButtonExt();
+            this.txtProfit = new System.Windows.Forms.Label();
+            this.label2 = new System.Windows.Forms.Label();
             this.groupPanelExt1.SuspendLayout();
             this.groupPanelExt2.SuspendLayout();
             this.groupPanelExt3.SuspendLayout();
@@ -124,14 +126,16 @@
             // 
             // groupPanelExt3
             // 
+            this.groupPanelExt3.Controls.Add(this.label2);
+            this.groupPanelExt3.Controls.Add(this.txtProfit);
+            this.groupPanelExt3.Controls.Add(this.sbCloseNotSame);
             this.groupPanelExt3.Controls.Add(this.cbxTradeFrequency);
-            this.groupPanelExt3.Controls.Add(this.label1);
             this.groupPanelExt3.Location = new System.Drawing.Point(47, 294);
             this.groupPanelExt3.Name = "groupPanelExt3";
             this.groupPanelExt3.Size = new System.Drawing.Size(598, 173);
             this.groupPanelExt3.TabIndex = 0;
             this.groupPanelExt3.TabStop = false;
-            this.groupPanelExt3.Title = "震荡类";
+            this.groupPanelExt3.Title = "其他设置";
             this.groupPanelExt3.TitleTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.groupPanelExt3.Click += new System.EventHandler(this.groupPanelExt3_Click);
             // 
@@ -147,7 +151,7 @@
             this.cbxTradeFrequency.IsRadius = true;
             this.cbxTradeFrequency.IsShowRect = true;
             this.cbxTradeFrequency.ItemWidth = 70;
-            this.cbxTradeFrequency.Location = new System.Drawing.Point(142, 24);
+            this.cbxTradeFrequency.Location = new System.Drawing.Point(263, 33);
             this.cbxTradeFrequency.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.cbxTradeFrequency.Name = "cbxTradeFrequency";
             this.cbxTradeFrequency.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
@@ -160,15 +164,6 @@
             this.cbxTradeFrequency.TextValue = null;
             this.cbxTradeFrequency.TriangleColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(59)))));
             this.cbxTradeFrequency.SelectedChangedEvent += new System.EventHandler(this.cbxTradeFrequency_SelectedChangedEvent);
-            // 
-            // label1
-            // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(66, 33);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(53, 12);
-            this.label1.TabIndex = 0;
-            this.label1.Text = "循环周期";
             // 
             // buttonExt1
             // 
@@ -274,6 +269,48 @@
             this.switchActive.UnCheckedTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.switchActive.CheckedChanged += new WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventHandler(this.switchActive_CheckedChanged);
             // 
+            // sbCloseNotSame
+            // 
+            this.sbCloseNotSame.CheckedBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
+            this.sbCloseNotSame.CheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.sbCloseNotSame.CheckedText = "禁用";
+            this.sbCloseNotSame.DisableBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(192)))), ((int)(((byte)(192)))));
+            this.sbCloseNotSame.DisableSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.sbCloseNotSame.DisableSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.sbCloseNotSame.DisableTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(192)))), ((int)(((byte)(192)))));
+            this.sbCloseNotSame.Font = new System.Drawing.Font("宋体", 11F, System.Drawing.FontStyle.Bold);
+            this.sbCloseNotSame.Location = new System.Drawing.Point(263, 85);
+            this.sbCloseNotSame.Name = "sbCloseNotSame";
+            this.sbCloseNotSame.Size = new System.Drawing.Size(90, 30);
+            this.sbCloseNotSame.TabIndex = 60;
+            this.sbCloseNotSame.UnCheckedSlideBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.sbCloseNotSame.UnCheckedSlideBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.sbCloseNotSame.UnCheckedText = "启用";
+            this.sbCloseNotSame.UnCheckedTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.sbCloseNotSame.CheckedChanged += new WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventHandler(this.sbCloseNotSame_CheckedChanged);
+            // 
+            // txtProfit
+            // 
+            this.txtProfit.AutoSize = true;
+            this.txtProfit.BackColor = System.Drawing.Color.IndianRed;
+            this.txtProfit.Font = new System.Drawing.Font("Microsoft Sans Serif", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.txtProfit.Location = new System.Drawing.Point(13, 84);
+            this.txtProfit.Name = "txtProfit";
+            this.txtProfit.Size = new System.Drawing.Size(230, 31);
+            this.txtProfit.TabIndex = 62;
+            this.txtProfit.Text = "是否关闭反向订单";
+            // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.BackColor = System.Drawing.Color.IndianRed;
+            this.label2.Font = new System.Drawing.Font("Microsoft Sans Serif", 20.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.label2.Location = new System.Drawing.Point(13, 23);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(122, 31);
+            this.label2.TabIndex = 63;
+            this.label2.Text = "策略频率";
+            // 
             // OpenOrderCondition
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
@@ -311,7 +348,6 @@
         private WinformControlLibraryExtension.ButtonExt btnMacd;
         private WinformControlLibraryExtension.ButtonExt btnLine;
         private WinformControlLibraryExtension.GroupPanelExt groupPanelExt3;
-        private System.Windows.Forms.Label label1;
         private HZH_Controls.Controls.UCCombox cbxTradeFrequency;
         private WinformControlLibraryExtension.ButtonExt buttonExt1;
         private HZH_Controls.Controls.TextBoxEx txtStrategyName;
@@ -320,5 +356,8 @@
         private HZH_Controls.Controls.UCRadioButton ucRadioButton2;
         private WinformControlLibraryExtension.GroupPanelExt groupPanelExt4;
         private WinformControlLibraryExtension.SwitchButtonExt switchActive;
+        private WinformControlLibraryExtension.SwitchButtonExt sbCloseNotSame;
+        private System.Windows.Forms.Label txtProfit;
+        private System.Windows.Forms.Label label2;
     }
 }

@@ -42,6 +42,7 @@ namespace SuperEa {
             } else if (mData.OrderType == OrderTypeEnum.Sell) {
                 ucRadioButton2.Checked = true;
             }
+            this.sbCloseNotSame.Checked = mData.CloseReverseOrder;
         }
 
 
@@ -165,6 +166,10 @@ namespace SuperEa {
 
         private void switchActive_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
             mData.IsActive = this.switchActive.Checked;
+        }
+
+        private void sbCloseNotSame_CheckedChanged(object sender, WinformControlLibraryExtension.SwitchButtonExt.CheckedChangedEventArgs e) {
+            mData.CloseReverseOrder = this.sbCloseNotSame.Checked;
         }
     }
 }
