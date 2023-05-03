@@ -122,7 +122,6 @@
     <Compile Include="Controls\GridTable_CustomCell.designer.cs">
       <DependentUpon>GridTable_CustomCell.cs</DependentUpon>
     </Compile>
-    <Compile Include="IExecute.cs" />
     <Compile Include="Macd.cs">
       <SubType>Form</SubType>
     </Compile>

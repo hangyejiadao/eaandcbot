@@ -156,7 +156,7 @@ namespace SuperEa {
                     LoadStrategy(StrategySummary.Strategies);
                 }
                ;
-            }          
+            }
         }
 
 
@@ -418,6 +418,10 @@ namespace SuperEa {
         private void buttonExt2_Click_2(object sender, EventArgs e) {
             OpenOrderDialog openOrderDialog = new OpenOrderDialog();
             openOrderDialog.ShowDialog();
+        }
+
+        public void SetPortText(int port) {
+            this.lblPort.Text = port.ToString();
         }
     }
 }

@@ -40,6 +40,7 @@ namespace SuperEa {
                     //如果端口被占用  
                     SetInitJson();
                     Port = SocketHelper.IsPortOccupedFun2(mPort);
+                    mAutoDialog.SetPortText(Port);
                     //MessageBox.Show(Port.ToString());
                     CreateServer();
                     if (Log != null) {
@@ -363,7 +364,7 @@ namespace SuperEa {
         public static string AddPositonExecute(int maxPositionSumPercent, double Account) {
             var mAccount = new AccoutInfo() {
                 Account = Account,
-            }; 
+            };
             var json = mPositionHelper.AddPositonExecute(mAutoDialog.StrategySummary, maxPositionSumPercent, mAccount);
             return json;
 
