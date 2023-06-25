@@ -52,17 +52,18 @@ namespace SuperEa {
                 await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.ACCOUNTBALANCE(), (res) => {
                     var money = res.StringToDouble();
                     var position = txtFixedPosition.Text.StringToDouble();
-                    if (money > 100) {
-                        if (position > money / 10000) {
-                            MessageBox.Show("仓位不能超过总仓位的百分之10%");
-                            return;
-                        } else mData.PositionSet.FixedPositionValue = position;
-                    } else {
-                        if (position > 0.01) {
-                            MessageBox.Show("本金小于100仓位不能超过0.01");
-                            return;
-                        } else mData.PositionSet.FixedPositionValue = position;
-                    }
+                    //if (money > 100) {
+                    //    if (position > money / 10000) {
+                    //        MessageBox.Show("仓位不能超过总仓位的百分之10%");
+                    //        return;
+                    //    } else mData.PositionSet.FixedPositionValue = position;
+                    //} else {
+                    //    if (position > 0.01) {
+                    //        MessageBox.Show("本金小于100仓位不能超过0.01");
+                    //        return;
+                    //    } else mData.PositionSet.FixedPositionValue = position;
+                    //}
+                    mData.PositionSet.FixedPositionValue = position;
                     mData.ProfitPoint = txtProfitPoint.Text.StringToInt();
                     mData.StopLossPoint = txtStopLoss.Text.StringToInt();
                     if (mCallBack != null) {
@@ -118,12 +119,12 @@ namespace SuperEa {
                 //        return;
                 //    } else mData.PositionSet.FixedPositionValue = position;
                 //}
-                //mData.ProfitPoint = txtProfitPoint.Text.StringToInt();
-                //mData.StopLossPoint = txtStopLoss.Text.StringToInt();
-                //if (mCallBack != null) {
-                //    mCallBack(mData);
-                //    this.Close();
-                //}
+                mData.ProfitPoint = txtProfitPoint.Text.StringToInt();
+                mData.StopLossPoint = txtStopLoss.Text.StringToInt();
+                if (mCallBack != null) {
+                    mCallBack(mData);
+                    this.Close();
+                }
 
             });
         }
