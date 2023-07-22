@@ -13,7 +13,7 @@ namespace SuperEaTestRun {
             Application.EnableVisualStyles();
            // Application.SetCompatibleTextRenderingDefault(true);
 
-            TestForm d = new TestForm();
+           // TestForm d = new TestForm();
             // d.ShowDialog();
             //  Application.Run(d);
             //  Application.Run(new DrawLineDialog(5556));

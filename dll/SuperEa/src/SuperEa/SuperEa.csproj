@@ -161,18 +161,6 @@
     <Compile Include="RsiForm.Designer.cs">
       <DependentUpon>RsiForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="Statistic.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Statistic.Designer.cs">
-      <DependentUpon>Statistic.cs</DependentUpon>
-    </Compile>
-    <Compile Include="TestForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="TestForm.Designer.cs">
-      <DependentUpon>TestForm.cs</DependentUpon>
-    </Compile>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="AutoDialog.resx">
@@ -201,12 +189,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="RsiForm.resx">
       <DependentUpon>RsiForm.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Statistic.resx">
-      <DependentUpon>Statistic.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="TestForm.resx">
-      <DependentUpon>TestForm.cs</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
