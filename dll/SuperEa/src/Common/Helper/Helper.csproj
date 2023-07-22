@@ -43,19 +43,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="NotifyHelper.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="UtilHelper.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\..\FlaUI.Core\FlaUI.Core.csproj">
-      <Project>{2695fce3-b0a9-46da-b743-faa2a14d494b}</Project>
-      <Name>FlaUI.Core</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\FlaUI.UIA3\FlaUI.UIA3.csproj">
-      <Project>{3c582b15-fc9e-4151-acbc-24b29c0da855}</Project>
-      <Name>FlaUI.UIA3</Name>
-    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

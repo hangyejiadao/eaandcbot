@@ -221,14 +221,6 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\FlaUI.Core\FlaUI.Core.csproj">
-      <Project>{2695FCE3-B0A9-46DA-B743-FAA2A14D494B}</Project>
-      <Name>FlaUI.Core</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\..\FlaUI.UIA3\FlaUI.UIA3.csproj">
-      <Project>{3C582B15-FC9E-4151-ACBC-24B29C0DA855}</Project>
-      <Name>FlaUI.UIA3</Name>
-    </ProjectReference>
     <ProjectReference Include="..\..\UI\HZH_Controls\HZH_Controls.csproj">
       <Project>{af32e163-c577-4cbc-a072-0dc1ce0e1da3}</Project>
       <Name>HZH_Controls</Name>
