@@ -49,15 +49,14 @@ namespace SuperEa {
         public AutoDialog() {
             CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
-
-            StrategySummary.Strategies = new List<Strategy>() {
-                 new Strategy() {
-                    Id=snowFlake.NextId()
-                }
-            };
             InitializeComponent();
+            //判断有没有数据 
+            // LoadStrategy(StrategySummary.Strategies);
+        }
 
-            LoadStrategy(StrategySummary.Strategies);
+        public void SetDefaultJson(StrategySummary dto) {
+            StrategySummary = dto;
+            LoadStrategy(dto.Strategies);
         }
 
         #region 隐藏关闭按钮的代码
@@ -210,15 +209,6 @@ namespace SuperEa {
         }
 
 
-        private void btnIndicator_Click(object sender, EventArgs e) {
-            Statistic statistic = new Statistic();
-            if (!statistic.IsDisposed) {
-                statistic.Show();
-            } else {
-                statistic = new Statistic();
-                statistic.Show();
-            }
-        }
 
         public void SetSymbol(string symbol) {
             lblSymbol.Text = symbol;
@@ -231,179 +221,14 @@ namespace SuperEa {
             txtProfit.Invoke((MethodInvoker)delegate { txtProfit.Text = profit.ToString(); });
         }
 
-        public void WriteTextSafe(double ask, double bid) {
 
-            AskLabel.Text = ask.ToString();
-            BidLabel.Text = bid.ToString();
-        }
 
-        private async void buttonExt2_Click_1(object sender, EventArgs e) {
-            //  if (MessageBox.Show("你确定要平掉所有多单?") == DialogResult.OK)
-            {
-
-                await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllBuyOrder(), (res) => {
-                    if (res == "OK") {
-                        MessageBox.Show("操作成功");
-                    }
-                });
-            }
-        }
-
-        private async void buttonExt3_ClickAsync(object sender, EventArgs e) {
-            //   if (MessageBox.Show("你确定要平掉所有空单?") == DialogResult.OK)
-            {
-                await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllSellOrder(), (res) => {
-                    if (res == "OK") {
-                        MessageBox.Show("操作成功");
-                    }
-                });
-            }
-        }
-
-        private async void buttonExt4_Click(object sender, EventArgs e) {
-            // if (MessageBox.Show("你确定要平掉所有订单?") == DialogResult.OK) 
-            await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.CloseAllOrder(), (res) => {
-                if (res == "OK") {
-                    MessageBox.Show("操作成功");
-                }
-            });
-
-        }
 
         private void buttonExt5_Click(object sender, EventArgs e) {
             InteractionHelper.SaveDefault();
         }
 
-        private async void btnBuy_BtnClick(object sender, EventArgs e) {
-            await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.Buy(), (res) => {
-                if (res == "OK") {
-                    MessageBox.Show("开仓成功");
-                }
-            });
-        }
 
-        private async void btnSell_BtnClick(object sender, EventArgs e) {
-            await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.Sell(), (res) => {
-                if (res == "OK") {
-                    MessageBox.Show("开仓成功");
-                }
-            });
-        }
-
-        private void buttonExt7_Click(object sender, EventArgs e) {
-
-        }
-
-
-
-        private void buttonExt6_Click_1(object sender, EventArgs e) {
-            NotifyHelper.Notify("四人组", "asdfasdf");
-        }
-
-        private async void btnGuaBuy_Click(object sender, EventArgs e) {
-            var result = ValidateGua();
-            if (result) {
-                var dto = new GuaModel() {
-                    //GuaCount = txtGuaCount.Text.StringToInt(),
-                    //GuaInterval = txtGuaInterval.Text.StringToInt(),
-                    //GuaLot = txtGuaLot.Text.StringToDouble(),
-                    //GuaStartPrice = txtGuaStartPrice.Text.StringToDouble(),
-                    //GuaSl = txtGuaSl.Text.StringToInt(),
-                    //GuaTp = txtGuaTp.Text.StringToInt()
-                };
-                string data = JsonConvert.SerializeObject(dto);
-                await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.GuaBuy() + "?" + data, (res) => {
-
-                });
-            }
-
-        }
-
-
-
-
-
-
-
-        private async void txtGuaSell_ClickAsync(object sender, EventArgs e) {
-            var result = ValidateGua();
-            if (result) {
-                var dto = new GuaModel() {
-                    //GuaCount = txtGuaCount.Text.StringToInt(),
-                    //GuaInterval = txtGuaInterval.Text.StringToInt(),
-                    //GuaLot = txtGuaLot.Text.StringToDouble(),
-                    //GuaStartPrice = txtGuaStartPrice.Text.StringToDouble(),
-                    //GuaSl = txtGuaSl.Text.StringToInt(),
-                    //GuaTp = txtGuaTp.Text.StringToInt()
-                };
-                string data = JsonConvert.SerializeObject(dto);
-                await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.GuaSell() + "?" + data, (res) => {
-
-                });
-            }
-        }
-
-
-        private bool ValidateGua() {
-            //if (string.IsNullOrWhiteSpace(txtGuaStartPrice.Text)) {
-            //    MessageBox.Show("请输入开始挂单价格");
-            //    return false;
-            //}
-            //if (string.IsNullOrWhiteSpace(txtGuaInterval.Text)) {
-            //    MessageBox.Show("请输入挂单间隔");
-            //    return false;
-            //}
-            //if (string.IsNullOrWhiteSpace(txtGuaLot.Text)) {
-            //    MessageBox.Show("请输入挂单手数");
-            //    return false;
-            //}
-            //if (string.IsNullOrWhiteSpace(txtGuaCount.Text)) {
-            //    MessageBox.Show("请输入挂单数量");
-            //    return false;
-            //}
-            //if (string.IsNullOrWhiteSpace(txtGuaTp.Text)) {
-            //    MessageBox.Show("请输入挂单盈利点数");
-            //    return false;
-            //}
-
-            //if (string.IsNullOrWhiteSpace(txtGuaSl.Text)) {
-            //    MessageBox.Show("请输入挂单止损点数");
-            //    return false;
-            //}
-            return true;
-        }
-
-
-
-        private void buttonExt8_Click_1(object sender, EventArgs e) {
-            Action<AddPositionAgainstTrendModel> addPositionCallBack = (res) => {
-                //mData.AddPositionAgainstTrend = res;
-                //if (res.IsActive) {
-
-                //} else {
-
-                //}
-            };
-            //AddFormDialog form = new AddFormDialog(addPositionCallBack, mData.AddPositionAgainstTrend);
-            //form.ShowDialog();
-
-        }
-
-        private void buttonExt6_Click(object sender, EventArgs e) {
-
-            MessageBoxButtons mess = MessageBoxButtons.OKCancel;
-            DialogResult dr = MessageBox.Show("是否退出面板？", "提示", mess);
-            if (dr == DialogResult.OK) {
-                InteractionHelper.Dispose();
-                this.Close();
-                this.Dispose();
-                Application.Exit();
-            }
-        }
-
-        private void btnAddStrage_Click(object sender, EventArgs e) {
-
-        }
 
         private void buttonExt6_Click_2(object sender, EventArgs e) {
 

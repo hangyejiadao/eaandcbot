@@ -4,14 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Forms;
-
+using System.Windows.Forms; 
 using Common;
 using Common.Entities;
-using Common.Helper;
-
-using MtApi5;
-
+using Common.Helper; 
+using MtApi5; 
 using NetMQ;
 using NetMQ.Sockets;
 
@@ -37,7 +34,7 @@ namespace SuperEa {
                     AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
                     #region 应用程序的主入口点 
                     SetLogHelper();
-                    //如果端口被占用  
+                    //设置默认数据  
                     SetInitJson();
                     Port = SocketHelper.IsPortOccupedFun2(mPort);
                     mAutoDialog.SetPortText(Port);
@@ -72,9 +69,9 @@ namespace SuperEa {
                 if (new FileInfo(configfile).Exists) {
                     try {
                         var content = File.ReadAllText(configfile);
-                        var da = JsonConvert.DeserializeObject<Strategy>(content);
+                        var da = JsonConvert.DeserializeObject<StrategySummary>(content);
                         if (da != null) {
-
+                            mAutoDialog.SetDefaultJson(da);
                         }
                     } catch (Exception ex) {
 
@@ -97,6 +94,7 @@ namespace SuperEa {
             }
             if (existsDire) {
                 var configfile = path + string.Format(StringConsts.Config, mSymbol);
+                Log.Warn("默认路径" + configfile);
                 var content = JsonConvert.SerializeObject(mAutoDialog.StrategySummary);
                 File.WriteAllText(configfile, content);
             }
@@ -133,15 +131,6 @@ namespace SuperEa {
             mAutoDialog.Dispose();
             Application.Exit();
         }
-
-
-
-
-
-
-
-        //public static 
-
 
 
         public static void Remove() {
