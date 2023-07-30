@@ -47,9 +47,6 @@
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
-    <Reference Include="WinformControlLibraryExtension">
-      <HintPath>..\WinformControlLibraryExtension\obj\Debug\WinformControlLibraryExtension.dll</HintPath>
-    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Form1.cs">
@@ -85,6 +82,12 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WinformControlLibraryExtension\WinformControlLibraryExtension.csproj">
+      <Project>{35145425-d3a3-43e1-bd52-d3446bd37974}</Project>
+      <Name>WinformControlLibraryExtension</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

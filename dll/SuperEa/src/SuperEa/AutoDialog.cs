@@ -19,11 +19,14 @@ using System.Windows.Forms;
 
 using Test.UC;
 
-namespace SuperEa {
-    public partial class AutoDialog : Form {
+namespace SuperEa
+{
+    public partial class AutoDialog : Form
+    {
 
 
-        public StrategySummary StrategySummary = new StrategySummary() {
+        public StrategySummary StrategySummary = new StrategySummary()
+        {
             Strategies = new List<Strategy>() {
                 new Strategy() {
                     Id=snowFlake.NextId()
@@ -34,7 +37,8 @@ namespace SuperEa {
         public Action<Strategy> mCallBack;
         private static SnowFlake snowFlake = new SnowFlake(1, 1);
 
-        public AutoDialog(StrategySummary _strategySummary) {
+        public AutoDialog(StrategySummary _strategySummary)
+        {
             StrategySummary = _strategySummary;
             CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
@@ -46,7 +50,8 @@ namespace SuperEa {
             InitializeComponent();
             LoadStrategy(StrategySummary.Strategies);
         }
-        public AutoDialog() {
+        public AutoDialog()
+        {
             CheckForIllegalCrossThreadCalls = false;
             MaximizeBox = false;
             InitializeComponent();
@@ -54,15 +59,18 @@ namespace SuperEa {
             // LoadStrategy(StrategySummary.Strategies);
         }
 
-        public void SetDefaultJson(StrategySummary dto) {
+        public void SetDefaultJson(StrategySummary dto)
+        {
             StrategySummary = dto;
-            LoadStrategy(dto.Strategies);
+           // LoadStrategy(dto.Strategies);
         }
 
         #region 隐藏关闭按钮的代码
         private const int CP_NOCLOSE_BUTTON = 0x200;
-        protected override CreateParams CreateParams {
-            get {
+        protected override CreateParams CreateParams
+        {
+            get
+            {
                 CreateParams myCp = base.CreateParams;
                 myCp.ClassStyle = myCp.ClassStyle | CP_NOCLOSE_BUTTON;
                 return myCp;
@@ -71,8 +79,10 @@ namespace SuperEa {
         #endregion
 
 
-        private void buttonExt1_Click(object sender, EventArgs e) {
-            Action<StrategySummary> action = (data) => {
+        private void buttonExt1_Click(object sender, EventArgs e)
+        {
+            Action<StrategySummary> action = (data) =>
+            {
                 StrategySummary = data;
             };
             //仓位设置 
@@ -87,9 +97,11 @@ namespace SuperEa {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void buttonExt8_Click(object sender, EventArgs e) {
+        private void buttonExt8_Click(object sender, EventArgs e)
+        {
             //条件开仓 
-            Action<Strategy> CallBack = (data) => {
+            Action<Strategy> CallBack = (data) =>
+            {
                 //= data;
                 data.CreateTime = DateTime.Now;
                 StrategySummary.Strategies.Add(data);
@@ -109,7 +121,8 @@ namespace SuperEa {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void btnSaveConfig_Click(object sender, EventArgs e) {
+        private void btnSaveConfig_Click(object sender, EventArgs e)
+        {
             var json = JsonConvert.SerializeObject(StrategySummary);
             SaveFileDialog sfd = new SaveFileDialog();
             //设置保存文件对话框的标题
@@ -118,7 +131,8 @@ namespace SuperEa {
             sfd.InitialDirectory = Application.StartupPath;
             //设置保存文件的类型
             sfd.Filter = "文本文件|*.json|所有文件|*.*";
-            if (sfd.ShowDialog() == DialogResult.OK) {
+            if (sfd.ShowDialog() == DialogResult.OK)
+            {
                 //获得保存文件的路径
                 string filePath = sfd.FileName;
                 File.WriteAllText(filePath, json);
@@ -126,14 +140,17 @@ namespace SuperEa {
             }
         }
 
-        private async void buttonExt1_Click_1(object sender, EventArgs e) {
+        private async void buttonExt1_Click_1(object sender, EventArgs e)
+        {
             OpenFileDialog fileDialog = new OpenFileDialog();
             fileDialog.Multiselect = true;
             fileDialog.Title = "请选择文件";
             fileDialog.Filter = "所有文件(*.*)|*.*";
-            if (fileDialog.ShowDialog() == DialogResult.OK) {
+            if (fileDialog.ShowDialog() == DialogResult.OK)
+            {
                 string file = fileDialog.FileName;
-                using (var stream = fileDialog.OpenFile()) {
+                using (var stream = fileDialog.OpenFile())
+                {
                     StreamReader reader = new StreamReader(stream);
                     string text = await reader.ReadToEndAsync();
                     Console.WriteLine(text);
@@ -145,13 +162,18 @@ namespace SuperEa {
             }
         }
 
-        public void Disable(long Id) {
+        public void Disable(long Id)
+        {
             var strategy = StrategySummary.Strategies.FirstOrDefault(x => x.Id == Id);
-            if (strategy != null) {
+            if (strategy != null)
+            {
                 strategy.IsActive = false;
-                if (this.InvokeRequired) {
+                if (this.InvokeRequired)
+                {
                     this.Invoke((MethodInvoker)delegate { LoadStrategy(StrategySummary.Strategies); });
-                } else {
+                }
+                else
+                {
                     LoadStrategy(StrategySummary.Strategies);
                 }
                ;
@@ -159,17 +181,20 @@ namespace SuperEa {
         }
 
 
-        private void AutoDialog_Load(object sender, EventArgs e) {
-
+        private void AutoDialog_Load(object sender, EventArgs e)
+        {
+            LoadStrategy(StrategySummary.Strategies);
             //   Init(mData);
 
         }
-        private void LoadStrategy(IList<Strategy> datas) {
+        private void LoadStrategy(IList<Strategy> datas)
+        {
             List<DataGridViewColumnEntity> lstCulumns = new List<DataGridViewColumnEntity>();
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "Id", HeadText = "编号", Width = 270, WidthType = SizeType.Absolute });
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "StrategyName", HeadText = "策略名字", Width = 200, WidthType = SizeType.Absolute });
             lstCulumns.Add(new DataGridViewColumnEntity() { DataField = "CreateTimeDes", HeadText = "创建时间", Width = 200, WidthType = SizeType.Absolute });
-            lstCulumns.Add(new DataGridViewColumnEntity() {
+            lstCulumns.Add(new DataGridViewColumnEntity()
+            {
                 Width = 255,
                 HeadText = "操作",
                 WidthType = SizeType.Absolute,
@@ -210,10 +235,12 @@ namespace SuperEa {
 
 
 
-        public void SetSymbol(string symbol) {
+        public void SetSymbol(string symbol)
+        {
             lblSymbol.Text = symbol;
         }
-        public void SetAskBidPrice(double ask, double bid, double banlance, double profit) {
+        public void SetAskBidPrice(double ask, double bid, double banlance, double profit)
+        {
 
             AskLabel.Invoke((MethodInvoker)delegate { AskLabel.Text = ask.ToString(); });
             BidLabel.Invoke((MethodInvoker)delegate { BidLabel.Text = bid.ToString(); });
@@ -224,15 +251,18 @@ namespace SuperEa {
 
 
 
-        private void buttonExt5_Click(object sender, EventArgs e) {
+        private void buttonExt5_Click(object sender, EventArgs e)
+        {
             InteractionHelper.SaveDefault();
         }
 
 
 
-        private void buttonExt6_Click_2(object sender, EventArgs e) {
+        private void buttonExt6_Click_2(object sender, EventArgs e)
+        {
 
-            Action<AddPositionAgainstTrendModel> callback = (res) => {
+            Action<AddPositionAgainstTrendModel> callback = (res) =>
+            {
                 StrategySummary.AddPositionAgainstTrend = res;
             };
 
@@ -240,12 +270,14 @@ namespace SuperEa {
             addFormDialog.ShowDialog();
         }
 
-        private void buttonExt2_Click_2(object sender, EventArgs e) {
+        private void buttonExt2_Click_2(object sender, EventArgs e)
+        {
             OpenOrderDialog openOrderDialog = new OpenOrderDialog();
             openOrderDialog.ShowDialog();
         }
 
-        public void SetPortText(int port) {
+        public void SetPortText(int port)
+        {
             this.lblPort.Text = port.ToString();
         }
     }
