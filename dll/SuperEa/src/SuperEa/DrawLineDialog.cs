@@ -106,7 +106,7 @@ namespace SuperEa {
                 StrategyId = mData.Id.ToString()
             });
             await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.DownVirtualBreakBuy() + "?" + json, (res) => {
-                mData.LineEntity.DownBreakSell = res;
+                mData.LineEntity.DownVirtualBreakBuy = res;
                 ExecuteCallBack();
             });
         }

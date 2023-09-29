@@ -1,21 +1,22 @@
 ﻿using System;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+
 using Common;
 using Common.Entities;
 using Common.Helper;
+
 using MtApi5;
+
 using NetMQ;
 using NetMQ.Sockets;
 
 using Newtonsoft.Json;
 
-namespace SuperEa
-{
+namespace SuperEa {
     public static class InteractionHelper
     {
         public static AutoDialog mAutoDialog = new AutoDialog();
@@ -41,14 +42,13 @@ namespace SuperEa
                     #region 应用程序的主入口点 
                     SetLogHelper();
                     //设置默认数据  
-
+                    SetInitJson();
                     Port = SocketHelper.IsPortOccupedFun2(mPort);
                     mAutoDialog.SetPortText(Port);
                     //MessageBox.Show(Port.ToString());
                     CreateServer();
                     if (Log != null)
-                    {
-
+                    { 
                         mPositionHelper.SetLogHelper(Log);
                     }
                     Application.Run(mAutoDialog);
