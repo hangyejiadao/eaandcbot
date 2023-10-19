@@ -7,7 +7,7 @@ namespace Common.Entities {
 
 
     public class StrategySummary {
-        public IList<Strategy> Strategies { get; set; }
+        public IList<Strategy> Strategies { get; set; }=new List<Strategy>();
         public PositionSetEntity PositionSet { get; set; } = new PositionSetEntity();
         public int StopLossPoint { get; set; } = 800;
         public int ProfitPoint { get; set; } = 1500;
