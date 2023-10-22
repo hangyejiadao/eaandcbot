@@ -161,6 +161,15 @@
         public static string DownVirtualBreakTrendLineBuy() {
             return "/api/DownVirtualBreakTrendLineBuy";
         }
-        
+
+
+        /// <summary>
+        /// 测试通知
+        /// </summary>
+        /// <returns></returns>
+        public static string TestInfo()
+        {
+            return "/api/TestInfo";
+        }
     }
 }

@@ -10,11 +10,14 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Newtonsoft.Json;
 
-namespace SuperEa.Tests {
+namespace SuperEa.Tests
+{
     [TestClass()]
-    public class InteractionHelperTests {
+    public class InteractionHelperTests
+    {
         [TestMethod()]
-        public void RunAutoDialogTest() {
+        public void RunAutoDialogTest()
+        {
 
             string path = @"D:\Program Files\MetaTrader 5\MQL5\Libraries";
 
@@ -25,27 +28,27 @@ namespace SuperEa.Tests {
 
 
         [TestMethod()]
-        public void TestA() {
+        public void TestA()
+        {
 
-            var res = StringConsts.getData("asdfasdf?123");
-
-            var ers = "10000.00".StringToDouble();
-
-            System.Console.WriteLine(res);
-
+          WebHelper.QiyeWx("123", "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=97858adb-bb8a-4db0-9c90-7104f41e279f");
         }
 
         [TestMethod]
-        public void TestB() {
-            DemoTest a = new DemoTest() {
+        public void TestB()
+        {
+            DemoTest a = new DemoTest()
+            {
                 Age = 1,
                 Id = 1
             };
-            DemoTest b = new DemoTest() {
+            DemoTest b = new DemoTest()
+            {
                 Age = 2,
                 Id = 3
             };
-            DemoTest c = new DemoTest() {
+            DemoTest c = new DemoTest()
+            {
                 Age = 2,
                 Id = 3
             };
@@ -62,8 +65,10 @@ namespace SuperEa.Tests {
 
 
         [TestMethod()]
-        public void TestC() {
-            StrategySummary dto = new StrategySummary() {
+        public void TestC()
+        {
+            StrategySummary dto = new StrategySummary()
+            {
 
                 Strategies = new List<Strategy>() {
 
@@ -75,7 +80,8 @@ namespace SuperEa.Tests {
             //InteractionHelper.
         }
     }
-    public class DemoTest {
+    public class DemoTest
+    {
 
 
         public int Id { get; set; }
@@ -84,19 +90,25 @@ namespace SuperEa.Tests {
         public int Age { get; set; }
 
 
-        public override bool Equals(object obj) {
-            if (obj is DemoTest entity) {
-                if (Id == entity.Id && Age == entity.Age) {
+        public override bool Equals(object obj)
+        {
+            if (obj is DemoTest entity)
+            {
+                if (Id == entity.Id && Age == entity.Age)
+                {
                     return true;
                 }
-            } else {
+            }
+            else
+            {
                 return false;
             }
             return base.Equals(obj);
         }
 
 
-        public override string ToString() {
+        public override string ToString()
+        {
             return JsonConvert.SerializeObject(this, Formatting.Indented);
         }
     }

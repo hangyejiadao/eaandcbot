@@ -16,7 +16,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
-
 using Test.UC;
 
 namespace SuperEa
@@ -279,6 +278,13 @@ namespace SuperEa
         public void SetPortText(int port)
         {
             this.lblPort.Text = port.ToString();
+        }
+
+        private async void buttonExt3_Click(object sender, EventArgs e)
+        { 
+            await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.TestInfo()  , (res) => {
+              
+            });
         }
     }
 }

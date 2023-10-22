@@ -40,6 +40,7 @@
             this.buttonExt2 = new WinformControlLibraryExtension.ButtonExt();
             this.lblPort = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
+            this.buttonExt3 = new WinformControlLibraryExtension.ButtonExt();
             this.SuspendLayout();
             // 
             // BidLabel
@@ -250,11 +251,26 @@
             this.label2.TabIndex = 60;
             this.label2.Text = "端口:";
             // 
+            // buttonExt3
+            // 
+            this.buttonExt3.Animation.Options.AllTransformTime = 250D;
+            this.buttonExt3.Animation.Options.Data = null;
+            this.buttonExt3.Animation.ZoomValue = 4;
+            this.buttonExt3.BackColor = System.Drawing.Color.LightCoral;
+            this.buttonExt3.FlatAppearance.BorderSize = 0;
+            this.buttonExt3.Location = new System.Drawing.Point(394, 127);
+            this.buttonExt3.Name = "buttonExt3";
+            this.buttonExt3.Size = new System.Drawing.Size(100, 32);
+            this.buttonExt3.TabIndex = 61;
+            this.buttonExt3.Text = "测试通知";
+            this.buttonExt3.Click += new System.EventHandler(this.buttonExt3_Click);
+            // 
             // AutoDialog
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1141, 690);
+            this.Controls.Add(this.buttonExt3);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.lblPort);
             this.Controls.Add(this.buttonExt2);
@@ -301,5 +317,6 @@
         private WinformControlLibraryExtension.ButtonExt buttonExt2;
         private System.Windows.Forms.Label lblPort;
         private System.Windows.Forms.Label label2;
+        private WinformControlLibraryExtension.ButtonExt buttonExt3;
     }
 }
