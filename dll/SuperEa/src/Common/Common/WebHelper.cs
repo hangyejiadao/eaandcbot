@@ -2,6 +2,7 @@
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Common.Helper;
 using HZH_Controls.Controls;
 
 using Newtonsoft.Json;
@@ -11,37 +12,32 @@ namespace Common
     public static class WebHelper
     {
         private static WebClient wc = new WebClient();
-        public static void QiyeWx(string data, string url)
-        {
-            new Thread(() =>
-            {
-
-
-                try
+        public static string QiyeWx(string data, string url)
+        { 
+            try
+            { 
+                var sd = new QyWxMsg()
                 {
-
-                    var sd = new QyWxMsg()
+                    text = new Text()
                     {
-                        text = new Text()
-                        {
-                            content = data
-                        }
-                    };
-                    var json = JsonConvert.SerializeObject(sd);
-                    var bytes = System.Text.Encoding.UTF8.GetBytes(json);
-                    var result = wc.UploadData(url, "Post", bytes);
-                    var res = System.Text.Encoding.UTF8.GetString(result);
-                  //  return res;
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("发送失败");
-                //    return ex.Message;
-                }
-            }).Start();
+                        content = data
+                    }
+                };
+                var json = JsonConvert.SerializeObject(sd);
+                var bytes = System.Text.Encoding.UTF8.GetBytes(json);
+                var result = wc.UploadData(url, "Post", bytes);
+                var res = System.Text.Encoding.UTF8.GetString(result);
+
+                return res;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("发送失败");
+                return ex.Message;
+            }
+
         }
-
-
+         
     }
 
 
