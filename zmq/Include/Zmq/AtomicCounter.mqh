@@ -20,7 +20,7 @@
 //+------------------------------------------------------------------+
 #property strict
 
-#include <Mql/Lang/Native.mqh>
+#include "../Mql/Lang/Native.mqh"
 
 #import "libzmq.dll"
 intptr_t zmq_atomic_counter_new(void);
