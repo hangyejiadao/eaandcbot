@@ -12,14 +12,14 @@ int OnInit() {
 //--- create timer
    Context context("helloworld");
    Socket socket(context, ZMQ_REP);
-   socket.bind("tcp://*:5555");
+   socket.bind("tcp://*:" + port + "");
    while(!IsStopped()) {
-      ZmqMsg request;
-      // Wait for next request from client
-      // MetaTrader note: this will block the script thread
-      // and if you try to terminate this script, MetaTrader
-      // will hang (and crash if you force closing it)
-      socket.recv(request);
+   ZmqMsg request;
+   // Wait for next request from client
+   // MetaTrader note: this will block the script thread
+   // and if you try to terminate this script, MetaTrader
+   // will hang (and crash if you force closing it)
+   socket.recv(request);
       Print("Receive Hello");
       Sleep(1000);
       ZmqMsg reply("World");
