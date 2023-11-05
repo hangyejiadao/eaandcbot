@@ -8,10 +8,13 @@
 //+------------------------------------------------------------------+
 input int port = 8901; //
 #include "../zmq/Include/Zmq/Zmq.mqh"
+#include "./Ui.mqh"
 Context context("helloworld");
 Socket socket(context, ZMQ_REP);
 int OnInit() {
 //--- create timer
+   UI::Show( );
+   return(INIT_SUCCEEDED);
    bool connectSuccess = socket.bind("tcp://*:" + port + "");
    if(connectSuccess) {
       ZmqMsg request;
@@ -31,10 +34,10 @@ int OnInit() {
       string msga = req.getData();
       ZmqMsg reply;
       socket.recv(reply);
-     // printf(reply.getData());
+      // printf(reply.getData());
       index++;
    }
-   return(INIT_SUCCEEDED);
+
 }
 //+------------------------------------------------------------------+
 //| Expert deinitialization function                                 |
