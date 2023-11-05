@@ -6,7 +6,7 @@
 //+------------------------------------------------------------------+
 //| Expert initialization function                                   |
 //+------------------------------------------------------------------+
-input int port = 8447; //
+input int port = 8889; //
 #include "../zmq/Include/Zmq/Zmq.mqh"
 Context context("helloworld");
 Socket socket(context, ZMQ_REP);
