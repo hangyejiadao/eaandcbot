@@ -32,18 +32,18 @@
             this.buttonExt1.Animation.Options.Data = null;
             this.buttonExt1.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt1.FlatAppearance.BorderSize = 0;
-            this.buttonExt1.Location = new System.Drawing.Point(95, 130);
+            this.buttonExt1.Location = new System.Drawing.Point(79, 54);
             this.buttonExt1.Name = "buttonExt1";
             this.buttonExt1.Size = new System.Drawing.Size(100, 40);
             this.buttonExt1.TabIndex = 0;
-            this.buttonExt1.Text = "buttonExt1";
+            this.buttonExt1.Text = "开仓面板";
             this.buttonExt1.UseVisualStyleBackColor = true;
             // 
             // HedgeDialog
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
+            this.ClientSize = new System.Drawing.Size(515, 578);
             this.Controls.Add(this.buttonExt1);
             this.Name = "HedgeDialog";
             this.Text = "HedgeDialog";
