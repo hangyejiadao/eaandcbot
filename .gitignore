@@ -39,5 +39,12 @@ net48
 /dll/SuperEa/src/CppDlls/TestD/x64
 /dll/SuperEa/src/CppDlls/test/MqlHelper-Test1/x64
 /.vscode
+/dll/Test/.vs/ProjectEvaluation/*.1
+/dll/Test/.vs/Test/DesignTimeBuild/*.v2
+/dll/Test/.vs/Test/FileContentIndex/*.vsidx
+/dll/Test/.vs/Test/FileContentIndex/*.lock
+/dll/Test/.vs/Test/v17/*.v2
+/dll/Test/.vs/Test/v17/*.suo
+/dll/Test/.vs
 
 .fake
