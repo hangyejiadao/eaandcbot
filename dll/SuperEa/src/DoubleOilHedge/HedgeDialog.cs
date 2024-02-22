@@ -1,0 +1,75 @@
+﻿using System;
+using System.Windows.Forms;
+
+namespace DoubleOilHedge
+{
+    public partial class HedgeDialog : Form
+    {
+        public HedgeDialog()
+        {
+            InitializeComponent();
+        }
+
+        private void buttonExt1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void buttonExt2_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void buttonExt3_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+
+        }
+
+
+        public void SetSymbolInfo(string mainSymboltxt, string mainAsktxt, string mainBidtxt,
+            string slaveSymboltxt, string slaveAskPricetxt, string slaveBidPricetxt)
+        {
+            mainSymbol.Invoke((MethodInvoker)delegate { mainSymbol.Text = mainSymbol.ToString(); });
+            lblMainAskPrice.Invoke((MethodInvoker)delegate { lblMainAskPrice.Text = mainAsktxt.ToString(); });
+            lblMainBidPrice.Invoke((MethodInvoker)delegate { lblMainBidPrice.Text = mainBidtxt.ToString(); });
+
+
+            slaveSymbol.Invoke((MethodInvoker)delegate { slaveSymbol.Text = slaveSymboltxt.ToString(); });
+            lblSlaveAskPrice.Invoke((MethodInvoker)delegate { lblSlaveAskPrice.Text = slaveAskPricetxt.ToString(); });
+            lblSlaveBidPrice.Invoke((MethodInvoker)delegate { lblSlaveBidPrice.Text = slaveBidPricetxt.ToString(); });
+            //txtBalance.Invoke((MethodInvoker)delegate { txtBalance.Text = banlance.ToString(); });
+            //txtProfit.Invoke((MethodInvoker)delegate { txtProfit.Text = profit.ToString(); });
+
+        }
+
+        private void buttonExt4_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void buttonExt8_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void buttonExt5_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void buttonExt7_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void buttonExt6_Click(object sender, EventArgs e)
+        {
+
+        }
+    }
+}

@@ -1,6 +1,6 @@
 ﻿namespace DoubleOilHedge
 {
-    partial class Form1
+    partial class HedgeDialog
     {
         /// <summary>
         /// 必需的设计器变量。
@@ -43,7 +43,6 @@
             this.lblMainBidPrice = new System.Windows.Forms.Label();
             this.lblSlaveBidPrice = new System.Windows.Forms.Label();
             this.lblSlaveAskPrice = new System.Windows.Forms.Label();
-            this.buttonExt8 = new WinformControlLibraryExtension.ButtonExt();
             this.SuspendLayout();
             // 
             // buttonExt1
@@ -52,7 +51,7 @@
             this.buttonExt1.Animation.Options.Data = null;
             this.buttonExt1.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt1.FlatAppearance.BorderSize = 0;
-            this.buttonExt1.Location = new System.Drawing.Point(32, 428);
+            this.buttonExt1.Location = new System.Drawing.Point(32, 367);
             this.buttonExt1.Name = "buttonExt1";
             this.buttonExt1.Size = new System.Drawing.Size(100, 40);
             this.buttonExt1.TabIndex = 0;
@@ -66,7 +65,7 @@
             this.buttonExt2.Animation.Options.Data = null;
             this.buttonExt2.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt2.FlatAppearance.BorderSize = 0;
-            this.buttonExt2.Location = new System.Drawing.Point(180, 428);
+            this.buttonExt2.Location = new System.Drawing.Point(173, 367);
             this.buttonExt2.Name = "buttonExt2";
             this.buttonExt2.Size = new System.Drawing.Size(100, 40);
             this.buttonExt2.TabIndex = 1;
@@ -80,7 +79,7 @@
             this.buttonExt3.Animation.Options.Data = null;
             this.buttonExt3.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt3.FlatAppearance.BorderSize = 0;
-            this.buttonExt3.Location = new System.Drawing.Point(32, 530);
+            this.buttonExt3.Location = new System.Drawing.Point(32, 449);
             this.buttonExt3.Name = "buttonExt3";
             this.buttonExt3.Size = new System.Drawing.Size(100, 40);
             this.buttonExt3.TabIndex = 2;
@@ -130,7 +129,7 @@
             this.buttonExt4.Animation.Options.Data = null;
             this.buttonExt4.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt4.FlatAppearance.BorderSize = 0;
-            this.buttonExt4.Location = new System.Drawing.Point(32, 316);
+            this.buttonExt4.Location = new System.Drawing.Point(32, 188);
             this.buttonExt4.Name = "buttonExt4";
             this.buttonExt4.Size = new System.Drawing.Size(100, 40);
             this.buttonExt4.TabIndex = 7;
@@ -144,12 +143,13 @@
             this.buttonExt5.Animation.Options.Data = null;
             this.buttonExt5.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt5.FlatAppearance.BorderSize = 0;
-            this.buttonExt5.Location = new System.Drawing.Point(180, 316);
+            this.buttonExt5.Location = new System.Drawing.Point(173, 188);
             this.buttonExt5.Name = "buttonExt5";
             this.buttonExt5.Size = new System.Drawing.Size(100, 40);
             this.buttonExt5.TabIndex = 8;
             this.buttonExt5.Text = "多单开关";
             this.buttonExt5.UseVisualStyleBackColor = true;
+            this.buttonExt5.Click += new System.EventHandler(this.buttonExt5_Click);
             // 
             // buttonExt6
             // 
@@ -157,12 +157,13 @@
             this.buttonExt6.Animation.Options.Data = null;
             this.buttonExt6.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt6.FlatAppearance.BorderSize = 0;
-            this.buttonExt6.Location = new System.Drawing.Point(467, 316);
+            this.buttonExt6.Location = new System.Drawing.Point(173, 275);
             this.buttonExt6.Name = "buttonExt6";
             this.buttonExt6.Size = new System.Drawing.Size(100, 40);
             this.buttonExt6.TabIndex = 10;
             this.buttonExt6.Text = "多单开关";
             this.buttonExt6.UseVisualStyleBackColor = true;
+            this.buttonExt6.Click += new System.EventHandler(this.buttonExt6_Click);
             // 
             // buttonExt7
             // 
@@ -170,12 +171,13 @@
             this.buttonExt7.Animation.Options.Data = null;
             this.buttonExt7.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt7.FlatAppearance.BorderSize = 0;
-            this.buttonExt7.Location = new System.Drawing.Point(326, 316);
+            this.buttonExt7.Location = new System.Drawing.Point(32, 275);
             this.buttonExt7.Name = "buttonExt7";
             this.buttonExt7.Size = new System.Drawing.Size(100, 40);
             this.buttonExt7.TabIndex = 9;
             this.buttonExt7.Text = "多单开关";
             this.buttonExt7.UseVisualStyleBackColor = true;
+            this.buttonExt7.Click += new System.EventHandler(this.buttonExt7_Click);
             // 
             // lblMainAskPrice
             // 
@@ -213,25 +215,11 @@
             this.lblSlaveAskPrice.TabIndex = 13;
             this.lblSlaveAskPrice.Text = "主品种:";
             // 
-            // buttonExt8
-            // 
-            this.buttonExt8.Animation.Options.AllTransformTime = 250D;
-            this.buttonExt8.Animation.Options.Data = null;
-            this.buttonExt8.BackColor = System.Drawing.Color.OliveDrab;
-            this.buttonExt8.FlatAppearance.BorderSize = 0;
-            this.buttonExt8.Location = new System.Drawing.Point(32, 182);
-            this.buttonExt8.Name = "buttonExt8";
-            this.buttonExt8.Size = new System.Drawing.Size(100, 40);
-            this.buttonExt8.TabIndex = 15;
-            this.buttonExt8.Text = "buttonExt8";
-            this.buttonExt8.UseVisualStyleBackColor = true;
-            // 
-            // Form1
+            // HedgeDialog
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(622, 593);
-            this.Controls.Add(this.buttonExt8);
+            this.ClientSize = new System.Drawing.Size(593, 620);
             this.Controls.Add(this.lblSlaveBidPrice);
             this.Controls.Add(this.lblSlaveAskPrice);
             this.Controls.Add(this.lblMainBidPrice);
@@ -247,8 +235,8 @@
             this.Controls.Add(this.buttonExt3);
             this.Controls.Add(this.buttonExt2);
             this.Controls.Add(this.buttonExt1);
-            this.Name = "Form1";
-            this.Text = "Form1";
+            this.Name = "HedgeDialog";
+            this.Text = "对冲面板";
             this.Load += new System.EventHandler(this.Form1_Load);
             this.ResumeLayout(false);
 
@@ -271,7 +259,6 @@
         private System.Windows.Forms.Label lblMainBidPrice;
         private System.Windows.Forms.Label lblSlaveBidPrice;
         private System.Windows.Forms.Label lblSlaveAskPrice;
-        private WinformControlLibraryExtension.ButtonExt buttonExt8;
     }
 }
 
