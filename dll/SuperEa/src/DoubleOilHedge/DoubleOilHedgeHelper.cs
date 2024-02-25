@@ -55,7 +55,7 @@ namespace DoubleOilHedge
                 var error = JsonConvert.SerializeObject(ex);
 
 
-                //  MessageBox.Show(str, "系统错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(error, "系统错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return error;
             }
         }
