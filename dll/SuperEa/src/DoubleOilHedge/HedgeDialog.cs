@@ -1,5 +1,6 @@
 ﻿using DoubleOilHedge.Model;
 using System;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace DoubleOilHedge
@@ -52,6 +53,10 @@ namespace DoubleOilHedge
             //txtBalance.Invoke((MethodInvoker)delegate { txtBalance.Text = banlance.ToString(); });
             //txtProfit.Invoke((MethodInvoker)delegate { txtProfit.Text = profit.ToString(); });
 
+
+            lblAskDiff.Invoke((MethodInvoker)delegate { lblAskDiff.Text = (double.Parse(mainAsktxt) - double.Parse(slaveAskPricetxt)).ToString(); });
+            lblBidDiff.Invoke((MethodInvoker)delegate { lblBidDiff.Text = (double.Parse(mainBidtxt) - double.Parse(slaveBidPricetxt)).ToString(); });
+
         }
 
 
@@ -97,6 +102,14 @@ namespace DoubleOilHedge
         private void textBoxEx1_KeyUp(object sender, KeyEventArgs e)
         {
 
+        }
+
+        private async void buttonExt3_Click_1Async(object sender, EventArgs e)
+        {
+            await DoubleOilHedgeHelper.Request(DoubleOilHedgeHelper.GetZmqServerAddress(), HedgeStringConsts.SlaveSymbolSell() + "?" + txtMainSymbolLot.Text + "|" + txtSlaveSymbolLot.Text, a =>
+            {
+
+            });
         }
     }
 }
