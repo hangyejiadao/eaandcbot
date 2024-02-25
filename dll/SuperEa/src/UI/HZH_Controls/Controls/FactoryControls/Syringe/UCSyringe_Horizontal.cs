@@ -3,26 +3,31 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls.FactoryControls.Syringe {
-    public partial class UCSyringe_Horizontal : UserControl {
+namespace HZH_Controls.Controls.FactoryControls.Syringe
+{
+    public partial class UCSyringe_Horizontal : UserControl
+    {
         private Color bottomColor = Color.FromArgb(128, 128, 128);
 
         [Description("底座、推杆、把柄颜色"), Category("自定义")]
-        public Color BottomColor {
+        public Color BottomColor
+        {
             get { return bottomColor; }
             set { bottomColor = value; }
         }
         private Color subjectColor = Color.FromArgb(192, 192, 192);
 
         [Description("主体颜色"), Category("自定义")]
-        public Color SubjectColor {
+        public Color SubjectColor
+        {
             get { return subjectColor; }
             set { subjectColor = value; }
         }
         private Color liquidColor = Color.FromArgb(135, 206, 235);
 
         [Description("液体颜色"), Category("自定义")]
-        public Color LiquidColor {
+        public Color LiquidColor
+        {
             get { return liquidColor; }
             set { liquidColor = value; }
         }
@@ -30,9 +35,11 @@ namespace HZH_Controls.Controls.FactoryControls.Syringe {
         private int splitTime = 100;
 
         [Description("动画时间间隔"), Category("自定义")]
-        public int SplitTime {
+        public int SplitTime
+        {
             get { return splitTime; }
-            set {
+            set
+            {
                 if (value <= 0)
                     return;
                 splitTime = value;
@@ -43,30 +50,35 @@ namespace HZH_Controls.Controls.FactoryControls.Syringe {
         private int splitMove = 10;
 
         [Description("动画每次移动的像素"), Category("自定义")]
-        public int SplitMove {
+        public int SplitMove
+        {
             get { return splitMove; }
             set { splitMove = value; }
         }
         int maxMoveValue = 0;
 
         [Description("最大可移动像素值"), Category("自定义")]
-        public int MaxMoveValue {
+        public int MaxMoveValue
+        {
             get { return maxMoveValue; }
             private set { maxMoveValue = value; }
         }
         int moveValue = 0;
 
         [Description("当前移动像素值"), Category("自定义")]
-        public int MoveValue {
+        public int MoveValue
+        {
             get { return moveValue; }
-            set {
+            set
+            {
                 moveValue = value;
                 Refresh();
             }
         }
 
         [Description("是否使用动画"), Category("自定义")]
-        public bool Animation {
+        public bool Animation
+        {
             get { return timer1.Enabled; }
             set { timer1.Enabled = value; }
         }
@@ -74,16 +86,19 @@ namespace HZH_Controls.Controls.FactoryControls.Syringe {
         private bool leftOrRight = true;
 
         [Description("朝向：true左，false右"), Category("自定义")]
-        public bool LeftOrRight {
+        public bool LeftOrRight
+        {
             get { return leftOrRight; }
-            set {
+            set
+            {
                 leftOrRight = value;
                 Refresh();
             }
         }
         int moveindex = 1;
         Rectangle workRect;
-        public UCSyringe_Horizontal() {
+        public UCSyringe_Horizontal()
+        {
             InitializeComponent();
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
@@ -95,19 +110,25 @@ namespace HZH_Controls.Controls.FactoryControls.Syringe {
             this.SizeChanged += UCSyringe_SizeChanged;
             UCSyringe_SizeChanged(null, null);
         }
-        void UCSyringe_SizeChanged(object sender, EventArgs e) {
+        void UCSyringe_SizeChanged(object sender, EventArgs e)
+        {
             maxMoveValue = (this.Width - 40) / 3 * 2 - 20;
-            if (leftOrRight) {
+            if (leftOrRight)
+            {
                 workRect = new Rectangle(20, 0, this.Width - 20, this.Height);
-            } else {
+            }
+            else
+            {
                 workRect = new Rectangle(0, 0, this.Width - 20, this.Height);
             }
         }
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             var g = e.Graphics;
             g.SetGDIHigh();
-            if (leftOrRight) {
+            if (leftOrRight)
+            {
                 //出口
                 g.FillRectangle(new SolidBrush(bottomColor), new Rectangle(0, workRect.Height / 2 - workRect.Height / 8, 20 + 10, workRect.Height / 4));
                 //g.FillRectangle(new SolidBrush(bottomColor), new Rectangle(0, workRect.Height / 4, 10, workRect.Height /2));
@@ -145,7 +166,9 @@ namespace HZH_Controls.Controls.FactoryControls.Syringe {
 
                 //出水
                 g.FillRectangle(new SolidBrush(liquidColor), new Rectangle(0, workRect.Height / 2 - workRect.Height / 16, 20 + 30, workRect.Height / 8));
-            } else {
+            }
+            else
+            {
                 //出口
                 g.FillRectangle(new SolidBrush(bottomColor), new Rectangle(workRect.Right - 10, workRect.Height / 2 - workRect.Height / 8, 20 + 10, workRect.Height / 4));
                 //桶壁
@@ -184,9 +207,11 @@ namespace HZH_Controls.Controls.FactoryControls.Syringe {
 
         }
 
-        private void timer1_Tick(object sender, EventArgs e) {
+        private void timer1_Tick(object sender, EventArgs e)
+        {
             var v = moveValue + moveindex * splitMove;
-            if (v <= 0 || v >= maxMoveValue) {
+            if (v <= 0 || v >= maxMoveValue)
+            {
                 moveindex = moveindex * -1;
                 v = moveValue + moveindex * splitMove;
             }

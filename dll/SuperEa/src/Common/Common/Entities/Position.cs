@@ -1,13 +1,13 @@
-﻿using System;
+﻿using Common.Helper;
+using MtApi5;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
-using Common.Helper;
-
-using MtApi5;
-
-namespace Common.Entities {
-    public class Position {
+namespace Common.Entities
+{
+    public class Position
+    {
 
 
 
@@ -87,8 +87,10 @@ namespace Common.Entities {
 
 
 
-        public string Key {
-            get {
+        public string Key
+        {
+            get
+            {
                 return Symbol + "|" + PostionType.ToString();
             }
         }
@@ -97,12 +99,17 @@ namespace Common.Entities {
         /// <summary>
         /// 被加仓点数
         /// </summary>
-        public int AddPoint {
-            get {
-                try {
+        public int AddPoint
+        {
+            get
+            {
+                try
+                {
                     var point = Comment.Split(',').FirstOrDefault(x => x.Contains("point:"))?.Split(':')[1].StringToInt();
                     return point ?? 0;
-                } catch (Exception) {
+                }
+                catch (Exception)
+                {
                     return 0;
                 }
             }
@@ -113,13 +120,18 @@ namespace Common.Entities {
         /// <summary>
         /// 父子Id
         /// </summary>
-        public long ParentId {
-            get {
+        public long ParentId
+        {
+            get
+            {
 
-                try {
+                try
+                {
                     var from = Comment.Split(',').FirstOrDefault(x => x.Contains("from:"))?.Split(':')[1].StringToLong();
                     return from ?? 0l;
-                } catch (Exception) {
+                }
+                catch (Exception)
+                {
                     return 0;
                 }
             }
@@ -130,7 +142,8 @@ namespace Common.Entities {
         /// </summary>
         /// <param name="mAddPoint"></param>
         /// <returns></returns>
-        public bool Exists(long mAddPoint) {
+        public bool Exists(long mAddPoint)
+        {
             var exists = Children.Any(x => x.AddPoint == mAddPoint) || GuaOrders.Any(x => x.AddPoint == mAddPoint);
             return exists;
         }

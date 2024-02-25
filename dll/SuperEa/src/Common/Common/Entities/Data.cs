@@ -1,13 +1,14 @@
-﻿using System;
+﻿using Common.Share.Model.Enums;
+using System;
 using System.Collections.Generic;
 
-using Common.Share.Model.Enums;
+namespace Common.Entities
+{
 
-namespace Common.Entities {
 
-
-    public class StrategySummary {
-        public IList<Strategy> Strategies { get; set; }=new List<Strategy>();
+    public class StrategySummary
+    {
+        public IList<Strategy> Strategies { get; set; } = new List<Strategy>();
         public PositionSetEntity PositionSet { get; set; } = new PositionSetEntity();
         public int StopLossPoint { get; set; } = 800;
         public int ProfitPoint { get; set; } = 1500;
@@ -16,9 +17,11 @@ namespace Common.Entities {
     }
 
 
-    public class Strategy {
+    public class Strategy
+    {
 
-        public Strategy() {
+        public Strategy()
+        {
             Init();
         }
         public bool IsActive { get; set; }
@@ -33,7 +36,8 @@ namespace Common.Entities {
         public string StrategyName { get; set; }
 
         public PositionSetEntity PositionSet { get; set; } = new PositionSetEntity();
-        public void Init() {
+        public void Init()
+        {
             IsActive = true;
             RsiBreakEntity = new RsiBreakEntity[2] { new RsiBreakEntity(), new Entities.RsiBreakEntity() };
             IsCloseBuy = true;
@@ -129,7 +133,8 @@ namespace Common.Entities {
     }
 
 
-    public enum OrderTypeEnum {
+    public enum OrderTypeEnum
+    {
 
         Buy = 1,
 

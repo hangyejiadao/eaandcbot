@@ -4,22 +4,28 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
-    public class UCProcessRoll : Control {
+namespace HZH_Controls.Controls
+{
+    public class UCProcessRoll : Control
+    {
         private Color rollColor = Color.FromArgb(0, 122, 204);
 
         [Description("滚动的颜色"), Category("自定义")]
-        public Color RollColor {
+        public Color RollColor
+        {
             get { return rollColor; }
             set { rollColor = value; }
         }
 
         [Description("是否滚动"), Category("自定义")]
-        public bool Roll {
+        public bool Roll
+        {
             get { return timer.Enabled; }
-            set {
+            set
+            {
                 timer.Enabled = value;
-                if (!value) {
+                if (!value)
+                {
                     workRect = new Rectangle(-this.Width / 3, 0, this.Width / 3, this.Height);
                     Invalidate();
                 }
@@ -27,13 +33,15 @@ namespace HZH_Controls.Controls {
         }
 
         [Description("滚动间隔时间"), Category("自定义")]
-        public int SplitTime {
+        public int SplitTime
+        {
             get { return timer.Interval; }
             set { timer.Interval = value; }
         }
 
         Timer timer = new Timer();
-        public UCProcessRoll() {
+        public UCProcessRoll()
+        {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -51,12 +59,14 @@ namespace HZH_Controls.Controls {
 
         Rectangle workRect;
 
-        void UCProcessRoll_SizeChanged(object sender, EventArgs e) {
+        void UCProcessRoll_SizeChanged(object sender, EventArgs e)
+        {
             workRect = new Rectangle(-this.Width / 3, 0, this.Width / 3, this.Height);
         }
 
 
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             var g = e.Graphics;
             g.SetGDIHigh();
@@ -69,11 +79,14 @@ namespace HZH_Controls.Controls {
             g.FillRectangle(lgb2, r2);
         }
 
-        void timer_Tick(object sender, EventArgs e) {
-            if (workRect != null) {
+        void timer_Tick(object sender, EventArgs e)
+        {
+            if (workRect != null)
+            {
                 workRect = new Rectangle(workRect.Left + 10, 0, this.Width / 3, this.Height);
 
-                if (workRect.Left >= this.ClientRectangle.Right) {
+                if (workRect.Left >= this.ClientRectangle.Right)
+                {
                     workRect = new Rectangle(-this.Width / 3, 0, this.Width / 3, this.Height);
                 }
                 Invalidate();

@@ -16,13 +16,15 @@
 using System.ComponentModel;
 using System.Drawing;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCBtnImg.
     /// Implements the <see cref="HZH_Controls.Controls.UCBtnExt" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Controls.UCBtnExt" />
-    public partial class UCBtnImg : UCBtnExt {
+    public partial class UCBtnImg : UCBtnExt
+    {
         /// <summary>
         /// The BTN text
         /// </summary>
@@ -32,9 +34,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The BTN text.</value>
         [Description("按钮文字"), Category("自定义")]
-        public override string BtnText {
+        public override string BtnText
+        {
             get { return _btnText; }
-            set {
+            set
+            {
                 _btnText = value;
                 lbl.Text = value;
                 lbl.Refresh();
@@ -45,11 +49,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The image.</value>
         [Description("图片"), Category("自定义")]
-        public virtual Image Image {
-            get {
+        public virtual Image Image
+        {
+            get
+            {
                 return this.lbl.Image;
             }
-            set {
+            set
+            {
                 this.lbl.Image = value;
             }
         }
@@ -64,12 +71,16 @@ namespace HZH_Controls.Controls {
         /// <value>The image font icons.</value>
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         [Editor(typeof(ImagePropertyEditor), typeof(System.Drawing.Design.UITypeEditor))]
-        public object ImageFontIcons {
+        public object ImageFontIcons
+        {
             get { return imageFontIcons; }
-            set {
-                if (value == null || value is Image) {
+            set
+            {
+                if (value == null || value is Image)
+                {
                     imageFontIcons = value;
-                    if (value != null) {
+                    if (value != null)
+                    {
                         Image = (Image)value;
                     }
                 }
@@ -81,7 +92,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The image align.</value>
         [Description("图片位置"), Category("自定义")]
-        public virtual ContentAlignment ImageAlign {
+        public virtual ContentAlignment ImageAlign
+        {
             get { return this.lbl.ImageAlign; }
             set { lbl.ImageAlign = value; }
         }
@@ -90,7 +102,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The text align.</value>
         [Description("文字位置"), Category("自定义")]
-        public virtual ContentAlignment TextAlign {
+        public virtual ContentAlignment TextAlign
+        {
             get { return this.lbl.TextAlign; }
             set { lbl.TextAlign = value; }
         }
@@ -98,7 +111,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCBtnImg" /> class.
         /// </summary>
-        public UCBtnImg() {
+        public UCBtnImg()
+        {
             InitializeComponent();
             IsShowTips = false;
             base.BtnForeColor = ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(102)))), ((int)(((byte)(102)))), ((int)(((byte)(102)))));

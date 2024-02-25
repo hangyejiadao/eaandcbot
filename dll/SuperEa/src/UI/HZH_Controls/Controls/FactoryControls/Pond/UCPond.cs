@@ -17,13 +17,15 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCPond.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public class UCPond : UserControl {
+    public class UCPond : UserControl
+    {
         /// <summary>
         /// The maximum value
         /// </summary>
@@ -34,9 +36,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The maximum value.</value>
         [Description("最大值"), Category("自定义")]
-        public decimal MaxValue {
+        public decimal MaxValue
+        {
             get { return maxValue; }
-            set {
+            set
+            {
                 if (value < m_value)
                     return;
                 maxValue = value;
@@ -54,9 +58,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The value.</value>
         [Description("值"), Category("自定义")]
-        public decimal Value {
+        public decimal Value
+        {
             get { return m_value; }
-            set {
+            set
+            {
                 if (value < 0)
                     m_value = 0;
                 else if (value > maxValue)
@@ -77,9 +83,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the wall.</value>
         [Description("池壁颜色"), Category("自定义")]
-        public Color WallColor {
+        public Color WallColor
+        {
             get { return wallColor; }
-            set {
+            set
+            {
                 wallColor = value;
                 Refresh();
             }
@@ -95,9 +103,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The width of the wall.</value>
         [Description("池壁宽度"), Category("自定义")]
-        public int WallWidth {
+        public int WallWidth
+        {
             get { return wallWidth; }
-            set {
+            set
+            {
                 if (value <= 0)
                     return;
                 wallWidth = value;
@@ -115,14 +125,16 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the liquid.</value>
         [Description("液体颜色"), Category("自定义")]
-        public Color LiquidColor {
+        public Color LiquidColor
+        {
             get { return liquidColor; }
             set { liquidColor = value; }
         }
         /// <summary>
         /// Initializes a new instance of the <see cref="UCPond" /> class.
         /// </summary>
-        public UCPond() {
+        public UCPond()
+        {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -136,14 +148,16 @@ namespace HZH_Controls.Controls {
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             if (Height <= 0)
                 return;
             var g = e.Graphics;
             g.SetGDIHigh();
             int intHeight = (int)(m_value / maxValue * this.Height);
-            if (intHeight != 0) {
+            if (intHeight != 0)
+            {
                 g.FillRectangle(new SolidBrush(liquidColor), new Rectangle(0, this.Height - intHeight, this.Width, intHeight));
             }
             //划边

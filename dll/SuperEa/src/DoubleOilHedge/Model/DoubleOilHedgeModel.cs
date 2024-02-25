@@ -11,10 +11,10 @@ namespace DoubleOilHedge.Model
 
         public DoubleOilHedgeModel() { }
 
-        
 
 
-        
+
+
 
     }
 }

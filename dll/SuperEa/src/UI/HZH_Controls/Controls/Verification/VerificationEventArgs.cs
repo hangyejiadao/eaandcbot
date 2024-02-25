@@ -16,13 +16,15 @@
 using System;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class VerificationEventArgs.
     /// Implements the <see cref="System.EventArgs" />
     /// </summary>
     /// <seealso cref="System.EventArgs" />
-    public class VerificationEventArgs : EventArgs {
+    public class VerificationEventArgs : EventArgs
+    {
         /// <summary>
         /// Gets or sets the verification control.
         /// </summary>

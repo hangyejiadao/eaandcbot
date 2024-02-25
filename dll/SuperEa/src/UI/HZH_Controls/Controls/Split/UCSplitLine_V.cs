@@ -15,17 +15,20 @@
 // ***********************************************************************
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCSplitLine_V.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public partial class UCSplitLine_V : UserControl {
+    public partial class UCSplitLine_V : UserControl
+    {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCSplitLine_V" /> class.
         /// </summary>
-        public UCSplitLine_V() {
+        public UCSplitLine_V()
+        {
             InitializeComponent();
             this.TabStop = false;
         }

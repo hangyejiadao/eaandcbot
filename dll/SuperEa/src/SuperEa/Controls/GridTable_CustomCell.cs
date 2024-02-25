@@ -1,48 +1,62 @@
-﻿using System;
-using System.Windows.Forms; 
-using Common.Entities; 
+﻿using Common.Entities;
 using HZH_Controls.Controls;
+using System;
+using System.Windows.Forms;
 
-namespace Test.UC {
-    public partial class GridTable_CustomCell : UserControl, IDataGridViewCustomCell {
+namespace Test.UC
+{
+    public partial class GridTable_CustomCell : UserControl, IDataGridViewCustomCell
+    {
         public event DataGridViewRowCustomEventHandler RowCustomEvent;
 
-        public object DataSource {
+        public object DataSource
+        {
             get; set;
         }
-        public GridTable_CustomCell() {
+        public GridTable_CustomCell()
+        {
             InitializeComponent();
         }
 
 
 
-        private void ucBtnExt1_BtnClick(object sender, EventArgs e) {
-            if (RowCustomEvent != null) {
+        private void ucBtnExt1_BtnClick(object sender, EventArgs e)
+        {
+            if (RowCustomEvent != null)
+            {
                 RowCustomEvent(DataSource, new DataGridViewRowCustomEventArgs() { EventName = "Modify" });
-            } 
+            }
         }
-         
 
-        public void SetBindSource(object obj, int index) {
+
+        public void SetBindSource(object obj, int index)
+        {
             DataSource = obj;
-            if (obj != null) {
-                if (obj is Strategy mStrategy) {
-                    switchActive.Checked = mStrategy.IsActive; 
+            if (obj != null)
+            {
+                if (obj is Strategy mStrategy)
+                {
+                    switchActive.Checked = mStrategy.IsActive;
                 }
             }
         }
 
-        private void ucBtnExt2_Click(object sender, EventArgs e) {
-            if (RowCustomEvent != null) {
+        private void ucBtnExt2_Click(object sender, EventArgs e)
+        {
+            if (RowCustomEvent != null)
+            {
                 RowCustomEvent(DataSource, new DataGridViewRowCustomEventArgs() { EventName = "Delete" });
-            } 
-            if (DataSource != null) {
+            }
+            if (DataSource != null)
+            {
 
             }
         }
 
-        private void switchActive_CheckedChanged(object sender, EventArgs e) {
-            if (DataSource != null && DataSource is Strategy strategy) {
+        private void switchActive_CheckedChanged(object sender, EventArgs e)
+        {
+            if (DataSource != null && DataSource is Strategy strategy)
+            {
                 strategy.IsActive = switchActive.Checked;
             }
         }

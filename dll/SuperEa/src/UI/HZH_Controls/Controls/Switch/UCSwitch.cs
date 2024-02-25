@@ -19,14 +19,16 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCSwitch.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     [DefaultEvent("CheckedChanged")]
-    public partial class UCSwitch : UserControl {
+    public partial class UCSwitch : UserControl
+    {
         /// <summary>
         /// Occurs when [checked changed].
         /// </summary>
@@ -42,9 +44,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the true.</value>
         [Description("选中时颜色"), Category("自定义")]
-        public Color TrueColor {
+        public Color TrueColor
+        {
             get { return m_trueColor; }
-            set {
+            set
+            {
                 m_trueColor = value;
                 Refresh();
             }
@@ -52,9 +56,11 @@ namespace HZH_Controls.Controls {
         private Color m_trueTextColr = Color.White;
 
         [Description("选中时文本颜色"), Category("自定义")]
-        public Color TrueTextColr {
+        public Color TrueTextColr
+        {
             get { return m_trueTextColr; }
-            set {
+            set
+            {
                 m_trueTextColr = value;
                 Refresh();
             }
@@ -70,9 +76,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the false.</value>
         [Description("没有选中时颜色"), Category("自定义")]
-        public Color FalseColor {
+        public Color FalseColor
+        {
             get { return m_falseColor; }
-            set {
+            set
+            {
                 m_falseColor = value;
                 Refresh();
             }
@@ -81,9 +89,11 @@ namespace HZH_Controls.Controls {
         private Color m_falseTextColr = Color.White;
         [Description("没有选中时文本颜色"), Category("自定义")]
 
-        public Color FalseTextColr {
+        public Color FalseTextColr
+        {
             get { return m_falseTextColr; }
-            set {
+            set
+            {
                 m_falseTextColr = value;
                 Refresh();
             }
@@ -99,12 +109,15 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value><c>true</c> if checked; otherwise, <c>false</c>.</value>
         [Description("是否选中"), Category("自定义")]
-        public bool Checked {
+        public bool Checked
+        {
             get { return m_checked; }
-            set {
+            set
+            {
                 m_checked = value;
                 Refresh();
-                if (CheckedChanged != null) {
+                if (CheckedChanged != null)
+                {
                     CheckedChanged(this, null);
                 }
             }
@@ -120,9 +133,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The texts.</value>
         [Description("文本值，当选中或没有选中时显示，必须是长度为2的数组"), Category("自定义")]
-        public string[] Texts {
+        public string[] Texts
+        {
             get { return m_texts; }
-            set {
+            set
+            {
                 m_texts = value;
                 Refresh();
             }
@@ -137,9 +152,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The type of the switch.</value>
         [Description("显示类型"), Category("自定义")]
-        public SwitchType SwitchType {
+        public SwitchType SwitchType
+        {
             get { return m_switchType; }
-            set {
+            set
+            {
                 m_switchType = value;
                 Refresh();
             }
@@ -155,11 +172,14 @@ namespace HZH_Controls.Controls {
         ///   <IPermission class="System.Security.Permissions.SecurityPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Flags="UnmanagedCode, ControlEvidence" />
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public override Font Font {
-            get {
+        public override Font Font
+        {
+            get
+            {
                 return base.Font;
             }
-            set {
+            set
+            {
                 base.Font = value;
                 Refresh();
             }
@@ -169,7 +189,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCSwitch" /> class.
         /// </summary>
-        public UCSwitch() {
+        public UCSwitch()
+        {
             InitializeComponent();
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
@@ -185,7 +206,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        void UCSwitch_MouseDown(object sender, MouseEventArgs e) {
+        void UCSwitch_MouseDown(object sender, MouseEventArgs e)
+        {
             Checked = !Checked;
         }
 
@@ -193,11 +215,13 @@ namespace HZH_Controls.Controls {
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             var g = e.Graphics;
             g.SetGDIHigh();
-            if (m_switchType == HZH_Controls.Controls.SwitchType.Ellipse) {
+            if (m_switchType == HZH_Controls.Controls.SwitchType.Ellipse)
+            {
                 var fillColor = m_checked ? m_trueColor : m_falseColor;
                 GraphicsPath path = new GraphicsPath();
                 path.AddLine(new Point(this.Height / 2, 1), new Point(this.Width - this.Height / 2, 1));
@@ -207,34 +231,49 @@ namespace HZH_Controls.Controls {
                 g.FillPath(new SolidBrush(fillColor), path);
 
                 string strText = string.Empty;
-                if (m_texts != null && m_texts.Length == 2) {
-                    if (m_checked) {
+                if (m_texts != null && m_texts.Length == 2)
+                {
+                    if (m_checked)
+                    {
                         strText = m_texts[0];
-                    } else {
+                    }
+                    else
+                    {
                         strText = m_texts[1];
                     }
                 }
 
-                if (m_checked) {
+                if (m_checked)
+                {
                     g.FillEllipse(Brushes.White, new Rectangle(this.Width - this.Height - 1 + 2, 1 + 2, this.Height - 2 - 4, this.Height - 2 - 4));
-                    if (string.IsNullOrEmpty(strText)) {
+                    if (string.IsNullOrEmpty(strText))
+                    {
                         g.DrawEllipse(new Pen(Color.White, 2), new Rectangle((this.Height - 2 - 4) / 2 - ((this.Height - 2 - 4) / 2) / 2, (this.Height - 2 - (this.Height - 2 - 4) / 2) / 2 + 1, (this.Height - 2 - 4) / 2, (this.Height - 2 - 4) / 2));
-                    } else {
+                    }
+                    else
+                    {
                         System.Drawing.SizeF sizeF = g.MeasureString(strText.Replace(" ", "A"), Font);
                         int intTextY = (this.Height - (int)sizeF.Height) / 2 + 2;
                         g.DrawString(strText, Font, new SolidBrush(m_trueTextColr), new Point((this.Height - 2 - 4) / 2, intTextY));
                     }
-                } else {
+                }
+                else
+                {
                     g.FillEllipse(Brushes.White, new Rectangle(1 + 2, 1 + 2, this.Height - 2 - 4, this.Height - 2 - 4));
-                    if (string.IsNullOrEmpty(strText)) {
+                    if (string.IsNullOrEmpty(strText))
+                    {
                         g.DrawEllipse(new Pen(Color.White, 2), new Rectangle(this.Width - 2 - (this.Height - 2 - 4) / 2 - ((this.Height - 2 - 4) / 2) / 2, (this.Height - 2 - (this.Height - 2 - 4) / 2) / 2 + 1, (this.Height - 2 - 4) / 2, (this.Height - 2 - 4) / 2));
-                    } else {
+                    }
+                    else
+                    {
                         System.Drawing.SizeF sizeF = g.MeasureString(strText.Replace(" ", "A"), Font);
                         int intTextY = (this.Height - (int)sizeF.Height) / 2 + 2;
                         g.DrawString(strText, Font, new SolidBrush(m_falseTextColr), new Point(this.Width - 2 - (this.Height - 2 - 4) / 2 - ((this.Height - 2 - 4) / 2) / 2 - (int)sizeF.Width / 2, intTextY));
                     }
                 }
-            } else if (m_switchType == HZH_Controls.Controls.SwitchType.Quadrilateral) {
+            }
+            else if (m_switchType == HZH_Controls.Controls.SwitchType.Quadrilateral)
+            {
                 var fillColor = m_checked ? m_trueColor : m_falseColor;
                 GraphicsPath path = new GraphicsPath();
                 int intRadius = 5;
@@ -246,15 +285,20 @@ namespace HZH_Controls.Controls {
                 g.FillPath(new SolidBrush(fillColor), path);
 
                 string strText = string.Empty;
-                if (m_texts != null && m_texts.Length == 2) {
-                    if (m_checked) {
+                if (m_texts != null && m_texts.Length == 2)
+                {
+                    if (m_checked)
+                    {
                         strText = m_texts[0];
-                    } else {
+                    }
+                    else
+                    {
                         strText = m_texts[1];
                     }
                 }
 
-                if (m_checked) {
+                if (m_checked)
+                {
                     GraphicsPath path2 = new GraphicsPath();
                     path2.AddArc(this.Width - this.Height - 1 + 2, 1 + 2, intRadius, intRadius, 180f, 90f);
                     path2.AddArc(this.Width - 1 - 2 - intRadius, 1 + 2, intRadius, intRadius, 270f, 90f);
@@ -262,14 +306,19 @@ namespace HZH_Controls.Controls {
                     path2.AddArc(this.Width - this.Height - 1 + 2, this.Height - 2 - intRadius - 1, intRadius, intRadius, 90f, 90f);
                     g.FillPath(Brushes.White, path2);
 
-                    if (string.IsNullOrEmpty(strText)) {
+                    if (string.IsNullOrEmpty(strText))
+                    {
                         g.DrawEllipse(new Pen(Color.White, 2), new Rectangle((this.Height - 2 - 4) / 2 - ((this.Height - 2 - 4) / 2) / 2, (this.Height - 2 - (this.Height - 2 - 4) / 2) / 2 + 1, (this.Height - 2 - 4) / 2, (this.Height - 2 - 4) / 2));
-                    } else {
+                    }
+                    else
+                    {
                         System.Drawing.SizeF sizeF = g.MeasureString(strText.Replace(" ", "A"), Font);
                         int intTextY = (this.Height - (int)sizeF.Height) / 2 + 2;
                         g.DrawString(strText, Font, new SolidBrush(m_trueTextColr), new Point((this.Height - 2 - 4) / 2, intTextY));
                     }
-                } else {
+                }
+                else
+                {
                     GraphicsPath path2 = new GraphicsPath();
                     path2.AddArc(1 + 2, 1 + 2, intRadius, intRadius, 180f, 90f);
                     path2.AddArc(this.Height - 2 - intRadius, 1 + 2, intRadius, intRadius, 270f, 90f);
@@ -278,15 +327,20 @@ namespace HZH_Controls.Controls {
                     g.FillPath(Brushes.White, path2);
 
                     //g.FillEllipse(Brushes.White, new Rectangle(1 + 2, 1 + 2, this.Height - 2 - 4, this.Height - 2 - 4));
-                    if (string.IsNullOrEmpty(strText)) {
+                    if (string.IsNullOrEmpty(strText))
+                    {
                         g.DrawEllipse(new Pen(Color.White, 2), new Rectangle(this.Width - 2 - (this.Height - 2 - 4) / 2 - ((this.Height - 2 - 4) / 2) / 2, (this.Height - 2 - (this.Height - 2 - 4) / 2) / 2 + 1, (this.Height - 2 - 4) / 2, (this.Height - 2 - 4) / 2));
-                    } else {
+                    }
+                    else
+                    {
                         System.Drawing.SizeF sizeF = g.MeasureString(strText.Replace(" ", "A"), Font);
                         int intTextY = (this.Height - (int)sizeF.Height) / 2 + 2;
                         g.DrawString(strText, Font, new SolidBrush(m_falseTextColr), new Point(this.Width - 2 - (this.Height - 2 - 4) / 2 - ((this.Height - 2 - 4) / 2) / 2 - (int)sizeF.Width / 2, intTextY));
                     }
                 }
-            } else {
+            }
+            else
+            {
                 var fillColor = m_checked ? m_trueColor : m_falseColor;
                 int intLineHeight = (this.Height - 2 - 4) / 2;
 
@@ -297,10 +351,13 @@ namespace HZH_Controls.Controls {
                 path.AddArc(new Rectangle(this.Height / 2, (this.Height - intLineHeight) / 2, intLineHeight, intLineHeight), 90, 180);
                 g.FillPath(new SolidBrush(fillColor), path);
 
-                if (m_checked) {
+                if (m_checked)
+                {
                     g.FillEllipse(new SolidBrush(fillColor), new Rectangle(this.Width - this.Height - 1 + 2, 1 + 2, this.Height - 2 - 4, this.Height - 2 - 4));
                     g.FillEllipse(Brushes.White, new Rectangle(this.Width - 2 - (this.Height - 2 - 4) / 2 - ((this.Height - 2 - 4) / 2) / 2 - 4, (this.Height - 2 - (this.Height - 2 - 4) / 2) / 2 + 1, (this.Height - 2 - 4) / 2, (this.Height - 2 - 4) / 2));
-                } else {
+                }
+                else
+                {
                     g.FillEllipse(new SolidBrush(fillColor), new Rectangle(1 + 2, 1 + 2, this.Height - 2 - 4, this.Height - 2 - 4));
                     g.FillEllipse(Brushes.White, new Rectangle((this.Height - 2 - 4) / 2 - ((this.Height - 2 - 4) / 2) / 2 + 4, (this.Height - 2 - (this.Height - 2 - 4) / 2) / 2 + 1, (this.Height - 2 - 4) / 2, (this.Height - 2 - 4) / 2));
                 }
@@ -312,7 +369,8 @@ namespace HZH_Controls.Controls {
     /// <summary>
     /// Enum SwitchType
     /// </summary>
-    public enum SwitchType {
+    public enum SwitchType
+    {
         /// <summary>
         /// 椭圆
         /// </summary>

@@ -20,13 +20,15 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCConduit.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public class UCConduit : UserControl {
+    public class UCConduit : UserControl
+    {
         /// <summary>
         /// The conduit style
         /// </summary>
@@ -37,13 +39,16 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The conduit style.</value>
         [Description("样式"), Category("自定义")]
-        public ConduitStyle ConduitStyle {
+        public ConduitStyle ConduitStyle
+        {
             get { return conduitStyle; }
-            set {
+            set
+            {
                 string strOld = conduitStyle.ToString().Substring(0, 1);
                 string strNew = value.ToString().Substring(0, 1);
                 conduitStyle = value;
-                if (strOld != strNew) {
+                if (strOld != strNew)
+                {
                     this.Size = new Size(this.Size.Height, this.Size.Width);
                 }
                 Refresh();
@@ -59,9 +64,11 @@ namespace HZH_Controls.Controls {
         /// Gets or sets the color of the conduit.
         /// </summary>
         /// <value>The color of the conduit.</value>
-        public Color ConduitColor {
+        public Color ConduitColor
+        {
             get { return conduitColor; }
-            set {
+            set
+            {
                 conduitColor = value;
                 Refresh();
             }
@@ -77,9 +84,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the liquid.</value>
         [Description("液体颜色"), Category("自定义")]
-        public Color LiquidColor {
+        public Color LiquidColor
+        {
             get { return liquidColor; }
-            set {
+            set
+            {
                 liquidColor = value;
                 if (liquidDirection != LiquidDirection.None)
                     Refresh();
@@ -96,9 +105,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The liquid direction.</value>
         [Description("液体流动方向"), Category("自定义")]
-        public LiquidDirection LiquidDirection {
+        public LiquidDirection LiquidDirection
+        {
             get { return liquidDirection; }
-            set {
+            set
+            {
                 liquidDirection = value;
                 if (value == LiquidDirection.None)
                     m_timer.Enabled = false;
@@ -119,9 +130,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The liquid speed.</value>
         [Description("液体流速，越小，速度越快"), Category("自定义")]
-        public int LiquidSpeed {
+        public int LiquidSpeed
+        {
             get { return liquidSpeed; }
-            set {
+            set
+            {
                 if (value <= 0)
                     return;
                 liquidSpeed = value;
@@ -139,9 +152,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The width of the conduit.</value>
         [Description("管道宽度，当ConduitStyle的值是Horizontal_Tilt_Up,Horizontal_Tilt_Down,Vertical_Tilt_Left,Vertical_Tilt_Right时有效，其他时候将根据管道大小使用自动宽度"), Category("自定义")]
-        public int ConduitWidth {
+        public int ConduitWidth
+        {
             get { return conduitWidth; }
-            set {
+            set
+            {
                 conduitWidth = value;
                 Refresh();
             }
@@ -163,7 +178,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCConduit" /> class.
         /// </summary>
-        public UCConduit() {
+        public UCConduit()
+        {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -184,7 +200,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void timer_Tick(object sender, EventArgs e) {
+        void timer_Tick(object sender, EventArgs e)
+        {
             intLineLeft += 2;
             if (intLineLeft > 12)
                 intLineLeft = 0;
@@ -197,7 +214,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCConduit_SizeChanged(object sender, EventArgs e) {
+        void UCConduit_SizeChanged(object sender, EventArgs e)
+        {
             intPenWidth = conduitStyle.ToString().StartsWith("H") ? this.Height : this.Width;
         }
 
@@ -205,7 +223,8 @@ namespace HZH_Controls.Controls {
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             Graphics g = e.Graphics;
 
@@ -214,7 +233,8 @@ namespace HZH_Controls.Controls {
             GraphicsPath path = new GraphicsPath();
             GraphicsPath linePath = new GraphicsPath();
             List<Point[]> tileLine = new List<Point[]>();
-            switch (conduitStyle) {
+            switch (conduitStyle)
+            {
                 #region H    English:H
                 case ConduitStyle.Horizontal_None_None:
                     path.AddLines(new PointF[]
@@ -599,11 +619,13 @@ namespace HZH_Controls.Controls {
 
             //渐变色
             int _intPenWidth = intPenWidth;
-            if (conduitStyle.ToString().Contains("Tilt")) {
+            if (conduitStyle.ToString().Contains("Tilt"))
+            {
                 _intPenWidth = conduitWidth;
             }
             int intCount = _intPenWidth / 2 / 4;
-            for (int i = 0; i < intCount; i++) {
+            for (int i = 0; i < intCount; i++)
+            {
                 int _penWidth = _intPenWidth / 2 - 4 * i;
                 if (_penWidth <= 0)
                     _penWidth = 1;
@@ -614,18 +636,22 @@ namespace HZH_Controls.Controls {
 
             g.SetGDIHigh();
             //使用抗锯齿画圆角
-            foreach (var item in lstArcs) {
+            foreach (var item in lstArcs)
+            {
                 g.DrawArc(new Pen(new SolidBrush(this.BackColor)), item.rect, item.startAngle, item.sweepAngle);
             }
 
-            if (tileLine.Count > 0) {
-                foreach (var item in tileLine) {
+            if (tileLine.Count > 0)
+            {
+                foreach (var item in tileLine)
+                {
                     g.DrawLine(new Pen(new SolidBrush(this.BackColor)), item[0], item[1]);
                 }
             }
 
             //液体流动
-            if (LiquidDirection != LiquidDirection.None) {
+            if (LiquidDirection != LiquidDirection.None)
+            {
                 Pen p = new Pen(new SolidBrush(liquidColor), 4);
                 p.DashPattern = new float[] { 6, 6 };
                 p.DashOffset = intLineLeft * (LiquidDirection == LiquidDirection.Forward ? -1 : 1);
@@ -637,7 +663,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Class ArcEntity.
         /// </summary>
-        class ArcEntity {
+        class ArcEntity
+        {
             /// <summary>
             /// Gets or sets the rect.
             /// </summary>
@@ -660,7 +687,8 @@ namespace HZH_Controls.Controls {
     /// <summary>
     /// Enum LiquidDirection
     /// </summary>
-    public enum LiquidDirection {
+    public enum LiquidDirection
+    {
         /// <summary>
         /// The none
         /// </summary>
@@ -678,7 +706,8 @@ namespace HZH_Controls.Controls {
     /// <summary>
     /// 管道样式Enum ConduitStyle
     /// </summary>
-    public enum ConduitStyle {
+    public enum ConduitStyle
+    {
         /// <summary>
         /// 直线 The horizontal none none
         /// </summary>

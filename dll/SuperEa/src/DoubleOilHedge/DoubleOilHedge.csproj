@@ -114,6 +114,7 @@
       <DependentUpon>HedgeDialog.cs</DependentUpon>
     </Compile>
     <Compile Include="Model\DoubleOilHedgeModel.cs" />
+    <Compile Include="HedgeStringConsts.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="HedgeDialog.resx">

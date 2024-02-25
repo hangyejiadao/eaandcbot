@@ -21,7 +21,8 @@ using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /* 显示位置序号
      *  ****1***
      *  *      *  
@@ -38,7 +39,8 @@ namespace HZH_Controls.Controls {
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public class UCLEDNum : UserControl {
+    public class UCLEDNum : UserControl
+    {
         /// <summary>
         /// The m draw rect
         /// </summary>
@@ -51,7 +53,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes static members of the <see cref="UCLEDNum" /> class.
         /// </summary>
-        static UCLEDNum() {
+        static UCLEDNum()
+        {
             m_nums['0'] = new int[] { 1, 2, 3, 4, 5, 6 };
             m_nums['1'] = new int[] { 2, 3 };
             m_nums['2'] = new int[] { 1, 2, 5, 4, 7 };
@@ -86,7 +89,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCLEDNum" /> class.
         /// </summary>
-        public UCLEDNum() {
+        public UCLEDNum()
+        {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -105,7 +109,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void LEDNum_SizeChanged(object sender, EventArgs e) {
+        void LEDNum_SizeChanged(object sender, EventArgs e)
+        {
             m_drawRect = new Rectangle(1, 1, this.Width - 2, this.Height - 2);
         }
 
@@ -119,13 +124,17 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The value.</value>
         [Description("值"), Category("自定义")]
-        public char Value {
+        public char Value
+        {
             get { return m_value; }
-            set {
-                if (!m_nums.ContainsKey(value)) {
+            set
+            {
+                if (!m_nums.ContainsKey(value))
+                {
                     return;
                 }
-                if (m_value != value) {
+                if (m_value != value)
+                {
                     m_value = value;
                     Refresh();
                 }
@@ -136,11 +145,14 @@ namespace HZH_Controls.Controls {
         /// Sets the character value.
         /// </summary>
         /// <value>The character value.</value>
-        public LEDNumChar ValueChar {
-            get {
+        public LEDNumChar ValueChar
+        {
+            get
+            {
                 return (LEDNumChar)((int)m_value);
             }
-            set {
+            set
+            {
                 Value = (char)value;
             }
         }
@@ -155,9 +167,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The width of the line.</value>
         [Description("线宽度，为了更好的显示效果，请使用偶数"), Category("自定义")]
-        public int LineWidth {
+        public int LineWidth
+        {
             get { return m_lineWidth; }
-            set {
+            set
+            {
                 m_lineWidth = value;
                 Refresh();
             }
@@ -171,11 +185,14 @@ namespace HZH_Controls.Controls {
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("颜色"), Category("自定义")]
-        public override System.Drawing.Color ForeColor {
-            get {
+        public override System.Drawing.Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
             }
         }
@@ -184,20 +201,27 @@ namespace HZH_Controls.Controls {
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             e.Graphics.SetGDIHigh();
-            if (m_value == '.') {
+            if (m_value == '.')
+            {
                 Rectangle r2 = new Rectangle(m_drawRect.Left + (m_drawRect.Width - m_lineWidth) / 2, m_drawRect.Bottom - m_lineWidth * 2, m_lineWidth, m_lineWidth);
                 e.Graphics.FillRectangle(new SolidBrush(ForeColor), r2);
-            } else if (m_value == ':') {
+            }
+            else if (m_value == ':')
+            {
                 Rectangle r1 = new Rectangle(m_drawRect.Left + (m_drawRect.Width - m_lineWidth) / 2, m_drawRect.Top + (m_drawRect.Height / 2 - m_lineWidth) / 2, m_lineWidth, m_lineWidth);
                 e.Graphics.FillRectangle(new SolidBrush(ForeColor), r1);
                 Rectangle r2 = new Rectangle(m_drawRect.Left + (m_drawRect.Width - m_lineWidth) / 2, m_drawRect.Top + (m_drawRect.Height / 2 - m_lineWidth) / 2 + m_drawRect.Height / 2, m_lineWidth, m_lineWidth);
                 e.Graphics.FillRectangle(new SolidBrush(ForeColor), r2);
-            } else {
+            }
+            else
+            {
                 int[] vs = m_nums[m_value];
-                if (vs.Contains(1)) {
+                if (vs.Contains(1))
+                {
                     GraphicsPath path = new GraphicsPath();
                     path.AddLines(new Point[]
                 {
@@ -211,7 +235,8 @@ namespace HZH_Controls.Controls {
                     e.Graphics.FillPath(new SolidBrush(ForeColor), path);
                 }
 
-                if (vs.Contains(2)) {
+                if (vs.Contains(2))
+                {
                     GraphicsPath path = new GraphicsPath();
                     path.AddLines(new Point[]
                 {
@@ -226,7 +251,8 @@ namespace HZH_Controls.Controls {
                     e.Graphics.FillPath(new SolidBrush(ForeColor), path);
                 }
 
-                if (vs.Contains(3)) {
+                if (vs.Contains(3))
+                {
                     GraphicsPath path = new GraphicsPath();
                     path.AddLines(new Point[]
                 {
@@ -241,7 +267,8 @@ namespace HZH_Controls.Controls {
                     e.Graphics.FillPath(new SolidBrush(ForeColor), path);
                 }
 
-                if (vs.Contains(4)) {
+                if (vs.Contains(4))
+                {
                     GraphicsPath path = new GraphicsPath();
                     path.AddLines(new Point[]
                 {
@@ -255,7 +282,8 @@ namespace HZH_Controls.Controls {
                     e.Graphics.FillPath(new SolidBrush(ForeColor), path);
                 }
 
-                if (vs.Contains(5)) {
+                if (vs.Contains(5))
+                {
                     GraphicsPath path = new GraphicsPath();
                     path.AddLines(new Point[]
                 {
@@ -271,7 +299,8 @@ namespace HZH_Controls.Controls {
                 }
 
 
-                if (vs.Contains(6)) {
+                if (vs.Contains(6))
+                {
                     GraphicsPath path = new GraphicsPath();
                     path.AddLines(new Point[]
                 {
@@ -286,7 +315,8 @@ namespace HZH_Controls.Controls {
                     e.Graphics.FillPath(new SolidBrush(ForeColor), path);
                 }
 
-                if (vs.Contains(7)) {
+                if (vs.Contains(7))
+                {
                     GraphicsPath path = new GraphicsPath();
                     path.AddLines(new Point[]
                 {
@@ -305,7 +335,8 @@ namespace HZH_Controls.Controls {
         }
     }
     /// <summary>Enum LEDNumChar</summary>
-    public enum LEDNumChar : int {
+    public enum LEDNumChar : int
+    {
         /// <summary>
         /// The character 0
         /// </summary>

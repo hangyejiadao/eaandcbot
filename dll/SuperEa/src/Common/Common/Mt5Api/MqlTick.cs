@@ -1,9 +1,12 @@
 ﻿// ReSharper disable InconsistentNaming
 using System;
 
-namespace MtApi5 {
-    public class MqlTick {
-        public MqlTick(DateTime time, double bid, double ask, double last, ulong volume) {
+namespace MtApi5
+{
+    public class MqlTick
+    {
+        public MqlTick(DateTime time, double bid, double ask, double last, ulong volume)
+        {
             MtTime = Mt5TimeConverter.ConvertToMtTime(time);
             this.bid = bid;
             this.ask = ask;
@@ -11,7 +14,8 @@ namespace MtApi5 {
             this.volume = volume;
         }
 
-        public MqlTick() {
+        public MqlTick()
+        {
         }
 
         public long MtTime { get; set; }          // Time of the last prices update

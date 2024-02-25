@@ -15,13 +15,15 @@
 // ***********************************************************************
 using System.ComponentModel;
 
-namespace HZH_Controls {
+namespace HZH_Controls
+{
     /// <summary>
     /// 功能描述:文本控件输入类型
     /// 作　　者:HZH
     /// 创建日期:2019-02-28 10:09:00
     /// </summary>
-    public enum TextInputType {
+    public enum TextInputType
+    {
         /// <summary>
         /// 不控制输入
         /// </summary>

@@ -18,14 +18,16 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCMindMappingPanel.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     [DefaultEvent("ItemClicked")]
-    public partial class UCMindMappingPanel : UserControl {
+    public partial class UCMindMappingPanel : UserControl
+    {
 
         /// <summary>
         /// The item context menu strip
@@ -37,9 +39,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The item context menu strip.</value>
         [Description("节点关联的右键菜单"), Category("自定义")]
-        public ContextMenuStrip ItemContextMenuStrip {
+        public ContextMenuStrip ItemContextMenuStrip
+        {
             get { return itemContextMenuStrip; }
-            set {
+            set
+            {
                 itemContextMenuStrip = value;
                 this.ucMindMapping1.ItemContextMenuStrip = value;
             }
@@ -55,9 +59,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The item backcolor.</value>
         [Description("节点背景色，优先级小于数据源中设置的背景色"), Category("自定义")]
-        public Color ItemBackcolor {
+        public Color ItemBackcolor
+        {
             get { return itemBackcolor; }
-            set {
+            set
+            {
                 itemBackcolor = value;
                 this.ucMindMapping1.ItemBackcolor = value;
             }
@@ -72,9 +78,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The data source.</value>
         [Description("数据源"), Category("自定义")]
-        public MindMappingItemEntity DataSource {
+        public MindMappingItemEntity DataSource
+        {
             get { return dataSource; }
-            set {
+            set
+            {
                 dataSource = value;
                 this.ucMindMapping1.DataSource = value;
             }
@@ -96,9 +104,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the line.</value>
         [Description("线条颜色"), Category("自定义")]
-        public Color LineColor {
+        public Color LineColor
+        {
             get { return lineColor; }
-            set {
+            set
+            {
                 lineColor = value;
                 this.ucMindMapping1.LineColor = value;
             }
@@ -110,14 +120,16 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The select entity.</value>
         [Description("选中的数据源"), Category("自定义")]
-        public MindMappingItemEntity SelectEntity {
+        public MindMappingItemEntity SelectEntity
+        {
             get { return ucMindMapping1.SelectEntity; }
 
         }
         /// <summary>
         /// Initializes a new instance of the <see cref="UCMindMappingPanel" /> class.
         /// </summary>
-        public UCMindMappingPanel() {
+        public UCMindMappingPanel()
+        {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -133,8 +145,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
-        void ucMindMapping1_ItemClicked(object sender, EventArgs e) {
-            if (ItemClicked != null) {
+        void ucMindMapping1_ItemClicked(object sender, EventArgs e)
+        {
+            if (ItemClicked != null)
+            {
                 ItemClicked(sender, e);
             }
         }

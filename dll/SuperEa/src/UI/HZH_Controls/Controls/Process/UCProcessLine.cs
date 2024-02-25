@@ -19,14 +19,16 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCProcessLine.
     /// Implements the <see cref="System.Windows.Forms.Control" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.Control" />
     [DefaultEvent("ValueChanged")]
-    public class UCProcessLine : Control {
+    public class UCProcessLine : Control
+    {
         /// <summary>
         /// Occurs when [value changed].
         /// </summary>
@@ -41,8 +43,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The value.</value>
         [Description("当前属性"), Category("自定义")]
-        public int Value {
-            set {
+        public int Value
+        {
+            set
+            {
                 if (value > m_maxValue)
                     m_value = m_maxValue;
                 else if (value < 0)
@@ -53,7 +57,8 @@ namespace HZH_Controls.Controls {
                     ValueChanged(this, null);
                 Refresh();
             }
-            get {
+            get
+            {
                 return m_value;
             }
         }
@@ -68,9 +73,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The maximum value.</value>
         [Description("最大值"), Category("自定义")]
-        public int MaxValue {
+        public int MaxValue
+        {
             get { return m_maxValue; }
-            set {
+            set
+            {
                 if (value < m_value)
                     m_maxValue = m_value;
                 else
@@ -89,9 +96,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the value.</value>
         [Description("值进度条颜色"), Category("自定义")]
-        public Color ValueColor {
+        public Color ValueColor
+        {
             get { return m_valueColor; }
-            set {
+            set
+            {
                 m_valueColor = value;
                 Refresh();
             }
@@ -107,9 +116,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the value bg.</value>
         [Description("值背景色"), Category("自定义")]
-        public Color ValueBGColor {
+        public Color ValueBGColor
+        {
             get { return m_valueBGColor; }
-            set {
+            set
+            {
                 m_valueBGColor = value;
                 Refresh();
             }
@@ -125,9 +136,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the border.</value>
         [Description("边框颜色"), Category("自定义")]
-        public Color BorderColor {
+        public Color BorderColor
+        {
             get { return m_borderColor; }
-            set {
+            set
+            {
                 m_borderColor = value;
                 Refresh();
             }
@@ -144,11 +157,14 @@ namespace HZH_Controls.Controls {
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("值字体"), Category("自定义")]
-        public override Font Font {
-            get {
+        public override Font Font
+        {
+            get
+            {
                 return base.Font;
             }
-            set {
+            set
+            {
                 base.Font = value;
                 Refresh();
             }
@@ -162,11 +178,14 @@ namespace HZH_Controls.Controls {
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("值字体颜色"), Category("自定义")]
-        public override System.Drawing.Color ForeColor {
-            get {
+        public override System.Drawing.Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
                 Refresh();
             }
@@ -181,9 +200,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The type of the value text.</value>
         [Description("值显示样式"), Category("自定义")]
-        public ValueTextType ValueTextType {
+        public ValueTextType ValueTextType
+        {
             get { return m_valueTextType; }
-            set {
+            set
+            {
                 m_valueTextType = value;
                 Refresh();
             }
@@ -191,7 +212,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCProcessLine" /> class.
         /// </summary>
-        public UCProcessLine() {
+        public UCProcessLine()
+        {
             Size = new Size(200, 15);
             ForeColor = Color.White;
             Font = new Font("Arial Unicode MS", 10);
@@ -207,7 +229,8 @@ namespace HZH_Controls.Controls {
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             Graphics g = e.Graphics;
             g.SetGDIHigh();
@@ -223,7 +246,8 @@ namespace HZH_Controls.Controls {
                 strValue = ((float)Value / (float)m_maxValue).ToString("0%");
             else if (m_valueTextType == HZH_Controls.Controls.ValueTextType.Absolute)
                 strValue = Value + "/" + m_maxValue;
-            if (!string.IsNullOrEmpty(strValue)) {
+            if (!string.IsNullOrEmpty(strValue))
+            {
                 System.Drawing.SizeF sizeF = g.MeasureString(strValue, Font);
                 g.DrawString(strValue, Font, new SolidBrush(ForeColor), new PointF((this.Width - sizeF.Width) / 2, (this.Height - sizeF.Height) / 2 + 1));
             }
@@ -234,7 +258,8 @@ namespace HZH_Controls.Controls {
     /// <summary>
     /// Enum ValueTextType
     /// </summary>
-    public enum ValueTextType {
+    public enum ValueTextType
+    {
         /// <summary>
         /// The none
         /// </summary>

@@ -1,10 +1,12 @@
 ﻿using MtApi5;
 
-namespace Common.Entities {
+namespace Common.Entities
+{
     /// <summary>
     /// 均线交叉实体
     /// </summary>
-    public class MaCrossEntity {
+    public class MaCrossEntity
+    {
 
 
         public bool IsActive { get; set; } = false;

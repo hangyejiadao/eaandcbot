@@ -14,11 +14,13 @@
 // If you use this code, please keep this note.
 // ***********************************************************************
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Enum KeyBoardType
     /// </summary>
-    public enum KeyBoardType {
+    public enum KeyBoardType
+    {
         /// <summary>
         /// The null
         /// </summary>

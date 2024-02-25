@@ -46,14 +46,18 @@
 using System.ComponentModel;
 using System.Windows.Forms.Design;
 
-namespace WinformControlLibraryExtension.Design {
+namespace WinformControlLibraryExtension.Design
+{
     /// <summary>
     /// ColorExt控件设计模式行为
     /// </summary>
     [Description("ColorExt控件设计模式行为")]
-    public class ColorExtDesigner : ControlDesigner {
-        public override SelectionRules SelectionRules {
-            get {
+    public class ColorExtDesigner : ControlDesigner
+    {
+        public override SelectionRules SelectionRules
+        {
+            get
+            {
                 return SelectionRules.LeftSizeable | SelectionRules.Moveable | SelectionRules.RightSizeable;
             }
         }

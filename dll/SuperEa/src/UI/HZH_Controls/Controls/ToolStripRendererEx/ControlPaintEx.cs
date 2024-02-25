@@ -4,9 +4,12 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
-    public sealed class ControlPaintEx {
-        public static void DrawCheckedFlag(Graphics graphics, Rectangle rect, Color color) {
+namespace HZH_Controls.Controls
+{
+    public sealed class ControlPaintEx
+    {
+        public static void DrawCheckedFlag(Graphics graphics, Rectangle rect, Color color)
+        {
             PointF[] points = new PointF[3];
             points[0] = new PointF(
                 rect.X + rect.Width / 4.5f,
@@ -17,13 +20,15 @@ namespace HZH_Controls.Controls {
             points[2] = new PointF(
                 rect.Right - rect.Width / 4.0f,
                 rect.Y + rect.Height / 4.5f);
-            using (Pen pen = new Pen(color, 2F)) {
+            using (Pen pen = new Pen(color, 2F))
+            {
                 graphics.DrawLines(pen, points);
             }
         }
 
         public static void DrawGlass(
-            Graphics g, RectangleF glassRect, int alphaCenter, int alphaSurround) {
+            Graphics g, RectangleF glassRect, int alphaCenter, int alphaSurround)
+        {
             DrawGlass(g, glassRect, Color.White, alphaCenter, alphaSurround);
         }
 
@@ -32,10 +37,13 @@ namespace HZH_Controls.Controls {
             RectangleF glassRect,
             Color glassColor,
             int alphaCenter,
-            int alphaSurround) {
-            using (GraphicsPath path = new GraphicsPath()) {
+            int alphaSurround)
+        {
+            using (GraphicsPath path = new GraphicsPath())
+            {
                 path.AddEllipse(glassRect);
-                using (PathGradientBrush brush = new PathGradientBrush(path)) {
+                using (PathGradientBrush brush = new PathGradientBrush(path))
+                {
                     brush.CenterColor = Color.FromArgb(alphaCenter, glassColor);
                     brush.SurroundColors = new Color[] {
                         Color.FromArgb(alphaSurround, glassColor) };
@@ -53,7 +61,8 @@ namespace HZH_Controls.Controls {
             Color backColor,
             ImageLayout backgroundImageLayout,
             Rectangle bounds,
-            Rectangle clipRect) {
+            Rectangle clipRect)
+        {
             DrawBackgroundImage(
                 g,
                 backgroundImage,
@@ -72,7 +81,8 @@ namespace HZH_Controls.Controls {
             ImageLayout backgroundImageLayout,
             Rectangle bounds,
             Rectangle clipRect,
-            Point scrollOffset) {
+            Point scrollOffset)
+        {
             DrawBackgroundImage(
                 g,
                 backgroundImage,
@@ -92,13 +102,18 @@ namespace HZH_Controls.Controls {
             Rectangle bounds,
             Rectangle clipRect,
             Point scrollOffset,
-            RightToLeft rightToLeft) {
-            if (g == null) {
+            RightToLeft rightToLeft)
+        {
+            if (g == null)
+            {
                 throw new ArgumentNullException("g");
             }
-            if (backgroundImageLayout == ImageLayout.Tile) {
-                using (TextureBrush brush = new TextureBrush(backgroundImage, WrapMode.Tile)) {
-                    if (scrollOffset != Point.Empty) {
+            if (backgroundImageLayout == ImageLayout.Tile)
+            {
+                using (TextureBrush brush = new TextureBrush(backgroundImage, WrapMode.Tile))
+                {
+                    if (scrollOffset != Point.Empty)
+                    {
                         Matrix transform = brush.Transform;
                         transform.Translate((float)scrollOffset.X, (float)scrollOffset.Y);
                         brush.Transform = transform;
@@ -112,18 +127,24 @@ namespace HZH_Controls.Controls {
                 backgroundImage,
                 backgroundImageLayout);
             if ((rightToLeft == RightToLeft.Yes) &&
-                (backgroundImageLayout == ImageLayout.None)) {
+                (backgroundImageLayout == ImageLayout.None))
+            {
                 rect.X += clipRect.Width - rect.Width;
             }
-            using (SolidBrush brush2 = new SolidBrush(backColor)) {
+            using (SolidBrush brush2 = new SolidBrush(backColor))
+            {
                 g.FillRectangle(brush2, clipRect);
             }
-            if (!clipRect.Contains(rect)) {
+            if (!clipRect.Contains(rect))
+            {
                 if ((backgroundImageLayout == ImageLayout.Stretch) ||
-                    (backgroundImageLayout == ImageLayout.Zoom)) {
+                    (backgroundImageLayout == ImageLayout.Zoom))
+                {
                     rect.Intersect(clipRect);
                     g.DrawImage(backgroundImage, rect);
-                } else if (backgroundImageLayout == ImageLayout.None) {
+                }
+                else if (backgroundImageLayout == ImageLayout.None)
+                {
                     rect.Offset(clipRect.Location);
                     Rectangle destRect = rect;
                     destRect.Intersect(clipRect);
@@ -136,7 +157,9 @@ namespace HZH_Controls.Controls {
                         rectangle3.Width,
                         rectangle3.Height,
                         GraphicsUnit.Pixel);
-                } else {
+                }
+                else
+                {
                     Rectangle rectangle4 = rect;
                     rectangle4.Intersect(clipRect);
                     Rectangle rectangle5 = new Rectangle(
@@ -151,7 +174,9 @@ namespace HZH_Controls.Controls {
                         rectangle5.Height,
                         GraphicsUnit.Pixel);
                 }
-            } else {
+            }
+            else
+            {
                 ImageAttributes imageAttr = new ImageAttributes();
                 imageAttr.SetWrapMode(WrapMode.TileFlipXY);
                 g.DrawImage(
@@ -170,10 +195,13 @@ namespace HZH_Controls.Controls {
         internal static Rectangle CalculateBackgroundImageRectangle(
             Rectangle bounds,
             Image backgroundImage,
-            ImageLayout imageLayout) {
+            ImageLayout imageLayout)
+        {
             Rectangle rectangle = bounds;
-            if (backgroundImage != null) {
-                switch (imageLayout) {
+            if (backgroundImage != null)
+            {
+                switch (imageLayout)
+                {
                     case ImageLayout.None:
                         rectangle.Size = backgroundImage.Size;
                         return rectangle;
@@ -181,13 +209,16 @@ namespace HZH_Controls.Controls {
                     case ImageLayout.Tile:
                         return rectangle;
 
-                    case ImageLayout.Center: {
+                    case ImageLayout.Center:
+                        {
                             rectangle.Size = backgroundImage.Size;
                             Size size = bounds.Size;
-                            if (size.Width > rectangle.Width) {
+                            if (size.Width > rectangle.Width)
+                            {
                                 rectangle.X = (size.Width - rectangle.Width) / 2;
                             }
-                            if (size.Height > rectangle.Height) {
+                            if (size.Height > rectangle.Height)
+                            {
                                 rectangle.Y = (size.Height - rectangle.Height) / 2;
                             }
                             return rectangle;
@@ -196,21 +227,25 @@ namespace HZH_Controls.Controls {
                         rectangle.Size = bounds.Size;
                         return rectangle;
 
-                    case ImageLayout.Zoom: {
+                    case ImageLayout.Zoom:
+                        {
                             Size size2 = backgroundImage.Size;
                             float num = ((float)bounds.Width) / ((float)size2.Width);
                             float num2 = ((float)bounds.Height) / ((float)size2.Height);
-                            if (num >= num2) {
+                            if (num >= num2)
+                            {
                                 rectangle.Height = bounds.Height;
                                 rectangle.Width = (int)((size2.Width * num2) + 0.5);
-                                if (bounds.X >= 0) {
+                                if (bounds.X >= 0)
+                                {
                                     rectangle.X = (bounds.Width - rectangle.Width) / 2;
                                 }
                                 return rectangle;
                             }
                             rectangle.Width = bounds.Width;
                             rectangle.Height = (int)((size2.Height * num) + 0.5);
-                            if (bounds.Y >= 0) {
+                            if (bounds.Y >= 0)
+                            {
                                 rectangle.Y = (bounds.Height - rectangle.Height) / 2;
                             }
                             return rectangle;

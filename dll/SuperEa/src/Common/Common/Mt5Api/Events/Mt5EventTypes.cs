@@ -1,5 +1,7 @@
-﻿namespace MtApi5.Events {
-    internal enum Mt5EventTypes {
+﻿namespace MtApi5.Events
+{
+    internal enum Mt5EventTypes
+    {
         OnTradeTransaction = 1,
         OnBookEvent = 2,
         OnTick = 3,

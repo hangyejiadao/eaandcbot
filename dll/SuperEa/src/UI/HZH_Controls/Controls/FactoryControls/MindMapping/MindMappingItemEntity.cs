@@ -16,11 +16,13 @@
 using System.Drawing;
 using System.Linq;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class MindMappingItemEntity.
     /// </summary>
-    public class MindMappingItemEntity {
+    public class MindMappingItemEntity
+    {
         /// <summary>
         /// Gets or sets the identifier.
         /// </summary>
@@ -34,9 +36,11 @@ namespace HZH_Controls.Controls {
         /// Gets or sets the text.
         /// </summary>
         /// <value>The text.</value>
-        public string Text {
+        public string Text
+        {
             get { return _text; }
-            set {
+            set
+            {
                 _text = value;
                 ResetSize();
             }
@@ -54,11 +58,14 @@ namespace HZH_Controls.Controls {
         /// Gets or sets the childrens.
         /// </summary>
         /// <value>The childrens.</value>
-        public MindMappingItemEntity[] Childrens {
+        public MindMappingItemEntity[] Childrens
+        {
             get { return _Childrens; }
-            set {
+            set
+            {
                 _Childrens = value;
-                if (value != null && value.Length > 0) {
+                if (value != null && value.Length > 0)
+                {
                     value.ToList().ForEach(p => { if (p != null) { p.ParentItem = this; } });
                 }
             }
@@ -72,7 +79,8 @@ namespace HZH_Controls.Controls {
         /// Gets or sets the color of the back.
         /// </summary>
         /// <value>The color of the back.</value>
-        public Color? BackColor {
+        public Color? BackColor
+        {
             get { return backColor; }
             set { backColor = value; }
         }
@@ -86,9 +94,11 @@ namespace HZH_Controls.Controls {
         /// Gets or sets the font.
         /// </summary>
         /// <value>The font.</value>
-        public Font Font {
+        public Font Font
+        {
             get { return font; }
-            set {
+            set
+            {
                 font = value;
                 ResetSize();
             }
@@ -103,7 +113,8 @@ namespace HZH_Controls.Controls {
         /// Gets or sets the color of the fore.
         /// </summary>
         /// <value>The color of the fore.</value>
-        public Color ForeColor {
+        public Color ForeColor
+        {
             get { return foreColor; }
             set { foreColor = value; }
         }
@@ -115,15 +126,19 @@ namespace HZH_Controls.Controls {
         /// Gets or sets a value indicating whether the instance is expanded.
         /// </summary>
         /// <value><c>true</c> if this instance is expansion; otherwise, <c>false</c>.</value>
-        public bool IsExpansion {
-            get {
+        public bool IsExpansion
+        {
+            get
+            {
                 return _IsExpansion;
             }
-            set {
+            set
+            {
                 if (value == _IsExpansion)
                     return;
                 _IsExpansion = value;
-                if (!value && _Childrens != null && _Childrens.Length > 0) {
+                if (!value && _Childrens != null && _Childrens.Length > 0)
+                {
                     _Childrens.ToList().ForEach(p => { if (p != null) { p.IsExpansion = false; } });
                 }
 
@@ -150,10 +165,12 @@ namespace HZH_Controls.Controls {
         /// Gets all childrens maximum show count.
         /// </summary>
         /// <returns>System.Int32.</returns>
-        private int GetAllChildrensMaxShowHeight() {
+        private int GetAllChildrensMaxShowHeight()
+        {
             if (!_IsExpansion || _Childrens == null || _Childrens.Length <= 0)
                 return ItemHeight + 10;
-            else {
+            else
+            {
                 return _Childrens.Sum(p => p == null ? 0 : p.AllChildrensMaxShowHeight);
             }
         }
@@ -161,10 +178,12 @@ namespace HZH_Controls.Controls {
         /// Gets the maximum level.
         /// </summary>
         /// <returns>System.Int32.</returns>
-        private int GetAllChildrensMaxShowWidth() {
+        private int GetAllChildrensMaxShowWidth()
+        {
             if (!_IsExpansion || _Childrens == null || _Childrens.Length <= 0)
                 return ItemWidth + 50;
-            else {
+            else
+            {
                 return ItemWidth + 50 + _Childrens.Max(p => p == null ? 0 : p.AllChildrensMaxShowWidth);
             }
         }
@@ -196,9 +215,11 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Resets the size.
         /// </summary>
-        private void ResetSize() {
+        private void ResetSize()
+        {
             string _t = _text;
-            if (string.IsNullOrEmpty(_t)) {
+            if (string.IsNullOrEmpty(_t))
+            {
                 _t = "aaaa";
             }
             Bitmap bit = new Bitmap(1, 1);

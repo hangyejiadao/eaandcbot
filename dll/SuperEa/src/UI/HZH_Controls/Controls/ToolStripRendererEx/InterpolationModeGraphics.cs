@@ -2,17 +2,21 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 
-namespace HZH_Controls.Controls {
-    public class InterpolationModeGraphics : IDisposable {
+namespace HZH_Controls.Controls
+{
+    public class InterpolationModeGraphics : IDisposable
+    {
         private InterpolationMode _oldMode;
         private Graphics _graphics;
 
         public InterpolationModeGraphics(Graphics graphics)
-            : this(graphics, InterpolationMode.HighQualityBicubic) {
+            : this(graphics, InterpolationMode.HighQualityBicubic)
+        {
         }
 
         public InterpolationModeGraphics(
-            Graphics graphics, InterpolationMode newMode) {
+            Graphics graphics, InterpolationMode newMode)
+        {
             _graphics = graphics;
             _oldMode = graphics.InterpolationMode;
             graphics.InterpolationMode = newMode;
@@ -20,7 +24,8 @@ namespace HZH_Controls.Controls {
 
         #region IDisposable 成员
 
-        public void Dispose() {
+        public void Dispose()
+        {
             _graphics.InterpolationMode = _oldMode;
         }
 

@@ -1,5 +1,6 @@
 ﻿
-namespace Common.Entities {
+namespace Common.Entities
+{
 
 
 
@@ -17,7 +18,8 @@ namespace Common.Entities {
      */
 
 
-    public class LineEntity {
+    public class LineEntity
+    {
 
 
 
@@ -51,7 +53,7 @@ namespace Common.Entities {
         /// <summary>
         /// 下实破趋势线空单
         /// </summary>
-        public string DownRealBreakTrendLineSell  { get; set; }
+        public string DownRealBreakTrendLineSell { get; set; }
 
         /// <summary>
         /// 上虚破趋势线空单

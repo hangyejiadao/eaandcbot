@@ -13,7 +13,7 @@ namespace DoubleOilHedge
     {
 
 
-        public static HedgeDialog mAutoDialog = new HedgeDialog();
+        public static HedgeDialog mAutoDialog;
         private static string mSymbol;
         private static int Port;
 
@@ -34,12 +34,18 @@ namespace DoubleOilHedge
                     AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
                     #region 应用程序的主入口点 
 
+                    mAutoDialog = new HedgeDialog(Port);
                     //设置默认数据  
                     SetInitJson();
-                    Port = SocketHelper.IsPortOccupedFun2(mPort);
-                    mAutoDialog.SetPort(Port);
+
+                    // mAutoDialog.SetPort(Port);
                     //MessageBox.Show(Port.ToString());
+
+                    Port = SocketHelper.IsPortOccupedFun2(mPort);
                     CreateServer();
+
+
+
 
                     Application.Run(mAutoDialog);
 
@@ -59,6 +65,10 @@ namespace DoubleOilHedge
                 return error;
             }
         }
+
+
+
+
 
         private static void SetInitJson()
         {
@@ -86,9 +96,12 @@ namespace DoubleOilHedge
 
         public static bool CreateServer()
         {
+
             string url = @"tcp://localhost:" + Port;
             server = new ResponseSocket(url);
+
             return true;
+
 
         }
 
@@ -132,12 +145,19 @@ namespace DoubleOilHedge
             {
                 using (var client = new RequestSocket(path))
                 {
+
                     client.SendFrame(api);
                     var res = client.ReceiveFrameString();
                     //Log.Error($"path:{path}" + $"  api:{api}" + $" res:{res}");
                     action(res);
                 }
             });
+        }
+
+        public static string GetZmqServerAddress()
+        {
+            string address = "tcp://localhost:" + Port;
+            return address;
         }
 
     }

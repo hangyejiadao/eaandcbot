@@ -1,16 +1,22 @@
-﻿using System;
+﻿using DoubleOilHedge.Model;
+using System;
 using System.Windows.Forms;
 
 namespace DoubleOilHedge
 {
     public partial class HedgeDialog : Form
     {
-         
+
         public HedgeDialog()
         {
             InitializeComponent();
         }
+        public HedgeDialog(int mPort)
+        {
 
+            InitializeComponent();
+            lblPort.Text = mPort.ToString();
+        }
         private void buttonExt1_Click(object sender, EventArgs e)
         {
 
@@ -51,7 +57,7 @@ namespace DoubleOilHedge
 
         public void SetPort(int Port)
         {
-            lblPort.Invoke((MethodInvoker)delegate { lblSlaveBidPrice.Text = Port.ToString(); }); 
+            lblPort.Invoke((MethodInvoker)delegate { lblPort.Text = Port.ToString(); });
         }
 
         private void buttonExt4_Click(object sender, EventArgs e)
@@ -79,9 +85,13 @@ namespace DoubleOilHedge
 
         }
 
-        private void buttonExt1_Click_1(object sender, EventArgs e)
+        private async void buttonExt1_Click_1(object sender, EventArgs e)
         {
-            
+
+            await DoubleOilHedgeHelper.Request(DoubleOilHedgeHelper.GetZmqServerAddress(), HedgeStringConsts.MainSymbolBuy() + "?" + txtMainSymbolLot.Text + "|" + txtSlaveSymbolLot.Text, a =>
+            {
+
+            });
         }
 
         private void textBoxEx1_KeyUp(object sender, KeyEventArgs e)

@@ -1,11 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.Generic;
 
-namespace Common.Entities {
-    public class IndicatorStaticData {
+namespace Common.Entities
+{
+    public class IndicatorStaticData
+    {
 
         public string Label { get; set; }
 
@@ -16,7 +14,7 @@ namespace Common.Entities {
         public string ThirtyMinuteValue { get; set; }
 
 
- 
+
 
 
         /// <summary>
@@ -24,7 +22,7 @@ namespace Common.Entities {
         /// </summary>
         public string HourValue { get; set; }
 
- 
+
 
 
         /// <summary>
@@ -32,7 +30,7 @@ namespace Common.Entities {
         /// </summary>
         public string FourHourValue { get; set; }
 
-      
+
 
         /// <summary>
         ///
@@ -44,11 +42,11 @@ namespace Common.Entities {
         public IList<bool?> Bulls { get; set; }
 
 
-      
+
 
     }
 
 
 
-   
+
 }

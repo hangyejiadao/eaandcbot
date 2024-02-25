@@ -16,37 +16,51 @@
 using System.ComponentModel;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCPagerControl.
     /// Implements the <see cref="HZH_Controls.Controls.UCPagerControlBase" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Controls.UCPagerControlBase" />
     [ToolboxItem(true)]
-    public partial class UCPagerControl : UCPagerControlBase {
-        public override int PageCount {
-            get {
+    public partial class UCPagerControl : UCPagerControlBase
+    {
+        public override int PageCount
+        {
+            get
+            {
                 return base.PageCount;
             }
-            set {
+            set
+            {
                 base.PageCount = value;
-                if (PageCount <= 1) {
+                if (PageCount <= 1)
+                {
                     ShowBtn(false, false);
-                } else {
+                }
+                else
+                {
                     ShowBtn(false, PageCount > 1);
                 }
             }
         }
 
-        public override int PageIndex {
-            get {
+        public override int PageIndex
+        {
+            get
+            {
                 return base.PageIndex;
             }
-            set {
+            set
+            {
                 base.PageIndex = value;
-                if (PageCount <= 1) {
+                if (PageCount <= 1)
+                {
                     ShowBtn(false, false);
-                } else {
+                }
+                else
+                {
                     ShowBtn(false, PageCount > 1);
                 }
             }
@@ -54,7 +68,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCPagerControl" /> class.
         /// </summary>
-        public UCPagerControl() {
+        public UCPagerControl()
+        {
             InitializeComponent();
         }
 
@@ -63,7 +78,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void panel1_MouseDown(object sender, MouseEventArgs e) {
+        private void panel1_MouseDown(object sender, MouseEventArgs e)
+        {
             PreviousPage();
         }
 
@@ -72,7 +88,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void panel2_MouseDown(object sender, MouseEventArgs e) {
+        private void panel2_MouseDown(object sender, MouseEventArgs e)
+        {
             NextPage();
         }
 
@@ -81,7 +98,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void panel3_MouseDown(object sender, MouseEventArgs e) {
+        private void panel3_MouseDown(object sender, MouseEventArgs e)
+        {
             FirstPage();
         }
 
@@ -90,7 +108,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void panel4_MouseDown(object sender, MouseEventArgs e) {
+        private void panel4_MouseDown(object sender, MouseEventArgs e)
+        {
             EndPage();
         }
 
@@ -99,7 +118,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="blnLeftBtn">if set to <c>true</c> [BLN left BTN].</param>
         /// <param name="blnRightBtn">if set to <c>true</c> [BLN right BTN].</param>
-        protected override void ShowBtn(bool blnLeftBtn, bool blnRightBtn) {
+        protected override void ShowBtn(bool blnLeftBtn, bool blnRightBtn)
+        {
             panel1.Visible = panel3.Visible = blnLeftBtn;
             panel2.Visible = panel4.Visible = blnRightBtn;
         }

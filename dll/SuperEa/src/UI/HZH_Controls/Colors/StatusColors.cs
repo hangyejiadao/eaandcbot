@@ -15,11 +15,13 @@
 // ***********************************************************************
 using System.Drawing;
 
-namespace HZH_Controls {
+namespace HZH_Controls
+{
     /// <summary>
     /// 状态颜色
     /// </summary>
-    public class StatusColors {
+    public class StatusColors
+    {
         /// <summary>
         /// The primary
         /// </summary>
@@ -29,7 +31,8 @@ namespace HZH_Controls {
         /// Gets or sets the primary.
         /// </summary>
         /// <value>The primary.</value>
-        public static Color Primary {
+        public static Color Primary
+        {
             get { return _Primary; }
             internal set { _Primary = value; }
         }
@@ -42,7 +45,8 @@ namespace HZH_Controls {
         /// Gets or sets the success.
         /// </summary>
         /// <value>The success.</value>
-        public static Color Success {
+        public static Color Success
+        {
             get { return _Success; }
             internal set { _Success = value; }
         }
@@ -55,7 +59,8 @@ namespace HZH_Controls {
         /// Gets or sets the warning.
         /// </summary>
         /// <value>The warning.</value>
-        public static Color Warning {
+        public static Color Warning
+        {
             get { return _Warning; }
             internal set { _Warning = value; }
         }
@@ -68,7 +73,8 @@ namespace HZH_Controls {
         /// Gets or sets the danger.
         /// </summary>
         /// <value>The danger.</value>
-        public static Color Danger {
+        public static Color Danger
+        {
             get { return _Danger; }
             internal set { _Danger = value; }
         }
@@ -81,7 +87,8 @@ namespace HZH_Controls {
         /// Gets or sets the information.
         /// </summary>
         /// <value>The information.</value>
-        public static Color Info {
+        public static Color Info
+        {
             get { return _Info; }
             internal set { _Info = value; }
         }

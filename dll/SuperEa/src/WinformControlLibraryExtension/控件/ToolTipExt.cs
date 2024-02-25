@@ -48,7 +48,8 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace WinformControlLibraryExtension {
+namespace WinformControlLibraryExtension
+{
     /// <summary>
     /// ToolTip美化扩展
     /// </summary>
@@ -56,7 +57,8 @@ namespace WinformControlLibraryExtension {
     [Description("ToolTip美化扩展")]
     [DefaultProperty("TitleShow")]
     [DefaultEvent("Popup")]
-    public class ToolTipExt : ToolTip {
+    public class ToolTipExt : ToolTip
+    {
         #region 新增属性
 
         #region
@@ -68,9 +70,11 @@ namespace WinformControlLibraryExtension {
         [Browsable(false)]
         [DefaultValue(ToolTipAnchor.TopCenter)]
         [Description("提示框位置")]
-        public ToolTipAnchor ToolAnchor {
+        public ToolTipAnchor ToolAnchor
+        {
             get { return this.toolAnchor; }
-            set {
+            set
+            {
                 if (this.toolAnchor == value)
                     return;
                 this.toolAnchor = value;
@@ -83,9 +87,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(20)]
         [Description("提示框位置距离")]
-        public int AnchorDistance {
+        public int AnchorDistance
+        {
             get { return this.anchorDistance; }
-            set {
+            set
+            {
                 if (this.anchorDistance == value || value < 0)
                     return;
                 this.anchorDistance = value;
@@ -98,9 +104,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(3)]
         [Description("内边距")]
-        public int Padding {
+        public int Padding
+        {
             get { return this.padding; }
-            set {
+            set
+            {
                 if (this.padding == value || value < 0)
                     return;
                 this.padding = value;
@@ -113,9 +121,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(typeof(Size), "20,10")]
         [Description("内容最小大小")]
-        public Size MinSize {
+        public Size MinSize
+        {
             get { return this.minSize; }
-            set {
+            set
+            {
                 if (this.minSize == value || value.Width < 0 || value.Height < 0)
                     return;
                 this.minSize = value;
@@ -128,9 +138,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(typeof(Size), "0,0")]
         [Description("内容最大大小")]
-        public Size MaxSize {
+        public Size MaxSize
+        {
             get { return this.maxSize; }
-            set {
+            set
+            {
                 if (this.maxSize == value || value.Width < 0 || value.Height < 0)
                     return;
                 this.maxSize = value;
@@ -147,9 +159,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(false)]
         [Description("是否显示标题")]
-        public bool TitleShow {
+        public bool TitleShow
+        {
             get { return this.titleShow; }
-            set {
+            set
+            {
                 if (this.titleShow == value)
                     return;
                 this.titleShow = value;
@@ -162,9 +176,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(26)]
         [Description("标题高度")]
-        public int TitleHeight {
+        public int TitleHeight
+        {
             get { return this.titleHeight; }
-            set {
+            set
+            {
                 if (this.titleHeight == value)
                     return;
                 this.titleHeight = value;
@@ -177,9 +193,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(TitleAnchor.Top)]
         [Description("提示框标题位置")]
-        public TitleAnchor TitleStation {
+        public TitleAnchor TitleStation
+        {
             get { return this.titleStation; }
-            set {
+            set
+            {
                 if (this.titleStation == value)
                     return;
                 this.titleStation = value;
@@ -192,9 +210,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(typeof(Font), "宋体, 11pt")]
         [Description("标题字体")]
-        public Font TitleFont {
+        public Font TitleFont
+        {
             get { return this.titleFont; }
-            set {
+            set
+            {
                 if (this.titleFont == value)
                     return;
                 this.titleFont = value;
@@ -207,9 +227,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(typeof(Color), "192, 206, 55")]
         [Description("标题背景颜色")]
-        public Color TitleBackColor {
+        public Color TitleBackColor
+        {
             get { return this.titleBackColor; }
-            set {
+            set
+            {
                 if (this.titleBackColor == value)
                     return;
                 this.titleBackColor = value;
@@ -222,9 +244,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("标题文本颜色")]
-        public Color TitleColor {
+        public Color TitleColor
+        {
             get { return this.titleColor; }
-            set {
+            set
+            {
                 if (this.titleColor == value)
                     return;
                 this.titleColor = value;
@@ -241,9 +265,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(typeof(Font), "宋体, 10pt")]
         [Description("文本字体")]
-        public Font Font {
+        public Font Font
+        {
             get { return this.font; }
-            set {
+            set
+            {
                 if (this.font == value)
                     return;
                 this.font = value;
@@ -254,7 +280,8 @@ namespace WinformControlLibraryExtension {
 
         #endregion
 
-        public ToolTipExt() {
+        public ToolTipExt()
+        {
             this.OwnerDraw = true;
             this.BackColor = Color.FromArgb(255, 255, 255);
             this.ForeColor = Color.FromArgb(245, 168, 154);
@@ -272,10 +299,12 @@ namespace WinformControlLibraryExtension {
         /// <param name="rect">重新定义关联控件窗口的rect信息</param>
         /// <param name="anchor">工具提示的位置</param>
         /// <param name="duration">包含工具提示持续显示时间（以毫秒为单位）的 System.Int32。</param>
-        public void Show(string text, IWin32Window window, Rectangle rect, ToolTipAnchor anchor, int duration) {
+        public void Show(string text, IWin32Window window, Rectangle rect, ToolTipAnchor anchor, int duration)
+        {
             this.toolAnchor = anchor;
             Control control = (Control)window;
-            if (rect == Rectangle.Empty) {
+            if (rect == Rectangle.Empty)
+            {
                 rect.X = control.Location.X;
                 rect.Y = control.Location.Y;
                 rect.Width = control.Width;
@@ -284,13 +313,20 @@ namespace WinformControlLibraryExtension {
 
             Size size = this.GetToolTipSize(control, text);
             Point point = new Point(0, 0);
-            if (this.ToolAnchor == ToolTipAnchor.TopCenter) {
+            if (this.ToolAnchor == ToolTipAnchor.TopCenter)
+            {
                 point = new Point(rect.X + (rect.Width - size.Width) / 2, rect.Y - this.AnchorDistance - size.Height);
-            } else if (this.ToolAnchor == ToolTipAnchor.BottomCenter) {
+            }
+            else if (this.ToolAnchor == ToolTipAnchor.BottomCenter)
+            {
                 point = new Point(rect.X + (rect.Width - size.Width) / 2, rect.Bottom + this.AnchorDistance);
-            } else if (this.ToolAnchor == ToolTipAnchor.LeftCenter) {
+            }
+            else if (this.ToolAnchor == ToolTipAnchor.LeftCenter)
+            {
                 point = new Point(rect.X - (size.Width + this.AnchorDistance), rect.Y + (rect.Height - size.Height) / 2);
-            } else if (this.ToolAnchor == ToolTipAnchor.RightCenter) {
+            }
+            else if (this.ToolAnchor == ToolTipAnchor.RightCenter)
+            {
                 point = new Point(rect.Right + this.AnchorDistance, rect.Y + (rect.Height - size.Height) / 2);
             }
             this.Show(text, window, point, duration);
@@ -303,23 +339,32 @@ namespace WinformControlLibraryExtension {
         /// <param name="window">要为其显示工具提示的 System.Windows.Forms.Control。</param>
         /// <param name="rect">重新定义关联控件窗口的rect信息( Rectangle.Empty 值时不会重新定义)</param>
         /// <param name="anchor">工具提示的位置</param>
-        public void Show(string text, IWin32Window window, Rectangle rect, ToolTipAnchor anchor) {
+        public void Show(string text, IWin32Window window, Rectangle rect, ToolTipAnchor anchor)
+        {
             this.toolAnchor = anchor;
             Control control = (Control)window;
-            if (rect == Rectangle.Empty) {
+            if (rect == Rectangle.Empty)
+            {
                 rect.Width = control.Width;
                 rect.Height = control.Height;
             }
 
             Size size = this.GetToolTipSize(control, text);
             Point point = new Point(0, 0);
-            if (this.ToolAnchor == ToolTipAnchor.TopCenter) {
+            if (this.ToolAnchor == ToolTipAnchor.TopCenter)
+            {
                 point = new Point(rect.X + (rect.Width - size.Width) / 2, rect.Y - this.AnchorDistance - size.Height);
-            } else if (this.ToolAnchor == ToolTipAnchor.BottomCenter) {
+            }
+            else if (this.ToolAnchor == ToolTipAnchor.BottomCenter)
+            {
                 point = new Point(rect.X + (rect.Width - size.Width) / 2, rect.Bottom + this.AnchorDistance);
-            } else if (this.ToolAnchor == ToolTipAnchor.LeftCenter) {
+            }
+            else if (this.ToolAnchor == ToolTipAnchor.LeftCenter)
+            {
                 point = new Point(rect.X - (size.Width + this.AnchorDistance), rect.Y + (rect.Height - size.Height) / 2);
-            } else if (this.ToolAnchor == ToolTipAnchor.RightCenter) {
+            }
+            else if (this.ToolAnchor == ToolTipAnchor.RightCenter)
+            {
                 point = new Point(rect.Right + this.AnchorDistance, rect.Y + (rect.Height - size.Height) / 2);
             }
             this.Show(text, window, point);
@@ -329,11 +374,13 @@ namespace WinformControlLibraryExtension {
 
         #region 私有方法
 
-        private void ToolTipExt_Popup(object sender, PopupEventArgs e) {
+        private void ToolTipExt_Popup(object sender, PopupEventArgs e)
+        {
             e.ToolTipSize = this.GetToolTipSize(e.AssociatedControl);
         }
 
-        private void ToolTipExt_Draw(object sender, DrawToolTipEventArgs e) {
+        private void ToolTipExt_Draw(object sender, DrawToolTipEventArgs e)
+        {
             #region 背景
 
             SolidBrush back_sb = new SolidBrush(this.BackColor);
@@ -345,7 +392,8 @@ namespace WinformControlLibraryExtension {
             #region 标题
 
             Rectangle titleback_rect = new Rectangle();
-            if (this.TitleShow) {
+            if (this.TitleShow)
+            {
                 StringFormat title_sf = new StringFormat();
                 if (this.TitleStation == TitleAnchor.Left || this.TitleStation == TitleAnchor.Right)
                     title_sf.FormatFlags = StringFormatFlags.DirectionVertical;
@@ -353,21 +401,29 @@ namespace WinformControlLibraryExtension {
 
 
                 Rectangle title_rect = new Rectangle();
-                if (this.TitleStation == TitleAnchor.Top) {
+                if (this.TitleStation == TitleAnchor.Top)
+                {
                     titleback_rect = new Rectangle(e.Bounds.X, e.Bounds.Y, e.Bounds.Width, this.TitleHeight);
                     title_rect = new Rectangle(titleback_rect.X + this.Padding, titleback_rect.Y + (titleback_rect.Height - title_size.Height) / 2, titleback_rect.Width - this.Padding * 2, titleback_rect.Height - this.Padding * 2);
-                } else if (this.TitleStation == TitleAnchor.Bottom) {
+                }
+                else if (this.TitleStation == TitleAnchor.Bottom)
+                {
                     titleback_rect = new Rectangle(e.Bounds.X, e.Bounds.Bottom - this.TitleHeight, e.Bounds.Width, this.TitleHeight);
                     title_rect = new Rectangle(titleback_rect.X + this.Padding, e.Bounds.Bottom - titleback_rect.Height + (titleback_rect.Height - title_size.Height) / 2, titleback_rect.Width - this.Padding * 2, titleback_rect.Height - this.Padding * 2);
-                } else if (this.TitleStation == TitleAnchor.Left) {
+                }
+                else if (this.TitleStation == TitleAnchor.Left)
+                {
                     titleback_rect = new Rectangle(e.Bounds.X, e.Bounds.Y, this.TitleHeight, e.Bounds.Height);
                     title_rect = new Rectangle(titleback_rect.X + (titleback_rect.Width - title_size.Width) / 2, titleback_rect.Y + this.Padding, titleback_rect.Width - this.Padding * 2, titleback_rect.Height - this.Padding * 2);
-                } else if (this.TitleStation == TitleAnchor.Right) {
+                }
+                else if (this.TitleStation == TitleAnchor.Right)
+                {
                     titleback_rect = new Rectangle(e.Bounds.Right - this.TitleHeight, e.Bounds.Y, this.TitleHeight, e.Bounds.Height);
                     title_rect = new Rectangle(titleback_rect.Right - titleback_rect.Width + (titleback_rect.Width - title_size.Width) / 2, titleback_rect.Y + this.Padding, titleback_rect.Width - this.Padding * 2, titleback_rect.Height - this.Padding * 2);
                 }
 
-                if (this.TitleBackColor != Color.Empty) {
+                if (this.TitleBackColor != Color.Empty)
+                {
                     SolidBrush titleback_sb = new SolidBrush(this.TitleBackColor);
                     e.Graphics.FillRectangle(titleback_sb, titleback_rect);
                     titleback_sb.Dispose();
@@ -385,13 +441,20 @@ namespace WinformControlLibraryExtension {
 
             Size text_size = e.Graphics.MeasureString(e.ToolTipText, this.Font, new Size()).ToSize();
             Rectangle text_rect = new Rectangle();
-            if (this.TitleStation == TitleAnchor.Top) {
+            if (this.TitleStation == TitleAnchor.Top)
+            {
                 text_rect = new Rectangle(e.Bounds.X + this.Padding, titleback_rect.Bottom + this.Padding, e.Bounds.Width, e.Bounds.Height - titleback_rect.Height);
-            } else if (this.TitleStation == TitleAnchor.Bottom) {
+            }
+            else if (this.TitleStation == TitleAnchor.Bottom)
+            {
                 text_rect = new Rectangle(e.Bounds.X + this.Padding, e.Bounds.Y + this.Padding, e.Bounds.Width, e.Bounds.Height - titleback_rect.Height);
-            } else if (this.TitleStation == TitleAnchor.Left) {
+            }
+            else if (this.TitleStation == TitleAnchor.Left)
+            {
                 text_rect = new Rectangle(e.Bounds.X + titleback_rect.Width + this.Padding, e.Bounds.Y + this.Padding, e.Bounds.Width, e.Bounds.Height - titleback_rect.Height);
-            } else if (this.TitleStation == TitleAnchor.Right) {
+            }
+            else if (this.TitleStation == TitleAnchor.Right)
+            {
                 text_rect = new Rectangle(e.Bounds.X + this.Padding, e.Bounds.Y + this.Padding, e.Bounds.Width, e.Bounds.Height - titleback_rect.Height);
             }
 
@@ -409,7 +472,8 @@ namespace WinformControlLibraryExtension {
         /// <param name="control">要为其检索 System.Windows.Forms.ToolTip 文本的 System.Windows.Forms.Control。</param>
         /// <param name="text">要计算的文本</param>
         /// <returns></returns>
-        private Size GetToolTipSize(Control control, string text = null) {
+        private Size GetToolTipSize(Control control, string text = null)
+        {
             IntPtr hDC = WindowNavigate.GetWindowDC(control.Handle);
             Graphics g = Graphics.FromHdc(hDC);
 
@@ -428,10 +492,14 @@ namespace WinformControlLibraryExtension {
             if (this.MaxSize.Height > 0 && text_size.Height > this.MaxSize.Height)
                 text_size.Height = this.MaxSize.Height;
 
-            if (this.TitleShow) {
-                if (this.TitleStation == TitleAnchor.Top || this.TitleStation == TitleAnchor.Bottom) {
+            if (this.TitleShow)
+            {
+                if (this.TitleStation == TitleAnchor.Top || this.TitleStation == TitleAnchor.Bottom)
+                {
                     text_size.Height += this.TitleHeight;
-                } else {
+                }
+                else
+                {
                     text_size.Width += this.TitleHeight;
                 }
             }
@@ -450,7 +518,8 @@ namespace WinformControlLibraryExtension {
         /// 提示框标题位置
         /// </summary>
         [Description("提示框标题位置")]
-        public enum TitleAnchor {
+        public enum TitleAnchor
+        {
             /// <summary>
             /// 顶部
             /// </summary>
@@ -473,7 +542,8 @@ namespace WinformControlLibraryExtension {
         /// 提示框位置
         /// </summary>
         [Description("提示框位置")]
-        public enum ToolTipAnchor {
+        public enum ToolTipAnchor
+        {
             /// <summary>
             /// 顶部居中
             /// </summary>

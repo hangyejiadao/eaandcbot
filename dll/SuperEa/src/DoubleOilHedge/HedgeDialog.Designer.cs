@@ -41,54 +41,50 @@
             this.lblSlaveBidPrice = new System.Windows.Forms.Label();
             this.lblSlaveAskPrice = new System.Windows.Forms.Label();
             this.panel1 = new System.Windows.Forms.Panel();
+            this.txtSlaveSymbolLot = new HZH_Controls.Controls.TextBoxEx();
             this.label2 = new System.Windows.Forms.Label();
             this.label1 = new System.Windows.Forms.Label();
-            this.textBoxEx1 = new HZH_Controls.Controls.TextBoxEx();
+            this.txtMainSymbolLot = new HZH_Controls.Controls.TextBoxEx();
             this.buttonExt3 = new WinformControlLibraryExtension.ButtonExt();
             this.buttonExt1 = new WinformControlLibraryExtension.ButtonExt();
             this.label4 = new System.Windows.Forms.Label();
             this.lblPort = new System.Windows.Forms.Label();
-            this.textBoxEx2 = new HZH_Controls.Controls.TextBoxEx();
             this.panel1.SuspendLayout();
             this.SuspendLayout();
             // 
             // lblmainSymbol
             // 
             this.lblmainSymbol.Font = new System.Drawing.Font("宋体", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.lblmainSymbol.Location = new System.Drawing.Point(72, 46);
-            this.lblmainSymbol.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblmainSymbol.Location = new System.Drawing.Point(54, 37);
             this.lblmainSymbol.Name = "lblmainSymbol";
-            this.lblmainSymbol.Size = new System.Drawing.Size(104, 40);
+            this.lblmainSymbol.Size = new System.Drawing.Size(78, 32);
             this.lblmainSymbol.TabIndex = 3;
             this.lblmainSymbol.Text = "主品种:";
             // 
             // mainSymbol
             // 
             this.mainSymbol.Font = new System.Drawing.Font("宋体", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.mainSymbol.Location = new System.Drawing.Point(236, 46);
-            this.mainSymbol.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.mainSymbol.Location = new System.Drawing.Point(177, 37);
             this.mainSymbol.Name = "mainSymbol";
-            this.mainSymbol.Size = new System.Drawing.Size(104, 40);
+            this.mainSymbol.Size = new System.Drawing.Size(78, 32);
             this.mainSymbol.TabIndex = 4;
             this.mainSymbol.Text = "主品种:";
             // 
             // label3
             // 
             this.label3.Font = new System.Drawing.Font("宋体", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label3.Location = new System.Drawing.Point(431, 46);
-            this.label3.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label3.Location = new System.Drawing.Point(323, 37);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(104, 40);
+            this.label3.Size = new System.Drawing.Size(78, 32);
             this.label3.TabIndex = 5;
             this.label3.Text = "从品种:";
             // 
             // slaveSymbol
             // 
             this.slaveSymbol.Font = new System.Drawing.Font("宋体", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.slaveSymbol.Location = new System.Drawing.Point(599, 46);
-            this.slaveSymbol.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.slaveSymbol.Location = new System.Drawing.Point(449, 37);
             this.slaveSymbol.Name = "slaveSymbol";
-            this.slaveSymbol.Size = new System.Drawing.Size(104, 40);
+            this.slaveSymbol.Size = new System.Drawing.Size(78, 32);
             this.slaveSymbol.TabIndex = 6;
             this.slaveSymbol.Text = "从品种:";
             // 
@@ -98,10 +94,9 @@
             this.buttonExt4.Animation.Options.Data = null;
             this.buttonExt4.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt4.FlatAppearance.BorderSize = 0;
-            this.buttonExt4.Location = new System.Drawing.Point(43, 235);
-            this.buttonExt4.Margin = new System.Windows.Forms.Padding(4);
+            this.buttonExt4.Location = new System.Drawing.Point(32, 188);
             this.buttonExt4.Name = "buttonExt4";
-            this.buttonExt4.Size = new System.Drawing.Size(133, 50);
+            this.buttonExt4.Size = new System.Drawing.Size(100, 40);
             this.buttonExt4.TabIndex = 7;
             this.buttonExt4.Text = "开仓条件 ";
             this.buttonExt4.UseVisualStyleBackColor = true;
@@ -113,10 +108,9 @@
             this.buttonExt5.Animation.Options.Data = null;
             this.buttonExt5.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt5.FlatAppearance.BorderSize = 0;
-            this.buttonExt5.Location = new System.Drawing.Point(231, 235);
-            this.buttonExt5.Margin = new System.Windows.Forms.Padding(4);
+            this.buttonExt5.Location = new System.Drawing.Point(173, 188);
             this.buttonExt5.Name = "buttonExt5";
-            this.buttonExt5.Size = new System.Drawing.Size(133, 50);
+            this.buttonExt5.Size = new System.Drawing.Size(100, 40);
             this.buttonExt5.TabIndex = 8;
             this.buttonExt5.Text = "加仓条件";
             this.buttonExt5.UseVisualStyleBackColor = true;
@@ -128,10 +122,9 @@
             this.buttonExt6.Animation.Options.Data = null;
             this.buttonExt6.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt6.FlatAppearance.BorderSize = 0;
-            this.buttonExt6.Location = new System.Drawing.Point(630, 235);
-            this.buttonExt6.Margin = new System.Windows.Forms.Padding(4);
+            this.buttonExt6.Location = new System.Drawing.Point(472, 188);
             this.buttonExt6.Name = "buttonExt6";
-            this.buttonExt6.Size = new System.Drawing.Size(133, 50);
+            this.buttonExt6.Size = new System.Drawing.Size(100, 40);
             this.buttonExt6.TabIndex = 10;
             this.buttonExt6.Text = "多单开关";
             this.buttonExt6.UseVisualStyleBackColor = true;
@@ -143,10 +136,9 @@
             this.buttonExt7.Animation.Options.Data = null;
             this.buttonExt7.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt7.FlatAppearance.BorderSize = 0;
-            this.buttonExt7.Location = new System.Drawing.Point(435, 235);
-            this.buttonExt7.Margin = new System.Windows.Forms.Padding(4);
+            this.buttonExt7.Location = new System.Drawing.Point(326, 188);
             this.buttonExt7.Name = "buttonExt7";
-            this.buttonExt7.Size = new System.Drawing.Size(133, 50);
+            this.buttonExt7.Size = new System.Drawing.Size(100, 40);
             this.buttonExt7.TabIndex = 9;
             this.buttonExt7.Text = "平仓条件";
             this.buttonExt7.UseVisualStyleBackColor = true;
@@ -155,99 +147,125 @@
             // lblMainAskPrice
             // 
             this.lblMainAskPrice.Font = new System.Drawing.Font("宋体", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.lblMainAskPrice.Location = new System.Drawing.Point(72, 125);
-            this.lblMainAskPrice.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblMainAskPrice.Location = new System.Drawing.Point(54, 100);
             this.lblMainAskPrice.Name = "lblMainAskPrice";
-            this.lblMainAskPrice.Size = new System.Drawing.Size(104, 40);
+            this.lblMainAskPrice.Size = new System.Drawing.Size(78, 32);
             this.lblMainAskPrice.TabIndex = 11;
             this.lblMainAskPrice.Text = "主品种:";
             // 
             // lblMainBidPrice
             // 
             this.lblMainBidPrice.Font = new System.Drawing.Font("宋体", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.lblMainBidPrice.Location = new System.Drawing.Point(236, 125);
-            this.lblMainBidPrice.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblMainBidPrice.Location = new System.Drawing.Point(177, 100);
             this.lblMainBidPrice.Name = "lblMainBidPrice";
-            this.lblMainBidPrice.Size = new System.Drawing.Size(104, 40);
+            this.lblMainBidPrice.Size = new System.Drawing.Size(78, 32);
             this.lblMainBidPrice.TabIndex = 12;
             this.lblMainBidPrice.Text = "主品种:";
             // 
             // lblSlaveBidPrice
             // 
             this.lblSlaveBidPrice.Font = new System.Drawing.Font("宋体", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.lblSlaveBidPrice.Location = new System.Drawing.Point(599, 125);
-            this.lblSlaveBidPrice.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblSlaveBidPrice.Location = new System.Drawing.Point(449, 100);
             this.lblSlaveBidPrice.Name = "lblSlaveBidPrice";
-            this.lblSlaveBidPrice.Size = new System.Drawing.Size(104, 40);
+            this.lblSlaveBidPrice.Size = new System.Drawing.Size(78, 32);
             this.lblSlaveBidPrice.TabIndex = 14;
             this.lblSlaveBidPrice.Text = "主品种:";
             // 
             // lblSlaveAskPrice
             // 
             this.lblSlaveAskPrice.Font = new System.Drawing.Font("宋体", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.lblSlaveAskPrice.Location = new System.Drawing.Point(435, 125);
-            this.lblSlaveAskPrice.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblSlaveAskPrice.Location = new System.Drawing.Point(326, 100);
             this.lblSlaveAskPrice.Name = "lblSlaveAskPrice";
-            this.lblSlaveAskPrice.Size = new System.Drawing.Size(104, 40);
+            this.lblSlaveAskPrice.Size = new System.Drawing.Size(78, 32);
             this.lblSlaveAskPrice.TabIndex = 13;
             this.lblSlaveAskPrice.Text = "主品种:";
             // 
             // panel1
             // 
-            this.panel1.Controls.Add(this.textBoxEx2);
+            this.panel1.Controls.Add(this.txtSlaveSymbolLot);
             this.panel1.Controls.Add(this.label2);
             this.panel1.Controls.Add(this.label1);
-            this.panel1.Controls.Add(this.textBoxEx1);
+            this.panel1.Controls.Add(this.txtMainSymbolLot);
             this.panel1.Controls.Add(this.buttonExt3);
             this.panel1.Controls.Add(this.buttonExt1);
-            this.panel1.Location = new System.Drawing.Point(43, 337);
+            this.panel1.Location = new System.Drawing.Point(32, 270);
+            this.panel1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(834, 172);
+            this.panel1.Size = new System.Drawing.Size(626, 138);
             this.panel1.TabIndex = 15;
+            // 
+            // txtSlaveSymbolLot
+            // 
+            this.txtSlaveSymbolLot.DecLength = 2;
+            this.txtSlaveSymbolLot.InputType = HZH_Controls.TextInputType.Number;
+            this.txtSlaveSymbolLot.Location = new System.Drawing.Point(434, 27);
+            this.txtSlaveSymbolLot.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtSlaveSymbolLot.MaxValue = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            0});
+            this.txtSlaveSymbolLot.MinValue = new decimal(new int[] {
+            1000000,
+            0,
+            0,
+            -2147483648});
+            this.txtSlaveSymbolLot.MyRectangle = new System.Drawing.Rectangle(0, 0, 0, 0);
+            this.txtSlaveSymbolLot.Name = "txtSlaveSymbolLot";
+            this.txtSlaveSymbolLot.OldText = null;
+            this.txtSlaveSymbolLot.PromptColor = System.Drawing.Color.Gray;
+            this.txtSlaveSymbolLot.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtSlaveSymbolLot.PromptText = "";
+            this.txtSlaveSymbolLot.RegexPattern = "";
+            this.txtSlaveSymbolLot.Size = new System.Drawing.Size(76, 21);
+            this.txtSlaveSymbolLot.TabIndex = 7;
             // 
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(402, 37);
+            this.label2.Location = new System.Drawing.Point(302, 30);
+            this.label2.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(90, 15);
+            this.label2.Size = new System.Drawing.Size(71, 12);
             this.label2.TabIndex = 6;
             this.label2.Text = "从品种手术:";
             // 
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(33, 34);
+            this.label1.Location = new System.Drawing.Point(25, 27);
+            this.label1.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(90, 15);
+            this.label1.Size = new System.Drawing.Size(71, 12);
             this.label1.TabIndex = 4;
             this.label1.Text = "主品种手术:";
             // 
-            // textBoxEx1
+            // txtMainSymbolLot
             // 
-            this.textBoxEx1.DecLength = 2;
-            this.textBoxEx1.InputType = HZH_Controls.TextInputType.Number;
-            this.textBoxEx1.Location = new System.Drawing.Point(204, 34);
-            this.textBoxEx1.MaxValue = new decimal(new int[] {
+            this.txtMainSymbolLot.DecLength = 2;
+            this.txtMainSymbolLot.InputType = HZH_Controls.TextInputType.Number;
+            this.txtMainSymbolLot.Location = new System.Drawing.Point(153, 27);
+            this.txtMainSymbolLot.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txtMainSymbolLot.MaxValue = new decimal(new int[] {
             1000000,
             0,
             0,
             0});
-            this.textBoxEx1.MinValue = new decimal(new int[] {
+            this.txtMainSymbolLot.MinValue = new decimal(new int[] {
             1000000,
             0,
             0,
             -2147483648});
-            this.textBoxEx1.MyRectangle = new System.Drawing.Rectangle(0, 0, 0, 0);
-            this.textBoxEx1.Name = "textBoxEx1";
-            this.textBoxEx1.OldText = null;
-            this.textBoxEx1.PromptColor = System.Drawing.Color.Gray;
-            this.textBoxEx1.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.textBoxEx1.PromptText = "";
-            this.textBoxEx1.RegexPattern = "";
-            this.textBoxEx1.Size = new System.Drawing.Size(133, 25);
-            this.textBoxEx1.TabIndex = 3;
-            this.textBoxEx1.KeyUp += new System.Windows.Forms.KeyEventHandler(this.textBoxEx1_KeyUp);
+            this.txtMainSymbolLot.MyRectangle = new System.Drawing.Rectangle(0, 0, 0, 0);
+            this.txtMainSymbolLot.Name = "txtMainSymbolLot";
+            this.txtMainSymbolLot.OldText = null;
+            this.txtMainSymbolLot.PromptColor = System.Drawing.Color.Gray;
+            this.txtMainSymbolLot.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
+            this.txtMainSymbolLot.PromptText = "";
+            this.txtMainSymbolLot.RegexPattern = "";
+            this.txtMainSymbolLot.Size = new System.Drawing.Size(101, 21);
+            this.txtMainSymbolLot.TabIndex = 3;
+            this.txtMainSymbolLot.KeyUp += new System.Windows.Forms.KeyEventHandler(this.textBoxEx1_KeyUp);
             // 
             // buttonExt3
             // 
@@ -255,9 +273,10 @@
             this.buttonExt3.Animation.Options.Data = null;
             this.buttonExt3.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt3.FlatAppearance.BorderSize = 0;
-            this.buttonExt3.Location = new System.Drawing.Point(206, 96);
+            this.buttonExt3.Location = new System.Drawing.Point(154, 77);
+            this.buttonExt3.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.buttonExt3.Name = "buttonExt3";
-            this.buttonExt3.Size = new System.Drawing.Size(131, 49);
+            this.buttonExt3.Size = new System.Drawing.Size(98, 39);
             this.buttonExt3.TabIndex = 2;
             this.buttonExt3.Text = "主品种空单";
             this.buttonExt3.UseVisualStyleBackColor = true;
@@ -268,9 +287,10 @@
             this.buttonExt1.Animation.Options.Data = null;
             this.buttonExt1.BackColor = System.Drawing.Color.OliveDrab;
             this.buttonExt1.FlatAppearance.BorderSize = 0;
-            this.buttonExt1.Location = new System.Drawing.Point(19, 96);
+            this.buttonExt1.Location = new System.Drawing.Point(14, 77);
+            this.buttonExt1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.buttonExt1.Name = "buttonExt1";
-            this.buttonExt1.Size = new System.Drawing.Size(139, 49);
+            this.buttonExt1.Size = new System.Drawing.Size(104, 39);
             this.buttonExt1.TabIndex = 0;
             this.buttonExt1.Text = "主品种多单";
             this.buttonExt1.UseVisualStyleBackColor = true;
@@ -279,52 +299,25 @@
             // label4
             // 
             this.label4.Font = new System.Drawing.Font("宋体", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label4.Location = new System.Drawing.Point(749, 46);
-            this.label4.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label4.Location = new System.Drawing.Point(562, 37);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(104, 40);
+            this.label4.Size = new System.Drawing.Size(78, 32);
             this.label4.TabIndex = 16;
             this.label4.Text = "端口:";
             // 
             // lblPort
             // 
             this.lblPort.Font = new System.Drawing.Font("宋体", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.lblPort.Location = new System.Drawing.Point(902, 35);
-            this.lblPort.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.lblPort.Location = new System.Drawing.Point(646, 37);
             this.lblPort.Name = "lblPort";
-            this.lblPort.Size = new System.Drawing.Size(104, 40);
+            this.lblPort.Size = new System.Drawing.Size(78, 32);
             this.lblPort.TabIndex = 17;
-            // 
-            // textBoxEx2
-            // 
-            this.textBoxEx2.DecLength = 2;
-            this.textBoxEx2.InputType = HZH_Controls.TextInputType.Number;
-            this.textBoxEx2.Location = new System.Drawing.Point(578, 34);
-            this.textBoxEx2.MaxValue = new decimal(new int[] {
-            1000000,
-            0,
-            0,
-            0});
-            this.textBoxEx2.MinValue = new decimal(new int[] {
-            1000000,
-            0,
-            0,
-            -2147483648});
-            this.textBoxEx2.MyRectangle = new System.Drawing.Rectangle(0, 0, 0, 0);
-            this.textBoxEx2.Name = "textBoxEx2";
-            this.textBoxEx2.OldText = null;
-            this.textBoxEx2.PromptColor = System.Drawing.Color.Gray;
-            this.textBoxEx2.PromptFont = new System.Drawing.Font("微软雅黑", 15F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Pixel);
-            this.textBoxEx2.PromptText = "";
-            this.textBoxEx2.RegexPattern = "";
-            this.textBoxEx2.Size = new System.Drawing.Size(100, 25);
-            this.textBoxEx2.TabIndex = 7;
             // 
             // HedgeDialog
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 15F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1029, 557);
+            this.ClientSize = new System.Drawing.Size(772, 446);
             this.Controls.Add(this.lblPort);
             this.Controls.Add(this.label4);
             this.Controls.Add(this.panel1);
@@ -340,7 +333,6 @@
             this.Controls.Add(this.label3);
             this.Controls.Add(this.mainSymbol);
             this.Controls.Add(this.lblmainSymbol);
-            this.Margin = new System.Windows.Forms.Padding(4);
             this.Name = "HedgeDialog";
             this.Text = "对冲面板";
             this.Load += new System.EventHandler(this.Form1_Load);
@@ -366,12 +358,12 @@
         private System.Windows.Forms.Panel panel1;
         private WinformControlLibraryExtension.ButtonExt buttonExt3;
         private WinformControlLibraryExtension.ButtonExt buttonExt1;
-        private HZH_Controls.Controls.TextBoxEx textBoxEx1;
+        private HZH_Controls.Controls.TextBoxEx txtMainSymbolLot;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.Label lblPort;
-        private HZH_Controls.Controls.TextBoxEx textBoxEx2;
+        private HZH_Controls.Controls.TextBoxEx txtSlaveSymbolLot;
     }
 }
 

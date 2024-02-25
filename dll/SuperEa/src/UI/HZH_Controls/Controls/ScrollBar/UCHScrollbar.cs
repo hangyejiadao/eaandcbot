@@ -3,10 +3,12 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     [Designer(typeof(ScrollbarControlDesigner))]
     [DefaultEvent("Scroll")]
-    public class UCHScrollbar : UCControlBase {
+    public class UCHScrollbar : UCControlBase
+    {
         #region 属性    English:attribute
         /// <summary>
         /// The mo large change
@@ -70,7 +72,8 @@ namespace HZH_Controls.Controls {
         /// Gets or sets the height of the BTN.
         /// </summary>
         /// <value>The height of the BTN.</value>
-        public int BtnWidth {
+        public int BtnWidth
+        {
             get { return btnWidth; }
             set { btnWidth = value; }
         }
@@ -79,9 +82,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The large change.</value>
         [EditorBrowsable(EditorBrowsableState.Always), Browsable(true), DefaultValue(false), Category("自定义"), Description("LargeChange")]
-        public int LargeChange {
+        public int LargeChange
+        {
             get { return moLargeChange; }
-            set {
+            set
+            {
                 moLargeChange = value;
                 Invalidate();
             }
@@ -92,9 +97,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The small change.</value>
         [EditorBrowsable(EditorBrowsableState.Always), Browsable(true), DefaultValue(false), Category("自定义"), Description("SmallChange")]
-        public int SmallChange {
+        public int SmallChange
+        {
             get { return moSmallChange; }
-            set {
+            set
+            {
                 moSmallChange = value;
                 Invalidate();
             }
@@ -105,9 +112,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The minimum.</value>
         [EditorBrowsable(EditorBrowsableState.Always), Browsable(true), DefaultValue(false), Category("自定义"), Description("Minimum")]
-        public int Minimum {
+        public int Minimum
+        {
             get { return moMinimum; }
-            set {
+            set
+            {
                 moMinimum = value;
                 Invalidate();
             }
@@ -118,9 +127,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The maximum.</value>
         [EditorBrowsable(EditorBrowsableState.Always), Browsable(true), DefaultValue(false), Category("自定义"), Description("Maximum")]
-        public int Maximum {
+        public int Maximum
+        {
             get { return moMaximum; }
-            set {
+            set
+            {
                 moMaximum = value;
                 Invalidate();
             }
@@ -131,9 +142,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The value.</value>
         [EditorBrowsable(EditorBrowsableState.Always), Browsable(true), DefaultValue(false), Category("自定义"), Description("Value")]
-        public int Value {
+        public int Value
+        {
             get { return moValue; }
-            set {
+            set
+            {
                 moValue = value;
                 if (moValue > moMaximum)
                     moValue = moMaximum;
@@ -142,11 +155,13 @@ namespace HZH_Controls.Controls {
                 //float fThumbWidth = ((float)LargeChange / (float)Maximum) * nTrackWidth;
                 int nThumbWidth = (int)fThumbWidth;
 
-                if (nThumbWidth > nTrackWidth) {
+                if (nThumbWidth > nTrackWidth)
+                {
                     nThumbWidth = nTrackWidth;
                     fThumbWidth = nTrackWidth;
                 }
-                if (nThumbWidth < m_intThumbMinWidth) {
+                if (nThumbWidth < m_intThumbMinWidth)
+                {
                     nThumbWidth = m_intThumbMinWidth;
                     fThumbWidth = m_intThumbMinWidth;
                 }
@@ -155,7 +170,8 @@ namespace HZH_Controls.Controls {
                 int nPixelRange = nTrackWidth - nThumbWidth;
                 int nRealRange = (Maximum - Minimum) - LargeChange;
                 float fPerc = 0.0f;
-                if (nRealRange != 0) {
+                if (nRealRange != 0)
+                {
                     fPerc = (float)moValue / (float)nRealRange;
 
                 }
@@ -172,13 +188,17 @@ namespace HZH_Controls.Controls {
         /// Gets or sets a value indicating whether [automatic size].
         /// </summary>
         /// <value><c>true</c> if [automatic size]; otherwise, <c>false</c>.</value>
-        public override bool AutoSize {
-            get {
+        public override bool AutoSize
+        {
+            get
+            {
                 return base.AutoSize;
             }
-            set {
+            set
+            {
                 base.AutoSize = value;
-                if (base.AutoSize) {
+                if (base.AutoSize)
+                {
                     this.Width = 15;
                 }
             }
@@ -193,13 +213,15 @@ namespace HZH_Controls.Controls {
         /// Gets or sets the color of the thumb.
         /// </summary>
         /// <value>The color of the thumb.</value>
-        public Color ThumbColor {
+        public Color ThumbColor
+        {
             get { return thumbColor; }
             set { thumbColor = value; }
         }
         #endregion
 
-        public UCHScrollbar() {
+        public UCHScrollbar()
+        {
             InitializeComponent();
             ConerRadius = 2;
             FillColor = Color.FromArgb(239, 239, 239);
@@ -215,7 +237,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes the component.
         /// </summary>
-        private void InitializeComponent() {
+        private void InitializeComponent()
+        {
             this.SuspendLayout();
 
             this.MinimumSize = new System.Drawing.Size(0, 10);
@@ -234,8 +257,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs"/> instance containing the event data.</param>
-        private void CustomScrollbar_MouseDown(object sender, MouseEventArgs e) {
-            if (Maximum <= 0) {
+        private void CustomScrollbar_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (Maximum <= 0)
+            {
                 return;
             }
             Point ptPoint = this.PointToClient(Cursor.Position);
@@ -244,11 +269,13 @@ namespace HZH_Controls.Controls {
             //float fThumbWidth = ((float)LargeChange / (float)Maximum) * nTrackWidth;
             int nThumbWidth = (int)fThumbWidth;
 
-            if (nThumbWidth > nTrackWidth) {
+            if (nThumbWidth > nTrackWidth)
+            {
                 nThumbWidth = nTrackWidth;
                 fThumbWidth = nTrackWidth;
             }
-            if (nThumbWidth < m_intThumbMinWidth) {
+            if (nThumbWidth < m_intThumbMinWidth)
+            {
                 nThumbWidth = m_intThumbMinWidth;
                 fThumbWidth = m_intThumbMinWidth;
             }
@@ -259,18 +286,24 @@ namespace HZH_Controls.Controls {
 
             Rectangle thumbrect = new Rectangle(new Point(nLeft, 1), new Size(nThumbWidth, this.Height - 2));
             //滑块
-            if (thumbrect.Contains(ptPoint)) {
+            if (thumbrect.Contains(ptPoint))
+            {
                 //hit the thumb
                 nClickPoint = (ptPoint.X - nLeft);
                 this.moThumbMouseDown = true;
-            } else {
+            }
+            else
+            {
                 //左按钮
                 Rectangle leftarrowrect = new Rectangle(new Point(0, 1), new Size(btnWidth, this.Height));
-                if (leftarrowrect.Contains(ptPoint)) {
+                if (leftarrowrect.Contains(ptPoint))
+                {
                     int nRealRange = (Maximum - Minimum) - LargeChange;
                     int nPixelRange = (nTrackWidth - nThumbWidth);
-                    if (nRealRange > 0) {
-                        if (nPixelRange > 0) {
+                    if (nRealRange > 0)
+                    {
+                        if (nPixelRange > 0)
+                        {
                             if ((moThumbLeft - SmallChange) < 0)
                                 moThumbLeft = 0;
                             else
@@ -291,13 +324,18 @@ namespace HZH_Controls.Controls {
                             Invalidate();
                         }
                     }
-                } else {
+                }
+                else
+                {
                     Rectangle rightarrowrect = new Rectangle(new Point(btnWidth + nTrackWidth, 1), new Size(btnWidth, this.Height));
-                    if (rightarrowrect.Contains(ptPoint)) {
+                    if (rightarrowrect.Contains(ptPoint))
+                    {
                         int nRealRange = (Maximum - Minimum) - LargeChange;
                         int nPixelRange = (nTrackWidth - nThumbWidth);
-                        if (nRealRange > 0) {
-                            if (nPixelRange > 0) {
+                        if (nRealRange > 0)
+                        {
+                            if (nPixelRange > 0)
+                            {
                                 if ((moThumbLeft + SmallChange) > nPixelRange)
                                     moThumbLeft = nPixelRange;
                                 else
@@ -328,7 +366,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs"/> instance containing the event data.</param>
-        private void CustomScrollbar_MouseUp(object sender, MouseEventArgs e) {
+        private void CustomScrollbar_MouseUp(object sender, MouseEventArgs e)
+        {
             this.moThumbMouseDown = false;
             this.moThumbMouseDragging = false;
             Application.DoEvents();
@@ -338,18 +377,21 @@ namespace HZH_Controls.Controls {
         /// Moves the thumb.
         /// </summary>
         /// <param name="x">The y.</param>
-        private void MoveThumb(int x) {
+        private void MoveThumb(int x)
+        {
             int nRealRange = Maximum - Minimum;
             int nTrackWidth = (this.Width - btnWidth * 2);
             // float fThumbWidth = ((float)LargeChange / (float)Maximum) * nTrackWidth;
             float fThumbWidth = nTrackWidth - Maximum;
             int nThumbWidth = (int)fThumbWidth;
 
-            if (nThumbWidth > nTrackWidth) {
+            if (nThumbWidth > nTrackWidth)
+            {
                 nThumbWidth = nTrackWidth;
                 fThumbWidth = nTrackWidth;
             }
-            if (nThumbWidth < m_intThumbMinWidth) {
+            if (nThumbWidth < m_intThumbMinWidth)
+            {
                 nThumbWidth = m_intThumbMinWidth;
                 fThumbWidth = m_intThumbMinWidth;
             }
@@ -357,15 +399,22 @@ namespace HZH_Controls.Controls {
             int nSpot = nClickPoint;
 
             int nPixelRange = (nTrackWidth - nThumbWidth);
-            if (moThumbMouseDown && nRealRange > 0) {
-                if (nPixelRange > 0) {
+            if (moThumbMouseDown && nRealRange > 0)
+            {
+                if (nPixelRange > 0)
+                {
                     int nNewThumbLeft = x - (btnWidth + nSpot);
 
-                    if (nNewThumbLeft < 0) {
+                    if (nNewThumbLeft < 0)
+                    {
                         moThumbLeft = nNewThumbLeft = 0;
-                    } else if (nNewThumbLeft > nPixelRange) {
+                    }
+                    else if (nNewThumbLeft > nPixelRange)
+                    {
                         moThumbLeft = nNewThumbLeft = nPixelRange;
-                    } else {
+                    }
+                    else
+                    {
                         moThumbLeft = x - (btnWidth + nSpot);
                     }
 
@@ -373,15 +422,18 @@ namespace HZH_Controls.Controls {
                     float fPerc = (float)moThumbLeft / (float)nPixelRange;
                     float fValue = fPerc * (Maximum - (nNewThumbLeft == nPixelRange ? 0 : LargeChange));
                     //float fValue = fPerc * (Maximum - LargeChange);
-                    if (Math.Abs(moValue - fValue) < 1) {
+                    if (Math.Abs(moValue - fValue) < 1)
+                    {
                         return;
                     }
                     moValue = (int)fValue;
                     Invalidate();
 
-                    try {
+                    try
+                    {
                         Application.DoEvents();
-                    } catch { }
+                    }
+                    catch { }
                 }
             }
         }
@@ -391,15 +443,18 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs"/> instance containing the event data.</param>
-        private void CustomScrollbar_MouseMove(object sender, MouseEventArgs e) {
+        private void CustomScrollbar_MouseMove(object sender, MouseEventArgs e)
+        {
             if (!moThumbMouseDown)
                 return;
 
-            if (moThumbMouseDown == true) {
+            if (moThumbMouseDown == true)
+            {
                 this.moThumbMouseDragging = true;
             }
 
-            if (this.moThumbMouseDragging) {
+            if (this.moThumbMouseDragging)
+            {
                 MoveThumb(e.X);
             }
 
@@ -411,21 +466,25 @@ namespace HZH_Controls.Controls {
         }
         #endregion
 
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             e.Graphics.SetGDIHigh();
-            if (Maximum > 0) {
+            if (Maximum > 0)
+            {
                 //draw thumb
                 int nTrackWidth = (this.Width - btnWidth * 2);
                 //float fThumbWidth = ((float)LargeChange / (float)Maximum) * nTrackWidth;
                 float fThumbWidth = nTrackWidth - Maximum;
                 int nThumbWidth = (int)fThumbWidth;
 
-                if (nThumbWidth > nTrackWidth) {
+                if (nThumbWidth > nTrackWidth)
+                {
                     nThumbWidth = nTrackWidth;
                     fThumbWidth = nTrackWidth;
                 }
-                if (nThumbWidth < m_intThumbMinWidth) {
+                if (nThumbWidth < m_intThumbMinWidth)
+                {
                     nThumbWidth = m_intThumbMinWidth;
                     fThumbWidth = m_intThumbMinWidth;
                 }

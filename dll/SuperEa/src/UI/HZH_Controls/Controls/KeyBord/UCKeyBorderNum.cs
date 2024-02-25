@@ -17,13 +17,15 @@ using System;
 using System.ComponentModel;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCKeyBorderNum.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public partial class UCKeyBorderNum : UserControl {
+    public partial class UCKeyBorderNum : UserControl
+    {
         /// <summary>
         /// The use custom event
         /// </summary>
@@ -33,7 +35,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value><c>true</c> if [use custom event]; otherwise, <c>false</c>.</value>
         [Description("是否使用自定义的事件来接收按键，当为true时将不再向系统发送按键请求"), Category("自定义")]
-        public bool UseCustomEvent {
+        public bool UseCustomEvent
+        {
             get { return useCustomEvent; }
             set { useCustomEvent = value; }
         }
@@ -55,7 +58,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCKeyBorderNum" /> class.
         /// </summary>
-        public UCKeyBorderNum() {
+        public UCKeyBorderNum()
+        {
             InitializeComponent();
         }
 
@@ -64,8 +68,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void Num_MouseDown(object sender, MouseEventArgs e) {
-            if (NumClick != null) {
+        private void Num_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (NumClick != null)
+            {
                 NumClick(sender, e);
             }
             if (useCustomEvent)
@@ -79,8 +85,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void Backspace_MouseDown(object sender, MouseEventArgs e) {
-            if (BackspaceClick != null) {
+        private void Backspace_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (BackspaceClick != null)
+            {
                 BackspaceClick(sender, e);
             }
             if (useCustomEvent)
@@ -94,8 +102,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void Enter_MouseDown(object sender, MouseEventArgs e) {
-            if (EnterClick != null) {
+        private void Enter_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (EnterClick != null)
+            {
                 EnterClick(sender, e);
             }
             if (useCustomEvent)

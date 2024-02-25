@@ -3,8 +3,6 @@
 using Common;
 using Common.Entities;
 
-using Helper;
-
 using HZH_Controls.Controls;
 
 using Newtonsoft.Json;
@@ -61,7 +59,7 @@ namespace SuperEa
         public void SetDefaultJson(StrategySummary dto)
         {
             StrategySummary = dto;
-           // LoadStrategy(dto.Strategies);
+            // LoadStrategy(dto.Strategies);
         }
 
         #region 隐藏关闭按钮的代码
@@ -281,9 +279,10 @@ namespace SuperEa
         }
 
         private async void buttonExt3_Click(object sender, EventArgs e)
-        { 
-            await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.TestInfo()  , (res) => {
-              
+        {
+            await InteractionHelper.Request("tcp://localhost:" + InteractionHelper.GetPort(), StringConsts.TestInfo(), (res) =>
+            {
+
             });
         }
     }
