@@ -5,6 +5,7 @@ namespace DoubleOilHedge
 {
     public partial class HedgeDialog : Form
     {
+         
         public HedgeDialog()
         {
             InitializeComponent();
@@ -34,7 +35,7 @@ namespace DoubleOilHedge
         public void SetSymbolInfo(string mainSymboltxt, string mainAsktxt, string mainBidtxt,
             string slaveSymboltxt, string slaveAskPricetxt, string slaveBidPricetxt)
         {
-            mainSymbol.Invoke((MethodInvoker)delegate { mainSymbol.Text = mainSymbol.ToString(); });
+            mainSymbol.Invoke((MethodInvoker)delegate { mainSymbol.Text = mainSymboltxt.ToString(); });
             lblMainAskPrice.Invoke((MethodInvoker)delegate { lblMainAskPrice.Text = mainAsktxt.ToString(); });
             lblMainBidPrice.Invoke((MethodInvoker)delegate { lblMainBidPrice.Text = mainBidtxt.ToString(); });
 
@@ -45,6 +46,12 @@ namespace DoubleOilHedge
             //txtBalance.Invoke((MethodInvoker)delegate { txtBalance.Text = banlance.ToString(); });
             //txtProfit.Invoke((MethodInvoker)delegate { txtProfit.Text = profit.ToString(); });
 
+        }
+
+
+        public void SetPort(int Port)
+        {
+            lblPort.Invoke((MethodInvoker)delegate { lblSlaveBidPrice.Text = Port.ToString(); }); 
         }
 
         private void buttonExt4_Click(object sender, EventArgs e)
@@ -68,6 +75,16 @@ namespace DoubleOilHedge
         }
 
         private void buttonExt6_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void buttonExt1_Click_1(object sender, EventArgs e)
+        {
+            
+        }
+
+        private void textBoxEx1_KeyUp(object sender, KeyEventArgs e)
         {
 
         }
