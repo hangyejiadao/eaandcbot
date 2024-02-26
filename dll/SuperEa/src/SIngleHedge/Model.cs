@@ -1,27 +1,18 @@
-﻿using Microsoft.VisualBasic;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Diagnostics.Eventing.Reader;
-using System.Linq;
-using System.Runtime.InteropServices;
-using System.Security.Cryptography;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.ComponentModel;
 
 namespace SIngleHedge
 {
     public class Model
     {
 
-        
+
         public OpenCondition Condition { get; set; }
 
-        
 
 
 
-         
+
+
 
     }
 
@@ -49,9 +40,9 @@ namespace SIngleHedge
     public class AddPositionHedgeModel
     {
         public AddPositionTypeEnum addPositionType { get; set; }
-         
-        
-        
+
+
+
     }
 
     public enum AddPositionTypeEnum
@@ -62,10 +53,10 @@ namespace SIngleHedge
 
         [Description("距离")]
         Distance,
-        
 
 
-        
+
+
 
     }
 }

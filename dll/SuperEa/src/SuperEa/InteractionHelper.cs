@@ -1,22 +1,19 @@
-﻿using System;
+﻿using Common;
+using Common.Entities;
+using Common.Helper;
+using MtApi5;
+using NetMQ;
+using NetMQ.Sockets;
+using Newtonsoft.Json;
+using System;
 using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-using Common;
-using Common.Entities;
-using Common.Helper;
-
-using MtApi5;
-
-using NetMQ;
-using NetMQ.Sockets;
-
-using Newtonsoft.Json;
-
-namespace SuperEa {
+namespace SuperEa
+{
     public static class InteractionHelper
     {
         public static AutoDialog mAutoDialog = new AutoDialog();
@@ -29,7 +26,7 @@ namespace SuperEa {
             var tmpath = AppDomain.CurrentDomain.BaseDirectory;
             try
             {
-          
+
                 Thread thread = new Thread(() =>
                 {
                     //设置应用程序处理异常方式：ThreadException处理
@@ -48,7 +45,7 @@ namespace SuperEa {
                     //MessageBox.Show(Port.ToString());
                     CreateServer();
                     if (Log != null)
-                    { 
+                    {
                         mPositionHelper.SetLogHelper(Log);
                     }
                     Application.Run(mAutoDialog);

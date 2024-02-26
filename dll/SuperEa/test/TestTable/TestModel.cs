@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace TestTable {
-    internal class TestModel {
+namespace TestTable
+{
+    internal class TestModel
+    {
         public string ID { get; internal set; }
         public int Age { get; internal set; }
         public DateTime Birthday { get; internal set; }

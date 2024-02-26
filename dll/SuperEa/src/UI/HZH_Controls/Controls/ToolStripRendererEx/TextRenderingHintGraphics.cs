@@ -2,19 +2,23 @@
 using System.Drawing;
 using System.Drawing.Text;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
 
-    internal class TextRenderingHintGraphics : IDisposable {
+    internal class TextRenderingHintGraphics : IDisposable
+    {
         private Graphics _graphics;
         private TextRenderingHint _oldTextRenderingHint;
 
         public TextRenderingHintGraphics(Graphics graphics)
-            : this(graphics, TextRenderingHint.AntiAlias) {
+            : this(graphics, TextRenderingHint.AntiAlias)
+        {
         }
 
         public TextRenderingHintGraphics(
             Graphics graphics,
-            TextRenderingHint newTextRenderingHint) {
+            TextRenderingHint newTextRenderingHint)
+        {
             _graphics = graphics;
             _oldTextRenderingHint = graphics.TextRenderingHint;
             _graphics.TextRenderingHint = newTextRenderingHint;
@@ -22,7 +26,8 @@ namespace HZH_Controls.Controls {
 
         #region IDisposable 成员
 
-        public void Dispose() {
+        public void Dispose()
+        {
             _graphics.TextRenderingHint = _oldTextRenderingHint;
         }
 

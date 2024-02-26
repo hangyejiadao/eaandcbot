@@ -1,14 +1,10 @@
-﻿using System.Collections.Generic;
+﻿using Common;
+using Common.Entities;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Newtonsoft.Json;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-
-using Common;
-using Common.Entities;
-using Common.Helper;
-
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-
-using Newtonsoft.Json;
 
 namespace SuperEa.Tests
 {
@@ -31,7 +27,7 @@ namespace SuperEa.Tests
         public void TestA()
         {
 
-          WebHelper.QiyeWx("123", "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=97858adb-bb8a-4db0-9c90-7104f41e279f");
+            WebHelper.QiyeWx("123", "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=97858adb-bb8a-4db0-9c90-7104f41e279f");
         }
 
         [TestMethod]

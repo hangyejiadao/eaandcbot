@@ -49,15 +49,18 @@ using System.Reflection;
 using System.Windows.Forms;
 using System.Windows.Forms.Design;
 
-namespace System.ComponentModel.Design {
+namespace System.ComponentModel.Design
+{
     /// <summary>
     /// 选取颜色(可选透明度)
     /// </summary>
     [Description("选取颜色(可选透明度)")]
-    public class ColorEditorExt : ColorEditor {
+    public class ColorEditorExt : ColorEditor
+    {
         private ColorEditorUIWrapper colorEditorUIWrapper;
 
-        public ColorEditorExt() {
+        public ColorEditorExt()
+        {
 
         }
 
@@ -68,16 +71,21 @@ namespace System.ComponentModel.Design {
         /// <param name="provider">通过它可能获得编辑服务</param>
         /// <param name="value">正在编辑的值的实例</param>
         /// <returns>对象的新值</returns>
-        public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value) {
-            if (provider != null) {
+        public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
+        {
+            if (provider != null)
+            {
                 IWindowsFormsEditorService edSvc = (IWindowsFormsEditorService)provider.GetService(typeof(IWindowsFormsEditorService));
-                if (edSvc != null) {
-                    if (this.colorEditorUIWrapper == null) {
+                if (edSvc != null)
+                {
+                    if (this.colorEditorUIWrapper == null)
+                    {
                         this.colorEditorUIWrapper = new ColorEditorUIWrapper(this);
                     }
                     this.colorEditorUIWrapper.Start(edSvc, value);
                     edSvc.DropDownControl(this.colorEditorUIWrapper.Control);
-                    if ((colorEditorUIWrapper.Value != null) && ((Color)this.colorEditorUIWrapper.Value != Color.Empty)) {
+                    if ((colorEditorUIWrapper.Value != null) && ((Color)this.colorEditorUIWrapper.Value != Color.Empty))
+                    {
                         value = this.colorEditorUIWrapper.Value;
                     }
                     this.colorEditorUIWrapper.End();
@@ -90,7 +98,8 @@ namespace System.ComponentModel.Design {
         /// 绘制代表提供的画布上的给定对象的值。
         /// </summary>
         /// <param name="e">绘制内容和绘制位置。 </param>
-        public override void PaintValue(PaintValueEventArgs e) {
+        public override void PaintValue(PaintValueEventArgs e)
+        {
             if (!(e.Value is Color))
                 return;
             Color color = (Color)e.Value;
@@ -110,7 +119,8 @@ namespace System.ComponentModel.Design {
         /// 颜色编辑器面板
         /// </summary>
         [Description("颜色编辑器面板")]
-        public class ColorEditorUIWrapper {
+        public class ColorEditorUIWrapper
+        {
             private Control ower;
             private Panel alphaPanel;
             private Label alphadesLabel;
@@ -121,7 +131,8 @@ namespace System.ComponentModel.Design {
             private MethodInfo endMethodInfo;
             private PropertyInfo valuePropertyInfo;
 
-            public ColorEditorUIWrapper(ColorEditorExt _ower) {
+            public ColorEditorUIWrapper(ColorEditorExt _ower)
+            {
                 Type colorUiType = typeof(ColorEditor).GetNestedType("ColorUI", BindingFlags.CreateInstance | BindingFlags.NonPublic);
                 ConstructorInfo constructorInfo = colorUiType.GetConstructor(new Type[] { typeof(ColorEditor) });
                 this.ower = (Control)constructorInfo.Invoke(new object[] { _ower });
@@ -187,19 +198,25 @@ namespace System.ComponentModel.Design {
             /// <summary>
             /// 编辑颜色时显示的控件
             /// </summary>
-            public Control Control {
+            public Control Control
+            {
                 get { return this.ower; }
             }
 
             /// <summary>
             /// 获取具有透明度颜色值
             /// </summary>
-            public object Value {
-                get {
+            public object Value
+            {
+                get
+                {
                     object result = this.valuePropertyInfo.GetValue(ower, new object[0]);
-                    if (result is Color) {
-                        if ((Color)result != Color.Transparent) {
-                            if (this.alphaTrackBar.Value == 0) {
+                    if (result is Color)
+                    {
+                        if ((Color)result != Color.Transparent)
+                        {
+                            if (this.alphaTrackBar.Value == 0)
+                            {
                                 this.alphaTrackBar.Value = byte.MaxValue;
                             }
                             result = Color.FromArgb(this.alphaTrackBar.Value, (Color)result);
@@ -214,7 +231,8 @@ namespace System.ComponentModel.Design {
             /// </summary>
             /// <param name="service">编辑服务</param>
             /// <param name="value">要编辑的值</param>
-            public void Start(IWindowsFormsEditorService service, object value) {
+            public void Start(IWindowsFormsEditorService service, object value)
+            {
                 if (value is Color)
                     this.alphaTrackBar.Value = ((Color)value).A;
 
@@ -224,7 +242,8 @@ namespace System.ComponentModel.Design {
             /// <summary>
             ///结束编辑过程
             /// </summary>
-            public void End() {
+            public void End()
+            {
                 this.endMethodInfo.Invoke(ower, new object[0]);
             }
 
@@ -233,7 +252,8 @@ namespace System.ComponentModel.Design {
             /// </summary>
             /// <param name="sender"></param>
             /// <param name="e"></param>
-            private void alphaTrackBar_ValueChanged(object sender, EventArgs e) {
+            private void alphaTrackBar_ValueChanged(object sender, EventArgs e)
+            {
                 this.alphaLabel.Text = this.alphaTrackBar.Value.ToString();
                 this.alphacolorLabel.Invalidate();
             }
@@ -243,9 +263,11 @@ namespace System.ComponentModel.Design {
             /// </summary>
             /// <param name="sender"></param>
             /// <param name="e"></param>
-            private void alphacolorLabel_Paint(object sender, PaintEventArgs e) {
+            private void alphacolorLabel_Paint(object sender, PaintEventArgs e)
+            {
                 object result = this.valuePropertyInfo.GetValue(ower, new object[0]);
-                if (result != null && result is Color) {
+                if (result != null && result is Color)
+                {
                     Color color = (Color)this.Value;
                     Graphics g = e.Graphics;
                     Pen pen = new Pen(Color.Silver);

@@ -17,11 +17,13 @@ using System;
 using System.Drawing;
 using System.Runtime.InteropServices;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class win32.
     /// </summary>
-    public class win32 {
+    public class win32
+    {
 
         /// <summary>
         /// The wm mousemove
@@ -194,7 +196,8 @@ namespace HZH_Controls.Controls {
         /// <param name="bitmap">The bitmap.</param>
         /// <returns><c>true</c> if XXXX, <c>false</c> otherwise.</returns>
         public static bool CaptureWindow(System.Windows.Forms.Control control,
-                                ref System.Drawing.Bitmap bitmap) {
+                                ref System.Drawing.Bitmap bitmap)
+        {
             //This function captures the contents of a window or control
 
             Graphics g2 = Graphics.FromImage(bitmap);

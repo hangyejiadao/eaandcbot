@@ -1,20 +1,19 @@
-﻿using System;
-using System.Collections;
+﻿using Common.Helper;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using MtApi5;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
-using Common.Helper;
-
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-
-using MtApi5;
-
-namespace Test {
+namespace Test
+{
     [TestClass]
-    public class UnitTest1 {
+    public class UnitTest1
+    {
 
         [TestMethod]
-        public void TestMethod1() {
+        public void TestMethod1()
+        {
             var data = EnumHelper.ConverEnumToKeyValue(typeof(ENUM_APPLIED_PRICE));
             var dics = EnumHelper.ConverEnumToDic(typeof(ENUM_APPLIED_PRICE));
             System.Console.WriteLine();
@@ -41,12 +40,13 @@ namespace Test {
             datas.Add(2);
             datas.Add(3);
             var datasss = datas.Skip(1);
-            
+
         }
 
 
         [TestMethod]
-        public void Test2() {
+        public void Test2()
+        {
             var a = "1a";
             var res = a.StringToInt();
             Assert.AreEqual(res, 1);
@@ -56,7 +56,8 @@ namespace Test {
 
 
         [TestMethod]
-        public void Test3() {
+        public void Test3()
+        {
             string res = DateTime.Now.ToString("yyyy.mm.dd [hh:mi]");
             var a = 1;
 
@@ -65,7 +66,8 @@ namespace Test {
             var da = 1;
         }
 
-        public class TestP {
+        public class TestP
+        {
             public int Id { get; set; }
 
 
@@ -73,7 +75,8 @@ namespace Test {
 
         }
 
-        IEnumerable<int> Generate(int n) {
+        IEnumerable<int> Generate(int n)
+        {
             int a = 1; int b = 1;
             yield return a + b;
         }

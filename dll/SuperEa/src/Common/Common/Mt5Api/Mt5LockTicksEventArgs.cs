@@ -1,8 +1,11 @@
 ﻿using System;
 
-namespace MtApi5 {
-    public class Mt5LockTicksEventArgs : EventArgs {
-        internal Mt5LockTicksEventArgs(string symbol) {
+namespace MtApi5
+{
+    public class Mt5LockTicksEventArgs : EventArgs
+    {
+        internal Mt5LockTicksEventArgs(string symbol)
+        {
             Symbol = symbol;
         }
 

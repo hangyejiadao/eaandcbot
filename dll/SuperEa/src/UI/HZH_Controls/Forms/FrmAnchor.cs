@@ -18,7 +18,8 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Forms {
+namespace HZH_Controls.Forms
+{
     /// <summary>
     /// 功能描述:停靠窗体
     /// 作　　者:HZH
@@ -27,7 +28,8 @@ namespace HZH_Controls.Forms {
     /// </summary>
     /// <seealso cref="System.Windows.Forms.Form" />
     /// <seealso cref="System.Windows.Forms.IMessageFilter" />
-    public partial class FrmAnchor : Form, IMessageFilter {
+    public partial class FrmAnchor : Form, IMessageFilter
+    {
 
         /// <summary>
         /// The m parent control
@@ -60,7 +62,8 @@ namespace HZH_Controls.Forms {
         /// <param name="childControl">子控件</param>
         /// <param name="deviation">偏移</param>
         /// <param name="isNotFocus">是否无焦点窗体</param>
-        public FrmAnchor(Control parentControl, Control childControl, Point? deviation = null, bool isNotFocus = true) {
+        public FrmAnchor(Control parentControl, Control childControl, Point? deviation = null, bool isNotFocus = true)
+        {
             m_isNotFocus = isNotFocus;
             m_parentControl = parentControl;
             InitializeComponent();
@@ -73,9 +76,11 @@ namespace HZH_Controls.Forms {
             m_size = childControl.Size;
             m_deviation = deviation;
 
-            if (parentControl.FindForm() != null) {
+            if (parentControl.FindForm() != null)
+            {
                 Form frmP = parentControl.FindForm();
-                if (!frmP.IsDisposed) {
+                if (!frmP.IsDisposed)
+                {
                     frmP.LocationChanged += frmP_LocationChanged;
                 }
             }
@@ -90,7 +95,8 @@ namespace HZH_Controls.Forms {
         /// <param name="size">The size.</param>
         /// <param name="deviation">The deviation.</param>
         /// <param name="isNotFocus">if set to <c>true</c> [is not focus].</param>
-        public FrmAnchor(Control parentControl, Size size, Point? deviation = null, bool isNotFocus = true) {
+        public FrmAnchor(Control parentControl, Size size, Point? deviation = null, bool isNotFocus = true)
+        {
             m_isNotFocus = isNotFocus;
             m_parentControl = parentControl;
             InitializeComponent();
@@ -107,7 +113,8 @@ namespace HZH_Controls.Forms {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void frmP_LocationChanged(object sender, EventArgs e) {
+        void frmP_LocationChanged(object sender, EventArgs e)
+        {
             this.Hide();
         }
         #endregion
@@ -117,7 +124,8 @@ namespace HZH_Controls.Forms {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void FrmDownBoard_HandleDestroyed(object sender, EventArgs e) {
+        private void FrmDownBoard_HandleDestroyed(object sender, EventArgs e)
+        {
             Application.RemoveMessageFilter(this);
         }
 
@@ -126,7 +134,8 @@ namespace HZH_Controls.Forms {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void FrmDownBoard_HandleCreated(object sender, EventArgs e) {
+        private void FrmDownBoard_HandleCreated(object sender, EventArgs e)
+        {
             Application.AddMessageFilter(this);
         }
 
@@ -167,16 +176,25 @@ namespace HZH_Controls.Forms {
         /// WNDs the proc.
         /// </summary>
         /// <param name="m">要处理的 Windows <see cref="T:System.Windows.Forms.Message" />。</param>
-        protected override void WndProc(ref Message m) {
-            if (m_isNotFocus) {
-                if (m.Msg == WM_MOUSEACTIVATE) {
+        protected override void WndProc(ref Message m)
+        {
+            if (m_isNotFocus)
+            {
+                if (m.Msg == WM_MOUSEACTIVATE)
+                {
                     m.Result = new IntPtr(MA_NOACTIVATE);
                     return;
-                } else if (m.Msg == WM_NCACTIVATE) {
-                    if (((int)m.WParam & 0xFFFF) != WA_INACTIVE) {
-                        if (m.LParam != IntPtr.Zero) {
+                }
+                else if (m.Msg == WM_NCACTIVATE)
+                {
+                    if (((int)m.WParam & 0xFFFF) != WA_INACTIVE)
+                    {
+                        if (m.LParam != IntPtr.Zero)
+                        {
                             SetActiveWindow(m.LParam);
-                        } else {
+                        }
+                        else
+                        {
                             SetActiveWindow(IntPtr.Zero);
                         }
                     }
@@ -192,7 +210,8 @@ namespace HZH_Controls.Forms {
         /// </summary>
         /// <param name="m">要调度的消息。无法修改此消息。</param>
         /// <returns>如果筛选消息并禁止消息被调度，则为 true；如果允许消息继续到达下一个筛选器或控件，则为 false。</returns>
-        public bool PreFilterMessage(ref Message m) {
+        public bool PreFilterMessage(ref Message m)
+        {
             if (m.Msg != 0x0201 || this.Visible == false)
                 return false;
             var pt = this.PointToClient(MousePosition);
@@ -205,7 +224,8 @@ namespace HZH_Controls.Forms {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void FrmAnchor_Load(object sender, EventArgs e) {
+        private void FrmAnchor_Load(object sender, EventArgs e)
+        {
 
         }
 
@@ -215,29 +235,38 @@ namespace HZH_Controls.Forms {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void FrmAnchor_VisibleChanged(object sender, EventArgs e) {
+        private void FrmAnchor_VisibleChanged(object sender, EventArgs e)
+        {
             timer1.Enabled = this.Visible;
-            if (this.Visible) {
+            if (this.Visible)
+            {
                 Screen currentScreen = Screen.FromControl(m_parentControl);
                 Point p = m_parentControl.Parent.PointToScreen(m_parentControl.Location);
                 int intX = 0;
                 int intY = 0;
-                if (p.Y + m_parentControl.Height + m_size.Height > currentScreen.Bounds.Height) {
+                if (p.Y + m_parentControl.Height + m_size.Height > currentScreen.Bounds.Height)
+                {
                     intY = p.Y - m_size.Height - 1;
                     blnDown = false;
-                } else {
+                }
+                else
+                {
                     intY = p.Y + m_parentControl.Height + 1;
                     blnDown = true;
                 }
 
 
-                if (p.X + m_size.Width > currentScreen.Bounds.Width) {
+                if (p.X + m_size.Width > currentScreen.Bounds.Width)
+                {
                     intX = currentScreen.Bounds.Width - m_size.Width;
 
-                } else {
+                }
+                else
+                {
                     intX = p.X;
                 }
-                if (m_deviation.HasValue) {
+                if (m_deviation.HasValue)
+                {
                     intX += m_deviation.Value.X;
                     intY += m_deviation.Value.Y;
                 }
@@ -250,11 +279,14 @@ namespace HZH_Controls.Forms {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void timer1_Tick(object sender, EventArgs e) {
-            if (this.Owner != null) {
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            if (this.Owner != null)
+            {
                 Form frm = this.Owner as Form;
                 IntPtr _ptr = ControlHelper.GetForegroundWindow();
-                if (_ptr != frm.Handle && _ptr != this.Handle) {
+                if (_ptr != frm.Handle && _ptr != this.Handle)
+                {
                     this.Hide();
                 }
             }

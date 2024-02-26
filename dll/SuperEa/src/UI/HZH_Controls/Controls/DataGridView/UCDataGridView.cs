@@ -22,13 +22,15 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCDataGridView.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public partial class UCDataGridView : UserControl {
+    public partial class UCDataGridView : UserControl
+    {
         #region 属性
         /// <summary>
         /// The m head pading left
@@ -40,9 +42,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The head pading left.</value>
         [Description("标题左侧间距"), Category("自定义")]
-        public int HeadPadingLeft {
+        public int HeadPadingLeft
+        {
             get { return m_headPadingLeft; }
-            set {
+            set
+            {
                 m_headPadingLeft = value;
                 this.panHeadLeft.Width = m_headPadingLeft;
             }
@@ -57,7 +61,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The head font.</value>
         [Description("标题字体"), Category("自定义")]
-        public Font HeadFont {
+        public Font HeadFont
+        {
             get { return m_headFont; }
             set { m_headFont = value; }
         }
@@ -70,7 +75,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the head text.</value>
         [Description("标题文字颜色"), Category("自定义")]
-        public Color HeadTextColor {
+        public Color HeadTextColor
+        {
             get { return m_headTextColor; }
             set { m_headTextColor = value; }
         }
@@ -84,16 +90,22 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value><c>true</c> if this instance is show head; otherwise, <c>false</c>.</value>
         [Description("是否显示标题"), Category("自定义")]
-        public bool IsShowHead {
+        public bool IsShowHead
+        {
             get { return m_isShowHead; }
-            set {
-                if (m_isShowHead != value) {
+            set
+            {
+                if (m_isShowHead != value)
+                {
                     m_isShowHead = value;
                     panHead.Visible = value;
-                    if (value) {
+                    if (value)
+                    {
                         this.panRow.Location = new Point(0, panHead.Height);
                         this.panRow.Height = this.panRow.Height - panHead.Height;
-                    } else {
+                    }
+                    else
+                    {
                         this.panRow.Location = new Point(0, 0);
                         this.panRow.Height = this.panRow.Height + panHead.Height;
                     }
@@ -109,9 +121,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The height of the head.</value>
         [Description("标题高度"), Category("自定义")]
-        public int HeadHeight {
+        public int HeadHeight
+        {
             get { return m_headHeight; }
-            set {
+            set
+            {
                 m_headHeight = value;
                 panHead.Height = value;
                 this.Padding = new Padding(0, value, 0, 0);
@@ -127,10 +141,13 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value><c>true</c> if this instance is show CheckBox; otherwise, <c>false</c>.</value>
         [Description("是否显示选择框"), Category("自定义")]
-        public bool IsShowCheckBox {
+        public bool IsShowCheckBox
+        {
             get { return m_isShowCheckBox; }
-            set {
-                if (value != m_isShowCheckBox) {
+            set
+            {
+                if (value != m_isShowCheckBox)
+                {
                     m_isShowCheckBox = value;
                     LoadColumns();
                 }
@@ -146,7 +163,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The height of the row.</value>
         [Description("数据行高"), Category("自定义")]
-        public int RowHeight {
+        public int RowHeight
+        {
             get { return m_rowHeight; }
             set { m_rowHeight = value; }
         }
@@ -157,8 +175,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The show count.</value>
         [Description("当前高度可显示行个数"), Category("自定义")]
-        public int ShowCount {
-            get {
+        public int ShowCount
+        {
+            get
+            {
                 return this.panRow.Height / (m_rowHeight);
             }
         }
@@ -172,9 +192,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The columns.</value>
         [Description("列"), Category("自定义")]
-        public List<DataGridViewColumnEntity> Columns {
+        public List<DataGridViewColumnEntity> Columns
+        {
             get { return m_columns; }
-            set {
+            set
+            {
                 m_columns = value;
                 LoadColumns();
             }
@@ -191,19 +213,25 @@ namespace HZH_Controls.Controls {
         /// <exception cref="Exception">数据源不是有效的数据类型，请使用Datatable或列表</exception>
         /// <exception cref="System.Exception">数据源不是有效的数据类型，请使用Datatable或列表</exception>
         [Description("数据源,支持列表或table，如果使用翻页控件，请使用翻页控件的DataSource"), Category("自定义")]
-        public object DataSource {
+        public object DataSource
+        {
             get { return m_dataSource; }
-            set {
-                if (value != null) {
-                    if (!(value is DataTable) && (!typeof(IList).IsAssignableFrom(value.GetType()))) {
+            set
+            {
+                if (value != null)
+                {
+                    if (!(value is DataTable) && (!typeof(IList).IsAssignableFrom(value.GetType())))
+                    {
                         throw new Exception("数据源不是有效的数据类型，请使用Datatable或列表");
                     }
                 }
                 m_dataSource = value;
-                if (m_columns != null && m_columns.Count > 0) {
+                if (m_columns != null && m_columns.Count > 0)
+                {
                     ReloadSource();
                 }
-                if (BindingSourceEvent != null) {
+                if (BindingSourceEvent != null)
+                {
                     BindingSourceEvent(this, null);
                 }
             }
@@ -226,9 +254,11 @@ namespace HZH_Controls.Controls {
         /// <exception cref="Exception">行控件没有实现IDataGridViewRow接口</exception>
         /// <exception cref="System.Exception">行控件没有实现IDataGridViewRow接口</exception>
         [Description("行控件类型，默认UCDataGridViewRow，如果不满足请自定义行控件实现接口IDataGridViewRow"), Category("自定义")]
-        public Type RowType {
+        public Type RowType
+        {
             get { return m_rowType; }
-            set {
+            set
+            {
                 if (value == null)
                     return;
                 if (!typeof(IDataGridViewRow).IsAssignableFrom(value) || !value.IsSubclassOf(typeof(Control)))
@@ -248,7 +278,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The select row.</value>
         [Description("选中行"), Category("自定义")]
-        public IDataGridViewRow SelectRow {
+        public IDataGridViewRow SelectRow
+        {
             get { return m_selectRow; }
             private set { m_selectRow = value; }
         }
@@ -259,8 +290,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The select rows.</value>
         [Description("选中的行，如果显示CheckBox，则以CheckBox选中为准"), Category("自定义")]
-        public List<IDataGridViewRow> SelectRows {
-            get {
+        public List<IDataGridViewRow> SelectRows
+        {
+            get
+            {
                 return GetSelectRows();
             }
         }
@@ -269,28 +302,36 @@ namespace HZH_Controls.Controls {
         /// Gets the select rows.
         /// </summary>
         /// <returns>List&lt;IDataGridViewRow&gt;.</returns>
-        private List<IDataGridViewRow> GetSelectRows() {
+        private List<IDataGridViewRow> GetSelectRows()
+        {
             List<IDataGridViewRow> lst = new List<IDataGridViewRow>();
-            if (m_isShowCheckBox) {
+            if (m_isShowCheckBox)
+            {
                 if (Rows != null && Rows.Count > 0)
                     lst.AddRange(Rows.FindAll(p => p.IsChecked));
-            } else {
+            }
+            else
+            {
                 if (m_selectRow != null)
                     lst.AddRange(new List<IDataGridViewRow>() { m_selectRow });
             }
-            if (Rows != null && Rows.Count > 0 && m_rowType == typeof(UCDataGridViewTreeRow)) {
-                foreach (UCDataGridViewTreeRow row in Rows) {
+            if (Rows != null && Rows.Count > 0 && m_rowType == typeof(UCDataGridViewTreeRow))
+            {
+                foreach (UCDataGridViewTreeRow row in Rows)
+                {
                     lst.AddRange(FindTreeRowSelected(row));
                 }
             }
             return lst;
         }
 
-        private List<IDataGridViewRow> FindTreeRowSelected(UCDataGridViewTreeRow row) {
+        private List<IDataGridViewRow> FindTreeRowSelected(UCDataGridViewTreeRow row)
+        {
             List<IDataGridViewRow> lst = new List<IDataGridViewRow>();
             var _lst = row.ChildrenRows.FindAll(p => p.IsChecked);
             lst.AddRange(_lst);
-            foreach (UCDataGridViewTreeRow _row in row.ChildrenRows) {
+            foreach (UCDataGridViewTreeRow _row in row.ChildrenRows)
+            {
                 lst.AddRange(FindTreeRowSelected(_row));
             }
             return lst;
@@ -301,11 +342,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="c">The c.</param>
         /// <returns>UCDataGridView.</returns>
-        private UCDataGridView FindChildGrid(Control c) {
-            foreach (Control item in c.Controls) {
+        private UCDataGridView FindChildGrid(Control c)
+        {
+            foreach (Control item in c.Controls)
+            {
                 if (item is UCDataGridView)
                     return item as UCDataGridView;
-                else if (item.Controls.Count > 0) {
+                else if (item.Controls.Count > 0)
+                {
                     var grid = FindChildGrid(item);
                     if (grid != null)
                         return grid;
@@ -317,11 +361,14 @@ namespace HZH_Controls.Controls {
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override bool AutoScroll {
-            get {
+        public override bool AutoScroll
+        {
+            get
+            {
                 return base.AutoScroll;
             }
-            set {
+            set
+            {
                 base.AutoScroll = value;
             }
         }
@@ -360,7 +407,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCDataGridView" /> class.
         /// </summary>
-        public UCDataGridView() {
+        public UCDataGridView()
+        {
             InitializeComponent();
         }
 
@@ -372,8 +420,10 @@ namespace HZH_Controls.Controls {
         /// 创建日期:2019-08-08 17:51:50
         /// 任务编号:POS
         /// </summary>
-        private void LoadColumns() {
-            try {
+        private void LoadColumns()
+        {
+            try
+            {
                 if (DesignMode) { return; }
 
                 ControlHelper.FreezeControl(this.panHead, true);
@@ -383,25 +433,36 @@ namespace HZH_Controls.Controls {
                 this.panColumns.ColumnStyles.Clear();
 
 
-                if (m_columns != null && m_columns.Count() > 0) {
+                if (m_columns != null && m_columns.Count() > 0)
+                {
                     int _width = 0;
-                    m_columns.ForEach(p => {
-                        if (p.WidthType == SizeType.Absolute) {
+                    m_columns.ForEach(p =>
+                    {
+                        if (p.WidthType == SizeType.Absolute)
+                        {
                             _width += p.Width;
-                        } else if (p.WidthType == SizeType.Percent) {
+                        }
+                        else if (p.WidthType == SizeType.Percent)
+                        {
                             _width += (int)((p.Width / 100f) * this.Width);
                         }
                     });
                     if (m_isShowCheckBox)
                         _width += 30;
-                    if (_width > this.Width) {
+                    if (_width > this.Width)
+                    {
                         //this.panRow.Width = _width;
                         this.panHead.Width = _width;
-                    } else {
-                        if (m_columns.Any(p => p.WidthType == SizeType.AutoSize)) {
+                    }
+                    else
+                    {
+                        if (m_columns.Any(p => p.WidthType == SizeType.AutoSize))
+                        {
                             //this.panRow.Width = this.Width;
                             this.panHead.Width = this.Width;
-                        } else {
+                        }
+                        else
+                        {
                             //this.panRow.Width = _width;
                             this.panHead.Width = _width;
                         }
@@ -409,26 +470,33 @@ namespace HZH_Controls.Controls {
                     m_columns.FindAll(p => p.WidthType == SizeType.Absolute);
                     m_columns.FindAll(p => p.WidthType == SizeType.Percent);
                     int intColumnsCount = m_columns.Count();
-                    if (m_isShowCheckBox) {
+                    if (m_isShowCheckBox)
+                    {
                         intColumnsCount++;
                     }
                     this.panColumns.ColumnCount = intColumnsCount;
-                    for (int i = 0; i < intColumnsCount; i++) {
+                    for (int i = 0; i < intColumnsCount; i++)
+                    {
                         Control c = null;
-                        if (i == 0 && m_isShowCheckBox) {
+                        if (i == 0 && m_isShowCheckBox)
+                        {
                             this.panColumns.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(SizeType.Absolute, 30F));
 
                             UCCheckBox box = new UCCheckBox();
                             box.TextValue = "";
                             box.Size = new Size(30, 30);
-                            box.CheckedChangeEvent += (a, b) => {
+                            box.CheckedChangeEvent += (a, b) =>
+                            {
                                 Rows.ForEach(p => p.IsChecked = box.Checked);
-                                if (HeadCheckBoxChangeEvent != null) {
+                                if (HeadCheckBoxChangeEvent != null)
+                                {
                                     HeadCheckBoxChangeEvent(a, b);
                                 }
                             };
                             c = box;
-                        } else {
+                        }
+                        else
+                        {
                             var item = m_columns[i - (m_isShowCheckBox ? 1 : 0)];
                             this.panColumns.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(item.WidthType, item.Width));
                             Label lbl = new Label();
@@ -439,8 +507,10 @@ namespace HZH_Controls.Controls {
                             lbl.TextAlign = ContentAlignment.MiddleCenter;
                             lbl.AutoSize = false;
                             lbl.Dock = DockStyle.Fill;
-                            lbl.MouseDown += (a, b) => {
-                                if (HeadColumnClickEvent != null) {
+                            lbl.MouseDown += (a, b) =>
+                            {
+                                if (HeadColumnClickEvent != null)
+                                {
                                     HeadColumnClickEvent(a, b);
                                 }
                             };
@@ -450,7 +520,9 @@ namespace HZH_Controls.Controls {
                     }
 
                 }
-            } finally {
+            }
+            finally
+            {
                 ControlHelper.FreezeControl(this.panHead, false);
             }
         }
@@ -464,33 +536,46 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// 刷新数据
         /// </summary>
-        public void ReloadSource() {
+        public void ReloadSource()
+        {
             if (DesignMode) { return; }
-            try {
+            try
+            {
                 ControlHelper.FreezeControl(this, true);
                 panHead.Location = new Point(0, 0);
                 Rows = new List<IDataGridViewRow>();
                 if (m_columns == null || m_columns.Count <= 0)
                     return;
-                if (m_dataSource != null) {
+                if (m_dataSource != null)
+                {
                     int intIndex = 0;
 
                     int intSourceCount = 0;
-                    if (m_dataSource is DataTable) {
+                    if (m_dataSource is DataTable)
+                    {
                         intSourceCount = (m_dataSource as DataTable).Rows.Count;
-                    } else if (typeof(IList).IsAssignableFrom(m_dataSource.GetType())) {
+                    }
+                    else if (typeof(IList).IsAssignableFrom(m_dataSource.GetType()))
+                    {
                         intSourceCount = (m_dataSource as IList).Count;
                     }
 
-                    foreach (Control item in this.panRow.Controls) {
-                        if (intIndex >= intSourceCount) {
+                    foreach (Control item in this.panRow.Controls)
+                    {
+                        if (intIndex >= intSourceCount)
+                        {
                             item.Visible = false;
-                        } else {
+                        }
+                        else
+                        {
                             var row = (item as IDataGridViewRow);
                             row.IsShowCheckBox = m_isShowCheckBox;
-                            if (m_dataSource is DataTable) {
+                            if (m_dataSource is DataTable)
+                            {
                                 row.DataSource = (m_dataSource as DataTable).Rows[intIndex];
-                            } else {
+                            }
+                            else
+                            {
                                 row.DataSource = (m_dataSource as IList)[intIndex];
                             }
                             row.BindingCellData();
@@ -505,12 +590,17 @@ namespace HZH_Controls.Controls {
                         intIndex++;
                     }
 
-                    if (intIndex < intSourceCount) {
-                        for (int i = intIndex; i < intSourceCount; i++) {
+                    if (intIndex < intSourceCount)
+                    {
+                        for (int i = intIndex; i < intSourceCount; i++)
+                        {
                             IDataGridViewRow row = (IDataGridViewRow)Activator.CreateInstance(m_rowType);
-                            if (m_dataSource is DataTable) {
+                            if (m_dataSource is DataTable)
+                            {
                                 row.DataSource = (m_dataSource as DataTable).Rows[i];
-                            } else {
+                            }
+                            else
+                            {
                                 row.DataSource = (m_dataSource as IList)[i];
                             }
                             row.Columns = m_columns;
@@ -534,12 +624,17 @@ namespace HZH_Controls.Controls {
                     }
 
                     //this.panRow.Height = intSourceCount * RowHeight;
-                } else {
-                    foreach (Control item in this.panRow.Controls) {
+                }
+                else
+                {
+                    foreach (Control item in this.panRow.Controls)
+                    {
                         item.Visible = false;
                     }
                 }
-            } finally {
+            }
+            finally
+            {
                 ControlHelper.FreezeControl(this, false);
             }
         }
@@ -550,14 +645,22 @@ namespace HZH_Controls.Controls {
         /// <param name="msg">通过引用传递的 <see cref="T:System.Windows.Forms.Message" />，它表示要处理的窗口消息。</param>
         /// <param name="keyData"><see cref="T:System.Windows.Forms.Keys" /> 值之一，它表示要处理的键。</param>
         /// <returns>如果字符已由控件处理，则为 true；否则为 false。</returns>
-        protected override bool ProcessCmdKey(ref Message msg, Keys keyData) {
-            if (keyData == Keys.Up) {
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == Keys.Up)
+            {
                 Previous();
-            } else if (keyData == Keys.Down) {
+            }
+            else if (keyData == Keys.Down)
+            {
                 Next();
-            } else if (keyData == Keys.Home) {
+            }
+            else if (keyData == Keys.Home)
+            {
                 First();
-            } else if (keyData == Keys.End) {
+            }
+            else if (keyData == Keys.End)
+            {
                 End();
             }
             return base.ProcessCmdKey(ref msg, keyData);
@@ -565,7 +668,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// 选中第一个
         /// </summary>
-        public void First() {
+        public void First()
+        {
             if (Rows == null || Rows.Count <= 0)
                 return;
             Control c = null;
@@ -575,13 +679,15 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// 选中上一个
         /// </summary>
-        public void Previous() {
+        public void Previous()
+        {
             if (Rows == null || Rows.Count <= 0)
                 return;
             Control c = null;
 
             int index = Rows.IndexOf(m_selectRow);
-            if (index - 1 >= 0) {
+            if (index - 1 >= 0)
+            {
                 c = (Rows[index - 1] as Control);
                 SetSelectRow(c, new DataGridViewEventArgs() { RowIndex = index - 1 });
             }
@@ -589,13 +695,15 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// 选中下一个
         /// </summary>
-        public void Next() {
+        public void Next()
+        {
             if (Rows == null || Rows.Count <= 0)
                 return;
             Control c = null;
 
             int index = Rows.IndexOf(m_selectRow);
-            if (index + 1 < Rows.Count) {
+            if (index + 1 < Rows.Count)
+            {
                 c = (Rows[index + 1] as Control);
                 SetSelectRow(c, new DataGridViewEventArgs() { RowIndex = index + 1 });
             }
@@ -603,7 +711,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// 选中最后一个
         /// </summary>
-        public void End() {
+        public void End()
+        {
             if (Rows == null || Rows.Count <= 0)
                 return;
             Control c = null;
@@ -619,7 +728,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The sender.</param>
         /// <param name="e">The <see cref="DataGridViewEventArgs" /> instance containing the event data.</param>
-        void RowSourceChanged(object sender, DataGridViewEventArgs e) {
+        void RowSourceChanged(object sender, DataGridViewEventArgs e)
+        {
             if (RowSourceChangedEvent != null)
                 RowSourceChangedEvent(sender, e);
         }
@@ -628,8 +738,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="item">The item.</param>
         /// <param name="e">The <see cref="DataGridViewEventArgs" /> instance containing the event data.</param>
-        private void SetSelectRow(Control item, DataGridViewEventArgs e) {
-            try {
+        private void SetSelectRow(Control item, DataGridViewEventArgs e)
+        {
+            try
+            {
                 ControlHelper.FreezeControl(this, true);
                 if (item == null)
                     return;
@@ -637,47 +749,60 @@ namespace HZH_Controls.Controls {
                     return;
                 this.FindForm().ActiveControl = this;
                 this.FindForm().ActiveControl = item;
-                if (m_selectRow != item) {
-                    if (m_selectRow != null) {
+                if (m_selectRow != item)
+                {
+                    if (m_selectRow != null)
+                    {
                         m_selectRow.SetSelect(false);
                     }
                     m_selectRow = item as IDataGridViewRow;
                     m_selectRow.SetSelect(true);
 
-                    if (this.panRow.Controls.Count > 0) {
-                        if (item.Location.Y < 0) {
+                    if (this.panRow.Controls.Count > 0)
+                    {
+                        if (item.Location.Y < 0)
+                        {
                             this.panRow.AutoScrollPosition = new Point(0, Math.Abs(this.panRow.Controls[this.panRow.Controls.Count - 1].Location.Y) + item.Location.Y);
-                        } else if (item.Location.Y + m_rowHeight > this.panRow.Height) {
+                        }
+                        else if (item.Location.Y + m_rowHeight > this.panRow.Height)
+                        {
                             this.panRow.AutoScrollPosition = new Point(0, Math.Abs(this.panRow.AutoScrollPosition.Y) + item.Location.Y - this.panRow.Height + m_rowHeight);
                         }
                     }
                 }
 
 
-                if (ItemClick != null) {
+                if (ItemClick != null)
+                {
                     ItemClick(item, e);
                 }
-            } finally {
+            }
+            finally
+            {
                 ControlHelper.FreezeControl(this, false);
             }
         }
 
         #endregion
 
-        private void UCDataGridView_SizeChanged(object sender, EventArgs e) {
+        private void UCDataGridView_SizeChanged(object sender, EventArgs e)
+        {
             //LoadColumns();
             //ReloadSource();
         }
 
-        private void UCDataGridView_Scroll(object sender, ScrollEventArgs e) {
+        private void UCDataGridView_Scroll(object sender, ScrollEventArgs e)
+        {
             //if (e.ScrollOrientation == ScrollOrientation.VerticalScroll)
             //{
             //    panHead.Location = new Point(0, this.VerticalScroll.Value + this.panRow.Location.Y - panHead.Height - 2);              
             //}
         }
 
-        private void panRow_Scroll(object sender, ScrollEventArgs e) {
-            if (e.ScrollOrientation == ScrollOrientation.HorizontalScroll && this.panRow.Controls.Count > 0) {
+        private void panRow_Scroll(object sender, ScrollEventArgs e)
+        {
+            if (e.ScrollOrientation == ScrollOrientation.HorizontalScroll && this.panRow.Controls.Count > 0)
+            {
                 Console.WriteLine(this.panRow.HorizontalScroll.Value);
                 Console.WriteLine(this.panRow.Controls[0].Location.X);
                 panHead.Location = new Point(this.panRow.HorizontalScroll.Value * -1, 0);

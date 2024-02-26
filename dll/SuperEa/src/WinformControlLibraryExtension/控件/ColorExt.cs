@@ -56,7 +56,8 @@ using System.Windows.Forms;
 
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension {
+namespace WinformControlLibraryExtension
+{
     /// <summary>
     /// 颜色选择美化控件
     /// </summary>
@@ -64,33 +65,38 @@ namespace WinformControlLibraryExtension {
     [Description("颜色选择美化控件")]
     [DefaultProperty("ColorPicker")]
     [Designer(typeof(ColorExtDesigner))]
-    public class ColorExt : Control {
+    public class ColorExt : Control
+    {
         #region 停用事件
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged {
+        public new event EventHandler PaddingChanged
+        {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged {
+        public new event EventHandler TextChanged
+        {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged {
+        public new event EventHandler RightToLeftChanged
+        {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged {
+        public new event EventHandler ImeModeChanged
+        {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -105,9 +111,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(false)]
         [Description("是否只读")]
-        public bool ReadOnly {
+        public bool ReadOnly
+        {
             get { return this.readOnly; }
-            set {
+            set
+            {
                 if (this.readOnly == value)
                     return;
                 this.readOnly = value;
@@ -120,9 +128,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(true)]
         [Description("是否显示边框")]
-        public bool BorderShow {
+        public bool BorderShow
+        {
             get { return this.borderShow; }
-            set {
+            set
+            {
                 if (this.borderShow == value)
                     return;
                 this.borderShow = value;
@@ -136,9 +146,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(typeof(Color), "192, 192, 192")]
         [Description("边框颜色")]
-        public Color BorderColor {
+        public Color BorderColor
+        {
             get { return this.borderColor; }
-            set {
+            set
+            {
                 if (this.borderColor == value)
                     return;
                 this.borderColor = value;
@@ -152,9 +164,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(ColorImageAligns.Right)]
         [Description("颜色图片位置")]
-        public ColorImageAligns ColorImageAlign {
+        public ColorImageAligns ColorImageAlign
+        {
             get { return this.colorImageAlign; }
-            set {
+            set
+            {
                 if (this.colorImageAlign == value)
                     return;
                 this.colorImageAlign = value;
@@ -169,14 +183,17 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(ColorTextAligns.Right)]
         [Description("颜色文本位置")]
-        public ColorTextAligns ColorTextAlign {
+        public ColorTextAligns ColorTextAlign
+        {
             get { return this.colorTextAlign; }
-            set {
+            set
+            {
                 if (this.colorTextAlign == value)
                     return;
                 this.colorTextAlign = value;
                 this.colorTextBox.TextAlign = (value == ColorTextAligns.Left) ? HorizontalAlignment.Left : HorizontalAlignment.Right;
-                if (this.ColorStyle == ColorStyles.ColorPanel) {
+                if (this.ColorStyle == ColorStyles.ColorPanel)
+                {
                     this.Invalidate();
                 }
             }
@@ -188,9 +205,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(ColorStyles.Editor)]
         [Description("颜色输入框类型")]
-        public ColorStyles ColorStyle {
+        public ColorStyles ColorStyle
+        {
             get { return this.colorStyle; }
-            set {
+            set
+            {
                 if (this.colorStyle == value)
                     return;
                 this.colorStyle = value;
@@ -207,7 +226,8 @@ namespace WinformControlLibraryExtension {
         [Browsable(true)]
         [Description("颜色选择面板")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public ColorPickerExt ColorPicker {
+        public ColorPickerExt ColorPicker
+        {
             get { return this.colorPicker; }
             set { this.colorPicker = value; }
         }
@@ -218,22 +238,30 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode {
-            get {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
+        protected new bool DesignMode
+        {
+            get
+            {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
+                {
                     return true;   //界面设计模式
-                } else {
+                }
+                else
+                {
                     return false;//运行时模式
                 }
             }
         }
 
         [DefaultValue(typeof(Color), "255,255,255")]
-        public override Color BackColor {
-            get {
+        public override Color BackColor
+        {
+            get
+            {
                 return base.BackColor;
             }
-            set {
+            set
+            {
                 base.BackColor = value;
                 this.colorTextBox.BackColor = value;
                 this.Invalidate();
@@ -241,31 +269,40 @@ namespace WinformControlLibraryExtension {
         }
 
         [DefaultValue(typeof(Color), "105, 105, 105")]
-        public override Color ForeColor {
-            get {
+        public override Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
                 this.colorTextBox.ForeColor = value;
                 this.Invalidate();
             }
         }
 
-        protected override Cursor DefaultCursor {
-            get {
+        protected override Cursor DefaultCursor
+        {
+            get
+            {
                 return Cursors.Default;
             }
         }
 
-        protected override Size DefaultSize {
-            get {
+        protected override Size DefaultSize
+        {
+            get
+            {
                 return new Size(130, 24);
             }
         }
 
-        protected override ImeMode DefaultImeMode {
-            get {
+        protected override ImeMode DefaultImeMode
+        {
+            get
+            {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -276,44 +313,56 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding {
-            get {
+        public new Padding Padding
+        {
+            get
+            {
                 return base.Padding;
             }
-            set {
+            set
+            {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text {
-            get {
+        public override string Text
+        {
+            get
+            {
                 return base.Text;
             }
-            set {
+            set
+            {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft {
-            get {
+        public override RightToLeft RightToLeft
+        {
+            get
+            {
                 return base.RightToLeft;
             }
-            set {
+            set
+            {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode {
-            get {
+        public new ImeMode ImeMode
+        {
+            get
+            {
                 return base.ImeMode;
             }
-            set {
+            set
+            {
                 base.ImeMode = value;
             }
         }
@@ -360,7 +409,8 @@ namespace WinformControlLibraryExtension {
         private Rectangle color_rect = Rectangle.Empty;
         #endregion
 
-        public ColorExt() {
+        public ColorExt()
+        {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -392,12 +442,14 @@ namespace WinformControlLibraryExtension {
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             Graphics g = e.Graphics;
 
             #region 控件激活状态虚线框
-            if (this.ColorStyle == ColorStyles.ColorPanel && this.activatedState) {
+            if (this.ColorStyle == ColorStyles.ColorPanel && this.activatedState)
+            {
                 Pen backborder_pen = new Pen(this.BorderColor, 1);
                 backborder_pen.DashStyle = DashStyle.Dash;
                 Rectangle rect = new Rectangle(this.ClientRectangle.X + 2, this.ClientRectangle.Y + 2, this.ClientRectangle.Width - 4 - this.border, this.ClientRectangle.Height - 4 - this.border);
@@ -416,7 +468,8 @@ namespace WinformControlLibraryExtension {
             argb_sb.Dispose();
             back_image_ia.Dispose();
 
-            if (this.ColorStyle == ColorStyles.ColorPanel) {
+            if (this.ColorStyle == ColorStyles.ColorPanel)
+            {
                 string argb_format = this.colorstr;
                 SolidBrush color_sb = new SolidBrush(this.ForeColor);
                 StringFormat color_sf = new StringFormat() { Alignment = (this.ColorTextAlign == ColorTextAligns.Left ? StringAlignment.Near : StringAlignment.Far), LineAlignment = StringAlignment.Center, Trimming = StringTrimming.None, FormatFlags = StringFormatFlags.NoWrap };
@@ -427,7 +480,8 @@ namespace WinformControlLibraryExtension {
             #endregion
 
             #region 边框
-            if (this.BorderShow) {
+            if (this.BorderShow)
+            {
                 Pen backborder_pen = new Pen(this.BorderColor, 1);
                 g.DrawRectangle(backborder_pen, new Rectangle(this.ClientRectangle.X, this.ClientRectangle.Y, this.ClientRectangle.Width - 1, this.ClientRectangle.Height - 1));
                 backborder_pen.Dispose();
@@ -436,7 +490,8 @@ namespace WinformControlLibraryExtension {
 
         }
 
-        protected override void OnEnter(EventArgs e) {
+        protected override void OnEnter(EventArgs e)
+        {
             base.OnEnter(e);
 
             if (this.DesignMode)
@@ -446,14 +501,18 @@ namespace WinformControlLibraryExtension {
                 return;
 
             this.activatedState = true;
-            if (this.ColorStyle == ColorStyles.ColorPanel) {
+            if (this.ColorStyle == ColorStyles.ColorPanel)
+            {
                 this.Invalidate();
-            } else {
+            }
+            else
+            {
                 this.colorTextBox.Select();
             }
         }
 
-        protected override void OnLeave(EventArgs e) {
+        protected override void OnLeave(EventArgs e)
+        {
             base.OnLeave(e);
 
             if (this.DesignMode)
@@ -463,12 +522,14 @@ namespace WinformControlLibraryExtension {
                 return;
 
             this.activatedState = false;
-            if (this.ColorStyle == ColorStyles.ColorPanel) {
+            if (this.ColorStyle == ColorStyles.ColorPanel)
+            {
                 this.Invalidate();
             }
         }
 
-        protected override void OnGotFocus(EventArgs e) {
+        protected override void OnGotFocus(EventArgs e)
+        {
             base.OnGotFocus(e);
 
             if (this.DesignMode)
@@ -480,7 +541,8 @@ namespace WinformControlLibraryExtension {
             this.activatedState = true;
         }
 
-        protected override void OnLostFocus(EventArgs e) {
+        protected override void OnLostFocus(EventArgs e)
+        {
             base.OnLostFocus(e);
 
             if (this.DesignMode)
@@ -490,22 +552,27 @@ namespace WinformControlLibraryExtension {
                 return;
 
             this.activatedState = false;
-            if (this.displayStatus == true) {
+            if (this.displayStatus == true)
+            {
                 this.tsdd.Close();
             }
         }
 
-        protected override bool ProcessDialogKey(Keys keyData) {
-            if (this.DesignMode) {
+        protected override bool ProcessDialogKey(Keys keyData)
+        {
+            if (this.DesignMode)
+            {
                 return base.ProcessDialogKey(keyData);
             }
 
             if (this.ReadOnly)
                 return true;
 
-            if (this.activatedState) {
+            if (this.activatedState)
+            {
                 #region Enter
-                if (keyData == Keys.Enter) {
+                if (keyData == Keys.Enter)
+                {
                     this.OnMouseClick(new MouseEventArgs(MouseButtons.Left, 1, this.Location.X + this.Width / 2, this.Location.Y + this.Height / 2, 0));
                     return false;
                 }
@@ -515,7 +582,8 @@ namespace WinformControlLibraryExtension {
             return base.ProcessDialogKey(keyData);
         }
 
-        protected override void OnMouseEnter(EventArgs e) {
+        protected override void OnMouseEnter(EventArgs e)
+        {
             base.OnMouseEnter(e);
 
             if (this.DesignMode)
@@ -524,22 +592,29 @@ namespace WinformControlLibraryExtension {
             if (this.ReadOnly)
                 return;
 
-            if (this.ColorStyle == ColorStyles.Editor) {
+            if (this.ColorStyle == ColorStyles.Editor)
+            {
                 Point point = this.PointToClient(Control.MousePosition);
-                if (this.image_rect.Contains(point)) {
+                if (this.image_rect.Contains(point))
+                {
                     if (this.Cursor != Cursors.Hand)
                         this.Cursor = Cursors.Hand;
-                } else {
+                }
+                else
+                {
                     if (this.Cursor != Cursors.Default)
                         this.Cursor = Cursors.Default;
                 }
-            } else {
+            }
+            else
+            {
                 if (this.Cursor != Cursors.Hand)
                     this.Cursor = Cursors.Hand;
             }
         }
 
-        protected override void OnMouseMove(MouseEventArgs e) {
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
             base.OnMouseMove(e);
 
             if (this.DesignMode)
@@ -548,22 +623,29 @@ namespace WinformControlLibraryExtension {
             if (this.ReadOnly)
                 return;
 
-            if (this.ColorStyle == ColorStyles.Editor) {
+            if (this.ColorStyle == ColorStyles.Editor)
+            {
                 Point point = this.PointToClient(Control.MousePosition);
-                if (this.image_rect.Contains(point)) {
+                if (this.image_rect.Contains(point))
+                {
                     if (this.Cursor != Cursors.Hand)
                         this.Cursor = Cursors.Hand;
-                } else {
+                }
+                else
+                {
                     if (this.Cursor != Cursors.Default)
                         this.Cursor = Cursors.Default;
                 }
-            } else {
+            }
+            else
+            {
                 if (this.Cursor != Cursors.Hand)
                     this.Cursor = Cursors.Hand;
             }
         }
 
-        protected override void OnMouseClick(MouseEventArgs e) {
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
             base.OnMouseClick(e);
 
             if (this.DesignMode)
@@ -574,21 +656,25 @@ namespace WinformControlLibraryExtension {
 
             this.Select();
 
-            if (e.Button == MouseButtons.Left) {
-                if (!this.displayStatus) {
+            if (e.Button == MouseButtons.Left)
+            {
+                if (!this.displayStatus)
+                {
                     tsdd.Show(this.PointToScreen(new Point(0, this.Height + 2)));
                     this.ColorPicker.InitializeColor();
                 }
             }
         }
 
-        protected override void OnResize(EventArgs e) {
+        protected override void OnResize(EventArgs e)
+        {
             base.OnResize(e);
 
             this.UpdateLocationSize();
         }
 
-        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified) {
+        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+        {
             base.SetBoundsCore(x, y, width, this.DefaultSize.Height, specified);
             this.Invalidate();
         }
@@ -597,8 +683,10 @@ namespace WinformControlLibraryExtension {
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing) {
-            if (disposing) {
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
                 if (this.ColorPicker != null)
                     this.ColorPicker.Dispose();
             }
@@ -616,7 +704,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void ColorPicker_ClearClick(object sender, EventArgs e) {
+        private void ColorPicker_ClearClick(object sender, EventArgs e)
+        {
             this.SetLocalColorByColorPicker(this.ColorPicker.ColorValue);
             this.Select();
             this.tsdd.Close();
@@ -627,7 +716,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void ColorPicker_ConfirmClick(object sender, EventArgs e) {
+        private void ColorPicker_ConfirmClick(object sender, EventArgs e)
+        {
             this.SetLocalColorByColorPicker(this.ColorPicker.ColorValue);
             this.Select();
             this.tsdd.Close();
@@ -638,7 +728,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void ColorPicker_ValueChanged(object sender, EventArgs e) {
+        private void ColorPicker_ValueChanged(object sender, EventArgs e)
+        {
             this.SetLocalColorByColorPicker(this.ColorPicker.ColorValue);
             this.UpdateLocalColorUI();
         }
@@ -648,7 +739,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void tsdd_Closed(object sender, ToolStripDropDownClosedEventArgs e) {
+        private void tsdd_Closed(object sender, ToolStripDropDownClosedEventArgs e)
+        {
             this.displayStatus = false;
             this.Invalidate();
         }
@@ -657,19 +749,25 @@ namespace WinformControlLibraryExtension {
 
         #region 日期输入框 事件
 
-        private void colorTextBox_LostFocus(object sender, EventArgs e) {
+        private void colorTextBox_LostFocus(object sender, EventArgs e)
+        {
             Color? color = this.ColorPicker.ValidColor(this.colorTextBox.Text);
-            if (color.HasValue) {
+            if (color.HasValue)
+            {
                 this.ColorPicker.UpdateDateValueNotInvalidate(color.Value);
-            } else {
+            }
+            else
+            {
                 this.SetLocalColorByColorPicker(this.ColorPicker.ColorValue);
                 this.UpdateLocalColorUI();
             }
         }
 
-        private void colorTextBox_TextChanged(object sender, EventArgs e) {
+        private void colorTextBox_TextChanged(object sender, EventArgs e)
+        {
             Color? color = this.ColorPicker.ValidColor(this.colorTextBox.Text);
-            if (color.HasValue) {
+            if (color.HasValue)
+            {
                 this.ColorPicker.UpdateDateValueNotInvalidate(color.Value);
             }
         }
@@ -679,16 +777,20 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 更新颜色输入框Location、Size
         /// </summary>
-        private void UpdateLocationSize() {
+        private void UpdateLocationSize()
+        {
             this.colorTextBox.Height = this.DefaultSize.Height - 6;
             this.colorTextBox.Width = this.Width - this.image_width - this.image_padding * 2 - this.border * 2 - 2;
             this.colorTextBox.Location = this.ColorImageAlign == ColorImageAligns.Left ? new Point(this.image_width + this.image_padding * 2 + this.border * 2, 3) : new Point(this.border + 2, 3);
 
-            if (this.ColorImageAlign == ColorImageAligns.Right) {
+            if (this.ColorImageAlign == ColorImageAligns.Right)
+            {
                 this.image_rect = new Rectangle(this.ClientRectangle.Right - this.image_width - this.image_padding * 2, this.ClientRectangle.Y + (this.ClientRectangle.Height - this.image_height) / 2, this.image_width, this.image_height);
                 this.color_rect = new Rectangle(this.ClientRectangle.X + this.border, this.ClientRectangle.Y, this.ClientRectangle.Width - this.image_width - this.image_padding * 2 - this.border * 2, this.ClientRectangle.Height);
 
-            } else {
+            }
+            else
+            {
                 this.image_rect = new Rectangle(this.ClientRectangle.X + this.image_padding + this.border, this.ClientRectangle.Y + (this.ClientRectangle.Height - this.image_height) / 2, this.image_width, this.image_height);
                 this.color_rect = new Rectangle(this.ClientRectangle.X + this.image_width + this.image_padding * 2, this.ClientRectangle.Y, this.ClientRectangle.Width - this.image_width - this.image_padding * 2 - this.border * 2, this.ClientRectangle.Height);
             }
@@ -697,11 +799,15 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 更新颜色输入框功能类型
         /// </summary>
-        private void UpdateColorStyle() {
-            if (this.ColorStyle == ColorStyles.Editor) {
+        private void UpdateColorStyle()
+        {
+            if (this.ColorStyle == ColorStyles.Editor)
+            {
                 this.colorTextBox.Enabled = true;
                 this.colorTextBox.Visible = true;
-            } else {
+            }
+            else
+            {
                 this.colorTextBox.Enabled = false;
                 this.colorTextBox.Visible = false;
             }
@@ -712,14 +818,16 @@ namespace WinformControlLibraryExtension {
         /// 设置控件颜色根据面板颜色
         /// </summary>
         /// <param name="color"></param>
-        private void SetLocalColorByColorPicker(Color? color) {
+        private void SetLocalColorByColorPicker(Color? color)
+        {
             this.colorstr = String.Format("{0},{1},{2},{3}", color.Value.A, color.Value.R, color.Value.G, color.Value.B);
         }
 
         /// <summary>
         /// 更新颜色控件颜色UI
         /// </summary>
-        private void UpdateLocalColorUI() {
+        private void UpdateLocalColorUI()
+        {
             this.colorTextBox.Text = this.colorstr;
 
             this.Invalidate();
@@ -733,7 +841,8 @@ namespace WinformControlLibraryExtension {
         /// 颜色图片位置
         /// </summary>
         [Description("颜色图片位置")]
-        public enum ColorImageAligns {
+        public enum ColorImageAligns
+        {
             /// <summary>
             /// 左边
             /// </summary>
@@ -748,7 +857,8 @@ namespace WinformControlLibraryExtension {
         /// 颜色文本位置
         /// </summary>
         [Description("颜色文本位置")]
-        public enum ColorTextAligns {
+        public enum ColorTextAligns
+        {
             /// <summary>
             /// 左边
             /// </summary>
@@ -763,7 +873,8 @@ namespace WinformControlLibraryExtension {
         /// 颜色输入框类型
         /// </summary>
         [Description("颜色输入框类型")]
-        public enum ColorStyles {
+        public enum ColorStyles
+        {
             /// <summary>
             /// 可编辑
             /// </summary>
@@ -786,7 +897,8 @@ namespace WinformControlLibraryExtension {
     [DefaultEvent("BottomBarConfirmClick")]
     [Designer(typeof(ColorPickerExtDesigner))]
     [TypeConverter(typeof(EmptyConverter))]
-    public class ColorPickerExt : Control {
+    public class ColorPickerExt : Control
+    {
         #region 新增事件
 
         public delegate void ColorValueChangedEventHandler(object sender, ColorValueChangedEventArgs e);
@@ -796,7 +908,8 @@ namespace WinformControlLibraryExtension {
         /// 颜色值更改事件
         /// </summary>
         [Description("颜色值更改事件")]
-        public event ColorValueChangedEventHandler ColorValueChanged {
+        public event ColorValueChangedEventHandler ColorValueChanged
+        {
             add { this.colorValueChanged += value; }
             remove { this.colorValueChanged -= value; }
         }
@@ -808,7 +921,8 @@ namespace WinformControlLibraryExtension {
         /// html颜色面板选项单击事件
         /// </summary>
         [Description("html颜色面板选项单击事件")]
-        public event HtmlColorItemClickEventHandler HtmlColorItemClick {
+        public event HtmlColorItemClickEventHandler HtmlColorItemClick
+        {
             add { this.htmlColorItemClick += value; }
             remove { this.htmlColorItemClick -= value; }
         }
@@ -820,7 +934,8 @@ namespace WinformControlLibraryExtension {
         /// 主题颜色面板选项单击事件
         /// </summary>
         [Description("主题颜色面板选项单击事件")]
-        public event ColorItemClickEventHandler ThemeColorItemClick {
+        public event ColorItemClickEventHandler ThemeColorItemClick
+        {
             add { this.themeColorItemClick += value; }
             remove { this.themeColorItemClick -= value; }
         }
@@ -830,7 +945,8 @@ namespace WinformControlLibraryExtension {
         /// 标准颜色面板选项单击事件
         /// </summary>
         [Description("标准颜色面板选项单击事件")]
-        public event ColorItemClickEventHandler StandardColorItemClick {
+        public event ColorItemClickEventHandler StandardColorItemClick
+        {
             add { this.standardColorItemClick += value; }
             remove { this.standardColorItemClick -= value; }
         }
@@ -840,7 +956,8 @@ namespace WinformControlLibraryExtension {
         /// 自定义颜色面板选项单击事件
         /// </summary>
         [Description("自定义颜色面板选项单击事件")]
-        public event ColorItemClickEventHandler CustomColorItemClick {
+        public event ColorItemClickEventHandler CustomColorItemClick
+        {
             add { this.customColorItemClick += value; }
             remove { this.customColorItemClick -= value; }
         }
@@ -854,7 +971,8 @@ namespace WinformControlLibraryExtension {
         ///自定义颜色单击事件
         /// </summary>
         [Description("自定义颜色单击事件")]
-        public event BottomBarIiemClickEventHandler BottomBarCustomClick {
+        public event BottomBarIiemClickEventHandler BottomBarCustomClick
+        {
             add { this.bottomBarCustomClick += value; }
             remove { this.bottomBarCustomClick -= value; }
         }
@@ -864,7 +982,8 @@ namespace WinformControlLibraryExtension {
         ///清除单击事件
         /// </summary>
         [Description("清除单击事件")]
-        public event BottomBarIiemClickEventHandler BottomBarClearClick {
+        public event BottomBarIiemClickEventHandler BottomBarClearClick
+        {
             add { this.bottomBarClearClick += value; }
             remove { this.bottomBarClearClick -= value; }
         }
@@ -874,7 +993,8 @@ namespace WinformControlLibraryExtension {
         ///确认单击事件
         /// </summary>
         [Description("确认单击事件")]
-        public event BottomBarIiemClickEventHandler BottomBarConfirmClick {
+        public event BottomBarIiemClickEventHandler BottomBarConfirmClick
+        {
             add { this.bottomBarConfirmClick += value; }
             remove { this.bottomBarConfirmClick -= value; }
         }
@@ -886,70 +1006,80 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler BackgroundImageChanged {
+        public new event EventHandler BackgroundImageChanged
+        {
             add { base.BackgroundImageChanged += value; }
             remove { base.BackgroundImageChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler BackgroundImageLayoutChanged {
+        public new event EventHandler BackgroundImageLayoutChanged
+        {
             add { base.BackgroundImageLayoutChanged += value; }
             remove { base.BackgroundImageLayoutChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged {
+        public new event EventHandler TabIndexChanged
+        {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged {
+        public new event EventHandler TabStopChanged
+        {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler DockChanged {
+        public new event EventHandler DockChanged
+        {
             add { base.DockChanged += value; }
             remove { base.DockChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged {
+        public new event EventHandler TextChanged
+        {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler FontChanged {
+        public new event EventHandler FontChanged
+        {
             add { base.FontChanged += value; }
             remove { base.FontChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged {
+        public new event EventHandler ForeColorChanged
+        {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged {
+        public new event EventHandler RightToLeftChanged
+        {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged {
+        public new event EventHandler ImeModeChanged
+        {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -964,9 +1094,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(false)]
         [Description("颜色面板是否只读")]
-        public bool ColorReadOnly {
+        public bool ColorReadOnly
+        {
             get { return this.colorReadOnly; }
-            set {
+            set
+            {
                 if (this.colorReadOnly == value)
                     return;
                 this.colorReadOnly = value;
@@ -980,9 +1112,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(true)]
         [Description("是否允许颜色输入框输入")]
-        public bool ColorInput {
+        public bool ColorInput
+        {
             get { return this.colorInput; }
-            set {
+            set
+            {
                 if (this.colorInput == value)
                     return;
                 this.colorInput = value;
@@ -996,9 +1130,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(colorTypes.Default)]
         [Description("颜色面板选中类型")]
-        public colorTypes ColorType {
+        public colorTypes ColorType
+        {
             get { return this.colorType; }
-            set {
+            set
+            {
                 if (this.colorType == value)
                     return;
                 this.colorType = value;
@@ -1013,9 +1149,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "158, 158, 158")]
         [Description("顶部按钮字体颜色(正常)")]
         [Editor(typeof(ColorEditorExt), typeof(System.Drawing.Design.UITypeEditor))]
-        public Color TopBarBtnForeColor {
+        public Color TopBarBtnForeColor
+        {
             get { return this.topBarBtnForeColor; }
-            set {
+            set
+            {
                 if (this.topBarBtnForeColor == value)
                     return;
                 this.topBarBtnForeColor = value;
@@ -1030,9 +1168,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "153, 204, 204")]
         [Description("顶部按钮字体颜色(选中)")]
         [Editor(typeof(ColorEditorExt), typeof(System.Drawing.Design.UITypeEditor))]
-        public Color TopBarBtnForeSelectColor {
+        public Color TopBarBtnForeSelectColor
+        {
             get { return this.topBarBtnForeSelectColor; }
-            set {
+            set
+            {
                 if (this.topBarBtnForeSelectColor == value)
                     return;
                 this.topBarBtnForeSelectColor = value;
@@ -1047,9 +1187,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "153, 204, 204")]
         [Description("主题颜色标题字体颜色")]
         [Editor(typeof(ColorEditorExt), typeof(System.Drawing.Design.UITypeEditor))]
-        public Color ThemeTitleForeColor {
+        public Color ThemeTitleForeColor
+        {
             get { return this.themeTitleForeColor; }
-            set {
+            set
+            {
                 if (this.themeTitleForeColor == value)
                     return;
                 this.themeTitleForeColor = value;
@@ -1064,9 +1206,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "153, 204, 204")]
         [Description("标准颜色标题字体颜色")]
         [Editor(typeof(ColorEditorExt), typeof(System.Drawing.Design.UITypeEditor))]
-        public Color StandardTitleForeColor {
+        public Color StandardTitleForeColor
+        {
             get { return this.standardTitleForeColor; }
-            set {
+            set
+            {
                 if (this.standardTitleForeColor == value)
                     return;
                 this.standardTitleForeColor = value;
@@ -1081,9 +1225,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "153, 204, 204")]
         [Description("自定义颜色标题字体颜色")]
         [Editor(typeof(ColorEditorExt), typeof(System.Drawing.Design.UITypeEditor))]
-        public Color CustomTitleForeColor {
+        public Color CustomTitleForeColor
+        {
             get { return this.customTitleForeColor; }
-            set {
+            set
+            {
                 if (this.customTitleForeColor == value)
                     return;
                 this.customTitleForeColor = value;
@@ -1098,9 +1244,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "107, 142, 35")]
         [Description("自定义颜色选中颜色")]
         [Editor(typeof(ColorEditorExt), typeof(System.Drawing.Design.UITypeEditor))]
-        public Color CustomSelectLineColor {
+        public Color CustomSelectLineColor
+        {
             get { return this.customSelectLineColor; }
-            set {
+            set
+            {
                 if (this.customSelectLineColor == value)
                     return;
                 this.customSelectLineColor = value;
@@ -1115,9 +1263,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "105, 105, 105")]
         [Description("当前颜色字体颜色")]
         [Editor(typeof(ColorEditorExt), typeof(System.Drawing.Design.UITypeEditor))]
-        public Color CurrentTextForeColor {
+        public Color CurrentTextForeColor
+        {
             get { return this.currentTextForeColor; }
-            set {
+            set
+            {
                 if (this.currentTextForeColor == value)
                     return;
                 this.currentTextForeColor = value;
@@ -1133,9 +1283,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "153, 204, 204")]
         [Description("底部按钮背景颜色(正常)")]
         [Editor(typeof(ColorEditorExt), typeof(System.Drawing.Design.UITypeEditor))]
-        public Color BottomBarBtnBackColor {
+        public Color BottomBarBtnBackColor
+        {
             get { return this.bottomBarBtnBackColor; }
-            set {
+            set
+            {
                 if (this.bottomBarBtnBackColor == value)
                     return;
                 this.bottomBarBtnBackColor = value;
@@ -1150,9 +1302,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "255,255,255")]
         [Description("底部按钮字体颜色(正常)")]
         [Editor(typeof(ColorEditorExt), typeof(System.Drawing.Design.UITypeEditor))]
-        public Color BottomBarBtnForeColor {
+        public Color BottomBarBtnForeColor
+        {
             get { return this.bottomBarBtnForeColor; }
-            set {
+            set
+            {
                 if (this.bottomBarBtnForeColor == value)
                     return;
                 this.bottomBarBtnForeColor = value;
@@ -1167,9 +1321,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "170, 192, 192, 192")]
         [Description("底部按钮背景颜色(禁用)")]
         [Editor(typeof(ColorEditorExt), typeof(System.Drawing.Design.UITypeEditor))]
-        public Color BottomBarBtnBackDisabledColor {
+        public Color BottomBarBtnBackDisabledColor
+        {
             get { return this.bottomBarBtnBackDisabledColor; }
-            set {
+            set
+            {
                 if (this.bottomBarBtnBackDisabledColor == value)
                     return;
                 this.bottomBarBtnBackDisabledColor = value;
@@ -1184,9 +1340,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "170, 255, 255, 255")]
         [Description("底部按钮字体颜色(禁用)")]
         [Editor(typeof(ColorEditorExt), typeof(System.Drawing.Design.UITypeEditor))]
-        public Color BottomBarBtnForeDisabledColor {
+        public Color BottomBarBtnForeDisabledColor
+        {
             get { return this.bottomBarBtnForeDisabledColor; }
-            set {
+            set
+            {
                 if (this.bottomBarBtnForeDisabledColor == value)
                     return;
                 this.bottomBarBtnForeDisabledColor = value;
@@ -1201,9 +1359,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "200, 153, 204, 204")]
         [Description("底部按钮背景颜色(鼠标进入)")]
         [Editor(typeof(ColorEditorExt), typeof(System.Drawing.Design.UITypeEditor))]
-        public Color BottomBarBtnBackEnterColor {
+        public Color BottomBarBtnBackEnterColor
+        {
             get { return this.bottomBarBtnBackEnterColor; }
-            set {
+            set
+            {
                 if (this.bottomBarBtnBackEnterColor == value)
                     return;
                 this.bottomBarBtnBackEnterColor = value;
@@ -1218,9 +1378,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "200,255,255,255")]
         [Description("底部按钮字体颜色(鼠标进入)")]
         [Editor(typeof(ColorEditorExt), typeof(System.Drawing.Design.UITypeEditor))]
-        public Color BottomBarBtnForeEnterColor {
+        public Color BottomBarBtnForeEnterColor
+        {
             get { return this.bottomBarBtnForeEnterColor; }
-            set {
+            set
+            {
                 if (this.bottomBarBtnForeEnterColor == value)
                     return;
                 this.bottomBarBtnForeEnterColor = value;
@@ -1237,9 +1399,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "Empty")]
         [Description("颜色")]
         [Editor(typeof(ColorEditorExt), typeof(System.Drawing.Design.UITypeEditor))]
-        public Color ColorValue {
+        public Color ColorValue
+        {
             get { return this.colorValue; }
-            set {
+            set
+            {
                 if (this.colorValue == value)
                     return;
 
@@ -1255,11 +1419,14 @@ namespace WinformControlLibraryExtension {
 
         #region  重写属性
 
-        protected new bool Enabled {
-            get {
+        protected new bool Enabled
+        {
+            get
+            {
                 return base.Enabled;
             }
-            set {
+            set
+            {
                 base.Enabled = value;
                 this.Invalidate();
             }
@@ -1267,22 +1434,30 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode {
-            get {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
+        protected new bool DesignMode
+        {
+            get
+            {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
+                {
                     return true;   //界面设计模式
-                } else {
+                }
+                else
+                {
                     return false;//运行时模式
                 }
             }
         }
 
         [DefaultValue(typeof(Color), "255, 255, 255")]
-        public override Color BackColor {
-            get {
+        public override Color BackColor
+        {
+            get
+            {
                 return base.BackColor;
             }
-            set {
+            set
+            {
                 base.BackColor = value;
             }
         }
@@ -1292,8 +1467,10 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(typeof(Padding), "5,5,5,5")]
         [Description("控件默认内边距")]
-        protected override Padding DefaultPadding {
-            get {
+        protected override Padding DefaultPadding
+        {
+            get
+            {
                 return new Padding(5, 5, 5, 5);
             }
         }
@@ -1303,16 +1480,20 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(typeof(Size), "465, 285")]
         [Description("控件默认大小")]
-        protected override Size DefaultSize {
-            get {
+        protected override Size DefaultSize
+        {
+            get
+            {
                 return new Size(465, 330);
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        protected override ImeMode DefaultImeMode {
-            get {
+        protected override ImeMode DefaultImeMode
+        {
+            get
+            {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -1323,36 +1504,44 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Image BackgroundImage {
-            get {
+        public new Image BackgroundImage
+        {
+            get
+            {
                 return base.BackgroundImage;
             }
-            set {
+            set
+            {
                 base.BackgroundImage = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImageLayout BackgroundImageLayout {
-            get {
+        public new ImageLayout BackgroundImageLayout
+        {
+            get
+            {
                 return base.BackgroundImageLayout;
             }
-            set {
+            set
+            {
                 base.BackgroundImageLayout = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex {
+        public new int TabIndex
+        {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop {
+        public new bool TabStop
+        {
             get { return false; }
             set { base.TabStop = false; }
         }
@@ -1360,88 +1549,112 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(DockStyle.None)]
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override DockStyle Dock {
-            get {
+        public override DockStyle Dock
+        {
+            get
+            {
                 return DockStyle.None;
             }
-            set {
+            set
+            {
                 base.Dock = DockStyle.None;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Size MinimumSize {
-            get {
+        public override Size MinimumSize
+        {
+            get
+            {
                 return base.MinimumSize;
             }
-            set {
+            set
+            {
                 base.MinimumSize = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Size MaximumSize {
-            get {
+        public override Size MaximumSize
+        {
+            get
+            {
                 return base.MaximumSize;
             }
-            set {
+            set
+            {
                 base.MaximumSize = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text {
-            get {
+        public override string Text
+        {
+            get
+            {
                 return base.Text;
             }
-            set {
+            set
+            {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Font Font {
-            get {
+        public override Font Font
+        {
+            get
+            {
                 return base.Font;
             }
-            set {
+            set
+            {
                 base.Font = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor {
-            get {
+        public override Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft {
-            get {
+        public override RightToLeft RightToLeft
+        {
+            get
+            {
                 return base.RightToLeft;
             }
-            set {
+            set
+            {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode {
-            get {
+        public new ImeMode ImeMode
+        {
+            get
+            {
                 return base.ImeMode;
             }
-            set {
+            set
+            {
                 base.ImeMode = value;
             }
         }
@@ -1510,7 +1723,8 @@ namespace WinformControlLibraryExtension {
 
         #endregion
 
-        public ColorPickerExt() {
+        public ColorPickerExt()
+        {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -1542,7 +1756,8 @@ namespace WinformControlLibraryExtension {
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             Graphics g = e.Graphics;
 
@@ -1555,7 +1770,8 @@ namespace WinformControlLibraryExtension {
             Color top_defaultcolorbtn_fore_color = (this.ColorType == colorTypes.Default) ? this.TopBarBtnForeSelectColor : this.TopBarBtnForeColor;
             this.SolidBrushManageObject.common_sb.Color = top_defaultcolorbtn_fore_color;
             g.DrawString(this.ColorObject.DefaultColorBtn.Text, this.SolidBrushManageObject.text_font, this.SolidBrushManageObject.common_sb, this.ColorObject.DefaultColorBtn.Rect, text_center_sf);
-            if (this.ColorType == colorTypes.Default) {
+            if (this.ColorType == colorTypes.Default)
+            {
                 g.DrawLines(this.SolidBrushManageObject.border_pen, new Point[] {
                 new Point(this.ColorObject.ColorRect.X, this.ColorObject.DefaultColorBtn.Rect.Bottom),
                 new Point(this.ColorObject.DefaultColorBtn.Rect.Left, this.ColorObject.DefaultColorBtn.Rect.Bottom),
@@ -1568,7 +1784,8 @@ namespace WinformControlLibraryExtension {
             Color top_htmlcolorbtn_fore_color = (this.ColorType == colorTypes.Html) ? this.TopBarBtnForeSelectColor : this.TopBarBtnForeColor;
             this.SolidBrushManageObject.common_sb.Color = top_htmlcolorbtn_fore_color;
             g.DrawString(this.ColorObject.HtmlColorBtn.Text, this.SolidBrushManageObject.text_font, this.SolidBrushManageObject.common_sb, this.ColorObject.HtmlColorBtn.Rect, text_center_sf);
-            if (this.ColorType == colorTypes.Html) {
+            if (this.ColorType == colorTypes.Html)
+            {
                 g.DrawLines(this.SolidBrushManageObject.border_pen, new Point[] {
                 new Point(this.ColorObject.ColorRect.X, this.ColorObject.HtmlColorBtn.Rect.Bottom),
                 new Point(this.ColorObject.HtmlColorBtn.Rect.Left, this.ColorObject.HtmlColorBtn.Rect.Bottom),
@@ -1580,21 +1797,26 @@ namespace WinformControlLibraryExtension {
             #endregion
 
             #region 颜色面板
-            if (this.ColorType == colorTypes.Default) {
+            if (this.ColorType == colorTypes.Default)
+            {
                 #region 主题颜色
                 this.SolidBrushManageObject.common_sb.Color = this.ThemeTitleForeColor;
                 g.DrawString("主题颜色", this.SolidBrushManageObject.text_font, this.SolidBrushManageObject.common_sb, this.ColorObject.ThemeTitleRect, text_left_sf);
                 ColorItemClass theme_colors_item_enter = null;
-                for (int i = 0; i < this.ColorObject.ThemeColorsItem.GetLength(0); i++) {
-                    for (int j = 0; j < this.ColorObject.ThemeColorsItem.GetLength(1); j++) {
+                for (int i = 0; i < this.ColorObject.ThemeColorsItem.GetLength(0); i++)
+                {
+                    for (int j = 0; j < this.ColorObject.ThemeColorsItem.GetLength(1); j++)
+                    {
                         this.SolidBrushManageObject.common_sb.Color = ColorManage.ThemeColors[i, j];
                         g.FillRectangle(this.SolidBrushManageObject.common_sb, this.ColorObject.ThemeColorsItem[i, j].Rect);
-                        if (this.ColorObject.ThemeColorsItem[i, j].MoveStatus == ColorItemMoveStatuss.Enter) {
+                        if (this.ColorObject.ThemeColorsItem[i, j].MoveStatus == ColorItemMoveStatuss.Enter)
+                        {
                             theme_colors_item_enter = this.ColorObject.ThemeColorsItem[i, j];
                         }
                     }
                 }
-                if (theme_colors_item_enter != null) {
+                if (theme_colors_item_enter != null)
+                {
                     Rectangle rect = new Rectangle(theme_colors_item_enter.Rect.X - 1, theme_colors_item_enter.Rect.Y - 1, theme_colors_item_enter.Rect.Width + 1, theme_colors_item_enter.Rect.Height + 1);
                     g.DrawRectangle(this.SolidBrushManageObject.border_ts_pen, rect);
                 }
@@ -1603,21 +1825,28 @@ namespace WinformControlLibraryExtension {
                 #region 标准颜色
                 this.SolidBrushManageObject.common_sb.Color = this.StandardTitleForeColor;
                 g.DrawString("标准颜色", this.SolidBrushManageObject.text_font, this.SolidBrushManageObject.common_sb, this.ColorObject.StandardTitleRect, text_left_sf);
-                for (int i = 0; i < this.ColorObject.StandardColorsItem.GetLength(0); i++) {
-                    for (int j = 0; j < this.ColorObject.StandardColorsItem.GetLength(1); j++) {
+                for (int i = 0; i < this.ColorObject.StandardColorsItem.GetLength(0); i++)
+                {
+                    for (int j = 0; j < this.ColorObject.StandardColorsItem.GetLength(1); j++)
+                    {
                         this.SolidBrushManageObject.common_sb.Color = ColorManage.StandardColors[i, j];
                         g.FillRectangle(this.SolidBrushManageObject.common_sb, this.ColorObject.StandardColorsItem[i, j].Rect);
-                        if (this.ColorObject.StandardColorsItem[i, j].MoveStatus == ColorItemMoveStatuss.Enter) {
+                        if (this.ColorObject.StandardColorsItem[i, j].MoveStatus == ColorItemMoveStatuss.Enter)
+                        {
                             Rectangle rect = new Rectangle(this.ColorObject.StandardColorsItem[i, j].Rect.X - 1, this.ColorObject.StandardColorsItem[i, j].Rect.Y - 1, this.ColorObject.StandardColorsItem[i, j].Rect.Width + 1, this.ColorObject.StandardColorsItem[i, j].Rect.Height + 1);
                             g.DrawRectangle(this.SolidBrushManageObject.border_ts_pen, rect);
                         }
                     }
                 }
                 #endregion
-            } else if (this.ColorType == colorTypes.Html) {
+            }
+            else if (this.ColorType == colorTypes.Html)
+            {
                 #region html颜色
-                for (int i = 0; i < this.ColorObject.HtmlColorsItem.Count; i++) {
-                    for (int j = 0; j < this.ColorObject.HtmlColorsItem[i].ColorsRects.Count; j++) {
+                for (int i = 0; i < this.ColorObject.HtmlColorsItem.Count; i++)
+                {
+                    for (int j = 0; j < this.ColorObject.HtmlColorsItem[i].ColorsRects.Count; j++)
+                    {
                         this.SolidBrushManageObject.common_sb.Color = ColorManage.HtmlColors[i].Colors[j];
                         g.FillPolygon(this.SolidBrushManageObject.common_sb, this.ColorObject.HtmlColorsItem[i].ColorsRects[j].pointfs);
                     }
@@ -1629,8 +1858,10 @@ namespace WinformControlLibraryExtension {
             #region 自定义颜色
             this.SolidBrushManageObject.common_sb.Color = this.CustomTitleForeColor;
             g.DrawString("自定义颜色", this.SolidBrushManageObject.text_font, this.SolidBrushManageObject.common_sb, this.ColorObject.CustomTitleRect, text_left_sf);
-            for (int i = 0; i < this.ColorObject.CustomColorsItem.GetLength(0); i++) {
-                for (int j = 0; j < this.ColorObject.CustomColorsItem.GetLength(1); j++) {
+            for (int i = 0; i < this.ColorObject.CustomColorsItem.GetLength(0); i++)
+            {
+                for (int j = 0; j < this.ColorObject.CustomColorsItem.GetLength(1); j++)
+                {
                     //背景
                     g.DrawImage(back_image, this.ColorObject.CustomColorsItem[i, j].Rect, 0, 0, this.ColorObject.CustomColorsItem[i, j].Rect.Width, this.ColorObject.CustomColorsItem[i, j].Rect.Height, GraphicsUnit.Pixel, this.SolidBrushManageObject.back_image_ia);
 
@@ -1640,7 +1871,8 @@ namespace WinformControlLibraryExtension {
                     Rectangle rect = new Rectangle(this.ColorObject.CustomColorsItem[i, j].Rect.X, this.ColorObject.CustomColorsItem[i, j].Rect.Y, this.ColorObject.CustomColorsItem[i, j].Rect.Width - 1, this.ColorObject.CustomColorsItem[i, j].Rect.Height - 1);
                     g.DrawRectangle((this.ColorObject.CustomColorsItem[i, j].MoveStatus == ColorItemMoveStatuss.Enter) ? this.SolidBrushManageObject.border_ts_pen : this.SolidBrushManageObject.border_pen, rect);
 
-                    if (this.custom_select_row_index == i && this.custom_select_cel_index == j) {
+                    if (this.custom_select_row_index == i && this.custom_select_cel_index == j)
+                    {
                         this.SolidBrushManageObject.common_pen.Color = this.CustomSelectLineColor;
                         float w = this.SolidBrushManageObject.common_pen.Width;
                         this.SolidBrushManageObject.common_pen.Width = 2;
@@ -1657,7 +1889,8 @@ namespace WinformControlLibraryExtension {
 
             g.DrawImage(this.gradual_bmp, this.ColorObject.GradualRect);
 
-            if (this.ColorObject.GradualSelectPoint != Point.Empty) {
+            if (this.ColorObject.GradualSelectPoint != Point.Empty)
+            {
                 Rectangle point_rect_in = new Rectangle(this.ColorObject.GradualRect.X + this.ColorObject.GradualSelectPoint.X - 2, this.ColorObject.GradualRect.Y + this.ColorObject.GradualSelectPoint.Y - 2, 4, 4);
                 Rectangle point_rect_out = new Rectangle(this.ColorObject.GradualRect.X + this.ColorObject.GradualSelectPoint.X - 3, this.ColorObject.GradualRect.Y + this.ColorObject.GradualSelectPoint.Y - 3, 6, 6);
                 this.SolidBrushManageObject.common_pen.Color = Color.Black;
@@ -1757,7 +1990,8 @@ namespace WinformControlLibraryExtension {
             colortext_border_pen.Dispose();
 
             g.DrawImage(back_image, this.ColorObject.CurrentColorRect, 0, 0, this.ColorObject.CurrentColorRect.Width, this.ColorObject.CurrentColorRect.Height, GraphicsUnit.Pixel, this.SolidBrushManageObject.back_image_ia);
-            if (this.currentValue != Color.Empty) {
+            if (this.currentValue != Color.Empty)
+            {
                 this.SolidBrushManageObject.common_sb.Color = Color.FromArgb(byte.MaxValue, this.currentValue);
                 g.FillRectangle(this.SolidBrushManageObject.common_sb, new Rectangle(this.ColorObject.CurrentColorRect.X, this.ColorObject.CurrentColorRect.Y, this.ColorObject.CurrentColorRect.Width / 2, this.ColorObject.CurrentColorRect.Height));
                 this.SolidBrushManageObject.common_sb.Color = this.currentValue;
@@ -1775,7 +2009,8 @@ namespace WinformControlLibraryExtension {
 
             g.DrawImage(back_image, this.ColorObject.OriginalColorRect, 0, 0, this.ColorObject.OriginalColorRect.Width, this.ColorObject.OriginalColorRect.Height, GraphicsUnit.Pixel, this.SolidBrushManageObject.back_image_ia);
 
-            if (this.ColorValue != Color.Empty) {
+            if (this.ColorValue != Color.Empty)
+            {
                 this.SolidBrushManageObject.common_sb.Color = Color.FromArgb(byte.MaxValue, this.ColorValue);
                 g.FillRectangle(this.SolidBrushManageObject.common_sb, new Rectangle(this.ColorObject.OriginalColorRect.X, this.ColorObject.OriginalColorRect.Y, this.ColorObject.OriginalColorRect.Width / 2, this.ColorObject.OriginalColorRect.Height));
                 this.SolidBrushManageObject.common_sb.Color = this.ColorValue;
@@ -1811,7 +2046,8 @@ namespace WinformControlLibraryExtension {
 
         }
 
-        protected override void OnLostFocus(EventArgs e) {
+        protected override void OnLostFocus(EventArgs e)
+        {
             base.OnLostFocus(e);
 
             if (this.DesignMode)
@@ -1821,7 +2057,8 @@ namespace WinformControlLibraryExtension {
                 this.SolidBrushManageObject.ReleaseSolidBrushs();
         }
 
-        protected override void OnMouseClick(MouseEventArgs e) {
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
             base.OnMouseClick(e);
 
             if (this.DesignMode)
@@ -1830,27 +2067,37 @@ namespace WinformControlLibraryExtension {
             if (this.ColorReadOnly)
                 return;
 
-            if (e.Button == System.Windows.Forms.MouseButtons.Left) {
+            if (e.Button == System.Windows.Forms.MouseButtons.Left)
+            {
                 this.Focus();
 
                 Point point = this.PointToClient(Control.MousePosition);
 
                 #region 顶部按钮
-                if (this.ColorObject.DefaultColorBtn.Rect.Contains(point) && this.ColorType != colorTypes.Default) {
+                if (this.ColorObject.DefaultColorBtn.Rect.Contains(point) && this.ColorType != colorTypes.Default)
+                {
                     this.ColorType = colorTypes.Default;
                     this.Invalidate();
-                } else if (this.ColorObject.HtmlColorBtn.Rect.Contains(point) && this.ColorType != colorTypes.Html) {
+                }
+                else if (this.ColorObject.HtmlColorBtn.Rect.Contains(point) && this.ColorType != colorTypes.Html)
+                {
                     this.ColorType = colorTypes.Html;
                     this.Invalidate();
                 }
                 #endregion
                 #region Theme
-                if (this.colorMoveStatus == ColorMoveStatuss.ThemeDown) {
-                    if (this.ColorObject.ThemeRect.Contains(point)) {
-                        for (int i = 0; i < this.ColorObject.ThemeColorsItem.GetLength(0); i++) {
-                            for (int j = 0; j < this.ColorObject.ThemeColorsItem.GetLength(1); j++) {
-                                if (this.ColorObject.ThemeColorsItem[i, j].Rect.Contains(point)) {
-                                    if (this.ColorObject.CurrentValue_A_SlideValue == 0) {
+                if (this.colorMoveStatus == ColorMoveStatuss.ThemeDown)
+                {
+                    if (this.ColorObject.ThemeRect.Contains(point))
+                    {
+                        for (int i = 0; i < this.ColorObject.ThemeColorsItem.GetLength(0); i++)
+                        {
+                            for (int j = 0; j < this.ColorObject.ThemeColorsItem.GetLength(1); j++)
+                            {
+                                if (this.ColorObject.ThemeColorsItem[i, j].Rect.Contains(point))
+                                {
+                                    if (this.ColorObject.CurrentValue_A_SlideValue == 0)
+                                    {
                                         this.ColorObject.CurrentValue_A_SlideValue = 255;
                                         this.Update_A_Rect(this.ColorObject.CurrentValue_A_SlideValue);
                                     }
@@ -1879,12 +2126,18 @@ namespace WinformControlLibraryExtension {
                 }
                 #endregion
                 #region Standard
-                if (this.colorMoveStatus == ColorMoveStatuss.StandardDown) {
-                    if (this.ColorObject.StandardRect.Contains(point)) {
-                        for (int i = 0; i < this.ColorObject.StandardColorsItem.GetLength(0); i++) {
-                            for (int j = 0; j < this.ColorObject.StandardColorsItem.GetLength(1); j++) {
-                                if (this.ColorObject.StandardColorsItem[i, j].Rect.Contains(point)) {
-                                    if (this.ColorObject.CurrentValue_A_SlideValue == 0) {
+                if (this.colorMoveStatus == ColorMoveStatuss.StandardDown)
+                {
+                    if (this.ColorObject.StandardRect.Contains(point))
+                    {
+                        for (int i = 0; i < this.ColorObject.StandardColorsItem.GetLength(0); i++)
+                        {
+                            for (int j = 0; j < this.ColorObject.StandardColorsItem.GetLength(1); j++)
+                            {
+                                if (this.ColorObject.StandardColorsItem[i, j].Rect.Contains(point))
+                                {
+                                    if (this.ColorObject.CurrentValue_A_SlideValue == 0)
+                                    {
                                         this.ColorObject.CurrentValue_A_SlideValue = 255;
                                         this.Update_A_Rect(this.ColorObject.CurrentValue_A_SlideValue);
                                     }
@@ -1913,18 +2166,23 @@ namespace WinformControlLibraryExtension {
                 }
                 #endregion
                 #region html
-                if (this.colorMoveStatus == ColorMoveStatuss.HtmlDown) {
+                if (this.colorMoveStatus == ColorMoveStatuss.HtmlDown)
+                {
                     GraphicsPath html_gp = new GraphicsPath();
                     Region html_r = new Region();
-                    for (int i = 0; i < this.ColorObject.HtmlColorsItem.Count; i++) {
-                        for (int j = 0; j < this.ColorObject.HtmlColorsItem[i].ColorsRects.Count; j++) {
+                    for (int i = 0; i < this.ColorObject.HtmlColorsItem.Count; i++)
+                    {
+                        for (int j = 0; j < this.ColorObject.HtmlColorsItem[i].ColorsRects.Count; j++)
+                        {
                             bool isselect = false;
                             html_gp.Reset();
                             html_gp.AddPolygon(this.ColorObject.HtmlColorsItem[i].ColorsRects[j].pointfs);
                             html_r.MakeEmpty();
                             html_r.Union(html_gp);
-                            if (html_r.IsVisible(point)) {
-                                if (this.ColorObject.CurrentValue_A_SlideValue == 0) {
+                            if (html_r.IsVisible(point))
+                            {
+                                if (this.ColorObject.CurrentValue_A_SlideValue == 0)
+                                {
                                     this.ColorObject.CurrentValue_A_SlideValue = 255;
                                     this.Update_A_Rect(this.ColorObject.CurrentValue_A_SlideValue);
                                 }
@@ -1949,7 +2207,8 @@ namespace WinformControlLibraryExtension {
                                 isselect = true;
                                 break;
                             }
-                            if (isselect) {
+                            if (isselect)
+                            {
                                 break;
                             }
                         }
@@ -1959,15 +2218,21 @@ namespace WinformControlLibraryExtension {
                 }
                 #endregion
                 #region Custom
-                if (this.colorMoveStatus == ColorMoveStatuss.CustomDown) {
-                    if (this.ColorObject.CustomRect.Contains(point)) {
-                        for (int i = 0; i < this.ColorObject.CustomColorsItem.GetLength(0); i++) {
-                            for (int j = 0; j < this.ColorObject.CustomColorsItem.GetLength(1); j++) {
-                                if (this.ColorObject.CustomColorsItem[i, j].Rect.Contains(point)) {
+                if (this.colorMoveStatus == ColorMoveStatuss.CustomDown)
+                {
+                    if (this.ColorObject.CustomRect.Contains(point))
+                    {
+                        for (int i = 0; i < this.ColorObject.CustomColorsItem.GetLength(0); i++)
+                        {
+                            for (int j = 0; j < this.ColorObject.CustomColorsItem.GetLength(1); j++)
+                            {
+                                if (this.ColorObject.CustomColorsItem[i, j].Rect.Contains(point))
+                                {
                                     this.custom_select_row_index = i;
                                     this.custom_select_cel_index = j;
 
-                                    if (this.ColorObject.CurrentValue_A_SlideValue == 0) {
+                                    if (this.ColorObject.CurrentValue_A_SlideValue == 0)
+                                    {
                                         this.ColorObject.CurrentValue_A_SlideValue = 255;
                                         this.Update_A_Rect(this.ColorObject.CurrentValue_A_SlideValue);
                                     }
@@ -1998,22 +2263,28 @@ namespace WinformControlLibraryExtension {
                 }
                 #endregion
                 #region CustomBtn
-                if (this.colorMoveStatus == ColorMoveStatuss.CustomDown) {
-                    if (this.ColorObject.CustomBtn.Rect.Contains(point)) {
+                if (this.colorMoveStatus == ColorMoveStatuss.CustomDown)
+                {
+                    if (this.ColorObject.CustomBtn.Rect.Contains(point))
+                    {
                         this.OnCustomClick(new BottomBarIiemClickEventArgs() { Item = this.ColorObject.CustomBtn });
                     }
                 }
                 #endregion
                 #region ClearBtn
-                if (this.colorMoveStatus == ColorMoveStatuss.ClearDown) {
-                    if (this.ColorObject.ClearBtn.Rect.Contains(point)) {
+                if (this.colorMoveStatus == ColorMoveStatuss.ClearDown)
+                {
+                    if (this.ColorObject.ClearBtn.Rect.Contains(point))
+                    {
                         this.OnClearClick(new BottomBarIiemClickEventArgs() { Item = this.ColorObject.ClearBtn });
                     }
                 }
                 #endregion
                 #region ConfirmBtn
-                if (this.colorMoveStatus == ColorMoveStatuss.ConfirmDown) {
-                    if (this.ColorObject.ConfirmBtn.Rect.Contains(point)) {
+                if (this.colorMoveStatus == ColorMoveStatuss.ConfirmDown)
+                {
+                    if (this.ColorObject.ConfirmBtn.Rect.Contains(point))
+                    {
                         this.OnConfirmClick(new BottomBarIiemClickEventArgs() { Item = this.ColorObject.ConfirmBtn });
                     }
                 }
@@ -2021,7 +2292,8 @@ namespace WinformControlLibraryExtension {
             }
         }
 
-        protected override void OnMouseDown(MouseEventArgs e) {
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
             base.OnMouseDown(e);
 
             if (this.DesignMode)
@@ -2030,30 +2302,40 @@ namespace WinformControlLibraryExtension {
             if (this.ColorReadOnly)
                 return;
 
-            if (this.ColorObject.ColorRect.Contains(e.Location)) {
-                if (this.ColorType == colorTypes.Default) {
+            if (this.ColorObject.ColorRect.Contains(e.Location))
+            {
+                if (this.ColorType == colorTypes.Default)
+                {
                     #region Theme
-                    if (this.ColorObject.ThemeRect.Contains(e.Location)) {
+                    if (this.ColorObject.ThemeRect.Contains(e.Location))
+                    {
                         this.colorMoveStatus = ColorMoveStatuss.ThemeDown;
                     }
                     #endregion
                     #region Standard
-                    else if (this.ColorObject.StandardRect.Contains(e.Location)) {
+                    else if (this.ColorObject.StandardRect.Contains(e.Location))
+                    {
                         this.colorMoveStatus = ColorMoveStatuss.StandardDown;
                     }
                     #endregion
-                } else if (this.ColorType == colorTypes.Html) {
+                }
+                else if (this.ColorType == colorTypes.Html)
+                {
                     #region html
                     this.colorMoveStatus = ColorMoveStatuss.HtmlDown;
                     #endregion
                 }
             }
             #region Custom
-            else if (this.ColorObject.CustomRect.Contains(e.Location)) {
+            else if (this.ColorObject.CustomRect.Contains(e.Location))
+            {
                 this.colorMoveStatus = ColorMoveStatuss.CustomDown;
-                for (int i = 0; i < this.ColorObject.CustomColorsItem.GetLength(0); i++) {
-                    for (int j = 0; j < this.ColorObject.CustomColorsItem.GetLength(1); j++) {
-                        if (this.ColorObject.CustomColorsItem[i, j].Rect.Contains(e.Location)) {
+                for (int i = 0; i < this.ColorObject.CustomColorsItem.GetLength(0); i++)
+                {
+                    for (int j = 0; j < this.ColorObject.CustomColorsItem.GetLength(1); j++)
+                    {
+                        if (this.ColorObject.CustomColorsItem[i, j].Rect.Contains(e.Location))
+                        {
                             this.custom_select_row_index = i;
                             this.custom_select_cel_index = j;
                         }
@@ -2062,11 +2344,13 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region Gradual
-            else if (this.ColorObject.GradualRect.Contains(e.Location)) {
+            else if (this.ColorObject.GradualRect.Contains(e.Location))
+            {
                 this.colorMoveStatus = ColorMoveStatuss.GradualDown;
                 this.Calculate_GradualSelectPoint_Value(e.Location);
 
-                if (this.ColorObject.CurrentValue_A_SlideValue == 0) {
+                if (this.ColorObject.CurrentValue_A_SlideValue == 0)
+                {
                     this.ColorObject.CurrentValue_A_SlideValue = 255;
                     this.Update_A_Rect(this.ColorObject.CurrentValue_A_SlideValue);
                 }
@@ -2083,12 +2367,14 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region GradualBar
-            else if (this.ColorObject.GradualBarRect.Contains(e.Location) || this.ColorObject.GradualBarSlideRect.Contains(e.Location)) {
+            else if (this.ColorObject.GradualBarRect.Contains(e.Location) || this.ColorObject.GradualBarSlideRect.Contains(e.Location))
+            {
                 this.colorMoveStatus = ColorMoveStatuss.GradualBarDown;
                 this.Calculate_GradualBar_Value(e.Location);
                 Color color = this.gradual_bar_bmp.GetPixel(this.ColorObject.GradualBarRect.Width / 2, this.ColorObject.GradualBarSlideValue);
 
-                if (this.ColorObject.CurrentValue_A_SlideValue == 0) {
+                if (this.ColorObject.CurrentValue_A_SlideValue == 0)
+                {
                     this.ColorObject.CurrentValue_A_SlideValue = 255;
                     this.Update_A_Rect(this.ColorObject.CurrentValue_A_SlideValue);
                 }
@@ -2109,7 +2395,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region A
-            else if (this.ColorObject.CurrentValue_A_Rect.Contains(e.Location) || this.ColorObject.CurrentValue_A_SlideRect.Contains(e.Location)) {
+            else if (this.ColorObject.CurrentValue_A_Rect.Contains(e.Location) || this.ColorObject.CurrentValue_A_SlideRect.Contains(e.Location))
+            {
                 this.colorMoveStatus = ColorMoveStatuss.ADown;
                 this.Calculate_A_Value(e.Location);
                 this.currentValue = Color.FromArgb(this.ColorObject.CurrentValue_A_SlideValue, this.currentValue);
@@ -2118,7 +2405,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region R
-            else if (this.ColorObject.CurrentValue_R_Rect.Contains(e.Location) || this.ColorObject.CurrentValue_R_SlideRect.Contains(e.Location)) {
+            else if (this.ColorObject.CurrentValue_R_Rect.Contains(e.Location) || this.ColorObject.CurrentValue_R_SlideRect.Contains(e.Location))
+            {
                 this.colorMoveStatus = ColorMoveStatuss.RDown;
                 this.Calculate_R_Value(e.Location);
                 this.currentValue = Color.FromArgb(this.currentValue.A, this.ColorObject.CurrentValue_R_SlideValue, this.currentValue.G, this.currentValue.B);
@@ -2127,7 +2415,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region G
-            else if (this.ColorObject.CurrentValue_G_Rect.Contains(e.Location) || this.ColorObject.CurrentValue_G_SlideRect.Contains(e.Location)) {
+            else if (this.ColorObject.CurrentValue_G_Rect.Contains(e.Location) || this.ColorObject.CurrentValue_G_SlideRect.Contains(e.Location))
+            {
                 this.colorMoveStatus = ColorMoveStatuss.GDown;
                 this.Calculate_G_Value(e.Location);
                 this.currentValue = Color.FromArgb(this.currentValue.A, this.currentValue.R, this.ColorObject.CurrentValue_G_SlideValue, this.currentValue.B);
@@ -2136,7 +2425,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region B
-            else if (this.ColorObject.CurrentValue_B_Rect.Contains(e.Location) || this.ColorObject.CurrentValue_B_SlideRect.Contains(e.Location)) {
+            else if (this.ColorObject.CurrentValue_B_Rect.Contains(e.Location) || this.ColorObject.CurrentValue_B_SlideRect.Contains(e.Location))
+            {
                 this.colorMoveStatus = ColorMoveStatuss.BDown;
                 this.Calculate_B_Value(e.Location);
                 this.currentValue = Color.FromArgb(this.currentValue.A, this.currentValue.R, this.currentValue.G, this.ColorObject.CurrentValue_B_SlideValue);
@@ -2145,29 +2435,34 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region CustomBtn
-            else if (this.ColorObject.CustomBtn.Rect.Contains(e.Location)) {
+            else if (this.ColorObject.CustomBtn.Rect.Contains(e.Location))
+            {
                 this.colorMoveStatus = ColorMoveStatuss.CustomDown;
             }
             #endregion
             #region ClearBtn
-            else if (this.ColorObject.ClearBtn.Rect.Contains(e.Location)) {
+            else if (this.ColorObject.ClearBtn.Rect.Contains(e.Location))
+            {
                 this.colorMoveStatus = ColorMoveStatuss.ClearDown;
             }
             #endregion
             #region ConfirmBtn
-            else if (this.ColorObject.ConfirmBtn.Rect.Contains(e.Location)) {
+            else if (this.ColorObject.ConfirmBtn.Rect.Contains(e.Location))
+            {
                 this.colorMoveStatus = ColorMoveStatuss.ConfirmDown;
             }
             #endregion
             #region
-            else {
+            else
+            {
                 this.colorMoveStatus = ColorMoveStatuss.Normal;
             }
             #endregion
 
         }
 
-        protected override void OnMouseUp(MouseEventArgs e) {
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
             base.OnMouseUp(e);
 
             base.OnMouseDown(e);
@@ -2178,7 +2473,8 @@ namespace WinformControlLibraryExtension {
             this.colorMoveStatus = ColorMoveStatuss.Normal;
         }
 
-        protected override void OnMouseMove(MouseEventArgs e) {
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
             base.OnMouseMove(e);
 
             base.OnMouseDown(e);
@@ -2186,47 +2482,70 @@ namespace WinformControlLibraryExtension {
             if (this.ColorReadOnly)
                 return;
 
-            if (this.colorMoveStatus == ColorMoveStatuss.Normal) {
+            if (this.colorMoveStatus == ColorMoveStatuss.Normal)
+            {
                 bool isenter = false;
                 #region 顶部按钮
-                if (this.ColorObject.DefaultColorBtn.Rect.Contains(e.Location) || this.ColorObject.HtmlColorBtn.Rect.Contains(e.Location)) {
+                if (this.ColorObject.DefaultColorBtn.Rect.Contains(e.Location) || this.ColorObject.HtmlColorBtn.Rect.Contains(e.Location))
+                {
                     isenter = true;
                 }
                 #endregion
-                if (this.ColorType == colorTypes.Default) {
+                if (this.ColorType == colorTypes.Default)
+                {
                     #region Theme
-                    if (this.ColorObject.ThemeRect.Contains(e.Location)) {
-                        for (int i = 0; i < this.ColorObject.ThemeColorsItem.GetLength(0); i++) {
-                            for (int j = 0; j < this.ColorObject.ThemeColorsItem.GetLength(1); j++) {
-                                if (this.ColorObject.ThemeColorsItem[i, j].Rect.Contains(e.Location)) {
+                    if (this.ColorObject.ThemeRect.Contains(e.Location))
+                    {
+                        for (int i = 0; i < this.ColorObject.ThemeColorsItem.GetLength(0); i++)
+                        {
+                            for (int j = 0; j < this.ColorObject.ThemeColorsItem.GetLength(1); j++)
+                            {
+                                if (this.ColorObject.ThemeColorsItem[i, j].Rect.Contains(e.Location))
+                                {
                                     this.ColorObject.ThemeColorsItem[i, j].MoveStatus = ColorItemMoveStatuss.Enter;
-                                } else {
+                                }
+                                else
+                                {
                                     this.ColorObject.ThemeColorsItem[i, j].MoveStatus = ColorItemMoveStatuss.Normal;
                                 }
                             }
                         }
-                    } else {
-                        for (int i = 0; i < this.ColorObject.ThemeColorsItem.GetLength(0); i++) {
-                            for (int j = 0; j < this.ColorObject.ThemeColorsItem.GetLength(1); j++) {
+                    }
+                    else
+                    {
+                        for (int i = 0; i < this.ColorObject.ThemeColorsItem.GetLength(0); i++)
+                        {
+                            for (int j = 0; j < this.ColorObject.ThemeColorsItem.GetLength(1); j++)
+                            {
                                 this.ColorObject.ThemeColorsItem[i, j].MoveStatus = ColorItemMoveStatuss.Normal;
                             }
                         }
                     }
                     #endregion
                     #region Standard
-                    if (this.ColorObject.StandardRect.Contains(e.Location)) {
-                        for (int i = 0; i < this.ColorObject.StandardColorsItem.GetLength(0); i++) {
-                            for (int j = 0; j < this.ColorObject.StandardColorsItem.GetLength(1); j++) {
-                                if (this.ColorObject.StandardColorsItem[i, j].Rect.Contains(e.Location)) {
+                    if (this.ColorObject.StandardRect.Contains(e.Location))
+                    {
+                        for (int i = 0; i < this.ColorObject.StandardColorsItem.GetLength(0); i++)
+                        {
+                            for (int j = 0; j < this.ColorObject.StandardColorsItem.GetLength(1); j++)
+                            {
+                                if (this.ColorObject.StandardColorsItem[i, j].Rect.Contains(e.Location))
+                                {
                                     this.ColorObject.StandardColorsItem[i, j].MoveStatus = ColorItemMoveStatuss.Enter;
-                                } else {
+                                }
+                                else
+                                {
                                     this.ColorObject.StandardColorsItem[i, j].MoveStatus = ColorItemMoveStatuss.Normal;
                                 }
                             }
                         }
-                    } else {
-                        for (int i = 0; i < this.ColorObject.StandardColorsItem.GetLength(0); i++) {
-                            for (int j = 0; j < this.ColorObject.StandardColorsItem.GetLength(1); j++) {
+                    }
+                    else
+                    {
+                        for (int i = 0; i < this.ColorObject.StandardColorsItem.GetLength(0); i++)
+                        {
+                            for (int j = 0; j < this.ColorObject.StandardColorsItem.GetLength(1); j++)
+                            {
                                 this.ColorObject.StandardColorsItem[i, j].MoveStatus = ColorItemMoveStatuss.Normal;
                             }
                         }
@@ -2234,52 +2553,72 @@ namespace WinformControlLibraryExtension {
                     #endregion
                 }
                 #region Custom
-                if (this.ColorObject.CustomRect.Contains(e.Location)) {
-                    for (int i = 0; i < this.ColorObject.CustomColorsItem.GetLength(0); i++) {
-                        for (int j = 0; j < this.ColorObject.CustomColorsItem.GetLength(1); j++) {
-                            if (this.ColorObject.CustomColorsItem[i, j].Rect.Contains(e.Location)) {
+                if (this.ColorObject.CustomRect.Contains(e.Location))
+                {
+                    for (int i = 0; i < this.ColorObject.CustomColorsItem.GetLength(0); i++)
+                    {
+                        for (int j = 0; j < this.ColorObject.CustomColorsItem.GetLength(1); j++)
+                        {
+                            if (this.ColorObject.CustomColorsItem[i, j].Rect.Contains(e.Location))
+                            {
                                 this.ColorObject.CustomColorsItem[i, j].MoveStatus = ColorItemMoveStatuss.Enter;
-                            } else {
+                            }
+                            else
+                            {
                                 this.ColorObject.CustomColorsItem[i, j].MoveStatus = ColorItemMoveStatuss.Normal;
                             }
                         }
                     }
-                } else {
-                    for (int i = 0; i < this.ColorObject.CustomColorsItem.GetLength(0); i++) {
-                        for (int j = 0; j < this.ColorObject.CustomColorsItem.GetLength(1); j++) {
+                }
+                else
+                {
+                    for (int i = 0; i < this.ColorObject.CustomColorsItem.GetLength(0); i++)
+                    {
+                        for (int j = 0; j < this.ColorObject.CustomColorsItem.GetLength(1); j++)
+                        {
                             this.ColorObject.CustomColorsItem[i, j].MoveStatus = ColorItemMoveStatuss.Normal;
                         }
                     }
                 }
                 #endregion
                 #region CustomBtn
-                if (this.ColorObject.CustomBtn.Rect.Contains(e.Location)) {
+                if (this.ColorObject.CustomBtn.Rect.Contains(e.Location))
+                {
                     this.ColorObject.CustomBtn.MoveStatus = ColorItemMoveStatuss.Enter;
                     isenter = true;
-                } else {
+                }
+                else
+                {
                     this.ColorObject.CustomBtn.MoveStatus = ColorItemMoveStatuss.Normal;
                 }
                 #endregion
                 #region ClearBtn
-                if (this.ColorObject.ClearBtn.Rect.Contains(e.Location)) {
+                if (this.ColorObject.ClearBtn.Rect.Contains(e.Location))
+                {
                     this.ColorObject.ClearBtn.MoveStatus = ColorItemMoveStatuss.Enter;
                     isenter = true;
-                } else {
+                }
+                else
+                {
                     this.ColorObject.ClearBtn.MoveStatus = ColorItemMoveStatuss.Normal;
                 }
                 #endregion
                 #region ConfirmBtn
-                if (this.ColorObject.ConfirmBtn.Rect.Contains(e.Location)) {
+                if (this.ColorObject.ConfirmBtn.Rect.Contains(e.Location))
+                {
                     this.ColorObject.ConfirmBtn.MoveStatus = ColorItemMoveStatuss.Enter;
                     isenter = true;
-                } else {
+                }
+                else
+                {
                     this.ColorObject.ConfirmBtn.MoveStatus = ColorItemMoveStatuss.Normal;
                 }
                 #endregion
                 this.Cursor = isenter ? Cursors.Hand : Cursors.Default;
             }
             #region Gradual
-            else if (this.colorMoveStatus == ColorMoveStatuss.GradualDown) {
+            else if (this.colorMoveStatus == ColorMoveStatuss.GradualDown)
+            {
                 this.Calculate_GradualSelectPoint_Value(e.Location);
                 this.currentValue = Color.FromArgb(this.ColorObject.CurrentValue_A_SlideValue, this.gradual_bmp.GetPixel(this.ColorObject.GradualSelectPoint.X, this.ColorObject.GradualSelectPoint.Y));
                 this.ColorObject.CurrentValue_R_SlideValue = this.currentValue.R;
@@ -2296,7 +2635,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region GradualBar
-            else if (this.colorMoveStatus == ColorMoveStatuss.GradualBarDown) {
+            else if (this.colorMoveStatus == ColorMoveStatuss.GradualBarDown)
+            {
                 this.Calculate_GradualBar_Value(e.Location);
                 Color color = this.gradual_bar_bmp.GetPixel(this.ColorObject.GradualBarRect.Width / 2, this.ColorObject.GradualBarSlideValue);
                 this.currentValue = Color.FromArgb(this.ColorObject.CurrentValue_A_SlideValue, color);
@@ -2317,7 +2657,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region A
-            else if (this.colorMoveStatus == ColorMoveStatuss.ADown) {
+            else if (this.colorMoveStatus == ColorMoveStatuss.ADown)
+            {
                 this.Calculate_A_Value(e.Location);
                 this.currentValue = Color.FromArgb(this.ColorObject.CurrentValue_A_SlideValue, this.currentValue);
                 this.Update_A_Rect(this.ColorObject.CurrentValue_A_SlideValue);
@@ -2328,7 +2669,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region R
-            else if (this.colorMoveStatus == ColorMoveStatuss.RDown) {
+            else if (this.colorMoveStatus == ColorMoveStatuss.RDown)
+            {
                 this.Calculate_R_Value(e.Location);
                 this.currentValue = Color.FromArgb(this.currentValue.A, this.ColorObject.CurrentValue_R_SlideValue, this.currentValue.G, this.currentValue.B);
                 this.Update_R_Rect(this.ColorObject.CurrentValue_R_SlideValue);
@@ -2339,7 +2681,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region G
-            else if (this.colorMoveStatus == ColorMoveStatuss.GDown) {
+            else if (this.colorMoveStatus == ColorMoveStatuss.GDown)
+            {
                 this.Calculate_G_Value(e.Location);
                 this.currentValue = Color.FromArgb(this.currentValue.A, this.currentValue.R, this.ColorObject.CurrentValue_G_SlideValue, this.currentValue.B);
                 this.Update_G_Rect(this.ColorObject.CurrentValue_G_SlideValue);
@@ -2350,7 +2693,8 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region B
-            else if (this.colorMoveStatus == ColorMoveStatuss.BDown) {
+            else if (this.colorMoveStatus == ColorMoveStatuss.BDown)
+            {
                 this.Calculate_B_Value(e.Location);
                 this.currentValue = Color.FromArgb(this.currentValue.A, this.currentValue.R, this.currentValue.G, this.ColorObject.CurrentValue_B_SlideValue);
                 this.Update_B_Rect(this.ColorObject.CurrentValue_B_SlideValue);
@@ -2363,13 +2707,15 @@ namespace WinformControlLibraryExtension {
 
         }
 
-        protected override void OnResize(EventArgs e) {
+        protected override void OnResize(EventArgs e)
+        {
             base.OnResize(e);
 
             this.InitializeControlRectangle();
         }
 
-        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified) {
+        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+        {
             base.SetBoundsCore(x, y, DefaultSize.Width, this.DefaultSize.Height, specified);
             this.Invalidate();
         }
@@ -2378,8 +2724,10 @@ namespace WinformControlLibraryExtension {
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing) {
-            if (disposing) {
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
                 if (this.SolidBrushManageObject != null)
                     this.SolidBrushManageObject.ReleaseSolidBrushs();
                 if (this.gradual_bmp != null)
@@ -2398,8 +2746,10 @@ namespace WinformControlLibraryExtension {
         /// 颜色值更改事件
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnColorValueChanged(ColorValueChangedEventArgs e) {
-            if (this.colorValueChanged != null) {
+        protected virtual void OnColorValueChanged(ColorValueChangedEventArgs e)
+        {
+            if (this.colorValueChanged != null)
+            {
                 this.colorValueChanged(this, e);
             }
         }
@@ -2408,8 +2758,10 @@ namespace WinformControlLibraryExtension {
         /// html颜色面板选项单击
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnHtmlColorItemClick(HtmlColorItemClickEventArgs e) {
-            if (this.htmlColorItemClick != null) {
+        protected virtual void OnHtmlColorItemClick(HtmlColorItemClickEventArgs e)
+        {
+            if (this.htmlColorItemClick != null)
+            {
                 this.htmlColorItemClick(this, e);
             }
         }
@@ -2418,8 +2770,10 @@ namespace WinformControlLibraryExtension {
         /// 主题颜色面板选项单击
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnThemeColorItemClick(ColorItemClickEventArgs e) {
-            if (this.themeColorItemClick != null) {
+        protected virtual void OnThemeColorItemClick(ColorItemClickEventArgs e)
+        {
+            if (this.themeColorItemClick != null)
+            {
                 this.themeColorItemClick(this, e);
             }
         }
@@ -2428,8 +2782,10 @@ namespace WinformControlLibraryExtension {
         /// 标准颜色面板选项单击
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnStandardColorItemClick(ColorItemClickEventArgs e) {
-            if (this.standardColorItemClick != null) {
+        protected virtual void OnStandardColorItemClick(ColorItemClickEventArgs e)
+        {
+            if (this.standardColorItemClick != null)
+            {
                 this.standardColorItemClick(this, e);
             }
         }
@@ -2438,8 +2794,10 @@ namespace WinformControlLibraryExtension {
         /// 自定义颜色面板选项单击
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnCustomColorItemClick(ColorItemClickEventArgs e) {
-            if (this.customColorItemClick != null) {
+        protected virtual void OnCustomColorItemClick(ColorItemClickEventArgs e)
+        {
+            if (this.customColorItemClick != null)
+            {
                 this.customColorItemClick(this, e);
             }
         }
@@ -2448,23 +2806,30 @@ namespace WinformControlLibraryExtension {
         /// 自定义颜色单击
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnCustomClick(BottomBarIiemClickEventArgs e) {
+        protected virtual void OnCustomClick(BottomBarIiemClickEventArgs e)
+        {
             ColorManage.CustomColors[this.custom_select_row_index, this.custom_select_cel_index] = this.currentValue;
             int row = ColorManage.CustomColors.GetLength(0);
             int cel = ColorManage.CustomColors.GetLength(1);
 
-            if (this.custom_select_cel_index < cel - 1) {
+            if (this.custom_select_cel_index < cel - 1)
+            {
                 this.custom_select_cel_index += 1;
-            } else if (this.custom_select_row_index == 0) {
+            }
+            else if (this.custom_select_row_index == 0)
+            {
                 this.custom_select_row_index = 1;
                 this.custom_select_cel_index = 0;
-            } else if (this.custom_select_row_index == 1) {
+            }
+            else if (this.custom_select_row_index == 1)
+            {
                 this.custom_select_row_index = 0;
                 this.custom_select_cel_index = 0;
             }
             this.Invalidate();
 
-            if (this.bottomBarCustomClick != null) {
+            if (this.bottomBarCustomClick != null)
+            {
                 this.bottomBarCustomClick(this, e);
             }
         }
@@ -2473,10 +2838,12 @@ namespace WinformControlLibraryExtension {
         /// 清除单击
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnClearClick(BottomBarIiemClickEventArgs e) {
+        protected virtual void OnClearClick(BottomBarIiemClickEventArgs e)
+        {
             this.ColorValue = Color.Empty;
 
-            if (this.bottomBarClearClick != null) {
+            if (this.bottomBarClearClick != null)
+            {
                 this.bottomBarClearClick(this, e);
             }
         }
@@ -2485,10 +2852,12 @@ namespace WinformControlLibraryExtension {
         /// 确认单击
         /// </summary>
         /// <param name="e"></param>
-        protected virtual void OnConfirmClick(BottomBarIiemClickEventArgs e) {
+        protected virtual void OnConfirmClick(BottomBarIiemClickEventArgs e)
+        {
             this.ColorValue = this.currentValue;
 
-            if (this.bottomBarConfirmClick != null) {
+            if (this.bottomBarConfirmClick != null)
+            {
                 this.bottomBarConfirmClick(this, e);
             }
         }
@@ -2499,16 +2868,20 @@ namespace WinformControlLibraryExtension {
 
         #region 颜色输入框事件
 
-        private void colorTextBox_LostFocus(object sender, EventArgs e) {
+        private void colorTextBox_LostFocus(object sender, EventArgs e)
+        {
             Color? color = this.ValidColor(this.colorTextBox.Text);
-            if (!color.HasValue) {
+            if (!color.HasValue)
+            {
                 this.UpdateColorText();
             }
         }
 
-        private void colorTextBox_TextChanged(object sender, EventArgs e) {
+        private void colorTextBox_TextChanged(object sender, EventArgs e)
+        {
             Color? color = this.ValidColor(this.colorTextBox.Text);
-            if (color.HasValue) {
+            if (color.HasValue)
+            {
                 this.UpdateColorInputValue(color.Value);
             }
         }
@@ -2518,7 +2891,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 初始化控件布局
         /// </summary>
-        private void InitializeControlRectangle() {
+        private void InitializeControlRectangle()
+        {
             #region
 
             int color_width = 203;//颜色面板宽度
@@ -2567,8 +2941,10 @@ namespace WinformControlLibraryExtension {
             int theme_color_rect_height = theme_item_height * this.ColorObject.ThemeColorsItem.GetLength(1) + theme_item_height / 2;
             this.ColorObject.ThemeTitleRect = new Rectangle(this.ClientRectangle.X + this.Padding.Left, this.ClientRectangle.Y + this.Padding.Top + top_btn_height, theme_color_rect_width, theme_title_height);
             this.ColorObject.ThemeRect = new Rectangle(this.ClientRectangle.X + this.Padding.Left, this.ColorObject.ThemeTitleRect.Bottom, theme_color_rect_width, theme_color_rect_height);
-            for (int i = 0; i < this.ColorObject.ThemeColorsItem.GetLength(0); i++) {
-                for (int j = 0; j < this.ColorObject.ThemeColorsItem.GetLength(1); j++) {
+            for (int i = 0; i < this.ColorObject.ThemeColorsItem.GetLength(0); i++)
+            {
+                for (int j = 0; j < this.ColorObject.ThemeColorsItem.GetLength(1); j++)
+                {
                     int x = this.ColorObject.ThemeRect.X + (theme_item_width / 2 + theme_item_width) * i;
                     int y = this.ColorObject.ThemeTitleRect.Bottom + theme_item_height * j + (j > 0 ? theme_item_height / 2 : 0);
                     this.ColorObject.ThemeColorsItem[i, j].Rect = new Rectangle(x, y, theme_item_width, theme_item_height);
@@ -2582,8 +2958,10 @@ namespace WinformControlLibraryExtension {
             int tandard_color_rect_height = standard_item_height * this.ColorObject.StandardColorsItem.GetLength(0) + (standard_item_height / 2 * (this.ColorObject.StandardColorsItem.GetLength(0) - 1));
             this.ColorObject.StandardTitleRect = new Rectangle(this.ClientRectangle.X + this.Padding.Left, this.ColorObject.ThemeRect.Bottom, tandard_color_rect_width, standard_title_height);
             this.ColorObject.StandardRect = new Rectangle(this.ClientRectangle.X + this.Padding.Left, this.ColorObject.StandardTitleRect.Bottom, tandard_color_rect_width, tandard_color_rect_height);
-            for (int i = 0; i < this.ColorObject.StandardColorsItem.GetLength(0); i++) {
-                for (int j = 0; j < this.ColorObject.StandardColorsItem.GetLength(1); j++) {
+            for (int i = 0; i < this.ColorObject.StandardColorsItem.GetLength(0); i++)
+            {
+                for (int j = 0; j < this.ColorObject.StandardColorsItem.GetLength(1); j++)
+                {
                     int x = this.ColorObject.ThemeRect.X + (theme_item_width / 2 + theme_item_width) * j;
                     int y = this.ColorObject.StandardTitleRect.Bottom + theme_item_height * i + (i > 0 ? theme_item_height / 2 : 0);
                     this.ColorObject.StandardColorsItem[i, j].Rect = new Rectangle(x, y, theme_item_width, theme_item_height);
@@ -2597,8 +2975,10 @@ namespace WinformControlLibraryExtension {
             int custom_color_rect_height = custom_item_height * this.ColorObject.CustomColorsItem.GetLength(0) + (custom_item_height / 2 * (this.ColorObject.CustomColorsItem.GetLength(0) - 1));
             this.ColorObject.CustomTitleRect = new Rectangle(this.ClientRectangle.X + this.Padding.Left, this.ColorObject.StandardRect.Bottom, tandard_color_rect_width, custom_title_height);
             this.ColorObject.CustomRect = new Rectangle(this.ClientRectangle.X + this.Padding.Left, this.ColorObject.CustomTitleRect.Bottom, tandard_color_rect_width, tandard_color_rect_height);
-            for (int i = 0; i < this.ColorObject.CustomColorsItem.GetLength(0); i++) {
-                for (int j = 0; j < this.ColorObject.CustomColorsItem.GetLength(1); j++) {
+            for (int i = 0; i < this.ColorObject.CustomColorsItem.GetLength(0); i++)
+            {
+                for (int j = 0; j < this.ColorObject.CustomColorsItem.GetLength(1); j++)
+                {
                     int x = this.ColorObject.ThemeRect.X + (theme_item_width / 2 + theme_item_width) * j;
                     int y = this.ColorObject.CustomTitleRect.Bottom + theme_item_height * i + (i > 0 ? theme_item_height / 2 : 0);
                     this.ColorObject.CustomColorsItem[i, j].Rect = new Rectangle(x, y, theme_item_width, theme_item_height);
@@ -2612,9 +2992,11 @@ namespace WinformControlLibraryExtension {
             double html_h = html_item_side * Math.Sin(2 * Math.PI / 360 * 30);
             double html_top = 10;
             double html_left = (this.ColorObject.ColorRect.Width - (this.ColorObject.HtmlColorsItem[this.ColorObject.HtmlColorsItem.Count / 2].ColorsRects.Count * html_w * 2)) / 2;
-            for (int i = 0; i < this.ColorObject.HtmlColorsItem.Count; i++) {
+            for (int i = 0; i < this.ColorObject.HtmlColorsItem.Count; i++)
+            {
                 int num = Math.Abs(this.ColorObject.HtmlColorsItem.Count / 2 - i);
-                for (int j = 0; j < this.ColorObject.HtmlColorsItem[i].ColorsRects.Count; j++) {
+                for (int j = 0; j < this.ColorObject.HtmlColorsItem[i].ColorsRects.Count; j++)
+                {
                     this.ColorObject.HtmlColorsItem[i].ColorsRects[j].pointfs[0] = new PointF((float)(this.ClientRectangle.Left + html_left + num * html_w + j * html_w * 2 + html_w), (float)(this.ColorObject.DefaultColorBtn.Rect.Bottom + html_top + i * (html_h + html_item_side)));
                     this.ColorObject.HtmlColorsItem[i].ColorsRects[j].pointfs[1] = new PointF((float)(this.ClientRectangle.Left + html_left + num * html_w + j * html_w * 2 + html_w + html_w), (float)(this.ColorObject.DefaultColorBtn.Rect.Bottom + html_top + i * (html_h + html_item_side) + html_h));
                     this.ColorObject.HtmlColorsItem[i].ColorsRects[j].pointfs[2] = new PointF((float)(this.ClientRectangle.Left + html_left + num * html_w + j * html_w * 2 + html_w + html_w), (float)(this.ColorObject.DefaultColorBtn.Rect.Bottom + html_top + i * (html_h + html_item_side) + html_h + html_item_side));
@@ -2656,7 +3038,8 @@ namespace WinformControlLibraryExtension {
         /// 计算渐变框选中点坐标值
         /// </summary>
         /// <param name="point"></param>
-        private void Calculate_GradualSelectPoint_Value(Point point) {
+        private void Calculate_GradualSelectPoint_Value(Point point)
+        {
             int x = point.X - this.ColorObject.GradualRect.X;
             if (x < 0)
                 x = 0;
@@ -2673,7 +3056,8 @@ namespace WinformControlLibraryExtension {
         /// 计算渐变栏滑块值
         /// </summary>
         /// <param name="point"></param>
-        private void Calculate_GradualBar_Value(Point point) {
+        private void Calculate_GradualBar_Value(Point point)
+        {
             int sum = this.ColorObject.GradualBarRect.Height - 1;
             int s = (int)(sum * (point.Y - this.ColorObject.GradualBarRect.Y) / (float)this.ColorObject.GradualBarRect.Height);
             if (s < 0)
@@ -2687,7 +3071,8 @@ namespace WinformControlLibraryExtension {
         /// 计算A滑块值
         /// </summary>
         /// <param name="point"></param>
-        private void Calculate_A_Value(Point point) {
+        private void Calculate_A_Value(Point point)
+        {
             int a = (int)(255 * (point.X - this.ColorObject.CurrentValue_A_Rect.X) / (float)this.ColorObject.CurrentValue_A_Rect.Width);
             if (a < byte.MinValue)
                 a = byte.MinValue;
@@ -2699,7 +3084,8 @@ namespace WinformControlLibraryExtension {
         /// 计算R滑块值
         /// </summary>
         /// <param name="point"></param>
-        private void Calculate_R_Value(Point point) {
+        private void Calculate_R_Value(Point point)
+        {
             int r = (int)(255 * (point.X - this.ColorObject.CurrentValue_R_Rect.X) / (float)this.ColorObject.CurrentValue_R_Rect.Width);
             if (r < byte.MinValue)
                 r = byte.MinValue;
@@ -2711,7 +3097,8 @@ namespace WinformControlLibraryExtension {
         /// 计算G滑块值
         /// </summary>
         /// <param name="point"></param>
-        private void Calculate_G_Value(Point point) {
+        private void Calculate_G_Value(Point point)
+        {
             int g = (int)(255 * (point.X - this.ColorObject.CurrentValue_G_Rect.X) / (float)this.ColorObject.CurrentValue_G_Rect.Width);
             if (g < byte.MinValue)
                 g = byte.MinValue;
@@ -2723,7 +3110,8 @@ namespace WinformControlLibraryExtension {
         /// 计算B滑块值
         /// </summary>
         /// <param name="point"></param>
-        private void Calculate_B_Value(Point point) {
+        private void Calculate_B_Value(Point point)
+        {
             int b = (int)(255 * (point.X - this.ColorObject.CurrentValue_B_Rect.X) / (float)this.ColorObject.CurrentValue_B_Rect.Width);
             if (b < byte.MinValue)
                 b = byte.MinValue;
@@ -2736,7 +3124,8 @@ namespace WinformControlLibraryExtension {
         /// 渐变栏滑块调整
         /// </summary>
         /// <param name="s"></param>
-        private void Update_GradualBar_Rect(int s) {
+        private void Update_GradualBar_Rect(int s)
+        {
             float sum = this.ColorObject.GradualBarRect.Height - 1;
             this.ColorObject.GradualBarSlideRect.Y = (int)(this.ColorObject.GradualBarRect.Y + (this.ColorObject.GradualBarRect.Height * s / sum) - this.ColorObject.GradualBarSlideRect.Height / 2);
         }
@@ -2744,35 +3133,40 @@ namespace WinformControlLibraryExtension {
         /// A滑块调整
         /// </summary>
         /// <param name="a"></param>
-        private void Update_A_Rect(int a) {
+        private void Update_A_Rect(int a)
+        {
             this.ColorObject.CurrentValue_A_SlideRect.X = (int)(this.ColorObject.CurrentValue_A_Rect.X + (this.ColorObject.CurrentValue_A_Rect.Width * a / 255f) - this.ColorObject.CurrentValue_A_SlideRect.Width / 2);
         }
         /// <summary>
         /// R滑块调整
         /// </summary>
         /// <param name="r"></param>
-        private void Update_R_Rect(int r) {
+        private void Update_R_Rect(int r)
+        {
             this.ColorObject.CurrentValue_R_SlideRect.X = (int)(this.ColorObject.CurrentValue_R_Rect.X + (this.ColorObject.CurrentValue_R_Rect.Width * r / 255f) - this.ColorObject.CurrentValue_R_SlideRect.Width / 2);
         }
         /// <summary>
         /// G滑块调整
         /// </summary>
         /// <param name="g"></param>
-        private void Update_G_Rect(int g) {
+        private void Update_G_Rect(int g)
+        {
             this.ColorObject.CurrentValue_G_SlideRect.X = (int)(this.ColorObject.CurrentValue_G_Rect.X + (this.ColorObject.CurrentValue_G_Rect.Width * g / 255f) - this.ColorObject.CurrentValue_G_SlideRect.Width / 2);
         }
         /// <summary>
         /// B滑块调整
         /// </summary>
         /// <param name="b"></param>
-        private void Update_B_Rect(int b) {
+        private void Update_B_Rect(int b)
+        {
             this.ColorObject.CurrentValue_B_SlideRect.X = (int)(this.ColorObject.CurrentValue_B_Rect.X + (this.ColorObject.CurrentValue_B_Rect.Width * b / 255f) - this.ColorObject.CurrentValue_B_SlideRect.Width / 2);
         }
 
         /// <summary>
         /// 更新渐变框图片
         /// </summary>
-        private void Update_Gradual_Image() {
+        private void Update_Gradual_Image()
+        {
             Rectangle bmp_rect = new Rectangle(0, 0, this.gradual_bmp.Width, this.gradual_bmp.Height);
             Graphics g = Graphics.FromImage(this.gradual_bmp);
 
@@ -2788,7 +3182,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 更新渐变栏图片
         /// </summary>
-        private void Update_GradualBar_Image() {
+        private void Update_GradualBar_Image()
+        {
             Rectangle barbmp_rect = new Rectangle(0, 0, this.gradual_bar_bmp.Width, this.gradual_bar_bmp.Height);
             Graphics g = Graphics.FromImage(this.gradual_bar_bmp);
             LinearGradientBrush gradualbar_lgb = new LinearGradientBrush(this.ColorObject.GradualBarRect, Color.Transparent, Color.Transparent, 90) { InterpolationColors = new ColorBlend() { Colors = ColorManage.GradualBarcolors, Positions = ColorManage.GradualBarInterval } };
@@ -2800,7 +3195,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 更新日期输入框Location、Size
         /// </summary>
-        private void UpdateLocationSize() {
+        private void UpdateLocationSize()
+        {
             this.colorTextBox.Width = colorTextWidth;
             this.colorTextBox.Height = this.ColorObject.CurrentColorTextRect.Height;
             this.colorTextBox.Location = new Point(this.ColorObject.CurrentColorTextRect.X + 60, this.ColorObject.CurrentColorTextRect.Y + 3);
@@ -2809,7 +3205,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 更新输入框颜色文本
         /// </summary>
-        private void UpdateColorText() {
+        private void UpdateColorText()
+        {
             this.colorTextBox.Text = String.Format("{0},{1},{2},{3}", this.ColorObject.CurrentValue_A_SlideValue, this.ColorObject.CurrentValue_R_SlideValue, this.ColorObject.CurrentValue_G_SlideValue, this.ColorObject.CurrentValue_B_SlideValue);
         }
 
@@ -2817,7 +3214,8 @@ namespace WinformControlLibraryExtension {
         /// 修改颜色面板颜色值
         /// </summary>
         /// <param name="color"></param>
-        private void UpdateColorInputValue(Color color) {
+        private void UpdateColorInputValue(Color color)
+        {
             this.ColorObject.CurrentValue_A_SlideValue = color.A;
             this.ColorObject.CurrentValue_R_SlideValue = color.R;
             this.ColorObject.CurrentValue_G_SlideValue = color.G;
@@ -2842,7 +3240,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 初始化面板颜色
         /// </summary>
-        public void InitializeColor() {
+        public void InitializeColor()
+        {
             this.currentValue = this.ColorValue;
             this.defaultColorValue = this.ColorValue;
 
@@ -2866,19 +3265,26 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="color"></param>
         /// <returns></returns>
-        public Color? ValidColor(string color) {
+        public Color? ValidColor(string color)
+        {
             color = color.Replace(" ", "");
             Color? color_tmp = null;
             string argb_reg = @"^((2[0-4][0-9]|25[0-5]|[01]?[0-9][0-9]?),){2}((2[0-4][0-9]|25[0-5]|[01]?[0-9][0-9]?),)?(2[0-4][0-9]|25[0-5]|[01]?[0-9][0-9]?)$";//ARGB
             string h16_reg = @"^#([0-9a-fA-F]{6}[0-9a-fA-F]{8}|[0-9a-fA-F]{3}|[0-9a-fA-F]{4})$";//十六进制颜色
-            if (Regex.IsMatch(color, argb_reg)) {
+            if (Regex.IsMatch(color, argb_reg))
+            {
                 string[] color_arr = color.Split(',');
-                if (color_arr.Length == 3) {
+                if (color_arr.Length == 3)
+                {
                     color_tmp = Color.FromArgb(255, int.Parse(color_arr[0]), int.Parse(color_arr[1]), int.Parse(color_arr[2]));
-                } else if (color_arr.Length == 4) {
+                }
+                else if (color_arr.Length == 4)
+                {
                     color_tmp = Color.FromArgb(int.Parse(color_arr[0]), int.Parse(color_arr[1]), int.Parse(color_arr[2]), int.Parse(color_arr[3]));
                 }
-            } else if (Regex.IsMatch(color, h16_reg)) {
+            }
+            else if (Regex.IsMatch(color, h16_reg))
+            {
                 color_tmp = ColorTranslator.FromHtml(color);
             }
             return color_tmp;
@@ -2888,7 +3294,8 @@ namespace WinformControlLibraryExtension {
         ///  更新颜色面板的颜色但不刷新颜色面板界面
         /// </summary>
         /// <param name="date"></param>
-        public void UpdateDateValueNotInvalidate(Color color) {
+        public void UpdateDateValueNotInvalidate(Color color)
+        {
             if (this.colorValue == color)
                 return;
 
@@ -2906,11 +3313,13 @@ namespace WinformControlLibraryExtension {
         /// 顶部选项
         /// </summary>
         [Description("顶部选项")]
-        public class TopBarItemClass {
+        public class TopBarItemClass
+        {
             public ColorPickerExt parent;
             public ColorClass ower;
 
-            public TopBarItemClass(ColorPickerExt parent, ColorClass ower) {
+            public TopBarItemClass(ColorPickerExt parent, ColorClass ower)
+            {
                 this.parent = parent;
                 this.ower = ower;
             }
@@ -2931,11 +3340,13 @@ namespace WinformControlLibraryExtension {
         /// 底部选项
         /// </summary>
         [Description("底部选项")]
-        public class BottomBarItemClass {
+        public class BottomBarItemClass
+        {
             public ColorPickerExt parent;
             public ColorClass ower;
 
-            public BottomBarItemClass(ColorPickerExt parent, ColorClass ower) {
+            public BottomBarItemClass(ColorPickerExt parent, ColorClass ower)
+            {
                 this.parent = parent;
                 this.ower = ower;
             }
@@ -2956,13 +3367,16 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [DefaultValue(ColorItemMoveStatuss.Normal)]
             [Description("底部选项鼠标状态")]
-            public ColorItemMoveStatuss MoveStatus {
+            public ColorItemMoveStatuss MoveStatus
+            {
                 get { return this.moveStatus; }
-                set {
+                set
+                {
                     if (this.moveStatus == value)
                         return;
                     this.moveStatus = value;
-                    if (this.parent != null) {
+                    if (this.parent != null)
+                    {
                         this.parent.Invalidate();
                     }
                 }
@@ -2974,40 +3388,50 @@ namespace WinformControlLibraryExtension {
         /// 颜色面板
         /// </summary>
         [Description("颜色面板")]
-        public class ColorClass {
+        public class ColorClass
+        {
             public ColorPickerExt parent;
 
-            public ColorClass(ColorPickerExt parent) {
+            public ColorClass(ColorPickerExt parent)
+            {
                 this.parent = parent;
 
                 this.DefaultColorBtn = new TopBarItemClass(parent, this) { Text = "默认颜色" };
                 this.HtmlColorBtn = new TopBarItemClass(parent, this) { Text = "Html颜色" };
 
                 this.ThemeColorsItem = new ColorItemClass[ColorManage.ThemeColors.GetLength(0), ColorManage.ThemeColors.GetLength(1)];
-                for (int i = 0; i < ColorManage.ThemeColors.GetLength(0); i++) {
-                    for (int j = 0; j < ColorManage.ThemeColors.GetLength(1); j++) {
+                for (int i = 0; i < ColorManage.ThemeColors.GetLength(0); i++)
+                {
+                    for (int j = 0; j < ColorManage.ThemeColors.GetLength(1); j++)
+                    {
                         this.ThemeColorsItem[i, j] = new ColorItemClass(parent, this);
                     }
                 }
                 this.StandardColorsItem = new ColorItemClass[ColorManage.StandardColors.GetLength(0), ColorManage.StandardColors.GetLength(1)];
-                for (int i = 0; i < ColorManage.StandardColors.GetLength(0); i++) {
-                    for (int j = 0; j < ColorManage.StandardColors.GetLength(1); j++) {
+                for (int i = 0; i < ColorManage.StandardColors.GetLength(0); i++)
+                {
+                    for (int j = 0; j < ColorManage.StandardColors.GetLength(1); j++)
+                    {
                         this.StandardColorsItem[i, j] = new ColorItemClass(parent, this);
                     }
                 }
 
                 this.HtmlColorsItem = new List<HtmlColorsRectItem>();
-                for (int i = 0; i < ColorManage.HtmlColors.Count; i++) {
+                for (int i = 0; i < ColorManage.HtmlColors.Count; i++)
+                {
                     HtmlColorsRectItem RectItem = new HtmlColorsRectItem();
-                    for (int j = 0; j < ColorManage.HtmlColors[i].Colors.Count; j++) {
+                    for (int j = 0; j < ColorManage.HtmlColors[i].Colors.Count; j++)
+                    {
                         RectItem.ColorsRects.Add(new HtmlColorsRectPointItem() { pointfs = new PointF[6] });
                     }
                     HtmlColorsItem.Add(RectItem);
                 }
 
                 this.CustomColorsItem = new ColorItemClass[ColorManage.CustomColors.GetLength(0), ColorManage.CustomColors.GetLength(1)];
-                for (int i = 0; i < ColorManage.CustomColors.GetLength(0); i++) {
-                    for (int j = 0; j < ColorManage.CustomColors.GetLength(1); j++) {
+                for (int i = 0; i < ColorManage.CustomColors.GetLength(0); i++)
+                {
+                    for (int j = 0; j < ColorManage.CustomColors.GetLength(1); j++)
+                    {
                         this.CustomColorsItem[i, j] = new ColorItemClass(parent, this);
                     }
                 }
@@ -3180,11 +3604,13 @@ namespace WinformControlLibraryExtension {
         /// 颜色面板选项
         /// </summary>
         [Description("颜色面板选项")]
-        public class ColorItemClass {
+        public class ColorItemClass
+        {
             public ColorPickerExt parent;
             public ColorClass ower;
 
-            public ColorItemClass(ColorPickerExt parent, ColorClass ower) {
+            public ColorItemClass(ColorPickerExt parent, ColorClass ower)
+            {
                 this.parent = parent;
                 this.ower = ower;
             }
@@ -3208,13 +3634,16 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [DefaultValue(ColorItemMoveStatuss.Normal)]
             [Description("选项鼠标状态")]
-            public ColorItemMoveStatuss MoveStatus {
+            public ColorItemMoveStatuss MoveStatus
+            {
                 get { return this.moveStatus; }
-                set {
+                set
+                {
                     if (this.moveStatus == value)
                         return;
                     this.moveStatus = value;
-                    if (this.parent != null) {
+                    if (this.parent != null)
+                    {
                         this.parent.Invalidate();
                     }
                 }
@@ -3225,7 +3654,8 @@ namespace WinformControlLibraryExtension {
         /// html颜色集合
         /// </summary>
         [Description("html颜色集合")]
-        public class HtmlColorsItem {
+        public class HtmlColorsItem
+        {
             public List<Color> Colors = new List<Color>();
         }
 
@@ -3233,7 +3663,8 @@ namespace WinformControlLibraryExtension {
         /// html颜色选项集合
         /// </summary>
         [Description("html颜色选项集合")]
-        public class HtmlColorsRectItem {
+        public class HtmlColorsRectItem
+        {
             public List<HtmlColorsRectPointItem> ColorsRects = new List<HtmlColorsRectPointItem>();
         }
 
@@ -3241,7 +3672,8 @@ namespace WinformControlLibraryExtension {
         /// html颜色选项
         /// </summary>
         [Description("html颜色选项")]
-        public class HtmlColorsRectPointItem {
+        public class HtmlColorsRectPointItem
+        {
             /// <summary>
             /// html六边形六个坐标
             /// </summary>
@@ -3252,18 +3684,22 @@ namespace WinformControlLibraryExtension {
         /// 画笔管理
         /// </summary>
         [Description("画笔管理")]
-        public class SolidBrushManage {
+        public class SolidBrushManage
+        {
             private ColorPickerExt ower;
 
-            public SolidBrushManage(ColorPickerExt ower) {
+            public SolidBrushManage(ColorPickerExt ower)
+            {
                 this.ower = ower;
             }
 
-            private Rectangle gradual_rect {
+            private Rectangle gradual_rect
+            {
                 get { return new Rectangle(0, 0, this.ower.ColorObject.GradualRect.Width - 1, this.ower.ColorObject.GradualRect.Height - 1); }
             }
 
-            private Rectangle argb_lgb_rect {
+            private Rectangle argb_lgb_rect
+            {
                 get { return new Rectangle(this.ower.ColorObject.CurrentValue_A_Rect.X - 1, 0, this.ower.ColorObject.CurrentValue_A_Rect.Width, this.ower.ColorObject.CurrentValue_A_Rect.Height); }
             }
 
@@ -3273,9 +3709,12 @@ namespace WinformControlLibraryExtension {
             /// <summary>
             /// 背景图平铺
             /// </summary>
-            public ImageAttributes back_image_ia {
-                get {
-                    if (this._back_image_ia == null) {
+            public ImageAttributes back_image_ia
+            {
+                get
+                {
+                    if (this._back_image_ia == null)
+                    {
                         this._back_image_ia = new ImageAttributes();
                         this.back_image_ia.SetWrapMode(WrapMode.Tile);
                     }
@@ -3287,8 +3726,10 @@ namespace WinformControlLibraryExtension {
             /// <summary>
             /// 渐变框横向渐变画笔
             /// </summary>
-            public LinearGradientBrush gradual_h_lgb {
-                get {
+            public LinearGradientBrush gradual_h_lgb
+            {
+                get
+                {
                     if (this._gradual_h_lgb == null)
                         this._gradual_h_lgb = new LinearGradientBrush(this.gradual_rect, Color.White, Color.Transparent, 0f);
                     return this._gradual_h_lgb;
@@ -3299,8 +3740,10 @@ namespace WinformControlLibraryExtension {
             /// <summary>
             /// 渐变框纵向渐变画笔
             /// </summary>
-            public LinearGradientBrush gradual_v_lgb {
-                get {
+            public LinearGradientBrush gradual_v_lgb
+            {
+                get
+                {
                     if (this._gradual_v_lgb == null)
                         this._gradual_v_lgb = new LinearGradientBrush(this.gradual_rect, Color.Transparent, Color.Black, 90f);
                     return this._gradual_v_lgb;
@@ -3311,8 +3754,10 @@ namespace WinformControlLibraryExtension {
             /// <summary>
             /// ARGB渐变画笔
             /// </summary>
-            public LinearGradientBrush argb_lgb {
-                get {
+            public LinearGradientBrush argb_lgb
+            {
+                get
+                {
                     if (this._argb_lgb == null)
                         this._argb_lgb = new LinearGradientBrush(this.argb_lgb_rect, Color.Transparent, Color.Yellow, 0f);
                     return this._argb_lgb;
@@ -3323,8 +3768,10 @@ namespace WinformControlLibraryExtension {
             /// <summary>
             /// 边框钢笔
             /// </summary>
-            public Pen border_pen {
-                get {
+            public Pen border_pen
+            {
+                get
+                {
                     if (this._border_pen == null)
                         this._border_pen = new Pen(Color.FromArgb(100, 102, 102, 102), 1);
                     return this._border_pen;
@@ -3335,8 +3782,10 @@ namespace WinformControlLibraryExtension {
             /// <summary>
             /// 主题标准颜色选项边框钢笔
             /// </summary>
-            public Pen border_ts_pen {
-                get {
+            public Pen border_ts_pen
+            {
+                get
+                {
                     if (this._border_ts_pen == null)
                         this._border_ts_pen = new Pen(Color.FromArgb(255, 193, 7), 1);
                     return this._border_ts_pen;
@@ -3347,8 +3796,10 @@ namespace WinformControlLibraryExtension {
             /// <summary>
             /// 滑块边框钢笔
             /// </summary>
-            public Pen border_slide_pen {
-                get {
+            public Pen border_slide_pen
+            {
+                get
+                {
                     if (this._border_slide_pen == null)
                         this._border_slide_pen = new Pen(Color.FromArgb(200, 105, 105, 105), 1);
                     return this._border_slide_pen;
@@ -3359,8 +3810,10 @@ namespace WinformControlLibraryExtension {
             /// <summary>
             /// 通用随时更改颜色画笔
             /// </summary>
-            public SolidBrush common_sb {
-                get {
+            public SolidBrush common_sb
+            {
+                get
+                {
                     if (this._common_sb == null)
                         this._common_sb = new SolidBrush(Color.White);
                     return this._common_sb;
@@ -3371,8 +3824,10 @@ namespace WinformControlLibraryExtension {
             /// <summary>
             /// 通用随时更改颜色钢笔
             /// </summary>
-            public Pen common_pen {
-                get {
+            public Pen common_pen
+            {
+                get
+                {
                     if (this._common_pen == null)
                         this._common_pen = new Pen(Color.White, 1);
                     return this._common_pen;
@@ -3387,8 +3842,10 @@ namespace WinformControlLibraryExtension {
             /// <summary>
             /// 字体
             /// </summary>
-            public Font text_font {
-                get {
+            public Font text_font
+            {
+                get
+                {
                     if (this._text_font == null)
                         this._text_font = new Font("微软雅黑", 9);
                     return this._text_font;
@@ -3401,48 +3858,59 @@ namespace WinformControlLibraryExtension {
             /// <summary>
             /// 释放所有画笔、字体
             /// </summary>
-            public void ReleaseSolidBrushs() {
+            public void ReleaseSolidBrushs()
+            {
                 #region
-                if (this._back_image_ia != null) {
+                if (this._back_image_ia != null)
+                {
                     this._back_image_ia.Dispose();
                     this._back_image_ia = null;
                 }
-                if (this.gradual_h_lgb != null) {
+                if (this.gradual_h_lgb != null)
+                {
                     this._gradual_h_lgb.Dispose();
                     this._gradual_h_lgb = null;
                 }
-                if (this.gradual_v_lgb != null) {
+                if (this.gradual_v_lgb != null)
+                {
                     this._gradual_v_lgb.Dispose();
                     this._gradual_v_lgb = null;
                 }
-                if (this.argb_lgb != null) {
+                if (this.argb_lgb != null)
+                {
                     this._argb_lgb.Dispose();
                     this._argb_lgb = null;
                 }
-                if (this.border_pen != null) {
+                if (this.border_pen != null)
+                {
                     this._border_pen.Dispose();
                     this._border_pen = null;
                 }
-                if (this.border_ts_pen != null) {
+                if (this.border_ts_pen != null)
+                {
                     this._border_ts_pen.Dispose();
                     this._border_ts_pen = null;
                 }
-                if (this.border_slide_pen != null) {
+                if (this.border_slide_pen != null)
+                {
                     this._border_slide_pen.Dispose();
                     this._border_slide_pen = null;
                 }
-                if (this.common_sb != null) {
+                if (this.common_sb != null)
+                {
                     this._common_sb.Dispose();
                     this._common_sb = null;
                 }
-                if (this.common_pen != null) {
+                if (this.common_pen != null)
+                {
                     this._common_pen.Dispose();
                     this._common_pen = null;
                 }
                 #endregion
 
                 #region 字体
-                if (this.text_font != null) {
+                if (this.text_font != null)
+                {
                     this._text_font.Dispose();
                     this._text_font = null;
                 }
@@ -3454,7 +3922,8 @@ namespace WinformControlLibraryExtension {
         /// 颜色表管理
         /// </summary>
         [Description("颜色表管理")]
-        public static class ColorManage {
+        public static class ColorManage
+        {
             public static readonly Color[,] ThemeColors = new Color[10, 6] {
          { Color.FromArgb(255, 255, 255), Color.FromArgb(242, 242, 242), Color.FromArgb(216, 216, 216), Color.FromArgb(191, 191, 191), Color.FromArgb(165, 165, 165), Color.FromArgb(127, 127, 127) },
          { Color.FromArgb(0, 0, 0), Color.FromArgb(127, 127, 127), Color.FromArgb(89, 89, 89), Color.FromArgb(63, 63, 63), Color.FromArgb(38, 38, 38), Color.FromArgb(12, 12, 12) },
@@ -3503,7 +3972,8 @@ namespace WinformControlLibraryExtension {
         /// 颜色值更改事件参数
         /// </summary>
         [Description("颜色值更改事件参数")]
-        public class ColorValueChangedEventArgs : EventArgs {
+        public class ColorValueChangedEventArgs : EventArgs
+        {
             /// <summary>
             /// 更改前颜色
             /// </summary>
@@ -3520,7 +3990,8 @@ namespace WinformControlLibraryExtension {
         /// html选项单击事件参数
         /// </summary>
         [Description("html选项单击事件参数")]
-        public class HtmlColorItemClickEventArgs : EventArgs {
+        public class HtmlColorItemClickEventArgs : EventArgs
+        {
             /// <summary>
             /// html颜色面板选项
             /// </summary>
@@ -3532,7 +4003,8 @@ namespace WinformControlLibraryExtension {
         /// 颜色选项单击事件参数
         /// </summary>
         [Description("颜色选项单击事件参数")]
-        public class ColorItemClickEventArgs : EventArgs {
+        public class ColorItemClickEventArgs : EventArgs
+        {
             /// <summary>
             /// 颜色面板选项
             /// </summary>
@@ -3544,7 +4016,8 @@ namespace WinformControlLibraryExtension {
         /// 底部选项单击事件参数
         /// </summary>
         [Description("底部选项单击事件参数")]
-        public class BottomBarIiemClickEventArgs : EventArgs {
+        public class BottomBarIiemClickEventArgs : EventArgs
+        {
             /// <summary>
             /// 底部选项
             /// </summary>
@@ -3560,7 +4033,8 @@ namespace WinformControlLibraryExtension {
         /// 鼠标在选项上状态
         /// </summary>
         [Description("鼠标在选项上状态")]
-        public enum ColorItemMoveStatuss {
+        public enum ColorItemMoveStatuss
+        {
             /// <summary>
             /// 正常
             /// </summary>
@@ -3575,7 +4049,8 @@ namespace WinformControlLibraryExtension {
         /// 鼠标状态
         /// </summary>
         [Description("鼠标状态")]
-        public enum ColorMoveStatuss {
+        public enum ColorMoveStatuss
+        {
             /// <summary>
             /// 正常
             /// </summary>
@@ -3634,7 +4109,8 @@ namespace WinformControlLibraryExtension {
         /// 颜色面板选中类型
         /// </summary>
         [Description("颜色面板选中类型")]
-        public enum colorTypes {
+        public enum colorTypes
+        {
             /// <summary>
             /// 默认颜色
             /// </summary>
@@ -3653,16 +4129,22 @@ namespace WinformControlLibraryExtension {
     /// </summary>
     [ToolboxItem(false)]
     [Description("颜色文本输入框")]
-    public class ColorTextBox : TextBox {
+    public class ColorTextBox : TextBox
+    {
         #region 重写属性
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode {
-            get {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
+        protected new bool DesignMode
+        {
+            get
+            {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
+                {
                     return true;   //界面设计模式
-                } else {
+                }
+                else
+                {
                     return false;//运行时模式
                 }
             }
@@ -3676,7 +4158,8 @@ namespace WinformControlLibraryExtension {
 
         #endregion
 
-        public ColorTextBox() {
+        public ColorTextBox()
+        {
             this.ImeMode = ImeMode.Off;
             this.TextAlign = HorizontalAlignment.Right;
             this.TabStop = false;
@@ -3687,14 +4170,16 @@ namespace WinformControlLibraryExtension {
 
         #region 重写
 
-        protected override void OnKeyDown(KeyEventArgs e) {
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
             if (this.DesignMode)
                 return;
 
             if (this.ReadOnly)
                 return;
 
-            switch (e.KeyCode) {
+            switch (e.KeyCode)
+            {
                 #region Number
                 case Keys.D0:
                 case Keys.NumPad0:
@@ -3721,35 +4206,42 @@ namespace WinformControlLibraryExtension {
                 case Keys.Right:
                 case Keys.Back:
                 case Keys.Control:
-                case Keys.ControlKey: {
+                case Keys.ControlKey:
+                    {
                         e.SuppressKeyPress = false;
                         break;
                     }
                 case Keys.A:
-                case Keys.V: {
+                case Keys.V:
+                    {
                         if (e.Control)
                             e.SuppressKeyPress = false;
                         else
                             e.SuppressKeyPress = true;
                         break;
                     }
-                case Keys.C: {
-                        if (e.Control) {
+                case Keys.C:
+                    {
+                        if (e.Control)
+                        {
                             this.SelectAll();
                             e.SuppressKeyPress = false;
-                        } else
+                        }
+                        else
                             e.SuppressKeyPress = true;
                         break;
                     }
                 #endregion
-                default: {
+                default:
+                    {
                         e.SuppressKeyPress = true;
                         break;
                     }
             }
         }
 
-        protected override void WndProc(ref Message m) {
+        protected override void WndProc(ref Message m)
+        {
             if (m.Msg == WM_RBUTTONDOWN)//WM_RBUTTONDOWN是为了不让出现鼠标菜单
                 return;
             base.WndProc(ref m);

@@ -19,13 +19,15 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCSignalLamp.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public class UCSignalLamp : UserControl {
+    public class UCSignalLamp : UserControl
+    {
         /// <summary>
         /// The is show border
         /// </summary>
@@ -36,9 +38,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value><c>true</c> if this instance is show border; otherwise, <c>false</c>.</value>
         [Description("是否显示边框"), Category("自定义")]
-        public bool IsShowBorder {
+        public bool IsShowBorder
+        {
             get { return isShowBorder; }
-            set {
+            set
+            {
                 isShowBorder = value;
                 Refresh();
             }
@@ -54,9 +58,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the lamp.</value>
         [Description("灯颜色，当需要闪烁时，至少需要2个及以上颜色，不需要闪烁则至少需要1个颜色"), Category("自定义")]
-        public Color[] LampColor {
+        public Color[] LampColor
+        {
             get { return lampColor; }
-            set {
+            set
+            {
                 if (value == null || value.Length <= 0)
                     return;
                 lampColor = value;
@@ -74,9 +80,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value><c>true</c> if this instance is highlight; otherwise, <c>false</c>.</value>
         [Description("是否高亮显示"), Category("自定义")]
-        public bool IsHighlight {
+        public bool IsHighlight
+        {
             get { return isHighlight; }
-            set {
+            set
+            {
                 isHighlight = value;
                 Refresh();
             }
@@ -92,15 +100,20 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The twinkle speed.</value>
         [Description("闪烁间隔时间（毫秒），当为0时不闪烁"), Category("自定义")]
-        public int TwinkleSpeed {
+        public int TwinkleSpeed
+        {
             get { return twinkleSpeed; }
-            set {
+            set
+            {
                 if (value < 0)
                     return;
                 twinkleSpeed = value;
-                if (value == 0 || lampColor.Length <= 1) {
+                if (value == 0 || lampColor.Length <= 1)
+                {
                     timer.Enabled = false;
-                } else {
+                }
+                else
+                {
                     intColorIndex = 0;
                     timer.Interval = value;
                     timer.Enabled = true;
@@ -119,7 +132,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCSignalLamp" /> class.
         /// </summary>
-        public UCSignalLamp() {
+        public UCSignalLamp()
+        {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -139,7 +153,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void timer_Tick(object sender, EventArgs e) {
+        void timer_Tick(object sender, EventArgs e)
+        {
             intColorIndex++;
             if (intColorIndex >= lampColor.Length)
                 intColorIndex = 0;
@@ -150,7 +165,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCSignalLamp_SizeChanged(object sender, EventArgs e) {
+        void UCSignalLamp_SizeChanged(object sender, EventArgs e)
+        {
             var maxSize = Math.Min(this.Width, this.Height);
             if (this.Width != maxSize)
                 this.Width = maxSize;
@@ -162,7 +178,8 @@ namespace HZH_Controls.Controls {
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             var g = e.Graphics;
             g.SetGDIHigh();
@@ -170,7 +187,8 @@ namespace HZH_Controls.Controls {
             Color c1 = lampColor[intColorIndex];
             g.FillEllipse(new SolidBrush(c1), new Rectangle(this.ClientRectangle.Location, this.ClientRectangle.Size - new Size(1, 1)));
 
-            if (isHighlight) {
+            if (isHighlight)
+            {
                 GraphicsPath gp = new GraphicsPath();
 
                 Rectangle rec = new Rectangle(5, 5, this.Width - 10 - 1, this.Height - 10 - 1);
@@ -183,7 +201,8 @@ namespace HZH_Controls.Controls {
                 g.FillPath(pb, gp);
             }
 
-            if (isShowBorder) {
+            if (isShowBorder)
+            {
                 g.DrawEllipse(new Pen(new SolidBrush(this.BackColor), 2), new Rectangle(4, 4, this.Width - 1 - 8, this.Height - 1 - 8));
             }
         }

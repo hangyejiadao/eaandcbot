@@ -19,14 +19,16 @@ using System.ComponentModel;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCComboxGridPanel.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     [ToolboxItem(false)]
-    public partial class UCComboxGridPanel : UserControl {
+    public partial class UCComboxGridPanel : UserControl
+    {
         /// <summary>
         /// 项点击事件
         /// </summary>
@@ -41,9 +43,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The type of the row.</value>
         [Description("行类型"), Category("自定义")]
-        public Type RowType {
+        public Type RowType
+        {
             get { return m_rowType; }
-            set {
+            set
+            {
                 m_rowType = value;
                 this.ucDataGridView1.RowType = m_rowType;
             }
@@ -58,9 +62,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The columns.</value>
         [Description("列"), Category("自定义")]
-        public List<DataGridViewColumnEntity> Columns {
+        public List<DataGridViewColumnEntity> Columns
+        {
             get { return m_columns; }
-            set {
+            set
+            {
                 m_columns = value;
                 this.ucDataGridView1.Columns = value;
             }
@@ -74,7 +80,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The data source.</value>
         [Description("数据源"), Category("自定义")]
-        public List<object> DataSource {
+        public List<object> DataSource
+        {
             get { return m_dataSource; }
             set { m_dataSource = value; }
         }
@@ -87,7 +94,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCComboxGridPanel" /> class.
         /// </summary>
-        public UCComboxGridPanel() {
+        public UCComboxGridPanel()
+        {
             InitializeComponent();
             this.txtSearch.txtInput.TextChanged += txtInput_TextChanged;
             this.ucDataGridView1.ItemClick += ucDataGridView1_ItemClick;
@@ -101,8 +109,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="DataGridViewEventArgs" /> instance containing the event data.</param>
-        void ucDataGridView1_ItemClick(object sender, DataGridViewEventArgs e) {
-            if (ItemClick != null) {
+        void ucDataGridView1_ItemClick(object sender, DataGridViewEventArgs e)
+        {
+            if (ItemClick != null)
+            {
                 ItemClick((sender as IDataGridViewRow).DataSource, null);
             }
         }
@@ -112,7 +122,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void txtInput_TextChanged(object sender, EventArgs e) {
+        void txtInput_TextChanged(object sender, EventArgs e)
+        {
             timer1.Enabled = false;
             timer1.Enabled = true;
         }
@@ -122,7 +133,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void UCComboxGridPanel_Load(object sender, EventArgs e) {
+        private void UCComboxGridPanel_Load(object sender, EventArgs e)
+        {
             m_page.DataSource = m_dataSource;
             this.ucDataGridView1.DataSource = m_page.GetCurrentSource();
         }
@@ -132,10 +144,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void timer1_Tick(object sender, EventArgs e) {
-            if (strLastSearchText == txtSearch.InputText) {
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            if (strLastSearchText == txtSearch.InputText)
+            {
                 timer1.Enabled = false;
-            } else {
+            }
+            else
+            {
                 strLastSearchText = txtSearch.InputText;
                 Search(txtSearch.InputText);
             }
@@ -145,19 +161,24 @@ namespace HZH_Controls.Controls {
         /// Searches the specified string text.
         /// </summary>
         /// <param name="strText">The string text.</param>
-        private void Search(string strText) {
+        private void Search(string strText)
+        {
             m_page.StartIndex = 0;
-            if (!string.IsNullOrEmpty(strText)) {
+            if (!string.IsNullOrEmpty(strText))
+            {
                 strText = strText.ToLower().Trim();
                 List<object> lst = m_dataSource.FindAll(p => m_columns.Any(c => (c.Format == null ? (p.GetType().GetProperty(c.DataField).GetValue(p, null).ToStringExt()) : c.Format(p.GetType().GetProperty(c.DataField).GetValue(p, null))).ToLower().Contains(strText)));
                 m_page.DataSource = lst;
-            } else {
+            }
+            else
+            {
                 m_page.DataSource = m_dataSource;
             }
             m_page.Reload();
         }
 
-        void m_page_ShowSourceChanged(object currentSource) {
+        void m_page_ShowSourceChanged(object currentSource)
+        {
             this.ucDataGridView1.DataSource = currentSource;
         }
     }

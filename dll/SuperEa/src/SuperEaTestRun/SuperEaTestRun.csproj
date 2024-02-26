@@ -164,6 +164,10 @@
       <Project>{C923F624-1302-4ECD-ACF7-3AB37B4D2AA6}</Project>
       <Name>Common</Name>
     </ProjectReference>
+    <ProjectReference Include="..\DoubleOilHedge\DoubleOilHedge.csproj">
+      <Project>{6adc909e-927b-4af4-ba91-c4a78f72528a}</Project>
+      <Name>DoubleOilHedge</Name>
+    </ProjectReference>
     <ProjectReference Include="..\SuperEa\SuperEa.csproj">
       <Project>{c2c18c19-d0f3-4bcc-b996-341bcc5ee153}</Project>
       <Name>SuperEa</Name>

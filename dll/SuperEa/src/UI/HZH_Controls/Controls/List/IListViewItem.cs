@@ -15,11 +15,13 @@
 // ***********************************************************************
 using System;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Interface IListViewItem
     /// </summary>
-    public interface IListViewItem {
+    public interface IListViewItem
+    {
         /// <summary>
         /// 数据源
         /// </summary>

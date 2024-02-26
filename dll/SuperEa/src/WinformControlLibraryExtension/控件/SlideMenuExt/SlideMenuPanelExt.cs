@@ -55,7 +55,8 @@ using System.Windows.Forms;
 
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension {
+namespace WinformControlLibraryExtension
+{
     /// <summary>
     /// SlideMenuPanelExt菜单面板控件
     /// </summary>
@@ -65,7 +66,8 @@ namespace WinformControlLibraryExtension {
     [DefaultEvent("ItemClick")]
     [TypeConverter(typeof(EmptyConverter))]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class SlideMenuPanelExt : Control {
+    public class SlideMenuPanelExt : Control
+    {
         #region 新增事件
 
         public delegate void NodeClickEventHandler(object sender, NodeClickEventArgs e);
@@ -74,7 +76,8 @@ namespace WinformControlLibraryExtension {
         /// 节点单击事件
         /// </summary>
         [Description("节点单击事件")]
-        public event NodeClickEventHandler NodeClick {
+        public event NodeClickEventHandler NodeClick
+        {
             add { this.nodeClick += value; }
             remove { this.nodeClick -= value; }
         }
@@ -85,7 +88,8 @@ namespace WinformControlLibraryExtension {
         /// 节点绘制事件
         /// </summary>
         [Description("节点绘制事件")]
-        public event DrawNodeEventHandler DrawNode {
+        public event DrawNodeEventHandler DrawNode
+        {
             add { this.drawNode += value; }
             remove { this.drawNode -= value; }
         }
@@ -96,7 +100,8 @@ namespace WinformControlLibraryExtension {
         /// 选中选项更改事件
         /// </summary>
         [Description("选中选项更改事件")]
-        public event SelectedChangedEventHandler SelectedChanged {
+        public event SelectedChangedEventHandler SelectedChanged
+        {
             add { this.selectedChanged += value; }
             remove { this.selectedChanged -= value; }
         }
@@ -107,7 +112,8 @@ namespace WinformControlLibraryExtension {
         /// 拖载条绘制事件
         /// </summary>
         [Description("拖载条绘制事件")]
-        public event DrawPaintEventHandler DragPaint {
+        public event DrawPaintEventHandler DragPaint
+        {
             add { this.dragPaint += value; }
             remove { this.dragPaint -= value; }
         }
@@ -118,70 +124,80 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler MarginChanged {
+        public new event EventHandler MarginChanged
+        {
             add { base.MarginChanged += value; }
             remove { base.MarginChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged {
+        public new event EventHandler PaddingChanged
+        {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged {
+        public new event EventHandler TabIndexChanged
+        {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged {
+        public new event EventHandler TabStopChanged
+        {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler BackgroundImageChanged {
+        public new event EventHandler BackgroundImageChanged
+        {
             add { base.BackgroundImageChanged += value; }
             remove { base.BackgroundImageChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler BackgroundImageLayoutChanged {
+        public new event EventHandler BackgroundImageLayoutChanged
+        {
             add { base.BackgroundImageLayoutChanged += value; }
             remove { base.BackgroundImageLayoutChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged {
+        public new event EventHandler TextChanged
+        {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged {
+        public new event EventHandler ForeColorChanged
+        {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged {
+        public new event EventHandler RightToLeftChanged
+        {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged {
+        public new event EventHandler ImeModeChanged
+        {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -196,9 +212,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(true)]
         [Description("是否显示边框")]
-        public bool BorderShow {
+        public bool BorderShow
+        {
             get { return this.borderShow; }
-            set {
+            set
+            {
                 if (this.borderShow == value)
                     return;
 
@@ -214,9 +232,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "100, 128, 128, 128")]
         [Description(" 边框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color BorderColor {
+        public Color BorderColor
+        {
             get { return this.borderColor; }
-            set {
+            set
+            {
                 if (this.borderColor == value)
                     return;
 
@@ -231,9 +251,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(200)]
         [Description("展左右滑动动画总时间(毫秒)")]
-        public int LRAnimationAllTimer {
+        public int LRAnimationAllTimer
+        {
             get { return this.lrAnimationAllTimer; }
-            set {
+            set
+            {
                 if (this.lrAnimationAllTimer == value)
                     return;
 
@@ -247,9 +269,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(80)]
         [Description("展开折叠动画总时间(毫秒)")]
-        public int ECAnimationAllTimer {
+        public int ECAnimationAllTimer
+        {
             get { return this.ecAnimationAllTimer; }
-            set {
+            set
+            {
                 if (this.ecAnimationAllTimer == value)
                     return;
 
@@ -264,9 +288,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("节点左右滑动滑动距离")]
         [DefaultValue(10)]
-        public int NodeLRDistance {
+        public int NodeLRDistance
+        {
             get { return this.nodeLRDistance; }
-            set {
+            set
+            {
                 if (this.nodeLRDistance == value || value < 0)
                     return;
 
@@ -280,9 +306,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("节点相对父节点缩进距离(限于NodeContentOrientations.Left)")]
         [DefaultValue(16)]
-        public int NodeIndent {
+        public int NodeIndent
+        {
             get { return this.nodeIndent; }
-            set {
+            set
+            {
                 if (this.nodeIndent == value)
                     return;
 
@@ -297,9 +325,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(true)]
         [Description("是否显示节点边框")]
-        public bool NodeBorderShow {
+        public bool NodeBorderShow
+        {
             get { return this.nodeBorderShow; }
-            set {
+            set
+            {
                 if (this.nodeBorderShow == value)
                     return;
 
@@ -314,9 +344,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(NodeBorderStyles.AroundBorder)]
         [Description("节点边框风格")]
-        public NodeBorderStyles NodeBorderStyle {
+        public NodeBorderStyles NodeBorderStyle
+        {
             get { return this.nodeBorderStyle; }
-            set {
+            set
+            {
                 if (this.nodeBorderStyle == value)
                     return;
 
@@ -332,9 +364,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "100, 128, 128, 128")]
         [Description(" 节点边框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color NodeBorderColor {
+        public Color NodeBorderColor
+        {
             get { return this.nodeBorderColor; }
-            set {
+            set
+            {
                 if (this.nodeBorderColor == value)
                     return;
 
@@ -349,9 +383,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("节点文本左边距")]
         [DefaultValue(0)]
-        public int NodeTextPaddingLeft {
+        public int NodeTextPaddingLeft
+        {
             get { return this.nodeTextPaddingLeft; }
-            set {
+            set
+            {
                 if (this.nodeTextPaddingLeft == value || value < 0)
                     return;
 
@@ -367,9 +403,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("节点文本右边距")]
         [DefaultValue(0)]
-        public int NodeTextPaddingRight {
+        public int NodeTextPaddingRight
+        {
             get { return this.nodeTextPaddingRight; }
-            set {
+            set
+            {
                 if (this.nodeTextPaddingRight == value || value < 0)
                     return;
 
@@ -385,9 +423,11 @@ namespace WinformControlLibraryExtension {
         [Description("节点图片左边距")]
         [Localizable(true)]
         [DefaultValue(0)]
-        public int NodeImagePaddingLeft {
+        public int NodeImagePaddingLeft
+        {
             get { return this.nodeImagePaddingLeft; }
-            set {
+            set
+            {
                 if (this.nodeImagePaddingLeft == value || value < 0)
                     return;
 
@@ -403,9 +443,11 @@ namespace WinformControlLibraryExtension {
         [Description("节点图片右边距")]
         [Localizable(true)]
         [DefaultValue(0)]
-        public int NodeImagePaddingRight {
+        public int NodeImagePaddingRight
+        {
             get { return this.nodeImagePaddingRight; }
-            set {
+            set
+            {
                 if (this.nodeImagePaddingRight == value || value < 0)
                     return;
 
@@ -420,8 +462,10 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("工具栏")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public ToolClass Tool {
-            get {
+        public ToolClass Tool
+        {
+            get
+            {
                 if (this.tool == null)
                     this.tool = new ToolClass(this);
                 return this.tool;
@@ -434,8 +478,10 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("菜单")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public NodeMenuClass Menu {
-            get {
+        public NodeMenuClass Menu
+        {
+            get
+            {
                 if (this.menu == null)
                     this.menu = new NodeMenuClass(this);
                 return this.menu;
@@ -448,8 +494,10 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("选项")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public NodeMenuTabClass MenuTab {
-            get {
+        public NodeMenuTabClass MenuTab
+        {
+            get
+            {
                 if (this.menuTab == null)
                     this.menuTab = new NodeMenuTabClass(this);
                 return this.menuTab;
@@ -462,8 +510,10 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("滚动条")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public ScrollClass Scroll {
-            get {
+        public ScrollClass Scroll
+        {
+            get
+            {
                 if (this.scroll == null)
                     this.scroll = new ScrollClass(this);
                 return this.scroll;
@@ -476,8 +526,10 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("拖载条")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public DragClass Drag {
-            get {
+        public DragClass Drag
+        {
+            get
+            {
                 if (this.drag == null)
                     this.drag = new DragClass(this);
                 return this.drag;
@@ -492,8 +544,10 @@ namespace WinformControlLibraryExtension {
         [Description("节点集合")]
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public NodeCollection Nodes {
-            get {
+        public NodeCollection Nodes
+        {
+            get
+            {
                 if (this.nodeCollection == null)
                     this.nodeCollection = new NodeCollection(null);
                 return this.nodeCollection;
@@ -506,26 +560,35 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode {
-            get {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
+        protected new bool DesignMode
+        {
+            get
+            {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
+                {
                     return true;   //界面设计模式
-                } else {
+                }
+                else
+                {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize {
-            get {
+        protected override Size DefaultSize
+        {
+            get
+            {
                 return new Size(200, 300);
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        protected override ImeMode DefaultImeMode {
-            get {
+        protected override ImeMode DefaultImeMode
+        {
+            get
+            {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -536,102 +599,128 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Margin {
-            get {
+        public new Padding Margin
+        {
+            get
+            {
                 return base.Margin;
             }
-            set {
+            set
+            {
                 base.Margin = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding {
-            get {
+        public new Padding Padding
+        {
+            get
+            {
                 return base.Padding;
             }
-            set {
+            set
+            {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex {
+        public new int TabIndex
+        {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop {
+        public new bool TabStop
+        {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Image BackgroundImage {
-            get {
+        public new Image BackgroundImage
+        {
+            get
+            {
                 return base.BackgroundImage;
             }
-            set {
+            set
+            {
                 base.BackgroundImage = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImageLayout BackgroundImageLayout {
-            get {
+        public new ImageLayout BackgroundImageLayout
+        {
+            get
+            {
                 return base.BackgroundImageLayout;
             }
-            set {
+            set
+            {
                 base.BackgroundImageLayout = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text {
-            get {
+        public override string Text
+        {
+            get
+            {
                 return base.Text;
             }
-            set {
+            set
+            {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor {
-            get {
+        public override Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft {
-            get {
+        public override RightToLeft RightToLeft
+        {
+            get
+            {
                 return base.RightToLeft;
             }
-            set {
+            set
+            {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode {
-            get {
+        public new ImeMode ImeMode
+        {
+            get
+            {
                 return base.ImeMode;
             }
-            set {
+            set
+            {
                 base.ImeMode = value;
             }
         }
@@ -701,7 +790,8 @@ namespace WinformControlLibraryExtension {
 
         #endregion
 
-        public SlideMenuPanelExt() {
+        public SlideMenuPanelExt()
+        {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -711,7 +801,8 @@ namespace WinformControlLibraryExtension {
 
             this.InitializeRectangle();
 
-            if (!this.DesignMode) {
+            if (!this.DesignMode)
+            {
                 this.lrAnimationOptions = new AnimationOptions() { AllTransformTime = this.LRAnimationAllTimer };
                 this.ecAnimationOptions = new AnimationOptions() { AllTransformTime = this.ECAnimationAllTimer };
 
@@ -724,7 +815,8 @@ namespace WinformControlLibraryExtension {
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
@@ -738,7 +830,8 @@ namespace WinformControlLibraryExtension {
             #endregion
 
             #region Drag背景
-            if (this.Drag.Enabled) {
+            if (this.Drag.Enabled)
+            {
                 SolidBrush drag_sb = new SolidBrush(this.Drag.BackColor);
                 g.FillRectangle(drag_sb, this.Drag.Rect);
                 drag_sb.Dispose();
@@ -748,7 +841,8 @@ namespace WinformControlLibraryExtension {
             #endregion
 
             #region 工具栏
-            if (this.Tool.Enabled) {
+            if (this.Tool.Enabled)
+            {
                 #region 背景
                 SolidBrush tool_back_sb = new SolidBrush(this.Tool.BackColor);
                 g.FillRectangle(tool_back_sb, this.Tool.Rect);
@@ -756,8 +850,10 @@ namespace WinformControlLibraryExtension {
                 #endregion
 
                 #region MinBtn
-                if (this.Tool.MinBtn.Enabled) {
-                    if (this.Tool.MinBtn.MouseStatus == NodeMouseStatuss.Enter) {
+                if (this.Tool.MinBtn.Enabled)
+                {
+                    if (this.Tool.MinBtn.MouseStatus == NodeMouseStatuss.Enter)
+                    {
                         SolidBrush tool_min_back_sb = new SolidBrush(this.Tool.MinBtn.EnterBackColor);
                         g.FillRectangle(tool_min_back_sb, this.Tool.MinBtn.Rect);
                         tool_min_back_sb.Dispose();
@@ -767,15 +863,20 @@ namespace WinformControlLibraryExtension {
                 #endregion
 
                 #region FixedBtn
-                if (this.Tool.FixedBtn.Enabled) {
-                    if (this.Tool.FixedBtn.MouseStatus == NodeMouseStatuss.Enter) {
+                if (this.Tool.FixedBtn.Enabled)
+                {
+                    if (this.Tool.FixedBtn.MouseStatus == NodeMouseStatuss.Enter)
+                    {
                         SolidBrush tool_fixed_back_sb = new SolidBrush(this.Tool.FixedBtn.EnterBackColor);
                         g.FillRectangle(tool_fixed_back_sb, this.Tool.FixedBtn.Rect);
                         tool_fixed_back_sb.Dispose();
                     }
-                    if (this.Tool.FixedBtn.ButtonChecked) {
+                    if (this.Tool.FixedBtn.ButtonChecked)
+                    {
                         g.DrawImage((this.Tool.FixedBtn.CheckImage != null ? this.Tool.FixedBtn.CheckImage : global::WinformControlLibraryExtension.Resources._fixed), this.Tool.FixedBtn.Rect);
-                    } else {
+                    }
+                    else
+                    {
                         g.DrawImage((this.Tool.FixedBtn.UncheckImage != null ? this.Tool.FixedBtn.UncheckImage : global::WinformControlLibraryExtension.Resources.unfixed), this.Tool.FixedBtn.Rect);
                     }
 
@@ -783,8 +884,10 @@ namespace WinformControlLibraryExtension {
                 #endregion
 
                 #region AllExpandBtn
-                if (this.Tool.AllExpandBtn.Enabled) {
-                    if (this.Tool.AllExpandBtn.MouseStatus == NodeMouseStatuss.Enter) {
+                if (this.Tool.AllExpandBtn.Enabled)
+                {
+                    if (this.Tool.AllExpandBtn.MouseStatus == NodeMouseStatuss.Enter)
+                    {
                         SolidBrush tool_expand_back_sb = new SolidBrush(this.Tool.AllExpandBtn.EnterBackColor);
                         g.FillRectangle(tool_expand_back_sb, this.Tool.AllExpandBtn.Rect);
                         tool_expand_back_sb.Dispose();
@@ -794,8 +897,10 @@ namespace WinformControlLibraryExtension {
                 #endregion
 
                 #region FirstExpandBtn
-                if (this.Tool.FirstExpandBtn.Enabled) {
-                    if (this.Tool.FirstExpandBtn.MouseStatus == NodeMouseStatuss.Enter) {
+                if (this.Tool.FirstExpandBtn.Enabled)
+                {
+                    if (this.Tool.FirstExpandBtn.MouseStatus == NodeMouseStatuss.Enter)
+                    {
                         SolidBrush tool_firstexpand_back_sb = new SolidBrush(this.Tool.FirstExpandBtn.EnterBackColor);
                         g.FillRectangle(tool_firstexpand_back_sb, this.Tool.FirstExpandBtn.Rect);
                         tool_firstexpand_back_sb.Dispose();
@@ -805,8 +910,10 @@ namespace WinformControlLibraryExtension {
                 #endregion
 
                 #region AllCollapseBtn
-                if (this.Tool.AllCollapseBtn.Enabled) {
-                    if (this.Tool.AllCollapseBtn.MouseStatus == NodeMouseStatuss.Enter) {
+                if (this.Tool.AllCollapseBtn.Enabled)
+                {
+                    if (this.Tool.AllCollapseBtn.MouseStatus == NodeMouseStatuss.Enter)
+                    {
                         SolidBrush tool_collapse_back_sb = new SolidBrush(this.Tool.AllCollapseBtn.EnterBackColor);
                         g.FillRectangle(tool_collapse_back_sb, this.Tool.AllCollapseBtn.Rect);
                         tool_collapse_back_sb.Dispose();
@@ -816,8 +923,10 @@ namespace WinformControlLibraryExtension {
                 #endregion
 
                 #region SearchClearBtn
-                if (this.Tool.Search) {
-                    if (this.Tool.SearchClearBtn.MouseStatus == NodeMouseStatuss.Enter) {
+                if (this.Tool.Search)
+                {
+                    if (this.Tool.SearchClearBtn.MouseStatus == NodeMouseStatuss.Enter)
+                    {
                         SolidBrush tool_searchclear_back_sb = new SolidBrush(this.Tool.SearchClearBtn.EnterBackColor);
                         g.FillRectangle(tool_searchclear_back_sb, this.Tool.SearchClearBtn.Rect);
                         tool_searchclear_back_sb.Dispose();
@@ -834,10 +943,14 @@ namespace WinformControlLibraryExtension {
 
             Pen nodeborder_pen = null;
             LinearGradientBrush nodeborder_lgb = null;
-            if (this.NodeBorderShow) {
-                if (this.NodeBorderStyle == NodeBorderStyles.AroundBorder) {
+            if (this.NodeBorderShow)
+            {
+                if (this.NodeBorderStyle == NodeBorderStyles.AroundBorder)
+                {
                     nodeborder_pen = new Pen(this.NodeBorderColor, 1);
-                } else {
+                }
+                else
+                {
                     nodeborder_lgb = new LinearGradientBrush(new PointF(this.menuRect.X, this.menuRect.Y), new PointF(this.menuRect.Right, this.menuRect.Y), Color.Transparent, Color.Transparent);
                     ColorBlend nodeborder_cb = new ColorBlend();
                     nodeborder_cb.Colors = new Color[] { Color.Transparent, this.NodeBorderColor, this.NodeBorderColor, Color.Transparent };
@@ -871,7 +984,8 @@ namespace WinformControlLibraryExtension {
             #region 绘制
             Region client_region = null;
             Region menu_region = null;
-            if (this.Tool.Enabled) {
+            if (this.Tool.Enabled)
+            {
                 client_region = g.Clip.Clone();
                 menu_region = new Region(this.menuRect);
                 g.Clip = menu_region;
@@ -881,7 +995,8 @@ namespace WinformControlLibraryExtension {
                 , menu_normal_back_sb, menu_enter_back_sb, menu_disable_back_sb, menu_normal_text_sb, menu_enter_text_sb, menu_disable_text_sb
                 , menutab_normal_back_sb, menutab_enter_back_sb, menutab_selected_back_sb, menutab_disable_back_sb, menutab_normal_text_sb, menutab_enter_text_sb, menutab_selected_text_sb, menutab_disable_text_sb);
 
-            if (menu_region != null) {
+            if (menu_region != null)
+            {
                 g.Clip = client_region;
                 menu_region.Dispose();
             }
@@ -933,21 +1048,27 @@ namespace WinformControlLibraryExtension {
             #endregion
 
             #region 滚动条
-            if (this.realityMenuRect.Height > this.menuRect.Height) {
-                if (!this.Scroll.Auto || this.isShowScroll) {
+            if (this.realityMenuRect.Height > this.menuRect.Height)
+            {
+                if (!this.Scroll.Auto || this.isShowScroll)
+                {
                     #region 画笔
                     SolidBrush bar_back_sb = null;
                     Pen slide_back_pen = null;
 
-                    if (this.Enabled) {
+                    if (this.Enabled)
+                    {
                         bar_back_sb = new SolidBrush(this.Scroll.BarNormalBackColor);
                         slide_back_pen = new Pen(this.Scroll.SlideStatus == ScrollSlideMoveStatus.Normal ? this.Scroll.SlideNormalBackColor : this.Scroll.SlideEnterBackColor, this.Scroll.Thickness);
-                    } else {
+                    }
+                    else
+                    {
                         bar_back_sb = new SolidBrush(this.Scroll.BarDisableBackColor);
                         slide_back_pen = new Pen(this.Scroll.SlideDisableBackColor, this.Scroll.Thickness);
                     }
 
-                    if (this.Scroll.SlideRadius) {
+                    if (this.Scroll.SlideRadius)
+                    {
                         slide_back_pen.StartCap = LineCap.Round;
                         slide_back_pen.EndCap = LineCap.Round;
                     }
@@ -960,11 +1081,14 @@ namespace WinformControlLibraryExtension {
                     #region  滑块
                     PointF sp_start = PointF.Empty;
                     PointF sp_end = PointF.Empty;
-                    if (this.Scroll.SlideRadius) {
+                    if (this.Scroll.SlideRadius)
+                    {
                         sp_start = new PointF(this.Scroll.SlideRect.X + this.Scroll.Thickness / 2, this.Scroll.SlideRect.Y + this.Scroll.Thickness / 2);
                         sp_end = new PointF(this.Scroll.SlideRect.X + this.Scroll.Thickness / 2, this.Scroll.SlideRect.Bottom - this.Scroll.Thickness / 2);
                         g.SmoothingMode = SmoothingMode.AntiAlias;
-                    } else {
+                    }
+                    else
+                    {
                         sp_start = new PointF(this.Scroll.SlideRect.X + this.Scroll.Thickness / 2, this.Scroll.SlideRect.Y);
                         sp_end = new PointF(this.Scroll.SlideRect.X + this.Scroll.Thickness / 2, this.Scroll.SlideRect.Bottom);
                     }
@@ -986,7 +1110,8 @@ namespace WinformControlLibraryExtension {
 
             #region 边框
 
-            if (this.BorderShow) {
+            if (this.BorderShow)
+            {
                 Pen border_pen = new Pen(this.BorderColor, 1);
                 g.DrawRectangle(border_pen, new Rectangle(this.ClientRectangle.X, this.ClientRectangle.Y, (int)(this.Drag.Rect.X - 1), this.ClientRectangle.Height - 1));
                 border_pen.Dispose();
@@ -996,7 +1121,8 @@ namespace WinformControlLibraryExtension {
 
         }
 
-        protected override void OnMouseEnter(EventArgs e) {
+        protected override void OnMouseEnter(EventArgs e)
+        {
             base.OnMouseEnter(e);
 
             if (this.DesignMode)
@@ -1005,17 +1131,20 @@ namespace WinformControlLibraryExtension {
             this.isShowScroll = true;
         }
 
-        protected override void OnMouseLeave(EventArgs e) {
+        protected override void OnMouseLeave(EventArgs e)
+        {
             base.OnMouseLeave(e);
 
             if (this.DesignMode)
                 return;
 
-            if (!this.ismovedown) {
+            if (!this.ismovedown)
+            {
                 this.isShowScroll = false;
             }
 
-            if (this.Scroll.SlideStatus != ScrollSlideMoveStatus.Normal) {
+            if (this.Scroll.SlideStatus != ScrollSlideMoveStatus.Normal)
+            {
                 this.Scroll.SlideStatus = ScrollSlideMoveStatus.Normal;
                 this.Invalidate();
             }
@@ -1026,13 +1155,15 @@ namespace WinformControlLibraryExtension {
             this.AddNodeToLeftRightAnimation(point);
         }
 
-        protected override void OnMouseDown(MouseEventArgs e) {
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
             base.OnMouseDown(e);
 
             if (this.DesignMode)
                 return;
 
-            if (!this.Focused) {
+            if (!this.Focused)
+            {
                 this.Focus();
             }
 
@@ -1040,71 +1171,102 @@ namespace WinformControlLibraryExtension {
             Point point = this.PointToClient(Control.MousePosition);
             this.movedownpoint = point;
 
-            if (this.Tool.Enabled && this.Tool.Rect.Contains(e.Location)) {
-                if (this.Tool.MinBtn.Rect.Contains(e.Location)) {
+            if (this.Tool.Enabled && this.Tool.Rect.Contains(e.Location))
+            {
+                if (this.Tool.MinBtn.Rect.Contains(e.Location))
+                {
                     this.MouseDownInfo.Type = MouseDownTypes.ToolButton;
                     this.MouseDownInfo.Sender = this.Tool.MinBtn;
-                } else if (this.Tool.FixedBtn.Rect.Contains(e.Location)) {
+                }
+                else if (this.Tool.FixedBtn.Rect.Contains(e.Location))
+                {
                     this.MouseDownInfo.Type = MouseDownTypes.ToolButton;
                     this.MouseDownInfo.Sender = this.Tool.FixedBtn;
-                } else if (this.Tool.AllCollapseBtn.Rect.Contains(e.Location)) {
+                }
+                else if (this.Tool.AllCollapseBtn.Rect.Contains(e.Location))
+                {
                     this.MouseDownInfo.Type = MouseDownTypes.ToolButton;
                     this.MouseDownInfo.Sender = this.Tool.AllCollapseBtn;
-                } else if (this.Tool.AllExpandBtn.Rect.Contains(e.Location)) {
+                }
+                else if (this.Tool.AllExpandBtn.Rect.Contains(e.Location))
+                {
                     this.MouseDownInfo.Type = MouseDownTypes.ToolButton;
                     this.MouseDownInfo.Sender = this.Tool.AllExpandBtn;
-                } else if (this.Tool.FirstExpandBtn.Rect.Contains(e.Location)) {
+                }
+                else if (this.Tool.FirstExpandBtn.Rect.Contains(e.Location))
+                {
                     this.MouseDownInfo.Type = MouseDownTypes.ToolButton;
                     this.MouseDownInfo.Sender = this.Tool.FirstExpandBtn;
-                } else if (this.Tool.SearchClearBtn.Rect.Contains(e.Location)) {
+                }
+                else if (this.Tool.SearchClearBtn.Rect.Contains(e.Location))
+                {
                     this.MouseDownInfo.Type = MouseDownTypes.ToolButton;
                     this.MouseDownInfo.Sender = this.Tool.SearchClearBtn;
-                } else {
+                }
+                else
+                {
                     this.MouseDownInfo.Type = MouseDownTypes.None;
                     this.MouseDownInfo.Sender = null;
                 }
-            } else if (this.Scroll.Rect.Contains(e.Location)) {
-                if (this.Scroll.SlideRect.Contains(e.Location)) {
+            }
+            else if (this.Scroll.Rect.Contains(e.Location))
+            {
+                if (this.Scroll.SlideRect.Contains(e.Location))
+                {
                     this.MouseDownInfo.Type = MouseDownTypes.Scroll;
                     this.MouseDownInfo.Sender = this.Scroll;
-                } else {
+                }
+                else
+                {
                     this.MouseDownInfo.Type = MouseDownTypes.None;
                     this.MouseDownInfo.Sender = null;
                 }
-            } else if (this.menuRect.Contains(e.Location)) {
+            }
+            else if (this.menuRect.Contains(e.Location))
+            {
                 Node node = this.FindMouseDownNode(e.Location);
-                if (node != null) {
+                if (node != null)
+                {
                     this.MouseDownInfo.Type = MouseDownTypes.MenuNode;
                     this.MouseDownInfo.Sender = node;
-                } else {
+                }
+                else
+                {
                     this.MouseDownInfo.Type = MouseDownTypes.None;
                     this.MouseDownInfo.Sender = null;
                 }
-            } else if (this.Drag.Enabled && this.Drag.Rect.Contains(e.Location)) {
+            }
+            else if (this.Drag.Enabled && this.Drag.Rect.Contains(e.Location))
+            {
 
                 this.isdrawmovedown = true;
                 this.drawmovedownpoint = Control.MousePosition;
                 this.MouseDownInfo.Type = MouseDownTypes.Drag;
                 this.MouseDownInfo.Sender = this.Drag;
-            } else {
+            }
+            else
+            {
                 this.MouseDownInfo.Type = MouseDownTypes.None;
                 this.MouseDownInfo.Sender = null;
             }
         }
 
-        protected override void OnMouseUp(MouseEventArgs e) {
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
             base.OnMouseUp(e);
 
             if (this.DesignMode)
                 return;
 
             this.ismovedown = false;
-            if (this.ClientRectangle.Contains(e.Location) == false) {
+            if (this.ClientRectangle.Contains(e.Location) == false)
+            {
                 this.isShowScroll = false;
                 this.Invalidate();
             }
 
-            if (this.MouseDownInfo.Type == MouseDownTypes.Drag) {
+            if (this.MouseDownInfo.Type == MouseDownTypes.Drag)
+            {
                 Point point = Control.MousePosition;
                 int offset = point.X - this.drawmovedownpoint.X;
                 this.drawmovedownpoint = point;
@@ -1116,34 +1278,44 @@ namespace WinformControlLibraryExtension {
             this.MouseDownInfo.Sender = null;
         }
 
-        protected override void OnMouseMove(MouseEventArgs e) {
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
             base.OnMouseMove(e);
 
             if (this.DesignMode)
                 return;
 
-            if (this.ismovedown) {
+            if (this.ismovedown)
+            {
                 Point point = this.PointToClient(Control.MousePosition);
 
-                if (this.MouseDownInfo.Type == MouseDownTypes.Scroll) {
+                if (this.MouseDownInfo.Type == MouseDownTypes.Scroll)
+                {
                     bool isreset = false;
 
                     #region scroll
-                    if (this.Scroll.SlideRect.Contains(point)) {
-                        if (this.Scroll.SlideStatus != ScrollSlideMoveStatus.Enter) {
+                    if (this.Scroll.SlideRect.Contains(point))
+                    {
+                        if (this.Scroll.SlideStatus != ScrollSlideMoveStatus.Enter)
+                        {
                             this.Scroll.SlideStatus = ScrollSlideMoveStatus.Enter;
                             isreset = true;
                         }
-                    } else {
-                        if (this.Scroll.SlideStatus != ScrollSlideMoveStatus.Normal) {
+                    }
+                    else
+                    {
+                        if (this.Scroll.SlideStatus != ScrollSlideMoveStatus.Normal)
+                        {
                             this.Scroll.SlideStatus = ScrollSlideMoveStatus.Normal;
                             isreset = true;
                         }
                     }
                     #endregion
 
-                    if (this.ismovedown) {
-                        if (this.MouseDownInfo.Type == MouseDownTypes.Scroll && (ScrollClass)this.MouseDownInfo.Sender == this.Scroll) {
+                    if (this.ismovedown)
+                    {
+                        if (this.MouseDownInfo.Type == MouseDownTypes.Scroll && (ScrollClass)this.MouseDownInfo.Sender == this.Scroll)
+                        {
                             int offset = (int)((point.Y - this.movedownpoint.Y));
                             this.movedownpoint = point;
 
@@ -1151,15 +1323,20 @@ namespace WinformControlLibraryExtension {
                         }
                     }
 
-                    if (isreset) {
+                    if (isreset)
+                    {
                         this.Invalidate();
                     }
-                } else if (this.MouseDownInfo.Type == MouseDownTypes.Drag) {
+                }
+                else if (this.MouseDownInfo.Type == MouseDownTypes.Drag)
+                {
                     int offset = (int)((point.X - this.movedownpoint.X));
                     this.movedownpoint = point;
                     this.Drag.OnDraging(new DragingEventArgs() { X = offset });
                 }
-            } else {
+            }
+            else
+            {
                 this.UpdateNodeMouseStatus(e.Location);
                 this.AddNodeToLeftRightAnimation(e.Location);
             }
@@ -1168,35 +1345,51 @@ namespace WinformControlLibraryExtension {
             this.UpdateDrawMouseStatus(e.Location);
         }
 
-        protected override void OnMouseClick(MouseEventArgs e) {
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
             base.OnMouseClick(e);
 
             if (this.DesignMode)
                 return;
 
-            if (e.Button == MouseButtons.Left) {
-                if (this.MouseDownInfo.Type == MouseDownTypes.MenuNode) {
+            if (e.Button == MouseButtons.Left)
+            {
+                if (this.MouseDownInfo.Type == MouseDownTypes.MenuNode)
+                {
                     this.AddNodeToExpandCollapseAnimation((Node)this.MouseDownInfo.Sender, e.Location);
                     this.UpdateNodeSelectedStatus((Node)this.MouseDownInfo.Sender, e.Location);
                     this.OnNodeClick(new NodeClickEventArgs() { Node = (Node)this.MouseDownInfo.Sender });
-                } else if (this.MouseDownInfo.Type == MouseDownTypes.ToolButton) {
-                    if (this.MouseDownInfo.Sender == this.Tool.MinBtn) {
+                }
+                else if (this.MouseDownInfo.Type == MouseDownTypes.ToolButton)
+                {
+                    if (this.MouseDownInfo.Sender == this.Tool.MinBtn)
+                    {
                         this.Tool.MinBtn.OnClick(new EventArgs());
-                    } else if (this.MouseDownInfo.Sender == this.Tool.FixedBtn) {
+                    }
+                    else if (this.MouseDownInfo.Sender == this.Tool.FixedBtn)
+                    {
                         this.Tool.FixedBtn.ButtonChecked = !this.Tool.FixedBtn.ButtonChecked;
                         this.Tool.FixedBtn.OnClick(new EventArgs());
                         this.Invalidate();
-                    } else if (this.MouseDownInfo.Sender == this.Tool.AllCollapseBtn) {
+                    }
+                    else if (this.MouseDownInfo.Sender == this.Tool.AllCollapseBtn)
+                    {
                         this.ExpandCollapse(false);
                         this.Tool.AllCollapseBtn.OnClick(new EventArgs());
-                    } else if (this.MouseDownInfo.Sender == this.Tool.AllExpandBtn) {
+                    }
+                    else if (this.MouseDownInfo.Sender == this.Tool.AllExpandBtn)
+                    {
                         this.ExpandCollapse(true);
                         this.Tool.AllExpandBtn.OnClick(new EventArgs());
-                    } else if (this.MouseDownInfo.Sender == this.Tool.FirstExpandBtn) {
+                    }
+                    else if (this.MouseDownInfo.Sender == this.Tool.FirstExpandBtn)
+                    {
                         this.ExpandFirstNode();
                         this.Tool.FirstExpandBtn.OnClick(new EventArgs());
 
-                    } else if (this.MouseDownInfo.Sender == this.Tool.SearchClearBtn) {
+                    }
+                    else if (this.MouseDownInfo.Sender == this.Tool.SearchClearBtn)
+                    {
                         this.Tool.SearchText.Text = "";
                         this.Tool.SearchClearBtn.OnClick(new EventArgs());
                     }
@@ -1204,7 +1397,8 @@ namespace WinformControlLibraryExtension {
             }
         }
 
-        protected override void OnMouseWheel(MouseEventArgs e) {
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
             base.OnMouseWheel(e);
 
             if (this.DesignMode)
@@ -1214,17 +1408,21 @@ namespace WinformControlLibraryExtension {
             this.MouseMoveWheel(offset);
         }
 
-        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified) {
-            if (width < this.Drag.Width + 1) {
+        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+        {
+            if (width < this.Drag.Width + 1)
+            {
                 width = this.Drag.Width + 1;
             }
-            if (height < this.Tool.ButtonHeight + 1) {
+            if (height < this.Tool.ButtonHeight + 1)
+            {
                 height = this.Tool.ButtonHeight + 1;
             }
             base.SetBoundsCore(x, y, width, height, specified);
         }
 
-        protected override void OnResize(EventArgs e) {
+        protected override void OnResize(EventArgs e)
+        {
             base.OnResize(e);
 
             this.InitializeDragRectangle();
@@ -1239,8 +1437,10 @@ namespace WinformControlLibraryExtension {
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing) {
-            if (disposing) {
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
                 if (this.intervalTimer != null)
                     this.intervalTimer.Dispose();
             }
@@ -1252,26 +1452,34 @@ namespace WinformControlLibraryExtension {
 
         #region 虚方法
 
-        protected virtual void OnNodeClick(NodeClickEventArgs e) {
-            if (this.nodeClick != null) {
+        protected virtual void OnNodeClick(NodeClickEventArgs e)
+        {
+            if (this.nodeClick != null)
+            {
                 this.nodeClick(this, e);
             }
         }
 
-        protected virtual void OnSelectedChanged(SelectedChangedEventArgs e) {
-            if (this.selectedChanged != null) {
+        protected virtual void OnSelectedChanged(SelectedChangedEventArgs e)
+        {
+            if (this.selectedChanged != null)
+            {
                 this.selectedChanged(this, e);
             }
         }
 
-        protected virtual void OnDragPaint(DragPaintEventArgs e) {
-            if (this.dragPaint != null) {
+        protected virtual void OnDragPaint(DragPaintEventArgs e)
+        {
+            if (this.dragPaint != null)
+            {
                 this.dragPaint(this, e);
             }
         }
 
-        protected virtual void OnDrawNode(DrawNodeEventArgs e) {
-            if (this.drawNode != null) {
+        protected virtual void OnDrawNode(DrawNodeEventArgs e)
+        {
+            if (this.drawNode != null)
+            {
                 this.drawNode(this, e);
             }
         }
@@ -1283,7 +1491,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 刷新所有节点信息(Level、Menu、ContainerHeight、NodeRect)
         /// </summary>
-        public void RestMenuNodes() {
+        public void RestMenuNodes()
+        {
             this.SetNodeLevel();
             this.UpdateAllNodeContainerHeight();
             this.UpdateRealityMenuAndAllNodeRect();
@@ -1293,7 +1502,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 重新计算所有节点信息(Menu、ContainerHeight、NodeRect)
         /// </summary>
-        public void UpdateMenuContentRect() {
+        public void UpdateMenuContentRect()
+        {
             this.UpdateAllNodeContainerHeight();
             this.UpdateRealityMenuAndAllNodeRect();
             this.Invalidate();
@@ -1303,8 +1513,10 @@ namespace WinformControlLibraryExtension {
         /// 过滤并显示节点
         /// </summary>
         /// <param name="text">要查找的文本</param>
-        public void FilterByText(string text) {
-            for (int i = 0; i < this.Nodes.Count; i++) {
+        public void FilterByText(string text)
+        {
+            for (int i = 0; i < this.Nodes.Count; i++)
+            {
                 this.RecursionFilter(this.Nodes[i], text);
             }
             this.UpdateAllNodeContainerHeight();
@@ -1315,7 +1527,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 只展开第一层节点其余的折叠起来
         /// </summary>
-        public void ExpandFirstNode() {
+        public void ExpandFirstNode()
+        {
             this.RecursionExpandFirstNode(this.Nodes);
             this.UpdateAllNodeContainerHeight();
             this.UpdateRealityMenuAndAllNodeRect();
@@ -1325,7 +1538,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 放弃过滤查询的结果
         /// </summary>
-        public void GiveupFilter() {
+        public void GiveupFilter()
+        {
             this.RecursionGiveupFilter(this.Nodes);
             this.UpdateAllNodeContainerHeight();
             this.UpdateRealityMenuAndAllNodeRect();
@@ -1336,7 +1550,8 @@ namespace WinformControlLibraryExtension {
         /// 展开或折叠节点
         /// </summary>
         /// <param name="isExpand">是否展开</param>
-        public void ExpandCollapse(bool isExpand) {
+        public void ExpandCollapse(bool isExpand)
+        {
             this.RecursionExpandCollapse(this.Nodes, isExpand);
             this.UpdateAllNodeContainerHeight();
             this.UpdateRealityMenuAndAllNodeRect();
@@ -1347,7 +1562,8 @@ namespace WinformControlLibraryExtension {
         /// 查找选中节点
         /// </summary>
         /// <returns></returns>
-        public Node GetSelectedNode() {
+        public Node GetSelectedNode()
+        {
             return this.RecursionGetSelectedNode(this.Nodes);
         }
 
@@ -1355,16 +1571,23 @@ namespace WinformControlLibraryExtension {
         /// 查找选中节点
         /// </summary>
         /// <returns>节点集合状态是否有更新过</returns>
-        public bool SetSelectedNode(Node node) {
+        public bool SetSelectedNode(Node node)
+        {
             bool result = false;
-            if (node == null) {
+            if (node == null)
+            {
                 result = this.RecursionClearSelectedNode(this.Nodes);
-            } else if (node.ItemType == NodeTypes.Menu) {
+            }
+            else if (node.ItemType == NodeTypes.Menu)
+            {
                 return false;
-            } else {
+            }
+            else
+            {
                 result = this.RecursionSetSelectedNode(this.Nodes, node);
             }
-            if (result) {
+            if (result)
+            {
                 this.Invalidate();
                 this.OnSelectedChanged(new SelectedChangedEventArgs() { Node = node });
             }
@@ -1376,7 +1599,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="text"></param>
         /// <returns></returns>
-        public List<Node> FindNodeByText(string text) {
+        public List<Node> FindNodeByText(string text)
+        {
             List<Node> nl = new List<Node>();
             this.RecursionFindNodeByText(this.Nodes, text, nl);
             return nl;
@@ -1389,7 +1613,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 初始化控件Rect
         /// </summary>
-        public void InitializeRectangle() {
+        public void InitializeRectangle()
+        {
             this.InitializeDragRectangle();
             this.InitializeToolRectangle();
             this.InitializeMenuRectangle();
@@ -1400,10 +1625,14 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 初始化拖载条Rect
         /// </summary>
-        private void InitializeDragRectangle() {
-            if (this.Drag.Enabled) {
+        private void InitializeDragRectangle()
+        {
+            if (this.Drag.Enabled)
+            {
                 this.Drag.Rect = new RectangleF(this.ClientRectangle.Right - this.Drag.Width, this.ClientRectangle.Y, this.Drag.Width, this.ClientRectangle.Height);
-            } else {
+            }
+            else
+            {
                 this.Drag.Rect = new RectangleF(this.ClientRectangle.Right, this.ClientRectangle.Y, 0, this.ClientRectangle.Height);
             }
         }
@@ -1411,7 +1640,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 初始化工具栏Rect
         /// </summary>
-        private void InitializeToolRectangle() {
+        private void InitializeToolRectangle()
+        {
             int tool_btn_padding = 4;
             Size tool_btn_size = new Size(16, 16);
             int tool_height_tmp = this.Tool.ButtonHeight + (this.Tool.Search ? this.Tool.SearchHeight : 0);
@@ -1423,7 +1653,8 @@ namespace WinformControlLibraryExtension {
             this.Tool.FirstExpandBtn.Rect = new RectangleF(this.Tool.AllExpandBtn.Rect.X - (this.Tool.FirstExpandBtn.Enabled ? tool_btn_padding + tool_btn_size.Width : 0), this.Tool.Rect.Y + (this.Tool.ButtonHeight - tool_btn_size.Height) / 2, (this.Tool.FirstExpandBtn.Enabled ? tool_btn_size.Width : 0), tool_btn_size.Height);
             this.Tool.AllCollapseBtn.Rect = new RectangleF(this.Tool.FirstExpandBtn.Rect.X - (this.Tool.AllCollapseBtn.Enabled ? tool_btn_padding + tool_btn_size.Width : 0), this.Tool.Rect.Y + (this.Tool.ButtonHeight - tool_btn_size.Height) / 2, (this.Tool.AllCollapseBtn.Enabled ? tool_btn_size.Width : 0), tool_btn_size.Height);
 
-            if (this.Tool.Search) {
+            if (this.Tool.Search)
+            {
                 this.Tool.SearchClearBtn.Rect = new RectangleF(this.Tool.Rect.Right - tool_btn_padding - tool_btn_size.Width, this.Tool.Rect.Bottom - (this.Tool.SearchHeight - tool_btn_size.Height) / 2 - tool_btn_size.Height, tool_btn_size.Width, tool_btn_size.Height);
 
                 int text_padding = 2;
@@ -1435,14 +1666,16 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 初始化菜单Rect
         /// </summary>
-        private void InitializeMenuRectangle() {
+        private void InitializeMenuRectangle()
+        {
             this.menuRect = new Rectangle(this.ClientRectangle.X, this.Tool.Rect.Bottom, this.Tool.Rect.Width, this.ClientRectangle.Height - this.Tool.Rect.Height);
         }
 
         /// <summary>
         /// 初始化真实菜单Rect
         /// </summary>
-        private void InitializeRealityMenuRectangle() {
+        private void InitializeRealityMenuRectangle()
+        {
             this.realityMenuRect = new Rectangle(this.menuRect.X, this.menuRect.Y, this.menuRect.Width, 0);
             this.UpdateAllNodeContainerHeight();
             this.UpdateRealityMenuAndAllNodeRect();
@@ -1451,14 +1684,17 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 初始化滚动条Rect
         /// </summary>
-        private void InitializeScrollRectangle() {
+        private void InitializeScrollRectangle()
+        {
             this.Scroll.Rect = new Rectangle((int)this.Drag.Rect.X - this.Scroll.Thickness, this.Tool.Rect.Bottom, this.Scroll.Thickness, this.ClientRectangle.Height - this.Tool.Rect.Height);
             float bi = (float)this.menuRect.Height / (float)this.realityMenuRect.Height;
-            if (bi > 1) {
+            if (bi > 1)
+            {
                 bi = 1;
             }
             float slide_height = this.Scroll.Rect.Height * bi;
-            if (slide_height < this.Scroll.SlideMinHeight) {
+            if (slide_height < this.Scroll.SlideMinHeight)
+            {
                 slide_height = this.Scroll.SlideMinHeight;
             }
             this.Scroll.SlideRect = new RectangleF(this.Scroll.Rect.X, this.Scroll.Rect.Y, this.Scroll.Thickness, slide_height);
@@ -1467,8 +1703,10 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 开始动画计时器
         /// </summary>
-        private void IntervalTimerStart() {
-            if (this.intervalTimer.Enabled == false && (this.lrAnimationList.Count > 0 || this.ecAnimationList.Count > 0)) {
+        private void IntervalTimerStart()
+        {
+            if (this.intervalTimer.Enabled == false && (this.lrAnimationList.Count > 0 || this.ecAnimationList.Count > 0))
+            {
                 this.intervalTimer.Enabled = true;
             }
         }
@@ -1476,8 +1714,10 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 停止动画计时器
         /// </summary>
-        private void IntervalTimerStop() {
-            if (this.intervalTimer.Enabled == true && this.lrAnimationList.Count < 1 && this.ecAnimationList.Count < 1) {
+        private void IntervalTimerStop()
+        {
+            if (this.intervalTimer.Enabled == true && this.lrAnimationList.Count < 1 && this.ecAnimationList.Count < 1)
+            {
                 this.intervalTimer.Enabled = false;
             }
         }
@@ -1486,52 +1726,67 @@ namespace WinformControlLibraryExtension {
         /// 更新工具栏按钮鼠标状态
         /// </summary>
         /// <param name="mousePoint"></param>
-        private void UpdateToolButtonMouseStatus(Point mousePoint) {
-            if (this.Tool.Enabled) {
+        private void UpdateToolButtonMouseStatus(Point mousePoint)
+        {
+            if (this.Tool.Enabled)
+            {
                 bool is_invalidate = false;
-                if (this.Tool.MinBtn.Enabled) {
+                if (this.Tool.MinBtn.Enabled)
+                {
                     bool isInButtonRect = this.Tool.MinBtn.Rect.Contains(mousePoint);
-                    if ((this.Tool.MinBtn.MouseStatus == NodeMouseStatuss.Enter) != isInButtonRect) {
+                    if ((this.Tool.MinBtn.MouseStatus == NodeMouseStatuss.Enter) != isInButtonRect)
+                    {
                         this.Tool.MinBtn.MouseStatus = isInButtonRect ? NodeMouseStatuss.Enter : NodeMouseStatuss.Normal;
                         is_invalidate = true;
                     }
                 }
-                if (this.Tool.FixedBtn.Enabled) {
+                if (this.Tool.FixedBtn.Enabled)
+                {
                     bool isInButtonRect = this.Tool.FixedBtn.Rect.Contains(mousePoint);
-                    if ((this.Tool.FixedBtn.MouseStatus == NodeMouseStatuss.Enter) != isInButtonRect) {
+                    if ((this.Tool.FixedBtn.MouseStatus == NodeMouseStatuss.Enter) != isInButtonRect)
+                    {
                         this.Tool.FixedBtn.MouseStatus = isInButtonRect ? NodeMouseStatuss.Enter : NodeMouseStatuss.Normal;
                         is_invalidate = true;
                     }
                 }
-                if (this.Tool.AllCollapseBtn.Enabled) {
+                if (this.Tool.AllCollapseBtn.Enabled)
+                {
                     bool isInButtonRect = this.Tool.AllCollapseBtn.Rect.Contains(mousePoint);
-                    if ((this.Tool.AllCollapseBtn.MouseStatus == NodeMouseStatuss.Enter) != isInButtonRect) {
+                    if ((this.Tool.AllCollapseBtn.MouseStatus == NodeMouseStatuss.Enter) != isInButtonRect)
+                    {
                         this.Tool.AllCollapseBtn.MouseStatus = isInButtonRect ? NodeMouseStatuss.Enter : NodeMouseStatuss.Normal;
                         is_invalidate = true;
                     }
                 }
-                if (this.Tool.AllExpandBtn.Enabled) {
+                if (this.Tool.AllExpandBtn.Enabled)
+                {
                     bool isInButtonRect = this.Tool.AllExpandBtn.Rect.Contains(mousePoint);
-                    if ((this.Tool.AllExpandBtn.MouseStatus == NodeMouseStatuss.Enter) != isInButtonRect) {
+                    if ((this.Tool.AllExpandBtn.MouseStatus == NodeMouseStatuss.Enter) != isInButtonRect)
+                    {
                         this.Tool.AllExpandBtn.MouseStatus = isInButtonRect ? NodeMouseStatuss.Enter : NodeMouseStatuss.Normal;
                         is_invalidate = true;
                     }
                 }
-                if (this.Tool.FirstExpandBtn.Enabled) {
+                if (this.Tool.FirstExpandBtn.Enabled)
+                {
                     bool isInButtonRect = this.Tool.FirstExpandBtn.Rect.Contains(mousePoint);
-                    if ((this.Tool.FirstExpandBtn.MouseStatus == NodeMouseStatuss.Enter) != isInButtonRect) {
+                    if ((this.Tool.FirstExpandBtn.MouseStatus == NodeMouseStatuss.Enter) != isInButtonRect)
+                    {
                         this.Tool.FirstExpandBtn.MouseStatus = isInButtonRect ? NodeMouseStatuss.Enter : NodeMouseStatuss.Normal;
                         is_invalidate = true;
                     }
                 }
-                if (this.Tool.Search) {
+                if (this.Tool.Search)
+                {
                     bool isInButtonRect = this.Tool.SearchClearBtn.Rect.Contains(mousePoint);
-                    if ((this.Tool.SearchClearBtn.MouseStatus == NodeMouseStatuss.Enter) != isInButtonRect) {
+                    if ((this.Tool.SearchClearBtn.MouseStatus == NodeMouseStatuss.Enter) != isInButtonRect)
+                    {
                         this.Tool.SearchClearBtn.MouseStatus = isInButtonRect ? NodeMouseStatuss.Enter : NodeMouseStatuss.Normal;
                         is_invalidate = true;
                     }
                 }
-                if (is_invalidate) {
+                if (is_invalidate)
+                {
                     this.Invalidate();
                 }
             }
@@ -1541,13 +1796,19 @@ namespace WinformControlLibraryExtension {
         /// 更新拖动条鼠标状态
         /// </summary>
         /// <param name="mousePoint"></param>
-        private void UpdateDrawMouseStatus(Point mousePoint) {
-            if (this.Drag.Enabled) {
-                if (this.Drag.Rect.Contains(mousePoint)) {
+        private void UpdateDrawMouseStatus(Point mousePoint)
+        {
+            if (this.Drag.Enabled)
+            {
+                if (this.Drag.Rect.Contains(mousePoint))
+                {
                     if (this.Cursor != Cursors.VSplit)
                         this.Cursor = Cursors.VSplit;
-                } else {
-                    if (this.isdrawmovedown == false) {
+                }
+                else
+                {
+                    if (this.isdrawmovedown == false)
+                    {
                         if (this.Cursor != Cursors.Default)
                             this.Cursor = Cursors.Default;
                     }
@@ -1561,15 +1822,20 @@ namespace WinformControlLibraryExtension {
         /// <param name="node"></param>
         /// <param name="text"></param>
         /// <returns></returns>
-        private bool RecursionFilter(Node node, string text) {
+        private bool RecursionFilter(Node node, string text)
+        {
             bool current_include = node.Text.Contains(text);
 
             bool children_include = false;
-            for (int i = 0; i < node.Children.Count; i++) {
-                if (this.RecursionFilter(node.Children[i], text)) {
+            for (int i = 0; i < node.Children.Count; i++)
+            {
+                if (this.RecursionFilter(node.Children[i], text))
+                {
                     children_include = true;
                     node.Children[i].Display = true;
-                } else {
+                }
+                else
+                {
                     node.Children[i].Display = false;
                 }
             }
@@ -1582,8 +1848,10 @@ namespace WinformControlLibraryExtension {
         /// 递归只展开第一层节点其余的折叠起来
         /// </summary>
         /// <param name="nodeList"></param>
-        private void RecursionExpandFirstNode(NodeCollection nodeList) {
-            foreach (Node node in nodeList) {
+        private void RecursionExpandFirstNode(NodeCollection nodeList)
+        {
+            foreach (Node node in nodeList)
+            {
                 node.Expand = node.Level == 0 ? true : false;
                 this.RecursionExpandFirstNode(node.Children);
             }
@@ -1593,8 +1861,10 @@ namespace WinformControlLibraryExtension {
         /// 递归放弃过滤查询的结果
         /// </summary>
         /// <param name="nodeList"></param>
-        private void RecursionGiveupFilter(NodeCollection nodeList) {
-            foreach (Node node in nodeList) {
+        private void RecursionGiveupFilter(NodeCollection nodeList)
+        {
+            foreach (Node node in nodeList)
+            {
                 node.Display = true;
                 this.RecursionGiveupFilter(node.Children);
             }
@@ -1605,8 +1875,10 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="nodeList"></param>
         /// <param name="isExpand"></param>
-        private void RecursionExpandCollapse(NodeCollection nodeList, bool isExpand) {
-            foreach (Node node in nodeList) {
+        private void RecursionExpandCollapse(NodeCollection nodeList, bool isExpand)
+        {
+            foreach (Node node in nodeList)
+            {
                 node.Expand = isExpand;
                 this.RecursionExpandCollapse(node.Children, isExpand);
             }
@@ -1617,8 +1889,10 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="mousePoint">鼠标坐标</param>
         /// <returns>界面是否需要刷新</returns>
-        private void UpdateNodeMouseStatus(Point mousePoint) {
-            if (this.RecursionUpdateNodeMouseStatus(this.Nodes, mousePoint, (this.menuRect.Contains(mousePoint) && !this.Scroll.Rect.Contains(mousePoint)))) {
+        private void UpdateNodeMouseStatus(Point mousePoint)
+        {
+            if (this.RecursionUpdateNodeMouseStatus(this.Nodes, mousePoint, (this.menuRect.Contains(mousePoint) && !this.Scroll.Rect.Contains(mousePoint))))
+            {
                 this.Invalidate();
             }
         }
@@ -1629,23 +1903,32 @@ namespace WinformControlLibraryExtension {
         /// <param name="nodeList"></param>
         /// <param name="mousePoint"></param>
         /// <param name="isInMenuRect"></param>
-        private bool RecursionUpdateNodeMouseStatus(NodeCollection nodeList, Point mousePoint, bool isInMenuRect) {
+        private bool RecursionUpdateNodeMouseStatus(NodeCollection nodeList, Point mousePoint, bool isInMenuRect)
+        {
             bool result = false;
-            foreach (Node node in nodeList) {
-                if (node.Enabled && node.Display) {
-                    if (isInMenuRect && node.Rect.Contains(mousePoint)) {
-                        if (node.MouseStatus == NodeMouseStatuss.Normal) {
+            foreach (Node node in nodeList)
+            {
+                if (node.Enabled && node.Display)
+                {
+                    if (isInMenuRect && node.Rect.Contains(mousePoint))
+                    {
+                        if (node.MouseStatus == NodeMouseStatuss.Normal)
+                        {
                             node.MouseStatus = NodeMouseStatuss.Enter;
                             result = true;
                         }
-                    } else {
-                        if (node.MouseStatus == NodeMouseStatuss.Enter) {
+                    }
+                    else
+                    {
+                        if (node.MouseStatus == NodeMouseStatuss.Enter)
+                        {
                             node.MouseStatus = NodeMouseStatuss.Normal;
                             result = true;
                         }
                     }
                 }
-                if (this.RecursionUpdateNodeMouseStatus(node.Children, mousePoint, isInMenuRect)) {
+                if (this.RecursionUpdateNodeMouseStatus(node.Children, mousePoint, isInMenuRect))
+                {
                     result = true;
                 }
             }
@@ -1657,7 +1940,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="mousePoint">鼠标坐标</param>
         /// <returns>没有为null</returns>
-        private Node FindMouseDownNode(Point mousePoint) {
+        private Node FindMouseDownNode(Point mousePoint)
+        {
             return this.RecursionFindMouseDownNode(this.Nodes, mousePoint);
         }
 
@@ -1666,15 +1950,20 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="nodeList"></param>
         /// <param name="mousePoint"></param>
-        private Node RecursionFindMouseDownNode(NodeCollection nodeList, Point mousePoint) {
-            foreach (Node node in nodeList) {
-                if (node.Enabled && node.Display) {
-                    if (node.Rect.Contains(mousePoint)) {
+        private Node RecursionFindMouseDownNode(NodeCollection nodeList, Point mousePoint)
+        {
+            foreach (Node node in nodeList)
+            {
+                if (node.Enabled && node.Display)
+                {
+                    if (node.Rect.Contains(mousePoint))
+                    {
                         return node;
                     }
                 }
                 Node chileren_node = this.RecursionFindMouseDownNode(node.Children, mousePoint);
-                if (chileren_node != null) {
+                if (chileren_node != null)
+                {
                     return chileren_node;
                 }
             }
@@ -1685,7 +1974,8 @@ namespace WinformControlLibraryExtension {
         /// 查找并添加符合条件的节点到左右滑动动画中
         /// </summary>
         /// <param name="mousePoint"></param>
-        private void AddNodeToLeftRightAnimation(Point mousePoint) {
+        private void AddNodeToLeftRightAnimation(Point mousePoint)
+        {
             this.RecursionAddNodeToLeftRightAnimation(this.Nodes, mousePoint, (this.menuRect.Contains(mousePoint) && !this.Scroll.Rect.Contains(mousePoint)));
             this.IntervalTimerStart();
         }
@@ -1696,17 +1986,25 @@ namespace WinformControlLibraryExtension {
         /// <param name="nodeList"></param>
         /// <param name="mousePoint"></param>
         /// <param name="isInMenuRect"></param>
-        private void RecursionAddNodeToLeftRightAnimation(NodeCollection nodeList, Point mousePoint, bool isInMenuRect) {
-            foreach (Node node in nodeList) {
+        private void RecursionAddNodeToLeftRightAnimation(NodeCollection nodeList, Point mousePoint, bool isInMenuRect)
+        {
+            foreach (Node node in nodeList)
+            {
                 bool node_text_center = node.ItemType == NodeTypes.Menu ? (this.Menu.ContentOrientation == NodeContentOrientations.Center) : (this.MenuTab.ContentOrientation == NodeContentOrientations.Center);
-                if (node.Enabled && node.Display && node_text_center == false) {
-                    if (isInMenuRect && node.Rect.Contains(mousePoint)) {
-                        if (node.LRAnimationStatus == NodeLRAnimationStatuss.Restoreed || node.LRAnimationStatus == NodeLRAnimationStatuss.Restoreing) {
+                if (node.Enabled && node.Display && node_text_center == false)
+                {
+                    if (isInMenuRect && node.Rect.Contains(mousePoint))
+                    {
+                        if (node.LRAnimationStatus == NodeLRAnimationStatuss.Restoreed || node.LRAnimationStatus == NodeLRAnimationStatuss.Restoreing)
+                        {
                             node.LRAnimationStatus = NodeLRAnimationStatuss.Slideing;
                             this.lrAnimationList.Add(node);
                         }
-                    } else {
-                        if (node.LRAnimationStatus == NodeLRAnimationStatuss.Slideed || node.LRAnimationStatus == NodeLRAnimationStatuss.Slideing) {
+                    }
+                    else
+                    {
+                        if (node.LRAnimationStatus == NodeLRAnimationStatuss.Slideed || node.LRAnimationStatus == NodeLRAnimationStatuss.Slideing)
+                        {
                             node.LRAnimationStatus = NodeLRAnimationStatuss.Restoreing;
                             this.lrAnimationList.Add(node);
                         }
@@ -1721,17 +2019,21 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="node"></param>
         /// <param name="mousePoint"></param>
-        private void AddNodeToExpandCollapseAnimation(Node node, Point mousePoint) {
-            if (node.Enabled && node.Display && node.Rect.Contains(mousePoint)) {
+        private void AddNodeToExpandCollapseAnimation(Node node, Point mousePoint)
+        {
+            if (node.Enabled && node.Display && node.Rect.Contains(mousePoint))
+            {
                 if (node.ECAnimationStatus == NodeECAnimationStatuss.Expanded || node.ECAnimationStatus == NodeECAnimationStatuss.Expanding)//折叠
                 {
-                    if (node.ECAnimationTime == 0) {
+                    if (node.ECAnimationTime == 0)
+                    {
                         node.ECAnimationTime = this.ECAnimationAllTimer;
                     }
                     node.ContainerHeightTmp = this.GetNodeNoAnimationExpandContainerHeight(node);
                     node.ECAnimationStatus = NodeECAnimationStatuss.Collapseing;
-                } else//展开
-                  {
+                }
+                else//展开
+                {
                     node.ContainerHeightTmp = this.GetNodeNoAnimationExpandContainerHeight(node);
                     node.ECAnimationStatus = NodeECAnimationStatuss.Expanding;
                 }
@@ -1746,10 +2048,13 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="mousePoint"></param>
         /// <returns></returns>
-        private void UpdateNodeSelectedStatus(Node down_node, Point mousePoint) {
-            if (down_node.ItemType == NodeTypes.MenuTab) {
+        private void UpdateNodeSelectedStatus(Node down_node, Point mousePoint)
+        {
+            if (down_node.ItemType == NodeTypes.MenuTab)
+            {
                 Node node = this.RecursionUpdateNodeSelectedStatus(this.Nodes, down_node, mousePoint);
-                if (node != null) {
+                if (node != null)
+                {
                     this.Invalidate();
                     this.OnSelectedChanged(new SelectedChangedEventArgs() { Node = node });
                 }
@@ -1762,19 +2067,26 @@ namespace WinformControlLibraryExtension {
         /// <param name="nodeList"></param>
         /// <param name="mousePoint"></param>
         /// <returns></returns>
-        private Node RecursionUpdateNodeSelectedStatus(NodeCollection nodeList, Node down_node, Point mousePoint) {
+        private Node RecursionUpdateNodeSelectedStatus(NodeCollection nodeList, Node down_node, Point mousePoint)
+        {
             Node result_node = null;//用来判断是否需要刷新
-            foreach (Node node in nodeList) {
-                if (down_node == node && node.Enabled && node.Display && node.Rect.Contains(mousePoint)) {
-                    if (node.Selected == false) {
+            foreach (Node node in nodeList)
+            {
+                if (down_node == node && node.Enabled && node.Display && node.Rect.Contains(mousePoint))
+                {
+                    if (node.Selected == false)
+                    {
                         result_node = node;
                     }
                     node.Selected = true;
-                } else {
+                }
+                else
+                {
                     node.Selected = false;
                 }
                 Node children_node = this.RecursionUpdateNodeSelectedStatus(node.Children, down_node, mousePoint);
-                if (children_node != null) {
+                if (children_node != null)
+                {
                     result_node = children_node;
                 }
             }
@@ -1786,13 +2098,17 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="nodeList"></param>
         /// <returns></returns>
-        private Node RecursionGetSelectedNode(NodeCollection nodeList) {
-            foreach (Node node in nodeList) {
-                if (node.Selected) {
+        private Node RecursionGetSelectedNode(NodeCollection nodeList)
+        {
+            foreach (Node node in nodeList)
+            {
+                if (node.Selected)
+                {
                     return node;
                 }
                 Node children_node = this.RecursionGetSelectedNode(node.Children);
-                if (children_node != null) {
+                if (children_node != null)
+                {
                     return children_node;
                 }
             }
@@ -1805,19 +2121,26 @@ namespace WinformControlLibraryExtension {
         /// <param name="nodeList"></param>
         /// <param name="current_node"></param>
         /// <returns>指定节点选中状态是否更改过</returns>
-        private bool RecursionSetSelectedNode(NodeCollection nodeList, Node current_node) {
+        private bool RecursionSetSelectedNode(NodeCollection nodeList, Node current_node)
+        {
             bool result = false;
-            foreach (Node node in nodeList) {
-                if (current_node == node) {
-                    if (node.Selected == false) {
+            foreach (Node node in nodeList)
+            {
+                if (current_node == node)
+                {
+                    if (node.Selected == false)
+                    {
                         node.Selected = true;
                         result = true;
                     }
-                } else {
+                }
+                else
+                {
                     node.Selected = false;
                 }
                 bool children = this.RecursionSetSelectedNode(node.Children, current_node);
-                if (children == true) {
+                if (children == true)
+                {
                     result = children;
                 }
             }
@@ -1830,9 +2153,12 @@ namespace WinformControlLibraryExtension {
         /// <param name="nodeList"></param>
         /// <param name="text"></param>
         /// <param name="nl">查找结果集合</param>
-        private void RecursionFindNodeByText(NodeCollection nodeList, string text, List<Node> nl) {
-            foreach (Node node in nodeList) {
-                if (node.Text == text) {
+        private void RecursionFindNodeByText(NodeCollection nodeList, string text, List<Node> nl)
+        {
+            foreach (Node node in nodeList)
+            {
+                if (node.Text == text)
+                {
                     nl.Add(node);
                 }
                 this.RecursionFindNodeByText(node.Children, text, nl);
@@ -1844,14 +2170,18 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="nodeList"></param>
         /// <returns>是否找到要清理的选中节点</returns>
-        private bool RecursionClearSelectedNode(NodeCollection nodeList) {
-            foreach (Node node in nodeList) {
-                if (node.Selected) {
+        private bool RecursionClearSelectedNode(NodeCollection nodeList)
+        {
+            foreach (Node node in nodeList)
+            {
+                if (node.Selected)
+                {
                     node.Selected = false;
                     return true;
                 }
                 bool children = this.RecursionClearSelectedNode(node.Children);
-                if (children == true) {
+                if (children == true)
+                {
                     return true;
                 }
             }
@@ -1863,7 +2193,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 设置所有节点深度
         /// </summary>
-        private void SetNodeLevel() {
+        private void SetNodeLevel()
+        {
             this.RecursionSetNodeLevel(this.Nodes);
         }
 
@@ -1871,8 +2202,10 @@ namespace WinformControlLibraryExtension {
         /// 递归设置所有节点深度
         /// </summary>
         /// <param name="nodeList"></param>
-        private void RecursionSetNodeLevel(NodeCollection nodeList) {
-            for (int i = 0; i < nodeList.Count; i++) {
+        private void RecursionSetNodeLevel(NodeCollection nodeList)
+        {
+            for (int i = 0; i < nodeList.Count; i++)
+            {
                 int level = (nodeList[i].Parent == null) ? 0 : nodeList[i].Parent.Level + 1;
                 nodeList[i].Level = level;
                 this.RecursionSetNodeLevel(nodeList[i].Children);
@@ -1882,8 +2215,10 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 更新所有节点容器高度
         /// </summary>
-        private void UpdateAllNodeContainerHeight() {
-            for (int i = 0; i < this.Nodes.Count; i++) {
+        private void UpdateAllNodeContainerHeight()
+        {
+            for (int i = 0; i < this.Nodes.Count; i++)
+            {
                 this.Nodes[i].ContainerHeight = this.RecursionSetNodeContainerHeight(this.Nodes[i]);
             }
         }
@@ -1893,45 +2228,60 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="node">节点</param>
         /// <returns>返回节点容器高度</returns>
-        private int RecursionSetNodeContainerHeight(Node node) {
+        private int RecursionSetNodeContainerHeight(Node node)
+        {
             int container_height = 0;
 
-            if (node.ItemType == NodeTypes.MenuTab) {
+            if (node.ItemType == NodeTypes.MenuTab)
+            {
                 node.ContainerHeight = container_height;
                 return container_height;
-            } else {
+            }
+            else
+            {
                 if (node.ECAnimationStatus == NodeECAnimationStatuss.Expanded || node.ECAnimationStatus == NodeECAnimationStatuss.Collapseed)//非动画中
                 {
-                    if (node.ECAnimationStatus == NodeECAnimationStatuss.Expanded) {
-                        for (int i = 0; i < node.Children.Count; i++) {
-                            if (node.Children[i].Display) {
+                    if (node.ECAnimationStatus == NodeECAnimationStatuss.Expanded)
+                    {
+                        for (int i = 0; i < node.Children.Count; i++)
+                        {
+                            if (node.Children[i].Display)
+                            {
                                 container_height += node.Children[i].ItemType == NodeTypes.Menu ? this.Menu.Height : this.MenuTab.Height;
                             }
                             int children_container_height = this.RecursionSetNodeContainerHeight(node.Children[i]);
-                            if (node.Children[i].ItemType == NodeTypes.Menu && (node.Children[i].ECAnimationStatus == NodeECAnimationStatuss.Expanding || node.Children[i].ECAnimationStatus == NodeECAnimationStatuss.Collapseing)) {
+                            if (node.Children[i].ItemType == NodeTypes.Menu && (node.Children[i].ECAnimationStatus == NodeECAnimationStatuss.Expanding || node.Children[i].ECAnimationStatus == NodeECAnimationStatuss.Collapseing))
+                            {
                                 children_container_height = (int)(children_container_height * AnimationTimer.GetProgress(AnimationTypes.UniformMotion, ecAnimationOptions, node.Children[i].ECAnimationTime));
                             }
-                            if (node.Children[i].Display) {
+                            if (node.Children[i].Display)
+                            {
                                 container_height += children_container_height;
                             }
                         }
-                    } else if (node.ECAnimationStatus == NodeECAnimationStatuss.Collapseed) {
+                    }
+                    else if (node.ECAnimationStatus == NodeECAnimationStatuss.Collapseed)
+                    {
                         container_height = 0;
                     }
-                } else if (node.ECAnimationStatus == NodeECAnimationStatuss.Expanding || node.ECAnimationStatus == NodeECAnimationStatuss.Collapseing)//动画中
-                  {
+                }
+                else if (node.ECAnimationStatus == NodeECAnimationStatuss.Expanding || node.ECAnimationStatus == NodeECAnimationStatuss.Collapseing)//动画中
+                {
                     double progress = AnimationTimer.GetProgress(AnimationTypes.UniformMotion, ecAnimationOptions, node.ECAnimationTime);
-                    if (progress > 1) {
+                    if (progress > 1)
+                    {
                         progress = 1;
                     }
-                    if (progress < 0) {
+                    if (progress < 0)
+                    {
                         progress = 0;
                     }
                     node.ContainerHeight = (int)(node.ContainerHeightTmp * progress);
                     container_height = node.ContainerHeight;
                 }
 
-                if (node.Display == false) {
+                if (node.Display == false)
+                {
                     container_height = 0;
                 }
                 node.ContainerHeight = container_height;
@@ -1944,14 +2294,17 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="node"></param>
         /// <returns>返回指定节点在非动画展开状态下的容器深度</returns>
-        private int GetNodeNoAnimationExpandContainerHeight(Node node) {
+        private int GetNodeNoAnimationExpandContainerHeight(Node node)
+        {
             int container_height = 0;
 
-            if (node.ItemType == NodeTypes.MenuTab) {
+            if (node.ItemType == NodeTypes.MenuTab)
+            {
                 return container_height;
             }
 
-            for (int i = 0; i < node.Children.Count; i++) {
+            for (int i = 0; i < node.Children.Count; i++)
+            {
                 container_height += this.GetNodeHeight(node.Children[i], node.Children[i].ECAnimationStatus == NodeECAnimationStatuss.Collapseed);
             }
             return container_height;
@@ -1963,24 +2316,34 @@ namespace WinformControlLibraryExtension {
         /// <param name="node">指定节点</param>
         /// <param name="ancestorCollapse">祖先节点是否折叠过</param>
         /// <returns>返回指定节点实际高度</returns>
-        private int GetNodeHeight(Node node, bool ancestorCollapse) {
+        private int GetNodeHeight(Node node, bool ancestorCollapse)
+        {
             int container_height = 0;
 
-            if (node.ItemType == NodeTypes.MenuTab) {
-                if (node.Display) {
+            if (node.ItemType == NodeTypes.MenuTab)
+            {
+                if (node.Display)
+                {
                     container_height += this.MenuTab.Height;
                 }
                 return container_height;
-            } else {
-                if (node.Display) {
+            }
+            else
+            {
+                if (node.Display)
+                {
                     container_height += this.Menu.Height;
                 }
-                if (ancestorCollapse == true) {
+                if (ancestorCollapse == true)
+                {
                     return container_height;
-                } else {
+                }
+                else
+                {
                     for (int i = 0; i < node.Children.Count; i++)//子子节及选项
                     {
-                        if (node.Children[i].Display) {
+                        if (node.Children[i].Display)
+                        {
                             bool collapse = ancestorCollapse ? true : (node.Children[i].ECAnimationStatus == NodeECAnimationStatuss.Collapseed);
                             container_height += GetNodeHeight(node.Children[i], collapse);
                         }
@@ -1993,12 +2356,15 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 更新计算真实菜单Rect和所有节点Rect
         /// </summary>
-        private void UpdateRealityMenuAndAllNodeRect() {
+        private void UpdateRealityMenuAndAllNodeRect()
+        {
             bool ancestorCollapse = false;//祖先节点是否折叠过
             int height = 0;
-            for (int i = 0; i < this.Nodes.Count; i++) {
+            for (int i = 0; i < this.Nodes.Count; i++)
+            {
                 this.RecursionSetNodeRect(this.Nodes, this.Nodes[i], ancestorCollapse);
-                if (this.Nodes[i].Display) {
+                if (this.Nodes[i].Display)
+                {
                     height += (this.Nodes[i].ItemType == NodeTypes.Menu ? this.Menu.Height : this.MenuTab.Height) + this.Nodes[i].ContainerHeight;
                 }
             }
@@ -2007,19 +2373,23 @@ namespace WinformControlLibraryExtension {
 
 
             int y = this.realityMenuRect.Y;
-            if (this.realityMenuRect.Bottom < this.menuRect.Bottom) {
+            if (this.realityMenuRect.Bottom < this.menuRect.Bottom)
+            {
                 y += (this.menuRect.Bottom - this.realityMenuRect.Bottom);
             }
-            if (y > this.menuRect.Y) {
+            if (y > this.menuRect.Y)
+            {
                 y = this.menuRect.Y;
             }
             this.realityMenuRect = new Rectangle(this.realityMenuRect.X, y, this.realityMenuRect.Width, this.realityMenuRect.Height);
 
             bool ancestorCollapse2 = false;//祖先节点是否折叠过
             int height2 = 0;
-            for (int i = 0; i < this.Nodes.Count; i++) {
+            for (int i = 0; i < this.Nodes.Count; i++)
+            {
                 this.RecursionSetNodeRect(this.Nodes, this.Nodes[i], ancestorCollapse2);
-                if (this.Nodes[i].Display) {
+                if (this.Nodes[i].Display)
+                {
                     height2 += (this.Nodes[i].ItemType == NodeTypes.Menu ? this.Menu.Height : this.MenuTab.Height) + this.Nodes[i].ContainerHeight;
                 }
             }
@@ -2030,13 +2400,16 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 更新滑块的RectLocation
         /// </summary>
-        public void UpdateScrollSlideRectLocation() {
+        public void UpdateScrollSlideRectLocation()
+        {
             float slide_height = this.Scroll.Rect.Height * ((float)this.menuRect.Height / ((float)this.realityMenuRect.Height));
-            if (slide_height < this.Scroll.SlideMinHeight) {
+            if (slide_height < this.Scroll.SlideMinHeight)
+            {
                 slide_height = this.Scroll.SlideMinHeight;
             }
             float h = this.menuRect.Y - this.realityMenuRect.Y;
-            if (this.realityMenuRect.Y < 0) {
+            if (this.realityMenuRect.Y < 0)
+            {
                 h = this.menuRect.Y + Math.Abs(this.realityMenuRect.Y);
             }
             float slide_y = this.Scroll.Rect.Y + (this.Scroll.Rect.Height - slide_height) * h / (float)(this.realityMenuRect.Height - this.menuRect.Height);
@@ -2051,13 +2424,16 @@ namespace WinformControlLibraryExtension {
         /// <param name="nodeList">和节点相同位置的列表</param>
         /// <param name="node">节点</param>
         /// <param name="ancestorCollapse">祖先节点是否折叠过</param>
-        private void RecursionSetNodeRect(NodeCollection nodeList, Node node, bool ancestorCollapse) {
+        private void RecursionSetNodeRect(NodeCollection nodeList, Node node, bool ancestorCollapse)
+        {
             int node_index = nodeList.IndexOf(node);//节点在列表的索引值
             int node_x = 0;
             int node_y = 0;
             int node_h = 0;
-            if (ancestorCollapse == true) {
-                if (node.Parent.ECAnimationStatus == NodeECAnimationStatuss.Expanding || node.Parent.ECAnimationStatus == NodeECAnimationStatuss.Collapseing) {
+            if (ancestorCollapse == true)
+            {
+                if (node.Parent.ECAnimationStatus == NodeECAnimationStatuss.Expanding || node.Parent.ECAnimationStatus == NodeECAnimationStatuss.Collapseing)
+                {
                     node_h = node.ItemType == NodeTypes.Menu ? this.Menu.Height : this.MenuTab.Height;
                 }
 
@@ -2066,49 +2442,77 @@ namespace WinformControlLibraryExtension {
                     if (node.Level == 0)//0深度
                     {
                         node_y = this.realityMenuRect.Top;
-                    } else {
+                    }
+                    else
+                    {
                         node_y = (int)node.Parent.Rect.Bottom;
                     }
-                } else {
+                }
+                else
+                {
                     int k_index = -1;
-                    for (int k = node_index - 1; k >= 0; k--) {
-                        if (nodeList[k].Display) {
+                    for (int k = node_index - 1; k >= 0; k--)
+                    {
+                        if (nodeList[k].Display)
+                        {
                             k_index = k;
                             break;
                         }
                     }
-                    if (k_index > -1) {
+                    if (k_index > -1)
+                    {
                         node_y = (int)(nodeList[k_index].Rect.Bottom);
-                    } else {
-                        if (node.Level == 0) {
+                    }
+                    else
+                    {
+                        if (node.Level == 0)
+                        {
                             node_y = this.realityMenuRect.Top;
-                        } else {
+                        }
+                        else
+                        {
                             node_y = (int)node.Parent.Rect.Bottom;
                         }
                     }
                 }
-            } else {
+            }
+            else
+            {
                 node_h = node.ItemType == NodeTypes.Menu ? this.Menu.Height : this.MenuTab.Height;
-                if (node_index == 0) {
-                    if (node.Level == 0) {
+                if (node_index == 0)
+                {
+                    if (node.Level == 0)
+                    {
                         node_y = this.realityMenuRect.Top;
-                    } else {
+                    }
+                    else
+                    {
                         node_y = (int)node.Parent.Rect.Bottom;
                     }
-                } else {
+                }
+                else
+                {
                     int k_index = -1;
-                    for (int k = node_index - 1; k >= 0; k--) {
-                        if (nodeList[k].Display) {
+                    for (int k = node_index - 1; k >= 0; k--)
+                    {
+                        if (nodeList[k].Display)
+                        {
                             k_index = k;
                             break;
                         }
                     }
-                    if (k_index > -1) {
+                    if (k_index > -1)
+                    {
                         node_y = (int)(nodeList[k_index].Rect.Bottom + nodeList[k_index].ContainerHeight);
-                    } else {
-                        if (node.Level == 0) {
+                    }
+                    else
+                    {
+                        if (node.Level == 0)
+                        {
                             node_y = this.realityMenuRect.Top;
-                        } else {
+                        }
+                        else
+                        {
                             node_y = (int)node.Parent.Rect.Bottom;
                         }
                     }
@@ -2117,8 +2521,10 @@ namespace WinformControlLibraryExtension {
 
             node.Rect = new RectangleF(node_x, node_y, this.menuRect.Width, node_h);
 
-            for (int i = 0; i < node.Children.Count; i++) {
-                if (node.Parent != null && (node.Parent.ECAnimationStatus == NodeECAnimationStatuss.Expanding || node.Parent.ECAnimationStatus == NodeECAnimationStatuss.Collapseing)) {
+            for (int i = 0; i < node.Children.Count; i++)
+            {
+                if (node.Parent != null && (node.Parent.ECAnimationStatus == NodeECAnimationStatuss.Expanding || node.Parent.ECAnimationStatus == NodeECAnimationStatuss.Collapseing))
+                {
                     ancestorCollapse = false;
                 }
                 bool collapse = ancestorCollapse ? true : (node.ECAnimationStatus == NodeECAnimationStatuss.Collapseed ? true : false);
@@ -2130,13 +2536,16 @@ namespace WinformControlLibraryExtension {
         /// 滚动条移动或鼠标滚轮移动
         /// </summary>
         /// <param name="offset"></param>
-        private void MouseMoveWheel(int offset) {
+        private void MouseMoveWheel(int offset)
+        {
             float y = this.Scroll.SlideRect.Y;
             y += offset;
-            if (y < this.Scroll.Rect.Y) {
+            if (y < this.Scroll.Rect.Y)
+            {
                 y = this.Scroll.Rect.Y;
             }
-            if (y > this.Scroll.Rect.Bottom - this.Scroll.SlideRect.Height) {
+            if (y > this.Scroll.Rect.Bottom - this.Scroll.SlideRect.Height)
+            {
                 y = this.Scroll.Rect.Bottom - this.Scroll.SlideRect.Height;
             }
 
@@ -2150,9 +2559,11 @@ namespace WinformControlLibraryExtension {
 
             bool ancestorCollapse = false;//祖先节点是否折叠过
             int height = 0;
-            for (int i = 0; i < this.Nodes.Count; i++) {
+            for (int i = 0; i < this.Nodes.Count; i++)
+            {
                 this.RecursionSetNodeRect(this.Nodes, this.Nodes[i], ancestorCollapse);
-                if (this.Nodes[i].Display) {
+                if (this.Nodes[i].Display)
+                {
                     height += (this.Nodes[i].ItemType == NodeTypes.Menu ? this.Menu.Height : this.MenuTab.Height) + this.Nodes[i].ContainerHeight;
                 }
             }
@@ -2186,67 +2597,103 @@ namespace WinformControlLibraryExtension {
         /// <param name="menutab_disable_text_sb"></param>
         private void RecursionNodePaint(NodeCollection nodeList, Graphics g, Pen nodeborder_pen
             , SolidBrush menu_normal_back_sb, SolidBrush menu_enter_back_sb, SolidBrush menu_disable_back_sb, SolidBrush menu_normal_text_sb, SolidBrush menu_enter_text_sb, SolidBrush menu_disable_text_sb
-            , SolidBrush menutab_normal_back_sb, SolidBrush menutab_enter_back_sb, SolidBrush menutab_selected_back_sb, SolidBrush menutab_disable_back_sb, SolidBrush menutab_normal_text_sb, SolidBrush menutab_enter_text_sb, SolidBrush menutab_selected_text_sb, SolidBrush menutab_disable_text_sb) {
-            for (int i = 0; i < nodeList.Count; i++) {
+            , SolidBrush menutab_normal_back_sb, SolidBrush menutab_enter_back_sb, SolidBrush menutab_selected_back_sb, SolidBrush menutab_disable_back_sb, SolidBrush menutab_normal_text_sb, SolidBrush menutab_enter_text_sb, SolidBrush menutab_selected_text_sb, SolidBrush menutab_disable_text_sb)
+        {
+            for (int i = 0; i < nodeList.Count; i++)
+            {
                 #region 绘制当前节点
 
-                if (nodeList[i].Display && nodeList[i].Rect.Bottom >= this.ClientRectangle.Y && nodeList[i].Rect.Y <= this.ClientRectangle.Bottom) {
+                if (nodeList[i].Display && nodeList[i].Rect.Bottom >= this.ClientRectangle.Y && nodeList[i].Rect.Y <= this.ClientRectangle.Bottom)
+                {
                     SolidBrush commom_back_sb = null;
                     SolidBrush commom_text_sb = null;
                     bool custom_back_sb = false;
                     bool custom_text_sb = false;
 
-                    if (nodeList[i].Enabled == false) {
-                        if (nodeList[i].DisableBackColor == Color.Empty) {
+                    if (nodeList[i].Enabled == false)
+                    {
+                        if (nodeList[i].DisableBackColor == Color.Empty)
+                        {
                             commom_back_sb = nodeList[i].ItemType == NodeTypes.Menu ? menu_disable_back_sb : menutab_disable_back_sb;
-                        } else {
+                        }
+                        else
+                        {
                             custom_back_sb = true;
                             commom_back_sb = new SolidBrush(nodeList[i].DisableBackColor);
                         }
-                        if (nodeList[i].DisableTextColor == Color.Empty) {
+                        if (nodeList[i].DisableTextColor == Color.Empty)
+                        {
                             commom_text_sb = nodeList[i].ItemType == NodeTypes.Menu ? menu_disable_text_sb : menutab_disable_text_sb;
-                        } else {
+                        }
+                        else
+                        {
                             custom_text_sb = true;
                             commom_text_sb = new SolidBrush(nodeList[i].DisableTextColor);
                         }
-                    } else {
-                        if (nodeList[i].MouseStatus == NodeMouseStatuss.Enter) {
-                            if (nodeList[i].EnterBackColor == Color.Empty) {
+                    }
+                    else
+                    {
+                        if (nodeList[i].MouseStatus == NodeMouseStatuss.Enter)
+                        {
+                            if (nodeList[i].EnterBackColor == Color.Empty)
+                            {
                                 commom_back_sb = nodeList[i].ItemType == NodeTypes.Menu ? menu_enter_back_sb : menutab_enter_back_sb;
-                            } else {
+                            }
+                            else
+                            {
                                 custom_back_sb = true;
                                 commom_back_sb = new SolidBrush(nodeList[i].EnterBackColor);
                             }
-                            if (nodeList[i].EnterTextColor == Color.Empty) {
+                            if (nodeList[i].EnterTextColor == Color.Empty)
+                            {
                                 commom_text_sb = nodeList[i].ItemType == NodeTypes.Menu ? menu_enter_text_sb : menutab_enter_text_sb;
-                            } else {
+                            }
+                            else
+                            {
                                 custom_text_sb = true;
                                 commom_text_sb = new SolidBrush(nodeList[i].EnterTextColor);
                             }
-                        } else {
-                            if (nodeList[i].Selected == true) {
-                                if (nodeList[i].SelectedBackColor == Color.Empty) {
+                        }
+                        else
+                        {
+                            if (nodeList[i].Selected == true)
+                            {
+                                if (nodeList[i].SelectedBackColor == Color.Empty)
+                                {
                                     commom_back_sb = nodeList[i].ItemType == NodeTypes.Menu ? menu_normal_back_sb : menutab_selected_back_sb;
-                                } else {
+                                }
+                                else
+                                {
                                     custom_back_sb = true;
                                     commom_back_sb = new SolidBrush(nodeList[i].SelectedBackColor);
                                 }
-                                if (nodeList[i].SelectedTextColor == Color.Empty) {
+                                if (nodeList[i].SelectedTextColor == Color.Empty)
+                                {
                                     commom_text_sb = nodeList[i].ItemType == NodeTypes.Menu ? menu_normal_text_sb : menutab_selected_text_sb;
-                                } else {
+                                }
+                                else
+                                {
                                     custom_text_sb = true;
                                     commom_text_sb = new SolidBrush(nodeList[i].SelectedTextColor);
                                 }
-                            } else {
-                                if (nodeList[i].NormalBackColor == Color.Empty) {
+                            }
+                            else
+                            {
+                                if (nodeList[i].NormalBackColor == Color.Empty)
+                                {
                                     commom_back_sb = nodeList[i].ItemType == NodeTypes.Menu ? menu_normal_back_sb : menutab_normal_back_sb;
-                                } else {
+                                }
+                                else
+                                {
                                     custom_back_sb = true;
                                     commom_back_sb = new SolidBrush(nodeList[i].NormalBackColor);
                                 }
-                                if (nodeList[i].NormalTextColor == Color.Empty) {
+                                if (nodeList[i].NormalTextColor == Color.Empty)
+                                {
                                     commom_text_sb = nodeList[i].ItemType == NodeTypes.Menu ? menu_normal_text_sb : menutab_normal_text_sb;
-                                } else {
+                                }
+                                else
+                                {
                                     custom_text_sb = true;
                                     commom_text_sb = new SolidBrush(nodeList[i].NormalTextColor);
                                 }
@@ -2266,11 +2713,14 @@ namespace WinformControlLibraryExtension {
 
                 #region 绘制子节点
 
-                if (nodeList[i].ItemType == NodeTypes.Menu) {
-                    if (nodeList[i].ECAnimationStatus == NodeECAnimationStatuss.Expanding || nodeList[i].ECAnimationStatus == NodeECAnimationStatuss.Expanded || nodeList[i].ECAnimationStatus == NodeECAnimationStatuss.Collapseing) {
+                if (nodeList[i].ItemType == NodeTypes.Menu)
+                {
+                    if (nodeList[i].ECAnimationStatus == NodeECAnimationStatuss.Expanding || nodeList[i].ECAnimationStatus == NodeECAnimationStatuss.Expanded || nodeList[i].ECAnimationStatus == NodeECAnimationStatuss.Collapseing)
+                    {
                         Region container_region = null;
                         Region animation_region = null;
-                        if (nodeList[i].ECAnimationStatus == NodeECAnimationStatuss.Expanding || nodeList[i].ECAnimationStatus == NodeECAnimationStatuss.Collapseing) {
+                        if (nodeList[i].ECAnimationStatus == NodeECAnimationStatuss.Expanding || nodeList[i].ECAnimationStatus == NodeECAnimationStatuss.Collapseing)
+                        {
                             container_region = g.Clip.Clone();
                             animation_region = new Region(new RectangleF(nodeList[i].Rect.X, nodeList[i].Rect.Bottom, nodeList[i].Rect.Width, nodeList[i].ContainerHeight));
                             g.Clip = animation_region;
@@ -2280,7 +2730,8 @@ namespace WinformControlLibraryExtension {
                              , menu_normal_back_sb, menu_enter_back_sb, menu_disable_back_sb, menu_normal_text_sb, menu_enter_text_sb, menu_disable_text_sb
                              , menutab_normal_back_sb, menutab_enter_back_sb, menutab_selected_back_sb, menutab_disable_back_sb, menutab_normal_text_sb, menutab_enter_text_sb, menutab_selected_text_sb, menutab_disable_text_sb);
 
-                        if (animation_region != null) {
+                        if (animation_region != null)
+                        {
                             g.Clip = container_region;
                             animation_region.Dispose();
                         }
@@ -2301,7 +2752,8 @@ namespace WinformControlLibraryExtension {
         /// <param name="nodeborder_pen"></param>
         /// <param name="commom_back_sb"></param>
         /// <param name="commom_text_sb"></param>
-        protected virtual void NodePaint(Node node, Graphics g, Pen nodeborder_pen, SolidBrush commom_back_sb, SolidBrush commom_text_sb) {
+        protected virtual void NodePaint(Node node, Graphics g, Pen nodeborder_pen, SolidBrush commom_back_sb, SolidBrush commom_text_sb)
+        {
             #region 节点背景
             g.FillRectangle(commom_back_sb, node.Rect);
             #endregion
@@ -2310,45 +2762,68 @@ namespace WinformControlLibraryExtension {
 
             SizeF text_size = g.MeasureString(node.Text, this.Font);
             float text_x = 0;
-            switch (node.ItemType == NodeTypes.Menu ? this.Menu.ContentOrientation : this.MenuTab.ContentOrientation) {
-                case NodeContentOrientations.Left: {
+            switch (node.ItemType == NodeTypes.Menu ? this.Menu.ContentOrientation : this.MenuTab.ContentOrientation)
+            {
+                case NodeContentOrientations.Left:
+                    {
                         int fold_image_w = (this.Menu.FoldImageShow && this.Menu.FoldImageOrientation == NodeImageOrientations.Left) ? this.Menu.FoldImageSize.Width + this.Menu.FoldImagePaddingLeft + this.Menu.FoldImagePaddingRight : 0;
                         int image_w = node.ItemType == NodeTypes.Menu ? (this.Menu.ImageShow ? this.Menu.ImageSize.Width + this.NodeImagePaddingLeft + this.NodeImagePaddingRight : 0) : (this.MenuTab.ImageShow ? this.MenuTab.ImageSize.Width + this.NodeImagePaddingLeft + this.NodeImagePaddingRight : 0);
-                        if (node.LRAnimationStatus == NodeLRAnimationStatuss.Restoreed) {
+                        if (node.LRAnimationStatus == NodeLRAnimationStatuss.Restoreed)
+                        {
                             text_x = node.Rect.X + node.Level * this.NodeIndent + fold_image_w + image_w + this.NodeTextPaddingLeft;
-                        } else if (node.LRAnimationStatus == NodeLRAnimationStatuss.Slideed) {
+                        }
+                        else if (node.LRAnimationStatus == NodeLRAnimationStatuss.Slideed)
+                        {
                             text_x = node.Rect.X + node.Level * this.NodeIndent + fold_image_w + image_w + this.NodeTextPaddingLeft + this.NodeLRDistance;
-                        } else if (node.LRAnimationStatus == NodeLRAnimationStatuss.Slideing) {
+                        }
+                        else if (node.LRAnimationStatus == NodeLRAnimationStatuss.Slideing)
+                        {
                             text_x = node.Rect.X + node.Level * this.NodeIndent + fold_image_w + image_w + this.NodeTextPaddingLeft + (float)(this.NodeLRDistance * AnimationTimer.GetProgress(AnimationTypes.EaseOut, lrAnimationOptions, node.LRAnimationTime));
-                        } else if (node.LRAnimationStatus == NodeLRAnimationStatuss.Restoreing) {
+                        }
+                        else if (node.LRAnimationStatus == NodeLRAnimationStatuss.Restoreing)
+                        {
                             text_x = node.Rect.X + node.Level * this.NodeIndent + fold_image_w + image_w + this.NodeTextPaddingLeft + (float)(this.NodeLRDistance * AnimationTimer.GetProgress(AnimationTypes.EaseOut, lrAnimationOptions, (this.LRAnimationAllTimer - node.LRAnimationTime)));
                         }
                         break;
                     }
-                case NodeContentOrientations.Center: {
+                case NodeContentOrientations.Center:
+                    {
                         text_x = node.Rect.X + (node.Rect.Width - text_size.Width) / 2f;
                         break;
                     }
-                case NodeContentOrientations.Right: {
+                case NodeContentOrientations.Right:
+                    {
                         int fold_image_w = (this.Menu.FoldImageShow && this.Menu.FoldImageOrientation == NodeImageOrientations.Right) ? this.Menu.FoldImageSize.Width + this.Menu.FoldImagePaddingLeft + this.Menu.FoldImagePaddingRight : 0;
                         int image_w = 0;
-                        if (node.ItemType == NodeTypes.Menu) {
-                            if (this.Menu.ImageShow && ((this.Menu.ContentOrientation != NodeContentOrientations.Right && this.Menu.ContentOrientation != NodeContentOrientations.Right) || (this.Menu.ContentOrientation == NodeContentOrientations.Right && this.Menu.ContentOrientation == NodeContentOrientations.Right))) {
+                        if (node.ItemType == NodeTypes.Menu)
+                        {
+                            if (this.Menu.ImageShow && ((this.Menu.ContentOrientation != NodeContentOrientations.Right && this.Menu.ContentOrientation != NodeContentOrientations.Right) || (this.Menu.ContentOrientation == NodeContentOrientations.Right && this.Menu.ContentOrientation == NodeContentOrientations.Right)))
+                            {
                                 image_w = this.Menu.ImageSize.Width + this.NodeImagePaddingLeft + this.NodeImagePaddingRight;
                             }
-                        } else {
-                            if (this.MenuTab.ImageShow && ((this.MenuTab.ContentOrientation != NodeContentOrientations.Right && this.MenuTab.ContentOrientation != NodeContentOrientations.Right) || (this.MenuTab.ContentOrientation == NodeContentOrientations.Right && this.MenuTab.ContentOrientation == NodeContentOrientations.Right))) {
+                        }
+                        else
+                        {
+                            if (this.MenuTab.ImageShow && ((this.MenuTab.ContentOrientation != NodeContentOrientations.Right && this.MenuTab.ContentOrientation != NodeContentOrientations.Right) || (this.MenuTab.ContentOrientation == NodeContentOrientations.Right && this.MenuTab.ContentOrientation == NodeContentOrientations.Right)))
+                            {
                                 image_w = this.MenuTab.ImageSize.Width + this.NodeImagePaddingLeft + this.NodeImagePaddingRight;
                             }
                         }
 
-                        if (node.LRAnimationStatus == NodeLRAnimationStatuss.Restoreed) {
+                        if (node.LRAnimationStatus == NodeLRAnimationStatuss.Restoreed)
+                        {
                             text_x = node.Rect.Right - fold_image_w - image_w - this.NodeTextPaddingRight - text_size.Width;
-                        } else if (node.LRAnimationStatus == NodeLRAnimationStatuss.Slideed) {
+                        }
+                        else if (node.LRAnimationStatus == NodeLRAnimationStatuss.Slideed)
+                        {
                             text_x = node.Rect.Right - fold_image_w - image_w - this.NodeTextPaddingRight - text_size.Width - this.NodeLRDistance;
-                        } else if (node.LRAnimationStatus == NodeLRAnimationStatuss.Slideing) {
+                        }
+                        else if (node.LRAnimationStatus == NodeLRAnimationStatuss.Slideing)
+                        {
                             text_x = node.Rect.Right - fold_image_w - image_w - this.NodeTextPaddingRight - text_size.Width - (float)(this.NodeLRDistance * AnimationTimer.GetProgress(AnimationTypes.EaseOut, lrAnimationOptions, node.LRAnimationTime));
-                        } else if (node.LRAnimationStatus == NodeLRAnimationStatuss.Restoreing) {
+                        }
+                        else if (node.LRAnimationStatus == NodeLRAnimationStatuss.Restoreing)
+                        {
                             text_x = node.Rect.Right - fold_image_w - image_w - this.NodeTextPaddingRight - text_size.Width - (float)(this.NodeLRDistance * AnimationTimer.GetProgress(AnimationTypes.EaseOut, lrAnimationOptions, (this.LRAnimationAllTimer - node.LRAnimationTime)));
                         }
                         break;
@@ -2360,20 +2835,27 @@ namespace WinformControlLibraryExtension {
             #endregion
 
             #region 节点图片
-            if (node.ItemType == NodeTypes.Menu) {
+            if (node.ItemType == NodeTypes.Menu)
+            {
                 Image image = node.Image != null ? node.Image : this.Menu.Image;
-                if (this.Menu.ImageShow && image != null) {
+                if (this.Menu.ImageShow && image != null)
+                {
                     Rectangle image_rect = new Rectangle((int)(text_rect.X - this.Menu.ImageSize.Width - this.NodeTextPaddingLeft - this.NodeImagePaddingRight), (int)(node.Rect.Y + (node.Rect.Height - this.Menu.ImageSize.Height) / 2), this.Menu.ImageSize.Width, this.Menu.ImageSize.Height);
-                    if (this.Menu.ContentOrientation == NodeContentOrientations.Right) {
+                    if (this.Menu.ContentOrientation == NodeContentOrientations.Right)
+                    {
                         image_rect = new Rectangle((int)(text_rect.Right + this.NodeTextPaddingLeft), (int)(node.Rect.Y + (node.Rect.Height - this.Menu.ImageSize.Height) / 2), this.Menu.ImageSize.Width, this.Menu.ImageSize.Height);
                     }
                     g.DrawImage(image, image_rect);
                 }
-            } else {
+            }
+            else
+            {
                 Image image = node.Image != null ? node.Image : this.MenuTab.Image;
-                if (this.MenuTab.ImageShow && image != null) {
+                if (this.MenuTab.ImageShow && image != null)
+                {
                     Rectangle image_rect = new Rectangle((int)(text_rect.X - this.MenuTab.ImageSize.Width - this.NodeTextPaddingLeft - this.NodeImagePaddingRight), (int)(node.Rect.Y + (node.Rect.Height - this.MenuTab.ImageSize.Height) / 2), this.MenuTab.ImageSize.Width, this.MenuTab.ImageSize.Height);
-                    if (this.Menu.ContentOrientation == NodeContentOrientations.Right) {
+                    if (this.Menu.ContentOrientation == NodeContentOrientations.Right)
+                    {
                         image_rect = new Rectangle((int)(text_rect.Right + this.NodeTextPaddingLeft), (int)(node.Rect.Y + (node.Rect.Height - this.MenuTab.ImageSize.Height) / 2), this.MenuTab.ImageSize.Width, this.MenuTab.ImageSize.Height);
                     }
                     g.DrawImage(image, image_rect);
@@ -2384,17 +2866,24 @@ namespace WinformControlLibraryExtension {
 
             #region 节点展开折叠图片
 
-            if (this.Menu.FoldImageShow && node.ItemType == NodeTypes.Menu) {
+            if (this.Menu.FoldImageShow && node.ItemType == NodeTypes.Menu)
+            {
                 Rectangle image_rect = new Rectangle((int)(node.Rect.Right - this.Menu.FoldImageSize.Width - this.Menu.FoldImagePaddingRight), (int)(node.Rect.Y + (node.Rect.Height - this.Menu.FoldImageSize.Height) / 2), this.Menu.FoldImageSize.Width, this.Menu.FoldImageSize.Height);
-                if (this.Menu.FoldImageOrientation == NodeImageOrientations.Left) {
+                if (this.Menu.FoldImageOrientation == NodeImageOrientations.Left)
+                {
                     image_rect = new Rectangle((int)(node.Rect.X + this.Menu.FoldImagePaddingLeft), (int)(node.Rect.Y + (node.Rect.Height - this.Menu.FoldImageSize.Height) / 2), this.Menu.FoldImageSize.Width, this.Menu.FoldImageSize.Height);
                 }
-                if (node.ECAnimationStatus == NodeECAnimationStatuss.Expanded) {
-                    if (this.Menu.FoldImageExpand != null) {
+                if (node.ECAnimationStatus == NodeECAnimationStatuss.Expanded)
+                {
+                    if (this.Menu.FoldImageExpand != null)
+                    {
                         g.DrawImage(this.Menu.FoldImageExpand, image_rect);
                     }
-                } else {
-                    if (this.Menu.FoldImageCollapse != null) {
+                }
+                else
+                {
+                    if (this.Menu.FoldImageCollapse != null)
+                    {
                         g.DrawImage(this.Menu.FoldImageCollapse, image_rect);
                     }
                 }
@@ -2408,18 +2897,28 @@ namespace WinformControlLibraryExtension {
 
             #region 节点边框
 
-            if (this.NodeBorderShow) {
-                if (this.NodeBorderStyle == NodeBorderStyles.AroundBorder) {
+            if (this.NodeBorderShow)
+            {
+                if (this.NodeBorderStyle == NodeBorderStyles.AroundBorder)
+                {
                     g.DrawRectangle(nodeborder_pen, node.Rect.X, node.Rect.Y, node.Rect.Width - 1, node.Rect.Height);
-                } else {
-                    if (node.ItemType == NodeTypes.Menu) {
-                        if (node.ECAnimationStatus == NodeECAnimationStatuss.Collapseed || node.Children.Count < 1) {
+                }
+                else
+                {
+                    if (node.ItemType == NodeTypes.Menu)
+                    {
+                        if (node.ECAnimationStatus == NodeECAnimationStatuss.Collapseed || node.Children.Count < 1)
+                        {
                             g.DrawLine(nodeborder_pen, node.Rect.X, node.Rect.Bottom - 1, node.Rect.Right, node.Rect.Bottom - 1);
                         }
-                    } else {
-                        if (node.Parent != null) {
+                    }
+                    else
+                    {
+                        if (node.Parent != null)
+                        {
                             int index = node.Parent.Children.IndexOf(node);
-                            if (index == node.Parent.Children.Count - 1) {
+                            if (index == node.Parent.Children.Count - 1)
+                            {
                                 g.DrawLine(nodeborder_pen, node.Rect.X, node.Rect.Bottom - 1, node.Rect.Right, node.Rect.Bottom - 1);
                             }
                         }
@@ -2439,20 +2938,27 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void intervalTimer_Tick(object sender, EventArgs e) {
+        private void intervalTimer_Tick(object sender, EventArgs e)
+        {
             #region 左右滑动
-            for (int i = 0; i < this.lrAnimationList.Count; i++) {
+            for (int i = 0; i < this.lrAnimationList.Count; i++)
+            {
                 this.lrAnimationList[i].LRAnimationTime += this.intervalTimer.Interval;
-                if (lrAnimationList[i].LRAnimationTime > this.LRAnimationAllTimer) {
+                if (lrAnimationList[i].LRAnimationTime > this.LRAnimationAllTimer)
+                {
                     this.lrAnimationList[i].LRAnimationTime = LRAnimationAllTimer;
                 }
                 this.Invalidate();
-                if (lrAnimationList[i].LRAnimationTime == LRAnimationAllTimer) {
-                    if (lrAnimationList[i].LRAnimationStatus == NodeLRAnimationStatuss.Slideing) {
+                if (lrAnimationList[i].LRAnimationTime == LRAnimationAllTimer)
+                {
+                    if (lrAnimationList[i].LRAnimationStatus == NodeLRAnimationStatuss.Slideing)
+                    {
                         this.lrAnimationList[i].LRAnimationStatus = NodeLRAnimationStatuss.Slideed;
                         this.lrAnimationList[i].LRAnimationTime = 0;
                         this.IntervalTimerStop();
-                    } else if (lrAnimationList[i].LRAnimationStatus == NodeLRAnimationStatuss.Restoreing) {
+                    }
+                    else if (lrAnimationList[i].LRAnimationStatus == NodeLRAnimationStatuss.Restoreing)
+                    {
                         this.lrAnimationList[i].LRAnimationStatus = NodeLRAnimationStatuss.Restoreed;
                         this.lrAnimationList[i].LRAnimationTime = 0;
                         this.IntervalTimerStop();
@@ -2462,8 +2968,10 @@ namespace WinformControlLibraryExtension {
 
             List<Node> lrAnimationList_tmp = new List<Node>();
 
-            for (int i = 0; i < this.lrAnimationList.Count; i++) {
-                if (this.lrAnimationList[i].LRAnimationStatus == NodeLRAnimationStatuss.Slideing || this.lrAnimationList[i].LRAnimationStatus == NodeLRAnimationStatuss.Restoreing) {
+            for (int i = 0; i < this.lrAnimationList.Count; i++)
+            {
+                if (this.lrAnimationList[i].LRAnimationStatus == NodeLRAnimationStatuss.Slideing || this.lrAnimationList[i].LRAnimationStatus == NodeLRAnimationStatuss.Restoreing)
+                {
                     lrAnimationList_tmp.Add(this.lrAnimationList[i]);
                 }
             }
@@ -2473,26 +2981,34 @@ namespace WinformControlLibraryExtension {
 
             #region  展开折叠
 
-            for (int i = 0; i < this.ecAnimationList.Count; i++) {
-                if (ecAnimationList[i].ECAnimationStatus == NodeECAnimationStatuss.Expanding) {
+            for (int i = 0; i < this.ecAnimationList.Count; i++)
+            {
+                if (ecAnimationList[i].ECAnimationStatus == NodeECAnimationStatuss.Expanding)
+                {
                     ecAnimationList[i].ECAnimationTime += this.intervalTimer.Interval;
-                    if (ecAnimationList[i].ECAnimationTime > this.ECAnimationAllTimer) {
+                    if (ecAnimationList[i].ECAnimationTime > this.ECAnimationAllTimer)
+                    {
                         ecAnimationList[i].ECAnimationTime = ECAnimationAllTimer;
                     }
 
 
-                    if (ecAnimationList[i].ECAnimationTime == ECAnimationAllTimer) {
+                    if (ecAnimationList[i].ECAnimationTime == ECAnimationAllTimer)
+                    {
                         ecAnimationList[i].ECAnimationStatus = NodeECAnimationStatuss.Expanded;
                         ecAnimationList[i].ECAnimationTime = 0;
                         this.IntervalTimerStop();
                     }
-                } else if (ecAnimationList[i].ECAnimationStatus == NodeECAnimationStatuss.Collapseing) {
+                }
+                else if (ecAnimationList[i].ECAnimationStatus == NodeECAnimationStatuss.Collapseing)
+                {
                     ecAnimationList[i].ECAnimationTime -= this.intervalTimer.Interval;
-                    if (ecAnimationList[i].ECAnimationTime < 0) {
+                    if (ecAnimationList[i].ECAnimationTime < 0)
+                    {
                         ecAnimationList[i].ECAnimationTime = 0;
                     }
 
-                    if (ecAnimationList[i].ECAnimationTime == 0) {
+                    if (ecAnimationList[i].ECAnimationTime == 0)
+                    {
                         ecAnimationList[i].ECAnimationStatus = NodeECAnimationStatuss.Collapseed;
                         ecAnimationList[i].ECAnimationTime = 0;
                         this.IntervalTimerStop();
@@ -2502,14 +3018,17 @@ namespace WinformControlLibraryExtension {
             }
 
             List<Node> ecAnimationList_tmp = new List<Node>();
-            if (this.ecAnimationList.Count > 0) {
+            if (this.ecAnimationList.Count > 0)
+            {
                 this.UpdateAllNodeContainerHeight();
                 this.UpdateRealityMenuAndAllNodeRect();
                 this.Invalidate();
             }
 
-            for (int i = 0; i < this.ecAnimationList.Count; i++) {
-                if (this.ecAnimationList[i].ECAnimationStatus == NodeECAnimationStatuss.Expanding || this.ecAnimationList[i].ECAnimationStatus == NodeECAnimationStatuss.Collapseing) {
+            for (int i = 0; i < this.ecAnimationList.Count; i++)
+            {
+                if (this.ecAnimationList[i].ECAnimationStatus == NodeECAnimationStatuss.Expanding || this.ecAnimationList[i].ECAnimationStatus == NodeECAnimationStatuss.Collapseing)
+                {
                     ecAnimationList_tmp.Add(this.ecAnimationList[i]);
                 }
             }
@@ -2530,20 +3049,24 @@ namespace WinformControlLibraryExtension {
         ///节点集合
         /// </summary>
         [Description("节点集合")]
-        public sealed class NodeCollection : IList, ICollection, IEnumerable {
+        public sealed class NodeCollection : IList, ICollection, IEnumerable
+        {
             private Node ownerNode = null;
 
             private ArrayList nodeList = new ArrayList();
 
-            public NodeCollection(Node ownerNode) {
+            public NodeCollection(Node ownerNode)
+            {
                 this.ownerNode = ownerNode;
             }
 
             #region IEnumerable
 
-            public IEnumerator GetEnumerator() {
+            public IEnumerator GetEnumerator()
+            {
                 Node[] listArray = new Node[this.nodeList.Count];
-                for (int index = 0; index < listArray.Length; ++index) {
+                for (int index = 0; index < listArray.Length; ++index)
+                {
                     listArray[index] = (Node)this.nodeList[index];
                 }
                 return listArray.GetEnumerator();
@@ -2553,26 +3076,34 @@ namespace WinformControlLibraryExtension {
 
             #region ICollection
 
-            public void CopyTo(Array array, int index) {
-                for (int i = 0; i < this.Count; i++) {
+            public void CopyTo(Array array, int index)
+            {
+                for (int i = 0; i < this.Count; i++)
+                {
                     array.SetValue(this.nodeList[i], i + index);
                 }
             }
 
-            public int Count {
-                get {
+            public int Count
+            {
+                get
+                {
                     return this.nodeList.Count;
                 }
             }
 
-            public bool IsSynchronized {
-                get {
+            public bool IsSynchronized
+            {
+                get
+                {
                     return false;
                 }
             }
 
-            public object SyncRoot {
-                get {
+            public object SyncRoot
+            {
+                get
+                {
                     return (object)this;
                 }
             }
@@ -2581,18 +3112,23 @@ namespace WinformControlLibraryExtension {
 
             #region IList
 
-            public int Add(object value) {
-                if (!(value is Node)) {
+            public int Add(object value)
+            {
+                if (!(value is Node))
+                {
                     throw new ArgumentException("Node");
                 }
                 return this.Add((Node)value);
             }
 
-            public int Add(Node item) {
-                if (item == null) {
+            public int Add(Node item)
+            {
+                if (item == null)
+                {
                     throw new ArgumentNullException("item");
                 }
-                if (this.ownerNode != null) {
+                if (this.ownerNode != null)
+                {
                     this.ownerNode.ItemType = NodeTypes.Menu;
                 }
                 item.Parent = this.ownerNode;
@@ -2600,73 +3136,92 @@ namespace WinformControlLibraryExtension {
                 return this.Count - 1;
             }
 
-            public void Clear() {
+            public void Clear()
+            {
                 this.nodeList.Clear();
             }
 
-            public bool Contains(object value) {
+            public bool Contains(object value)
+            {
                 if (value == null)
                     throw new ArgumentNullException("value");
                 return this.IndexOf(value) != -1;
             }
 
-            bool IList.Contains(object item) {
-                if (item is Node) {
+            bool IList.Contains(object item)
+            {
+                if (item is Node)
+                {
                     return this.Contains((Node)item);
                 }
                 return false;
             }
 
-            public int IndexOf(object item) {
-                if (item is Node) {
+            public int IndexOf(object item)
+            {
+                if (item is Node)
+                {
                     return this.nodeList.IndexOf(item);
                 }
                 return -1;
             }
 
-            public void Insert(int index, object value) {
+            public void Insert(int index, object value)
+            {
                 throw new NotImplementedException();
             }
 
-            public bool IsFixedSize {
+            public bool IsFixedSize
+            {
                 get { return false; }
             }
 
-            public bool IsReadOnly {
+            public bool IsReadOnly
+            {
                 get { return false; }
             }
 
-            public void Remove(object value) {
-                if (!(value is Node)) {
+            public void Remove(object value)
+            {
+                if (!(value is Node))
+                {
                     throw new ArgumentException("Node");
                 }
                 this.Remove((Node)value);
             }
 
-            public void Remove(Node item) {
+            public void Remove(Node item)
+            {
                 this.nodeList.Remove(item);
             }
 
-            public void RemoveAt(int index) {
+            public void RemoveAt(int index)
+            {
                 this.nodeList.RemoveAt(index);
             }
 
-            public Node this[int index] {
-                get {
+            public Node this[int index]
+            {
+                get
+                {
                     return (Node)this.nodeList[index];
                 }
-                set {
+                set
+                {
                     Node node = (Node)value;
                     node.Parent = this.ownerNode;
                     this.nodeList[index] = node;
                 }
             }
 
-            object IList.this[int index] {
-                get {
+            object IList.this[int index]
+            {
+                get
+                {
                     return (object)this.nodeList[index];
                 }
-                set {
+                set
+                {
                     Node node = (Node)value;
                     node.Parent = this.ownerNode;
                     this.nodeList[index] = node;
@@ -2680,8 +3235,10 @@ namespace WinformControlLibraryExtension {
         /// 节点
         /// </summary>
         [Description("节点")]
-        public class Node {
-            public Node(Node parent) {
+        public class Node
+        {
+            public Node(Node parent)
+            {
                 this.parent = parent;
             }
 
@@ -2692,9 +3249,11 @@ namespace WinformControlLibraryExtension {
             [Description("父节点")]
             [DefaultValue(null)]
             [Browsable(false)]
-            public Node Parent {
+            public Node Parent
+            {
                 get { return this.parent; }
-                set {
+                set
+                {
                     if (this.parent == value)
                         return;
 
@@ -2709,9 +3268,11 @@ namespace WinformControlLibraryExtension {
             [Description("节点类型")]
             [DefaultValue(NodeTypes.Menu)]
             [Browsable(false)]
-            public NodeTypes ItemType {
+            public NodeTypes ItemType
+            {
                 get { return this.itemType; }
-                set {
+                set
+                {
                     if (this.itemType == value)
                         return;
 
@@ -2725,9 +3286,11 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [Description("节点是否启用")]
             [DefaultValue(true)]
-            public bool Enabled {
+            public bool Enabled
+            {
                 get { return this.enabled; }
-                set {
+                set
+                {
                     if (this.enabled == value)
                         return;
 
@@ -2744,9 +3307,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public bool Display {
+            public bool Display
+            {
                 get { return this.display; }
-                set {
+                set
+                {
                     if (this.display == value)
                         return;
 
@@ -2763,9 +3328,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public NodeMouseStatuss MouseStatus {
+            public NodeMouseStatuss MouseStatus
+            {
                 get { return this.mouseStatus; }
-                set {
+                set
+                {
                     if (this.mouseStatus == value)
                         return;
 
@@ -2777,14 +3344,20 @@ namespace WinformControlLibraryExtension {
             /// 节点是否展开
             /// </summary>
             [Description("节点是否展开")]
-            public bool Expand {
-                get {
+            public bool Expand
+            {
+                get
+                {
                     return (this.ECAnimationStatus == NodeECAnimationStatuss.Expanded || this.ECAnimationStatus == NodeECAnimationStatuss.Expanding);
                 }
-                set {
-                    if (value == true) {
+                set
+                {
+                    if (value == true)
+                    {
                         this.ECAnimationStatus = NodeECAnimationStatuss.Expanded;
-                    } else {
+                    }
+                    else
+                    {
                         this.ECAnimationStatus = NodeECAnimationStatuss.Collapseed;
                     }
                 }
@@ -2796,9 +3369,11 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [Description("节点是否选中")]
             [DefaultValue(false)]
-            public bool Selected {
+            public bool Selected
+            {
                 get { return this.selected; }
-                set {
+                set
+                {
                     if (this.selected == value)
                         return;
 
@@ -2812,9 +3387,11 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [Description("节点文本")]
             [DefaultValue("")]
-            public string Text {
+            public string Text
+            {
                 get { return this.text; }
-                set {
+                set
+                {
                     if (this.text == value)
                         return;
 
@@ -2827,9 +3404,11 @@ namespace WinformControlLibraryExtension {
             /// 节点自定义数据
             /// </summary>
             [Description("节点自定义数据")]
-            public object Data {
+            public object Data
+            {
                 get { return this.data; }
-                set {
+                set
+                {
                     this.data = value;
                 }
             }
@@ -2840,9 +3419,11 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [Description("菜单图片")]
             [DefaultValue(null)]
-            public Image Image {
+            public Image Image
+            {
                 get { return this.image; }
-                set {
+                set
+                {
                     if (this.image == value)
                         return;
 
@@ -2858,9 +3439,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public int Level {
+            public int Level
+            {
                 get { return this.level; }
-                set {
+                set
+                {
                     if (this.level == value)
                         return;
 
@@ -2876,9 +3459,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public RectangleF Rect {
+            public RectangleF Rect
+            {
                 get { return this.rect; }
-                set {
+                set
+                {
                     if (this.rect == value)
                         return;
 
@@ -2894,9 +3479,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public int ContainerHeight {
+            public int ContainerHeight
+            {
                 get { return this.containerHeight; }
-                set {
+                set
+                {
                     if (this.containerHeight == value)
                         return;
 
@@ -2912,9 +3499,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public int ContainerHeightTmp {
+            public int ContainerHeightTmp
+            {
                 get { return this.containerHeightTmp; }
-                set {
+                set
+                {
                     if (this.containerHeightTmp == value)
                         return;
 
@@ -2928,8 +3517,10 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [Description("子节点集合")]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-            public NodeCollection Children {
-                get {
+            public NodeCollection Children
+            {
+                get
+                {
                     if (this.menuItemCollection == null)
                         this.menuItemCollection = new NodeCollection(this);
                     return this.menuItemCollection;
@@ -2945,9 +3536,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Color), "")]
             [Description(" 节点背景颜色（正常）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color NormalBackColor {
+            public Color NormalBackColor
+            {
                 get { return this.normalBackColor; }
-                set {
+                set
+                {
                     if (this.normalBackColor == value)
                         return;
 
@@ -2962,9 +3555,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Color), "")]
             [Description(" 节点文本颜色（正常）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color NormalTextColor {
+            public Color NormalTextColor
+            {
                 get { return this.normalTextColor; }
-                set {
+                set
+                {
                     if (this.normalTextColor == value)
                         return;
 
@@ -2979,9 +3574,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Color), "")]
             [Description(" 节点背景颜色（鼠标进入）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color EnterBackColor {
+            public Color EnterBackColor
+            {
                 get { return this.enterBackColor; }
-                set {
+                set
+                {
                     if (this.enterBackColor == value)
                         return;
 
@@ -2996,9 +3593,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Color), "")]
             [Description(" 节点文本颜色（鼠标进入）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color EnterTextColor {
+            public Color EnterTextColor
+            {
                 get { return this.enterTextColor; }
-                set {
+                set
+                {
                     if (this.enterTextColor == value)
                         return;
 
@@ -3013,9 +3612,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Color), "")]
             [Description(" 节点背景颜色（选中）(限于MenuTab类型)")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color SelectedBackColor {
+            public Color SelectedBackColor
+            {
                 get { return this.selectedBackColor; }
-                set {
+                set
+                {
                     if (this.selectedBackColor == value)
                         return;
 
@@ -3030,9 +3631,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Color), "")]
             [Description(" 节点文本颜色（选中）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color SelectedTextColor {
+            public Color SelectedTextColor
+            {
                 get { return this.selectedTextColor; }
-                set {
+                set
+                {
                     if (this.selectedTextColor == value)
                         return;
 
@@ -3047,9 +3650,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Color), "")]
             [Description(" 节点背景颜色（禁止）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color DisableBackColor {
+            public Color DisableBackColor
+            {
                 get { return this.disableBackColor; }
-                set {
+                set
+                {
                     if (this.disableBackColor == value)
                         return;
 
@@ -3064,9 +3669,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Color), "")]
             [Description(" 节点文本颜色（禁止）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color DisableTextColor {
+            public Color DisableTextColor
+            {
                 get { return this.disableTextColor; }
-                set {
+                set
+                {
                     if (this.disableTextColor == value)
                         return;
 
@@ -3085,9 +3692,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public NodeLRAnimationStatuss LRAnimationStatus {
+            public NodeLRAnimationStatuss LRAnimationStatus
+            {
                 get { return this.lRAnimationStatus; }
-                set {
+                set
+                {
                     if (this.lRAnimationStatus == value)
                         return;
 
@@ -3103,9 +3712,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public int LRAnimationTime {
+            public int LRAnimationTime
+            {
                 get { return this.lRAnimationTime; }
-                set {
+                set
+                {
                     if (this.lRAnimationTime == value)
                         return;
 
@@ -3122,9 +3733,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public NodeECAnimationStatuss ECAnimationStatus {
+            public NodeECAnimationStatuss ECAnimationStatus
+            {
                 get { return this.eCAnimationStatus; }
-                set {
+                set
+                {
                     if (this.eCAnimationStatus == value)
                         return;
 
@@ -3140,9 +3753,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public int ECAnimationTime {
+            public int ECAnimationTime
+            {
                 get { return this.eCAnimationTime; }
-                set {
+                set
+                {
                     if (this.eCAnimationTime == value)
                         return;
 
@@ -3156,10 +3771,12 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("菜单")]
         [TypeConverter(typeof(EmptyConverter))]
-        public class NodeMenuClass {
+        public class NodeMenuClass
+        {
             private SlideMenuPanelExt owner = null;
 
-            public NodeMenuClass(SlideMenuPanelExt owner) {
+            public NodeMenuClass(SlideMenuPanelExt owner)
+            {
                 this.owner = owner;
             }
 
@@ -3170,9 +3787,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(35)]
             [Description(" 菜单高度")]
             [NotifyParentProperty(true)]
-            public int Height {
+            public int Height
+            {
                 get { return this.height; }
-                set {
+                set
+                {
                     if (this.height == value || value < 0)
                         return;
 
@@ -3188,9 +3807,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(NodeContentOrientations.Left)]
             [Description(" 菜单内容方位")]
             [NotifyParentProperty(true)]
-            public NodeContentOrientations ContentOrientation {
+            public NodeContentOrientations ContentOrientation
+            {
                 get { return this.contentOrientation; }
-                set {
+                set
+                {
                     if (this.contentOrientation == value)
                         return;
 
@@ -3206,9 +3827,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(true)]
             [Description("是否显示折叠图片")]
             [NotifyParentProperty(true)]
-            public bool FoldImageShow {
+            public bool FoldImageShow
+            {
                 get { return this.foldImageShow; }
-                set {
+                set
+                {
                     if (this.foldImageShow == value)
                         return;
 
@@ -3224,9 +3847,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Size), "16,16")]
             [Description("折叠图片Size")]
             [NotifyParentProperty(true)]
-            public Size FoldImageSize {
+            public Size FoldImageSize
+            {
                 get { return this.foldImageSize; }
-                set {
+                set
+                {
                     if (this.foldImageSize == value)
                         return;
 
@@ -3243,9 +3868,11 @@ namespace WinformControlLibraryExtension {
             [Description("折叠图片左边距")]
             [DefaultValue(0)]
             [NotifyParentProperty(true)]
-            public int FoldImagePaddingLeft {
+            public int FoldImagePaddingLeft
+            {
                 get { return this.foldImagePaddingLeft; }
-                set {
+                set
+                {
                     if (this.foldImagePaddingLeft == value || value < 0)
                         return;
 
@@ -3261,9 +3888,11 @@ namespace WinformControlLibraryExtension {
             [Description("折叠图片右边距")]
             [DefaultValue(10)]
             [NotifyParentProperty(true)]
-            public int FoldImagePaddingRight {
+            public int FoldImagePaddingRight
+            {
                 get { return this.foldImagePaddingRight; }
-                set {
+                set
+                {
                     if (this.foldImagePaddingRight == value || value < 0)
                         return;
 
@@ -3279,9 +3908,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(NodeImageOrientations.Right)]
             [Description("折叠图片方位")]
             [NotifyParentProperty(true)]
-            public NodeImageOrientations FoldImageOrientation {
+            public NodeImageOrientations FoldImageOrientation
+            {
                 get { return this.foldImageOrientation; }
-                set {
+                set
+                {
                     if (this.foldImageOrientation == value)
                         return;
 
@@ -3297,9 +3928,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(null)]
             [Description("展开图片")]
             [NotifyParentProperty(true)]
-            public Image FoldImageExpand {
+            public Image FoldImageExpand
+            {
                 get { return this.foldImageExpand; }
-                set {
+                set
+                {
                     if (this.foldImageExpand == value)
                         return;
 
@@ -3315,9 +3948,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(null)]
             [Description("折叠图片")]
             [NotifyParentProperty(true)]
-            public Image FoldImageCollapse {
+            public Image FoldImageCollapse
+            {
                 get { return this.foldImageCollapse; }
-                set {
+                set
+                {
                     if (this.foldImageCollapse == value)
                         return;
 
@@ -3333,9 +3968,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(null)]
             [Description("菜单图片")]
             [NotifyParentProperty(true)]
-            public Image Image {
+            public Image Image
+            {
                 get { return this.image; }
-                set {
+                set
+                {
                     if (this.image == value)
                         return;
 
@@ -3351,9 +3988,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(true)]
             [Description("是否显示图片")]
             [NotifyParentProperty(true)]
-            public bool ImageShow {
+            public bool ImageShow
+            {
                 get { return this.imageShow; }
-                set {
+                set
+                {
                     if (this.imageShow == value)
                         return;
 
@@ -3369,9 +4008,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Size), "16,16")]
             [Description("菜单图片Size")]
             [NotifyParentProperty(true)]
-            public Size ImageSize {
+            public Size ImageSize
+            {
                 get { return this.imageSize; }
-                set {
+                set
+                {
                     if (this.imageSize == value)
                         return;
 
@@ -3388,9 +4029,11 @@ namespace WinformControlLibraryExtension {
             [Description(" 菜单背景颜色（正常）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color NormalBackColor {
+            public Color NormalBackColor
+            {
                 get { return this.normalBackColor; }
-                set {
+                set
+                {
                     if (this.normalBackColor == value)
                         return;
 
@@ -3407,9 +4050,11 @@ namespace WinformControlLibraryExtension {
             [Description(" 菜单文本颜色（正常）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color NormalTextColor {
+            public Color NormalTextColor
+            {
                 get { return this.normalTextColor; }
-                set {
+                set
+                {
                     if (this.normalTextColor == value)
                         return;
 
@@ -3426,9 +4071,11 @@ namespace WinformControlLibraryExtension {
             [Description(" 菜单背景颜色（鼠标进入）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color EnterBackColor {
+            public Color EnterBackColor
+            {
                 get { return this.enterBackColor; }
-                set {
+                set
+                {
                     if (this.enterBackColor == value)
                         return;
 
@@ -3445,9 +4092,11 @@ namespace WinformControlLibraryExtension {
             [Description(" 菜单文本颜色（鼠标进入）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color EnterTextColor {
+            public Color EnterTextColor
+            {
                 get { return this.enterTextColor; }
-                set {
+                set
+                {
                     if (this.enterTextColor == value)
                         return;
 
@@ -3464,9 +4113,11 @@ namespace WinformControlLibraryExtension {
             [Description(" 菜单背景颜色（禁止）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color DisableBackColor {
+            public Color DisableBackColor
+            {
                 get { return this.disableBackColor; }
-                set {
+                set
+                {
                     if (this.disableBackColor == value)
                         return;
 
@@ -3483,9 +4134,11 @@ namespace WinformControlLibraryExtension {
             [Description(" 菜单文本颜色（禁止）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color DisableTextColor {
+            public Color DisableTextColor
+            {
                 get { return this.disableTextColor; }
-                set {
+                set
+                {
                     if (this.disableTextColor == value)
                         return;
 
@@ -3500,10 +4153,12 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("选项")]
         [TypeConverter(typeof(EmptyConverter))]
-        public class NodeMenuTabClass {
+        public class NodeMenuTabClass
+        {
             private SlideMenuPanelExt owner = null;
 
-            public NodeMenuTabClass(SlideMenuPanelExt owner) {
+            public NodeMenuTabClass(SlideMenuPanelExt owner)
+            {
                 this.owner = owner;
             }
 
@@ -3513,9 +4168,11 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [DefaultValue(30)]
             [Description("选项高度")]
-            public int Height {
+            public int Height
+            {
                 get { return this.height; }
-                set {
+                set
+                {
                     if (this.height == value || value < 0)
                         return;
 
@@ -3531,9 +4188,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(NodeContentOrientations.Left)]
             [Description("选项内容方位")]
             [NotifyParentProperty(true)]
-            public NodeContentOrientations ContentOrientation {
+            public NodeContentOrientations ContentOrientation
+            {
                 get { return this.contentOrientation; }
-                set {
+                set
+                {
                     if (this.contentOrientation == value)
                         return;
 
@@ -3549,9 +4208,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(null)]
             [Description("选项图片")]
             [NotifyParentProperty(true)]
-            public Image Image {
+            public Image Image
+            {
                 get { return this.image; }
-                set {
+                set
+                {
                     if (this.image == value)
                         return;
 
@@ -3567,9 +4228,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(true)]
             [Description("是否显示图片")]
             [NotifyParentProperty(true)]
-            public bool ImageShow {
+            public bool ImageShow
+            {
                 get { return this.imageShow; }
-                set {
+                set
+                {
                     if (this.imageShow == value)
                         return;
 
@@ -3584,9 +4247,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Size), "16,16")]
             [Description("选项图片Size")]
             [NotifyParentProperty(true)]
-            public Size ImageSize {
+            public Size ImageSize
+            {
                 get { return this.imageSize; }
-                set {
+                set
+                {
                     if (this.imageSize == value)
                         return;
 
@@ -3603,9 +4268,11 @@ namespace WinformControlLibraryExtension {
             [Description(" 选项背景颜色（正常）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color NormalBackColor {
+            public Color NormalBackColor
+            {
                 get { return this.normalBackColor; }
-                set {
+                set
+                {
                     if (this.normalBackColor == value)
                         return;
 
@@ -3622,9 +4289,11 @@ namespace WinformControlLibraryExtension {
             [Description(" 选项文本颜色（正常）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color NormalTextColor {
+            public Color NormalTextColor
+            {
                 get { return this.normalTextColor; }
-                set {
+                set
+                {
                     if (this.normalTextColor == value)
                         return;
 
@@ -3641,9 +4310,11 @@ namespace WinformControlLibraryExtension {
             [Description(" 选项背景颜色（鼠标进入）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color EnterBackColor {
+            public Color EnterBackColor
+            {
                 get { return this.enterBackColor; }
-                set {
+                set
+                {
                     if (this.enterBackColor == value)
                         return;
 
@@ -3660,9 +4331,11 @@ namespace WinformControlLibraryExtension {
             [Description(" 选项文本颜色（鼠标进入）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color EnterTextColor {
+            public Color EnterTextColor
+            {
                 get { return this.enterTextColor; }
-                set {
+                set
+                {
                     if (this.enterTextColor == value)
                         return;
 
@@ -3679,9 +4352,11 @@ namespace WinformControlLibraryExtension {
             [Description(" 选项背景颜色（选中）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color SelectedBackColor {
+            public Color SelectedBackColor
+            {
                 get { return this.selectedBackColor; }
-                set {
+                set
+                {
                     if (this.selectedBackColor == value)
                         return;
 
@@ -3698,9 +4373,11 @@ namespace WinformControlLibraryExtension {
             [Description(" 选项文本颜色（选中）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color SelectedTextColor {
+            public Color SelectedTextColor
+            {
                 get { return this.selectedTextColor; }
-                set {
+                set
+                {
                     if (this.selectedTextColor == value)
                         return;
 
@@ -3717,9 +4394,11 @@ namespace WinformControlLibraryExtension {
             [Description(" 选项背景颜色（禁止）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color DisableBackColor {
+            public Color DisableBackColor
+            {
                 get { return this.disableBackColor; }
-                set {
+                set
+                {
                     if (this.disableBackColor == value)
                         return;
 
@@ -3736,9 +4415,11 @@ namespace WinformControlLibraryExtension {
             [Description("选项文本颜色（禁止）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color DisableTextColor {
+            public Color DisableTextColor
+            {
                 get { return this.disableTextColor; }
-                set {
+                set
+                {
                     if (this.disableTextColor == value)
                         return;
 
@@ -3754,7 +4435,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("滚动条")]
         [TypeConverter(typeof(EmptyConverter))]
-        public class ScrollClass {
+        public class ScrollClass
+        {
             #region 字段
 
             private SlideMenuPanelExt owner = null;
@@ -3771,9 +4453,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public Rectangle Rect {
+            public Rectangle Rect
+            {
                 get { return this.rect; }
-                set {
+                set
+                {
                     if (this.rect == value)
                         return;
 
@@ -3788,9 +4472,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(false)]
             [Description("滑条是否自动显示")]
             [NotifyParentProperty(true)]
-            public bool Auto {
+            public bool Auto
+            {
                 get { return this.auto; }
-                set {
+                set
+                {
                     if (this.auto == value)
                         return;
 
@@ -3806,9 +4492,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(10)]
             [Description("滑条厚度")]
             [NotifyParentProperty(true)]
-            public int Thickness {
+            public int Thickness
+            {
                 get { return this.thickness; }
-                set {
+                set
+                {
                     if (this.thickness == value || value < 0)
                         return;
 
@@ -3828,9 +4516,11 @@ namespace WinformControlLibraryExtension {
             [Description("滑条背景颜色（正常）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color BarNormalBackColor {
+            public Color BarNormalBackColor
+            {
                 get { return this.barNormalBackColor; }
-                set {
+                set
+                {
                     if (this.barNormalBackColor == value)
                         return;
 
@@ -3848,9 +4538,11 @@ namespace WinformControlLibraryExtension {
             [Description("滑条背景颜色（禁止）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color BarDisableBackColor {
+            public Color BarDisableBackColor
+            {
                 get { return this.barDisableBackColor; }
-                set {
+                set
+                {
                     if (this.barDisableBackColor == value)
                         return;
 
@@ -3870,9 +4562,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(false)]
             [Description("背景是否为圆角")]
             [NotifyParentProperty(true)]
-            public bool SlideRadius {
+            public bool SlideRadius
+            {
                 get { return this.slideRadius; }
-                set {
+                set
+                {
                     if (this.slideRadius == value)
                         return;
 
@@ -3888,9 +4582,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(26)]
             [Description("滑块最小高度")]
             [NotifyParentProperty(true)]
-            public int SlideMinHeight {
+            public int SlideMinHeight
+            {
                 get { return this.slideMinHeight; }
-                set {
+                set
+                {
                     if (this.slideMinHeight == value || value < 1)
                         return;
                     this.slideMinHeight = value;
@@ -3907,9 +4603,11 @@ namespace WinformControlLibraryExtension {
             [Description("滑块背景颜色（正常）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color SlideNormalBackColor {
+            public Color SlideNormalBackColor
+            {
                 get { return this.slideNormalBackColor; }
-                set {
+                set
+                {
                     if (this.slideNormalBackColor == value)
                         return;
 
@@ -3926,9 +4624,11 @@ namespace WinformControlLibraryExtension {
             [Description("滑块背景颜色（鼠标进入）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color SlideEnterBackColor {
+            public Color SlideEnterBackColor
+            {
                 get { return this.slideEnterBackColor; }
-                set {
+                set
+                {
                     if (this.slideEnterBackColor == value)
                         return;
 
@@ -3945,9 +4645,11 @@ namespace WinformControlLibraryExtension {
             [Description("滑块背景颜色（禁止）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color SlideDisableBackColor {
+            public Color SlideDisableBackColor
+            {
                 get { return this.slideDisableBackColor; }
-                set {
+                set
+                {
                     if (this.slideDisableBackColor == value)
                         return;
 
@@ -3964,7 +4666,8 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public RectangleF SlideRect {
+            public RectangleF SlideRect
+            {
                 get { return this.slideRect; }
                 set { this.slideRect = value; }
             }
@@ -3977,7 +4680,8 @@ namespace WinformControlLibraryExtension {
             [Description("滑块鼠标状态")]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public ScrollSlideMoveStatus SlideStatus {
+            public ScrollSlideMoveStatus SlideStatus
+            {
                 get { return this.slideStatus; }
                 set { this.slideStatus = value; }
             }
@@ -3985,7 +4689,8 @@ namespace WinformControlLibraryExtension {
 
             #endregion
 
-            public ScrollClass(SlideMenuPanelExt owner) {
+            public ScrollClass(SlideMenuPanelExt owner)
+            {
                 this.owner = owner;
             }
 
@@ -3996,7 +4701,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("拖载条")]
         [TypeConverter(typeof(EmptyConverter))]
-        public class DragClass {
+        public class DragClass
+        {
             #region 事件
 
             private event EventHandler click;
@@ -4004,7 +4710,8 @@ namespace WinformControlLibraryExtension {
             /// 单击事件
             /// </summary>
             [Description("单击事件")]
-            public event EventHandler Click {
+            public event EventHandler Click
+            {
                 add { this.click += value; }
                 remove { this.click -= value; }
             }
@@ -4016,7 +4723,8 @@ namespace WinformControlLibraryExtension {
             /// 拖动中事件
             /// </summary>
             [Description("拖动中事件")]
-            public event DragingEventHandler Draging {
+            public event DragingEventHandler Draging
+            {
                 add { this.draging += value; }
                 remove { this.draging -= value; }
             }
@@ -4026,7 +4734,8 @@ namespace WinformControlLibraryExtension {
             /// 拖动完成事件
             /// </summary>
             [Description("拖动完成事件")]
-            public event DragingEventHandler Draged {
+            public event DragingEventHandler Draged
+            {
                 add { this.draged += value; }
                 remove { this.draged -= value; }
             }
@@ -4042,9 +4751,11 @@ namespace WinformControlLibraryExtension {
             [Description("是否启用")]
             [DefaultValue(true)]
             [NotifyParentProperty(true)]
-            public bool Enabled {
+            public bool Enabled
+            {
                 get { return this.enabled; }
-                set {
+                set
+                {
                     if (this.enabled == value)
                         return;
 
@@ -4060,9 +4771,11 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [Description("拖载条宽度")]
             [DefaultValue(5)]
-            public int Width {
+            public int Width
+            {
                 get { return this.width; }
-                set {
+                set
+                {
                     if (this.width == value || value < 0)
                         return;
 
@@ -4081,9 +4794,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public RectangleF Rect {
+            public RectangleF Rect
+            {
                 get { return this.rect; }
-                set {
+                set
+                {
                     if (this.rect == value)
                         return;
 
@@ -4099,9 +4814,11 @@ namespace WinformControlLibraryExtension {
             [Description("背景颜色")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color BackColor {
+            public Color BackColor
+            {
                 get { return this.backColor; }
-                set {
+                set
+                {
                     if (this.backColor == value)
                         return;
 
@@ -4118,26 +4835,33 @@ namespace WinformControlLibraryExtension {
 
             #endregion
 
-            public DragClass(SlideMenuPanelExt owner) {
+            public DragClass(SlideMenuPanelExt owner)
+            {
                 this.owner = owner;
             }
 
             #region  虚方法
 
-            public virtual void OnClick(EventArgs e) {
-                if (this.click != null) {
+            public virtual void OnClick(EventArgs e)
+            {
+                if (this.click != null)
+                {
                     this.click(this, e);
                 }
             }
 
-            public virtual void OnDraging(DragingEventArgs e) {
-                if (this.draging != null) {
+            public virtual void OnDraging(DragingEventArgs e)
+            {
+                if (this.draging != null)
+                {
                     this.draging(this, e);
                 }
             }
 
-            public virtual void OnDraged(DragingEventArgs e) {
-                if (this.draged != null) {
+            public virtual void OnDraged(DragingEventArgs e)
+            {
+                if (this.draged != null)
+                {
                     this.draged(this, e);
                 }
             }
@@ -4150,7 +4874,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("工具栏")]
         [TypeConverter(typeof(EmptyConverter))]
-        public class ToolClass {
+        public class ToolClass
+        {
             #region 字段
             private SlideMenuPanelExt owner = null;
             #endregion
@@ -4164,9 +4889,11 @@ namespace WinformControlLibraryExtension {
             [Description("是否启用")]
             [DefaultValue(true)]
             [NotifyParentProperty(true)]
-            public bool Enabled {
+            public bool Enabled
+            {
                 get { return this.enabled; }
-                set {
+                set
+                {
                     if (this.enabled == value)
                         return;
 
@@ -4184,9 +4911,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public Rectangle Rect {
+            public Rectangle Rect
+            {
                 get { return this.rect; }
-                set {
+                set
+                {
                     if (this.rect == value)
                         return;
 
@@ -4201,9 +4930,11 @@ namespace WinformControlLibraryExtension {
             [Description("工具栏高度")]
             [DefaultValue(20)]
             [NotifyParentProperty(true)]
-            public int ButtonHeight {
+            public int ButtonHeight
+            {
                 get { return this.buttonHeight; }
-                set {
+                set
+                {
                     if (this.buttonHeight == value || value < 0)
                         return;
 
@@ -4220,16 +4951,21 @@ namespace WinformControlLibraryExtension {
             [Description("是否启用过滤功能")]
             [DefaultValue(true)]
             [NotifyParentProperty(true)]
-            public bool Search {
+            public bool Search
+            {
                 get { return this.search; }
-                set {
+                set
+                {
                     if (this.search == value)
                         return;
 
                     this.search = value;
-                    if (this.search) {
+                    if (this.search)
+                    {
                         this.owner.Controls.Add(this.searchText);
-                    } else {
+                    }
+                    else
+                    {
                         this.owner.Controls.Remove(this.searchText);
                     }
                     this.owner.InitializeRectangle();
@@ -4244,9 +4980,11 @@ namespace WinformControlLibraryExtension {
             [Description("工具栏过滤功能高度")]
             [DefaultValue(24)]
             [NotifyParentProperty(true)]
-            public int SearchHeight {
+            public int SearchHeight
+            {
                 get { return this.searchHeight; }
-                set {
+                set
+                {
                     if (this.searchHeight == value || value < 0)
                         return;
 
@@ -4263,7 +5001,8 @@ namespace WinformControlLibraryExtension {
             [Description("过滤输入框")]
             [Browsable(false)]
             [NotifyParentProperty(true)]
-            public TextBox SearchText {
+            public TextBox SearchText
+            {
                 get { return this.searchText; }
             }
 
@@ -4274,9 +5013,11 @@ namespace WinformControlLibraryExtension {
             [Description("过滤清空按钮")]
             [NotifyParentProperty(true)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-            public ToolButtonClass SearchClearBtn {
+            public ToolButtonClass SearchClearBtn
+            {
                 get { return this.searchClearBtn; }
-                set {
+                set
+                {
                     if (this.searchClearBtn == value)
                         return;
 
@@ -4292,9 +5033,11 @@ namespace WinformControlLibraryExtension {
             [Description("折叠所有节点")]
             [NotifyParentProperty(true)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-            public ToolButtonClass AllCollapseBtn {
+            public ToolButtonClass AllCollapseBtn
+            {
                 get { return this.allCollapseBtn; }
-                set {
+                set
+                {
                     if (this.allCollapseBtn == value)
                         return;
 
@@ -4309,9 +5052,11 @@ namespace WinformControlLibraryExtension {
             [Description("展开所有节点")]
             [NotifyParentProperty(true)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-            public ToolButtonClass AllExpandBtn {
+            public ToolButtonClass AllExpandBtn
+            {
                 get { return this.allExpandBtn; }
-                set {
+                set
+                {
                     if (this.allExpandBtn == value)
                         return;
 
@@ -4326,9 +5071,11 @@ namespace WinformControlLibraryExtension {
             [Description("展开等级为0的节点")]
             [NotifyParentProperty(true)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-            public ToolButtonClass FirstExpandBtn {
+            public ToolButtonClass FirstExpandBtn
+            {
                 get { return this.firstExpandBtn; }
-                set {
+                set
+                {
                     if (this.firstExpandBtn == value)
                         return;
 
@@ -4343,9 +5090,11 @@ namespace WinformControlLibraryExtension {
             [Description("固定按钮")]
             [NotifyParentProperty(true)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-            public ToolCheckButtonClass FixedBtn {
+            public ToolCheckButtonClass FixedBtn
+            {
                 get { return this.fixedBtn; }
-                set {
+                set
+                {
                     if (this.fixedBtn == value)
                         return;
 
@@ -4360,9 +5109,11 @@ namespace WinformControlLibraryExtension {
             [Description("最小化按钮")]
             [NotifyParentProperty(true)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-            public ToolButtonClass MinBtn {
+            public ToolButtonClass MinBtn
+            {
                 get { return this.minBtn; }
-                set {
+                set
+                {
                     if (this.minBtn == value)
                         return;
 
@@ -4378,9 +5129,11 @@ namespace WinformControlLibraryExtension {
             [Description("背景颜色")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color BackColor {
+            public Color BackColor
+            {
                 get { return this.backColor; }
-                set {
+                set
+                {
                     if (this.backColor == value)
                         return;
 
@@ -4391,7 +5144,8 @@ namespace WinformControlLibraryExtension {
 
             #endregion
 
-            public ToolClass(SlideMenuPanelExt owner) {
+            public ToolClass(SlideMenuPanelExt owner)
+            {
                 this.owner = owner;
                 this.allCollapseBtn = new ToolButtonClass(this.owner);
                 this.allExpandBtn = new ToolButtonClass(this.owner);
@@ -4406,20 +5160,27 @@ namespace WinformControlLibraryExtension {
                 this.searchText.TextChanged += this.SearchText_TextChanged;
                 this.searchClearBtn = new ToolButtonClass(this.owner);
 
-                if (this.search) {
+                if (this.search)
+                {
                     this.owner.Controls.Add(this.searchText);
-                } else {
+                }
+                else
+                {
                     this.owner.Controls.Remove(this.searchText);
                 }
             }
 
             #region 私有方法
 
-            private void SearchText_TextChanged(object sender, EventArgs e) {
+            private void SearchText_TextChanged(object sender, EventArgs e)
+            {
                 string text = this.SearchText.Text.Trim();
-                if (text == "") {
+                if (text == "")
+                {
                     this.owner.GiveupFilter();
-                } else {
+                }
+                else
+                {
                     this.owner.FilterByText(text);
                 }
             }
@@ -4433,7 +5194,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("工具栏按钮")]
         [TypeConverter(typeof(EmptyConverter))]
-        public class ToolButtonClass {
+        public class ToolButtonClass
+        {
             #region 事件
 
             private event EventHandler click;
@@ -4441,7 +5203,8 @@ namespace WinformControlLibraryExtension {
             /// 单击事件
             /// </summary>
             [Description("单击事件")]
-            public event EventHandler Click {
+            public event EventHandler Click
+            {
                 add { this.click += value; }
                 remove { this.click -= value; }
             }
@@ -4463,14 +5226,17 @@ namespace WinformControlLibraryExtension {
             [Description("是否启用")]
             [DefaultValue(true)]
             [NotifyParentProperty(true)]
-            public bool Enabled {
+            public bool Enabled
+            {
                 get { return this.enabled; }
-                set {
+                set
+                {
                     if (this.enabled == value)
                         return;
 
                     this.enabled = value;
-                    if (this.owner != null) {
+                    if (this.owner != null)
+                    {
                         this.owner.InitializeRectangle();
                         this.owner.Invalidate();
                     }
@@ -4485,9 +5251,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public RectangleF Rect {
+            public RectangleF Rect
+            {
                 get { return this.rect; }
-                set {
+                set
+                {
                     if (this.rect == value)
                         return;
 
@@ -4503,14 +5271,17 @@ namespace WinformControlLibraryExtension {
             [Localizable(true)]
             [Description(" 按钮图片")]
             [NotifyParentProperty(true)]
-            public Image Image {
+            public Image Image
+            {
                 get { return this.image; }
-                set {
+                set
+                {
                     if (this.image == value)
                         return;
 
                     this.image = value;
-                    if (this.owner != null) {
+                    if (this.owner != null)
+                    {
                         this.owner.Invalidate();
                     }
                 }
@@ -4525,9 +5296,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-            public NodeMouseStatuss MouseStatus {
+            public NodeMouseStatuss MouseStatus
+            {
                 get { return this.mouseStatus; }
-                set {
+                set
+                {
                     if (this.mouseStatus == value)
                         return;
 
@@ -4543,14 +5316,17 @@ namespace WinformControlLibraryExtension {
             [Description(" 按钮背景颜色（鼠标进入）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color EnterBackColor {
+            public Color EnterBackColor
+            {
                 get { return this.enterBackColor; }
-                set {
+                set
+                {
                     if (this.enterBackColor == value)
                         return;
 
                     this.enterBackColor = value;
-                    if (this.owner != null) {
+                    if (this.owner != null)
+                    {
                         this.owner.Invalidate();
                     }
                 }
@@ -4558,14 +5334,17 @@ namespace WinformControlLibraryExtension {
 
             #endregion
 
-            public ToolButtonClass(SlideMenuPanelExt owner) {
+            public ToolButtonClass(SlideMenuPanelExt owner)
+            {
                 this.owner = owner;
             }
 
             #region  虚方法
 
-            public virtual void OnClick(EventArgs e) {
-                if (this.click != null) {
+            public virtual void OnClick(EventArgs e)
+            {
+                if (this.click != null)
+                {
                     this.click(this, e);
                 }
             }
@@ -4578,7 +5357,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("工具栏状态按钮")]
         [TypeConverter(typeof(EmptyConverter))]
-        public class ToolCheckButtonClass {
+        public class ToolCheckButtonClass
+        {
             #region 事件
 
             private event EventHandler click;
@@ -4586,7 +5366,8 @@ namespace WinformControlLibraryExtension {
             /// 单击事件
             /// </summary>
             [Description("单击事件")]
-            public event EventHandler Click {
+            public event EventHandler Click
+            {
                 add { this.click += value; }
                 remove { this.click -= value; }
             }
@@ -4602,9 +5383,11 @@ namespace WinformControlLibraryExtension {
             [Description("是否启用")]
             [DefaultValue(true)]
             [NotifyParentProperty(true)]
-            public bool Enabled {
+            public bool Enabled
+            {
                 get { return this.enabled; }
-                set {
+                set
+                {
                     if (this.enabled == value)
                         return;
 
@@ -4623,9 +5406,11 @@ namespace WinformControlLibraryExtension {
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
             [NotifyParentProperty(true)]
-            public RectangleF Rect {
+            public RectangleF Rect
+            {
                 get { return this.rect; }
-                set {
+                set
+                {
                     if (this.rect == value)
                         return;
 
@@ -4640,9 +5425,11 @@ namespace WinformControlLibraryExtension {
             [Description("按钮状态")]
             [DefaultValue(true)]
             [NotifyParentProperty(true)]
-            public bool ButtonChecked {
+            public bool ButtonChecked
+            {
                 get { return this.buttonChecked; }
-                set {
+                set
+                {
                     if (this.buttonChecked == value)
                         return;
 
@@ -4659,9 +5446,11 @@ namespace WinformControlLibraryExtension {
             [Localizable(true)]
             [Description(" 按钮图片（正常）")]
             [NotifyParentProperty(true)]
-            public Image UncheckImage {
+            public Image UncheckImage
+            {
                 get { return this.uncheckImage; }
-                set {
+                set
+                {
                     if (this.uncheckImage == value)
                         return;
 
@@ -4678,9 +5467,11 @@ namespace WinformControlLibraryExtension {
             [Localizable(true)]
             [Description(" 按钮图片（选中）")]
             [NotifyParentProperty(true)]
-            public Image CheckImage {
+            public Image CheckImage
+            {
                 get { return this.checkImage; }
-                set {
+                set
+                {
                     if (this.checkImage == value)
                         return;
 
@@ -4699,9 +5490,11 @@ namespace WinformControlLibraryExtension {
             [EditorBrowsable(EditorBrowsableState.Never)]
             [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
             [NotifyParentProperty(true)]
-            public NodeMouseStatuss MouseStatus {
+            public NodeMouseStatuss MouseStatus
+            {
                 get { return this.mouseStatus; }
-                set {
+                set
+                {
                     if (this.mouseStatus == value)
                         return;
 
@@ -4717,9 +5510,11 @@ namespace WinformControlLibraryExtension {
             [Description(" 按钮背景颜色（正常）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color NormalBackColor {
+            public Color NormalBackColor
+            {
                 get { return this.normalBackColor; }
-                set {
+                set
+                {
                     if (this.normalBackColor == value)
                         return;
 
@@ -4736,9 +5531,11 @@ namespace WinformControlLibraryExtension {
             [Description(" 按钮背景颜色（鼠标进入）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
             [NotifyParentProperty(true)]
-            public Color EnterBackColor {
+            public Color EnterBackColor
+            {
                 get { return this.enterBackColor; }
-                set {
+                set
+                {
                     if (this.enterBackColor == value)
                         return;
 
@@ -4755,14 +5552,17 @@ namespace WinformControlLibraryExtension {
 
             #endregion
 
-            public ToolCheckButtonClass(SlideMenuPanelExt owner) {
+            public ToolCheckButtonClass(SlideMenuPanelExt owner)
+            {
                 this.owner = owner;
             }
 
             #region  虚方法
 
-            public virtual void OnClick(EventArgs e) {
-                if (this.click != null) {
+            public virtual void OnClick(EventArgs e)
+            {
+                if (this.click != null)
+                {
                     this.click(this, e);
                 }
             }
@@ -4774,7 +5574,8 @@ namespace WinformControlLibraryExtension {
         /// 鼠标按下功能类型
         /// </summary>
         [Description("鼠标按下功能类型")]
-        public class MouseDownClass {
+        public class MouseDownClass
+        {
             /// <summary>
             /// 鼠标按下功能类型
             /// </summary>
@@ -4791,7 +5592,8 @@ namespace WinformControlLibraryExtension {
         /// 节点单击事件参数
         /// </summary>
         [Description("节点单击事件参数")]
-        public class NodeClickEventArgs : EventArgs {
+        public class NodeClickEventArgs : EventArgs
+        {
             /// <summary>
             /// 节点
             /// </summary>
@@ -4803,7 +5605,8 @@ namespace WinformControlLibraryExtension {
         /// 选中节点更改事件参数
         /// </summary>
         [Description("选中节点更改事件参数")]
-        public class SelectedChangedEventArgs : EventArgs {
+        public class SelectedChangedEventArgs : EventArgs
+        {
             /// <summary>
             /// 选中节点
             /// </summary>
@@ -4815,7 +5618,8 @@ namespace WinformControlLibraryExtension {
         /// 拖载条拖动事件参数
         /// </summary>
         [Description("拖载条拖动事件参数")]
-        public class DragingEventArgs : EventArgs {
+        public class DragingEventArgs : EventArgs
+        {
             /// <summary>
             /// 拖动值
             /// </summary>
@@ -4827,7 +5631,8 @@ namespace WinformControlLibraryExtension {
         /// 拖载条绘制事件参数
         /// </summary>
         [Description("拖载条绘制事件参数")]
-        public class DragPaintEventArgs : EventArgs {
+        public class DragPaintEventArgs : EventArgs
+        {
             /// <summary>
             /// 拖载条Rect
             /// </summary>
@@ -4845,7 +5650,8 @@ namespace WinformControlLibraryExtension {
         /// 节点绘制绘制事件参数
         /// </summary>
         [Description("节点绘制绘制事件参数")]
-        public class DrawNodeEventArgs : EventArgs {
+        public class DrawNodeEventArgs : EventArgs
+        {
             /// <summary>
             /// 当前节点
             /// </summary>
@@ -4873,7 +5679,8 @@ namespace WinformControlLibraryExtension {
         /// 节点边框风格
         /// </summary>
         [Description("节点边框风格")]
-        public enum NodeBorderStyles {
+        public enum NodeBorderStyles
+        {
             /// <summary>
             /// 四周边框
             /// </summary>
@@ -4888,7 +5695,8 @@ namespace WinformControlLibraryExtension {
         /// 鼠标单击类型
         /// </summary>
         [Description("鼠标单击类型")]
-        public enum MouseDownTypes {
+        public enum MouseDownTypes
+        {
             /// <summary>
             /// 空
             /// </summary>
@@ -4915,7 +5723,8 @@ namespace WinformControlLibraryExtension {
         /// 节点文本左右动画状态
         /// </summary>
         [Description("节点文本左右动画状态")]
-        public enum NodeLRAnimationStatuss {
+        public enum NodeLRAnimationStatuss
+        {
             /// <summary>
             /// 还原中
             /// </summary>
@@ -4938,7 +5747,8 @@ namespace WinformControlLibraryExtension {
         /// 节点子节展开折叠动画状态
         /// </summary>
         [Description("节点子节展开折叠动画状态")]
-        public enum NodeECAnimationStatuss {
+        public enum NodeECAnimationStatuss
+        {
             /// <summary>
             /// 折叠中
             /// </summary>
@@ -4962,7 +5772,8 @@ namespace WinformControlLibraryExtension {
         /// 节点图片方位
         /// </summary>
         [Description("节点图片方位")]
-        public enum NodeImageOrientations {
+        public enum NodeImageOrientations
+        {
             /// <summary>
             /// 左边
             /// </summary>
@@ -4977,7 +5788,8 @@ namespace WinformControlLibraryExtension {
         /// 节点内容方位
         /// </summary>
         [Description("节点内容方位")]
-        public enum NodeContentOrientations {
+        public enum NodeContentOrientations
+        {
             /// <summary>
             /// 左边
             /// </summary>
@@ -4996,7 +5808,8 @@ namespace WinformControlLibraryExtension {
         /// 节点类型
         /// </summary>
         [Description("节点类型")]
-        public enum NodeTypes {
+        public enum NodeTypes
+        {
             /// <summary>
             /// 子节
             /// </summary>
@@ -5011,7 +5824,8 @@ namespace WinformControlLibraryExtension {
         ///节点鼠标状态
         /// </summary>
         [Description("节点鼠标状态")]
-        public enum NodeMouseStatuss {
+        public enum NodeMouseStatuss
+        {
             /// <summary>
             /// 正常
             /// </summary>
@@ -5026,7 +5840,8 @@ namespace WinformControlLibraryExtension {
         /// 滚动条滑块鼠标状态
         /// </summary>
         [Description("滚动条滑块鼠标状态")]
-        public enum ScrollSlideMoveStatus {
+        public enum ScrollSlideMoveStatus
+        {
             /// <summary>
             /// 正常
             /// </summary>

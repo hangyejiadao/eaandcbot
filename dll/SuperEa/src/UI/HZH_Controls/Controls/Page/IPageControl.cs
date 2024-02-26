@@ -15,11 +15,13 @@
 // ***********************************************************************
 using System.Collections.Generic;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Interface IPageControl
     /// </summary>
-    public interface IPageControl {
+    public interface IPageControl
+    {
         /// <summary>
         /// 数据源改变时发生
         /// </summary>

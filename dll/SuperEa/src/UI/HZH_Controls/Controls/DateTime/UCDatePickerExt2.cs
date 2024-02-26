@@ -18,8 +18,10 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
-    public partial class UCDatePickerExt2 : UCControlBase {
+namespace HZH_Controls.Controls
+{
+    public partial class UCDatePickerExt2 : UCControlBase
+    {
         /// <summary>
         /// The m FRM anchor
         /// </summary>
@@ -34,11 +36,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The type of the time.</value>
         [Description("时间类型"), Category("自定义")]
-        public DateTimePickerType TimeType {
+        public DateTimePickerType TimeType
+        {
             get { return m_type; }
-            set {
+            set
+            {
                 m_type = value;
-                if (value == DateTimePickerType.DateTime) {
+                if (value == DateTimePickerType.DateTime)
+                {
                     txtYear.Visible = true;
                     label1.Visible = true;
                     txtMonth.Visible = true;
@@ -49,7 +54,9 @@ namespace HZH_Controls.Controls {
                     label4.Visible = true;
                     txtMinute.Visible = true;
                     label5.Visible = true;
-                } else if (value == DateTimePickerType.Date) {
+                }
+                else if (value == DateTimePickerType.Date)
+                {
                     txtYear.Visible = true;
                     label1.Visible = true;
                     txtMonth.Visible = true;
@@ -60,7 +67,9 @@ namespace HZH_Controls.Controls {
                     label4.Visible = false;
                     txtMinute.Visible = false;
                     label5.Visible = false;
-                } else {
+                }
+                else
+                {
                     txtYear.Visible = false;
                     label1.Visible = false;
                     txtMonth.Visible = false;
@@ -89,12 +98,16 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The size of the time font.</value>
         [Description("时间字体大小"), Category("自定义")]
-        public int TimeFontSize {
+        public int TimeFontSize
+        {
             get { return timeFontSize; }
-            set {
-                if (timeFontSize != value) {
+            set
+            {
+                if (timeFontSize != value)
+                {
                     timeFontSize = value;
-                    foreach (Control c in panel1.Controls) {
+                    foreach (Control c in panel1.Controls)
+                    {
                         c.Font = new Font(c.Font.Name, value);
                     }
                 }
@@ -106,9 +119,11 @@ namespace HZH_Controls.Controls {
         /// <value>The current time.</value>
         [Description("时间"), Category("自定义")]
         [Localizable(true)]
-        public DateTime CurrentTime {
+        public DateTime CurrentTime
+        {
             get { return currentTime; }
-            set {
+            set
+            {
                 currentTime = value;
                 SetTimeToControl();
             }
@@ -117,17 +132,20 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// 选中颜色
         /// </summary>
-        public Color SelectColor {
+        public Color SelectColor
+        {
             get { return selectColor; }
             set { selectColor = value; }
         }
-        public UCDatePickerExt2() {
+        public UCDatePickerExt2()
+        {
             InitializeComponent();
         }
         /// <summary>
         /// Sets the time to control.
         /// </summary>
-        private void SetTimeToControl() {
+        private void SetTimeToControl()
+        {
             var y = CurrentTime.Year;
             var M = CurrentTime.Month;
             var d = CurrentTime.Day;
@@ -140,7 +158,8 @@ namespace HZH_Controls.Controls {
             this.txtMinute.Text = m.ToString().PadLeft(2, '0');
         }
 
-        private void UCDatePickerExt2_Load(object sender, EventArgs e) {
+        private void UCDatePickerExt2_Load(object sender, EventArgs e)
+        {
             SetTimeToControl();
             panel1.Height = this.txtDay.Height;
 
@@ -152,10 +171,13 @@ namespace HZH_Controls.Controls {
         /// Sets the event.
         /// </summary>
         /// <param name="c">The c.</param>
-        private void SetEvent(Control c) {
-            if (c != null) {
+        private void SetEvent(Control c)
+        {
+            if (c != null)
+            {
                 c.MouseDown += c_MouseDown;
-                foreach (Control item in c.Controls) {
+                foreach (Control item in c.Controls)
+                {
                     SetEvent(item);
                 }
             }
@@ -166,8 +188,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        void c_MouseDown(object sender, MouseEventArgs e) {
-            if (m_selectPan == null) {
+        void c_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (m_selectPan == null)
+            {
                 m_selectPan = new UCDateTimeSelectPan2();
                 m_selectPan.SelectedTimeEvent += uc_SelectedTimeEvent;
                 m_selectPan.CancelTimeEvent += m_selectPan_CancelTimeEvent;
@@ -183,7 +207,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void m_selectPan_CancelTimeEvent(object sender, EventArgs e) {
+        void m_selectPan_CancelTimeEvent(object sender, EventArgs e)
+        {
             m_frmAnchor.Hide();
         }
 
@@ -192,7 +217,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void uc_SelectedTimeEvent(object sender, EventArgs e) {
+        void uc_SelectedTimeEvent(object sender, EventArgs e)
+        {
             CurrentTime = m_selectPan.CurrentTime;
             m_frmAnchor.Hide();
         }
@@ -201,7 +227,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void txtYear_TextChanged(object sender, EventArgs e) {
+        private void txtYear_TextChanged(object sender, EventArgs e)
+        {
             if (txtYear.Text.Length == 4)
                 this.ActiveControl = txtMonth;
         }
@@ -211,8 +238,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void txtMonth_TextChanged(object sender, EventArgs e) {
-            if (txtMonth.Text.Length == 2 || txtMonth.Text.ToInt() >= 3) {
+        private void txtMonth_TextChanged(object sender, EventArgs e)
+        {
+            if (txtMonth.Text.Length == 2 || txtMonth.Text.ToInt() >= 3)
+            {
                 this.ActiveControl = txtDay;
             }
         }
@@ -222,10 +251,12 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void txtDay_TextChanged(object sender, EventArgs e) {
+        private void txtDay_TextChanged(object sender, EventArgs e)
+        {
             if (m_type == DateTimePickerType.Date)
                 return;
-            if (txtDay.Text.Length == 2 || txtDay.Text.ToInt() >= 4) {
+            if (txtDay.Text.Length == 2 || txtDay.Text.ToInt() >= 4)
+            {
                 this.ActiveControl = txtHour;
             }
         }
@@ -235,8 +266,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void txtHour_TextChanged(object sender, EventArgs e) {
-            if (txtHour.Text.Length == 2 || txtHour.Text.ToInt() >= 3) {
+        private void txtHour_TextChanged(object sender, EventArgs e)
+        {
+            if (txtHour.Text.Length == 2 || txtHour.Text.ToInt() >= 3)
+            {
                 this.ActiveControl = txtMinute;
             }
         }
@@ -246,8 +279,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void txtYear_Leave(object sender, EventArgs e) {
-            if (txtYear.Text.ToInt() < 1990) {
+        private void txtYear_Leave(object sender, EventArgs e)
+        {
+            if (txtYear.Text.ToInt() < 1990)
+            {
                 txtYear.Text = currentTime.Year.ToString();
             }
             currentTime = (txtYear.Text + currentTime.ToString("-MM-dd HH:mm:ss")).ToDate();
@@ -258,8 +293,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void txtMonth_Leave(object sender, EventArgs e) {
-            if (txtMonth.Text.ToInt() < 1) {
+        private void txtMonth_Leave(object sender, EventArgs e)
+        {
+            if (txtMonth.Text.ToInt() < 1)
+            {
                 txtMonth.Text = currentTime.Month.ToString().PadLeft(2, '0');
             }
             txtMonth.Text = txtMonth.Text.PadLeft(2, '0');
@@ -271,8 +308,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void txtDay_Leave(object sender, EventArgs e) {
-            if (txtDay.Text.ToInt() < 1 || txtDay.Text.ToInt() > DateTime.DaysInMonth(currentTime.Year, currentTime.Month)) {
+        private void txtDay_Leave(object sender, EventArgs e)
+        {
+            if (txtDay.Text.ToInt() < 1 || txtDay.Text.ToInt() > DateTime.DaysInMonth(currentTime.Year, currentTime.Month))
+            {
                 txtDay.Text = currentTime.Day.ToString().PadLeft(2, '0');
             }
             txtDay.Text = txtDay.Text.PadLeft(2, '0');
@@ -284,8 +323,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void txtHour_Leave(object sender, EventArgs e) {
-            if (txtHour.Text.ToInt() < 1) {
+        private void txtHour_Leave(object sender, EventArgs e)
+        {
+            if (txtHour.Text.ToInt() < 1)
+            {
                 txtHour.Text = currentTime.Hour.ToString().PadLeft(2, '0');
             }
             txtHour.Text = txtHour.Text.PadLeft(2, '0');
@@ -297,7 +338,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void txtMinute_Leave(object sender, EventArgs e) {
+        private void txtMinute_Leave(object sender, EventArgs e)
+        {
 
         }
 
@@ -306,7 +348,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void txt_SizeChanged(object sender, EventArgs e) {
+        private void txt_SizeChanged(object sender, EventArgs e)
+        {
             panel1.Height = (sender as TextBoxEx).Height;
         }
     }

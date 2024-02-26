@@ -17,14 +17,16 @@ using System;
 using System.ComponentModel;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCKeyBorderAll.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     [DefaultEvent("KeyDown")]
-    public partial class UCKeyBorderAll : UserControl {
+    public partial class UCKeyBorderAll : UserControl
+    {
         /// <summary>
         /// The character type
         /// </summary>
@@ -35,16 +37,23 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The type of the character.</value>
         [Description("默认显示样式"), Category("自定义")]
-        public KeyBorderCharType CharType {
+        public KeyBorderCharType CharType
+        {
             get { return _charType; }
-            set {
+            set
+            {
                 _charType = value;
-                if (value == KeyBorderCharType.CHAR) {
-                    if (label37.Text.ToLower() == "abc.") {
+                if (value == KeyBorderCharType.CHAR)
+                {
+                    if (label37.Text.ToLower() == "abc.")
+                    {
                         CharOrNum();
                     }
-                } else {
-                    if (label37.Text.ToLower() == "?123") {
+                }
+                else
+                {
+                    if (label37.Text.ToLower() == "?123")
+                    {
                         CharOrNum();
                     }
                 }
@@ -73,7 +82,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCKeyBorderAll" /> class.
         /// </summary>
-        public UCKeyBorderAll() {
+        public UCKeyBorderAll()
+        {
             InitializeComponent();
         }
 
@@ -82,33 +92,50 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void KeyDown_MouseDown(object sender, MouseEventArgs e) {
+        private void KeyDown_MouseDown(object sender, MouseEventArgs e)
+        {
             Label lbl = sender as Label;
-            if (string.IsNullOrEmpty(lbl.Text)) {
+            if (string.IsNullOrEmpty(lbl.Text))
+            {
                 return;
             }
-            if (lbl.Text == "大写") {
+            if (lbl.Text == "大写")
+            {
                 ToUper(true);
                 lbl.Text = "小写";
-            } else if (lbl.Text == "小写") {
+            }
+            else if (lbl.Text == "小写")
+            {
                 ToUper(false);
                 lbl.Text = "大写";
-            } else if (lbl.Text == "?123" || lbl.Text == "abc.") {
+            }
+            else if (lbl.Text == "?123" || lbl.Text == "abc.")
+            {
                 CharOrNum();
-            } else if (lbl.Text == "空格") {
+            }
+            else if (lbl.Text == "空格")
+            {
                 SendKeys.Send(" ");
-            } else if (lbl.Text == "删除") {
+            }
+            else if (lbl.Text == "删除")
+            {
                 SendKeys.Send("{BACKSPACE}");
                 if (BackspaceClike != null)
                     BackspaceClike(sender, e);
-            } else if (lbl.Text == "回车") {
+            }
+            else if (lbl.Text == "回车")
+            {
                 SendKeys.Send("{ENTER}");
                 if (EnterClick != null)
                     EnterClick(sender, e);
-            } else if (lbl.Text == "收起") {
+            }
+            else if (lbl.Text == "收起")
+            {
                 if (RetractClike != null)
                     RetractClike(sender, e);
-            } else {
+            }
+            else
+            {
                 string Str = "{" + lbl.Text + "}";
                 SendKeys.Send(lbl.Text);
             }
@@ -120,16 +147,24 @@ namespace HZH_Controls.Controls {
         /// Converts to uper.
         /// </summary>
         /// <param name="bln">if set to <c>true</c> [BLN].</param>
-        private void ToUper(bool bln) {
-            foreach (Control item in this.tableLayoutPanel2.Controls) {
-                if (item is Panel) {
-                    foreach (Control pc in item.Controls) {
-                        if (pc is Label) {
+        private void ToUper(bool bln)
+        {
+            foreach (Control item in this.tableLayoutPanel2.Controls)
+            {
+                if (item is Panel)
+                {
+                    foreach (Control pc in item.Controls)
+                    {
+                        if (pc is Label)
+                        {
                             if (pc.Text == "abc.")
                                 break;
-                            if (bln) {
+                            if (bln)
+                            {
                                 pc.Text = pc.Text.ToUpper();
-                            } else {
+                            }
+                            else
+                            {
                                 pc.Text = pc.Text.ToLower();
                             }
                             break;
@@ -142,11 +177,16 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Characters the or number.
         /// </summary>
-        private void CharOrNum() {
-            foreach (Control item in this.tableLayoutPanel2.Controls) {
-                if (item is Panel) {
-                    foreach (Control pc in item.Controls) {
-                        if (pc is Label) {
+        private void CharOrNum()
+        {
+            foreach (Control item in this.tableLayoutPanel2.Controls)
+            {
+                if (item is Panel)
+                {
+                    foreach (Control pc in item.Controls)
+                    {
+                        if (pc is Label)
+                        {
                             string strTag = pc.Text;
                             pc.Text = pc.Tag.ToString();
                             pc.Tag = strTag;
@@ -160,7 +200,8 @@ namespace HZH_Controls.Controls {
     /// <summary>
     /// Enum KeyBorderCharType
     /// </summary>
-    public enum KeyBorderCharType {
+    public enum KeyBorderCharType
+    {
         /// <summary>
         /// The character
         /// </summary>

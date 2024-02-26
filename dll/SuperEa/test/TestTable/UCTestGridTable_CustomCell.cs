@@ -1,13 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Drawing;
-using System.Data;
-using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 using TestTable;
-using HZH_Controls.Controls;
 
 namespace Test.UC
 {
@@ -35,14 +28,15 @@ namespace Test.UC
 
         private void ucBtnExt1_BtnClick(object sender, EventArgs e)
         {
-            
+
             //if (m_object != null)
             //{
             //    HZH_Controls.Forms.FrmTips.ShowTipsSuccess(this.FindForm(),"修改："+m_object.Name);
             //}
         }
 
-        private void UCTestGridTable_CustomCell_Load(object sender, EventArgs e) {
+        private void UCTestGridTable_CustomCell_Load(object sender, EventArgs e)
+        {
 
         }
     }

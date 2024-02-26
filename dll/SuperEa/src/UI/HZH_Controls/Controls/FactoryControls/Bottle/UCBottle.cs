@@ -19,13 +19,15 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCBottle.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public class UCBottle : UserControl {
+    public class UCBottle : UserControl
+    {
         //瓶身区域
         /// <summary>
         /// The m working rect
@@ -42,9 +44,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The title.</value>
         [Description("标题"), Category("自定义")]
-        public string Title {
+        public string Title
+        {
             get { return title; }
-            set {
+            set
+            {
                 title = value;
                 ResetWorkingRect();
                 Refresh();
@@ -61,9 +65,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the bottle.</value>
         [Description("瓶子颜色"), Category("自定义")]
-        public Color BottleColor {
+        public Color BottleColor
+        {
             get { return bottleColor; }
-            set {
+            set
+            {
                 bottleColor = value;
                 Refresh();
             }
@@ -79,7 +85,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the bottle mouth.</value>
         [Description("瓶口颜色"), Category("自定义")]
-        public Color BottleMouthColor {
+        public Color BottleMouthColor
+        {
             get { return bottleMouthColor; }
             set { bottleMouthColor = value; }
         }
@@ -94,9 +101,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the liquid.</value>
         [Description("液体颜色"), Category("自定义")]
-        public Color LiquidColor {
+        public Color LiquidColor
+        {
             get { return liquidColor; }
-            set {
+            set
+            {
                 liquidColor = value;
                 Refresh();
             }
@@ -114,11 +123,14 @@ namespace HZH_Controls.Controls {
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("文字字体"), Category("自定义")]
-        public override Font Font {
-            get {
+        public override Font Font
+        {
+            get
+            {
                 return base.Font;
             }
-            set {
+            set
+            {
                 base.Font = value;
                 ResetWorkingRect();
                 Refresh();
@@ -133,11 +145,14 @@ namespace HZH_Controls.Controls {
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("文字颜色"), Category("自定义")]
-        public override System.Drawing.Color ForeColor {
-            get {
+        public override System.Drawing.Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
                 Refresh();
             }
@@ -153,9 +168,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The maximum value.</value>
         [Description("最大值"), Category("自定义")]
-        public decimal MaxValue {
+        public decimal MaxValue
+        {
             get { return maxValue; }
-            set {
+            set
+            {
                 if (value < m_value)
                     return;
                 maxValue = value;
@@ -173,9 +190,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The value.</value>
         [Description("值"), Category("自定义")]
-        public decimal Value {
+        public decimal Value
+        {
             get { return m_value; }
-            set {
+            set
+            {
                 if (value <= 0 || value > maxValue)
                     return;
                 m_value = value;
@@ -192,9 +211,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The no.</value>
         [Description("编号"), Category("自定义")]
-        public string NO {
+        public string NO
+        {
             get { return m_NO; }
-            set {
+            set
+            {
                 m_NO = value;
                 Refresh();
             }
@@ -203,9 +224,11 @@ namespace HZH_Controls.Controls {
         private Direction direction = Direction.Down;
 
         [Description("瓶子方向，默认朝下"), Category("自定义")]
-        public Direction Direction {
+        public Direction Direction
+        {
             get { return direction; }
-            set {
+            set
+            {
                 direction = value;
                 Refresh();
             }
@@ -214,7 +237,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCBottle" /> class.
         /// </summary>
-        public UCBottle() {
+        public UCBottle()
+        {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -231,14 +255,16 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCBottle_SizeChanged(object sender, EventArgs e) {
+        void UCBottle_SizeChanged(object sender, EventArgs e)
+        {
             ResetWorkingRect();
         }
 
         /// <summary>
         /// Resets the working rect.
         /// </summary>
-        private void ResetWorkingRect() {
+        private void ResetWorkingRect()
+        {
             var g = this.CreateGraphics();
             var size = g.MeasureString(title, Font);
             if (direction == HZH_Controls.Controls.Direction.Down)
@@ -252,13 +278,15 @@ namespace HZH_Controls.Controls {
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             var g = e.Graphics;
             g.SetGDIHigh();
 
 
-            if (direction == HZH_Controls.Controls.Direction.Down) {
+            if (direction == HZH_Controls.Controls.Direction.Down)
+            {
                 //写文字
                 var size = g.MeasureString(title, Font);
                 g.DrawString(title, Font, new SolidBrush(ForeColor), new PointF((this.Width - size.Width) / 2, 2));
@@ -280,7 +308,8 @@ namespace HZH_Controls.Controls {
                 decimal decYTHeight = (m_value / maxValue) * m_workingRect.Height;
                 GraphicsPath pathYT = new GraphicsPath();
                 Rectangle rectYT = Rectangle.Empty;
-                if (decYTHeight < 15) {
+                if (decYTHeight < 15)
+                {
                     PointF[] psYT = new PointF[]
                     {
                         new PointF((float)(m_workingRect.Left+(15-decYTHeight))+3,(float)(m_workingRect.Bottom-decYTHeight)),
@@ -291,7 +320,9 @@ namespace HZH_Controls.Controls {
                     pathYT.AddLines(psYT);
                     pathYT.CloseAllFigures();
                     rectYT = new Rectangle((m_workingRect.Left + (15 - (int)decYTHeight)) + 3, m_workingRect.Bottom - (int)decYTHeight - 5, m_workingRect.Width - (int)(15 - decYTHeight) * 2 - 8, 10);
-                } else {
+                }
+                else
+                {
                     PointF[] psYT = new PointF[]
                     {
                         new PointF(m_workingRect.Left,(float)(m_workingRect.Bottom-decYTHeight)),
@@ -315,7 +346,8 @@ namespace HZH_Controls.Controls {
                 //画高亮
                 int intCount = m_workingRect.Width / 2 / 4;
                 int intSplit = (255 - 100) / intCount;
-                for (int i = 0; i < intCount; i++) {
+                for (int i = 0; i < intCount; i++)
+                {
                     int _penWidth = m_workingRect.Width / 2 - 4 * i;
                     if (_penWidth <= 0)
                         _penWidth = 1;
@@ -343,11 +375,14 @@ namespace HZH_Controls.Controls {
                 g.FillPath(new SolidBrush(Color.FromArgb(50, bottleMouthColor)), pathPJ);
 
                 //写编号
-                if (!string.IsNullOrEmpty(m_NO)) {
+                if (!string.IsNullOrEmpty(m_NO))
+                {
                     var nosize = g.MeasureString(m_NO, Font);
                     g.DrawString(m_NO, Font, new SolidBrush(ForeColor), new PointF((this.Width - nosize.Width) / 2, m_workingRect.Top + 10));
                 }
-            } else {
+            }
+            else
+            {
                 //写文字
                 var size = g.MeasureString(title, Font);
                 g.DrawString(title, Font, new SolidBrush(ForeColor), new PointF((this.Width - size.Width) / 2, this.Height - size.Height - 2));
@@ -369,7 +404,8 @@ namespace HZH_Controls.Controls {
                 decimal decYTHeight = (m_value / maxValue) * m_workingRect.Height;
                 GraphicsPath pathYT = new GraphicsPath();
                 Rectangle rectYT = Rectangle.Empty;
-                if (decYTHeight > m_workingRect.Height - 15) {
+                if (decYTHeight > m_workingRect.Height - 15)
+                {
                     PointF[] psYT = new PointF[]
                     {
                         new PointF((float)(m_workingRect.Left+(decYTHeight-(m_workingRect.Height-15)))+3,(float)(m_workingRect.Bottom-decYTHeight)),
@@ -382,7 +418,9 @@ namespace HZH_Controls.Controls {
                     pathYT.AddLines(psYT);
                     pathYT.CloseAllFigures();
                     rectYT = new Rectangle(m_workingRect.Left + (int)(decYTHeight - (m_workingRect.Height - 15)) + 1, (int)(m_workingRect.Bottom - decYTHeight - 4), m_workingRect.Width - (int)(decYTHeight - (m_workingRect.Height - 15)) * 2 - 2, 10);
-                } else {
+                }
+                else
+                {
                     PointF[] psYT = new PointF[]
                     {
                         new PointF(m_workingRect.Left,(float)(m_workingRect.Bottom-decYTHeight)),
@@ -403,7 +441,8 @@ namespace HZH_Controls.Controls {
                 //画高亮
                 int intCount = m_workingRect.Width / 2 / 4;
                 int intSplit = (255 - 100) / intCount;
-                for (int i = 0; i < intCount; i++) {
+                for (int i = 0; i < intCount; i++)
+                {
                     int _penWidth = m_workingRect.Width / 2 - 4 * i;
                     if (_penWidth <= 0)
                         _penWidth = 1;
@@ -429,7 +468,8 @@ namespace HZH_Controls.Controls {
                 pathPJ.CloseAllFigures();
                 g.FillPath(new SolidBrush(Color.FromArgb(50, bottleMouthColor)), pathPJ);
                 //写编号
-                if (!string.IsNullOrEmpty(m_NO)) {
+                if (!string.IsNullOrEmpty(m_NO))
+                {
                     var nosize = g.MeasureString(m_NO, Font);
                     g.DrawString(m_NO, Font, new SolidBrush(ForeColor), new PointF((this.Width - nosize.Width) / 2, m_workingRect.Bottom - nosize.Height - 10));
                 }
@@ -438,7 +478,8 @@ namespace HZH_Controls.Controls {
 
 
     }
-    public enum Direction {
+    public enum Direction
+    {
         Up,
         Down
     }

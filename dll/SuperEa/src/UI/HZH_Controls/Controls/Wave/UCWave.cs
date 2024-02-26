@@ -20,13 +20,15 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCWave.
     /// Implements the <see cref="System.Windows.Forms.Control" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.Control" />
-    public class UCWave : Control {
+    public class UCWave : Control
+    {
         /// <summary>
         /// Occurs when [on painted].
         /// </summary>
@@ -42,7 +44,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the wave.</value>
         [Description("波纹颜色"), Category("自定义")]
-        public Color WaveColor {
+        public Color WaveColor
+        {
             get { return m_waveColor; }
             set { m_waveColor = value; }
         }
@@ -56,9 +59,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The width of the wave.</value>
         [Description("波纹宽度（为方便计算，强制使用10的倍数）"), Category("自定义")]
-        public int WaveWidth {
+        public int WaveWidth
+        {
             get { return m_waveWidth; }
-            set {
+            set
+            {
                 m_waveWidth = value;
                 m_waveWidth = m_waveWidth / 10 * 10;
                 intLeftX = value * -1;
@@ -74,7 +79,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The height of the wave.</value>
         [Description("波高"), Category("自定义")]
-        public int WaveHeight {
+        public int WaveHeight
+        {
             get { return m_waveHeight; }
             set { m_waveHeight = value; }
         }
@@ -88,13 +94,16 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The wave sleep.</value>
         [Description("波运行速度（运行时间间隔，毫秒）"), Category("自定义")]
-        public int WaveSleep {
+        public int WaveSleep
+        {
             get { return m_waveSleep; }
-            set {
+            set
+            {
                 if (value <= 0)
                     return;
                 m_waveSleep = value;
-                if (timer != null) {
+                if (timer != null)
+                {
                     timer.Enabled = false;
                     timer.Interval = value;
                     timer.Enabled = true;
@@ -113,7 +122,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCWave" /> class.
         /// </summary>
-        public UCWave() {
+        public UCWave()
+        {
             this.Size = new Size(600, 100);
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
@@ -131,7 +141,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCWave_VisibleChanged(object sender, EventArgs e) {
+        void UCWave_VisibleChanged(object sender, EventArgs e)
+        {
             timer.Enabled = this.Visible;
         }
 
@@ -140,7 +151,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void timer_Tick(object sender, EventArgs e) {
+        void timer_Tick(object sender, EventArgs e)
+        {
             intLeftX -= 10;
             if (intLeftX == m_waveWidth * -2)
                 intLeftX = m_waveWidth * -1;
@@ -150,14 +162,16 @@ namespace HZH_Controls.Controls {
         /// Handles the <see cref="E:Paint" /> event.
         /// </summary>
         /// <param name="e">The <see cref="PaintEventArgs" /> instance containing the event data.</param>
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             var g = e.Graphics;
             g.SetGDIHigh();
             List<Point> lst1 = new List<Point>();
             List<Point> lst2 = new List<Point>();
             int m_intX = intLeftX;
-            while (true) {
+            while (true)
+            {
                 lst1.Add(new Point(m_intX, 1));
                 lst1.Add(new Point(m_intX + m_waveWidth / 2, m_waveHeight));
 
@@ -183,7 +197,8 @@ namespace HZH_Controls.Controls {
             g.FillPath(new SolidBrush(Color.FromArgb(220, m_waveColor.R, m_waveColor.G, m_waveColor.B)), path1);
             g.FillPath(new SolidBrush(Color.FromArgb(220, m_waveColor.R, m_waveColor.G, m_waveColor.B)), path2);
 
-            if (OnPainted != null) {
+            if (OnPainted != null)
+            {
                 OnPainted(this, e);
             }
         }

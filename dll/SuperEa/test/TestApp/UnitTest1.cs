@@ -1,14 +1,15 @@
-﻿using System;
+﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Collections.Generic;
 using System.Linq;
 
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-
-namespace TestApp {
+namespace TestApp
+{
     [TestClass]
-    public class UnitTest1 {
+    public class UnitTest1
+    {
         [TestMethod]
-        public void TestMethod1() {
+        public void TestMethod1()
+        {
             var dats = new List<A>() {
               new A(1),
               new A(2),
@@ -29,8 +30,10 @@ namespace TestApp {
     }
 
 
-    public class A {
-        public A(int aa) {
+    public class A
+    {
+        public A(int aa)
+        {
             a = aa;
         }
         public int a { get; set; }

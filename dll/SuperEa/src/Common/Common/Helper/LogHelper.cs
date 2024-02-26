@@ -1,35 +1,45 @@
-﻿using System;
+﻿using log4net;
+using System;
 using System.IO;
 using System.Windows.Forms;
 
-using log4net;
-
-namespace Common.Helper {
-    public class LogHelper {
+namespace Common.Helper
+{
+    public class LogHelper
+    {
         private readonly ILog log;
 
-        public LogHelper(string path, Type type) {
+        public LogHelper(string path, Type type)
+        {
             var filePath = path + @"log4net.xml";
             var file = new FileInfo(filePath);
-            if (file.Exists) {
+            if (file.Exists)
+            {
                 log4net.Config.XmlConfigurator.Configure(file);
-                 
-            } else throw new Exception(file.FullName + "日志配置路径异常");
+
+            }
+            else throw new Exception(file.FullName + "日志配置路径异常");
             log = LogManager.GetLogger(type);
 
 
         }
-        public void Warn(string message) {
-            if (log != null) {
+        public void Warn(string message)
+        {
+            if (log != null)
+            {
                 log.Warn(message);
-            } else MessageBox.Show("日志系统异常");
+            }
+            else MessageBox.Show("日志系统异常");
 
         }
 
-        public void Error(string message) {
-            if (log != null) {
+        public void Error(string message)
+        {
+            if (log != null)
+            {
                 log.Error(message);
-            } else MessageBox.Show("日志系统异常");
+            }
+            else MessageBox.Show("日志系统异常");
         }
     }
 }

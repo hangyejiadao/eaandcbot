@@ -3,25 +3,31 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     [DefaultEvent("Paint")]
-    public partial class GraphicalOverlayComponent : Component {
+    public partial class GraphicalOverlayComponent : Component
+    {
         public event EventHandler<PaintEventArgs> Paint;
 
-        public GraphicalOverlayComponent() {
+        public GraphicalOverlayComponent()
+        {
             InitializeComponent();
         }
 
-        public GraphicalOverlayComponent(IContainer container) {
+        public GraphicalOverlayComponent(IContainer container)
+        {
             container.Add(this);
 
             InitializeComponent();
         }
         private Control owner;
         [Browsable(true), Category("自定义属性"), Description("父控件"), Localizable(true)]
-        public Control Owner {
+        public Control Owner
+        {
             get { return owner; }
-            set {
+            set
+            {
                 // The owner form cannot be set to null.
                 if (value == null)
                     return;
@@ -41,11 +47,13 @@ namespace HZH_Controls.Controls {
             }
         }
 
-        private void Form_Resize(object sender, EventArgs e) {
+        private void Form_Resize(object sender, EventArgs e)
+        {
             owner.Invalidate(true);
         }
 
-        private void ConnectPaintEventHandlers(Control control) {
+        private void ConnectPaintEventHandlers(Control control)
+        {
 
             Type type = control.GetType();
             System.Reflection.PropertyInfo pi = type.GetProperty("DoubleBuffered", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
@@ -63,12 +71,14 @@ namespace HZH_Controls.Controls {
                 ConnectPaintEventHandlers(child);
         }
 
-        private void Control_ControlAdded(object sender, ControlEventArgs e) {
+        private void Control_ControlAdded(object sender, ControlEventArgs e)
+        {
             // Connect the paint event handler for the new control.
             ConnectPaintEventHandlers(e.Control);
         }
 
-        private void Control_Paint(object sender, PaintEventArgs e) {
+        private void Control_Paint(object sender, PaintEventArgs e)
+        {
             if (e == null) return;
 
             // As each control on the form is repainted, this handler is called.
@@ -80,7 +90,8 @@ namespace HZH_Controls.Controls {
             if (control == owner)
                 // The form's client area is already form-relative.
                 location = control.Location;
-            else {
+            else
+            {
                 // The control may be in a hierarchy, so convert to screen coordinates and then back to form coordinates.
                 location = owner.PointToClient(control.Parent.PointToScreen(control.Location));
 
@@ -96,7 +107,8 @@ namespace HZH_Controls.Controls {
             OnPaint(sender, e);
         }
 
-        private void OnPaint(object sender, PaintEventArgs e) {
+        private void OnPaint(object sender, PaintEventArgs e)
+        {
             // Fire a paint event.
             // The paint event will be handled in Form1.graphicalOverlay1_Paint().
 
@@ -106,11 +118,14 @@ namespace HZH_Controls.Controls {
     }
 }
 
-namespace System.Windows.Forms {
+namespace System.Windows.Forms
+{
     using System.Drawing;
 
-    public static class Extensions {
-        public static Rectangle Coordinates(this Control control) {
+    public static class Extensions
+    {
+        public static Rectangle Coordinates(this Control control)
+        {
             // Extend System.Windows.Forms.Control to have a Coordinates property.
             // The Coordinates property contains the control's form-relative location.
             Rectangle coordinates;

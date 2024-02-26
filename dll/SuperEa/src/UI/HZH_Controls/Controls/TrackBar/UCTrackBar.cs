@@ -19,14 +19,16 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCTrackBar.
     /// Implements the <see cref="System.Windows.Forms.Control" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.Control" />
     [DefaultEvent("ValueChanged")]
-    public class UCTrackBar : Control {
+    public class UCTrackBar : Control
+    {
         /// <summary>
         /// Occurs when [value changed].
         /// </summary>
@@ -46,7 +48,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The dcimal digits.</value>
         [Description("值小数精确位数"), Category("自定义")]
-        public int DcimalDigits {
+        public int DcimalDigits
+        {
             get { return dcimalDigits; }
             set { dcimalDigits = value; }
         }
@@ -61,7 +64,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The width of the line.</value>
         [Description("线宽度"), Category("自定义")]
-        public float LineWidth {
+        public float LineWidth
+        {
             get { return lineWidth; }
             set { lineWidth = value; }
         }
@@ -76,9 +80,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The minimum value.</value>
         [Description("最小值"), Category("自定义")]
-        public float MinValue {
+        public float MinValue
+        {
             get { return minValue; }
-            set {
+            set
+            {
                 if (minValue > m_value)
                     return;
                 minValue = value;
@@ -96,9 +102,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The maximum value.</value>
         [Description("最大值"), Category("自定义")]
-        public float MaxValue {
+        public float MaxValue
+        {
             get { return maxValue; }
-            set {
+            set
+            {
                 if (value < m_value)
                     return;
                 maxValue = value;
@@ -116,9 +124,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The value.</value>
         [Description("值"), Category("自定义")]
-        public float Value {
+        public float Value
+        {
             get { return this.m_value; }
-            set {
+            set
+            {
                 float val;
                 if (value < minValue)
                     val = minValue;
@@ -131,7 +141,8 @@ namespace HZH_Controls.Controls {
                     return;
                 this.m_value = v;
                 this.Refresh();
-                if (ValueChanged != null) {
+                if (ValueChanged != null)
+                {
                     ValueChanged(this, null);
                 }
             }
@@ -147,9 +158,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the line.</value>
         [Description("线颜色"), Category("自定义")]
-        public Color LineColor {
+        public Color LineColor
+        {
             get { return m_lineColor; }
-            set {
+            set
+            {
                 m_lineColor = value;
                 this.Refresh();
             }
@@ -165,9 +178,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the value.</value>
         [Description("值颜色"), Category("自定义")]
-        public Color ValueColor {
+        public Color ValueColor
+        {
             get { return m_valueColor; }
-            set {
+            set
+            {
                 m_valueColor = value;
                 this.Refresh();
             }
@@ -183,7 +198,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value><c>true</c> if this instance is show tips; otherwise, <c>false</c>.</value>
         [Description("点击滑动时是否显示数值提示"), Category("自定义")]
-        public bool IsShowTips {
+        public bool IsShowTips
+        {
             get { return isShowTips; }
             set { isShowTips = value; }
         }
@@ -207,7 +223,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCTrackBar" /> class.
         /// </summary>
-        public UCTrackBar() {
+        public UCTrackBar()
+        {
             this.Size = new Size(250, 30);
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
@@ -233,8 +250,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        void UCTrackBar_MouseDown(object sender, MouseEventArgs e) {
-            if (m_lineRectangle.Contains(e.Location) || m_trackRectangle.Contains(e.Location)) {
+        void UCTrackBar_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (m_lineRectangle.Contains(e.Location) || m_trackRectangle.Contains(e.Location))
+            {
                 blnDown = true;
                 blnDownValue = Value;
                 Value = minValue + ((float)e.Location.X / (float)this.Width) * (maxValue - minValue);
@@ -246,8 +265,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        void UCTrackBar_MouseMove(object sender, MouseEventArgs e) {
-            if (blnDown) {
+        void UCTrackBar_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (blnDown)
+            {
                 Value = minValue + ((float)e.Location.X / (float)this.Width) * (maxValue - minValue);
                 ShowTips();
             }
@@ -257,13 +278,16 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        void UCTrackBar_MouseUp(object sender, MouseEventArgs e) {
+        void UCTrackBar_MouseUp(object sender, MouseEventArgs e)
+        {
             blnDown = false;
-            if (Value != blnDownValue && ValueChangedDone != null) {
+            if (Value != blnDownValue && ValueChangedDone != null)
+            {
                 ValueChangedDone(this, null);
             }
 
-            if (frmTips != null && !frmTips.IsDisposed) {
+            if (frmTips != null && !frmTips.IsDisposed)
+            {
                 frmTips.Close();
                 frmTips = null;
             }
@@ -276,19 +300,27 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Shows the tips.
         /// </summary>
-        private void ShowTips() {
-            if (isShowTips) {
+        private void ShowTips()
+        {
+            if (isShowTips)
+            {
                 string strValue = Value.ToString();
-                if (!string.IsNullOrEmpty(TipsFormat)) {
-                    try {
+                if (!string.IsNullOrEmpty(TipsFormat))
+                {
+                    try
+                    {
                         strValue = Value.ToString(TipsFormat);
-                    } catch { }
+                    }
+                    catch { }
                 }
                 var p = this.PointToScreen(new Point((int)m_trackRectangle.X, (int)m_trackRectangle.Y));
 
-                if (frmTips == null || frmTips.IsDisposed || !frmTips.Visible) {
+                if (frmTips == null || frmTips.IsDisposed || !frmTips.Visible)
+                {
                     frmTips = Forms.FrmAnchorTips.ShowTips(new Rectangle(p.X, p.Y, (int)m_trackRectangle.Width, (int)m_trackRectangle.Height), strValue, Forms.AnchorTipsLocation.TOP, ValueColor, autoCloseTime: -1);
-                } else {
+                }
+                else
+                {
                     frmTips.RectControl = new Rectangle(p.X, p.Y, (int)m_trackRectangle.Width, (int)m_trackRectangle.Height);
                     frmTips.StrMsg = strValue;
                 }
@@ -300,7 +332,8 @@ namespace HZH_Controls.Controls {
         /// Handles the <see cref="E:Paint" /> event.
         /// </summary>
         /// <param name="e">The <see cref="PaintEventArgs" /> instance containing the event data.</param>
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             Graphics g = e.Graphics;
             g.SetGDIHigh();

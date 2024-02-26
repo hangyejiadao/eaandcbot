@@ -1,7 +1,5 @@
-﻿using System;
-using System.Windows.Forms;
-
-namespace SuperEa {
+﻿namespace SuperEa
+{
     //public class Program {
     //    [STAThread]
     //    public static void Main(string[] args) {

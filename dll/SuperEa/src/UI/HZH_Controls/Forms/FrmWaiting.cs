@@ -16,13 +16,15 @@
 using System;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Forms {
+namespace HZH_Controls.Forms
+{
     /// <summary>
     /// Class FrmWaiting.
     /// Implements the <see cref="HZH_Controls.Forms.FrmBase" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Forms.FrmBase" />
-    public partial class FrmWaiting : FrmBase {
+    public partial class FrmWaiting : FrmBase
+    {
         /// <summary>
         /// Gets or sets the MSG.
         /// </summary>
@@ -31,7 +33,8 @@ namespace HZH_Controls.Forms {
         /// <summary>
         /// Initializes a new instance of the <see cref="FrmWaiting" /> class.
         /// </summary>
-        public FrmWaiting() {
+        public FrmWaiting()
+        {
             base.SetStyle(ControlStyles.UserPaint, true);
             base.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             base.SetStyle(ControlStyles.DoubleBuffer, true);
@@ -43,7 +46,8 @@ namespace HZH_Controls.Forms {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void timer1_Tick(object sender, EventArgs e) {
+        private void timer1_Tick(object sender, EventArgs e)
+        {
             if (this.label1.ImageIndex == this.imageList1.Images.Count - 1)
                 this.label1.ImageIndex = 0;
             else
@@ -56,14 +60,16 @@ namespace HZH_Controls.Forms {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void FrmWaiting_VisibleChanged(object sender, EventArgs e) {
+        private void FrmWaiting_VisibleChanged(object sender, EventArgs e)
+        {
             //this.timer1.Enabled = this.Visible;
         }
 
         /// <summary>
         /// Does the escape.
         /// </summary>
-        protected override void DoEsc() {
+        protected override void DoEsc()
+        {
 
         }
 
@@ -72,7 +78,8 @@ namespace HZH_Controls.Forms {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void timer2_Tick(object sender, EventArgs e) {
+        private void timer2_Tick(object sender, EventArgs e)
+        {
             base.Opacity = 1.0;
             this.timer2.Enabled = false;
         }
@@ -81,9 +88,11 @@ namespace HZH_Controls.Forms {
         /// Shows the form.
         /// </summary>
         /// <param name="intSleep">The int sleep.</param>
-        public void ShowForm(int intSleep = 1) {
+        public void ShowForm(int intSleep = 1)
+        {
             base.Opacity = 0.0;
-            if (intSleep <= 0) {
+            if (intSleep <= 0)
+            {
                 intSleep = 1;
             }
             base.Show();

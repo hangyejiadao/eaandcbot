@@ -15,13 +15,15 @@
 // ***********************************************************************
 using System;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCProcessExt.
     /// Implements the <see cref="HZH_Controls.Controls.UCControlBase" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Controls.UCControlBase" />
-    public partial class UCProcessExt : UCControlBase {
+    public partial class UCProcessExt : UCControlBase
+    {
         /// <summary>
         /// The value
         /// </summary>
@@ -31,9 +33,11 @@ namespace HZH_Controls.Controls {
         /// Gets or sets the value.
         /// </summary>
         /// <value>The value.</value>
-        public int Value {
+        public int Value
+        {
             get { return this._value; }
-            set {
+            set
+            {
                 if (value < 0)
                     return;
                 this._value = value;
@@ -50,9 +54,11 @@ namespace HZH_Controls.Controls {
         /// Gets or sets the maximum value.
         /// </summary>
         /// <value>The maximum value.</value>
-        public int MaxValue {
+        public int MaxValue
+        {
             get { return maxValue; }
-            set {
+            set
+            {
                 if (value <= 0)
                     return;
                 maxValue = value;
@@ -63,7 +69,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Sets the value.
         /// </summary>
-        private void SetValue() {
+        private void SetValue()
+        {
             double dbl = (double)_value / (double)maxValue;
             this.panel1.Width = (int)(this.Width * dbl);
         }
@@ -71,7 +78,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCProcessExt" /> class.
         /// </summary>
-        public UCProcessExt() {
+        public UCProcessExt()
+        {
             InitializeComponent();
         }
 
@@ -80,14 +88,16 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void ProcessExt_SizeChanged(object sender, EventArgs e) {
+        private void ProcessExt_SizeChanged(object sender, EventArgs e)
+        {
             SetValue();
         }
 
         /// <summary>
         /// Steps this instance.
         /// </summary>
-        public void Step() {
+        public void Step()
+        {
             Value++;
         }
     }
