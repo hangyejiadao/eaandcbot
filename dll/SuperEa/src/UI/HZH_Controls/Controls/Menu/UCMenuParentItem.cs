@@ -18,7 +18,8 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// 父类节点
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
@@ -27,7 +28,8 @@ namespace HZH_Controls.Controls {
     /// <seealso cref="System.Windows.Forms.UserControl" />
     /// <seealso cref="HZH_Controls.Controls.IMenuItem" />
     [ToolboxItem(false)]
-    public partial class UCMenuParentItem : UserControl, IMenuItem {
+    public partial class UCMenuParentItem : UserControl, IMenuItem
+    {
         /// <summary>
         /// Occurs when [selected item].
         /// </summary>
@@ -41,13 +43,17 @@ namespace HZH_Controls.Controls {
         /// Gets or sets the data source.
         /// </summary>
         /// <value>The data source.</value>
-        public MenuItemEntity DataSource {
-            get {
+        public MenuItemEntity DataSource
+        {
+            get
+            {
                 return m_dataSource;
             }
-            set {
+            set
+            {
                 m_dataSource = value;
-                if (value != null) {
+                if (value != null)
+                {
                     lblTitle.Text = value.Text;
                 }
             }
@@ -56,7 +62,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCMenuParentItem" /> class.
         /// </summary>
-        public UCMenuParentItem() {
+        public UCMenuParentItem()
+        {
             InitializeComponent();
             lblTitle.MouseDown += lblTitle_MouseDown;
         }
@@ -67,14 +74,20 @@ namespace HZH_Controls.Controls {
         /// <param name="styles">key:属性名称,value:属性值</param>
         /// <exception cref="System.Exception">菜单元素设置样式异常</exception>
         /// <exception cref="Exception">菜单元素设置样式异常</exception>
-        public void SetStyle(Dictionary<string, object> styles) {
+        public void SetStyle(Dictionary<string, object> styles)
+        {
             Type t = this.GetType();
-            foreach (var item in styles) {
+            foreach (var item in styles)
+            {
                 var pro = t.GetProperty(item.Key);
-                if (pro != null && pro.CanWrite) {
-                    try {
+                if (pro != null && pro.CanWrite)
+                {
+                    try
+                    {
                         pro.SetValue(this, item.Value, null);
-                    } catch (Exception ex) {
+                    }
+                    catch (Exception ex)
+                    {
                         throw new Exception("菜单元素设置样式异常", ex);
                     }
                 }
@@ -85,14 +98,21 @@ namespace HZH_Controls.Controls {
         /// 设置选中样式
         /// </summary>
         /// <param name="blnSelected">是否选中</param>
-        public void SetSelectedStyle(bool? blnSelected) {
-            if (blnSelected.HasValue) {
-                if (blnSelected.Value) {
+        public void SetSelectedStyle(bool? blnSelected)
+        {
+            if (blnSelected.HasValue)
+            {
+                if (blnSelected.Value)
+                {
                     this.lblTitle.Image = Properties.Resources.sanjiao1;
-                } else {
+                }
+                else
+                {
                     this.lblTitle.Image = Properties.Resources.sanjiao2;
                 }
-            } else {
+            }
+            else
+            {
                 this.lblTitle.Image = null;
             }
         }
@@ -102,8 +122,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        void lblTitle_MouseDown(object sender, MouseEventArgs e) {
-            if (SelectedItem != null) {
+        void lblTitle_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (SelectedItem != null)
+            {
                 SelectedItem(this, e);
             }
         }

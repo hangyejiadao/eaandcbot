@@ -15,11 +15,13 @@
 // ***********************************************************************
 using System.Drawing;
 
-namespace HZH_Controls {
+namespace HZH_Controls
+{
     /// <summary>
     /// Class GradientColors.
     /// </summary>
-    public class GradientColors {
+    public class GradientColors
+    {
         /// <summary>
         /// The orange
         /// </summary>
@@ -29,7 +31,8 @@ namespace HZH_Controls {
         /// Gets the orange.
         /// </summary>
         /// <value>The orange.</value>
-        public static Color[] Orange {
+        public static Color[] Orange
+        {
             get { return GradientColors.orange; }
             internal set { GradientColors.orange = value; }
         }
@@ -42,7 +45,8 @@ namespace HZH_Controls {
         /// Gets the light green.
         /// </summary>
         /// <value>The light green.</value>
-        public static Color[] LightGreen {
+        public static Color[] LightGreen
+        {
             get { return GradientColors.lightGreen; }
             internal set { GradientColors.lightGreen = value; }
         }
@@ -55,7 +59,8 @@ namespace HZH_Controls {
         /// Gets the green.
         /// </summary>
         /// <value>The green.</value>
-        public static Color[] Green {
+        public static Color[] Green
+        {
             get { return GradientColors.green; }
             internal set { GradientColors.green = value; }
         }
@@ -68,7 +73,8 @@ namespace HZH_Controls {
         /// Gets the blue.
         /// </summary>
         /// <value>The blue.</value>
-        public static Color[] Blue {
+        public static Color[] Blue
+        {
             get { return GradientColors.blue; }
             internal set { GradientColors.blue = value; }
         }
@@ -81,7 +87,8 @@ namespace HZH_Controls {
         /// Gets the blue green.
         /// </summary>
         /// <value>The blue green.</value>
-        public static Color[] BlueGreen {
+        public static Color[] BlueGreen
+        {
             get { return GradientColors.blueGreen; }
             internal set { GradientColors.blueGreen = value; }
         }
@@ -94,7 +101,8 @@ namespace HZH_Controls {
         /// Gets the light violet.
         /// </summary>
         /// <value>The light violet.</value>
-        public static Color[] LightViolet {
+        public static Color[] LightViolet
+        {
             get { return GradientColors.lightViolet; }
             internal set { GradientColors.lightViolet = value; }
         }
@@ -107,7 +115,8 @@ namespace HZH_Controls {
         /// Gets the violet.
         /// </summary>
         /// <value>The violet.</value>
-        public static Color[] Violet {
+        public static Color[] Violet
+        {
             get { return GradientColors.violet; }
             internal set { GradientColors.violet = value; }
         }
@@ -120,7 +129,8 @@ namespace HZH_Controls {
         /// Gets the gray.
         /// </summary>
         /// <value>The gray.</value>
-        public static Color[] Gray {
+        public static Color[] Gray
+        {
             get { return GradientColors.gray; }
             internal set { GradientColors.gray = value; }
         }

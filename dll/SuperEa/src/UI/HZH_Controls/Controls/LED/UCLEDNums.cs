@@ -16,13 +16,15 @@
 using System.ComponentModel;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCLEDNums.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public partial class UCLEDNums : UserControl {
+    public partial class UCLEDNums : UserControl
+    {
         /// <summary>
         /// The m value
         /// </summary>
@@ -33,9 +35,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The value.</value>
         [Description("值"), Category("自定义")]
-        public string Value {
+        public string Value
+        {
             get { return m_value; }
-            set {
+            set
+            {
                 m_value = value;
                 ReloadValue();
             }
@@ -51,11 +55,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The width of the line.</value>
         [Description("线宽度，为了更好的显示效果，请使用偶数"), Category("自定义")]
-        public int LineWidth {
+        public int LineWidth
+        {
             get { return m_lineWidth; }
-            set {
+            set
+            {
                 m_lineWidth = value;
-                foreach (UCLEDNum c in this.Controls) {
+                foreach (UCLEDNum c in this.Controls)
+                {
                     c.LineWidth = value;
                 }
             }
@@ -69,13 +76,17 @@ namespace HZH_Controls.Controls {
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("颜色"), Category("自定义")]
-        public override System.Drawing.Color ForeColor {
-            get {
+        public override System.Drawing.Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
-                foreach (UCLEDNum c in this.Controls) {
+                foreach (UCLEDNum c in this.Controls)
+                {
                     c.ForeColor = value;
                 }
             }
@@ -91,11 +102,14 @@ namespace HZH_Controls.Controls {
         ///   <IPermission class="System.Security.Permissions.SecurityPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Flags="UnmanagedCode, ControlEvidence" />
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public override RightToLeft RightToLeft {
-            get {
+        public override RightToLeft RightToLeft
+        {
+            get
+            {
                 return base.RightToLeft;
             }
-            set {
+            set
+            {
                 base.RightToLeft = value;
                 ReloadValue();
             }
@@ -104,11 +118,14 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Reloads the value.
         /// </summary>
-        private void ReloadValue() {
-            try {
+        private void ReloadValue()
+        {
+            try
+            {
                 ControlHelper.FreezeControl(this, true);
                 this.Controls.Clear();
-                foreach (var item in m_value) {
+                foreach (var item in m_value)
+                {
                     UCLEDNum uc = new UCLEDNum();
                     if (RightToLeft == System.Windows.Forms.RightToLeft.Yes)
                         uc.Dock = DockStyle.Right;
@@ -123,14 +140,17 @@ namespace HZH_Controls.Controls {
                     else
                         uc.BringToFront();
                 }
-            } finally {
+            }
+            finally
+            {
                 ControlHelper.FreezeControl(this, false);
             }
         }
         /// <summary>
         /// Initializes a new instance of the <see cref="UCLEDNums" /> class.
         /// </summary>
-        public UCLEDNums() {
+        public UCLEDNums()
+        {
             InitializeComponent();
             Value = "0.00";
         }

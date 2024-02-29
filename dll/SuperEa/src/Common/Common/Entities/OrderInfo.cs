@@ -1,15 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using Common.Helper;
-
+﻿using Common.Helper;
 using MtApi5;
+using System;
+using System.Linq;
 
-namespace Common.Entities {
-    public struct OrderInfo {
+namespace Common.Entities
+{
+    public struct OrderInfo
+    {
         /// <summary>
         /// Id
         /// </summary>
@@ -39,14 +36,19 @@ namespace Common.Entities {
         /// <summary>
         /// 被加仓点数
         /// </summary>
-        public int AddPoint {
-            get {
+        public int AddPoint
+        {
+            get
+            {
                 //Price from
-                try {
+                try
+                {
                     string[] comments = OrderComment.Split(',');
                     int Point = comments[1].Split(':')[1].StringToInt();
                     return Point;
-                } catch (Exception) {
+                }
+                catch (Exception)
+                {
 
                     return 0;
                 }
@@ -58,8 +60,10 @@ namespace Common.Entities {
         /// </summary>
         public double Volume { get; set; }
         public string Symbol { get; set; }
-        public long ParentId {
-            get {
+        public long ParentId
+        {
+            get
+            {
                 var from = OrderComment.Split(',').FirstOrDefault(x => x.Contains("from:"))?.Split(':')[1].StringToLong();
                 return from ?? 0l;
             }

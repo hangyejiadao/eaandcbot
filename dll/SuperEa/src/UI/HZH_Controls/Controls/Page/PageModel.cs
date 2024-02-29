@@ -1,8 +1,10 @@
-﻿namespace HZH_Controls.Controls {
+﻿namespace HZH_Controls.Controls
+{
     /// <summary>
     /// 翻页控件类型
     /// </summary>
-    public enum PageModel {
+    public enum PageModel
+    {
         /// <summary>
         /// 数据模式
         /// </summary>

@@ -14,11 +14,13 @@
 // If you use this code, please keep this note.
 // ***********************************************************************
 
-namespace HZH_Controls {
+namespace HZH_Controls
+{
     /// <summary>
     /// Enum GraphDirection
     /// </summary>
-    public enum GraphDirection {
+    public enum GraphDirection
+    {
         /// <summary>
         /// The upward
         /// </summary>

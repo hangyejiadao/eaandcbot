@@ -54,7 +54,8 @@ using System.Windows.Forms;
 
 using WinformControlLibraryExtension.Design;
 
-namespace WinformControlLibraryExtension {
+namespace WinformControlLibraryExtension
+{
     /// <summary>
     /// 面包屑导航栏控件
     /// </summary>
@@ -63,7 +64,8 @@ namespace WinformControlLibraryExtension {
     [DefaultProperty("Items")]
     [DefaultEvent("ItemClick")]
     [Designer(typeof(DottedLineBorderExtDesigner))]
-    public class NavigationBarExt : Control {
+    public class NavigationBarExt : Control
+    {
         #region 新增事件
 
         public delegate void ItemClickEventHandler(object sender, ItemClickEventArgs e);
@@ -72,7 +74,8 @@ namespace WinformControlLibraryExtension {
         /// 导航选项单击事件
         /// </summary>
         [Description("导航选项单击事件")]
-        public event ItemClickEventHandler ItemClick {
+        public event ItemClickEventHandler ItemClick
+        {
             add { this.itemClick += value; }
             remove { this.itemClick -= value; }
         }
@@ -83,7 +86,8 @@ namespace WinformControlLibraryExtension {
         /// 导航选中选项更改事件
         /// </summary>
         [Description("导航选中选项更改事件")]
-        public event SelectedChangedEventHandler SelectedChanged {
+        public event SelectedChangedEventHandler SelectedChanged
+        {
             add { this.selectedChanged += value; }
             remove { this.selectedChanged -= value; }
         }
@@ -94,42 +98,48 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler PaddingChanged {
+        public new event EventHandler PaddingChanged
+        {
             add { base.PaddingChanged += value; }
             remove { base.PaddingChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged {
+        public new event EventHandler TextChanged
+        {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler FontChanged {
+        public new event EventHandler FontChanged
+        {
             add { base.FontChanged += value; }
             remove { base.FontChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged {
+        public new event EventHandler ForeColorChanged
+        {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged {
+        public new event EventHandler RightToLeftChanged
+        {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged {
+        public new event EventHandler ImeModeChanged
+        {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -144,9 +154,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(false)]
         [Description("是否显示边框")]
-        public bool BorderShow {
+        public bool BorderShow
+        {
             get { return this.borderShow; }
-            set {
+            set
+            {
                 if (this.borderShow == value)
                     return;
                 this.borderShow = value;
@@ -162,9 +174,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "189, 183, 107")]
         [Description("边框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color BorderColor {
+        public Color BorderColor
+        {
             get { return this.borderColor; }
-            set {
+            set
+            {
                 if (this.borderColor == value)
                     return;
                 this.borderColor = value;
@@ -179,9 +193,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "Gray")]
         [Description("控件激活的虚线框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ActivateColor {
+        public Color ActivateColor
+        {
             get { return this.activateColor; }
-            set {
+            set
+            {
                 if (this.activateColor == value)
                     return;
                 this.activateColor = value;
@@ -196,9 +212,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(ItemStyles.Arrows)]
         [Description("选项样式")]
         [RefreshProperties(RefreshProperties.All)]
-        public ItemStyles ItemStyle {
+        public ItemStyles ItemStyle
+        {
             get { return this.itemStyle; }
-            set {
+            set
+            {
                 if (this.itemStyle == value)
                     return;
                 this.itemStyle = value;
@@ -213,9 +231,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(0)]
         [Description("选项最小宽度")]
-        public int ItemMinWidth {
+        public int ItemMinWidth
+        {
             get { return this.itemMinWidth; }
-            set {
+            set
+            {
                 if (this.itemMinWidth == value || value < 0)
                     return;
                 this.itemMinWidth = value;
@@ -230,9 +250,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(0)]
         [Description("选项最大宽度")]
-        public int ItemMaxWidth {
+        public int ItemMaxWidth
+        {
             get { return this.itemMaxWidth; }
-            set {
+            set
+            {
                 if (this.itemMaxWidth == value || value < this.ItemMinWidth)
                     return;
                 this.itemMaxWidth = value;
@@ -247,9 +269,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(1)]
         [Description("选项间隔距离")]
-        public int ItemInterval {
+        public int ItemInterval
+        {
             get { return this.itemInterval; }
-            set {
+            set
+            {
                 if (this.itemInterval == value || value < 0)
                     return;
                 this.itemInterval = value;
@@ -264,9 +288,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(typeof(Font), "宋体, 11pt")]
         [Description("选项文本字体")]
-        public Font ItemTextFont {
+        public Font ItemTextFont
+        {
             get { return this.itemTextFont; }
-            set {
+            set
+            {
                 if (this.itemTextFont == value)
                     return;
                 this.itemTextFont = value;
@@ -281,9 +307,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "193, 202, 126")]
         [Description("符号颜色(ItemStyles.Symbol才有效)")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color SymbolColor {
+        public Color SymbolColor
+        {
             get { return this.symbolColor; }
-            set {
+            set
+            {
                 if (this.symbolColor == value)
                     return;
                 this.symbolColor = value;
@@ -298,9 +326,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "205, 213, 138")]
         [Description("选项背景颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemNormalBackColor {
+        public Color ItemNormalBackColor
+        {
             get { return this.itemNormalBackColor; }
-            set {
+            set
+            {
                 if (this.itemNormalBackColor == value)
                     return;
                 this.itemNormalBackColor = value;
@@ -315,9 +345,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "White")]
         [Description("选项文本颜色（正常）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemNormalTextColor {
+        public Color ItemNormalTextColor
+        {
             get { return this.itemNormalTextColor; }
-            set {
+            set
+            {
                 if (this.itemNormalTextColor == value)
                     return;
                 this.itemNormalTextColor = value;
@@ -332,9 +364,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "193, 202, 126")]
         [Description("选项背景颜色（鼠标进入）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemEnterBackColor {
+        public Color ItemEnterBackColor
+        {
             get { return this.itemEnterBackColor; }
-            set {
+            set
+            {
                 if (this.itemEnterBackColor == value)
                     return;
                 this.itemEnterBackColor = value;
@@ -349,9 +383,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "White")]
         [Description("选项文本颜色（鼠标进入）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemEnterTextColor {
+        public Color ItemEnterTextColor
+        {
             get { return this.itemEnterTextColor; }
-            set {
+            set
+            {
                 if (this.itemEnterTextColor == value)
                     return;
                 this.itemEnterTextColor = value;
@@ -366,9 +402,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "192, 192, 0")]
         [Description("选项背景颜色（选中）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemSelectedBackColor {
+        public Color ItemSelectedBackColor
+        {
             get { return this.itemSelectedBackColor; }
-            set {
+            set
+            {
                 if (this.itemSelectedBackColor == value)
                     return;
                 this.itemSelectedBackColor = value;
@@ -383,9 +421,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "White")]
         [Description("选项文本颜色（选中）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemSelectedTextColor {
+        public Color ItemSelectedTextColor
+        {
             get { return this.itemSelectedTextColor; }
-            set {
+            set
+            {
                 if (this.itemSelectedTextColor == value)
                     return;
                 this.itemSelectedTextColor = value;
@@ -400,9 +440,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "224, 224, 224")]
         [Description("选项背景颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemDisableBackColor {
+        public Color ItemDisableBackColor
+        {
             get { return this.itemDisableBackColor; }
-            set {
+            set
+            {
                 if (this.itemDisableBackColor == value)
                     return;
                 this.itemDisableBackColor = value;
@@ -417,9 +459,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "128, 128, 128")]
         [Description("选项文本颜色（禁止）")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color ItemDisableTextColor {
+        public Color ItemDisableTextColor
+        {
             get { return this.itemDisableTextColor; }
-            set {
+            set
+            {
                 if (this.itemDisableTextColor == value)
                     return;
                 this.itemDisableTextColor = value;
@@ -434,8 +478,10 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(null)]
         [Description("导航选项集合")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
-        public NavigationBarItemCollection Items {
-            get {
+        public NavigationBarItemCollection Items
+        {
+            get
+            {
                 if (this.navigationBarItemCollection == null)
                     this.navigationBarItemCollection = new NavigationBarItemCollection(this);
                 return this.navigationBarItemCollection;
@@ -446,24 +492,31 @@ namespace WinformControlLibraryExtension {
 
         #region 重写属性
 
-        protected override Size DefaultSize {
-            get {
+        protected override Size DefaultSize
+        {
+            get
+            {
                 return new Size(300, 24);
             }
         }
 
         [DefaultValue(typeof(Color), "Transparent")]
-        public override Color BackColor {
-            get {
+        public override Color BackColor
+        {
+            get
+            {
                 return base.BackColor;
             }
-            set {
+            set
+            {
                 base.BackColor = value;
             }
         }
 
-        protected override ImeMode DefaultImeMode {
-            get {
+        protected override ImeMode DefaultImeMode
+        {
+            get
+            {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -474,66 +527,84 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new Padding Padding {
-            get {
+        public new Padding Padding
+        {
+            get
+            {
                 return base.Padding;
             }
-            set {
+            set
+            {
                 base.Padding = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text {
-            get {
+        public override string Text
+        {
+            get
+            {
                 return base.Text;
             }
-            set {
+            set
+            {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Font Font {
-            get {
+        public override Font Font
+        {
+            get
+            {
                 return base.Font;
             }
-            set {
+            set
+            {
                 base.Font = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor {
-            get {
+        public override Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft {
-            get {
+        public override RightToLeft RightToLeft
+        {
+            get
+            {
                 return base.RightToLeft;
             }
-            set {
+            set
+            {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode {
-            get {
+        public new ImeMode ImeMode
+        {
+            get
+            {
                 return base.ImeMode;
             }
-            set {
+            set
+            {
                 base.ImeMode = value;
             }
         }
@@ -564,7 +635,8 @@ namespace WinformControlLibraryExtension {
 
         #endregion
 
-        public NavigationBarExt() {
+        public NavigationBarExt()
+        {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -576,7 +648,8 @@ namespace WinformControlLibraryExtension {
 
         #region 重写
 
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
 
             Graphics g = e.Graphics;
@@ -584,7 +657,8 @@ namespace WinformControlLibraryExtension {
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.SingleBitPerPixelGridFit;
 
             #region 边框
-            if (this.BorderShow) {
+            if (this.BorderShow)
+            {
                 Rectangle border_rect = new Rectangle(this.ClientRectangle.X, this.ClientRectangle.Y, this.ClientRectangle.Width - 1, this.ClientRectangle.Height - 1);
                 Pen border_pen = new Pen(this.BorderColor, this.borderThickness);
                 g.DrawRectangle(border_pen, border_rect);
@@ -607,88 +681,124 @@ namespace WinformControlLibraryExtension {
             bool subitemsBackBrush = false;
             bool subitemsTextBrush = false;
 
-            if (this.Enabled) {
+            if (this.Enabled)
+            {
                 normal_back_sb = new SolidBrush(this.ItemNormalBackColor);
                 normal_text_sb = new SolidBrush(this.ItemNormalTextColor);
                 enter_back_sb = new SolidBrush(this.ItemEnterBackColor);
                 enter_text_sb = new SolidBrush(this.ItemEnterTextColor);
                 selected_back_sb = new SolidBrush(this.ItemSelectedBackColor);
                 selected_text_sb = new SolidBrush(this.ItemSelectedTextColor);
-            } else {
+            }
+            else
+            {
                 disable_back_sb = new SolidBrush(this.ItemDisableBackColor);
                 disable_text_sb = new SolidBrush(this.ItemDisableTextColor);
             }
             #endregion
 
             #region 绘制
-            for (int i = 0; i < this.Items.Count; i++) {
+            for (int i = 0; i < this.Items.Count; i++)
+            {
                 #region 子画笔
-                if (this.Enabled) {
-                    if (this.Items[i].Selected) {
+                if (this.Enabled)
+                {
+                    if (this.Items[i].Selected)
+                    {
                         #region
-                        if (this.Items[i].SelectedBackColor == Color.Empty) {
+                        if (this.Items[i].SelectedBackColor == Color.Empty)
+                        {
                             subitemsBackBrush = false;
                             commom_back_sb = selected_back_sb;
-                        } else {
+                        }
+                        else
+                        {
                             subitemsBackBrush = true;
                             commom_back_sb = new SolidBrush(this.Items[i].SelectedBackColor);
                         }
-                        if (this.Items[i].SelectedTextColor == Color.Empty) {
+                        if (this.Items[i].SelectedTextColor == Color.Empty)
+                        {
                             subitemsTextBrush = false;
                             commom_text_sb = selected_text_sb;
-                        } else {
+                        }
+                        else
+                        {
                             subitemsTextBrush = true;
                             commom_text_sb = new SolidBrush(this.Items[i].SelectedTextColor);
                         }
                         #endregion
-                    } else if (this.Items[i].ItemStatus == ItemStatuss.Enter) {
+                    }
+                    else if (this.Items[i].ItemStatus == ItemStatuss.Enter)
+                    {
                         #region
-                        if (this.Items[i].EnterBackColor == Color.Empty) {
+                        if (this.Items[i].EnterBackColor == Color.Empty)
+                        {
                             subitemsBackBrush = false;
                             commom_back_sb = enter_back_sb;
-                        } else {
+                        }
+                        else
+                        {
                             subitemsBackBrush = true;
                             commom_back_sb = new SolidBrush(this.Items[i].EnterBackColor);
                         }
-                        if (this.Items[i].EnterTextColor == Color.Empty) {
+                        if (this.Items[i].EnterTextColor == Color.Empty)
+                        {
                             subitemsTextBrush = false;
                             commom_text_sb = enter_text_sb;
-                        } else {
+                        }
+                        else
+                        {
                             subitemsTextBrush = true;
                             commom_text_sb = new SolidBrush(this.Items[i].EnterTextColor);
                         }
                         #endregion
-                    } else {
+                    }
+                    else
+                    {
                         #region
-                        if (this.Items[i].NormalBackColor == Color.Empty) {
+                        if (this.Items[i].NormalBackColor == Color.Empty)
+                        {
                             subitemsBackBrush = false;
                             commom_back_sb = normal_back_sb;
-                        } else {
+                        }
+                        else
+                        {
                             subitemsBackBrush = true;
                             commom_back_sb = new SolidBrush(this.Items[i].NormalBackColor);
                         }
-                        if (this.Items[i].NormalTextColor == Color.Empty) {
+                        if (this.Items[i].NormalTextColor == Color.Empty)
+                        {
                             subitemsTextBrush = false;
                             commom_text_sb = normal_text_sb;
-                        } else {
+                        }
+                        else
+                        {
                             subitemsTextBrush = true;
                             commom_text_sb = new SolidBrush(this.Items[i].NormalTextColor);
                         }
                         #endregion
                     }
-                } else {
+                }
+                else
+                {
                     #region
-                    if (this.Items[i].DisableBackColor == Color.Empty) {
+                    if (this.Items[i].DisableBackColor == Color.Empty)
+                    {
                         subitemsBackBrush = false;
                         commom_back_sb = disable_back_sb;
-                    } else {
+                    }
+                    else
+                    {
                         subitemsBackBrush = true;
                         commom_back_sb = new SolidBrush(this.Items[i].DisableBackColor);
                     }
-                    if (this.Items[i].DisableTextColor == Color.Empty) {
+                    if (this.Items[i].DisableTextColor == Color.Empty)
+                    {
                         subitemsTextBrush = false;
                         commom_text_sb = disable_text_sb;
-                    } else {
+                    }
+                    else
+                    {
                         subitemsTextBrush = true;
                         commom_text_sb = new SolidBrush(this.Items[i].DisableTextColor);
                     }
@@ -698,12 +808,14 @@ namespace WinformControlLibraryExtension {
 
                 DrawItem(i, this.Items[i], g, commom_back_sb, commom_text_sb);
 
-                if (subitemsBackBrush && commom_back_sb != null) {
+                if (subitemsBackBrush && commom_back_sb != null)
+                {
                     commom_back_sb.Dispose();
                     commom_back_sb = null;
                 }
 
-                if (subitemsTextBrush && commom_text_sb != null) {
+                if (subitemsTextBrush && commom_text_sb != null)
+                {
                     commom_text_sb.Dispose();
                     commom_text_sb = null;
                 }
@@ -728,7 +840,8 @@ namespace WinformControlLibraryExtension {
                 disable_text_sb.Dispose();
         }
 
-        protected override void OnEnter(EventArgs e) {
+        protected override void OnEnter(EventArgs e)
+        {
             this.activatedState = true;
             this.activatedStateIndex = 0;
             this.Invalidate();
@@ -736,7 +849,8 @@ namespace WinformControlLibraryExtension {
             base.OnEnter(e);
         }
 
-        protected override void OnLeave(EventArgs e) {
+        protected override void OnLeave(EventArgs e)
+        {
             this.activatedState = false;
             this.activatedStateIndex = -1;
             this.Invalidate();
@@ -744,26 +858,32 @@ namespace WinformControlLibraryExtension {
             base.OnLeave(e);
         }
 
-        protected override void OnGotFocus(EventArgs e) {
+        protected override void OnGotFocus(EventArgs e)
+        {
             this.activatedState = true;
             this.Invalidate();
 
             base.OnGotFocus(e);
         }
 
-        protected override void OnLostFocus(EventArgs e) {
+        protected override void OnLostFocus(EventArgs e)
+        {
             this.activatedState = false;
             this.Invalidate();
 
             base.OnLostFocus(e);
         }
 
-        protected override bool ProcessDialogKey(Keys keyData) {
-            if (this.activatedState) {
+        protected override bool ProcessDialogKey(Keys keyData)
+        {
+            if (this.activatedState)
+            {
                 #region Left
-                if (keyData == Keys.Left) {
+                if (keyData == Keys.Left)
+                {
                     this.activatedStateIndex--;
-                    if (this.activatedStateIndex < 0) {
+                    if (this.activatedStateIndex < 0)
+                    {
                         this.activatedStateIndex = this.Items.Count - 1;
                     }
                     this.Invalidate();
@@ -771,9 +891,11 @@ namespace WinformControlLibraryExtension {
                 }
                 #endregion
                 #region Right
-                else if (keyData == Keys.Right) {
+                else if (keyData == Keys.Right)
+                {
                     this.activatedStateIndex++;
-                    if (this.activatedStateIndex > this.Items.Count - 1) {
+                    if (this.activatedStateIndex > this.Items.Count - 1)
+                    {
                         this.activatedStateIndex = 0;
                     }
                     this.Invalidate();
@@ -781,8 +903,10 @@ namespace WinformControlLibraryExtension {
                 }
                 #endregion
                 #region Enter、Space
-                else if (keyData == Keys.Enter || keyData == Keys.Space) {
-                    for (int j = 0; j < this.Items.Count; j++) {
+                else if (keyData == Keys.Enter || keyData == Keys.Space)
+                {
+                    for (int j = 0; j < this.Items.Count; j++)
+                    {
                         this.Items[j].Selected = false;
                     }
                     this.Items[this.activatedStateIndex].Selected = true;
@@ -798,18 +922,23 @@ namespace WinformControlLibraryExtension {
             return base.ProcessDialogKey(keyData);
         }
 
-        protected override void OnMouseClick(MouseEventArgs e) {
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
             base.OnMouseClick(e);
 
             Point point = this.PointToClient(Control.MousePosition);
 
-            for (int i = 0; i < this.Items.Count; i++) {
-                if (this.Items[i].BackRectF.Contains(point)) {
-                    for (int j = 0; j < this.Items.Count; j++) {
+            for (int i = 0; i < this.Items.Count; i++)
+            {
+                if (this.Items[i].BackRectF.Contains(point))
+                {
+                    for (int j = 0; j < this.Items.Count; j++)
+                    {
                         this.Items[j].Selected = false;
                     }
                     this.Items[i].Selected = true;
-                    if (this.TabStop) {
+                    if (this.TabStop)
+                    {
                         this.Select();
                         this.activatedStateIndex = -1;
                     }
@@ -822,56 +951,74 @@ namespace WinformControlLibraryExtension {
             }
         }
 
-        protected override void OnMouseMove(MouseEventArgs e) {
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
             base.OnMouseMove(e);
 
             bool isenter = false;
             bool refresh = false;
-            for (int i = 0; i < this.Items.Count; i++) {
-                if (this.Items[i].BackRectF.Contains(e.Location)) {
+            for (int i = 0; i < this.Items.Count; i++)
+            {
+                if (this.Items[i].BackRectF.Contains(e.Location))
+                {
                     isenter = true;
-                    if (this.Items[i].ItemStatus != ItemStatuss.Enter) {
+                    if (this.Items[i].ItemStatus != ItemStatuss.Enter)
+                    {
                         refresh = true;
                         this.Items[i].ItemStatus = ItemStatuss.Enter;
                     }
-                } else {
-                    if (this.Items[i].ItemStatus != ItemStatuss.Normal) {
+                }
+                else
+                {
+                    if (this.Items[i].ItemStatus != ItemStatuss.Normal)
+                    {
                         refresh = true;
                     }
                     this.Items[i].ItemStatus = ItemStatuss.Normal;
                 }
             }
-            if (isenter) {
-                if (this.Cursor != Cursors.Hand) {
+            if (isenter)
+            {
+                if (this.Cursor != Cursors.Hand)
+                {
                     this.Cursor = Cursors.Hand;
                 }
-            } else {
-                if (this.Cursor != Cursors.Default) {
+            }
+            else
+            {
+                if (this.Cursor != Cursors.Default)
+                {
                     this.Cursor = Cursors.Default;
                 }
             }
-            if (refresh) {
+            if (refresh)
+            {
                 this.Invalidate();
             }
         }
 
-        protected override void OnMouseLeave(EventArgs e) {
+        protected override void OnMouseLeave(EventArgs e)
+        {
             base.OnMouseLeave(e);
 
             this.Cursor = Cursors.Default;
             bool refresh = false;
-            for (int i = 0; i < this.Items.Count; i++) {
-                if (this.Items[i].ItemStatus != ItemStatuss.Normal) {
+            for (int i = 0; i < this.Items.Count; i++)
+            {
+                if (this.Items[i].ItemStatus != ItemStatuss.Normal)
+                {
                     refresh = true;
                 }
                 this.Items[i].ItemStatus = ItemStatuss.Normal;
             }
-            if (refresh) {
+            if (refresh)
+            {
                 this.Invalidate();
             }
         }
 
-        protected override void OnResize(EventArgs e) {
+        protected override void OnResize(EventArgs e)
+        {
             base.OnResize(e);
             this.InitializeItemsRectangle();
         }
@@ -880,11 +1027,16 @@ namespace WinformControlLibraryExtension {
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing) {
-            if (disposing) {
-                if (this.Items != null) {
-                    for (int i = 0; i < this.Items.Count; i++) {
-                        if (this.Items[i].Path != null) {
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                if (this.Items != null)
+                {
+                    for (int i = 0; i < this.Items.Count; i++)
+                    {
+                        if (this.Items[i].Path != null)
+                        {
                             this.Items[i].Path.Dispose();
                         }
                     }
@@ -899,14 +1051,18 @@ namespace WinformControlLibraryExtension {
 
         #region 虚方法
 
-        protected virtual void OnItemClick(ItemClickEventArgs e) {
-            if (this.itemClick != null) {
+        protected virtual void OnItemClick(ItemClickEventArgs e)
+        {
+            if (this.itemClick != null)
+            {
                 this.itemClick(this, e);
             }
         }
 
-        protected virtual void OnSelectedChanged(SelectedChangedEventArgs e) {
-            if (this.selectedChanged != null) {
+        protected virtual void OnSelectedChanged(SelectedChangedEventArgs e)
+        {
+            if (this.selectedChanged != null)
+            {
                 this.selectedChanged(this, e);
             }
         }
@@ -919,17 +1075,21 @@ namespace WinformControlLibraryExtension {
         /// 清除选中项
         /// </summary>
         [Description("清除选中项")]
-        public void ClearSelectedItemStatus() {
+        public void ClearSelectedItemStatus()
+        {
             bool isreset = false;
-            for (int i = 0; i < this.Items.Count; i++) {
-                if (this.Items[i].Selected == true) {
+            for (int i = 0; i < this.Items.Count; i++)
+            {
+                if (this.Items[i].Selected == true)
+                {
                     this.Items[i].Selected = false;
                     isreset = true;
                 }
             }
             this.Invalidate();
 
-            if (isreset) {
+            if (isreset)
+            {
                 this.OnSelectedChanged(new SelectedChangedEventArgs() { Item = null });
             }
         }
@@ -938,8 +1098,10 @@ namespace WinformControlLibraryExtension {
         /// 获取选中项
         /// </summary>
         [Description("获取选中项")]
-        public NavigationBarItem GetSelectedItem() {
-            for (int i = 0; i < this.Items.Count; i++) {
+        public NavigationBarItem GetSelectedItem()
+        {
+            for (int i = 0; i < this.Items.Count; i++)
+            {
                 if (this.Items[i].Selected)
                     return this.Items[i];
             }
@@ -951,33 +1113,46 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="item"></param>
         [Description("设置选中项")]
-        public void SetSelectedItem(NavigationBarItem item) {
-            if (item == null) {
+        public void SetSelectedItem(NavigationBarItem item)
+        {
+            if (item == null)
+            {
                 this.ClearSelectedItemStatus();
-            } else {
+            }
+            else
+            {
                 bool isexist = false;
-                for (int i = 0; i < this.Items.Count; i++) {
-                    if (this.Items[i] == item) {
+                for (int i = 0; i < this.Items.Count; i++)
+                {
+                    if (this.Items[i] == item)
+                    {
                         isexist = true;
                         break;
                     }
                 }
-                if (isexist == false) {
+                if (isexist == false)
+                {
                     return;
                 }
 
                 bool isreset = false;
-                for (int i = 0; i < this.Items.Count; i++) {
-                    if (this.Items[i] == item) {
-                        if (this.Items[i].Selected == false) {
+                for (int i = 0; i < this.Items.Count; i++)
+                {
+                    if (this.Items[i] == item)
+                    {
+                        if (this.Items[i].Selected == false)
+                        {
                             this.Items[i].Selected = true;
                             isreset = true;
                         }
-                    } else {
+                    }
+                    else
+                    {
                         this.Items[i].Selected = false;
                     }
                 }
-                if (isreset) {
+                if (isreset)
+                {
                     this.OnSelectedChanged(new SelectedChangedEventArgs() { Item = item });
                 }
             }
@@ -988,23 +1163,31 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="index"></param>
         [Description("设置选中项")]
-        public void SetSelectedItem(int index) {
-            if (index < 0 || index > this.Items.Count - 1) {
+        public void SetSelectedItem(int index)
+        {
+            if (index < 0 || index > this.Items.Count - 1)
+            {
                 return;
             }
 
             bool isreset = false;
-            for (int i = 0; i < this.Items.Count; i++) {
-                if (i == index) {
-                    if (this.Items[i].Selected == false) {
+            for (int i = 0; i < this.Items.Count; i++)
+            {
+                if (i == index)
+                {
+                    if (this.Items[i].Selected == false)
+                    {
                         this.Items[i].Selected = true;
                         isreset = true;
                     }
-                } else {
+                }
+                else
+                {
                     this.Items[i].Selected = false;
                 }
             }
-            if (isreset) {
+            if (isreset)
+            {
                 this.OnSelectedChanged(new SelectedChangedEventArgs() { Item = this.Items[index] });
             }
         }
@@ -1016,7 +1199,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 初始化导航选项rect
         /// </summary>
-        private void InitializeItemsRectangle() {
+        private void InitializeItemsRectangle()
+        {
             Graphics g = this.CreateGraphics();
             RectangleF rect = this.ClientRectangle;
 
@@ -1028,7 +1212,8 @@ namespace WinformControlLibraryExtension {
             #region Quadrangle
             if (this.ItemStyle == ItemStyles.Quadrangle)//选项宽度=内容
             {
-                for (int i = 0; i < this.Items.Count; i++) {
+                for (int i = 0; i < this.Items.Count; i++)
+                {
                     this.Items[i].TextSize = this.GetItemTextSize(g, this.Items[i].Text);
                     this.Items[i].BackRectF = new RectangleF(item_x, item_y, this.Items[i].TextSize.Width, item_height);
                     item_x += this.Items[i].BackRectF.Width - sawtoothLine + this.ItemInterval;
@@ -1038,7 +1223,8 @@ namespace WinformControlLibraryExtension {
             #region Circular
             else if (this.ItemStyle == ItemStyles.Circular)//选项宽度=内容+选项高度
             {
-                for (int i = 0; i < this.Items.Count; i++) {
+                for (int i = 0; i < this.Items.Count; i++)
+                {
                     this.Items[i].TextSize = this.GetItemTextSize(g, this.Items[i].Text);
                     this.Items[i].BackRectF = new RectangleF(item_x, item_y, this.Items[i].TextSize.Width + item_height, item_height);
                     item_x += this.Items[i].BackRectF.Width - sawtoothLine + this.ItemInterval;
@@ -1047,9 +1233,12 @@ namespace WinformControlLibraryExtension {
                     back_gp.AddArc(new RectangleF(this.Items[i].BackRectF.Right - this.Items[i].BackRectF.Height * 2, this.Items[i].BackRectF.Y, this.Items[i].BackRectF.Height * 2, this.Items[i].BackRectF.Height * 2), 270, 90);
                     back_gp.AddLine(this.Items[i].BackRectF.X, this.Items[i].BackRectF.Bottom, this.Items[i].BackRectF.X, this.Items[i].BackRectF.Y);
                     back_gp.CloseFigure();
-                    if (this.Items[i].Path == null) {
+                    if (this.Items[i].Path == null)
+                    {
                         this.Items[i].Path = back_gp;
-                    } else {
+                    }
+                    else
+                    {
                         this.Items[i].Path.Reset();
                         this.Items[i].Path = back_gp;
                     }
@@ -1059,13 +1248,15 @@ namespace WinformControlLibraryExtension {
             #region Parallelogram、Arrows、RoundCap
             else if (this.ItemStyle == ItemStyles.Arrows || this.ItemStyle == ItemStyles.Parallelogram || this.ItemStyle == ItemStyles.RoundCap)//选项宽度=内容+选项高度
             {
-                for (int i = 0; i < this.Items.Count; i++) {
+                for (int i = 0; i < this.Items.Count; i++)
+                {
                     this.Items[i].TextSize = this.GetItemTextSize(g, this.Items[i].Text);
                     this.Items[i].BackRectF = new RectangleF(item_x, item_y, this.Items[i].TextSize.Width + item_height, item_height);
                     item_x += this.Items[i].BackRectF.Width - item_height / 2f - sawtoothLine + this.ItemInterval;
 
                     GraphicsPath back_gp = new GraphicsPath();
-                    if (this.ItemStyle == ItemStyles.Arrows) {
+                    if (this.ItemStyle == ItemStyles.Arrows)
+                    {
                         back_gp.AddPolygon(new PointF[] {
                                                      new PointF(this.Items[i].BackRectF.X, this.Items[i].BackRectF.Y),
                                                      new PointF(this.Items[i].BackRectF.Right- this.Items[i].BackRectF.Height / 2, this.Items[i].BackRectF.Y),
@@ -1075,7 +1266,9 @@ namespace WinformControlLibraryExtension {
                                                      new PointF(this.Items[i].BackRectF.X+this.Items[i].BackRectF.Height / 2 , this.Items[i].BackRectF.Y+this.Items[i].BackRectF.Height / 2)
                                                      });
                         back_gp.CloseFigure();
-                    } else if (this.ItemStyle == ItemStyles.Parallelogram) {
+                    }
+                    else if (this.ItemStyle == ItemStyles.Parallelogram)
+                    {
                         back_gp.AddPolygon(new PointF[] {
                                                      new PointF(this.Items[i].BackRectF.X, this.Items[i].BackRectF.Y),
                                                      new PointF(this.Items[i].BackRectF.Right - this.Items[i].BackRectF.Height / 2, this.Items[i].BackRectF.Y),
@@ -1083,15 +1276,20 @@ namespace WinformControlLibraryExtension {
                                                      new PointF(this.Items[i].BackRectF.X + this.Items[i].BackRectF.Height / 2, this.Items[i].BackRectF.Bottom)
                                                      });
                         back_gp.CloseFigure();
-                    } else if (this.ItemStyle == ItemStyles.RoundCap) {
+                    }
+                    else if (this.ItemStyle == ItemStyles.RoundCap)
+                    {
                         back_gp.AddArc(new RectangleF(this.Items[i].BackRectF.X - this.Items[i].BackRectF.Height / 2, this.Items[i].BackRectF.Y, this.Items[i].BackRectF.Height, this.Items[i].BackRectF.Height), 270, 180);
                         back_gp.Reverse();
                         back_gp.AddArc(new RectangleF(this.Items[i].BackRectF.Right - this.Items[i].BackRectF.Height, this.Items[i].BackRectF.Y, this.Items[i].BackRectF.Height, this.Items[i].BackRectF.Height), 270, 180);
                         back_gp.CloseFigure();
                     }
-                    if (this.Items[i].Path == null) {
+                    if (this.Items[i].Path == null)
+                    {
                         this.Items[i].Path = back_gp;
-                    } else {
+                    }
+                    else
+                    {
                         this.Items[i].Path.Reset();
                         this.Items[i].Path = back_gp;
                     }
@@ -1101,7 +1299,8 @@ namespace WinformControlLibraryExtension {
             #region Leaf
             else if (this.ItemStyle == ItemStyles.Leaf)//选项宽度=内容+选项高度*2
             {
-                for (int i = 0; i < this.Items.Count; i++) {
+                for (int i = 0; i < this.Items.Count; i++)
+                {
                     this.Items[i].TextSize = this.GetItemTextSize(g, this.Items[i].Text);
                     this.Items[i].BackRectF = new RectangleF(item_x, item_y, this.Items[i].TextSize.Width + item_height * 2, item_height);
                     item_x += this.Items[i].BackRectF.Width - item_height / 4f - sawtoothLine + this.ItemInterval;
@@ -1110,9 +1309,12 @@ namespace WinformControlLibraryExtension {
                     back_gp.AddArc(new RectangleF(this.Items[i].BackRectF.Right - this.Items[i].BackRectF.Height * 2, this.Items[i].BackRectF.Y, this.Items[i].BackRectF.Height * 2, this.Items[i].BackRectF.Height * 2), 270, 90);
                     back_gp.AddArc(new RectangleF(this.Items[i].BackRectF.X, this.Items[i].BackRectF.Y - this.Items[i].BackRectF.Height, this.Items[i].BackRectF.Height * 2, this.Items[i].BackRectF.Height * 2), 90, 90);
                     back_gp.CloseFigure();
-                    if (this.Items[i].Path == null) {
+                    if (this.Items[i].Path == null)
+                    {
                         this.Items[i].Path = back_gp;
-                    } else {
+                    }
+                    else
+                    {
                         this.Items[i].Path.Reset();
                         this.Items[i].Path = back_gp;
                     }
@@ -1120,8 +1322,10 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region Symbol
-            else if (this.ItemStyle == ItemStyles.Symbol) {
-                for (int i = 0; i < this.Items.Count; i++) {
+            else if (this.ItemStyle == ItemStyles.Symbol)
+            {
+                for (int i = 0; i < this.Items.Count; i++)
+                {
                     this.Items[i].TextSize = this.GetItemTextSize(g, this.Items[i].Text);
                     this.Items[i].BackRectF = new RectangleF(item_x, item_y, this.Items[i].TextSize.Width, item_height);
                     this.Items[i].SymbolRectF = new RectangleF(this.Items[i].BackRectF.Right + this.ItemInterval, item_y + this.Items[i].TextSize.Height / 6f, item_height / 2f, item_height - this.Items[i].TextSize.Height / 6f * 2);
@@ -1130,8 +1334,10 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region ObliqueLine
-            else if (this.ItemStyle == ItemStyles.ObliqueLine) {
-                for (int i = 0; i < this.Items.Count; i++) {
+            else if (this.ItemStyle == ItemStyles.ObliqueLine)
+            {
+                for (int i = 0; i < this.Items.Count; i++)
+                {
                     this.Items[i].TextSize = this.GetItemTextSize(g, this.Items[i].Text);
                     this.Items[i].BackRectF = new RectangleF(item_x, item_y, this.Items[i].TextSize.Width, item_height);
                     this.Items[i].SymbolRectF = new RectangleF(this.Items[i].BackRectF.Right + this.ItemInterval, item_y, item_height / 4f * 2f, item_height);
@@ -1149,13 +1355,16 @@ namespace WinformControlLibraryExtension {
         /// <param name="g"></param>
         /// <param name="text">选项文本</param>
         /// <returns></returns>
-        private SizeF GetItemTextSize(Graphics g, string text) {
+        private SizeF GetItemTextSize(Graphics g, string text)
+        {
             SizeF text_size = g.MeasureString(text, this.ItemTextFont);
             text_size = new SizeF(text_size.Width + 1, text_size.Height);
-            if (this.ItemMinWidth > 0) {
+            if (this.ItemMinWidth > 0)
+            {
                 text_size.Width = Math.Max(text_size.Width, this.ItemMinWidth);
             }
-            if (this.ItemMaxWidth > 0) {
+            if (this.ItemMaxWidth > 0)
+            {
                 text_size.Width = Math.Min(text_size.Width, this.ItemMaxWidth);
             }
             return text_size;
@@ -1169,29 +1378,35 @@ namespace WinformControlLibraryExtension {
         /// <param name="g"></param>
         /// <param name="back_sb"></param>
         /// <param name="text_sb"></param>
-        private void DrawItem(int itemIndex, NavigationBarItem item, Graphics g, SolidBrush back_sb, SolidBrush text_sb) {
+        private void DrawItem(int itemIndex, NavigationBarItem item, Graphics g, SolidBrush back_sb, SolidBrush text_sb)
+        {
             #region Arrows
-            if (this.ItemStyle == ItemStyles.Arrows) {
+            if (this.ItemStyle == ItemStyles.Arrows)
+            {
                 g.FillPath(back_sb, item.Path);
 
                 g.DrawString(item.Text, this.ItemTextFont, text_sb, new RectangleF((item.BackRectF.X + item.BackRectF.Height / 2), item.BackRectF.Y + (item.BackRectF.Height - item.TextSize.Height) / 2f, item.BackRectF.Width, item.BackRectF.Height), this.text_sf);
 
-                if (this.activatedState && this.activatedStateIndex == itemIndex) {
+                if (this.activatedState && this.activatedStateIndex == itemIndex)
+                {
                     this.DrawActivatedBorder(g, item.Path);
                 }
             }
             #endregion
             #region Symbol
-            else if (this.ItemStyle == ItemStyles.Symbol) {
+            else if (this.ItemStyle == ItemStyles.Symbol)
+            {
                 g.FillRectangle(back_sb, item.BackRectF);
 
                 g.DrawString(item.Text, this.ItemTextFont, text_sb, new RectangleF(item.BackRectF.X, item.BackRectF.Y + (item.BackRectF.Height - item.TextSize.Height) / 2f, item.BackRectF.Width, item.BackRectF.Height), this.text_sf);
 
-                if (this.activatedState && this.activatedStateIndex == itemIndex) {
+                if (this.activatedState && this.activatedStateIndex == itemIndex)
+                {
                     this.DrawActivatedBorder(g, item.BackRectF);
                 }
 
-                if (itemIndex < this.Items.Count - 1) {
+                if (itemIndex < this.Items.Count - 1)
+                {
                     float w = item.SymbolRectF.Width - 4;
                     Pen arrows_pen = new Pen(this.SymbolColor, 2);
                     g.DrawLine(arrows_pen, item.SymbolRectF.X, item.SymbolRectF.Y, item.SymbolRectF.X + w / 6 * 5, item.SymbolRectF.Y + item.SymbolRectF.Height / 2);
@@ -1204,16 +1419,19 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region ObliqueLine
-            else if (this.ItemStyle == ItemStyles.ObliqueLine) {
+            else if (this.ItemStyle == ItemStyles.ObliqueLine)
+            {
                 g.FillRectangle(back_sb, item.BackRectF);
 
                 g.DrawString(item.Text, this.ItemTextFont, text_sb, new RectangleF(item.BackRectF.X, item.BackRectF.Y + (item.BackRectF.Height - item.TextSize.Height) / 2f, item.BackRectF.Width, item.BackRectF.Height), this.text_sf);
 
-                if (this.activatedState && this.activatedStateIndex == itemIndex) {
+                if (this.activatedState && this.activatedStateIndex == itemIndex)
+                {
                     this.DrawActivatedBorder(g, item.BackRectF);
                 }
 
-                if (itemIndex < this.Items.Count - 1) {
+                if (itemIndex < this.Items.Count - 1)
+                {
                     Pen arrows_pen = new Pen(this.SymbolColor, 2);
                     arrows_pen.StartCap = LineCap.Round;
                     arrows_pen.EndCap = LineCap.Round;
@@ -1223,56 +1441,66 @@ namespace WinformControlLibraryExtension {
             }
             #endregion
             #region Parallelogram
-            else if (this.ItemStyle == ItemStyles.Parallelogram) {
+            else if (this.ItemStyle == ItemStyles.Parallelogram)
+            {
                 g.FillPath(back_sb, item.Path);
 
                 g.DrawString(item.Text, this.ItemTextFont, text_sb, new RectangleF((item.BackRectF.X + item.BackRectF.Height / 2), item.BackRectF.Y + (item.BackRectF.Height - item.TextSize.Height) / 2f, item.BackRectF.Width, item.BackRectF.Height), this.text_sf);
 
-                if (this.activatedState && this.activatedStateIndex == itemIndex) {
+                if (this.activatedState && this.activatedStateIndex == itemIndex)
+                {
                     this.DrawActivatedBorder(g, item.Path);
                 }
             }
             #endregion
             #region Quadrangle
-            else if (this.ItemStyle == ItemStyles.Quadrangle) {
+            else if (this.ItemStyle == ItemStyles.Quadrangle)
+            {
                 g.FillRectangle(back_sb, item.BackRectF);
 
                 g.DrawString(item.Text, this.ItemTextFont, text_sb, new RectangleF(item.BackRectF.X, item.BackRectF.Y + (item.BackRectF.Height - item.TextSize.Height) / 2f, item.BackRectF.Width, item.BackRectF.Height), this.text_sf);
 
-                if (this.activatedState && this.activatedStateIndex == itemIndex) {
+                if (this.activatedState && this.activatedStateIndex == itemIndex)
+                {
                     this.DrawActivatedBorder(g, item.BackRectF);
                 }
             }
             #endregion
             #region RoundCap
-            else if (this.ItemStyle == ItemStyles.RoundCap) {
+            else if (this.ItemStyle == ItemStyles.RoundCap)
+            {
                 g.FillPath(back_sb, item.Path);
 
                 g.DrawString(item.Text, this.ItemTextFont, text_sb, new RectangleF((item.BackRectF.X + item.BackRectF.Height / 2), item.BackRectF.Y + (item.BackRectF.Height - item.TextSize.Height) / 2f, item.BackRectF.Width, item.BackRectF.Height), this.text_sf);
 
-                if (this.activatedState && this.activatedStateIndex == itemIndex) {
+                if (this.activatedState && this.activatedStateIndex == itemIndex)
+                {
                     this.DrawActivatedBorder(g, item.Path);
                 }
             }
             #endregion
             #region Circular
-            else if (this.ItemStyle == ItemStyles.Circular) {
+            else if (this.ItemStyle == ItemStyles.Circular)
+            {
                 g.FillPath(back_sb, item.Path);
 
                 g.DrawString(item.Text, this.ItemTextFont, text_sb, new RectangleF(item.BackRectF.X, item.BackRectF.Y + (item.BackRectF.Height - item.TextSize.Height) / 2f, item.BackRectF.Width, item.BackRectF.Height), this.text_sf);
 
-                if (this.activatedState && this.activatedStateIndex == itemIndex) {
+                if (this.activatedState && this.activatedStateIndex == itemIndex)
+                {
                     this.DrawActivatedBorder(g, item.Path);
                 }
             }
             #endregion
             #region Leaf
-            else if (this.ItemStyle == ItemStyles.Leaf) {
+            else if (this.ItemStyle == ItemStyles.Leaf)
+            {
                 g.FillPath(back_sb, item.Path);
 
                 g.DrawString(item.Text, this.ItemTextFont, text_sb, new RectangleF((item.BackRectF.X + item.BackRectF.Height / 2), item.BackRectF.Y + (item.BackRectF.Height - item.TextSize.Height) / 2f, item.BackRectF.Width, item.BackRectF.Height), this.text_sf);
 
-                if (this.activatedState && this.activatedStateIndex == itemIndex) {
+                if (this.activatedState && this.activatedStateIndex == itemIndex)
+                {
                     this.DrawActivatedBorder(g, item.Path);
                 }
             }
@@ -1284,7 +1512,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="g"></param>
         /// <param name="path"></param>
-        private void DrawActivatedBorder(Graphics g, GraphicsPath path) {
+        private void DrawActivatedBorder(Graphics g, GraphicsPath path)
+        {
             Pen item_pen = new Pen(this.ActivateColor) { DashStyle = DashStyle.Dash };
             g.DrawPath(item_pen, path);
             item_pen.Dispose();
@@ -1295,7 +1524,8 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         /// <param name="g"></param>
         /// <param name="rectf"></param>
-        private void DrawActivatedBorder(Graphics g, RectangleF rectf) {
+        private void DrawActivatedBorder(Graphics g, RectangleF rectf)
+        {
             Pen item_pen = new Pen(this.ActivateColor) { DashStyle = DashStyle.Dash };
             g.DrawRectangle(item_pen, rectf.X, rectf.Y, rectf.Width, rectf.Height);
             item_pen.Dispose();
@@ -1310,19 +1540,23 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [Description("导航选项集合")]
         [Editor(typeof(CollectionEditorExt), typeof(UITypeEditor))]
-        public sealed class NavigationBarItemCollection : IList, ICollection, IEnumerable {
+        public sealed class NavigationBarItemCollection : IList, ICollection, IEnumerable
+        {
             private ArrayList navigationBarItemList = new ArrayList();
             private NavigationBarExt owner;
 
-            public NavigationBarItemCollection(NavigationBarExt owner) {
+            public NavigationBarItemCollection(NavigationBarExt owner)
+            {
                 this.owner = owner;
             }
 
             #region IEnumerable
 
-            public IEnumerator GetEnumerator() {
+            public IEnumerator GetEnumerator()
+            {
                 NavigationBarItem[] listArray = new NavigationBarItem[this.navigationBarItemList.Count];
-                for (int index = 0; index < listArray.Length; ++index) {
+                for (int index = 0; index < listArray.Length; ++index)
+                {
                     listArray[index] = (NavigationBarItem)this.navigationBarItemList[index];
                 }
                 return listArray.GetEnumerator();
@@ -1332,26 +1566,34 @@ namespace WinformControlLibraryExtension {
 
             #region ICollection
 
-            public void CopyTo(Array array, int index) {
-                for (int i = 0; i < this.Count; i++) {
+            public void CopyTo(Array array, int index)
+            {
+                for (int i = 0; i < this.Count; i++)
+                {
                     array.SetValue(this.navigationBarItemList[i], i + index);
                 }
             }
 
-            public int Count {
-                get {
+            public int Count
+            {
+                get
+                {
                     return this.navigationBarItemList.Count;
                 }
             }
 
-            public bool IsSynchronized {
-                get {
+            public bool IsSynchronized
+            {
+                get
+                {
                     return false;
                 }
             }
 
-            public object SyncRoot {
-                get {
+            public object SyncRoot
+            {
+                get
+                {
                     return (object)this;
                 }
             }
@@ -1360,92 +1602,114 @@ namespace WinformControlLibraryExtension {
 
             #region IList
 
-            public int Add(object value) {
-                if (!(value is NavigationBarItem)) {
+            public int Add(object value)
+            {
+                if (!(value is NavigationBarItem))
+                {
                     throw new ArgumentException("NavigationBarItem");
                 }
                 return this.Add((NavigationBarItem)value);
             }
 
-            public int Add(NavigationBarItem item) {
+            public int Add(NavigationBarItem item)
+            {
                 this.navigationBarItemList.Add(item);
                 this.owner.InitializeItemsRectangle();
                 this.owner.Invalidate();
                 return this.Count - 1;
             }
 
-            public void Clear() {
+            public void Clear()
+            {
                 this.navigationBarItemList.Clear();
                 this.owner.InitializeItemsRectangle();
                 this.owner.Invalidate();
             }
 
-            public bool Contains(object value) {
+            public bool Contains(object value)
+            {
                 if (value == null)
                     throw new ArgumentNullException("value");
                 return this.IndexOf(value) != -1;
             }
 
-            bool IList.Contains(object item) {
-                if (item is NavigationBarItem) {
+            bool IList.Contains(object item)
+            {
+                if (item is NavigationBarItem)
+                {
                     return this.Contains((NavigationBarItem)item);
                 }
                 return false;
             }
 
-            public int IndexOf(object item) {
-                if (item is NavigationBarItem) {
+            public int IndexOf(object item)
+            {
+                if (item is NavigationBarItem)
+                {
                     return this.navigationBarItemList.IndexOf(item);
                 }
                 return -1;
             }
 
-            public void Insert(int index, object value) {
+            public void Insert(int index, object value)
+            {
                 throw new NotImplementedException();
             }
 
-            public bool IsFixedSize {
+            public bool IsFixedSize
+            {
                 get { return false; }
             }
 
-            public bool IsReadOnly {
+            public bool IsReadOnly
+            {
                 get { return false; }
             }
 
-            public void Remove(object value) {
-                if (!(value is NavigationBarItem)) {
+            public void Remove(object value)
+            {
+                if (!(value is NavigationBarItem))
+                {
                     throw new ArgumentException("DisplayImageItem");
                 }
                 this.Remove((NavigationBarItem)value);
             }
 
-            public void Remove(NavigationBarItem item) {
+            public void Remove(NavigationBarItem item)
+            {
                 this.navigationBarItemList.Remove(item);
                 this.owner.InitializeItemsRectangle();
                 this.owner.Invalidate();
             }
 
-            public void RemoveAt(int index) {
+            public void RemoveAt(int index)
+            {
                 this.navigationBarItemList.RemoveAt(index);
                 this.owner.InitializeItemsRectangle();
                 this.owner.Invalidate();
             }
 
-            public NavigationBarItem this[int index] {
-                get {
+            public NavigationBarItem this[int index]
+            {
+                get
+                {
                     return (NavigationBarItem)this.navigationBarItemList[index];
                 }
-                set {
+                set
+                {
                     this.navigationBarItemList[index] = (NavigationBarItem)value;
                     this.owner.InitializeItemsRectangle();
                 }
             }
 
-            object IList.this[int index] {
-                get {
+            object IList.this[int index]
+            {
+                get
+                {
                     return (object)this.navigationBarItemList[index];
                 }
-                set {
+                set
+                {
                     this.navigationBarItemList[index] = (NavigationBarItem)value;
                     this.owner.InitializeItemsRectangle();
                 }
@@ -1459,7 +1723,8 @@ namespace WinformControlLibraryExtension {
         /// 实际坐标
         /// </summary>
         [Description("实际坐标")]
-        public class NavigationBarItem {
+        public class NavigationBarItem
+        {
             private bool selected = false;
             /// <summary>
             /// 选项是否选中
@@ -1467,9 +1732,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [DefaultValue(false)]
             [Description("选项是否选中")]
-            public bool Selected {
+            public bool Selected
+            {
                 get { return this.selected; }
-                set {
+                set
+                {
                     if (this.selected == value)
                         return;
                     this.selected = value;
@@ -1483,9 +1750,11 @@ namespace WinformControlLibraryExtension {
             [Browsable(false)]
             [DefaultValue(ItemStatuss.Normal)]
             [Description("导航选项状态")]
-            public ItemStatuss ItemStatus {
+            public ItemStatuss ItemStatus
+            {
                 get { return this.itemStatus; }
-                set {
+                set
+                {
                     if (this.itemStatus == value)
                         return;
                     this.itemStatus = value;
@@ -1498,9 +1767,11 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [DefaultValue("")]
             [Description("文本")]
-            public string Text {
+            public string Text
+            {
                 get { return this.text; }
-                set {
+                set
+                {
                     if (this.text == value)
                         return;
                     this.text = value;
@@ -1514,9 +1785,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Color), "Empty")]
             [Description("选项背景颜色（正常）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color NormalBackColor {
+            public Color NormalBackColor
+            {
                 get { return this.normalBackColor; }
-                set {
+                set
+                {
                     if (this.normalBackColor == value)
                         return;
                     this.normalBackColor = value;
@@ -1530,9 +1803,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Color), "Empty")]
             [Description("选项文本颜色（正常）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color NormalTextColor {
+            public Color NormalTextColor
+            {
                 get { return this.normalTextColor; }
-                set {
+                set
+                {
                     if (this.normalTextColor == value)
                         return;
                     this.normalTextColor = value;
@@ -1546,9 +1821,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Color), "Empty")]
             [Description("选项背景颜色（鼠标进入）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color EnterBackColor {
+            public Color EnterBackColor
+            {
                 get { return this.enterBackColor; }
-                set {
+                set
+                {
                     if (this.enterBackColor == value)
                         return;
                     this.enterBackColor = value;
@@ -1562,9 +1839,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Color), "Empty")]
             [Description("选项文本颜色（鼠标进入）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color EnterTextColor {
+            public Color EnterTextColor
+            {
                 get { return this.enterTextColor; }
-                set {
+                set
+                {
                     if (this.enterTextColor == value)
                         return;
                     this.enterTextColor = value;
@@ -1578,9 +1857,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Color), "Empty")]
             [Description("选项背景颜色（选中）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color SelectedBackColor {
+            public Color SelectedBackColor
+            {
                 get { return this.selectedBackColor; }
-                set {
+                set
+                {
                     if (this.selectedBackColor == value)
                         return;
                     this.selectedBackColor = value;
@@ -1594,9 +1875,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Color), "Empty")]
             [Description("选项文本颜色（选中）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color SelectedTextColor {
+            public Color SelectedTextColor
+            {
                 get { return this.selectedTextColor; }
-                set {
+                set
+                {
                     if (this.selectedTextColor == value)
                         return;
                     this.selectedTextColor = value;
@@ -1610,9 +1893,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Color), "Empty")]
             [Description("选项背景颜色（禁止）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color DisableBackColor {
+            public Color DisableBackColor
+            {
                 get { return this.disableBackColor; }
-                set {
+                set
+                {
                     if (this.disableBackColor == value)
                         return;
                     this.disableBackColor = value;
@@ -1626,9 +1911,11 @@ namespace WinformControlLibraryExtension {
             [DefaultValue(typeof(Color), "Empty")]
             [Description("选项文本颜色（禁止）")]
             [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-            public Color DisableTextColor {
+            public Color DisableTextColor
+            {
                 get { return this.disableTextColor; }
-                set {
+                set
+                {
                     if (this.disableTextColor == value)
                         return;
                     this.disableTextColor = value;
@@ -1641,9 +1928,11 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [Browsable(false)]
             [Description("选项背景RectF")]
-            public RectangleF BackRectF {
+            public RectangleF BackRectF
+            {
                 get { return this.backRectF; }
-                set {
+                set
+                {
                     if (this.backRectF == value)
                         return;
                     this.backRectF = value;
@@ -1656,9 +1945,11 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [Browsable(false)]
             [Description("选项文字SizeF")]
-            public SizeF TextSize {
+            public SizeF TextSize
+            {
                 get { return this.textSize; }
-                set {
+                set
+                {
                     if (this.textSize == value)
                         return;
                     this.textSize = value;
@@ -1671,9 +1962,11 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [Browsable(false)]
             [Description("符号RectF")]
-            public RectangleF SymbolRectF {
+            public RectangleF SymbolRectF
+            {
                 get { return this.symbolRectF; }
-                set {
+                set
+                {
                     if (this.symbolRectF == value)
                         return;
                     this.symbolRectF = value;
@@ -1686,9 +1979,11 @@ namespace WinformControlLibraryExtension {
             /// </summary>
             [Browsable(false)]
             [Description("不规则图形路径")]
-            public GraphicsPath Path {
+            public GraphicsPath Path
+            {
                 get { return this.path; }
-                set {
+                set
+                {
                     if (this.path == value)
                         return;
                     this.path = value;
@@ -1701,7 +1996,8 @@ namespace WinformControlLibraryExtension {
         /// 导航选项单击事件参数
         /// </summary>
         [Description("导航选项单击事件参数")]
-        public class ItemClickEventArgs : EventArgs {
+        public class ItemClickEventArgs : EventArgs
+        {
             /// <summary>
             /// 导航选项
             /// </summary>
@@ -1713,7 +2009,8 @@ namespace WinformControlLibraryExtension {
         /// 导航选中选项更改事件参数
         /// </summary>
         [Description("导航选中选项更改事件参数")]
-        public class SelectedChangedEventArgs : EventArgs {
+        public class SelectedChangedEventArgs : EventArgs
+        {
             /// <summary>
             /// 选中选项
             /// </summary>
@@ -1729,7 +2026,8 @@ namespace WinformControlLibraryExtension {
         /// 导航选项状态
         /// </summary>
         [Description("导航选项状态")]
-        public enum ItemStatuss {
+        public enum ItemStatuss
+        {
             /// <summary>
             /// 正常
             /// </summary>
@@ -1744,7 +2042,8 @@ namespace WinformControlLibraryExtension {
         /// 导航样式
         /// </summary>
         [Description("导航样式")]
-        public enum ItemStyles {
+        public enum ItemStyles
+        {
             /// <summary>
             /// 箭头
             /// </summary>

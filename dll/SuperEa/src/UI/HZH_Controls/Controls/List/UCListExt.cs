@@ -19,14 +19,16 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCListExt.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     [DefaultEvent("ItemClick")]
-    public partial class UCListExt : UserControl {
+    public partial class UCListExt : UserControl
+    {
         /// <summary>
         /// The title font
         /// </summary>
@@ -36,7 +38,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The title font.</value>
         [Description("标题字体"), Category("自定义")]
-        public Font TitleFont {
+        public Font TitleFont
+        {
             get { return _titleFont; }
             set { _titleFont = value; }
         }
@@ -49,7 +52,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The title2 font.</value>
         [Description("副标题字体"), Category("自定义")]
-        public Font Title2Font {
+        public Font Title2Font
+        {
             get { return _title2Font; }
             set { _title2Font = value; }
         }
@@ -63,7 +67,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the item back.</value>
         [Description("标题背景色"), Category("自定义")]
-        public Color ItemBackColor {
+        public Color ItemBackColor
+        {
             get { return _itemBackColor; }
             set { _itemBackColor = value; }
         }
@@ -78,7 +83,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the item selected back.</value>
         [Description("标题选中背景色"), Category("自定义")]
-        public Color ItemSelectedBackColor {
+        public Color ItemSelectedBackColor
+        {
             get { return _itemSelectedBackColor; }
             set { _itemSelectedBackColor = value; }
         }
@@ -93,7 +99,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the item fore.</value>
         [Description("标题文本色"), Category("自定义")]
-        public Color ItemForeColor {
+        public Color ItemForeColor
+        {
             get { return _itemForeColor; }
             set { _itemForeColor = value; }
         }
@@ -107,7 +114,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the item selected fore.</value>
         [Description("标题选中文本色"), Category("自定义")]
-        public Color ItemSelectedForeColor {
+        public Color ItemSelectedForeColor
+        {
             get { return _itemSelectedForeColor; }
             set { _itemSelectedForeColor = value; }
         }
@@ -121,7 +129,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The item fore color2.</value>
         [Description("副标题文本色"), Category("自定义")]
-        public Color ItemForeColor2 {
+        public Color ItemForeColor2
+        {
             get { return _itemForeColor2; }
             set { _itemForeColor2 = value; }
         }
@@ -135,7 +144,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The item selected fore color2.</value>
         [Description("副标题选中文本色"), Category("自定义")]
-        public Color ItemSelectedForeColor2 {
+        public Color ItemSelectedForeColor2
+        {
             get { return _itemSelectedForeColor2; }
             set { _itemSelectedForeColor2 = value; }
         }
@@ -150,7 +160,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The height of the item.</value>
         [Description("项高度"), Category("自定义")]
-        public int ItemHeight {
+        public int ItemHeight
+        {
             get { return _itemHeight; }
             set { _itemHeight = value; }
         }
@@ -164,7 +175,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value><c>true</c> if [automatic select first]; otherwise, <c>false</c>.</value>
         [Description("自动选中第一项"), Category("自定义")]
-        public bool AutoSelectFirst {
+        public bool AutoSelectFirst
+        {
             get { return _autoSelectFirst; }
             set { _autoSelectFirst = value; }
         }
@@ -188,14 +200,16 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value><c>true</c> if [selected can click]; otherwise, <c>false</c>.</value>
         [Description("选中后是否可以再次触发点击事件"), Category("自定义")]
-        public bool SelectedCanClick {
+        public bool SelectedCanClick
+        {
             get { return _selectedCanClick; }
             set { _selectedCanClick = value; }
         }
 
         private Color splitColor = Color.FromArgb(238, 238, 238);
         [Description("分割线颜色"), Category("自定义"), Browsable(true)]
-        public Color SplitColor {
+        public Color SplitColor
+        {
             get { return splitColor; }
             set { splitColor = value; }
         }
@@ -203,7 +217,8 @@ namespace HZH_Controls.Controls {
         /// 选中的节点
         /// </summary>
         /// <value>The select item.</value>
-        public UCListItemExt SelectItem {
+        public UCListItemExt SelectItem
+        {
             get { return _current; }
         }
         /// <summary>
@@ -213,7 +228,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCListExt" /> class.
         /// </summary>
-        public UCListExt() {
+        public UCListExt()
+        {
             InitializeComponent();
             SetStyle(ControlStyles.DoubleBuffer | ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
             this.UpdateStyles();
@@ -223,13 +239,16 @@ namespace HZH_Controls.Controls {
         /// Sets the list.
         /// </summary>
         /// <param name="lst">The LST.</param>
-        public void SetList(List<ListEntity> lst) {
-            try {
+        public void SetList(List<ListEntity> lst)
+        {
+            try
+            {
                 ControlHelper.FreezeControl(this, true);
                 this.Controls.Clear();
                 this.SuspendLayout();
                 UCListItemExt _first = null;
-                for (int i = lst.Count - 1; i >= 0; i--) {
+                for (int i = lst.Count - 1; i >= 0; i--)
+                {
                     var item = lst[i];
                     UCListItemExt li = new UCListItemExt();
                     li.SplitColor = splitColor;
@@ -251,14 +270,17 @@ namespace HZH_Controls.Controls {
 
                 Timer timer = new Timer();
                 timer.Interval = 10;
-                timer.Tick += (a, b) => {
+                timer.Tick += (a, b) =>
+                {
                     timer.Enabled = false;
                     this.VerticalScroll.Value = 1;
                     this.VerticalScroll.Value = 0;
                     this.Refresh();
                 };
                 timer.Enabled = true;
-            } finally {
+            }
+            finally
+            {
                 ControlHelper.FreezeControl(this, false);
             }
         }
@@ -267,11 +289,14 @@ namespace HZH_Controls.Controls {
         /// Selects the label.
         /// </summary>
         /// <param name="li">The li.</param>
-        private void SelectLabel(UCListItemExt li) {
-            try {
+        private void SelectLabel(UCListItemExt li)
+        {
+            try
+            {
                 HZH_Controls.ControlHelper.FreezeControl(this, true);
                 this.FindForm().ActiveControl = this;
-                if (_current != null) {
+                if (_current != null)
+                {
                     if (_current == li && !_selectedCanClick)
                         return;
                     _current.ItemBackColor = _itemBackColor;
@@ -283,10 +308,13 @@ namespace HZH_Controls.Controls {
                 li.ItemForeColor2 = _itemSelectedForeColor2;
 
                 _current = li;
-                if (ItemClick != null) {
+                if (ItemClick != null)
+                {
                     ItemClick(li);
                 }
-            } finally {
+            }
+            finally
+            {
                 HZH_Controls.ControlHelper.FreezeControl(this, false);
             }
         }
@@ -297,7 +325,8 @@ namespace HZH_Controls.Controls {
     /// 列表实体
     /// </summary>
     [Serializable]
-    public class ListEntity {
+    public class ListEntity
+    {
         /// <summary>
         /// 编码，唯一值
         /// </summary>

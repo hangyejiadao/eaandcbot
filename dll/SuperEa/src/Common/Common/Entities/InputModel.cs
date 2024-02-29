@@ -1,11 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Common.Entities {
-    public struct InputModel {
+﻿namespace Common.Entities
+{
+    public struct InputModel
+    {
         public int Port { get; set; }//端口
         public int Magic { get; set; } //魔术码
         public bool IsCheckOrder { get; set; } //检查订单是否重仓

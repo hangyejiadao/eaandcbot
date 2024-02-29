@@ -26,11 +26,13 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace HZH_Controls {
+namespace HZH_Controls
+{
     /// <summary>
     /// Class ControlHelper.
     /// </summary>
-    public static class ControlHelper {
+    public static class ControlHelper
+    {
         #region 设置控件Enabled，切不改变控件颜色
         /// <summary>
         /// 功能描述:设置控件Enabled，切不改变控件颜色
@@ -40,11 +42,16 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="c">c</param>
         /// <param name="enabled">enabled</param>
-        public static void SetControlEnabled(this Control c, bool enabled) {
-            if (!c.IsDisposed) {
-                if (enabled) {
+        public static void SetControlEnabled(this Control c, bool enabled)
+        {
+            if (!c.IsDisposed)
+            {
+                if (enabled)
+                {
                     ControlHelper.SetWindowLong(c.Handle, -16, -134217729 & ControlHelper.GetWindowLong(c.Handle, -16));
-                } else {
+                }
+                else
+                {
                     ControlHelper.SetWindowLong(c.Handle, -16, 134217728 + ControlHelper.GetWindowLong(c.Handle, -16));
                 }
             }
@@ -58,8 +65,10 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="cs">cs</param>
         /// <param name="enabled">enabled</param>
-        public static void SetControlEnableds(Control[] cs, bool enabled) {
-            for (int i = 0; i < cs.Length; i++) {
+        public static void SetControlEnableds(Control[] cs, bool enabled)
+        {
+            for (int i = 0; i < cs.Length; i++)
+            {
                 Control c = cs[i];
                 SetControlEnabled(c, enabled);
             }
@@ -96,10 +105,14 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="parent">The parent.</param>
         /// <param name="obj">The object.</param>
-        private static void ThreadBaseCallBack(Control parent, object obj) {
-            if (obj is Exception) {
-                if (parent != null) {
-                    ThreadInvokerControl(parent, delegate {
+        private static void ThreadBaseCallBack(Control parent, object obj)
+        {
+            if (obj is Exception)
+            {
+                if (parent != null)
+                {
+                    ThreadInvokerControl(parent, delegate
+                    {
                         Exception ex = obj as Exception;
                     });
                 }
@@ -110,11 +123,16 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="parent">主线程控件</param>
         /// <param name="action">修改控件方法</param>
-        public static void ThreadInvokerControl(Control parent, Action action) {
-            if (parent != null) {
-                if (parent.InvokeRequired) {
+        public static void ThreadInvokerControl(Control parent, Action action)
+        {
+            if (parent != null)
+            {
+                if (parent.InvokeRequired)
+                {
                     parent.BeginInvoke(action);
-                } else {
+                }
+                else
+                {
                     action();
                     SetForegroundWindow(parent.Handle);
                 }
@@ -137,7 +155,8 @@ namespace HZH_Controls {
           Control enableControl = null,
           bool blnShowSplashScreen = true,
           string strMsg = null,
-          int intSplashScreenDelayTime = 200) {
+          int intSplashScreenDelayTime = 200)
+        {
             ThreadRunExt(parent, func, callback, new Control[] { enableControl }, blnShowSplashScreen, strMsg, intSplashScreenDelayTime);
         }
         /// <summary>
@@ -157,57 +176,85 @@ namespace HZH_Controls {
             Control[] enableControl = null,
             bool blnShowSplashScreen = true,
             string strMsg = null,
-            int intSplashScreenDelayTime = 200) {
-            if (blnShowSplashScreen) {
-                if (string.IsNullOrEmpty(strMsg)) {
+            int intSplashScreenDelayTime = 200)
+        {
+            if (blnShowSplashScreen)
+            {
+                if (string.IsNullOrEmpty(strMsg))
+                {
                     strMsg = "正在处理，请稍候...";
                 }
-                if (parent != null) {
+                if (parent != null)
+                {
                     ShowProcessPanel(parent, strMsg, intSplashScreenDelayTime);
                 }
             }
-            if (enableControl != null) {
+            if (enableControl != null)
+            {
                 List<Control> lstCs = new List<Control>();
-                foreach (var c in enableControl) {
+                foreach (var c in enableControl)
+                {
                     if (c == null)
                         continue;
-                    if (c is Form) {
+                    if (c is Form)
+                    {
                         lstCs.AddRange(c.Controls.ToArray());
-                    } else {
+                    }
+                    else
+                    {
                         lstCs.Add(c);
                     }
                 }
                 SetControlEnableds(lstCs.ToArray(), false);
             }
-            ThreadPool.QueueUserWorkItem(delegate (object a) {
-                try {
+            ThreadPool.QueueUserWorkItem(delegate (object a)
+            {
+                try
+                {
                     func();
-                    if (callback != null) {
+                    if (callback != null)
+                    {
                         callback(null);
                     }
-                } catch (Exception obj) {
-                    if (callback != null) {
+                }
+                catch (Exception obj)
+                {
+                    if (callback != null)
+                    {
                         callback(obj);
-                    } else {
+                    }
+                    else
+                    {
                         ThreadBaseCallBack(parent, obj);
                     }
-                } finally {
-                    if (parent != null) {
-                        ThreadInvokerControl(parent, delegate {
+                }
+                finally
+                {
+                    if (parent != null)
+                    {
+                        ThreadInvokerControl(parent, delegate
+                        {
                             CloseProcessPanel(parent);
                             SetForegroundWindow(parent.Handle);
                         });
                     }
-                    if (enableControl != null) {
-                        if (parent != null) {
-                            ThreadInvokerControl(parent, delegate {
+                    if (enableControl != null)
+                    {
+                        if (parent != null)
+                        {
+                            ThreadInvokerControl(parent, delegate
+                            {
                                 List<Control> lstCs = new List<Control>();
-                                foreach (var c in enableControl) {
+                                foreach (var c in enableControl)
+                                {
                                     if (c == null)
                                         continue;
-                                    if (c is Form) {
+                                    if (c is Form)
+                                    {
                                         lstCs.AddRange(c.Controls.ToArray());
-                                    } else {
+                                    }
+                                    else
+                                    {
                                         lstCs.Add(c);
                                     }
                                 }
@@ -232,20 +279,27 @@ namespace HZH_Controls {
         /// <param name="parent">The parent.</param>
         /// <param name="strMessage">The string message.</param>
         /// <param name="intSplashScreenDelayTime">The int splash screen delay time.</param>
-        public static void ShowProcessPanel(Control parent, string strMessage, int intSplashScreenDelayTime = 0) {
-            if (parent.InvokeRequired) {
-                parent.BeginInvoke(new MethodInvoker(delegate {
+        public static void ShowProcessPanel(Control parent, string strMessage, int intSplashScreenDelayTime = 0)
+        {
+            if (parent.InvokeRequired)
+            {
+                parent.BeginInvoke(new MethodInvoker(delegate
+                {
                     ShowProcessPanel(parent, strMessage, intSplashScreenDelayTime);
                 }));
-            } else {
+            }
+            else
+            {
                 parent.VisibleChanged -= new EventHandler(parent_VisibleChanged);
                 parent.VisibleChanged += new EventHandler(parent_VisibleChanged);
                 parent.FindForm().FormClosing -= ControlHelper_FormClosing;
                 parent.FindForm().FormClosing += ControlHelper_FormClosing;
                 Control control = null;
-                lock (parent) {
+                lock (parent)
+                {
                     control = HaveProcessPanelControl(parent);
-                    if (control == null) {
+                    if (control == null)
+                    {
                         control = CreateProgressPanel();
                         parent.Controls.Add(control);
                     }
@@ -261,7 +315,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="FormClosingEventArgs" /> instance containing the event data.</param>
-        static void ControlHelper_FormClosing(object sender, FormClosingEventArgs e) {
+        static void ControlHelper_FormClosing(object sender, FormClosingEventArgs e)
+        {
             Control control = sender as Control;
             control.FindForm().FormClosing -= ControlHelper_FormClosing;
             CloseWaiting(control);
@@ -272,10 +327,12 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private static void parent_VisibleChanged(object sender, EventArgs e) {
+        private static void parent_VisibleChanged(object sender, EventArgs e)
+        {
             Control control = sender as Control;
             control.VisibleChanged -= new EventHandler(parent_VisibleChanged);
-            if (!control.Visible) {
+            if (!control.Visible)
+            {
                 CloseWaiting(control);
             }
         }
@@ -284,13 +341,17 @@ namespace HZH_Controls {
         /// Closes the waiting.
         /// </summary>
         /// <param name="control">The control.</param>
-        private static void CloseWaiting(Control control) {
+        private static void CloseWaiting(Control control)
+        {
             Control[] array = control.Controls.Find("myprogressPanelext", false);
-            if (array.Length > 0) {
+            if (array.Length > 0)
+            {
                 Control control2 = array[0];
-                if (control2.Tag != null && control2.Tag is Forms.FrmWaiting) {
+                if (control2.Tag != null && control2.Tag is Forms.FrmWaiting)
+                {
                     Forms.FrmWaiting frmWaitingEx = control2.Tag as Forms.FrmWaiting;
-                    if (frmWaitingEx != null && !frmWaitingEx.IsDisposed && frmWaitingEx.Visible) {
+                    if (frmWaitingEx != null && !frmWaitingEx.IsDisposed && frmWaitingEx.Visible)
+                    {
                         frmWaitingEx.Hide();
                     }
                 }
@@ -301,21 +362,32 @@ namespace HZH_Controls {
         /// Closes the process panel.
         /// </summary>
         /// <param name="parent">The parent.</param>
-        public static void CloseProcessPanel(Control parent) {
-            if (parent.InvokeRequired) {
-                parent.BeginInvoke(new MethodInvoker(delegate {
+        public static void CloseProcessPanel(Control parent)
+        {
+            if (parent.InvokeRequired)
+            {
+                parent.BeginInvoke(new MethodInvoker(delegate
+                {
                     CloseProcessPanel(parent);
                 }));
-            } else if (parent != null) {
+            }
+            else if (parent != null)
+            {
                 Control control = HaveProcessPanelControl(parent);
-                if (control != null) {
+                if (control != null)
+                {
                     Form frm = control.Tag as Form;
-                    if (frm != null && !frm.IsDisposed && frm.Visible) {
-                        if (frm.InvokeRequired) {
-                            frm.BeginInvoke(new MethodInvoker(delegate {
+                    if (frm != null && !frm.IsDisposed && frm.Visible)
+                    {
+                        if (frm.InvokeRequired)
+                        {
+                            frm.BeginInvoke(new MethodInvoker(delegate
+                            {
                                 frm.Hide();
                             }));
-                        } else {
+                        }
+                        else
+                        {
                             frm.Hide();
                         }
                     }
@@ -328,12 +400,16 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="parent">The parent.</param>
         /// <returns>Control.</returns>
-        public static Control HaveProcessPanelControl(Control parent) {
+        public static Control HaveProcessPanelControl(Control parent)
+        {
             Control[] array = parent.Controls.Find("myprogressPanelext", false);
             Control result;
-            if (array.Length > 0) {
+            if (array.Length > 0)
+            {
                 result = array[0];
-            } else {
+            }
+            else
+            {
                 result = null;
             }
             return result;
@@ -343,11 +419,14 @@ namespace HZH_Controls {
         /// Creates the progress panel.
         /// </summary>
         /// <returns>Control.</returns>
-        public static Control CreateProgressPanel() {
-            return new Label {
+        public static Control CreateProgressPanel()
+        {
+            return new Label
+            {
                 Name = "myprogressPanelext",
                 Visible = false,
-                Tag = new Forms.FrmWaiting {
+                Tag = new Forms.FrmWaiting
+                {
                     TopMost = true,
                     Opacity = 0.0
                 }
@@ -359,11 +438,13 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="controls">The controls.</param>
         /// <returns>Control[].</returns>
-        public static Control[] ToArray(this System.Windows.Forms.Control.ControlCollection controls) {
+        public static Control[] ToArray(this System.Windows.Forms.Control.ControlCollection controls)
+        {
             if (controls == null || controls.Count <= 0)
                 return new Control[0];
             List<Control> lst = new List<Control>();
-            foreach (Control item in controls) {
+            foreach (Control item in controls)
+            {
                 lst.Add(item);
             }
             return lst.ToArray();
@@ -386,23 +467,31 @@ namespace HZH_Controls {
             string strSource,
             float fltControlWidth,
             System.Drawing.Graphics g,
-            System.Drawing.Font font) {
-            try {
+            System.Drawing.Font font)
+        {
+            try
+            {
                 fltControlWidth = fltControlWidth - 20;
                 strSource = strSource.Trim();
-                while (true) {
+                while (true)
+                {
 
                     System.Drawing.SizeF sizeF = g.MeasureString(strSource.Replace(" ", "A"), font);
-                    if (sizeF.Width > fltControlWidth) {
+                    if (sizeF.Width > fltControlWidth)
+                    {
                         strSource = strSource.TrimEnd('…');
                         if (strSource.Length <= 1)
                             return "";
                         strSource = strSource.Substring(0, strSource.Length - 1).Trim() + "…";
-                    } else {
+                    }
+                    else
+                    {
                         return strSource;
                     }
                 }
-            } finally {
+            }
+            finally
+            {
                 g.Dispose();
             }
         }
@@ -422,10 +511,12 @@ namespace HZH_Controls {
         public static int GetStringWidth(
            string strSource,
            System.Drawing.Graphics g,
-           System.Drawing.Font font) {
+           System.Drawing.Font font)
+        {
             string[] strs = strSource.Split(new string[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
             float fltWidth = 0;
-            foreach (var item in strs) {
+            foreach (var item in strs)
+            {
                 System.Drawing.SizeF sizeF = g.MeasureString(strSource.Replace(" ", "A"), font);
                 if (sizeF.Width > fltWidth)
                     fltWidth = sizeF.Width;
@@ -513,51 +604,69 @@ namespace HZH_Controls {
             decimal decMaxValue = default(decimal),
             decimal decMinValue = default(decimal),
             int intLength = 2,
-            string strRegexPattern = null) {
+            string strRegexPattern = null)
+        {
             bool result;
-            switch (inputType) {
+            switch (inputType)
+            {
                 case TextInputType.NotControl:
                     result = true;
                     return result;
                 case TextInputType.UnsignNumber:
-                    if (string.IsNullOrEmpty(strValue)) {
+                    if (string.IsNullOrEmpty(strValue))
+                    {
                         result = true;
                         return result;
-                    } else {
-                        if (strValue.IndexOf("-") >= 0) {
+                    }
+                    else
+                    {
+                        if (strValue.IndexOf("-") >= 0)
+                        {
                             result = false;
                             return result;
                         }
                     }
                     break;
                 case TextInputType.Number:
-                    if (string.IsNullOrEmpty(strValue)) {
+                    if (string.IsNullOrEmpty(strValue))
+                    {
                         result = true;
                         return result;
-                    } else {
-                        if (!Regex.IsMatch(strValue, "^-?\\d*(\\.?\\d*)?$")) {
+                    }
+                    else
+                    {
+                        if (!Regex.IsMatch(strValue, "^-?\\d*(\\.?\\d*)?$"))
+                        {
                             result = false;
                             return result;
                         }
                     }
                     break;
                 case TextInputType.Integer:
-                    if (string.IsNullOrEmpty(strValue)) {
+                    if (string.IsNullOrEmpty(strValue))
+                    {
                         result = true;
                         return result;
-                    } else {
-                        if (!Regex.IsMatch(strValue, "^-?\\d*$")) {
+                    }
+                    else
+                    {
+                        if (!Regex.IsMatch(strValue, "^-?\\d*$"))
+                        {
                             result = false;
                             return result;
                         }
                     }
                     break;
                 case TextInputType.PositiveInteger:
-                    if (string.IsNullOrEmpty(strValue)) {
+                    if (string.IsNullOrEmpty(strValue))
+                    {
                         result = true;
                         return result;
-                    } else {
-                        if (!Regex.IsMatch(strValue, "^\\d+$")) {
+                    }
+                    else
+                    {
+                        if (!Regex.IsMatch(strValue, "^\\d+$"))
+                        {
                             result = false;
                             return result;
                         }
@@ -567,19 +676,28 @@ namespace HZH_Controls {
                     result = (string.IsNullOrEmpty(strRegexPattern) || Regex.IsMatch(strValue, strRegexPattern));
                     return result;
             }
-            if (strValue == "-") {
+            if (strValue == "-")
+            {
                 return true;
             }
             decimal d;
-            if (!decimal.TryParse(strValue, out d)) {
+            if (!decimal.TryParse(strValue, out d))
+            {
                 result = false;
-            } else if (d < decMinValue || d > decMaxValue) {
+            }
+            else if (d < decMinValue || d > decMaxValue)
+            {
                 result = false;
-            } else {
-                if (inputType == TextInputType.Number || inputType == TextInputType.UnsignNumber || inputType == TextInputType.PositiveNumber) {
-                    if (strValue.IndexOf(".") >= 0) {
+            }
+            else
+            {
+                if (inputType == TextInputType.Number || inputType == TextInputType.UnsignNumber || inputType == TextInputType.PositiveNumber)
+                {
+                    if (strValue.IndexOf(".") >= 0)
+                    {
                         string text = strValue.Substring(strValue.IndexOf("."));
-                        if (text.Length > intLength + 1) {
+                        if (text.Length > intLength + 1)
+                        {
                             result = false;
                             return result;
                         }
@@ -604,12 +722,16 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="control">control</param>
         /// <param name="blnToFreeze">是否停止更新</param>
-        public static void FreezeControl(Control control, bool blnToFreeze) {
-            if (blnToFreeze && control.IsHandleCreated && control.Visible && !control.IsDisposed && (!m_lstFreezeControl.ContainsKey(control) || (m_lstFreezeControl.ContainsKey(control) && m_lstFreezeControl[control] == false))) {
+        public static void FreezeControl(Control control, bool blnToFreeze)
+        {
+            if (blnToFreeze && control.IsHandleCreated && control.Visible && !control.IsDisposed && (!m_lstFreezeControl.ContainsKey(control) || (m_lstFreezeControl.ContainsKey(control) && m_lstFreezeControl[control] == false)))
+            {
                 m_lstFreezeControl[control] = true;
                 control.Disposed += control_Disposed;
                 NativeMethods.SendMessage(control.Handle, 11, 0, 0);
-            } else if (!blnToFreeze && !control.IsDisposed && m_lstFreezeControl.ContainsKey(control) && m_lstFreezeControl[control] == true) {
+            }
+            else if (!blnToFreeze && !control.IsDisposed && m_lstFreezeControl.ContainsKey(control) && m_lstFreezeControl[control] == true)
+            {
                 m_lstFreezeControl.Remove(control);
                 NativeMethods.SendMessage(control.Handle, 11, 1, 0);
                 control.Invalidate(true);
@@ -621,11 +743,14 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        static void control_Disposed(object sender, EventArgs e) {
-            try {
+        static void control_Disposed(object sender, EventArgs e)
+        {
+            try
+            {
                 if (m_lstFreezeControl.ContainsKey((Control)sender))
                     m_lstFreezeControl.Remove((Control)sender);
-            } catch { }
+            }
+            catch { }
         }
         #endregion
 
@@ -633,7 +758,8 @@ namespace HZH_Controls {
         /// 设置GDI高质量模式抗锯齿
         /// </summary>
         /// <param name="g">The g.</param>
-        public static void SetGDIHigh(this Graphics g) {
+        public static void SetGDIHigh(this Graphics g)
+        {
             g.SmoothingMode = SmoothingMode.AntiAlias;  //使绘图质量最高，即消除锯齿
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             g.CompositingQuality = CompositingQuality.HighQuality;
@@ -645,7 +771,8 @@ namespace HZH_Controls {
         /// <param name="rect">The rect.</param>
         /// <param name="cornerRadius">The corner radius.</param>
         /// <returns>GraphicsPath.</returns>
-        public static GraphicsPath CreateRoundedRectanglePath(this Rectangle rect, int cornerRadius) {
+        public static GraphicsPath CreateRoundedRectanglePath(this Rectangle rect, int cornerRadius)
+        {
             GraphicsPath roundedRect = new GraphicsPath();
             roundedRect.AddArc(rect.X, rect.Y, cornerRadius * 2, cornerRadius * 2, 180, 90);
             roundedRect.AddLine(rect.X + cornerRadius, rect.Y, rect.Right - cornerRadius * 2, rect.Y);
@@ -665,7 +792,8 @@ namespace HZH_Controls {
         /// <param name="rect">The rect.</param>
         /// <param name="cornerRadius">The corner radius.</param>
         /// <returns>GraphicsPath.</returns>
-        public static GraphicsPath CreateRoundedRectanglePath(this RectangleF rect, int cornerRadius) {
+        public static GraphicsPath CreateRoundedRectanglePath(this RectangleF rect, int cornerRadius)
+        {
             GraphicsPath roundedRect = new GraphicsPath();
             roundedRect.AddArc(rect.X, rect.Y, cornerRadius * 2, cornerRadius * 2, 180, 90);
             roundedRect.AddLine(rect.X + cornerRadius, rect.Y, rect.Right - cornerRadius * 2, rect.Y);
@@ -684,7 +812,8 @@ namespace HZH_Controls {
         /// <value>The colors.</value>
         public static Color[] Colors { get; private set; }
 
-        static ControlHelper() {
+        static ControlHelper()
+        {
             List<Color> list = new List<Color>();
             list.Add(Color.FromArgb(55, 162, 218));
             list.Add(Color.FromArgb(50, 197, 233));
@@ -742,9 +871,11 @@ namespace HZH_Controls {
             Type typeFromHandle = typeof(Color);
             PropertyInfo[] properties = typeFromHandle.GetProperties();
             PropertyInfo[] array = properties;
-            for (int i = 0; i < array.Length; i++) {
+            for (int i = 0; i < array.Length; i++)
+            {
                 PropertyInfo propertyInfo = array[i];
-                if (propertyInfo.PropertyType == typeof(Color) && (propertyInfo.Name.StartsWith("Dark") || propertyInfo.Name.StartsWith("Medium"))) {
+                if (propertyInfo.PropertyType == typeof(Color) && (propertyInfo.Name.StartsWith("Dark") || propertyInfo.Name.StartsWith("Medium")))
+                {
                     object value = propertyInfo.GetValue(null, null);
                     list.Add((Color)value);
                 }
@@ -761,7 +892,8 @@ namespace HZH_Controls {
         /// <param name="point">The point.</param>
         /// <param name="format">The format.</param>
         /// <param name="angle">The angle.</param>
-        public static void DrawString(Graphics g, string s, Font font, Brush brush, PointF point, StringFormat format, float angle) {
+        public static void DrawString(Graphics g, string s, Font font, Brush brush, PointF point, StringFormat format, float angle)
+        {
             Matrix transform = g.Transform;
             Matrix transform2 = g.Transform;
             transform2.RotateAt(angle, point);
@@ -775,7 +907,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="rect">The rect.</param>
         /// <returns>Point[].</returns>
-        public static Point[] GetRhombusFromRectangle(Rectangle rect) {
+        public static Point[] GetRhombusFromRectangle(Rectangle rect)
+        {
             return new Point[5]
             {
                 new Point(rect.X, rect.Y + rect.Height / 2),
@@ -794,8 +927,10 @@ namespace HZH_Controls {
         /// <param name="height">The height.</param>
         /// <param name="value">The value.</param>
         /// <returns>System.Single.</returns>
-        public static float ComputePaintLocationY(int max, int min, int height, int value) {
-            if ((float)(max - min) == 0f) {
+        public static float ComputePaintLocationY(int max, int min, int height, int value)
+        {
+            if ((float)(max - min) == 0f)
+            {
                 return height;
             }
             return (float)height - (float)(value - min) * 1f / (float)(max - min) * (float)height;
@@ -809,8 +944,10 @@ namespace HZH_Controls {
         /// <param name="height">The height.</param>
         /// <param name="value">The value.</param>
         /// <returns>System.Single.</returns>
-        public static float ComputePaintLocationY(float max, float min, float height, float value) {
-            if (max - min == 0f) {
+        public static float ComputePaintLocationY(float max, float min, float height, float value)
+        {
+            if (max - min == 0f)
+            {
                 return height;
             }
             return height - (value - min) / (max - min) * height;
@@ -835,12 +972,15 @@ namespace HZH_Controls {
         /// <param name="right">The right.</param>
         /// <param name="up">Up.</param>
         /// <param name="down">Down.</param>
-        public static void PaintCoordinateDivide(Graphics g, System.Drawing.Pen penLine, System.Drawing.Pen penDash, Font font, System.Drawing.Brush brush, StringFormat sf, int degree, int max, int min, int width, int height, int left = 60, int right = 8, int up = 8, int down = 8) {
-            for (int i = 0; i <= degree; i++) {
+        public static void PaintCoordinateDivide(Graphics g, System.Drawing.Pen penLine, System.Drawing.Pen penDash, Font font, System.Drawing.Brush brush, StringFormat sf, int degree, int max, int min, int width, int height, int left = 60, int right = 8, int up = 8, int down = 8)
+        {
+            for (int i = 0; i <= degree; i++)
+            {
                 int value = (max - min) * i / degree + min;
                 int num = (int)ComputePaintLocationY(max, min, height - up - down, value) + up + 1;
                 g.DrawLine(penLine, left - 1, num, left - 4, num);
-                if (i != 0) {
+                if (i != 0)
+                {
                     g.DrawLine(penDash, left, num, width - right, num);
                 }
                 g.DrawString(value.ToString(), font, brush, new Rectangle(-5, num - font.Height / 2, left, font.Height), sf);
@@ -855,9 +995,11 @@ namespace HZH_Controls {
         /// <param name="point">The point.</param>
         /// <param name="size">The size.</param>
         /// <param name="direction">The direction.</param>
-        public static void PaintTriangle(Graphics g, System.Drawing.Brush brush, Point point, int size, GraphDirection direction) {
+        public static void PaintTriangle(Graphics g, System.Drawing.Brush brush, Point point, int size, GraphDirection direction)
+        {
             Point[] array = new Point[4];
-            switch (direction) {
+            switch (direction)
+            {
                 case GraphDirection.Leftward:
                     array[0] = new Point(point.X, point.Y - size);
                     array[1] = new Point(point.X, point.Y + size);
@@ -891,9 +1033,11 @@ namespace HZH_Controls {
         /// <param name="point">The point.</param>
         /// <param name="size">The size.</param>
         /// <param name="direction">The direction.</param>
-        public static void PaintTriangle(Graphics g, System.Drawing.Brush brush, PointF point, int size, GraphDirection direction) {
+        public static void PaintTriangle(Graphics g, System.Drawing.Brush brush, PointF point, int size, GraphDirection direction)
+        {
             PointF[] array = new PointF[4];
-            switch (direction) {
+            switch (direction)
+            {
                 case GraphDirection.Leftward:
                     array[0] = new PointF(point.X, point.Y - (float)size);
                     array[1] = new PointF(point.X, point.Y + (float)size);
@@ -926,28 +1070,39 @@ namespace HZH_Controls {
         /// <param name="array">The array.</param>
         /// <param name="data">The data.</param>
         /// <param name="max">The maximum.</param>
-        public static void AddArrayData<T>(ref T[] array, T[] data, int max) {
-            if (data == null || data.Length == 0) {
+        public static void AddArrayData<T>(ref T[] array, T[] data, int max)
+        {
+            if (data == null || data.Length == 0)
+            {
                 return;
             }
-            if (array.Length == max) {
+            if (array.Length == max)
+            {
                 Array.Copy(array, data.Length, array, 0, array.Length - data.Length);
                 Array.Copy(data, 0, array, array.Length - data.Length, data.Length);
-            } else if (array.Length + data.Length > max) {
+            }
+            else if (array.Length + data.Length > max)
+            {
                 T[] array2 = new T[max];
-                for (int i = 0; i < max - data.Length; i++) {
+                for (int i = 0; i < max - data.Length; i++)
+                {
                     array2[i] = array[i + (array.Length - max + data.Length)];
                 }
-                for (int j = 0; j < data.Length; j++) {
+                for (int j = 0; j < data.Length; j++)
+                {
                     array2[array2.Length - data.Length + j] = data[j];
                 }
                 array = array2;
-            } else {
+            }
+            else
+            {
                 T[] array3 = new T[array.Length + data.Length];
-                for (int k = 0; k < array.Length; k++) {
+                for (int k = 0; k < array.Length; k++)
+                {
                     array3[k] = array[k];
                 }
-                for (int l = 0; l < data.Length; l++) {
+                for (int l = 0; l < data.Length; l++)
+                {
                     array3[array3.Length - data.Length + l] = data[l];
                 }
                 array = array3;
@@ -960,7 +1115,8 @@ namespace HZH_Controls {
         /// <param name="size">The size.</param>
         /// <param name="angle">The angle.</param>
         /// <returns>SizeF.</returns>
-        public static SizeF ConvertSize(SizeF size, float angle) {
+        public static SizeF ConvertSize(SizeF size, float angle)
+        {
             System.Drawing.Drawing2D.Matrix matrix = new System.Drawing.Drawing2D.Matrix();
             matrix.Rotate(angle);
             PointF[] array = new PointF[4];
@@ -978,18 +1134,23 @@ namespace HZH_Controls {
             float num3 = float.MaxValue;
             float num4 = float.MinValue;
             PointF[] array2 = array;
-            for (int i = 0; i < array2.Length; i++) {
+            for (int i = 0; i < array2.Length; i++)
+            {
                 PointF pointF = array2[i];
-                if (pointF.X < num) {
+                if (pointF.X < num)
+                {
                     num = pointF.X;
                 }
-                if (pointF.X > num2) {
+                if (pointF.X > num2)
+                {
                     num2 = pointF.X;
                 }
-                if (pointF.Y < num3) {
+                if (pointF.Y < num3)
+                {
                     num3 = pointF.Y;
                 }
-                if (pointF.Y > num4) {
+                if (pointF.Y > num4)
+                {
                     num4 = pointF.Y;
                 }
             }
@@ -1003,9 +1164,11 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="digit">The digit.</param>
         /// <returns>System.Int32.</returns>
-        private static int GetPow(int digit) {
+        private static int GetPow(int digit)
+        {
             int num = 1;
-            for (int i = 0; i < digit; i++) {
+            for (int i = 0; i < digit; i++)
+            {
                 num *= 10;
             }
             return num;
@@ -1016,65 +1179,84 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="values">The values.</param>
         /// <returns>System.Int32.</returns>
-        public static double CalculateMaxSectionFrom(double[] values) {
+        public static double CalculateMaxSectionFrom(double[] values)
+        {
             double num = values.Max();
             return CalculateMaxSection(num);
         }
 
-        public static double CalculateMaxSectionFrom(double[][] values) {
+        public static double CalculateMaxSectionFrom(double[][] values)
+        {
             double num = values.Max(p => p.Max());
             return CalculateMaxSection(num);
         }
 
-        private static double CalculateMaxSection(double num) {
-            if (num <= 5) {
+        private static double CalculateMaxSection(double num)
+        {
+            if (num <= 5)
+            {
                 return 5;
             }
-            if (num <= 10) {
+            if (num <= 10)
+            {
                 return 10;
             }
             int digit = num.ToString().Length - 2;
             int num2 = int.Parse(num.ToString().Substring(0, 2));
-            if (num2 < 12) {
+            if (num2 < 12)
+            {
                 return 12 * GetPow(digit);
             }
-            if (num2 < 14) {
+            if (num2 < 14)
+            {
                 return 14 * GetPow(digit);
             }
-            if (num2 < 16) {
+            if (num2 < 16)
+            {
                 return 16 * GetPow(digit);
             }
-            if (num2 < 18) {
+            if (num2 < 18)
+            {
                 return 18 * GetPow(digit);
             }
-            if (num2 < 20) {
+            if (num2 < 20)
+            {
                 return 20 * GetPow(digit);
             }
-            if (num2 < 22) {
+            if (num2 < 22)
+            {
                 return 22 * GetPow(digit);
             }
-            if (num2 < 24) {
+            if (num2 < 24)
+            {
                 return 24 * GetPow(digit);
             }
-            if (num2 < 26) {
+            if (num2 < 26)
+            {
                 return 26 * GetPow(digit);
             }
-            if (num2 < 28) {
+            if (num2 < 28)
+            {
                 return 28 * GetPow(digit);
             }
-            if (num2 < 30) {
+            if (num2 < 30)
+            {
                 return 30 * GetPow(digit);
             }
-            if (num2 < 40) {
+            if (num2 < 40)
+            {
                 return 40 * GetPow(digit);
             }
-            if (num2 < 50) {
+            if (num2 < 50)
+            {
                 return 50 * GetPow(digit);
             }
-            if (num2 < 60) {
+            if (num2 < 60)
+            {
                 return 60 * GetPow(digit);
             }
-            if (num2 < 80) {
+            if (num2 < 80)
+            {
                 return 80 * GetPow(digit);
             }
             return 100 * GetPow(digit);
@@ -1085,7 +1267,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="color">The color.</param>
         /// <returns>System.Drawing.Color.</returns>
-        public static System.Drawing.Color GetColorLight(System.Drawing.Color color) {
+        public static System.Drawing.Color GetColorLight(System.Drawing.Color color)
+        {
             return System.Drawing.Color.FromArgb(color.R + (255 - color.R) * 40 / 100, color.G + (255 - color.G) * 40 / 100, color.B + (255 - color.B) * 40 / 100);
         }
 
@@ -1094,7 +1277,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="color">The color.</param>
         /// <returns>System.Drawing.Color.</returns>
-        public static System.Drawing.Color GetColorLightFive(System.Drawing.Color color) {
+        public static System.Drawing.Color GetColorLightFive(System.Drawing.Color color)
+        {
             return System.Drawing.Color.FromArgb(color.R + (255 - color.R) * 50 / 100, color.G + (255 - color.G) * 50 / 100, color.B + (255 - color.B) * 50 / 100);
         }
 
@@ -1109,13 +1293,15 @@ namespace HZH_Controls {
         /// <param name="dx">The dx.</param>
         /// <param name="dy">The dy.</param>
         /// <returns>PointF[].</returns>
-        public static PointF[] GetPointsFrom(string points, float soureWidth, float sourceHeight, float width, float height, float dx = 0f, float dy = 0f) {
+        public static PointF[] GetPointsFrom(string points, float soureWidth, float sourceHeight, float width, float height, float dx = 0f, float dy = 0f)
+        {
             string[] array = points.Split(new char[1]
             {
                 ' '
             }, StringSplitOptions.RemoveEmptyEntries);
             PointF[] array2 = new PointF[array.Length];
-            for (int i = 0; i < array.Length; i++) {
+            for (int i = 0; i < array.Length; i++)
+            {
                 int num = array[i].IndexOf(',');
                 float num2 = Convert.ToSingle(array[i].Substring(0, num));
                 float num3 = Convert.ToSingle(array[i].Substring(num + 1));
@@ -1124,12 +1310,16 @@ namespace HZH_Controls {
             return array2;
         }
 
-        public static bool IsDesignMode() {
+        public static bool IsDesignMode()
+        {
             bool returnFlag = false;
 
-            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) {
+            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
+            {
                 returnFlag = true;
-            } else if (Process.GetCurrentProcess().ProcessName == "devenv") {
+            }
+            else if (Process.GetCurrentProcess().ProcessName == "devenv")
+            {
                 returnFlag = true;
             }
 
@@ -1165,7 +1355,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="hWnd">The h WND.</param>
         /// <returns>Scrollbarinfo.</returns>
-        public static SCROLLINFO GetHScrollBarInfo(IntPtr hWnd) {
+        public static SCROLLINFO GetHScrollBarInfo(IntPtr hWnd)
+        {
             SCROLLINFO info = new SCROLLINFO();
             info.cbSize = (int)Marshal.SizeOf(info);
             info.fMask = (int)ScrollInfoMask.SIF_DISABLENOSCROLL | (int)ScrollInfoMask.SIF_ALL;
@@ -1177,14 +1368,16 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="hWnd">The h WND.</param>
         /// <returns>Scrollbarinfo.</returns>
-        public static SCROLLINFO GetVScrollBarInfo(IntPtr hWnd) {
+        public static SCROLLINFO GetVScrollBarInfo(IntPtr hWnd)
+        {
             SCROLLINFO info = new SCROLLINFO();
             info.cbSize = (int)Marshal.SizeOf(info);
             info.fMask = (int)ScrollInfoMask.SIF_DISABLENOSCROLL | (int)ScrollInfoMask.SIF_ALL;
             int intRef = GetScrollInfo(hWnd, SB_VERT, ref info);
             return info;
         }
-        public struct SCROLLINFO {
+        public struct SCROLLINFO
+        {
             public int cbSize;
             public int fMask;
             public int nMin;
@@ -1194,7 +1387,8 @@ namespace HZH_Controls {
             public int nTrackPos;
             public int ScrollMax { get { return nMax + 1 - nPage; } }
         }
-        public enum ScrollInfoMask : uint {
+        public enum ScrollInfoMask : uint
+        {
             SIF_RANGE = 0x1,
             SIF_PAGE = 0x2,
             SIF_POS = 0x4,
@@ -1210,26 +1404,30 @@ namespace HZH_Controls {
             SB_LINERIGHT = 1,
         }
 
-        public static void SetVScrollValue(IntPtr handle, int value) {
+        public static void SetVScrollValue(IntPtr handle, int value)
+        {
             var info = GetVScrollBarInfo(handle);
             info.nPos = value;
             SetScrollInfo(handle, SB_VERT, ref info, true);
             PostMessage(handle, (int)ScrollInfoMask.WM_VSCROLL, MakeLong((short)ScrollInfoMask.SB_THUMBTRACK, highPart: (short)info.nPos), 0);
         }
-        public static void SetHScrollValue(IntPtr handle, int value) {
+        public static void SetHScrollValue(IntPtr handle, int value)
+        {
             var info = GetHScrollBarInfo(handle);
             info.nPos = value;
             SetScrollInfo(handle, SB_HORZ, ref info, true);
             PostMessage(handle, (int)ScrollInfoMask.WM_HSCROLL, MakeLong((short)ScrollInfoMask.SB_THUMBTRACK, highPart: (short)info.nPos), 0);
         }
-        private static uint MakeLong(short lowPart, short highPart) {
+        private static uint MakeLong(short lowPart, short highPart)
+        {
             return (ushort)lowPart | (uint)(highPart << 16);
         }
         /// <summary>
         /// 控件向上滚动一个单位
         /// </summary>
         /// <param name="handle">控件句柄</param>
-        public static void ScrollUp(IntPtr handle) {
+        public static void ScrollUp(IntPtr handle)
+        {
             SendMessage(handle, (int)ScrollInfoMask.WM_VSCROLL, (int)ScrollInfoMask.SB_LINEUP, 0);
         }
 
@@ -1237,14 +1435,16 @@ namespace HZH_Controls {
         /// 控件向下滚动一个单位
         /// </summary>
         /// <param name="handle">控件句柄</param>
-        public static void ScrollDown(IntPtr handle) {
+        public static void ScrollDown(IntPtr handle)
+        {
             SendMessage(handle, (int)ScrollInfoMask.WM_VSCROLL, (int)ScrollInfoMask.SB_LINEDOWN, 0);
         }
         /// <summary>
         /// 控件向左滚动一个单位
         /// </summary>
         /// <param name="handle">控件句柄</param>
-        public static void ScrollLeft(IntPtr handle) {
+        public static void ScrollLeft(IntPtr handle)
+        {
             SendMessage(handle, (int)ScrollInfoMask.WM_HSCROLL, (int)ScrollInfoMask.SB_LINELEFT, 0);
         }
 
@@ -1252,7 +1452,8 @@ namespace HZH_Controls {
         /// 控件向右滚动一个单位
         /// </summary>
         /// <param name="handle">控件句柄</param>
-        public static void ScrollRight(IntPtr handle) {
+        public static void ScrollRight(IntPtr handle)
+        {
             SendMessage(handle, (int)ScrollInfoMask.WM_VSCROLL, (int)ScrollInfoMask.SB_LINERIGHT, 0);
         }
         #endregion
@@ -1263,7 +1464,8 @@ namespace HZH_Controls {
         /// </summary>
         /// <param name="img">位图</param>
         /// <returns></returns>
-        public static GraphicsPath CalculateControlGraphicsPath(Bitmap bitmap, Color? colorTransparent = null) {
+        public static GraphicsPath CalculateControlGraphicsPath(Bitmap bitmap, Color? colorTransparent = null)
+        {
             // Create GraphicsPath for our bitmap calculation 
             //创建 GraphicsPath
             GraphicsPath graphicsPath = new GraphicsPath();
@@ -1279,16 +1481,19 @@ namespace HZH_Controls {
             int colOpaquePixel = 0;
             // Go through all rows (Y axis) 
             // 偏历所有行（Y方向）
-            for (int row = 0; row < bitmap.Height; row++) {
+            for (int row = 0; row < bitmap.Height; row++)
+            {
                 // Reset value 
                 //重设
                 colOpaquePixel = 0;
                 // Go through all columns (X axis) 
                 //偏历所有列（X方向）
-                for (int col = 0; col < bitmap.Width; col++) {
+                for (int col = 0; col < bitmap.Width; col++)
+                {
                     // If this is an opaque pixel, mark it and search for anymore trailing behind 
                     //如果是不需要透明处理的点则标记，然后继续偏历
-                    if (bitmap.GetPixel(col, row) != _colorTransparent) {
+                    if (bitmap.GetPixel(col, row) != _colorTransparent)
+                    {
                         // Opaque pixel found, mark current position
                         //记录当前
                         colOpaquePixel = col;
@@ -1319,17 +1524,21 @@ namespace HZH_Controls {
         /// <param name="color"></param>
         /// <param name="correctionFactor">-1.0f <= correctionFactor <= 1.0f</param>
         /// <returns></returns>
-        public static Color ChangeColor(this Color color, float correctionFactor) {
+        public static Color ChangeColor(this Color color, float correctionFactor)
+        {
             float red = (float)color.R;
             float green = (float)color.G;
             float blue = (float)color.B;
 
-            if (correctionFactor < 0) {
+            if (correctionFactor < 0)
+            {
                 correctionFactor = 1 + correctionFactor;
                 red *= correctionFactor;
                 green *= correctionFactor;
                 blue *= correctionFactor;
-            } else {
+            }
+            else
+            {
                 red = (255 - red) * correctionFactor + red;
                 green = (255 - green) * correctionFactor + green;
                 blue = (255 - blue) * correctionFactor + blue;
@@ -1360,7 +1569,8 @@ namespace HZH_Controls {
         /// <param name="left">left</param>
         /// <param name="top">top</param>
         /// <returns></returns>
-        public static Point GetScreenLocation(Screen screen, int left, int top) {
+        public static Point GetScreenLocation(Screen screen, int left, int top)
+        {
             return new Point(screen.Bounds.Left + left, screen.Bounds.Top + top);
         }
     }

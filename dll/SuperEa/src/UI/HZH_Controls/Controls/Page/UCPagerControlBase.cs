@@ -19,7 +19,8 @@ using System.ComponentModel;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCPagerControlBase.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
@@ -28,7 +29,8 @@ namespace HZH_Controls.Controls {
     /// <seealso cref="System.Windows.Forms.UserControl" />
     /// <seealso cref="HZH_Controls.Controls.IPageControl" />
     [ToolboxItem(false)]
-    public class UCPagerControlBase : UserControl, IPageControl {
+    public class UCPagerControlBase : UserControl, IPageControl
+    {
         #region 构造
         /// <summary>
         /// 必需的设计器变量。
@@ -39,8 +41,10 @@ namespace HZH_Controls.Controls {
         /// 清理所有正在使用的资源。
         /// </summary>
         /// <param name="disposing">如果应释放托管资源，为 true；否则为 false。</param>
-        protected override void Dispose(bool disposing) {
-            if (disposing && (components != null)) {
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
                 components.Dispose();
             }
             base.Dispose(disposing);
@@ -52,7 +56,8 @@ namespace HZH_Controls.Controls {
         /// 设计器支持所需的方法 - 不要
         /// 使用代码编辑器修改此方法的内容。
         /// </summary>
-        private void InitializeComponent() {
+        private void InitializeComponent()
+        {
             this.SuspendLayout();
             // 
             // UCPagerControlBase
@@ -72,7 +77,8 @@ namespace HZH_Controls.Controls {
         /// 翻页控件模式
         /// </summary>
         /// <value>The page model.</value>
-        public PageModel PageModel {
+        public PageModel PageModel
+        {
             get { return m_pm; }
             set { m_pm = value; }
         }
@@ -81,7 +87,8 @@ namespace HZH_Controls.Controls {
         /// 总页数
         /// </summary>
         /// <value>The page count.</value>
-        public virtual int PageCount {
+        public virtual int PageCount
+        {
             get;
             set;
         }
@@ -93,7 +100,8 @@ namespace HZH_Controls.Controls {
         /// 当前页码
         /// </summary>
         /// <value>The index of the page.</value>
-        public virtual int PageIndex {
+        public virtual int PageIndex
+        {
             get { return m_pageIndex; }
             set { m_pageIndex = value; }
         }
@@ -102,9 +110,11 @@ namespace HZH_Controls.Controls {
         /// 关联的数据源
         /// </summary>
         /// <value>The data source.</value>
-        public virtual List<object> DataSource {
+        public virtual List<object> DataSource
+        {
             get { return dataSource; }
-            set {
+            set
+            {
                 dataSource = value;
             }
         }
@@ -121,7 +131,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The size of the page.</value>
         [Description("每页显示数量"), Category("自定义")]
-        public virtual int PageSize {
+        public virtual int PageSize
+        {
             get { return m_pageSize; }
             set { m_pageSize = value; }
         }
@@ -134,9 +145,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The start index.</value>
         [Description("开始的下标"), Category("自定义")]
-        public virtual int StartIndex {
+        public virtual int StartIndex
+        {
             get { return startIndex; }
-            set {
+            set
+            {
                 startIndex = value;
                 if (startIndex <= 0)
                     startIndex = 0;
@@ -146,7 +159,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCPagerControlBase" /> class.
         /// </summary>
-        public UCPagerControlBase() {
+        public UCPagerControlBase()
+        {
             InitializeComponent();
         }
 
@@ -155,17 +169,25 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void UCPagerControlBase_Load(object sender, EventArgs e) {
-            if (PageModel == HZH_Controls.Controls.PageModel.Soure) {
+        private void UCPagerControlBase_Load(object sender, EventArgs e)
+        {
+            if (PageModel == HZH_Controls.Controls.PageModel.Soure)
+            {
                 if (DataSource == null)
                     ShowBtn(false, false);
-                else {
+                else
+                {
                     ShowBtn(false, DataSource.Count > PageSize);
                 }
-            } else {
-                if (PageCount <= 1) {
+            }
+            else
+            {
+                if (PageCount <= 1)
+                {
                     ShowBtn(false, false);
-                } else {
+                }
+                else
+                {
                     ShowBtn(false, PageCount > 1);
                 }
             }
@@ -173,19 +195,25 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// 第一页
         /// </summary>
-        public virtual void FirstPage() {
-            if (PageModel == HZH_Controls.Controls.PageModel.Soure) {
+        public virtual void FirstPage()
+        {
+            if (PageModel == HZH_Controls.Controls.PageModel.Soure)
+            {
                 startIndex = 0;
                 var s = GetCurrentSource();
 
-                if (ShowSourceChanged != null) {
+                if (ShowSourceChanged != null)
+                {
                     ShowSourceChanged(s);
                 }
-            } else {
+            }
+            else
+            {
                 startIndex = 0;
                 PageIndex = 1;
                 SetShow();
-                if (ShowSourceChanged != null) {
+                if (ShowSourceChanged != null)
+                {
                     ShowSourceChanged(this);
                 }
             }
@@ -193,8 +221,10 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// 上一页
         /// </summary>
-        public virtual void PreviousPage() {
-            if (PageModel == HZH_Controls.Controls.PageModel.Soure) {
+        public virtual void PreviousPage()
+        {
+            if (PageModel == HZH_Controls.Controls.PageModel.Soure)
+            {
                 if (startIndex == 0)
                     return;
                 startIndex -= m_pageSize;
@@ -202,15 +232,19 @@ namespace HZH_Controls.Controls {
                     startIndex = 0;
                 var s = GetCurrentSource();
 
-                if (ShowSourceChanged != null) {
+                if (ShowSourceChanged != null)
+                {
                     ShowSourceChanged(s);
                 }
-            } else {
+            }
+            else
+            {
                 if (PageIndex <= 1)
                     return;
                 PageIndex--;
                 SetShow();
-                if (ShowSourceChanged != null) {
+                if (ShowSourceChanged != null)
+                {
                     ShowSourceChanged(this);
                 }
             }
@@ -218,9 +252,12 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// 下一页
         /// </summary>
-        public virtual void NextPage() {
-            if (PageModel == HZH_Controls.Controls.PageModel.Soure) {
-                if (startIndex + m_pageSize >= DataSource.Count) {
+        public virtual void NextPage()
+        {
+            if (PageModel == HZH_Controls.Controls.PageModel.Soure)
+            {
+                if (startIndex + m_pageSize >= DataSource.Count)
+                {
                     return;
                 }
                 startIndex += m_pageSize;
@@ -228,15 +265,19 @@ namespace HZH_Controls.Controls {
                     startIndex = 0;
                 var s = GetCurrentSource();
 
-                if (ShowSourceChanged != null) {
+                if (ShowSourceChanged != null)
+                {
                     ShowSourceChanged(s);
                 }
-            } else {
+            }
+            else
+            {
                 if (PageIndex >= PageCount)
                     return;
                 PageIndex++;
                 SetShow();
-                if (ShowSourceChanged != null) {
+                if (ShowSourceChanged != null)
+                {
                     ShowSourceChanged(this);
                 }
             }
@@ -244,10 +285,14 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// 最后一页
         /// </summary>
-        public virtual void EndPage() {
-            if (PageModel == HZH_Controls.Controls.PageModel.Soure) {
-                if (DataSource == null) {
-                    if (ShowSourceChanged != null) {
+        public virtual void EndPage()
+        {
+            if (PageModel == HZH_Controls.Controls.PageModel.Soure)
+            {
+                if (DataSource == null)
+                {
+                    if (ShowSourceChanged != null)
+                    {
                         ShowSourceChanged(null);
                     }
                     return;
@@ -257,13 +302,17 @@ namespace HZH_Controls.Controls {
                     startIndex = 0;
                 var s = GetCurrentSource();
 
-                if (ShowSourceChanged != null) {
+                if (ShowSourceChanged != null)
+                {
                     ShowSourceChanged(s);
                 }
-            } else {
+            }
+            else
+            {
                 PageIndex = PageCount;
                 SetShow();
-                if (ShowSourceChanged != null) {
+                if (ShowSourceChanged != null)
+                {
                     ShowSourceChanged(this);
                 }
             }
@@ -271,14 +320,20 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// 刷新数据
         /// </summary>
-        public virtual void Reload() {
-            if (PageModel == HZH_Controls.Controls.PageModel.Soure) {
+        public virtual void Reload()
+        {
+            if (PageModel == HZH_Controls.Controls.PageModel.Soure)
+            {
                 var s = GetCurrentSource();
-                if (ShowSourceChanged != null) {
+                if (ShowSourceChanged != null)
+                {
                     ShowSourceChanged(s);
                 }
-            } else {
-                if (ShowSourceChanged != null) {
+            }
+            else
+            {
+                if (ShowSourceChanged != null)
+                {
                     ShowSourceChanged(this);
                 }
             }
@@ -287,7 +342,8 @@ namespace HZH_Controls.Controls {
         /// 获取当前页数据
         /// </summary>
         /// <returns>List&lt;System.Object&gt;.</returns>
-        public virtual List<object> GetCurrentSource() {
+        public virtual List<object> GetCurrentSource()
+        {
             if (DataSource == null || DataSource.Count <= 0)
                 return null;
             int intShowCount = m_pageSize;
@@ -299,15 +355,22 @@ namespace HZH_Controls.Controls {
 
             bool blnLeft = false;
             bool blnRight = false;
-            if (lst.Count > 0) {
-                if (DataSource.IndexOf(lst[0]) > 0) {
+            if (lst.Count > 0)
+            {
+                if (DataSource.IndexOf(lst[0]) > 0)
+                {
                     blnLeft = true;
-                } else {
+                }
+                else
+                {
                     blnLeft = false;
                 }
-                if (DataSource.IndexOf(lst[lst.Count - 1]) >= DataSource.Count - 1) {
+                if (DataSource.IndexOf(lst[lst.Count - 1]) >= DataSource.Count - 1)
+                {
                     blnRight = false;
-                } else {
+                }
+                else
+                {
                     blnRight = true;
                 }
             }
@@ -322,18 +385,26 @@ namespace HZH_Controls.Controls {
         /// <param name="blnRightBtn">是否显示下一页，最后一页</param>
         protected virtual void ShowBtn(bool blnLeftBtn, bool blnRightBtn) { }
 
-        private void SetShow() {
+        private void SetShow()
+        {
             bool blnLeft = false;
             bool blnRight = false;
-            if (PageCount > 0) {
-                if (PageIndex > 1) {
+            if (PageCount > 0)
+            {
+                if (PageIndex > 1)
+                {
                     blnLeft = true;
-                } else {
+                }
+                else
+                {
                     blnLeft = false;
                 }
-                if (PageIndex >= PageCount) {
+                if (PageIndex >= PageCount)
+                {
                     blnRight = false;
-                } else {
+                }
+                else
+                {
                     blnRight = true;
                 }
             }

@@ -49,13 +49,16 @@ using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using System.Windows.Forms.Design;
 
-namespace WinformControlLibraryExtension.Design {
+namespace WinformControlLibraryExtension.Design
+{
     /// <summary>
     /// MenuExt控件设计模式行为
     /// </summary>
     [Description("MenuExt控件设计模式行为")]
-    public class MenuExtEditor : ControlDesigner {
-        protected override void OnPaintAdornments(PaintEventArgs pe) {
+    public class MenuExtEditor : ControlDesigner
+    {
+        protected override void OnPaintAdornments(PaintEventArgs pe)
+        {
             base.OnPaintAdornments(pe);
             this.DrawBorder(pe.Graphics);
         }
@@ -64,7 +67,8 @@ namespace WinformControlLibraryExtension.Design {
         /// 绘制虚线边框
         /// </summary>
         /// <param name="graphics"></param>
-        private void DrawBorder(Graphics graphics) {
+        private void DrawBorder(Graphics graphics)
+        {
             SlideMenuExt control = (SlideMenuExt)this.Control;
             Rectangle clientRectangle = control.ClientRectangle;
             Pen pen = new Pen((double)control.BackColor.GetBrightness() >= 0.5 ? ControlPaint.Dark(control.BackColor) : ControlPaint.Light(control.BackColor));
@@ -83,8 +87,10 @@ namespace WinformControlLibraryExtension.Design {
             pen.Dispose();
         }
 
-        public override SelectionRules SelectionRules {
-            get {
+        public override SelectionRules SelectionRules
+        {
+            get
+            {
                 return SelectionRules.Moveable | SelectionRules.BottomSizeable | SelectionRules.TopSizeable;
             }
         }

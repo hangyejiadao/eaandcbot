@@ -1,5 +1,7 @@
-﻿namespace Common.Entities {
-    public class PositionSetEntity {
+﻿namespace Common.Entities
+{
+    public class PositionSetEntity
+    {
         /// <summary>
         /// 是否固定仓位
         /// </summary>

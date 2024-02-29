@@ -15,11 +15,13 @@
 // ***********************************************************************
 using System.Drawing;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class RadarLine.
     /// </summary>
-    public class RadarLine {
+    public class RadarLine
+    {
         /// <summary>
         /// Gets or sets the name.
         /// </summary>

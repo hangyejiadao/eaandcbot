@@ -51,60 +51,69 @@ using System.Drawing.Design;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace WinformControlLibraryExtension {
+namespace WinformControlLibraryExtension
+{
     /// <summary>
     ///  GroupPanel扩展
     /// </summary>
     [ToolboxItem(true)]
     [Description("GroupPanel扩展")]
-    public class GroupPanelExt : ScrollableControl {
+    public class GroupPanelExt : ScrollableControl
+    {
         #region 停用事件
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabIndexChanged {
+        public new event EventHandler TabIndexChanged
+        {
             add { base.TabIndexChanged += value; }
             remove { base.TabIndexChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TabStopChanged {
+        public new event EventHandler TabStopChanged
+        {
             add { base.TabStopChanged += value; }
             remove { base.TabStopChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler TextChanged {
+        public new event EventHandler TextChanged
+        {
             add { base.TextChanged += value; }
             remove { base.TextChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler FontChanged {
+        public new event EventHandler FontChanged
+        {
             add { base.FontChanged += value; }
             remove { base.FontChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ForeColorChanged {
+        public new event EventHandler ForeColorChanged
+        {
             add { base.ForeColorChanged += value; }
             remove { base.ForeColorChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler RightToLeftChanged {
+        public new event EventHandler RightToLeftChanged
+        {
             add { base.RightToLeftChanged += value; }
             remove { base.RightToLeftChanged -= value; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new event EventHandler ImeModeChanged {
+        public new event EventHandler ImeModeChanged
+        {
             add { base.ImeModeChanged += value; }
             remove { base.ImeModeChanged -= value; }
         }
@@ -122,9 +131,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "153, 204, 153")]
         [Description("边框颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color BorderColor {
+        public Color BorderColor
+        {
             get { return this.borderColor; }
-            set {
+            set
+            {
                 if (this.borderColor == value)
                     return;
                 this.borderColor = value;
@@ -142,9 +153,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue("标题")]
         [Description("标题")]
-        public string Title {
+        public string Title
+        {
             get { return this.title; }
-            set {
+            set
+            {
                 if (this.title == value)
                     return;
                 this.title = value;
@@ -158,9 +171,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(TitleAligns.Left)]
         [Description("标题方向")]
-        public TitleAligns TitleAlign {
+        public TitleAligns TitleAlign
+        {
             get { return this.titleAlign; }
-            set {
+            set
+            {
                 if (this.titleAlign == value)
                     return;
                 this.titleAlign = value;
@@ -174,9 +189,11 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         [DefaultValue(typeof(Font), "宋体, 10pt")]
         [Description("标题字体")]
-        public Font TitleFont {
+        public Font TitleFont
+        {
             get { return this.titleFont; }
-            set {
+            set
+            {
                 if (this.titleFont == value)
                     return;
                 this.titleFont = value;
@@ -191,9 +208,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "153, 204, 153")]
         [Description("标题背景颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color TitleBackColor {
+        public Color TitleBackColor
+        {
             get { return this.titleBackColor; }
-            set {
+            set
+            {
                 if (this.titleBackColor == value)
                     return;
                 this.titleBackColor = value;
@@ -209,9 +228,11 @@ namespace WinformControlLibraryExtension {
         [DefaultValue(typeof(Color), "255, 255, 255")]
         [Description("标题文本颜色")]
         [Editor(typeof(ColorEditorExt), typeof(UITypeEditor))]
-        public Color TitleTextColor {
+        public Color TitleTextColor
+        {
             get { return this.titleTextColor; }
-            set {
+            set
+            {
                 if (this.titleTextColor == value)
                     return;
                 this.titleTextColor = value;
@@ -226,9 +247,11 @@ namespace WinformControlLibraryExtension {
         [Browsable(true)]
         [DefaultValue(null)]
         [Description("标题图片")]
-        public Image TitleImage {
+        public Image TitleImage
+        {
             get { return this.titleImage; }
-            set {
+            set
+            {
                 if (this.titleImage == value)
                     return;
                 this.titleImage = value;
@@ -244,36 +267,49 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        protected new bool DesignMode {
-            get {
-                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime) {
+        protected new bool DesignMode
+        {
+            get
+            {
+                if (this.GetService(typeof(IDesignerHost)) != null || System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
+                {
                     return true;   //界面设计模式
-                } else {
+                }
+                else
+                {
                     return false;//运行时模式
                 }
             }
         }
 
-        protected override Size DefaultSize {
-            get {
+        protected override Size DefaultSize
+        {
+            get
+            {
                 return new Size(200, 100);
             }
         }
 
-        protected override Padding DefaultMargin {
-            get {
+        protected override Padding DefaultMargin
+        {
+            get
+            {
                 return new Padding(0);
             }
         }
 
-        protected override Padding DefaultPadding {
-            get {
+        protected override Padding DefaultPadding
+        {
+            get
+            {
                 return new Padding(0);
             }
         }
 
-        protected override ImeMode DefaultImeMode {
-            get {
+        protected override ImeMode DefaultImeMode
+        {
+            get
+            {
                 return System.Windows.Forms.ImeMode.Disable;
             }
         }
@@ -284,69 +320,86 @@ namespace WinformControlLibraryExtension {
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new int TabIndex {
+        public new int TabIndex
+        {
             get { return 0; }
             set { base.TabIndex = 0; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new bool TabStop {
+        public new bool TabStop
+        {
             get { return false; }
             set { base.TabStop = false; }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override string Text {
-            get {
+        public override string Text
+        {
+            get
+            {
                 return base.Text;
             }
-            set {
+            set
+            {
                 base.Text = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Font Font {
-            get {
+        public override Font Font
+        {
+            get
+            {
                 return base.Font;
             }
-            set {
+            set
+            {
                 base.Font = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override Color ForeColor {
-            get {
+        public override Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public override RightToLeft RightToLeft {
-            get {
+        public override RightToLeft RightToLeft
+        {
+            get
+            {
                 return base.RightToLeft;
             }
-            set {
+            set
+            {
                 base.RightToLeft = value;
             }
         }
 
         [Browsable(false)]
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public new ImeMode ImeMode {
-            get {
+        public new ImeMode ImeMode
+        {
+            get
+            {
                 return base.ImeMode;
             }
-            set {
+            set
+            {
                 base.ImeMode = value;
             }
         }
@@ -382,14 +435,16 @@ namespace WinformControlLibraryExtension {
         /// </summary>
         private const int WM_NCACTIVATE = 0x86;
 
-        public struct RECT {
+        public struct RECT
+        {
             public int Left;
             public int Top;
             public int Right;
             public int Bottom;
         }
 
-        public struct NCCALCSIZE_PARAMS {
+        public struct NCCALCSIZE_PARAMS
+        {
             /// <summary>
             /// 在移动或改变大小后的新坐标
             /// </summary>
@@ -407,7 +462,8 @@ namespace WinformControlLibraryExtension {
 
         #endregion
 
-        public GroupPanelExt() {
+        public GroupPanelExt()
+        {
             SetStyle(ControlStyles.UserPaint, true);
             SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
@@ -418,17 +474,23 @@ namespace WinformControlLibraryExtension {
 
         #region 重写
 
-        protected override void WndProc(ref Message m) {
-            switch (m.Msg) {
-                case WM_NCCALCSIZE: {
-                        if (m.WParam != IntPtr.Zero) {
+        protected override void WndProc(ref Message m)
+        {
+            switch (m.Msg)
+            {
+                case WM_NCCALCSIZE:
+                    {
+                        if (m.WParam != IntPtr.Zero)
+                        {
                             NCCALCSIZE_PARAMS ncsize = (NCCALCSIZE_PARAMS)Marshal.PtrToStructure(m.LParam, typeof(NCCALCSIZE_PARAMS));
                             ncsize.ncOldClientRectangle.Top = ncsize.ncNewRectangle.Top += this.titleHeight;
                             ncsize.ncOldClientRectangle.Left = ncsize.ncNewRectangle.Left += this.border;
                             ncsize.ncOldClientRectangle.Right = ncsize.ncNewRectangle.Right -= this.border;
                             ncsize.ncOldClientRectangle.Bottom = ncsize.ncNewRectangle.Bottom -= this.border;
                             Marshal.StructureToPtr(ncsize, m.LParam, false);
-                        } else {
+                        }
+                        else
+                        {
                             RECT ncsize = (RECT)Marshal.PtrToStructure(m.LParam, typeof(RECT));
                             ncsize.Top += this.titleHeight;
                             ncsize.Left += this.border;
@@ -441,7 +503,8 @@ namespace WinformControlLibraryExtension {
                         return;
                     }
                 case WM_NCPAINT:
-                case WM_NCACTIVATE: {
+                case WM_NCACTIVATE:
+                    {
                         this.NCInvalidate();
                         return;
                     }
@@ -449,11 +512,13 @@ namespace WinformControlLibraryExtension {
             base.WndProc(ref m);
         }
 
-        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified) {
+        protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+        {
             base.SetBoundsCore(x, y, Math.Max(width, this.border * 2), Math.Max(height, this.titleHeight + this.border), specified);
         }
 
-        protected override void SetClientSizeCore(int x, int y) {
+        protected override void SetClientSizeCore(int x, int y)
+        {
             base.SetClientSizeCore(x + this.border * 2, y + this.titleHeight + this.border);
         }
 
@@ -464,11 +529,13 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 绘制非工作区域
         /// </summary>
-        protected virtual void OnNCPaint(PaintEventArgs e) {
+        protected virtual void OnNCPaint(PaintEventArgs e)
+        {
             Graphics g = e.Graphics;
 
             #region 边框
-            if (this.border > 0) {
+            if (this.border > 0)
+            {
                 Pen border_pen = new Pen(this.BorderColor, this.border);
                 g.DrawLine(border_pen, new PointF(g.VisibleClipBounds.X, g.VisibleClipBounds.Bottom - this.border / 2), new PointF(g.VisibleClipBounds.Right, g.VisibleClipBounds.Bottom - this.border / 2));
                 g.DrawLine(border_pen, new PointF(g.VisibleClipBounds.X + this.border / 2, g.VisibleClipBounds.Y + this.titleHeight), new PointF(g.VisibleClipBounds.X + this.border / 2, g.VisibleClipBounds.Bottom));
@@ -484,7 +551,8 @@ namespace WinformControlLibraryExtension {
             title_back_sb.Dispose();
 
             #region 标题图标
-            if (this.TitleImage != null) {
+            if (this.TitleImage != null)
+            {
                 int image_w = this.TitleImage.Width;
                 int image_h = this.TitleImage.Height;
                 g.DrawImage(this.TitleImage, new RectangleF(g.VisibleClipBounds.X + this.border, g.VisibleClipBounds.Y + (this.titleHeight - image_h) / 2, image_w, image_h));
@@ -492,16 +560,22 @@ namespace WinformControlLibraryExtension {
             #endregion
 
             #region 标题文本
-            if (!String.IsNullOrWhiteSpace(Title)) {
+            if (!String.IsNullOrWhiteSpace(Title))
+            {
                 SolidBrush title_text_sb = new SolidBrush(this.TitleTextColor);
                 SizeF text_size = g.MeasureString(this.Title, this.TitleFont);
                 RectangleF text_rect = RectangleF.Empty;
-                if (this.TitleAlign == TitleAligns.Left) {
+                if (this.TitleAlign == TitleAligns.Left)
+                {
                     int image_w = this.TitleImage == null ? 0 : this.TitleImage.Width;
                     text_rect = new RectangleF(g.VisibleClipBounds.X + this.border + image_w + 5, g.VisibleClipBounds.Y + (this.titleHeight - text_size.Height) / 2f, text_size.Width, text_size.Height);
-                } else if (this.TitleAlign == TitleAligns.Center) {
+                }
+                else if (this.TitleAlign == TitleAligns.Center)
+                {
                     text_rect = new RectangleF(g.VisibleClipBounds.X + (g.VisibleClipBounds.Width - text_size.Width) / 2f, g.VisibleClipBounds.Y + (this.titleHeight - text_size.Height) / 2f, text_size.Width, text_size.Height);
-                } else {
+                }
+                else
+                {
                     text_rect = new RectangleF(g.VisibleClipBounds.Right - text_size.Width - this.border, g.VisibleClipBounds.Y + (this.titleHeight - text_size.Height) / 2f, text_size.Width, text_size.Height);
                 }
                 g.DrawString(this.Title, this.TitleFont, title_text_sb, text_rect);
@@ -520,7 +594,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 重新绘制非工作区
         /// </summary>
-        private void NCInvalidate() {
+        private void NCInvalidate()
+        {
             IntPtr hDC = WindowNavigate.GetWindowDC(this.Handle);
             Graphics g = Graphics.FromHdc(hDC);
             this.OnNCPaint(new PaintEventArgs(g, new Rectangle(0, 0, this.Width, this.Height)));
@@ -531,7 +606,8 @@ namespace WinformControlLibraryExtension {
         /// <summary>
         /// 发送非工作区绘制信息
         /// </summary>
-        private void Send_WM_NCPAINT_Message() {
+        private void Send_WM_NCPAINT_Message()
+        {
             WindowNavigate.SendMessage(this.Handle, WM_NCPAINT, (IntPtr)1, (IntPtr)0);
         }
 
@@ -543,7 +619,8 @@ namespace WinformControlLibraryExtension {
         /// 标题方向
         /// </summary>
         [Description("标题方向")]
-        public enum TitleAligns {
+        public enum TitleAligns
+        {
             /// <summary>
             /// 左边
             /// </summary>

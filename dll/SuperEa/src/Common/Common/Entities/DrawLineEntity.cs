@@ -1,5 +1,7 @@
-﻿namespace Common.Entities {
-    public class DrawLineEntity {
+﻿namespace Common.Entities
+{
+    public class DrawLineEntity
+    {
         /// <summary>
         /// 是否点击上实破多单
         /// </summary>

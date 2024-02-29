@@ -1,5 +1,7 @@
-﻿namespace MtApi5.Requests {
-    internal class ChartXyToTimePriceRequest : RequestBase {
+﻿namespace MtApi5.Requests
+{
+    internal class ChartXyToTimePriceRequest : RequestBase
+    {
         public override RequestType RequestType => RequestType.ChartXYToTimePrice;
 
         public long ChartId { get; set; }

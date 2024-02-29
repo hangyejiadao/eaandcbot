@@ -1,7 +1,9 @@
-﻿namespace MtApi5 {
+﻿namespace MtApi5
+{
     //Error codes from https://www.mql5.com/en/docs/constants/errorswarnings/errorcodes
 
-    public enum ErrorCode {
+    public enum ErrorCode
+    {
         ErrCustom = -1,   // Error occurred in MtApi5.
         ErrSuccess = 0,    // The operation completed successfully
         ErrInternalError = 4001, // Unexpected internal error

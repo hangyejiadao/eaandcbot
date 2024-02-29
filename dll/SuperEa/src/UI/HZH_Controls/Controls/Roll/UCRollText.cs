@@ -18,13 +18,15 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCRollText.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public class UCRollText : UserControl {
+    public class UCRollText : UserControl
+    {
         /// <summary>
         /// 获取或设置控件显示的文字的字体。
         /// </summary>
@@ -35,13 +37,17 @@ namespace HZH_Controls.Controls {
         ///   <IPermission class="System.Security.Permissions.SecurityPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Flags="UnmanagedCode, ControlEvidence" />
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public override Font Font {
-            get {
+        public override Font Font
+        {
+            get
+            {
                 return base.Font;
             }
-            set {
+            set
+            {
                 base.Font = value;
-                if (!string.IsNullOrEmpty(Text)) {
+                if (!string.IsNullOrEmpty(Text))
+                {
                     Graphics g = this.CreateGraphics();
                     var size = g.MeasureString(Text, this.Font);
                     rectText = new Rectangle(0, (this.Height - rectText.Height) / 2 + 1, (int)size.Width, (int)size.Height);
@@ -57,11 +63,14 @@ namespace HZH_Controls.Controls {
         /// <PermissionSet>
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public override Color ForeColor {
-            get {
+        public override Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
             }
         }
@@ -74,18 +83,24 @@ namespace HZH_Controls.Controls {
         [Browsable(true)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         [EditorBrowsable(EditorBrowsableState.Always)]
-        public override string Text {
-            get {
+        public override string Text
+        {
+            get
+            {
                 return base.Text;
             }
-            set {
+            set
+            {
                 base.Text = value;
-                if (!string.IsNullOrEmpty(value)) {
+                if (!string.IsNullOrEmpty(value))
+                {
                     Graphics g = this.CreateGraphics();
                     var size = g.MeasureString(value, this.Font);
                     rectText = new Rectangle(_ISChangeReset ? 0 : rectText.X, (this.Height - rectText.Height) / 2 + 1, (int)size.Width, (int)size.Height);
 
-                } else {
+                }
+                else
+                {
                     rectText = Rectangle.Empty;
                 }
             }
@@ -109,11 +124,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The roll style.</value>
         [Description("滚动样式"), Category("自定义")]
-        public RollStyle RollStyle {
+        public RollStyle RollStyle
+        {
             get { return _RollStyle; }
-            set {
+            set
+            {
                 _RollStyle = value;
-                switch (value) {
+                switch (value)
+                {
                     case RollStyle.LeftToRight:
                         m_intdirection = 1;
                         break;
@@ -127,9 +145,11 @@ namespace HZH_Controls.Controls {
 
 
         [Description("文本改变是否重新从边缘运动"), Category("自定义")]
-        public bool ISChangeReset {
+        public bool ISChangeReset
+        {
             get { return _ISChangeReset; }
-            set {
+            set
+            {
                 _ISChangeReset = value;
             }
         }
@@ -151,10 +171,13 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The move sleep time.</value>
         [Description("每次滚动间隔时间，越小速度越快"), Category("自定义")]
-        public int MoveSleepTime {
+        public int MoveSleepTime
+        {
             get { return _moveSleepTime; }
-            set {
-                if (value <= 0) {
+            set
+            {
+                if (value <= 0)
+                {
                     return;
                 }
 
@@ -179,7 +202,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCRollText" /> class.
         /// </summary>
-        public UCRollText() {
+        public UCRollText()
+        {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -196,7 +220,8 @@ namespace HZH_Controls.Controls {
             this.Load += UCRollText_Load;
             this.VisibleChanged += UCRollText_VisibleChanged;
             this.ForeColor = Color.FromArgb(255, 77, 59);
-            if (rectText != Rectangle.Empty) {
+            if (rectText != Rectangle.Empty)
+            {
                 rectText.Y = (this.Height - rectText.Height) / 2 + 1;
             }
         }
@@ -206,27 +231,40 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void m_timer_Tick(object sender, EventArgs e) {
-            if (rectText == Rectangle.Empty) {
+        void m_timer_Tick(object sender, EventArgs e)
+        {
+            if (rectText == Rectangle.Empty)
+            {
                 return;
             }
 
-            if (_RollStyle == HZH_Controls.Controls.RollStyle.BackAndForth && rectText.Width >= this.Width) {
+            if (_RollStyle == HZH_Controls.Controls.RollStyle.BackAndForth && rectText.Width >= this.Width)
+            {
                 return;
             }
             rectText.X = rectText.X + _moveStep * m_intdirection;
-            if (_RollStyle == HZH_Controls.Controls.RollStyle.BackAndForth) {
-                if (rectText.X <= 0) {
+            if (_RollStyle == HZH_Controls.Controls.RollStyle.BackAndForth)
+            {
+                if (rectText.X <= 0)
+                {
                     m_intdirection = 1;
-                } else if (rectText.Right >= this.Width) {
+                }
+                else if (rectText.Right >= this.Width)
+                {
                     m_intdirection = -1;
                 }
-            } else if (_RollStyle == HZH_Controls.Controls.RollStyle.LeftToRight) {
-                if (rectText.X > this.Width) {
+            }
+            else if (_RollStyle == HZH_Controls.Controls.RollStyle.LeftToRight)
+            {
+                if (rectText.X > this.Width)
+                {
                     rectText.X = -1 * rectText.Width - 1;
                 }
-            } else {
-                if (rectText.Right < 0) {
+            }
+            else
+            {
+                if (rectText.Right < 0)
+                {
                     rectText.X = this.Width + rectText.Width + 1;
                 }
             }
@@ -238,7 +276,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCRollText_VisibleChanged(object sender, EventArgs e) {
+        void UCRollText_VisibleChanged(object sender, EventArgs e)
+        {
             m_timer.Enabled = this.Visible;
         }
 
@@ -247,24 +286,34 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCRollText_Load(object sender, EventArgs e) {
-            if (_RollStyle == HZH_Controls.Controls.RollStyle.LeftToRight) {
+        void UCRollText_Load(object sender, EventArgs e)
+        {
+            if (_RollStyle == HZH_Controls.Controls.RollStyle.LeftToRight)
+            {
                 m_intdirection = 1;
-                if (rectText != Rectangle.Empty) {
+                if (rectText != Rectangle.Empty)
+                {
                     rectText.X = -1 * rectText.Width - 1;
                 }
-            } else if (_RollStyle == HZH_Controls.Controls.RollStyle.RightToLeft) {
+            }
+            else if (_RollStyle == HZH_Controls.Controls.RollStyle.RightToLeft)
+            {
                 m_intdirection = -1;
-                if (rectText != Rectangle.Empty) {
+                if (rectText != Rectangle.Empty)
+                {
                     rectText.X = this.Width + rectText.Width + 1;
                 }
-            } else {
+            }
+            else
+            {
                 m_intdirection = 1;
-                if (rectText != Rectangle.Empty) {
+                if (rectText != Rectangle.Empty)
+                {
                     rectText.X = 0;
                 }
             }
-            if (rectText != Rectangle.Empty) {
+            if (rectText != Rectangle.Empty)
+            {
                 rectText.Y = (this.Height - rectText.Height) / 2 + 1;
             }
         }
@@ -274,8 +323,10 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCRollText_SizeChanged(object sender, EventArgs e) {
-            if (rectText != Rectangle.Empty) {
+        void UCRollText_SizeChanged(object sender, EventArgs e)
+        {
+            if (rectText != Rectangle.Empty)
+            {
                 rectText.Y = (this.Height - rectText.Height) / 2 + 1;
             }
         }
@@ -284,9 +335,11 @@ namespace HZH_Controls.Controls {
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
-            if (rectText != Rectangle.Empty) {
+            if (rectText != Rectangle.Empty)
+            {
                 e.Graphics.SetGDIHigh();
                 e.Graphics.DrawString(Text, Font, new SolidBrush(ForeColor), rectText.Location);
             }
@@ -296,7 +349,8 @@ namespace HZH_Controls.Controls {
     /// <summary>
     /// Enum RollStyle
     /// </summary>
-    public enum RollStyle {
+    public enum RollStyle
+    {
         /// <summary>
         /// The left to right
         /// </summary>

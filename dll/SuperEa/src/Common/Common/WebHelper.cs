@@ -1,11 +1,6 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Net;
-using System.Threading;
-using System.Threading.Tasks;
-using Common.Helper;
-using HZH_Controls.Controls;
-
-using Newtonsoft.Json;
 
 namespace Common
 {
@@ -13,9 +8,9 @@ namespace Common
     {
         private static WebClient wc = new WebClient();
         public static string QiyeWx(string data, string url)
-        { 
+        {
             try
-            { 
+            {
                 var sd = new QyWxMsg()
                 {
                     text = new Text()
@@ -37,7 +32,7 @@ namespace Common
             }
 
         }
-         
+
     }
 
 

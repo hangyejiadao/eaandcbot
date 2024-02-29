@@ -18,14 +18,16 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCBtnFillet.
     /// Implements the <see cref="HZH_Controls.Controls.UCControlBase" />
     /// </summary>
     /// <seealso cref="HZH_Controls.Controls.UCControlBase" />
     [DefaultEvent("BtnClick")]
-    public partial class UCBtnFillet : UCControlBase {
+    public partial class UCBtnFillet : UCControlBase
+    {
         /// <summary>
         /// 按钮点击事件
         /// </summary>
@@ -36,11 +38,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The BTN image.</value>
         [Description("按钮图片"), Category("自定义")]
-        public Image BtnImage {
-            get {
+        public Image BtnImage
+        {
+            get
+            {
                 return lbl.Image;
             }
-            set {
+            set
+            {
                 lbl.Image = value;
             }
         }
@@ -49,16 +54,19 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The BTN text.</value>
         [Description("按钮文字"), Category("自定义")]
-        public string BtnText {
+        public string BtnText
+        {
             get { return lbl.Text; }
-            set {
+            set
+            {
                 lbl.Text = value;
             }
         }
         /// <summary>
         /// Initializes a new instance of the <see cref="UCBtnFillet" /> class.
         /// </summary>
-        public UCBtnFillet() {
+        public UCBtnFillet()
+        {
             InitializeComponent();
         }
 
@@ -67,7 +75,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void lbl_MouseDown(object sender, MouseEventArgs e) {
+        private void lbl_MouseDown(object sender, MouseEventArgs e)
+        {
             if (BtnClick != null)
                 BtnClick(this, e);
         }

@@ -3,26 +3,31 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
-    public partial class UCSyringe : UserControl {
+namespace HZH_Controls.Controls
+{
+    public partial class UCSyringe : UserControl
+    {
         private Color bottomColor = Color.FromArgb(128, 128, 128);
 
         [Description("底座、推杆、把柄颜色"), Category("自定义")]
-        public Color BottomColor {
+        public Color BottomColor
+        {
             get { return bottomColor; }
             set { bottomColor = value; }
         }
         private Color subjectColor = Color.FromArgb(192, 192, 192);
 
         [Description("主体颜色"), Category("自定义")]
-        public Color SubjectColor {
+        public Color SubjectColor
+        {
             get { return subjectColor; }
             set { subjectColor = value; }
         }
         private Color liquidColor = Color.FromArgb(135, 206, 235);
 
         [Description("液体颜色"), Category("自定义")]
-        public Color LiquidColor {
+        public Color LiquidColor
+        {
             get { return liquidColor; }
             set { liquidColor = value; }
         }
@@ -30,9 +35,11 @@ namespace HZH_Controls.Controls {
         private int splitTime = 100;
 
         [Description("动画时间间隔"), Category("自定义")]
-        public int SplitTime {
+        public int SplitTime
+        {
             get { return splitTime; }
-            set {
+            set
+            {
                 if (value <= 0)
                     return;
                 splitTime = value;
@@ -43,36 +50,42 @@ namespace HZH_Controls.Controls {
         private int splitMove = 10;
 
         [Description("动画每次移动的像素"), Category("自定义")]
-        public int SplitMove {
+        public int SplitMove
+        {
             get { return splitMove; }
             set { splitMove = value; }
         }
         int maxMoveValue = 0;
 
         [Description("最大可移动像素值"), Category("自定义")]
-        public int MaxMoveValue {
+        public int MaxMoveValue
+        {
             get { return maxMoveValue; }
             private set { maxMoveValue = value; }
         }
         int moveValue = 0;
 
         [Description("当前移动像素值"), Category("自定义")]
-        public int MoveValue {
+        public int MoveValue
+        {
             get { return moveValue; }
-            set {
+            set
+            {
                 moveValue = value;
                 Refresh();
             }
         }
 
         [Description("是否使用动画"), Category("自定义")]
-        public bool Animation {
+        public bool Animation
+        {
             get { return timer1.Enabled; }
             set { timer1.Enabled = value; }
         }
 
         int moveindex = 1;
-        public UCSyringe() {
+        public UCSyringe()
+        {
             InitializeComponent();
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
@@ -85,11 +98,13 @@ namespace HZH_Controls.Controls {
             UCSyringe_SizeChanged(null, null);
         }
 
-        void UCSyringe_SizeChanged(object sender, EventArgs e) {
+        void UCSyringe_SizeChanged(object sender, EventArgs e)
+        {
             maxMoveValue = this.Height / 2 - 40;
         }
 
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             var g = e.Graphics;
             g.SetGDIHigh();
@@ -123,9 +138,11 @@ namespace HZH_Controls.Controls {
             g.FillEllipse(new SolidBrush(bottomColor), new System.Drawing.Rectangle(0, e.ClipRectangle.Bottom - this.Height / 2 - 20 - 5, this.Width, 20));
         }
 
-        private void timer1_Tick(object sender, EventArgs e) {
+        private void timer1_Tick(object sender, EventArgs e)
+        {
             var v = moveValue + moveindex * splitMove;
-            if (v <= 0 || v >= maxMoveValue) {
+            if (v <= 0 || v >= maxMoveValue)
+            {
                 moveindex = moveindex * -1;
                 v = moveValue + moveindex * splitMove;
             }

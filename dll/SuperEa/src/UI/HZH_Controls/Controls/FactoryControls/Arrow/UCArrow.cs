@@ -19,13 +19,15 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCArrow.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public class UCArrow : UserControl {
+    public class UCArrow : UserControl
+    {
         /// <summary>
         /// The arrow color
         /// </summary>
@@ -36,9 +38,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the arrow.</value>
         [Description("箭头颜色"), Category("自定义")]
-        public Color ArrowColor {
+        public Color ArrowColor
+        {
             get { return arrowColor; }
-            set {
+            set
+            {
                 arrowColor = value;
                 Refresh();
             }
@@ -54,9 +58,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the border.</value>
         [Description("箭头边框颜色，为空则无边框"), Category("自定义")]
-        public Color? BorderColor {
+        public Color? BorderColor
+        {
             get { return borderColor; }
-            set {
+            set
+            {
                 borderColor = value;
                 Refresh();
             }
@@ -72,9 +78,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The direction.</value>
         [Description("箭头方向"), Category("自定义")]
-        public ArrowDirection Direction {
+        public ArrowDirection Direction
+        {
             get { return direction; }
-            set {
+            set
+            {
                 direction = value;
                 ResetPath();
                 Refresh();
@@ -90,11 +98,14 @@ namespace HZH_Controls.Controls {
         ///   <IPermission class="System.Security.Permissions.SecurityPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Flags="UnmanagedCode, ControlEvidence" />
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public override Font Font {
-            get {
+        public override Font Font
+        {
+            get
+            {
                 return base.Font;
             }
-            set {
+            set
+            {
                 base.Font = value;
                 Refresh();
             }
@@ -106,11 +117,14 @@ namespace HZH_Controls.Controls {
         /// <PermissionSet>
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public override Color ForeColor {
-            get {
+        public override Color ForeColor
+        {
+            get
+            {
                 return base.ForeColor;
             }
-            set {
+            set
+            {
                 base.ForeColor = value;
                 Refresh();
             }
@@ -129,11 +143,14 @@ namespace HZH_Controls.Controls {
         [EditorBrowsable(EditorBrowsableState.Always)]
         [Localizable(true)]
         [Description("箭头文字"), Category("自定义")]
-        public override string Text {
-            get {
+        public override string Text
+        {
+            get
+            {
                 return text;
             }
-            set {
+            set
+            {
                 text = value;
                 Refresh();
             }
@@ -145,7 +162,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCArrow" /> class.
         /// </summary>
-        public UCArrow() {
+        public UCArrow()
+        {
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
             this.SetStyle(ControlStyles.ResizeRedraw, true);
@@ -163,16 +181,19 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCArrow_SizeChanged(object sender, EventArgs e) {
+        void UCArrow_SizeChanged(object sender, EventArgs e)
+        {
             ResetPath();
         }
 
         /// <summary>
         /// Resets the path.
         /// </summary>
-        private void ResetPath() {
+        private void ResetPath()
+        {
             Point[] ps = null;
-            switch (direction) {
+            switch (direction)
+            {
                 case ArrowDirection.Left:
                     ps = new Point[]
                     {
@@ -267,7 +288,8 @@ namespace HZH_Controls.Controls {
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             var g = e.Graphics;
             g.SetGDIHigh();
@@ -277,7 +299,8 @@ namespace HZH_Controls.Controls {
 
             if (borderColor != null && borderColor != Color.Empty)
                 g.DrawPath(new Pen(new SolidBrush(borderColor.Value)), m_path);
-            if (!string.IsNullOrEmpty(text)) {
+            if (!string.IsNullOrEmpty(text))
+            {
                 var size = g.MeasureString(Text, Font);
                 g.DrawString(Text, Font, new SolidBrush(ForeColor), new PointF((this.Width - size.Width) / 2, (this.Height - size.Height) / 2));
             }
@@ -287,7 +310,8 @@ namespace HZH_Controls.Controls {
     /// <summary>
     /// Enum ArrowDirection
     /// </summary>
-    public enum ArrowDirection {
+    public enum ArrowDirection
+    {
         /// <summary>
         /// The left
         /// </summary>

@@ -18,14 +18,16 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCRadioButton.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
     [DefaultEvent("CheckedChangeEvent")]
-    public partial class UCRadioButton : UserControl {
+    public partial class UCRadioButton : UserControl
+    {
         /// <summary>
         /// Occurs when [checked change event].
         /// </summary>
@@ -47,9 +49,11 @@ namespace HZH_Controls.Controls {
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("字体"), Category("自定义")]
-        public new Font Font {
+        public new Font Font
+        {
             get { return _Font; }
-            set {
+            set
+            {
                 _Font = value;
                 label1.Font = value;
             }
@@ -67,9 +71,11 @@ namespace HZH_Controls.Controls {
         ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
         [Description("字体颜色"), Category("自定义")]
-        public new Color ForeColor {
+        public new Color ForeColor
+        {
             get { return _ForeColor; }
-            set {
+            set
+            {
                 label1.ForeColor = value;
                 _ForeColor = value;
             }
@@ -83,9 +89,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The text value.</value>
         [Description("文本"), Category("自定义")]
-        public string TextValue {
+        public string TextValue
+        {
             get { return _Text; }
-            set {
+            set
+            {
                 label1.Text = value;
                 _Text = value;
             }
@@ -99,29 +107,43 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value><c>true</c> if checked; otherwise, <c>false</c>.</value>
         [Description("是否选中"), Category("自定义")]
-        public bool Checked {
-            get {
+        public bool Checked
+        {
+            get
+            {
                 return _checked;
             }
-            set {
-                if (_checked != value) {
+            set
+            {
+                if (_checked != value)
+                {
                     _checked = value;
-                    if (base.Enabled) {
-                        if (_checked) {
+                    if (base.Enabled)
+                    {
+                        if (_checked)
+                        {
                             panel1.BackgroundImage = Properties.Resources.radioButton1;
-                        } else {
+                        }
+                        else
+                        {
                             panel1.BackgroundImage = Properties.Resources.radioButton0;
                         }
-                    } else {
-                        if (_checked) {
+                    }
+                    else
+                    {
+                        if (_checked)
+                        {
                             panel1.BackgroundImage = Properties.Resources.radioButton10;
-                        } else {
+                        }
+                        else
+                        {
                             panel1.BackgroundImage = Properties.Resources.radioButton00;
                         }
                     }
                     SetCheck(value);
 
-                    if (CheckedChangeEvent != null) {
+                    if (CheckedChangeEvent != null)
+                    {
                         CheckedChangeEvent(this, null);
                     }
                 }
@@ -138,7 +160,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The name of the group.</value>
         [Description("分组名称"), Category("自定义")]
-        public string GroupName {
+        public string GroupName
+        {
             get { return _groupName; }
             set { _groupName = value; }
         }
@@ -153,22 +176,34 @@ namespace HZH_Controls.Controls {
         ///   <IPermission class="System.Security.Permissions.SecurityPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Flags="UnmanagedCode, ControlEvidence" />
         ///   <IPermission class="System.Diagnostics.PerformanceCounterPermission, System, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Unrestricted="true" />
         /// </PermissionSet>
-        public new bool Enabled {
-            get {
+        public new bool Enabled
+        {
+            get
+            {
                 return base.Enabled;
             }
-            set {
+            set
+            {
                 base.Enabled = value;
-                if (value) {
-                    if (_checked) {
+                if (value)
+                {
+                    if (_checked)
+                    {
                         panel1.BackgroundImage = Properties.Resources.radioButton1;
-                    } else {
+                    }
+                    else
+                    {
                         panel1.BackgroundImage = Properties.Resources.radioButton0;
                     }
-                } else {
-                    if (_checked) {
+                }
+                else
+                {
+                    if (_checked)
+                    {
                         panel1.BackgroundImage = Properties.Resources.radioButton10;
-                    } else {
+                    }
+                    else
+                    {
                         panel1.BackgroundImage = Properties.Resources.radioButton00;
                     }
                 }
@@ -177,7 +212,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCRadioButton" /> class.
         /// </summary>
-        public UCRadioButton() {
+        public UCRadioButton()
+        {
             InitializeComponent();
         }
 
@@ -185,14 +221,19 @@ namespace HZH_Controls.Controls {
         /// Sets the check.
         /// </summary>
         /// <param name="bln">if set to <c>true</c> [BLN].</param>
-        private void SetCheck(bool bln) {
+        private void SetCheck(bool bln)
+        {
             if (!bln)
                 return;
-            if (this.Parent != null) {
-                foreach (Control c in this.Parent.Controls) {
-                    if (c is UCRadioButton && c != this) {
+            if (this.Parent != null)
+            {
+                foreach (Control c in this.Parent.Controls)
+                {
+                    if (c is UCRadioButton && c != this)
+                    {
                         UCRadioButton uc = (UCRadioButton)c;
-                        if (_groupName == uc.GroupName && uc.Checked) {
+                        if (_groupName == uc.GroupName && uc.Checked)
+                        {
                             uc.Checked = false;
                             return;
                         }
@@ -206,7 +247,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="MouseEventArgs" /> instance containing the event data.</param>
-        private void Radio_MouseDown(object sender, MouseEventArgs e) {
+        private void Radio_MouseDown(object sender, MouseEventArgs e)
+        {
             this.Checked = true;
         }
 
@@ -215,12 +257,17 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void UCRadioButton_Load(object sender, EventArgs e) {
-            if (this.Parent != null && this._checked) {
-                foreach (Control c in this.Parent.Controls) {
-                    if (c is UCRadioButton && c != this) {
+        private void UCRadioButton_Load(object sender, EventArgs e)
+        {
+            if (this.Parent != null && this._checked)
+            {
+                foreach (Control c in this.Parent.Controls)
+                {
+                    if (c is UCRadioButton && c != this)
+                    {
                         UCRadioButton uc = (UCRadioButton)c;
-                        if (_groupName == uc.GroupName && uc.Checked) {
+                        if (_groupName == uc.GroupName && uc.Checked)
+                        {
                             Checked = false;
                             return;
                         }

@@ -2,9 +2,11 @@
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     public class ProfessionalToolStripRendererEx
-        : ToolStripRenderer {
+        : ToolStripRenderer
+    {
         private static readonly int OffsetMargin = 24;
         private const int m_radius = 2;
         private const int m_borderRadius = 2;
@@ -12,22 +14,28 @@ namespace HZH_Controls.Controls {
         private ToolStripColorTable _colorTable;
 
         public ProfessionalToolStripRendererEx()
-            : base() {
+            : base()
+        {
         }
 
         public ProfessionalToolStripRendererEx(
-            ToolStripColorTable colorTable) : base() {
+            ToolStripColorTable colorTable) : base()
+        {
             _colorTable = colorTable;
         }
 
-        public string MenuLogoString {
+        public string MenuLogoString
+        {
             get { return _menuLogoString; }
             set { _menuLogoString = value; }
         }
 
-        protected virtual ToolStripColorTable ColorTable {
-            get {
-                if (_colorTable == null) {
+        protected virtual ToolStripColorTable ColorTable
+        {
+            get
+            {
+                if (_colorTable == null)
+                {
                     _colorTable = new ToolStripColorTable();
                 }
                 return _colorTable;
@@ -35,17 +43,22 @@ namespace HZH_Controls.Controls {
         }
 
         protected override void OnRenderToolStripBackground(
-            ToolStripRenderEventArgs e) {
+            ToolStripRenderEventArgs e)
+        {
             ToolStrip toolStrip = e.ToolStrip;
             Graphics g = e.Graphics;
             Rectangle bounds = e.AffectedBounds;
 
-            if (toolStrip is ToolStripDropDown) {
+            if (toolStrip is ToolStripDropDown)
+            {
                 RegionHelper.CreateRegion(toolStrip, bounds, m_borderRadius);
-                using (SolidBrush brush = new SolidBrush(ColorTable.BackNormal)) {
+                using (SolidBrush brush = new SolidBrush(ColorTable.BackNormal))
+                {
                     g.FillRectangle(brush, bounds);
                 }
-            } else if (toolStrip is MenuStrip) {
+            }
+            else if (toolStrip is MenuStrip)
+            {
                 RenderHelper.RenderBackgroundInternal(
                     g,
                     bounds,
@@ -56,31 +69,39 @@ namespace HZH_Controls.Controls {
                     .35f,
                     false,
                     false);
-            } else {
+            }
+            else
+            {
                 base.OnRenderToolStripBackground(e);
             }
         }
 
         protected override void OnRenderImageMargin(
-            ToolStripRenderEventArgs e) {
+            ToolStripRenderEventArgs e)
+        {
             ToolStrip toolStrip = e.ToolStrip;
             Graphics g = e.Graphics;
             Rectangle bounds = e.AffectedBounds;
 
-            if (toolStrip is ToolStripDropDown) {
+            if (toolStrip is ToolStripDropDown)
+            {
                 bool bDrawLogo = NeedDrawLogo(toolStrip);
                 bool bRightToLeft = toolStrip.RightToLeft == RightToLeft.Yes;
 
                 Rectangle imageBackRect = bounds;
                 imageBackRect.Width = OffsetMargin;
 
-                if (bDrawLogo) {
+                if (bDrawLogo)
+                {
                     Rectangle logoRect = bounds;
                     logoRect.Width = OffsetMargin;
-                    if (bRightToLeft) {
+                    if (bRightToLeft)
+                    {
                         logoRect.X -= 2;
                         imageBackRect.X = logoRect.X - OffsetMargin;
-                    } else {
+                    }
+                    else
+                    {
                         logoRect.X += 2;
                         imageBackRect.X = logoRect.Right;
                     }
@@ -91,7 +112,8 @@ namespace HZH_Controls.Controls {
                         logoRect,
                         ColorTable.BackHover,
                         ColorTable.BackNormal,
-                        90f)) {
+                        90f))
+                    {
                         Blend blend = new Blend();
                         blend.Positions = new float[] { 0f, .2f, 1f };
                         blend.Factors = new float[] { 0f, 0.1f, .9f };
@@ -99,8 +121,10 @@ namespace HZH_Controls.Controls {
                         logoRect.Y += 1;
                         logoRect.Height -= 2;
                         using (GraphicsPath path =
-                            GraphicsPathHelper.CreatePath(logoRect, 8, RoundStyle.All, false)) {
-                            using (SmoothingModeGraphics sg = new SmoothingModeGraphics(g)) {
+                            GraphicsPathHelper.CreatePath(logoRect, 8, RoundStyle.All, false))
+                        {
+                            using (SmoothingModeGraphics sg = new SmoothingModeGraphics(g))
+                            {
                                 g.FillPath(brush, path);
                             }
                         }
@@ -116,13 +140,16 @@ namespace HZH_Controls.Controls {
                     g.TranslateTransform(logoRect.X, logoRect.Bottom);
                     g.RotateTransform(270f);
 
-                    if (!string.IsNullOrEmpty(MenuLogoString)) {
+                    if (!string.IsNullOrEmpty(MenuLogoString))
+                    {
                         Rectangle newRect = new Rectangle(
                             0, 0, logoRect.Height, logoRect.Width);
 
-                        using (Brush brush = new SolidBrush(ColorTable.Fore)) {
+                        using (Brush brush = new SolidBrush(ColorTable.Fore))
+                        {
                             using (TextRenderingHintGraphics tg =
-                                new TextRenderingHintGraphics(g)) {
+                                new TextRenderingHintGraphics(g))
+                            {
                                 g.DrawString(
                                     MenuLogoString,
                                     font,
@@ -134,49 +161,66 @@ namespace HZH_Controls.Controls {
                     }
 
                     g.ResetTransform();
-                } else {
-                    if (bRightToLeft) {
+                }
+                else
+                {
+                    if (bRightToLeft)
+                    {
                         imageBackRect.X -= 3;
-                    } else {
+                    }
+                    else
+                    {
                         imageBackRect.X += 3;
                     }
                 }
 
                 imageBackRect.Y += 2;
                 imageBackRect.Height -= 4;
-                using (SolidBrush brush = new SolidBrush(ColorTable.DropDownImageBack)) {
+                using (SolidBrush brush = new SolidBrush(ColorTable.DropDownImageBack))
+                {
                     g.FillRectangle(brush, imageBackRect);
                 }
 
                 Point ponitStart;
                 Point pointEnd;
-                if (bRightToLeft) {
+                if (bRightToLeft)
+                {
                     ponitStart = new Point(imageBackRect.X, imageBackRect.Y);
                     pointEnd = new Point(imageBackRect.X, imageBackRect.Bottom);
-                } else {
+                }
+                else
+                {
                     ponitStart = new Point(imageBackRect.Right - 1, imageBackRect.Y);
                     pointEnd = new Point(imageBackRect.Right - 1, imageBackRect.Bottom);
                 }
 
-                using (Pen pen = new Pen(ColorTable.DropDownImageSeparator)) {
+                using (Pen pen = new Pen(ColorTable.DropDownImageSeparator))
+                {
                     g.DrawLine(pen, ponitStart, pointEnd);
                 }
-            } else {
+            }
+            else
+            {
                 base.OnRenderImageMargin(e);
             }
         }
 
         protected override void OnRenderToolStripBorder(
-            ToolStripRenderEventArgs e) {
+            ToolStripRenderEventArgs e)
+        {
             ToolStrip toolStrip = e.ToolStrip;
             Graphics g = e.Graphics;
             Rectangle bounds = e.AffectedBounds;
 
-            if (toolStrip is ToolStripDropDown) {
-                using (SmoothingModeGraphics sg = new SmoothingModeGraphics(g)) {
+            if (toolStrip is ToolStripDropDown)
+            {
+                using (SmoothingModeGraphics sg = new SmoothingModeGraphics(g))
+                {
                     using (GraphicsPath path =
-                        GraphicsPathHelper.CreatePath(bounds, 8, RoundStyle.All, true)) {
-                        using (Pen pen = new Pen(ColorTable.DropDownImageSeparator)) {
+                        GraphicsPathHelper.CreatePath(bounds, 8, RoundStyle.All, true))
+                    {
+                        using (Pen pen = new Pen(ColorTable.DropDownImageSeparator))
+                        {
                             path.Widen(pen);
                             g.DrawPath(pen, path);
                         }
@@ -185,20 +229,30 @@ namespace HZH_Controls.Controls {
 
                 bounds.Inflate(-1, -1);
                 using (GraphicsPath innerPath = GraphicsPathHelper.CreatePath(
-                    bounds, 8, RoundStyle.All, true)) {
-                    using (Pen pen = new Pen(ColorTable.BackNormal)) {
+                    bounds, 8, RoundStyle.All, true))
+                {
+                    using (Pen pen = new Pen(ColorTable.BackNormal))
+                    {
                         g.DrawPath(pen, innerPath);
                     }
                 }
-            } else if (toolStrip is StatusStrip) {
-                using (Pen pen = new Pen(ColorTable.Border)) {
+            }
+            else if (toolStrip is StatusStrip)
+            {
+                using (Pen pen = new Pen(ColorTable.Border))
+                {
                     e.Graphics.DrawRectangle(
                         pen, 0, 0, e.ToolStrip.Width - 1, e.ToolStrip.Height - 1);
                 }
-            } else if (toolStrip is MenuStrip) {
+            }
+            else if (toolStrip is MenuStrip)
+            {
                 base.OnRenderToolStripBorder(e);
-            } else {
-                using (Pen pen = new Pen(ColorTable.Border)) {
+            }
+            else
+            {
+                using (Pen pen = new Pen(ColorTable.Border))
+                {
                     g.DrawRectangle(
                         pen, 0, 0, e.ToolStrip.Width - 1, e.ToolStrip.Height - 1);
                 }
@@ -206,19 +260,23 @@ namespace HZH_Controls.Controls {
         }
 
         protected override void OnRenderMenuItemBackground(
-           ToolStripItemRenderEventArgs e) {
+           ToolStripItemRenderEventArgs e)
+        {
             ToolStrip toolStrip = e.ToolStrip;
             ToolStripItem item = e.Item;
 
-            if (!item.Enabled) {
+            if (!item.Enabled)
+            {
                 return;
             }
 
             Graphics g = e.Graphics;
             Rectangle rect = new Rectangle(Point.Empty, e.Item.Size);
 
-            if (toolStrip is MenuStrip) {
-                if (item.Selected) {
+            if (toolStrip is MenuStrip)
+            {
+                if (item.Selected)
+                {
                     RenderHelper.RenderBackgroundInternal(
                         g,
                         rect,
@@ -228,7 +286,9 @@ namespace HZH_Controls.Controls {
                         m_radius,
                         true,
                         true);
-                } else if (item.Pressed) {
+                }
+                else if (item.Pressed)
+                {
                     RenderHelper.RenderBackgroundInternal(
                        g,
                        rect,
@@ -238,23 +298,31 @@ namespace HZH_Controls.Controls {
                        m_radius,
                        true,
                        true);
-                } else {
+                }
+                else
+                {
                     base.OnRenderMenuItemBackground(e);
                 }
-            } else if (toolStrip is ToolStripDropDown) {
+            }
+            else if (toolStrip is ToolStripDropDown)
+            {
                 bool bDrawLogo = NeedDrawLogo(toolStrip);
 
                 int offsetMargin = bDrawLogo ? OffsetMargin : 0;
 
-                if (item.RightToLeft == RightToLeft.Yes) {
+                if (item.RightToLeft == RightToLeft.Yes)
+                {
                     rect.X += 4;
-                } else {
+                }
+                else
+                {
                     rect.X += offsetMargin + 4;
                 }
                 rect.Width -= offsetMargin + 8;
                 rect.Height--;
 
-                if (item.Selected) {
+                if (item.Selected)
+                {
                     RenderHelper.RenderBackgroundInternal(
                        g,
                        rect,
@@ -264,63 +332,81 @@ namespace HZH_Controls.Controls {
                        m_radius,
                        true,
                        true);
-                } else {
+                }
+                else
+                {
                     base.OnRenderMenuItemBackground(e);
                 }
-            } else {
+            }
+            else
+            {
                 base.OnRenderMenuItemBackground(e);
             }
         }
 
         protected override void OnRenderItemImage(
-            ToolStripItemImageRenderEventArgs e) {
+            ToolStripItemImageRenderEventArgs e)
+        {
             ToolStrip toolStrip = e.ToolStrip;
             Graphics g = e.Graphics;
 
             if (toolStrip is ToolStripDropDown &&
-               e.Item is ToolStripMenuItem) {
+               e.Item is ToolStripMenuItem)
+            {
                 bool bDrawLogo = NeedDrawLogo(toolStrip);
                 int offsetMargin = bDrawLogo ? OffsetMargin : 0;
 
                 ToolStripMenuItem item = (ToolStripMenuItem)e.Item;
-                if (item.Checked) {
+                if (item.Checked)
+                {
                     return;
                 }
                 Rectangle rect = e.ImageRectangle;
-                if (e.Item.RightToLeft == RightToLeft.Yes) {
+                if (e.Item.RightToLeft == RightToLeft.Yes)
+                {
                     rect.X -= offsetMargin + 2;
-                } else {
+                }
+                else
+                {
                     rect.X += offsetMargin + 2;
                 }
 
                 using (InterpolationModeGraphics ig =
-                    new InterpolationModeGraphics(g)) {
+                    new InterpolationModeGraphics(g))
+                {
                     ToolStripItemImageRenderEventArgs ne =
                         new ToolStripItemImageRenderEventArgs(
                         g, e.Item, e.Image, rect);
                     base.OnRenderItemImage(ne);
                 }
-            } else {
+            }
+            else
+            {
                 base.OnRenderItemImage(e);
             }
         }
 
         protected override void OnRenderItemText(
-            ToolStripItemTextRenderEventArgs e) {
+            ToolStripItemTextRenderEventArgs e)
+        {
             ToolStrip toolStrip = e.ToolStrip;
 
             e.TextColor = ColorTable.Fore;
 
             if (toolStrip is ToolStripDropDown &&
-                e.Item is ToolStripMenuItem) {
+                e.Item is ToolStripMenuItem)
+            {
                 bool bDrawLogo = NeedDrawLogo(toolStrip);
 
                 int offsetMargin = bDrawLogo ? 18 : 0;
 
                 Rectangle rect = e.TextRectangle;
-                if (e.Item.RightToLeft == RightToLeft.Yes) {
+                if (e.Item.RightToLeft == RightToLeft.Yes)
+                {
                     rect.X -= offsetMargin;
-                } else {
+                }
+                else
+                {
                     rect.X += offsetMargin;
                 }
                 rect.Height = e.Item.Height;
@@ -333,19 +419,24 @@ namespace HZH_Controls.Controls {
         }
 
         protected override void OnRenderItemCheck(
-            ToolStripItemImageRenderEventArgs e) {
+            ToolStripItemImageRenderEventArgs e)
+        {
             ToolStrip toolStrip = e.ToolStrip;
             Graphics g = e.Graphics;
 
             if (toolStrip is ToolStripDropDown &&
-               e.Item is ToolStripMenuItem) {
+               e.Item is ToolStripMenuItem)
+            {
                 bool bDrawLogo = NeedDrawLogo(toolStrip);
                 int offsetMargin = bDrawLogo ? OffsetMargin : 0;
                 Rectangle rect = e.ImageRectangle;
 
-                if (e.Item.RightToLeft == RightToLeft.Yes) {
+                if (e.Item.RightToLeft == RightToLeft.Yes)
+                {
                     rect.X -= offsetMargin + 2;
-                } else {
+                }
+                else
+                {
                     rect.X += offsetMargin + 2;
                 }
 
@@ -353,10 +444,13 @@ namespace HZH_Controls.Controls {
                 rect.Y += 1;
                 rect.Height -= 3;
 
-                using (SmoothingModeGraphics sg = new SmoothingModeGraphics(g)) {
-                    using (GraphicsPath path = new GraphicsPath()) {
+                using (SmoothingModeGraphics sg = new SmoothingModeGraphics(g))
+                {
+                    using (GraphicsPath path = new GraphicsPath())
+                    {
                         path.AddRectangle(rect);
-                        using (PathGradientBrush brush = new PathGradientBrush(path)) {
+                        using (PathGradientBrush brush = new PathGradientBrush(path))
+                        {
                             brush.CenterColor = Color.White;
                             brush.SurroundColors = new Color[] { ControlPaint.Light(ColorTable.BackNormal) };
                             Blend blend = new Blend();
@@ -367,35 +461,44 @@ namespace HZH_Controls.Controls {
                         }
                     }
 
-                    using (Pen pen = new Pen(ControlPaint.Light(ColorTable.BackNormal))) {
+                    using (Pen pen = new Pen(ControlPaint.Light(ColorTable.BackNormal)))
+                    {
                         g.DrawRectangle(pen, rect);
                     }
 
                     ControlPaintEx.DrawCheckedFlag(g, rect, ColorTable.Fore);
                 }
-            } else {
+            }
+            else
+            {
                 base.OnRenderItemCheck(e);
             }
         }
 
         protected override void OnRenderArrow(
-            ToolStripArrowRenderEventArgs e) {
-            if (e.Item.Enabled) {
+            ToolStripArrowRenderEventArgs e)
+        {
+            if (e.Item.Enabled)
+            {
                 e.ArrowColor = ColorTable.Fore;
             }
 
             ToolStrip toolStrip = e.Item.Owner;
 
             if (toolStrip is ToolStripDropDown &&
-                e.Item is ToolStripMenuItem) {
+                e.Item is ToolStripMenuItem)
+            {
                 bool bDrawLogo = NeedDrawLogo(toolStrip);
 
                 int offsetMargin = bDrawLogo ? 3 : 0;
 
                 Rectangle rect = e.ArrowRectangle;
-                if (e.Item.RightToLeft == RightToLeft.Yes) {
+                if (e.Item.RightToLeft == RightToLeft.Yes)
+                {
                     rect.X -= offsetMargin;
-                } else {
+                }
+                else
+                {
                     rect.X += offsetMargin;
                 }
 
@@ -406,18 +509,21 @@ namespace HZH_Controls.Controls {
         }
 
         protected override void OnRenderSeparator(
-            ToolStripSeparatorRenderEventArgs e) {
+            ToolStripSeparatorRenderEventArgs e)
+        {
             ToolStrip toolStrip = e.ToolStrip;
             Rectangle rect = e.Item.ContentRectangle;
             Graphics g = e.Graphics;
 
-            if (toolStrip is ToolStripDropDown) {
+            if (toolStrip is ToolStripDropDown)
+            {
                 bool bDrawLogo = NeedDrawLogo(toolStrip);
 
                 int offsetMargin = bDrawLogo ?
                     OffsetMargin * 2 : OffsetMargin;
 
-                if (e.Item.RightToLeft != RightToLeft.Yes) {
+                if (e.Item.RightToLeft != RightToLeft.Yes)
+                {
                     rect.X += offsetMargin + 2;
                 }
                 rect.Width -= offsetMargin + 4;
@@ -438,42 +544,55 @@ namespace HZH_Controls.Controls {
             Color baseColor,
             Color backColor,
             Color shadowColor,
-            bool vertical) {
+            bool vertical)
+        {
             float angle;
-            if (vertical) {
+            if (vertical)
+            {
                 angle = 90F;
-            } else {
+            }
+            else
+            {
                 angle = 180F;
             }
             using (LinearGradientBrush brush = new LinearGradientBrush(
                     rect,
                     baseColor,
                     backColor,
-                    angle)) {
+                    angle))
+            {
                 Blend blend = new Blend();
                 blend.Positions = new float[] { 0f, .2f, .5f, .8f, 1f };
                 blend.Factors = new float[] { 1f, .3f, 0f, .3f, 1f };
                 brush.Blend = blend;
-                using (Pen pen = new Pen(brush)) {
-                    if (vertical) {
+                using (Pen pen = new Pen(brush))
+                {
+                    if (vertical)
+                    {
                         g.DrawLine(pen, rect.X, rect.Y, rect.X, rect.Bottom);
-                    } else {
+                    }
+                    else
+                    {
                         g.DrawLine(pen, rect.X, rect.Y, rect.Right, rect.Y);
                     }
 
                     brush.LinearColors = new Color[] {
                         shadowColor, ColorTable.BackNormal };
                     pen.Brush = brush;
-                    if (vertical) {
+                    if (vertical)
+                    {
                         g.DrawLine(pen, rect.X + 1, rect.Y, rect.X + 1, rect.Bottom);
-                    } else {
+                    }
+                    else
+                    {
                         g.DrawLine(pen, rect.X, rect.Y + 1, rect.Right, rect.Y + 1);
                     }
                 }
             }
         }
 
-        internal bool NeedDrawLogo(ToolStrip toolStrip) {
+        internal bool NeedDrawLogo(ToolStrip toolStrip)
+        {
             ToolStripDropDown dropDown = toolStrip as ToolStripDropDown;
             bool bDrawLogo =
                 (dropDown.OwnerItem != null &&

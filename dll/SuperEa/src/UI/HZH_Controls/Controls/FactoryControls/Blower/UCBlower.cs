@@ -19,13 +19,15 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class UCBlower.
     /// Implements the <see cref="System.Windows.Forms.UserControl" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.UserControl" />
-    public class UCBlower : UserControl {
+    public class UCBlower : UserControl
+    {
         /// <summary>
         /// The entrance direction
         /// </summary>
@@ -36,9 +38,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The entrance direction.</value>
         [Description("入口方向"), Category("自定义")]
-        public BlowerEntranceDirection EntranceDirection {
+        public BlowerEntranceDirection EntranceDirection
+        {
             get { return entranceDirection; }
-            set {
+            set
+            {
                 entranceDirection = value;
                 Refresh();
             }
@@ -54,9 +58,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The exit direction.</value>
         [Description("出口方向"), Category("自定义")]
-        public BlowerExitDirection ExitDirection {
+        public BlowerExitDirection ExitDirection
+        {
             get { return exitDirection; }
-            set {
+            set
+            {
                 exitDirection = value;
                 Refresh();
             }
@@ -72,9 +78,11 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the blower.</value>
         [Description("风机颜色"), Category("自定义")]
-        public Color BlowerColor {
+        public Color BlowerColor
+        {
             get { return blowerColor; }
-            set {
+            set
+            {
                 blowerColor = value;
                 Refresh();
             }
@@ -90,24 +98,30 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the fan.</value>
         [Description("风叶颜色"), Category("自定义")]
-        public Color FanColor {
+        public Color FanColor
+        {
             get { return fanColor; }
-            set {
+            set
+            {
                 fanColor = value;
                 Refresh();
             }
         }
         TurnAround turnAround = TurnAround.None;
         [Description("风叶旋转方向,None表示不旋转"), Category("自定义")]
-        public TurnAround TurnAround {
+        public TurnAround TurnAround
+        {
             get { return turnAround; }
-            set {
+            set
+            {
                 turnAround = value;
-                if (value == HZH_Controls.Controls.TurnAround.None) {
+                if (value == HZH_Controls.Controls.TurnAround.None)
+                {
                     timer1.Enabled = false;
                     jiaodu = 0;
                     Refresh();
-                } else
+                }
+                else
                     timer1.Enabled = true;
             }
         }
@@ -118,9 +132,11 @@ namespace HZH_Controls.Controls {
         private IContainer components;
 
         [Description("风叶旋转速度，100-1000，值越小 速度越快"), Category("自定义")]
-        public int TurnSpeed {
+        public int TurnSpeed
+        {
             get { return turnSpeed; }
-            set {
+            set
+            {
                 if (value < 100 || value > 1000)
                     return;
                 turnSpeed = value;
@@ -137,7 +153,8 @@ namespace HZH_Controls.Controls {
         /// <summary>
         /// Initializes a new instance of the <see cref="UCBlower" /> class.
         /// </summary>
-        public UCBlower() {
+        public UCBlower()
+        {
             InitializeComponent();
             this.SetStyle(ControlStyles.AllPaintingInWmPaint, true);
             this.SetStyle(ControlStyles.DoubleBuffer, true);
@@ -156,7 +173,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        void UCBlower_SizeChanged(object sender, EventArgs e) {
+        void UCBlower_SizeChanged(object sender, EventArgs e)
+        {
             int intMin = Math.Min(this.Width, this.Height);
             m_rectWorking = new Rectangle((this.Width - (intMin / 3 * 2)) / 2, (this.Height - (intMin / 3 * 2)) / 2, (intMin / 3 * 2), (intMin / 3 * 2));
         }
@@ -165,7 +183,8 @@ namespace HZH_Controls.Controls {
         /// 引发 <see cref="E:System.Windows.Forms.Control.Paint" /> 事件。
         /// </summary>
         /// <param name="e">包含事件数据的 <see cref="T:System.Windows.Forms.PaintEventArgs" />。</param>
-        protected override void OnPaint(PaintEventArgs e) {
+        protected override void OnPaint(PaintEventArgs e)
+        {
             base.OnPaint(e);
             var g = e.Graphics;
             g.SetGDIHigh();
@@ -173,7 +192,8 @@ namespace HZH_Controls.Controls {
             GraphicsPath pathLineOut = new GraphicsPath();
             int intLinePenWidth = 0;
 
-            switch (exitDirection) {
+            switch (exitDirection)
+            {
                 case BlowerExitDirection.Left:
                     g.FillRectangle(new SolidBrush(blowerColor), new Rectangle(0, m_rectWorking.Top, this.Width / 2, m_rectWorking.Height / 2 - 5));
                     intLinePenWidth = m_rectWorking.Height / 2 - 5;
@@ -194,7 +214,8 @@ namespace HZH_Controls.Controls {
                     break;
             }
 
-            switch (entranceDirection) {
+            switch (entranceDirection)
+            {
                 case BlowerEntranceDirection.Left:
                     g.FillRectangle(new SolidBrush(blowerColor), new Rectangle(0, m_rectWorking.Bottom - m_rectWorking.Height / 2 + 5, this.Width / 2, m_rectWorking.Height / 2 - 5));
                     pathLineIn.AddLine(new Point(-10, m_rectWorking.Bottom - m_rectWorking.Height / 2 + 5 + (m_rectWorking.Height / 2 - 5) / 2), new Point(m_rectWorking.Left + m_rectWorking.Width / 2, m_rectWorking.Bottom - m_rectWorking.Height / 2 + 5 + (m_rectWorking.Height / 2 - 5) / 2));
@@ -215,7 +236,8 @@ namespace HZH_Controls.Controls {
             //渐变色
             int _intPenWidth = intLinePenWidth;
             int intCount = _intPenWidth / 2 / 4;
-            for (int i = 0; i < intCount; i++) {
+            for (int i = 0; i < intCount; i++)
+            {
                 int _penWidth = _intPenWidth / 2 - 4 * i;
                 if (_penWidth <= 0)
                     _penWidth = 1;
@@ -249,7 +271,8 @@ namespace HZH_Controls.Controls {
 
             int _splitCount = 8;
             float fltSplitValue = 360F / (float)_splitCount;
-            for (int i = 0; i <= _splitCount; i++) {
+            for (int i = 0; i <= _splitCount; i++)
+            {
                 float fltAngle = (fltSplitValue * i - 180) % 360 + jiaodu;
                 float fltY1 = (float)(_rect.Top + _rect.Width / 2 - ((_rect.Width / 2) * Math.Sin(Math.PI * (fltAngle / 180.00F))));
                 float fltX1 = (float)(_rect.Left + (_rect.Width / 2 - ((_rect.Width / 2) * Math.Cos(Math.PI * (fltAngle / 180.00F)))));
@@ -266,7 +289,8 @@ namespace HZH_Controls.Controls {
             g.FillEllipse(new SolidBrush(Color.FromArgb(50, Color.White)), new Rectangle(_rect.Left - 5, _rect.Top - 5, _rect.Width + 10, _rect.Height + 10));
         }
 
-        private void InitializeComponent() {
+        private void InitializeComponent()
+        {
             this.components = new System.ComponentModel.Container();
             this.timer1 = new System.Windows.Forms.Timer(this.components);
             this.SuspendLayout();
@@ -282,12 +306,16 @@ namespace HZH_Controls.Controls {
 
         }
 
-        private void timer1_Tick(object sender, EventArgs e) {
-            if (turnAround == HZH_Controls.Controls.TurnAround.Clockwise) {
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            if (turnAround == HZH_Controls.Controls.TurnAround.Clockwise)
+            {
                 jiaodu += 15;
                 if (jiaodu == 45)
                     jiaodu = 0;
-            } else if (turnAround == HZH_Controls.Controls.TurnAround.Counterclockwise) {
+            }
+            else if (turnAround == HZH_Controls.Controls.TurnAround.Counterclockwise)
+            {
                 jiaodu -= 15;
                 if (jiaodu == -45)
                     jiaodu = 0;
@@ -299,7 +327,8 @@ namespace HZH_Controls.Controls {
     /// <summary>
     /// Enum BlowerEntranceDirection
     /// </summary>
-    public enum BlowerEntranceDirection {
+    public enum BlowerEntranceDirection
+    {
         /// <summary>
         /// The none
         /// </summary>
@@ -321,7 +350,8 @@ namespace HZH_Controls.Controls {
     /// <summary>
     /// Enum BlowerExitDirection
     /// </summary>
-    public enum BlowerExitDirection {
+    public enum BlowerExitDirection
+    {
         /// <summary>
         /// The left
         /// </summary>
@@ -338,7 +368,8 @@ namespace HZH_Controls.Controls {
     /// <summary>
     /// 旋转方向
     /// </summary>
-    public enum TurnAround {
+    public enum TurnAround
+    {
         /// <summary>
         /// 不旋转
         /// </summary>

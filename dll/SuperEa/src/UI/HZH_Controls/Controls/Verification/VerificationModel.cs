@@ -15,11 +15,13 @@
 // ***********************************************************************
 using System.ComponentModel;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// 验证规则
     /// </summary>
-    public enum VerificationModel {
+    public enum VerificationModel
+    {
         /// <summary>
         /// 无
         /// </summary>

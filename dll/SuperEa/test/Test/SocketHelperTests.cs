@@ -1,12 +1,14 @@
-﻿using System;
+﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System;
 
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-
-namespace Common.Tests {
+namespace Common.Tests
+{
     [TestClass()]
-    public class SocketHelperTests {
+    public class SocketHelperTests
+    {
         [TestMethod()]
-        public void IsPortOccupedFun2Test() {
+        public void IsPortOccupedFun2Test()
+        {
 
             /*
              123123123123123

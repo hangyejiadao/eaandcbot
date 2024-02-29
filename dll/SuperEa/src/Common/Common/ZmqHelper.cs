@@ -1,6 +1,8 @@
-﻿namespace Common {
+﻿namespace Common
+{
 
-    public static class ZmqHelper {
+    public static class ZmqHelper
+    {
 
 
 

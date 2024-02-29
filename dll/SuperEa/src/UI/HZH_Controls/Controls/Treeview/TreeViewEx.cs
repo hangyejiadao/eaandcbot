@@ -14,6 +14,7 @@
 // If you use this code, please keep this note.
 // ***********************************************************************
 
+using HZH_Controls.Properties;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -22,15 +23,15 @@ using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-using HZH_Controls.Properties;
-
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Class TreeViewEx.
     /// Implements the <see cref="System.Windows.Forms.TreeView" />
     /// </summary>
     /// <seealso cref="System.Windows.Forms.TreeView" />
-    public partial class TreeViewEx : TreeView {
+    public partial class TreeViewEx : TreeView
+    {
 
         /// <summary>
         /// The ws vscroll
@@ -131,11 +132,14 @@ namespace HZH_Controls.Controls {
         /// Gets or sets the LST tips.
         /// </summary>
         /// <value>The LST tips.</value>
-        public Dictionary<string, string> LstTips {
-            get {
+        public Dictionary<string, string> LstTips
+        {
+            get
+            {
                 return this._lstTips;
             }
-            set {
+            set
+            {
                 this._lstTips = value;
             }
         }
@@ -145,11 +149,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The tip font.</value>
         [Category("自定义属性"), Description("角标文字字体")]
-        public Font TipFont {
-            get {
+        public Font TipFont
+        {
+            get
+            {
                 return this._tipFont;
             }
-            set {
+            set
+            {
                 this._tipFont = value;
             }
         }
@@ -159,11 +166,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The tip image.</value>
         [Category("自定义属性"), Description("是否显示角标")]
-        public Image TipImage {
-            get {
+        public Image TipImage
+        {
+            get
+            {
                 return this._tipImage;
             }
-            set {
+            set
+            {
                 this._tipImage = value;
             }
         }
@@ -173,11 +183,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value><c>true</c> if this instance is show tip; otherwise, <c>false</c>.</value>
         [Category("自定义属性"), Description("是否显示角标")]
-        public bool IsShowTip {
-            get {
+        public bool IsShowTip
+        {
+            get
+            {
                 return this._isShowTip;
             }
-            set {
+            set
+            {
                 this._isShowTip = value;
             }
         }
@@ -187,11 +200,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value><c>true</c> if this instance is show by custom model; otherwise, <c>false</c>.</value>
         [Category("自定义属性"), Description("使用自定义模式")]
-        public bool IsShowByCustomModel {
-            get {
+        public bool IsShowByCustomModel
+        {
+            get
+            {
                 return this._isShowByCustomModel;
             }
-            set {
+            set
+            {
                 this._isShowByCustomModel = value;
             }
         }
@@ -201,11 +217,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The height of the node.</value>
         [Category("自定义属性"), Description("节点高度（IsShowByCustomModel=true时生效）")]
-        public int NodeHeight {
-            get {
+        public int NodeHeight
+        {
+            get
+            {
                 return this._nodeHeight;
             }
-            set {
+            set
+            {
                 this._nodeHeight = value;
                 base.ItemHeight = value;
             }
@@ -216,11 +235,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The node down pic.</value>
         [Category("自定义属性"), Description("下翻图标（IsShowByCustomModel=true时生效）")]
-        public Image NodeDownPic {
-            get {
+        public Image NodeDownPic
+        {
+            get
+            {
                 return this._nodeDownPic;
             }
-            set {
+            set
+            {
                 this._nodeDownPic = value;
             }
         }
@@ -230,11 +252,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The node up pic.</value>
         [Category("自定义属性"), Description("上翻图标（IsShowByCustomModel=true时生效）")]
-        public Image NodeUpPic {
-            get {
+        public Image NodeUpPic
+        {
+            get
+            {
                 return this._nodeUpPic;
             }
-            set {
+            set
+            {
                 this._nodeUpPic = value;
             }
         }
@@ -244,11 +269,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the node background.</value>
         [Category("自定义属性"), Description("节点背景颜色（IsShowByCustomModel=true时生效）")]
-        public Color NodeBackgroundColor {
-            get {
+        public Color NodeBackgroundColor
+        {
+            get
+            {
                 return this._nodeBackgroundColor;
             }
-            set {
+            set
+            {
                 this._nodeBackgroundColor = value;
             }
         }
@@ -258,11 +286,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the node fore.</value>
         [Category("自定义属性"), Description("节点字体颜色（IsShowByCustomModel=true时生效）")]
-        public Color NodeForeColor {
-            get {
+        public Color NodeForeColor
+        {
+            get
+            {
                 return this._nodeForeColor;
             }
-            set {
+            set
+            {
                 this._nodeForeColor = value;
             }
         }
@@ -272,11 +303,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value><c>true</c> if [node is show split line]; otherwise, <c>false</c>.</value>
         [Category("自定义属性"), Description("节点是否显示分割线（IsShowByCustomModel=true时生效）")]
-        public bool NodeIsShowSplitLine {
-            get {
+        public bool NodeIsShowSplitLine
+        {
+            get
+            {
                 return this._nodeIsShowSplitLine;
             }
-            set {
+            set
+            {
                 this._nodeIsShowSplitLine = value;
             }
         }
@@ -286,11 +320,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the node split line.</value>
         [Category("自定义属性"), Description("节点分割线颜色（IsShowByCustomModel=true时生效）")]
-        public Color NodeSplitLineColor {
-            get {
+        public Color NodeSplitLineColor
+        {
+            get
+            {
                 return this._nodeSplitLineColor;
             }
-            set {
+            set
+            {
                 this._nodeSplitLineColor = value;
             }
         }
@@ -300,11 +337,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the node selected.</value>
         [Category("自定义属性"), Description("选中节点背景颜色（IsShowByCustomModel=true时生效）")]
-        public Color NodeSelectedColor {
-            get {
+        public Color NodeSelectedColor
+        {
+            get
+            {
                 return this.m_nodeSelectedColor;
             }
-            set {
+            set
+            {
                 this.m_nodeSelectedColor = value;
             }
         }
@@ -314,11 +354,14 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value>The color of the node selected fore.</value>
         [Category("自定义属性"), Description("选中节点字体颜色（IsShowByCustomModel=true时生效）")]
-        public Color NodeSelectedForeColor {
-            get {
+        public Color NodeSelectedForeColor
+        {
+            get
+            {
                 return this.m_nodeSelectedForeColor;
             }
-            set {
+            set
+            {
                 this.m_nodeSelectedForeColor = value;
             }
         }
@@ -328,18 +371,22 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <value><c>true</c> if [parent node can select]; otherwise, <c>false</c>.</value>
         [Category("自定义属性"), Description("父节点是否可选中")]
-        public bool ParentNodeCanSelect {
-            get {
+        public bool ParentNodeCanSelect
+        {
+            get
+            {
                 return this._parentNodeCanSelect;
             }
-            set {
+            set
+            {
                 this._parentNodeCanSelect = value;
             }
         }
         /// <summary>
         /// Initializes a new instance of the <see cref="TreeViewEx" /> class.
         /// </summary>
-        public TreeViewEx() {
+        public TreeViewEx()
+        {
             base.HideSelection = false;
             base.DrawMode = TreeViewDrawMode.OwnerDrawAll;
             base.DrawNode += new DrawTreeNodeEventHandler(this.treeview_DrawNode);
@@ -358,7 +405,8 @@ namespace HZH_Controls.Controls {
         /// 重写 <see cref="M:System.Windows.Forms.Control.WndProc(System.Windows.Forms.Message@)" />。
         /// </summary>
         /// <param name="m">要处理的 Windows<see cref="T:System.Windows.Forms.Message" />。</param>
-        protected override void WndProc(ref Message m) {
+        protected override void WndProc(ref Message m)
+        {
 
             if (m.Msg == 0x0014) // 禁掉清除背景消息WM_ERASEBKGND
 
@@ -372,17 +420,24 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="TreeViewEventArgs" /> instance containing the event data.</param>
-        private void TreeViewEx_AfterSelect(object sender, TreeViewEventArgs e) {
-            try {
-                if (e.Node != null) {
-                    if (!this._parentNodeCanSelect) {
-                        if (e.Node.Nodes.Count > 0) {
+        private void TreeViewEx_AfterSelect(object sender, TreeViewEventArgs e)
+        {
+            try
+            {
+                if (e.Node != null)
+                {
+                    if (!this._parentNodeCanSelect)
+                    {
+                        if (e.Node.Nodes.Count > 0)
+                        {
                             e.Node.Expand();
                             base.SelectedNode = e.Node.Nodes[0];
                         }
                     }
                 }
-            } catch (Exception ex) {
+            }
+            catch (Exception ex)
+            {
                 throw ex;
             }
         }
@@ -392,7 +447,8 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="EventArgs" /> instance containing the event data.</param>
-        private void TreeViewEx_SizeChanged(object sender, EventArgs e) {
+        private void TreeViewEx_SizeChanged(object sender, EventArgs e)
+        {
             this.Refresh();
         }
 
@@ -401,27 +457,40 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="TreeNodeMouseClickEventArgs" /> instance containing the event data.</param>
-        private void TreeViewEx_NodeMouseClick(object sender, TreeNodeMouseClickEventArgs e) {
-            try {
-                if (e.Node != null) {
-                    if (e.Node.Nodes.Count > 0) {
-                        if (e.Node.IsExpanded) {
+        private void TreeViewEx_NodeMouseClick(object sender, TreeNodeMouseClickEventArgs e)
+        {
+            try
+            {
+                if (e.Node != null)
+                {
+                    if (e.Node.Nodes.Count > 0)
+                    {
+                        if (e.Node.IsExpanded)
+                        {
                             e.Node.Collapse();
-                        } else {
+                        }
+                        else
+                        {
                             e.Node.Expand();
                         }
                     }
-                    if (base.SelectedNode != null) {
-                        if (base.SelectedNode == e.Node && e.Node.IsExpanded) {
-                            if (!this._parentNodeCanSelect) {
-                                if (e.Node.Nodes.Count > 0) {
+                    if (base.SelectedNode != null)
+                    {
+                        if (base.SelectedNode == e.Node && e.Node.IsExpanded)
+                        {
+                            if (!this._parentNodeCanSelect)
+                            {
+                                if (e.Node.Nodes.Count > 0)
+                                {
                                     base.SelectedNode = e.Node.Nodes[0];
                                 }
                             }
                         }
                     }
                 }
-            } catch (Exception ex) {
+            }
+            catch (Exception ex)
+            {
                 throw ex;
             }
         }
@@ -431,30 +500,40 @@ namespace HZH_Controls.Controls {
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="DrawTreeNodeEventArgs" /> instance containing the event data.</param>
-        private void treeview_DrawNode(object sender, DrawTreeNodeEventArgs e) {
-            try {
+        private void treeview_DrawNode(object sender, DrawTreeNodeEventArgs e)
+        {
+            try
+            {
 
-                if (e.Node == null || !this._isShowByCustomModel || (e.Node.Bounds.Width <= 0 && e.Node.Bounds.Height <= 0 && e.Node.Bounds.X <= 0 && e.Node.Bounds.Y <= 0)) {
+                if (e.Node == null || !this._isShowByCustomModel || (e.Node.Bounds.Width <= 0 && e.Node.Bounds.Height <= 0 && e.Node.Bounds.X <= 0 && e.Node.Bounds.Y <= 0))
+                {
                     e.DrawDefault = true;
-                } else {
+                }
+                else
+                {
                     e.Graphics.SetGDIHigh();
-                    if (base.Nodes.IndexOf(e.Node) == 0) {
+                    if (base.Nodes.IndexOf(e.Node) == 0)
+                    {
                         this.blnHasVBar = this.IsVerticalScrollBarVisible();
                     }
                     Font font = e.Node.NodeFont;
-                    if (font == null) {
+                    if (font == null)
+                    {
                         font = ((TreeView)sender).Font;
                     }
-                    if (this.treeFontSize == SizeF.Empty) {
+                    if (this.treeFontSize == SizeF.Empty)
+                    {
                         this.treeFontSize = this.GetFontSize(font, e.Graphics);
                     }
                     bool flag = false;
                     int intLeft = 0;
-                    if (CheckBoxes) {
+                    if (CheckBoxes)
+                    {
                         intLeft = 20;
                     }
                     int num = 0;
-                    if (base.ImageList != null && base.ImageList.Images.Count > 0 && e.Node.ImageIndex >= 0 && e.Node.ImageIndex < base.ImageList.Images.Count) {
+                    if (base.ImageList != null && base.ImageList.Images.Count > 0 && e.Node.ImageIndex >= 0 && e.Node.ImageIndex < base.ImageList.Images.Count)
+                    {
                         flag = true;
                         num = (e.Bounds.Height - base.ImageList.ImageSize.Height) / 2;
                         intLeft += base.ImageList.ImageSize.Width;
@@ -462,18 +541,23 @@ namespace HZH_Controls.Controls {
 
                     intLeft += e.Node.Level * Indent;
 
-                    if ((e.State == TreeNodeStates.Selected || e.State == TreeNodeStates.Focused || e.State == (TreeNodeStates.Focused | TreeNodeStates.Selected)) && (this._parentNodeCanSelect || e.Node.Nodes.Count <= 0)) {
+                    if ((e.State == TreeNodeStates.Selected || e.State == TreeNodeStates.Focused || e.State == (TreeNodeStates.Focused | TreeNodeStates.Selected)) && (this._parentNodeCanSelect || e.Node.Nodes.Count <= 0))
+                    {
                         e.Graphics.FillRectangle(new SolidBrush(this.m_nodeSelectedColor), new Rectangle(new Point(0, e.Node.Bounds.Y), new Size(base.Width, e.Node.Bounds.Height)));
                         e.Graphics.DrawString(e.Node.Text, font, new SolidBrush(this.m_nodeSelectedForeColor), (float)e.Bounds.X + intLeft, (float)e.Bounds.Y + ((float)this._nodeHeight - this.treeFontSize.Height) / 2f);
-                    } else {
+                    }
+                    else
+                    {
                         e.Graphics.FillRectangle(new SolidBrush(this._nodeBackgroundColor), new Rectangle(new Point(0, e.Node.Bounds.Y), new Size(base.Width, e.Node.Bounds.Height)));
                         e.Graphics.DrawString(e.Node.Text, font, new SolidBrush(this._nodeForeColor), (float)e.Bounds.X + intLeft, (float)e.Bounds.Y + ((float)this._nodeHeight - this.treeFontSize.Height) / 2f);
                     }
-                    if (CheckBoxes) {
+                    if (CheckBoxes)
+                    {
                         Rectangle rectCheck = new Rectangle(e.Bounds.X + 3 + e.Node.Level * Indent, e.Bounds.Y + (e.Bounds.Height - 16) / 2, 16, 16);
                         GraphicsPath pathCheck = rectCheck.CreateRoundedRectanglePath(3);
                         e.Graphics.FillPath(new SolidBrush(Color.FromArgb(247, 247, 247)), pathCheck);
-                        if (e.Node.Checked) {
+                        if (e.Node.Checked)
+                        {
                             e.Graphics.DrawLines(new Pen(new SolidBrush(m_nodeSelectedColor), 2), new Point[]
                             {
                                 new Point(rectCheck.Left+2,rectCheck.Top+8),
@@ -484,26 +568,34 @@ namespace HZH_Controls.Controls {
 
                         e.Graphics.DrawPath(new Pen(new SolidBrush(Color.FromArgb(200, 200, 200))), pathCheck);
                     }
-                    if (flag) {
+                    if (flag)
+                    {
                         int num2 = e.Bounds.X - num - base.ImageList.ImageSize.Width;
-                        if (num2 < 0) {
+                        if (num2 < 0)
+                        {
                             num2 = 3;
                         }
                         e.Graphics.DrawImage(base.ImageList.Images[e.Node.ImageIndex], new Rectangle(new Point(num2 + intLeft - base.ImageList.ImageSize.Width, e.Bounds.Y + num), base.ImageList.ImageSize));
                     }
-                    if (this._nodeIsShowSplitLine) {
+                    if (this._nodeIsShowSplitLine)
+                    {
                         e.Graphics.DrawLine(new Pen(this._nodeSplitLineColor, 1f), new Point(0, e.Bounds.Y + this._nodeHeight - 1), new Point(base.Width, e.Bounds.Y + this._nodeHeight - 1));
                     }
                     bool flag2 = false;
-                    if (e.Node.Nodes.Count > 0) {
-                        if (e.Node.IsExpanded && this._nodeUpPic != null) {
+                    if (e.Node.Nodes.Count > 0)
+                    {
+                        if (e.Node.IsExpanded && this._nodeUpPic != null)
+                        {
                             e.Graphics.DrawImage(this._nodeUpPic, new Rectangle(base.Width - (this.blnHasVBar ? 50 : 30), e.Bounds.Y + (this._nodeHeight - 20) / 2, 20, 20));
-                        } else if (this._nodeDownPic != null) {
+                        }
+                        else if (this._nodeDownPic != null)
+                        {
                             e.Graphics.DrawImage(this._nodeDownPic, new Rectangle(base.Width - (this.blnHasVBar ? 50 : 30), e.Bounds.Y + (this._nodeHeight - 20) / 2, 20, 20));
                         }
                         flag2 = true;
                     }
-                    if (this._isShowTip && this._lstTips.ContainsKey(e.Node.Name) && !string.IsNullOrWhiteSpace(this._lstTips[e.Node.Name])) {
+                    if (this._isShowTip && this._lstTips.ContainsKey(e.Node.Name) && !string.IsNullOrWhiteSpace(this._lstTips[e.Node.Name]))
+                    {
                         int num3 = base.Width - (this.blnHasVBar ? 50 : 30) - (flag2 ? 20 : 0);
                         int num4 = e.Bounds.Y + (this._nodeHeight - 20) / 2;
                         e.Graphics.DrawImage(this._tipImage, new Rectangle(num3, num4, 20, 20));
@@ -511,7 +603,9 @@ namespace HZH_Controls.Controls {
                         e.Graphics.DrawString(this._lstTips[e.Node.Name], this._tipFont, new SolidBrush(Color.White), (float)(num3 + 10) - sizeF.Width / 2f - 3f, (float)(num4 + 10) - sizeF.Height / 2f);
                     }
                 }
-            } catch (Exception ex) {
+            }
+            catch (Exception ex)
+            {
                 throw ex;
             }
         }
@@ -522,20 +616,26 @@ namespace HZH_Controls.Controls {
         /// <param name="font">The font.</param>
         /// <param name="g">The g.</param>
         /// <returns>SizeF.</returns>
-        private SizeF GetFontSize(Font font, Graphics g = null) {
+        private SizeF GetFontSize(Font font, Graphics g = null)
+        {
             SizeF result;
-            try {
+            try
+            {
                 bool flag = false;
-                if (g == null) {
+                if (g == null)
+                {
                     g = base.CreateGraphics();
                     flag = true;
                 }
                 SizeF sizeF = g.MeasureString("a", font, 100, StringFormat.GenericTypographic);
-                if (flag) {
+                if (flag)
+                {
                     g.Dispose();
                 }
                 result = sizeF;
-            } catch (Exception ex) {
+            }
+            catch (Exception ex)
+            {
                 throw ex;
             }
             return result;
@@ -554,7 +654,8 @@ namespace HZH_Controls.Controls {
         /// Determines whether [is vertical scroll bar visible].
         /// </summary>
         /// <returns><c>true</c> if [is vertical scroll bar visible]; otherwise, <c>false</c>.</returns>
-        private bool IsVerticalScrollBarVisible() {
+        private bool IsVerticalScrollBarVisible()
+        {
             return base.IsHandleCreated && (TreeViewEx.GetWindowLong(base.Handle, -16) & 2097152) != 0;
         }
     }

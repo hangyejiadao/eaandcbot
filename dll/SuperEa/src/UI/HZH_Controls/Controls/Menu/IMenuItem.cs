@@ -16,11 +16,13 @@
 using System;
 using System.Collections.Generic;
 
-namespace HZH_Controls.Controls {
+namespace HZH_Controls.Controls
+{
     /// <summary>
     /// Interface IMenuItem
     /// </summary>
-    public interface IMenuItem {
+    public interface IMenuItem
+    {
         /// <summary>
         /// Occurs when [selected item].
         /// </summary>

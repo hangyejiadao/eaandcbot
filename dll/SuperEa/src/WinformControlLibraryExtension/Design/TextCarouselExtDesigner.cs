@@ -47,13 +47,16 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace WinformControlLibraryExtension.Design {
+namespace WinformControlLibraryExtension.Design
+{
     /// <summary>
     /// TextCarouselExt控件设计模式行为
     /// </summary>
     [Description("TextCarouselExt控件设计模式行为")]
-    public class TextCarouselExtDesigner : DottedLineBorderExtDesigner {
-        protected override void OnPaintAdornments(PaintEventArgs pe) {
+    public class TextCarouselExtDesigner : DottedLineBorderExtDesigner
+    {
+        protected override void OnPaintAdornments(PaintEventArgs pe)
+        {
             this.DrawTipText(pe.Graphics);
             base.OnPaintAdornments(pe);
         }
@@ -62,10 +65,12 @@ namespace WinformControlLibraryExtension.Design {
         /// 绘制提示文本
         /// </summary>
         /// <param name="graphics"></param>
-        private void DrawTipText(Graphics graphics) {
+        private void DrawTipText(Graphics graphics)
+        {
             TextCarouselExt _control = (TextCarouselExt)this.Control;
             Control control = this.Control;
-            if (_control.Items.Count < 1) {
+            if (_control.Items.Count < 1)
+            {
                 string text = "请添加文本";
                 SizeF text_size = graphics.MeasureString(text, _control.Font);
                 SolidBrush text_sb = new SolidBrush((double)control.BackColor.GetBrightness() >= 0.5 ? ControlPaint.Dark(control.BackColor) : ControlPaint.Light(control.BackColor));
