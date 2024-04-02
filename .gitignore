@@ -50,3 +50,5 @@ net48
 .fake
 .vs
 .vs
+/dll/SuperEa/src/IncreasePosition/.vs
+*/.vs
