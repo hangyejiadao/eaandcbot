@@ -23,5 +23,15 @@ namespace SIngleHedge
         {
 
         }
+
+        private void buttonExt5_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void switchButtonExt1_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }
