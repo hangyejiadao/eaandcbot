@@ -29,7 +29,7 @@ namespace TestProject1
                 if (tds.Count() > 0)
                 {
                     order.Ticket = tds[0].InnerHtml;
-                    order.OpenTime = DateTime.Parse( tds[1].InnerHtml.Replace(" ", ""));
+                    order.OpenTime = DateTime.Parse( tds[1].InnerHtml );
                     order.Type = tds[2].InnerHtml;
                     order.Size= tds[3].InnerHtml;
                     order.Item = tds[4].InnerHtml;
