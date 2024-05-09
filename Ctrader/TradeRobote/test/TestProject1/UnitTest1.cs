@@ -72,9 +72,9 @@ namespace TestProject1
                 }
             }
             var buy = result.Where(x => x.MasterOrder.Type == "buy").ToList();
-            var buyDiffValue = buy.Where(x=>x.SlaveOrders.Any()).Select(x => x.MasterOrder.Price - x.SlaveOrders[0].Price).ToList();
+            var buyDiffValue = buy.Where(x=>x.SlaveOrders.Any()).Select(x =>new {Before=(x.MasterOrder.Price - x.SlaveOrders[0].Price ),After= (x.MasterOrder.ClosePrice  - x.SlaveOrders[0].ClosePrice),Profit=(x.MasterOrder.Profit+ x.SlaveOrders[0].Profit) }).ToList();
             var sell = result.Where(x => x.MasterOrder.Type == "sell").ToList();
-            var sellDiffValue = sell.Where(x => x.SlaveOrders.Any()).Select(x => x.MasterOrder.Price - x.SlaveOrders[0].Price).ToList();
+            var sellDiffValue = sell.Where(x => x.SlaveOrders.Any()).Select(x => new { Before = (x.MasterOrder.Price - x.SlaveOrders[0].Price), After = (x.MasterOrder.ClosePrice - x.SlaveOrders[0].ClosePrice), Profit = (x.MasterOrder.Profit + x.SlaveOrders[0].Profit) }).ToList();
             Console.WriteLine();
         }
 
