@@ -19,9 +19,9 @@ if not mt5.initialize():
 # 将时区设置为UTC 
 timezone = pytz.timezone("Etc/UTC") 
 # 以UTC时区创建'datetime'对象，以避免实现本地时区偏移 
-utc_from = datetime(2020, 1, 10, tzinfo=timezone) 
+utc_from = datetime(2022, 1, 10, tzinfo=timezone) 
 # 在UTC时区，获取01.10.2020开始的10个EURUSD H4柱形图 
-rates = mt5.copy_rates_from("EURUSDm", mt5.TIMEFRAME_H4, utc_from, 10) 
+rates = mt5.copy_rates_from("GBPUSD", mt5.TIMEFRAME_H4, utc_from, 1000) 
   
 # 断开与MetaTrader 5程序端的连接 
 mt5.shutdown() 
@@ -38,3 +38,4 @@ rates_frame['time']=pd.to_datetime(rates_frame['time'], unit='s')
 # 显示数据 
 print("\nDisplay dataframe with data") 
 print(rates_frame)   
+ 
