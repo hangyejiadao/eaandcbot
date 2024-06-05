@@ -32,11 +32,45 @@ mt5.shutdown()
 # create DataFrame out of the obtained data
 btcUsdrates_frame = pd.DataFrame(btcUsdrates)
 btcJpyrates_frame = pd.DataFrame(btcJpyrates)
-
+print(btcJpyrates_frame.head(10))
 # convert time in seconds into the 'datetime' format
 btcUsdrates_frame['time']=pd.to_datetime(btcUsdrates_frame['time'], unit='s') 
 btcJpyrates_frame['time']=pd.to_datetime(btcJpyrates_frame['time'], unit='s') 
+
+
+btcusddic= btcUsdrates_frame.set_index('time').to_dict()
+
+btcjpyddic=btcJpyrates_frame.set_index('time').to_dict()
+
+print(btcusddic.keys())
+
+# for ui  in list(btcusddic【】):
+#    print(ui)
+import time
+dic={}
+for t in ( btcusddic['open'].keys()):
+     if(t in  btcjpyddic['close'].keys()):
+        if(t in  btcusddic['close'].keys()):
+            diff=(btcjpyddic['close'][t] -btcusddic['close'][t])
+            dic[t]=diff
+for t in dic.keys():
+    print(t.strftime("%Y-%m-%d %H:%M:%S")+"   :  "+ str(dic[t]))
+
 # display data
 print("\nDisplay dataframe with data")
 print(btcUsdrates_frame.head(10))
 print(btcJpyrates_frame.head(10))
+
+
+import numpy as np
+
+import matplotlib.pyplot as plt
+
+from matplotlib import pyplot as plt
+import numpy as np
+
+xpoints=np.array([0,10])
+ypoints=np.array([0,100])
+plt.plot(dic.keys(),dic.values())
+plt.show()
+ 
