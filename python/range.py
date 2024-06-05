@@ -20,26 +20,23 @@ if not mt5.initialize():
 timezone = pytz.timezone("Etc/UTC")
 # create 'datetime' objects in UTC time zone to avoid the implementation of a local time zone offset
 utc_from = datetime(2021, 1, 10, tzinfo=timezone)
-utc_to = datetime(2022, 11, 11, hour = 13, tzinfo=timezone)
+utc_to = datetime(2024, 11, 11, hour = 13, tzinfo=timezone)
 # get bars from USDJPY M5 within the interval of 2020.01.10 00:00 - 2020.01.11 13:00 in UTC time zone
-rates = mt5.copy_rates_range("EURUSD", mt5.TIMEFRAME_H1, utc_from, utc_to)
- 
+btcUsdrates = mt5.copy_rates_range("BTCUSD", mt5.TIMEFRAME_H1, utc_from, utc_to)
+btcJpyrates = mt5.copy_rates_range("BTCJPY", mt5.TIMEFRAME_H1, utc_from, utc_to)
 # shut down connection to the MetaTrader 5 terminal
 mt5.shutdown() 
  
 # display each element of obtained data in a new line
-print("Display obtained data 'as is'")
-counter=0
-for rate in rates:
-    counter+=1
-    if counter<=10:
-        print(rate)
- 
+
 # create DataFrame out of the obtained data
-rates_frame = pd.DataFrame(rates)
+btcUsdrates_frame = pd.DataFrame(btcUsdrates)
+btcJpyrates_frame = pd.DataFrame(btcJpyrates)
+
 # convert time in seconds into the 'datetime' format
-rates_frame['time']=pd.to_datetime(rates_frame['time'], unit='s') 
- 
+btcUsdrates_frame['time']=pd.to_datetime(btcUsdrates_frame['time'], unit='s') 
+btcJpyrates_frame['time']=pd.to_datetime(btcJpyrates_frame['time'], unit='s') 
 # display data
 print("\nDisplay dataframe with data")
-print(rates_frame.head(10))
+print(btcUsdrates_frame.head(10))
+print(btcJpyrates_frame.head(10))
