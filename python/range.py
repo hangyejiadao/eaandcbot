@@ -24,6 +24,7 @@ utc_to = datetime(2024, 11, 11, hour = 13, tzinfo=timezone)
 # get bars from USDJPY M5 within the interval of 2020.01.10 00:00 - 2020.01.11 13:00 in UTC time zone
 btcUsdrates = mt5.copy_rates_range("BTCUSD", mt5.TIMEFRAME_H1, utc_from, utc_to)
 btcJpyrates = mt5.copy_rates_range("BTCJPY", mt5.TIMEFRAME_H1, utc_from, utc_to)
+usdjprate=mt5.copy_rates_range("USDJPY",mt5.TIMEFRAME_H1,utc_from,utc_to)
 # shut down connection to the MetaTrader 5 terminal
 mt5.shutdown() 
  
@@ -32,27 +33,37 @@ mt5.shutdown()
 # create DataFrame out of the obtained data
 btcUsdrates_frame = pd.DataFrame(btcUsdrates)
 btcJpyrates_frame = pd.DataFrame(btcJpyrates)
+
+usdjpy_frame=pd.DataFrame(usdjprate)
 print(btcJpyrates_frame.head(10))
 # convert time in seconds into the 'datetime' format
 btcUsdrates_frame['time']=pd.to_datetime(btcUsdrates_frame['time'], unit='s') 
 btcJpyrates_frame['time']=pd.to_datetime(btcJpyrates_frame['time'], unit='s') 
-
+usdjpy_frame['time']=pd.to_datetime(usdjprate['time'],unit='s')
 
 btcusddic= btcUsdrates_frame.set_index('time').to_dict()
 
 btcjpyddic=btcJpyrates_frame.set_index('time').to_dict()
-
+usdjpyddic=usdjpy_frame.set_index('time').to_dict()
 print(btcusddic.keys())
 
 # for ui  in list(btcusddic【】):
 #    print(ui)
 import time
 dic={}
+
+# for t in ( btcusddic['open'].keys()):
+#      if(t in  btcjpyddic['close'].keys()):
+#         if(t in  btcusddic['close'].keys()):
+#             diff=(btcjpyddic['close'][t] -btcusddic['close'][t])
+#             dic[t]=diff
+
 for t in ( btcusddic['open'].keys()):
      if(t in  btcjpyddic['close'].keys()):
         if(t in  btcusddic['close'].keys()):
-            diff=(btcjpyddic['close'][t] -btcusddic['close'][t])
-            dic[t]=diff
+            if(t in usdjpyddic['close'].keys()): 
+                    diff=(btcjpyddic['close'][t] -btcusddic['close'][t]*usdjpyddic['close'][t])
+                    dic[t]=diff
 for t in dic.keys():
     print(t.strftime("%Y-%m-%d %H:%M:%S")+"   :  "+ str(dic[t]))
 
