@@ -25,6 +25,8 @@ utc_to = datetime(2024, 11, 11, hour = 13, tzinfo=timezone)
 btcUsdrates = mt5.copy_rates_range("BTCUSD", mt5.TIMEFRAME_H1, utc_from, utc_to)
 btcJpyrates = mt5.copy_rates_range("BTCJPY", mt5.TIMEFRAME_H1, utc_from, utc_to)
 usdjprate=mt5.copy_rates_range("USDJPY",mt5.TIMEFRAME_H1,utc_from,utc_to)
+eurusdrate=mt5.copy_rates_range("EURUSD",mt5.TIMEFRAME_M1,utc_from,utc_to)
+
 # shut down connection to the MetaTrader 5 terminal
 mt5.shutdown() 
  
