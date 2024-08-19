@@ -1,0 +1,40 @@
+[
+  {
+    "Index": 0,
+    "Time": "2024-08-19T07:29:46",
+    "Magic": 0,
+    "Identifier": 266809305,
+    "Volume": 0.01,
+    "PriceOpen": 0.0,
+    "Sl": 248869,
+    "Tp": 251369,
+    "PriceCurrent": 0.0,
+    "Symbol": "XAUUSD",
+    "PostionType": 0,
+    "Comment": "",
+    "Children": [],
+    "GuaOrders": [],
+    "Key": "XAUUSD|POSITION_TYPE_BUY",
+    "AddPoint": 0,
+    "ParentId": 0
+  },
+  {
+    "Index": 1,
+    "Time": "2024-08-19T07:30:28",
+    "Magic": 0,
+    "Identifier": 266809676,
+    "Volume": 0.01,
+    "PriceOpen": 0.0,
+    "Sl": 0,
+    "Tp": 0,
+    "PriceCurrent": 0.0,
+    "Symbol": "XAUUSD",
+    "PostionType": 1,
+    "Comment": "",
+    "Children": [],
+    "GuaOrders": [],
+    "Key": "XAUUSD|POSITION_TYPE_SELL",
+    "AddPoint": 0,
+    "ParentId": 0
+  }
+]

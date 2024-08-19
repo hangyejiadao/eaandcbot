@@ -1,7 +1,12 @@
 ﻿using Common;
 using Common.Entities;
+
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+
 using Newtonsoft.Json;
+
+using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -21,6 +26,23 @@ namespace SuperEa.Tests
             var data = string.Join("\r\n", files);
             System.Console.WriteLine(data);
         }
+
+
+
+        [TestMethod()]
+        public void Test()
+        {
+            var Pathm = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data1.json");
+            var _json = File.ReadAllText(Pathm);
+            var _datas = JsonConvert.DeserializeObject<Position[]>(_json);
+            foreach (var item in _datas)
+            {
+                InteractionHelper.SetPosition(item);
+            }
+
+            var da = InteractionHelper.SetTpOrSl();
+        }
+
 
 
         [TestMethod()]

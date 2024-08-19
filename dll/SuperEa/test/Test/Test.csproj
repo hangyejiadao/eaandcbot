@@ -107,6 +107,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
+    <Content Include="data1.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <None Include="packages.config" />
     <None Include="data.json" />
   </ItemGroup>
@@ -114,6 +117,10 @@
     <ProjectReference Include="..\..\src\Common\Common\Common.csproj">
       <Project>{c923f624-1302-4ecd-acf7-3ab37b4d2aa6}</Project>
       <Name>Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\SuperEa\SuperEa.csproj">
+      <Project>{c2c18c19-d0f3-4bcc-b996-341bcc5ee153}</Project>
+      <Name>SuperEa</Name>
     </ProjectReference>
     <ProjectReference Include="..\..\src\WinformControlLibraryExtension\WinformControlLibraryExtension.csproj">
       <Project>{35145425-d3a3-43e1-bd52-d3446bd37974}</Project>

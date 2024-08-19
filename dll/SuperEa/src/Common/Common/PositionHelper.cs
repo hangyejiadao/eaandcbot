@@ -1,8 +1,12 @@
 ﻿using Common.Entities;
 using Common.Helper;
+
 using Helper;
+
 using MtApi5;
+
 using Newtonsoft.Json;
+
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,7 +18,7 @@ namespace Common
     {
 
         private ConcurrentDictionary<string, SymbolInfo> mSymbolInfos = new ConcurrentDictionary<string, SymbolInfo>();
-        private ConcurrentBag<Position> positions = new ConcurrentBag<Position>();
+        public ConcurrentBag<Position> positions = new ConcurrentBag<Position>();
         private ConcurrentDictionary<string, Position> positionTree = new ConcurrentDictionary<string, Position>();
         private ConcurrentBag<OrderInfo> GuaPositions = new ConcurrentBag<OrderInfo>();
         private const string From = "from:";
@@ -157,18 +161,18 @@ namespace Common
         public string SetTpOrSl()
         {
             //则设置止损止盈  
-            var addPositions = positions.Where(x => (x.Comment ?? "").StartsWith(From));
-            var sourcePosition = positions.Where(x => !(x.Comment ?? "").StartsWith(From));
-            var datas = sourcePosition.GroupBy(x => x.Key);
+
+
+            var datas = positions.GroupBy(x => x.Key);
             var result = new List<PositionSetSlOrTp>();
-#if DEBUG
-            var test = JsonConvert.SerializeObject(datas);
-            _log?.Error(test);
-#endif
+
+            var test = JsonConvert.SerializeObject(positions);
+            _log?.Warn(test);
+
 
             foreach (var item in datas)
             {
-                if (!positionTree.ContainsKey(item.Key))
+
                 {
                     var firstItem = item.OrderBy(x => x.Time).FirstOrDefault();
                     var leftItems = item.Skip(1);
@@ -182,11 +186,7 @@ namespace Common
                         firstItem.Children.AddRange(leftItems);
                     }
 
-                    var addPositionsDatas = addPositions.Where(x => x.Key == item.Key);
-                    if (addPositionsDatas?.Any() ?? false)
-                    {
-                        firstItem.Children.AddRange(addPositionsDatas);
-                    }
+
                     //先判断key是否需要设置止损
 
                     if (firstItem.Sl == 0 || firstItem.Tp == 0)
@@ -225,10 +225,13 @@ namespace Common
 
                 }
 
-                var json = JsonConvert.SerializeObject(result);
-                return json;
+              
             }
-            return "";
+
+            var json = JsonConvert.SerializeObject(result);
+            _log.Error("结果" + json);
+            return json;
+         
         }
 
         public void Handle(double maxAccount)

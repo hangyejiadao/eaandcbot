@@ -1,11 +1,16 @@
 ﻿using Common;
 using Common.Entities;
 using Common.Helper;
+
 using MtApi5;
+
 using NetMQ;
 using NetMQ.Sockets;
+
 using Newtonsoft.Json;
+
 using System;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -167,6 +172,12 @@ namespace SuperEa
         }
 
 
+
+
+        public static void SetPosition(Position _datas)
+        {
+            mPositionHelper.AddPosition(_datas);
+        }
 
         public static LogHelper GetLog()
         {
