@@ -29,7 +29,7 @@ MoveStrategy::~MoveStrategy(void) {
 
 
 void MoveStrategy::Execute(void) {
-   
-    
+     
+    JiaoyiUtil::CloseOrderById(ulong id)
 }
 //+------------------------------------------------------------------+
