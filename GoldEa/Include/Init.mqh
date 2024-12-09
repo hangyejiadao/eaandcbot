@@ -1,0 +1,7 @@
+#include "./CList.mqh"
+#include "./Enums.mqh"
+#include "./hash.mqh"
+#include "./Jiaoyi.mqh"
+#include "./StrategyHelp.mqh"
+#include "./Common.mqh"
+#include "./GenericQueue.mqh"
