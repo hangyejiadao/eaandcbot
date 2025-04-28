@@ -66,9 +66,9 @@
             this.groupPanelExt1.Controls.Add(this.label5);
             this.groupPanelExt1.Controls.Add(this.txtGuaSell);
             this.groupPanelExt1.Controls.Add(this.btnGuaBuy);
-            this.groupPanelExt1.Location = new System.Drawing.Point(50, 441);
+            this.groupPanelExt1.Location = new System.Drawing.Point(18, 72);
             this.groupPanelExt1.Name = "groupPanelExt1";
-            this.groupPanelExt1.Size = new System.Drawing.Size(759, 326);
+            this.groupPanelExt1.Size = new System.Drawing.Size(667, 329);
             this.groupPanelExt1.TabIndex = 0;
             this.groupPanelExt1.TabStop = false;
             this.groupPanelExt1.Title = "挂单";
@@ -211,7 +211,7 @@
             this.btnSell.IsRadius = true;
             this.btnSell.IsShowRect = true;
             this.btnSell.IsShowTips = false;
-            this.btnSell.Location = new System.Drawing.Point(337, 56);
+            this.btnSell.Location = new System.Drawing.Point(1109, 765);
             this.btnSell.Margin = new System.Windows.Forms.Padding(0);
             this.btnSell.Name = "btnSell";
             this.btnSell.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
@@ -238,7 +238,7 @@
             this.btnBuy.IsRadius = true;
             this.btnBuy.IsShowRect = true;
             this.btnBuy.IsShowTips = false;
-            this.btnBuy.Location = new System.Drawing.Point(96, 56);
+            this.btnBuy.Location = new System.Drawing.Point(734, 754);
             this.btnBuy.Margin = new System.Windows.Forms.Padding(0);
             this.btnBuy.Name = "btnBuy";
             this.btnBuy.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
@@ -257,7 +257,7 @@
             this.buttonExt4.Animation.ZoomValue = 4;
             this.buttonExt4.BackColor = System.Drawing.Color.LightCoral;
             this.buttonExt4.FlatAppearance.BorderSize = 0;
-            this.buttonExt4.Location = new System.Drawing.Point(419, 126);
+            this.buttonExt4.Location = new System.Drawing.Point(353, 22);
             this.buttonExt4.Name = "buttonExt4";
             this.buttonExt4.Size = new System.Drawing.Size(100, 32);
             this.buttonExt4.TabIndex = 56;
@@ -271,7 +271,7 @@
             this.buttonExt3.Animation.ZoomValue = 4;
             this.buttonExt3.BackColor = System.Drawing.Color.LightCoral;
             this.buttonExt3.FlatAppearance.BorderSize = 0;
-            this.buttonExt3.Location = new System.Drawing.Point(245, 126);
+            this.buttonExt3.Location = new System.Drawing.Point(179, 22);
             this.buttonExt3.Name = "buttonExt3";
             this.buttonExt3.Size = new System.Drawing.Size(100, 32);
             this.buttonExt3.TabIndex = 55;
@@ -285,7 +285,7 @@
             this.buttonExt2.Animation.ZoomValue = 4;
             this.buttonExt2.BackColor = System.Drawing.Color.LightCoral;
             this.buttonExt2.FlatAppearance.BorderSize = 0;
-            this.buttonExt2.Location = new System.Drawing.Point(96, 126);
+            this.buttonExt2.Location = new System.Drawing.Point(30, 22);
             this.buttonExt2.Name = "buttonExt2";
             this.buttonExt2.Size = new System.Drawing.Size(100, 32);
             this.buttonExt2.TabIndex = 54;
@@ -294,7 +294,7 @@
             // 
             // textBox1
             // 
-            this.textBox1.Location = new System.Drawing.Point(883, 22);
+            this.textBox1.Location = new System.Drawing.Point(734, 12);
             this.textBox1.Multiline = true;
             this.textBox1.Name = "textBox1";
             this.textBox1.Size = new System.Drawing.Size(511, 118);
@@ -302,7 +302,7 @@
             // 
             // textBox2
             // 
-            this.textBox2.Location = new System.Drawing.Point(883, 191);
+            this.textBox2.Location = new System.Drawing.Point(734, 181);
             this.textBox2.Multiline = true;
             this.textBox2.Name = "textBox2";
             this.textBox2.Size = new System.Drawing.Size(520, 143);
@@ -310,7 +310,7 @@
             // 
             // textBox3
             // 
-            this.textBox3.Location = new System.Drawing.Point(883, 389);
+            this.textBox3.Location = new System.Drawing.Point(734, 379);
             this.textBox3.Multiline = true;
             this.textBox3.Name = "textBox3";
             this.textBox3.Size = new System.Drawing.Size(520, 136);
@@ -318,7 +318,7 @@
             // 
             // textBox4
             // 
-            this.textBox4.Location = new System.Drawing.Point(883, 567);
+            this.textBox4.Location = new System.Drawing.Point(734, 557);
             this.textBox4.Multiline = true;
             this.textBox4.Name = "textBox4";
             this.textBox4.Size = new System.Drawing.Size(529, 87);
@@ -328,7 +328,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1470, 793);
+            this.ClientSize = new System.Drawing.Size(1324, 832);
             this.Controls.Add(this.textBox4);
             this.Controls.Add(this.textBox3);
             this.Controls.Add(this.textBox2);
