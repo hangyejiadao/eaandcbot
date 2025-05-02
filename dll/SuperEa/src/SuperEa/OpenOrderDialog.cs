@@ -55,5 +55,10 @@ namespace SuperEa
         {
 
         }
+
+        private void groupPanelExt1_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

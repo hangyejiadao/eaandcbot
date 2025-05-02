@@ -66,17 +66,18 @@
             this.groupPanelExt1.Controls.Add(this.label5);
             this.groupPanelExt1.Controls.Add(this.txtGuaSell);
             this.groupPanelExt1.Controls.Add(this.btnGuaBuy);
-            this.groupPanelExt1.Location = new System.Drawing.Point(18, 72);
+            this.groupPanelExt1.Location = new System.Drawing.Point(30, 73);
             this.groupPanelExt1.Name = "groupPanelExt1";
-            this.groupPanelExt1.Size = new System.Drawing.Size(667, 329);
+            this.groupPanelExt1.Size = new System.Drawing.Size(514, 330);
             this.groupPanelExt1.TabIndex = 0;
             this.groupPanelExt1.TabStop = false;
             this.groupPanelExt1.Title = "挂单";
             this.groupPanelExt1.TitleTextColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.groupPanelExt1.Click += new System.EventHandler(this.groupPanelExt1_Click);
             // 
             // txtGuaSl
             // 
-            this.txtGuaSl.Location = new System.Drawing.Point(551, 146);
+            this.txtGuaSl.Location = new System.Drawing.Point(388, 139);
             this.txtGuaSl.Name = "txtGuaSl";
             this.txtGuaSl.Size = new System.Drawing.Size(100, 21);
             this.txtGuaSl.TabIndex = 13;
@@ -84,7 +85,7 @@
             // label11
             // 
             this.label11.Font = new System.Drawing.Font("宋体", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label11.Location = new System.Drawing.Point(387, 146);
+            this.label11.Location = new System.Drawing.Point(263, 131);
             this.label11.Name = "label11";
             this.label11.Size = new System.Drawing.Size(119, 32);
             this.label11.TabIndex = 12;
@@ -92,7 +93,7 @@
             // 
             // txtGuaTp
             // 
-            this.txtGuaTp.Location = new System.Drawing.Point(551, 92);
+            this.txtGuaTp.Location = new System.Drawing.Point(388, 77);
             this.txtGuaTp.Name = "txtGuaTp";
             this.txtGuaTp.Size = new System.Drawing.Size(100, 21);
             this.txtGuaTp.TabIndex = 11;
@@ -100,7 +101,7 @@
             // label10
             // 
             this.label10.Font = new System.Drawing.Font("宋体", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label10.Location = new System.Drawing.Point(387, 92);
+            this.label10.Location = new System.Drawing.Point(263, 77);
             this.label10.Name = "label10";
             this.label10.Size = new System.Drawing.Size(119, 32);
             this.label10.TabIndex = 10;
@@ -108,28 +109,28 @@
             // 
             // txtGuaLot
             // 
-            this.txtGuaLot.Location = new System.Drawing.Point(265, 243);
+            this.txtGuaLot.Location = new System.Drawing.Point(147, 228);
             this.txtGuaLot.Name = "txtGuaLot";
             this.txtGuaLot.Size = new System.Drawing.Size(100, 21);
             this.txtGuaLot.TabIndex = 9;
             // 
             // txtGuaCount
             // 
-            this.txtGuaCount.Location = new System.Drawing.Point(265, 194);
+            this.txtGuaCount.Location = new System.Drawing.Point(147, 179);
             this.txtGuaCount.Name = "txtGuaCount";
             this.txtGuaCount.Size = new System.Drawing.Size(100, 21);
             this.txtGuaCount.TabIndex = 8;
             // 
             // txtGuaInterval
             // 
-            this.txtGuaInterval.Location = new System.Drawing.Point(265, 146);
+            this.txtGuaInterval.Location = new System.Drawing.Point(147, 131);
             this.txtGuaInterval.Name = "txtGuaInterval";
             this.txtGuaInterval.Size = new System.Drawing.Size(100, 21);
             this.txtGuaInterval.TabIndex = 7;
             // 
             // txtGuaStartPrice
             // 
-            this.txtGuaStartPrice.Location = new System.Drawing.Point(265, 92);
+            this.txtGuaStartPrice.Location = new System.Drawing.Point(147, 77);
             this.txtGuaStartPrice.Name = "txtGuaStartPrice";
             this.txtGuaStartPrice.Size = new System.Drawing.Size(100, 21);
             this.txtGuaStartPrice.TabIndex = 6;
@@ -137,7 +138,7 @@
             // label9
             // 
             this.label9.Font = new System.Drawing.Font("宋体", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label9.Location = new System.Drawing.Point(97, 243);
+            this.label9.Location = new System.Drawing.Point(32, 228);
             this.label9.Name = "label9";
             this.label9.Size = new System.Drawing.Size(119, 32);
             this.label9.TabIndex = 5;
@@ -146,7 +147,7 @@
             // label8
             // 
             this.label8.Font = new System.Drawing.Font("宋体", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label8.Location = new System.Drawing.Point(97, 194);
+            this.label8.Location = new System.Drawing.Point(32, 179);
             this.label8.Name = "label8";
             this.label8.Size = new System.Drawing.Size(119, 32);
             this.label8.TabIndex = 4;
@@ -155,7 +156,7 @@
             // label7
             // 
             this.label7.Font = new System.Drawing.Font("宋体", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label7.Location = new System.Drawing.Point(97, 146);
+            this.label7.Location = new System.Drawing.Point(32, 131);
             this.label7.Name = "label7";
             this.label7.Size = new System.Drawing.Size(119, 32);
             this.label7.TabIndex = 3;
@@ -164,7 +165,7 @@
             // label5
             // 
             this.label5.Font = new System.Drawing.Font("宋体", 18F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.label5.Location = new System.Drawing.Point(97, 92);
+            this.label5.Location = new System.Drawing.Point(32, 77);
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(119, 32);
             this.label5.TabIndex = 2;
@@ -176,7 +177,7 @@
             this.txtGuaSell.Animation.Options.Data = null;
             this.txtGuaSell.BackColor = System.Drawing.Color.OliveDrab;
             this.txtGuaSell.FlatAppearance.BorderSize = 0;
-            this.txtGuaSell.Location = new System.Drawing.Point(265, 18);
+            this.txtGuaSell.Location = new System.Drawing.Point(200, 3);
             this.txtGuaSell.Name = "txtGuaSell";
             this.txtGuaSell.Size = new System.Drawing.Size(100, 40);
             this.txtGuaSell.TabIndex = 1;
@@ -189,7 +190,7 @@
             this.btnGuaBuy.Animation.Options.Data = null;
             this.btnGuaBuy.BackColor = System.Drawing.Color.OliveDrab;
             this.btnGuaBuy.FlatAppearance.BorderSize = 0;
-            this.btnGuaBuy.Location = new System.Drawing.Point(77, 18);
+            this.btnGuaBuy.Location = new System.Drawing.Point(12, 3);
             this.btnGuaBuy.Name = "btnGuaBuy";
             this.btnGuaBuy.Size = new System.Drawing.Size(100, 40);
             this.btnGuaBuy.TabIndex = 0;
@@ -211,7 +212,7 @@
             this.btnSell.IsRadius = true;
             this.btnSell.IsShowRect = true;
             this.btnSell.IsShowTips = false;
-            this.btnSell.Location = new System.Drawing.Point(1109, 765);
+            this.btnSell.Location = new System.Drawing.Point(1109, 693);
             this.btnSell.Margin = new System.Windows.Forms.Padding(0);
             this.btnSell.Name = "btnSell";
             this.btnSell.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));
@@ -238,7 +239,7 @@
             this.btnBuy.IsRadius = true;
             this.btnBuy.IsShowRect = true;
             this.btnBuy.IsShowTips = false;
-            this.btnBuy.Location = new System.Drawing.Point(734, 754);
+            this.btnBuy.Location = new System.Drawing.Point(744, 693);
             this.btnBuy.Margin = new System.Windows.Forms.Padding(0);
             this.btnBuy.Name = "btnBuy";
             this.btnBuy.RectColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(77)))), ((int)(((byte)(58)))));

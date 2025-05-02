@@ -1,13 +1,14 @@
 import uvicorn
 from fastapi import FastAPI
 import Mt5.mt5Util as mt5util
-from pydantic import BaseModel
- 
+import Config.ConfigUtil as configutil
 
- 
+from pydantic import BaseModel
+import  Zmq.ZmqUtil as zmqUtil
 app = FastAPI()
 mt5utilobj= mt5util()
 
+config= configutil("./config.json")
 
 @app.get("/")
 def root():
@@ -16,12 +17,16 @@ def root():
     return {"hello world": b}
 @app.post("/oder")
 def realtimeOrder( o:mt5util.Order):
-    mt5utilobj.
+    pass
 
 @app.get("/getallsymbols")
 def getallsymbols():
     symbols= mt5utilobj.getAllSymbols()
     return symbols
+@app.post("/zmqreq")
+
+def send(content:str):
+
 
 
 if __name__ == "__main__":

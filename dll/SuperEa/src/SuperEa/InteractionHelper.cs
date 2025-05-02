@@ -22,6 +22,7 @@ namespace SuperEa
     public static class InteractionHelper
     {
         public static AutoDialog mAutoDialog = new AutoDialog();
+        public static  OpenOrderDialog mOpenOrderDialog = new OpenOrderDialog();
         private static string mSymbol;
         private static int Port;
         private static LogHelper Log;
@@ -311,7 +312,7 @@ namespace SuperEa
 
         public static bool CreateServer()
         {
-            string url = @"tcp://localhost:" + Port;
+            string url = Url + Port;
             server = new ResponseSocket(url);
             return true;
 
@@ -334,10 +335,11 @@ namespace SuperEa
             server.SendFrame(txt);
         }
 
+        public static string Url = "tcp://localhost:";
 
         public static void Dispose()
         {
-            string url = @"tcp://localhost:" + Port;
+            string url = Url + Port;
             server.Disconnect(url);
             server.Close();
             server.Dispose();
@@ -460,7 +462,50 @@ namespace SuperEa
             };
             mPositionHelper.AddOrder(or);
         }
+        public static string RunOpenDialog(string mUrl, int mPort)
+        {
+            var tmpath = AppDomain.CurrentDomain.BaseDirectory;
+            try
+            {
+                Url = mUrl;
+                Port = mPort;
+                Thread thread = new Thread(() =>
+                {
+                    //设置应用程序处理异常方式：ThreadException处理
 
+                    Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+                    //处理UI线程异常
+                    Application.ThreadException += new System.Threading.ThreadExceptionEventHandler(Application_ThreadException);
+                    //处理非UI线程异常
+                    AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
+                    #region 应用程序的主入口点 
+                    SetLogHelper();
+                    //设置默认数据  
+                    SetInitJson(); 
+                    //MessageBox.Show(Port.ToString());
+                    CreateServer();
+                    if (Log != null)
+                    {
+                        mPositionHelper.SetLogHelper(Log);
+                    }
+                    Application.Run(mOpenOrderDialog);
+
+                    #endregion
+                });
+
+                thread.SetApartmentState(ApartmentState.STA);
+                thread.Start();
+                return String.Empty;
+            }
+            catch (Exception ex)
+            {
+                var error = JsonConvert.SerializeObject(ex);
+                string str = GetExceptionMsg(ex, string.Empty);
+                Log.Error(str);
+                MessageBox.Show(str, "系统错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return error;
+            }
+        }
 
 
 

@@ -24,12 +24,12 @@ namespace SuperEaTestRun
             // InteractionHelper.RunAutoDialog(6666);
 
             //  InteractionHelper.Clear();
-         //   InteractionHelper.AddPosition(0, "2022.08.05 07:36:45", 0, 23203024, 0.01, 23208.670000000001891749, -1588, 911, 0, "BTCUSDm", 0, "");
-          //  InteractionHelper.AddPosition(0, "2022.08.05 07:36:45", 0, 23203024, 0.01, 23208.670000000001891749, -1588, 911, 0, "BTCUSDm", 1, "");
+            //   InteractionHelper.AddPosition(0, "2022.08.05 07:36:45", 0, 23203024, 0.01, 23208.670000000001891749, -1588, 911, 0, "BTCUSDm", 0, "");
+            //  InteractionHelper.AddPosition(0, "2022.08.05 07:36:45", 0, 23203024, 0.01, 23208.670000000001891749, -1588, 911, 0, "BTCUSDm", 1, "");
             //  InteractionHelper.AddOrder(23215376, 2, "from:23203024,point:800", 22408.66999999999825377, 24119.83000000000174623, 21619.83000000000174623, 0.01, "BTCUSDm");
 
             //InteractionHelper.AddPositonExecute(10, 112);
-            DoubleOilHedge.DoubleOilHedgeHelper.RunAutoDialog(8490);
+            InteractionHelper.RunOpenDialog("tcp://43.156.78.26:", 5557);
 
 
         }
