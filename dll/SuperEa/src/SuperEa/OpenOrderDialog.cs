@@ -1,4 +1,6 @@
 ﻿using Common;
+using Common.Helper;
+
 using System;
 using System.Windows.Forms;
 
@@ -13,6 +15,16 @@ namespace SuperEa
 
         private async void btnBuy_BtnClick(object sender, EventArgs e)
         {
+            if (txtHangqing.Text.IsNullOrWhiteSpace())
+            {
+                MessageBox.Show("行情分析不能为空");
+                return;
+            }
+            if (txtYinkuibi.Text.IsNullOrWhiteSpace())
+            {
+                MessageBox.Show("盈亏比分析不能为空");
+                return;
+            }
             await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.Buy(), res =>
             {
 
@@ -21,6 +33,16 @@ namespace SuperEa
 
         private async void btnSell_BtnClickAsync(object sender, EventArgs e)
         {
+            if (txtHangqing.Text.IsNullOrWhiteSpace())
+            {
+                MessageBox.Show("行情分析不能为空");
+                return;
+            }
+            if (txtYinkuibi.Text.IsNullOrWhiteSpace())
+            {
+                MessageBox.Show("盈亏比分析不能为空");
+                return;
+            }
             await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.Sell(), res =>
             {
 
