@@ -27,7 +27,8 @@ namespace SuperEa
             }
             await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.Buy(), res =>
             {
-
+                txtYinkuibi.Text = "";
+                txtHangqing.Text = "";
             });
         }
 
@@ -45,7 +46,8 @@ namespace SuperEa
             }
             await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.Sell(), res =>
             {
-
+                txtYinkuibi.Text = "";
+                txtHangqing.Text = "";
             });
         }
 
@@ -81,6 +83,22 @@ namespace SuperEa
         private void groupPanelExt1_Click(object sender, EventArgs e)
         {
 
+        }
+
+        private async void btnGuaBuy_Click(object sender, EventArgs e)
+        {
+            await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.GuaBuy()+"?"+txtGuaStartPrice.Text, res =>
+            {
+
+            });
+        }
+
+        private async void txtGuaSell_Click(object sender, EventArgs e)
+        {
+            await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.GuaSell() + "?" + txtGuaStartPrice.Text, res =>
+            {
+
+            });
         }
     }
 }
