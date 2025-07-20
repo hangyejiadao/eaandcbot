@@ -196,14 +196,12 @@ namespace cAlgo.Robots
 
                 // 获取从品种的对应K线
                 var secondaryBars = MarketData.GetBars(DataTimeFrame, SecondarySymbolName);
-                //int secondaryIndex = secondaryBars.OpenTimes.ToList().FindLastIndex(Bars.OpenTimes[lastIndex]);
-
-                //if (secondaryIndex >= 0)
-                //{
-                //    double secondaryClose = secondaryBars.ClosePrices[secondaryIndex];
-                //    double spread = (primaryClose / secondaryClose - 1) * 100;
-                //    _spreadHistory.Add(spread);
-                //}
+               
+                {
+                    double secondaryClose = secondaryBars.ClosePrices[lastIndex];
+                    double spread = (primaryClose - secondaryClose );
+                    _spreadHistory.Add(spread);
+                }
             }
         }
 
