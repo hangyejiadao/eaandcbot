@@ -92,7 +92,7 @@ namespace cAlgo.Robots
             Print($"动态阈值: {_lowerThreshold:F4}% 至 {_upperThreshold:F4}%");
         }
 
-        private async Task LoadHistoricalData()
+        private   void LoadHistoricalData()
         {
             // 获取主品种历史数据
             var primaryBars = MarketData.GetBars(DataTimeFrame, PrimarySymbolName);
@@ -231,7 +231,7 @@ namespace cAlgo.Robots
                 return;
 
             // 计算标准化价差（百分比）
-            double normalizedSpread = (ask1 / bid2 - 1) * 100;
+            double normalizedSpread = ask1- ask2;
             _lastSpread = normalizedSpread;
 
             // 显示实时价差和统计信息
@@ -239,16 +239,14 @@ namespace cAlgo.Robots
                                $"历史均值: {_meanSpread:F4}% ± {_stdDevSpread:F4}%\n" +
                                $"交易阈值: {_lowerThreshold:F4}% - {_upperThreshold:F4}%";
 
-            ChartObjects.DrawText("spreadInfo", spreadInfo, StaticPosition.TopLeft,
-                normalizedSpread > _upperThreshold || normalizedSpread < _lowerThreshold ?
-                Colors.Red : Colors.Yellow);
 
             // 检查是否有持仓
             var positions = Positions.FindAll(LabelPrefix + PrimarySymbolName + SecondarySymbolName);
 
-            // 无持仓时检查入场条件
+            //// 无持仓时检查入场条件
             if (!positions.Any())
             {
+
                 CheckEntryConditions(normalizedSpread);
             }
             else
@@ -256,6 +254,7 @@ namespace cAlgo.Robots
                 // 持仓时检查出场条件
                 CheckExitConditions(positions, normalizedSpread);
             }
+
         }
 
         private void CheckEntryConditions(double spread)
@@ -342,7 +341,7 @@ namespace cAlgo.Robots
         protected override void OnStop()
         {
             Print("机器人已停止");
-            ChartObjects.RemoveAllObjects();
+  
         }
     }
 }
