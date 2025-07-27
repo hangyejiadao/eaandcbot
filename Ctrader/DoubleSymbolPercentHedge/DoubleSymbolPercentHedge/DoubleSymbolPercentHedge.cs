@@ -228,10 +228,7 @@ namespace cAlgo.Robots
                                $"历史均值: {_meanSpread:F4}% ± {_stdDevSpread:F4}%\n" +
                                $"交易阈值: {_lowerThreshold:F4}% - {_upperThreshold:F4}%";
 
-            ChartObjects.DrawText("spreadInfo", spreadInfo, StaticPosition.TopLeft,
-                normalizedSpread > _upperThreshold || normalizedSpread < _lowerThreshold ?
-                Colors.Red : Colors.Yellow);
-
+          
             // 检查是否有持仓
             var positions = Positions.FindAll(LabelPrefix + PrimarySymbolName + SecondarySymbolName);
 
@@ -331,7 +328,7 @@ namespace cAlgo.Robots
         protected override void OnStop()
         {
             Print("机器人已停止");
-            ChartObjects.RemoveAllObjects();
+    
         }
     }
 }
