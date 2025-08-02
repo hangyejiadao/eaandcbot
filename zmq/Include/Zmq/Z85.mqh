@@ -24,10 +24,10 @@
 
 #import "libzmq.dll"
 // Encode data with Z85 encoding. Returns 0(NULL) if failed
-intptr_t zmq_z85_encode(char &str[],const uchar &data[],size_t size);
+intptr_t zmq_z85_encode(char &str[],const char &data[],size_t size);
 
 // Decode data with Z85 encoding. Returns 0(NULL) if failed
-intptr_t zmq_z85_decode(uchar &dest[],const char &str[]);
+intptr_t zmq_z85_decode(char &dest[],const char &str[]);
 
 // Generate z85-encoded public and private keypair with tweetnacl/libsodium
 int zmq_curve_keypair(char &z85_public_key[],char &z85_secret_key[]);
@@ -41,14 +41,14 @@ int zmq_curve_public(char &z85_public_key[],const char &z85_secret_key[]);
 class Z85
   {
 public:
-   static bool       encode(string &secret,const uchar &data[]);
-   static bool       decode(const string secret,uchar &data[]);
+   static bool       encode(string &secret,const char &data[]);
+   static bool       decode(const string secret,char &data[]);
 
    static string     encode(string data);
    static string     decode(string secret);
 
-   static bool       generateKeyPair(uchar &publicKey[],uchar &secretKey[]);
-   static bool       derivePublic(uchar &publicKey[],const uchar &secretKey[]);
+   static bool       generateKeyPair(char &publicKey[],char &secretKey[]);
+   static bool       derivePublic(char &publicKey[],const char &secretKey[]);
 
    static bool       generateKeyPair(string &publicKey,string &secretKey);
    static string     derivePublic(const string secretKey);
@@ -56,7 +56,7 @@ public:
 //+------------------------------------------------------------------+
 //| data must have size multiple of 4                                |
 //+------------------------------------------------------------------+
-bool Z85::encode(string &secret,const uchar &data[])
+bool Z85::encode(string &secret,const char &data[])
   {
    int size=ArraySize(data);
    if(size%4 != 0) return false;
@@ -72,7 +72,7 @@ bool Z85::encode(string &secret,const uchar &data[])
 //+------------------------------------------------------------------+
 //| secret must be multiples of 5                                    |
 //+------------------------------------------------------------------+
-bool Z85::decode(const string secret,uchar &data[])
+bool Z85::decode(const string secret,char &data[])
   {
    int len=StringLen(secret);
    if(len%5 != 0) return false;
@@ -100,14 +100,14 @@ string Z85::encode(string data)
 //+------------------------------------------------------------------+
 string  Z85::decode(string secret)
   {
-   uchar data[];
+   char data[];
    decode(secret,data);
    return StringFromUtf8(data);
   }
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-bool Z85::generateKeyPair(uchar &publicKey[],uchar &secretKey[])
+bool Z85::generateKeyPair(char &publicKey[],char &secretKey[])
   {
    ArrayResize(publicKey,41);
    ArrayResize(secretKey,41);
@@ -116,7 +116,7 @@ bool Z85::generateKeyPair(uchar &publicKey[],uchar &secretKey[])
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-bool Z85::derivePublic(uchar &publicKey[],const uchar &secretKey[])
+bool Z85::derivePublic(char &publicKey[],const char &secretKey[])
   {
    ArrayResize(publicKey,41);
    return 0==zmq_curve_public(publicKey, secretKey);
@@ -126,7 +126,7 @@ bool Z85::derivePublic(uchar &publicKey[],const uchar &secretKey[])
 //+------------------------------------------------------------------+
 bool Z85::generateKeyPair(string &publicKey,string &secretKey)
   {
-   uchar sec[],pub[];
+   char sec[],pub[];
    bool res=generateKeyPair(pub,sec);
    if(res)
      {
@@ -142,7 +142,7 @@ bool Z85::generateKeyPair(string &publicKey,string &secretKey)
 //+------------------------------------------------------------------+
 string Z85::derivePublic(const string secrect)
   {
-   uchar sec[],pub[];
+   char sec[],pub[];
    StringToUtf8(secrect,sec);
    derivePublic(pub,sec);
    string pubstr=StringFromUtf8(pub);

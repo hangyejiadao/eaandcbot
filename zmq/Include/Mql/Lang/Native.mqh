@@ -46,8 +46,8 @@
 #endif
 
 #import "kernel32.dll"
-void RtlMoveMemory(intptr_t dest,const uchar &array[],size_t length);
-void RtlMoveMemory(uchar &array[],intptr_t src,size_t length);
+void RtlMoveMemory(intptr_t dest,const char &array[],size_t length);
+void RtlMoveMemory(char &array[],intptr_t src,size_t length);
 void RtlMoveMemory(intptr_t dest,const MqlRates &array[],size_t length);
 void RtlMoveMemory(MqlRates &array[],intptr_t src,size_t length);
 void RtlMoveMemory(intptr_t dest,const MqlTick &value,size_t length);
@@ -161,14 +161,14 @@ string StringFromUtf8Pointer(intptr_t psz)
 //+------------------------------------------------------------------+
 //| Convert a utf-8 byte array to a string                           |
 //+------------------------------------------------------------------+
-string StringFromUtf8(const uchar &utf8[])
+string StringFromUtf8(const char &utf8[])
   {
    return CharArrayToString(utf8, 0, -1, CP_UTF8);
   }
 //+------------------------------------------------------------------+
 //| Convert a string to a utf-8 byte array                           |
 //+------------------------------------------------------------------+
-void StringToUtf8(const string str,uchar &utf8[],bool ending=true)
+void StringToUtf8(const string str,char &utf8[],bool ending=true)
   {
    if(!ending && str=="") return;
    int count=ending ? -1 : StringLen(str);

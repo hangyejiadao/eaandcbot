@@ -31,7 +31,7 @@
 // aligned on pointer address boundaries
 struct zmq_msg_t
   {
-   uchar             _[64];
+   char             _[64];
   };
 
 #import "libzmq.dll"
@@ -40,7 +40,7 @@ int zmq_msg_init_size(zmq_msg_t &msg,size_t size);
 // As mt4 can not provide a zmq_free_fn, and can not let 
 // zmq library own the array data, copying is always needed.
 // Therefore this function will not be used by this binding.
-// int zmq_msg_init_data(zmq_msg_t &msg,uchar &data[],
+// int zmq_msg_init_data(zmq_msg_t &msg,char &data[],
 //                       int size,int ffn,int hint);
 int zmq_msg_close(zmq_msg_t &msg);
 int zmq_msg_move(zmq_msg_t &dest,zmq_msg_t &src);
@@ -88,9 +88,9 @@ public:
 
    size_t            size() {return zmq_msg_size(this);}
 
-   void              getData(uchar &bytes[]);
+   void              getData(char &bytes[]);
    string            getData();
-   void              setData(const uchar &bytes[]);
+   void              setData(const char &bytes[]);
 
    bool              more() {return 1==zmq_msg_more(this);}
 
@@ -104,7 +104,7 @@ public:
 //+------------------------------------------------------------------+
 bool ZmqMsg::setStringData(string data,bool nullterminated)
   {
-   uchar array[];
+   char array[];
    StringToUtf8(data,array,nullterminated);
    bool res=(0==zmq_msg_init_size(this,ArraySize(array)));
    if(res)setData(array);
@@ -113,7 +113,7 @@ bool ZmqMsg::setStringData(string data,bool nullterminated)
 //+------------------------------------------------------------------+
 //| Get message data as bytes array                                  |
 //+------------------------------------------------------------------+
-void ZmqMsg::getData(uchar &bytes[])
+void ZmqMsg::getData(char &bytes[])
   {
    size_t size=size();
    intptr_t src=data();
@@ -132,7 +132,7 @@ string ZmqMsg::getData()
 //+------------------------------------------------------------------+
 //| copy data to message internal storage                            |
 //+------------------------------------------------------------------+
-void ZmqMsg::setData(const uchar &bytes[])
+void ZmqMsg::setData(const char &bytes[])
   {
    intptr_t dest=data();
    size_t size=size();
@@ -143,7 +143,7 @@ void ZmqMsg::setData(const uchar &bytes[])
 //+------------------------------------------------------------------+
 string ZmqMsg::meta(const string property)
   {
-   uchar buf[];
+   char buf[];
    StringToUtf8(property,buf);
    intptr_t ref=zmq_msg_gets(this,buf);
    ArrayFree(buf);

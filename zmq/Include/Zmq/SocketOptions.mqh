@@ -37,7 +37,7 @@ int zmq_setsockopt(intptr_t s,int option,const TYPE &optval,\
 int zmq_getsockopt(intptr_t s,int option,TYPE &optval,\
                    size_t &optvallen);\
 
-SOCKOPT_OVERLOAD_ARRAY(uchar)
+SOCKOPT_OVERLOAD_ARRAY(char)
 SOCKOPT_OVERLOAD(long)
 SOCKOPT_OVERLOAD(ulong)
 SOCKOPT_OVERLOAD(int)
@@ -134,7 +134,7 @@ protected:
    bool              setOption(int option,TYPE value) {return 0==zmq_setsockopt(m_ref,option,value,sizeof(TYPE));}\
    bool              getOption(int option,TYPE &value) {size_t s=sizeof(TYPE); return 0==zmq_getsockopt(m_ref,option,value,s);}
 
-   SOCKOPT_WRAP_ARRAY(uchar)
+   SOCKOPT_WRAP_ARRAY(char)
    SOCKOPT_WRAP(int)
    SOCKOPT_WRAP(uint)
    SOCKOPT_WRAP(long)
@@ -174,10 +174,10 @@ public:
 
    //--- bytes array or string converted options
 #define SOCKOPT_SET_BYTES(OptionName,Macro) \
-   bool              set##OptionName(const uchar &value[]) {return setOption(Macro,value,(size_t)ArraySize(value));} \
+   bool              set##OptionName(const char &value[]) {return setOption(Macro,value,(size_t)ArraySize(value));} \
    bool              set##OptionName(string value) {return setStringOption(Macro,value,false);}
 #define SOCKOPT_GET_BYTES(OptionName,Macro,InitSize) \
-   bool              get##OptionName(uchar &value[]) {size_t len=(size_t)InitSize; ArrayResize(value,(int)len); bool res=getOption(Macro,value,len); if(res){ArrayResize(value,(int)len);}return res;} \
+   bool              get##OptionName(char &value[]) {size_t len=(size_t)InitSize; ArrayResize(value,(int)len); bool res=getOption(Macro,value,len); if(res){ArrayResize(value,(int)len);}return res;} \
    bool              get##OptionName(string &value) {return getStringOption(Macro,value,InitSize);}
 #define SOCKOPT_BYTES(OptionName,Macro,InitSize) \
    SOCKOPT_SET_BYTES(OptionName,Macro) \
@@ -188,9 +188,9 @@ public:
    //--- since some versions of mt4 and newer versions of mt5 will report error
    //--- when the length of the array is specified, so the length specification is removed
 #define SOCKOPT_CURVE_KEY(KeyType,Macro) \
-   bool              getCurve##KeyType##Key(uchar &key[]) {size_t len=32; return getOption(Macro,key,len);} \
+   bool              getCurve##KeyType##Key(char &key[]) {size_t len=32; return getOption(Macro,key,len);} \
    bool              getCurve##KeyType##Key(string &key) {return getStringOption(Macro,key,41);} \
-   bool              setCurve##KeyType##Key(const uchar &key[]) {return setOption(Macro,key,32);} \
+   bool              setCurve##KeyType##Key(const char &key[]) {return setOption(Macro,key,32);} \
    bool              setCurve##KeyType##Key(string key) {return setStringOption(Macro,key);}
 
    SOCKOPT_GET(int,Type,ZMQ_TYPE)

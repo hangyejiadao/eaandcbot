@@ -99,9 +99,9 @@ int zmq_bind(intptr_t s,const char &addr[]);
 int zmq_connect(intptr_t s,const char &addr[]);
 int zmq_unbind(intptr_t s,const char &addr[]);
 int zmq_disconnect(intptr_t s,const char &addr[]);
-int zmq_send(intptr_t s,const uchar &buf[],size_t len,int flags);
-int zmq_send_const(intptr_t s,const uchar &buf[],size_t len,int flags);
-int zmq_recv(intptr_t s,uchar &buf[],size_t len,int flags);
+int zmq_send(intptr_t s,const char &buf[],size_t len,int flags);
+int zmq_send_const(intptr_t s,const char &buf[],size_t len,int flags);
+int zmq_recv(intptr_t s,char &buf[],size_t len,int flags);
 int zmq_socket_monitor(intptr_t s,const char &addr[],int events);
 //+------------------------------------------------------------------+
 //| Message                                                          |
@@ -140,8 +140,8 @@ public:
    bool              disconnect(string addr);
 
    //--- send raw bytes
-   bool              send(const uchar &buf[],bool nowait=false) {return -1!=zmq_send(m_ref,buf,ArraySize(buf),nowait?ZMQ_DONTWAIT:0);}
-   bool              sendConst(const uchar &buf[],bool nowait=false) {return -1!=zmq_send_const(m_ref,buf,ArraySize(buf),nowait?ZMQ_DONTWAIT:0);}
+   bool              send(const char &buf[],bool nowait=false) {return -1!=zmq_send(m_ref,buf,ArraySize(buf),nowait?ZMQ_DONTWAIT:0);}
+   bool              sendConst(const char &buf[],bool nowait=false) {return -1!=zmq_send_const(m_ref,buf,ArraySize(buf),nowait?ZMQ_DONTWAIT:0);}
 
    //--- send ZmqMsg
    bool              send(ZmqMsg &msg,bool nowait=false) {return -1!=zmq_msg_send(msg,m_ref,nowait?ZMQ_DONTWAIT:0);}
@@ -151,8 +151,8 @@ public:
    bool              send(bool nowait=false) {ZmqMsg m; return send(m,nowait);}
 
    //--- same as above 5 but for multipart messages
-   bool              sendMore(const uchar &buf[],bool nowait=false);
-   bool              sendConstMore(const uchar &buf[],bool nowait=false);
+   bool              sendMore(const char &buf[],bool nowait=false);
+   bool              sendConstMore(const char &buf[],bool nowait=false);
    bool              sendMore(ZmqMsg &msg,bool nowait=false)
      {
       int flags=ZMQ_SNDMORE;
@@ -163,7 +163,7 @@ public:
    bool              sendMore(bool nowait=false) {ZmqMsg m; return sendMore(m,nowait);}
 
    //--- receive packets
-   bool              recv(uchar &buf[],bool nowait=false) {return -1!=zmq_recv(m_ref,buf,ArraySize(buf),nowait?ZMQ_DONTWAIT:0);}
+   bool              recv(char &buf[],bool nowait=false) {return -1!=zmq_recv(m_ref,buf,ArraySize(buf),nowait?ZMQ_DONTWAIT:0);}
    bool              recv(ZmqMsg &msg,bool nowait=false) {return -1!=zmq_msg_recv(msg,m_ref,nowait?ZMQ_DONTWAIT:0);}
 
    //--- monitor socket events
@@ -228,7 +228,7 @@ bool Socket::disconnect(string addr)
 //+------------------------------------------------------------------+
 bool Socket::monitor(string addr,int events)
   {
-   uchar str[];
+   char str[];
    StringToUtf8(addr,str);
    bool res=(0==zmq_socket_monitor(m_ref,str,events));
    ArrayFree(str);
