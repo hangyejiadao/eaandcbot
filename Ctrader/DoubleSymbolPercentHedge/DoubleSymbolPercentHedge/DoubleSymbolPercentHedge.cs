@@ -59,7 +59,7 @@ namespace cAlgo.Robots
 
         // 用于计算统计的数据序列
         private readonly List<double> _spreadHistory = new List<double>();
-
+        
         protected override void OnStart()
         {
             var result = System.Diagnostics.Debugger.Launch();
@@ -102,14 +102,16 @@ namespace cAlgo.Robots
                 Print($"错误: 历史数据不足 (需要: {HistoricalBarsCount}, 实际: {primaryBars.Count}/{secondaryBars.Count})");
                 return;
             }
+            var primaryBarDatas = primaryBars.Take(HistoricalBarsCount).ToList();
+            var secondBarDatas=secondaryBars.Take(HistoricalBarsCount).ToList();
 
             // 计算历史价差
             for (int i = 0; i < HistoricalBarsCount; i++)
             {
-                var primaryBar = primaryBars[primaryBars.Count - 1 - i];
-                var secondaryBar = secondaryBars[secondaryBars.Count - 1 - i];
+                var primarybar = primaryBarDatas[  i];
+                var secondarybar = secondBarDatas[  i];
                 // 使用收盘价计算价差
-                double spread = (primaryBar.Close - secondaryBar.Close );
+                double spread = (primarybar.Close - secondarybar.Close);
                 _spreadHistory.Add(spread);
             }
 
@@ -164,7 +166,7 @@ namespace cAlgo.Robots
             Print($"交易量计算: {PrimarySymbolName} = {_calculatedVolume1:F2}, {SecondarySymbolName} = {_calculatedVolume2:F2}");
         }
 
-     
+
         protected override void OnBar()
         {
             // 每根新K线更新一次历史数据
@@ -196,10 +198,10 @@ namespace cAlgo.Robots
 
                 // 获取从品种的对应K线
                 var secondaryBars = MarketData.GetBars(DataTimeFrame, SecondarySymbolName);
-               
+
                 {
                     double secondaryClose = secondaryBars.ClosePrices[lastIndex];
-                    double spread = (primaryClose - secondaryClose );
+                    double spread = (primaryClose - secondaryClose);
                     _spreadHistory.Add(spread);
                 }
             }
@@ -228,7 +230,7 @@ namespace cAlgo.Robots
                                $"历史均值: {_meanSpread:F4}% ± {_stdDevSpread:F4}%\n" +
                                $"交易阈值: {_lowerThreshold:F4}% - {_upperThreshold:F4}%";
 
-          
+
             // 检查是否有持仓
             var positions = Positions.FindAll(LabelPrefix + PrimarySymbolName + SecondarySymbolName);
 
@@ -257,7 +259,7 @@ namespace cAlgo.Robots
         private void ExecuteMarketOrders(bool isPrimaryOverpriced)
         {
             // 确保交易量有效
-            if (_calculatedVolume1 <= _primarySymbol.VolumeInUnitsMin || _calculatedVolume2 <= _secondarySymbol.VolumeInUnitsMin    )
+            if (_calculatedVolume1 <= _primarySymbol.VolumeInUnitsMin || _calculatedVolume2 <= _secondarySymbol.VolumeInUnitsMin)
             {
                 Print($"错误: 无效交易量 ({PrimarySymbolName}:{_calculatedVolume1}, {SecondarySymbolName}:{_calculatedVolume2})");
                 return;
@@ -307,7 +309,7 @@ namespace cAlgo.Robots
             bool spreadClosed = currentSpread > (_meanSpread - 0.5 * _stdDevSpread) &&
                               currentSpread < (_meanSpread + 0.5 * _stdDevSpread);
 
-            // 条件2: 达到最大持仓时间
+            // 条件2: 达到最大持仓时间ss
             bool timeExpired = duration.TotalMinutes > MaxTradeDuration;
 
             // 条件3: 整体盈亏达到目标
@@ -328,7 +330,7 @@ namespace cAlgo.Robots
         protected override void OnStop()
         {
             Print("机器人已停止");
-    
+
         }
     }
 }
