@@ -135,12 +135,12 @@ namespace cAlgo.Robots
             _upperThreshold = _meanSpread + StdDevMultiplier * _stdDevSpread;
             _lowerThreshold = _meanSpread - StdDevMultiplier * _stdDevSpread;
 
-            // 确保最小价差
-            if (Math.Abs(_upperThreshold - _meanSpread) < MinSpreadPercent)
-                _upperThreshold = _meanSpread + MinSpreadPercent;
+            //// 确保最小价差
+            //if (Math.Abs(_upperThreshold - _meanSpread) < MinSpreadPercent)
+            //    _upperThreshold = _meanSpread + MinSpreadPercent;
 
-            if (Math.Abs(_meanSpread - _lowerThreshold) < MinSpreadPercent)
-                _lowerThreshold = _meanSpread - MinSpreadPercent;
+            //if (Math.Abs(_meanSpread - _lowerThreshold) < MinSpreadPercent)
+            //    _lowerThreshold = _meanSpread - MinSpreadPercent;
         }
 
         private void CalculateVolumes()
