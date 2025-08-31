@@ -1,12 +1,16 @@
-using System;
-using System.Linq;
-using System.Collections.Generic;
 using cAlgo.API;
 using cAlgo.API.Indicators;
 using cAlgo.API.Internals;
 using cAlgo.Indicators;
-using Button = cAlgo.API.Button;
+
+using DoubleSymbolPercentHedge.Enums;
+
+using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
+
+using Button = cAlgo.API.Button;
 
 namespace cAlgo.Robots
 {
@@ -43,6 +47,41 @@ namespace cAlgo.Robots
 
         [Parameter("时间框架", DefaultValue = "Minute5")]
         public TimeFrame DataTimeFrame { get; set; }
+
+
+
+        [Parameter("低于多少百分比", DefaultValue = 20)]
+        public double MinPercent { get; set; }
+
+
+
+        [Parameter("低于多少主品种", DefaultValue = TradeType.Buy)]
+
+        public TradeType UnderMainTradeType { get; set; }
+
+
+
+        [Parameter("低于多少从品种", DefaultValue = TradeType.Sell)]
+        public TradeType UnderSlaveTradeType { get; set; }
+
+
+
+        [Parameter("高于多少百分比", DefaultValue = 80)]
+        public double MaxPercent { get; set; }
+
+
+
+
+
+        [Parameter("高于最大百分比主品种开仓方向", DefaultValue = TradeType.Buy)]
+
+        public TradeType UperMainTradeType { get; set; }
+
+
+
+        [Parameter("高于最大百分比从品种开仓方向", DefaultValue = TradeType.Sell)]
+        public TradeType UperSlaveTradeType { get; set; }
+
 
         private Symbol _primarySymbol, _secondarySymbol;
         private double _lastSpread;
@@ -82,7 +121,7 @@ namespace cAlgo.Robots
             LoadHistoricalData();
 
             // 计算初始交易量
-            CalculateVolumes();
+            //CalculateVolumes();
 
             Print("机器人已启动");
             Print($"监控品种: {PrimarySymbolName} 和 {SecondarySymbolName}");
@@ -115,99 +154,16 @@ namespace cAlgo.Robots
                 _spreadHistory.TryAdd(primarybar.OpenTime, spread);
             }
 
-            // 计算统计指标
-            CalculateSpreadStatistics();
-            _dataLoaded = true;
+
         }
 
-        private void CalculateSpreadStatistics()
-        {
-            if (_spreadHistory.Count == 0) return;
 
-            // 计算均值
-            _meanSpread = _spreadHistory.Select(x=>x.Value).Average();
-
-            // 计算标准差
-            double sumOfSquares = _spreadHistory.Select(x => x.Value).Sum(d => Math.Pow(d - _meanSpread, 2));
-            _stdDevSpread = Math.Sqrt(sumOfSquares / _spreadHistory.Count);
-
-            // 计算动态阈值
-            _upperThreshold = _meanSpread + StdDevMultiplier * _stdDevSpread;
-            _lowerThreshold = _meanSpread - StdDevMultiplier * _stdDevSpread;
-
-            //// 确保最小价差
-            //if (Math.Abs(_upperThreshold - _meanSpread) < MinSpreadPercent)
-            //    _upperThreshold = _meanSpread + MinSpreadPercent;
-
-            //if (Math.Abs(_meanSpread - _lowerThreshold) < MinSpreadPercent)
-            //    _lowerThreshold = _meanSpread - MinSpreadPercent;
-        }
-
-        private void CalculateVolumes()
-        {
-            // 获取点值（每标准手1点的价值）
-            double pipValue1 = _primarySymbol.PipValue;
-            double pipValue2 = _secondarySymbol.PipValue;
-
-            if (pipValue1 <= 0 || pipValue2 <= 0)
-            {
-                Print("错误: 无法获取有效的点值");
-                return;
-            }
-
-            // 计算从品种相对于主品种的交易量
-            _calculatedVolume1 = BaseVolume;
-            _calculatedVolume2 = (pipValue1 / pipValue2) * _calculatedVolume1;
-
-            // 标准化交易量到可交易单位
-            _calculatedVolume1 = _primarySymbol.NormalizeVolumeInUnits(_calculatedVolume1);
-            _calculatedVolume2 = _secondarySymbol.NormalizeVolumeInUnits(_calculatedVolume2);
-
-            Print($"交易量计算: {PrimarySymbolName} = {_calculatedVolume1:F2}, {SecondarySymbolName} = {_calculatedVolume2:F2}");
-        }
+   
 
 
         protected override void OnBar()
         {
             // 每根新K线更新一次历史数据
-            if (Bars.Count % 10 == 0) // 每10根K线更新一次统计
-            {
-                UpdateSpreadHistory();
-                CalculateSpreadStatistics();
-            }
-
-            // 每30分钟重新计算一次交易量（应对点值变化）
-            if (Server.Time.Minute % 30 == 0)
-            {
-                CalculateVolumes();
-            }
-        }
-
-        private void UpdateSpreadHistory()
-        {
-            //// 移除最旧的数据
-           
-
-            //// 添加最新数据（使用前一根K线的收盘价）
-            //int lastIndex = Bars.ClosePrices.Count - 2; // 前一根K线
-
-            //if (lastIndex >= 0)
-            //{
-            //    double primaryClose = Bars.ClosePrices[lastIndex];
-
-            //    // 获取从品种的对应K线
-            //    var secondaryBars = MarketData.GetBars(DataTimeFrame, SecondarySymbolName);
-
-            //    {
-            //        double secondaryClose = secondaryBars.ClosePrices[lastIndex];
-            //        double spread = (primaryClose - secondaryClose);
-            //        _spreadHistory.Add(secondaryBars.ClosePrices[lastIndex]. spread);
-            //    }
-            //}
-        }
-
-        protected override void OnTick()
-        {
             if (!_dataLoaded) return;
             if (_primarySymbol == null || _secondarySymbol == null) return;
 
@@ -221,7 +177,7 @@ namespace cAlgo.Robots
                 return;
 
             // 计算标准化价差（百分比）
-            double normalizedSpread = (ask1 / bid2 - 1) * 100;
+            double normalizedSpread = bid1 - bid2;
             _lastSpread = normalizedSpread;
 
             // 显示实时价差和统计信息
@@ -243,19 +199,38 @@ namespace cAlgo.Robots
                 // 持仓时检查出场条件
                 CheckExitConditions(positions, normalizedSpread);
             }
+
+        }
+
+
+
+
+
+        protected override void OnTick()
+        {
+          
         }
 
         private void CheckEntryConditions(double spread)
         {
             // 价差超过动态阈值时入场
-            if (spread > _upperThreshold || spread < _lowerThreshold)
+            var _maxValue = _spreadHistory.Max(x => x.Value);
+            var _minValue = _spreadHistory.Min(x => x.Value);
+            var _distance = _maxValue - _minValue;
+            if ((spread - _minValue) / _distance <= MinPercent)
             {
-                ExecuteMarketOrders(spread > _upperThreshold);
+                ExecuteMarketOrders(HedgeType.UnderMinPercent);
                 Print($"入场交易，价差: {spread:F4}% (阈值: {_lowerThreshold:F4}%-{_upperThreshold:F4}%)");
+            }
+            else if ((spread - _minValue) / _distance >= MinPercent)
+            {
+                ExecuteMarketOrders(HedgeType.UpperMaxPercent);
+                Print($"入场交易，价差: {spread:F4}% (阈值: {_lowerThreshold:F4}%-{_upperThreshold:F4}%)");
+
             }
         }
 
-        private void ExecuteMarketOrders(bool isPrimaryOverpriced)
+        private void ExecuteMarketOrders(HedgeType mHedgeType)
         {
             // 确保交易量有效
             if (_calculatedVolume1 <= _primarySymbol.VolumeInUnitsMin || _calculatedVolume2 <= _secondarySymbol.VolumeInUnitsMin)
@@ -265,38 +240,78 @@ namespace cAlgo.Robots
             }
 
             // 执行对冲交易
-            TradeType primaryTrade = isPrimaryOverpriced ? TradeType.Sell : TradeType.Buy;
-            TradeType secondaryTrade = isPrimaryOverpriced ? TradeType.Buy : TradeType.Sell;
-
-            // 计算止损止盈点数（基于百分比）
-            int slPoints1 = (int)(_primarySymbol.Ask * StopLossPercent / 100 / _primarySymbol.PipSize);
-            int tpPoints1 = (int)(_primarySymbol.Ask * TakeProfitPercent / 100 / _primarySymbol.PipSize);
-
-            int slPoints2 = (int)(_secondarySymbol.Ask * StopLossPercent / 100 / _secondarySymbol.PipSize);
-            int tpPoints2 = (int)(_secondarySymbol.Ask * TakeProfitPercent / 100 / _secondarySymbol.PipSize);
-
-            // 执行交易
-            var result1 = ExecuteMarketOrder(primaryTrade, _primarySymbol.Name, _calculatedVolume1,
-                LabelPrefix + PrimarySymbolName + SecondarySymbolName, slPoints1, tpPoints1);
-
-            var result2 = ExecuteMarketOrder(secondaryTrade, _secondarySymbol.Name, _calculatedVolume2,
-                LabelPrefix + PrimarySymbolName + SecondarySymbolName, slPoints2, tpPoints2);
-
-            if (result1.IsSuccessful && result2.IsSuccessful)
+            if (mHedgeType == HedgeType.UnderMinPercent)
             {
-                _positionEntryTime = Server.Time;
-                Print($"交易执行成功: {PrimarySymbolName} {_calculatedVolume1:F2}, {SecondarySymbolName} {_calculatedVolume2:F2}");
+                TradeType primaryTrade = UnderMainTradeType;
+                TradeType secondaryTrade = UnderSlaveTradeType;
+
+                // 计算止损止盈点数（基于百分比）
+                int slPoints1 = (int)(_primarySymbol.Ask * StopLossPercent / 100 / _primarySymbol.PipSize);
+                int tpPoints1 = (int)(_primarySymbol.Ask * TakeProfitPercent / 100 / _primarySymbol.PipSize);
+
+                int slPoints2 = (int)(_secondarySymbol.Ask * StopLossPercent / 100 / _secondarySymbol.PipSize);
+                int tpPoints2 = (int)(_secondarySymbol.Ask * TakeProfitPercent / 100 / _secondarySymbol.PipSize);
+
+                // 执行交易
+                var result1 = ExecuteMarketOrder(primaryTrade, _primarySymbol.Name, _calculatedVolume1,
+                    LabelPrefix + PrimarySymbolName + SecondarySymbolName, slPoints1, tpPoints1);
+
+                var result2 = ExecuteMarketOrder(secondaryTrade, _secondarySymbol.Name, _calculatedVolume2,
+                    LabelPrefix + PrimarySymbolName + SecondarySymbolName, slPoints2, tpPoints2);
+
+                if (result1.IsSuccessful && result2.IsSuccessful)
+                {
+                    _positionEntryTime = Server.Time;
+                    Print($"交易执行成功: {PrimarySymbolName} {_calculatedVolume1:F2}, {SecondarySymbolName} {_calculatedVolume2:F2}");
+                }
+                else
+                {
+                    Print($"交易执行失败: {result1.Error} | {result2.Error}");
+
+                    // 如果只有一个订单成功，关闭它
+                    if (result1.IsSuccessful)
+                        ClosePosition(result1.Position);
+                    if (result2.IsSuccessful)
+                        ClosePosition(result2.Position);
+                }
             }
             else
             {
-                Print($"交易执行失败: {result1.Error} | {result2.Error}");
 
-                // 如果只有一个订单成功，关闭它
-                if (result1.IsSuccessful)
-                    ClosePosition(result1.Position);
-                if (result2.IsSuccessful)
-                    ClosePosition(result2.Position);
+                TradeType primaryTrade = UperMainTradeType;
+                TradeType secondaryTrade = UperSlaveTradeType;
+
+                // 计算止损止盈点数（基于百分比）
+                int slPoints1 = (int)(_primarySymbol.Ask * StopLossPercent / 100 / _primarySymbol.PipSize);
+                int tpPoints1 = (int)(_primarySymbol.Ask * TakeProfitPercent / 100 / _primarySymbol.PipSize);
+
+                int slPoints2 = (int)(_secondarySymbol.Ask * StopLossPercent / 100 / _secondarySymbol.PipSize);
+                int tpPoints2 = (int)(_secondarySymbol.Ask * TakeProfitPercent / 100 / _secondarySymbol.PipSize);
+
+                // 执行交易
+                var result1 = ExecuteMarketOrder(primaryTrade, _primarySymbol.Name, _calculatedVolume1,
+                    LabelPrefix + PrimarySymbolName + SecondarySymbolName, slPoints1, tpPoints1);
+
+                var result2 = ExecuteMarketOrder(secondaryTrade, _secondarySymbol.Name, _calculatedVolume2,
+                    LabelPrefix + PrimarySymbolName + SecondarySymbolName, slPoints2, tpPoints2);
+
+                if (result1.IsSuccessful && result2.IsSuccessful)
+                {
+                    _positionEntryTime = Server.Time;
+                    Print($"交易执行成功: {PrimarySymbolName} {_calculatedVolume1:F2}, {SecondarySymbolName} {_calculatedVolume2:F2}");
+                }
+                else
+                {
+                    Print($"交易执行失败: {result1.Error} | {result2.Error}");
+
+                    // 如果只有一个订单成功，关闭它
+                    if (result1.IsSuccessful)
+                        ClosePosition(result1.Position);
+                    if (result2.IsSuccessful)
+                        ClosePosition(result2.Position);
+                }
             }
+         
         }
 
         private void CheckExitConditions(Position[] positions, double currentSpread)
