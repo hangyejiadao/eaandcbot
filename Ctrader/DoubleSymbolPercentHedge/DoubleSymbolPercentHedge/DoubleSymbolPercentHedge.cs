@@ -20,7 +20,7 @@ namespace cAlgo.Robots
         // 参数设置
         
 
-        [Parameter("从品种", DefaultValue = "GBPUSD")]
+        [Parameter("从品种", DefaultValue = "AUDUSD")]
         public string SecondarySymbolName { get; set; }
 
         [Parameter("基础货币量", DefaultValue = 10000, MinValue = 1000)]
@@ -72,13 +72,13 @@ namespace cAlgo.Robots
 
 
 
-        [Parameter("高于最大百分比主品种开仓方向", DefaultValue = TradeType.Buy)]
+        [Parameter("高于最大百分比主品种开仓方向", DefaultValue = TradeType.Sell)]
 
         public TradeType UperMainTradeType { get; set; }
 
 
 
-        [Parameter("高于最大百分比从品种开仓方向", DefaultValue = TradeType.Sell)]
+        [Parameter("高于最大百分比从品种开仓方向", DefaultValue = TradeType.Buy)]
         public TradeType UperSlaveTradeType { get; set; }
 
 
@@ -235,12 +235,12 @@ namespace cAlgo.Robots
             var _maxValue = _spreadHistory.Max(x => x.Value);
             var _minValue = _spreadHistory.Min(x => x.Value);
             var _distance = _maxValue - _minValue;
-            if ((spread - _minValue) / _distance <= MinPercent)
+            if ((spread - _minValue) / _distance <= MinPercent/100)
             {
                 ExecuteMarketOrders(HedgeType.UnderMinPercent);
                 Print($"入场交易，价差: {spread:F4}% (阈值: {_lowerThreshold:F4}%-{_upperThreshold:F4}%)");
             }
-            else if ((spread - _minValue) / _distance >= MinPercent)
+            else if ((spread - _minValue) / _distance >= MinPercent/100)
             {
                 ExecuteMarketOrders(HedgeType.UpperMaxPercent);
                 Print($"入场交易，价差: {spread:F4}% (阈值: {_lowerThreshold:F4}%-{_upperThreshold:F4}%)");
