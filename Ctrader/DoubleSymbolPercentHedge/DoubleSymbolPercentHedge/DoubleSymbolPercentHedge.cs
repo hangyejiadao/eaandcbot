@@ -118,7 +118,7 @@ namespace cAlgo.Robots
             // 计算统计指标
             CalculateSpreadStatistics();
             _dataLoaded = true;
-        }
+        }  
 
         private void CalculateSpreadStatistics()
         {
