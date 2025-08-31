@@ -58,8 +58,8 @@ namespace cAlgo.Robots
         private bool _dataLoaded;
 
         // 用于计算统计的数据序列
-        private readonly List<double> _spreadHistory = new List<double>();
-        
+        private readonly Dictionary<DateTime, double> _spreadHistory = new Dictionary<DateTime, double>();
+
         protected override void OnStart()
         {
             var result = System.Diagnostics.Debugger.Launch();
@@ -103,16 +103,16 @@ namespace cAlgo.Robots
                 return;
             }
             var primaryBarDatas = primaryBars.Take(HistoricalBarsCount).ToList();
-            var secondBarDatas=secondaryBars.Take(HistoricalBarsCount).ToList();
+            var secondBarDatas = secondaryBars.Take(HistoricalBarsCount).ToList();
 
             // 计算历史价差
             for (int i = 0; i < HistoricalBarsCount; i++)
             {
-                var primarybar = primaryBarDatas[  i];
-                var secondarybar = secondBarDatas[  i];
+                var primarybar = primaryBarDatas[i];
+                var secondarybar = secondBarDatas[i];
                 // 使用收盘价计算价差
                 double spread = (primarybar.Close - secondarybar.Close);
-                _spreadHistory.Add(spread);
+                _spreadHistory.TryAdd(primarybar.OpenTime, spread);
             }
 
             // 计算统计指标
@@ -125,10 +125,10 @@ namespace cAlgo.Robots
             if (_spreadHistory.Count == 0) return;
 
             // 计算均值
-            _meanSpread = _spreadHistory.Average();
+            _meanSpread = _spreadHistory.Select(x=>x.Value).Average();
 
             // 计算标准差
-            double sumOfSquares = _spreadHistory.Sum(d => Math.Pow(d - _meanSpread, 2));
+            double sumOfSquares = _spreadHistory.Select(x => x.Value).Sum(d => Math.Pow(d - _meanSpread, 2));
             _stdDevSpread = Math.Sqrt(sumOfSquares / _spreadHistory.Count);
 
             // 计算动态阈值
@@ -185,26 +185,25 @@ namespace cAlgo.Robots
 
         private void UpdateSpreadHistory()
         {
-            // 移除最旧的数据
-            if (_spreadHistory.Count >= HistoricalBarsCount)
-                _spreadHistory.RemoveAt(0);
+            //// 移除最旧的数据
+           
 
-            // 添加最新数据（使用前一根K线的收盘价）
-            int lastIndex = Bars.ClosePrices.Count - 2; // 前一根K线
+            //// 添加最新数据（使用前一根K线的收盘价）
+            //int lastIndex = Bars.ClosePrices.Count - 2; // 前一根K线
 
-            if (lastIndex >= 0)
-            {
-                double primaryClose = Bars.ClosePrices[lastIndex];
+            //if (lastIndex >= 0)
+            //{
+            //    double primaryClose = Bars.ClosePrices[lastIndex];
 
-                // 获取从品种的对应K线
-                var secondaryBars = MarketData.GetBars(DataTimeFrame, SecondarySymbolName);
+            //    // 获取从品种的对应K线
+            //    var secondaryBars = MarketData.GetBars(DataTimeFrame, SecondarySymbolName);
 
-                {
-                    double secondaryClose = secondaryBars.ClosePrices[lastIndex];
-                    double spread = (primaryClose - secondaryClose);
-                    _spreadHistory.Add(spread);
-                }
-            }
+            //    {
+            //        double secondaryClose = secondaryBars.ClosePrices[lastIndex];
+            //        double spread = (primaryClose - secondaryClose);
+            //        _spreadHistory.Add(secondaryBars.ClosePrices[lastIndex]. spread);
+            //    }
+            //}
         }
 
         protected override void OnTick()
