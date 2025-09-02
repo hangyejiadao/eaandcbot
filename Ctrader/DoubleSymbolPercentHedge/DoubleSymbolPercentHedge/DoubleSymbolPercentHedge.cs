@@ -129,11 +129,16 @@ namespace cAlgo.Robots
             Print($"动态阈值: {_lowerThreshold:F4}% 至 {_upperThreshold:F4}%");
         }
 
-        private void LoadHistoricalData()
+        private   void LoadHistoricalData()
         {
             // 获取主品种历史数据
             var primaryBars = MarketData.GetBars(DataTimeFrame, Symbol.Name);
             var secondaryBars = MarketData.GetBars(DataTimeFrame, SecondarySymbolName);
+            if (primaryBars.Count < HistoricalBarsCount || secondaryBars.Count < HistoricalBarsCount)
+            {
+                primaryBars.LoadMoreHistory();
+                secondaryBars.LoadMoreHistory();
+            }
 
             if (primaryBars.Count < HistoricalBarsCount || secondaryBars.Count < HistoricalBarsCount)
             {
