@@ -37,7 +37,6 @@
             this.btnOpenCondition = new WinformControlLibraryExtension.ButtonExt();
             this.mStrategyData = new HZH_Controls.Controls.UCDataGridView();
             this.buttonExt6 = new WinformControlLibraryExtension.ButtonExt();
-            this.buttonExt2 = new WinformControlLibraryExtension.ButtonExt();
             this.lblPort = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.buttonExt3 = new WinformControlLibraryExtension.ButtonExt();
@@ -217,20 +216,6 @@
             this.buttonExt6.Text = "加仓设置";
             this.buttonExt6.Click += new System.EventHandler(this.buttonExt6_Click_2);
             // 
-            // buttonExt2
-            // 
-            this.buttonExt2.Animation.Options.AllTransformTime = 250D;
-            this.buttonExt2.Animation.Options.Data = null;
-            this.buttonExt2.Animation.ZoomValue = 4;
-            this.buttonExt2.BackColor = System.Drawing.Color.LightCoral;
-            this.buttonExt2.FlatAppearance.BorderSize = 0;
-            this.buttonExt2.Location = new System.Drawing.Point(215, 127);
-            this.buttonExt2.Name = "buttonExt2";
-            this.buttonExt2.Size = new System.Drawing.Size(100, 32);
-            this.buttonExt2.TabIndex = 58;
-            this.buttonExt2.Text = "下单面板";
-            this.buttonExt2.Click += new System.EventHandler(this.buttonExt2_Click_2);
-            // 
             // lblPort
             // 
             this.lblPort.AutoSize = true;
@@ -273,7 +258,6 @@
             this.Controls.Add(this.buttonExt3);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.lblPort);
-            this.Controls.Add(this.buttonExt2);
             this.Controls.Add(this.buttonExt6);
             this.Controls.Add(this.mStrategyData);
             this.Controls.Add(this.lblSymbol);
@@ -314,7 +298,6 @@
         private System.Windows.Forms.Label lblSymbol;
         private HZH_Controls.Controls.UCDataGridView mStrategyData;
         private WinformControlLibraryExtension.ButtonExt buttonExt6;
-        private WinformControlLibraryExtension.ButtonExt buttonExt2;
         private System.Windows.Forms.Label lblPort;
         private System.Windows.Forms.Label label2;
         private WinformControlLibraryExtension.ButtonExt buttonExt3;
