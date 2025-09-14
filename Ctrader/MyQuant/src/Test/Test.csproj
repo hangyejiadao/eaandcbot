@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="SuperEaRobot.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Snowflake.CSharp" Version="1.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AddPosition\AddPosition.csproj" />
+    <ProjectReference Include="..\Common\Common.csproj" />
+    <ProjectReference Include="..\ui\HZH_Controls\HZH_Controls.csproj" />
+    <ProjectReference Include="..\ui\WinformControlLibraryExtension\WinformControlLibraryExtension.csproj" />
+  </ItemGroup>
+
+</Project>
