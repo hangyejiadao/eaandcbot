@@ -285,5 +285,11 @@ namespace SuperEa
 
             });
         }
+
+        private void buttonExt2_Click(object sender, EventArgs e)
+        {
+            OpenOrderDialog openOrderDialog=new OpenOrderDialog();
+            openOrderDialog.Show(); 
+        }
     }
 }

@@ -37,6 +37,7 @@
             this.txtYinkuibi = new System.Windows.Forms.TextBox();
             this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
+            this.openFileDialog1 = new System.Windows.Forms.OpenFileDialog();
             this.groupPanelExt1.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -231,6 +232,10 @@
             this.label2.TabIndex = 60;
             this.label2.Text = "盈亏比分析";
             // 
+            // openFileDialog1
+            // 
+            this.openFileDialog1.FileName = "openFileDialog1";
+            // 
             // OpenOrderDialog
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
@@ -272,5 +277,6 @@
         private System.Windows.Forms.TextBox txtYinkuibi;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.OpenFileDialog openFileDialog1;
     }
 }
