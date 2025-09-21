@@ -1,18 +1,9 @@
 using cAlgo.API;
-using cAlgo.API.Indicators;
 using cAlgo.API.Internals;
-using cAlgo.Indicators;
 
 using DoubleSymbolPercentHedge.Enums;
 
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-
-using Button = cAlgo.API.Button;
-
-namespace cAlgo.Robots
+namespace DoubleSymbolPercentHedge
 {
     [Robot(TimeZone = TimeZones.UTC, AccessRights = AccessRights.FullAccess)]
     public class PairArbitrageHistorical : Robot
@@ -98,6 +89,10 @@ namespace cAlgo.Robots
         // 用于计算统计的数据序列
         private readonly Dictionary<DateTime, double> _spreadHistory = new Dictionary<DateTime, double>();
 
+
+    
+
+
         protected override void OnStart()
         {
             var result = System.Diagnostics.Debugger.Launch();
@@ -127,6 +122,20 @@ namespace cAlgo.Robots
             Print($"历史K线数: {HistoricalBarsCount}, 时间框架: {DataTimeFrame}");
             Print($"价差统计: 均值={_meanSpread:F4}%, 标准差={_stdDevSpread:F4}%");
             Print($"动态阈值: {_lowerThreshold:F4}% 至 {_upperThreshold:F4}%");
+
+            var form = new MainForm(Symbol.Name, SecondarySymbolName);
+            var thread = new Thread(() =>
+            {
+             
+
+                _ = form.ShowDialog();
+            });
+
+            thread.SetApartmentState(ApartmentState.STA);
+
+            thread.Start();
+
+
         }
 
         private   void LoadHistoricalData()
@@ -154,7 +163,7 @@ namespace cAlgo.Robots
                 var primarybar = primaryBarDatas[i];
                 var secondarybar = secondBarDatas[i];
                 // 使用收盘价计算价差
-                double spread = (primarybar.Close - secondarybar.Close);
+                double spread = primarybar.Close - secondarybar.Close;
                 _spreadHistory.TryAdd(primarybar.OpenTime, spread);
             }
 
@@ -343,8 +352,8 @@ namespace cAlgo.Robots
             var duration = Server.Time - _positionEntryTime;
 
             // 条件1: 价差回归到均值附近
-            bool spreadClosed = currentSpread > (_meanSpread - 0.5 * _stdDevSpread) &&
-                              currentSpread < (_meanSpread + 0.5 * _stdDevSpread);
+            bool spreadClosed = currentSpread > _meanSpread - 0.5 * _stdDevSpread &&
+                              currentSpread < _meanSpread + 0.5 * _stdDevSpread;
 
             // 条件2: 达到最大持仓时间ss
             bool timeExpired = duration.TotalMinutes > MaxTradeDuration;
