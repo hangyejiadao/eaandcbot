@@ -1,31 +1,19 @@
-namespace DoubleSymbolPercentHedge.Enums;
-
-public partial class MainForm : Form
+namespace PercentHedgeApp
 {
-    public MainForm()
+    public partial class MainForm : Form
     {
-        InitializeComponent();
-    }
-    private string MainSymbol;
-    private string SlaveSymbol;
+        string _mainSymbol;
+        string _slaveSymbol;
+        public MainForm(string mainSymbol, string slaveSymbol)
+        {
+            _mainSymbol = mainSymbol;
+            _slaveSymbol = slaveSymbol;
+            InitializeComponent();
+        }
 
-    public MainForm(string mMainSymbol, string mSlaveSymbol)
-    {
-        lblMainSymbol.Text = mMainSymbol;
-        lblMainSymbol.Text = mSlaveSymbol;
-        MainSymbol = mMainSymbol;
-        SlaveSymbol = mSlaveSymbol;
-    }
+        private void MainForm_Load(object sender, EventArgs e)
+        {
 
-
-
-    private void MainForm_Load(object sender, EventArgs e)
-    {
-
-    }
-
-    private void button1_Click(object sender, EventArgs e)
-    {
-
+        }
     }
 }

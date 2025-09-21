@@ -2,7 +2,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.13.35913.81
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DoubleSymbolPercentHedge", "DoubleSymbolPercentHedge\DoubleSymbolPercentHedge.csproj", "{4E7CAC2C-B3E2-47DC-9D8D-B2CFF3E5D0DB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DoubleSymbolPercentHedge", "DoubleSymbolPercentHedge\DoubleSymbolPercentHedge.csproj", "{D5597999-F8C9-35CB-7002-BE3F402B61D5}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -10,10 +10,10 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{4E7CAC2C-B3E2-47DC-9D8D-B2CFF3E5D0DB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{4E7CAC2C-B3E2-47DC-9D8D-B2CFF3E5D0DB}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{4E7CAC2C-B3E2-47DC-9D8D-B2CFF3E5D0DB}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{4E7CAC2C-B3E2-47DC-9D8D-B2CFF3E5D0DB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D5597999-F8C9-35CB-7002-BE3F402B61D5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D5597999-F8C9-35CB-7002-BE3F402B61D5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D5597999-F8C9-35CB-7002-BE3F402B61D5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D5597999-F8C9-35CB-7002-BE3F402B61D5}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

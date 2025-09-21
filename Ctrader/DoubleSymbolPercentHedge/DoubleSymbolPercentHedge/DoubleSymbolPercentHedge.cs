@@ -1,9 +1,9 @@
 using cAlgo.API;
 using cAlgo.API.Internals;
 
-using DoubleSymbolPercentHedge.Enums;
+using PercentHedgeApp.Enums;
 
-namespace DoubleSymbolPercentHedge
+namespace PercentHedgeApp
 {
     [Robot(TimeZone = TimeZones.UTC, AccessRights = AccessRights.FullAccess)]
     public class PairArbitrageHistorical : Robot
