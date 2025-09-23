@@ -9,7 +9,7 @@ namespace PercentHedgeApp
     public class PairArbitrageHistorical : Robot
     {
         // 参数设置
-        
+
 
         [Parameter("从品种", DefaultValue = "AUDUSD")]
         public string SecondarySymbolName { get; set; }
@@ -90,8 +90,8 @@ namespace PercentHedgeApp
         private readonly Dictionary<DateTime, double> _spreadHistory = new Dictionary<DateTime, double>();
 
 
-    
 
+        private MainForm form = new MainForm( );
 
         protected override void OnStart()
         {
@@ -123,10 +123,10 @@ namespace PercentHedgeApp
             Print($"价差统计: 均值={_meanSpread:F4}%, 标准差={_stdDevSpread:F4}%");
             Print($"动态阈值: {_lowerThreshold:F4}% 至 {_upperThreshold:F4}%");
 
-            var form = new MainForm(Symbol.Name, SecondarySymbolName);
+
             var thread = new Thread(() =>
             {
-             
+
 
                 _ = form.ShowDialog();
             });
@@ -138,7 +138,7 @@ namespace PercentHedgeApp
 
         }
 
-        private   void LoadHistoricalData()
+        private void LoadHistoricalData()
         {
             // 获取主品种历史数据
             var primaryBars = MarketData.GetBars(DataTimeFrame, Symbol.Name);
@@ -171,7 +171,7 @@ namespace PercentHedgeApp
         }
 
 
-   
+
 
 
         protected override void OnBar()
@@ -210,7 +210,7 @@ namespace PercentHedgeApp
             else
             {
                 // 持仓时检查出场条件
-              
+
             }
 
         }
@@ -221,6 +221,7 @@ namespace PercentHedgeApp
 
         protected override void OnTick()
         {
+            form.SetPrice(Symbol, _secondarySymbol);
             if (!_dataLoaded) return;
             if (_primarySymbol == null || _secondarySymbol == null) return;
 
@@ -249,12 +250,12 @@ namespace PercentHedgeApp
             var _maxValue = _spreadHistory.Max(x => x.Value);
             var _minValue = _spreadHistory.Min(x => x.Value);
             var _distance = _maxValue - _minValue;
-            if ((spread - _minValue) / _distance <= MinPercent/100)
+            if ((spread - _minValue) / _distance <= MinPercent / 100)
             {
                 ExecuteMarketOrders(HedgeType.UnderMinPercent);
                 Print($"入场交易，价差: {spread:F4}% (阈值: {_lowerThreshold:F4}%-{_upperThreshold:F4}%)");
             }
-            else if ((spread - _minValue) / _distance >= MinPercent/100)
+            else if ((spread - _minValue) / _distance >= MinPercent / 100)
             {
                 ExecuteMarketOrders(HedgeType.UpperMaxPercent);
                 Print($"入场交易，价差: {spread:F4}% (阈值: {_lowerThreshold:F4}%-{_upperThreshold:F4}%)");
@@ -343,7 +344,7 @@ namespace PercentHedgeApp
                         ClosePosition(result2.Position);
                 }
             }
-         
+
         }
 
         private void CheckExitConditions(Position[] positions, double currentSpread)

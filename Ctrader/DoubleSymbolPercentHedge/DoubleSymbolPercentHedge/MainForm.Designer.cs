@@ -28,13 +28,145 @@
         /// </summary>
         private void InitializeComponent()
         {
+            label1 = new Label();
+            label2 = new Label();
+            lblMain = new Label();
+            lblSlave = new Label();
+            label4 = new Label();
+            lblMainAsk = new Label();
+            lblMainBid = new Label();
+            label6 = new Label();
+            lblSlaveBid = new Label();
+            label5 = new Label();
+            lblSlaveAsk = new Label();
+            label8 = new Label();
             SuspendLayout();
+            // 
+            // label1
+            // 
+            label1.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            label1.Location = new Point(94, 19);
+            label1.Name = "label1";
+            label1.Size = new Size(96, 33);
+            label1.TabIndex = 0;
+            label1.Text = "当前品种:";
+            // 
+            // label2
+            // 
+            label2.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            label2.Location = new Point(399, 19);
+            label2.Name = "label2";
+            label2.Size = new Size(69, 23);
+            label2.TabIndex = 1;
+            label2.Text = "从品种:";
+            // 
+            // lblMain
+            // 
+            lblMain.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            lblMain.Location = new Point(196, 19);
+            lblMain.Name = "lblMain";
+            lblMain.Size = new Size(96, 33);
+            lblMain.TabIndex = 3;
+            lblMain.Text = "当前品种:";
+            // 
+            // lblSlave
+            // 
+            lblSlave.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            lblSlave.Location = new Point(490, 19);
+            lblSlave.Name = "lblSlave";
+            lblSlave.Size = new Size(96, 33);
+            lblSlave.TabIndex = 4;
+            lblSlave.Text = "当前品种:";
+            // 
+            // label4
+            // 
+            label4.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            label4.Location = new Point(94, 71);
+            label4.Name = "label4";
+            label4.Size = new Size(71, 28);
+            label4.TabIndex = 6;
+            label4.Text = "Ask:";
+            // 
+            // lblMainAsk
+            // 
+            lblMainAsk.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            lblMainAsk.Location = new Point(207, 71);
+            lblMainAsk.Name = "lblMainAsk";
+            lblMainAsk.Size = new Size(107, 28);
+            lblMainAsk.TabIndex = 7;
+            lblMainAsk.Text = "Ask:";
+            // 
+            // lblMainBid
+            // 
+            lblMainBid.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            lblMainBid.Location = new Point(207, 122);
+            lblMainBid.Name = "lblMainBid";
+            lblMainBid.Size = new Size(113, 28);
+            lblMainBid.TabIndex = 11;
+            lblMainBid.Text = "Ask:";
+            // 
+            // label6
+            // 
+            label6.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            label6.Location = new Point(94, 122);
+            label6.Name = "label6";
+            label6.Size = new Size(71, 28);
+            label6.TabIndex = 10;
+            label6.Text = "Bid:";
+            // 
+            // lblSlaveBid
+            // 
+            lblSlaveBid.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            lblSlaveBid.Location = new Point(524, 122);
+            lblSlaveBid.Name = "lblSlaveBid";
+            lblSlaveBid.Size = new Size(140, 28);
+            lblSlaveBid.TabIndex = 15;
+            lblSlaveBid.Text = "Ask:";
+            // 
+            // label5
+            // 
+            label5.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            label5.Location = new Point(411, 122);
+            label5.Name = "label5";
+            label5.Size = new Size(71, 28);
+            label5.TabIndex = 14;
+            label5.Text = "Bid:";
+            // 
+            // lblSlaveAsk
+            // 
+            lblSlaveAsk.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            lblSlaveAsk.Location = new Point(524, 71);
+            lblSlaveAsk.Name = "lblSlaveAsk";
+            lblSlaveAsk.Size = new Size(128, 28);
+            lblSlaveAsk.TabIndex = 13;
+            lblSlaveAsk.Text = "Ask:";
+            // 
+            // label8
+            // 
+            label8.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            label8.Location = new Point(411, 71);
+            label8.Name = "label8";
+            label8.Size = new Size(71, 28);
+            label8.TabIndex = 12;
+            label8.Text = "Ask:";
             // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(717, 510);
+            Controls.Add(lblSlaveBid);
+            Controls.Add(label5);
+            Controls.Add(lblSlaveAsk);
+            Controls.Add(label8);
+            Controls.Add(lblMainBid);
+            Controls.Add(label6);
+            Controls.Add(lblMainAsk);
+            Controls.Add(label4);
+            Controls.Add(lblSlave);
+            Controls.Add(lblMain);
+            Controls.Add(label2);
+            Controls.Add(label1);
             Name = "MainForm";
             Text = "Form1";
             Load += MainForm_Load;
@@ -42,5 +174,18 @@
         }
 
         #endregion
+
+        private Label label1;
+        private Label label2;
+        private Label lblMain;
+        private Label lblSlave;
+        private Label label4;
+        private Label lblMainAsk;
+        private Label lblMainBid;
+        private Label label6;
+        private Label lblSlaveBid;
+        private Label label5;
+        private Label lblSlaveAsk;
+        private Label label8;
     }
 }
