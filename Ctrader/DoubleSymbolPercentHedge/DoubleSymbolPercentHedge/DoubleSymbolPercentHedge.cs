@@ -120,8 +120,8 @@ namespace PercentHedgeApp
             Print("机器人已启动");
             Print($"监控品种: {Symbol.Name} 和 {SecondarySymbolName}");
             Print($"历史K线数: {HistoricalBarsCount}, 时间框架: {DataTimeFrame}");
-            Print($"价差统计: 均值={_meanSpread:F4}%, 标准差={_stdDevSpread:F4}%");
-            Print($"动态阈值: {_lowerThreshold:F4}% 至 {_upperThreshold:F4}%");
+            Print($"价差统计: 均值={_meanSpread}%, 标准差={_stdDevSpread}%");
+            Print($"动态阈值: {_lowerThreshold}% 至 {_upperThreshold}%");
 
 
             var thread = new Thread(() =>
