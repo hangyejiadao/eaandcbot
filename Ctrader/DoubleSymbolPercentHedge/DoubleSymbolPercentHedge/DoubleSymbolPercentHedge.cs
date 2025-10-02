@@ -14,8 +14,7 @@ namespace PercentHedgeApp
         [Parameter("从品种", DefaultValue = "AUDUSD")]
         public string SecondarySymbolName { get; set; }
 
-        [Parameter("基础货币量", DefaultValue = 10000, MinValue = 1000)]
-        public double BaseVolume { get; set; }
+       
 
         [Parameter("止损百分比", DefaultValue = 0.5, MinValue = 0.1)]
         public double StopLossPercent { get; set; }
@@ -23,17 +22,11 @@ namespace PercentHedgeApp
         [Parameter("止盈百分比", DefaultValue = 0.3, MinValue = 0.1)]
         public double TakeProfitPercent { get; set; }
 
-        [Parameter("最大持仓时间 (分钟)", DefaultValue = 60, MinValue = 1)]
-        public int MaxTradeDuration { get; set; }
+      
 
         [Parameter("历史K线数量", DefaultValue = 200, MinValue = 50)]
         public int HistoricalBarsCount { get; set; }
-
-        [Parameter("标准差倍数", DefaultValue = 2.0, MinValue = 1.0)]
-        public double StdDevMultiplier { get; set; }
-
-        [Parameter("最小价差百分比", DefaultValue = 0.5, MinValue = 0.1)]
-        public double MinSpreadPercent { get; set; }
+ 
 
         [Parameter("时间框架", DefaultValue = "Minute5")]
         public TimeFrame DataTimeFrame { get; set; }
@@ -56,8 +49,7 @@ namespace PercentHedgeApp
 
 
 
-        [Parameter("高于多少百分比", DefaultValue = 80)]
-        public double MaxPercent { get; set; }
+   
 
 
 
@@ -176,6 +168,7 @@ namespace PercentHedgeApp
 
         protected override void OnBar()
         {
+            Print("OnBar");
             // 每根新K线更新一次历史数据
             if (!_dataLoaded) return;
             if (_primarySymbol == null || _secondarySymbol == null) return;
@@ -215,12 +208,17 @@ namespace PercentHedgeApp
 
         }
 
-
+        protected override void OnBarClosed()
+        {
+            Print("OnBarClose");
+            base.OnBarClosed();
+        }
 
 
 
         protected override void OnTick()
         {
+            Print("OnClick");
             form.SetPrice(Symbol, _secondarySymbol);
             if (!_dataLoaded) return;
             if (_primarySymbol == null || _secondarySymbol == null) return;
@@ -347,33 +345,7 @@ namespace PercentHedgeApp
 
         }
 
-        private void CheckExitConditions(Position[] positions, double currentSpread)
-        {
-            // 计算持仓时间
-            var duration = Server.Time - _positionEntryTime;
-
-            // 条件1: 价差回归到均值附近
-            bool spreadClosed = currentSpread > _meanSpread - 0.5 * _stdDevSpread &&
-                              currentSpread < _meanSpread + 0.5 * _stdDevSpread;
-
-            // 条件2: 达到最大持仓时间ss
-            bool timeExpired = duration.TotalMinutes > MaxTradeDuration;
-
-            // 条件3: 整体盈亏达到目标
-            double totalProfit = positions.Sum(p => p.NetProfit);
-            bool profitTargetReached = totalProfit > BaseVolume * TakeProfitPercent / 100;
-
-            if (spreadClosed || timeExpired || profitTargetReached)
-            {
-                foreach (var position in positions)
-                {
-                    ClosePosition(position);
-                }
-                Print($"平仓: 价差={currentSpread:F4}% (均值={_meanSpread:F4}%), " +
-                      $"持仓时间={duration.TotalMinutes:F1}分钟, 利润={totalProfit:F2}");
-            }
-        }
-
+  
         protected override void OnStop()
         {
             Print("机器人已停止");
