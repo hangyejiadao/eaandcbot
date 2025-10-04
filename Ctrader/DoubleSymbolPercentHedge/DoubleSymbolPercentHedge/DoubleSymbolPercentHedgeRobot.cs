@@ -3,6 +3,8 @@ using cAlgo.API.Internals;
 
 using PercentHedgeApp.Enums;
 
+using System.Collections.Generic;
+
 namespace PercentHedgeApp
 {
     [Robot(TimeZone = TimeZones.UTC, AccessRights = AccessRights.FullAccess)]
@@ -28,8 +30,7 @@ namespace PercentHedgeApp
         public int HistoricalBarsCount { get; set; }
 
 
-        [Parameter("时间框架", DefaultValue = "Minute5")]
-        public TimeFrame DataTimeFrame { get; set; }
+ 
 
 
 
@@ -69,21 +70,22 @@ namespace PercentHedgeApp
         public TradeType UperSlaveTradeType { get; set; }
 
 
-        private Symbol _primarySymbol, _secondarySymbol;
-        private double _lastSpread;
+        private Symbol _secondarySymbol;
+
         private const string LabelPrefix = "PairArbHist_";
-        private DateTime _positionEntryTime;
-        
+
+
 
         // 历史数据存储
         private double _meanSpread;
         private double _stdDevSpread;
         private double _upperThreshold;
         private double _lowerThreshold;
+
   
 
         // 用于计算统计的数据序列
-        private readonly Dictionary<DateTime, double> _spreadHistory = new Dictionary<DateTime, double>();
+        private readonly SortedDictionary<DateTime, double> _spreadHistory = new SortedDictionary<DateTime, double>();
 
 
 
@@ -100,10 +102,10 @@ namespace PercentHedgeApp
                 Print("Debugger launch failed");
             }
             // 初始化交易品种
-            _primarySymbol = Symbols.GetSymbol(Symbol.Name);
+
             _secondarySymbol = Symbols.GetSymbol(SlaveSymbolName);
 
-            if (_primarySymbol == null || _secondarySymbol == null)
+            if (_secondarySymbol == null)
             {
                 Print("错误: 无法获取交易品种");
                 Stop();
@@ -117,7 +119,7 @@ namespace PercentHedgeApp
 
             Print("机器人已启动");
             Print($"监控品种: {Symbol.Name} 和 {SlaveSymbolName}");
-            Print($"历史K线数: {HistoricalBarsCount}, 时间框架: {DataTimeFrame}");
+            Print($"历史K线数: {HistoricalBarsCount}, 时间框架: {TimeFrame}");
             Print($"价差统计: 均值={_meanSpread}%, 标准差={_stdDevSpread}%");
             Print($"动态阈值: {_lowerThreshold}% 至 {_upperThreshold}%");
 
@@ -139,8 +141,8 @@ namespace PercentHedgeApp
         private void LoadHistoricalData()
         {
             // 获取主品种历史数据
-            var primaryBars = MarketData.GetBars(DataTimeFrame, Symbol.Name);
-            var secondaryBars = MarketData.GetBars(DataTimeFrame, SlaveSymbolName);
+            var primaryBars = MarketData.GetBars(TimeFrame, Symbol.Name);
+            var secondaryBars = MarketData.GetBars(TimeFrame, SlaveSymbolName);
             if (primaryBars.Count < HistoricalBarsCount || secondaryBars.Count < HistoricalBarsCount)
             {
                 primaryBars.LoadMoreHistory();
@@ -176,12 +178,19 @@ namespace PercentHedgeApp
         {
             Print("OnBar");
             // 每根新K线更新一次历史数据
-       
-            if (_primarySymbol == null || _secondarySymbol == null) return;
+            var primaryBars = MarketData.GetBars(TimeFrame, Symbol.Name).LastBar;
+            var secondaryBars = MarketData.GetBars(TimeFrame, SlaveSymbolName).LastBar;
+            double spread = primaryBars.Close - secondaryBars.Close;
+            _spreadHistory.TryAdd(primaryBars.OpenTime, spread);
+            //
+
+            _spreadHistory.Remove(_spreadHistory.First().Key);
+
+            if (_secondarySymbol == null) return;
 
             // 获取实时报价
-            var bid1 = _primarySymbol.Bid;
-            var ask1 = _primarySymbol.Ask;
+            var bid1 = Symbol.Bid;
+            var ask1 = Symbol.Ask;
             var bid2 = _secondarySymbol.Bid;
             var ask2 = _secondarySymbol.Ask;
 
@@ -190,7 +199,7 @@ namespace PercentHedgeApp
 
             // 计算标准化价差（百分比）
             double normalizedSpread = bid1 - bid2;
-            _lastSpread = normalizedSpread;
+
 
             // 显示实时价差和统计信息
             string spreadInfo = $"当前价差: {normalizedSpread:F4}%\n" +
@@ -199,7 +208,7 @@ namespace PercentHedgeApp
 
 
             // 检查是否有持仓
-           
+
 
             // 无持仓时检查入场条件
             if (!Positions.Any())
@@ -226,13 +235,13 @@ namespace PercentHedgeApp
         {
             ProfitClose();
             Print("OnClick");
-            form.SetPrice(Symbol, _secondarySymbol, (_spreadHistory?.Max(x => x.Value)??0), (_spreadHistory?.Min(x => x.Value)??0.0));
-            
-            if (_primarySymbol == null || _secondarySymbol == null) return;
+            form.SetPrice(Symbol, _secondarySymbol, (_spreadHistory?.Max(x => x.Value) ?? 0), (_spreadHistory?.Min(x => x.Value) ?? 0.0));
+
+            if (_secondarySymbol == null) return;
 
             // 获取实时报价
-            var bid1 = _primarySymbol.Bid;
-            var ask1 = _primarySymbol.Ask;
+            var bid1 = Symbol.Bid;
+            var ask1 = Symbol.Ask;
             var bid2 = _secondarySymbol.Bid;
             var ask2 = _secondarySymbol.Ask;
 
@@ -241,7 +250,7 @@ namespace PercentHedgeApp
 
             // 计算标准化价差（百分比）
             double normalizedSpread = bid1 - bid2;
-            _lastSpread = normalizedSpread;
+
 
             ProfitClose();
 
@@ -272,7 +281,7 @@ namespace PercentHedgeApp
             var _minValue = _spreadHistory.Min(x => x.Value);
             var _distance = _maxValue - _minValue;
             var _percent = (spread - _minValue) / _distance;
-            Print("百分比是:"+_percent);
+            Print("百分比是:" + _percent);
             if (_percent <= MinPercent / 100)
             {
                 ExecuteMarketOrders(HedgeType.UnderMinPercent);
@@ -289,7 +298,7 @@ namespace PercentHedgeApp
         private void ExecuteMarketOrders(HedgeType mHedgeType)
         {
             // 确保交易量有效
-            
+
 
             // 执行对冲交易
             if (mHedgeType == HedgeType.UnderMinPercent)
@@ -298,10 +307,10 @@ namespace PercentHedgeApp
                 TradeType secondaryTrade = UnderSlaveTradeType;
 
                 // 计算止损止盈点数（基于百分比）
-             
+
 
                 // 执行交易
-                var result1 = ExecuteMarketOrder(primaryTrade, _primarySymbol.Name, Volume,
+                var result1 = ExecuteMarketOrder(primaryTrade, Symbol.Name, Volume,
                     LabelPrefix + Symbol.Name + SlaveSymbolName);
 
                 var result2 = ExecuteMarketOrder(secondaryTrade, _secondarySymbol.Name, Volume,
@@ -309,7 +318,7 @@ namespace PercentHedgeApp
 
                 if (result1.IsSuccessful && result2.IsSuccessful)
                 {
-                    _positionEntryTime = Server.Time;
+
                     Print($"交易执行成功: {Symbol.Name} {Volume:F2}, {SlaveSymbolName} {Volume:F2}");
                 }
                 else
@@ -330,18 +339,18 @@ namespace PercentHedgeApp
                 TradeType secondaryTrade = UperSlaveTradeType;
 
                 // 计算止损止盈点数（基于百分比）
-           
+
 
                 // 执行交易
-                var result1 = ExecuteMarketOrder(primaryTrade, _primarySymbol.Name, Volume,
-                    LabelPrefix + Symbol.Name + SlaveSymbolName );
+                var result1 = ExecuteMarketOrder(primaryTrade, Symbol.Name, Volume,
+                    LabelPrefix + Symbol.Name + SlaveSymbolName);
 
                 var result2 = ExecuteMarketOrder(secondaryTrade, _secondarySymbol.Name, Volume,
                     LabelPrefix + Symbol.Name + SlaveSymbolName);
 
                 if (result1.IsSuccessful && result2.IsSuccessful)
                 {
-                    _positionEntryTime = Server.Time;
+
                     Print($"交易执行成功: {Symbol.Name} {Volume:F2}, {SlaveSymbolName} {Volume:F2}");
                 }
                 else
@@ -401,7 +410,7 @@ namespace PercentHedgeApp
                     }
                 }
             });
-         
+
 
 
 

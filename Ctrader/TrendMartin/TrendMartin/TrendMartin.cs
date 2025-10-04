@@ -60,8 +60,7 @@ namespace cAlgo.Robots
             _fastSimpleMovingAverage = Indicators.SimpleMovingAverage(FastMaSource, FastMaPeriod);
             _slowSimpleMovingAverage = Indicators.SimpleMovingAverage(SlowMaSource, SlowMaPeriod);
 
-            _fastSimpleMovingAverage.Result.Line.Color = Color.Blue;
-            _slowSimpleMovingAverage.Result.Line.Color = Color.Red;
+    
         }
 
         protected override void OnBarClosed()
