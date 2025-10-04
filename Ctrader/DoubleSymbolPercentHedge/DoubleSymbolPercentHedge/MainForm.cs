@@ -31,5 +31,10 @@ namespace PercentHedgeApp
             lblSlaveAsk.Text = slaveSymbol.Ask.ToString();
             lblSlaveBid.Text = slaveSymbol.Bid.ToString();
         }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

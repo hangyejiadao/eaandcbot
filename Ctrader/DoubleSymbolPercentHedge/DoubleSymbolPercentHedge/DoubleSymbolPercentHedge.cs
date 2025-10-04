@@ -14,7 +14,7 @@ namespace PercentHedgeApp
         [Parameter("从品种", DefaultValue = "AUDUSD")]
         public string SecondarySymbolName { get; set; }
 
-       
+
 
         [Parameter("止损百分比", DefaultValue = 0.5, MinValue = 0.1)]
         public double StopLossPercent { get; set; }
@@ -22,11 +22,11 @@ namespace PercentHedgeApp
         [Parameter("止盈百分比", DefaultValue = 0.3, MinValue = 0.1)]
         public double TakeProfitPercent { get; set; }
 
-      
+
 
         [Parameter("历史K线数量", DefaultValue = 200, MinValue = 50)]
         public int HistoricalBarsCount { get; set; }
- 
+
 
         [Parameter("时间框架", DefaultValue = "Minute5")]
         public TimeFrame DataTimeFrame { get; set; }
@@ -49,8 +49,8 @@ namespace PercentHedgeApp
 
 
 
-   
-
+        [Parameter("止盈类型", DefaultValue = ProfitTakeTypeEnum.Money)]
+        public ProfitTakeTypeEnum ProfitTakeType { get; set; } = ProfitTakeTypeEnum.Money;
 
 
 
@@ -83,7 +83,7 @@ namespace PercentHedgeApp
 
 
 
-        private MainForm form = new MainForm( );
+        private MainForm form = new MainForm();
 
         protected override void OnStart()
         {
@@ -242,6 +242,15 @@ namespace PercentHedgeApp
                                $"交易阈值: {_lowerThreshold:F4}% - {_upperThreshold:F4}%";
         }
 
+
+        private void ProfitClose()
+        {
+            Positions.Select(x => x.TakeProfit).Sum();
+
+        }
+
+
+
         private void CheckEntryConditions(double spread)
         {
             // 价差超过动态阈值时入场
@@ -345,7 +354,7 @@ namespace PercentHedgeApp
 
         }
 
-  
+
         protected override void OnStop()
         {
             Print("机器人已停止");
