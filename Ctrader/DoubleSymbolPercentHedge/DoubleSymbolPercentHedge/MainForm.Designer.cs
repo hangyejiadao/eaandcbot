@@ -44,9 +44,13 @@
             button2 = new Button();
             button3 = new Button();
             label3 = new Label();
-            label7 = new Label();
-            label9 = new Label();
+            lblAskDiff = new Label();
+            lblBidDiff = new Label();
             label10 = new Label();
+            lblMaxDiff = new Label();
+            label9 = new Label();
+            lblMinDiff = new Label();
+            label14 = new Label();
             SuspendLayout();
             // 
             // label1
@@ -196,23 +200,23 @@
             label3.TabIndex = 19;
             label3.Text = "Ask差值:";
             // 
-            // label7
+            // lblAskDiff
             // 
-            label7.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
-            label7.Location = new Point(784, 72);
-            label7.Name = "label7";
-            label7.Size = new Size(84, 28);
-            label7.TabIndex = 20;
-            label7.Text = "Ask差值:";
+            lblAskDiff.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            lblAskDiff.Location = new Point(784, 72);
+            lblAskDiff.Name = "lblAskDiff";
+            lblAskDiff.Size = new Size(84, 28);
+            lblAskDiff.TabIndex = 20;
+            lblAskDiff.Text = "Ask差值:";
             // 
-            // label9
+            // lblBidDiff
             // 
-            label9.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
-            label9.Location = new Point(784, 122);
-            label9.Name = "label9";
-            label9.Size = new Size(84, 28);
-            label9.TabIndex = 22;
-            label9.Text = "Ask差值:";
+            lblBidDiff.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            lblBidDiff.Location = new Point(784, 122);
+            lblBidDiff.Name = "lblBidDiff";
+            lblBidDiff.Size = new Size(84, 28);
+            lblBidDiff.TabIndex = 22;
+            lblBidDiff.Text = "Ask差值:";
             // 
             // label10
             // 
@@ -223,14 +227,54 @@
             label10.TabIndex = 21;
             label10.Text = "Bid差值:";
             // 
+            // lblMaxDiff
+            // 
+            lblMaxDiff.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            lblMaxDiff.Location = new Point(223, 186);
+            lblMaxDiff.Name = "lblMaxDiff";
+            lblMaxDiff.Size = new Size(113, 28);
+            lblMaxDiff.TabIndex = 24;
+            lblMaxDiff.Text = "Ask:";
+            // 
+            // label9
+            // 
+            label9.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            label9.Location = new Point(94, 186);
+            label9.Name = "label9";
+            label9.Size = new Size(96, 28);
+            label9.TabIndex = 23;
+            label9.Text = "最大差值:";
+            // 
+            // lblMinDiff
+            // 
+            lblMinDiff.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            lblMinDiff.Location = new Point(539, 186);
+            lblMinDiff.Name = "lblMinDiff";
+            lblMinDiff.Size = new Size(113, 28);
+            lblMinDiff.TabIndex = 28;
+            lblMinDiff.Text = "Ask:";
+            // 
+            // label14
+            // 
+            label14.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            label14.Location = new Point(411, 186);
+            label14.Name = "label14";
+            label14.Size = new Size(71, 28);
+            label14.TabIndex = 27;
+            label14.Text = "最小差值:";
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(880, 510);
+            Controls.Add(lblMinDiff);
+            Controls.Add(label14);
+            Controls.Add(lblMaxDiff);
             Controls.Add(label9);
+            Controls.Add(lblBidDiff);
             Controls.Add(label10);
-            Controls.Add(label7);
+            Controls.Add(lblAskDiff);
             Controls.Add(label3);
             Controls.Add(button3);
             Controls.Add(button2);
@@ -271,8 +315,12 @@
         private Button button2;
         private Button button3;
         private Label label3;
-        private Label label7;
-        private Label label9;
+        private Label lblAskDiff;
+        private Label lblBidDiff;
         private Label label10;
+        private Label lblMaxDiff;
+        private Label label9;
+        private Label lblMinDiff;
+        private Label label14;
     }
 }

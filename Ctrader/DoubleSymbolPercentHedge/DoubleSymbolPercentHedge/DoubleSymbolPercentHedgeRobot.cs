@@ -79,7 +79,7 @@ namespace PercentHedgeApp
         private double _stdDevSpread;
         private double _upperThreshold;
         private double _lowerThreshold;
-        private bool _dataLoaded;
+  
 
         // 用于计算统计的数据序列
         private readonly Dictionary<DateTime, double> _spreadHistory = new Dictionary<DateTime, double>();
@@ -175,7 +175,7 @@ namespace PercentHedgeApp
         {
             Print("OnBar");
             // 每根新K线更新一次历史数据
-            if (!_dataLoaded) return;
+       
             if (_primarySymbol == null || _secondarySymbol == null) return;
 
             // 获取实时报价
@@ -198,10 +198,10 @@ namespace PercentHedgeApp
 
 
             // 检查是否有持仓
-            var positions = Positions.FindAll(LabelPrefix + Symbol.Name + SlaveSymbolName);
+           
 
             // 无持仓时检查入场条件
-            if (!positions.Any())
+            if (!Positions.Any())
             {
                 CheckEntryConditions(normalizedSpread);
             }
@@ -225,8 +225,8 @@ namespace PercentHedgeApp
         {
             ProfitClose();
             Print("OnClick");
-            form.SetPrice(Symbol, _secondarySymbol);
-            if (!_dataLoaded) return;
+            form.SetPrice(Symbol, _secondarySymbol, (_spreadHistory?.Max(x => x.Value)??0), (_spreadHistory?.Min(x => x.Value)??0.0));
+            
             if (_primarySymbol == null || _secondarySymbol == null) return;
 
             // 获取实时报价
@@ -286,11 +286,7 @@ namespace PercentHedgeApp
         private void ExecuteMarketOrders(HedgeType mHedgeType)
         {
             // 确保交易量有效
-            if (_calculatedVolume1 <= _primarySymbol.VolumeInUnitsMin || _calculatedVolume2 <= _secondarySymbol.VolumeInUnitsMin)
-            {
-                Print($"错误: 无效交易量 ({Symbol.Name}:{_calculatedVolume1}, {SlaveSymbolName}:{_calculatedVolume2})");
-                return;
-            }
+            
 
             // 执行对冲交易
             if (mHedgeType == HedgeType.UnderMinPercent)

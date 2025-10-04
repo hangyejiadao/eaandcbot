@@ -16,5 +16,10 @@ namespace DoubleSymbolPercentHedge
         {
             InitializeComponent();
         }
+
+        private void CloseOrder_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

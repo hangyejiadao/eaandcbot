@@ -21,7 +21,7 @@ namespace PercentHedgeApp
 
         }
 
-        public void SetPrice(Symbol mainSymbol, Symbol slaveSymbol)
+        public void SetPrice(Symbol mainSymbol, Symbol slaveSymbol,double maxDiff,double minDiff)
         {
             lblMain.Text = mainSymbol.Name;
             lblSlave.Text = slaveSymbol.Name;
@@ -29,18 +29,22 @@ namespace PercentHedgeApp
             lblMainBid.Text = mainSymbol.Bid.ToString();
             lblSlaveAsk.Text = slaveSymbol.Ask.ToString();
             lblSlaveBid.Text = slaveSymbol.Bid.ToString();
+            lblAskDiff.Text=mainSymbol.Ask-slaveSymbol.Ask+"";
+            lblBidDiff.Text=mainSymbol.Bid-slaveSymbol.Bid+"";
+            lblMaxDiff.Text = maxDiff + "";
+            lblMinDiff.Text = minDiff + "";
         }
 
         private void button1_Click(object sender, EventArgs e)
         {
-
+            
         }
 
         private void button2_Click(object sender, EventArgs e)
         {
          
            
-                robot.CloseMainSymbol(TradeType.Buy);
+             robot.CloseMainSymbol(TradeType.Buy);
          
           
         }
