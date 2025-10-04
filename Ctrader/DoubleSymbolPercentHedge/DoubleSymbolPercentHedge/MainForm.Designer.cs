@@ -41,6 +41,8 @@
             lblSlaveAsk = new Label();
             label8 = new Label();
             button1 = new Button();
+            button2 = new Button();
+            button3 = new Button();
             SuspendLayout();
             // 
             // label1
@@ -155,17 +157,39 @@
             // 
             button1.Location = new Point(94, 207);
             button1.Name = "button1";
-            button1.Size = new Size(75, 23);
+            button1.Size = new Size(84, 44);
             button1.TabIndex = 16;
             button1.Text = "平仓设置";
             button1.UseVisualStyleBackColor = true;
             button1.Click += button1_Click;
+            // 
+            // button2
+            // 
+            button2.Location = new Point(245, 207);
+            button2.Name = "button2";
+            button2.Size = new Size(84, 44);
+            button2.TabIndex = 17;
+            button2.Text = "平主多从空";
+            button2.UseVisualStyleBackColor = true;
+            button2.Click += button2_Click;
+            // 
+            // button3
+            // 
+            button3.Location = new Point(399, 207);
+            button3.Name = "button3";
+            button3.Size = new Size(84, 44);
+            button3.TabIndex = 18;
+            button3.Text = "平主空从多";
+            button3.UseVisualStyleBackColor = true;
+            button3.Click += button3_Click;
             // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(717, 510);
+            Controls.Add(button3);
+            Controls.Add(button2);
             Controls.Add(button1);
             Controls.Add(lblSlaveBid);
             Controls.Add(label5);
@@ -200,5 +224,7 @@
         private Label lblSlaveAsk;
         private Label label8;
         private Button button1;
+        private Button button2;
+        private Button button3;
     }
 }

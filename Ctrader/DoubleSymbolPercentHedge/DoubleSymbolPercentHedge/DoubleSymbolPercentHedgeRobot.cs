@@ -6,13 +6,13 @@ using PercentHedgeApp.Enums;
 namespace PercentHedgeApp
 {
     [Robot(TimeZone = TimeZones.UTC, AccessRights = AccessRights.FullAccess)]
-    public class PairArbitrageHistorical : Robot
+    public class DoubleSymbolPercentHedgeRobot : Robot
     {
         // 参数设置
 
 
         [Parameter("从品种", DefaultValue = "AUDUSD")]
-        public string SecondarySymbolName { get; set; }
+        public string SlaveSymbolName { get; set; }
 
 
 
@@ -52,6 +52,9 @@ namespace PercentHedgeApp
         [Parameter("止盈类型", DefaultValue = ProfitTakeTypeEnum.Money)]
         public ProfitTakeTypeEnum ProfitTakeType { get; set; } = ProfitTakeTypeEnum.Money;
 
+
+        [Parameter("止盈金额", DefaultValue = 5)]
+        public double ProfitMoney { get; set; } = 5;
 
 
 
@@ -95,7 +98,7 @@ namespace PercentHedgeApp
             }
             // 初始化交易品种
             _primarySymbol = Symbols.GetSymbol(Symbol.Name);
-            _secondarySymbol = Symbols.GetSymbol(SecondarySymbolName);
+            _secondarySymbol = Symbols.GetSymbol(SlaveSymbolName);
 
             if (_primarySymbol == null || _secondarySymbol == null)
             {
@@ -110,7 +113,7 @@ namespace PercentHedgeApp
             //CalculateVolumes();
 
             Print("机器人已启动");
-            Print($"监控品种: {Symbol.Name} 和 {SecondarySymbolName}");
+            Print($"监控品种: {Symbol.Name} 和 {SlaveSymbolName}");
             Print($"历史K线数: {HistoricalBarsCount}, 时间框架: {DataTimeFrame}");
             Print($"价差统计: 均值={_meanSpread}%, 标准差={_stdDevSpread}%");
             Print($"动态阈值: {_lowerThreshold}% 至 {_upperThreshold}%");
@@ -134,7 +137,7 @@ namespace PercentHedgeApp
         {
             // 获取主品种历史数据
             var primaryBars = MarketData.GetBars(DataTimeFrame, Symbol.Name);
-            var secondaryBars = MarketData.GetBars(DataTimeFrame, SecondarySymbolName);
+            var secondaryBars = MarketData.GetBars(DataTimeFrame, SlaveSymbolName);
             if (primaryBars.Count < HistoricalBarsCount || secondaryBars.Count < HistoricalBarsCount)
             {
                 primaryBars.LoadMoreHistory();
@@ -193,7 +196,7 @@ namespace PercentHedgeApp
 
 
             // 检查是否有持仓
-            var positions = Positions.FindAll(LabelPrefix + Symbol.Name + SecondarySymbolName);
+            var positions = Positions.FindAll(LabelPrefix + Symbol.Name + SlaveSymbolName);
 
             // 无持仓时检查入场条件
             if (!positions.Any())
@@ -218,6 +221,7 @@ namespace PercentHedgeApp
 
         protected override void OnTick()
         {
+            ProfitClose();
             Print("OnClick");
             form.SetPrice(Symbol, _secondarySymbol);
             if (!_dataLoaded) return;
@@ -236,17 +240,24 @@ namespace PercentHedgeApp
             double normalizedSpread = bid1 - bid2;
             _lastSpread = normalizedSpread;
 
-            // 显示实时价差和统计信息
-            string spreadInfo = $"当前价差: {normalizedSpread:F4}%\n" +
-                               $"历史均值: {_meanSpread:F4}% ± {_stdDevSpread:F4}%\n" +
-                               $"交易阈值: {_lowerThreshold:F4}% - {_upperThreshold:F4}%";
+            ProfitClose();
+
         }
 
 
         private void ProfitClose()
         {
-            Positions.Select(x => x.TakeProfit).Sum();
-
+            var _sum = Positions.Select(x => x.GrossProfit).Sum();
+            if (ProfitTakeType == ProfitTakeTypeEnum.Money)
+            {
+                if (_sum >= ProfitMoney)
+                {
+                    foreach (var item in Positions)
+                    {
+                        ClosePositionAsync(item);
+                    }
+                }
+            }
         }
 
 
@@ -275,7 +286,7 @@ namespace PercentHedgeApp
             // 确保交易量有效
             if (_calculatedVolume1 <= _primarySymbol.VolumeInUnitsMin || _calculatedVolume2 <= _secondarySymbol.VolumeInUnitsMin)
             {
-                Print($"错误: 无效交易量 ({Symbol.Name}:{_calculatedVolume1}, {SecondarySymbolName}:{_calculatedVolume2})");
+                Print($"错误: 无效交易量 ({Symbol.Name}:{_calculatedVolume1}, {SlaveSymbolName}:{_calculatedVolume2})");
                 return;
             }
 
@@ -294,15 +305,15 @@ namespace PercentHedgeApp
 
                 // 执行交易
                 var result1 = ExecuteMarketOrder(primaryTrade, _primarySymbol.Name, _calculatedVolume1,
-                    LabelPrefix + Symbol.Name + SecondarySymbolName, slPoints1, tpPoints1);
+                    LabelPrefix + Symbol.Name + SlaveSymbolName, slPoints1, tpPoints1);
 
                 var result2 = ExecuteMarketOrder(secondaryTrade, _secondarySymbol.Name, _calculatedVolume2,
-                    LabelPrefix + Symbol.Name + SecondarySymbolName, slPoints2, tpPoints2);
+                    LabelPrefix + Symbol.Name + SlaveSymbolName, slPoints2, tpPoints2);
 
                 if (result1.IsSuccessful && result2.IsSuccessful)
                 {
                     _positionEntryTime = Server.Time;
-                    Print($"交易执行成功: {Symbol.Name} {_calculatedVolume1:F2}, {SecondarySymbolName} {_calculatedVolume2:F2}");
+                    Print($"交易执行成功: {Symbol.Name} {_calculatedVolume1:F2}, {SlaveSymbolName} {_calculatedVolume2:F2}");
                 }
                 else
                 {
@@ -330,15 +341,15 @@ namespace PercentHedgeApp
 
                 // 执行交易
                 var result1 = ExecuteMarketOrder(primaryTrade, _primarySymbol.Name, _calculatedVolume1,
-                    LabelPrefix + Symbol.Name + SecondarySymbolName, slPoints1, tpPoints1);
+                    LabelPrefix + Symbol.Name + SlaveSymbolName, slPoints1, tpPoints1);
 
                 var result2 = ExecuteMarketOrder(secondaryTrade, _secondarySymbol.Name, _calculatedVolume2,
-                    LabelPrefix + Symbol.Name + SecondarySymbolName, slPoints2, tpPoints2);
+                    LabelPrefix + Symbol.Name + SlaveSymbolName, slPoints2, tpPoints2);
 
                 if (result1.IsSuccessful && result2.IsSuccessful)
                 {
                     _positionEntryTime = Server.Time;
-                    Print($"交易执行成功: {Symbol.Name} {_calculatedVolume1:F2}, {SecondarySymbolName} {_calculatedVolume2:F2}");
+                    Print($"交易执行成功: {Symbol.Name} {_calculatedVolume1:F2}, {SlaveSymbolName} {_calculatedVolume2:F2}");
                 }
                 else
                 {
@@ -354,6 +365,51 @@ namespace PercentHedgeApp
 
         }
 
+
+        public void CloseMainSymbol(TradeType mainTradeType)
+        {
+
+            foreach (var item in Positions)
+            {
+                if (mainTradeType == TradeType.Buy)
+                {
+                    if (item.Symbol.Name == Symbol.Name)
+                    {
+                        if (item.TradeType == TradeType.Buy)
+                        {
+                            ClosePositionAsync(item);
+                        }
+                    }
+                    else if (item.Symbol.Name == SlaveSymbolName)
+                    {
+                        if (item.TradeType == TradeType.Sell)
+                        {
+                            ClosePositionAsync(item);
+                        }
+                    }
+                }
+                else if (mainTradeType == TradeType.Sell)
+                {
+                    if (item.Symbol.Name == Symbol.Name)
+                    {
+                        if (item.TradeType == TradeType.Sell)
+                        {
+                            ClosePositionAsync(item);
+                        }
+                    }
+                    else if (item.Symbol.Name == SlaveSymbolName)
+                    {
+                        if (item.TradeType == TradeType.Buy)
+                        {
+                            ClosePositionAsync(item);
+                        }
+                    }
+                }
+            }
+
+
+
+        }
 
         protected override void OnStop()
         {

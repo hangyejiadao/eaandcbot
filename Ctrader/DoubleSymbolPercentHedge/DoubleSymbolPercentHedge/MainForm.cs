@@ -1,3 +1,4 @@
+using cAlgo.API;
 using cAlgo.API.Internals;
 
 namespace PercentHedgeApp
@@ -6,10 +7,12 @@ namespace PercentHedgeApp
     {
         string _mainSymbol;
         string _slaveSymbol;
-        public MainForm(string mainSymbol, string slaveSymbol)
+        private readonly DoubleSymbolPercentHedgeRobot robot;
+        public MainForm(string mainSymbol, string slaveSymbol, DoubleSymbolPercentHedgeRobot mrobot)
         {
             _mainSymbol = mainSymbol;
             _slaveSymbol = slaveSymbol;
+            robot = mrobot;
             InitializeComponent();
         }
         public MainForm()
@@ -35,6 +38,16 @@ namespace PercentHedgeApp
         private void button1_Click(object sender, EventArgs e)
         {
 
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            robot.CloseMainSymbol(TradeType.Buy);
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            robot.CloseMainSymbol(TradeType.Sell);
         }
     }
 }
