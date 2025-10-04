@@ -1,0 +1,518 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net6.0-windows</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<UseWindowsForms>true</UseWindowsForms>
+	</PropertyGroup>
+
+	<ItemGroup>
+	  <Compile Remove="Enums\**" />
+	  <EmbeddedResource Remove="Enums\**" />
+	  <None Remove="Enums\**" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <None Remove="Cusotmer\OpenCondition.Designer.cs~RFd935d5.TMP" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <PackageReference Include="cTrader.Automate" Version="1.0.8" />
+	  <PackageReference Include="System.Net.Http" Version="4.3.4" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="..\..\Algrithms\Algrithms.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Compile Update="UI\hzh\Controls\BtnsGroup\UCBtnsGroup.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Btn\UCBtnExt.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Btn\UCBtnFillet.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Btn\UCBtnImg.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Btn\UCDropDownBtn.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Charts\FunnelChart\UCFunnelChart.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Charts\RadarChart\UCRadarChart.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Checkbox\UCCheckBox.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\ComboBox\UCCombox.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\ComboBox\UCComboxGrid.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\ComboBox\UCComboxGridPanel.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\DataGridView\UCDataGridView.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\DataGridView\UCDataGridViewRow.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\DataGridView\UCDataGridViewTreeRow.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\DateTime\UCCalendarNotes.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\DateTime\UCCalendarNotes_Week.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\DateTime\UCDatePickerExt.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\DateTime\UCDatePickerExt2.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\DateTime\UCDateTimeSelectPan.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\DateTime\UCDateTimeSelectPan2.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\DateTime\UCTimePanel.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\Arrow\UCArrow.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\Blower\UCBlower.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\Bottle\UCBottle.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\Conduit\UCConduit.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\Conveyor\UCConveyor.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\DialAisle\UCDialAisle.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\EllipseDialAisle\UCEllipseDialAisle.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\House\UCHouse.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\Lamp\UCAlarmLamp.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\Lamp\UCSignalLamp.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\Meter\UCMeter.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\MindMapping\UCMindMapping.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\MindMapping\UCMindMappingPanel.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\Pond\UCPond.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\Rotor\UCRotor.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\Syringe\UCSyringe_Horizontal.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\Syringe\UCSyringe_Vertical.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\Thermometer\UCThermometer.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\Turntable\UCTurntable.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\FactoryControls\Valve\UCValve.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\GraphicalOverlay\GraphicalOverlayComponent.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\KeyBord\UCKeyBorderAll.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\KeyBord\UCKeyBorderNum.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\KeyBord\UCKeyBorderPay.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\LED\UCLEDData.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\LED\UCLEDDataTime.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\LED\UCLEDNum.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\LED\UCLEDNums.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\LED\UCLEDTime.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\List\UCHorizontalList.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\List\UCHorizontalListItem.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\List\UCListExt.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\List\UCListItemExt.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\List\UCListView.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\List\UCListViewItem.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Menu\UCMenu.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Menu\UCMenuChildrenItem.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Menu\UCMenuParentItem.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\NavigationMenu\UCNavigationMenu.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\NavigationMenu\UCNavigationMenuExt.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\NavigationMenu\UCNavigationMenuOffice.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Navigation\UCCrumbNavigation.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Page\UCPagerControl.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Page\UCPagerControl2.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Page\UCPagerControlBase.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Panel\UCPanelQuote.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Panel\UCPanelTitle.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Process\UCProcessEllipse.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Process\UCProcessExt.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Process\UCProcessLine.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Process\UCProcessLineExt.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Process\UCProcessRoll.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Process\UCProcessWave.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\RadioButton\UCRadioButton.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Roll\UCRollText.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Sampling\UCSampling.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\ScrollBar\ScrollbarComponent.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\ScrollBar\UCHScrollbar.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\ScrollBar\UCVScrollbar.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Shadow\ShadowComponent.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\SplitLabel\UCSplitLabel.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Split\UCSplitLine_H.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Split\UCSplitLine_V.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Step\UCStep.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Switch\UCSwitch.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Tab\TabControlExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Text\TextBoxEx.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Text\TextBoxTransparent.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Text\UCNumTextBox.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Text\UCTextBoxEx.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\TimeLine\UCTimeLine.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\TrackBar\UCTrackBar.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Transfer\UCTransfer.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Treeview\TreeViewEx.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\UCControlBase.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Verification\VerificationComponent.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Wave\UCWave.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Controls\Wave\UCWaveChart.cs">
+	    <SubType>UserControl</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Forms\FrmAnchor.cs">
+	    <SubType>Form</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Forms\FrmAnchorTips.cs">
+	    <SubType>Form</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Forms\FrmBack.cs">
+	    <SubType>Form</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Forms\FrmBase.cs">
+	    <SubType>Form</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Forms\FrmDialog.cs">
+	    <SubType>Form</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Forms\FrmInputs.cs">
+	    <SubType>Form</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Forms\FrmLoading.cs">
+	    <SubType>Form</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Forms\FrmTips.cs">
+	    <SubType>Form</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Forms\FrmTransparent.cs">
+	    <SubType>Form</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Forms\FrmWaiting.cs">
+	    <SubType>Form</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Forms\FrmWithOKCancel1.cs">
+	    <SubType>Form</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Forms\FrmWithOKCancel2.cs">
+	    <SubType>Form</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Forms\FrmWithTitle.cs">
+	    <SubType>Form</SubType>
+	  </Compile>
+	  <Compile Update="UI\hzh\Resources.Designer.cs">
+	    <DesignTime>True</DesignTime>
+	    <AutoGen>True</AutoGen>
+	    <DependentUpon>Resources.resx</DependentUpon>
+	  </Compile>
+	  <Compile Update="UI\hzh\UIEditor\FrmSelectImage.cs">
+	    <SubType>Form</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\AlertFormExt.cs">
+	    <SubType>Form</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\AnimationComponent.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\AnimationStaticTimer.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\ButtonExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\ChartExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\CheckBoxExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\ColorExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\DateExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\FisheyeMenuExt\FisheyeMenuExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\FisheyeMenuExt\FisheyeMenuHandleExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\Form\FormExt.cs">
+	    <SubType>Form</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\GradualProgressExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\GroupPanelExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\HalvingLineExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\ImageCarouselExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\ImageExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\ImageWhirligigExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\JigsawValidExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\ListBoxExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\LoadExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\MeterExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\MultidropSlideBarExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\NavigationBarExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\NumberTimeExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\PatternLockExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\PercentageProgressExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\ProcedureExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\RadarChartExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\RadarScanExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\RadianMenuExt\RadianMenuExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\RadianMenuExt\RadianMenuHandleExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\RadioButtonExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\SlideMenuExt\SlideMenuExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\SlideMenuExt\SlideMenuPanelExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\SwitchButtonExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\TabControlExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\TextCarouselExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\ThermometerExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\TimerExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\ToolTipExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\WaveProgressExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\工具栏\ContextMenuStripExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\工具栏\MenuStripExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\工具栏\StatusStripExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	  <Compile Update="UI\hml\控件\工具栏\ToolStripExt.cs">
+	    <SubType>Component</SubType>
+	  </Compile>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <EmbeddedResource Update="UI\hzh\Resources.resx">
+	    <Generator>ResXFileCodeGenerator</Generator>
+	    <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+	  </EmbeddedResource>
+	</ItemGroup>
+
+</Project>
