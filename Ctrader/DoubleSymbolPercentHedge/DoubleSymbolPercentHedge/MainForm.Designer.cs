@@ -43,6 +43,10 @@
             button1 = new Button();
             button2 = new Button();
             button3 = new Button();
+            label3 = new Label();
+            label7 = new Label();
+            label9 = new Label();
+            label10 = new Label();
             SuspendLayout();
             // 
             // label1
@@ -155,7 +159,7 @@
             // 
             // button1
             // 
-            button1.Location = new Point(94, 207);
+            button1.Location = new Point(81, 312);
             button1.Name = "button1";
             button1.Size = new Size(84, 44);
             button1.TabIndex = 16;
@@ -165,7 +169,7 @@
             // 
             // button2
             // 
-            button2.Location = new Point(245, 207);
+            button2.Location = new Point(232, 312);
             button2.Name = "button2";
             button2.Size = new Size(84, 44);
             button2.TabIndex = 17;
@@ -175,7 +179,7 @@
             // 
             // button3
             // 
-            button3.Location = new Point(399, 207);
+            button3.Location = new Point(386, 312);
             button3.Name = "button3";
             button3.Size = new Size(84, 44);
             button3.TabIndex = 18;
@@ -183,11 +187,51 @@
             button3.UseVisualStyleBackColor = true;
             button3.Click += button3_Click;
             // 
+            // label3
+            // 
+            label3.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            label3.Location = new Point(640, 72);
+            label3.Name = "label3";
+            label3.Size = new Size(84, 28);
+            label3.TabIndex = 19;
+            label3.Text = "Ask差值:";
+            // 
+            // label7
+            // 
+            label7.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            label7.Location = new Point(784, 72);
+            label7.Name = "label7";
+            label7.Size = new Size(84, 28);
+            label7.TabIndex = 20;
+            label7.Text = "Ask差值:";
+            // 
+            // label9
+            // 
+            label9.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            label9.Location = new Point(784, 122);
+            label9.Name = "label9";
+            label9.Size = new Size(84, 28);
+            label9.TabIndex = 22;
+            label9.Text = "Ask差值:";
+            // 
+            // label10
+            // 
+            label10.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            label10.Location = new Point(640, 122);
+            label10.Name = "label10";
+            label10.Size = new Size(84, 28);
+            label10.TabIndex = 21;
+            label10.Text = "Bid差值:";
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(717, 510);
+            ClientSize = new Size(880, 510);
+            Controls.Add(label9);
+            Controls.Add(label10);
+            Controls.Add(label7);
+            Controls.Add(label3);
             Controls.Add(button3);
             Controls.Add(button2);
             Controls.Add(button1);
@@ -226,5 +270,9 @@
         private Button button1;
         private Button button2;
         private Button button3;
+        private Label label3;
+        private Label label7;
+        private Label label9;
+        private Label label10;
     }
 }

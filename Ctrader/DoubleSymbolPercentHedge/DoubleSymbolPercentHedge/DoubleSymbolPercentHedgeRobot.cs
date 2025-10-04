@@ -86,10 +86,12 @@ namespace PercentHedgeApp
 
 
 
-        private MainForm form = new MainForm();
+        private MainForm form;
 
         protected override void OnStart()
         {
+            form = new MainForm(Symbol.Name, SlaveSymbolName, this);
+
             var result = System.Diagnostics.Debugger.Launch();
 
             if (result is false)

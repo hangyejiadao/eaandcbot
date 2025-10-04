@@ -15,11 +15,7 @@ namespace PercentHedgeApp
             robot = mrobot;
             InitializeComponent();
         }
-        public MainForm()
-        {
-
-            InitializeComponent();
-        }
+       
         private void MainForm_Load(object sender, EventArgs e)
         {
 
