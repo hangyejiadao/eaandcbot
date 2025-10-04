@@ -62,7 +62,8 @@ namespace PercentHedgeApp
 
         public TradeType UperMainTradeType { get; set; }
 
-
+        [Parameter("手术", DefaultValue = 0.1)]
+        public double Volume = 1000;
 
         [Parameter("高于最大百分比从品种开仓方向", DefaultValue = TradeType.Buy)]
         public TradeType UperSlaveTradeType { get; set; }
@@ -72,7 +73,7 @@ namespace PercentHedgeApp
         private double _lastSpread;
         private const string LabelPrefix = "PairArbHist_";
         private DateTime _positionEntryTime;
-        private double _calculatedVolume1, _calculatedVolume2;
+        
 
         // 历史数据存储
         private double _meanSpread;
@@ -270,12 +271,14 @@ namespace PercentHedgeApp
             var _maxValue = _spreadHistory.Max(x => x.Value);
             var _minValue = _spreadHistory.Min(x => x.Value);
             var _distance = _maxValue - _minValue;
-            if ((spread - _minValue) / _distance <= MinPercent / 100)
+            var _percent = (spread - _minValue) / _distance;
+            Print("百分比是:"+_percent);
+            if (_percent <= MinPercent / 100)
             {
                 ExecuteMarketOrders(HedgeType.UnderMinPercent);
                 Print($"入场交易，价差: {spread:F4}% (阈值: {_lowerThreshold:F4}%-{_upperThreshold:F4}%)");
             }
-            else if ((spread - _minValue) / _distance >= MinPercent / 100)
+            else if (_percent >= MinPercent / 100)
             {
                 ExecuteMarketOrders(HedgeType.UpperMaxPercent);
                 Print($"入场交易，价差: {spread:F4}% (阈值: {_lowerThreshold:F4}%-{_upperThreshold:F4}%)");
@@ -295,23 +298,19 @@ namespace PercentHedgeApp
                 TradeType secondaryTrade = UnderSlaveTradeType;
 
                 // 计算止损止盈点数（基于百分比）
-                int slPoints1 = (int)(_primarySymbol.Ask * StopLossPercent / 100 / _primarySymbol.PipSize);
-                int tpPoints1 = (int)(_primarySymbol.Ask * TakeProfitPercent / 100 / _primarySymbol.PipSize);
-
-                int slPoints2 = (int)(_secondarySymbol.Ask * StopLossPercent / 100 / _secondarySymbol.PipSize);
-                int tpPoints2 = (int)(_secondarySymbol.Ask * TakeProfitPercent / 100 / _secondarySymbol.PipSize);
+             
 
                 // 执行交易
-                var result1 = ExecuteMarketOrder(primaryTrade, _primarySymbol.Name, _calculatedVolume1,
-                    LabelPrefix + Symbol.Name + SlaveSymbolName, slPoints1, tpPoints1);
+                var result1 = ExecuteMarketOrder(primaryTrade, _primarySymbol.Name, Volume,
+                    LabelPrefix + Symbol.Name + SlaveSymbolName);
 
-                var result2 = ExecuteMarketOrder(secondaryTrade, _secondarySymbol.Name, _calculatedVolume2,
-                    LabelPrefix + Symbol.Name + SlaveSymbolName, slPoints2, tpPoints2);
+                var result2 = ExecuteMarketOrder(secondaryTrade, _secondarySymbol.Name, Volume,
+                    LabelPrefix + Symbol.Name + SlaveSymbolName);
 
                 if (result1.IsSuccessful && result2.IsSuccessful)
                 {
                     _positionEntryTime = Server.Time;
-                    Print($"交易执行成功: {Symbol.Name} {_calculatedVolume1:F2}, {SlaveSymbolName} {_calculatedVolume2:F2}");
+                    Print($"交易执行成功: {Symbol.Name} {Volume:F2}, {SlaveSymbolName} {Volume:F2}");
                 }
                 else
                 {
@@ -331,23 +330,19 @@ namespace PercentHedgeApp
                 TradeType secondaryTrade = UperSlaveTradeType;
 
                 // 计算止损止盈点数（基于百分比）
-                int slPoints1 = (int)(_primarySymbol.Ask * StopLossPercent / 100 / _primarySymbol.PipSize);
-                int tpPoints1 = (int)(_primarySymbol.Ask * TakeProfitPercent / 100 / _primarySymbol.PipSize);
-
-                int slPoints2 = (int)(_secondarySymbol.Ask * StopLossPercent / 100 / _secondarySymbol.PipSize);
-                int tpPoints2 = (int)(_secondarySymbol.Ask * TakeProfitPercent / 100 / _secondarySymbol.PipSize);
+           
 
                 // 执行交易
-                var result1 = ExecuteMarketOrder(primaryTrade, _primarySymbol.Name, _calculatedVolume1,
-                    LabelPrefix + Symbol.Name + SlaveSymbolName, slPoints1, tpPoints1);
+                var result1 = ExecuteMarketOrder(primaryTrade, _primarySymbol.Name, Volume,
+                    LabelPrefix + Symbol.Name + SlaveSymbolName );
 
-                var result2 = ExecuteMarketOrder(secondaryTrade, _secondarySymbol.Name, _calculatedVolume2,
-                    LabelPrefix + Symbol.Name + SlaveSymbolName, slPoints2, tpPoints2);
+                var result2 = ExecuteMarketOrder(secondaryTrade, _secondarySymbol.Name, Volume,
+                    LabelPrefix + Symbol.Name + SlaveSymbolName);
 
                 if (result1.IsSuccessful && result2.IsSuccessful)
                 {
                     _positionEntryTime = Server.Time;
-                    Print($"交易执行成功: {Symbol.Name} {_calculatedVolume1:F2}, {SlaveSymbolName} {_calculatedVolume2:F2}");
+                    Print($"交易执行成功: {Symbol.Name} {Volume:F2}, {SlaveSymbolName} {Volume:F2}");
                 }
                 else
                 {
