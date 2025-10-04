@@ -38,12 +38,19 @@ namespace PercentHedgeApp
 
         private void button2_Click(object sender, EventArgs e)
         {
-            robot.CloseMainSymbol(TradeType.Buy);
+         
+           
+                robot.CloseMainSymbol(TradeType.Buy);
+         
+          
         }
 
         private void button3_Click(object sender, EventArgs e)
         {
-            robot.CloseMainSymbol(TradeType.Sell);
+           
+              
+                robot.CloseMainSymbol(TradeType.Sell);
+          
         }
     }
 }

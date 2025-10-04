@@ -370,44 +370,47 @@ namespace PercentHedgeApp
 
         public void CloseMainSymbol(TradeType mainTradeType)
         {
-
-            foreach (var item in Positions)
+            BeginInvokeOnMainThread(() =>
             {
-                if (mainTradeType == TradeType.Buy)
+                foreach (var item in Positions)
                 {
-                    if (item.Symbol.Name == Symbol.Name)
+                    if (mainTradeType == TradeType.Buy)
                     {
-                        if (item.TradeType == TradeType.Buy)
+                        if (item.Symbol.Name == Symbol.Name)
                         {
-                            ClosePositionAsync(item);
+                            if (item.TradeType == TradeType.Buy)
+                            {
+                                ClosePositionAsync(item);
+                            }
+                        }
+                        else if (item.Symbol.Name == SlaveSymbolName)
+                        {
+                            if (item.TradeType == TradeType.Sell)
+                            {
+                                ClosePositionAsync(item);
+                            }
                         }
                     }
-                    else if (item.Symbol.Name == SlaveSymbolName)
+                    else if (mainTradeType == TradeType.Sell)
                     {
-                        if (item.TradeType == TradeType.Sell)
+                        if (item.Symbol.Name == Symbol.Name)
                         {
-                            ClosePositionAsync(item);
+                            if (item.TradeType == TradeType.Sell)
+                            {
+                                ClosePositionAsync(item);
+                            }
+                        }
+                        else if (item.Symbol.Name == SlaveSymbolName)
+                        {
+                            if (item.TradeType == TradeType.Buy)
+                            {
+                                ClosePositionAsync(item);
+                            }
                         }
                     }
                 }
-                else if (mainTradeType == TradeType.Sell)
-                {
-                    if (item.Symbol.Name == Symbol.Name)
-                    {
-                        if (item.TradeType == TradeType.Sell)
-                        {
-                            ClosePositionAsync(item);
-                        }
-                    }
-                    else if (item.Symbol.Name == SlaveSymbolName)
-                    {
-                        if (item.TradeType == TradeType.Buy)
-                        {
-                            ClosePositionAsync(item);
-                        }
-                    }
-                }
-            }
+            });
+         
 
 
 
