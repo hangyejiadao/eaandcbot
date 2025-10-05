@@ -51,6 +51,14 @@
             label9 = new Label();
             lblMinDiff = new Label();
             label14 = new Label();
+            label7 = new Label();
+            lblPercent = new Label();
+            groupBox1 = new GroupBox();
+            txtLot = new TextBox();
+            button5 = new Button();
+            button4 = new Button();
+            label12 = new Label();
+            groupBox1.SuspendLayout();
             SuspendLayout();
             // 
             // label1
@@ -163,7 +171,7 @@
             // 
             // button1
             // 
-            button1.Location = new Point(81, 312);
+            button1.Location = new Point(93, 255);
             button1.Name = "button1";
             button1.Size = new Size(84, 44);
             button1.TabIndex = 16;
@@ -173,7 +181,7 @@
             // 
             // button2
             // 
-            button2.Location = new Point(232, 312);
+            button2.Location = new Point(244, 255);
             button2.Name = "button2";
             button2.Size = new Size(84, 44);
             button2.TabIndex = 17;
@@ -183,7 +191,7 @@
             // 
             // button3
             // 
-            button3.Location = new Point(386, 312);
+            button3.Location = new Point(398, 255);
             button3.Name = "button3";
             button3.Size = new Size(84, 44);
             button3.TabIndex = 18;
@@ -248,26 +256,96 @@
             // lblMinDiff
             // 
             lblMinDiff.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
-            lblMinDiff.Location = new Point(539, 186);
+            lblMinDiff.Location = new Point(473, 186);
             lblMinDiff.Name = "lblMinDiff";
-            lblMinDiff.Size = new Size(113, 28);
+            lblMinDiff.Size = new Size(93, 28);
             lblMinDiff.TabIndex = 28;
             lblMinDiff.Text = "Ask:";
             // 
             // label14
             // 
             label14.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
-            label14.Location = new Point(411, 186);
+            label14.Location = new Point(354, 186);
             label14.Name = "label14";
-            label14.Size = new Size(71, 28);
+            label14.Size = new Size(93, 28);
             label14.TabIndex = 27;
             label14.Text = "最小差值:";
+            // 
+            // label7
+            // 
+            label7.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            label7.Location = new Point(640, 186);
+            label7.Name = "label7";
+            label7.Size = new Size(93, 28);
+            label7.TabIndex = 29;
+            label7.Text = "百分比:";
+            // 
+            // lblPercent
+            // 
+            lblPercent.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            lblPercent.Location = new Point(784, 186);
+            lblPercent.Name = "lblPercent";
+            lblPercent.Size = new Size(93, 28);
+            lblPercent.TabIndex = 30;
+            lblPercent.Text = "百分比:";
+            // 
+            // groupBox1
+            // 
+            groupBox1.Controls.Add(txtLot);
+            groupBox1.Controls.Add(button5);
+            groupBox1.Controls.Add(button4);
+            groupBox1.Controls.Add(label12);
+            groupBox1.Location = new Point(98, 363);
+            groupBox1.Name = "groupBox1";
+            groupBox1.Size = new Size(384, 242);
+            groupBox1.TabIndex = 31;
+            groupBox1.TabStop = false;
+            groupBox1.Text = "补单";
+            // 
+            // txtLot
+            // 
+            txtLot.Location = new Point(166, 46);
+            txtLot.Name = "txtLot";
+            txtLot.Size = new Size(100, 23);
+            txtLot.TabIndex = 35;
+            // 
+            // button5
+            // 
+            button5.Location = new Point(235, 95);
+            button5.Name = "button5";
+            button5.Size = new Size(89, 40);
+            button5.TabIndex = 34;
+            button5.Text = "主空从多";
+            button5.UseVisualStyleBackColor = true;
+            button5.Click += button5_Click;
+            // 
+            // button4
+            // 
+            button4.Location = new Point(40, 95);
+            button4.Name = "button4";
+            button4.Size = new Size(89, 40);
+            button4.TabIndex = 33;
+            button4.Text = "主多从空";
+            button4.UseVisualStyleBackColor = true;
+            button4.Click += button4_Click;
+            // 
+            // label12
+            // 
+            label12.Font = new Font("Microsoft YaHei UI", 13F, FontStyle.Regular, GraphicsUnit.Point);
+            label12.Location = new Point(40, 42);
+            label12.Name = "label12";
+            label12.Size = new Size(73, 27);
+            label12.TabIndex = 32;
+            label12.Text = "手术:";
             // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(880, 510);
+            ClientSize = new Size(1114, 659);
+            Controls.Add(groupBox1);
+            Controls.Add(lblPercent);
+            Controls.Add(label7);
             Controls.Add(lblMinDiff);
             Controls.Add(label14);
             Controls.Add(lblMaxDiff);
@@ -294,6 +372,8 @@
             Name = "MainForm";
             Text = "Form1";
             Load += MainForm_Load;
+            groupBox1.ResumeLayout(false);
+            groupBox1.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -322,5 +402,12 @@
         private Label label9;
         private Label lblMinDiff;
         private Label label14;
+        private Label label7;
+        private Label lblPercent;
+        private GroupBox groupBox1;
+        private Label label12;
+        private Button button4;
+        private Button button5;
+        private TextBox txtLot;
     }
 }

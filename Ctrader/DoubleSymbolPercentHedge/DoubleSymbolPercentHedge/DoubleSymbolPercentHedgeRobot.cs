@@ -30,12 +30,17 @@ namespace PercentHedgeApp
         public int HistoricalBarsCount { get; set; }
 
 
- 
+
 
 
 
         [Parameter("低于多少百分比", DefaultValue = 20)]
         public double MinPercent { get; set; }
+
+
+
+        [Parameter("多于多少百分比", DefaultValue = 80)]
+        public double MaxPercenet { get; set; }
 
 
 
@@ -82,7 +87,7 @@ namespace PercentHedgeApp
         private double _upperThreshold;
         private double _lowerThreshold;
 
-  
+
 
         // 用于计算统计的数据序列
         private readonly SortedDictionary<DateTime, double> _spreadHistory = new SortedDictionary<DateTime, double>();
@@ -93,6 +98,7 @@ namespace PercentHedgeApp
 
         protected override void OnStart()
         {
+            Print("version:0.01");
             form = new MainForm(Symbol.Name, SlaveSymbolName, this);
 
             var result = System.Diagnostics.Debugger.Launch();
@@ -135,6 +141,15 @@ namespace PercentHedgeApp
 
             thread.Start();
 
+
+
+            // 获取实时报价
+
+            // 无持仓时检查入场条件
+          
+           
+                CheckEntryConditions();
+         
 
         }
 
@@ -188,38 +203,14 @@ namespace PercentHedgeApp
 
             if (_secondarySymbol == null) return;
 
-            // 获取实时报价
-            var bid1 = Symbol.Bid;
-            var ask1 = Symbol.Ask;
-            var bid2 = _secondarySymbol.Bid;
-            var ask2 = _secondarySymbol.Ask;
 
-            if (bid1 == 0 || ask1 == 0 || bid2 == 0 || ask2 == 0)
-                return;
-
-            // 计算标准化价差（百分比）
-            double normalizedSpread = bid1 - bid2;
-
-
-            // 显示实时价差和统计信息
-            string spreadInfo = $"当前价差: {normalizedSpread:F4}%\n" +
-                               $"历史均值: {_meanSpread:F4}% ± {_stdDevSpread:F4}%\n" +
-                               $"交易阈值: {_lowerThreshold:F4}% - {_upperThreshold:F4}%";
 
 
             // 检查是否有持仓
 
 
             // 无持仓时检查入场条件
-            if (!Positions.Any())
-            {
-                CheckEntryConditions(normalizedSpread);
-            }
-            else
-            {
-                // 持仓时检查出场条件
 
-            }
 
         }
 
@@ -239,20 +230,12 @@ namespace PercentHedgeApp
 
             if (_secondarySymbol == null) return;
 
-            // 获取实时报价
-            var bid1 = Symbol.Bid;
-            var ask1 = Symbol.Ask;
-            var bid2 = _secondarySymbol.Bid;
-            var ask2 = _secondarySymbol.Ask;
-
-            if (bid1 == 0 || ask1 == 0 || bid2 == 0 || ask2 == 0)
-                return;
-
-            // 计算标准化价差（百分比）
-            double normalizedSpread = bid1 - bid2;
 
 
-            ProfitClose();
+
+            CheckEntryConditions();
+
+
 
         }
 
@@ -274,25 +257,54 @@ namespace PercentHedgeApp
 
 
 
-        private void CheckEntryConditions(double spread)
+        private void CheckEntryConditions()
         {
+
+            var bid1 = Symbol.Bid;
+            var ask1 = Symbol.Ask;
+            var bid2 = _secondarySymbol.Bid;
+            var ask2 = _secondarySymbol.Ask;
+
+            if (bid1 == 0 || ask1 == 0 || bid2 == 0 || ask2 == 0)
+                return;
+
+            // 计算标准化价差（百分比）
+            double spread = bid1 - bid2;
+
             // 价差超过动态阈值时入场
+            double _percent = GetPercent(spread);
+            Print("百分比是:" + _percent);
+
+
+
+
+
+            form.SetPercent(_percent * 100);
+
+            if (!Positions.Any())
+            {
+                if (_percent <= MinPercent / 100)
+                {
+                    ExecuteMarketOrders(HedgeType.UnderMinPercent);
+                    Print($"入场交易，价差: {spread:F4}% (阈值: {_lowerThreshold:F4}%-{_upperThreshold:F4}%)");
+                }
+                else if (_percent >= MaxPercenet / 100)
+                {
+                    ExecuteMarketOrders(HedgeType.UpperMaxPercent);
+                    Print($"入场交易，价差: {spread:F4}% (阈值: {_lowerThreshold:F4}%-{_upperThreshold:F4}%)");
+
+                }
+            }
+            
+        }
+
+        private double GetPercent(double spread)
+        {
             var _maxValue = _spreadHistory.Max(x => x.Value);
             var _minValue = _spreadHistory.Min(x => x.Value);
             var _distance = _maxValue - _minValue;
             var _percent = (spread - _minValue) / _distance;
-            Print("百分比是:" + _percent);
-            if (_percent <= MinPercent / 100)
-            {
-                ExecuteMarketOrders(HedgeType.UnderMinPercent);
-                Print($"入场交易，价差: {spread:F4}% (阈值: {_lowerThreshold:F4}%-{_upperThreshold:F4}%)");
-            }
-            else if (_percent >= MinPercent / 100)
-            {
-                ExecuteMarketOrders(HedgeType.UpperMaxPercent);
-                Print($"入场交易，价差: {spread:F4}% (阈值: {_lowerThreshold:F4}%-{_upperThreshold:F4}%)");
-
-            }
+            return _percent;
         }
 
         private void ExecuteMarketOrders(HedgeType mHedgeType)
@@ -366,6 +378,24 @@ namespace PercentHedgeApp
             }
 
         }
+
+
+
+
+
+        public void ExecuteOrder(TradeType tradeType, double volume)
+        {
+            BeginInvokeOnMainThread(() =>
+            {
+                ExecuteMarketOrder(tradeType, Symbol.Name, volume,
+              LabelPrefix + Symbol.Name + SlaveSymbolName);
+                ExecuteMarketOrder(tradeType == TradeType.Buy ? TradeType.Buy : TradeType.Sell, Symbol.Name, volume,
+                   LabelPrefix + Symbol.Name + SlaveSymbolName);
+            }
+        );
+        }
+
+
 
 
         public void CloseMainSymbol(TradeType mainTradeType)

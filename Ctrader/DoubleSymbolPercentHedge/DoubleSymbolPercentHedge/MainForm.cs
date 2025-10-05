@@ -15,13 +15,13 @@ namespace PercentHedgeApp
             robot = mrobot;
             InitializeComponent();
         }
-       
+
         private void MainForm_Load(object sender, EventArgs e)
         {
 
         }
 
-        public void SetPrice(Symbol mainSymbol, Symbol slaveSymbol,double maxDiff,double minDiff)
+        public void SetPrice(Symbol mainSymbol, Symbol slaveSymbol, double maxDiff, double minDiff)
         {
             lblMain.Text = mainSymbol.Name;
             lblSlave.Text = slaveSymbol.Name;
@@ -29,32 +29,63 @@ namespace PercentHedgeApp
             lblMainBid.Text = mainSymbol.Bid.ToString();
             lblSlaveAsk.Text = slaveSymbol.Ask.ToString();
             lblSlaveBid.Text = slaveSymbol.Bid.ToString();
-            lblAskDiff.Text=mainSymbol.Ask-slaveSymbol.Ask+"";
-            lblBidDiff.Text=mainSymbol.Bid-slaveSymbol.Bid+"";
+            lblAskDiff.Text = mainSymbol.Ask - slaveSymbol.Ask + "";
+            lblBidDiff.Text = mainSymbol.Bid - slaveSymbol.Bid + "";
             lblMaxDiff.Text = maxDiff + "";
             lblMinDiff.Text = minDiff + "";
+                 
+    
         }
+
+
+
+        public void SetPercent(double mPercent)
+        {
+            lblPercent.Text = mPercent.ToString();
+        }
+
+         
+
 
         private void button1_Click(object sender, EventArgs e)
         {
-            
+
         }
 
         private void button2_Click(object sender, EventArgs e)
         {
-         
-           
-             robot.CloseMainSymbol(TradeType.Buy);
-         
-          
+
+
+            robot.CloseMainSymbol(TradeType.Buy);
+
+
         }
 
         private void button3_Click(object sender, EventArgs e)
         {
-           
-              
-                robot.CloseMainSymbol(TradeType.Sell);
-          
+
+
+            robot.CloseMainSymbol(TradeType.Sell);
+
+        }
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+            var _lotstr = txtLot.Text;
+            if (double.TryParse(_lotstr, out var _lot))
+            {
+                robot.ExecuteOrder(TradeType.Buy, _lot);
+            }
+
+        }
+
+        private void button5_Click(object sender, EventArgs e)
+        {
+            var _lotstr = txtLot.Text;
+            if (double.TryParse(_lotstr, out var _lot))
+            {
+                robot.ExecuteOrder(TradeType.Sell, _lot);
+            }
         }
     }
 }
