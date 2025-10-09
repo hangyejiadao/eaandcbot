@@ -58,6 +58,7 @@
             button5 = new Button();
             button4 = new Button();
             label12 = new Label();
+            button6 = new Button();
             groupBox1.SuspendLayout();
             SuspendLayout();
             // 
@@ -304,9 +305,9 @@
             // 
             // txtLot
             // 
-            txtLot.Location = new Point(166, 46);
+            txtLot.Location = new Point(109, 46);
             txtLot.Name = "txtLot";
-            txtLot.Size = new Size(100, 23);
+            txtLot.Size = new Size(157, 23);
             txtLot.TabIndex = 35;
             // 
             // button5
@@ -338,11 +339,22 @@
             label12.TabIndex = 32;
             label12.Text = "手术:";
             // 
+            // button6
+            // 
+            button6.Location = new Point(553, 255);
+            button6.Name = "button6";
+            button6.Size = new Size(135, 44);
+            button6.TabIndex = 32;
+            button6.Text = "加仓面板";
+            button6.UseVisualStyleBackColor = true;
+            button6.Click += button6_Click;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1114, 659);
+            Controls.Add(button6);
             Controls.Add(groupBox1);
             Controls.Add(lblPercent);
             Controls.Add(label7);
@@ -409,5 +421,6 @@
         private Button button4;
         private Button button5;
         private TextBox txtLot;
+        private Button button6;
     }
 }

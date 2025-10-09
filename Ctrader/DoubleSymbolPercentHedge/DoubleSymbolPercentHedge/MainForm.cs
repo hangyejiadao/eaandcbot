@@ -33,8 +33,8 @@ namespace PercentHedgeApp
             lblBidDiff.Text = mainSymbol.Bid - slaveSymbol.Bid + "";
             lblMaxDiff.Text = maxDiff + "";
             lblMinDiff.Text = minDiff + "";
-                 
-    
+
+
         }
 
 
@@ -44,7 +44,7 @@ namespace PercentHedgeApp
             lblPercent.Text = mPercent.ToString();
         }
 
-         
+
 
 
         private void button1_Click(object sender, EventArgs e)
@@ -74,7 +74,7 @@ namespace PercentHedgeApp
             var _lotstr = txtLot.Text;
             if (double.TryParse(_lotstr, out var _lot))
             {
-                robot.ExecuteOrder(TradeType.Buy, _lot);
+                robot.ExecuteOrder(TradeType.Buy, _lot * 1000);
             }
 
         }
@@ -84,8 +84,13 @@ namespace PercentHedgeApp
             var _lotstr = txtLot.Text;
             if (double.TryParse(_lotstr, out var _lot))
             {
-                robot.ExecuteOrder(TradeType.Sell, _lot);
+                robot.ExecuteOrder(TradeType.Sell, _lot*1000);
             }
+        }
+
+        private void button6_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }
