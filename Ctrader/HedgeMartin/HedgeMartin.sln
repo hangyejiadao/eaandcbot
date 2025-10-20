@@ -1,7 +1,8 @@
-
-Microsoft Visual Studio Solution File, Format Version 11.00
-# Visual Studio 2010
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HedgeMartin", "HedgeMartin\HedgeMartin.csproj", "{773FB034-F96D-4ECD-BD07-3D2F6C0A93FB}"
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36518.9 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HedgeMartin", "HedgeMartin\HedgeMartin.csproj", "{4AE2C795-469E-4975-9D5C-D8F50941D6CE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -9,12 +10,15 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{773FB034-F96D-4ECD-BD07-3D2F6C0A93FB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{773FB034-F96D-4ECD-BD07-3D2F6C0A93FB}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{773FB034-F96D-4ECD-BD07-3D2F6C0A93FB}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{773FB034-F96D-4ECD-BD07-3D2F6C0A93FB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4AE2C795-469E-4975-9D5C-D8F50941D6CE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4AE2C795-469E-4975-9D5C-D8F50941D6CE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4AE2C795-469E-4975-9D5C-D8F50941D6CE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4AE2C795-469E-4975-9D5C-D8F50941D6CE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {ED565D5A-BB14-416E-B9AD-274D94D8E300}
 	EndGlobalSection
 EndGlobal
