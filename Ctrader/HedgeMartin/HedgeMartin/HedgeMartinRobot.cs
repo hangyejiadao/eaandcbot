@@ -67,9 +67,7 @@ namespace HedgeMartin
         {
             // Determine initial order direction and price
             TradeType tradeType = TradeType.Buy;
-            double targetPrice = Symbol.Bid - distance;
-
-
+            double targetPrice = Symbol.Bid - distance; 
             
             var result = PlaceLimitOrderAsync(tradeType, Symbol.Name, 1000,targetPrice);
 
@@ -96,10 +94,7 @@ namespace HedgeMartin
             return priceDifference > moveTrigger;
         }
 
-        private void ModifyPendingOrder(PendingOrder order, double newPrice)
-        {
-            // First cancel the existing order
-
-        }
+       
     }
 }
+ 
