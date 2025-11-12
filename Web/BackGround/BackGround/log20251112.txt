@@ -1,0 +1,21 @@
+2025-11-12 20:23:56.785 +08:00 [INF] 开始启动
+2025-11-12 20:23:57.127 +08:00 [INF] Starting Hangfire Server using job storage: 'redis://127.0.0.1,password=*****/1'
+2025-11-12 20:23:57.130 +08:00 [INF] Using the following options for Hangfire Server:
+    Worker count: 20
+    Listening queues: 'default'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2025-11-12 20:23:57.222 +08:00 [INF] Server liaohang:39900:6173c227 successfully announced in 66.5506 ms
+2025-11-12 20:23:57.227 +08:00 [INF] Server liaohang:39900:6173c227 is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, FetchedJobsWatcher, ExpiredJobsWatcher, RedisSubscription, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2025-11-12 20:23:57.409 +08:00 [INF] Server liaohang:39900:6173c227 all the dispatchers started
+2025-11-12 20:23:57.412 +08:00 [INF] Removing expired records from the 'succeeded' list...
+2025-11-12 20:23:57.504 +08:00 [INF] 3 servers were removed due to timeout
+2025-11-12 20:23:57.735 +08:00 [INF] Start processing HTTP request POST https://qyapi.weixin.qq.com/cgi-bin/webhook/send?*
+2025-11-12 20:23:57.738 +08:00 [INF] Sending HTTP request POST https://qyapi.weixin.qq.com/cgi-bin/webhook/send?*
+2025-11-12 20:23:57.763 +08:00 [WRN] Overriding address(es) 'http://localhost:5083'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+2025-11-12 20:23:57.778 +08:00 [INF] Now listening on: http://[::]:33569
+2025-11-12 20:23:57.828 +08:00 [INF] Application started. Press Ctrl+C to shut down.
+2025-11-12 20:23:57.829 +08:00 [INF] Hosting environment: Development
+2025-11-12 20:23:57.830 +08:00 [INF] Content root path: C:\Users\hanghang\Desktop\MetaTrader 5-1\MQL5\Experts\mql5\Web\BackGround\BackGround
+2025-11-12 20:23:58.163 +08:00 [INF] Received HTTP response headers after 419.7042ms - 200
+2025-11-12 20:23:58.177 +08:00 [INF] End processing HTTP request after 446.208ms - 200

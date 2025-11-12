@@ -5,14 +5,13 @@ using Hangfire;
 using Hangfire.Dashboard;
 using Hangfire.Redis.StackExchange;
 
-using Microsoft.AspNetCore.Mvc.Formatters;
-
 using Newtonsoft.Json;
+
+using Serilog;
 
 using StackExchange.Redis;
 
-using System.Linq.Expressions;
-using System.Threading.Tasks;
+using TimeZoneConverter;
 
 namespace BackGround
 {
@@ -20,8 +19,17 @@ namespace BackGround
     {
         public static async Task Main(string[] args)
         {
+           
             var builder = WebApplication.CreateBuilder(args);
+            builder.WebHost.UseKestrel(x => x.ListenAnyIP(33569));
+            Log.Logger  
+            = new LoggerConfiguration()
+            .WriteTo.File("log.txt", rollingInterval: RollingInterval.Day)
+            .WriteTo.Console()
+            .CreateLogger();
+            builder.Services.AddSerilog(Log.Logger);
 
+            Log.Logger.Information("开始启动");
             // Add services to the container.
 
             builder.Services.AddControllers();
@@ -30,8 +38,7 @@ namespace BackGround
             var _redisStr = builder.Configuration["Redis"];
             var _redis = await ConnectionMultiplexer.ConnectAsync(_redisStr);
             builder.Services.AddHttpClient();
-            builder.Services.AddSingleton<Execute>
-();
+            builder.Services.AddSingleton<Execute>();
             builder.Services.AddHangfire(config =>
             {
                 config.UseRedisStorage(_redis, new RedisStorageOptions()
@@ -55,8 +62,8 @@ namespace BackGround
             var _objs = JsonConvert.DeserializeObject<List<BackGround.Models.BackGroundJob>>(_d);
             foreach (var item in _objs)
             {
-
-                RecurringJob.AddOrUpdate<Execute>(item.Message, x => x.ExecuteAsync(item), item.Cron);
+                var _timeInfo = SafeGetTimeZone("Asia/Shanghai");
+                RecurringJob.AddOrUpdate<Execute>(item.Message, x => x.ExecuteAsync(item), item.Cron, new RecurringJobOptions() { TimeZone = _timeInfo });
             }
             app.UseAuthorization();
 
@@ -64,9 +71,27 @@ namespace BackGround
 
             app.Run();
         }
-
+        public static TimeZoneInfo SafeGetTimeZone(string timeZoneId)
+        {
+            try
+            {
+                // 尝试直接获取（适用于 Linux/macOS）
+                return TZConvert.GetTimeZoneInfo(timeZoneId);
+            }
+            catch (TimeZoneNotFoundException)
+            {
+                Console.WriteLine($"时区 '{timeZoneId}' 未找到");
+                return null;
+            }
+            catch (InvalidTimeZoneException)
+            {
+                Console.WriteLine($"时区 '{timeZoneId}' 无效");
+                return null;
+            }
+        }
 
     }
+
 
     public class CustomAuthorizationFilter : IDashboardAuthorizationFilter
     {
