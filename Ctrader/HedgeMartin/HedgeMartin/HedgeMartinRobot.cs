@@ -7,8 +7,9 @@ namespace HedgeMartin
     using cAlgo.API.Requests;
     using cAlgo.API.Internals;
     using cAlgo.Indicators;
+    using System.Diagnostics;
 
-    [Robot(TimeZone = TimeZones.UTC, AccessRights = AccessRights.None)]
+    [Robot(TimeZone = TimeZones.UTC, AccessRights = AccessRights.FullAccess)]
     public class HedgeMartinRobot : Robot
     {
         [Parameter("距离(pips)", Group = "Strategy", DefaultValue = 20)]
@@ -32,6 +33,12 @@ namespace HedgeMartin
 
         protected override void OnStart()
         {
+            var result = System.Diagnostics.Debugger.Launch();
+
+            if (result is false)
+            {
+                Print("Debugger launch failed");
+            }
             orderLabel = "MovingOrder_";
             distance = Symbol.PipSize * DistancePips;
             moveTrigger = Symbol.PipSize * MoveTriggerPips;
@@ -42,6 +49,7 @@ namespace HedgeMartin
 
         protected override void OnTick()
         {
+
             // Find our existing pending order
             var pendingOrder = PendingOrders.FirstOrDefault(order => order.Label == orderLabel);
 
@@ -67,9 +75,9 @@ namespace HedgeMartin
         {
             // Determine initial order direction and price
             TradeType tradeType = TradeType.Buy;
-            double targetPrice = Symbol.Bid - distance; 
-            
-            var result = PlaceLimitOrderAsync(tradeType, Symbol.Name, 1000,targetPrice);
+            double targetPrice = Symbol.Bid - distance;
+
+            var result = PlaceLimitOrderAsync(tradeType, Symbol.Name, 1000, targetPrice, orderLabel);
 
             if (!result.TradeResult.IsSuccessful)
                 Print("Failed to place initial order: " + result.TradeResult.Error);
@@ -94,7 +102,6 @@ namespace HedgeMartin
             return priceDifference > moveTrigger;
         }
 
-       
+
     }
 }
- 
