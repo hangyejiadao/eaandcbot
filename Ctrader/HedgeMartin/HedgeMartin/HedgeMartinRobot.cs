@@ -12,7 +12,7 @@ namespace HedgeMartin
     [Robot(TimeZone = TimeZones.UTC, AccessRights = AccessRights.FullAccess)]
     public class HedgeMartinRobot : Robot
     {
-        [Parameter("距离(pips)", Group = "Strategy", DefaultValue = 20)]
+        [Parameter("距离(pips)", Group = "Strategy", DefaultValue = 500)]
         public double DistancePips { get; set; }
 
         [Parameter("Move Trigger (pips)", Group = "Strategy", DefaultValue = 5)]
@@ -27,9 +27,10 @@ namespace HedgeMartin
         [Parameter("Take Profit (pips)", Group = "Risk", DefaultValue = 60)]
         public double TakeProfitPips { get; set; }
 
-        private string orderLabel;
+        private string orderLabel = "MovingOrder_";
         private double distance;
         private double moveTrigger;
+
 
         protected override void OnStart()
         {
@@ -39,9 +40,9 @@ namespace HedgeMartin
             {
                 Print("Debugger launch failed");
             }
-            orderLabel = "MovingOrder_";
+
             distance = Symbol.PipSize * DistancePips;
-            moveTrigger = Symbol.PipSize * MoveTriggerPips;
+
 
             // Place initial pending order
             PlaceInitialOrder();
@@ -50,7 +51,7 @@ namespace HedgeMartin
         protected override void OnTick()
         {
 
-            // Find our existing pending order
+            // Find our existing pend ing order
             var pendingOrder = PendingOrders.FirstOrDefault(order => order.Label == orderLabel);
 
             if (pendingOrder == null)
@@ -65,7 +66,7 @@ namespace HedgeMartin
             double currentOrderPrice = pendingOrder.TargetPrice;
 
             // Check if we need to move the order
-            if (ShouldMoveOrder(pendingOrder.TradeType, currentOrderPrice, newTargetPrice))
+            // if (ShouldMoveOrder(pendingOrder.TradeType, currentOrderPrice, newTargetPrice))
             {
                 ModifyPendingOrder(pendingOrder, newTargetPrice);
             }
@@ -74,13 +75,20 @@ namespace HedgeMartin
         private void PlaceInitialOrder()
         {
             // Determine initial order direction and price
-            TradeType tradeType = TradeType.Buy;
-            double targetPrice = Symbol.Bid - distance;
 
-            var result = PlaceLimitOrderAsync(tradeType, Symbol.Name, 1000, targetPrice, orderLabel);
+            {
+                TradeType tradeType = TradeType.Buy;
+                double targetPrice = Symbol.Bid -distance;
 
-            if (!result.TradeResult.IsSuccessful)
-                Print("Failed to place initial order: " + result.TradeResult.Error);
+                var result = PlaceLimitOrder(tradeType, Symbol.Name, 1, targetPrice, orderLabel);
+
+                if (!(result?.IsSuccessful??false))
+                    Print("Failed to place initial order: " + result?.Error ?? "");
+
+            }
+            {
+
+            }
         }
 
         private double CalculateNewOrderPrice(TradeType tradeType)
@@ -93,14 +101,7 @@ namespace HedgeMartin
             else
                 return Symbol.Ask + newDistance;
         }
-
-        private bool ShouldMoveOrder(TradeType tradeType, double currentPrice, double newPrice)
-        {
-            double priceDifference = Math.Abs(newPrice - currentPrice);
-
-            // Only move if the difference is significant
-            return priceDifference > moveTrigger;
-        }
+ 
 
 
     }
