@@ -8,6 +8,7 @@ namespace HedgeMartin
     using cAlgo.API.Internals;
     using cAlgo.Indicators;
     using System.Diagnostics;
+    using System.Threading.Tasks;
 
     [Robot(TimeZone = TimeZones.UTC, AccessRights = AccessRights.FullAccess)]
     public class HedgeMartinRobot : Robot
@@ -46,6 +47,10 @@ namespace HedgeMartin
 
             // Place initial pending order
             PlaceInitialOrder();
+
+
+
+            
         }
 
         protected override void OnTick()
@@ -60,7 +65,6 @@ namespace HedgeMartin
                 PlaceInitialOrder();
                 return;
             }
-
             // Calculate the desired new price based on current market
             double newTargetPrice = CalculateNewOrderPrice(pendingOrder.TradeType);
             double currentOrderPrice = pendingOrder.TargetPrice;
@@ -70,7 +74,14 @@ namespace HedgeMartin
             {
                 ModifyPendingOrder(pendingOrder, newTargetPrice);
             }
+
+
+           
+
         }
+
+
+     
 
         private void PlaceInitialOrder()
         {
@@ -90,6 +101,9 @@ namespace HedgeMartin
 
             }
         }
+
+        
+
 
         private double CalculateNewOrderPrice(TradeType tradeType)
         {
