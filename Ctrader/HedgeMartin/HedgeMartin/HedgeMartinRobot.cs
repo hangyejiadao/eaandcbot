@@ -91,7 +91,7 @@ namespace HedgeMartin
                 TradeType tradeType = TradeType.Buy;
                 double targetPrice = Symbol.Bid -distance;
 
-                var result = PlaceLimitOrder(tradeType, Symbol.Name, 1, targetPrice, orderLabel);
+                var result = PlaceStopLimitOrder(tradeType, Symbol.Name, 1, targetPrice, orderLabel);
 
                 if (!(result?.IsSuccessful??false))
                     Print("Failed to place initial order: " + result?.Error ?? "");
