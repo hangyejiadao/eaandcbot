@@ -34,6 +34,9 @@ namespace SuperEa
         public Action<Strategy> mCallBack;
         private static SnowFlake snowFlake = new SnowFlake(1, 1);
 
+
+
+
         public AutoDialog(StrategySummary _strategySummary)
         {
             StrategySummary = _strategySummary;

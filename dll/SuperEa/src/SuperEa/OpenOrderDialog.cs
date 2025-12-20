@@ -25,83 +25,105 @@ namespace SuperEa
 
         private async void btnBuy_BtnClick(object sender, EventArgs e)
         {
-            if (txtHangqing.Text.IsNullOrWhiteSpace())
+            if(InteractionHelper.IsBackTest)
             {
-                MessageBox.Show("行情分析不能为空");
-                return;
-            }
-            if (txtYinkuibi.Text.IsNullOrWhiteSpace())
-            {
-                MessageBox.Show("盈亏比分析不能为空");
-                return;
-            }
-
-
-            // 显示对话框并检查结果
-            if (openFileDialog1.ShowDialog() == DialogResult.OK)
-            {
-                string selectedFilePath = openFileDialog1.FileName;
-                // 这里可以处理选中的文件
-
-                var dire = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Tmp");
-
-                if (!Directory.Exists(dire))
+                await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.Buy(), res =>
                 {
-                    Directory.CreateDirectory(dire);
-                }
-                var filePath = Path.Combine(dire, DateTime.Now.ToString("yyyyMMddHHmmss") + ".md");
-                SaveStreamToFile(openFileDialog1.OpenFile(), filePath);
-                MessageBox.Show($"选中的文件是：{openFileDialog1.SafeFileName}  文件上传成功");
-                AutoCloseMessageBox.Show("请先深呼吸,你确定你不是情绪交易", "提示", 30, async () =>
-                {
-                    await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.Buy(), res =>
-                    {
-                        txtYinkuibi.Text = "";
-                        txtHangqing.Text = "";
-                    });
+                  
                 });
             }
+            else
+            {
+                if (txtHangqing.Text.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("行情分析不能为空");
+                    return;
+                }
+                if (txtYinkuibi.Text.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("盈亏比分析不能为空");
+                    return;
+                }
+
+
+                // 显示对话框并检查结果
+                if (openFileDialog1.ShowDialog() == DialogResult.OK)
+                {
+                    string selectedFilePath = openFileDialog1.FileName;
+                    // 这里可以处理选中的文件
+
+                    var dire = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Tmp");
+
+                    if (!Directory.Exists(dire))
+                    {
+                        Directory.CreateDirectory(dire);
+                    }
+                    var filePath = Path.Combine(dire, DateTime.Now.ToString("yyyyMMddHHmmss") + ".md");
+                    SaveStreamToFile(openFileDialog1.OpenFile(), filePath);
+                    MessageBox.Show($"选中的文件是：{openFileDialog1.SafeFileName}  文件上传成功");
+                    AutoCloseMessageBox.Show("请先深呼吸,你确定你不是情绪交易", "提示", 30, async () =>
+                    {
+                        await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.Buy(), res =>
+                        {
+                            txtYinkuibi.Text = "";
+                            txtHangqing.Text = "";
+                        });
+                    });
+                }
+            }
+          
 
         }
 
         private async void btnSell_BtnClickAsync(object sender, EventArgs e)
         {
-            if (txtHangqing.Text.IsNullOrWhiteSpace())
+            if (InteractionHelper.IsBackTest)
             {
-                MessageBox.Show("行情分析不能为空");
-                return;
-            }
-            if (txtYinkuibi.Text.IsNullOrWhiteSpace())
-            {
-                MessageBox.Show("盈亏比分析不能为空");
-                return;
-            }
-
-
-            // 显示对话框并检查结果
-            if (openFileDialog1.ShowDialog() == DialogResult.OK)
-            {
-                string selectedFilePath = openFileDialog1.FileName;
-                // 这里可以处理选中的文件
-
-                var dire = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Tmp");
-
-                if (!Directory.Exists(dire))
+                await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.Sell(), res =>
                 {
-                    Directory.CreateDirectory(dire);
-                }
-                var filePath = Path.Combine(dire, DateTime.Now.ToString("yyyyMMddHHmmss") + ".md");
-                SaveStreamToFile(openFileDialog1.OpenFile(), filePath);
-                MessageBox.Show($"选中的文件是：{openFileDialog1.SafeFileName}  文件上传成功");
-                AutoCloseMessageBox.Show("请先深呼吸,你确定你不是情绪交易", "提示", 30, async () =>
-                {
-                    await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.Sell(), res =>
-                    {
-                        txtYinkuibi.Text = "";
-                        txtHangqing.Text = "";
-                    });
+               
                 });
             }
+            else
+            {
+                if (txtHangqing.Text.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("行情分析不能为空");
+                    return;
+                }
+                if (txtYinkuibi.Text.IsNullOrWhiteSpace())
+                {
+                    MessageBox.Show("盈亏比分析不能为空");
+                    return;
+                }
+
+
+                // 显示对话框并检查结果
+                if (openFileDialog1.ShowDialog() == DialogResult.OK)
+                {
+                    string selectedFilePath = openFileDialog1.FileName;
+                    // 这里可以处理选中的文件
+
+                    var dire = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Tmp");
+
+                    if (!Directory.Exists(dire))
+                    {
+                        Directory.CreateDirectory(dire);
+                    }
+                    var filePath = Path.Combine(dire, DateTime.Now.ToString("yyyyMMddHHmmss") + ".md");
+                    SaveStreamToFile(openFileDialog1.OpenFile(), filePath);
+                    MessageBox.Show($"选中的文件是：{openFileDialog1.SafeFileName}  文件上传成功");
+                    AutoCloseMessageBox.Show("请先深呼吸,你确定你不是情绪交易", "提示", 30, async () =>
+                    {
+                        await InteractionHelper.Request(StringConsts.LocalHost() + InteractionHelper.GetPort(), StringConsts.Sell(), res =>
+                        {
+                            txtYinkuibi.Text = "";
+                            txtHangqing.Text = "";
+                        });
+                    });
+                }
+            }
+       
 
         }
 

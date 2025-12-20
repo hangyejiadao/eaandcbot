@@ -22,11 +22,12 @@ namespace SuperEa
     public static class InteractionHelper
     {
         public static AutoDialog mAutoDialog = new AutoDialog();
-        public static  OpenOrderDialog mOpenOrderDialog = new OpenOrderDialog();
+        public static OpenOrderDialog mOpenOrderDialog = new OpenOrderDialog();
         private static string mSymbol;
         private static int Port;
         private static LogHelper Log;
         private static PositionHelper mPositionHelper = new PositionHelper();
+        public static bool IsBackTest = false;
         public static string RunAutoDialog(int mPort)
         {
             var tmpath = AppDomain.CurrentDomain.BaseDirectory;
@@ -72,6 +73,14 @@ namespace SuperEa
                 return error;
             }
         }
+
+
+        public static void SetIsBackTest(bool isbacktest)
+        {
+            IsBackTest = isbacktest;
+
+        }
+
 
         public static void SetInitJson()
         {
@@ -481,7 +490,7 @@ namespace SuperEa
                     #region 应用程序的主入口点 
                     SetLogHelper();
                     //设置默认数据  
-                    SetInitJson(); 
+                    SetInitJson();
                     //MessageBox.Show(Port.ToString());
                     CreateServer();
                     if (Log != null)
