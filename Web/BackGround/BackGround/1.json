@@ -1,0 +1,9 @@
+﻿[
+  {
+
+    "Cron": "2 * * * * ? ",
+    "Message": "坚持喝水",
+    "Url": "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=53e94bd1-e1d0-4c51-8187-81860823ff64"
+  }
+
+]
