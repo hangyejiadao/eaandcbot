@@ -4,6 +4,7 @@
     using cAlgo.API.Internals;
     using System.Linq;
 
+
     [Robot(TimeZone = TimeZones.UTC, AccessRights = AccessRights.FullAccess)]
     public class HedgeMartinRobot : Robot
     {
@@ -52,7 +53,7 @@
         [Parameter("手数", DefaultValue = 0.01, Group = "风险管理", MinValue = 0.01)]
         public double LotSize { get; set; }
 
-   
+
 
         [Parameter("订单标签", DefaultValue = "MA_Alignment", Group = "其他")]
         public string Label { get; set; }
@@ -63,9 +64,9 @@
 
         protected override void OnStart()
         {
-  
+
             var result = System.Diagnostics.Debugger.Launch();
-            mAAlignmentStrategy = new MAAlignmentStrategy( );
+            mAAlignmentStrategy = new MAAlignmentStrategy();
             mAAlignmentStrategy.OnStart(this);
             if (result is false)
             {
@@ -85,21 +86,21 @@
 
         protected override void OnTick()
         {
-         
-        
+
+
             var pendingOrder = PendingOrders.FirstOrDefault(order => order.Label == orderLabel);
 
             if (pendingOrder == null)
             {
-                
+
                 PlaceInitialOrder();
                 return;
             }
-           
+
             double newTargetPrice = CalculateNewOrderPrice(pendingOrder.TradeType);
             double currentOrderPrice = pendingOrder.TargetPrice;
 
-           
+
             {
                 ModifyPendingOrder(pendingOrder, newTargetPrice);
             }
@@ -114,7 +115,7 @@
 
         private void PlaceInitialOrder()
         {
-          
+
 
             {
                 TradeType tradeType = TradeType.Buy;
@@ -126,7 +127,7 @@
                     Print("Failed to place initial order: " + result?.Error ?? "");
 
             }
-           
+
         }
 
 
@@ -134,7 +135,7 @@
 
         private double CalculateNewOrderPrice(TradeType tradeType)
         {
-           
+
             double newDistance = Symbol.PipSize * DistancePips;
 
             if (tradeType == TradeType.Buy)
