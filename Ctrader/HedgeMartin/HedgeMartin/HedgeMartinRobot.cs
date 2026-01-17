@@ -67,6 +67,18 @@
 
             var result = System.Diagnostics.Debugger.Launch();
             mAAlignmentStrategy = new MAAlignmentStrategy();
+            mAAlignmentStrategy.SetInput(new MaInputParameter
+            {
+                FastPeriod = FastPeriod,
+                MediumPeriod = MediumPeriod,
+                SlowPeriod = SlowPeriod,
+                MAType = MAType,
+                CheckSlope = CheckSlope,
+                SlopePeriods = SlopePeriods,
+                CloseOnReverse = CloseOnReverse,
+                LotSize = LotSize,
+                Label = Label
+            });
             mAAlignmentStrategy.OnStart(this);
             if (result is false)
             {
