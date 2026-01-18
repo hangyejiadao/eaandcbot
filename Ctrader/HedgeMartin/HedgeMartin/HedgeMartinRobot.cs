@@ -3,12 +3,12 @@
     using cAlgo.API;
     using cAlgo.API.Internals;
     using System.Linq;
-
+    using System.Threading.Tasks;
 
     [Robot(TimeZone = TimeZones.UTC, AccessRights = AccessRights.FullAccess)]
     public class HedgeMartinRobot : Robot
     {
-        [Parameter("距离(pips)", Group = "Strategy", DefaultValue = 500)]
+        [Parameter("距离(pips)", Group = "Strategy", DefaultValue = 2000)]
         public double DistancePips { get; set; }
 
         [Parameter("Move Trigger (pips)", Group = "Strategy", DefaultValue = 5)]
@@ -23,7 +23,7 @@
         [Parameter("Take Profit (pips)", Group = "Risk", DefaultValue = 60)]
         public double TakeProfitPips { get; set; }
 
-        private string orderLabel = "MovingOrder_";
+
         private double distance;
         private double moveTrigger;
 
@@ -55,7 +55,7 @@
 
 
 
-        [Parameter("订单标签", DefaultValue = "MA_Alignment", Group = "其他")]
+        [Parameter("订单标签", DefaultValue = "HedgeMartin", Group = "其他")]
         public string Label { get; set; }
 
         #endregion
@@ -100,7 +100,7 @@
         {
 
 
-            var pendingOrder = PendingOrders.FirstOrDefault(order => order.Label == orderLabel);
+            var pendingOrder = PendingOrders.FirstOrDefault(order => order.Label == Label);
 
             if (pendingOrder == null)
             {
@@ -129,16 +129,16 @@
         {
 
 
-            {
-                TradeType tradeType = TradeType.Buy;
-                double targetPrice = Symbol.Bid - distance;
 
-                var result = PlaceStopLimitOrder(tradeType, Symbol.Name, 1, targetPrice, 1000);
+            TradeType tradeType = TradeType.Buy;
+            double targetPrice = Symbol.Bid - distance;
 
-                if (!(result?.IsSuccessful ?? false))
-                    Print("Failed to place initial order: " + result?.Error ?? "");
+            var result = PlaceLimitOrder(tradeType, Symbol.Name, 1, targetPrice, label: Label);
 
-            }
+            if (!(result?.IsSuccessful ?? false))
+                Print("Failed to place initial order: " + result?.IsSuccessful ?? "false");
+
+
 
         }
 
