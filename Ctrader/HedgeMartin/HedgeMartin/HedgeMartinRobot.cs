@@ -58,6 +58,13 @@
         [Parameter("订单标签", DefaultValue = "HedgeMartin", Group = "其他")]
         public string Label { get; set; }
 
+
+
+        
+        public float InitLot { get; set; }
+
+
+
         #endregion
 
         MAAlignmentStrategy mAAlignmentStrategy;
