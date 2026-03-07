@@ -1,3 +1,5 @@
+using Serilog;
+
 namespace OpenOrders
 {
     public class Program
@@ -5,11 +7,17 @@ namespace OpenOrders
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-
+            builder.WebHost.UseKestrel(x=>x.ListenAnyIP(35698));
+            Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .WriteTo.File("logs/log-.txt", rollingInterval: RollingInterval.Day)
+    .CreateLogger();
             // Add services to the container.
             builder.Services.AddRazorPages();
+            builder.Services.AddSerilog();
 
             var app = builder.Build();
+            
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())

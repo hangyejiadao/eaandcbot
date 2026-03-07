@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using NetMQ;
 using NetMQ.Sockets;
 using System;
@@ -12,6 +13,12 @@ namespace OpenOrders.Pages
     {
         private readonly ILogger<OpenPositionModel> _logger;
         private readonly IConfiguration _configuration;
+
+        [BindProperty]
+        public string Symbol { get; set; }
+
+        public string Notice { get; set; }
+        public List<SelectListItem> Symbols { get; set; }
         public OpenPositionModel(ILogger<OpenPositionModel> logger, IConfiguration configuration)
         {
             _logger = logger;
@@ -34,7 +41,15 @@ namespace OpenOrders.Pages
 
         public void OnGet()
         {
-
+            var symbols = _configuration
+          .GetSection("TradeSettings:Symbols")
+          .Get<List<string>>();
+            Notice = _configuration["TradeSettings:Notice"];
+            Symbols = symbols.Select(s => new SelectListItem
+            {
+                Value = s,
+                Text = s
+            }).ToList();
         }
 
         public IActionResult OnPostBuy()
@@ -43,31 +58,54 @@ namespace OpenOrders.Pages
 
             // 这里可以调用交易API
             // TradeService.Buy(...)
-
+          
             string _path = _configuration["Url"];
+
             using (var client = new RequestSocket(_path))
             {
-                client.SendFrame(StringConsts.Buy());
+                string info = StringConsts.Buy() + @$"?Symbol={Symbol}&Lot={Lot}&Sl={StopLossPrice}";
+                client.SendFrame(info);
                 var res = client.ReceiveFrameString();
                 _logger.LogError($"path:{_path}" + $"  api:{StringConsts.Buy()}" + $" res:{res}");
-              
+
             }
+            OnGet();
             return Page();
+        }
+
+        public bool IsValidate()
+        {
+            if (string.IsNullOrWhiteSpace(Reason))
+            {
+
+                ResultMessage = "请编写开仓理由";
+                return false;
+            }
+            if (StopLossPrice == 0)
+            {
+
+                ResultMessage = "请填写止损价格";
+                return false;
+            }
+
+            return true;
         }
 
         public IActionResult OnPostSell()
         {
             ResultMessage = $"已提交开空单：手数 {Lot}，止损 {StopLossPrice}";
-
+            
             // TradeService.Sell(...)
             string _path = _configuration["Url"];
             using (var client = new RequestSocket(_path))
             {
-                client.SendFrame(StringConsts.Sell());
+                string info = StringConsts.Sell() + @$"?Symbol={Symbol}&Lot={Lot}&Sl={StopLossPrice}";
+                client.SendFrame(info);
                 var res = client.ReceiveFrameString();
                 _logger.LogError($"path:{_path}" + $"  api:{StringConsts.Buy()}" + $" res:{res}");
 
             }
+            OnGet();
             return Page();
         }
     }

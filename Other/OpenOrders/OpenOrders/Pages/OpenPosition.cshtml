@@ -9,6 +9,15 @@
 <form method="post">
 
     <div style="margin-bottom:10px">
+        <label>注意事项：</label><br />
+
+        <textarea class="form-control" readonly rows="3">
+@Model.Notice
+    </textarea>
+
+    </div>
+
+    <div style="margin-bottom:10px">
         <label>开仓理由：</label><br />
         <textarea asp-for="Reason" style="width:400px;height:80px"></textarea>
     </div>
@@ -19,7 +28,10 @@
     </div>
     <div style="margin-bottom:10px">
         <label>开仓品种：</label><br />
-        <input asp-for="Lot" type="text"  value="Xauusdm"/>
+
+        <select asp-for="Symbol" asp-items="Model.Symbols" class="form-control">
+        </select>
+
     </div>
     <div style="margin-bottom:10px">
         <label>止损价格：</label><br />
@@ -31,11 +43,11 @@
         <textarea asp-for="News" style="width:400px;height:80px"></textarea>
     </div>
 
-    <button type="submit" asp-page-handler="Buy" style="background-color:green;color:white;padding:10px">
+    <button type="submit" onclick="return confirmBuy()" asp-page-handler="Buy" style="background-color:green;color:white;padding:10px">
         开多单
     </button>
 
-    <button type="submit" asp-page-handler="Sell" style="background-color:red;color:white;padding:10px">
+    <button type="submit" onclick="return confirmSell()" asp-page-handler="Sell" style="background-color:red;color:white;padding:10px">
         开空单
     </button>
 
@@ -47,3 +59,70 @@
         @Model.ResultMessage
     </div>
 }
+
+
+<script>
+
+
+            function confirmBuy() {
+
+            var reason = document.getElementById("Reason").value;
+            var StopLossPrice=        document.getElementById("StopLossPrice").value ;
+
+            var Lot=        document.getElementById("Lot").value ;
+
+            if (!reason || reason.trim() === "") {
+                alert("请填写开仓理由！");
+                document.getElementById("Reason").focus();
+                return false;
+            }
+
+
+
+           if (!StopLossPrice || StopLossPrice.trim() === ""||Number( StopLossPrice)==0) {
+            alert("请填写止损价格！");
+            document.getElementById("StopLossPrice").focus();
+            return false;
+        }
+       if (!Lot || Lot.trim() === ""||Number( Lot)==0) {
+        alert("请填写手术！");
+        document.getElementById("Lot").focus();
+        return false;
+    }
+
+            // 确认框
+            return confirm("确认开多单吗？");
+        }
+
+
+
+               function confirmSell() {
+
+            var reason = document.getElementById("Reason").value;
+            var StopLossPrice=        document.getElementById("StopLossPrice").value ;
+
+            var Lot=        document.getElementById("Lot").value ;
+
+            if (!reason || reason.trim() === "") {
+                alert("请填写开仓理由！");
+                document.getElementById("Reason").focus();
+                return false;
+            }
+
+
+
+           if (!StopLossPrice || StopLossPrice.trim() === ""||Number( StopLossPrice)==0) {
+            alert("请填写止损价格！");
+            document.getElementById("StopLossPrice").focus();
+            return false;
+        }
+       if (!Lot || Lot.trim() === ""||Number( Lot)==0) {
+        alert("请填写手术！");
+        document.getElementById("Lot").focus();
+        return false;
+    }
+
+            // 确认框
+            return confirm("确认开空单吗？");
+        }
+</script>
