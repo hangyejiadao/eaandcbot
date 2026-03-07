@@ -6,7 +6,7 @@ using Hangfire.Dashboard;
 using Hangfire.Redis.StackExchange;
 
 using Newtonsoft.Json;
-
+using QQMailCleaner;
 using Serilog;
 
 using StackExchange.Redis;
@@ -19,7 +19,7 @@ namespace BackGround
     {
         public static async Task Main(string[] args)
         {
-           
+            ClearEmail.CleanMailbox();
             var builder = WebApplication.CreateBuilder(args);
             builder.WebHost.UseKestrel(x => x.ListenAnyIP(33569));
             Log.Logger  
@@ -65,6 +65,9 @@ namespace BackGround
                 var _timeInfo = SafeGetTimeZone("Asia/Shanghai");
                 RecurringJob.AddOrUpdate<Execute>(item.Message, x => x.ExecuteAsync(item), item.Cron, new RecurringJobOptions() { TimeZone = _timeInfo });
             }
+
+    
+
             app.UseAuthorization();
 
             app.MapControllers();
