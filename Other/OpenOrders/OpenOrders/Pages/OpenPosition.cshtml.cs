@@ -8,9 +8,6 @@ using System.IO;
 namespace OpenOrders.Pages
 {
 
-
-
-
     public class OpenPositionModel : PageModel
     {
         private readonly ILogger<OpenPositionModel> _logger;
@@ -66,7 +63,7 @@ namespace OpenOrders.Pages
             string _path = _configuration["Url"];
             using (var client = new RequestSocket(_path))
             {
-                client.SendFrame(StringConsts.Buy());
+                client.SendFrame(StringConsts.Sell());
                 var res = client.ReceiveFrameString();
                 _logger.LogError($"path:{_path}" + $"  api:{StringConsts.Buy()}" + $" res:{res}");
 
