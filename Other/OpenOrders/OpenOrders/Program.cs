@@ -16,7 +16,11 @@ namespace OpenOrders
             {
                 app.UseExceptionHandler("/Error");
             }
-
+            app.MapGet("/", context =>
+            {
+                context.Response.Redirect("/Account/Login");
+                return Task.CompletedTask;
+            });
             app.UseRouting();
 
             app.UseAuthorization();
