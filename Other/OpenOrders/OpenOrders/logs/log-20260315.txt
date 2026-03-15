@@ -631,6 +631,7 @@
 2026-03-15 09:36:45.546 +08:00 [INF] Sending file. Request path: 'js/site.xtxxf3hu2r.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\nufapuzd8b-{0}-xtxxf3hu2r-xtxxf3hu2r.gz'
 2026-03-15 09:36:45.546 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
 2026-03-15 09:36:45.547 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - 200 264 text/javascript 30.1745ms
+<<<<<<< HEAD
 2026-03-15 10:08:45.760 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenPosition?handler=GuaBuy - null null
 2026-03-15 10:08:45.761 +08:00 [INF] Executing endpoint '/OpenPosition'
 2026-03-15 10:08:45.761 +08:00 [INF] Route matched with {page = "/OpenPosition"}. Executing page /OpenPosition
@@ -772,3 +773,5 @@
 2026-03-15 10:09:08.741 +08:00 [INF] Sending file. Request path: 'favicon.ico'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\fjxj0dvzjp-{0}-61n19gt1b8-61n19gt1b8.gz'
 2026-03-15 10:09:08.741 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
 2026-03-15 10:09:08.741 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/favicon.ico - 200 5463 image/x-icon 1.3637ms
+=======
+>>>>>>> 0bbf52bc7058d81bc0215a14c50457d660e8fafc
