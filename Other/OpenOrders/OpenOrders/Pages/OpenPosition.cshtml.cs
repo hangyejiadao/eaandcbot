@@ -37,6 +37,9 @@ namespace OpenOrders.Pages
         [BindProperty]
         public string News { get; set; }
 
+        [BindProperty]
+        public double PendingPrice { get; set; }
+
         public string ResultMessage { get; set; }
 
         public void OnGet()
@@ -54,11 +57,11 @@ namespace OpenOrders.Pages
 
         public IActionResult OnPostBuy()
         {
-            ResultMessage = $"ÒÑÌá½»¿ª¶àµ¥£ºÊÖÊı {Lot}£¬Ö¹Ëğ {StopLossPrice}";
+            ResultMessage = $"å·²æäº¤å¼€å¤šå•ï¼Œæ‰‹æ•° {Lot}ï¼Œæ­¢æŸ {StopLossPrice}";
 
-            // ÕâÀï¿ÉÒÔµ÷ÓÃ½»Ò×API
+            // è°ƒç”¨äº¤æ˜“API
             // TradeService.Buy(...)
-          
+
             string _path = _configuration["Url"];
 
             using (var client = new RequestSocket(_path))
@@ -78,13 +81,13 @@ namespace OpenOrders.Pages
             if (string.IsNullOrWhiteSpace(Reason))
             {
 
-                ResultMessage = "Çë±àĞ´¿ª²ÖÀíÓÉ";
+                ResultMessage = "è¯·å¡«å†™å¼€ä»“ç†ç”±";
                 return false;
             }
             if (StopLossPrice == 0)
             {
 
-                ResultMessage = "ÇëÌîĞ´Ö¹Ëğ¼Û¸ñ";
+                ResultMessage = "è¯·å¡«å†™æ­¢æŸä»·æ ¼";
                 return false;
             }
 
@@ -93,8 +96,8 @@ namespace OpenOrders.Pages
 
         public IActionResult OnPostSell()
         {
-            ResultMessage = $"ÒÑÌá½»¿ª¿Õµ¥£ºÊÖÊı {Lot}£¬Ö¹Ëğ {StopLossPrice}";
-            
+            ResultMessage = $"å·²æäº¤å¼€ç©ºå•ï¼Œæ‰‹æ•° {Lot}ï¼Œæ­¢æŸ {StopLossPrice}";
+
             // TradeService.Sell(...)
             string _path = _configuration["Url"];
             using (var client = new RequestSocket(_path))
@@ -104,6 +107,36 @@ namespace OpenOrders.Pages
                 var res = client.ReceiveFrameString();
                 _logger.LogError($"path:{_path}" + $"  api:{StringConsts.Buy()}" + $" res:{res}");
 
+            }
+            OnGet();
+            return Page();
+        }
+
+        public IActionResult OnPostGuaBuy()
+        {
+            string _path = _configuration["Url"];
+            using (var client = new RequestSocket(_path))
+            {
+                string info = StringConsts.GuaBuy() + @$"?Symbol={Symbol}&Lot={Lot}&Sl={StopLossPrice}&Price={PendingPrice}";
+                client.SendFrame(info);
+                var res = client.ReceiveFrameString();
+                _logger.LogError($"path:{_path}" + $"  api:{StringConsts.GuaBuy()}" + $" res:{res}");
+                ResultMessage = res;
+            }
+            OnGet();
+            return Page();
+        }
+
+        public IActionResult OnPostGuaSell()
+        {
+            string _path = _configuration["Url"];
+            using (var client = new RequestSocket(_path))
+            {
+                string info = StringConsts.GuaSell() + @$"?Symbol={Symbol}&Lot={Lot}&Sl={StopLossPrice}&Price={PendingPrice}";
+                client.SendFrame(info);
+                var res = client.ReceiveFrameString();
+                _logger.LogError($"path:{_path}" + $"  api:{StringConsts.GuaSell()}" + $" res:{res}");
+                ResultMessage = res;
             }
             OnGet();
             return Page();
@@ -135,29 +168,24 @@ namespace OpenOrders.Pages
 
 
         /// <summary>
-        /// ¹Ø±ÕËùÓĞ¶©µ¥
+        /// å…³é—­æ‰€æœ‰è®¢å•
         /// </summary>
-        //[Description("¹Ø±ÕËùÓĞ¶©µ¥")]
         public static string CloseAllOrder()
         {
             return "/api/CloseAllOrder";
         }
 
         /// <summary>
-        /// ¹Ø±ÕËùÓĞ¶àµ¥
+        /// å…³é—­æ‰€æœ‰å¤šå•
         /// </summary>
-        //[Description("¹Ø±ÕËùÓĞ¶àµ¥")
         public static string CloseAllBuyOrder()
         {
             return "/api/CloseAllBuyOrder";
         }
 
         /// <summary>
-        /// ¹Ø±ÕËùÓĞ¿Õµ¥
+        /// å…³é—­æ‰€æœ‰ç©ºå•
         /// </summary>
-        //[Description("¹Ø±ÕËùÓĞ¿Õµ¥")]
-
-
         public static string CloseAllSellOrder()
         {
             return "/api/CloseAllSellOrder";
@@ -249,7 +277,7 @@ namespace OpenOrders.Pages
         }
 
         /// <summary>
-        /// ÉÏĞéÆÆ¿Õµ¥
+        /// ä¸Šè™šç ´ç©ºå•
         /// </summary>
         /// <returns></returns>
         public static string UpVirtualBreakSell()
@@ -257,7 +285,7 @@ namespace OpenOrders.Pages
             return "/api/UpVirtualBreakSell";
         }
         /// <summary>
-        /// ÏÂ ĞéÆÆ¶àµ¥
+        /// ä¸‹è™šç ´å¤šå•
         /// </summary>
         /// <returns></returns>
         public static string DownVirtualBreakBuy()
@@ -265,7 +293,7 @@ namespace OpenOrders.Pages
             return "/api/DownVirtualBreakBuy";
         }
         /// <summary>
-        /// ÉÏÊµÆÆÇ÷ÊÆÏß¶àµ¥
+        /// ä¸Šå®ç ´è¶‹åŠ¿çº¿å¤šå•
         /// </summary>
         /// <returns></returns>
         public static string UpRealBeakTrendLineBuy()
@@ -273,7 +301,7 @@ namespace OpenOrders.Pages
             return "/api/UpRealBeakTrendLineBuy";
         }
         /// <summary>
-        /// ÏÂÊµÆÆÇ÷ÊÆÏß¿Õµ¥
+        /// ä¸‹å®ç ´è¶‹åŠ¿çº¿ç©ºå•
         /// </summary>
         /// <returns></returns>
         public static string DownRealBreakTrendLineSell()
@@ -281,7 +309,7 @@ namespace OpenOrders.Pages
             return "/api/DownRealBreakTrendLineSell";
         }
         /// <summary>
-        /// ÉÏĞéÆÆÇ÷ÊÆÏß¿Õµ¥
+        /// ä¸Šè™šç ´è¶‹åŠ¿çº¿ç©ºå•
         /// </summary>
         /// <returns></returns>
         public static string UpVirtualBreakTrendLineSell()
@@ -289,7 +317,7 @@ namespace OpenOrders.Pages
             return "/api/UpVirtualBreakTrendLineSell";
         }
         /// <summary>
-        /// ÏÂĞéÆÆÇ÷ÊÆÏß¶àµ¥
+        /// ä¸‹è™šç ´è¶‹åŠ¿çº¿å¤šå•
         /// </summary>
         /// <returns></returns>
         public static string DownVirtualBreakTrendLineBuy()
@@ -299,7 +327,7 @@ namespace OpenOrders.Pages
 
 
         /// <summary>
-        /// ²âÊÔÍ¨Öª
+        /// æµ‹è¯•é€šçŸ¥
         /// </summary>
         /// <returns></returns>
         public static string TestInfo()

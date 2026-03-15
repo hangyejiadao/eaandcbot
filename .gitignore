@@ -53,3 +53,4 @@ net48
 /dll/SuperEa/src/IncreasePosition/.vs
 */.vs
 .vs
+**/netcore-ide/

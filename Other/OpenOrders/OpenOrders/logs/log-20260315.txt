@@ -1,0 +1,633 @@
+2026-03-15 09:22:37.441 +08:00 [INF] User profile is available. Using 'C:\Users\hanghang\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-03-15 09:22:37.754 +08:00 [WRN] Overriding address(es) 'http://localhost:5102'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+2026-03-15 09:22:37.766 +08:00 [INF] Now listening on: http://[::]:35698
+2026-03-15 09:22:37.766 +08:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-03-15 09:22:37.767 +08:00 [INF] Hosting environment: Development
+2026-03-15 09:22:37.767 +08:00 [INF] Content root path: D:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders
+2026-03-15 09:22:51.184 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/ - null null
+2026-03-15 09:22:51.248 +08:00 [INF] Executing endpoint 'HTTP: GET /'
+2026-03-15 09:22:51.249 +08:00 [INF] Executed endpoint 'HTTP: GET /'
+2026-03-15 09:22:51.262 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/ - 302 null null 79.7072ms
+2026-03-15 09:22:51.269 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/Account/Login - null null
+2026-03-15 09:22:51.277 +08:00 [INF] Executing endpoint '/Account/Login'
+2026-03-15 09:22:51.331 +08:00 [INF] Route matched with {page = "/Account/Login"}. Executing page /Account/Login
+2026-03-15 09:22:51.343 +08:00 [INF] Executing handler method OpenOrders.Pages.Account.LoginModel.OnGet - ModelState is "Valid"
+2026-03-15 09:22:51.343 +08:00 [INF] Executed handler method OnGet, returned result .
+2026-03-15 09:22:51.345 +08:00 [INF] Executing an implicit handler method - ModelState is "Valid"
+2026-03-15 09:22:51.346 +08:00 [INF] Executed an implicit handler method, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2026-03-15 09:22:51.467 +08:00 [INF] Executed page /Account/Login in 132.8451ms
+2026-03-15 09:22:51.467 +08:00 [INF] Executed endpoint '/Account/Login'
+2026-03-15 09:22:51.469 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/Account/Login - 200 null text/html; charset=utf-8 200.6276ms
+2026-03-15 09:22:51.494 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - null null
+2026-03-15 09:22:51.525 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - null null
+2026-03-15 09:22:51.525 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - null null
+2026-03-15 09:22:51.525 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - null null
+2026-03-15 09:22:51.525 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - null null
+2026-03-15 09:22:51.525 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - null null
+2026-03-15 09:22:51.530 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:51.530 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:51.530 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:51.530 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:51.530 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:51.557 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - 200 14879 application/javascript; charset=utf-8 31.6673ms
+2026-03-15 09:22:51.588 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - null null
+2026-03-15 09:22:51.588 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:51.608 +08:00 [INF] Sending file. Request path: 'OpenOrders.ksgog30yni.styles.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\vqxhf6rxrg-{0}-ksgog30yni-ksgog30yni.gz'
+2026-03-15 09:22:51.608 +08:00 [INF] Sending file. Request path: 'css/site.b9sayid5wm.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\ojmj3eacza-{0}-b9sayid5wm-b9sayid5wm.gz'
+2026-03-15 09:22:51.608 +08:00 [INF] Sending file. Request path: 'js/site.xtxxf3hu2r.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\nufapuzd8b-{0}-xtxxf3hu2r-xtxxf3hu2r.gz'
+2026-03-15 09:22:51.609 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:51.609 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:51.609 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:51.609 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - 200 264 text/javascript 21.1449ms
+2026-03-15 09:22:51.609 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - 200 700 text/css 111.3505ms
+2026-03-15 09:22:51.609 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - 200 1142 text/css 83.8908ms
+2026-03-15 09:22:51.615 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\polavca2un-{0}-43atpzeawx-43atpzeawx.gz'
+2026-03-15 09:22:51.615 +08:00 [INF] Sending file. Request path: 'lib/jquery/dist/jquery.min.m9qm4tazc0.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\g1j7vgc77u-{0}-m9qm4tazc0-m9qm4tazc0.gz'
+2026-03-15 09:22:51.615 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\hgcvk37t1x-{0}-hd3gran6i8-hd3gran6i8.gz'
+2026-03-15 09:22:51.616 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:51.616 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:51.616 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:51.616 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - 200 232876 text/css 121.8892ms
+2026-03-15 09:22:51.616 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - 200 87578 text/javascript 91.3735ms
+2026-03-15 09:22:51.616 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - 200 80770 text/javascript 91.3454ms
+2026-03-15 09:22:53.142 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenPosition - null null
+2026-03-15 09:22:53.145 +08:00 [INF] Executing endpoint '/OpenPosition'
+2026-03-15 09:22:53.151 +08:00 [INF] Route matched with {page = "/OpenPosition"}. Executing page /OpenPosition
+2026-03-15 09:22:53.152 +08:00 [INF] Executing handler method OpenOrders.Pages.OpenPositionModel.OnGet - ModelState is "Valid"
+2026-03-15 09:22:53.155 +08:00 [INF] Executed handler method OnGet, returned result .
+2026-03-15 09:22:53.155 +08:00 [INF] Executing an implicit handler method - ModelState is "Valid"
+2026-03-15 09:22:53.155 +08:00 [INF] Executed an implicit handler method, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2026-03-15 09:22:53.180 +08:00 [INF] Executed page /OpenPosition in 28.2371ms
+2026-03-15 09:22:53.180 +08:00 [INF] Executed endpoint '/OpenPosition'
+2026-03-15 09:22:53.180 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenPosition - 200 null text/html; charset=utf-8 38.0677ms
+2026-03-15 09:22:53.209 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - null null
+2026-03-15 09:22:53.211 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:53.212 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - null null
+2026-03-15 09:22:53.212 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - null null
+2026-03-15 09:22:53.212 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - null null
+2026-03-15 09:22:53.212 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - null null
+2026-03-15 09:22:53.212 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - null null
+2026-03-15 09:22:53.212 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:53.213 +08:00 [INF] Sending file. Request path: 'OpenOrders.ksgog30yni.styles.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\vqxhf6rxrg-{0}-ksgog30yni-ksgog30yni.gz'
+2026-03-15 09:22:53.213 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:53.213 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - 200 1142 text/css 1.3819ms
+2026-03-15 09:22:53.213 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:53.213 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:53.214 +08:00 [INF] Sending file. Request path: 'js/site.xtxxf3hu2r.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\nufapuzd8b-{0}-xtxxf3hu2r-xtxxf3hu2r.gz'
+2026-03-15 09:22:53.214 +08:00 [INF] Sending file. Request path: 'css/site.b9sayid5wm.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\ojmj3eacza-{0}-b9sayid5wm-b9sayid5wm.gz'
+2026-03-15 09:22:53.214 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:53.214 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:53.214 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - 200 264 text/javascript 2.0222ms
+2026-03-15 09:22:53.214 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - 200 700 text/css 2.3976ms
+2026-03-15 09:22:53.215 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\polavca2un-{0}-43atpzeawx-43atpzeawx.gz'
+2026-03-15 09:22:53.216 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:53.217 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - 200 232876 text/css 8.2538ms
+2026-03-15 09:22:53.218 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - null null
+2026-03-15 09:22:53.218 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - 200 14879 application/javascript; charset=utf-8 0.2625ms
+2026-03-15 09:22:53.221 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:53.238 +08:00 [INF] Sending file. Request path: 'lib/jquery/dist/jquery.min.m9qm4tazc0.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\g1j7vgc77u-{0}-m9qm4tazc0-m9qm4tazc0.gz'
+2026-03-15 09:22:53.239 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:53.239 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - 200 87578 text/javascript 27.2788ms
+2026-03-15 09:22:53.250 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:53.252 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\hgcvk37t1x-{0}-hd3gran6i8-hd3gran6i8.gz'
+2026-03-15 09:22:53.252 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:22:53.252 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - 200 80770 text/javascript 40.5698ms
+2026-03-15 09:23:24.856 +08:00 [INF] Request starting HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaBuy - application/x-www-form-urlencoded 354
+2026-03-15 09:23:24.856 +08:00 [INF] Executing endpoint '/OpenPosition'
+2026-03-15 09:23:24.856 +08:00 [INF] Route matched with {page = "/OpenPosition"}. Executing page /OpenPosition
+2026-03-15 09:23:24.872 +08:00 [INF] Executing handler method OpenOrders.Pages.OpenPositionModel.OnPostGuaBuy - ModelState is "Valid"
+2026-03-15 09:23:32.910 +08:00 [ERR] path:tcp://localhost:5556  api:/api/GuaBuy res:
+2026-03-15 09:23:32.911 +08:00 [INF] Executed handler method OnPostGuaBuy, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2026-03-15 09:23:32.914 +08:00 [INF] Executed page /OpenPosition in 8057.8612ms
+2026-03-15 09:23:32.914 +08:00 [INF] Executed endpoint '/OpenPosition'
+2026-03-15 09:23:32.914 +08:00 [INF] Request finished HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaBuy - 200 null text/html; charset=utf-8 8058.576ms
+2026-03-15 09:23:32.953 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - null null
+2026-03-15 09:23:32.954 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:23:32.956 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - null null
+2026-03-15 09:23:32.956 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - null null
+2026-03-15 09:23:32.956 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:23:32.956 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:23:32.957 +08:00 [INF] Sending file. Request path: 'css/site.b9sayid5wm.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\ojmj3eacza-{0}-b9sayid5wm-b9sayid5wm.gz'
+2026-03-15 09:23:32.957 +08:00 [INF] Sending file. Request path: 'OpenOrders.ksgog30yni.styles.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\vqxhf6rxrg-{0}-ksgog30yni-ksgog30yni.gz'
+2026-03-15 09:23:32.957 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:23:32.957 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:23:32.957 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - 200 1142 text/css 0.8988ms
+2026-03-15 09:23:32.957 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - 200 700 text/css 0.8865ms
+2026-03-15 09:23:32.957 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\polavca2un-{0}-43atpzeawx-43atpzeawx.gz'
+2026-03-15 09:23:32.957 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:23:32.957 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - 200 232876 text/css 3.7405ms
+2026-03-15 09:23:32.965 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - null null
+2026-03-15 09:23:32.965 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - null null
+2026-03-15 09:23:32.965 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:23:32.965 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:23:32.967 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\hgcvk37t1x-{0}-hd3gran6i8-hd3gran6i8.gz'
+2026-03-15 09:23:32.967 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:23:32.967 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - 200 80770 text/javascript 2.0217ms
+2026-03-15 09:23:32.968 +08:00 [INF] Sending file. Request path: 'lib/jquery/dist/jquery.min.m9qm4tazc0.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\g1j7vgc77u-{0}-m9qm4tazc0-m9qm4tazc0.gz'
+2026-03-15 09:23:32.968 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:23:32.968 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - 200 87578 text/javascript 2.7626ms
+2026-03-15 09:23:32.974 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - null null
+2026-03-15 09:23:32.974 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - null null
+2026-03-15 09:23:32.974 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - 200 14879 application/javascript; charset=utf-8 0.1521ms
+2026-03-15 09:23:32.974 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:23:32.975 +08:00 [INF] Sending file. Request path: 'js/site.xtxxf3hu2r.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\nufapuzd8b-{0}-xtxxf3hu2r-xtxxf3hu2r.gz'
+2026-03-15 09:23:32.975 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:23:32.975 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - 200 264 text/javascript 0.8533ms
+2026-03-15 09:24:07.413 +08:00 [INF] Request starting HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaBuy - application/x-www-form-urlencoded 354
+2026-03-15 09:24:07.414 +08:00 [INF] Executing endpoint '/OpenPosition'
+2026-03-15 09:24:07.414 +08:00 [INF] Route matched with {page = "/OpenPosition"}. Executing page /OpenPosition
+2026-03-15 09:24:07.426 +08:00 [INF] Executing handler method OpenOrders.Pages.OpenPositionModel.OnPostGuaBuy - ModelState is "Valid"
+2026-03-15 09:24:10.343 +08:00 [ERR] path:tcp://localhost:5556  api:/api/GuaBuy res:
+2026-03-15 09:24:10.344 +08:00 [INF] Executed handler method OnPostGuaBuy, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2026-03-15 09:24:10.349 +08:00 [INF] Executed page /OpenPosition in 2934.6667ms
+2026-03-15 09:24:10.349 +08:00 [INF] Executed endpoint '/OpenPosition'
+2026-03-15 09:24:10.349 +08:00 [INF] Request finished HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaBuy - 200 null text/html; charset=utf-8 2935.5353ms
+2026-03-15 09:24:10.380 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - null null
+2026-03-15 09:24:10.380 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:24:10.383 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\polavca2un-{0}-43atpzeawx-43atpzeawx.gz'
+2026-03-15 09:24:10.383 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:24:10.383 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - null null
+2026-03-15 09:24:10.383 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - null null
+2026-03-15 09:24:10.383 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - 200 232876 text/css 3.2722ms
+2026-03-15 09:24:10.384 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - null null
+2026-03-15 09:24:10.384 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:24:10.384 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:24:10.384 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:24:10.384 +08:00 [INF] Sending file. Request path: 'OpenOrders.ksgog30yni.styles.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\vqxhf6rxrg-{0}-ksgog30yni-ksgog30yni.gz'
+2026-03-15 09:24:10.384 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:24:10.384 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - 200 1142 text/css 1.1039ms
+2026-03-15 09:24:10.385 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - null null
+2026-03-15 09:24:10.385 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:24:10.385 +08:00 [INF] Sending file. Request path: 'js/site.xtxxf3hu2r.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\nufapuzd8b-{0}-xtxxf3hu2r-xtxxf3hu2r.gz'
+2026-03-15 09:24:10.386 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:24:10.386 +08:00 [INF] Sending file. Request path: 'lib/jquery/dist/jquery.min.m9qm4tazc0.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\g1j7vgc77u-{0}-m9qm4tazc0-m9qm4tazc0.gz'
+2026-03-15 09:24:10.386 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - 200 264 text/javascript 0.8378ms
+2026-03-15 09:24:10.386 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\hgcvk37t1x-{0}-hd3gran6i8-hd3gran6i8.gz'
+2026-03-15 09:24:10.386 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:24:10.386 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - 200 87578 text/javascript 2.5901ms
+2026-03-15 09:24:10.386 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:24:10.386 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - 200 80770 text/javascript 2.4736ms
+2026-03-15 09:24:10.387 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - null null
+2026-03-15 09:24:10.392 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:24:10.392 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - null null
+2026-03-15 09:24:10.392 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - 200 14879 application/javascript; charset=utf-8 0.2209ms
+2026-03-15 09:24:10.392 +08:00 [INF] Sending file. Request path: 'css/site.b9sayid5wm.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\ojmj3eacza-{0}-b9sayid5wm-b9sayid5wm.gz'
+2026-03-15 09:24:10.392 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:24:10.392 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - 200 700 text/css 5.6913ms
+2026-03-15 09:25:51.633 +08:00 [INF] Request starting HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaBuy - application/x-www-form-urlencoded 354
+2026-03-15 09:25:51.635 +08:00 [INF] Executing endpoint '/OpenPosition'
+2026-03-15 09:25:51.635 +08:00 [INF] Route matched with {page = "/OpenPosition"}. Executing page /OpenPosition
+2026-03-15 09:25:51.639 +08:00 [INF] Executing handler method OpenOrders.Pages.OpenPositionModel.OnPostGuaBuy - ModelState is "Valid"
+2026-03-15 09:27:06.719 +08:00 [INF] User profile is available. Using 'C:\Users\hanghang\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-03-15 09:27:06.897 +08:00 [WRN] Overriding address(es) 'http://localhost:5102'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+2026-03-15 09:27:06.906 +08:00 [INF] Now listening on: http://[::]:35698
+2026-03-15 09:27:06.906 +08:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-03-15 09:27:06.906 +08:00 [INF] Hosting environment: Development
+2026-03-15 09:27:06.906 +08:00 [INF] Content root path: D:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders
+2026-03-15 09:27:25.998 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/ - null null
+2026-03-15 09:27:26.054 +08:00 [INF] Executing endpoint 'HTTP: GET /'
+2026-03-15 09:27:26.054 +08:00 [INF] Executed endpoint 'HTTP: GET /'
+2026-03-15 09:27:26.063 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/ - 302 null null 66.3507ms
+2026-03-15 09:27:26.068 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/Account/Login - null null
+2026-03-15 09:27:26.075 +08:00 [INF] Executing endpoint '/Account/Login'
+2026-03-15 09:27:26.123 +08:00 [INF] Route matched with {page = "/Account/Login"}. Executing page /Account/Login
+2026-03-15 09:27:26.134 +08:00 [INF] Executing handler method OpenOrders.Pages.Account.LoginModel.OnGet - ModelState is "Valid"
+2026-03-15 09:27:26.135 +08:00 [INF] Executed handler method OnGet, returned result .
+2026-03-15 09:27:26.137 +08:00 [INF] Executing an implicit handler method - ModelState is "Valid"
+2026-03-15 09:27:26.137 +08:00 [INF] Executed an implicit handler method, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2026-03-15 09:27:26.238 +08:00 [INF] Executed page /Account/Login in 110.6332ms
+2026-03-15 09:27:26.238 +08:00 [INF] Executed endpoint '/Account/Login'
+2026-03-15 09:27:26.240 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/Account/Login - 200 null text/html; charset=utf-8 172.1732ms
+2026-03-15 09:27:26.264 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - null null
+2026-03-15 09:27:26.296 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - null null
+2026-03-15 09:27:26.296 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - null null
+2026-03-15 09:27:26.296 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - null null
+2026-03-15 09:27:26.296 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - null null
+2026-03-15 09:27:26.327 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - null null
+2026-03-15 09:27:26.359 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:26.359 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:26.359 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:26.359 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:26.359 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:26.359 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:26.411 +08:00 [INF] Sending file. Request path: 'OpenOrders.ksgog30yni.styles.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\vqxhf6rxrg-{0}-ksgog30yni-ksgog30yni.gz'
+2026-03-15 09:27:26.411 +08:00 [INF] Sending file. Request path: 'js/site.xtxxf3hu2r.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\nufapuzd8b-{0}-xtxxf3hu2r-xtxxf3hu2r.gz'
+2026-03-15 09:27:26.412 +08:00 [INF] Sending file. Request path: 'css/site.b9sayid5wm.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\ojmj3eacza-{0}-b9sayid5wm-b9sayid5wm.gz'
+2026-03-15 09:27:26.412 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:26.412 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:26.412 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:26.412 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - 200 264 text/javascript 113.7935ms
+2026-03-15 09:27:26.412 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - 200 700 text/css 115.8446ms
+2026-03-15 09:27:26.412 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - 200 1142 text/css 115.7162ms
+2026-03-15 09:27:26.413 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\hgcvk37t1x-{0}-hd3gran6i8-hd3gran6i8.gz'
+2026-03-15 09:27:26.413 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:26.413 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - 200 80770 text/javascript 116.513ms
+2026-03-15 09:27:26.416 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - null null
+2026-03-15 09:27:26.418 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - 200 14879 application/javascript; charset=utf-8 2.0625ms
+2026-03-15 09:27:26.419 +08:00 [INF] Sending file. Request path: 'lib/jquery/dist/jquery.min.m9qm4tazc0.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\g1j7vgc77u-{0}-m9qm4tazc0-m9qm4tazc0.gz'
+2026-03-15 09:27:26.419 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\polavca2un-{0}-43atpzeawx-43atpzeawx.gz'
+2026-03-15 09:27:26.420 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:26.421 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:26.423 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - 200 87578 text/javascript 127.1888ms
+2026-03-15 09:27:26.423 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - 200 232876 text/css 159.5367ms
+2026-03-15 09:27:26.466 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/favicon.ico - null null
+2026-03-15 09:27:26.466 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:26.468 +08:00 [INF] Sending file. Request path: 'favicon.ico'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\fjxj0dvzjp-{0}-61n19gt1b8-61n19gt1b8.gz'
+2026-03-15 09:27:26.468 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:26.468 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/favicon.ico - 200 5463 image/x-icon 2.2715ms
+2026-03-15 09:27:27.495 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenPosition - null null
+2026-03-15 09:27:27.496 +08:00 [INF] Executing endpoint '/OpenPosition'
+2026-03-15 09:27:27.505 +08:00 [INF] Route matched with {page = "/OpenPosition"}. Executing page /OpenPosition
+2026-03-15 09:27:27.506 +08:00 [INF] Executing handler method OpenOrders.Pages.OpenPositionModel.OnGet - ModelState is "Valid"
+2026-03-15 09:27:27.509 +08:00 [INF] Executed handler method OnGet, returned result .
+2026-03-15 09:27:27.510 +08:00 [INF] Executing an implicit handler method - ModelState is "Valid"
+2026-03-15 09:27:27.510 +08:00 [INF] Executed an implicit handler method, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2026-03-15 09:27:27.536 +08:00 [INF] Executed page /OpenPosition in 30.3855ms
+2026-03-15 09:27:27.536 +08:00 [INF] Executed endpoint '/OpenPosition'
+2026-03-15 09:27:27.536 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenPosition - 200 null text/html; charset=utf-8 41.1352ms
+2026-03-15 09:27:27.557 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - null null
+2026-03-15 09:27:27.557 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - null null
+2026-03-15 09:27:27.557 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - null null
+2026-03-15 09:27:27.557 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - null null
+2026-03-15 09:27:27.557 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - null null
+2026-03-15 09:27:27.557 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - null null
+2026-03-15 09:27:27.557 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:27.557 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - 200 14879 application/javascript; charset=utf-8 0.3606ms
+2026-03-15 09:27:27.558 +08:00 [INF] Sending file. Request path: 'OpenOrders.ksgog30yni.styles.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\vqxhf6rxrg-{0}-ksgog30yni-ksgog30yni.gz'
+2026-03-15 09:27:27.558 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:27.558 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - 200 1142 text/css 1.5234ms
+2026-03-15 09:27:27.558 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:27.559 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:27.559 +08:00 [INF] Sending file. Request path: 'css/site.b9sayid5wm.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\ojmj3eacza-{0}-b9sayid5wm-b9sayid5wm.gz'
+2026-03-15 09:27:27.559 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:27.559 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - 200 700 text/css 2.1441ms
+2026-03-15 09:27:27.562 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\polavca2un-{0}-43atpzeawx-43atpzeawx.gz'
+2026-03-15 09:27:27.562 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:27.562 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - 200 232876 text/css 5.1252ms
+2026-03-15 09:27:27.562 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - null null
+2026-03-15 09:27:27.563 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:27.564 +08:00 [INF] Sending file. Request path: 'js/site.xtxxf3hu2r.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\nufapuzd8b-{0}-xtxxf3hu2r-xtxxf3hu2r.gz'
+2026-03-15 09:27:27.564 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:27.564 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - 200 264 text/javascript 2.5317ms
+2026-03-15 09:27:27.567 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:27.582 +08:00 [INF] Sending file. Request path: 'lib/jquery/dist/jquery.min.m9qm4tazc0.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\g1j7vgc77u-{0}-m9qm4tazc0-m9qm4tazc0.gz'
+2026-03-15 09:27:27.582 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:27.582 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - 200 87578 text/javascript 25.7859ms
+2026-03-15 09:27:27.594 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:27.596 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\hgcvk37t1x-{0}-hd3gran6i8-hd3gran6i8.gz'
+2026-03-15 09:27:27.596 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:27:27.596 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - 200 80770 text/javascript 39.4412ms
+2026-03-15 09:28:04.447 +08:00 [INF] Request starting HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaBuy - application/x-www-form-urlencoded 340
+2026-03-15 09:28:04.447 +08:00 [INF] Executing endpoint '/OpenPosition'
+2026-03-15 09:28:04.448 +08:00 [INF] Route matched with {page = "/OpenPosition"}. Executing page /OpenPosition
+2026-03-15 09:28:04.464 +08:00 [INF] Executing handler method OpenOrders.Pages.OpenPositionModel.OnPostGuaBuy - ModelState is "Valid"
+2026-03-15 09:29:06.088 +08:00 [ERR] path:tcp://localhost:5557  api:/api/GuaBuy res:挂多单成功
+2026-03-15 09:29:06.089 +08:00 [INF] Executed handler method OnPostGuaBuy, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2026-03-15 09:29:06.094 +08:00 [INF] Executed page /OpenPosition in 61645.8219ms
+2026-03-15 09:29:06.094 +08:00 [INF] Executed endpoint '/OpenPosition'
+2026-03-15 09:29:06.094 +08:00 [INF] Request finished HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaBuy - 200 null text/html; charset=utf-8 61646.756ms
+2026-03-15 09:29:06.130 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - null null
+2026-03-15 09:29:06.131 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:06.133 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\polavca2un-{0}-43atpzeawx-43atpzeawx.gz'
+2026-03-15 09:29:06.133 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:06.133 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - 200 232876 text/css 3.0176ms
+2026-03-15 09:29:06.133 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - null null
+2026-03-15 09:29:06.133 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - null null
+2026-03-15 09:29:06.133 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - null null
+2026-03-15 09:29:06.133 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:06.133 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:06.133 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - 200 14879 application/javascript; charset=utf-8 0.1735ms
+2026-03-15 09:29:06.134 +08:00 [INF] Sending file. Request path: 'OpenOrders.ksgog30yni.styles.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\vqxhf6rxrg-{0}-ksgog30yni-ksgog30yni.gz'
+2026-03-15 09:29:06.134 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:06.134 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - 200 1142 text/css 0.7961ms
+2026-03-15 09:29:06.134 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - null null
+2026-03-15 09:29:06.134 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:06.134 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - null null
+2026-03-15 09:29:06.137 +08:00 [INF] Sending file. Request path: 'lib/jquery/dist/jquery.min.m9qm4tazc0.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\g1j7vgc77u-{0}-m9qm4tazc0-m9qm4tazc0.gz'
+2026-03-15 09:29:06.137 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:06.137 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:06.137 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - 200 87578 text/javascript 4.2654ms
+2026-03-15 09:29:06.138 +08:00 [INF] Sending file. Request path: 'css/site.b9sayid5wm.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\ojmj3eacza-{0}-b9sayid5wm-b9sayid5wm.gz'
+2026-03-15 09:29:06.138 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:06.138 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - 200 700 text/css 3.4379ms
+2026-03-15 09:29:06.138 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\hgcvk37t1x-{0}-hd3gran6i8-hd3gran6i8.gz'
+2026-03-15 09:29:06.138 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:06.138 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - 200 80770 text/javascript 4.3947ms
+2026-03-15 09:29:06.142 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - null null
+2026-03-15 09:29:06.143 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:06.143 +08:00 [INF] Sending file. Request path: 'js/site.xtxxf3hu2r.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\nufapuzd8b-{0}-xtxxf3hu2r-xtxxf3hu2r.gz'
+2026-03-15 09:29:06.144 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:06.144 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - 200 264 text/javascript 3.2873ms
+2026-03-15 09:29:28.536 +08:00 [INF] Request starting HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaBuy - application/x-www-form-urlencoded 340
+2026-03-15 09:29:28.537 +08:00 [INF] Executing endpoint '/OpenPosition'
+2026-03-15 09:29:28.537 +08:00 [INF] Route matched with {page = "/OpenPosition"}. Executing page /OpenPosition
+2026-03-15 09:29:28.548 +08:00 [INF] Executing handler method OpenOrders.Pages.OpenPositionModel.OnPostGuaBuy - ModelState is "Valid"
+2026-03-15 09:29:39.322 +08:00 [ERR] path:tcp://localhost:5557  api:/api/GuaBuy res:挂多单成功
+2026-03-15 09:29:39.322 +08:00 [INF] Executed handler method OnPostGuaBuy, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2026-03-15 09:29:39.325 +08:00 [INF] Executed page /OpenPosition in 10788.5105ms
+2026-03-15 09:29:39.325 +08:00 [INF] Executed endpoint '/OpenPosition'
+2026-03-15 09:29:39.326 +08:00 [INF] Request finished HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaBuy - 200 null text/html; charset=utf-8 10789.1647ms
+2026-03-15 09:29:39.352 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - null null
+2026-03-15 09:29:39.352 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:39.354 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\polavca2un-{0}-43atpzeawx-43atpzeawx.gz'
+2026-03-15 09:29:39.354 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:39.354 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - 200 232876 text/css 2.6759ms
+2026-03-15 09:29:39.354 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - null null
+2026-03-15 09:29:39.355 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:39.355 +08:00 [INF] Sending file. Request path: 'css/site.b9sayid5wm.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\ojmj3eacza-{0}-b9sayid5wm-b9sayid5wm.gz'
+2026-03-15 09:29:39.355 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:39.355 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - 200 700 text/css 0.7966ms
+2026-03-15 09:29:39.356 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - null null
+2026-03-15 09:29:39.386 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - null null
+2026-03-15 09:29:39.386 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - null null
+2026-03-15 09:29:39.386 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:39.386 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:39.386 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:39.386 +08:00 [INF] Sending file. Request path: 'OpenOrders.ksgog30yni.styles.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\vqxhf6rxrg-{0}-ksgog30yni-ksgog30yni.gz'
+2026-03-15 09:29:39.387 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:39.387 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - 200 1142 text/css 30.9319ms
+2026-03-15 09:29:39.388 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\hgcvk37t1x-{0}-hd3gran6i8-hd3gran6i8.gz'
+2026-03-15 09:29:39.388 +08:00 [INF] Sending file. Request path: 'lib/jquery/dist/jquery.min.m9qm4tazc0.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\g1j7vgc77u-{0}-m9qm4tazc0-m9qm4tazc0.gz'
+2026-03-15 09:29:39.388 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:39.388 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:39.388 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - 200 80770 text/javascript 2.3215ms
+2026-03-15 09:29:39.388 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - 200 87578 text/javascript 2.3363ms
+2026-03-15 09:29:39.394 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - null null
+2026-03-15 09:29:39.394 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - 200 14879 application/javascript; charset=utf-8 0.1937ms
+2026-03-15 09:29:39.394 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - null null
+2026-03-15 09:29:39.394 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:39.395 +08:00 [INF] Sending file. Request path: 'js/site.xtxxf3hu2r.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\nufapuzd8b-{0}-xtxxf3hu2r-xtxxf3hu2r.gz'
+2026-03-15 09:29:39.395 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:29:39.395 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - 200 264 text/javascript 0.8924ms
+2026-03-15 09:33:56.782 +08:00 [INF] User profile is available. Using 'C:\Users\hanghang\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-03-15 09:33:57.010 +08:00 [WRN] Overriding address(es) 'http://localhost:5102'. Binding to endpoints defined via IConfiguration and/or UseKestrel() instead.
+2026-03-15 09:33:57.020 +08:00 [INF] Now listening on: http://[::]:35698
+2026-03-15 09:33:57.020 +08:00 [INF] Application started. Press Ctrl+C to shut down.
+2026-03-15 09:33:57.020 +08:00 [INF] Hosting environment: Development
+2026-03-15 09:33:57.020 +08:00 [INF] Content root path: D:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders
+2026-03-15 09:34:08.884 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/ - null null
+2026-03-15 09:34:08.958 +08:00 [INF] Executing endpoint 'HTTP: GET /'
+2026-03-15 09:34:08.959 +08:00 [INF] Executed endpoint 'HTTP: GET /'
+2026-03-15 09:34:08.969 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/ - 302 null null 86.418ms
+2026-03-15 09:34:08.976 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/Account/Login - null null
+2026-03-15 09:34:08.982 +08:00 [INF] Executing endpoint '/Account/Login'
+2026-03-15 09:34:09.028 +08:00 [INF] Route matched with {page = "/Account/Login"}. Executing page /Account/Login
+2026-03-15 09:34:09.041 +08:00 [INF] Executing handler method OpenOrders.Pages.Account.LoginModel.OnGet - ModelState is "Valid"
+2026-03-15 09:34:09.042 +08:00 [INF] Executed handler method OnGet, returned result .
+2026-03-15 09:34:09.045 +08:00 [INF] Executing an implicit handler method - ModelState is "Valid"
+2026-03-15 09:34:09.046 +08:00 [INF] Executed an implicit handler method, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2026-03-15 09:34:09.188 +08:00 [INF] Executed page /Account/Login in 155.3932ms
+2026-03-15 09:34:09.188 +08:00 [INF] Executed endpoint '/Account/Login'
+2026-03-15 09:34:09.190 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/Account/Login - 200 null text/html; charset=utf-8 215.0894ms
+2026-03-15 09:34:09.215 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - null null
+2026-03-15 09:34:09.218 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - null null
+2026-03-15 09:34:09.220 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - null null
+2026-03-15 09:34:09.220 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - null null
+2026-03-15 09:34:09.224 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - null null
+2026-03-15 09:34:09.225 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - null null
+2026-03-15 09:34:09.228 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:09.228 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:09.228 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:09.228 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:09.228 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:09.228 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:09.288 +08:00 [INF] Sending file. Request path: 'css/site.b9sayid5wm.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\ojmj3eacza-{0}-b9sayid5wm-b9sayid5wm.gz'
+2026-03-15 09:34:09.288 +08:00 [INF] Sending file. Request path: 'OpenOrders.ksgog30yni.styles.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\vqxhf6rxrg-{0}-ksgog30yni-ksgog30yni.gz'
+2026-03-15 09:34:09.289 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:09.289 +08:00 [INF] Sending file. Request path: 'js/site.xtxxf3hu2r.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\nufapuzd8b-{0}-xtxxf3hu2r-xtxxf3hu2r.gz'
+2026-03-15 09:34:09.289 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:09.289 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:09.289 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - 200 700 text/css 70.9037ms
+2026-03-15 09:34:09.289 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - 200 1142 text/css 69.4232ms
+2026-03-15 09:34:09.289 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - 200 264 text/javascript 63.8587ms
+2026-03-15 09:34:09.290 +08:00 [INF] Sending file. Request path: 'lib/jquery/dist/jquery.min.m9qm4tazc0.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\g1j7vgc77u-{0}-m9qm4tazc0-m9qm4tazc0.gz'
+2026-03-15 09:34:09.290 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\hgcvk37t1x-{0}-hd3gran6i8-hd3gran6i8.gz'
+2026-03-15 09:34:09.290 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:09.290 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:09.290 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - 200 87578 text/javascript 69.5982ms
+2026-03-15 09:34:09.290 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - 200 80770 text/javascript 66.0404ms
+2026-03-15 09:34:09.293 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - null null
+2026-03-15 09:34:09.295 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - 200 14879 application/javascript; charset=utf-8 2.2593ms
+2026-03-15 09:34:09.296 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\polavca2un-{0}-43atpzeawx-43atpzeawx.gz'
+2026-03-15 09:34:09.297 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:09.298 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - 200 232876 text/css 82.5891ms
+2026-03-15 09:34:09.346 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/favicon.ico - null null
+2026-03-15 09:34:09.346 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:09.347 +08:00 [INF] Sending file. Request path: 'favicon.ico'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\fjxj0dvzjp-{0}-61n19gt1b8-61n19gt1b8.gz'
+2026-03-15 09:34:09.347 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:09.347 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/favicon.ico - 200 5463 image/x-icon 1.8002ms
+2026-03-15 09:34:10.524 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenPosition - null null
+2026-03-15 09:34:10.526 +08:00 [INF] Executing endpoint '/OpenPosition'
+2026-03-15 09:34:10.534 +08:00 [INF] Route matched with {page = "/OpenPosition"}. Executing page /OpenPosition
+2026-03-15 09:34:10.535 +08:00 [INF] Executing handler method OpenOrders.Pages.OpenPositionModel.OnGet - ModelState is "Valid"
+2026-03-15 09:34:10.538 +08:00 [INF] Executed handler method OnGet, returned result .
+2026-03-15 09:34:10.538 +08:00 [INF] Executing an implicit handler method - ModelState is "Valid"
+2026-03-15 09:34:10.538 +08:00 [INF] Executed an implicit handler method, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2026-03-15 09:34:10.566 +08:00 [INF] Executed page /OpenPosition in 32.5279ms
+2026-03-15 09:34:10.567 +08:00 [INF] Executed endpoint '/OpenPosition'
+2026-03-15 09:34:10.567 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenPosition - 200 null text/html; charset=utf-8 42.8981ms
+2026-03-15 09:34:10.589 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - null null
+2026-03-15 09:34:10.590 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:10.591 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - null null
+2026-03-15 09:34:10.591 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - null null
+2026-03-15 09:34:10.591 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - null null
+2026-03-15 09:34:10.591 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - null null
+2026-03-15 09:34:10.591 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - null null
+2026-03-15 09:34:10.591 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:10.592 +08:00 [INF] Sending file. Request path: 'OpenOrders.ksgog30yni.styles.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\vqxhf6rxrg-{0}-ksgog30yni-ksgog30yni.gz'
+2026-03-15 09:34:10.592 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:10.592 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - 200 1142 text/css 0.9483ms
+2026-03-15 09:34:10.592 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:10.592 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:10.593 +08:00 [INF] Sending file. Request path: 'css/site.b9sayid5wm.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\ojmj3eacza-{0}-b9sayid5wm-b9sayid5wm.gz'
+2026-03-15 09:34:10.593 +08:00 [INF] Sending file. Request path: 'js/site.xtxxf3hu2r.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\nufapuzd8b-{0}-xtxxf3hu2r-xtxxf3hu2r.gz'
+2026-03-15 09:34:10.593 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:10.593 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:10.593 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - 200 264 text/javascript 1.75ms
+2026-03-15 09:34:10.593 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - 200 700 text/css 2.019ms
+2026-03-15 09:34:10.593 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\polavca2un-{0}-43atpzeawx-43atpzeawx.gz'
+2026-03-15 09:34:10.594 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:10.597 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - 200 232876 text/css 7.972ms
+2026-03-15 09:34:10.597 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - null null
+2026-03-15 09:34:10.597 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - 200 14879 application/javascript; charset=utf-8 0.2276ms
+2026-03-15 09:34:10.601 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:10.616 +08:00 [INF] Sending file. Request path: 'lib/jquery/dist/jquery.min.m9qm4tazc0.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\g1j7vgc77u-{0}-m9qm4tazc0-m9qm4tazc0.gz'
+2026-03-15 09:34:10.616 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:10.616 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - 200 87578 text/javascript 25.3751ms
+2026-03-15 09:34:10.628 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:10.630 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\hgcvk37t1x-{0}-hd3gran6i8-hd3gran6i8.gz'
+2026-03-15 09:34:10.630 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:34:10.630 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - 200 80770 text/javascript 39.0421ms
+2026-03-15 09:34:33.837 +08:00 [INF] Request starting HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaBuy - application/x-www-form-urlencoded 332
+2026-03-15 09:34:33.837 +08:00 [INF] Executing endpoint '/OpenPosition'
+2026-03-15 09:34:33.837 +08:00 [INF] Route matched with {page = "/OpenPosition"}. Executing page /OpenPosition
+2026-03-15 09:34:33.851 +08:00 [INF] Executing handler method OpenOrders.Pages.OpenPositionModel.OnPostGuaBuy - ModelState is "Invalid"
+2026-03-15 09:35:15.377 +08:00 [ERR] path:tcp://localhost:5558  api:/api/GuaBuy res:挂多单成功
+2026-03-15 09:35:15.378 +08:00 [INF] Executed handler method OnPostGuaBuy, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2026-03-15 09:35:15.382 +08:00 [INF] Executed page /OpenPosition in 41544.0184ms
+2026-03-15 09:35:15.382 +08:00 [INF] Executed endpoint '/OpenPosition'
+2026-03-15 09:35:15.382 +08:00 [INF] Request finished HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaBuy - 200 null text/html; charset=utf-8 41544.7985ms
+2026-03-15 09:35:15.409 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - null null
+2026-03-15 09:35:15.409 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:15.412 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - null null
+2026-03-15 09:35:15.412 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - null null
+2026-03-15 09:35:15.412 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:15.412 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:15.413 +08:00 [INF] Sending file. Request path: 'OpenOrders.ksgog30yni.styles.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\vqxhf6rxrg-{0}-ksgog30yni-ksgog30yni.gz'
+2026-03-15 09:35:15.413 +08:00 [INF] Sending file. Request path: 'css/site.b9sayid5wm.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\ojmj3eacza-{0}-b9sayid5wm-b9sayid5wm.gz'
+2026-03-15 09:35:15.413 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:15.413 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:15.413 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\polavca2un-{0}-43atpzeawx-43atpzeawx.gz'
+2026-03-15 09:35:15.413 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:15.413 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - 200 1142 text/css 0.8949ms
+2026-03-15 09:35:15.413 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - 200 700 text/css 0.8985ms
+2026-03-15 09:35:15.413 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - 200 232876 text/css 4.2917ms
+2026-03-15 09:35:15.419 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - null null
+2026-03-15 09:35:15.419 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - null null
+2026-03-15 09:35:15.419 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - null null
+2026-03-15 09:35:15.419 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:15.419 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:15.419 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:15.420 +08:00 [INF] Sending file. Request path: 'js/site.xtxxf3hu2r.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\nufapuzd8b-{0}-xtxxf3hu2r-xtxxf3hu2r.gz'
+2026-03-15 09:35:15.420 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:15.420 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - 200 264 text/javascript 1.2519ms
+2026-03-15 09:35:15.421 +08:00 [INF] Sending file. Request path: 'lib/jquery/dist/jquery.min.m9qm4tazc0.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\g1j7vgc77u-{0}-m9qm4tazc0-m9qm4tazc0.gz'
+2026-03-15 09:35:15.421 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:15.421 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - 200 87578 text/javascript 2.337ms
+2026-03-15 09:35:15.424 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\hgcvk37t1x-{0}-hd3gran6i8-hd3gran6i8.gz'
+2026-03-15 09:35:15.424 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:15.424 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - 200 80770 text/javascript 5.6488ms
+2026-03-15 09:35:15.426 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - null null
+2026-03-15 09:35:15.426 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - 200 14879 application/javascript; charset=utf-8 0.1915ms
+2026-03-15 09:35:35.975 +08:00 [INF] Request starting HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaSell - application/x-www-form-urlencoded 332
+2026-03-15 09:35:35.975 +08:00 [INF] Executing endpoint '/OpenPosition'
+2026-03-15 09:35:35.975 +08:00 [INF] Route matched with {page = "/OpenPosition"}. Executing page /OpenPosition
+2026-03-15 09:35:35.984 +08:00 [INF] Executing handler method OpenOrders.Pages.OpenPositionModel.OnPostGuaSell - ModelState is "Invalid"
+2026-03-15 09:35:41.548 +08:00 [ERR] path:tcp://localhost:5558  api:/api/GuaSell res:挂空单成功
+2026-03-15 09:35:41.548 +08:00 [INF] Executed handler method OnPostGuaSell, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2026-03-15 09:35:41.551 +08:00 [INF] Executed page /OpenPosition in 5575.9402ms
+2026-03-15 09:35:41.551 +08:00 [INF] Executed endpoint '/OpenPosition'
+2026-03-15 09:35:41.552 +08:00 [INF] Request finished HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaSell - 200 null text/html; charset=utf-8 5576.6968ms
+2026-03-15 09:35:41.583 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - null null
+2026-03-15 09:35:41.583 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:41.587 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - null null
+2026-03-15 09:35:41.587 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - null null
+2026-03-15 09:35:41.587 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\polavca2un-{0}-43atpzeawx-43atpzeawx.gz'
+2026-03-15 09:35:41.587 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:41.587 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - 200 232876 text/css 4.1433ms
+2026-03-15 09:35:41.587 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:41.587 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:41.587 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - null null
+2026-03-15 09:35:41.587 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:41.587 +08:00 [INF] Sending file. Request path: 'css/site.b9sayid5wm.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\ojmj3eacza-{0}-b9sayid5wm-b9sayid5wm.gz'
+2026-03-15 09:35:41.588 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:41.588 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - 200 700 text/css 1.1867ms
+2026-03-15 09:35:41.588 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - null null
+2026-03-15 09:35:41.588 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - null null
+2026-03-15 09:35:41.588 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:41.612 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:41.612 +08:00 [INF] Sending file. Request path: 'lib/jquery/dist/jquery.min.m9qm4tazc0.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\g1j7vgc77u-{0}-m9qm4tazc0-m9qm4tazc0.gz'
+2026-03-15 09:35:41.613 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:41.613 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - 200 87578 text/javascript 26.0776ms
+2026-03-15 09:35:41.613 +08:00 [INF] Sending file. Request path: 'js/site.xtxxf3hu2r.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\nufapuzd8b-{0}-xtxxf3hu2r-xtxxf3hu2r.gz'
+2026-03-15 09:35:41.613 +08:00 [INF] Sending file. Request path: 'OpenOrders.ksgog30yni.styles.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\vqxhf6rxrg-{0}-ksgog30yni-ksgog30yni.gz'
+2026-03-15 09:35:41.613 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:41.613 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:41.613 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - 200 264 text/javascript 25.121ms
+2026-03-15 09:35:41.613 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - 200 1142 text/css 25.0795ms
+2026-03-15 09:35:41.613 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\hgcvk37t1x-{0}-hd3gran6i8-hd3gran6i8.gz'
+2026-03-15 09:35:41.613 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:35:41.613 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - 200 80770 text/javascript 26.2154ms
+2026-03-15 09:35:41.614 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - null null
+2026-03-15 09:35:41.617 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - 200 14879 application/javascript; charset=utf-8 2.6069ms
+2026-03-15 09:35:58.927 +08:00 [INF] Request starting HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaBuy - application/x-www-form-urlencoded 332
+2026-03-15 09:35:58.928 +08:00 [INF] Executing endpoint '/OpenPosition'
+2026-03-15 09:35:58.928 +08:00 [INF] Route matched with {page = "/OpenPosition"}. Executing page /OpenPosition
+2026-03-15 09:35:58.932 +08:00 [INF] Executing handler method OpenOrders.Pages.OpenPositionModel.OnPostGuaBuy - ModelState is "Invalid"
+2026-03-15 09:36:15.230 +08:00 [ERR] path:tcp://localhost:5558  api:/api/GuaBuy res:挂多单成功
+2026-03-15 09:36:15.230 +08:00 [INF] Executed handler method OnPostGuaBuy, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2026-03-15 09:36:15.232 +08:00 [INF] Executed page /OpenPosition in 16304.1039ms
+2026-03-15 09:36:15.232 +08:00 [INF] Executed endpoint '/OpenPosition'
+2026-03-15 09:36:15.232 +08:00 [INF] Request finished HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaBuy - 200 null text/html; charset=utf-8 16305.3645ms
+2026-03-15 09:36:15.276 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - null null
+2026-03-15 09:36:15.276 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:15.279 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\polavca2un-{0}-43atpzeawx-43atpzeawx.gz'
+2026-03-15 09:36:15.279 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:15.279 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - 200 232876 text/css 3.1049ms
+2026-03-15 09:36:15.280 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - null null
+2026-03-15 09:36:15.280 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - null null
+2026-03-15 09:36:15.280 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - null null
+2026-03-15 09:36:15.280 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:15.280 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:15.280 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:15.281 +08:00 [INF] Sending file. Request path: 'css/site.b9sayid5wm.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\ojmj3eacza-{0}-b9sayid5wm-b9sayid5wm.gz'
+2026-03-15 09:36:15.281 +08:00 [INF] Sending file. Request path: 'OpenOrders.ksgog30yni.styles.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\vqxhf6rxrg-{0}-ksgog30yni-ksgog30yni.gz'
+2026-03-15 09:36:15.281 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:15.281 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:15.281 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - 200 700 text/css 1.098ms
+2026-03-15 09:36:15.281 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - 200 1142 text/css 1.0968ms
+2026-03-15 09:36:15.282 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - null null
+2026-03-15 09:36:15.282 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - null null
+2026-03-15 09:36:15.282 +08:00 [INF] Sending file. Request path: 'lib/jquery/dist/jquery.min.m9qm4tazc0.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\g1j7vgc77u-{0}-m9qm4tazc0-m9qm4tazc0.gz'
+2026-03-15 09:36:15.284 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:15.284 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - 200 87578 text/javascript 4.2921ms
+2026-03-15 09:36:15.284 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:15.284 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:15.285 +08:00 [INF] Sending file. Request path: 'js/site.xtxxf3hu2r.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\nufapuzd8b-{0}-xtxxf3hu2r-xtxxf3hu2r.gz'
+2026-03-15 09:36:15.285 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:15.285 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - 200 264 text/javascript 3.3012ms
+2026-03-15 09:36:15.286 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\hgcvk37t1x-{0}-hd3gran6i8-hd3gran6i8.gz'
+2026-03-15 09:36:15.286 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:15.286 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - null null
+2026-03-15 09:36:15.286 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - 200 80770 text/javascript 4.1952ms
+2026-03-15 09:36:15.286 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - 200 14879 application/javascript; charset=utf-8 0.1108ms
+2026-03-15 09:36:25.523 +08:00 [INF] Request starting HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaSell - application/x-www-form-urlencoded 334
+2026-03-15 09:36:25.524 +08:00 [INF] Executing endpoint '/OpenPosition'
+2026-03-15 09:36:25.524 +08:00 [INF] Route matched with {page = "/OpenPosition"}. Executing page /OpenPosition
+2026-03-15 09:36:25.528 +08:00 [INF] Executing handler method OpenOrders.Pages.OpenPositionModel.OnPostGuaSell - ModelState is "Invalid"
+2026-03-15 09:36:33.338 +08:00 [INF] Request starting HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaSell - application/x-www-form-urlencoded 334
+2026-03-15 09:36:33.338 +08:00 [INF] Executing endpoint '/OpenPosition'
+2026-03-15 09:36:33.338 +08:00 [INF] Route matched with {page = "/OpenPosition"}. Executing page /OpenPosition
+2026-03-15 09:36:33.344 +08:00 [INF] Executing handler method OpenOrders.Pages.OpenPositionModel.OnPostGuaSell - ModelState is "Invalid"
+2026-03-15 09:36:37.665 +08:00 [ERR] path:tcp://localhost:5558  api:/api/GuaSell res:挂空单成功
+2026-03-15 09:36:37.665 +08:00 [INF] Executed handler method OnPostGuaSell, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2026-03-15 09:36:37.667 +08:00 [INF] Executed page /OpenPosition in 12143.1789ms
+2026-03-15 09:36:37.667 +08:00 [INF] Executed endpoint '/OpenPosition'
+2026-03-15 09:36:37.667 +08:00 [INF] Request finished HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaSell - 200 null text/html; charset=utf-8 12143.7204ms
+2026-03-15 09:36:45.442 +08:00 [ERR] path:tcp://localhost:5558  api:/api/GuaSell res:挂空单成功
+2026-03-15 09:36:45.443 +08:00 [INF] Executed handler method OnPostGuaSell, returned result Microsoft.AspNetCore.Mvc.RazorPages.PageResult.
+2026-03-15 09:36:45.444 +08:00 [INF] Executed page /OpenPosition in 12105.894ms
+2026-03-15 09:36:45.444 +08:00 [INF] Executed endpoint '/OpenPosition'
+2026-03-15 09:36:45.445 +08:00 [INF] Request finished HTTP/1.1 POST http://localhost:35698/OpenPosition?handler=GuaSell - 200 null text/html; charset=utf-8 12106.3978ms
+2026-03-15 09:36:45.479 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - null null
+2026-03-15 09:36:45.479 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - null null
+2026-03-15 09:36:45.479 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - null null
+2026-03-15 09:36:45.479 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:45.479 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:45.479 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:45.480 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - null null
+2026-03-15 09:36:45.480 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:45.486 +08:00 [INF] Sending file. Request path: 'css/site.b9sayid5wm.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\ojmj3eacza-{0}-b9sayid5wm-b9sayid5wm.gz'
+2026-03-15 09:36:45.486 +08:00 [INF] Sending file. Request path: 'OpenOrders.ksgog30yni.styles.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\vqxhf6rxrg-{0}-ksgog30yni-ksgog30yni.gz'
+2026-03-15 09:36:45.486 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:45.486 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:45.486 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/css/site.b9sayid5wm.css - 200 700 text/css 7.1981ms
+2026-03-15 09:36:45.486 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/OpenOrders.ksgog30yni.styles.css - 200 1142 text/css 7.206ms
+2026-03-15 09:36:45.515 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - null null
+2026-03-15 09:36:45.515 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:45.516 +08:00 [INF] Sending file. Request path: 'lib/jquery/dist/jquery.min.m9qm4tazc0.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\g1j7vgc77u-{0}-m9qm4tazc0-m9qm4tazc0.gz'
+2026-03-15 09:36:45.516 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - null null
+2026-03-15 09:36:45.517 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:45.545 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\hgcvk37t1x-{0}-hd3gran6i8-hd3gran6i8.gz'
+2026-03-15 09:36:45.545 +08:00 [INF] Sending file. Request path: 'lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\polavca2un-{0}-43atpzeawx-43atpzeawx.gz'
+2026-03-15 09:36:45.546 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:45.546 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/jquery/dist/jquery.min.m9qm4tazc0.js - 200 87578 text/javascript 65.5395ms
+2026-03-15 09:36:45.546 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:45.546 +08:00 [INF] Request starting HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - null null
+2026-03-15 09:36:45.546 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/css/bootstrap.min.43atpzeawx.css - 200 232876 text/css 66.6213ms
+2026-03-15 09:36:45.546 +08:00 [INF] Executing endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:45.546 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/lib/bootstrap/dist/js/bootstrap.bundle.min.hd3gran6i8.js - 200 80770 text/javascript 30.9637ms
+2026-03-15 09:36:45.546 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/_framework/aspnetcore-browser-refresh.js - 200 14879 application/javascript; charset=utf-8 0.2949ms
+2026-03-15 09:36:45.546 +08:00 [INF] Sending file. Request path: 'js/site.xtxxf3hu2r.js'. Physical path: 'd:\mt5\MQL5\Experts\mql5\mql5\Other\OpenOrders\OpenOrders\obj\Debug\net10.0\compressed\nufapuzd8b-{0}-xtxxf3hu2r-xtxxf3hu2r.gz'
+2026-03-15 09:36:45.546 +08:00 [INF] Executed endpoint 'Microsoft.AspNetCore.Routing.RouteEndpoint'
+2026-03-15 09:36:45.547 +08:00 [INF] Request finished HTTP/1.1 GET http://localhost:35698/js/site.xtxxf3hu2r.js - 200 264 text/javascript 30.1745ms
