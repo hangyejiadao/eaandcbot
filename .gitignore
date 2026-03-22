@@ -53,3 +53,10 @@ net48
 /dll/SuperEa/src/IncreasePosition/.vs
 */.vs
 .vs
+**/netcore-ide/
+Other/OpenOrders/OpenOrders/logs/log-20260315_001.txt
+Other/OpenOrders/OpenOrders/logs/log-20260315.txt
+**/logs/
+Other/OpenOrders/OpenOrders/logs/log-20260315.txt
+Other/OpenOrders/OpenOrders/publish/appsettings.Development.json
+Other/OpenOrders/OpenOrders/publish/
