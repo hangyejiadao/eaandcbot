@@ -92,19 +92,18 @@ namespace cAlgo.Robots
             if (!HasEnoughData())
                 return;
 
-            if (_isOrderSubmitting)
-                return;
+           
 
             var bullishCross = IsBullishMacdCross();
             var bearishCross = IsBearishMacdCross();
             var bullishAlignment = IsHourBullishAlignment();
             var bearishAlignment = IsHourBearishAlignment();
 
-            if (bullishCross && bullishAlignment)
+            if (bullishCross )
             {
                 HandleSignal(TradeType.Buy);
             }
-            else if (bearishCross && bearishAlignment)
+            else if (bearishCross )
             {
                 HandleSignal(TradeType.Sell);
             }
@@ -172,17 +171,17 @@ namespace cAlgo.Robots
 
             foreach (var position in oppositePositions)
             {
-                ClosePositionAsync(position, result =>
-                {
-                    if (result.IsSuccessful)
-                        Print("Closed {0} position {1}", position.TradeType, position.Id);
-                    else
-                        Print("Close position failed: {0}", result.Error);
+                //ClosePositionAsync(position, result =>
+                //{
+                //    if (result.IsSuccessful)
+                //        Print("Closed {0} position {1}", position.TradeType, position.Id);
+                //    else
+                //        Print("Close position failed: {0}", result.Error);
 
-                    _pendingCloseCount--;
-                    if (_pendingCloseCount == 0)
-                        OnAllCloseOperationsCompleted();
-                });
+                //    _pendingCloseCount--;
+                //    if (_pendingCloseCount == 0)
+                //        OnAllCloseOperationsCompleted();
+                //});
             }
         }
 
@@ -208,33 +207,7 @@ namespace cAlgo.Robots
                 });
         }
 
-        private void OnAllCloseOperationsCompleted()
-        {
-            var pendingOpenTradeType = _pendingOpenTradeType;
-            _pendingOpenTradeType = null;
-
-            if (!pendingOpenTradeType.HasValue)
-            {
-                _isOrderSubmitting = false;
-                return;
-            }
-
-            var oppositeTradeType = GetOppositeTradeType(pendingOpenTradeType.Value);
-            if (HasPosition(oppositeTradeType))
-            {
-                Print("Some opposite positions are still open, skip new entry.");
-                _isOrderSubmitting = false;
-                return;
-            }
-
-            if (HasPosition(pendingOpenTradeType.Value))
-            {
-                _isOrderSubmitting = false;
-                return;
-            }
-
-            OpenPosition(pendingOpenTradeType.Value);
-        }
+   
 
         private TradeType GetOppositeTradeType(TradeType tradeType)
         {
