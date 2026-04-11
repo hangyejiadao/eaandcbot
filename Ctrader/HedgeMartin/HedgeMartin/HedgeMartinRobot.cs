@@ -3,29 +3,18 @@
     using cAlgo.API;
     using cAlgo.API.Internals;
     using System.Linq;
-    using System.Threading.Tasks;
 
     [Robot(TimeZone = TimeZones.UTC, AccessRights = AccessRights.FullAccess)]
     public class HedgeMartinRobot : Robot
     {
-        [Parameter("距离(pips)", Group = "Strategy", DefaultValue = 2000)]
-        public double DistancePips { get; set; }
 
-        [Parameter("Move Trigger (pips)", Group = "Strategy", DefaultValue = 5)]
-        public double MoveTriggerPips { get; set; }
-
-        [Parameter("Trade Quantity (Lots)", Group = "Risk", DefaultValue = 0.01)]
-        public double Quantity { get; set; }
 
         [Parameter("Stop Loss (pips)", Group = "Risk", DefaultValue = 30)]
         public double StopLossPips { get; set; }
 
-        [Parameter("Take Profit (pips)", Group = "Risk", DefaultValue = 60)]
+        [Parameter("Take Profit (pips)", Group = "Risk", DefaultValue = 300)]
         public double TakeProfitPips { get; set; }
 
-
-        private double distance;
-        private double moveTrigger;
 
         #region 参数设置
 
@@ -60,20 +49,46 @@
 
 
 
-        
-        public float InitLot { get; set; }
+        [Parameter("订单标签", DefaultValue = "HedgeMartin", Group = "其他")]
+        public double TargetProfitPips { get; set; } = 300;
 
 
+        [Parameter("LongCycle", DefaultValue = "12", Group = "MACD")]
+
+        public int ShortCycle { get; set; }
+
+        [Parameter("LongCycle", DefaultValue = "26", Group = "MACD")]
+
+        public int LongCycle { get; set; } = 26;
+
+
+        [Parameter("LongCycle", DefaultValue = "9", Group = "MACD")]
+        public int SignalPeriods { get; set; }
+
+ 
+
+
+        MacdStrategy macdStrategy;
 
         #endregion
 
         MAAlignmentStrategy mAAlignmentStrategy;
+
+        ClosePositonStrategy closePositonStrategy;
 
         protected override void OnStart()
         {
 
             var result = System.Diagnostics.Debugger.Launch();
             mAAlignmentStrategy = new MAAlignmentStrategy();
+            closePositonStrategy = new ClosePositonStrategy();
+
+            closePositonStrategy.SetInput(new ClosePositionInputParameter
+            {
+                Label = Label,
+                TargetProfitPips = TargetProfitPips
+            });
+
             mAAlignmentStrategy.SetInput(new MaInputParameter
             {
                 FastPeriod = FastPeriod,
@@ -92,75 +107,28 @@
                 Print("Debugger launch failed");
             }
 
-            distance = Symbol.PipSize * DistancePips;
-
-
-            // Place initial pending order
-            PlaceInitialOrder();
-
-
-
-
-        }
-
-        protected override void OnTick()
-        {
-
-
-            var pendingOrder = PendingOrders.FirstOrDefault(order => order.Label == Label);
-
-            if (pendingOrder == null)
+            macdStrategy = new MacdStrategy();
+            macdStrategy.SetInput(new MacdInputParameter
             {
-
-                PlaceInitialOrder();
-                return;
-            }
-
-            double newTargetPrice = CalculateNewOrderPrice(pendingOrder.TradeType);
-            double currentOrderPrice = pendingOrder.TargetPrice;
-
-
-            {
-                ModifyPendingOrder(pendingOrder, newTargetPrice);
-            }
-
-
-
-
+                ShortCycle = ShortCycle,
+                LongCycle = LongCycle,
+                SignalPeriods = SignalPeriods,
+                CloseOnReverse = CloseOnReverse,
+                LotSize = LotSize,
+                TakeProfitPips = TakeProfitPips,
+                StopLossPips = StopLossPips,
+                Label = Label
+            });
+            macdStrategy.OnStart(this);
         }
 
 
 
-
-        private void PlaceInitialOrder()
+        protected override void OnBarClosed()
         {
 
-
-
-            TradeType tradeType = TradeType.Buy;
-            double targetPrice = Symbol.Bid - distance;
-
-            var result = PlaceLimitOrder(tradeType, Symbol.Name, 1, targetPrice, label: Label);
-
-            if (!(result?.IsSuccessful ?? false))
-                Print("Failed to place initial order: " + result?.IsSuccessful ?? "false");
-
-
-
-        }
-
-
-
-
-        private double CalculateNewOrderPrice(TradeType tradeType)
-        {
-
-            double newDistance = Symbol.PipSize * DistancePips;
-
-            if (tradeType == TradeType.Buy)
-                return Symbol.Bid - newDistance;
-            else
-                return Symbol.Ask + newDistance;
+            macdStrategy.Execute(this);
+            closePositonStrategy.Execute(this);
         }
 
 
