@@ -31,9 +31,15 @@
 | SignalConfirmMode | AnyOne | 信号确认模式：AnyOne、All、Score |
 | MinSignalScore | 2 | 评分模式下的最低开仓分数 |
 | EnableTrendFilter | true | 是否启用趋势过滤 |
+| EnableTimeFrameResonance | true | 是否启用周期共振过滤 |
 | EnableVolatilityFilter | true | 是否启用波动过滤 |
 | EnableSessionFilter | true | 是否启用交易时段过滤 |
 | HigherTimeFrame | Hour | 高周期趋势过滤周期 |
+| SignalTimeFrame | Minute5 | 入场信号周期 |
+| MiddleTimeFrame | Minute15 | 中周期确认 |
+| TrendTimeFrame | Hour | 大周期方向 |
+| ResonanceMode | TwoOfThree | 共振模式：All、TwoOfThree、TrendOnly、Score |
+| MinResonanceScore | 2 | Score 模式下最低共振分 |
 | AtrPeriod | 14 | ATR 周期 |
 | RsiPeriod | 14 | RSI 周期 |
 | BollingerPeriod | 20 | 布林带周期 |
@@ -56,6 +62,69 @@
 - AnyOne：任意一个启用策略给出方向即可开仓，适合测试单策略。
 - All：所有启用策略方向一致才开仓，信号少但更严格。
 - Score：每个策略给分，方向分数达到 MinSignalScore 才开仓，适合多策略组合。
+
+## 周期共振过滤
+
+周期共振用于避免只看单一 M5 信号逆大周期交易。推荐结构是：
+
+```text
+TrendTimeFrame：判断大方向，例如 H1。
+MiddleTimeFrame：判断中周期是否同向，例如 M15。
+SignalTimeFrame：等待精确入场，例如 M5。
+```
+
+### 共振方向判断
+
+每个周期独立输出方向：
+
+```text
+Bullish：偏多
+Bearish：偏空
+Neutral：无方向
+```
+
+单周期方向可以由以下任一方式得到：
+
+- 均线排列：快线 > 中线 > 慢线为 Bullish，快线 < 中线 < 慢线为 Bearish。
+- MACD：MACD > Signal 且柱体为正为 Bullish，MACD < Signal 且柱体为负为 Bearish。
+- 价格位置：收盘价在 EMA20/EMA50 上方为 Bullish，下方为 Bearish。
+- 裸 K：高周期关键位出现吞没、Pin Bar、孕线突破时给出方向。
+
+### 共振模式
+
+| 模式 | 开多条件 | 开空条件 | 适用场景 |
+| --- | --- | --- | --- |
+| All | H1、M15、M5 全部 Bullish | H1、M15、M5 全部 Bearish | 稳健趋势跟随 |
+| TwoOfThree | 三个周期至少两个 Bullish，且 H1 不能 Bearish | 三个周期至少两个 Bearish，且 H1 不能 Bullish | 常规过滤 |
+| TrendOnly | H1 Bullish，M5 出现开多信号 | H1 Bearish，M5 出现开空信号 | 信号更频繁 |
+| Score | 周期分数达到 MinResonanceScore | 周期分数达到 MinResonanceScore | 多策略组合 |
+
+评分建议：
+
+```text
+H1 同向：2 分
+M15 同向：1 分
+M5 入场信号同向：1 分
+反向高周期信号：直接拒绝
+```
+
+开多示例：
+
+```text
+H1 三均线多头排列
+M15 MACD 在零轴上方且柱体为正
+M5 出现看涨吞没、Pin Bar、MACD 金叉或回踩 EMA20 转强
+```
+
+开空示例：
+
+```text
+H1 三均线空头排列
+M15 MACD 在零轴下方且柱体为负
+M5 出现看跌吞没、Pin Bar、MACD 死叉或反抽 EMA20 转弱
+```
+
+如果 `EnableTimeFrameResonance = true`，开仓信号必须先通过周期共振过滤，再进入风险检查和下单流程。
 
 ### A. 趋势类策略
 
@@ -224,6 +293,9 @@ Pin Bar 规则：
 | M03 | RSI + 布林 | RSI 超卖回升且价格收回下轨 | RSI 超买回落且价格收回上轨 |
 | M04 | 高周期趋势 + 低周期回调 | H1 多头，M5 回踩 EMA20 后转强 | H1 空头，M5 反抽 EMA20 后转弱 |
 | M05 | 扫损反转 + K 线确认 | 扫前低后看涨吞没 | 扫前高后看跌吞没 |
+| M06 | H1/M15/M5 三周期共振 | H1、M15 同多，M5 出现开多信号 | H1、M15 同空，M5 出现开空信号 |
+| M07 | H1 趋势 + M15 结构 + M5 裸 K | H1 多头，M15 回调不破，M5 看涨裸 K | H1 空头，M15 反抽不过，M5 看跌裸 K |
+| M08 | 大周期过滤 + 小周期突破 | H1 不为空，M5 突破前高 | H1 不为多，M5 跌破前低 |
 
 ## 策略选择建议
 
@@ -261,11 +333,12 @@ Pin Bar 规则：
 3. 检查当前是否已有策略持仓。
 4. 根据 EntryMode 或启用的策略列表计算信号。
 5. 根据 SignalConfirmMode 合并多个信号。
-6. 通过高周期趋势、波动率、交易时段过滤。
-7. 使用 BaseLot 计算 volumeInUnits。
-8. 校准交易量。
-9. ExecuteMarketOrder 下单。
-10. 下单成功后记录状态：方向、首仓价格、最后开仓 K 线、层数。
+6. 如果启用周期共振，检查 SignalTimeFrame、MiddleTimeFrame、TrendTimeFrame 是否满足 ResonanceMode。
+7. 通过高周期趋势、波动率、交易时段过滤。
+8. 使用 BaseLot 计算 volumeInUnits。
+9. 校准交易量。
+10. ExecuteMarketOrder 下单。
+11. 下单成功后记录状态：方向、首仓价格、最后开仓 K 线、层数。
 ```
 
 ## 类设计建议
@@ -296,6 +369,8 @@ public enum EntryMode
     DonchianBreakout,
     PreviousHighLowBreakout,
     AsiaRangeBreakout,
+    TimeFrameResonance,
+    HigherTimeFrameTrendFilter,
     PinBarReversal,
     EngulfingReversal,
     HaramiBreakout,
