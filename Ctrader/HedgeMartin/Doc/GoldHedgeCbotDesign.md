@@ -83,6 +83,7 @@
 - 裸 K 类：吞没、Pin Bar、孕线、十字星、假突破 Pin Bar 等。
 - 黄金场景类：伦敦开盘、纽约开盘、VWAP、扫损反转、高周期趋势低周期入场等。
 - 周期共振类：H1 定方向，M15 做确认，M5 找精确入场。
+- 成交量类：使用 TickVolume 过滤放量突破、缩量回调、放量吞没和放量 Pin Bar。
 
 默认建议使用当前项目已有 MACD 金叉逻辑作为主信号：
 
@@ -104,6 +105,16 @@ ResonanceMode = TwoOfThree
 ```
 
 开多时，H1 不能偏空，M15/M5 至少两个周期偏多。开空时，H1 不能偏多，M15/M5 至少两个周期偏空。更稳健的模式是三个周期全部同向。
+
+成交量过滤建议：
+
+```text
+volume = Bars.TickVolumes[index]
+avgVolume = SMA(Bars.TickVolumes, VolumePeriod)
+volumeRatio = volume / avgVolume
+```
+
+黄金 cBot 默认使用 TickVolume 作为成交量近似。突破类开仓建议要求 `volumeRatio >= VolumeSpikeMultiplier`；裸 K 反转如果发生在关键位且放量，信号权重更高；如果突破缩量，默认降权或忽略。
 
 ### 5.3 开空条件
 
@@ -139,6 +150,7 @@ ResonanceMode = TwoOfThree
 - 当前净方向为 Buy。
 - Bid 高于最近一次顺势加仓价 TrendAddStepPips。
 - MACD 或均线方向仍然偏多。
+- 如果启用加仓周期共振，H1、M15、M5 推荐同多，至少 H1 不能反向。
 - 组合浮盈大于 0。
 - 未超过 MaxAddLayers、MaxOrders、MaxTotalLots。
 
@@ -147,6 +159,7 @@ ResonanceMode = TwoOfThree
 - 当前净方向为 Sell。
 - Ask 低于最近一次顺势加仓价 TrendAddStepPips。
 - MACD 或均线方向仍然偏空。
+- 如果启用加仓周期共振，H1、M15、M5 推荐同空，至少 H1 不能反向。
 - 组合浮盈大于 0。
 - 未超过风控限制。
 
@@ -167,6 +180,7 @@ nextLot = min(BaseLot, remainingAllowedLots)
 - 当前净方向为 Buy。
 - Bid 低于多单加权均价 AddStepPips 或低于最近一次补仓价 AddStepPips。
 - 没有启动强对冲状态。
+- 高周期不能与当前净方向强烈反向。
 - 总浮亏没有超过 MaxFloatingLossMoney。
 - 未超过 MaxAddLayers、MaxOrders、MaxTotalLots。
 
@@ -174,6 +188,7 @@ nextLot = min(BaseLot, remainingAllowedLots)
 
 - 当前净方向为 Sell。
 - Ask 高于空单加权均价 AddStepPips 或高于最近一次补仓价 AddStepPips。
+- 高周期不能与当前净方向强烈反向。
 - 其他条件一致。
 
 逆势补仓手数建议：
@@ -193,6 +208,24 @@ CustomTrendLayerLots = 0.01,0.01,0.01,0.02
 ```
 
 顺势加仓和逆势补仓必须分开配置层数，避免盈利加仓和补亏加仓互相污染。
+
+加仓周期共振建议：
+
+```text
+AddTrendTimeFrame = H1
+AddMiddleTimeFrame = M15
+AddSignalTimeFrame = M5
+TrendAddResonanceMode = All
+RecoveryAddResonanceMode = TrendNotOpposite
+```
+
+顺势加仓推荐要求多周期同向。逆势补仓只允许在高周期不反向时执行；如果 H1 和 M15 都与当前净方向相反，应拒绝继续补仓并交给对冲模块处理。
+
+加仓成交量建议：
+
+- 顺势加仓：最好要求顺势突破时放量。
+- 逆势补仓：如果亏损方向继续反向放量，应禁止补仓。
+- 逆势缩量回撤：可以继续评估补仓，但仍要通过层数、手数、浮亏和周期共振限制。
 
 ### 6.4 加仓拒绝条件
 

@@ -33,6 +33,7 @@
 | EnableTrendFilter | true | 是否启用趋势过滤 |
 | EnableTimeFrameResonance | true | 是否启用周期共振过滤 |
 | EnableVolatilityFilter | true | 是否启用波动过滤 |
+| EnableVolumeFilter | true | 是否启用成交量过滤 |
 | EnableSessionFilter | true | 是否启用交易时段过滤 |
 | HigherTimeFrame | Hour | 高周期趋势过滤周期 |
 | SignalTimeFrame | Minute5 | 入场信号周期 |
@@ -46,6 +47,11 @@
 | BollingerDeviation | 2 | 布林带标准差 |
 | BreakoutLookbackBars | 20 | 突破回看 K 线数 |
 | PullbackLookbackBars | 10 | 回调确认 K 线数 |
+| VolumePeriod | 20 | 成交量均线周期 |
+| VolumeSpikeMultiplier | 1.5 | 放量倍数，当前 TickVolume 相对均量 |
+| VolumeDryUpMultiplier | 0.7 | 缩量倍数，当前 TickVolume 相对均量 |
+| RequireVolumeOnBreakout | true | 突破策略是否要求放量确认 |
+| RequireVolumeOnReversal | false | 反转策略是否要求量能确认 |
 
 ## 开仓策略库
 
@@ -125,6 +131,51 @@ M5 出现看跌吞没、Pin Bar、MACD 死叉或反抽 EMA20 转弱
 ```
 
 如果 `EnableTimeFrameResonance = true`，开仓信号必须先通过周期共振过滤，再进入风险检查和下单流程。
+
+## 成交量过滤
+
+cTrader 外汇和黄金通常没有真实交易所成交量，策略默认使用 `Bars.TickVolumes` 作为量能近似。成交量策略不建议单独作为方向信号，更适合作为突破、反转和趋势延续的确认过滤。
+
+基础计算：
+
+```text
+volume = Bars.TickVolumes[index]
+avgVolume = SMA(Bars.TickVolumes, VolumePeriod)
+volumeRatio = volume / avgVolume
+```
+
+量能状态：
+
+```text
+VolumeSpike:
+volumeRatio >= VolumeSpikeMultiplier
+
+VolumeDryUp:
+volumeRatio <= VolumeDryUpMultiplier
+
+NormalVolume:
+VolumeDryUpMultiplier < volumeRatio < VolumeSpikeMultiplier
+```
+
+开仓使用建议：
+
+- 突破类开仓：要求放量，避免假突破。
+- 裸 K 反转：支撑阻力位附近放量 Pin Bar 或吞没更可靠。
+- 回调延续：回调阶段缩量，重新转向时放量更可靠。
+- 高点追多、低点追空时，如果放量但实体很小，可能是吸筹/派发或扫损，默认降权。
+
+### V. 成交量类策略
+
+| 编号 | 策略 | 来源 | 开多条件 | 开空条件 |
+| --- | --- | --- | --- | --- |
+| V01 | 放量突破 | Derived | 向上突破前高且 volumeRatio >= VolumeSpikeMultiplier | 向下跌破前低且 volumeRatio >= VolumeSpikeMultiplier |
+| V02 | 缩量回调后放量延续 | Derived | 多头趋势中回调缩量，重新收阳时放量 | 空头趋势中反抽缩量，重新收阴时放量 |
+| V03 | 放量吞没 | Derived | 看涨吞没且 volumeRatio >= VolumeSpikeMultiplier | 看跌吞没且 volumeRatio >= VolumeSpikeMultiplier |
+| V04 | 放量 Pin Bar | Derived | 支撑位长下影 Pin Bar 且放量 | 阻力位长上影 Pin Bar 且放量 |
+| V05 | 量价背离反转 | Custom | 价格创新低但 TickVolume 未创新高，随后收回 | 价格创新高但 TickVolume 未创新高，随后跌回 |
+| V06 | 低量假突破 | Derived | 跌破前低但缩量并快速收回 | 突破前高但缩量并快速跌回 |
+| V07 | 连续放量趋势 | Derived | 连续 N 根上涨且量能高于均量 | 连续 N 根下跌且量能高于均量 |
+| V08 | 亚洲盘低量蓄势突破 | Derived | 亚洲盘低量横盘，伦敦盘放量上破 | 亚洲盘低量横盘，伦敦盘放量下破 |
 
 ### A. 趋势类策略
 
@@ -296,6 +347,8 @@ Pin Bar 规则：
 | M06 | H1/M15/M5 三周期共振 | H1、M15 同多，M5 出现开多信号 | H1、M15 同空，M5 出现开空信号 |
 | M07 | H1 趋势 + M15 结构 + M5 裸 K | H1 多头，M15 回调不破，M5 看涨裸 K | H1 空头，M15 反抽不过，M5 看跌裸 K |
 | M08 | 大周期过滤 + 小周期突破 | H1 不为空，M5 突破前高 | H1 不为多，M5 跌破前低 |
+| M09 | 周期共振 + 放量突破 | H1/M15 偏多，M5 放量突破 | H1/M15 偏空，M5 放量跌破 |
+| M10 | 裸 K + 放量确认 | 关键位看涨裸 K 且放量 | 关键位看跌裸 K 且放量 |
 
 ## 策略选择建议
 
@@ -334,11 +387,12 @@ Pin Bar 规则：
 4. 根据 EntryMode 或启用的策略列表计算信号。
 5. 根据 SignalConfirmMode 合并多个信号。
 6. 如果启用周期共振，检查 SignalTimeFrame、MiddleTimeFrame、TrendTimeFrame 是否满足 ResonanceMode。
-7. 通过高周期趋势、波动率、交易时段过滤。
-8. 使用 BaseLot 计算 volumeInUnits。
-9. 校准交易量。
-10. ExecuteMarketOrder 下单。
-11. 下单成功后记录状态：方向、首仓价格、最后开仓 K 线、层数。
+7. 如果启用成交量过滤，检查当前信号是否满足放量、缩量或量价关系要求。
+8. 通过高周期趋势、波动率、交易时段过滤。
+9. 使用 BaseLot 计算 volumeInUnits。
+10. 校准交易量。
+11. ExecuteMarketOrder 下单。
+12. 下单成功后记录状态：方向、首仓价格、最后开仓 K 线、层数。
 ```
 
 ## 类设计建议
@@ -371,6 +425,10 @@ public enum EntryMode
     AsiaRangeBreakout,
     TimeFrameResonance,
     HigherTimeFrameTrendFilter,
+    VolumeBreakout,
+    VolumePullbackContinuation,
+    VolumeEngulfing,
+    VolumePinBar,
     PinBarReversal,
     EngulfingReversal,
     HaramiBreakout,

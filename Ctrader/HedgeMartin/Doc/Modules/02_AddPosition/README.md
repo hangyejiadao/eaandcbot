@@ -34,6 +34,19 @@
 | CustomTrendLayerStepsPips | 250,300,350,500 | 顺势加仓每层自定义间距 |
 | UseCustomStepPips | false | 是否按层使用自定义间距 |
 | MaxSingleAddLot | 0.05 | 单次最大加仓手数 |
+| EnableAddTimeFrameResonance | true | 是否启用加仓周期共振 |
+| AddSignalTimeFrame | Minute5 | 加仓触发周期 |
+| AddMiddleTimeFrame | Minute15 | 加仓确认周期 |
+| AddTrendTimeFrame | Hour | 加仓趋势周期 |
+| TrendAddResonanceMode | All | 顺势加仓共振模式：All、TwoOfThree、TrendOnly、Score |
+| RecoveryAddResonanceMode | TrendNotOpposite | 逆势补仓共振模式：TrendNotOpposite、TwoOfThree、Score、Disabled |
+| MinAddResonanceScore | 2 | 加仓共振最低分 |
+| EnableAddVolumeFilter | true | 是否启用加仓成交量过滤 |
+| AddVolumePeriod | 20 | 加仓量能均线周期 |
+| AddVolumeSpikeMultiplier | 1.5 | 加仓放量倍数 |
+| AddVolumeDryUpMultiplier | 0.7 | 加仓缩量倍数 |
+| RequireVolumeForTrendAdd | true | 顺势加仓是否要求量能确认 |
+| BlockRecoveryAddOnHighOppositeVolume | true | 逆势补仓遇到反向放量时是否禁止 |
 
 ## 顺势加仓
 
@@ -43,6 +56,8 @@
 - 组合浮盈大于 0。
 - Bid 高于最近一次顺势加仓价 TrendAddStepPips。
 - MACD 或均线方向仍然偏多。
+- 如果启用周期共振，M15/H1 不能反向，推荐 H1、M15、M5 同多。
+- 如果启用成交量过滤，突破或延续 K 线需要放量确认。
 - 未超过 MaxAddLayers、MaxOrders、MaxTotalLots。
 - 当前状态不是 HedgeActive。
 
@@ -52,6 +67,8 @@
 - 组合浮盈大于 0。
 - Ask 低于最近一次顺势加仓价 TrendAddStepPips。
 - MACD 或均线方向仍然偏空。
+- 如果启用周期共振，M15/H1 不能反向，推荐 H1、M15、M5 同空。
+- 如果启用成交量过滤，跌破或延续 K 线需要放量确认。
 - 其他限制一致。
 
 顺势加仓手数：
@@ -70,12 +87,16 @@ nextLot = min(BaseLot, MaxTradingLots - currentTradingLots)
 - Bid 低于最近一次补仓价 AddStepPips，或低于多单均价 AddStepPips。
 - 组合浮亏没有达到风控阈值。
 - 当前没有启动对冲。
+- 如果启用周期共振，高周期不能与当前净方向强烈反向。
+- 如果出现反向放量下跌，禁止继续补多。
 - 未超过 MaxAddLayers、MaxOrders、MaxTotalLots。
 
 空单逆势补仓条件：
 
 - 当前净方向为 Sell。
 - Ask 高于最近一次补仓价 AddStepPips，或高于空单均价 AddStepPips。
+- 如果启用周期共振，高周期不能与当前净方向强烈反向。
+- 如果出现反向放量上涨，禁止继续补空。
 - 其他限制一致。
 
 逆势补仓手数：
@@ -84,6 +105,154 @@ nextLot = min(BaseLot, MaxTradingLots - currentTradingLots)
 nextLot = BaseLot * pow(LotMultiplier, currentLayer)
 nextLot = min(nextLot, MaxTradingLots - currentTradingLots)
 ```
+
+## 加仓周期共振
+
+加仓共振和开仓共振不同：开仓用于判断是否建立首仓，加仓用于判断是否允许继续扩大已有仓位。顺势加仓可以严格一些，逆势补仓必须更保守。
+
+### 周期定义
+
+```text
+AddTrendTimeFrame：大周期方向，例如 H1。
+AddMiddleTimeFrame：中周期确认，例如 M15。
+AddSignalTimeFrame：加仓触发周期，例如 M5。
+```
+
+每个周期输出：
+
+```text
+Bullish：偏多
+Bearish：偏空
+Neutral：无方向
+```
+
+### 顺势加仓共振
+
+顺势加仓是在盈利方向继续加码，推荐要求多周期同向。
+
+多单顺势加仓：
+
+```text
+All:
+H1 = Bullish
+M15 = Bullish
+M5 = Bullish
+
+TwoOfThree:
+三个周期至少两个 Bullish，且 H1 不能 Bearish
+
+TrendOnly:
+H1 = Bullish，M5 出现顺势加仓触发
+```
+
+空单顺势加仓：
+
+```text
+All:
+H1 = Bearish
+M15 = Bearish
+M5 = Bearish
+
+TwoOfThree:
+三个周期至少两个 Bearish，且 H1 不能 Bullish
+
+TrendOnly:
+H1 = Bearish，M5 出现顺势加仓触发
+```
+
+### 逆势补仓共振
+
+逆势补仓是在亏损方向补仓，不能和高周期趋势硬抗。推荐默认使用 `TrendNotOpposite`。
+
+多单逆势补仓：
+
+```text
+允许：
+H1 = Bullish 或 Neutral
+M15 不强烈 Bearish
+
+拒绝：
+H1 = Bearish 且 M15 = Bearish
+```
+
+空单逆势补仓：
+
+```text
+允许：
+H1 = Bearish 或 Neutral
+M15 不强烈 Bullish
+
+拒绝：
+H1 = Bullish 且 M15 = Bullish
+```
+
+逆势补仓模式：
+
+| 模式 | 说明 |
+| --- | --- |
+| TrendNotOpposite | 大周期不反向才允许补仓，推荐默认 |
+| TwoOfThree | 三个周期至少两个与当前净方向同向 |
+| Score | 共振分达到 MinAddResonanceScore 才允许 |
+| Disabled | 禁用逆势补仓，只允许顺势加仓 |
+
+### 加仓共振评分
+
+```text
+H1 与当前净方向同向：2 分
+M15 与当前净方向同向：1 分
+M5 与当前净方向同向：1 分
+H1 与当前净方向反向：-3 分
+M15 与当前净方向反向：-1 分
+```
+
+当分数低于 MinAddResonanceScore 时：
+
+- 顺势加仓：拒绝。
+- 逆势补仓：只允许在 TrendNotOpposite 通过时执行，否则拒绝。
+
+## 加仓成交量过滤
+
+加仓成交量过滤用于判断当前加仓是否有量能支持，尤其是防止在反向放量行情里继续逆势补仓。
+
+基础计算：
+
+```text
+volume = Bars.TickVolumes[index]
+avgVolume = SMA(Bars.TickVolumes, AddVolumePeriod)
+volumeRatio = volume / avgVolume
+```
+
+顺势加仓量能规则：
+
+```text
+多单顺势加仓：
+价格向上突破最近顺势加仓价，且 volumeRatio >= AddVolumeSpikeMultiplier
+
+空单顺势加仓：
+价格向下跌破最近顺势加仓价，且 volumeRatio >= AddVolumeSpikeMultiplier
+```
+
+逆势补仓量能规则：
+
+```text
+多单逆势补仓：
+如果当前下跌 K 线放量，volumeRatio >= AddVolumeSpikeMultiplier，则禁止补多。
+如果下跌过程缩量，volumeRatio <= AddVolumeDryUpMultiplier，可以继续评估补多。
+
+空单逆势补仓：
+如果当前上涨 K 线放量，volumeRatio >= AddVolumeSpikeMultiplier，则禁止补空。
+如果上涨过程缩量，volumeRatio <= AddVolumeDryUpMultiplier，可以继续评估补空。
+```
+
+量能状态建议：
+
+| 状态 | 加仓动作 |
+| --- | --- |
+| 顺势放量 | 允许顺势加仓 |
+| 顺势缩量 | 降低顺势加仓评分或拒绝 |
+| 逆势缩量 | 可以评估逆势补仓 |
+| 逆势放量 | 禁止逆势补仓，交给对冲模块观察 |
+| 放量但实体很小 | 视为分歧，不加仓 |
 
 ## 加仓手数模式
 
@@ -239,11 +408,13 @@ public sealed class AddLotCalculator
 3. 先检查是否允许加仓。
 4. 判断顺势加仓条件。
 5. 判断逆势补仓条件。
-6. 按 AddLotMode 计算 nextLot。
-7. 检查 MaxSingleAddLot、MaxTradingLots、最小交易量。
-8. 校准交易量。
-9. 下单。
-10. 更新层数、最后加仓价、最后交易 K 线。
+6. 如果启用加仓周期共振，按顺势/逆势分别检查共振模式。
+7. 如果启用加仓成交量过滤，检查顺势放量或逆势反向放量风险。
+8. 按 AddLotMode 计算 nextLot。
+9. 检查 MaxSingleAddLot、MaxTradingLots、最小交易量。
+10. 校准交易量。
+11. 下单。
+12. 更新层数、最后加仓价、最后交易 K 线。
 ```
 
 ## 类设计建议
