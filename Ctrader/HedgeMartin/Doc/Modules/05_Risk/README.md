@@ -1,0 +1,98 @@
+# 风控模块
+
+## 职责
+
+风控模块负责决定当前是否允许开仓、加仓、对冲和平仓。它不产生交易方向，只提供风险许可和强制保护。
+
+## 输入依赖
+
+- Symbol：点差、PipSize、交易量限制。
+- Account：余额、净值、保证金比例。
+- PositionStatsManager：当前订单数、总手数、浮盈浮亏、净敞口。
+- StrategyStateManager：当前策略状态。
+
+## 关键参数
+
+| 参数 | 默认值 | 说明 |
+| --- | ---: | --- |
+| MaxSpreadPips | 35 | 最大允许点差 |
+| MaxTotalLots | 0.20 | 最大总手数 |
+| MaxOrders | 12 | 最大订单数 |
+| MaxFloatingLossMoney | 150 | 最大浮亏 |
+| DailyLossLimit | 200 | 日内最大亏损 |
+| MinMarginLevel | 300 | 最低保证金比例 |
+| TradeStartHour | 1 | 允许交易开始小时 |
+| TradeEndHour | 23 | 允许交易结束小时 |
+| DisableNewsTrading | true | 重大新闻时禁止开新仓 |
+
+## 开仓许可
+
+允许开仓需要满足：
+
+- 当前点差 <= MaxSpreadPips。
+- 当前没有达到 DailyLossLimit。
+- 保证金比例安全。
+- 当前状态为 Idle。
+- 当前时间在允许交易时段。
+- 当前不是重大新闻禁开时间。
+
+## 加仓许可
+
+允许加仓需要满足：
+
+- 当前点差 <= MaxSpreadPips。
+- 总订单数 < MaxOrders。
+- 总手数 < MaxTotalLots。
+- 浮亏未达到 MaxFloatingLossMoney 的 80%。
+- 状态不是 HedgeActive、Closing、Stopped。
+
+## 对冲许可
+
+允许对冲需要满足：
+
+- 总订单数 < MaxOrders。
+- 总手数仍有空间。
+- 当前存在净敞口。
+- 没有在同一根 K 线重复对冲。
+- 对冲后预估总手数不超过 MaxTotalLots。
+
+## 强制保护
+
+以下情况应禁止新交易，并交给平仓模块处理：
+
+- 浮亏 >= MaxFloatingLossMoney。
+- 保证金比例 < MinMarginLevel。
+- 当日亏损 >= DailyLossLimit。
+- 交易商点差异常扩大。
+- Symbol 停止报价或报价异常。
+
+## 执行流程
+
+```text
+1. 计算当前点差 pips。
+2. 读取账户净值、保证金比例。
+3. 读取仓位统计。
+4. 返回 CanOpen、CanAdd、CanHedge。
+5. 如果触发硬风控，设置 ShouldStopTrading。
+```
+
+## 类设计建议
+
+```csharp
+public sealed class RiskManager
+{
+    public RiskState Evaluate(Robot robot, PositionStats stats, StrategyState state);
+
+    public bool CanOpen(RiskState risk);
+
+    public bool CanAdd(RiskState risk);
+
+    public bool CanHedge(RiskState risk);
+}
+```
+
+## 注意事项
+
+- 风控模块必须被所有交易模块调用。
+- 风控拒绝交易时应打印拒绝原因。
+- 重大新闻过滤可以第二阶段再实现。
