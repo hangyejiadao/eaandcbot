@@ -11,6 +11,7 @@
 | Idle | 无持仓，等待首仓信号 |
 | InitialPosition | 已有首仓，等待盈利或加仓 |
 | Adding | 正在执行加仓逻辑 |
+| HedgePending | 浮亏达到锁仓条件，等待对冲模块执行反向单 |
 | HedgeActive | 已启动对冲，暂停逆势补仓 |
 | Recovery | 对冲后回收亏损单和配对平仓 |
 | Closing | 正在统一平仓 |
@@ -28,15 +29,103 @@
 | LastTrendAddPrice | 最近一次顺势加仓价格 |
 | LastTradeBarIndex | 最近一次交易 K 线编号 |
 | LastHedgeBarIndex | 最近一次对冲 K 线编号 |
+| HedgeTriggerReason | 触发锁仓的原因：金额、百分比、层数、pips |
+| HedgeTriggerEquity | 触发锁仓时账户净值 |
+| HedgeTriggerFloatingLoss | 触发锁仓时组合浮亏金额 |
+| HedgeTriggerLossPercent | 触发锁仓时组合浮亏百分比 |
+| HedgeRequestedLots | 请求对冲手数 |
 | IsHedgeActive | 是否已经启动对冲 |
 | DailyRealizedProfit | 当日已实现利润 |
+| StartEquity | cBot 启动时账户净值 |
+
+## 锁仓对冲触发条件
+
+当亏损达到一定百分比或一定金额时，状态管理模块应先把状态切到 `HedgePending`，再由对冲模块执行反向单。这样可以避免同一根 K 线重复开多笔对冲单。
+
+建议参数：
+
+| 参数 | 默认值 | 说明 |
+| --- | ---: | --- |
+| EnableLossHedge | true | 是否启用亏损锁仓对冲 |
+| HedgeTriggerLossMoney | 100 | 组合浮亏达到该金额后触发锁仓 |
+| HedgeTriggerLossPercent | 5 | 组合浮亏达到净值百分比后触发锁仓 |
+| HedgeTriggerMode | MoneyOrPercent | 触发模式：Money、Percent、MoneyOrPercent、MoneyAndPercent |
+| HedgeLockRatio | 1.0 | 锁仓比例，1.0 表示按净敞口完全锁仓 |
+| PartialHedgeRatio | 0.6 | 部分对冲比例 |
+| UseFullLockHedge | true | 是否使用完全锁仓 |
+| HedgeLossPercentBase | Balance | 亏损百分比基准：Balance、Equity、StartEquity |
+| HedgeCooldownBars | 3 | 两次锁仓对冲之间的最小 K 线间隔 |
+
+触发计算：
+
+```text
+floatingLossMoney = abs(min(stats.NetProfit, 0))
+
+Balance:
+lossPercent = floatingLossMoney / Account.Balance * 100
+
+Equity:
+lossPercent = floatingLossMoney / Account.Equity * 100
+
+StartEquity:
+lossPercent = floatingLossMoney / state.StartEquity * 100
+
+Money:
+floatingLossMoney >= HedgeTriggerLossMoney
+
+Percent:
+lossPercent >= HedgeTriggerLossPercent
+
+MoneyOrPercent:
+floatingLossMoney >= HedgeTriggerLossMoney
+or lossPercent >= HedgeTriggerLossPercent
+
+MoneyAndPercent:
+floatingLossMoney >= HedgeTriggerLossMoney
+and lossPercent >= HedgeTriggerLossPercent
+```
+
+锁仓手数：
+
+```text
+netLots = abs(stats.BuyLots - stats.SellLots)
+
+if UseFullLockHedge:
+    hedgeLots = netLots * HedgeLockRatio
+else:
+    hedgeLots = netLots * PartialHedgeRatio
+```
+
+推荐默认使用 `Balance` 或 `StartEquity` 作为百分比基准。不要默认依赖当前 `Equity`，因为浮亏扩大时 Equity 会下降，可能让百分比触发变得过于敏感。
+
+方向：
+
+```text
+净多亏损：开 Sell 锁仓
+净空亏损：开 Buy 锁仓
+净敞口为 0：不再锁仓
+```
+
+状态动作：
+
+```text
+1. 达到锁仓条件。
+2. CurrentState = HedgePending。
+3. 记录 HedgeTriggerReason、HedgeTriggerFloatingLoss、HedgeTriggerLossPercent。
+4. 计算 HedgeRequestedLots。
+5. 对冲模块读取 HedgePending 后执行反向单。
+6. 反向单成功后 CurrentState = HedgeActive。
+7. 反向单失败则保持 HedgePending，但必须受 HedgeCooldownBars 限制，不能连续刷单。
+```
 
 ## 状态转换
 
 ```text
 Idle -> InitialPosition: 出现开仓信号并下单成功
 InitialPosition -> Adding: 达到顺势或逆势加仓条件
-Adding -> HedgeActive: 浮亏或层数达到对冲条件
+InitialPosition -> HedgePending: 浮亏金额或浮亏百分比达到锁仓条件
+Adding -> HedgePending: 浮亏金额、浮亏百分比、层数或 pips 达到对冲条件
+HedgePending -> HedgeActive: 对冲模块成功开出反向锁仓单
 HedgeActive -> Recovery: 对冲单盈利或行情回撤
 Recovery -> Closing: 组合盈利达标
 Closing -> Idle: 全部仓位关闭
@@ -52,6 +141,7 @@ LastTradeBarIndex
 LastAddBarIndex
 LastHedgeBarIndex
 LastCloseBarIndex
+LastHedgeRequestBarIndex
 ```
 
 判断方式：
@@ -67,8 +157,11 @@ currentBarIndex - lastActionBarIndex >= CooldownBars
 2. 每次 OnBarClosed 读取当前订单统计。
 3. 如果无持仓，状态修正为 Idle。
 4. 如果有持仓但状态为 Idle，修正为 InitialPosition。
-5. 每个模块执行成功后更新对应状态。
-6. 全部平仓成功后清空层数和价格记录。
+5. 检查亏损金额和亏损百分比是否达到锁仓触发条件。
+6. 如果达到，状态切换为 HedgePending，并记录触发原因。
+7. 对冲模块执行成功后，状态切换为 HedgeActive。
+8. 每个模块执行成功后更新对应状态。
+9. 全部平仓成功后清空层数和价格记录。
 ```
 
 ## 类设计建议
@@ -82,6 +175,8 @@ public sealed class StrategyStateManager
 
     public void OnPositionAdded(Position position, int barIndex, bool isTrendAdd);
 
+    public void OnHedgeRequested(HedgeTriggerReason reason, double floatingLoss, double lossPercent, double requestedLots, int barIndex);
+
     public void OnHedgeOpened(Position position, int barIndex);
 
     public void OnAllPositionsClosed();
@@ -90,8 +185,30 @@ public sealed class StrategyStateManager
 }
 ```
 
+```csharp
+public enum HedgeTriggerMode
+{
+    Money,
+    Percent,
+    MoneyOrPercent,
+    MoneyAndPercent
+}
+
+public enum HedgeTriggerReason
+{
+    None,
+    FloatingLossMoney,
+    FloatingLossPercent,
+    FloatingLossMoneyAndPercent,
+    MaxAddLayers,
+    EquivalentLossPips
+}
+```
+
 ## 注意事项
 
 - 状态不能完全依赖内存，cBot 重启后需要根据当前持仓自动恢复基本状态。
 - 如果未来要跨重启保存层数，可用 LocalStorage 或订单 Comment 记录。
 - 状态管理模块只记录状态，不直接下单。
+- 锁仓触发后必须禁止逆势加仓，避免一边锁仓一边继续扩大亏损方向。
+- `HedgePending` 必须有冷却控制，防止对冲单失败时在同一根 K 线反复提交。

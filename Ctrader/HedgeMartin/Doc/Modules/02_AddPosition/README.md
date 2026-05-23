@@ -19,6 +19,7 @@
 | --- | ---: | --- |
 | BaseLot | 0.01 | 基础手数 |
 | MaxTotalLots | 0.20 | 最大总手数 |
+| MaxTradingLots | 0.10 | 普通开仓和加仓最大可用手数，需预留锁仓空间 |
 | MaxOrders | 12 | 最大订单数 |
 | MaxAddLayers | 6 | 最大加仓层数 |
 | AddStepPips | 150 | 逆势补仓间距 |
@@ -27,8 +28,10 @@
 | CooldownBars | 1 | 加仓冷却 K 线数 |
 | AddLotMode | FixedMultiplier | 加仓手数模式：CustomLayers、FixedMultiplier、FixedLot |
 | FixedAddLot | 0.01 | 固定手数模式下每层加仓手数 |
-| CustomLayerLots | 0.01,0.02,0.03,0.05 | 自定义每层加仓手数 |
-| CustomLayerStepsPips | 150,200,250,300 | 自定义每层加仓间距 |
+| CustomRecoveryLayerLots | 0.01,0.02,0.03,0.05 | 逆势补仓每层自定义手数 |
+| CustomTrendLayerLots | 0.01,0.01,0.01,0.01 | 顺势加仓每层自定义手数 |
+| CustomRecoveryLayerStepsPips | 150,200,250,300 | 逆势补仓每层自定义间距 |
+| CustomTrendLayerStepsPips | 250,300,350,500 | 顺势加仓每层自定义间距 |
 | UseCustomStepPips | false | 是否按层使用自定义间距 |
 | MaxSingleAddLot | 0.05 | 单次最大加仓手数 |
 
@@ -54,10 +57,10 @@
 顺势加仓手数：
 
 ```text
-nextLot = min(BaseLot, MaxTotalLots - currentTotalLots)
+nextLot = min(BaseLot, MaxTradingLots - currentTradingLots)
 ```
 
-如果 AddLotMode = CustomLayers，也可以让顺势加仓读取 CustomLayerLots，但建议单独设置较小的顺势加仓手数，避免盈利趋势中仓位过快变大。
+如果 AddLotMode = CustomLayers，顺势加仓读取 `CustomTrendLayerLots`。顺势和逆势必须分开配置，避免盈利加仓和补亏加仓共用同一套层数。
 
 ## 逆势补仓
 
@@ -79,7 +82,7 @@ nextLot = min(BaseLot, MaxTotalLots - currentTotalLots)
 
 ```text
 nextLot = BaseLot * pow(LotMultiplier, currentLayer)
-nextLot = min(nextLot, MaxTotalLots - currentTotalLots)
+nextLot = min(nextLot, MaxTradingLots - currentTradingLots)
 ```
 
 ## 加仓手数模式
@@ -95,19 +98,25 @@ nextLot = min(nextLot, MaxTotalLots - currentTotalLots)
 ```text
 AddLotMode = CustomLayers
 MaxAddLayers = 6
-CustomLayerLots = 0.01,0.01,0.02,0.03,0.05,0.08
+CustomRecoveryLayerLots = 0.01,0.01,0.02,0.03,0.05,0.08
+CustomTrendLayerLots = 0.01,0.01,0.01,0.02
 ```
 
 计算规则：
 
 ```text
 layerIndex = 当前准备开的加仓层，从 0 开始
-nextLot = CustomLayerLots[layerIndex]
+如果是逆势补仓：
+nextLot = CustomRecoveryLayerLots[layerIndex]
+
+如果是顺势加仓：
+nextLot = CustomTrendLayerLots[layerIndex]
+
 nextLot = min(nextLot, MaxSingleAddLot)
-nextLot = min(nextLot, MaxTotalLots - currentTotalLots)
+nextLot = min(nextLot, MaxTradingLots - currentTradingLots)
 ```
 
-如果层数超过 CustomLayerLots 数量：
+如果层数超过对应自定义数组数量：
 
 ```text
 方案 A：拒绝继续加仓，推荐。
@@ -134,7 +143,7 @@ MaxAddLayers = 6
 ```text
 nextLot = BaseLot * pow(LotMultiplier, layerIndex)
 nextLot = min(nextLot, MaxSingleAddLot)
-nextLot = min(nextLot, MaxTotalLots - currentTotalLots)
+nextLot = min(nextLot, MaxTradingLots - currentTradingLots)
 ```
 
 示例：
@@ -165,19 +174,20 @@ MaxAddLayers = 6
 ```text
 nextLot = FixedAddLot
 nextLot = min(nextLot, MaxSingleAddLot)
-nextLot = min(nextLot, MaxTotalLots - currentTotalLots)
+nextLot = min(nextLot, MaxTradingLots - currentTradingLots)
 ```
 
 ## 加仓层距模式
 
 默认所有层使用同一个 AddStepPips。
 
-如果 `UseCustomStepPips = true`，则每一层使用 CustomLayerStepsPips 中对应的间距。
+如果 `UseCustomStepPips = true`，则每一层使用对应方向的自定义间距。
 
 示例：
 
 ```text
-CustomLayerStepsPips = 150,200,250,350,500,700
+CustomRecoveryLayerStepsPips = 150,200,250,350,500,700
+CustomTrendLayerStepsPips = 250,300,350,500
 ```
 
 含义：
@@ -196,7 +206,7 @@ CustomLayerStepsPips = 150,200,250,350,500,700
 ```text
 1. 按 AddLotMode 计算理论 nextLot。
 2. 限制 nextLot <= MaxSingleAddLot。
-3. 限制 currentTotalLots + nextLot <= MaxTotalLots。
+3. 限制 currentTradingLots + nextLot <= MaxTradingLots。
 4. 如果 nextLot 小于交易商最小手数，则拒绝加仓。
 5. 使用 Symbol.QuantityToVolumeInUnits 转换为 volumeInUnits。
 6. 使用 Symbol.NormalizeVolumeInUnits 校准 volumeInUnits。
@@ -215,7 +225,7 @@ public sealed class AddLotCalculator
 
 - 点差超过 MaxSpreadPips。
 - 当前订单数达到 MaxOrders。
-- 当前总手数达到 MaxTotalLots。
+- 当前普通交易手数达到 MaxTradingLots。
 - 当前浮亏达到 MaxFloatingLossMoney 的 80%。
 - 当前状态为 HedgeActive 或 Closing。
 - 当前 K 线距离上次加仓不足 CooldownBars。
@@ -230,7 +240,7 @@ public sealed class AddLotCalculator
 4. 判断顺势加仓条件。
 5. 判断逆势补仓条件。
 6. 按 AddLotMode 计算 nextLot。
-7. 检查 MaxSingleAddLot、MaxTotalLots、最小交易量。
+7. 检查 MaxSingleAddLot、MaxTradingLots、最小交易量。
 8. 校准交易量。
 9. 下单。
 10. 更新层数、最后加仓价、最后交易 K 线。
@@ -261,5 +271,5 @@ public enum AddLotMode
 - 黄金不建议使用 2 倍马丁。
 - 逆势补仓只能作为有限恢复手段，不能替代止损和对冲。
 - 顺势加仓建议固定 BaseLot，不建议倍率扩大。
-- 自定义层数和手数必须与 MaxTotalLots 一起使用，避免配置错误导致总仓位失控。
-- 如果 CustomLayerLots 配置为空或格式错误，应拒绝启动策略，而不是回退到危险默认值。
+- 自定义层数和手数必须与 MaxTradingLots、MaxTotalLots 一起使用，避免配置错误导致总仓位失控。
+- 如果 CustomRecoveryLayerLots 或 CustomTrendLayerLots 配置为空或格式错误，应拒绝启动策略，而不是回退到危险默认值。

@@ -17,6 +17,9 @@
 | --- | ---: | --- |
 | MaxSpreadPips | 35 | 最大允许点差 |
 | MaxTotalLots | 0.20 | 最大总手数 |
+| ReserveLotsForHedge | 0.10 | 为锁仓对冲预留的手数 |
+| MaxTradingLots | 0.10 | 普通开仓和加仓最大可用手数，通常等于 MaxTotalLots - ReserveLotsForHedge |
+| MaxHedgeLots | 0.20 | 最大允许对冲手数 |
 | MaxOrders | 12 | 最大订单数 |
 | MaxFloatingLossMoney | 150 | 最大浮亏 |
 | DailyLossLimit | 200 | 日内最大亏损 |
@@ -42,7 +45,7 @@
 
 - 当前点差 <= MaxSpreadPips。
 - 总订单数 < MaxOrders。
-- 总手数 < MaxTotalLots。
+- 普通交易总手数 < MaxTradingLots。
 - 浮亏未达到 MaxFloatingLossMoney 的 80%。
 - 状态不是 HedgeActive、Closing、Stopped。
 
@@ -54,7 +57,8 @@
 - 总手数仍有空间。
 - 当前存在净敞口。
 - 没有在同一根 K 线重复对冲。
-- 对冲后预估总手数不超过 MaxTotalLots。
+- 对冲手数不超过 MaxHedgeLots。
+- 即使普通交易总手数达到 MaxTradingLots，仍允许在 MaxHedgeLots 内执行锁仓对冲。
 
 ## 强制保护
 
@@ -96,3 +100,4 @@ public sealed class RiskManager
 - 风控模块必须被所有交易模块调用。
 - 风控拒绝交易时应打印拒绝原因。
 - 重大新闻过滤可以第二阶段再实现。
+- 普通开仓和加仓必须给锁仓预留 ReserveLotsForHedge，不能把 MaxTotalLots 全部用完。

@@ -49,12 +49,21 @@
 | AddStepPips | 150 | 加仓间距，黄金 150 pips 通常约等于 1.5 美元 |
 | TrendAddStepPips | 250 | 顺势加仓间距 |
 | LotMultiplier | 1.2 | 加仓倍率，建议不超过 1.5 |
+| AddLotMode | FixedMultiplier | 加仓手数模式：CustomLayers、FixedMultiplier、FixedLot |
+| CustomRecoveryLayerLots | 0.01,0.02,0.03,0.05 | 逆势补仓每层自定义手数 |
+| CustomTrendLayerLots | 0.01,0.01,0.01,0.01 | 顺势加仓每层自定义手数 |
 | MaxSpreadPips | 35 | 最大允许点差 |
 | TargetProfitMoney | 20 | 组合目标盈利，账户货币 |
 | TargetProfitPips | 300 | 组合等效盈利 pips |
 | MaxFloatingLossMoney | 150 | 最大浮亏止损 |
 | HedgeTriggerLossPips | 500 | 净敞口亏损达到该值时启动对冲 |
-| HedgeRatio | 0.6 | 对冲比例，按净敞口的 60% 建反向仓 |
+| HedgeTriggerLossMoney | 100 | 组合浮亏达到该金额后启动锁仓 |
+| HedgeTriggerLossPercent | 5 | 组合浮亏达到净值百分比后启动锁仓 |
+| HedgeTriggerMode | MoneyOrPercent | 触发模式：Money、Percent、MoneyOrPercent、MoneyAndPercent |
+| PartialHedgeRatio | 0.6 | 部分对冲比例 |
+| HedgeLockRatio | 1.0 | 完全锁仓比例 |
+| ReserveLotsForHedge | 0.10 | 为锁仓预留的手数空间 |
+| MaxHedgeLots | 0.20 | 最大允许对冲手数 |
 | MinHedgeProfitMoney | 5 | 对冲单最小可单独落袋利润 |
 | CooldownBars | 1 | 信号冷却 K 线数 |
 
@@ -66,7 +75,15 @@
 
 ### 5.2 开多条件
 
-建议使用当前项目已有 MACD 金叉逻辑作为主信号：
+开仓模块支持多种信号，但建议第一阶段只启用 3 类以内信号。当前可选策略包括：
+
+- 趋势类：MACD、均线排列、ADX、SuperTrend 等。
+- 震荡反转类：RSI、Stochastic、CCI、布林带回归等。
+- 突破类：前高前低、Donchian、亚洲盘区间、前日高低、箱体突破等。
+- 裸 K 类：吞没、Pin Bar、孕线、十字星、假突破 Pin Bar 等。
+- 黄金场景类：伦敦开盘、纽约开盘、VWAP、扫损反转、高周期趋势低周期入场等。
+
+默认建议使用当前项目已有 MACD 金叉逻辑作为主信号：
 
 - MACD 发生金叉：上一根 MACD <= Signal，当前已收线 MACD > Signal。
 - 可选过滤：快均线 > 中均线 > 慢均线。
@@ -155,6 +172,16 @@ nextLot = min(BaseLot * pow(LotMultiplier, layerIndex), remainingAllowedLots)
 
 建议 LotMultiplier 控制在 1.1 到 1.3。黄金不建议使用 2 倍马丁。
 
+也可以使用自定义每层手数：
+
+```text
+AddLotMode = CustomLayers
+CustomRecoveryLayerLots = 0.01,0.01,0.02,0.03,0.05,0.08
+CustomTrendLayerLots = 0.01,0.01,0.01,0.02
+```
+
+顺势加仓和逆势补仓必须分开配置层数，避免盈利加仓和补亏加仓互相污染。
+
 ### 6.4 加仓拒绝条件
 
 以下任一条件满足时禁止加仓：
@@ -195,14 +222,32 @@ netLots = buyLots - sellLots
 - netLots < 0：当前净空，开 Buy 对冲。
 - netLots = 0：已经完全锁仓，不再新增对冲。
 
+锁仓或对冲触发条件：
+
+```text
+floatingLossMoney = abs(min(stats.NetProfit, 0))
+lossPercent = floatingLossMoney / Account.Balance * 100
+```
+
+- 组合等效亏损超过 HedgeTriggerLossPips。
+- 组合浮亏金额超过 HedgeTriggerLossMoney。
+- 组合浮亏百分比超过 HedgeTriggerLossPercent。
+- 加仓层数达到 MaxAddLayers 后继续不利移动。
+
 对冲手数：
 
 ```text
-hedgeLots = abs(netLots) * HedgeRatio
-hedgeLots = min(hedgeLots, MaxTotalLots - currentTotalLots)
+if UseFullLockHedge:
+    hedgeLots = abs(netLots) * HedgeLockRatio
+else:
+    hedgeLots = abs(netLots) * PartialHedgeRatio
+
+hedgeLots = min(hedgeLots, MaxHedgeLots)
 ```
 
-建议 HedgeRatio 为 0.5 到 0.8，不建议默认 1.0 完全锁死。完全锁仓会让后续解锁困难，并持续消耗点差和隔夜费。
+亏损金额或亏损百分比触发时，可以使用完全锁仓。普通风险扩大触发时，建议 PartialHedgeRatio 为 0.5 到 0.8。
+
+注意：普通开仓和加仓不能把 MaxTotalLots 全部用完，必须预留 ReserveLotsForHedge 给锁仓单。否则亏损达到阈值时可能无法开出反向锁仓。
 
 ### 7.4 对冲单管理
 
@@ -286,6 +331,7 @@ hedgeLots = min(hedgeLots, MaxTotalLots - currentTotalLots)
 | Idle | 无持仓，等待首仓信号 |
 | InitialPosition | 已有首仓，等待盈利或加仓 |
 | Adding | 正在执行加仓逻辑 |
+| HedgePending | 浮亏达到锁仓条件，等待对冲模块执行反向单 |
 | HedgeActive | 已启动对冲，暂停逆势补仓 |
 | Recovery | 对冲后回收亏损单和配对平仓 |
 | Closing | 正在统一平仓 |
@@ -296,7 +342,9 @@ hedgeLots = min(hedgeLots, MaxTotalLots - currentTotalLots)
 ```text
 Idle -> InitialPosition: 出现开仓信号
 InitialPosition -> Adding: 达到顺势或逆势加仓条件
-Adding -> HedgeActive: 浮亏或层数达到对冲条件
+InitialPosition -> HedgePending: 浮亏金额或浮亏百分比达到锁仓条件
+Adding -> HedgePending: 浮亏金额、浮亏百分比、层数或 pips 达到对冲条件
+HedgePending -> HedgeActive: 对冲模块成功开出反向锁仓单
 HedgeActive -> Recovery: 对冲单盈利或行情回撤
 Recovery -> Closing: 组合盈利达标
 Closing -> Idle: 全部仓位关闭
@@ -384,16 +432,22 @@ protected override void OnTick()
 
 ```text
 BaseLot = 0.01
-MaxTotalLots = 0.10
+MaxTotalLots = 0.20
+ReserveLotsForHedge = 0.10
+MaxHedgeLots = 0.20
 MaxOrders = 8
 MaxAddLayers = 4
 AddStepPips = 200
 TrendAddStepPips = 300
 LotMultiplier = 1.2
+AddLotMode = FixedMultiplier
 TargetProfitMoney = 10
 MaxFloatingLossMoney = 80
 HedgeTriggerLossPips = 600
-HedgeRatio = 0.6
+HedgeTriggerLossMoney = 100
+HedgeTriggerLossPercent = 5
+PartialHedgeRatio = 0.6
+HedgeLockRatio = 1.0
 MaxSpreadPips = 35
 ```
 

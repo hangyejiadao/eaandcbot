@@ -19,6 +19,7 @@
 | PartialCloseProfitMoney | 5 | 单笔减仓盈利 |
 | MinPairCloseProfitMoney | 1 | 配对平仓最小净利润 |
 | MaxFloatingLossMoney | 150 | 最大浮亏 |
+| DailyLossLimit | 200 | 日内最大亏损，来自 RiskManager |
 | MinMarginLevel | 300 | 最低保证金比例 |
 
 ## 整体盈利平仓
