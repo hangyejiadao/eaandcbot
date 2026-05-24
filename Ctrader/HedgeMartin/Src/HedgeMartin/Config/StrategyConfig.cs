@@ -148,6 +148,7 @@ public sealed class StrategyConfig
         TradeStartHour = Math.Clamp(TradeStartHour, 0, 23);
         TradeEndHour = Math.Clamp(TradeEndHour, 0, 23);
 
+        Entry.Normalize();
         AddPosition.Normalize(BaseLot, MaxTradingLots);
         Hedge.Normalize();
         Close.Normalize();
@@ -169,6 +170,16 @@ public sealed class EntryConfig
     /// 多信号确认模式。
     /// </summary>
     public SignalConfirmMode SignalConfirmMode { get; set; } = SignalConfirmMode.AnyOne;
+
+    /// <summary>
+    /// 组合确认时启用的入场模式名称，多个模式用逗号分隔；留空时只使用 EntryMode。
+    /// </summary>
+    public string EnabledEntryModes { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 多信号评分确认时需要达到的最低方向分数。
+    /// </summary>
+    public int MinSignalScore { get; set; } = 2;
 
     /// <summary>
     /// 是否启用入场多周期共振过滤。
@@ -289,6 +300,76 @@ public sealed class EntryConfig
     /// 反转模式是否要求成交量确认。
     /// </summary>
     public bool RequireVolumeOnReversal { get; set; }
+
+    /// <summary>
+    /// 普通 K 线实体占整根 K 线波幅的最小比例。
+    /// </summary>
+    public double MinBodyToRangeRatio { get; set; } = 0.35;
+
+    /// <summary>
+    /// 孕线、Inside Bar 和十字星允许的最大实体比例。
+    /// </summary>
+    public double MaxSmallBodyToRangeRatio { get; set; } = 0.30;
+
+    /// <summary>
+    /// Pin Bar 主影线相对实体的最小倍数。
+    /// </summary>
+    public double PinBarWickRatio { get; set; } = 2.0;
+
+    /// <summary>
+    /// Pin Bar 收盘价靠近高点或低点的最大区间比例。
+    /// </summary>
+    public double PinBarClosePercent { get; set; } = 0.30;
+
+    /// <summary>
+    /// 吞没形态是否只比较实体而不要求吞没上下影线。
+    /// </summary>
+    public bool EngulfBodyOnly { get; set; } = true;
+
+    /// <summary>
+    /// 裸 K 反转形态前是否要求存在一段反向趋势。
+    /// </summary>
+    public bool RequireTrendBeforePattern { get; set; } = true;
+
+    /// <summary>
+    /// 裸 K 形态判断前置趋势和关键位的回看 K 线数量。
+    /// </summary>
+    public int PatternLookbackBars { get; set; } = 5;
+
+    /// <summary>
+    /// 支撑阻力附近判定允许的价格误差，单位为点。
+    /// </summary>
+    public double KeyLevelTolerancePips { get; set; } = 50;
+
+    /// <summary>
+    /// 规范化入场配置数值，保证指标周期、评分阈值和形态参数处于有效范围。
+    /// </summary>
+    public void Normalize()
+    {
+        MinSignalScore = Math.Max(1, MinSignalScore);
+        MinResonanceScore = Math.Max(1, MinResonanceScore);
+        ShortCycle = Math.Max(1, ShortCycle);
+        LongCycle = Math.Max(ShortCycle + 1, LongCycle);
+        SignalPeriods = Math.Max(1, SignalPeriods);
+        FastPeriod = Math.Max(1, FastPeriod);
+        MediumPeriod = Math.Max(FastPeriod + 1, MediumPeriod);
+        SlowPeriod = Math.Max(MediumPeriod + 1, SlowPeriod);
+        AtrPeriod = Math.Max(1, AtrPeriod);
+        RsiPeriod = Math.Max(1, RsiPeriod);
+        BollingerPeriod = Math.Max(2, BollingerPeriod);
+        BollingerDeviation = Math.Max(0.1, BollingerDeviation);
+        BreakoutLookbackBars = Math.Max(2, BreakoutLookbackBars);
+        PullbackLookbackBars = Math.Max(2, PullbackLookbackBars);
+        VolumePeriod = Math.Max(1, VolumePeriod);
+        VolumeSpikeMultiplier = Math.Max(0, VolumeSpikeMultiplier);
+        VolumeDryUpMultiplier = Math.Max(0, VolumeDryUpMultiplier);
+        MinBodyToRangeRatio = Math.Clamp(MinBodyToRangeRatio, 0.01, 1);
+        MaxSmallBodyToRangeRatio = Math.Clamp(MaxSmallBodyToRangeRatio, 0.01, 1);
+        PinBarWickRatio = Math.Max(0.1, PinBarWickRatio);
+        PinBarClosePercent = Math.Clamp(PinBarClosePercent, 0.01, 0.5);
+        PatternLookbackBars = Math.Max(2, PatternLookbackBars);
+        KeyLevelTolerancePips = Math.Max(0, KeyLevelTolerancePips);
+    }
 }
 
 /// <summary>
