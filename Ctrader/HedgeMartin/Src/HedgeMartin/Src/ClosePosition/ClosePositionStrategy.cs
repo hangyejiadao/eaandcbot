@@ -47,7 +47,7 @@ public sealed class ClosePositionStrategy
 
         if (!targetMoney && !targetPips && !hardLoss)
         {
-            return TryPairCloseAsync(robot, config, stats) || TryPartialClose(robot, config, stats, state);
+            return TryPairCloseAsync(robot, config, stats) || TryPartialCloseAsync(robot, config, stats, state);
         }
 
         if (hardLoss && TryPairCloseAsync(robot, config, stats))
@@ -106,14 +106,14 @@ public sealed class ClosePositionStrategy
     }
 
     /// <summary>
-    /// 尝试同步关闭单个达到部分平仓条件的持仓。
+    /// 尝试异步关闭单个达到部分平仓条件的持仓。
     /// </summary>
     /// <param name="robot">执行交易操作的 cBot 实例。</param>
     /// <param name="config">策略配置。</param>
     /// <param name="stats">当前策略持仓统计。</param>
     /// <param name="state">策略状态管理器。</param>
-    /// <returns>如果部分平仓成功，则返回 true；否则返回 false。</returns>
-    private static bool TryPartialClose(Robot robot, StrategyConfig config, PositionStatsModel stats, StrategyStateManager state)
+    /// <returns>如果部分平仓请求已提交，则返回 true；否则返回 false。</returns>
+    private bool TryPartialCloseAsync(Robot robot, StrategyConfig config, PositionStatsModel stats, StrategyStateManager state)
     {
         if (state.CurrentState is not StrategyPhase.HedgeActive and not StrategyPhase.Recovery && stats.OrderCount < config.MaxOrders)
         {
@@ -131,9 +131,11 @@ public sealed class ClosePositionStrategy
             return false;
         }
 
-        var result = robot.ClosePosition(candidate);
-        robot.Print($"Partial close: id={candidate.Id}, profit={candidate.NetProfit:F2}, success={result.IsSuccessful}");
-        return result.IsSuccessful;
+        return ClosePositionsAsync(robot, new[] { candidate }, result =>
+        {
+            PrintBatchCloseResult(robot, "Partial close", result);
+            robot.Print($"Partial close requested: id={candidate.Id}, profit={candidate.NetProfit:F2}, success={result.IsSuccessful}");
+        });
     }
 
     /// <summary>

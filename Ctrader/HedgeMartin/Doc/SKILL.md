@@ -1,6 +1,6 @@
 ---
 name: csharp-trading-development
-description: C# trading-code development standards. Use when Codex writes, edits, refactors, or reviews C# code, especially trading robots, cTrader/cAlgo integrations, order-management services, strategy configuration classes, or any C# code that must include XML documentation comments on every class, method, and field, and must use centralized batch helpers for placing orders and asynchronous helpers for closing multiple orders or positions.
+description: C# trading-code development standards. Use when Codex writes, edits, refactors, or reviews C# code, especially trading robots, cTrader/cAlgo integrations, order-management services, strategy configuration classes, or any C# code that must include XML documentation comments on every class, method, and field, and must process all order, position, pending-order, close, place, modify, and cancel operations asynchronously with centralized helpers for multi-order workflows.
 ---
 
 # C# Trading Development
@@ -14,7 +14,7 @@ Follow these standards whenever working on C# trading code:
 - Keep comments useful and specific. Explain domain meaning, trading intent, units, constraints, side effects, and failure behavior where relevant.
 - Prefer concise Chinese comments when the surrounding project or user request is Chinese. Otherwise match the file's existing language.
 - Preserve existing public API behavior unless the user explicitly requests a breaking change.
-- Treat order execution, position closing, and account-risk logic as high-risk code. Favor clarity, deterministic control flow, and explicit error handling.
+- Treat order execution, position closing, pending-order updates, and account-risk logic as high-risk code. Favor clarity, deterministic control flow, and explicit error handling.
 
 ## XML Comment Expectations
 
@@ -51,14 +51,24 @@ When editing existing code:
 - For async methods, document when work is awaited, cancelled, retried, or allowed to fail.
 - For trading values, document symbol, volume unit, price unit, spread, slippage, stop-loss/take-profit semantics, and time zone when those details are not obvious from the type.
 
+## Async Order Rule
+
+When placing, closing, modifying, or cancelling orders, positions, or pending orders:
+
+- Use asynchronous cBot APIs for all order handling by default, such as `ExecuteMarketOrderAsync(...)`, `ClosePositionAsync(...)`, `PlaceLimitOrderAsync(...)`, `PlaceStopOrderAsync(...)`, `ModifyPositionAsync(...)`, `ModifyPendingOrderAsync(...)`, and `CancelPendingOrderAsync(...)`.
+- Do not introduce synchronous order APIs such as `ExecuteMarketOrder(...)`, `ClosePosition(...)`, `PlaceLimitOrder(...)`, `PlaceStopOrder(...)`, `ModifyPosition(...)`, `ModifyPendingOrder(...)`, or `CancelPendingOrder(...)` unless there is an explicit, documented exception.
+- Aggregate asynchronous callback results into typed result models so callers can see success, failure, and platform error details.
+- Keep state transitions, logging, and risk follow-up in callbacks or completion handlers that run after the platform returns a trade result.
+- Avoid blocking async order handling with `.Result`, `.Wait()`, `GetAwaiter().GetResult()`, busy waiting, or manual sleep loops.
+
 ## Batch Order Rule
 
 When closing multiple orders or positions, placing multiple orders, modifying multiple orders, or cancelling multiple orders:
 
 - Prefer the platform's native batch API when one exists.
 - In cTrader/cBot Automate, `Robot` exposes single-position close APIs such as `ClosePosition(...)` and `ClosePositionAsync(...)`; do not assume a native `ClosePositions(...)` API exists.
-- For cBot code that closes multiple positions, prefer an asynchronous helper that submits each close through `ClosePositionAsync(...)` and aggregates callback results.
-- If no native batch API exists, create or use a single batch-oriented helper that accepts a collection of positions, pending orders, order requests, or identifiers and processes them with shared validation, logging, and error aggregation.
+- For cBot code that closes multiple positions, use an asynchronous helper that submits each close through `ClosePositionAsync(...)` and aggregates callback results.
+- If no native batch API exists, create or use a single asynchronous batch-oriented helper that accepts a collection of positions, pending orders, order requests, or identifiers and processes them with shared validation, logging, and error aggregation.
 - Avoid scattering repeated single-order calls across UI event handlers, strategy loops, or unrelated services.
 - Return a batch result that can represent partial success, per-order failures, and any aggregate error state.
 - Keep risk checks outside individual loop bodies when the same check applies to the whole batch. Re-check per order only when symbol, volume, margin, or execution context can differ.
@@ -91,7 +101,7 @@ foreach (var position in positions)
 }
 ```
 
-Use a loop only inside the batch helper or where the platform API requires it, and keep logging, exception handling, and result collection centralized there. For cBot multi-position close code, the helper should call `ClosePositionAsync(...)` for each position and aggregate callback results; reserve `ClosePosition(...)` for single-position closes or explicit synchronous fallbacks.
+Use a loop only inside the batch helper or where the platform API requires it, and keep logging, exception handling, and result collection centralized there. For cBot multi-position close code, the helper must call `ClosePositionAsync(...)` for each position and aggregate callback results. Synchronous order APIs are allowed only for explicit, documented compatibility exceptions.
 
 ## Review Checklist
 
@@ -100,7 +110,8 @@ Before finishing a C# trading-code task, verify:
 - Every touched class-like type has a meaningful XML `<summary>`.
 - Every touched method or constructor has XML docs, including `<param>`, `<returns>`, and exception notes when helpful.
 - Every touched field has XML docs, including private fields.
+- All order handling uses asynchronous cBot APIs by default.
 - Multiple close operations use centralized asynchronous helpers when the platform has no native batch close API.
-- Multiple place/modify/cancel operations are represented as centralized batch helpers when the platform has no native batch API.
+- Multiple place/modify/cancel operations are represented as centralized asynchronous batch helpers when the platform has no native batch API.
 - Batch operations surface partial failures instead of hiding them behind a single boolean.
 - Order execution code avoids blocking async calls with `.Result`, `.Wait()`, or `GetAwaiter().GetResult()`.

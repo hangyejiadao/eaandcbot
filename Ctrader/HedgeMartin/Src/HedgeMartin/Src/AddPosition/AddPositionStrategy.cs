@@ -18,6 +18,16 @@ public sealed class AddPositionStrategy
     private readonly MarketSignalService _signals;
 
     /// <summary>
+    /// 保护异步加仓请求状态，避免重复提交加仓单。
+    /// </summary>
+    private readonly object _addOrderLock = new();
+
+    /// <summary>
+    /// 表示当前是否存在尚未回调完成的异步加仓请求。
+    /// </summary>
+    private bool _isAddOrderActive;
+
+    /// <summary>
     /// 初始化加仓策略。
     /// </summary>
     /// <param name="signals">市场信号服务。</param>
@@ -66,13 +76,13 @@ public sealed class AddPositionStrategy
     }
 
     /// <summary>
-    /// 按加仓决策执行单笔市价加仓。
+    /// 按加仓决策异步提交单笔市价加仓。
     /// </summary>
     /// <param name="robot">执行下单操作的 cBot 实例。</param>
     /// <param name="config">策略配置。</param>
     /// <param name="decision">加仓决策。</param>
     /// <param name="state">策略状态管理器。</param>
-    /// <returns>如果加仓成功，则返回 true。</returns>
+    /// <returns>如果加仓请求已提交，则返回 true。</returns>
     public bool Execute(Robot robot, StrategyConfig config, AddDecision decision, StrategyStateManager state)
     {
         if (!decision.ShouldAdd || decision.Lot <= 0)
@@ -80,19 +90,50 @@ public sealed class AddPositionStrategy
             return false;
         }
 
-        double volume = robot.Symbol.QuantityToVolumeInUnits(decision.Lot);
-        volume = robot.Symbol.NormalizeVolumeInUnits(volume, RoundingMode.Down);
-        var result = robot.ExecuteMarketOrder(decision.TradeType, robot.SymbolName, volume, config.Label);
-
-        if (!result.IsSuccessful || result.Position == null)
+        if (IsAddOrderActive())
         {
-            robot.Print($"Add failed: {result.Error}");
-            return false;
+            return true;
         }
 
-        state.OnPositionAdded(result.Position, robot.Bars.Count - 2, decision.Kind);
-        robot.Print($"Add {decision.Kind} {decision.TradeType}: lot={decision.Lot}, reason={decision.Reason}");
-        return true;
+        double volume = robot.Symbol.QuantityToVolumeInUnits(decision.Lot);
+        volume = robot.Symbol.NormalizeVolumeInUnits(volume, RoundingMode.Down);
+        SetAddOrderActive(true);
+        return AsyncTradeExecutor.ExecuteMarketOrderAsync(robot, decision.TradeType, robot.SymbolName, volume, config.Label, result =>
+        {
+            SetAddOrderActive(false);
+            if (!result.IsSuccessful || result.Position == null)
+            {
+                robot.Print($"Add failed: {result.Error}");
+                return;
+            }
+
+            state.OnPositionAdded(result.Position, robot.Bars.Count - 2, decision.Kind);
+            robot.Print($"Add {decision.Kind} {decision.TradeType}: lot={decision.Lot}, reason={decision.Reason}");
+        });
+    }
+
+    /// <summary>
+    /// 判断是否已有异步加仓请求正在等待回调。
+    /// </summary>
+    /// <returns>如果已有加仓请求正在执行，则返回 true。</returns>
+    private bool IsAddOrderActive()
+    {
+        lock (_addOrderLock)
+        {
+            return _isAddOrderActive;
+        }
+    }
+
+    /// <summary>
+    /// 设置异步加仓请求的执行状态。
+    /// </summary>
+    /// <param name="isActive">是否存在正在等待回调的加仓请求。</param>
+    private void SetAddOrderActive(bool isActive)
+    {
+        lock (_addOrderLock)
+        {
+            _isAddOrderActive = isActive;
+        }
     }
 
     /// <summary>

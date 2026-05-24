@@ -195,6 +195,65 @@ public sealed class RiskState
 }
 
 /// <summary>
+/// 表示单笔异步订单执行后的结果。
+/// </summary>
+public sealed class OrderExecutionResult
+{
+    /// <summary>
+    /// 初始化单笔异步订单执行结果。
+    /// </summary>
+    /// <param name="isSuccessful">订单是否执行成功。</param>
+    /// <param name="error">订单失败时的平台错误或异常信息。</param>
+    /// <param name="position">订单成功后生成的持仓。</param>
+    public OrderExecutionResult(bool isSuccessful, string error, Position? position)
+    {
+        IsSuccessful = isSuccessful;
+        Error = error;
+        Position = position;
+    }
+
+    /// <summary>
+    /// 订单是否执行成功。
+    /// </summary>
+    public bool IsSuccessful { get; }
+
+    /// <summary>
+    /// 订单失败时的平台错误或异常信息。
+    /// </summary>
+    public string Error { get; }
+
+    /// <summary>
+    /// 订单成功后生成的持仓。
+    /// </summary>
+    public Position? Position { get; }
+
+    /// <summary>
+    /// 根据 cBot 异步订单回调结果创建订单执行结果。
+    /// </summary>
+    /// <param name="tradeResult">cBot 异步订单回调返回的交易结果。</param>
+    /// <returns>单笔订单执行结果。</returns>
+    public static OrderExecutionResult FromTradeResult(TradeResult tradeResult)
+    {
+        bool isSuccessful = tradeResult.IsSuccessful && tradeResult.Position != null;
+        string error = isSuccessful
+            ? string.Empty
+            : tradeResult.Error?.ToString() ?? "Unknown order execution error";
+
+        return new OrderExecutionResult(isSuccessful, error, tradeResult.Position);
+    }
+
+    /// <summary>
+    /// 根据提交异步订单时抛出的异常创建失败结果。
+    /// </summary>
+    /// <param name="exception">提交异步订单时发生的异常。</param>
+    /// <returns>单笔订单执行失败结果。</returns>
+    public static OrderExecutionResult FromException(Exception exception)
+    {
+        return new OrderExecutionResult(false, exception.Message, null);
+    }
+}
+
+/// <summary>
 /// 表示单个持仓异步平仓后的结果。
 /// </summary>
 public sealed class PositionCloseResult

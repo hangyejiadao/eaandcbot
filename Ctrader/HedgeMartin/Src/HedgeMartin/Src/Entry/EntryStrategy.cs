@@ -24,6 +24,16 @@ public sealed class EntryStrategy
     private MacdCrossOver? _macd;
 
     /// <summary>
+    /// 保护异步初始开仓请求状态，避免重复提交首单。
+    /// </summary>
+    private readonly object _entryOrderLock = new();
+
+    /// <summary>
+    /// 表示当前是否存在尚未回调完成的异步初始开仓请求。
+    /// </summary>
+    private bool _isEntryOrderActive;
+
+    /// <summary>
     /// 初始化入场策略。
     /// </summary>
     /// <param name="signals">市场信号服务。</param>
@@ -91,18 +101,23 @@ public sealed class EntryStrategy
     }
 
     /// <summary>
-    /// 在空仓且信号有效时执行初始市价开仓。
+    /// 在空仓且信号有效时异步提交初始市价开仓。
     /// </summary>
     /// <param name="robot">执行下单操作的 cBot 实例。</param>
     /// <param name="config">策略配置。</param>
     /// <param name="stats">当前策略持仓统计。</param>
     /// <param name="state">策略状态管理器。</param>
-    /// <returns>如果初始开仓成功，则返回 true。</returns>
+    /// <returns>如果初始开仓请求已提交，则返回 true。</returns>
     public bool Execute(Robot robot, StrategyConfig config, PositionStatsModel stats, StrategyStateManager state)
     {
         if (!stats.HasNoPositions)
         {
             return false;
+        }
+
+        if (IsEntryOrderActive())
+        {
+            return true;
         }
 
         var signal = GetSignal(robot, config);
@@ -115,16 +130,43 @@ public sealed class EntryStrategy
         double volume = robot.Symbol.QuantityToVolumeInUnits(config.BaseLot);
         volume = robot.Symbol.NormalizeVolumeInUnits(volume, RoundingMode.Down);
 
-        var result = robot.ExecuteMarketOrder(tradeType, robot.SymbolName, volume, config.Label);
-        if (!result.IsSuccessful || result.Position == null)
+        SetEntryOrderActive(true);
+        return AsyncTradeExecutor.ExecuteMarketOrderAsync(robot, tradeType, robot.SymbolName, volume, config.Label, result =>
         {
-            robot.Print($"Entry failed: {result.Error}");
-            return false;
-        }
+            SetEntryOrderActive(false);
+            if (!result.IsSuccessful || result.Position == null)
+            {
+                robot.Print($"Entry failed: {result.Error}");
+                return;
+            }
 
-        state.OnPositionOpened(result.Position, robot.Bars.Count - 2);
-        robot.Print($"Entry {tradeType}: {signal.Reason}, lot={config.BaseLot}");
-        return true;
+            state.OnPositionOpened(result.Position, robot.Bars.Count - 2);
+            robot.Print($"Entry {tradeType}: {signal.Reason}, lot={config.BaseLot}");
+        });
+    }
+
+    /// <summary>
+    /// 判断是否已有异步初始开仓请求正在等待回调。
+    /// </summary>
+    /// <returns>如果已有开仓请求正在执行，则返回 true。</returns>
+    private bool IsEntryOrderActive()
+    {
+        lock (_entryOrderLock)
+        {
+            return _isEntryOrderActive;
+        }
+    }
+
+    /// <summary>
+    /// 设置异步初始开仓请求的执行状态。
+    /// </summary>
+    /// <param name="isActive">是否存在正在等待回调的开仓请求。</param>
+    private void SetEntryOrderActive(bool isActive)
+    {
+        lock (_entryOrderLock)
+        {
+            _isEntryOrderActive = isActive;
+        }
     }
 
     /// <summary>
