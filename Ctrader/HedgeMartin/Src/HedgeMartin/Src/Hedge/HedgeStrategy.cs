@@ -6,8 +6,19 @@ using PositionStatsModel = HedgeMartin.Src.PositionStats.PositionStats;
 
 namespace HedgeMartin.Src.Hedge;
 
+/// <summary>
+/// 负责评估并执行亏损保护对冲。
+/// </summary>
 public sealed class HedgeStrategy
 {
+    /// <summary>
+    /// 根据当前浮亏、净持仓和配置评估是否需要开对冲仓。
+    /// </summary>
+    /// <param name="robot">提供账户和行情信息的 cBot 实例。</param>
+    /// <param name="config">策略配置。</param>
+    /// <param name="stats">当前策略持仓统计。</param>
+    /// <param name="state">策略状态管理器。</param>
+    /// <returns>对冲决策。</returns>
     public HedgeDecision Evaluate(Robot robot, StrategyConfig config, PositionStatsModel stats, StrategyStateManager state)
     {
         if (!config.Hedge.EnableLossHedge || stats.HasNoPositions || stats.NetTradeType == null || stats.NetLots <= 0)
@@ -48,6 +59,14 @@ public sealed class HedgeStrategy
         };
     }
 
+    /// <summary>
+    /// 按对冲决策执行单笔市价对冲下单。
+    /// </summary>
+    /// <param name="robot">执行下单操作的 cBot 实例。</param>
+    /// <param name="config">策略配置。</param>
+    /// <param name="decision">对冲决策。</param>
+    /// <param name="state">策略状态管理器。</param>
+    /// <returns>如果对冲下单成功，则返回 true。</returns>
     public bool Execute(Robot robot, StrategyConfig config, HedgeDecision decision, StrategyStateManager state)
     {
         if (!decision.ShouldHedge || decision.Lot <= 0)
@@ -70,6 +89,14 @@ public sealed class HedgeStrategy
         return true;
     }
 
+    /// <summary>
+    /// 计算当前亏损状态触发对冲的原因。
+    /// </summary>
+    /// <param name="robot">提供账户权益和余额的 cBot 实例。</param>
+    /// <param name="config">策略配置。</param>
+    /// <param name="stats">当前策略持仓统计。</param>
+    /// <param name="state">策略状态管理器。</param>
+    /// <returns>对冲触发原因；未触发时返回 null。</returns>
     private static string? GetTriggerReason(Robot robot, StrategyConfig config, PositionStatsModel stats, StrategyStateManager state)
     {
         double floatingLoss = Math.Abs(Math.Min(stats.NetProfit, 0));

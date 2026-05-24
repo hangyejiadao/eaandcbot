@@ -7,15 +7,33 @@ using PositionStatsModel = HedgeMartin.Src.PositionStats.PositionStats;
 
 namespace HedgeMartin.Src.AddPosition;
 
+/// <summary>
+/// 负责评估并执行顺势加仓与恢复加仓。
+/// </summary>
 public sealed class AddPositionStrategy
 {
+    /// <summary>
+    /// 用于加仓共振和成交量过滤的市场信号服务。
+    /// </summary>
     private readonly MarketSignalService _signals;
 
+    /// <summary>
+    /// 初始化加仓策略。
+    /// </summary>
+    /// <param name="signals">市场信号服务。</param>
     public AddPositionStrategy(MarketSignalService signals)
     {
         _signals = signals;
     }
 
+    /// <summary>
+    /// 根据当前持仓、状态和配置评估是否需要加仓。
+    /// </summary>
+    /// <param name="robot">提供市场数据和品种信息的 cBot 实例。</param>
+    /// <param name="config">策略配置。</param>
+    /// <param name="stats">当前策略持仓统计。</param>
+    /// <param name="state">策略状态管理器。</param>
+    /// <returns>加仓决策。</returns>
     public AddDecision Evaluate(Robot robot, StrategyConfig config, PositionStatsModel stats, StrategyStateManager state)
     {
         if (stats.HasNoPositions || stats.NetTradeType == null || state.AddLayerCount >= config.AddPosition.MaxAddLayers)
@@ -47,6 +65,14 @@ public sealed class AddPositionStrategy
         return new AddDecision();
     }
 
+    /// <summary>
+    /// 按加仓决策执行单笔市价加仓。
+    /// </summary>
+    /// <param name="robot">执行下单操作的 cBot 实例。</param>
+    /// <param name="config">策略配置。</param>
+    /// <param name="decision">加仓决策。</param>
+    /// <param name="state">策略状态管理器。</param>
+    /// <returns>如果加仓成功，则返回 true。</returns>
     public bool Execute(Robot robot, StrategyConfig config, AddDecision decision, StrategyStateManager state)
     {
         if (!decision.ShouldAdd || decision.Lot <= 0)
@@ -69,6 +95,14 @@ public sealed class AddPositionStrategy
         return true;
     }
 
+    /// <summary>
+    /// 判断当前净持仓是否满足顺势加仓条件。
+    /// </summary>
+    /// <param name="robot">提供行情和品种信息的 cBot 实例。</param>
+    /// <param name="config">策略配置。</param>
+    /// <param name="stats">当前策略持仓统计。</param>
+    /// <param name="state">策略状态管理器。</param>
+    /// <returns>如果满足顺势加仓条件，则返回 true。</returns>
     private bool ShouldTrendAdd(Robot robot, StrategyConfig config, PositionStatsModel stats, StrategyStateManager state)
     {
         if (stats.NetProfit <= 0 || stats.NetTradeType == null)
@@ -104,6 +138,14 @@ public sealed class AddPositionStrategy
         return true;
     }
 
+    /// <summary>
+    /// 判断当前净持仓是否满足恢复加仓条件。
+    /// </summary>
+    /// <param name="robot">提供行情和品种信息的 cBot 实例。</param>
+    /// <param name="config">策略配置。</param>
+    /// <param name="stats">当前策略持仓统计。</param>
+    /// <param name="state">策略状态管理器。</param>
+    /// <returns>如果满足恢复加仓条件，则返回 true。</returns>
     private bool ShouldRecoveryAdd(Robot robot, StrategyConfig config, PositionStatsModel stats, StrategyStateManager state)
     {
         if (stats.NetProfit >= 0 || stats.NetTradeType == null)
@@ -143,6 +185,16 @@ public sealed class AddPositionStrategy
         return true;
     }
 
+    /// <summary>
+    /// 创建满足容量限制后的加仓决策。
+    /// </summary>
+    /// <param name="robot">提供品种交易量转换的 cBot 实例。</param>
+    /// <param name="config">策略配置。</param>
+    /// <param name="stats">当前策略持仓统计。</param>
+    /// <param name="state">策略状态管理器。</param>
+    /// <param name="kind">加仓类型。</param>
+    /// <param name="direction">当前净持仓方向。</param>
+    /// <returns>加仓决策。</returns>
     private AddDecision CreateDecision(Robot robot, StrategyConfig config, PositionStatsModel stats, StrategyStateManager state, AddKind kind, Direction direction)
     {
         TradeType tradeType = direction == Direction.Bullish ? TradeType.Buy : TradeType.Sell;
@@ -162,6 +214,13 @@ public sealed class AddPositionStrategy
             };
     }
 
+    /// <summary>
+    /// 按配置和当前层级计算加仓手数。
+    /// </summary>
+    /// <param name="config">策略配置。</param>
+    /// <param name="layerIndex">从 0 开始的加仓层级。</param>
+    /// <param name="kind">加仓类型。</param>
+    /// <returns>加仓手数。</returns>
     private static double CalculateLot(StrategyConfig config, int layerIndex, AddKind kind)
     {
         if (kind == AddKind.Trend && config.AddPosition.AddLotMode != AddLotMode.CustomLayers)
@@ -178,6 +237,13 @@ public sealed class AddPositionStrategy
         };
     }
 
+    /// <summary>
+    /// 从自定义分层配置中读取加仓手数。
+    /// </summary>
+    /// <param name="config">策略配置。</param>
+    /// <param name="layerIndex">从 0 开始的加仓层级。</param>
+    /// <param name="kind">加仓类型。</param>
+    /// <returns>自定义加仓手数。</returns>
     private static double CalculateCustomLot(StrategyConfig config, int layerIndex, AddKind kind)
     {
         string raw = kind == AddKind.Trend
@@ -187,6 +253,13 @@ public sealed class AddPositionStrategy
         return ParsingExtensions.GetLayerValue(lots, layerIndex);
     }
 
+    /// <summary>
+    /// 获取当前加仓层级需要达到的价格间距，单位为点。
+    /// </summary>
+    /// <param name="config">策略配置。</param>
+    /// <param name="layerIndex">从 0 开始的加仓层级。</param>
+    /// <param name="kind">加仓类型。</param>
+    /// <returns>加仓间距点数。</returns>
     private static double GetStepPips(StrategyConfig config, int layerIndex, AddKind kind)
     {
         if (!config.AddPosition.UseCustomStepPips)
