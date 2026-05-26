@@ -20,14 +20,15 @@
 | HedgeTriggerLossPercent | 5 | 组合浮亏达到净值百分比后启动锁仓 |
 | HedgeTriggerMode | MoneyOrPercent | 触发模式：Money、Percent、MoneyOrPercent、MoneyAndPercent |
 | HedgeLossPercentBase | Balance | 亏损百分比基准：Balance、Equity、StartEquity |
+| HedgeCooldownBars | 3 | 两次对冲之间的最小 K 线间隔 |
 | MaxFloatingLossMoney | 150 | 最大浮亏 |
 | PartialHedgeRatio | 0.6 | 部分对冲比例 |
 | HedgeLockRatio | 1.0 | 完全锁仓比例，按净敞口 100% 对冲 |
 | UseFullLockHedge | true | 达到亏损阈值时是否完全锁仓 |
-| ReserveLotsForHedge | 0.10 | 为锁仓预留的手数空间 |
-| MaxHedgeLots | 0.20 | 最大允许对冲手数 |
+| ReserveLotsForHedge | 0.10 | 从基础容量池中预留给锁仓保护的手数空间 |
+| MaxHedgeLots | 0.20 | 额外允许的最大对冲手数 |
 | MinHedgeProfitMoney | 5 | 对冲单单独止盈金额 |
-| MaxTotalLots | 0.20 | 最大总手数 |
+| MaxTotalLots | 0.20 | 基础仓位容量池，不是额外对冲后的最终总仓上限 |
 | MaxOrders | 12 | 最大订单数 |
 
 ## 对冲触发条件
@@ -78,11 +79,31 @@ else:
     hedgeLots = abs(netLots) * PartialHedgeRatio
 
 hedgeLots = min(hedgeLots, MaxHedgeLots)
+hedgeLots = min(hedgeLots, MaxTotalLots + MaxHedgeLots - currentTotalLots)
 ```
 
 亏损金额或亏损百分比触发时，可以使用 `UseFullLockHedge = true` 做完全锁仓。普通风险扩大触发时，建议 PartialHedgeRatio 使用 0.5 到 0.8，避免完全锁死后解锁困难。
 
-锁仓单不能简单使用 `MaxTotalLots - currentTotalLots` 限制，否则在仓位已经接近 MaxTotalLots 时会无法锁仓。建议风控模块提前预留 `ReserveLotsForHedge`：
+### 容量模型
+
+当前实现把仓位容量拆成两层：
+
+```text
+基础容量池：MaxTotalLots
+普通交易容量：MaxTradingLots <= MaxTotalLots - ReserveLotsForHedge
+额外对冲容量：MaxHedgeLots
+最终总仓位容量：MaxTotalLots + MaxHedgeLots
+```
+
+所以 `MaxTotalLots` 不表示“包含对冲单后的最终绝对总仓位上限”。锁仓单不能简单使用 `MaxTotalLots - currentTotalLots` 限制，否则在普通仓位已经接近基础容量池时会无法开出保护性对冲。
+
+当前实现会先限制 `hedgeLots <= MaxHedgeLots`，再限制整体容量：
+
+```text
+hedgeLots <= MaxTotalLots + MaxHedgeLots - currentTotalLots
+```
+
+同时建议风控模块提前预留 `ReserveLotsForHedge`：
 
 ```text
 普通开仓和加仓最多只能使用：
@@ -92,7 +113,7 @@ MaxTradingLots = MaxTotalLots - ReserveLotsForHedge
 MaxHedgeLots
 ```
 
-如果没有剩余普通交易手数，应禁止继续加仓，但仍允许在 `MaxHedgeLots` 内开锁仓单。
+如果没有剩余普通交易手数，应禁止继续加仓，但仍允许在 `MaxHedgeLots` 和最终总仓位容量内开锁仓单。
 
 ## 对冲后管理
 
@@ -122,13 +143,14 @@ MaxHedgeLots
 1. 读取仓位统计。
 2. 如果无持仓，不执行。
 3. 如果净敞口为 0，不新增对冲。
-4. 如果状态为 HedgePending，读取状态中记录的 HedgeRequestedLots。
-5. 如果状态不是 HedgePending，则判断是否达到对冲触发条件。
+4. 检查 HedgeCooldownBars，避免短时间重复提交对冲。
+5. 判断是否达到对冲触发条件。
 6. 计算对冲方向和手数。
-7. 检查 MaxTotalLots 和 MaxOrders。
-8. ExecuteMarketOrder 建立反向仓位。
-9. 设置状态为 HedgeActive。
-10. 交给平仓模块做回收和配对平仓。
+7. 检查 MaxOrders、MaxHedgeLots 和 `MaxTotalLots + MaxHedgeLots` 总容量。
+8. 主流程先记录 HedgePending 和 HedgeRequestedLots。
+9. ExecuteMarketOrderAsync 建立反向仓位。
+10. 异步回调成功后设置状态为 HedgeActive。
+11. 交给平仓模块做回收和配对平仓。
 ```
 
 ## 类设计建议
@@ -136,9 +158,9 @@ MaxHedgeLots
 ```csharp
 public sealed class HedgeStrategy
 {
-    public HedgeDecision Evaluate(Robot robot, PositionStats stats, StrategyState state);
+    public HedgeDecision Evaluate(Robot robot, StrategyConfig config, PositionStats stats, StrategyStateManager state);
 
-    public TradeResult Execute(Robot robot, HedgeDecision decision);
+    public bool Execute(Robot robot, StrategyConfig config, HedgeDecision decision, StrategyStateManager state);
 }
 ```
 

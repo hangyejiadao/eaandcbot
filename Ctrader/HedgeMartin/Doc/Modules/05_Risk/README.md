@@ -16,17 +16,22 @@
 | 参数 | 默认值 | 说明 |
 | --- | ---: | --- |
 | MaxSpreadPips | 35 | 最大允许点差 |
-| MaxTotalLots | 0.20 | 最大总手数 |
-| ReserveLotsForHedge | 0.10 | 为锁仓对冲预留的手数 |
+| MaxTotalLots | 0.20 | 基础仓位容量池，不是额外对冲后的最终总仓上限 |
+| ReserveLotsForHedge | 0.10 | 从基础容量池中预留给锁仓保护的手数 |
 | MaxTradingLots | 0.10 | 普通开仓和加仓最大可用手数，通常等于 MaxTotalLots - ReserveLotsForHedge |
-| MaxHedgeLots | 0.20 | 最大允许对冲手数 |
+| MaxHedgeLots | 0.20 | 额外允许的最大对冲手数 |
 | MaxOrders | 12 | 最大订单数 |
 | MaxFloatingLossMoney | 150 | 最大浮亏 |
 | DailyLossLimit | 200 | 日内最大亏损 |
 | MinMarginLevel | 300 | 最低保证金比例 |
 | TradeStartHour | 1 | 允许交易开始小时 |
 | TradeEndHour | 23 | 允许交易结束小时 |
-| DisableNewsTrading | true | 重大新闻时禁止开新仓 |
+
+后续计划：
+
+| 参数 | 当前口径 |
+| --- | --- |
+| DisableNewsTrading | 当前未实现独立新闻过滤；可后续接入财经日历后加入 |
 
 ## 开仓许可
 
@@ -37,7 +42,7 @@
 - 保证金比例安全。
 - 当前状态为 Idle。
 - 当前时间在允许交易时段。
-- 当前不是重大新闻禁开时间。
+- 当前不是重大新闻禁开时间。此项当前属于后续计划。
 
 ## 加仓许可
 
@@ -47,14 +52,14 @@
 - 总订单数 < MaxOrders。
 - 普通交易总手数 < MaxTradingLots。
 - 浮亏未达到 MaxFloatingLossMoney 的 80%。
-- 状态不是 HedgeActive、Closing、Stopped。
+- 状态不是 HedgeActive、HedgePending、Closing、Stopped。
 
 ## 对冲许可
 
 允许对冲需要满足：
 
 - 总订单数 < MaxOrders。
-- 总手数仍有空间。
+- 总手数在最终容量 `MaxTotalLots + MaxHedgeLots` 内仍有空间。
 - 当前存在净敞口。
 - 没有在同一根 K 线重复对冲。
 - 对冲手数不超过 MaxHedgeLots。
@@ -85,13 +90,9 @@
 ```csharp
 public sealed class RiskManager
 {
-    public RiskState Evaluate(Robot robot, PositionStats stats, StrategyState state);
+    public RiskState Evaluate(Robot robot, StrategyConfig config, PositionStats stats, StrategyStateManager state);
 
-    public bool CanOpen(RiskState risk);
-
-    public bool CanAdd(RiskState risk);
-
-    public bool CanHedge(RiskState risk);
+    // 当前 CanOpen、CanAdd、CanHedge 是 RiskState 上的结果字段。
 }
 ```
 
@@ -100,4 +101,5 @@ public sealed class RiskManager
 - 风控模块必须被所有交易模块调用。
 - 风控拒绝交易时应打印拒绝原因。
 - 重大新闻过滤可以第二阶段再实现。
-- 普通开仓和加仓必须给锁仓预留 ReserveLotsForHedge，不能把 MaxTotalLots 全部用完。
+- 普通开仓和加仓必须给锁仓预留 ReserveLotsForHedge，不能把基础容量池 MaxTotalLots 全部用完。
+- 对冲单不受 `MaxTradingLots` 限制，但必须同时满足 `MaxHedgeLots` 和 `MaxTotalLots + MaxHedgeLots` 的最终容量限制。

@@ -24,10 +24,10 @@
 | TotalLots | 多空合计手数 |
 | NetLots | 净敞口手数 |
 | NetTradeType | 净方向 |
+| NetDirection | 净方向，映射为 Bullish、Bearish 或 None |
 | BuyAveragePrice | 多单加权均价 |
 | SellAveragePrice | 空单加权均价 |
 | NetBreakEvenPrice | 净敞口盈亏平衡价 |
-| GrossProfit | 总毛利润 |
 | NetProfit | 总净利润 |
 | EquivalentProfitPips | 组合等效 pips |
 | BestProfitPosition | 当前盈利最大订单 |
@@ -71,7 +71,7 @@ netBreakEvenPrice = (buyCostAmount - sellCostAmount) / netVolume
 ```text
 净多：(Bid - netBreakEvenPrice) / PipSize
 净空：(netBreakEvenPrice - Ask) / PipSize
-净敞口为 0：返回 null 或 NegativeInfinity
+净敞口为 0：返回 null
 ```
 
 ## 执行流程
@@ -93,11 +93,12 @@ netBreakEvenPrice = (buyCostAmount - sellCostAmount) / netVolume
 ```csharp
 public sealed class PositionStatsManager
 {
-    public PositionStats Calculate(Robot robot, string label, string symbolName);
+    public PositionStats Calculate(Robot robot, string label);
 }
 
 public sealed class PositionStats
 {
+    public Position[] Positions { get; init; }
     public bool HasNoPositions { get; init; }
     public int OrderCount { get; init; }
     public double BuyLots { get; init; }
@@ -107,11 +108,13 @@ public sealed class PositionStats
     public double? NetBreakEvenPrice { get; init; }
     public double NetProfit { get; init; }
     public double? EquivalentProfitPips { get; init; }
+    public Position? BestProfitPosition { get; init; }
+    public Position? WorstLossPosition { get; init; }
+    public Direction NetDirection { get; }
 }
 ```
 
 ## 注意事项
 
-- 当前项目的 CanculateLotManager 可作为该模块基础。
-- 建议把 Canculate 修正为 Calculate。
+- 当前项目已经统一使用 `PositionStatsManager.Calculate`。
 - 每次开仓、平仓、对冲后都要重新统计。

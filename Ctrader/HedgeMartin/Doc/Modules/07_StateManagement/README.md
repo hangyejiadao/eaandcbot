@@ -19,24 +19,34 @@
 
 ## 需要记录的数据
 
+当前源码已实现字段：
+
 | 字段 | 说明 |
 | --- | --- |
 | CurrentState | 当前状态 |
-| InitialTradeType | 首仓方向 |
-| InitialEntryPrice | 首仓价格 |
 | AddLayerCount | 当前加仓层数 |
 | LastAddPrice | 最近一次补仓价格 |
 | LastTrendAddPrice | 最近一次顺势加仓价格 |
 | LastTradeBarIndex | 最近一次交易 K 线编号 |
 | LastHedgeBarIndex | 最近一次对冲 K 线编号 |
+| LastHedgeRequestBarIndex | 最近一次请求对冲的 K 线编号 |
 | HedgeTriggerReason | 触发锁仓的原因：金额、百分比、层数、pips |
-| HedgeTriggerEquity | 触发锁仓时账户净值 |
-| HedgeTriggerFloatingLoss | 触发锁仓时组合浮亏金额 |
-| HedgeTriggerLossPercent | 触发锁仓时组合浮亏百分比 |
 | HedgeRequestedLots | 请求对冲手数 |
-| IsHedgeActive | 是否已经启动对冲 |
-| DailyRealizedProfit | 当日已实现利润 |
 | StartEquity | cBot 启动时账户净值 |
+| CurrentTradingDate | 当前日内权益基准日期 |
+| DayStartEquity | 当前交易日开始时账户净值 |
+
+后续可扩展但当前未实现字段：
+
+| 字段 | 用途 |
+| --- | --- |
+| InitialTradeType | 重启后恢复首仓方向或做首仓特殊管理 |
+| InitialEntryPrice | 重启后恢复首仓价格或做首仓特殊管理 |
+| HedgeTriggerEquity | 记录触发锁仓时账户净值 |
+| HedgeTriggerFloatingLoss | 记录触发锁仓时组合浮亏金额 |
+| HedgeTriggerLossPercent | 记录触发锁仓时组合浮亏百分比 |
+| LastAddBarIndex | 分离普通交易冷却和加仓冷却 |
+| LastCloseBarIndex | 控制重复平仓请求 |
 
 ## 锁仓对冲触发条件
 
@@ -111,7 +121,7 @@ else:
 ```text
 1. 达到锁仓条件。
 2. CurrentState = HedgePending。
-3. 记录 HedgeTriggerReason、HedgeTriggerFloatingLoss、HedgeTriggerLossPercent。
+3. 当前实现记录 HedgeTriggerReason、HedgeRequestedLots 和 LastHedgeRequestBarIndex。
 4. 计算 HedgeRequestedLots。
 5. 对冲模块读取 HedgePending 后执行反向单。
 6. 反向单成功后 CurrentState = HedgeActive。
@@ -138,11 +148,11 @@ Closing -> Idle: 全部仓位关闭
 
 ```text
 LastTradeBarIndex
-LastAddBarIndex
 LastHedgeBarIndex
-LastCloseBarIndex
 LastHedgeRequestBarIndex
 ```
+
+当前加仓和首仓共用 `LastTradeBarIndex`。`LastAddBarIndex`、`LastCloseBarIndex` 可以后续扩展。
 
 判断方式：
 
@@ -169,19 +179,21 @@ currentBarIndex - lastActionBarIndex >= CooldownBars
 ```csharp
 public sealed class StrategyStateManager
 {
-    public StrategyState Current { get; }
+    public StrategyPhase CurrentState { get; }
 
     public void OnPositionOpened(Position position, int barIndex);
 
-    public void OnPositionAdded(Position position, int barIndex, bool isTrendAdd);
+    public void OnPositionAdded(Position position, int barIndex, AddKind kind);
 
-    public void OnHedgeRequested(HedgeTriggerReason reason, double floatingLoss, double lossPercent, double requestedLots, int barIndex);
+    public void OnHedgeRequested(string reason, double requestedLots, int barIndex);
 
     public void OnHedgeOpened(Position position, int barIndex);
 
-    public void OnAllPositionsClosed();
+    public void OnClosing();
 
-    public bool IsCooldownPassed(int currentBarIndex, ActionType actionType);
+    public void SyncWithPositions(bool hasPositions);
+
+    public bool IsCooldownPassed(int currentBarIndex, int lastActionBarIndex, int cooldownBars);
 }
 ```
 
@@ -204,6 +216,8 @@ public enum HedgeTriggerReason
     EquivalentLossPips
 }
 ```
+
+`HedgeTriggerReason` 当前源码使用字符串记录原因，枚举化可作为后续增强。
 
 ## 注意事项
 

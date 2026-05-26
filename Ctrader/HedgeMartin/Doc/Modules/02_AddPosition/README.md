@@ -18,7 +18,7 @@
 | 参数 | 默认值 | 说明 |
 | --- | ---: | --- |
 | BaseLot | 0.01 | 基础手数 |
-| MaxTotalLots | 0.20 | 最大总手数 |
+| MaxTotalLots | 0.20 | 基础仓位容量池，不是额外对冲后的最终总仓上限 |
 | MaxTradingLots | 0.10 | 普通开仓和加仓最大可用手数，需预留锁仓空间 |
 | MaxOrders | 12 | 最大订单数 |
 | MaxAddLayers | 6 | 最大加仓层数 |
@@ -58,7 +58,7 @@
 - MACD 或均线方向仍然偏多。
 - 如果启用周期共振，M15/H1 不能反向，推荐 H1、M15、M5 同多。
 - 如果启用成交量过滤，突破或延续 K 线需要放量确认。
-- 未超过 MaxAddLayers、MaxOrders、MaxTotalLots。
+- 未超过 MaxAddLayers、MaxOrders、MaxTradingLots。
 - 当前状态不是 HedgeActive。
 
 空单顺势加仓条件：
@@ -89,7 +89,7 @@ nextLot = min(BaseLot, MaxTradingLots - currentTradingLots)
 - 当前没有启动对冲。
 - 如果启用周期共振，高周期不能与当前净方向强烈反向。
 - 如果出现反向放量下跌，禁止继续补多。
-- 未超过 MaxAddLayers、MaxOrders、MaxTotalLots。
+- 未超过 MaxAddLayers、MaxOrders、MaxTradingLots。
 
 空单逆势补仓条件：
 
@@ -288,11 +288,11 @@ nextLot = min(nextLot, MaxTradingLots - currentTradingLots)
 如果层数超过对应自定义数组数量：
 
 ```text
-方案 A：拒绝继续加仓，推荐。
-方案 B：使用最后一层手数，风险更高。
+当前实现：返回 0，拒绝本次加仓。
+不使用最后一层手数自动延续，避免隐藏扩大风险。
 ```
 
-推荐默认使用方案 A，这样文档里的层数就是硬限制。
+这样文档里的自定义层数就是硬限制。后续如果要改成使用最后一层手数，必须在配置里增加显式开关。
 
 ### 2. 固定倍率加仓
 
@@ -381,12 +381,14 @@ CustomTrendLayerStepsPips = 250,300,350,500
 6. 使用 Symbol.NormalizeVolumeInUnits 校准 volumeInUnits。
 ```
 
-建议单独封装：
+当前源码在决策阶段限制 `MaxSingleAddLot` 和 `MaxTradingLots`，在执行阶段转换并归一化交易量。启动阶段目前不会因为自定义字符串为空或格式错误而停止，而是让对应层返回 0 并拒绝加仓；如果要改成启动失败，需要在 `StrategyConfig.Normalize` 或配置窗口保存前增加校验。
+
+后续如果要把手数计算从 `AddPositionStrategy` 中拆出，可使用类似封装：
 
 ```csharp
 public sealed class AddLotCalculator
 {
-    public double? CalculateNextLot(AddInput input, PositionStats stats, StrategyState state);
+    public double? CalculateNextLot(StrategyConfig config, PositionStats stats, StrategyStateManager state, AddKind kind);
 }
 ```
 
@@ -422,9 +424,11 @@ public sealed class AddLotCalculator
 ```csharp
 public sealed class AddPositionStrategy
 {
-    public AddDecision Evaluate(Robot robot, PositionStats stats, StrategyState state);
+    public AddPositionStrategy(MarketSignalService signals);
 
-    public TradeResult Execute(Robot robot, AddDecision decision);
+    public AddDecision Evaluate(Robot robot, StrategyConfig config, PositionStats stats, StrategyStateManager state);
+
+    public bool Execute(Robot robot, StrategyConfig config, AddDecision decision, StrategyStateManager state);
 }
 ```
 
@@ -442,5 +446,5 @@ public enum AddLotMode
 - 黄金不建议使用 2 倍马丁。
 - 逆势补仓只能作为有限恢复手段，不能替代止损和对冲。
 - 顺势加仓建议固定 BaseLot，不建议倍率扩大。
-- 自定义层数和手数必须与 MaxTradingLots、MaxTotalLots 一起使用，避免配置错误导致总仓位失控。
-- 如果 CustomRecoveryLayerLots 或 CustomTrendLayerLots 配置为空或格式错误，应拒绝启动策略，而不是回退到危险默认值。
+- 自定义层数和手数必须与 MaxTradingLots、MaxTotalLots 一起使用，避免普通仓位占满基础容量池。
+- 如果 CustomRecoveryLayerLots 或 CustomTrendLayerLots 配置为空、格式错误或层数不够，当前实现会让该层返回 0 并拒绝加仓；更严格的启动失败校验可作为后续增强。

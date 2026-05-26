@@ -89,8 +89,8 @@ pairProfit = bestProfitPosition.NetProfit + worstLossPosition.NetProfit
 4. 检查整体盈利平仓。
 5. 检查配对平仓。
 6. 检查单侧减仓。
-7. 平仓后重新计算统计。
-8. 如果全部关闭，状态回到 Idle。
+7. 通过 ClosePositionAsync 提交平仓，并聚合每笔回调结果。
+8. 下一次统计无持仓时，状态管理模块同步回 Idle。
 ```
 
 ## 类设计建议
@@ -98,15 +98,13 @@ pairProfit = bestProfitPosition.NetProfit + worstLossPosition.NetProfit
 ```csharp
 public sealed class ClosePositionStrategy
 {
-    public CloseDecision Evaluate(Robot robot, PositionStats stats, StrategyState state);
-
-    public void Execute(Robot robot, CloseDecision decision);
+    public bool Execute(Robot robot, StrategyConfig config, PositionStats stats, StrategyStateManager state);
 }
 ```
 
 ## 注意事项
 
-- ClosePosition 后必须检查 TradeResult.IsSuccessful。
+- ClosePositionAsync 回调后必须检查 TradeResult.IsSuccessful。
 - 异步平仓不能默认成功。
-- 不要在同一个 Tick 内循环大量平仓。
+- 不要在同一个 Tick 内重复提交同一批平仓。
 - 所有平仓必须过滤 Label 和 SymbolName。

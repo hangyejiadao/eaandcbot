@@ -16,6 +16,8 @@
 
 ## 关键参数
 
+以下参数对应当前 `StrategyConfig` 和 `EntryConfig` 已实现字段。
+
 | 参数 | 默认值 | 说明 |
 | --- | ---: | --- |
 | BaseLot | 0.01 | 首仓手数 |
@@ -26,16 +28,12 @@
 | FastPeriod | 10 | 快均线周期 |
 | MediumPeriod | 20 | 中均线周期 |
 | SlowPeriod | 50 | 慢均线周期 |
-| CooldownBars | 1 | 开仓信号冷却 K 线数 |
 | EntryMode | MacdCross | 默认开仓策略 |
 | SignalConfirmMode | AnyOne | 信号确认模式：AnyOne、All、Score |
+| EnabledEntryModes | 空 | 多策略组合列表，多个 EntryMode 用逗号、分号或竖线分隔 |
 | MinSignalScore | 2 | 评分模式下的最低开仓分数 |
-| EnableTrendFilter | true | 是否启用趋势过滤 |
 | EnableTimeFrameResonance | true | 是否启用周期共振过滤 |
-| EnableVolatilityFilter | true | 是否启用波动过滤 |
 | EnableVolumeFilter | true | 是否启用成交量过滤 |
-| EnableSessionFilter | true | 是否启用交易时段过滤 |
-| HigherTimeFrame | Hour | 高周期趋势过滤周期 |
 | SignalTimeFrame | Minute5 | 入场信号周期 |
 | MiddleTimeFrame | Minute15 | 中周期确认 |
 | TrendTimeFrame | Hour | 大周期方向 |
@@ -52,6 +50,16 @@
 | VolumeDryUpMultiplier | 0.7 | 缩量倍数，当前 TickVolume 相对均量 |
 | RequireVolumeOnBreakout | true | 突破策略是否要求放量确认 |
 | RequireVolumeOnReversal | false | 反转策略是否要求量能确认 |
+
+以下属于后续计划或由其他模块实现，不是当前 `EntryConfig` 独立字段：
+
+| 参数 | 当前口径 |
+| --- | --- |
+| EnableTrendFilter | 趋势过滤由 `EnableTimeFrameResonance`、`TrendTimeFrame` 和具体 EntryMode 共同完成 |
+| EnableVolatilityFilter | 暂未作为独立开关实现，ATR 当前用于部分动量 K 线判断 |
+| EnableSessionFilter | 独立开关暂未实现，交易时段由 RiskManager 的 `TradeStartHour` 和 `TradeEndHour` 控制 |
+| HigherTimeFrame | 已统一使用 `TrendTimeFrame` |
+| CooldownBars | 当前没有独立入场冷却参数；首仓只在 OnBarClosed 主流程中评估，并通过异步请求锁避免重复提交 |
 
 ## 开仓策略库
 
@@ -369,7 +377,7 @@ Pin Bar 规则：
 - 点差不超过 MaxSpreadPips。
 - 当前账户没有触发日内亏损或最大浮亏限制。
 - 当前状态为 Idle。
-- 当前 K 线距离上次交易信号超过 CooldownBars。
+- 当前不是正在等待异步开仓回调的状态。
 
 ## 开空条件
 
@@ -388,11 +396,11 @@ Pin Bar 规则：
 5. 根据 SignalConfirmMode 合并多个信号。
 6. 如果启用周期共振，检查 SignalTimeFrame、MiddleTimeFrame、TrendTimeFrame 是否满足 ResonanceMode。
 7. 如果启用成交量过滤，检查当前信号是否满足放量、缩量或量价关系要求。
-8. 通过高周期趋势、波动率、交易时段过滤。
+8. 通过多周期共振、成交量和 RiskManager 的交易时段过滤。
 9. 使用 BaseLot 计算 volumeInUnits。
 10. 校准交易量。
-11. ExecuteMarketOrder 下单。
-12. 下单成功后记录状态：方向、首仓价格、最后开仓 K 线、层数。
+11. ExecuteMarketOrderAsync 下单。
+12. 异步回调成功后记录状态和最后开仓 K 线。
 ```
 
 ## 类设计建议
@@ -400,13 +408,13 @@ Pin Bar 规则：
 ```csharp
 public sealed class EntryStrategy
 {
-    public void OnStart(Robot robot, EntryInput input);
+    public EntryStrategy(MarketSignalService signals);
 
-    public EntrySignal GetSignal(Robot robot, EntryMode mode);
+    public void OnStart(Robot robot, StrategyConfig config);
 
-    public EntrySignal GetCombinedSignal(Robot robot, IReadOnlyCollection<EntryMode> enabledModes);
+    public EntrySignal GetSignal(Robot robot, StrategyConfig config);
 
-    public TradeResult Execute(Robot robot, PositionStats stats, StrategyState state);
+    public bool Execute(Robot robot, StrategyConfig config, PositionStats stats, StrategyStateManager state);
 }
 ```
 
