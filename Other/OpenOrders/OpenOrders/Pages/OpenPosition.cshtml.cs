@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using NetMQ;
 using NetMQ.Sockets;
 using System;
+using System.Globalization;
 using System.IO;
 
 namespace OpenOrders.Pages
@@ -41,7 +42,12 @@ namespace OpenOrders.Pages
         [BindProperty]
         public double PendingPrice { get; set; }
 
+        [BindProperty]
+        public double ProfitPoint { get; set; }
+
         public string ResultMessage { get; set; }
+
+        public string ActiveTab { get; set; } = "normal";
 
         public void OnGet()
         {
@@ -111,6 +117,64 @@ namespace OpenOrders.Pages
             }
             OnGet();
             return Page();
+        }
+
+        /// <summary>
+        /// 提交漂移止损多单请求。
+        /// </summary>
+        /// <returns>当前开仓页面。</returns>
+        public IActionResult OnPostDriftBuy()
+        {
+            string _path = _configuration["Url"] ?? string.Empty;
+            using (var client = new RequestSocket(_path))
+            {
+                string info = StringConsts.BuyWithDriftStopLoss() + BuildDriftOrderQuery();
+                client.SendFrame(info);
+                var res = client.ReceiveFrameString();
+                _logger.LogError($"path:{_path}" + $"  api:{StringConsts.BuyWithDriftStopLoss()}" + $" res:{res}");
+                ResultMessage = res;
+            }
+            OnGet();
+            ActiveTab = "drift";
+            return Page();
+        }
+
+        /// <summary>
+        /// 提交漂移止损空单请求。
+        /// </summary>
+        /// <returns>当前开仓页面。</returns>
+        public IActionResult OnPostDriftSell()
+        {
+            string _path = _configuration["Url"] ?? string.Empty;
+            using (var client = new RequestSocket(_path))
+            {
+                string info = StringConsts.SellWithDriftStopLoss() + BuildDriftOrderQuery();
+                client.SendFrame(info);
+                var res = client.ReceiveFrameString();
+                _logger.LogError($"path:{_path}" + $"  api:{StringConsts.SellWithDriftStopLoss()}" + $" res:{res}");
+                ResultMessage = res;
+            }
+            OnGet();
+            ActiveTab = "drift";
+            return Page();
+        }
+
+        /// <summary>
+        /// 生成漂移止损开仓接口的查询参数。
+        /// </summary>
+        /// <returns>包含品种、手数、止损价格和可选止盈点数的查询字符串。</returns>
+        private string BuildDriftOrderQuery()
+        {
+            string lot = Lot.ToString(CultureInfo.InvariantCulture);
+            string stopLossPrice = StopLossPrice.ToString(CultureInfo.InvariantCulture);
+            string query = @$"?Symbol={Symbol}&Lot={lot}&Sl={stopLossPrice}";
+
+            if (ProfitPoint > 0)
+            {
+                query += $"&ProfitPoint={ProfitPoint.ToString(CultureInfo.InvariantCulture)}";
+            }
+
+            return query;
         }
 
         public IActionResult OnPostGuaBuy()
@@ -237,6 +301,24 @@ namespace OpenOrders.Pages
         public static string GuaSell()
         {
             return "/api/GuaSell";
+        }
+
+        /// <summary>
+        /// 漂移止损多单接口。
+        /// </summary>
+        /// <returns>漂移止损多单API路径。</returns>
+        public static string BuyWithDriftStopLoss()
+        {
+            return "/api/BuyWithDriftStopLoss";
+        }
+
+        /// <summary>
+        /// 漂移止损空单接口。
+        /// </summary>
+        /// <returns>漂移止损空单API路径。</returns>
+        public static string SellWithDriftStopLoss()
+        {
+            return "/api/SellWithDriftStopLoss";
         }
 
 

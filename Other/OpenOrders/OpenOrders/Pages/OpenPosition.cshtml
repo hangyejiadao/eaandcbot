@@ -2,6 +2,7 @@
 @model OpenPositionModel
 @{
     ViewData["Title"] = "交易开仓";
+    var isDriftTab = Model.ActiveTab == "drift";
 }
 
 <h2>交易开仓</h2>
@@ -43,30 +44,96 @@
         <textarea asp-for="News" style="width:400px;height:80px"></textarea>
     </div>
 
-    <div style="margin-bottom:10px">
-        <label>挂单价格：</label><br />
-        <input asp-for="PendingPrice" type="number" step="0.01" />
+    <ul class="nav nav-tabs mb-3" id="openPositionTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(isDriftTab ? "" : "active")" id="normal-tab" data-bs-toggle="tab" data-bs-target="#normal-panel" type="button" role="tab" aria-controls="normal-panel" aria-selected="@(!isDriftTab)">
+                普通开仓
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link @(isDriftTab ? "active" : "")" id="drift-tab" data-bs-toggle="tab" data-bs-target="#drift-panel" type="button" role="tab" aria-controls="drift-panel" aria-selected="@isDriftTab">
+                漂移止损
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="openPositionTabContent">
+        <div class="tab-pane fade @(isDriftTab ? "" : "show active")" id="normal-panel" role="tabpanel" aria-labelledby="normal-tab" tabindex="0">
+            <div style="margin-bottom:10px">
+                <label>挂单价格：</label><br />
+                <input asp-for="PendingPrice" type="number" step="0.01" />
+            </div>
+
+            <button type="submit" onclick="return confirmBuy()" asp-page-handler="Buy"
+                    style="background-color:green;color:white;padding:10px">
+                开多单
+            </button>
+
+            <button type="submit" onclick="return confirmSell()" asp-page-handler="Sell"
+                    style="background-color:red;color:white;padding:10px">
+                开空单
+            </button>
+
+            <button type="submit" onclick="return confirmGuaBuy()" asp-page-handler="GuaBuy"
+                    style="background-color:darkgreen;color:white;padding:10px;margin-left:20px">
+                挂多单
+            </button>
+
+            <button type="submit" onclick="return confirmGuaSell()" asp-page-handler="GuaSell"
+                    style="background-color:darkred;color:white;padding:10px">
+                挂空单
+            </button>
+        </div>
+
+        <div class="tab-pane fade @(isDriftTab ? "show active" : "")" id="drift-panel" role="tabpanel" aria-labelledby="drift-tab" tabindex="0">
+            <div style="margin-bottom:10px">
+                <label>止盈点数：</label><br />
+                <input asp-for="ProfitPoint" type="number" step="1" />
+            </div>
+
+            <button type="button" onclick="return openDriftConfirm('buy')"
+                    style="background-color:green;color:white;padding:10px">
+                漂移止损开多单
+            </button>
+
+            <button type="button" onclick="return openDriftConfirm('sell')"
+                    style="background-color:red;color:white;padding:10px">
+                漂移止损开空单
+            </button>
+
+            <button id="DriftBuySubmit" type="submit" asp-page-handler="DriftBuy" class="d-none"></button>
+            <button id="DriftSellSubmit" type="submit" asp-page-handler="DriftSell" class="d-none"></button>
+        </div>
     </div>
 
-    <button type="submit" onclick="return confirmBuy()" asp-page-handler="Buy"
-            style="background-color:green;color:white;padding:10px">
-        开多单
-    </button>
-
-    <button type="submit" onclick="return confirmSell()" asp-page-handler="Sell"
-            style="background-color:red;color:white;padding:10px">
-        开空单
-    </button>
-
-    <button type="submit" onclick="return confirmGuaBuy()" asp-page-handler="GuaBuy"
-            style="background-color:darkgreen;color:white;padding:10px;margin-left:20px">
-        挂多单
-    </button>
-
-    <button type="submit" onclick="return confirmGuaSell()" asp-page-handler="GuaSell"
-            style="background-color:darkred;color:white;padding:10px">
-        挂空单
-    </button>
+    <div class="modal fade" id="driftConfirmModal" tabindex="-1" aria-labelledby="driftConfirmTitle" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="driftConfirmTitle">确认漂移止损开仓</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+                </div>
+                <div class="modal-body">
+                    <dl class="row mb-0">
+                        <dt class="col-4">方向</dt>
+                        <dd class="col-8" id="driftConfirmSide"></dd>
+                        <dt class="col-4">品种</dt>
+                        <dd class="col-8" id="driftConfirmSymbol"></dd>
+                        <dt class="col-4">手数</dt>
+                        <dd class="col-8" id="driftConfirmLot"></dd>
+                        <dt class="col-4">止损价格</dt>
+                        <dd class="col-8" id="driftConfirmStopLoss"></dd>
+                        <dt class="col-4">止盈点数</dt>
+                        <dd class="col-8" id="driftConfirmProfitPoint"></dd>
+                    </dl>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="submitDriftOrder()">确认提交</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
 </form>
 
@@ -80,6 +147,7 @@
 
 <script>
 
+    var pendingDriftSubmitId = "";
 
     function confirmBuy() {
 
@@ -199,5 +267,53 @@
             return false;
         }
         return confirm("确认挂空单吗？");
+    }
+
+    function openDriftConfirm(side) {
+        var reason = document.getElementById("Reason").value;
+        var StopLossPrice = document.getElementById("StopLossPrice").value;
+        var Lot = document.getElementById("Lot").value;
+        var ProfitPoint = document.getElementById("ProfitPoint").value;
+        var Symbol = document.getElementById("Symbol").value;
+
+        if (!reason || reason.trim() === "") {
+            alert("请填写开仓理由！");
+            document.getElementById("Reason").focus();
+            return false;
+        }
+        if (!StopLossPrice || StopLossPrice.trim() === "" || Number(StopLossPrice) == 0) {
+            alert("请填写止损价格！");
+            document.getElementById("StopLossPrice").focus();
+            return false;
+        }
+        if (!Lot || Lot.trim() === "" || Number(Lot) == 0) {
+            alert("请填写手数！");
+            document.getElementById("Lot").focus();
+            return false;
+        }
+
+        pendingDriftSubmitId = side === "buy" ? "DriftBuySubmit" : "DriftSellSubmit";
+        document.getElementById("driftConfirmSide").textContent = side === "buy" ? "漂移止损开多单" : "漂移止损开空单";
+        document.getElementById("driftConfirmSymbol").textContent = Symbol;
+        document.getElementById("driftConfirmLot").textContent = Lot;
+        document.getElementById("driftConfirmStopLoss").textContent = StopLossPrice;
+        document.getElementById("driftConfirmProfitPoint").textContent = ProfitPoint && Number(ProfitPoint) > 0 ? ProfitPoint : "使用EA默认值";
+
+        var modal = bootstrap.Modal.getOrCreateInstance(document.getElementById("driftConfirmModal"));
+        modal.show();
+        return false;
+    }
+
+    function submitDriftOrder() {
+        if (!pendingDriftSubmitId) {
+            return;
+        }
+
+        var modal = bootstrap.Modal.getInstance(document.getElementById("driftConfirmModal"));
+        if (modal) {
+            modal.hide();
+        }
+
+        document.getElementById(pendingDriftSubmitId).click();
     }
 </script>
