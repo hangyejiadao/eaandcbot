@@ -25,6 +25,67 @@ namespace OpenOrders
 
             var app = builder.Build();
 
+            app.Use(async (context, next) =>
+            {
+                if (IsMobileDevice(context.Request.Headers.UserAgent))
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    context.Response.ContentType = "text/html; charset=utf-8";
+                    await context.Response.WriteAsync("""
+                        <!DOCTYPE html>
+                        <html lang="zh-CN">
+                        <head>
+                            <meta charset="utf-8" />
+                            <meta name="viewport" content="width=device-width, initial-scale=1" />
+                            <title>禁止访问</title>
+                            <style>
+                                body {
+                                    margin: 0;
+                                    min-height: 100vh;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    font-family: Arial, "Microsoft YaHei", sans-serif;
+                                    background: #f6f7f9;
+                                    color: #1f2937;
+                                }
+
+                                main {
+                                    width: min(88vw, 420px);
+                                    padding: 32px 24px;
+                                    text-align: center;
+                                    background: #fff;
+                                    border: 1px solid #e5e7eb;
+                                    border-radius: 8px;
+                                    box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
+                                }
+
+                                h1 {
+                                    margin: 0 0 12px;
+                                    font-size: 24px;
+                                }
+
+                                p {
+                                    margin: 0;
+                                    line-height: 1.7;
+                                    color: #4b5563;
+                                }
+                            </style>
+                        </head>
+                        <body>
+                            <main>
+                                <h1>禁止手机访问</h1>
+                                <p>该网站不支持手机端打开，请使用电脑浏览器访问。</p>
+                            </main>
+                        </body>
+                        </html>
+                        """);
+                    return;
+                }
+
+                await next();
+            });
+
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
@@ -46,6 +107,34 @@ namespace OpenOrders
                .WithStaticAssets();
 
             app.Run();
+        }
+
+        private static bool IsMobileDevice(string? userAgent)
+        {
+            if (string.IsNullOrWhiteSpace(userAgent))
+            {
+                return false;
+            }
+
+            string[] mobileKeywords =
+            [
+                "android.*mobile",
+                "iphone",
+                "ipod",
+                "windows phone",
+                "blackberry",
+                "bb10",
+                "opera mini",
+                "opera mobi",
+                "mobile safari",
+                "iemobile"
+            ];
+
+            return mobileKeywords.Any(keyword =>
+                System.Text.RegularExpressions.Regex.IsMatch(
+                    userAgent,
+                    keyword,
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase));
         }
     }
 }
