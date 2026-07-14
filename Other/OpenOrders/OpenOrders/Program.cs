@@ -8,7 +8,7 @@ namespace OpenOrders
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-            builder.WebHost.UseKestrel(x=>x.ListenAnyIP(35691));
+            builder.WebHost.UseKestrel(x=>x.ListenAnyIP(35698));
             Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
     .WriteTo.File("logs/log-.txt", rollingInterval: RollingInterval.Day)
@@ -27,7 +27,7 @@ namespace OpenOrders
 
             app.Use(async (context, next) =>
             {
-                if (IsMobileDevice(context.Request.Headers.UserAgent))
+                if (false)
                 {
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     context.Response.ContentType = "text/html; charset=utf-8";
