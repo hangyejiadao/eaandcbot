@@ -5,63 +5,135 @@
     var isDriftTab = Model.ActiveTab == "drift";
 }
 
-<h2>交易开仓</h2>
+<h2 class="page-title">交易开仓</h2>
 
-<form method="post">
+<form method="post" class="open-position-form">
 
-    <div style="margin-bottom:10px">
-        <label>注意事项：</label><br />
-
+    <fieldset class="trade-panel notice-panel">
+        <legend>注意事项</legend>
         <textarea class="form-control" readonly rows="3">
 @Model.Notice
-    </textarea>
+        </textarea>
+    </fieldset>
 
+    <div class="analysis-grid">
+        <fieldset class="trade-panel technical-warning">
+            <legend>技术面位置警示</legend>
+            <div class="alert alert-warning py-2 mb-3" role="alert">
+                止损距离过大时，不建议直接市价开仓，请优先等待关键位置并使用挂单。
+            </div>
+            <label asp-for="TechnicalPosition" class="form-label">技术面位置</label>
+            <textarea asp-for="TechnicalPosition" class="form-control mb-3" rows="4"
+                      placeholder="记录当前价格所处的关键位、支撑阻力和箱体位置"></textarea>
+
+            <div class="technical-checklist">
+                <div class="form-check">
+                    <input class="form-check-input technical-check" type="checkbox" id="checkFibonacci" />
+                    <label class="form-check-label" for="checkFibonacci">已检查斐波那契关键位</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input technical-check" type="checkbox" id="checkSupportResistance" />
+                    <label class="form-check-label" for="checkSupportResistance">已标出所有重要支撑位和阻力位</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input technical-check" type="checkbox" id="checkBoxes" />
+                    <label class="form-check-label" for="checkBoxes">已画出所有有效箱体区间</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input technical-check" type="checkbox" id="checkTimeframes" />
+                    <label class="form-check-label" for="checkTimeframes">已完成周线、日线、4 小时图分析</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input technical-check" type="checkbox" id="checkStopLoss" />
+                    <label class="form-check-label" for="checkStopLoss">已评估止损距离；止损过大时将改用挂单</label>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="trade-panel news-panel">
+            <legend>消息面</legend>
+            <label asp-for="News" class="form-label">消息面信息</label>
+            <textarea asp-for="News" class="form-control analysis-textarea" rows="12"
+                      placeholder="记录重要数据、新闻事件及消息面风险"></textarea>
+        </fieldset>
+
+        <fieldset class="trade-panel events-panel">
+            <legend>今日消息事件（交易服务器时间）</legend>
+            @if (Model.CalendarError != null)
+            {
+                <div class="alert alert-secondary mb-0" role="status">@Model.CalendarError</div>
+            }
+            else if (Model.TodayEvents.Count == 0)
+            {
+                <div class="empty-events" role="status">今天暂无财经日历事件</div>
+            }
+            else
+            {
+                <div class="event-list">
+                    @foreach (var calendarEvent in Model.TodayEvents)
+                    {
+                        var impactClass = calendarEvent.Impact.ToLowerInvariant() switch
+                        {
+                            "high" => "impact-high",
+                            "medium" => "impact-medium",
+                            _ => "impact-low"
+                        };
+                        <article class="event-item">
+                            <div class="event-heading">
+                                <time datetime="@calendarEvent.Date">@calendarEvent.LocalTime</time>
+                                <span class="event-currency">@calendarEvent.Country</span>
+                                <span class="event-impact @impactClass">@calendarEvent.Impact</span>
+                            </div>
+                            <div class="event-title">@calendarEvent.Title</div>
+                            <div class="event-values">
+                                <span>预测：@(string.IsNullOrWhiteSpace(calendarEvent.Forecast) ? "--" : calendarEvent.Forecast)</span>
+                                <span>前值：@(string.IsNullOrWhiteSpace(calendarEvent.Previous) ? "--" : calendarEvent.Previous)</span>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </fieldset>
     </div>
 
-    <div style="margin-bottom:10px">
-        <label>开仓理由：</label><br />
-        <textarea asp-for="Reason" style="width:400px;height:80px"></textarea>
-    </div>
+    <fieldset class="trade-panel">
+        <legend>交易参数</legend>
+        <div class="parameter-grid">
+            <div>
+                <label asp-for="Lot" class="form-label">手数</label>
+                <input asp-for="Lot" class="form-control" type="number" step="0.01" />
+            </div>
+            <div>
+                <label asp-for="Symbol" class="form-label">开仓品种</label>
+                <select asp-for="Symbol" asp-items="Model.Symbols" class="form-select"></select>
+            </div>
+            <div>
+                <label asp-for="StopLossPrice" class="form-label">止损价格</label>
+                <input asp-for="StopLossPrice" class="form-control" type="number" step="0.01" />
+            </div>
+        </div>
+    </fieldset>
 
-    <div style="margin-bottom:10px">
-        <label>手数：</label><br />
-        <input asp-for="Lot" type="number" step="0.01" />
-    </div>
-    <div style="margin-bottom:10px">
-        <label>开仓品种：</label><br />
-
-        <select asp-for="Symbol" asp-items="Model.Symbols" class="form-control">
-        </select>
-
-    </div>
-    <div style="margin-bottom:10px">
-        <label>止损价格：</label><br />
-        <input asp-for="StopLossPrice" type="number" step="0.01" />
-    </div>
-
-    <div style="margin-bottom:10px">
-        <label>消息面：</label><br />
-        <textarea asp-for="News" style="width:400px;height:80px"></textarea>
-    </div>
-
-    <ul class="nav nav-tabs mb-3" id="openPositionTabs" role="tablist">
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(isDriftTab ? "" : "active")" id="normal-tab" data-bs-toggle="tab" data-bs-target="#normal-panel" type="button" role="tab" aria-controls="normal-panel" aria-selected="@(!isDriftTab)">
-                普通开仓
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link @(isDriftTab ? "active" : "")" id="drift-tab" data-bs-toggle="tab" data-bs-target="#drift-panel" type="button" role="tab" aria-controls="drift-panel" aria-selected="@isDriftTab">
-                漂移止损
-            </button>
-        </li>
-    </ul>
+    <fieldset class="trade-panel order-panel">
+        <legend>下单操作</legend>
+        <ul class="nav nav-tabs mb-3" id="openPositionTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @(isDriftTab ? "" : "active")" id="normal-tab" data-bs-toggle="tab" data-bs-target="#normal-panel" type="button" role="tab" aria-controls="normal-panel" aria-selected="@(!isDriftTab)">
+                    普通开仓
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @(isDriftTab ? "active" : "")" id="drift-tab" data-bs-toggle="tab" data-bs-target="#drift-panel" type="button" role="tab" aria-controls="drift-panel" aria-selected="@isDriftTab">
+                    漂移止损
+                </button>
+            </li>
+        </ul>
 
     <div class="tab-content" id="openPositionTabContent">
         <div class="tab-pane fade @(isDriftTab ? "" : "show active")" id="normal-panel" role="tabpanel" aria-labelledby="normal-tab" tabindex="0">
-            <div style="margin-bottom:10px">
-                <label>挂单价格：</label><br />
-                <input asp-for="PendingPrice" type="number" step="0.01" />
+            <div class="order-price-field">
+                <label asp-for="PendingPrice" class="form-label">挂单价格</label>
+                <input asp-for="PendingPrice" class="form-control" type="number" step="0.01" />
             </div>
 
             <button type="submit" onclick="return confirmBuy()" asp-page-handler="Buy"
@@ -86,9 +158,9 @@
         </div>
 
         <div class="tab-pane fade @(isDriftTab ? "show active" : "")" id="drift-panel" role="tabpanel" aria-labelledby="drift-tab" tabindex="0">
-            <div style="margin-bottom:10px">
-                <label>止盈点数：</label><br />
-                <input asp-for="ProfitPoint" type="number" step="1" />
+            <div class="order-price-field">
+                <label asp-for="ProfitPoint" class="form-label">止盈点数</label>
+                <input asp-for="ProfitPoint" class="form-control" type="number" step="1" />
             </div>
 
             <button type="button" onclick="return openDriftConfirm('buy')"
@@ -105,6 +177,7 @@
             <button id="DriftSellSubmit" type="submit" asp-page-handler="DriftSell" class="d-none"></button>
         </div>
     </div>
+    </fieldset>
 
     <div class="modal fade" id="driftConfirmModal" tabindex="-1" aria-labelledby="driftConfirmTitle" aria-hidden="true">
         <div class="modal-dialog">
@@ -151,18 +224,13 @@
 
     function confirmBuy() {
 
-        var reason = document.getElementById("Reason").value;
-        var StopLossPrice = document.getElementById("StopLossPrice").value;
-
-        var Lot = document.getElementById("Lot").value;
-
-        if (!reason || reason.trim() === "") {
-            alert("请填写开仓理由！");
-            document.getElementById("Reason").focus();
+        if (!validateTechnicalAnalysis()) {
             return false;
         }
 
+        var StopLossPrice = document.getElementById("StopLossPrice").value;
 
+        var Lot = document.getElementById("Lot").value;
 
         if (!StopLossPrice || StopLossPrice.trim() === "" || Number(StopLossPrice) == 0) {
             alert("请填写止损价格！");
@@ -183,18 +251,13 @@
 
     function confirmSell() {
 
-        var reason = document.getElementById("Reason").value;
-        var StopLossPrice = document.getElementById("StopLossPrice").value;
-
-        var Lot = document.getElementById("Lot").value;
-
-        if (!reason || reason.trim() === "") {
-            alert("请填写开仓理由！");
-            document.getElementById("Reason").focus();
+        if (!validateTechnicalAnalysis()) {
             return false;
         }
 
+        var StopLossPrice = document.getElementById("StopLossPrice").value;
 
+        var Lot = document.getElementById("Lot").value;
 
         if (!StopLossPrice || StopLossPrice.trim() === "" || Number(StopLossPrice) == 0) {
             alert("请填写止损价格！");
@@ -212,16 +275,13 @@
     }
 
     function confirmGuaBuy() {
-        var reason = document.getElementById("Reason").value;
+        if (!validateTechnicalAnalysis()) {
+            return false;
+        }
         var StopLossPrice = document.getElementById("StopLossPrice").value;
         var Lot = document.getElementById("Lot").value;
         var PendingPrice = document.getElementById("PendingPrice").value;
 
-        if (!reason || reason.trim() === "") {
-            alert("请填写开仓理由！");
-            document.getElementById("Reason").focus();
-            return false;
-        }
         if (!StopLossPrice || StopLossPrice.trim() === "" || Number(StopLossPrice) == 0) {
             alert("请填写止损价格！");
             document.getElementById("StopLossPrice").focus();
@@ -241,16 +301,13 @@
     }
 
     function confirmGuaSell() {
-        var reason = document.getElementById("Reason").value;
+        if (!validateTechnicalAnalysis()) {
+            return false;
+        }
         var StopLossPrice = document.getElementById("StopLossPrice").value;
         var Lot = document.getElementById("Lot").value;
         var PendingPrice = document.getElementById("PendingPrice").value;
 
-        if (!reason || reason.trim() === "") {
-            alert("请填写开仓理由！");
-            document.getElementById("Reason").focus();
-            return false;
-        }
         if (!StopLossPrice || StopLossPrice.trim() === "" || Number(StopLossPrice) == 0) {
             alert("请填写止损价格！");
             document.getElementById("StopLossPrice").focus();
@@ -270,17 +327,14 @@
     }
 
     function openDriftConfirm(side) {
-        var reason = document.getElementById("Reason").value;
+        if (!validateTechnicalAnalysis()) {
+            return false;
+        }
         var StopLossPrice = document.getElementById("StopLossPrice").value;
         var Lot = document.getElementById("Lot").value;
         var ProfitPoint = document.getElementById("ProfitPoint").value;
         var Symbol = document.getElementById("Symbol").value;
 
-        if (!reason || reason.trim() === "") {
-            alert("请填写开仓理由！");
-            document.getElementById("Reason").focus();
-            return false;
-        }
         if (!StopLossPrice || StopLossPrice.trim() === "" || Number(StopLossPrice) == 0) {
             alert("请填写止损价格！");
             document.getElementById("StopLossPrice").focus();
@@ -302,6 +356,26 @@
         var modal = bootstrap.Modal.getOrCreateInstance(document.getElementById("driftConfirmModal"));
         modal.show();
         return false;
+    }
+
+    function validateTechnicalAnalysis() {
+        var technicalPosition = document.getElementById("TechnicalPosition");
+        if (!technicalPosition || !technicalPosition.value.trim()) {
+            alert("请填写技术面位置！");
+            if (technicalPosition) {
+                technicalPosition.focus();
+            }
+            return false;
+        }
+
+        var uncheckedItem = document.querySelector(".technical-check:not(:checked)");
+        if (uncheckedItem) {
+            alert("请完成全部技术面检查：斐波那契关键位、支撑阻力、箱体及周线/日线/4小时图分析，并评估止损距离。");
+            uncheckedItem.focus();
+            return false;
+        }
+
+        return true;
     }
 
     function submitDriftOrder() {

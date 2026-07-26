@@ -7,6 +7,8 @@ using NetMQ.Sockets;
 using System;
 using System.Globalization;
 using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace OpenOrders.Pages
 {
@@ -40,6 +42,9 @@ namespace OpenOrders.Pages
         public string News { get; set; }
 
         [BindProperty]
+        public string TechnicalPosition { get; set; } = string.Empty;
+
+        [BindProperty]
         public double PendingPrice { get; set; }
 
         [BindProperty]
@@ -49,7 +54,17 @@ namespace OpenOrders.Pages
 
         public string ActiveTab { get; set; } = "normal";
 
+        public List<EconomicCalendarEvent> TodayEvents { get; private set; } = new();
+
+        public string? CalendarError { get; private set; }
+
         public void OnGet()
+        {
+            LoadFormOptions();
+            LoadTodayEvents();
+        }
+
+        private void LoadFormOptions()
         {
             var symbols = _configuration
           .GetSection("TradeSettings:Symbols")
@@ -60,6 +75,37 @@ namespace OpenOrders.Pages
                 Value = s,
                 Text = s
             }).ToList();
+        }
+
+        private void LoadTodayEvents()
+        {
+            try
+            {
+                string endpoint = _configuration["Url"] ?? string.Empty;
+                using var client = new RequestSocket(endpoint);
+                if (!client.TrySendFrame(TimeSpan.FromSeconds(3), StringConsts.GetTodayEconomicCalendar()) ||
+                    !client.TryReceiveFrameString(TimeSpan.FromSeconds(5), out string responseText))
+                {
+                    CalendarError = "EA 未响应，无法获取今日消息事件。";
+                    return;
+                }
+
+                CalendarApiResponse? response = JsonSerializer.Deserialize<CalendarApiResponse>(responseText);
+                if (response == null || !response.Success)
+                {
+                    CalendarError = string.IsNullOrWhiteSpace(response?.Error)
+                        ? "EA 返回的财经日历数据无效。"
+                        : response.Error;
+                    return;
+                }
+
+                TodayEvents = response.Events;
+            }
+            catch (Exception ex)
+            {
+                CalendarError = "今日消息事件暂时无法获取。";
+                _logger.LogWarning(ex, "Failed to load the economic calendar from EA");
+            }
         }
 
         public IActionResult OnPostBuy()
@@ -79,7 +125,8 @@ namespace OpenOrders.Pages
                 _logger.LogError($"path:{_path}" + $"  api:{StringConsts.Buy()}" + $" res:{res}");
 
             }
-            OnGet();
+            LoadFormOptions();
+            LoadTodayEvents();
             return Page();
         }
 
@@ -115,7 +162,8 @@ namespace OpenOrders.Pages
                 _logger.LogError($"path:{_path}" + $"  api:{StringConsts.Buy()}" + $" res:{res}");
 
             }
-            OnGet();
+            LoadFormOptions();
+            LoadTodayEvents();
             return Page();
         }
 
@@ -134,7 +182,8 @@ namespace OpenOrders.Pages
                 _logger.LogError($"path:{_path}" + $"  api:{StringConsts.BuyWithDriftStopLoss()}" + $" res:{res}");
                 ResultMessage = res;
             }
-            OnGet();
+            LoadFormOptions();
+            LoadTodayEvents();
             ActiveTab = "drift";
             return Page();
         }
@@ -154,7 +203,8 @@ namespace OpenOrders.Pages
                 _logger.LogError($"path:{_path}" + $"  api:{StringConsts.SellWithDriftStopLoss()}" + $" res:{res}");
                 ResultMessage = res;
             }
-            OnGet();
+            LoadFormOptions();
+            LoadTodayEvents();
             ActiveTab = "drift";
             return Page();
         }
@@ -188,7 +238,8 @@ namespace OpenOrders.Pages
                 _logger.LogError($"path:{_path}" + $"  api:{StringConsts.GuaBuy()}" + $" res:{res}");
                 ResultMessage = res;
             }
-            OnGet();
+            LoadFormOptions();
+            LoadTodayEvents();
             return Page();
         }
 
@@ -203,9 +254,46 @@ namespace OpenOrders.Pages
                 _logger.LogError($"path:{_path}" + $"  api:{StringConsts.GuaSell()}" + $" res:{res}");
                 ResultMessage = res;
             }
-            OnGet();
+            LoadFormOptions();
+            LoadTodayEvents();
             return Page();
         }
+    }
+
+    public sealed class EconomicCalendarEvent
+    {
+        [JsonPropertyName("title")]
+        public string Title { get; set; } = string.Empty;
+
+        [JsonPropertyName("country")]
+        public string Country { get; set; } = string.Empty;
+
+        [JsonPropertyName("date")]
+        public string Date { get; set; } = string.Empty;
+
+        [JsonPropertyName("impact")]
+        public string Impact { get; set; } = string.Empty;
+
+        [JsonPropertyName("forecast")]
+        public string Forecast { get; set; } = string.Empty;
+
+        [JsonPropertyName("previous")]
+        public string Previous { get; set; } = string.Empty;
+
+        [JsonPropertyName("localTime")]
+        public string LocalTime { get; set; } = string.Empty;
+    }
+
+    public sealed class CalendarApiResponse
+    {
+        [JsonPropertyName("success")]
+        public bool Success { get; set; }
+
+        [JsonPropertyName("error")]
+        public string Error { get; set; } = string.Empty;
+
+        [JsonPropertyName("events")]
+        public List<EconomicCalendarEvent> Events { get; set; } = new();
     }
 
     public static class StringConsts
@@ -280,6 +368,11 @@ namespace OpenOrders.Pages
         public static string GetIndicatorData()
         {
             return "/api/GetIndicatorData";
+        }
+
+        public static string GetTodayEconomicCalendar()
+        {
+            return "/api/GetTodayEconomicCalendar";
         }
 
 

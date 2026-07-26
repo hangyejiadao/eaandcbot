@@ -21,6 +21,149 @@ body {
   margin-bottom: 60px;
 }
 
+.page-shell {
+  width: 100%;
+  max-width: none;
+  padding-right: clamp(16px, 2vw, 36px);
+  padding-left: clamp(16px, 2vw, 36px);
+}
+
+.page-title {
+  margin-bottom: 16px;
+}
+
+.open-position-form {
+  display: grid;
+  gap: 16px;
+}
+
+.trade-panel {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid #d6a400;
+  border-radius: 6px;
+  background: #fffdf5;
+}
+
+.trade-panel legend {
+  float: none;
+  width: auto;
+  margin-bottom: 8px;
+  padding: 0 6px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.analysis-grid .trade-panel {
+  height: 100%;
+}
+
+.news-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.analysis-textarea {
+  flex: 1;
+  min-height: 250px;
+}
+
+.events-panel {
+  min-width: 0;
+}
+
+.event-list {
+  display: grid;
+  gap: 8px;
+  max-height: 345px;
+  overflow-y: auto;
+}
+
+.event-item {
+  padding: 10px;
+  border: 1px solid #ead99b;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.event-heading,
+.event-values {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.event-heading time,
+.event-currency {
+  font-weight: 600;
+}
+
+.event-impact {
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  color: #fff;
+}
+
+.impact-high { background: #b42318; }
+.impact-medium { background: #b54708; }
+.impact-low { background: #347044; }
+
+.event-title {
+  margin: 6px 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.event-values {
+  flex-wrap: wrap;
+  color: #5f6368;
+  font-size: 0.875rem;
+}
+
+.empty-events {
+  display: grid;
+  min-height: 120px;
+  place-items: center;
+  color: #6c757d;
+}
+
+.parameter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.order-price-field {
+  width: min(100%, 420px);
+  margin-bottom: 16px;
+}
+
+@media (max-width: 1199.98px) {
+  .analysis-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .parameter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.technical-checklist {
+  display: grid;
+  gap: 8px;
+}
+
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
   color: var(--bs-secondary-color);
   text-align: end;
