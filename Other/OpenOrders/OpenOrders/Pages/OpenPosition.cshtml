@@ -47,6 +47,10 @@
                     <input class="form-check-input technical-check" type="checkbox" id="checkStopLoss" />
                     <label class="form-check-label" for="checkStopLoss">已评估止损距离；止损过大时将改用挂单</label>
                 </div>
+                <div class="form-check">
+                    <input class="form-check-input technical-check" type="checkbox" id="checkScreenTime" />
+                    <label class="form-check-label" for="checkScreenTime">每天看盘时间不能超过两小时</label>
+                </div>
             </div>
         </fieldset>
 
@@ -57,46 +61,10 @@
                       placeholder="记录重要数据、新闻事件及消息面风险"></textarea>
         </fieldset>
 
-        <fieldset class="trade-panel events-panel">
-            <legend>今日消息事件（交易服务器时间）</legend>
-            @if (Model.CalendarError != null)
-            {
-                <div class="alert alert-secondary mb-0" role="status">@Model.CalendarError</div>
-            }
-            else if (Model.TodayEvents.Count == 0)
-            {
-                <div class="empty-events" role="status">今天暂无财经日历事件</div>
-            }
-            else
-            {
-                <div class="event-list">
-                    @foreach (var calendarEvent in Model.TodayEvents)
-                    {
-                        var impactClass = calendarEvent.Impact.ToLowerInvariant() switch
-                        {
-                            "high" => "impact-high",
-                            "medium" => "impact-medium",
-                            _ => "impact-low"
-                        };
-                        <article class="event-item">
-                            <div class="event-heading">
-                                <time datetime="@calendarEvent.Date">@calendarEvent.LocalTime</time>
-                                <span class="event-currency">@calendarEvent.Country</span>
-                                <span class="event-impact @impactClass">@calendarEvent.Impact</span>
-                            </div>
-                            <div class="event-title">@calendarEvent.Title</div>
-                            <div class="event-values">
-                                <span>预测：@(string.IsNullOrWhiteSpace(calendarEvent.Forecast) ? "--" : calendarEvent.Forecast)</span>
-                                <span>前值：@(string.IsNullOrWhiteSpace(calendarEvent.Previous) ? "--" : calendarEvent.Previous)</span>
-                            </div>
-                        </article>
-                    }
-                </div>
-            }
-        </fieldset>
     </div>
 
-    <fieldset class="trade-panel">
+    <div class="execution-grid">
+    <fieldset class="trade-panel parameters-panel">
         <legend>交易参数</legend>
         <div class="parameter-grid">
             <div>
@@ -178,6 +146,45 @@
         </div>
     </div>
     </fieldset>
+
+    <fieldset class="trade-panel events-panel">
+        <legend>今日消息事件（交易服务器时间）</legend>
+        @if (Model.CalendarError != null)
+        {
+            <div class="alert alert-secondary mb-0" role="status">@Model.CalendarError</div>
+        }
+        else if (Model.TodayEvents.Count == 0)
+        {
+            <div class="empty-events" role="status">今天暂无财经日历事件</div>
+        }
+        else
+        {
+            <div class="event-list">
+                @foreach (var calendarEvent in Model.TodayEvents)
+                {
+                    var impactClass = calendarEvent.Impact.ToLowerInvariant() switch
+                    {
+                        "high" => "impact-high",
+                        "medium" => "impact-medium",
+                        _ => "impact-low"
+                    };
+                    <article class="event-item">
+                        <div class="event-heading">
+                            <time datetime="@calendarEvent.Date">@calendarEvent.LocalTime</time>
+                            <span class="event-currency">@calendarEvent.Country</span>
+                            <span class="event-impact @impactClass">@calendarEvent.Impact</span>
+                        </div>
+                        <div class="event-title">@calendarEvent.Title</div>
+                        <div class="event-values">
+                            <span>预测：@(string.IsNullOrWhiteSpace(calendarEvent.Forecast) ? "--" : calendarEvent.Forecast)</span>
+                            <span>前值：@(string.IsNullOrWhiteSpace(calendarEvent.Previous) ? "--" : calendarEvent.Previous)</span>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </fieldset>
+    </div>
 
     <div class="modal fade" id="driftConfirmModal" tabindex="-1" aria-labelledby="driftConfirmTitle" aria-hidden="true">
         <div class="modal-dialog">
@@ -370,7 +377,7 @@
 
         var uncheckedItem = document.querySelector(".technical-check:not(:checked)");
         if (uncheckedItem) {
-            alert("请完成全部技术面检查：斐波那契关键位、支撑阻力、箱体及周线/日线/4小时图分析，并评估止损距离。");
+            alert("请完成全部技术面检查，并确认每天看盘时间不能超过两小时。");
             uncheckedItem.focus();
             return false;
         }
