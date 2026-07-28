@@ -17,7 +17,7 @@ public sealed class MarketAnalysisModel : PageModel
     /// <summary>
     /// 单次 EA 发送或接收操作允许等待的最长时间。
     /// </summary>
-    private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
 
     /// <summary>
     /// 提供 EA NetMQ 地址等应用配置。
