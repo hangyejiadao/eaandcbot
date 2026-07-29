@@ -29,8 +29,8 @@
 
     const indicatorDefinitions = new Map([
         ["macd0轴", { key: "macd-zero", name: "MACD 零轴", category: "趋势基准", order: 0 }],
-        ["macd金叉死叉", { key: "macd-cross", name: "MACD 交叉", category: "动能方向", order: 1 }],
-        ["均线交叉", { key: "ma-cross", name: "均线交叉", category: "趋势方向", order: 2 }],
+        ["macd关系", { key: "macd-relation", name: "MACD 关系", category: "动能方向", order: 1 }],
+        ["均线关系", { key: "ma-relation", name: "均线关系", category: "趋势方向", order: 2 }],
         ["均线排列", { key: "ma-arrangement", name: "均线排列", category: "趋势确认", order: 3 }],
         ["rsivalue", { key: "rsi", name: "RSI", category: "强弱动能", order: 4 }],
         ["形态", { key: "candle-pattern", name: "K 线形态", category: "价格行为", order: 5 }]

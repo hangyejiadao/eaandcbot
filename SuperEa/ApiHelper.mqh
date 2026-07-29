@@ -34,6 +34,22 @@ private:
    int               Tp ;
    Notify            mNotify;
    CArrayInt         CanOpenOrderTimes;//可以开仓的分钟数集合
+   /// @brief 受控读取指定周期的均线缓冲区，并确保临时指标句柄成对释放。
+   /// @param values 输出时间序列数组，索引 0 为当前 K 线、索引 1 为最近已收盘 K 线。
+   /// @param count 请求的 K 线根数。
+   /// @param symbol 交易品种。
+   /// @param timeframe 指标周期。
+   /// @param maPeriod 均线计算周期，单位为 K 线根数。
+   /// @return 句柄有效、历史充足且缓冲区完整复制时返回 true，否则清空输出数组并返回 false。
+   bool              TryCopyMa(double &values[], int count, string symbol, ENUM_TIMEFRAMES timeframe, int maPeriod);
+   /// @brief 受控读取指定周期的 MACD 主线和信号线，并确保临时指标句柄成对释放。
+   /// @param mainValues 输出主线时间序列数组，对应缓冲区 0。
+   /// @param signalValues 输出信号线时间序列数组，对应缓冲区 1。
+   /// @param count 请求的 K 线根数。
+   /// @param symbol 交易品种。
+   /// @param timeframe 指标周期。
+   /// @return 句柄有效、历史充足且两个缓冲区完整复制时返回 true，否则清空输出数组并返回 false。
+   bool              TryCopyMacd(double &mainValues[], double &signalValues[], int count, string symbol, ENUM_TIMEFRAMES timeframe);
 public:
    void              setInputModel(InputModel& obj);
 
@@ -61,13 +77,13 @@ public:
    /// @param symbol 要分析的交易品种。
    /// @return 零轴上方为多、下方为空、等于零为中性的指标数据。
    IndicatorData     getMacdZero(string symbol);
-   /// @brief 检查指定品种四个周期的最近已收盘 MACD 主线与信号线是否发生交叉。
+   /// @brief 统计指定品种四个周期最近已收盘 MACD 主线与信号线的多空关系。
    /// @param symbol 要分析的交易品种。
-   /// @return 金叉为多、死叉为空、未交叉为中性的指标数据。
+   /// @return 主线高于信号线为多、低于信号线为空、重合或数据不可用为中性的指标数据。
    IndicatorData     getMacdCross(string symbol);
-   /// @brief 检查指定品种四个周期的最近已收盘快慢均线是否发生交叉。
+   /// @brief 统计指定品种四个周期最近已收盘快慢均线的多空关系。
    /// @param symbol 要分析的交易品种。
-   /// @return 金叉为多、死叉为空、未交叉为中性的指标数据。
+   /// @return 短均线高于长均线为多、低于长均线为空、重合或数据不可用为中性的指标数据。
    IndicatorData     getMaCross(string symbol);
    /// @brief 统计指定品种四个周期的短、中、长期均线排列方向。
    /// @param symbol 要分析的交易品种。
@@ -241,115 +257,199 @@ IndicatorData ApiHelper::getCandlePattern(string symbol) {
 };
 
 
-/// @brief 检查指定品种四个周期的快慢均线交叉事件。
+/// @brief 受控读取均线缓冲区，失败时不保留部分数据。
+/// @param values 输出时间序列数组，索引 0 为当前 K 线、索引 1 为最近已收盘 K 线。
+/// @param count 请求的 K 线根数。
+/// @param symbol 交易品种。
+/// @param timeframe 指标周期。
+/// @param maPeriod 均线计算周期，单位为 K 线根数。
+/// @return 完整读取所需数量时返回 true，否则返回 false。
+bool ApiHelper::TryCopyMa(double &values[], int count, string symbol, ENUM_TIMEFRAMES timeframe, int maPeriod) {
+   ArrayFree(values);
+   if(count <= 0 || maPeriod <= 0) return false;
+   ResetLastError();
+   int handle = iMA(symbol, timeframe, maPeriod, mIndicatorInput.maCrossShift, mIndicatorInput.maCrossMethod, mIndicatorInput.maCrossApply);
+   if(handle == INVALID_HANDLE) return false;
+   if(BarsCalculated(handle) < count) {
+      IndicatorRelease(handle);
+      return false;
+   }
+   ArraySetAsSeries(values, true);
+   ResetLastError();
+   int copied = CopyBuffer(handle, 0, 0, count, values);
+   IndicatorRelease(handle);
+   if(copied != count) {
+      ArrayFree(values);
+      return false;
+   }
+   return true;
+}
+
+/// @brief 受控读取 MACD 的 0=MAIN_LINE、1=SIGNAL_LINE 缓冲区，失败时不保留部分数据。
+/// @param mainValues 输出主线时间序列数组。
+/// @param signalValues 输出信号线时间序列数组。
+/// @param count 请求的 K 线根数。
+/// @param symbol 交易品种。
+/// @param timeframe 指标周期。
+/// @return 两个缓冲区均完整读取所需数量时返回 true，否则返回 false。
+bool ApiHelper::TryCopyMacd(double &mainValues[], double &signalValues[], int count, string symbol, ENUM_TIMEFRAMES timeframe) {
+   ArrayFree(mainValues);
+   ArrayFree(signalValues);
+   if(count <= 0 || mIndicatorInput.MacdFast <= 0 || mIndicatorInput.MacdSlow <= 0 || mIndicatorInput.MacdSignal <= 0) return false;
+   ResetLastError();
+   int handle = iMACD(symbol, timeframe, mIndicatorInput.MacdFast, mIndicatorInput.MacdSlow, mIndicatorInput.MacdSignal, mIndicatorInput.macdApplyPrice);
+   if(handle == INVALID_HANDLE) return false;
+   if(BarsCalculated(handle) < count) {
+      IndicatorRelease(handle);
+      return false;
+   }
+   ArraySetAsSeries(mainValues, true);
+   ArraySetAsSeries(signalValues, true);
+   ResetLastError();
+   int mainCopied = CopyBuffer(handle, 0, 0, count, mainValues);
+   int signalCopied = CopyBuffer(handle, 1, 0, count, signalValues);
+   IndicatorRelease(handle);
+   if(mainCopied != count || signalCopied != count) {
+      ArrayFree(mainValues);
+      ArrayFree(signalValues);
+      return false;
+   }
+   return true;
+}
+
+/// @brief 统计指定品种四个周期最近已收盘快慢均线的多空关系。
 /// @param symbol 要分析的交易品种。
-/// @return 最近已收盘 K 线发生金叉时为多、死叉时为空，否则为中性。
+/// @return 短均线高于长均线为多、低于长均线为空、重合或数据不可用为中性。
 IndicatorData ApiHelper::getMaCross(string symbol) {
    double shortDatas[];
    double longDatas[];
    IndicatorData  mData;
-   mData.Label = "均线交叉";
-   mShuju.MA(shortDatas, 3, symbol, PERIOD_M30, mIndicatorInput.ShortMaCross, mIndicatorInput.maCrossShift, mIndicatorInput.maCrossMethod, mIndicatorInput.maCrossApply);
-   mShuju.MA(longDatas, 3, symbol, PERIOD_M30, mIndicatorInput.LongMaCross, mIndicatorInput.maCrossShift, mIndicatorInput.maCrossMethod, mIndicatorInput.maCrossApply);
-   if(shortDatas[2] <= longDatas[2] && shortDatas[1] > longDatas[1]) {
-      mData.ThirtyMinuteValue = "金叉";
+   mData.Label = "均线关系";
+   TryCopyMa(shortDatas, 2, symbol, PERIOD_M30, mIndicatorInput.ShortMaCross);
+   TryCopyMa(longDatas, 2, symbol, PERIOD_M30, mIndicatorInput.LongMaCross);
+   if(ArraySize(shortDatas) < 2 || ArraySize(longDatas) < 2 || !MathIsValidNumber(shortDatas[1]) || !MathIsValidNumber(longDatas[1])) {
+      mData.ThirtyMinuteValue = "数据不可用";
+      mData.Bulls[0] = "NULL";
+   } else if(shortDatas[1] > longDatas[1]) {
+      mData.ThirtyMinuteValue = "多头关系";
       mData.Bulls[0] = "true";
-   } else if(shortDatas[2] >= longDatas[2] && shortDatas[1] < longDatas[1]) {
-      mData.ThirtyMinuteValue = "死叉";
+   } else if(shortDatas[1] < longDatas[1]) {
+      mData.ThirtyMinuteValue = "空头关系";
       mData.Bulls[0] = "false";
    } else {
-      mData.ThirtyMinuteValue = "无交叉";
+      mData.ThirtyMinuteValue = "均线重合";
       mData.Bulls[0] = "NULL";
    }
-   mShuju.MA(shortDatas, 3, symbol, PERIOD_H1, mIndicatorInput.ShortMaCross, mIndicatorInput.maCrossShift, mIndicatorInput.maCrossMethod, mIndicatorInput.maCrossApply);
-   mShuju.MA(longDatas, 3, symbol, PERIOD_H1, mIndicatorInput.LongMaCross, mIndicatorInput.maCrossShift, mIndicatorInput.maCrossMethod, mIndicatorInput.maCrossApply);
-   if(shortDatas[2] <= longDatas[2] && shortDatas[1] > longDatas[1]) {
-      mData.HourValue = "金叉";
+   TryCopyMa(shortDatas, 2, symbol, PERIOD_H1, mIndicatorInput.ShortMaCross);
+   TryCopyMa(longDatas, 2, symbol, PERIOD_H1, mIndicatorInput.LongMaCross);
+   if(ArraySize(shortDatas) < 2 || ArraySize(longDatas) < 2 || !MathIsValidNumber(shortDatas[1]) || !MathIsValidNumber(longDatas[1])) {
+      mData.HourValue = "数据不可用";
+      mData.Bulls[1] = "NULL";
+   } else if(shortDatas[1] > longDatas[1]) {
+      mData.HourValue = "多头关系";
       mData.Bulls[1] = "true";
-   } else if(shortDatas[2] >= longDatas[2] && shortDatas[1] < longDatas[1]) {
-      mData.HourValue = "死叉";
+   } else if(shortDatas[1] < longDatas[1]) {
+      mData.HourValue = "空头关系";
       mData.Bulls[1] = "false";
    } else {
-      mData.HourValue = "无交叉";
+      mData.HourValue = "均线重合";
       mData.Bulls[1] = "NULL";
    }
-   mShuju.MA(shortDatas, 3, symbol, PERIOD_H4, mIndicatorInput.ShortMaCross, mIndicatorInput.maCrossShift, mIndicatorInput.maCrossMethod, mIndicatorInput.maCrossApply);
-   mShuju.MA(longDatas, 3, symbol, PERIOD_H4, mIndicatorInput.LongMaCross, mIndicatorInput.maCrossShift, mIndicatorInput.maCrossMethod, mIndicatorInput.maCrossApply);
-   if(shortDatas[2] <= longDatas[2] && shortDatas[1] > longDatas[1]) {
-      mData.FourHourValue = "金叉";
+   TryCopyMa(shortDatas, 2, symbol, PERIOD_H4, mIndicatorInput.ShortMaCross);
+   TryCopyMa(longDatas, 2, symbol, PERIOD_H4, mIndicatorInput.LongMaCross);
+   if(ArraySize(shortDatas) < 2 || ArraySize(longDatas) < 2 || !MathIsValidNumber(shortDatas[1]) || !MathIsValidNumber(longDatas[1])) {
+      mData.FourHourValue = "数据不可用";
+      mData.Bulls[2] = "NULL";
+   } else if(shortDatas[1] > longDatas[1]) {
+      mData.FourHourValue = "多头关系";
       mData.Bulls[2] = "true";
-   } else if(shortDatas[2] >= longDatas[2] && shortDatas[1] < longDatas[1]) {
-      mData.FourHourValue = "死叉";
+   } else if(shortDatas[1] < longDatas[1]) {
+      mData.FourHourValue = "空头关系";
       mData.Bulls[2] = "false";
    } else {
-      mData.FourHourValue = "无交叉";
+      mData.FourHourValue = "均线重合";
       mData.Bulls[2] = "NULL";
    }
-   mShuju.MA(shortDatas, 3, symbol, PERIOD_D1, mIndicatorInput.ShortMaCross, mIndicatorInput.maCrossShift, mIndicatorInput.maCrossMethod, mIndicatorInput.maCrossApply);
-   mShuju.MA(longDatas, 3, symbol, PERIOD_D1, mIndicatorInput.LongMaCross, mIndicatorInput.maCrossShift, mIndicatorInput.maCrossMethod, mIndicatorInput.maCrossApply);
-   if(shortDatas[2] <= longDatas[2] && shortDatas[1] > longDatas[1]) {
-      mData.DayValue = "金叉";
+   TryCopyMa(shortDatas, 2, symbol, PERIOD_D1, mIndicatorInput.ShortMaCross);
+   TryCopyMa(longDatas, 2, symbol, PERIOD_D1, mIndicatorInput.LongMaCross);
+   if(ArraySize(shortDatas) < 2 || ArraySize(longDatas) < 2 || !MathIsValidNumber(shortDatas[1]) || !MathIsValidNumber(longDatas[1])) {
+      mData.DayValue = "数据不可用";
+      mData.Bulls[3] = "NULL";
+   } else if(shortDatas[1] > longDatas[1]) {
+      mData.DayValue = "多头关系";
       mData.Bulls[3] = "true";
-   } else if(shortDatas[2] >= longDatas[2] && shortDatas[1] < longDatas[1]) {
-      mData.DayValue = "死叉";
+   } else if(shortDatas[1] < longDatas[1]) {
+      mData.DayValue = "空头关系";
       mData.Bulls[3] = "false";
    } else {
-      mData.DayValue = "无交叉";
+      mData.DayValue = "均线重合";
       mData.Bulls[3] = "NULL";
    }
    return mData;
 }
 //+------------------------------------------------------------------+
-/// @brief 检查指定品种四个周期的 MACD 主线与信号线交叉事件。
+/// @brief 统计指定品种四个周期最近已收盘 MACD 主线与信号线的多空关系。
 /// @param symbol 要分析的交易品种。
-/// @return 最近已收盘 K 线发生金叉时为多、死叉时为空，否则为中性。
+/// @return 主线高于信号线为多、低于信号线为空、重合或数据不可用为中性。
 IndicatorData ApiHelper::getMacdCross(string symbol) {
    double Fast[];
    double Slow[];
    IndicatorData demo;
-   demo.Label = "macd金叉死叉";
-   mShuju.MACD(Slow, Fast, 3, symbol, PERIOD_M30, mIndicatorInput.MacdFast, mIndicatorInput.MacdSlow, mIndicatorInput.MacdSignal, mIndicatorInput.macdApplyPrice);
-   if(Slow[2] <= Fast[2] && Slow[1] > Fast[1]) {
-      demo.ThirtyMinuteValue = "金叉";
+   demo.Label = "macd关系";
+   TryCopyMacd(Slow, Fast, 2, symbol, PERIOD_M30);
+   if(ArraySize(Slow) < 2 || ArraySize(Fast) < 2 || !MathIsValidNumber(Slow[1]) || !MathIsValidNumber(Fast[1])) {
+      demo.ThirtyMinuteValue = "数据不可用";
+      demo.Bulls[0] = "NULL";
+   } else if(Slow[1] > Fast[1]) {
+      demo.ThirtyMinuteValue = "多头关系";
       demo.Bulls[0] = "true";
-   } else if(Slow[2] >= Fast[2] && Slow[1] < Fast[1]) {
-      demo.ThirtyMinuteValue = "死叉";
+   } else if(Slow[1] < Fast[1]) {
+      demo.ThirtyMinuteValue = "空头关系";
       demo.Bulls[0] = "false";
    } else {
-      demo.ThirtyMinuteValue = "无交叉";
+      demo.ThirtyMinuteValue = "双线重合";
       demo.Bulls[0] = "NULL";
    }
-   mShuju.MACD(Slow, Fast, 3, symbol, PERIOD_H1, mIndicatorInput.MacdFast, mIndicatorInput.MacdSlow, mIndicatorInput.MacdSignal, mIndicatorInput.macdApplyPrice);
-   if(Slow[2] <= Fast[2] && Slow[1] > Fast[1]) {
-      demo.HourValue = "金叉";
+   TryCopyMacd(Slow, Fast, 2, symbol, PERIOD_H1);
+   if(ArraySize(Slow) < 2 || ArraySize(Fast) < 2 || !MathIsValidNumber(Slow[1]) || !MathIsValidNumber(Fast[1])) {
+      demo.HourValue = "数据不可用";
+      demo.Bulls[1] = "NULL";
+   } else if(Slow[1] > Fast[1]) {
+      demo.HourValue = "多头关系";
       demo.Bulls[1] = "true";
-   } else if(Slow[2] >= Fast[2] && Slow[1] < Fast[1]) {
-      demo.HourValue = "死叉";
+   } else if(Slow[1] < Fast[1]) {
+      demo.HourValue = "空头关系";
       demo.Bulls[1] = "false";
    } else {
-      demo.HourValue = "无交叉";
+      demo.HourValue = "双线重合";
       demo.Bulls[1] = "NULL";
    }
-   mShuju.MACD(Slow, Fast, 3, symbol, PERIOD_H4, mIndicatorInput.MacdFast, mIndicatorInput.MacdSlow, mIndicatorInput.MacdSignal, mIndicatorInput.macdApplyPrice);
-   if(Slow[2] <= Fast[2] && Slow[1] > Fast[1]) {
-      demo.FourHourValue = "金叉";
+   TryCopyMacd(Slow, Fast, 2, symbol, PERIOD_H4);
+   if(ArraySize(Slow) < 2 || ArraySize(Fast) < 2 || !MathIsValidNumber(Slow[1]) || !MathIsValidNumber(Fast[1])) {
+      demo.FourHourValue = "数据不可用";
+      demo.Bulls[2] = "NULL";
+   } else if(Slow[1] > Fast[1]) {
+      demo.FourHourValue = "多头关系";
       demo.Bulls[2] = "true";
-   } else if(Slow[2] >= Fast[2] && Slow[1] < Fast[1]) {
-      demo.FourHourValue = "死叉";
+   } else if(Slow[1] < Fast[1]) {
+      demo.FourHourValue = "空头关系";
       demo.Bulls[2] = "false";
    } else {
-      demo.FourHourValue = "无交叉";
+      demo.FourHourValue = "双线重合";
       demo.Bulls[2] = "NULL";
    }
-   mShuju.MACD(Slow, Fast, 3, symbol, PERIOD_D1, mIndicatorInput.MacdFast, mIndicatorInput.MacdSlow, mIndicatorInput.MacdSignal, mIndicatorInput.macdApplyPrice);
-   if(Slow[2] <= Fast[2] && Slow[1] > Fast[1]) {
-      demo.DayValue = "金叉";
+   TryCopyMacd(Slow, Fast, 2, symbol, PERIOD_D1);
+   if(ArraySize(Slow) < 2 || ArraySize(Fast) < 2 || !MathIsValidNumber(Slow[1]) || !MathIsValidNumber(Fast[1])) {
+      demo.DayValue = "数据不可用";
+      demo.Bulls[3] = "NULL";
+   } else if(Slow[1] > Fast[1]) {
+      demo.DayValue = "多头关系";
       demo.Bulls[3] = "true";
-   } else if(Slow[2] >= Fast[2] && Slow[1] < Fast[1]) {
-      demo.DayValue = "死叉";
+   } else if(Slow[1] < Fast[1]) {
+      demo.DayValue = "空头关系";
       demo.Bulls[3] = "false";
    } else {
-      demo.DayValue = "无交叉";
+      demo.DayValue = "双线重合";
       demo.Bulls[3] = "NULL";
    }
    return demo;
