@@ -33,7 +33,9 @@
         ["均线关系", { key: "ma-relation", name: "均线关系", category: "趋势方向", order: 2 }],
         ["均线排列", { key: "ma-arrangement", name: "均线排列", category: "趋势确认", order: 3 }],
         ["rsivalue", { key: "rsi", name: "RSI", category: "强弱动能", order: 4 }],
-        ["形态", { key: "candle-pattern", name: "K 线形态", category: "价格行为", order: 5 }]
+        ["形态", { key: "candle-pattern", name: "K 线形态", category: "价格行为", order: 5 }],
+        ["adxwilder", { key: "adx-wilder", name: "Wilder ADX", category: "趋势强弱", order: 6 }],
+        ["枢轴点", { key: "pivot-points", name: "经典枢轴点", category: "支撑与阻力", order: 7, nonVoting: true }]
     ]);
 
     let refreshTimer = 0;
@@ -156,12 +158,32 @@
             }
         }
 
+        if (indicator.key === "adx-wilder") {
+            const values = parseKeyValues(value);
+            return `ADX ${values.ADX || "--"} · ${values["强度"] || "未知"} · +DI ${values["+DI"] || "--"} / -DI ${values["-DI"] || "--"}`;
+        }
+
         return value;
+    }
+
+    function parseKeyValues(value) {
+        return normalizeValue(value)
+            .split(";")
+            .map((part) => part.split("="))
+            .filter((parts) => parts.length === 2)
+            .reduce((result, parts) => {
+                result[parts[0]] = parts[1];
+                return result;
+            }, {});
     }
 
     function countSignals(indicators, timeframeIndex) {
         return indicators.reduce(
             (counts, indicator) => {
+                if (indicator.nonVoting) {
+                    return counts;
+                }
+
                 const cell = indicator.cells[timeframeIndex];
                 if (!cell || isUnavailable(cell)) {
                     counts.unavailable += 1;
@@ -258,6 +280,41 @@
         return tableCell;
     }
 
+    function createPivotCell(cell) {
+        const tableCell = document.createElement("td");
+        if (isUnavailable(cell)) {
+            const unavailable = document.createElement("div");
+            unavailable.className = "signal-cell";
+            unavailable.dataset.direction = "unavailable";
+            const label = document.createElement("span");
+            label.className = "signal-direction";
+            label.textContent = "不可用";
+            unavailable.append(label);
+            tableCell.append(unavailable);
+            return tableCell;
+        }
+
+        const levels = parseKeyValues(cell.value);
+        const list = document.createElement("div");
+        list.className = "pivot-levels";
+        ["R3", "R2", "R1", "P", "S1", "S2", "S3"].forEach((level) => {
+            const item = document.createElement("div");
+            const name = document.createElement("span");
+            const price = document.createElement("strong");
+            item.className = level === "P"
+                ? "pivot-level pivot-center"
+                : level.startsWith("R")
+                    ? "pivot-level pivot-resistance"
+                    : "pivot-level pivot-support";
+            name.textContent = level;
+            price.textContent = levels[level] || "--";
+            item.append(name, price);
+            list.append(item);
+        });
+        tableCell.append(list);
+        return tableCell;
+    }
+
     function renderIndicatorRows(indicators) {
         const fragment = document.createDocumentFragment();
 
@@ -275,7 +332,10 @@
             heading.append(name, category);
             row.append(heading);
 
-            indicator.cells.forEach((cell) => row.append(createSignalCell(indicator, cell)));
+            indicator.cells.forEach((cell) => row.append(
+                indicator.key === "pivot-points"
+                    ? createPivotCell(cell)
+                    : createSignalCell(indicator, cell)));
             fragment.append(row);
         });
 

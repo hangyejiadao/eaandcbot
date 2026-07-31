@@ -50,6 +50,10 @@ private:
    int               mRsiHandles[4];
    /// @brief 四个分析周期的 MACD 指标句柄，索引依次为 M30、H1、H4、D1。
    int               mMacdHandles[4];
+   /// @brief 四个分析周期的 Wilder ADX 指标句柄，索引依次为 M30、H1、H4、D1。
+   int               mAdxWilderHandles[4];
+   /// @brief Wilder ADX 计算周期，单位为 K 线根数。
+   int               mAdxWilderPeriod;
    /// @brief 按固定索引返回行情分析使用的周期。
    /// @param index 周期索引，0=M30、1=H1、2=H4、3=D1。
    /// @return 对应的 MQL5 周期枚举；索引无效时返回 PERIOD_CURRENT。
@@ -64,7 +68,7 @@ private:
    /// @param appliedPrice 均线应用价格。
    /// @return 句柄创建成功时返回 true。
    bool              TryCreateMaHandle(int &handle, string symbol, ENUM_TIMEFRAMES timeframe, int maPeriod, int maShift, ENUM_MA_METHOD maMethod, ENUM_APPLIED_PRICE appliedPrice);
-   /// @brief 确保当前交易品种的四周期均线句柄均已创建。
+   /// @brief 确保当前交易品种的四周期行情分析指标句柄均已创建。
    /// @param symbol 交易品种。
    /// @return 全部句柄有效时返回 true，否则释放已创建句柄并返回 false。
    bool              EnsureMaHandles(string symbol);
@@ -98,6 +102,21 @@ private:
    /// @param timeframe 指标周期。
    /// @return 历史和指标均已就绪且两个缓冲区均完整读取时返回 true。
    bool              TryCopyClosedMacdValues(double &mainValue, double &signalValue, int handle, string symbol, ENUM_TIMEFRAMES timeframe);
+   /// @brief 从持久 Wilder ADX 句柄读取最近一根已收盘 K 线的趋势强度和方向线。
+   /// @param adxValue 输出缓冲区 0=ADX 的趋势强度值。
+   /// @param plusDiValue 输出缓冲区 1=+DI 的正向指标值。
+   /// @param minusDiValue 输出缓冲区 2=-DI 的负向指标值。
+   /// @param handle 已创建的 Wilder ADX 指标句柄。
+   /// @param symbol 交易品种。
+   /// @param timeframe 指标周期。
+   /// @return 历史和指标均已就绪且三个缓冲区完整读取有效值时返回 true。
+   bool              TryCopyClosedAdxWilderValues(double &adxValue, double &plusDiValue, double &minusDiValue, int handle, string symbol, ENUM_TIMEFRAMES timeframe);
+   /// @brief 读取上一根已收盘 K 线并计算经典枢轴点的三级支撑和阻力。
+   /// @param value 输出按 R3、R2、R1、P、S1、S2、S3 排列的价格文本。
+   /// @param symbol 交易品种。
+   /// @param timeframe 枢轴点所属周期。
+   /// @return 完整读取 shift=1 的 OHLC 且全部枢轴价格有效时返回 true。
+   bool              TryGetClassicPivotLevels(string &value, string symbol, ENUM_TIMEFRAMES timeframe);
    /// @brief 将单个周期的均线结果写入接口数据结构。
    /// @param data 待写入的指标数据。
    /// @param index 周期索引，0=M30、1=H1、2=H4、3=D1。
@@ -132,16 +151,16 @@ public:
    /// @brief 执行外部 API 请求并分发到对应交易或查询逻辑。
    /// @param method API 路径和查询参数文本。
    string            Execute(string method);
-   /// @brief 创建 API 助手并将全部均线句柄初始化为无效状态。
+   /// @brief 创建 API 助手并将全部行情分析指标句柄初始化为无效状态。
    /// @param magic EA 用于识别自有交易的魔术号。
    ApiHelper(int magic);
-   /// @brief 析构 API 助手并释放仍然有效的均线指标句柄。
+   /// @brief 析构 API 助手并释放仍然有效的行情分析指标句柄。
    ~ApiHelper();
-   /// @brief 为指定交易品种创建行情分析所需的全部均线指标句柄。
+   /// @brief 为指定交易品种创建行情分析所需的均线、RSI、MACD 和 Wilder ADX 指标句柄。
    /// @param symbol 交易品种。
    /// @return 全部四周期句柄创建成功时返回 true；任一失败时释放已创建资源并返回 false。
    bool              InitializeMaHandles(string symbol);
-   /// @brief 释放全部均线指标句柄，并在全部成功后清除对应交易品种。
+   /// @brief 释放全部行情分析指标句柄，并在全部成功后清除对应交易品种。
    /// @return 全部句柄已经无效或成功释放时返回 true。
    bool              ReleaseMaHandles();
    /// @brief 汇总指定品种的全部行情分析指标并序列化为 JSON。
@@ -181,6 +200,14 @@ public:
    /// @param symbol 要分析的交易品种。
    /// @return M30、H1、H4、D1 的形态识别结果。
    IndicatorData     getCandlePattern(string symbol);
+   /// @brief 计算指定品种四个周期的经典枢轴支撑位、中心位和阻力位。
+   /// @param symbol 要分析的交易品种。
+   /// @return 各周期上一根已收盘 K 线推导的 R3 至 S3 价格；数据不足时标记为不可用。
+   IndicatorData     getPivotPoints(string symbol);
+   /// @brief 统计指定品种四个周期的 14 周期 Wilder ADX 趋势强度和方向。
+   /// @param symbol 要分析的交易品种。
+   /// @return ADX 强度及 +DI/-DI 方向；数据不足时标记为不可用。
+   IndicatorData     getAdxWilder(string symbol);
    CCandlePattern    mCCandlePattern;
    void              BuyGua(GuaModelEntity &);
    void              SellGua(GuaModelEntity&);
@@ -363,7 +390,7 @@ bool ApiHelper::TryCreateMaHandle(int &handle, string symbol, ENUM_TIMEFRAMES ti
    return true;
 }
 
-/// @brief 为指定交易品种创建行情分析所需的全部均线指标句柄。
+/// @brief 为指定交易品种创建行情分析所需的均线、RSI、MACD 和 Wilder ADX 指标句柄。
 /// @param symbol 交易品种。
 /// @return 全部四周期句柄创建成功时返回 true；任一失败时释放已创建资源并返回 false。
 bool ApiHelper::InitializeMaHandles(string symbol) {
@@ -413,6 +440,11 @@ bool ApiHelper::InitializeMaHandles(string symbol) {
                                   mIndicatorInput.MacdSignal, mIndicatorInput.macdApplyPrice);
          created = mMacdHandles[i] != INVALID_HANDLE;
       }
+      if(created) {
+         ResetLastError();
+         mAdxWilderHandles[i] = iADXWilder(symbol, timeframe, mAdxWilderPeriod);
+         created = mAdxWilderHandles[i] != INVALID_HANDLE;
+      }
       if(!created) {
          int errorCode = GetLastError();
          PrintFormat("创建行情指标句柄失败，品种=%s，周期=%s，错误码=%d", symbol, EnumToString(timeframe), errorCode);
@@ -425,7 +457,7 @@ bool ApiHelper::InitializeMaHandles(string symbol) {
    return true;
 }
 
-/// @brief 确保当前交易品种的四周期均线句柄均已创建。
+/// @brief 确保当前交易品种的四周期行情分析指标句柄均已创建。
 /// @param symbol 交易品种。
 /// @return 全部句柄有效时返回 true，否则释放旧句柄后尝试重新创建。
 bool ApiHelper::EnsureMaHandles(string symbol) {
@@ -435,7 +467,7 @@ bool ApiHelper::EnsureMaHandles(string symbol) {
          if(mMaCrossShortHandles[i] == INVALID_HANDLE || mMaCrossLongHandles[i] == INVALID_HANDLE ||
             mMaArrangeShortHandles[i] == INVALID_HANDLE || mMaArrangeMiddleHandles[i] == INVALID_HANDLE ||
             mMaArrangeLongHandles[i] == INVALID_HANDLE || mRsiHandles[i] == INVALID_HANDLE ||
-            mMacdHandles[i] == INVALID_HANDLE) {
+            mMacdHandles[i] == INVALID_HANDLE || mAdxWilderHandles[i] == INVALID_HANDLE) {
             allValid = false;
             break;
          }
@@ -600,6 +632,107 @@ bool ApiHelper::TryCopyClosedMacdValues(double &mainValue, double &signalValue, 
    return true;
 }
 
+/// @brief 从 0=ADX、1=+DI、2=-DI 缓冲区读取最近一根已收盘 K 线的 Wilder ADX 数据。
+/// @param adxValue 输出趋势强度值。
+/// @param plusDiValue 输出正向指标值。
+/// @param minusDiValue 输出负向指标值。
+/// @param handle 已创建的 Wilder ADX 指标句柄。
+/// @param symbol 交易品种。
+/// @param timeframe 指标周期。
+/// @return 三个缓冲区均完整读取一个有效值时返回 true，否则返回 false。
+bool ApiHelper::TryCopyClosedAdxWilderValues(double &adxValue, double &plusDiValue, double &minusDiValue, int handle, string symbol, ENUM_TIMEFRAMES timeframe) {
+   adxValue = EMPTY_VALUE;
+   plusDiValue = EMPTY_VALUE;
+   minusDiValue = EMPTY_VALUE;
+   if(handle == INVALID_HANDLE || mAdxWilderPeriod <= 0 || !IsSeriesReady(symbol, timeframe, mAdxWilderPeriod + 2))
+      return false;
+
+   datetime barTimeBefore = 0;
+   if(!TryGetClosedBarTime(barTimeBefore, symbol, timeframe))
+      return false;
+
+   ResetLastError();
+   if(BarsCalculated(handle) < mAdxWilderPeriod + 2)
+      return false;
+
+   double adxValues[];
+   double plusDiValues[];
+   double minusDiValues[];
+   ArraySetAsSeries(adxValues, true);
+   ArraySetAsSeries(plusDiValues, true);
+   ArraySetAsSeries(minusDiValues, true);
+   ResetLastError();
+   int adxCopied = CopyBuffer(handle, 0, 1, 1, adxValues);
+   int plusDiCopied = CopyBuffer(handle, 1, 1, 1, plusDiValues);
+   int minusDiCopied = CopyBuffer(handle, 2, 1, 1, minusDiValues);
+   datetime barTimeAfter = 0;
+   bool sameBar = TryGetClosedBarTime(barTimeAfter, symbol, timeframe) && barTimeBefore == barTimeAfter;
+   if(!sameBar || adxCopied != 1 || plusDiCopied != 1 || minusDiCopied != 1 ||
+      ArraySize(adxValues) != 1 || ArraySize(plusDiValues) != 1 || ArraySize(minusDiValues) != 1 ||
+      adxValues[0] == EMPTY_VALUE || plusDiValues[0] == EMPTY_VALUE || minusDiValues[0] == EMPTY_VALUE ||
+      !MathIsValidNumber(adxValues[0]) || !MathIsValidNumber(plusDiValues[0]) || !MathIsValidNumber(minusDiValues[0]))
+      return false;
+
+   adxValue = adxValues[0];
+   plusDiValue = plusDiValues[0];
+   minusDiValue = minusDiValues[0];
+   return true;
+}
+
+/// @brief 使用上一根已收盘 K 线的最高价、最低价和收盘价计算经典枢轴点。
+/// @param value 输出分号分隔的 R3、R2、R1、P、S1、S2、S3 价格，单位为品种价格。
+/// @param symbol 交易品种。
+/// @param timeframe 枢轴点所属周期。
+/// @return shift=1 的 K 线完整且所有价格有效时返回 true，否则返回 false。
+bool ApiHelper::TryGetClassicPivotLevels(string &value, string symbol, ENUM_TIMEFRAMES timeframe) {
+   value = "";
+   if(!IsSeriesReady(symbol, timeframe, 2))
+      return false;
+
+   MqlRates rates[];
+   ArraySetAsSeries(rates, true);
+   ResetLastError();
+   int copied = CopyRates(symbol, timeframe, 1, 1, rates);
+   if(copied != 1 || ArraySize(rates) != 1 || rates[0].time <= 0 ||
+      !MathIsValidNumber(rates[0].high) || !MathIsValidNumber(rates[0].low) ||
+      !MathIsValidNumber(rates[0].close) || rates[0].high < rates[0].low)
+      return false;
+
+   datetime barTimeAfter = 0;
+   if(!TryGetClosedBarTime(barTimeAfter, symbol, timeframe) || rates[0].time != barTimeAfter)
+      return false;
+
+   double high = rates[0].high;
+   double low = rates[0].low;
+   double close = rates[0].close;
+   double pivot = (high + low + close) / 3.0;
+   double range = high - low;
+   double resistance1 = 2.0 * pivot - low;
+   double support1 = 2.0 * pivot - high;
+   double resistance2 = pivot + range;
+   double support2 = pivot - range;
+   double resistance3 = high + 2.0 * (pivot - low);
+   double support3 = low - 2.0 * (high - pivot);
+   if(!MathIsValidNumber(pivot) || !MathIsValidNumber(resistance1) || !MathIsValidNumber(resistance2) ||
+      !MathIsValidNumber(resistance3) || !MathIsValidNumber(support1) || !MathIsValidNumber(support2) ||
+      !MathIsValidNumber(support3))
+      return false;
+
+   long digitsValue = 0;
+   ResetLastError();
+   if(!SymbolInfoInteger(symbol, SYMBOL_DIGITS, digitsValue) || digitsValue < 0)
+      return false;
+   int digits = (int)digitsValue;
+   value = "R3=" + DoubleToString(resistance3, digits) +
+           ";R2=" + DoubleToString(resistance2, digits) +
+           ";R1=" + DoubleToString(resistance1, digits) +
+           ";P=" + DoubleToString(pivot, digits) +
+           ";S1=" + DoubleToString(support1, digits) +
+           ";S2=" + DoubleToString(support2, digits) +
+           ";S3=" + DoubleToString(support3, digits);
+   return true;
+}
+
 /// @brief 将单个周期的均线结果写入接口数据结构。
 /// @param data 待写入的指标数据。
 /// @param index 周期索引，0=M30、1=H1、2=H4、3=D1。
@@ -672,7 +805,7 @@ bool ApiHelper::ReleaseMaHandle(int &handle) {
    return true;
 }
 
-/// @brief 释放全部均线指标句柄，并在全部成功后清除对应交易品种。
+/// @brief 释放全部行情分析指标句柄，并在全部成功后清除对应交易品种。
 /// @return 全部句柄已经无效或成功释放时返回 true。
 bool ApiHelper::ReleaseMaHandles() {
    bool allReleased = true;
@@ -690,6 +823,8 @@ bool ApiHelper::ReleaseMaHandles() {
       if(!ReleaseMaHandle(mRsiHandles[i]))
          allReleased = false;
       if(!ReleaseMaHandle(mMacdHandles[i]))
+         allReleased = false;
+      if(!ReleaseMaHandle(mAdxWilderHandles[i]))
          allReleased = false;
    }
    if(allReleased)
@@ -1394,13 +1529,14 @@ void ApiHelper::Buy() {
 
 }
 //+------------------------------------------------------------------+
-/// @brief 创建 API 助手并将全部均线句柄初始化为无效状态。
+/// @brief 创建 API 助手并将全部行情分析指标句柄初始化为无效状态。
 /// @param magic EA 用于识别自有交易的魔术号。
 /// @note 构造时保留既有的交互组件自检调用，不创建指标句柄。
 ApiHelper::ApiHelper(int magic) {
    Tp=500;
    InteractionHelper::Test();
    mMagic = magic;
+   mAdxWilderPeriod = 14;
    mMaHandleSymbol = "";
    for(int i = 0; i < 4; i++) {
       mMaCrossShortHandles[i] = INVALID_HANDLE;
@@ -1410,10 +1546,11 @@ ApiHelper::ApiHelper(int magic) {
       mMaArrangeLongHandles[i] = INVALID_HANDLE;
       mRsiHandles[i] = INVALID_HANDLE;
       mMacdHandles[i] = INVALID_HANDLE;
+      mAdxWilderHandles[i] = INVALID_HANDLE;
    }
 }
 
-/// @brief 析构 API 助手并释放仍然有效的均线指标句柄。
+/// @brief 析构 API 助手并释放仍然有效的行情分析指标句柄。
 ApiHelper::~ApiHelper() {
    ReleaseMaHandles();
 }
@@ -1456,13 +1593,73 @@ void ApiHelper::Sell() {
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
+/// @brief 计算指定品种四个周期的经典枢轴支撑位、中心位和阻力位。
+/// @param symbol 要分析的交易品种。
+/// @return 使用各周期 shift=1 已收盘 K 线计算的 R3 至 S3 价格；数据不足时标记为不可用。
+IndicatorData ApiHelper::getPivotPoints(string symbol) {
+   IndicatorData data;
+   data.Label = "枢轴点";
+   for(int i = 0; i < 4; i++) {
+      ENUM_TIMEFRAMES timeframe = GetAnalysisTimeframe(i);
+      string value = "";
+      if(TryGetClassicPivotLevels(value, symbol, timeframe))
+         SetTimeframeResult(data, i, value, "NULL");
+      else
+         SetTimeframeResult(data, i, "数据不可用", "NULL");
+   }
+   return data;
+}
+
+/// @brief 统计指定品种四个周期最近已收盘 K 线的 14 周期 Wilder ADX 强度和方向。
+/// @param symbol 要分析的交易品种。
+/// @return ADX 小于 20 为弱趋势、20 至 25 为趋势形成、25 至 50 为强趋势、50 以上为极强趋势；+DI 与 -DI 决定方向。
+IndicatorData ApiHelper::getAdxWilder(string symbol) {
+   IndicatorData data;
+   data.Label = "ADXWilder";
+   if(!EnsureMaHandles(symbol)) {
+      for(int i = 0; i < 4; i++)
+         SetTimeframeResult(data, i, "数据不可用", "NULL");
+      return data;
+   }
+
+   for(int i = 0; i < 4; i++) {
+      ENUM_TIMEFRAMES timeframe = GetAnalysisTimeframe(i);
+      double adxValue = EMPTY_VALUE;
+      double plusDiValue = EMPTY_VALUE;
+      double minusDiValue = EMPTY_VALUE;
+      if(!TryCopyClosedAdxWilderValues(adxValue, plusDiValue, minusDiValue, mAdxWilderHandles[i], symbol, timeframe)) {
+         SetTimeframeResult(data, i, "数据不可用", "NULL");
+         continue;
+      }
+
+      string strength = "弱趋势";
+      if(adxValue >= 50.0)
+         strength = "极强趋势";
+      else if(adxValue >= 25.0)
+         strength = "强趋势";
+      else if(adxValue >= 20.0)
+         strength = "趋势形成";
+      string value = "ADX=" + DoubleToString(adxValue, 2) +
+                     ";强度=" + strength +
+                     ";+DI=" + DoubleToString(plusDiValue, 2) +
+                     ";-DI=" + DoubleToString(minusDiValue, 2);
+      if(plusDiValue > minusDiValue)
+         SetTimeframeResult(data, i, value, "true");
+      else if(plusDiValue < minusDiValue)
+         SetTimeframeResult(data, i, value, "false");
+      else
+         SetTimeframeResult(data, i, value, "NULL");
+   }
+   return data;
+}
+
 /// @brief 汇总指定品种的全部行情分析指标并序列化为 JSON。
 /// @param symbol 要分析的交易品种。
-/// @return 包含 M30、H1、H4、D1 指标快照的 JSON 数组。
+/// @return 包含 M30、H1、H4、D1 指标、Wilder ADX 和经典枢轴点快照的 JSON 数组。
 string ApiHelper::Indicator(string symbol) {
    printf("开始获取指标数据");
    EnsureMaHandles(symbol);
-   IndicatorData mData[6];
+   IndicatorData mData[8];
    IndicatorData candle = getCandlePattern(symbol);
    mData[0] = candle;
    IndicatorData rsi =  getRsi(symbol);
@@ -1475,6 +1672,10 @@ string ApiHelper::Indicator(string symbol) {
    mData[4] = maCross;
    IndicatorData maArrage = getMaArrage(symbol);
    mData[5] = maArrage;
+   IndicatorData adxWilder = getAdxWilder(symbol);
+   mData[6] = adxWilder;
+   IndicatorData pivotPoints = getPivotPoints(symbol);
+   mData[7] = pivotPoints;
    string result =   convertToJson(mData);
    printf("指标数据是:");
    printf(result);
