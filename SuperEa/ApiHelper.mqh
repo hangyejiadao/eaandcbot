@@ -34,14 +34,90 @@ private:
    int               Tp ;
    Notify            mNotify;
    CArrayInt         CanOpenOrderTimes;//可以开仓的分钟数集合
-   /// @brief 受控读取指定周期的均线缓冲区，并确保临时指标句柄成对释放。
-   /// @param values 输出时间序列数组，索引 0 为当前 K 线、索引 1 为最近已收盘 K 线。
-   /// @param count 请求的 K 线根数。
+   /// @brief 当前均线句柄组对应的交易品种。
+   string            mMaHandleSymbol;
+   /// @brief 四个分析周期的均线关系短周期句柄，索引依次为 M30、H1、H4、D1。
+   int               mMaCrossShortHandles[4];
+   /// @brief 四个分析周期的均线关系长周期句柄，索引依次为 M30、H1、H4、D1。
+   int               mMaCrossLongHandles[4];
+   /// @brief 四个分析周期的均线排列短周期句柄，索引依次为 M30、H1、H4、D1。
+   int               mMaArrangeShortHandles[4];
+   /// @brief 四个分析周期的均线排列中周期句柄，索引依次为 M30、H1、H4、D1。
+   int               mMaArrangeMiddleHandles[4];
+   /// @brief 四个分析周期的均线排列长周期句柄，索引依次为 M30、H1、H4、D1。
+   int               mMaArrangeLongHandles[4];
+   /// @brief 四个分析周期的 RSI 指标句柄，索引依次为 M30、H1、H4、D1。
+   int               mRsiHandles[4];
+   /// @brief 四个分析周期的 MACD 指标句柄，索引依次为 M30、H1、H4、D1。
+   int               mMacdHandles[4];
+   /// @brief 按固定索引返回行情分析使用的周期。
+   /// @param index 周期索引，0=M30、1=H1、2=H4、3=D1。
+   /// @return 对应的 MQL5 周期枚举；索引无效时返回 PERIOD_CURRENT。
+   ENUM_TIMEFRAMES   GetAnalysisTimeframe(int index);
+   /// @brief 创建一个均线指标句柄并记录创建失败上下文。
+   /// @param handle 输出均线指标句柄。
    /// @param symbol 交易品种。
    /// @param timeframe 指标周期。
    /// @param maPeriod 均线计算周期，单位为 K 线根数。
-   /// @return 句柄有效、历史充足且缓冲区完整复制时返回 true，否则清空输出数组并返回 false。
-   bool              TryCopyMa(double &values[], int count, string symbol, ENUM_TIMEFRAMES timeframe, int maPeriod);
+   /// @param maShift 均线绘图偏移，单位为 K 线根数。
+   /// @param maMethod 均线计算方法。
+   /// @param appliedPrice 均线应用价格。
+   /// @return 句柄创建成功时返回 true。
+   bool              TryCreateMaHandle(int &handle, string symbol, ENUM_TIMEFRAMES timeframe, int maPeriod, int maShift, ENUM_MA_METHOD maMethod, ENUM_APPLIED_PRICE appliedPrice);
+   /// @brief 确保当前交易品种的四周期均线句柄均已创建。
+   /// @param symbol 交易品种。
+   /// @return 全部句柄有效时返回 true，否则释放已创建句柄并返回 false。
+   bool              EnsureMaHandles(string symbol);
+   /// @brief 从持久均线句柄读取最近一根已收盘 K 线的缓冲区 0 数值。
+   /// @param value 输出均线价格。
+   /// @param handle 已创建的均线指标句柄。
+   /// @param symbol 交易品种。
+   /// @param timeframe 指标周期。
+   /// @param maPeriod 均线计算周期，单位为 K 线根数。
+   /// @param maShift 均线相对价格图表的水平偏移，单位为 K 线根数。
+   /// @return 历史同步、计算完成且数值有效时返回 true。
+   bool              TryCopyClosedMaValue(double &value, int handle, string symbol, ENUM_TIMEFRAMES timeframe, int maPeriod, int maShift);
+   /// @brief 判断指定周期历史已同步且至少具备所需 K 线数量。
+   /// @param symbol 交易品种。
+   /// @param timeframe 指标周期。
+   /// @param requiredBars 所需最少历史数量，单位为 K 线根数。
+   /// @return 历史已同步且数量充足时返回 true；未就绪时立即返回 false。
+   bool              IsSeriesReady(string symbol, ENUM_TIMEFRAMES timeframe, int requiredBars);
+   /// @brief 从持久 RSI 句柄读取最近一根已收盘 K 线的缓冲区 0 数值。
+   /// @param value 输出 RSI 数值。
+   /// @param handle 已创建的 RSI 指标句柄。
+   /// @param symbol 交易品种。
+   /// @param timeframe 指标周期。
+   /// @return 历史和指标均已就绪且完整读取一个有效值时返回 true。
+   bool              TryCopyClosedRsiValue(double &value, int handle, string symbol, ENUM_TIMEFRAMES timeframe);
+   /// @brief 从持久 MACD 句柄读取最近一根已收盘 K 线的主线和信号线。
+   /// @param mainValue 输出缓冲区 0=MAIN_LINE 的数值。
+   /// @param signalValue 输出缓冲区 1=SIGNAL_LINE 的数值。
+   /// @param handle 已创建的 MACD 指标句柄。
+   /// @param symbol 交易品种。
+   /// @param timeframe 指标周期。
+   /// @return 历史和指标均已就绪且两个缓冲区均完整读取时返回 true。
+   bool              TryCopyClosedMacdValues(double &mainValue, double &signalValue, int handle, string symbol, ENUM_TIMEFRAMES timeframe);
+   /// @brief 将单个周期的均线结果写入接口数据结构。
+   /// @param data 待写入的指标数据。
+   /// @param index 周期索引，0=M30、1=H1、2=H4、3=D1。
+   /// @param value 页面显示文本。
+   /// @param bull 多空方向文本：true=多、false=空、NULL=中性或不可用。
+   void              SetTimeframeResult(IndicatorData &data, int index, string value, string bull);
+   /// @brief 读取最近已收盘 K 线的开盘时间，用作同周期快照标识。
+   /// @param barTime 输出最近已收盘 K 线的开盘时间。
+   /// @param symbol 交易品种。
+   /// @param timeframe 指标周期。
+   /// @return 时间序列已就绪且时间有效时返回 true。
+   bool              TryGetClosedBarTime(datetime &barTime, string symbol, ENUM_TIMEFRAMES timeframe);
+   /// @brief 判断错误码是否表示历史或指标数据仍在正常加载。
+   /// @param errorCode GetLastError 返回的 MQL5 运行时错误码。
+   /// @return 数据尚未准备完成或没有错误时返回 true。
+   bool              IsExpectedMaDataError(int errorCode);
+   /// @brief 释放单个均线指标句柄，并在失败后立即记录错误码。
+   /// @param handle 待释放的句柄；调用成功后置为 INVALID_HANDLE。
+   /// @return 句柄已经无效或成功释放时返回 true；其他失败时保留句柄并返回 false。
+   bool              ReleaseMaHandle(int &handle);
    /// @brief 受控读取指定周期的 MACD 主线和信号线，并确保临时指标句柄成对释放。
    /// @param mainValues 输出主线时间序列数组，对应缓冲区 0。
    /// @param signalValues 输出信号线时间序列数组，对应缓冲区 1。
@@ -56,7 +132,18 @@ public:
    /// @brief 执行外部 API 请求并分发到对应交易或查询逻辑。
    /// @param method API 路径和查询参数文本。
    string            Execute(string method);
+   /// @brief 创建 API 助手并将全部均线句柄初始化为无效状态。
+   /// @param magic EA 用于识别自有交易的魔术号。
    ApiHelper(int magic);
+   /// @brief 析构 API 助手并释放仍然有效的均线指标句柄。
+   ~ApiHelper();
+   /// @brief 为指定交易品种创建行情分析所需的全部均线指标句柄。
+   /// @param symbol 交易品种。
+   /// @return 全部四周期句柄创建成功时返回 true；任一失败时释放已创建资源并返回 false。
+   bool              InitializeMaHandles(string symbol);
+   /// @brief 释放全部均线指标句柄，并在全部成功后清除对应交易品种。
+   /// @return 全部句柄已经无效或成功释放时返回 true。
+   bool              ReleaseMaHandles();
    /// @brief 汇总指定品种的全部行情分析指标并序列化为 JSON。
    /// @param symbol 要分析的交易品种。
    /// @return 包含 M30、H1、H4、D1 指标快照的 JSON 数组。
@@ -68,6 +155,7 @@ public:
    IndicatorInput    mIndicatorInput;
    /// @brief 更新行情分析所使用的 RSI、MACD 和均线参数。
    /// @param m EA 输入参数生成的指标配置。
+   /// @note 更新前会释放旧均线句柄，后续读取会按新参数受控重建。
    void              setIndicatorInput(IndicatorInput &m);
    /// @brief 将指标数据数组序列化为行情分析接口使用的 JSON。
    /// @param datas 要序列化的指标数据数组。
@@ -83,11 +171,11 @@ public:
    IndicatorData     getMacdCross(string symbol);
    /// @brief 统计指定品种四个周期最近已收盘快慢均线的多空关系。
    /// @param symbol 要分析的交易品种。
-   /// @return 短均线高于长均线为多、低于长均线为空、重合或数据不可用为中性的指标数据。
+   /// @return 短均线高于长均线为多、低于长均线为空、重合为中性；数据不足时标记为不可用。
    IndicatorData     getMaCross(string symbol);
-   /// @brief 统计指定品种四个周期的短、中、长期均线排列方向。
+   /// @brief 统计指定品种四个周期最近已收盘 K 线的短、中、长期均线排列方向。
    /// @param symbol 要分析的交易品种。
-   /// @return 多头排列、空头排列或排列不明的指标数据。
+   /// @return 多头排列、空头排列、排列不明或数据不可用的指标数据。
    IndicatorData     getMaArrage(string symbol);
    /// @brief 识别指定品种四个周期的 K 线形态及其多空方向。
    /// @param symbol 要分析的交易品种。
@@ -165,66 +253,39 @@ void ApiHelper::setInputModel(InputModel &obj) {
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+-----------------------------------------------------------------+
-/// @brief 统计指定品种四个周期的短、中、长期均线排列方向。
+/// @brief 统计指定品种四个周期最近已收盘 K 线的短、中、长期均线排列方向。
 /// @param symbol 要分析的交易品种。
-/// @return 多头排列、空头排列或排列不明的指标数据。
+/// @return 多头排列、空头排列、排列不明或数据不可用的指标数据。
 IndicatorData ApiHelper::getMaArrage(string symbol) {
-   double shortDatas[];
-   double longDatas[];
-   double middleDatas[];
-   IndicatorData  mData;
+   IndicatorData mData;
    mData.Label = "均线排列";
-   mShuju.MA(shortDatas, 2, symbol, PERIOD_M30, mIndicatorInput.ShortMaArrage, mIndicatorInput.maArrageShift, mIndicatorInput.maArrageMethod, mIndicatorInput.maArrageApplyPrice);
-   mShuju.MA(longDatas, 2, symbol, PERIOD_M30, mIndicatorInput.LongMaArrage, mIndicatorInput.maArrageShift, mIndicatorInput.maArrageMethod, mIndicatorInput.maArrageApplyPrice);
-   mShuju.MA(middleDatas, 2, symbol, PERIOD_M30, mIndicatorInput.MiddleMaArrage, mIndicatorInput.maArrageShift, mIndicatorInput.maArrageMethod, mIndicatorInput.maArrageApplyPrice);
-   if(shortDatas[1] > middleDatas[1] && middleDatas[1] > longDatas[1]) {
-      mData.ThirtyMinuteValue = "均线多头排列";
-      mData.Bulls[0] = "true";
-   } else if(shortDatas[1] < middleDatas[1] && middleDatas[1] < longDatas[1]) {
-      mData.ThirtyMinuteValue = "均线空头排列";
-      mData.Bulls[0] = "false";
-   } else {
-      mData.ThirtyMinuteValue = "均线排列不明";
-      mData.Bulls[0] = "NULL";
+   if(!EnsureMaHandles(symbol)) {
+      for(int i = 0; i < 4; i++)
+         SetTimeframeResult(mData, i, "数据不可用", "NULL");
+      return mData;
    }
-   mShuju.MA(shortDatas, 2, symbol, PERIOD_H1, mIndicatorInput.ShortMaArrage, mIndicatorInput.maArrageShift, mIndicatorInput.maArrageMethod, mIndicatorInput.maArrageApplyPrice);
-   mShuju.MA(longDatas, 2, symbol, PERIOD_H1, mIndicatorInput.LongMaArrage, mIndicatorInput.maArrageShift, mIndicatorInput.maArrageMethod, mIndicatorInput.maArrageApplyPrice);
-   mShuju.MA(middleDatas, 2, symbol, PERIOD_H1, mIndicatorInput.MiddleMaArrage, mIndicatorInput.maArrageShift, mIndicatorInput.maArrageMethod, mIndicatorInput.maArrageApplyPrice);
-   if(shortDatas[1] > middleDatas[1] && middleDatas[1] > longDatas[1]) {
-      mData.HourValue = "均线多头排列";
-      mData.Bulls[1] = "true";
-   } else if(shortDatas[1] < middleDatas[1] && middleDatas[1] < longDatas[1]) {
-      mData.HourValue = "均线空头排列";
-      mData.Bulls[1] = "false";
-   } else {
-      mData.HourValue = "均线排列不明";
-      mData.Bulls[1] = "NULL";
-   }
-   mShuju.MA(shortDatas, 2, symbol, PERIOD_H4, mIndicatorInput.ShortMaArrage, mIndicatorInput.maArrageShift, mIndicatorInput.maArrageMethod, mIndicatorInput.maArrageApplyPrice);
-   mShuju.MA(longDatas, 2, symbol, PERIOD_H4, mIndicatorInput.LongMaArrage, mIndicatorInput.maArrageShift, mIndicatorInput.maArrageMethod, mIndicatorInput.maArrageApplyPrice);
-   mShuju.MA(middleDatas, 2, symbol, PERIOD_H4, mIndicatorInput.MiddleMaArrage, mIndicatorInput.maArrageShift, mIndicatorInput.maArrageMethod, mIndicatorInput.maArrageApplyPrice);
-   if(shortDatas[1] > middleDatas[1] && middleDatas[1] > longDatas[1]) {
-      mData.FourHourValue = "均线多头排列";
-      mData.Bulls[2] = "true";
-   } else if(shortDatas[1] < middleDatas[1] && middleDatas[1] < longDatas[1]) {
-      mData.FourHourValue = "均线空头排列";
-      mData.Bulls[2] = "false";
-   } else {
-      mData.FourHourValue = "均线排列不明";
-      mData.Bulls[2] = "NULL";
-   }
-   mShuju.MA(shortDatas, 2, symbol, PERIOD_D1, mIndicatorInput.ShortMaArrage, mIndicatorInput.maArrageShift, mIndicatorInput.maArrageMethod, mIndicatorInput.maArrageApplyPrice);
-   mShuju.MA(longDatas, 2, symbol, PERIOD_D1, mIndicatorInput.LongMaArrage, mIndicatorInput.maArrageShift, mIndicatorInput.maArrageMethod, mIndicatorInput.maArrageApplyPrice);
-   mShuju.MA(middleDatas, 2, symbol, PERIOD_D1, mIndicatorInput.MiddleMaArrage, mIndicatorInput.maArrageShift, mIndicatorInput.maArrageMethod, mIndicatorInput.maArrageApplyPrice);
-   if(shortDatas[1] > middleDatas[1] && middleDatas[1] > longDatas[1]) {
-      mData.DayValue = "均线多头排列";
-      mData.Bulls[3] = "true";
-   } else if(shortDatas[1] < middleDatas[1] && middleDatas[1] < longDatas[1]) {
-      mData.DayValue = "均线空头排列";
-      mData.Bulls[3] = "false";
-   } else {
-      mData.DayValue = "均线排列不明";
-      mData.Bulls[3] = "NULL";
+
+   for(int i = 0; i < 4; i++) {
+      ENUM_TIMEFRAMES timeframe = GetAnalysisTimeframe(i);
+      double shortValue = EMPTY_VALUE;
+      double middleValue = EMPTY_VALUE;
+      double longValue = EMPTY_VALUE;
+      datetime barTimeBefore = 0;
+      bool barTimeReady = TryGetClosedBarTime(barTimeBefore, symbol, timeframe);
+      bool shortReady = TryCopyClosedMaValue(shortValue, mMaArrangeShortHandles[i], symbol, timeframe, mIndicatorInput.ShortMaArrage, mIndicatorInput.maArrageShift);
+      bool middleReady = TryCopyClosedMaValue(middleValue, mMaArrangeMiddleHandles[i], symbol, timeframe, mIndicatorInput.MiddleMaArrage, mIndicatorInput.maArrageShift);
+      bool longReady = TryCopyClosedMaValue(longValue, mMaArrangeLongHandles[i], symbol, timeframe, mIndicatorInput.LongMaArrage, mIndicatorInput.maArrageShift);
+      datetime barTimeAfter = 0;
+      bool sameBar = TryGetClosedBarTime(barTimeAfter, symbol, timeframe) && barTimeReady && barTimeBefore == barTimeAfter;
+      if(!sameBar || !shortReady || !middleReady || !longReady) {
+         SetTimeframeResult(mData, i, "数据不可用", "NULL");
+      } else if(shortValue > middleValue && middleValue > longValue) {
+         SetTimeframeResult(mData, i, "均线多头排列", "true");
+      } else if(shortValue < middleValue && middleValue < longValue) {
+         SetTimeframeResult(mData, i, "均线空头排列", "false");
+      } else {
+         SetTimeframeResult(mData, i, "均线排列不明", "NULL");
+      }
    }
    return mData;
 }
@@ -238,6 +299,10 @@ IndicatorData ApiHelper::getCandlePattern(string symbol) {
    mData.Label = "形态";
    for(int i = 0; i < times.Size(); i++) {
       ENUM_TIMEFRAMES time = times[i];
+      if(!IsSeriesReady(symbol, time, 15)) {
+         SetTimeframeResult(mData, i, "数据不可用", "NULL");
+         continue;
+      }
       CandlePatternResult mResult = mCCandlePattern.check(time, symbol);
       if(time == PERIOD_M30) {
          mData.ThirtyMinuteValue = mResult.candlePatterns;
@@ -257,32 +322,379 @@ IndicatorData ApiHelper::getCandlePattern(string symbol) {
 };
 
 
-/// @brief 受控读取均线缓冲区，失败时不保留部分数据。
-/// @param values 输出时间序列数组，索引 0 为当前 K 线、索引 1 为最近已收盘 K 线。
-/// @param count 请求的 K 线根数。
+/// @brief 按固定索引返回行情分析使用的周期。
+/// @param index 周期索引，0=M30、1=H1、2=H4、3=D1。
+/// @return 对应的 MQL5 周期枚举；索引无效时返回 PERIOD_CURRENT。
+ENUM_TIMEFRAMES ApiHelper::GetAnalysisTimeframe(int index) {
+   switch(index) {
+      case 0:
+         return PERIOD_M30;
+      case 1:
+         return PERIOD_H1;
+      case 2:
+         return PERIOD_H4;
+      case 3:
+         return PERIOD_D1;
+   }
+   return PERIOD_CURRENT;
+}
+
+/// @brief 创建一个均线指标句柄并记录创建失败上下文。
+/// @param handle 输出均线指标句柄。
 /// @param symbol 交易品种。
 /// @param timeframe 指标周期。
 /// @param maPeriod 均线计算周期，单位为 K 线根数。
-/// @return 完整读取所需数量时返回 true，否则返回 false。
-bool ApiHelper::TryCopyMa(double &values[], int count, string symbol, ENUM_TIMEFRAMES timeframe, int maPeriod) {
-   ArrayFree(values);
-   if(count <= 0 || maPeriod <= 0) return false;
-   ResetLastError();
-   int handle = iMA(symbol, timeframe, maPeriod, mIndicatorInput.maCrossShift, mIndicatorInput.maCrossMethod, mIndicatorInput.maCrossApply);
-   if(handle == INVALID_HANDLE) return false;
-   if(BarsCalculated(handle) < count) {
-      IndicatorRelease(handle);
+/// @param maShift 均线绘图偏移，单位为 K 线根数。
+/// @param maMethod 均线计算方法。
+/// @param appliedPrice 均线应用价格。
+/// @return 句柄创建成功时返回 true。
+bool ApiHelper::TryCreateMaHandle(int &handle, string symbol, ENUM_TIMEFRAMES timeframe, int maPeriod, int maShift, ENUM_MA_METHOD maMethod, ENUM_APPLIED_PRICE appliedPrice) {
+   handle = INVALID_HANDLE;
+   if(StringLen(symbol) == 0 || maPeriod <= 0)
       return false;
-   }
-   ArraySetAsSeries(values, true);
+
    ResetLastError();
-   int copied = CopyBuffer(handle, 0, 0, count, values);
-   IndicatorRelease(handle);
-   if(copied != count) {
-      ArrayFree(values);
+   handle = iMA(symbol, timeframe, maPeriod, maShift, maMethod, appliedPrice);
+   if(handle == INVALID_HANDLE) {
+      int errorCode = GetLastError();
+      PrintFormat("创建均线句柄失败，品种=%s，周期=%s，均线周期=%d，错误码=%d", symbol, EnumToString(timeframe), maPeriod, errorCode);
       return false;
    }
    return true;
+}
+
+/// @brief 为指定交易品种创建行情分析所需的全部均线指标句柄。
+/// @param symbol 交易品种。
+/// @return 全部四周期句柄创建成功时返回 true；任一失败时释放已创建资源并返回 false。
+bool ApiHelper::InitializeMaHandles(string symbol) {
+   if(!ReleaseMaHandles())
+      return false;
+   if(StringLen(symbol) == 0 || mIndicatorInput.rsiPeriod <= 0 || mIndicatorInput.MacdFast <= 0 ||
+      mIndicatorInput.MacdSlow <= 0 || mIndicatorInput.MacdSignal <= 0 ||
+      mIndicatorInput.ShortMaArrage <= 0 || mIndicatorInput.MiddleMaArrage <= 0 || mIndicatorInput.LongMaArrage <= 0 ||
+      mIndicatorInput.ShortMaCross <= 0 || mIndicatorInput.LongMaCross <= 0 ||
+      mIndicatorInput.MacdFast >= mIndicatorInput.MacdSlow ||
+      mIndicatorInput.ShortMaCross >= mIndicatorInput.LongMaCross ||
+      mIndicatorInput.ShortMaArrage >= mIndicatorInput.MiddleMaArrage ||
+      mIndicatorInput.MiddleMaArrage >= mIndicatorInput.LongMaArrage) {
+      PrintFormat("均线参数无效，品种=%s，关系周期=%d/%d，排列周期=%d/%d/%d", symbol,
+                  mIndicatorInput.ShortMaCross, mIndicatorInput.LongMaCross, mIndicatorInput.ShortMaArrage,
+                  mIndicatorInput.MiddleMaArrage, mIndicatorInput.LongMaArrage);
+      return false;
+   }
+
+   ResetLastError();
+   if(!SymbolSelect(symbol, true)) {
+      int errorCode = GetLastError();
+      PrintFormat("选择均线分析品种失败，品种=%s，错误码=%d", symbol, errorCode);
+      return false;
+   }
+
+   for(int i = 0; i < 4; i++) {
+      ENUM_TIMEFRAMES timeframe = GetAnalysisTimeframe(i);
+      bool created = TryCreateMaHandle(mMaCrossShortHandles[i], symbol, timeframe, mIndicatorInput.ShortMaCross,
+                                       mIndicatorInput.maCrossShift, mIndicatorInput.maCrossMethod, mIndicatorInput.maCrossApply) &&
+                     TryCreateMaHandle(mMaCrossLongHandles[i], symbol, timeframe, mIndicatorInput.LongMaCross,
+                                       mIndicatorInput.maCrossShift, mIndicatorInput.maCrossMethod, mIndicatorInput.maCrossApply) &&
+                     TryCreateMaHandle(mMaArrangeShortHandles[i], symbol, timeframe, mIndicatorInput.ShortMaArrage,
+                                       mIndicatorInput.maArrageShift, mIndicatorInput.maArrageMethod, mIndicatorInput.maArrageApplyPrice) &&
+                     TryCreateMaHandle(mMaArrangeMiddleHandles[i], symbol, timeframe, mIndicatorInput.MiddleMaArrage,
+                                       mIndicatorInput.maArrageShift, mIndicatorInput.maArrageMethod, mIndicatorInput.maArrageApplyPrice) &&
+                     TryCreateMaHandle(mMaArrangeLongHandles[i], symbol, timeframe, mIndicatorInput.LongMaArrage,
+                                       mIndicatorInput.maArrageShift, mIndicatorInput.maArrageMethod, mIndicatorInput.maArrageApplyPrice);
+      if(created) {
+         ResetLastError();
+         mRsiHandles[i] = iRSI(symbol, timeframe, mIndicatorInput.rsiPeriod, mIndicatorInput.rsiAppliedPrice);
+         created = mRsiHandles[i] != INVALID_HANDLE;
+      }
+      if(created) {
+         ResetLastError();
+         mMacdHandles[i] = iMACD(symbol, timeframe, mIndicatorInput.MacdFast, mIndicatorInput.MacdSlow,
+                                  mIndicatorInput.MacdSignal, mIndicatorInput.macdApplyPrice);
+         created = mMacdHandles[i] != INVALID_HANDLE;
+      }
+      if(!created) {
+         int errorCode = GetLastError();
+         PrintFormat("创建行情指标句柄失败，品种=%s，周期=%s，错误码=%d", symbol, EnumToString(timeframe), errorCode);
+         ReleaseMaHandles();
+         return false;
+      }
+   }
+
+   mMaHandleSymbol = symbol;
+   return true;
+}
+
+/// @brief 确保当前交易品种的四周期均线句柄均已创建。
+/// @param symbol 交易品种。
+/// @return 全部句柄有效时返回 true，否则释放旧句柄后尝试重新创建。
+bool ApiHelper::EnsureMaHandles(string symbol) {
+   if(symbol == mMaHandleSymbol) {
+      bool allValid = true;
+      for(int i = 0; i < 4; i++) {
+         if(mMaCrossShortHandles[i] == INVALID_HANDLE || mMaCrossLongHandles[i] == INVALID_HANDLE ||
+            mMaArrangeShortHandles[i] == INVALID_HANDLE || mMaArrangeMiddleHandles[i] == INVALID_HANDLE ||
+            mMaArrangeLongHandles[i] == INVALID_HANDLE || mRsiHandles[i] == INVALID_HANDLE ||
+            mMacdHandles[i] == INVALID_HANDLE) {
+            allValid = false;
+            break;
+         }
+      }
+      if(allValid)
+         return true;
+   }
+   return InitializeMaHandles(symbol);
+}
+
+/// @brief 从持久均线句柄读取最近一根已收盘 K 线的缓冲区 0 数值。
+/// @param value 输出均线价格。
+/// @param handle 已创建的均线指标句柄。
+/// @param symbol 交易品种。
+/// @param timeframe 指标周期。
+/// @param maPeriod 均线计算周期，单位为 K 线根数。
+/// @param maShift 均线相对价格图表的水平偏移，单位为 K 线根数。
+/// @return 历史同步、计算完成且数值有效时返回 true。
+bool ApiHelper::TryCopyClosedMaValue(double &value, int handle, string symbol, ENUM_TIMEFRAMES timeframe, int maPeriod, int maShift) {
+   value = EMPTY_VALUE;
+   if(handle == INVALID_HANDLE || maPeriod <= 0)
+      return false;
+
+   long synchronized = 0;
+   ResetLastError();
+   if(!SeriesInfoInteger(symbol, timeframe, SERIES_SYNCHRONIZED, synchronized)) {
+      int errorCode = GetLastError();
+      if(!IsExpectedMaDataError(errorCode))
+         PrintFormat("读取 K 线同步状态失败，品种=%s，周期=%s，均线周期=%d，错误码=%d", symbol, EnumToString(timeframe), maPeriod, errorCode);
+      return false;
+   }
+   if(synchronized == 0)
+      return false;
+
+   long startPositionValue = 1 - (long)maShift;
+   long historicalShiftValue = startPositionValue > 1 ? startPositionValue : 1;
+   long requiredBarsValue = (long)maPeriod + historicalShiftValue;
+   if(startPositionValue < -2147483648 || startPositionValue > 2147483647 || requiredBarsValue > 2147483647) {
+      PrintFormat("均线读取位置超出 int 范围，品种=%s，周期=%s，均线周期=%d，偏移=%d", symbol, EnumToString(timeframe), maPeriod, maShift);
+      return false;
+   }
+   int startPosition = (int)startPositionValue;
+   int requiredBars = (int)requiredBarsValue;
+
+   ResetLastError();
+   int availableBars = Bars(symbol, timeframe);
+   int barsError = GetLastError();
+   if(availableBars <= 0) {
+      if(!IsExpectedMaDataError(barsError))
+         PrintFormat("读取 K 线数量失败，品种=%s，周期=%s，请求=%d，实际=%d，错误码=%d", symbol, EnumToString(timeframe), requiredBars, availableBars, barsError);
+      return false;
+   }
+
+   ResetLastError();
+   int calculatedBars = BarsCalculated(handle);
+   if(calculatedBars < 0) {
+      int errorCode = GetLastError();
+      if(!IsExpectedMaDataError(errorCode))
+         PrintFormat("读取均线已计算数量失败，品种=%s，周期=%s，均线周期=%d，请求=%d，实际=%d，句柄=%d，错误码=%d",
+                     symbol, EnumToString(timeframe), maPeriod, requiredBars, calculatedBars, handle, errorCode);
+      return false;
+   }
+   if(availableBars < requiredBars || calculatedBars < requiredBars)
+      return false;
+
+   double values[];
+   ArraySetAsSeries(values, true);
+   ResetLastError();
+   int copied = CopyBuffer(handle, 0, startPosition, 1, values);
+   int copyError = GetLastError();
+   if(copied < 0) {
+      if(!IsExpectedMaDataError(copyError))
+         PrintFormat("复制均线缓冲区失败，品种=%s，周期=%s，均线周期=%d，请求=1，实际=%d，起始位置=%d，句柄=%d，错误码=%d",
+                     symbol, EnumToString(timeframe), maPeriod, copied, startPosition, handle, copyError);
+      return false;
+   }
+   if(copied != 1 || ArraySize(values) < 1 || values[0] == EMPTY_VALUE || !MathIsValidNumber(values[0]))
+      return false;
+
+   value = values[0];
+   return true;
+}
+
+/// @brief 判断指定周期历史已同步且至少具备所需 K 线数量。
+/// @param symbol 交易品种。
+/// @param timeframe 指标周期。
+/// @param requiredBars 所需最少历史数量，单位为 K 线根数。
+/// @return 历史已同步且数量充足时返回 true；未就绪时立即返回 false。
+bool ApiHelper::IsSeriesReady(string symbol, ENUM_TIMEFRAMES timeframe, int requiredBars) {
+   if(StringLen(symbol) == 0 || requiredBars <= 0)
+      return false;
+
+   long synchronized = 0;
+   ResetLastError();
+   if(!SeriesInfoInteger(symbol, timeframe, SERIES_SYNCHRONIZED, synchronized) || synchronized == 0)
+      return false;
+
+   ResetLastError();
+   int availableBars = Bars(symbol, timeframe);
+   return availableBars >= requiredBars;
+}
+
+/// @brief 从持久 RSI 句柄读取最近一根已收盘 K 线的缓冲区 0 数值。
+/// @param value 输出 RSI 数值。
+/// @param handle 已创建的 RSI 指标句柄。
+/// @param symbol 交易品种。
+/// @param timeframe 指标周期。
+/// @return 历史和指标均已就绪且完整读取一个有效值时返回 true。
+bool ApiHelper::TryCopyClosedRsiValue(double &value, int handle, string symbol, ENUM_TIMEFRAMES timeframe) {
+   value = EMPTY_VALUE;
+   int requiredBars = mIndicatorInput.rsiPeriod + 2;
+   if(handle == INVALID_HANDLE || !IsSeriesReady(symbol, timeframe, requiredBars))
+      return false;
+
+   ResetLastError();
+   if(BarsCalculated(handle) < requiredBars)
+      return false;
+
+   double values[];
+   ArraySetAsSeries(values, true);
+   ResetLastError();
+   int copied = CopyBuffer(handle, 0, 1, 1, values);
+   if(copied != 1 || ArraySize(values) != 1 || values[0] == EMPTY_VALUE || !MathIsValidNumber(values[0]))
+      return false;
+
+   value = values[0];
+   return true;
+}
+
+/// @brief 从持久 MACD 句柄读取最近一根已收盘 K 线的主线和信号线。
+/// @param mainValue 输出缓冲区 0=MAIN_LINE 的数值。
+/// @param signalValue 输出缓冲区 1=SIGNAL_LINE 的数值。
+/// @param handle 已创建的 MACD 指标句柄。
+/// @param symbol 交易品种。
+/// @param timeframe 指标周期。
+/// @return 历史和指标均已就绪且两个缓冲区均完整读取时返回 true。
+bool ApiHelper::TryCopyClosedMacdValues(double &mainValue, double &signalValue, int handle, string symbol, ENUM_TIMEFRAMES timeframe) {
+   mainValue = EMPTY_VALUE;
+   signalValue = EMPTY_VALUE;
+   int requiredBars = mIndicatorInput.MacdSlow + mIndicatorInput.MacdSignal + 2;
+   if(handle == INVALID_HANDLE || !IsSeriesReady(symbol, timeframe, requiredBars))
+      return false;
+
+   ResetLastError();
+   if(BarsCalculated(handle) < requiredBars)
+      return false;
+
+   double mainValues[];
+   double signalValues[];
+   ArraySetAsSeries(mainValues, true);
+   ArraySetAsSeries(signalValues, true);
+   ResetLastError();
+   int mainCopied = CopyBuffer(handle, 0, 1, 1, mainValues);
+   int signalCopied = CopyBuffer(handle, 1, 1, 1, signalValues);
+   if(mainCopied != 1 || signalCopied != 1 || ArraySize(mainValues) != 1 || ArraySize(signalValues) != 1 ||
+      mainValues[0] == EMPTY_VALUE || signalValues[0] == EMPTY_VALUE ||
+      !MathIsValidNumber(mainValues[0]) || !MathIsValidNumber(signalValues[0]))
+      return false;
+
+   mainValue = mainValues[0];
+   signalValue = signalValues[0];
+   return true;
+}
+
+/// @brief 将单个周期的均线结果写入接口数据结构。
+/// @param data 待写入的指标数据。
+/// @param index 周期索引，0=M30、1=H1、2=H4、3=D1。
+/// @param value 页面显示文本。
+/// @param bull 多空方向文本：true=多、false=空、NULL=中性或不可用。
+void ApiHelper::SetTimeframeResult(IndicatorData &data, int index, string value, string bull) {
+   switch(index) {
+      case 0:
+         data.ThirtyMinuteValue = value;
+         break;
+      case 1:
+         data.HourValue = value;
+         break;
+      case 2:
+         data.FourHourValue = value;
+         break;
+      case 3:
+         data.DayValue = value;
+         break;
+      default:
+         return;
+   }
+   data.Bulls[index] = bull;
+}
+
+/// @brief 读取最近已收盘 K 线的开盘时间，用作同周期快照标识。
+/// @param barTime 输出最近已收盘 K 线的开盘时间。
+/// @param symbol 交易品种。
+/// @param timeframe 指标周期。
+/// @return 时间序列已就绪且时间有效时返回 true。
+bool ApiHelper::TryGetClosedBarTime(datetime &barTime, string symbol, ENUM_TIMEFRAMES timeframe) {
+   barTime = 0;
+   ResetLastError();
+   barTime = iTime(symbol, timeframe, 1);
+   if(barTime <= 0) {
+      int errorCode = GetLastError();
+      if(!IsExpectedMaDataError(errorCode))
+         PrintFormat("读取最近已收盘 K 线时间失败，品种=%s，周期=%s，shift=1，错误码=%d", symbol, EnumToString(timeframe), errorCode);
+      return false;
+   }
+   return true;
+}
+
+/// @brief 判断错误码是否表示历史或指标数据仍在正常加载。
+/// @param errorCode GetLastError 返回的 MQL5 运行时错误码。
+/// @return 数据尚未准备完成或没有错误时返回 true。
+bool ApiHelper::IsExpectedMaDataError(int errorCode) {
+   return errorCode == ERR_SUCCESS || errorCode == ERR_HISTORY_NOT_FOUND || errorCode == ERR_INDICATOR_DATA_NOT_FOUND;
+}
+
+/// @brief 释放单个均线指标句柄，并在失败后立即记录错误码。
+/// @param handle 待释放的句柄；调用成功后置为 INVALID_HANDLE。
+/// @return 句柄已经无效或成功释放时返回 true；其他失败时保留句柄并返回 false。
+bool ApiHelper::ReleaseMaHandle(int &handle) {
+   if(handle == INVALID_HANDLE)
+      return true;
+
+   int releasedHandle = handle;
+   ResetLastError();
+   if(!IndicatorRelease(handle)) {
+      int errorCode = GetLastError();
+      if(errorCode == ERR_INVALID_HANDLE) {
+         handle = INVALID_HANDLE;
+         return true;
+      }
+      PrintFormat("释放均线句柄失败，句柄=%d，错误码=%d", releasedHandle, errorCode);
+      return false;
+   }
+   handle = INVALID_HANDLE;
+   return true;
+}
+
+/// @brief 释放全部均线指标句柄，并在全部成功后清除对应交易品种。
+/// @return 全部句柄已经无效或成功释放时返回 true。
+bool ApiHelper::ReleaseMaHandles() {
+   bool allReleased = true;
+   for(int i = 0; i < 4; i++) {
+      if(!ReleaseMaHandle(mMaCrossShortHandles[i]))
+         allReleased = false;
+      if(!ReleaseMaHandle(mMaCrossLongHandles[i]))
+         allReleased = false;
+      if(!ReleaseMaHandle(mMaArrangeShortHandles[i]))
+         allReleased = false;
+      if(!ReleaseMaHandle(mMaArrangeMiddleHandles[i]))
+         allReleased = false;
+      if(!ReleaseMaHandle(mMaArrangeLongHandles[i]))
+         allReleased = false;
+      if(!ReleaseMaHandle(mRsiHandles[i]))
+         allReleased = false;
+      if(!ReleaseMaHandle(mMacdHandles[i]))
+         allReleased = false;
+   }
+   if(allReleased)
+      mMaHandleSymbol = "";
+   return allReleased;
 }
 
 /// @brief 受控读取 MACD 的 0=MAIN_LINE、1=SIGNAL_LINE 缓冲区，失败时不保留部分数据。
@@ -319,71 +731,35 @@ bool ApiHelper::TryCopyMacd(double &mainValues[], double &signalValues[], int co
 
 /// @brief 统计指定品种四个周期最近已收盘快慢均线的多空关系。
 /// @param symbol 要分析的交易品种。
-/// @return 短均线高于长均线为多、低于长均线为空、重合或数据不可用为中性。
+/// @return 短均线高于长均线为多、低于长均线为空、重合为中性；数据不足时标记为不可用。
 IndicatorData ApiHelper::getMaCross(string symbol) {
-   double shortDatas[];
-   double longDatas[];
-   IndicatorData  mData;
+   IndicatorData mData;
    mData.Label = "均线关系";
-   TryCopyMa(shortDatas, 2, symbol, PERIOD_M30, mIndicatorInput.ShortMaCross);
-   TryCopyMa(longDatas, 2, symbol, PERIOD_M30, mIndicatorInput.LongMaCross);
-   if(ArraySize(shortDatas) < 2 || ArraySize(longDatas) < 2 || !MathIsValidNumber(shortDatas[1]) || !MathIsValidNumber(longDatas[1])) {
-      mData.ThirtyMinuteValue = "数据不可用";
-      mData.Bulls[0] = "NULL";
-   } else if(shortDatas[1] > longDatas[1]) {
-      mData.ThirtyMinuteValue = "多头关系";
-      mData.Bulls[0] = "true";
-   } else if(shortDatas[1] < longDatas[1]) {
-      mData.ThirtyMinuteValue = "空头关系";
-      mData.Bulls[0] = "false";
-   } else {
-      mData.ThirtyMinuteValue = "均线重合";
-      mData.Bulls[0] = "NULL";
+   if(!EnsureMaHandles(symbol)) {
+      for(int i = 0; i < 4; i++)
+         SetTimeframeResult(mData, i, "数据不可用", "NULL");
+      return mData;
    }
-   TryCopyMa(shortDatas, 2, symbol, PERIOD_H1, mIndicatorInput.ShortMaCross);
-   TryCopyMa(longDatas, 2, symbol, PERIOD_H1, mIndicatorInput.LongMaCross);
-   if(ArraySize(shortDatas) < 2 || ArraySize(longDatas) < 2 || !MathIsValidNumber(shortDatas[1]) || !MathIsValidNumber(longDatas[1])) {
-      mData.HourValue = "数据不可用";
-      mData.Bulls[1] = "NULL";
-   } else if(shortDatas[1] > longDatas[1]) {
-      mData.HourValue = "多头关系";
-      mData.Bulls[1] = "true";
-   } else if(shortDatas[1] < longDatas[1]) {
-      mData.HourValue = "空头关系";
-      mData.Bulls[1] = "false";
-   } else {
-      mData.HourValue = "均线重合";
-      mData.Bulls[1] = "NULL";
-   }
-   TryCopyMa(shortDatas, 2, symbol, PERIOD_H4, mIndicatorInput.ShortMaCross);
-   TryCopyMa(longDatas, 2, symbol, PERIOD_H4, mIndicatorInput.LongMaCross);
-   if(ArraySize(shortDatas) < 2 || ArraySize(longDatas) < 2 || !MathIsValidNumber(shortDatas[1]) || !MathIsValidNumber(longDatas[1])) {
-      mData.FourHourValue = "数据不可用";
-      mData.Bulls[2] = "NULL";
-   } else if(shortDatas[1] > longDatas[1]) {
-      mData.FourHourValue = "多头关系";
-      mData.Bulls[2] = "true";
-   } else if(shortDatas[1] < longDatas[1]) {
-      mData.FourHourValue = "空头关系";
-      mData.Bulls[2] = "false";
-   } else {
-      mData.FourHourValue = "均线重合";
-      mData.Bulls[2] = "NULL";
-   }
-   TryCopyMa(shortDatas, 2, symbol, PERIOD_D1, mIndicatorInput.ShortMaCross);
-   TryCopyMa(longDatas, 2, symbol, PERIOD_D1, mIndicatorInput.LongMaCross);
-   if(ArraySize(shortDatas) < 2 || ArraySize(longDatas) < 2 || !MathIsValidNumber(shortDatas[1]) || !MathIsValidNumber(longDatas[1])) {
-      mData.DayValue = "数据不可用";
-      mData.Bulls[3] = "NULL";
-   } else if(shortDatas[1] > longDatas[1]) {
-      mData.DayValue = "多头关系";
-      mData.Bulls[3] = "true";
-   } else if(shortDatas[1] < longDatas[1]) {
-      mData.DayValue = "空头关系";
-      mData.Bulls[3] = "false";
-   } else {
-      mData.DayValue = "均线重合";
-      mData.Bulls[3] = "NULL";
+
+   for(int i = 0; i < 4; i++) {
+      ENUM_TIMEFRAMES timeframe = GetAnalysisTimeframe(i);
+      double shortValue = EMPTY_VALUE;
+      double longValue = EMPTY_VALUE;
+      datetime barTimeBefore = 0;
+      bool barTimeReady = TryGetClosedBarTime(barTimeBefore, symbol, timeframe);
+      bool shortReady = TryCopyClosedMaValue(shortValue, mMaCrossShortHandles[i], symbol, timeframe, mIndicatorInput.ShortMaCross, mIndicatorInput.maCrossShift);
+      bool longReady = TryCopyClosedMaValue(longValue, mMaCrossLongHandles[i], symbol, timeframe, mIndicatorInput.LongMaCross, mIndicatorInput.maCrossShift);
+      datetime barTimeAfter = 0;
+      bool sameBar = TryGetClosedBarTime(barTimeAfter, symbol, timeframe) && barTimeReady && barTimeBefore == barTimeAfter;
+      if(!sameBar || !shortReady || !longReady) {
+         SetTimeframeResult(mData, i, "数据不可用", "NULL");
+      } else if(shortValue > longValue) {
+         SetTimeframeResult(mData, i, "多头关系", "true");
+      } else if(shortValue < longValue) {
+         SetTimeframeResult(mData, i, "空头关系", "false");
+      } else {
+         SetTimeframeResult(mData, i, "均线重合", "NULL");
+      }
    }
    return mData;
 }
@@ -392,65 +768,25 @@ IndicatorData ApiHelper::getMaCross(string symbol) {
 /// @param symbol 要分析的交易品种。
 /// @return 主线高于信号线为多、低于信号线为空、重合或数据不可用为中性。
 IndicatorData ApiHelper::getMacdCross(string symbol) {
-   double Fast[];
-   double Slow[];
    IndicatorData demo;
    demo.Label = "macd关系";
-   TryCopyMacd(Slow, Fast, 2, symbol, PERIOD_M30);
-   if(ArraySize(Slow) < 2 || ArraySize(Fast) < 2 || !MathIsValidNumber(Slow[1]) || !MathIsValidNumber(Fast[1])) {
-      demo.ThirtyMinuteValue = "数据不可用";
-      demo.Bulls[0] = "NULL";
-   } else if(Slow[1] > Fast[1]) {
-      demo.ThirtyMinuteValue = "多头关系";
-      demo.Bulls[0] = "true";
-   } else if(Slow[1] < Fast[1]) {
-      demo.ThirtyMinuteValue = "空头关系";
-      demo.Bulls[0] = "false";
-   } else {
-      demo.ThirtyMinuteValue = "双线重合";
-      demo.Bulls[0] = "NULL";
+   if(!EnsureMaHandles(symbol)) {
+      for(int i = 0; i < 4; i++)
+         SetTimeframeResult(demo, i, "数据不可用", "NULL");
+      return demo;
    }
-   TryCopyMacd(Slow, Fast, 2, symbol, PERIOD_H1);
-   if(ArraySize(Slow) < 2 || ArraySize(Fast) < 2 || !MathIsValidNumber(Slow[1]) || !MathIsValidNumber(Fast[1])) {
-      demo.HourValue = "数据不可用";
-      demo.Bulls[1] = "NULL";
-   } else if(Slow[1] > Fast[1]) {
-      demo.HourValue = "多头关系";
-      demo.Bulls[1] = "true";
-   } else if(Slow[1] < Fast[1]) {
-      demo.HourValue = "空头关系";
-      demo.Bulls[1] = "false";
-   } else {
-      demo.HourValue = "双线重合";
-      demo.Bulls[1] = "NULL";
-   }
-   TryCopyMacd(Slow, Fast, 2, symbol, PERIOD_H4);
-   if(ArraySize(Slow) < 2 || ArraySize(Fast) < 2 || !MathIsValidNumber(Slow[1]) || !MathIsValidNumber(Fast[1])) {
-      demo.FourHourValue = "数据不可用";
-      demo.Bulls[2] = "NULL";
-   } else if(Slow[1] > Fast[1]) {
-      demo.FourHourValue = "多头关系";
-      demo.Bulls[2] = "true";
-   } else if(Slow[1] < Fast[1]) {
-      demo.FourHourValue = "空头关系";
-      demo.Bulls[2] = "false";
-   } else {
-      demo.FourHourValue = "双线重合";
-      demo.Bulls[2] = "NULL";
-   }
-   TryCopyMacd(Slow, Fast, 2, symbol, PERIOD_D1);
-   if(ArraySize(Slow) < 2 || ArraySize(Fast) < 2 || !MathIsValidNumber(Slow[1]) || !MathIsValidNumber(Fast[1])) {
-      demo.DayValue = "数据不可用";
-      demo.Bulls[3] = "NULL";
-   } else if(Slow[1] > Fast[1]) {
-      demo.DayValue = "多头关系";
-      demo.Bulls[3] = "true";
-   } else if(Slow[1] < Fast[1]) {
-      demo.DayValue = "空头关系";
-      demo.Bulls[3] = "false";
-   } else {
-      demo.DayValue = "双线重合";
-      demo.Bulls[3] = "NULL";
+   for(int i = 0; i < 4; i++) {
+      ENUM_TIMEFRAMES timeframe = GetAnalysisTimeframe(i);
+      double mainValue = EMPTY_VALUE;
+      double signalValue = EMPTY_VALUE;
+      if(!TryCopyClosedMacdValues(mainValue, signalValue, mMacdHandles[i], symbol, timeframe))
+         SetTimeframeResult(demo, i, "数据不可用", "NULL");
+      else if(mainValue > signalValue)
+         SetTimeframeResult(demo, i, "多头关系", "true");
+      else if(mainValue < signalValue)
+         SetTimeframeResult(demo, i, "空头关系", "false");
+      else
+         SetTimeframeResult(demo, i, "双线重合", "NULL");
    }
    return demo;
 }
@@ -458,53 +794,25 @@ IndicatorData ApiHelper::getMacdCross(string symbol) {
 /// @param symbol 要分析的交易品种。
 /// @return 主线在零轴上方时为多、下方时为空、等于零时为中性。
 IndicatorData ApiHelper::getMacdZero(string symbol) {
-   double Fast[];
-   double Slow[];
    IndicatorData demo;
    demo.Label = "macd0轴";
-   mShuju.MACD(Slow, Fast, 2, symbol, PERIOD_M30, mIndicatorInput.MacdFast, mIndicatorInput.MacdSlow, mIndicatorInput.MacdSignal, mIndicatorInput.macdApplyPrice);
-   if(Slow[1] > 0) {
-      demo.ThirtyMinuteValue = "0轴上方";
-      demo.Bulls[0] = "true";
-   } else if(Slow[1] < 0) {
-      demo.ThirtyMinuteValue = "0轴下方";
-      demo.Bulls[0] = "false";
-   } else {
-      demo.ThirtyMinuteValue = "位于0轴";
-      demo.Bulls[0] = "NULL";
+   if(!EnsureMaHandles(symbol)) {
+      for(int i = 0; i < 4; i++)
+         SetTimeframeResult(demo, i, "数据不可用", "NULL");
+      return demo;
    }
-   mShuju.MACD(Slow, Fast, 2, symbol, PERIOD_H1, mIndicatorInput.MacdFast, mIndicatorInput.MacdSlow, mIndicatorInput.MacdSignal, mIndicatorInput.macdApplyPrice);
-   if(Slow[1] > 0) {
-      demo.HourValue = "0轴上方";
-      demo.Bulls[1] = "true";
-   } else if(Slow[1] < 0) {
-      demo.HourValue = "0轴下方";
-      demo.Bulls[1] = "false";
-   } else {
-      demo.HourValue = "位于0轴";
-      demo.Bulls[1] = "NULL";
-   }
-   mShuju.MACD(Slow, Fast, 2, symbol, PERIOD_H4, mIndicatorInput.MacdFast, mIndicatorInput.MacdSlow, mIndicatorInput.MacdSignal, mIndicatorInput.macdApplyPrice);
-   if(Slow[1] > 0) {
-      demo.FourHourValue = "0轴上方";
-      demo.Bulls[2] = "true";
-   } else if(Slow[1] < 0) {
-      demo.FourHourValue = "0轴下方";
-      demo.Bulls[2] = "false";
-   } else {
-      demo.FourHourValue = "位于0轴";
-      demo.Bulls[2] = "NULL";
-   }
-   mShuju.MACD(Slow, Fast, 2, symbol, PERIOD_D1, mIndicatorInput.MacdFast, mIndicatorInput.MacdSlow, mIndicatorInput.MacdSignal, mIndicatorInput.macdApplyPrice);
-   if(Slow[1] > 0) {
-      demo.DayValue = "0轴上方";
-      demo.Bulls[3] = "true";
-   } else if(Slow[1] < 0) {
-      demo.DayValue = "0轴下方";
-      demo.Bulls[3] = "false";
-   } else {
-      demo.DayValue = "位于0轴";
-      demo.Bulls[3] = "NULL";
+   for(int i = 0; i < 4; i++) {
+      ENUM_TIMEFRAMES timeframe = GetAnalysisTimeframe(i);
+      double mainValue = EMPTY_VALUE;
+      double signalValue = EMPTY_VALUE;
+      if(!TryCopyClosedMacdValues(mainValue, signalValue, mMacdHandles[i], symbol, timeframe))
+         SetTimeframeResult(demo, i, "数据不可用", "NULL");
+      else if(mainValue > 0)
+         SetTimeframeResult(demo, i, "0轴上方", "true");
+      else if(mainValue < 0)
+         SetTimeframeResult(demo, i, "0轴下方", "false");
+      else
+         SetTimeframeResult(demo, i, "位于0轴", "NULL");
    }
    return demo;
 }
@@ -1086,10 +1394,28 @@ void ApiHelper::Buy() {
 
 }
 //+------------------------------------------------------------------+
+/// @brief 创建 API 助手并将全部均线句柄初始化为无效状态。
+/// @param magic EA 用于识别自有交易的魔术号。
+/// @note 构造时保留既有的交互组件自检调用，不创建指标句柄。
 ApiHelper::ApiHelper(int magic) {
    Tp=500;
    InteractionHelper::Test();
    mMagic = magic;
+   mMaHandleSymbol = "";
+   for(int i = 0; i < 4; i++) {
+      mMaCrossShortHandles[i] = INVALID_HANDLE;
+      mMaCrossLongHandles[i] = INVALID_HANDLE;
+      mMaArrangeShortHandles[i] = INVALID_HANDLE;
+      mMaArrangeMiddleHandles[i] = INVALID_HANDLE;
+      mMaArrangeLongHandles[i] = INVALID_HANDLE;
+      mRsiHandles[i] = INVALID_HANDLE;
+      mMacdHandles[i] = INVALID_HANDLE;
+   }
+}
+
+/// @brief 析构 API 助手并释放仍然有效的均线指标句柄。
+ApiHelper::~ApiHelper() {
+   ReleaseMaHandles();
 }
 //+------------------------------------------------------------------+
 void ApiHelper::Sell() {
@@ -1135,6 +1461,7 @@ void ApiHelper::Sell() {
 /// @return 包含 M30、H1、H4、D1 指标快照的 JSON 数组。
 string ApiHelper::Indicator(string symbol) {
    printf("开始获取指标数据");
+   EnsureMaHandles(symbol);
    IndicatorData mData[6];
    IndicatorData candle = getCandlePattern(symbol);
    mData[0] = candle;
@@ -1157,53 +1484,32 @@ string ApiHelper::Indicator(string symbol) {
 /// @param symbol 要分析的交易品种。
 /// @return RSI 大于 50 为多、小于 50 为空、等于 50 为中性的指标数据。
 IndicatorData ApiHelper::getRsi(string symbol) {
-   double datas[];
-   IndicatorData  demo;
+   IndicatorData demo;
    demo.Label = "RsiValue";
-   double rsiData[];
-   mShuju.RSI(rsiData, 2, symbol, PERIOD_M30, mIndicatorInput.rsiPeriod,  mIndicatorInput.rsiAppliedPrice);
-   if(rsiData[1] > 50) {
-      demo.Bulls[0] = "true";
-   } else if(rsiData[1] < 50) {
-      demo.Bulls[0] = "false";
-   } else {
-      demo.Bulls[0] = "NULL";
+   if(!EnsureMaHandles(symbol)) {
+      for(int i = 0; i < 4; i++)
+         SetTimeframeResult(demo, i, "数据不可用", "NULL");
+      return demo;
    }
-   demo.ThirtyMinuteValue = DoubleToString(rsiData[1]);
-   mShuju.RSI(datas, 2, symbol, PERIOD_H1, mIndicatorInput.rsiPeriod, mIndicatorInput.rsiAppliedPrice);
-   if(datas[1] > 50) {
-      demo.Bulls[1] = "true";
-   } else if(datas[1] < 50) {
-      demo.Bulls[1] = "false";
-   } else {
-      demo.Bulls[1] = "NULL";
+   for(int i = 0; i < 4; i++) {
+      ENUM_TIMEFRAMES timeframe = GetAnalysisTimeframe(i);
+      double value = EMPTY_VALUE;
+      if(!TryCopyClosedRsiValue(value, mRsiHandles[i], symbol, timeframe))
+         SetTimeframeResult(demo, i, "数据不可用", "NULL");
+      else if(value > 50)
+         SetTimeframeResult(demo, i, DoubleToString(value, 2), "true");
+      else if(value < 50)
+         SetTimeframeResult(demo, i, DoubleToString(value, 2), "false");
+      else
+         SetTimeframeResult(demo, i, DoubleToString(value, 2), "NULL");
    }
-   demo.HourValue = DoubleToString(datas[1]);
-   mShuju.RSI(rsiData, 2, symbol, PERIOD_H4,  mIndicatorInput.rsiPeriod,  mIndicatorInput.rsiAppliedPrice);
-   if(rsiData[1] > 50) {
-      demo.Bulls[2] = "true";
-   } else if(rsiData[1] < 50) {
-      demo.Bulls[2] = "false";
-   } else {
-      demo.Bulls[2] = "NULL";
-   }
-   demo.FourHourValue = DoubleToString(rsiData[1]);
-   mShuju.RSI(rsiData, 2, symbol, PERIOD_D1,  mIndicatorInput.rsiPeriod,  mIndicatorInput.rsiAppliedPrice);
-   if(rsiData[1] > 50) {
-      demo.Bulls[3] = "true";
-   } else if(rsiData[1] < 50) {
-      demo.Bulls[3] = "false";
-   } else {
-      demo.Bulls[3] = "NULL";
-   }
-   demo.DayValue = DoubleToString(rsiData[1]);
-   return  demo;
+   return demo;
 }
-//+------------------------------------------------------------------+
-//+------------------------------------------------------------------+
-//|                                                                  |
-//+------------------------------------------------------------------+
+/// @brief 更新行情分析参数并使旧均线句柄失效。
+/// @param m EA 输入参数生成的指标配置。
+/// @note 下次初始化或读取指标时会使用新参数重新创建均线句柄。
 void ApiHelper::setIndicatorInput(IndicatorInput & m) {
+   ReleaseMaHandles();
    mIndicatorInput = m;
 }
 //+------------------------------------------------------------------+

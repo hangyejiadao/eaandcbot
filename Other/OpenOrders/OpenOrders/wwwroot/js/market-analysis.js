@@ -94,12 +94,20 @@
             .sort((left, right) => left.order - right.order);
     }
 
-    function getDirectionKey(direction) {
-        if (direction === true) {
+    function isUnavailable(cell) {
+        return normalizeLabel(cell?.value) === "数据不可用";
+    }
+
+    function getDirectionKey(cell) {
+        if (isUnavailable(cell)) {
+            return "unavailable";
+        }
+
+        if (cell.direction === true) {
             return "bullish";
         }
 
-        if (direction === false) {
+        if (cell.direction === false) {
             return "bearish";
         }
 
@@ -107,6 +115,10 @@
     }
 
     function getDirectionLabel(indicator, cell) {
+        if (isUnavailable(cell)) {
+            return "不可用";
+        }
+
         if (indicator.key === "rsi") {
             const rsi = Number(cell.value);
             if (Number.isFinite(rsi) && rsi >= 70) {
@@ -150,10 +162,12 @@
     function countSignals(indicators, timeframeIndex) {
         return indicators.reduce(
             (counts, indicator) => {
-                const direction = indicator.cells[timeframeIndex]?.direction;
-                if (direction === true) {
+                const cell = indicator.cells[timeframeIndex];
+                if (!cell || isUnavailable(cell)) {
+                    counts.unavailable += 1;
+                } else if (cell.direction === true) {
                     counts.bullish += 1;
-                } else if (direction === false) {
+                } else if (cell.direction === false) {
                     counts.bearish += 1;
                 } else {
                     counts.neutral += 1;
@@ -161,11 +175,15 @@
 
                 return counts;
             },
-            { bullish: 0, bearish: 0, neutral: 0 }
+            { bullish: 0, bearish: 0, neutral: 0, unavailable: 0 }
         );
     }
 
     function deriveConsensus(counts) {
+        if (counts.bullish + counts.bearish + counts.neutral === 0) {
+            return { key: "unavailable", label: "数据不可用" };
+        }
+
         if (counts.bullish > counts.bearish) {
             return { key: "bullish", label: "偏多共振" };
         }
@@ -194,7 +212,7 @@
         direction.className = "summary-direction";
         direction.textContent = consensus.label;
         votes.className = "summary-votes";
-        votes.textContent = `多 ${counts.bullish} · 空 ${counts.bearish} · 中性 ${counts.neutral}`;
+        votes.textContent = `多 ${counts.bullish} · 空 ${counts.bearish} · 中性 ${counts.neutral} · 缺失 ${counts.unavailable}`;
 
         heading.append(code, direction);
         card.append(heading, votes);
@@ -203,13 +221,14 @@
 
     function renderSummaries(indicators) {
         const fragment = document.createDocumentFragment();
-        const totalCounts = { bullish: 0, bearish: 0, neutral: 0 };
+        const totalCounts = { bullish: 0, bearish: 0, neutral: 0, unavailable: 0 };
 
         timeframes.forEach((timeframe, index) => {
             const counts = countSignals(indicators, index);
             totalCounts.bullish += counts.bullish;
             totalCounts.bearish += counts.bearish;
             totalCounts.neutral += counts.neutral;
+            totalCounts.unavailable += counts.unavailable;
             fragment.append(createSummaryCard(timeframe, counts));
         });
 
@@ -218,7 +237,7 @@
         const consensus = deriveConsensus(totalCounts);
         overallSignal.dataset.direction = consensus.key;
         overallDirection.textContent = consensus.label;
-        overallCounts.textContent = `多 ${totalCounts.bullish} · 空 ${totalCounts.bearish}`;
+        overallCounts.textContent = `多 ${totalCounts.bullish} · 空 ${totalCounts.bearish} · 缺失 ${totalCounts.unavailable}`;
     }
 
     function createSignalCell(indicator, cell) {
@@ -228,7 +247,7 @@
         const value = document.createElement("span");
 
         signal.className = "signal-cell";
-        signal.dataset.direction = getDirectionKey(cell.direction);
+        signal.dataset.direction = getDirectionKey(cell);
         direction.className = "signal-direction";
         direction.textContent = getDirectionLabel(indicator, cell);
         value.className = "signal-value";

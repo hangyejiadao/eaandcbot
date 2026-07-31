@@ -54,7 +54,7 @@
             <div class="overall-signal" id="overallSignal" data-direction="neutral">
                 <span class="overall-label">全周期</span>
                 <strong id="overallDirection">等待数据</strong>
-                <span id="overallCounts">多 0 · 空 0</span>
+                <span id="overallCounts">多 0 · 空 0 · 缺失 0</span>
             </div>
         </div>
 
@@ -66,7 +66,7 @@
                         <span class="summary-timeframe">@timeframe</span>
                         <span class="summary-direction">等待数据</span>
                     </div>
-                    <div class="summary-votes">多 -- · 空 -- · 中性 --</div>
+                    <div class="summary-votes">多 -- · 空 -- · 中性 -- · 缺失 --</div>
                 </article>
             }
         </div>
@@ -78,10 +78,11 @@
                 <h2 id="matrixHeading">指标矩阵</h2>
                 <p>数值与方向均由 EA 返回</p>
             </div>
-            <div class="signal-legend" aria-label="方向图例">
+            <div class="signal-legend" aria-label="指标状态图例">
                 <span class="legend-item legend-bullish">偏多</span>
                 <span class="legend-item legend-bearish">偏空</span>
                 <span class="legend-item legend-neutral">中性</span>
+                <span class="legend-item legend-unavailable">数据不可用</span>
             </div>
         </div>
 

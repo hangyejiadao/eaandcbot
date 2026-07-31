@@ -114,17 +114,23 @@ bool IsBacktest()
 //+------------------------------------------------------------------+
 
 
-/// @brief 初始化 EA、同步回测状态并启动 250 毫秒 API 轮询定时器。
-/// @return 初始化完成后返回 INIT_SUCCEEDED。
+/// @brief 初始化 EA、创建四周期均线句柄、同步回测状态并启动 250 毫秒 API 轮询定时器。
+/// @return 配置、均线句柄和定时器均初始化成功时返回 INIT_SUCCEEDED，否则返回 INIT_FAILED。
 int OnInit()
   {
    Init();
+   if(!mApiHelper.InitializeMaHandles(Symbol()))
+     {
+      PrintFormat("初始化均线句柄失败，品种=%s", Symbol());
+      return INIT_FAILED;
+     }
    bool isBack= IsBacktest();
    InteractionHelper::SetIsBackTest(isBack);
    ResetLastError();
    if(!EventSetMillisecondTimer(250))
      {
       PrintFormat("启动 250 毫秒 API 轮询定时器失败，错误码: %d", GetLastError());
+      mApiHelper.ReleaseMaHandles();
       return INIT_FAILED;
      }
    return INIT_SUCCEEDED;
@@ -269,11 +275,12 @@ void Listen()
   }
 
 
-/// @brief EA 卸载事件处理器，释放 API 轮询定时器。
+/// @brief EA 卸载事件处理器，停止 API 轮询定时器并释放全部均线指标句柄。
 /// @param reason 终端提供的卸载原因代码。
 void OnDeinit(const int reason)
   {
    EventKillTimer();
+   mApiHelper.ReleaseMaHandles();
   }
 //+------------------------------------------------------------------+
 //| EA 报价事件函数                                                   |
