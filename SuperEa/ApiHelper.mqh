@@ -214,6 +214,19 @@ public:
 
    string            jsonbool(string t);
 
+   /// @brief 读取交易服务器时区当天的财经日历事件并序列化为 JSON 返回。
+   /// @return 包含 success、error 和 events 数组的 JSON 字符串。
+   string            GetTodayEconomicCalendar();
+   /// @brief 按事件单位和倍数将数值格式化为带后缀的显示文本。
+   /// @param value 预测或前值的原始数值。
+   /// @param event 事件元数据，用于读取单位和倍数。
+   /// @return 格式化后的文本，如 "3.2%" 或 "214K"。
+   string            FormatCalendarValue(double value, MqlCalendarEvent &event);
+   /// @brief 将事件重要性枚举转换为前端展示用的英文文本。
+   /// @param importance 财经日历事件重要性枚举。
+   /// @return High、Medium 或 Low。
+   string            CalendarImportanceText(ENUM_CALENDAR_EVENT_IMPORTANCE importance);
+
 
 
    void              SetInputModel(InputModel& obj);
@@ -266,6 +279,103 @@ private:
 void ApiHelper::TestInfo(void) {
    mNotify.Info("test");
 
+}
+
+//+------------------------------------------------------------------+
+//|                                                                  |
+//+------------------------------------------------------------------+
+/// @brief 读取交易服务器时区当天的财经日历事件并序列化为 JSON 返回。
+/// @return 包含 success、error 和 events 数组的 JSON 字符串；查询失败时 success 为 false。
+string ApiHelper::GetTodayEconomicCalendar(void) {
+   CJAVal response(NULL, jtOBJ);
+   CJAVal items(NULL, jtARRAY);
+   MqlCalendarValue values[];
+
+   datetime server_now = TimeTradeServer();
+   datetime day_from = StringToTime(TimeToString(server_now, TIME_DATE));
+   datetime day_to = day_from + 24 * 60 * 60 - 1;
+
+   ResetLastError();
+   int count = CalendarValueHistory(values, day_from, day_to);
+   if(count < 0) {
+      int error_code = GetLastError();
+      response["success"] = false;
+      response["error"] = StringFormat("CalendarValueHistory failed: %d", error_code);
+      response["events"].Set(items);
+      return response.Serialize();
+   }
+
+   for(int i = 0; i < count; i++) {
+      MqlCalendarEvent calendar_event;
+      MqlCalendarCountry country;
+      if(!CalendarEventById(values[i].event_id, calendar_event))
+         continue;
+      if(!CalendarCountryById(calendar_event.country_id, country))
+         continue;
+
+      MqlDateTime event_time;
+      TimeToStruct(values[i].time, event_time);
+      string iso_time = StringFormat("%04d-%02d-%02dT%02d:%02d:%02d",
+                                     event_time.year, event_time.mon, event_time.day,
+                                     event_time.hour, event_time.min, event_time.sec);
+
+      CJAVal item(NULL, jtOBJ);
+      item["title"] = calendar_event.name;
+      item["country"] = country.currency;
+      item["date"] = iso_time;
+      item["localTime"] = StringFormat("%02d:%02d", event_time.hour, event_time.min);
+      item["impact"] = CalendarImportanceText(calendar_event.importance);
+      item["forecast"] = values[i].HasForecastValue()
+                         ? FormatCalendarValue(values[i].GetForecastValue(), calendar_event)
+                         : "";
+      item["previous"] = values[i].HasPreviousValue()
+                         ? FormatCalendarValue(values[i].GetPreviousValue(), calendar_event)
+                         : "";
+      items.Add(item);
+   }
+
+   response["success"] = true;
+   response["error"] = "";
+   response["events"].Set(items);
+   return response.Serialize();
+}
+
+//+------------------------------------------------------------------+
+//|                                                                  |
+//+------------------------------------------------------------------+
+/// @brief 按事件单位和倍数将数值格式化为带后缀的显示文本。
+/// @param value 预测或前值的原始数值。
+/// @param event 事件元数据，用于读取单位和倍数。
+/// @return 格式化后的文本，如 "3.2%" 或 "214K"。
+string ApiHelper::FormatCalendarValue(double value, MqlCalendarEvent &event) {
+   string suffix = "";
+   if(event.unit == CALENDAR_UNIT_PERCENT)
+      suffix = "%";
+
+   if(event.multiplier == CALENDAR_MULTIPLIER_THOUSANDS)
+      suffix += "K";
+   else if(event.multiplier == CALENDAR_MULTIPLIER_MILLIONS)
+      suffix += "M";
+   else if(event.multiplier == CALENDAR_MULTIPLIER_BILLIONS)
+      suffix += "B";
+   else if(event.multiplier == CALENDAR_MULTIPLIER_TRILLIONS)
+      suffix += "T";
+
+   return DoubleToString(value, (int)event.digits) + suffix;
+}
+
+//+------------------------------------------------------------------+
+//|                                                                  |
+//+------------------------------------------------------------------+
+/// @brief 将事件重要性枚举转换为前端展示用的英文文本。
+/// @param importance 财经日历事件重要性枚举。
+/// @return High、Medium 或 Low。
+string ApiHelper::CalendarImportanceText(ENUM_CALENDAR_EVENT_IMPORTANCE importance) {
+   if(importance == CALENDAR_IMPORTANCE_HIGH)
+      return "High";
+   if(importance == CALENDAR_IMPORTANCE_MODERATE)
+      return "Medium";
+   return "Low";
 }
 
 
@@ -988,6 +1098,8 @@ string ApiHelper::Execute(string txt) {
       }
       string result = Indicator(symbol);
       return result;
+   } else if(txt == "/api/GetTodayEconomicCalendar") {
+      return GetTodayEconomicCalendar();
    } else if(StringConsts::StartWith(txt, StringConsts::SetAllTp())) {
       string data =  StringConsts::getData(txt);
       double tpLoss = StringToDouble(data);
