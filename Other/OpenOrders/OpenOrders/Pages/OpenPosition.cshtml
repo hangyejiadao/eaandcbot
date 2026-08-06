@@ -19,6 +19,46 @@
     </div>
 
     <div style="margin-bottom:10px">
+        <fieldset class="events-panel">
+            <legend>今日重要事件（交易服务器时间）</legend>
+            @if (Model.CalendarError != null)
+            {
+                <div class="alert alert-secondary mb-0" role="status">@Model.CalendarError</div>
+            }
+            else if (Model.TodayEvents.Count == 0)
+            {
+                <div class="empty-events" role="status">今天暂无财经日历事件</div>
+            }
+            else
+            {
+                <div class="event-list">
+                    @foreach (var calendarEvent in Model.TodayEvents)
+                    {
+                        var impactClass = calendarEvent.Impact.ToLowerInvariant() switch
+                        {
+                            "high" => "impact-high",
+                            "medium" => "impact-medium",
+                            _ => "impact-low"
+                        };
+                        <article class="event-item">
+                            <div class="event-heading">
+                                <time datetime="@calendarEvent.Date">@calendarEvent.LocalTime</time>
+                                <span class="event-currency">@calendarEvent.Country</span>
+                                <span class="event-impact @impactClass">@calendarEvent.Impact</span>
+                            </div>
+                            <div class="event-title">@calendarEvent.Title</div>
+                            <div class="event-values">
+                                <span>预测：@(string.IsNullOrWhiteSpace(calendarEvent.Forecast) ? "--" : calendarEvent.Forecast)</span>
+                                <span>前值：@(string.IsNullOrWhiteSpace(calendarEvent.Previous) ? "--" : calendarEvent.Previous)</span>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </fieldset>
+    </div>
+
+    <div style="margin-bottom:10px">
         <label>开仓理由：</label><br />
         <textarea asp-for="Reason" style="width:400px;height:80px"></textarea>
     </div>
@@ -47,13 +87,13 @@
 
     <ul class="nav nav-tabs mb-3" id="openPositionTabs" role="tablist">
         <li class="nav-item" role="presentation">
-            <button class="nav-link @(isDriftTab ? "" : "active")" id="normal-tab" data-bs-toggle="tab" data-bs-target="#normal-panel" type="button" role="tab" aria-controls="normal-panel" aria-selected="@(!isDriftTab)">
-                普通开仓
+            <button class="nav-link @(isDriftTab ? "active" : "")" id="drift-tab" data-bs-toggle="tab" data-bs-target="#drift-panel" type="button" role="tab" aria-controls="drift-panel" aria-selected="@isDriftTab">
+                漂移止损
             </button>
         </li>
         <li class="nav-item" role="presentation">
-            <button class="nav-link @(isDriftTab ? "active" : "")" id="drift-tab" data-bs-toggle="tab" data-bs-target="#drift-panel" type="button" role="tab" aria-controls="drift-panel" aria-selected="@isDriftTab">
-                漂移止损
+            <button class="nav-link @(isDriftTab ? "" : "active")" id="normal-tab" data-bs-toggle="tab" data-bs-target="#normal-panel" type="button" role="tab" aria-controls="normal-panel" aria-selected="@(!isDriftTab)">
+                普通开仓
             </button>
         </li>
     </ul>

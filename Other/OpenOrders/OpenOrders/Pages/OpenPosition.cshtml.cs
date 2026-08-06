@@ -7,6 +7,8 @@ using NetMQ.Sockets;
 using System;
 using System.Globalization;
 using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace OpenOrders.Pages
 {
@@ -39,6 +41,16 @@ namespace OpenOrders.Pages
         [BindProperty]
         public string News { get; set; }
 
+        /// <summary>
+        /// 今日重要财经事件列表，供页面顶部展示。
+        /// </summary>
+        public List<EconomicCalendarEvent> TodayEvents { get; private set; } = new();
+
+        /// <summary>
+        /// 获取今日财经事件失败时展示给用户的错误信息；成功时为 null。
+        /// </summary>
+        public string? CalendarError { get; private set; }
+
         [BindProperty]
         public double PendingPrice { get; set; }
 
@@ -51,6 +63,12 @@ namespace OpenOrders.Pages
 
         public void OnGet()
         {
+            LoadFormOptions();
+            LoadTodayEvents();
+        }
+
+        private void LoadFormOptions()
+        {
             var symbols = _configuration
           .GetSection("TradeSettings:Symbols")
           .Get<List<string>>();
@@ -60,6 +78,42 @@ namespace OpenOrders.Pages
                 Value = s,
                 Text = s
             }).ToList();
+        }
+
+        /// <summary>
+        /// 从 EA 读取交易服务器时区当天的财经日历事件。
+        /// 请求失败或返回无效数据时设置 CalendarError，不抛出异常。
+        /// </summary>
+        private void LoadTodayEvents()
+        {
+            try
+            {
+                string endpoint = _configuration["Url"] ?? string.Empty;
+                using var client = new RequestSocket(endpoint);
+                if (!client.TrySendFrame(TimeSpan.FromSeconds(3), StringConsts.GetTodayEconomicCalendar()) ||
+                    !client.TryReceiveFrameString(TimeSpan.FromSeconds(5), out string? responseText) ||
+                    string.IsNullOrWhiteSpace(responseText))
+                {
+                    CalendarError = "EA 未响应，无法获取今日重要事件。";
+                    return;
+                }
+
+                CalendarApiResponse? response = JsonSerializer.Deserialize<CalendarApiResponse>(responseText);
+                if (response == null || !response.Success)
+                {
+                    CalendarError = string.IsNullOrWhiteSpace(response?.Error)
+                        ? "EA 返回的财经日历数据无效。"
+                        : response.Error;
+                    return;
+                }
+
+                TodayEvents = response.Events;
+            }
+            catch (Exception ex)
+            {
+                CalendarError = "今日重要事件暂时无法获取。";
+                _logger.LogWarning(ex, "Failed to load the economic calendar from EA");
+            }
         }
 
         public IActionResult OnPostBuy()
@@ -79,7 +133,8 @@ namespace OpenOrders.Pages
                 _logger.LogError($"path:{_path}" + $"  api:{StringConsts.Buy()}" + $" res:{res}");
 
             }
-            OnGet();
+            LoadFormOptions();
+            LoadTodayEvents();
             return Page();
         }
 
@@ -115,7 +170,8 @@ namespace OpenOrders.Pages
                 _logger.LogError($"path:{_path}" + $"  api:{StringConsts.Buy()}" + $" res:{res}");
 
             }
-            OnGet();
+            LoadFormOptions();
+            LoadTodayEvents();
             return Page();
         }
 
@@ -134,7 +190,8 @@ namespace OpenOrders.Pages
                 _logger.LogError($"path:{_path}" + $"  api:{StringConsts.BuyWithDriftStopLoss()}" + $" res:{res}");
                 ResultMessage = res;
             }
-            OnGet();
+            LoadFormOptions();
+            LoadTodayEvents();
             ActiveTab = "drift";
             return Page();
         }
@@ -154,7 +211,8 @@ namespace OpenOrders.Pages
                 _logger.LogError($"path:{_path}" + $"  api:{StringConsts.SellWithDriftStopLoss()}" + $" res:{res}");
                 ResultMessage = res;
             }
-            OnGet();
+            LoadFormOptions();
+            LoadTodayEvents();
             ActiveTab = "drift";
             return Page();
         }
@@ -188,7 +246,8 @@ namespace OpenOrders.Pages
                 _logger.LogError($"path:{_path}" + $"  api:{StringConsts.GuaBuy()}" + $" res:{res}");
                 ResultMessage = res;
             }
-            OnGet();
+            LoadFormOptions();
+            LoadTodayEvents();
             return Page();
         }
 
@@ -203,9 +262,52 @@ namespace OpenOrders.Pages
                 _logger.LogError($"path:{_path}" + $"  api:{StringConsts.GuaSell()}" + $" res:{res}");
                 ResultMessage = res;
             }
-            OnGet();
+            LoadFormOptions();
+            LoadTodayEvents();
             return Page();
         }
+    }
+
+    /// <summary>
+    /// 表示财经日历中的一条事件记录。
+    /// </summary>
+    public sealed class EconomicCalendarEvent
+    {
+        [JsonPropertyName("title")]
+        public string Title { get; set; } = string.Empty;
+
+        [JsonPropertyName("country")]
+        public string Country { get; set; } = string.Empty;
+
+        [JsonPropertyName("date")]
+        public string Date { get; set; } = string.Empty;
+
+        [JsonPropertyName("impact")]
+        public string Impact { get; set; } = string.Empty;
+
+        [JsonPropertyName("forecast")]
+        public string Forecast { get; set; } = string.Empty;
+
+        [JsonPropertyName("previous")]
+        public string Previous { get; set; } = string.Empty;
+
+        [JsonPropertyName("localTime")]
+        public string LocalTime { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// 表示 EA 返回的财经日历接口响应。
+    /// </summary>
+    public sealed class CalendarApiResponse
+    {
+        [JsonPropertyName("success")]
+        public bool Success { get; set; }
+
+        [JsonPropertyName("error")]
+        public string Error { get; set; } = string.Empty;
+
+        [JsonPropertyName("events")]
+        public List<EconomicCalendarEvent> Events { get; set; } = new();
     }
 
     public static class StringConsts
@@ -280,6 +382,15 @@ namespace OpenOrders.Pages
         public static string GetIndicatorData()
         {
             return "/api/GetIndicatorData";
+        }
+
+        /// <summary>
+        /// 获取今日财经日历事件。
+        /// </summary>
+        /// <returns>今日财经日历API路径。</returns>
+        public static string GetTodayEconomicCalendar()
+        {
+            return "/api/GetTodayEconomicCalendar";
         }
 
 
