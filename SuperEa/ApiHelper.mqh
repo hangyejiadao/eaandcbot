@@ -134,8 +134,8 @@ private:
    /// @return 数据尚未准备完成或没有错误时返回 true。
    bool              IsExpectedMaDataError(int errorCode);
    /// @brief 释放单个均线指标句柄，并在失败后立即记录错误码。
-   /// @param handle 待释放的句柄；调用成功后置为 INVALID_HANDLE。
-   /// @return 句柄已经无效或成功释放时返回 true；其他失败时保留句柄并返回 false。
+   /// @param handle 待释放的句柄；无论成功失败，调用后一律置为 INVALID_HANDLE，避免重复释放失效句柄。
+   /// @return 句柄已经无效、成功释放或已被终端释放（错误码 4807）时返回 true；其他失败时记录错误并返回 false。
    bool              ReleaseMaHandle(int &handle);
    /// @brief 受控读取指定周期的 MACD 主线和信号线，并确保临时指标句柄成对释放。
    /// @param mainValues 输出主线时间序列数组，对应缓冲区 0。
@@ -894,25 +894,22 @@ bool ApiHelper::IsExpectedMaDataError(int errorCode) {
 }
 
 /// @brief 释放单个均线指标句柄，并在失败后立即记录错误码。
-/// @param handle 待释放的句柄；调用成功后置为 INVALID_HANDLE。
-/// @return 句柄已经无效或成功释放时返回 true；其他失败时保留句柄并返回 false。
+/// @param handle 待释放的句柄；无论成功失败，调用后一律置为 INVALID_HANDLE，避免重复释放失效句柄。
+/// @return 句柄已经无效、成功释放或已被终端释放（错误码 4807）时返回 true；其他失败时记录错误并返回 false。
 bool ApiHelper::ReleaseMaHandle(int &handle) {
    if(handle == INVALID_HANDLE)
       return true;
 
    int releasedHandle = handle;
    ResetLastError();
-   if(!IndicatorRelease(handle)) {
-      int errorCode = GetLastError();
-      if(errorCode == ERR_INVALID_HANDLE) {
-         handle = INVALID_HANDLE;
-         return true;
-      }
-      PrintFormat("释放均线句柄失败，句柄=%d，错误码=%d", releasedHandle, errorCode);
-      return false;
-   }
+   bool released = IndicatorRelease(handle);
+   int errorCode = GetLastError();
    handle = INVALID_HANDLE;
-   return true;
+   if(released || errorCode == ERR_INDICATOR_WRONG_HANDLE)
+      return true;
+
+   PrintFormat("释放均线句柄失败，句柄=%d，错误码=%d", releasedHandle, errorCode);
+   return false;
 }
 
 /// @brief 释放全部行情分析指标句柄，并在全部成功后清除对应交易品种。
