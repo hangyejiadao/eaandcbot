@@ -54,8 +54,10 @@ bool             gEmergencyClosed;  ///< 是否因紧急止损离场（离场后
 bool             IsOver;            ///初始化看看是否是大于4000
 
 // 图表信息显示
-const string     OBJ_INFO_LABEL      = "BalanceGrid_InfoLabel";  ///< 图表信息标签的对象名称
-const int        INFO_FONT_SIZE      = 13;                       ///< 图表信息字号（磅）
+const string     OBJ_INFO_LABEL_PREFIX = "BalanceGrid_InfoLabel_"; ///< 图表信息标签对象名前缀（每行一个对象）
+const int        INFO_FONT_SIZE      = 12;                       ///< 图表信息字号（磅）
+#define          INFO_LINE_COUNT     4                            ///< 图表信息行数（编译期常量，用于数组大小）
+const int        INFO_LINE_HEIGHT    = 16;                       ///< 图表信息行高（像素）
 
 // ═══════════════════════════════════════════════════════════════════
 // EA 初始化
@@ -105,7 +107,10 @@ int OnInit()
 void OnDeinit(const int reason)
   {
    Comment(""); // 清除图表注释
-   ObjectDelete(0, OBJ_INFO_LABEL);
+   // 删除全部信息行标签，并清理旧版单标签对象
+   for(int i = 0; i < INFO_LINE_COUNT; i++)
+      ObjectDelete(0, OBJ_INFO_LABEL_PREFIX + IntegerToString(i + 1));
+   ObjectDelete(0, "BalanceGrid_InfoLabel");
    Print("BalanceGrid EA 已卸载, reason=", reason);
   }
 
@@ -136,28 +141,31 @@ void OnTick()
       UpdateChartInfo();
   }
 
-/// @brief 确保图表信息标签已创建，并每次调用都重新应用全部显示属性。
-/// @note 面板锚定在图表左上角（与旧版 Comment 显示位置一致）；不显式设置字体，
-///       使用 MT5 默认字体（中文由系统字体链接渲染）。若在策略测试器中显式指定
-///       字体，多行文本的换行会失效，所有行会重叠为一行。OBJ_LABEL 不支持
+/// @brief 确保图表信息标签已创建：每行一个独立 OBJ_LABEL，并重新应用全部显示属性。
+/// @note 面板锚定在图表左上角（与旧版 Comment 显示位置一致）；每行独立标签可避免
+///       策略测试器对单个多行标签渲染高度不足导致的内容裁剪。不显式设置字体，
+///       使用 MT5 默认字体（中文由系统字体链接渲染）；OBJ_LABEL 不支持
 ///       OBJPROP_BGCOLOR，故不设置背景色；文本以白字前景显示，避免被 K 线遮挡。
-///       对象创建失败时本次调用直接返回，不重试。
+///       对象创建失败时跳过该行，不重试。
 void EnsureInfoLabel()
   {
-   if(ObjectFind(0, OBJ_INFO_LABEL) < 0)
+   for(int i = 0; i < INFO_LINE_COUNT; i++)
      {
-      if(!ObjectCreate(0, OBJ_INFO_LABEL, OBJ_LABEL, 0, 0, 0))
-         return;
+      string name = OBJ_INFO_LABEL_PREFIX + IntegerToString(i + 1);
+      if(ObjectFind(0, name) < 0)
+        {
+         if(!ObjectCreate(0, name, OBJ_LABEL, 0, 0, 0))
+            continue;
+        }
+      ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_LEFT_UPPER);
+      ObjectSetInteger(0, name, OBJPROP_XDISTANCE, 10);
+      ObjectSetInteger(0, name, OBJPROP_YDISTANCE, 12 + i * INFO_LINE_HEIGHT);
+      ObjectSetInteger(0, name, OBJPROP_FONTSIZE, INFO_FONT_SIZE);
+      ObjectSetInteger(0, name, OBJPROP_COLOR, clrWhite);
+      ObjectSetInteger(0, name, OBJPROP_BACK, false);
+      ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
+      ObjectSetInteger(0, name, OBJPROP_HIDDEN, true);
      }
- 
-   ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_CORNER, CORNER_LEFT_UPPER);
-   ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_XDISTANCE, 10);
-   ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_YDISTANCE, 10);
-   ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_FONTSIZE, INFO_FONT_SIZE);
-   ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_COLOR, clrWhite);
-   ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_BACK, false);
-   ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_SELECTABLE, false);
-   ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_HIDDEN, true);
   }
 
 // ═══════════════════════════════════════════════════════════
@@ -624,9 +632,9 @@ void LogProfit(double profit)
      }
   }
 
-/// @brief 刷新图表信息标签文本：汇总状态、持仓、盈亏与止损边界，写回 OBJ_LABEL。
-/// @note 仅在 InpShowInfo 开启时由 OnTick 调用；内容压缩为固定 7 行，确保在较短的
-///       图表（含策略测试器可视化窗口）中完整显示、不被图表边界裁剪。
+/// @brief 刷新图表信息标签文本：汇总状态、持仓、盈亏与止损边界，逐行写回独立标签。
+/// @note 仅在 InpShowInfo 开启时由 OnTick 调用；内容固定 4 行、每行一个标签，
+///       确保在较短的图表（含策略测试器可视化窗口）中完整显示、不被裁剪。
 void UpdateChartInfo()
   {
    string currency = AccountInfoString(ACCOUNT_CURRENCY);
@@ -636,44 +644,45 @@ void UpdateChartInfo()
    for(int i = 0; i < gProfitCount; i++)
       cumulative += gProfitLog[i];
 
-   string info = "═══ BalanceGrid 多空平衡网格 EA ═══\n";
-   info += "状态: " + StateToString(gState)
-           + "   中心价: " + DoubleToString(gInput.CenterPrice, _Digits) + "\n";
-   info += "Bid: " + DoubleToString(SymbolInfoDouble(_Symbol, SYMBOL_BID), _Digits)
-           + "   Ask: " + DoubleToString(SymbolInfoDouble(_Symbol, SYMBOL_ASK), _Digits) + "\n";
-   info += "多手: " + DoubleToString(TotalVolume(POSITION_TYPE_BUY), 2)
-           + "  空手: " + DoubleToString(TotalVolume(POSITION_TYPE_SELL), 2)
-           + "   多盈: " + DoubleToString(LongProfit(), 2)
-           + "  空盈: " + DoubleToString(ShortProfit(), 2) + "\n";
-   info += "浮动盈亏: " + DoubleToString(TotalProfit(), 2) + " " + currency
-           + "   累计已实现: " + DoubleToString(cumulative, 2) + " " + currency + "\n";
+   string lines[INFO_LINE_COUNT];
 
-   // 减仓记录压缩为单行，最多显示最近 5 笔
-   info += "减仓记录(" + IntegerToString(gProfitCount) + "): ";
+   // 紧急止损离场时用状态行提示，避免增加行数超出短图表高度
+   string state = gEmergencyClosed ? "!! 紧急止损离场（重载 EA 可重置）" : StateToString(gState);
+   lines[0] = "═══ BalanceGrid 多空平衡网格 EA ═══";
+   lines[1] = "状态: " + state
+              + "  中心价: " + DoubleToString(gInput.CenterPrice, _Digits);
+   lines[2] = "Bid: " + DoubleToString(SymbolInfoDouble(_Symbol, SYMBOL_BID), _Digits)
+              + "  Ask: " + DoubleToString(SymbolInfoDouble(_Symbol, SYMBOL_ASK), _Digits)
+              + "  多手: " + DoubleToString(TotalVolume(POSITION_TYPE_BUY), 2)
+              + "  空手: " + DoubleToString(TotalVolume(POSITION_TYPE_SELL), 2);
+
+   // 减仓记录保留笔数和最近 3 笔数值，避免行过长
+   lines[3] = "多盈: " + DoubleToString(LongProfit(), 2)
+              + "  空盈: " + DoubleToString(ShortProfit(), 2)
+              + "  浮动: " + DoubleToString(TotalProfit(), 2) + " " + currency
+              + "  已实现: " + DoubleToString(cumulative, 2) + " " + currency
+              + "  减仓(" + IntegerToString(gProfitCount) + "): ";
    if(gProfitCount == 0)
-      info += "无";
+      lines[3] += "无";
    else
      {
-      int start = MathMax(0, gProfitCount - 5);
+      int start = MathMax(0, gProfitCount - 3);
       for(int i = start; i < gProfitCount; i++)
         {
-         info += DoubleToString(gProfitLog[i], 2);
+         lines[3] += DoubleToString(gProfitLog[i], 2);
          if(i < gProfitCount - 1)
-            info += ", ";
+            lines[3] += ", ";
         }
       if(start > 0)
-         info += ", ...";
+         lines[3] += ", ...";
      }
-   info += "\n";
-
-   info += "止损边界: " + DoubleToString(gInput.ShortStopPrice(), _Digits)
-           + " ~ " + DoubleToString(gInput.LongStopPrice(), _Digits);
-
-   if(gEmergencyClosed)
-      info += "\n!! 紧急止损离场，不再开仓（重载 EA 可重置）";
+   lines[3] += "  止损: " + DoubleToString(gInput.ShortStopPrice(), _Digits)
+               + "~" + DoubleToString(gInput.LongStopPrice(), _Digits);
 
    EnsureInfoLabel();
-   ObjectSetString(0, OBJ_INFO_LABEL, OBJPROP_TEXT, info);
+   for(int i = 0; i < INFO_LINE_COUNT; i++)
+      ObjectSetString(0, OBJ_INFO_LABEL_PREFIX + IntegerToString(i + 1),
+                      OBJPROP_TEXT, lines[i]);
   }
 
 /// @brief 将 ENUM_GRID_STATE 转为中文描述。
