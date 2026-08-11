@@ -40,9 +40,13 @@ button.accept-policy {
 }
 
 .footer {
-  position: absolute;
-  bottom: 0;
+  /* 页脚改为正常文档流，避免绝对定位盖住页面底部内容 */
+  position: static;
   width: 100%;
   white-space: nowrap;
   line-height: 60px;
+}
+
+body > .container {
+  flex: 1 0 auto;
 }

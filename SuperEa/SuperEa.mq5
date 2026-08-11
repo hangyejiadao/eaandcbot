@@ -279,6 +279,7 @@ void Listen()
 /// @param reason 终端提供的卸载原因代码。
 void OnDeinit(const int reason)
   {
+   Init();
    EventKillTimer();
    mApiHelper.ReleaseMaHandles();
   }
