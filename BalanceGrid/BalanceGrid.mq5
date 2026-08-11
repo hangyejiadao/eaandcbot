@@ -55,8 +55,7 @@ bool             IsOver;            ///初始化看看是否是大于4000
 
 // 图表信息显示
 const string     OBJ_INFO_LABEL      = "BalanceGrid_InfoLabel";  ///< 图表信息标签的对象名称
-const string     INFO_FONT_NAME      = "Microsoft YaHei";        ///< 图表信息字体（微软雅黑，含中文字形）
-const int        INFO_FONT_SIZE      = 10;                       ///< 图表信息字号（磅）
+const int        INFO_FONT_SIZE      = 13;                       ///< 图表信息字号（磅）
 
 // ═══════════════════════════════════════════════════════════════════
 // EA 初始化
@@ -126,7 +125,7 @@ void OnTick()
    CheckEmergencyStop();
 
 // ── 2. 状态机（仅新 Bar 触发） ────────────────────────────
-   if(!gEmergencyClosed)
+    
      {
       gState = DetectState();
       RunStateMachine();
@@ -138,7 +137,9 @@ void OnTick()
   }
 
 /// @brief 确保图表信息标签已创建，并每次调用都重新应用全部显示属性。
-/// @note 面板锚定在图表左上角（与旧版 Comment 显示位置一致）；OBJ_LABEL 不支持
+/// @note 面板锚定在图表左上角（与旧版 Comment 显示位置一致）；不显式设置字体，
+///       使用 MT5 默认字体（中文由系统字体链接渲染）。若在策略测试器中显式指定
+///       字体，多行文本的换行会失效，所有行会重叠为一行。OBJ_LABEL 不支持
 ///       OBJPROP_BGCOLOR，故不设置背景色；文本以白字前景显示，避免被 K 线遮挡。
 ///       对象创建失败时本次调用直接返回，不重试。
 void EnsureInfoLabel()
@@ -152,13 +153,11 @@ void EnsureInfoLabel()
    ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_CORNER, CORNER_LEFT_UPPER);
    ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_XDISTANCE, 10);
    ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_YDISTANCE, 10);
-   ObjectSetString(0, OBJ_INFO_LABEL, OBJPROP_FONT, INFO_FONT_NAME);
    ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_FONTSIZE, INFO_FONT_SIZE);
    ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_COLOR, clrWhite);
    ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_BACK, false);
    ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_SELECTABLE, false);
    ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_HIDDEN, true);
-   ObjectSetInteger(0, OBJ_INFO_LABEL, OBJPROP_ZORDER, 100);
   }
 
 // ═══════════════════════════════════════════════════════════
@@ -626,40 +625,52 @@ void LogProfit(double profit)
   }
 
 /// @brief 刷新图表信息标签文本：汇总状态、持仓、盈亏与止损边界，写回 OBJ_LABEL。
-/// @note 仅在 InpShowInfo 开启时由 OnTick 调用；每次刷新前确保标签对象已创建。
+/// @note 仅在 InpShowInfo 开启时由 OnTick 调用；内容压缩为固定 7 行，确保在较短的
+///       图表（含策略测试器可视化窗口）中完整显示、不被图表边界裁剪。
 void UpdateChartInfo()
   {
    string currency = AccountInfoString(ACCOUNT_CURRENCY);
-   string info = "═══ BalanceGrid 多空平衡网格 EA ═══\n";
-   info += "状态: " + StateToString(gState) + "\n";
-   info += "中心价: " + DoubleToString(gInput.CenterPrice, _Digits) + "\n";
-   info += "当前 Bid: " + DoubleToString(SymbolInfoDouble(_Symbol, SYMBOL_BID), _Digits);
-   info += "  Ask: " + DoubleToString(SymbolInfoDouble(_Symbol, SYMBOL_ASK), _Digits) + "\n";
-   info += "──────────────────────────────\n";
-   info += "多单手数: " + DoubleToString(TotalVolume(POSITION_TYPE_BUY), 2);
-   info += "  空单手数: " + DoubleToString(TotalVolume(POSITION_TYPE_SELL), 2) + "\n";
-   info += "多单盈亏: " + DoubleToString(LongProfit(), 2) + " " + currency + "\n";
-   info += "空单盈亏: " + DoubleToString(ShortProfit(), 2) + " " + currency + "\n";
-   info += "浮动盈亏: " + DoubleToString(TotalProfit(), 2) + " " + currency + "\n";
-   info += "──────────────────────────────\n";
-   info += "累计减仓记录 (" + IntegerToString(gProfitCount) + " 笔):\n";
 
+   // 累计已实现盈亏（账户货币）
    double cumulative = 0;
    for(int i = 0; i < gProfitCount; i++)
-     {
       cumulative += gProfitLog[i];
-      info += "  #" + IntegerToString(i + 1) + ": "
-              + DoubleToString(gProfitLog[i], 2) + " " + currency;
-      if(i < gProfitCount - 1)
-         info += "\n";
+
+   string info = "═══ BalanceGrid 多空平衡网格 EA ═══\n";
+   info += "状态: " + StateToString(gState)
+           + "   中心价: " + DoubleToString(gInput.CenterPrice, _Digits) + "\n";
+   info += "Bid: " + DoubleToString(SymbolInfoDouble(_Symbol, SYMBOL_BID), _Digits)
+           + "   Ask: " + DoubleToString(SymbolInfoDouble(_Symbol, SYMBOL_ASK), _Digits) + "\n";
+   info += "多手: " + DoubleToString(TotalVolume(POSITION_TYPE_BUY), 2)
+           + "  空手: " + DoubleToString(TotalVolume(POSITION_TYPE_SELL), 2)
+           + "   多盈: " + DoubleToString(LongProfit(), 2)
+           + "  空盈: " + DoubleToString(ShortProfit(), 2) + "\n";
+   info += "浮动盈亏: " + DoubleToString(TotalProfit(), 2) + " " + currency
+           + "   累计已实现: " + DoubleToString(cumulative, 2) + " " + currency + "\n";
+
+   // 减仓记录压缩为单行，最多显示最近 5 笔
+   info += "减仓记录(" + IntegerToString(gProfitCount) + "): ";
+   if(gProfitCount == 0)
+      info += "无";
+   else
+     {
+      int start = MathMax(0, gProfitCount - 5);
+      for(int i = start; i < gProfitCount; i++)
+        {
+         info += DoubleToString(gProfitLog[i], 2);
+         if(i < gProfitCount - 1)
+            info += ", ";
+        }
+      if(start > 0)
+         info += ", ...";
      }
-   info += "\n──────────────────────────────\n";
-   info += "累计已实现盈亏: " + DoubleToString(cumulative, 2) + " " + currency + "\n";
-   info += "═══ 止损边界: " + DoubleToString(gInput.ShortStopPrice(), _Digits)
-           + " ~ " + DoubleToString(gInput.LongStopPrice(), _Digits) + " ═══";
+   info += "\n";
+
+   info += "止损边界: " + DoubleToString(gInput.ShortStopPrice(), _Digits)
+           + " ~ " + DoubleToString(gInput.LongStopPrice(), _Digits);
 
    if(gEmergencyClosed)
-      info += "\n⚠ 本轮已紧急止损离场，不再开仓。重载 EA 可重置。";
+      info += "\n!! 紧急止损离场，不再开仓（重载 EA 可重置）";
 
    EnsureInfoLabel();
    ObjectSetString(0, OBJ_INFO_LABEL, OBJPROP_TEXT, info);
