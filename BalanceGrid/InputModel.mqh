@@ -44,16 +44,16 @@ public:
    }
 
    /// @brief 获取多头止损价格（中心价 + 止损点数）
-   double LongStopPrice() const   { return CenterPrice + StopLossPoints * Point(); }
+   double LongStopPrice() const   { return CenterPrice + StopLossPoints * Point()*1000; }
 
    /// @brief 获取空头止损价格（中心价 - 止损点数）
-   double ShortStopPrice() const  { return CenterPrice - StopLossPoints * Point(); }
+   double ShortStopPrice() const  { return CenterPrice - StopLossPoints * Point()*1000; }
 
    /// @brief 获取多头减仓触发价格（中心价 + 震荡点数）
-   double LongReducePrice() const { return CenterPrice + RangePoints * Point(); }
+   double LongReducePrice() const { return CenterPrice + RangePoints * Point()*1000; }
 
    /// @brief 获取空头减仓触发价格（中心价 - 震荡点数）
-   double ShortReducePrice() const { return CenterPrice - RangePoints * Point(); }
+   double ShortReducePrice() const { return CenterPrice - RangePoints * Point()*1000; }
 
    /// @brief 获取品种 1 点的价格单位
    double Point() const
