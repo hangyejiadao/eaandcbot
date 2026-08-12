@@ -107,7 +107,7 @@ int OnInit()
 void OnDeinit(const int reason)
   {
    Comment(""); // 清除图表注释
-   // 删除全部信息行标签，并清理旧版单标签对象
+// 删除全部信息行标签，并清理旧版单标签对象
    for(int i = 0; i < INFO_LINE_COUNT; i++)
       ObjectDelete(0, OBJ_INFO_LABEL_PREFIX + IntegerToString(i + 1));
    ObjectDelete(0, "BalanceGrid_InfoLabel");
@@ -130,7 +130,7 @@ void OnTick()
    CheckEmergencyStop();
 
 // ── 2. 状态机（仅新 Bar 触发） ────────────────────────────
-    
+
      {
       gState = DetectState();
       RunStateMachine();
@@ -180,7 +180,21 @@ ENUM_GRID_STATE DetectState()
    int shortCnt = CountPositions(POSITION_TYPE_SELL);
 
    if(longCnt == 0 && shortCnt == 0)
+     {
+
+      double CurrentPrice=0;
+      SymbolInfoDouble(Symbol(),SYMBOL_ASK,CurrentPrice);
+      if(CurrentPrice>InpCenterPrice)
+        {
+         IsOver=true;
+        }
+      else
+        {
+         IsOver=false;
+        }
       return EMPTY;
+
+     }
 
 // 多空都有持仓 → 可能是 BALANCED 或 一边半仓
    if(longCnt > 0 && shortCnt > 0)
@@ -639,14 +653,14 @@ void UpdateChartInfo()
   {
    string currency = AccountInfoString(ACCOUNT_CURRENCY);
 
-   // 累计已实现盈亏（账户货币）
+// 累计已实现盈亏（账户货币）
    double cumulative = 0;
    for(int i = 0; i < gProfitCount; i++)
       cumulative += gProfitLog[i];
 
    string lines[INFO_LINE_COUNT];
 
-   // 紧急止损离场时用状态行提示，避免增加行数超出短图表高度
+// 紧急止损离场时用状态行提示，避免增加行数超出短图表高度
    string state = gEmergencyClosed ? "!! 紧急止损离场（重载 EA 可重置）" : StateToString(gState);
    lines[0] = "═══ BalanceGrid 多空平衡网格 EA ═══";
    lines[1] = "状态: " + state
@@ -656,7 +670,7 @@ void UpdateChartInfo()
               + "  多手: " + DoubleToString(TotalVolume(POSITION_TYPE_BUY), 2)
               + "  空手: " + DoubleToString(TotalVolume(POSITION_TYPE_SELL), 2);
 
-   // 减仓记录保留笔数和最近 3 笔数值，避免行过长
+// 减仓记录保留笔数和最近 3 笔数值，避免行过长
    lines[3] = "多盈: " + DoubleToString(LongProfit(), 2)
               + "  空盈: " + DoubleToString(ShortProfit(), 2)
               + "  浮动: " + DoubleToString(TotalProfit(), 2) + " " + currency
