@@ -1,0 +1,181 @@
+﻿//+------------------------------------------------------------------+
+//|                                         TrendHedgeMartinFinal.mq5 |
+//|             趋势对冲马丁最终版：ADX + ZigZag + 状态机 + 反转对冲减仓   |
+//+------------------------------------------------------------------+
+#property copyright "Copyright 2026"
+#property link      "https://www.mql5.com"
+#property version   "1.00"
+#property description "趋势对冲马丁最终版（ADX + ZigZag + 状态机）"
+#property description "反转预警后不硬扛不一次全平，用反向对冲单逐步拆解旧马丁"
+
+#include <Trade/Trade.mqh>
+#include "Include/StateMachine.mqh"
+
+// ═══════════════════════════════════════════════════════════════════
+// 输入参数
+// ═══════════════════════════════════════════════════════════════════
+
+sinput group "---------- 基础 ----------"
+input long            InpMagic             = 20260201;  ///< 统一魔术码（所有订单共用）
+input string          InpSymbol            = "";        ///< 交易品种（空 = 当前图表品种）
+input ENUM_TIMEFRAMES InpTimeframeTrend    = PERIOD_H1; ///< 趋势判定周期（ADX/ZigZag/状态机）
+input ENUM_TIMEFRAMES InpTimeframeEntry    = PERIOD_M15;///< 进场执行周期（新 bar 防重复）
+
+sinput group "---------- ADX / ZigZag ----------"
+input int             InpADXPeriod         = 14;        ///< ADX 周期
+input int             InpZigZagDepth       = 12;        ///< ZigZag 深度（确认窗口）
+input int             InpZigZagDeviation   = 5;         ///< ZigZag 最小摆动（点）
+input int             InpZigZagBackstep    = 3;         ///< ZigZag 同向拐点最小间隔 K 线
+
+sinput group "---------- 马丁 ----------"
+input double          InpLotInitial        = 0.1;       ///< 初始手数
+input double          InpMartinMultiplier  = 1.4;       ///< 马丁倍率（必须 < 2）
+input int             InpMartinDistancePips= 15;        ///< 马丁加仓间距（点）
+input int             InpMaxMartinLayer    = 8;         ///< 最大马丁层数
+
+sinput group "---------- 普通对冲 ----------"
+input double          InpHedgeTriggerLoss  = 50.0;      ///< 普通对冲触发浮亏（账户货币）
+input double          InpHedgeNormalLot    = 0.1;       ///< 普通对冲固定手数
+input bool            InpAllowMartinInNormalHedge = false; ///< 普通对冲期间是否允许旧方向马丁
+
+sinput group "---------- 反转对冲减仓 ----------"
+input double          InpHedgeReduceRatio  = 0.5;       ///< 反转对冲手数比例（旧总手数 × 比例）
+input int             InpReversalConfirmBars = 3;       ///< 反转确认 K 线数（H1）
+input int             InpStateSwitchCoolBars = 3;       ///< 状态切换冷却 K 线数（H1）
+input ENUM_REDUCE_STEP_MODE InpReduceStepMode = REDUCE_STEP_POINTS; ///< 减仓步长模式
+input int             InpReduceStepPoints  = 25;        ///< 固定减仓步长（点）
+input int             InpReduceAtrPeriod   = 14;        ///< ATR 周期
+input double          InpReduceAtrMultiplier = 1.0;     ///< ATR 倍率
+
+sinput group "---------- 风控 ----------"
+input double          InpMaxGlobalLoss     = 200.0;     ///< 账户总浮亏上限（账户货币）
+input int             InpCooldownBars      = 6;         ///< 风控冷却 K 线数（H1）
+
+sinput group "---------- 执行 ----------"
+input int             InpSlippage          = 30;        ///< 最大滑点（点）
+input int             InpMaxSpreadPoints   = 50;        ///< 最大点差（点）
+
+// ═══════════════════════════════════════════════════════════════════
+// 全局变量
+// ═══════════════════════════════════════════════════════════════════
+
+CStateMachine      g_ea;              ///< 状态机
+string             g_symbol;          ///< 实际交易品种
+
+//+------------------------------------------------------------------+
+//| 参数校验                                                           |
+//+------------------------------------------------------------------+
+/// @brief 校验输入参数基础范围，并在非法时输出日志。
+/// @return 参数合法返回 true。
+bool ValidateInputs()
+  {
+   if(InpADXPeriod <= 0 || InpZigZagDepth <= 0 || InpZigZagDeviation < 0 || InpZigZagBackstep < 0)
+     {
+      Print("ADX/ZigZag 参数非法。");
+      return false;
+     }
+   if(InpLotInitial <= 0.0 || InpMartinMultiplier <= 0.0 || InpMartinMultiplier >= 2.0 || InpMaxMartinLayer <= 0)
+     {
+      Print("马丁参数非法：倍率必须大于 0 且小于 2。");
+      return false;
+     }
+   if(InpHedgeReduceRatio < 0.0 || InpHedgeReduceRatio > 1.0)
+     {
+      Print("反转对冲手数比例必须在 0..1 之间。");
+      return false;
+     }
+   if(InpReversalConfirmBars <= 0 || InpStateSwitchCoolBars < 0 || InpCooldownBars < 0)
+     {
+      Print("反转确认/冷却 K 线参数非法。");
+      return false;
+     }
+   if(InpMaxGlobalLoss < 0.0 || InpHedgeTriggerLoss < 0.0 || InpHedgeNormalLot <= 0.0)
+     {
+      Print("风控/对冲参数非法。");
+      return false;
+     }
+   if(InpReduceStepPoints < 0 || InpReduceAtrPeriod <= 0 || InpReduceAtrMultiplier <= 0.0)
+     {
+      Print("减仓步长参数非法。");
+      return false;
+     }
+   if(InpSlippage < 0 || InpMaxSpreadPoints < 0)
+     {
+      Print("执行参数非法。");
+      return false;
+     }
+   return true;
+  }
+
+//+------------------------------------------------------------------+
+//| EA 初始化                                                          |
+//+------------------------------------------------------------------+
+/// @brief 初始化：校验参数、选择品种、汇总参数并初始化状态机。
+/// @return INIT_SUCCEEDED；参数错误或句柄创建失败返回对应错误码。
+int OnInit()
+  {
+   if(!ValidateInputs())
+      return INIT_PARAMETERS_INCORRECT;
+
+   g_symbol = (InpSymbol == "") ? _Symbol : InpSymbol;
+   if(!SymbolSelect(g_symbol, true))
+     {
+      PrintFormat("无法选择交易品种：%s", g_symbol);
+      return INIT_FAILED;
+     }
+
+   SInputs inputs;
+   inputs.magic                    = InpMagic;
+   inputs.adxPeriod                = InpADXPeriod;
+   inputs.zigzagDepth              = InpZigZagDepth;
+   inputs.zigzagDeviation          = InpZigZagDeviation;
+   inputs.zigzagBackstep           = InpZigZagBackstep;
+   inputs.lotInitial               = InpLotInitial;
+   inputs.martinMultiplier         = InpMartinMultiplier;
+   inputs.martinDistancePips       = InpMartinDistancePips;
+   inputs.maxMartinLayer           = InpMaxMartinLayer;
+   inputs.hedgeTriggerLoss         = InpHedgeTriggerLoss;
+   inputs.hedgeReduceRatio         = InpHedgeReduceRatio;
+   inputs.reversalConfirmBars      = InpReversalConfirmBars;
+   inputs.stateSwitchCoolBars      = InpStateSwitchCoolBars;
+   inputs.maxGlobalLoss            = InpMaxGlobalLoss;
+   inputs.hedgeNormalLot           = InpHedgeNormalLot;
+   inputs.allowMartinInNormalHedge = InpAllowMartinInNormalHedge;
+   inputs.reduceStepMode           = InpReduceStepMode;
+   inputs.reduceStepPoints         = InpReduceStepPoints;
+   inputs.reduceAtrPeriod          = InpReduceAtrPeriod;
+   inputs.reduceAtrMultiplier      = InpReduceAtrMultiplier;
+   inputs.cooldownBars             = InpCooldownBars;
+   inputs.slippage                 = InpSlippage;
+   inputs.maxSpreadPoints          = InpMaxSpreadPoints;
+
+   if(!g_ea.Init(g_symbol, InpTimeframeTrend, InpTimeframeEntry, inputs))
+     {
+      Print("状态机初始化失败（指标句柄创建失败）。");
+      return INIT_FAILED;
+     }
+
+   if(AccountInfoInteger(ACCOUNT_MARGIN_MODE) != ACCOUNT_MARGIN_MODE_RETAIL_HEDGING)
+      Print("警告：当前账户非零售对冲模式，反向持仓可能无法共存。");
+
+   return INIT_SUCCEEDED;
+  }
+
+//+------------------------------------------------------------------+
+//| EA 反初始化                                                         |
+//+------------------------------------------------------------------+
+/// @brief 反初始化：释放状态机内指标句柄。
+/// @param reason 反初始化原因（UNINIT_REASON_*）。
+void OnDeinit(const int reason)
+  {
+   g_ea.Deinit();
+  }
+
+//+------------------------------------------------------------------+
+//| Tick 主循环                                                         |
+//+------------------------------------------------------------------+
+/// @brief 每 tick 驱动状态机执行入场、马丁、对冲减仓与风控。
+void OnTick()
+  {
+   g_ea.OnTick();
+  }
