@@ -10,6 +10,7 @@
 
 #include <Trade/Trade.mqh>
 #include "Enums.mqh"
+#include "RiskManager.mqh"
 
 /// @brief 单个持仓快照，用于稳定遍历与批量平仓。
 struct SPositionSnapshot
@@ -105,9 +106,15 @@ bool IsOldSideComment(const string comment, const ENUM_SIDE side);
 //+------------------------------------------------------------------+
 //| 内部实现：收集指定 magic 的持仓快照                                   |
 //+------------------------------------------------------------------+
+/// @brief 收集指定 symbol 与 magic 下的全部持仓快照。
+/// @param symbol 品种名称。
+/// @param magic 魔术码。
+/// @param list 输出：持仓快照数组（会先清空）。
+/// @return 持仓数量。
 int CollectPositionsByMagic(const string symbol, const long magic, SPositionSnapshot &list[])
   {
-   ArrayResize(list, 0);
+   if(ArrayResize(list, 0) < 0)
+      return 0;
    int total = PositionsTotal();
    for(int i = total - 1; i >= 0; --i)
      {
@@ -130,7 +137,8 @@ int CollectPositionsByMagic(const string symbol, const long magic, SPositionSnap
       snap.comment     = PositionGetString(POSITION_COMMENT);
 
       int n = ArraySize(list);
-      ArrayResize(list, n + 1);
+      if(ArrayResize(list, n + 1) < 0)
+         return ArraySize(list);
       list[n] = snap;
      }
    return ArraySize(list);
@@ -139,9 +147,16 @@ int CollectPositionsByMagic(const string symbol, const long magic, SPositionSnap
 //+------------------------------------------------------------------+
 //| 注释前缀过滤                                                        |
 //+------------------------------------------------------------------+
+/// @brief 收集注释以指定前缀开头的持仓快照。
+/// @param symbol 品种名称。
+/// @param magic 魔术码。
+/// @param prefix 注释前缀，例如 "MARTIN_LONG"。
+/// @param list 输出：持仓快照数组（会先清空）。
+/// @return 持仓数量。
 int CollectPositionsByCommentPrefix(const string symbol, const long magic, const string prefix, SPositionSnapshot &list[])
   {
-   ArrayResize(list, 0);
+   if(ArrayResize(list, 0) < 0)
+      return 0;
    int total = PositionsTotal();
    for(int i = total - 1; i >= 0; --i)
      {
@@ -168,7 +183,8 @@ int CollectPositionsByCommentPrefix(const string symbol, const long magic, const
       snap.comment     = comment;
 
       int n = ArraySize(list);
-      ArrayResize(list, n + 1);
+      if(ArrayResize(list, n + 1) < 0)
+         return ArraySize(list);
       list[n] = snap;
      }
    return ArraySize(list);
@@ -177,6 +193,10 @@ int CollectPositionsByCommentPrefix(const string symbol, const long magic, const
 //+------------------------------------------------------------------+
 //| 旧方向持仓判断                                                       |
 //+------------------------------------------------------------------+
+/// @brief 判断注释是否属于指定旧方向的首单或马丁单。
+/// @param comment 持仓注释。
+/// @param side 方向。
+/// @return 属于旧方向持仓返回 true。
 bool IsOldSideComment(const string comment, const ENUM_SIDE side)
   {
    if(side == SIDE_LONG)
@@ -189,9 +209,16 @@ bool IsOldSideComment(const string comment, const ENUM_SIDE side)
 //+------------------------------------------------------------------+
 //| 收集旧方向持仓                                                       |
 //+------------------------------------------------------------------+
+/// @brief 收集旧方向（首单 + 马丁）持仓快照。
+/// @param symbol 品种名称。
+/// @param magic 魔术码。
+/// @param side 旧方向。
+/// @param list 输出：持仓快照数组（会先清空）。
+/// @return 持仓数量。
 int CollectOldSidePositions(const string symbol, const long magic, const ENUM_SIDE side, SPositionSnapshot &list[])
   {
-   ArrayResize(list, 0);
+   if(ArrayResize(list, 0) < 0)
+      return 0;
    int total = PositionsTotal();
    for(int i = total - 1; i >= 0; --i)
      {
@@ -218,7 +245,8 @@ int CollectOldSidePositions(const string symbol, const long magic, const ENUM_SI
       snap.comment     = comment;
 
       int n = ArraySize(list);
-      ArrayResize(list, n + 1);
+      if(ArrayResize(list, n + 1) < 0)
+         return ArraySize(list);
       list[n] = snap;
      }
    return ArraySize(list);
@@ -227,6 +255,11 @@ int CollectOldSidePositions(const string symbol, const long magic, const ENUM_SI
 //+------------------------------------------------------------------+
 //| 前缀计数                                                           |
 //+------------------------------------------------------------------+
+/// @brief 统计注释前缀匹配的持仓数量。
+/// @param symbol 品种名称。
+/// @param magic 魔术码。
+/// @param prefix 注释前缀。
+/// @return 持仓数量。
 int CountByCommentPrefix(const string symbol, const long magic, const string prefix)
   {
    SPositionSnapshot list[];
@@ -237,6 +270,12 @@ int CountByCommentPrefix(const string symbol, const long magic, const string pre
 //+------------------------------------------------------------------+
 //| 前缀组总手数                                                        |
 //+------------------------------------------------------------------+
+/// @brief 获取注释前缀匹配组的总手数。
+/// @param symbol 品种名称。
+/// @param magic 魔术码。
+/// @param prefix 注释前缀。
+/// @param volume 输出：总手数。
+/// @return 组内有持仓时返回 true。
 bool GetGroupVolumeByPrefix(const string symbol, const long magic, const string prefix, double &volume)
   {
    volume = 0.0;
@@ -253,6 +292,12 @@ bool GetGroupVolumeByPrefix(const string symbol, const long magic, const string 
 //+------------------------------------------------------------------+
 //| 前缀组浮动盈亏                                                      |
 //+------------------------------------------------------------------+
+/// @brief 获取注释前缀匹配组的浮动盈亏合计。
+/// @param symbol 品种名称。
+/// @param magic 魔术码。
+/// @param prefix 注释前缀。
+/// @param profit 输出：浮动盈亏合计。
+/// @return 组内有持仓时返回 true。
 bool GetGroupProfitByPrefix(const string symbol, const long magic, const string prefix, double &profit)
   {
    profit = 0.0;
@@ -269,6 +314,9 @@ bool GetGroupProfitByPrefix(const string symbol, const long magic, const string 
 //+------------------------------------------------------------------+
 //| 最早开仓索引                                                        |
 //+------------------------------------------------------------------+
+/// @brief 查找持仓快照数组中开仓时间最早的索引。
+/// @param list 持仓快照数组。
+/// @return 最早开仓单索引；空数组返回 -1。
 int GetOldestIndex(const SPositionSnapshot &list[])
   {
    int count = ArraySize(list);
@@ -287,6 +335,10 @@ int GetOldestIndex(const SPositionSnapshot &list[])
 //+------------------------------------------------------------------+
 //| 批量平仓                                                            |
 //+------------------------------------------------------------------+
+/// @brief 按稳定 ticket 快照批量平仓，逐笔记录成功/失败。
+/// @param list 持仓快照数组。
+/// @param trade 交易对象引用。
+/// @return 成功平仓笔数。
 int CloseTickets(const SPositionSnapshot &list[], CTrade &trade)
   {
    int closed = 0;
@@ -297,9 +349,12 @@ int CloseTickets(const SPositionSnapshot &list[], CTrade &trade)
          continue;
 
       ResetLastError();
-      if(trade.PositionClose(list[i].ticket))
+      bool closeOk = trade.PositionClose(list[i].ticket);
+      uint retcode = trade.ResultRetcode();
+      if(closeOk && IsTradeResultAccepted(retcode))
         {
          closed++;
+         PrintFormat("平仓成功 ticket=%I64u comment=%s", list[i].ticket, list[i].comment);
         }
       else
         {
@@ -316,6 +371,12 @@ int CloseTickets(const SPositionSnapshot &list[], CTrade &trade)
 //+------------------------------------------------------------------+
 //| 按前缀平仓                                                          |
 //+------------------------------------------------------------------+
+/// @brief 平掉注释前缀匹配的全部持仓。
+/// @param symbol 品种名称。
+/// @param magic 魔术码。
+/// @param prefix 注释前缀。
+/// @param trade 交易对象引用。
+/// @return 成功平仓笔数。
 int ClosePositionsByPrefix(const string symbol, const long magic, const string prefix, CTrade &trade)
   {
    SPositionSnapshot list[];
@@ -326,6 +387,11 @@ int ClosePositionsByPrefix(const string symbol, const long magic, const string p
 //+------------------------------------------------------------------+
 //| 全平本 EA 持仓                                                      |
 //+------------------------------------------------------------------+
+/// @brief 全平本 EA 全部持仓（同 magic）。
+/// @param symbol 品种名称。
+/// @param magic 魔术码。
+/// @param trade 交易对象引用。
+/// @return 成功平仓笔数。
 int CloseAllEaPositions(const string symbol, const long magic, CTrade &trade)
   {
    SPositionSnapshot list[];

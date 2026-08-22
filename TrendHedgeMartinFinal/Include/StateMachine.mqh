@@ -142,22 +142,28 @@ public:
    /// @param tfEntry 进场执行周期（M15）。
    /// @param inputs 输入参数集合。
    /// @return 初始化成功返回 true。
-   bool              Init(const string symbol,
+   bool              InitializeStateMachine(const string symbol,
                           const ENUM_TIMEFRAMES tfTrend,
                           const ENUM_TIMEFRAMES tfEntry,
                           const SInputs &inputs);
 
    /// @brief 反初始化：释放指标句柄。
-   void              Deinit();
+   void              ReleaseStateMachine();
 
    /// @brief 每 tick 主循环。
-   void              OnTick();
+   void              ProcessStateMachineTick();
   };
 
 //+------------------------------------------------------------------+
 //| 初始化                                                             |
 //+------------------------------------------------------------------+
-bool CStateMachine::Init(const string symbol,
+   /// @brief 初始化状态机。
+   /// @param symbol 品种名称。
+   /// @param tfTrend 趋势判定周期（H1）。
+   /// @param tfEntry 进场执行周期（M15）。
+   /// @param inputs 输入参数集合。
+   /// @return 初始化成功返回 true。
+bool CStateMachine::InitializeStateMachine(const string symbol,
                          const ENUM_TIMEFRAMES tfTrend,
                          const ENUM_TIMEFRAMES tfEntry,
                          const SInputs &inputs)
@@ -165,10 +171,10 @@ bool CStateMachine::Init(const string symbol,
    m_symbol = symbol;
    m_in     = inputs;
 
-   if(!m_market.Init(symbol, tfTrend, tfEntry, inputs))
+   if(!m_market.InitializeMarketState(symbol, tfTrend, tfEntry, inputs))
       return false;
 
-   m_hedge.Init(symbol, inputs.magic, inputs.slippage);
+   m_hedge.InitializeHedgeManager(symbol, inputs.magic, inputs.slippage);
 
    m_trade.SetExpertMagicNumber(inputs.magic);
    m_trade.SetDeviationInPoints((ulong)inputs.slippage);
@@ -193,14 +199,30 @@ bool CStateMachine::Init(const string symbol,
 //+------------------------------------------------------------------+
 //| 反初始化                                                            |
 //+------------------------------------------------------------------+
-void CStateMachine::Deinit()
+   /// @brief 反初始化：释放指标句柄。
+void CStateMachine::ReleaseStateMachine()
   {
-   m_market.Deinit();
+   m_market.ReleaseMarketState();
+   m_initialized = false;
+   m_state = STATE_IDLE;
+   m_currentSide = SIDE_NONE;
+   m_lastClosedH1 = 0;
+   m_newH1 = false;
+   m_lastEntryBar = 0;
+   m_strongReducing = false;
+   m_reduceRefSet = false;
+   m_reduceRefPrice = 0.0;
+   m_reversalBars = 0;
+   m_reversalHedgeOpened = false;
+   m_switchCooldownRemaining = 0;
+   m_cooldownRemaining = 0;
   }
 
 //+------------------------------------------------------------------+
 //| 最近已收盘 H1 时间                                                  |
 //+------------------------------------------------------------------+
+   /// @brief 获取最近已收盘 H1 K 线时间。
+   /// @return 已收盘 H1 K 线时间。
 datetime CStateMachine::ClosedH1Time()
   {
    return iTime(m_symbol, m_market.GetTrendTimeframe(), 1);
@@ -209,6 +231,8 @@ datetime CStateMachine::ClosedH1Time()
 //+------------------------------------------------------------------+
 //| 新 H1 收盘 K 线检测                                                  |
 //+------------------------------------------------------------------+
+   /// @brief 检测是否出现新的已收盘 H1 K 线并更新缓存。
+   /// @return 出现新 K 线返回 true。
 bool CStateMachine::IsNewClosedH1()
   {
    datetime t = ClosedH1Time();
@@ -223,6 +247,9 @@ bool CStateMachine::IsNewClosedH1()
 //+------------------------------------------------------------------+
 //| 反向方向                                                            |
 //+------------------------------------------------------------------+
+   /// @brief 反向方向。
+   /// @param side 原方向。
+   /// @return 反向方向。
 ENUM_SIDE CStateMachine::OppositeSide(const ENUM_SIDE side)
   {
    if(side == SIDE_LONG)
@@ -235,6 +262,10 @@ ENUM_SIDE CStateMachine::OppositeSide(const ENUM_SIDE side)
 //+------------------------------------------------------------------+
 //| 反转信号是否与当前方向相反                                           |
 //+------------------------------------------------------------------+
+   /// @brief 判断反转信号是否与当前方向相反。
+   /// @param side 当前方向。
+   /// @param rev 反转信号。
+   /// @return 为反向反转时返回 true。
 bool CStateMachine::IsReversalAgainst(const ENUM_SIDE side, const ENUM_REVERSAL_SIGNAL rev)
   {
    if(side == SIDE_LONG)
@@ -247,6 +278,11 @@ bool CStateMachine::IsReversalAgainst(const ENUM_SIDE side, const ENUM_REVERSAL_
 //+------------------------------------------------------------------+
 //| 主趋势组市价开仓                                                    |
 //+------------------------------------------------------------------+
+   /// @brief 开一笔主趋势组市价单。
+   /// @param side 开仓方向。
+   /// @param volume 手数。
+   /// @param comment 订单注释。
+   /// @return 开仓成功返回 true。
 bool CStateMachine::OpenTrendOrder(const ENUM_SIDE side, const double volume, const string comment)
   {
    if(side == SIDE_NONE)
@@ -298,12 +334,13 @@ bool CStateMachine::OpenTrendOrder(const ENUM_SIDE side, const double volume, co
    else
       ok = m_trade.Sell(lot, m_symbol, price, 0.0, 0.0, comment);
 
-   if(!ok)
+   uint retcode = m_trade.ResultRetcode();
+   if(!ok || !IsTradeResultAccepted(retcode))
      {
       PrintFormat("主趋势组开仓失败 side=%s volume=%.2f retcode=%u desc=%s",
                   (side == SIDE_LONG) ? "LONG" : "SHORT",
                   lot,
-                  m_trade.ResultRetcode(),
+                  retcode,
                   m_trade.ResultRetcodeDescription());
       return false;
      }
@@ -313,6 +350,9 @@ bool CStateMachine::OpenTrendOrder(const ENUM_SIDE side, const double volume, co
 //+------------------------------------------------------------------+
 //| 旧方向总手数                                                        |
 //+------------------------------------------------------------------+
+   /// @brief 获取旧方向持仓总手数。
+   /// @param side 方向。
+   /// @return 总手数。
 double CStateMachine::GetOldSideVolume(const ENUM_SIDE side)
   {
    SPositionSnapshot list[];
@@ -326,6 +366,9 @@ double CStateMachine::GetOldSideVolume(const ENUM_SIDE side)
 //+------------------------------------------------------------------+
 //| 旧方向持仓数量                                                       |
 //+------------------------------------------------------------------+
+   /// @brief 获取旧方向持仓数量。
+   /// @param side 方向。
+   /// @return 持仓数量。
 int CStateMachine::CountOldSide(const ENUM_SIDE side)
   {
    SPositionSnapshot list[];
@@ -336,6 +379,10 @@ int CStateMachine::CountOldSide(const ENUM_SIDE side)
 //+------------------------------------------------------------------+
 //| 旧方向浮动盈亏                                                       |
 //+------------------------------------------------------------------+
+   /// @brief 获取旧方向持仓浮动盈亏合计。
+   /// @param side 方向。
+   /// @param profit 输出：浮动盈亏合计。
+   /// @return 有持仓时返回 true。
 bool CStateMachine::GetOldSideProfit(const ENUM_SIDE side, double &profit)
   {
    profit = 0.0;
@@ -352,6 +399,9 @@ bool CStateMachine::GetOldSideProfit(const ENUM_SIDE side, double &profit)
 //+------------------------------------------------------------------+
 //| 旧方向最远开仓价                                                    |
 //+------------------------------------------------------------------+
+   /// @brief 获取旧方向最远开仓价（多取最低，空取最高）。
+   /// @param side 方向。
+   /// @return 最远开仓价；无持仓返回 0。
 double CStateMachine::GetOldSideFarthestPrice(const ENUM_SIDE side)
   {
    SPositionSnapshot list[];
@@ -373,6 +423,8 @@ double CStateMachine::GetOldSideFarthestPrice(const ENUM_SIDE side)
 //+------------------------------------------------------------------+
 //| 全平旧方向                                                          |
 //+------------------------------------------------------------------+
+   /// @brief 全平旧方向持仓。
+   /// @param side 方向。
 void CStateMachine::CloseOldSideAll(const ENUM_SIDE side)
   {
    SPositionSnapshot list[];
@@ -383,6 +435,8 @@ void CStateMachine::CloseOldSideAll(const ENUM_SIDE side)
 //+------------------------------------------------------------------+
 //| 设置减仓参考价                                                       |
 //+------------------------------------------------------------------+
+   /// @brief 设置减仓参考价为当前 Bid/Ask。
+   /// @param side 旧方向。
 void CStateMachine::StartReduce(const ENUM_SIDE side)
   {
    double bid = SymbolInfoDouble(m_symbol, SYMBOL_BID);
@@ -394,6 +448,8 @@ void CStateMachine::StartReduce(const ENUM_SIDE side)
 //+------------------------------------------------------------------+
 //| 减仓步长价格                                                        |
 //+------------------------------------------------------------------+
+   /// @brief 计算当前减仓步长价格。
+   /// @return 步长价格；无效返回 0。
 double CStateMachine::ReduceStepPrice()
   {
    if(m_in.reduceStepMode == REDUCE_STEP_ATR)
@@ -409,6 +465,8 @@ double CStateMachine::ReduceStepPrice()
 //+------------------------------------------------------------------+
 //| 逐层减仓                                                            |
 //+------------------------------------------------------------------+
+   /// @brief 按减仓步长平掉旧方向最老一层。
+   /// @param side 旧方向。
 void CStateMachine::TryReduce(const ENUM_SIDE side)
   {
    if(CountOldSide(side) == 0)
@@ -442,7 +500,8 @@ void CStateMachine::TryReduce(const ENUM_SIDE side)
 //+------------------------------------------------------------------+
 //| 每 tick 主循环                                                       |
 //+------------------------------------------------------------------+
-void CStateMachine::OnTick()
+   /// @brief 每 tick 主循环。
+void CStateMachine::ProcessStateMachineTick()
   {
    if(!m_initialized)
       return;
@@ -483,6 +542,8 @@ void CStateMachine::OnTick()
 //+------------------------------------------------------------------+
 //| 全局浮亏熔断                                                        |
 //+------------------------------------------------------------------+
+   /// @brief 检查全局浮亏熔断。
+   /// @return 触发熔断返回 true。
 bool CStateMachine::CheckGlobalLoss()
   {
    double loss = GetAccountFloatingLoss();
@@ -504,6 +565,7 @@ bool CStateMachine::CheckGlobalLoss()
 //+------------------------------------------------------------------+
 //| 首单进场                                                            |
 //+------------------------------------------------------------------+
+   /// @brief 尝试首单突破进场。
 void CStateMachine::HandleIdle()
   {
    ENUM_SIDE side = m_market.GetBreakoutEntrySide();
@@ -531,6 +593,7 @@ void CStateMachine::HandleIdle()
 //+------------------------------------------------------------------+
 //| 马丁状态处理                                                         |
 //+------------------------------------------------------------------+
+   /// @brief 多头/空头马丁状态处理。
 void CStateMachine::HandleMartin()
   {
    ENUM_SIDE side = m_currentSide;
@@ -587,6 +650,8 @@ void CStateMachine::HandleMartin()
 //+------------------------------------------------------------------+
 //| 马丁加仓                                                            |
 //+------------------------------------------------------------------+
+   /// @brief 尝试马丁加仓。
+   /// @param side 顺势方向。
 void CStateMachine::TryAddMartin(const ENUM_SIDE side)
   {
    ENUM_ADX_REGIME regime = m_market.GetAdxRegime();
@@ -630,6 +695,9 @@ void CStateMachine::TryAddMartin(const ENUM_SIDE side)
 //+------------------------------------------------------------------+
 //| 普通对冲                                                            |
 //+------------------------------------------------------------------+
+   /// @brief 尝试进入普通浮亏对冲。
+   /// @param side 顺势方向。
+   /// @param regime ADX 分段。
 void CStateMachine::TryNormalHedge(const ENUM_SIDE side, const ENUM_ADX_REGIME regime)
   {
    if(regime == REGIME_STRONG)
@@ -656,6 +724,7 @@ void CStateMachine::TryNormalHedge(const ENUM_SIDE side, const ENUM_ADX_REGIME r
 //+------------------------------------------------------------------+
 //| 普通对冲状态处理                                                     |
 //+------------------------------------------------------------------+
+   /// @brief 普通浮亏对冲状态处理。
 void CStateMachine::HandleHedgedNormal()
   {
    ENUM_SIDE side = m_currentSide;
@@ -689,6 +758,9 @@ void CStateMachine::HandleHedgedNormal()
 //+------------------------------------------------------------------+
 //| 进入反转对冲减仓                                                     |
 //+------------------------------------------------------------------+
+   /// @brief 进入反转对冲减仓模式。
+   /// @param side 旧方向。
+   /// @param rev 反转信号。
 void CStateMachine::EnterReversalHedge(const ENUM_SIDE side, const ENUM_REVERSAL_SIGNAL rev)
   {
    double oldVolume = GetOldSideVolume(side);
@@ -718,6 +790,7 @@ void CStateMachine::EnterReversalHedge(const ENUM_SIDE side, const ENUM_REVERSAL
 //+------------------------------------------------------------------+
 //| 反转对冲减仓状态处理                                                  |
 //+------------------------------------------------------------------+
+   /// @brief 反转对冲减仓状态处理。
 void CStateMachine::HandleHedgedReversal()
   {
    ENUM_SIDE side = m_currentSide;
@@ -766,6 +839,7 @@ void CStateMachine::HandleHedgedReversal()
 //+------------------------------------------------------------------+
 //| 冷却状态处理                                                         |
 //+------------------------------------------------------------------+
+   /// @brief 风控冷却状态处理。
 void CStateMachine::HandleCooldown()
   {
    if(m_cooldownRemaining <= 0)

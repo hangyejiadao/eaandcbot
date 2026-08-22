@@ -24,7 +24,7 @@ public:
    /// @param symbol 品种名称。
    /// @param magic 统一魔术码。
    /// @param slippage 最大滑点（点）。
-   void              Init(const string symbol, const long magic, const int slippage);
+   void              InitializeHedgeManager(const string symbol, const long magic, const int slippage);
 
    /// @brief 市价开一笔对冲单，并做权限与保证金校验。
    /// @param side 开仓方向。
@@ -47,7 +47,11 @@ public:
 //+------------------------------------------------------------------+
 //| 初始化                                                             |
 //+------------------------------------------------------------------+
-void CHedgeManager::Init(const string symbol, const long magic, const int slippage) {
+   /// @brief 初始化对冲执行器。
+   /// @param symbol 品种名称。
+   /// @param magic 统一魔术码。
+   /// @param slippage 最大滑点（点）。
+void CHedgeManager::InitializeHedgeManager(const string symbol, const long magic, const int slippage) {
    m_symbol   = symbol;
    m_magic    = magic;
    m_slippage = slippage;
@@ -60,6 +64,11 @@ void CHedgeManager::Init(const string symbol, const long magic, const int slippa
 //+------------------------------------------------------------------+
 //| 开对冲单                                                            |
 //+------------------------------------------------------------------+
+   /// @brief 市价开一笔对冲单，并做权限与保证金校验。
+   /// @param side 开仓方向。
+   /// @param volume 请求手数（会归一化）。
+   /// @param comment 订单注释（HEDGE_NORMAL 或 HEDGE_REVERSAL）。
+   /// @return 开仓成功返回 true。
 bool CHedgeManager::OpenHedge(const ENUM_SIDE side, const double volume, const string comment) {
    if(side == SIDE_NONE)
       return false;
@@ -70,11 +79,17 @@ bool CHedgeManager::OpenHedge(const ENUM_SIDE side, const double volume, const s
 
    string reason = "";
    if(!CheckMarketAccess(m_symbol, reason))
-      return false;
+      {
+       PrintFormat("对冲未开仓 symbol=%s side=%s 原因=%s", m_symbol, (side == SIDE_LONG) ? "LONG" : "SHORT", reason);
+       return false;
+      }
 
    ENUM_POSITION_TYPE posType = (side == SIDE_LONG) ? POSITION_TYPE_BUY : POSITION_TYPE_SELL;
    if(!CheckDirectionAccess(m_symbol, posType, reason))
-      return false;
+      {
+       PrintFormat("对冲未开仓 symbol=%s side=%s 原因=%s", m_symbol, (side == SIDE_LONG) ? "LONG" : "SHORT", reason);
+       return false;
+      }
 
    double ask = SymbolInfoDouble(m_symbol, SYMBOL_ASK);
    double bid = SymbolInfoDouble(m_symbol, SYMBOL_BID);
@@ -82,7 +97,10 @@ bool CHedgeManager::OpenHedge(const ENUM_SIDE side, const double volume, const s
 
    ENUM_ORDER_TYPE orderType = (side == SIDE_LONG) ? ORDER_TYPE_BUY : ORDER_TYPE_SELL;
    if(!HasFreeMargin(m_symbol, orderType, lot, price))
-      return false;
+      {
+       PrintFormat("对冲未开仓 symbol=%s side=%s 原因=%s", m_symbol, (side == SIDE_LONG) ? "LONG" : "SHORT", "保证金不足或无法计算");
+       return false;
+      }
 
    m_trade.SetExpertMagicNumber(m_magic);
    ResetLastError();
@@ -93,11 +111,12 @@ bool CHedgeManager::OpenHedge(const ENUM_SIDE side, const double volume, const s
    else
       ok = m_trade.Sell(lot, m_symbol, price, 0.0, 0.0, comment);
 
-   if(!ok) {
+   uint retcode = m_trade.ResultRetcode();
+   if(!ok || !IsTradeResultAccepted(retcode)) {
       PrintFormat("对冲开仓失败 side=%s volume=%.2f retcode=%u desc=%s",
                   (side == SIDE_LONG) ? "LONG" : "SHORT",
                   lot,
-                  m_trade.ResultRetcode(),
+                  retcode,
                   m_trade.ResultRetcodeDescription());
       return false;
    }
@@ -107,6 +126,9 @@ bool CHedgeManager::OpenHedge(const ENUM_SIDE side, const double volume, const s
 //+------------------------------------------------------------------+
 //| 按前缀平对冲单                                                       |
 //+------------------------------------------------------------------+
+   /// @brief 平掉注释前缀匹配的全部对冲单。
+   /// @param prefix 注释前缀。
+   /// @return 成功平仓笔数。
 int CHedgeManager::CloseByPrefix(const string prefix) {
    return ClosePositionsByPrefix(m_symbol, m_magic, prefix, m_trade);
 }
@@ -114,6 +136,9 @@ int CHedgeManager::CloseByPrefix(const string prefix) {
 //+------------------------------------------------------------------+
 //| 平最老一层旧仓                                                       |
 //+------------------------------------------------------------------+
+   /// @brief 市价平掉指定旧方向最老的一层持仓。
+   /// @param side 旧方向。
+   /// @return 成功平掉一层返回 true。
 bool CHedgeManager::CloseOldestLayer(const ENUM_SIDE side) {
    SPositionSnapshot list[];
    int count = CollectOldSidePositions(m_symbol, m_magic, side, list);

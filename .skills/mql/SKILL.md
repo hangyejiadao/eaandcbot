@@ -1,6 +1,6 @@
 ---
 name: mql
-description: Work on MetaTrader MQL4/MQL5 expert advisors, indicators, scripts, .mq5/.mqh files, and this MT5 workspace. Use when editing MQL code, adding methods, modifying trading helpers, preserving MQL file encodings, documenting methods and parameters, or compiling/verifying with MetaEditor.
+description: Work on MetaTrader MQL4/MQL5 expert advisors, indicators, scripts, .mq5/.mqh files, and this MT5 workspace. Use when editing MQL code, adding methods/types/fields, modifying trading helpers, preserving encodings, documenting declarations, avoiding MQL5 official API name collisions, or compiling/verifying with MetaEditor.
 ---
 
 # MQL
@@ -37,6 +37,18 @@ bool OpenBuy(const string symbol, const double volume, const double stopLoss);
 ```
 
 - Do not place the method signature on the same line as a `//` comment. After editing, read back the surrounding lines and verify no signature was commented out.
+## MQL5 官方 API 命名冲突（硬性要求）
+
+- 仓库自有 MQL 代码中新增或修改的方法、函数、类、结构体、枚举、输入参数、全局变量和类字段，不得与 MQL5 官方 API、标准库、指标名或平台常量重名。
+- 官方 API 包括但不限于 MQL5 内置函数、平台事件处理器、标准类型/类（如 `MqlRates`、`MqlTradeRequest`、`CTrade`）、枚举/常量（如 `SYMBOL_*`、`POSITION_*`、`ORDER_*`、`ACCOUNT_*`）以及常用内置名称。
+- 禁止自定义 `CTrade`、`MqlRates`、`MqlTradeRequest`、`ENUM_TIMEFRAMES` 等与标准库同名类型/类，禁止自定义 `OrderSend`、`CopyBuffer`、`iCustom`、`PositionSelect` 等与官方函数同名的函数。
+- 字段/全局变量不得使用 MQL5 预定义变量或属性名（如 `_Ask`、`_Bid`、`_Point`、`_Digits`、`_Symbol`、`_Period`、`_LastError`、`_UninitReason`），也不要使用 `Ask`、`Bid`、`Point`、`Digits` 等直接复刻平台语义的通用名称；应使用 `m_`、`g_` 或策略前缀。
+- 平台强制要求的事件回调（`OnInit`、`OnDeinit`、`OnTick`、`OnTimer`、`OnTradeTransaction`、`OnChartEvent` 等）必须保留官方签名，不得自行重载或伪装成普通方法；除此之外，自有标识符一律不得与官方 API 重名。
+- 命名优先使用明确前缀：项目/策略类 `Strategy_`、状态类 `State_`、指标类 `Indicator_`、类字段 `m_`、全局变量 `g_`；已有仓库规范优先于本建议前缀。
+- 新增任何标识符前，必须先确认不冲突：检查官方 MQL5 文档/自动补全、`D:\mt5\MQL5\Include`、终端 data 下的 `MQL5\Include`，以及本仓库已包含的 `.mqh` 文件。
+- 检查时搜索精确标识符，不能只看函数体；例如：
+  `rg -n "\b(CTrade|MqlRates|OrderSend|CopyBuffer|SymbolInfoDouble|_Ask|_Bid)\b" D:\mt5\MQL5\Include`
+- 命名冲突检查必须覆盖新增或修改的 `class`、`struct`、`enum`、函数、方法、`input`/`sinput`、全局变量、类字段和局部变量。
 
 ## Trading Helper Notes
 

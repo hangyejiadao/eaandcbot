@@ -54,6 +54,9 @@ double GetAccountFloatingLoss();
 //+------------------------------------------------------------------+
 //| 手数小数位                                                          |
 //+------------------------------------------------------------------+
+/// @brief 由手数步长推导需要保留的小数位。
+/// @param step 品种手数步长（SYMBOL_VOLUME_STEP）。
+/// @return 小数位数（0..8）。
 int VolumeDigits(const double step)
   {
    int digits = 0;
@@ -69,6 +72,10 @@ int VolumeDigits(const double step)
 //+------------------------------------------------------------------+
 //| 手数归一化                                                          |
 //+------------------------------------------------------------------+
+/// @brief 根据品种属性把请求手数规范到 VOLUME_MIN/MAX/STEP 范围内。
+/// @param symbol 品种名称。
+/// @param volume 请求手数。
+/// @return 规范化手数（单位：手）。
 double NormalizeVolume(const string symbol, const double volume)
   {
    double minLot = SymbolInfoDouble(symbol, SYMBOL_VOLUME_MIN);
@@ -91,6 +98,9 @@ double NormalizeVolume(const string symbol, const double volume)
 //+------------------------------------------------------------------+
 //| 1 point 价格                                                       |
 //+------------------------------------------------------------------+
+/// @brief 获取品种 1 point 价格。
+/// @param symbol 品种名称。
+/// @return 1 point 价格。
 double GetPoint(const string symbol)
   {
    return SymbolInfoDouble(symbol, SYMBOL_POINT);
@@ -99,6 +109,10 @@ double GetPoint(const string symbol)
 //+------------------------------------------------------------------+
 //| 市场访问权限                                                         |
 //+------------------------------------------------------------------+
+/// @brief 检查品种是否允许交易（非禁用、非仅平仓）。
+/// @param symbol 品种名称。
+/// @param reason 输出：原因说明。
+/// @return 允许交易返回 true。
 bool CheckMarketAccess(const string symbol, string &reason)
   {
    long tradeMode = SymbolInfoInteger(symbol, SYMBOL_TRADE_MODE);
@@ -118,6 +132,11 @@ bool CheckMarketAccess(const string symbol, string &reason)
 //+------------------------------------------------------------------+
 //| 方向访问权限                                                         |
 //+------------------------------------------------------------------+
+/// @brief 检查指定方向是否被品种交易模式允许。
+/// @param symbol 品种名称。
+/// @param type 持仓方向。
+/// @param reason 输出：原因说明。
+/// @return 方向允许返回 true。
 bool CheckDirectionAccess(const string symbol, const ENUM_POSITION_TYPE type, string &reason)
   {
    long tradeMode = SymbolInfoInteger(symbol, SYMBOL_TRADE_MODE);
@@ -137,6 +156,12 @@ bool CheckDirectionAccess(const string symbol, const ENUM_POSITION_TYPE type, st
 //+------------------------------------------------------------------+
 //| 保证金校验                                                          |
 //+------------------------------------------------------------------+
+/// @brief 检查指定订单的保证金是否充足（含 5% 缓冲）。
+/// @param symbol 品种名称。
+/// @param type 订单类型（ORDER_TYPE_BUY/SELL）。
+/// @param volume 手数。
+/// @param price 参考价。
+/// @return 保证金充足返回 true。
 bool HasFreeMargin(const string symbol, const ENUM_ORDER_TYPE type, const double volume, const double price)
   {
    double margin = 0.0;
@@ -151,6 +176,8 @@ bool HasFreeMargin(const string symbol, const ENUM_ORDER_TYPE type, const double
 //+------------------------------------------------------------------+
 //| 账户总浮亏                                                          |
 //+------------------------------------------------------------------+
+/// @brief 获取账户总浮亏（余额 - 净值，非负值，账户货币）。
+/// @return 账户总浮亏；无浮亏返回 0。
 double GetAccountFloatingLoss()
   {
    double balance = AccountInfoDouble(ACCOUNT_BALANCE);
@@ -158,6 +185,15 @@ double GetAccountFloatingLoss()
    if(equity >= balance)
       return 0.0;
    return balance - equity;
+  }
+
+
+/// @brief 判断交易返回码是否表示请求已接受或已完成。
+/// @param retcode 交易返回码。
+/// @return 接受或完成时返回 true。
+bool IsTradeResultAccepted(const uint retcode)
+  {
+   return retcode == TRADE_RETCODE_DONE || retcode == TRADE_RETCODE_DONE_PARTIAL || retcode == TRADE_RETCODE_PLACED;
   }
 
 #endif

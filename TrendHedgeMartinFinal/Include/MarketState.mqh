@@ -34,9 +34,10 @@ private:
    /// @brief 从指标缓冲区读取指定数量数值并校验有效性。
    /// @param handle 指标句柄。
    /// @param bufferNum 缓冲区编号。
-   /// @param count 需要读取的数量（物理索引 0=当前 K 线，1=最近已收盘 K 线）。
-   /// @param values 输出：读取值数组。
+   /// @param count 需要读取的数量（series 索引：0=当前 K 线，1=最近已收盘 K 线）。
+   /// @param values 输出：读取值数组，读取后按 series 顺序取值。
    /// @return 数据足够且全部有效时返回 true。
+   /// @note 使用已收盘 K 线；数据不足时返回 false。
    bool              ReadBuffer(const int handle, const int bufferNum, const int count, double &values[]);
 
    /// @brief 从 ZigZag 指标缓冲区刷新最近两个高点与低点缓存。
@@ -59,13 +60,13 @@ public:
    /// @param tfEntry 进场执行周期。
    /// @param inputs 输入参数集合。
    /// @return 句柄创建成功返回 true。
-   bool              Init(const string symbol,
+   bool              InitializeMarketState(const string symbol,
                           const ENUM_TIMEFRAMES tfTrend,
                           const ENUM_TIMEFRAMES tfEntry,
                           const SInputs &inputs);
 
    /// @brief 释放全部指标句柄并复位。
-   void              Deinit();
+   void              ReleaseMarketState();
 
    /// @brief 获取趋势判定周期。
    /// @return 趋势判定周期。
@@ -77,6 +78,7 @@ public:
 
    /// @brief 读取最近已收盘 ADX 主线值。
    /// @return ADX 值；数据不足返回 -1。
+   /// @note 数据来源：读取最近已收盘 ADX 主线值。
    double            GetAdxValue();
 
    /// @brief 读取 +DI/-DI 最近两根已收盘 K 线数值。
@@ -89,6 +91,7 @@ public:
 
    /// @brief 按 ADX 阈值返回市场状态分段。
    /// @return 震荡/中等趋势/强趋势。
+   /// @note 数据来源：按 ADX 阈值返回市场状态分段。
    ENUM_ADX_REGIME   GetAdxRegime();
 
    /// @brief 按 +DI/-DI 返回方向倾向。
@@ -101,6 +104,7 @@ public:
 
    /// @brief 读取最近已收盘 H1 收盘价。
    /// @return 收盘价；数据不足返回 0。
+   /// @note 数据来源：读取最近已收盘 H1 收盘价。
    double            GetTrendCloseShift1();
 
    /// @brief 获取最近一个已确认 ZigZag 高点。
@@ -113,6 +117,7 @@ public:
 
    /// @brief 获取最近一个已确认 ZigZag 低点。
    /// @return 低点价格；无有效拐点返回 0。
+   /// @note 数据来源：获取最近一个已确认 ZigZag 低点。
    double            GetLastLow();
 
    /// @brief 获取前一个已确认 ZigZag 低点。
@@ -125,12 +130,21 @@ public:
 
    /// @brief 判断首单突破方向（DI 方向 + 价格突破最近确认 ZigZag 高/低点）。
    /// @return 首单方向；无信号返回 SIDE_NONE。
+   /// @note 数据来源：判断首单突破方向（DI 方向 + 价格突破最近确认 ZigZag 高/低点）。
+   /// @note 数据来源：判断是否出现趋势反转共振信号（DI 交叉 + ZigZag 结构 + 价格破位）。
+   /// @note 数据来源：获取前一个已确认 ZigZag 低点。
+   /// @note 数据来源：获取前一个已确认 ZigZag 高点。
+   /// @note 数据来源：获取最近一个已确认 ZigZag 高点。
+   /// @note 数据来源：读取最近已收盘 ATR 值。
+   /// @note 数据来源：按 +DI/-DI 返回方向倾向。
+   /// @note 数据来源：读取 +DI/-DI 最近两根已收盘 K 线数值。
    ENUM_SIDE         GetBreakoutEntrySide();
   };
 
 //+------------------------------------------------------------------+
 //| 构造 / 析构                                                        |
 //+------------------------------------------------------------------+
+   /// @brief 构造市场状态对象：初始化全部指标句柄为无效句柄并清零 ZigZag 缓存。
 CMarketState::CMarketState()
   {
    m_hADX = INVALID_HANDLE;
@@ -143,19 +157,23 @@ CMarketState::CMarketState()
    m_zzCacheBarTime = 0;
   }
 
+   /// @brief 析构市场状态对象：释放全部指标句柄，确保资源成对回收。
 CMarketState::~CMarketState()
   {
-   Deinit();
+   ReleaseMarketState();
   }
 
 //+------------------------------------------------------------------+
 //| 初始化                                                             |
 //+------------------------------------------------------------------+
-bool CMarketState::Init(const string symbol,
+   /// @brief 初始化市场状态：创建 ADX/ATR/ZigZag 句柄并首次读取 ZigZag。
+bool CMarketState::InitializeMarketState(const string symbol,
                         const ENUM_TIMEFRAMES tfTrend,
                         const ENUM_TIMEFRAMES tfEntry,
                         const SInputs &inputs)
   {
+   // 重复初始化时先释放旧句柄，避免句柄泄漏。
+   ReleaseMarketState();
    m_symbol  = symbol;
    m_tfTrend = tfTrend;
    m_tfEntry = tfEntry;
@@ -167,7 +185,7 @@ bool CMarketState::Init(const string symbol,
                        inputs.zigzagDepth, inputs.zigzagDeviation, inputs.zigzagBackstep);
    if(m_hADX == INVALID_HANDLE || m_hATR == INVALID_HANDLE || m_hZigZag == INVALID_HANDLE)
      {
-      Deinit();
+      ReleaseMarketState();
       return false;
      }
 
@@ -179,7 +197,8 @@ bool CMarketState::Init(const string symbol,
 //+------------------------------------------------------------------+
 //| 释放句柄                                                           |
 //+------------------------------------------------------------------+
-void CMarketState::Deinit()
+   /// @brief 释放全部指标句柄并复位。
+void CMarketState::ReleaseMarketState()
   {
    if(m_hADX != INVALID_HANDLE)
      {
@@ -196,16 +215,23 @@ void CMarketState::Deinit()
       IndicatorRelease(m_hZigZag);
       m_hZigZag = INVALID_HANDLE;
      }
+   m_lastHigh = 0.0;
+   m_prevHigh = 0.0;
+   m_lastLow  = 0.0;
+   m_prevLow  = 0.0;
+   m_zzCacheBarTime = 0;
   }
 
 //+------------------------------------------------------------------+
 //| 周期访问器                                                          |
 //+------------------------------------------------------------------+
+   /// @brief 获取趋势判定周期。
 ENUM_TIMEFRAMES CMarketState::GetTrendTimeframe()
   {
    return m_tfTrend;
   }
 
+   /// @brief 获取进场执行周期。
 ENUM_TIMEFRAMES CMarketState::GetEntryTimeframe()
   {
    return m_tfEntry;
@@ -214,12 +240,17 @@ ENUM_TIMEFRAMES CMarketState::GetEntryTimeframe()
 //+------------------------------------------------------------------+
 //| 缓冲区读取                                                          |
 //+------------------------------------------------------------------+
+   /// @brief 从指标缓冲区读取指定数量数值并校验有效性。
 bool CMarketState::ReadBuffer(const int handle, const int bufferNum, const int count, double &values[])
   {
    if(handle == INVALID_HANDLE)
       return false;
 
-   ArrayResize(values, count);
+   if(ArrayResize(values, count) < 0)
+      return false;
+   // 动态数组按 series 顺序读取：0=当前 K 线，1=最近已收盘 K 线。
+   if(!ArraySetAsSeries(values, true))
+      return false;
    ResetLastError();
    if(BarsCalculated(handle) < count)
       return false;
@@ -231,7 +262,7 @@ bool CMarketState::ReadBuffer(const int handle, const int bufferNum, const int c
 
    for(int i = 0; i < count; ++i)
      {
-      if(!MathIsValidNumber(values[i]))
+      if(!MathIsValidNumber(values[i]) || values[i] <= 0.0)
          return false;
      }
    return true;
@@ -240,9 +271,10 @@ bool CMarketState::ReadBuffer(const int handle, const int bufferNum, const int c
 //+------------------------------------------------------------------+
 //| ADX 主线                                                            |
 //+------------------------------------------------------------------+
+   /// @brief 读取最近已收盘 ADX 主线值。
 double CMarketState::GetAdxValue()
   {
-   double values[3];
+   double values[];
    if(!ReadBuffer(m_hADX, 0, 3, values))
       return -1.0;
    return values[1];
@@ -251,10 +283,11 @@ double CMarketState::GetAdxValue()
 //+------------------------------------------------------------------+
 //| +DI/-DI 数值                                                       |
 //+------------------------------------------------------------------+
+   /// @brief 读取 +DI/-DI 最近两根已收盘 K 线数值。
 bool CMarketState::GetDiValues(double &plusCurr, double &minusCurr, double &plusPrev, double &minusPrev)
   {
-   double plus[3];
-   double minus[3];
+   double plus[];
+   double minus[];
    if(!ReadBuffer(m_hADX, 1, 3, plus))
       return false;
    if(!ReadBuffer(m_hADX, 2, 3, minus))
@@ -270,6 +303,7 @@ bool CMarketState::GetDiValues(double &plusCurr, double &minusCurr, double &plus
 //+------------------------------------------------------------------+
 //| ADX 分段                                                           |
 //+------------------------------------------------------------------+
+   /// @brief 按 ADX 阈值返回市场状态分段。
 ENUM_ADX_REGIME CMarketState::GetAdxRegime()
   {
    double adx = GetAdxValue();
@@ -285,6 +319,7 @@ ENUM_ADX_REGIME CMarketState::GetAdxRegime()
 //+------------------------------------------------------------------+
 //| DI 方向                                                            |
 //+------------------------------------------------------------------+
+   /// @brief 按 +DI/-DI 返回方向倾向。
 ENUM_SIDE CMarketState::GetDiSide()
   {
    double plusCurr = 0.0;
@@ -304,9 +339,10 @@ ENUM_SIDE CMarketState::GetDiSide()
 //+------------------------------------------------------------------+
 //| ATR 值                                                             |
 //+------------------------------------------------------------------+
+   /// @brief 读取最近已收盘 ATR 值。
 double CMarketState::GetAtrValue()
   {
-   double values[2];
+   double values[];
    if(!ReadBuffer(m_hATR, 0, 2, values))
       return -1.0;
    return values[1];
@@ -315,14 +351,18 @@ double CMarketState::GetAtrValue()
 //+------------------------------------------------------------------+
 //| H1 已收盘收盘价                                                     |
 //+------------------------------------------------------------------+
+   /// @brief 读取最近已收盘 H1 收盘价。
 double CMarketState::GetTrendCloseShift1()
   {
    double close[];
-   ArrayResize(close, 2);
+   if(ArrayResize(close, 2) < 0)
+      return 0.0;
+   if(!ArraySetAsSeries(close, true))
+      return 0.0;
    ResetLastError();
    if(CopyClose(m_symbol, m_tfTrend, 0, 2, close) < 2)
       return 0.0;
-   if(!MathIsValidNumber(close[1]))
+   if(!MathIsValidNumber(close[0]) || !MathIsValidNumber(close[1]) || close[0] <= 0.0 || close[1] <= 0.0)
       return 0.0;
    return close[1];
   }
@@ -330,6 +370,7 @@ double CMarketState::GetTrendCloseShift1()
 //+------------------------------------------------------------------+
 //| ZigZag 读取                                                        |
 //+------------------------------------------------------------------+
+   /// @brief 从 ZigZag 指标缓冲区刷新最近两个高点与低点缓存。
 void CMarketState::RebuildZigZag()
   {
    m_lastHigh = 0.0;
@@ -358,7 +399,8 @@ void CMarketState::RebuildZigZag()
       if(!MathIsValidNumber(values[i]) || values[i] <= 0.0)
          continue;
       int n = pivotCount;
-      ArrayResize(pivots, n + 1);
+      if(ArrayResize(pivots, n + 1) < 0)
+         return;
       pivots[n] = values[i];
       pivotCount++;
      }
@@ -398,6 +440,7 @@ void CMarketState::RebuildZigZag()
 //+------------------------------------------------------------------+
 //| ZigZag 缓存更新                                                     |
 //+------------------------------------------------------------------+
+   /// @brief 确保 ZigZag 缓存对应当前已收盘 H1 K 线，必要时重新读取。
 bool CMarketState::EnsureZigZag()
   {
    datetime barTime = iTime(m_symbol, m_tfTrend, 1);
@@ -412,24 +455,28 @@ bool CMarketState::EnsureZigZag()
 //+------------------------------------------------------------------+
 //| 拐点访问器                                                          |
 //+------------------------------------------------------------------+
+   /// @brief 获取最近一个已确认 ZigZag 高点。
 double CMarketState::GetLastHigh()
   {
    EnsureZigZag();
    return m_lastHigh;
   }
 
+   /// @brief 获取前一个已确认 ZigZag 高点。
 double CMarketState::GetPrevHigh()
   {
    EnsureZigZag();
    return m_prevHigh;
   }
 
+   /// @brief 获取最近一个已确认 ZigZag 低点。
 double CMarketState::GetLastLow()
   {
    EnsureZigZag();
    return m_lastLow;
   }
 
+   /// @brief 获取前一个已确认 ZigZag 低点。
 double CMarketState::GetPrevLow()
   {
    EnsureZigZag();
@@ -439,6 +486,7 @@ double CMarketState::GetPrevLow()
 //+------------------------------------------------------------------+
 //| 反转信号                                                            |
 //+------------------------------------------------------------------+
+   /// @brief 判断是否出现趋势反转共振信号（DI 交叉 + ZigZag 结构 + 价格破位）。
 ENUM_REVERSAL_SIGNAL CMarketState::GetReversalSignal()
   {
    if(!EnsureZigZag())
@@ -475,6 +523,7 @@ ENUM_REVERSAL_SIGNAL CMarketState::GetReversalSignal()
 //+------------------------------------------------------------------+
 //| 首单突破方向                                                         |
 //+------------------------------------------------------------------+
+   /// @brief 判断首单突破方向（DI 方向 + 价格突破最近确认 ZigZag 高/低点）。
 ENUM_SIDE CMarketState::GetBreakoutEntrySide()
   {
    if(!EnsureZigZag())

@@ -73,9 +73,9 @@ bool ValidateInputs()
       Print("ADX/ZigZag 参数非法。");
       return false;
      }
-   if(InpLotInitial <= 0.0 || InpMartinMultiplier <= 0.0 || InpMartinMultiplier >= 2.0 || InpMaxMartinLayer <= 0)
+   if(InpLotInitial <= 0.0 || InpMartinMultiplier <= 0.0 || InpMartinMultiplier >= 2.0 || InpMartinDistancePips <= 0 || InpMaxMartinLayer <= 0)
      {
-      Print("马丁参数非法：倍率必须大于 0 且小于 2。");
+      Print("马丁参数非法：初始手数必须大于0、倍率必须大于0且小于2、马丁间距必须大于0、最大层数必须大于0。");
       return false;
      }
    if(InpHedgeReduceRatio < 0.0 || InpHedgeReduceRatio > 1.0)
@@ -93,7 +93,7 @@ bool ValidateInputs()
       Print("风控/对冲参数非法。");
       return false;
      }
-   if(InpReduceStepPoints < 0 || InpReduceAtrPeriod <= 0 || InpReduceAtrMultiplier <= 0.0)
+   if((InpReduceStepMode == REDUCE_STEP_POINTS && InpReduceStepPoints <= 0) || InpReduceAtrPeriod <= 0 || InpReduceAtrMultiplier <= 0.0)
      {
       Print("减仓步长参数非法。");
       return false;
@@ -117,9 +117,11 @@ int OnInit()
       return INIT_PARAMETERS_INCORRECT;
 
    g_symbol = (InpSymbol == "") ? _Symbol : InpSymbol;
+   ResetLastError();
    if(!SymbolSelect(g_symbol, true))
      {
-      PrintFormat("无法选择交易品种：%s", g_symbol);
+      int errorCode = GetLastError();
+      PrintFormat("无法选择交易品种：%s，错误码=%d", g_symbol, errorCode);
       return INIT_FAILED;
      }
 
@@ -147,9 +149,10 @@ int OnInit()
    inputs.cooldownBars             = InpCooldownBars;
    inputs.slippage                 = InpSlippage;
 
-   if(!g_ea.Init(g_symbol, InpTimeframeTrend, InpTimeframeEntry, inputs))
+   if(!g_ea.InitializeStateMachine(g_symbol, InpTimeframeTrend, InpTimeframeEntry, inputs))
      {
       Print("状态机初始化失败（指标句柄创建失败）。");
+      g_ea.ReleaseStateMachine();
       return INIT_FAILED;
      }
 
@@ -166,7 +169,7 @@ int OnInit()
 /// @param reason 反初始化原因（UNINIT_REASON_*）。
 void OnDeinit(const int reason)
   {
-   g_ea.Deinit();
+   g_ea.ReleaseStateMachine();
   }
 
 //+------------------------------------------------------------------+
@@ -175,5 +178,5 @@ void OnDeinit(const int reason)
 /// @brief 每 tick 驱动状态机执行入场、马丁、对冲减仓与风控。
 void OnTick()
   {
-   g_ea.OnTick();
+   g_ea.ProcessStateMachineTick();
   }
