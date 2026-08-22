@@ -12,6 +12,9 @@ using System.Text.Json.Serialization;
 
 namespace OpenOrders.Pages
 {
+    /// <summary>
+    /// 提供需要登录后访问的开仓页面。
+    /// </summary>
     [Authorize]
     public class OpenPositionModel : PageModel
     {

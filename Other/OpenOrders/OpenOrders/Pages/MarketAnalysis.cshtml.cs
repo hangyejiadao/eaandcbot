@@ -9,9 +9,9 @@ using NetMQ.Sockets;
 namespace OpenOrders.Pages;
 
 /// <summary>
-/// 提供行情分析页面，并从当前 EA 获取已收盘 K 线对应的指标数据。
+/// 提供无需登录即可访问的行情分析页面，并从当前 EA 获取已收盘 K 线对应的指标数据。
 /// </summary>
-[Authorize]
+[AllowAnonymous]
 public sealed class MarketAnalysisModel : PageModel
 {
     /// <summary>
@@ -247,7 +247,7 @@ public sealed class MarketAnalysisModel : PageModel
     /// <summary>
     /// 创建不会暴露内部异常细节的 JSON 错误响应。
     /// </summary>
-    /// <param name="message">展示给当前登录用户的错误信息。</param>
+    /// <param name="message">展示给当前访问用户的错误信息。</param>
     /// <param name="statusCode">HTTP 错误状态码。</param>
     /// <returns>包含错误信息的 JSON 响应。</returns>
     private static JsonResult CreateErrorResponse(string message, int statusCode)
