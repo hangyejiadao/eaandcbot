@@ -53,7 +53,6 @@ input int             InpCooldownBars      = 6;         ///< 风控冷却 K 线�
 
 sinput group "---------- 执行 ----------"
 input int             InpSlippage          = 30;        ///< 最大滑点（点）
-input int             InpMaxSpreadPoints   = 50;        ///< 最大点差（点）
 
 // ═══════════════════════════════════════════════════════════════════
 // 全局变量
@@ -99,7 +98,7 @@ bool ValidateInputs()
       Print("减仓步长参数非法。");
       return false;
      }
-   if(InpSlippage < 0 || InpMaxSpreadPoints < 0)
+   if(InpSlippage < 0)
      {
       Print("执行参数非法。");
       return false;
@@ -147,7 +146,6 @@ int OnInit()
    inputs.reduceAtrMultiplier      = InpReduceAtrMultiplier;
    inputs.cooldownBars             = InpCooldownBars;
    inputs.slippage                 = InpSlippage;
-   inputs.maxSpreadPoints          = InpMaxSpreadPoints;
 
    if(!g_ea.Init(g_symbol, InpTimeframeTrend, InpTimeframeEntry, inputs))
      {

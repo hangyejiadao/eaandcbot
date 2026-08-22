@@ -258,21 +258,36 @@ bool CStateMachine::OpenTrendOrder(const ENUM_SIDE side, const double volume, co
 
    string reason = "";
    if(!CheckMarketAccess(m_symbol, reason))
+     {
+      PrintFormat("主趋势组未开仓 symbol=%s side=%s 原因=%s",
+                  m_symbol,
+                  (side == SIDE_LONG) ? "LONG" : "SHORT",
+                  reason);
       return false;
+     }
 
    ENUM_POSITION_TYPE posType = (side == SIDE_LONG) ? POSITION_TYPE_BUY : POSITION_TYPE_SELL;
    if(!CheckDirectionAccess(m_symbol, posType, reason))
+     {
+      PrintFormat("主趋势组未开仓 symbol=%s side=%s 原因=%s",
+                  m_symbol,
+                  (side == SIDE_LONG) ? "LONG" : "SHORT",
+                  reason);
       return false;
-   if(!CheckSpreadLimit(m_symbol, m_in.maxSpreadPoints, reason))
-      return false;
-
+     }
    double ask = SymbolInfoDouble(m_symbol, SYMBOL_ASK);
    double bid = SymbolInfoDouble(m_symbol, SYMBOL_BID);
    double price = (side == SIDE_LONG) ? ask : bid;
 
    ENUM_ORDER_TYPE orderType = (side == SIDE_LONG) ? ORDER_TYPE_BUY : ORDER_TYPE_SELL;
    if(!HasFreeMargin(m_symbol, orderType, lot, price))
+     {
+      PrintFormat("主趋势组未开仓 symbol=%s side=%s 原因=%s",
+                  m_symbol,
+                  (side == SIDE_LONG) ? "LONG" : "SHORT",
+                  "保证金不足或无法计算");
       return false;
+     }
 
    m_trade.SetExpertMagicNumber(m_in.magic);
    ResetLastError();
@@ -500,7 +515,11 @@ void CStateMachine::HandleIdle()
       return;
 
    if(!OpenTrendOrder(side, m_in.lotInitial, (side == SIDE_LONG) ? COMMENT_INIT_LONG : COMMENT_INIT_SHORT))
+     {
+      if(entryBar != 0)
+         m_lastEntryBar = entryBar;
       return;
+     }
 
    m_lastEntryBar = entryBar;
    m_currentSide = side;

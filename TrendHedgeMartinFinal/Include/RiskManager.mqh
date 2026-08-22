@@ -1,6 +1,6 @@
 ﻿//+------------------------------------------------------------------+
 //|                                                   RiskManager.mqh |
-//|   趋势对冲马丁最终版：手数、点差、权限、保证金与账户总浮亏校验         |
+//|   趋势对冲马丁最终版：手数、权限、保证金与账户总浮亏校验         |
 //+------------------------------------------------------------------+
 #property copyright "Copyright 2026"
 #property link      "https://www.mql5.com"
@@ -26,11 +26,6 @@ int VolumeDigits(const double step);
 /// @return 1 point 价格。
 double GetPoint(const string symbol);
 
-/// @brief 获取当前点差（点）。
-/// @param symbol 品种名称。
-/// @return 当前点差点数。
-long GetSpreadPoints(const string symbol);
-
 /// @brief 检查品种是否允许交易（非禁用、非仅平仓）。
 /// @param symbol 品种名称。
 /// @param reason 输出：原因说明。
@@ -43,13 +38,6 @@ bool CheckMarketAccess(const string symbol, string &reason);
 /// @param reason 输出：原因说明。
 /// @return 方向允许返回 true。
 bool CheckDirectionAccess(const string symbol, const ENUM_POSITION_TYPE type, string &reason);
-
-/// @brief 检查点差是否超限。
-/// @param symbol 品种名称。
-/// @param maxSpreadPoints 最大点差（点）。
-/// @param reason 输出：原因说明。
-/// @return 未超限返回 true。
-bool CheckSpreadLimit(const string symbol, const int maxSpreadPoints, string &reason);
 
 /// @brief 检查指定订单的保证金是否充足（含 5% 缓冲）。
 /// @param symbol 品种名称。
@@ -109,14 +97,6 @@ double GetPoint(const string symbol)
   }
 
 //+------------------------------------------------------------------+
-//| 当前点差                                                            |
-//+------------------------------------------------------------------+
-long GetSpreadPoints(const string symbol)
-  {
-   return (long)SymbolInfoInteger(symbol, SYMBOL_SPREAD);
-  }
-
-//+------------------------------------------------------------------+
 //| 市场访问权限                                                         |
 //+------------------------------------------------------------------+
 bool CheckMarketAccess(const string symbol, string &reason)
@@ -149,20 +129,6 @@ bool CheckDirectionAccess(const string symbol, const ENUM_POSITION_TYPE type, st
    if(type == POSITION_TYPE_SELL && tradeMode == SYMBOL_TRADE_MODE_LONGONLY)
      {
       reason = "品种仅允许做多";
-      return false;
-     }
-   return true;
-  }
-
-//+------------------------------------------------------------------+
-//| 点差限制                                                            |
-//+------------------------------------------------------------------+
-bool CheckSpreadLimit(const string symbol, const int maxSpreadPoints, string &reason)
-  {
-   long spread = GetSpreadPoints(symbol);
-   if(spread > maxSpreadPoints)
-     {
-      reason = StringFormat("点差超限：当前 %d 点 > 上限 %d 点", (int)spread, maxSpreadPoints);
       return false;
      }
    return true;

@@ -1,6 +1,6 @@
 ﻿//+------------------------------------------------------------------+
 //|                                                    MarketState.mqh |
-//|     趋势对冲马丁最终版：ADX/DI 分段、自算防重绘 ZigZag、ATR 取值      |
+//|     趋势对冲马丁最终版：ADX/DI 分段、ZigZag 指标取值、ATR 取值      |
 //+------------------------------------------------------------------+
 #property copyright "Copyright 2026"
 #property link      "https://www.mql5.com"
@@ -10,7 +10,9 @@
 
 #include "Enums.mqh"
 
-/// @brief 市场状态计算器：负责 ADX/DI/ATR 句柄生命周期与自算 ZigZag 拐点。
+#define FINAL_ZZ_READ_BARS 500 ///< 从 ZigZag 指标读取的已收盘 H1 最大 K 线根数（根）
+
+/// @brief 市场状态计算器：负责 ADX/DI/ATR/ZigZag 句柄生命周期与拐点读取。
 class CMarketState
   {
 private:
@@ -21,6 +23,7 @@ private:
 
    int               m_hADX;           ///< ADX 指标句柄（0=主线，1=+DI，2=-DI）
    int               m_hATR;           ///< ATR 指标句柄
+   int               m_hZigZag;        ///< ZigZag 指标句柄（0=主线）
 
    double            m_lastHigh;       ///< 最近一个已确认 ZigZag 高点价格
    double            m_prevHigh;       ///< 前一个已确认 ZigZag 高点价格
@@ -36,10 +39,10 @@ private:
    /// @return 数据足够且全部有效时返回 true。
    bool              ReadBuffer(const int handle, const int bufferNum, const int count, double &values[]);
 
-   /// @brief 重算自算 ZigZag 拐点并刷新最近两个高低点缓存。
+   /// @brief 从 ZigZag 指标缓冲区刷新最近两个高点与低点缓存。
    void              RebuildZigZag();
 
-   /// @brief 确保 ZigZag 缓存对应当前已收盘 H1 K 线，必要时重算。
+   /// @brief 确保 ZigZag 缓存对应当前已收盘 H1 K 线，必要时重新读取。
    /// @return 已得到至少一个有效拐点时返回 true。
    bool              EnsureZigZag();
 
@@ -50,7 +53,7 @@ public:
    /// @brief 析构并释放句柄。
    ~CMarketState();
 
-   /// @brief 初始化：创建 ADX/ATR 句柄并首次计算 ZigZag。
+   /// @brief 初始化：创建 ADX/ATR/ZigZag 句柄并首次读取 ZigZag。
    /// @param symbol 品种名称。
    /// @param tfTrend 趋势判定周期。
    /// @param tfEntry 进场执行周期。
@@ -132,6 +135,7 @@ CMarketState::CMarketState()
   {
    m_hADX = INVALID_HANDLE;
    m_hATR = INVALID_HANDLE;
+   m_hZigZag = INVALID_HANDLE;
    m_lastHigh = 0.0;
    m_prevHigh = 0.0;
    m_lastLow  = 0.0;
@@ -159,7 +163,9 @@ bool CMarketState::Init(const string symbol,
 
    m_hADX = iADX(m_symbol, m_tfTrend, inputs.adxPeriod);
    m_hATR = iATR(m_symbol, m_tfTrend, inputs.reduceAtrPeriod);
-   if(m_hADX == INVALID_HANDLE || m_hATR == INVALID_HANDLE)
+   m_hZigZag = iCustom(m_symbol, m_tfTrend, "Examples\\ZigZag",
+                       inputs.zigzagDepth, inputs.zigzagDeviation, inputs.zigzagBackstep);
+   if(m_hADX == INVALID_HANDLE || m_hATR == INVALID_HANDLE || m_hZigZag == INVALID_HANDLE)
      {
       Deinit();
       return false;
@@ -184,6 +190,11 @@ void CMarketState::Deinit()
      {
       IndicatorRelease(m_hATR);
       m_hATR = INVALID_HANDLE;
+     }
+   if(m_hZigZag != INVALID_HANDLE)
+     {
+      IndicatorRelease(m_hZigZag);
+      m_hZigZag = INVALID_HANDLE;
      }
   }
 
@@ -317,7 +328,7 @@ double CMarketState::GetTrendCloseShift1()
   }
 
 //+------------------------------------------------------------------+
-//| ZigZag 重算                                                        |
+//| ZigZag 读取                                                        |
 //+------------------------------------------------------------------+
 void CMarketState::RebuildZigZag()
   {
@@ -326,103 +337,62 @@ void CMarketState::RebuildZigZag()
    m_lastLow  = 0.0;
    m_prevLow  = 0.0;
 
-   int depth = m_in.zigzagDepth;
-   if(depth <= 0)
+   if(m_hZigZag == INVALID_HANDLE)
+      return;
+   if(BarsCalculated(m_hZigZag) <= 1)
       return;
 
-   int need = depth * 2 + 10;
-   MqlRates rates[];
+   double values[];
+   if(!ArraySetAsSeries(values, true))
+      return;
    ResetLastError();
-   if(CopyRates(m_symbol, m_tfTrend, 0, need, rates) < need)
+   int copied = CopyBuffer(m_hZigZag, 0, 1, FINAL_ZZ_READ_BARS, values);
+   if(copied < 2)
       return;
 
-   double point = SymbolInfoDouble(m_symbol, SYMBOL_POINT);
-   if(point <= 0.0)
-      return;
-   double dev = (double)m_in.zigzagDeviation * point;
-
-   double highs[];
-   double lows[];
-   ArrayResize(highs, 0);
-   ArrayResize(lows, 0);
-
-   int lastHighIdx = 1000000;
-   int lastLowIdx  = 1000000;
-
-   // 从旧到新扫描，窗口为左右各 depth 根 K 线；右窗已收盘，保证防重绘。
-   for(int i = need - 1 - depth; i >= depth + 1; --i)
+   // 从最新到最旧收集 ZigZag 主线的非零拐点价格。
+   double pivots[];
+   int pivotCount = 0;
+   for(int i = 0; i < copied; ++i)
      {
-      if(!MathIsValidNumber(rates[i].high) || !MathIsValidNumber(rates[i].low))
+      if(!MathIsValidNumber(values[i]) || values[i] <= 0.0)
          continue;
+      int n = pivotCount;
+      ArrayResize(pivots, n + 1);
+      pivots[n] = values[i];
+      pivotCount++;
+     }
+   if(pivotCount < 2)
+      return;
 
-      // 确认高点：窗口内唯一最大值
-      bool isHigh = true;
-      for(int j = i - depth; j <= i + depth; ++j)
-        {
-         if(j == i)
-            continue;
-         if(MathIsValidNumber(rates[j].high) && rates[j].high >= rates[i].high)
-           {
-            isHigh = false;
-            break;
-           }
-        }
+   // ZigZag 主线上的非零值按高点/低点交替出现，从新到旧判断类型并保留最新两个高点与低点。
+   int highCount = 0;
+   int lowCount = 0;
+   for(int i = 0; i < pivotCount; ++i)
+     {
+      bool isHigh = false;
+      if(i + 1 < pivotCount)
+         isHigh = (pivots[i] > pivots[i + 1]);
+      else
+         isHigh = (pivots[i] > pivots[i - 1]);
+
       if(isHigh)
         {
-         bool farOk = (lastHighIdx == 1000000) ? true : ((lastHighIdx - i) >= m_in.zigzagBackstep);
-         bool devOk = true;
-         int lowCount = ArraySize(lows);
-         if(lowCount > 0)
-            devOk = (rates[i].high - lows[lowCount - 1]) >= dev;
-         if(farOk && devOk)
-           {
-            int n = ArraySize(highs);
-            ArrayResize(highs, n + 1);
-            highs[n] = rates[i].high;
-            lastHighIdx = i;
-           }
+         if(highCount == 0)
+            m_lastHigh = pivots[i];
+         else if(highCount == 1)
+            m_prevHigh = pivots[i];
+         highCount++;
         }
-
-      // 确认低点：窗口内唯一最小值
-      bool isLow = true;
-      for(int j = i - depth; j <= i + depth; ++j)
+      else
         {
-         if(j == i)
-            continue;
-         if(MathIsValidNumber(rates[j].low) && rates[j].low <= rates[i].low)
-           {
-            isLow = false;
-            break;
-           }
-        }
-      if(isLow)
-        {
-         bool farOk = (lastLowIdx == 1000000) ? true : ((lastLowIdx - i) >= m_in.zigzagBackstep);
-         bool devOk = true;
-         int highCount = ArraySize(highs);
-         if(highCount > 0)
-            devOk = (highs[highCount - 1] - rates[i].low) >= dev;
-         if(farOk && devOk)
-           {
-            int n = ArraySize(lows);
-            ArrayResize(lows, n + 1);
-            lows[n] = rates[i].low;
-            lastLowIdx = i;
-           }
+         if(lowCount == 0)
+            m_lastLow = pivots[i];
+         else if(lowCount == 1)
+            m_prevLow = pivots[i];
+         lowCount++;
         }
      }
-
-   int highCount = ArraySize(highs);
-   if(highCount >= 1)
-      m_lastHigh = highs[highCount - 1];
-   if(highCount >= 2)
-      m_prevHigh = highs[highCount - 2];
-
-   int lowCount = ArraySize(lows);
-   if(lowCount >= 1)
-      m_lastLow = lows[lowCount - 1];
-   if(lowCount >= 2)
-      m_prevLow = lows[lowCount - 2];
   }
 
 //+------------------------------------------------------------------+

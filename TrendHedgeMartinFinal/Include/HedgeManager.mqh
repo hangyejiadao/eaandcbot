@@ -1,4 +1,4 @@
-﻿//+------------------------------------------------------------------+
+//+------------------------------------------------------------------+
 //|                                                  HedgeManager.mqh |
 //|     趋势对冲马丁最终版：普通对冲与反转拆解对冲的下单/平仓执行         |
 //+------------------------------------------------------------------+
@@ -12,8 +12,7 @@
 #include "RiskManager.mqh"
 
 /// @brief 对冲执行器：负责市价开对冲单、按注释平对冲单、逐层平旧仓。
-class CHedgeManager
-  {
+class CHedgeManager {
 private:
    string            m_symbol;      ///< 品种名称
    long              m_magic;       ///< 统一魔术码
@@ -27,7 +26,7 @@ public:
    /// @param slippage 最大滑点（点）。
    void              Init(const string symbol, const long magic, const int slippage);
 
-   /// @brief 市价开一笔对冲单，并做权限/点差/保证金校验。
+   /// @brief 市价开一笔对冲单，并做权限与保证金校验。
    /// @param side 开仓方向。
    /// @param volume 请求手数（会归一化）。
    /// @param comment 订单注释（HEDGE_NORMAL 或 HEDGE_REVERSAL）。
@@ -43,13 +42,12 @@ public:
    /// @param side 旧方向。
    /// @return 成功平掉一层返回 true。
    bool              CloseOldestLayer(const ENUM_SIDE side);
-  };
+};
 
 //+------------------------------------------------------------------+
 //| 初始化                                                             |
 //+------------------------------------------------------------------+
-void CHedgeManager::Init(const string symbol, const long magic, const int slippage)
-  {
+void CHedgeManager::Init(const string symbol, const long magic, const int slippage) {
    m_symbol   = symbol;
    m_magic    = magic;
    m_slippage = slippage;
@@ -57,13 +55,12 @@ void CHedgeManager::Init(const string symbol, const long magic, const int slippa
    m_trade.SetExpertMagicNumber(m_magic);
    m_trade.SetDeviationInPoints((ulong)m_slippage);
    m_trade.LogLevel(LOG_LEVEL_ERRORS);
-  }
+}
 
 //+------------------------------------------------------------------+
 //| 开对冲单                                                            |
 //+------------------------------------------------------------------+
-bool CHedgeManager::OpenHedge(const ENUM_SIDE side, const double volume, const string comment)
-  {
+bool CHedgeManager::OpenHedge(const ENUM_SIDE side, const double volume, const string comment) {
    if(side == SIDE_NONE)
       return false;
 
@@ -96,31 +93,28 @@ bool CHedgeManager::OpenHedge(const ENUM_SIDE side, const double volume, const s
    else
       ok = m_trade.Sell(lot, m_symbol, price, 0.0, 0.0, comment);
 
-   if(!ok)
-     {
+   if(!ok) {
       PrintFormat("对冲开仓失败 side=%s volume=%.2f retcode=%u desc=%s",
                   (side == SIDE_LONG) ? "LONG" : "SHORT",
                   lot,
                   m_trade.ResultRetcode(),
                   m_trade.ResultRetcodeDescription());
       return false;
-     }
+   }
    return true;
-  }
+}
 
 //+------------------------------------------------------------------+
 //| 按前缀平对冲单                                                       |
 //+------------------------------------------------------------------+
-int CHedgeManager::CloseByPrefix(const string prefix)
-  {
+int CHedgeManager::CloseByPrefix(const string prefix) {
    return ClosePositionsByPrefix(m_symbol, m_magic, prefix, m_trade);
-  }
+}
 
 //+------------------------------------------------------------------+
 //| 平最老一层旧仓                                                       |
 //+------------------------------------------------------------------+
-bool CHedgeManager::CloseOldestLayer(const ENUM_SIDE side)
-  {
+bool CHedgeManager::CloseOldestLayer(const ENUM_SIDE side) {
    SPositionSnapshot list[];
    int count = CollectOldSidePositions(m_symbol, m_magic, side, list);
    if(count == 0)
@@ -134,6 +128,7 @@ bool CHedgeManager::CloseOldestLayer(const ENUM_SIDE side)
    one[0] = list[oldest];
    int closed = CloseTickets(one, m_trade);
    return closed == 1;
-  }
+}
 
 #endif
+//+------------------------------------------------------------------+
