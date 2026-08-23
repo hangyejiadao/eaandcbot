@@ -1,4 +1,4 @@
-﻿//+------------------------------------------------------------------+
+//+------------------------------------------------------------------+
 //|                                         TrendHedgeMartinFinal.mq5 |
 //|             趋势对冲马丁最终版：ADX + ZigZag + 状态机 + 反转对冲减仓   |
 //+------------------------------------------------------------------+
@@ -35,7 +35,7 @@ input int             InpMaxMartinLayer    = 8;         ///< 最大马丁层数
 
 sinput group "---------- 普通对冲 ----------"
 input double          InpHedgeTriggerLoss  = 50.0;      ///< 普通对冲触发浮亏（账户货币）
-input double          InpHedgeNormalLot    = 0.1;       ///< 普通对冲固定手数
+input double          InpHedgeNormalLot    = 0.01;       ///< 普通对冲固定手数
 input bool            InpAllowMartinInNormalHedge = false; ///< 普通对冲期间是否允许旧方向马丁
 
 sinput group "---------- 反转对冲减仓 ----------"
