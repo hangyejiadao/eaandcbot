@@ -56,9 +56,7 @@ enum ENUM_REVERSAL_SIGNAL {
 struct SInputs {
    long                    magic;                ///< 统一魔术码
    int                     adxPeriod;            ///< ADX 周期
-   int                     zigzagDepth;          ///< ZigZag 深度（确认窗口）
-   int                     zigzagDeviation;      ///< ZigZag 最小摆动（点）
-   int                     zigzagBackstep;       ///< ZigZag 同向拐点最小间隔 K 线
+   int                     firstOrderTpPoints;   ///< 无持仓首单止盈距离（点，基于开仓方向买/卖价；0 = 不设止盈）
    double                  lotInitial;           ///< 初始手数
    double                  martinMultiplier;     ///< 马丁倍率（必须 < 2）
    int                     martinDistancePips;   ///< 马丁加仓间距（点）

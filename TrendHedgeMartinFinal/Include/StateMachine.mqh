@@ -62,8 +62,16 @@ private:
    /// @param side 开仓方向。
    /// @param volume 手数。
    /// @param comment 订单注释。
+   /// @param takeProfitPrice 止盈价（绝对价格，需按品种 digits 规范化；0 表示不设止盈）。
    /// @return 开仓成功返回 true。
-   bool              OpenTrendOrder(const ENUM_SIDE side, const double volume, const string comment);
+   bool              OpenTrendOrder(const ENUM_SIDE side, const double volume, const string comment, const double takeProfitPrice);
+
+   /// @brief 计算无持仓首单的止盈价。
+   /// @param side 开仓方向。
+   /// @return 止盈价；止盈点数为 0 或数据无效时返回 0（表示不设止盈）。
+   /// @note 多头基于 Ask、空头基于 Bid 加减 `firstOrderTpPoints`×point；
+   ///       若距离小于品种 STOPS_LEVEL 最小距离则外扩至该值并输出日志。
+   double            FirstOrderTakeProfit(const ENUM_SIDE side);
 
    /// @brief 获取旧方向持仓总手数。
    /// @param side 方向。
@@ -74,6 +82,10 @@ private:
    /// @param side 方向。
    /// @return 持仓数量。
    int               CountOldSide(const ENUM_SIDE side);
+
+   /// @brief 检查本 EA 是否已有持仓。
+   /// @return 有持仓返回 true。
+   bool              HasEaPositions();
 
    /// @brief 获取旧方向持仓浮动盈亏合计。
    /// @param side 方向。
@@ -102,7 +114,7 @@ private:
    /// @param side 旧方向。
    void              TryReduce(const ENUM_SIDE side);
 
-   /// @brief 尝试首单突破进场。
+   /// @brief 尝试在无本 EA 持仓时按趋势周期(H1) ADX +DI/-DI 方向开首单，并附带固定点数止盈。
    void              HandleIdle();
 
    /// @brief 多头/空头马丁状态处理。
@@ -151,6 +163,7 @@ public:
    void              ReleaseStateMachine();
 
    /// @brief 每 tick 主循环。
+   /// @note 触发来源为 OnTick；副作用：可能市价开/平仓并切换状态机状态。
    void              ProcessStateMachineTick();
   };
 
@@ -282,8 +295,9 @@ bool CStateMachine::IsReversalAgainst(const ENUM_SIDE side, const ENUM_REVERSAL_
    /// @param side 开仓方向。
    /// @param volume 手数。
    /// @param comment 订单注释。
+   /// @param takeProfitPrice 止盈价（绝对价格，需按品种 digits 规范化；0 表示不设止盈）。
    /// @return 开仓成功返回 true。
-bool CStateMachine::OpenTrendOrder(const ENUM_SIDE side, const double volume, const string comment)
+bool CStateMachine::OpenTrendOrder(const ENUM_SIDE side, const double volume, const string comment, const double takeProfitPrice)
   {
    if(side == SIDE_NONE)
       return false;
@@ -330,9 +344,9 @@ bool CStateMachine::OpenTrendOrder(const ENUM_SIDE side, const double volume, co
 
    bool ok = false;
    if(side == SIDE_LONG)
-      ok = m_trade.Buy(lot, m_symbol, price, 0.0, 0.0, comment);
+      ok = m_trade.Buy(lot, m_symbol, price, 0.0, takeProfitPrice, comment);
    else
-      ok = m_trade.Sell(lot, m_symbol, price, 0.0, 0.0, comment);
+      ok = m_trade.Sell(lot, m_symbol, price, 0.0, takeProfitPrice, comment);
 
    uint retcode = m_trade.ResultRetcode();
    if(!ok || !IsTradeResultAccepted(retcode))
@@ -374,6 +388,13 @@ int CStateMachine::CountOldSide(const ENUM_SIDE side)
    SPositionSnapshot list[];
    CollectOldSidePositions(m_symbol, m_in.magic, side, list);
    return ArraySize(list);
+  }
+
+/// @brief 检查本 EA 是否已有持仓。
+bool CStateMachine::HasEaPositions()
+  {
+   SPositionSnapshot list[];
+   return CollectPositionsByMagic(m_symbol, m_in.magic, list) > 0;
   }
 
 //+------------------------------------------------------------------+
@@ -501,6 +522,9 @@ void CStateMachine::TryReduce(const ENUM_SIDE side)
 //| 每 tick 主循环                                                       |
 //+------------------------------------------------------------------+
    /// @brief 每 tick 主循环。
+   /// @note 触发来源为 OnTick；副作用：可能市价开/平仓并切换状态机状态。
+   ///       当非空闲且非冷却状态下检测到本 EA 全部持仓离场（例如首单触发止盈），
+   ///       状态机会自动复位回 STATE_IDLE 重新等待首单信号。
 void CStateMachine::ProcessStateMachineTick()
   {
    if(!m_initialized)
@@ -517,6 +541,21 @@ void CStateMachine::ProcessStateMachineTick()
 
    if(CheckGlobalLoss())
       return;
+
+   // 全部持仓离场（如首单止盈触发平仓）时回收状态机；
+   // 冷却状态保持原有倒计时逻辑，不在此提前复位。
+   if(m_state != STATE_IDLE && m_state != STATE_COOLDOWN && !HasEaPositions())
+     {
+      PrintFormat("检测到本 EA 持仓已全部离场（symbol=%s），状态机由 %d 回到 IDLE 等待新首单。",
+                  m_symbol,
+                  (int)m_state);
+      m_state               = STATE_IDLE;
+      m_currentSide         = SIDE_NONE;
+      m_strongReducing      = false;
+      m_reduceRefSet        = false;
+      m_reversalHedgeOpened = false;
+      return;
+     }
 
    switch(m_state)
      {
@@ -563,20 +602,63 @@ bool CStateMachine::CheckGlobalLoss()
   }
 
 //+------------------------------------------------------------------+
+//| 首单止盈价                                                          |
+//+------------------------------------------------------------------+
+   /// @brief 计算无持仓首单的止盈价。
+   /// @param side 开仓方向。
+   /// @return 止盈价；止盈点数为 0 或数据无效时返回 0（表示不设止盈）。
+   /// @note 多头基于 Ask、空头基于 Bid 加减 `firstOrderTpPoints`×point；
+   ///       若距离小于品种 STOPS_LEVEL 最小距离则外扩至该值并输出日志。
+double CStateMachine::FirstOrderTakeProfit(const ENUM_SIDE side)
+  {
+   if(side == SIDE_NONE || m_in.firstOrderTpPoints <= 0)
+      return 0.0;
+
+   double point = GetPoint(m_symbol);
+   if(point <= 0.0)
+      return 0.0;
+
+   double distance = (double)m_in.firstOrderTpPoints * point;
+   int stopsLevelPoints = (int)SymbolInfoInteger(m_symbol, SYMBOL_TRADE_STOPS_LEVEL);
+   double minDistance = (double)stopsLevelPoints * point;
+   if(distance < minDistance)
+     {
+      PrintFormat("首单止盈距离 %d 点小于品种最小止损距离 %d 点，已外扩至最小距离。symbol=%s",
+                  m_in.firstOrderTpPoints,
+                  stopsLevelPoints,
+                  m_symbol);
+      distance = minDistance;
+     }
+
+   int digits = (int)SymbolInfoInteger(m_symbol, SYMBOL_DIGITS);
+   if(side == SIDE_LONG)
+      return NormalizeDouble(SymbolInfoDouble(m_symbol, SYMBOL_ASK) + distance, digits);
+   return NormalizeDouble(SymbolInfoDouble(m_symbol, SYMBOL_BID) - distance, digits);
+  }
+
+//+------------------------------------------------------------------+
 //| 首单进场                                                            |
 //+------------------------------------------------------------------+
-   /// @brief 尝试首单突破进场。
+   /// @brief 尝试在无本 EA 持仓时按趋势周期(H1) ADX +DI/-DI 方向开首单，并附带固定点数止盈。
 void CStateMachine::HandleIdle()
   {
-   ENUM_SIDE side = m_market.GetBreakoutEntrySide();
+   // 只有本 EA 无持仓时才允许首单，避免重启或状态错位时重复开仓。
+   if(HasEaPositions())
+      return;
+
+   // 首单规则：仅以 H1 最近已收盘 K 线 +DI/-DI 关系定方向：
+   // +DI > -DI 开首个多单，-DI > +DI 开首个空单，相等或数据不足不交易。
+   ENUM_SIDE side = m_market.GetDiSide();
    if(side == SIDE_NONE)
       return;
 
+   // 进场执行周期(M15)新 K 线防重复：同一根 M15 内只尝试一次首单。
    datetime entryBar = iTime(m_symbol, m_market.GetEntryTimeframe(), 1);
    if(entryBar != 0 && entryBar == m_lastEntryBar)
       return;
 
-   if(!OpenTrendOrder(side, m_in.lotInitial, (side == SIDE_LONG) ? COMMENT_INIT_LONG : COMMENT_INIT_SHORT))
+   double takeProfit = FirstOrderTakeProfit(side);
+   if(!OpenTrendOrder(side, m_in.lotInitial, (side == SIDE_LONG) ? COMMENT_INIT_LONG : COMMENT_INIT_SHORT, takeProfit))
      {
       if(entryBar != 0)
          m_lastEntryBar = entryBar;
@@ -689,7 +771,8 @@ void CStateMachine::TryAddMartin(const ENUM_SIDE side)
    if(nextLot <= 0.0)
       return;
 
-   OpenTrendOrder(side, nextLot, (side == SIDE_LONG) ? COMMENT_MARTIN_LONG : COMMENT_MARTIN_SHORT);
+   // 马丁加仓单不带止盈，由状态机对冲/减仓逻辑统一管理退出。
+   OpenTrendOrder(side, nextLot, (side == SIDE_LONG) ? COMMENT_MARTIN_LONG : COMMENT_MARTIN_SHORT, 0.0);
   }
 
 //+------------------------------------------------------------------+

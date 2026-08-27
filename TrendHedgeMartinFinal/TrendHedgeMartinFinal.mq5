@@ -1,12 +1,13 @@
 //+------------------------------------------------------------------+
 //|                                         TrendHedgeMartinFinal.mq5 |
-//|             趋势对冲马丁最终版：ADX + ZigZag + 状态机 + 反转对冲减仓   |
+//|             趋势对冲马丁最终版：ADX + 状态机 + 反转对冲减仓   |
 //+------------------------------------------------------------------+
 #property copyright "Copyright 2026"
 #property link      "https://www.mql5.com"
-#property version   "1.00"
-#property description "趋势对冲马丁最终版（ADX + ZigZag + 状态机）"
+#property version   "1.10"
+#property description "趋势对冲马丁最终版（ADX + 状态机）"
 #property description "反转预警后不硬扛不一次全平，用反向对冲单逐步拆解旧马丁"
+#property description "无持仓时按 H1 ADX +DI/-DI 方向开首单，首单带固定点数止盈"
 
 #include <Trade/Trade.mqh>
 #include "Include/StateMachine.mqh"
@@ -18,17 +19,17 @@
 sinput group "---------- 基础 ----------"
 input long            InpMagic             = 20260201;  ///< 统一魔术码（所有订单共用）
 input string          InpSymbol            = "";        ///< 交易品种（空 = 当前图表品种）
-input ENUM_TIMEFRAMES InpTimeframeTrend    = PERIOD_H1; ///< 趋势判定周期（ADX/ZigZag/状态机）
+input ENUM_TIMEFRAMES InpTimeframeTrend    = PERIOD_H1; ///< 趋势判定周期（ADX/状态机）
 input ENUM_TIMEFRAMES InpTimeframeEntry    = PERIOD_M15;///< 进场执行周期（新 bar 防重复）
 
-sinput group "---------- ADX / ZigZag ----------"
+sinput group "---------- ADX ----------"
 input int             InpADXPeriod         = 14;        ///< ADX 周期
-input int             InpZigZagDepth       = 12;        ///< ZigZag 深度（确认窗口）
-input int             InpZigZagDeviation   = 5;         ///< ZigZag 最小摆动（点）
-input int             InpZigZagBackstep    = 3;         ///< ZigZag 同向拐点最小间隔 K 线
+
+sinput group "---------- 首单止盈 ----------"
+input int             InpFirstOrderTpPoints= 1200;      ///< 无持仓时首单止盈距离（点，0 = 不设止盈）
 
 sinput group "---------- 马丁 ----------"
-input double          InpLotInitial        = 0.1;       ///< 初始手数
+input double          InpLotInitial        = 0.01;       ///< 初始手数
 input double          InpMartinMultiplier  = 1.4;       ///< 马丁倍率（必须 < 2）
 input int             InpMartinDistancePips= 15;        ///< 马丁加仓间距（点）
 input int             InpMaxMartinLayer    = 8;         ///< 最大马丁层数
@@ -68,9 +69,14 @@ string             g_symbol;          ///< 实际交易品种
 /// @return 参数合法返回 true。
 bool ValidateInputs()
   {
-   if(InpADXPeriod <= 0 || InpZigZagDepth <= 0 || InpZigZagDeviation < 0 || InpZigZagBackstep < 0)
+   if(InpADXPeriod <= 0)
      {
-      Print("ADX/ZigZag 参数非法。");
+      Print("ADX 参数非法。");
+      return false;
+     }
+   if(InpFirstOrderTpPoints < 0)
+     {
+      Print("首单止盈参数非法：止盈点数不能为负。");
       return false;
      }
    if(InpLotInitial <= 0.0 || InpMartinMultiplier <= 0.0 || InpMartinMultiplier >= 2.0 || InpMartinDistancePips <= 0 || InpMaxMartinLayer <= 0)
@@ -128,9 +134,7 @@ int OnInit()
    SInputs inputs;
    inputs.magic                    = InpMagic;
    inputs.adxPeriod                = InpADXPeriod;
-   inputs.zigzagDepth              = InpZigZagDepth;
-   inputs.zigzagDeviation          = InpZigZagDeviation;
-   inputs.zigzagBackstep           = InpZigZagBackstep;
+   inputs.firstOrderTpPoints       = InpFirstOrderTpPoints;
    inputs.lotInitial               = InpLotInitial;
    inputs.martinMultiplier         = InpMartinMultiplier;
    inputs.martinDistancePips       = InpMartinDistancePips;
