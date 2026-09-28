@@ -61,3 +61,7 @@ Other/OpenOrders/OpenOrders/logs/log-20260315.txt
 Other/OpenOrders/OpenOrders/publish/appsettings.Development.json
 Other/OpenOrders/OpenOrders/publish/
 /pythonDemo/__pycache__
+# Codex 本地 MCP 配置（含令牌，勿提交）
+.codex/config.toml
+__pycache__/mt5Util.cpython-314.pyc
+TrendHedgeMartinFinal/compile_zcode.log

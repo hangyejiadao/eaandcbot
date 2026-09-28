@@ -4,7 +4,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Copyright 2026"
 #property link      "https://www.mql5.com"
-#property version   "1.10"
+#property version   "1.11"
 #property description "趋势对冲马丁最终版（ADX + 状态机）"
 #property description "反转预警后不硬扛不一次全平，用反向对冲单逐步拆解旧马丁"
 #property description "无持仓时按 H1 ADX +DI/-DI 方向开首单，首单带固定点数止盈"
@@ -26,12 +26,14 @@ sinput group "---------- ADX ----------"
 input int             InpADXPeriod         = 14;        ///< ADX 周期
 
 sinput group "---------- 首单止盈 ----------"
-input int             InpFirstOrderTpPoints= 1200;      ///< 无持仓时首单止盈距离（点，0 = 不设止盈）
+input int             InpFirstOrderTpPoints= 12000;     ///< 无持仓时首单止盈距离（point 数；3 位小数黄金品种 12000 点 = $12.00；0 = 不设止盈）
 
 sinput group "---------- 马丁 ----------"
 input double          InpLotInitial        = 0.01;       ///< 初始手数
 input double          InpMartinMultiplier  = 1.4;       ///< 马丁倍率（必须 < 2）
-input int             InpMartinDistancePips= 15;        ///< 马丁加仓间距（点）
+input int             InpMartinDistancePips= 2500;      ///< 马丁加仓间距（point 数，仅 POINTS 模式生效；3 位小数黄金品种 2500 点 = $2.50）
+input ENUM_DISTANCE_MODE InpMartinDistanceMode = DISTANCE_MODE_POINTS; ///< 马丁加仓间距模式（固定点数 / ATR 倍数）
+input double          InpMartinDistanceAtrMult = 0.5;   ///< ATR 模式下加仓间距 = 趋势周期已收盘 ATR × 该倍率
 input int             InpMaxMartinLayer    = 8;         ///< 最大马丁层数
 
 sinput group "---------- 普通对冲 ----------"
@@ -44,7 +46,7 @@ input double          InpHedgeReduceRatio  = 0.5;       ///< 反转对冲手数�
 input int             InpReversalConfirmBars = 3;       ///< 反转确认 K 线数（H1）
 input int             InpStateSwitchCoolBars = 3;       ///< 状态切换冷却 K 线数（H1）
 input ENUM_REDUCE_STEP_MODE InpReduceStepMode = REDUCE_STEP_POINTS; ///< 减仓步长模式
-input int             InpReduceStepPoints  = 25;        ///< 固定减仓步长（点）
+input int             InpReduceStepPoints  = 1500;      ///< 固定减仓步长（point 数；3 位小数黄金品种 1500 点 = $1.50）
 input int             InpReduceAtrPeriod   = 14;        ///< ATR 周期
 input double          InpReduceAtrMultiplier = 1.0;     ///< ATR 倍率
 
@@ -53,7 +55,7 @@ input double          InpMaxGlobalLoss     = 200.0;     ///< 账户总浮亏上�
 input int             InpCooldownBars      = 6;         ///< 风控冷却 K 线数（H1）
 
 sinput group "---------- 执行 ----------"
-input int             InpSlippage          = 30;        ///< 最大滑点（点）
+input int             InpSlippage          = 500;       ///< 最大滑点（point 数；3 位小数黄金品种 500 点 = $0.50）
 
 // ═══════════════════════════════════════════════════════════════════
 // 全局变量
@@ -79,9 +81,19 @@ bool ValidateInputs()
       Print("首单止盈参数非法：止盈点数不能为负。");
       return false;
      }
-   if(InpLotInitial <= 0.0 || InpMartinMultiplier <= 0.0 || InpMartinMultiplier >= 2.0 || InpMartinDistancePips <= 0 || InpMaxMartinLayer <= 0)
+   if(InpLotInitial <= 0.0 || InpMartinMultiplier <= 0.0 || InpMartinMultiplier >= 2.0 || InpMaxMartinLayer <= 0)
      {
-      Print("马丁参数非法：初始手数必须大于0、倍率必须大于0且小于2、马丁间距必须大于0、最大层数必须大于0。");
+      Print("马丁参数非法：初始手数必须大于0、倍率必须大于0且小于2、最大层数必须大于0。");
+      return false;
+     }
+   if(InpMartinDistanceMode == DISTANCE_MODE_POINTS && InpMartinDistancePips <= 0)
+     {
+      Print("马丁参数非法：POINTS 模式下加仓间距必须大于0。");
+      return false;
+     }
+   if(InpMartinDistanceMode == DISTANCE_MODE_ATR && InpMartinDistanceAtrMult <= 0.0)
+     {
+      Print("马丁参数非法：ATR 模式下加仓间距倍率必须大于0。");
       return false;
      }
    if(InpHedgeReduceRatio < 0.0 || InpHedgeReduceRatio > 1.0)
@@ -138,6 +150,8 @@ int OnInit()
    inputs.lotInitial               = InpLotInitial;
    inputs.martinMultiplier         = InpMartinMultiplier;
    inputs.martinDistancePips       = InpMartinDistancePips;
+   inputs.martinDistanceMode       = InpMartinDistanceMode;
+   inputs.martinDistanceAtrMult    = InpMartinDistanceAtrMult;
    inputs.maxMartinLayer           = InpMaxMartinLayer;
    inputs.hedgeTriggerLoss         = InpHedgeTriggerLoss;
    inputs.hedgeReduceRatio         = InpHedgeReduceRatio;

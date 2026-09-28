@@ -31,6 +31,14 @@ enum ENUM_REDUCE_STEP_MODE {
    REDUCE_STEP_ATR = 1     ///< ATR 倍数步长
 };
 
+/// @brief 距离类参数模式（加仓间距等）。
+/// @note POINTS 模式按品种 point 计算：3 位小数品种（如 XAUUSDm）1 point = 0.001 报价单位；
+///       ATR 模式按趋势周期最近已收盘 ATR × 倍率计算，ATR 数据不足时本次动作跳过。
+enum ENUM_DISTANCE_MODE {
+   DISTANCE_MODE_POINTS = 0, ///< 固定点数距离
+   DISTANCE_MODE_ATR = 1     ///< ATR 倍数距离
+};
+
 /// @brief 交易方向。
 enum ENUM_SIDE {
    SIDE_NONE = 0,   ///< 中性
@@ -56,10 +64,12 @@ enum ENUM_REVERSAL_SIGNAL {
 struct SInputs {
    long                    magic;                ///< 统一魔术码
    int                     adxPeriod;            ///< ADX 周期
-   int                     firstOrderTpPoints;   ///< 无持仓首单止盈距离（点，基于开仓方向买/卖价；0 = 不设止盈）
+   int                     firstOrderTpPoints;   ///< 无持仓首单止盈距离（point 数，基于开仓方向买/卖价；3 位小数品种 12000 点 = $12.00；0 = 不设止盈）
    double                  lotInitial;           ///< 初始手数
    double                  martinMultiplier;     ///< 马丁倍率（必须 < 2）
-   int                     martinDistancePips;   ///< 马丁加仓间距（点）
+   int                     martinDistancePips;   ///< 马丁加仓间距（point 数，仅 DISTANCE_MODE_POINTS 模式生效）
+   ENUM_DISTANCE_MODE      martinDistanceMode;   ///< 马丁加仓间距模式
+   double                  martinDistanceAtrMult; ///< ATR 模式下加仓间距 = 趋势周期已收盘 ATR × 该倍率（无量纲）
    int                     maxMartinLayer;       ///< 最大马丁层数
    double                  hedgeTriggerLoss;     ///< 普通对冲触发浮亏（账户货币）
    double                  hedgeReduceRatio;     ///< 反转对冲手数比例（0.4~0.6）

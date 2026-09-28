@@ -110,6 +110,11 @@ private:
    /// @return 步长价格；无效返回 0。
    double            ReduceStepPrice();
 
+   /// @brief 计算当前马丁加仓间距价格。
+   /// @return 间距价格（报价货币）；POINTS 模式返回 点数×point；
+   ///         ATR 模式下趋势周期已收盘 ATR 数据不足时返回 0（本次不加仓，不沿用旧值）。
+   double            MartinDistancePrice();
+
    /// @brief 按减仓步长平掉旧方向最老一层。
    /// @param side 旧方向。
    void              TryReduce(const ENUM_SIDE side);
@@ -484,6 +489,24 @@ double CStateMachine::ReduceStepPrice()
   }
 
 //+------------------------------------------------------------------+
+//| 马丁加仓间距价格                                                     |
+//+------------------------------------------------------------------+
+   /// @brief 计算当前马丁加仓间距价格。
+   /// @return 间距价格（报价货币）；POINTS 模式返回 点数×point；
+   ///         ATR 模式下趋势周期已收盘 ATR 数据不足时返回 0（本次不加仓，不沿用旧值）。
+double CStateMachine::MartinDistancePrice()
+  {
+   if(m_in.martinDistanceMode == DISTANCE_MODE_ATR)
+     {
+      double atr = m_market.GetAtrValue();
+      if(atr > 0.0)
+         return atr * m_in.martinDistanceAtrMult;
+      return 0.0;
+     }
+   return (double)m_in.martinDistancePips * GetPoint(m_symbol);
+  }
+
+//+------------------------------------------------------------------+
 //| 逐层减仓                                                            |
 //+------------------------------------------------------------------+
    /// @brief 按减仓步长平掉旧方向最老一层。
@@ -749,8 +772,9 @@ void CStateMachine::TryAddMartin(const ENUM_SIDE side)
    if(farthest <= 0.0)
       return;
 
-   double point = GetPoint(m_symbol);
-   double distance = (double)m_in.martinDistancePips * point;
+   // 间距由 MartinDistancePrice 统一计算：POINTS 模式按 point 数，ATR 模式按
+   // 趋势周期已收盘 ATR × 倍率；返回 0 表示数据不足，本次跳过加仓。
+   double distance = MartinDistancePrice();
    if(distance <= 0.0)
       return;
 
