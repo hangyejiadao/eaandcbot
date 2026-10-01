@@ -1,20 +1,27 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.EntityFrameworkCore;
+using OpenOrders.Data;
 using Serilog;
 
 namespace OpenOrders
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
             builder.WebHost.UseKestrel(x=>x.ListenAnyIP(35697));
+            var databaseDirectory = Path.Combine(builder.Environment.ContentRootPath, "App_Data");
+            Directory.CreateDirectory(databaseDirectory);
+            var databasePath = Path.Combine(databaseDirectory, "OpenOrders.db");
             Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
     .WriteTo.File("logs/log-.txt", rollingInterval: RollingInterval.Day)
     .CreateLogger();
             // Add services to the container.
             builder.Services.AddRazorPages();
+            builder.Services.AddDbContext<OpenOrdersDbContext>(options =>
+                options.UseSqlite($"Data Source={databasePath}"));
             builder.Services.AddSerilog();
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(options =>
@@ -24,6 +31,12 @@ namespace OpenOrders
                 });
 
             var app = builder.Build();
+
+            await using (var scope = app.Services.CreateAsyncScope())
+            {
+                var database = scope.ServiceProvider.GetRequiredService<OpenOrdersDbContext>();
+                await database.Database.MigrateAsync();
+            }
 
             app.Use(async (context, next) =>
             {

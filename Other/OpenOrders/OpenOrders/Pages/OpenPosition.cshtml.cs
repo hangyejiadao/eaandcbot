@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 using NetMQ;
 using NetMQ.Sockets;
+using OpenOrders.Data;
 using System;
 using System.Globalization;
 using System.IO;
@@ -20,18 +22,25 @@ namespace OpenOrders.Pages
     {
         private readonly ILogger<OpenPositionModel> _logger;
         private readonly IConfiguration _configuration;
+        private readonly OpenOrdersDbContext _database;
+
+        public static IReadOnlyList<ChartStudyOption> AvailableStudies { get; } =
+        [
+            new("RSI", "STD;RSI"),
+            new("MACD", "STD;MACD"),
+            new("布林带", "STD;Bollinger%20Bands"),
+            new("移动平均线", "STD;SMA")
+        ];
+
+        private static readonly HashSet<string> AllowedStudyIds = AvailableStudies
+            .Select(study => study.Id)
+            .ToHashSet(StringComparer.Ordinal);
 
         [BindProperty]
         public string Symbol { get; set; }
 
         public string Notice { get; set; }
         public List<SelectListItem> Symbols { get; set; }
-        public OpenPositionModel(ILogger<OpenPositionModel> logger, IConfiguration configuration)
-        {
-            _logger = logger;
-            _configuration = configuration;
-        }
-
         [BindProperty]
         public string Reason { get; set; }
 
@@ -44,30 +53,92 @@ namespace OpenOrders.Pages
         [BindProperty]
         public string News { get; set; }
 
-        /// <summary>
-        /// 今日重要财经事件列表，供页面顶部展示。
-        /// </summary>
-        public List<EconomicCalendarEvent> TodayEvents { get; private set; } = new();
-
-        /// <summary>
-        /// 获取今日财经事件失败时展示给用户的错误信息；成功时为 null。
-        /// </summary>
-        public string? CalendarError { get; private set; }
-
         [BindProperty]
         public double PendingPrice { get; set; }
 
         [BindProperty]
         public double ProfitPoint { get; set; }
 
+        [BindProperty]
+        public List<string> SelectedStudies { get; set; } = new();
+
+        public string SavedStudiesJson { get; private set; } = "[]";
+
+        [TempData]
+        public string? StudySettingsMessage { get; set; }
+
         public string ResultMessage { get; set; }
 
         public string ActiveTab { get; set; } = "normal";
 
-        public void OnGet()
+        public OpenPositionModel(
+            ILogger<OpenPositionModel> logger,
+            IConfiguration configuration,
+            OpenOrdersDbContext database)
+        {
+            _logger = logger;
+            _configuration = configuration;
+            _database = database;
+        }
+
+        public async Task OnGetAsync()
         {
             LoadFormOptions();
-            LoadTodayEvents();
+            await LoadSavedStudiesAsync();
+        }
+
+        public async Task<IActionResult> OnPostSaveStudiesAsync()
+        {
+            string? userName = User.Identity?.Name;
+            if (string.IsNullOrWhiteSpace(userName))
+            {
+                return Challenge();
+            }
+
+            List<string> selectedStudies = (SelectedStudies ?? new List<string>())
+                .Where(AllowedStudyIds.Contains)
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+
+            UserChartSettings? settings = await _database.UserChartSettings
+                .SingleOrDefaultAsync(item => item.UserName == userName);
+
+            if (settings == null)
+            {
+                settings = new UserChartSettings { UserName = userName };
+                _database.UserChartSettings.Add(settings);
+            }
+
+            settings.StudiesJson = JsonSerializer.Serialize(selectedStudies);
+            settings.UpdatedUtc = DateTime.UtcNow;
+            await _database.SaveChangesAsync();
+
+            StudySettingsMessage = "默认指标已保存。";
+            return RedirectToPage("/OpenPosition");
+        }
+
+        private async Task LoadSavedStudiesAsync()
+        {
+            string? userName = User.Identity?.Name;
+            UserChartSettings? settings = string.IsNullOrWhiteSpace(userName)
+                ? null
+                : await _database.UserChartSettings.SingleOrDefaultAsync(item => item.UserName == userName);
+
+            try
+            {
+                SelectedStudies = settings == null
+                    ? new List<string>()
+                    : (JsonSerializer.Deserialize<List<string>>(settings.StudiesJson) ?? new List<string>())
+                        .Where(AllowedStudyIds.Contains)
+                        .Distinct(StringComparer.Ordinal)
+                        .ToList();
+            }
+            catch (JsonException)
+            {
+                SelectedStudies = new List<string>();
+            }
+
+            SavedStudiesJson = JsonSerializer.Serialize(SelectedStudies);
         }
 
         private void LoadFormOptions()
@@ -83,43 +154,7 @@ namespace OpenOrders.Pages
             }).ToList();
         }
 
-        /// <summary>
-        /// 从 EA 读取交易服务器时区当天的财经日历事件。
-        /// 请求失败或返回无效数据时设置 CalendarError，不抛出异常。
-        /// </summary>
-        private void LoadTodayEvents()
-        {
-            try
-            {
-                string endpoint = _configuration["Url"] ?? string.Empty;
-                using var client = new RequestSocket(endpoint);
-                if (!client.TrySendFrame(TimeSpan.FromSeconds(3), StringConsts.GetTodayEconomicCalendar()) ||
-                    !client.TryReceiveFrameString(TimeSpan.FromSeconds(5), out string? responseText) ||
-                    string.IsNullOrWhiteSpace(responseText))
-                {
-                    CalendarError = "EA 未响应，无法获取今日重要事件。";
-                    return;
-                }
-
-                CalendarApiResponse? response = JsonSerializer.Deserialize<CalendarApiResponse>(responseText);
-                if (response == null || !response.Success)
-                {
-                    CalendarError = string.IsNullOrWhiteSpace(response?.Error)
-                        ? "EA 返回的财经日历数据无效。"
-                        : response.Error;
-                    return;
-                }
-
-                TodayEvents = response.Events;
-            }
-            catch (Exception ex)
-            {
-                CalendarError = "今日重要事件暂时无法获取。";
-                _logger.LogWarning(ex, "Failed to load the economic calendar from EA");
-            }
-        }
-
-        public IActionResult OnPostBuy()
+        public async Task<IActionResult> OnPostBuy()
         {
             ResultMessage = $"已提交开多单，手数 {Lot}，止损 {StopLossPrice}";
 
@@ -137,7 +172,7 @@ namespace OpenOrders.Pages
 
             }
             LoadFormOptions();
-            LoadTodayEvents();
+            await LoadSavedStudiesAsync();
             return Page();
         }
 
@@ -159,7 +194,7 @@ namespace OpenOrders.Pages
             return true;
         }
 
-        public IActionResult OnPostSell()
+        public async Task<IActionResult> OnPostSell()
         {
             ResultMessage = $"已提交开空单，手数 {Lot}，止损 {StopLossPrice}";
 
@@ -174,7 +209,7 @@ namespace OpenOrders.Pages
 
             }
             LoadFormOptions();
-            LoadTodayEvents();
+            await LoadSavedStudiesAsync();
             return Page();
         }
 
@@ -182,7 +217,7 @@ namespace OpenOrders.Pages
         /// 提交漂移止损多单请求。
         /// </summary>
         /// <returns>当前开仓页面。</returns>
-        public IActionResult OnPostDriftBuy()
+        public async Task<IActionResult> OnPostDriftBuy()
         {
             string _path = _configuration["Url"] ?? string.Empty;
             using (var client = new RequestSocket(_path))
@@ -194,7 +229,7 @@ namespace OpenOrders.Pages
                 ResultMessage = res;
             }
             LoadFormOptions();
-            LoadTodayEvents();
+            await LoadSavedStudiesAsync();
             ActiveTab = "drift";
             return Page();
         }
@@ -203,7 +238,7 @@ namespace OpenOrders.Pages
         /// 提交漂移止损空单请求。
         /// </summary>
         /// <returns>当前开仓页面。</returns>
-        public IActionResult OnPostDriftSell()
+        public async Task<IActionResult> OnPostDriftSell()
         {
             string _path = _configuration["Url"] ?? string.Empty;
             using (var client = new RequestSocket(_path))
@@ -215,7 +250,7 @@ namespace OpenOrders.Pages
                 ResultMessage = res;
             }
             LoadFormOptions();
-            LoadTodayEvents();
+            await LoadSavedStudiesAsync();
             ActiveTab = "drift";
             return Page();
         }
@@ -238,7 +273,7 @@ namespace OpenOrders.Pages
             return query;
         }
 
-        public IActionResult OnPostGuaBuy()
+        public async Task<IActionResult> OnPostGuaBuy()
         {
             string _path = _configuration["Url"];
             using (var client = new RequestSocket(_path))
@@ -250,11 +285,11 @@ namespace OpenOrders.Pages
                 ResultMessage = res;
             }
             LoadFormOptions();
-            LoadTodayEvents();
+            await LoadSavedStudiesAsync();
             return Page();
         }
 
-        public IActionResult OnPostGuaSell()
+        public async Task<IActionResult> OnPostGuaSell()
         {
             string _path = _configuration["Url"];
             using (var client = new RequestSocket(_path))
@@ -266,10 +301,12 @@ namespace OpenOrders.Pages
                 ResultMessage = res;
             }
             LoadFormOptions();
-            LoadTodayEvents();
+            await LoadSavedStudiesAsync();
             return Page();
         }
     }
+
+    public sealed record ChartStudyOption(string Name, string Id);
 
     /// <summary>
     /// 表示财经日历中的一条事件记录。

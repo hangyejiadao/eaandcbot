@@ -96,3 +96,376 @@ body {
     place-items: center;
     color: #6c757d;
 }
+
+.container:has(.open-position-page) {
+  width: calc(100% - 32px);
+  max-width: 1900px;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.open-position-page {
+  min-width: 0;
+}
+
+.open-position-title {
+  margin: 0 0 12px;
+  font-size: 1.5rem;
+  font-weight: 650;
+}
+
+.trade-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.trade-notice label,
+.trade-field label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.trade-notice .form-control {
+  min-width: 0;
+  min-height: 38px;
+  flex: 1;
+  resize: none;
+}
+
+.trade-notice label {
+  flex: 0 0 auto;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.trading-workspace {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr) 390px;
+  align-items: start;
+  gap: 14px;
+}
+
+.trading-workspace.calendar-hidden {
+  grid-template-columns: 44px minmax(0, 1fr) 390px;
+}
+
+.calendar-panel {
+  position: sticky;
+  top: 12px;
+  min-width: 0;
+  max-height: calc(100vh - 145px);
+  overflow: auto;
+  border: 1px solid #343a40;
+  background: #0f0f0f;
+  color: #e9ecef;
+}
+
+.calendar-panel-heading {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 10px;
+  border-bottom: 1px solid #343a40;
+}
+
+.calendar-panel-heading a,
+.ecw-copyright a {
+  color: #6ea8fe;
+  text-decoration: none;
+}
+
+.calendar-toggle {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border: 1px solid #6c757d;
+  border-radius: 3px;
+  background: transparent;
+  color: #e9ecef;
+  font-size: 0.8rem;
+}
+
+.calendar-hidden .tradays-calendar-widget,
+.calendar-hidden .calendar-panel-heading > :first-child {
+  display: none;
+}
+
+.calendar-hidden .calendar-panel {
+  overflow: hidden;
+}
+
+.calendar-hidden .calendar-panel-heading {
+  justify-content: center;
+  gap: 0;
+  padding: 4px 2px;
+  border-bottom: 0;
+}
+
+.calendar-hidden .calendar-toggle {
+  padding: 4px 1px;
+  font-size: 0.75rem;
+}
+
+.tradays-calendar-widget {
+  width: 100%;
+  height: 550px;
+  min-height: 550px;
+}
+
+.tradays-calendar-widget #economicCalendarWidget {
+  width: 100%;
+  height: 550px;
+}
+
+.ecw-copyright {
+  min-height: 24px;
+  padding: 4px 8px;
+  font-size: 11px;
+  text-align: center;
+}
+
+.market-column {
+  min-width: 0;
+}
+
+.chart-panel {
+  display: flex;
+  height: clamp(640px, calc(100vh - 105px), 900px);
+  min-height: 640px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #343a40;
+  background: #0f0f0f;
+}
+
+.chart-heading {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  grid-template-columns: 44px minmax(0, 1fr) 390px;
+}
+
+.chart-heading h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.chart-heading span {
+  color: #adb5bd;
+  font-size: 0.8rem;
+}
+
+.tradingview-widget-container {
+  display: block;
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.chart-widget-content {
+  width: 100%;
+  height: calc(100% - 32px);
+  min-height: 0;
+}
+
+.chart-panel .tradingview-widget-copyright {
+  min-height: 20px;
+  padding-right: 8px;
+  color: #adb5bd;
+  font-size: 11px;
+  text-align: right;
+}
+
+.tradingview-widget-copyright a {
+  color: #6ea8fe;
+  text-decoration: none;
+}
+
+.calendar-wrap {
+.chart-default-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.chart-default-fields > label:not(.chart-volume-option) {
+  min-width: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.chart-default-fields > label > span {
+  display: block;
+  margin-bottom: 3px;
+}
+
+.chart-volume-option {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.chart-volume-option .form-check-input {
+  margin: 0;
+}
+  margin-top: 12px;
+}
+
+.calendar-wrap .events-panel {
+  margin-bottom: 0;
+}
+
+.order-panel {
+  position: sticky;
+  top: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #d5d9dd;
+  border-radius: 4px;
+  background: #f8f9fa;
+}
+
+.indicator-settings {
+  margin-bottom: 14px;
+  padding: 10px;
+  border: 1px solid #ced4da;
+  border-radius: 3px;
+}
+
+.indicator-settings legend {
+  float: none;
+  width: auto;
+  margin: 0;
+  padding: 0 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.indicator-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  margin-bottom: 8px;
+}
+
+.indicator-option {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.indicator-option .form-check-input {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.study-settings-message {
+  display: block;
+  margin-top: 6px;
+  color: #146c43;
+  font-size: 0.85rem;
+}
+
+.order-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.order-button {
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 3px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.buy-button { background: #198754; }
+.sell-button { background: #dc3545; }
+.pending-buy-button { background: #146c43; }
+.pending-sell-button { background: #b02a37; }
+
+.order-button:hover {
+  filter: brightness(0.92);
+}
+
+.pending-price-field {
+  margin-top: 12px;
+}
+
+.order-result {
+  margin-top: 12px;
+  color: #0a58ca;
+}
+
+@media (max-width: 991.98px) {
+  .trading-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trading-workspace.calendar-hidden {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .trading-workspace.calendar-hidden .calendar-panel {
+    width: 44px;
+  }
+
+  .trading-workspace.calendar-hidden .order-panel {
+    grid-column: 1 / -1;
+  }
+
+  .calendar-panel {
+    position: static;
+    max-height: 550px;
+  }
+
+  .chart-panel {
+    height: clamp(640px, 85vh, 760px);
+    min-height: 640px;
+  }
+
+  .order-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .container:has(.open-position-page) {
+    width: calc(100% - 20px);
+  }
+
+  .chart-panel {
+    height: 58vh;
+    min-height: 380px;
+  }
+
+  .order-panel {
+    padding: 12px;
+  }
+
+  .events-panel {
+    padding: 8px;
+  }
+
+  .trade-notice {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
