@@ -21,7 +21,7 @@ namespace OpenOrders.Data.Migrations
                 name: "ChartSymbol",
                 table: "UserChartSettings",
                 type: "TEXT",
-                nullable: false,
+              -  nullable: false,
                 defaultValue: "");
 
             migrationBuilder.AddColumn<bool>(
