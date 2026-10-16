@@ -12,6 +12,7 @@
 #include "OrderManager.mqh"
 #include "RiskManager.mqh"
 #include "HedgeManager.mqh"
+#include <Trade/Trade.mqh>
 
 /// @brief 状态机：统一调度入场、马丁、普通对冲、反转对冲减仓与冷却。
 class CStateMachine
