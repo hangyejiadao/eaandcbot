@@ -7,18 +7,24 @@
         });
         if (response.redirected) throw new Error('登录已过期，请刷新页面重新登录。');
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || '操作失败，请重试。');
+        if (!response.ok) { const ex = new Error(data.error || '操作失败，请重试。'); ex.conversationId = data.conversationId || 0; throw ex; }
         return data;
     }
     function error(ex) { $('aiError').textContent = ex.message; $('aiError').classList.remove('d-none'); }
     function option(select, value, label) { select.add(new Option(label, value)); }
+    function configLabel(x) {
+        const address = x.url ? ` · ${x.url}` : '';
+        return `${x.name}${x.model ? ` · ${x.model}` : ''}${address}`;
+    }
     async function load() {
         state = await api('State'); renderList();
         const provider = $('chatProvider').value, skill = $('chatSkill').value;
         $('chatProvider').replaceChildren(); $('chatSkill').replaceChildren(); $('chatHistory').replaceChildren();
         option($('chatProvider'), '', '请选择模型服务'); option($('chatSkill'), '', '不使用 Skill'); option($('chatHistory'), '0', '新对话');
+        const enabledMcp = state.configurations.filter(x => x.enabled && x.kind === 'mcp');
+        $('mcpStatus').textContent = enabledMcp.length ? `MCP：已启用 ${enabledMcp.length} 个服务，聊天发送时会自动发现并调用工具` : 'MCP：没有已启用的服务';
         state.configurations.filter(x => x.enabled).forEach(x => {
-            if (x.kind === 'provider') option($('chatProvider'), x.id, `${x.name} · ${x.model}`);
+            if (x.kind === 'provider') option($('chatProvider'), x.id, configLabel(x));
             if (x.kind === 'skill') option($('chatSkill'), x.id, x.name);
         });
         state.conversations.forEach(x => option($('chatHistory'), x.id, x.title));
@@ -30,13 +36,13 @@
         $('configList').replaceChildren();
         state.configurations.filter(x => x.kind === kind).forEach(x => {
             const button = document.createElement('button'); button.type = 'button'; button.className = 'list-group-item list-group-item-action';
-            button.textContent = x.name + (x.enabled ? '' : '（已停用）'); button.onclick = () => edit(x); $('configList').append(button);
+            button.textContent = configLabel(x) + (x.enabled ? '' : '（已停用）'); button.title = x.url || x.name; button.onclick = () => edit(x); $('configList').append(button);
         });
     }
     function edit(x = {}) {
         editing = x.id || 0; $('configName').value = x.name || ''; $('configUrl').value = x.url || ''; $('configModel').value = x.model || '';
         $('mcpTestResult').textContent = ''; $('testMcp').disabled = !editing;
-        $('configKey').value = ''; $('clearKey').checked = false; $('configContent').value = x.content || ''; $('configEnabled').checked = x.enabled ?? true;
+        $('configKey').value = x.secret || ''; $('configKey').type = 'password'; $('toggleKeyVisibility').textContent = '显示'; $('toggleKeyVisibility').setAttribute('aria-pressed', 'false'); $('clearKey').checked = false; $('configContent').value = x.content || ''; $('configEnabled').checked = x.enabled ?? true;
         $('keyStatus').textContent = x.hasSecret ? '已保存密钥（加密存储）' : '未保存密钥'; $('deleteConfig').disabled = !editing; $('saveStatus').textContent = '';
     }
     function tab(next) {
@@ -46,11 +52,18 @@
         document.querySelectorAll('[data-field]').forEach(x => x.hidden = x.dataset.field === 'content' ? kind === 'provider' : x.dataset.field === 'model' ? kind !== 'provider' : kind === 'skill');
         $('configUrl').required = kind !== 'skill'; $('configModel').required = kind === 'provider';
         $('contentLabel').textContent = kind === 'skill' ? 'Skill 提示词（作为系统消息发送）' : 'MCP 配置说明';
-        $('configHelp').textContent = kind === 'provider' ? '支持兼容 Chat Completions 的接口：填写根地址、/v1 地址或完整 /chat/completions 地址。' : kind === 'mcp' ? '管理 MCP 地址和密钥，支持 2025-11-25 Streamable HTTP 连接测试及工具列表查询；聊天暂不执行 MCP 工具。请保存后测试。' : '管理可在聊天中选用的提示词 Skill。';
+        $('configHelp').textContent = kind === 'provider' ? '支持兼容 Chat Completions 的接口：填写根地址、/v1 地址或完整 /chat/completions 地址。' : kind === 'mcp' ? '管理 MCP 地址和密钥，支持 2025-11-25 Streamable HTTP 连接测试、工具发现和聊天调用。请保存并启用。' : '管理可在聊天中选用的提示词 Skill。';
         renderList(); edit();
     }
     $('configTabs').onclick = e => { if (e.target.dataset.kind) tab(e.target.dataset.kind); };
     $('addConfig').onclick = () => edit();
+    $('toggleKeyVisibility').onclick = () => {
+        const input = $('configKey');
+        const visible = input.type === 'text';
+        input.type = visible ? 'password' : 'text';
+        $('toggleKeyVisibility').textContent = visible ? '显示' : '隐藏';
+        $('toggleKeyVisibility').setAttribute('aria-pressed', String(!visible));
+    };
     $('testMcp').onclick = async () => {
         $('testMcp').disabled = true; $('mcpTestResult').textContent = '正在连接…';
         try {
@@ -72,8 +85,8 @@
         try { await api('Delete', { id: editing, kind }); await load(); edit(); } catch (ex) { error(ex); }
     };
     function message(role, content) {
-        const item = document.createElement('div'); item.className = 'p-3 mb-2 rounded ' + (role === 'user' ? 'bg-light' : 'border');
-        const label = document.createElement('strong'); label.textContent = role === 'user' ? '你' : '助手';
+        const item = document.createElement('div'); item.className = 'p-3 mb-2 rounded ' + (role === 'user' ? 'bg-light' : role === 'error' ? 'border border-danger text-danger' : 'border');
+        const label = document.createElement('strong'); label.textContent = role === 'user' ? '你' : role === 'error' ? '异常' : '助手';
         const text = document.createElement('div'); text.style.whiteSpace = 'pre-wrap'; text.style.overflowWrap = 'anywhere'; text.textContent = content;
         item.append(label, text); $('chatMessages').append(item); item.scrollIntoView({ block: 'nearest' });
     }
@@ -96,9 +109,9 @@
         try {
             const result = await api('Chat', { conversationId: conversation, providerId: Number($('chatProvider').value), skillId: Number($('chatSkill').value) || null, message: text });
             conversation = result.conversationId; message('user', text); message('assistant', result.reply); $('chatInput').value = ''; await load();
-        } catch (ex) { $('chatError').textContent = ex.message; }
+        } catch (ex) { if (ex.conversationId) { conversation = ex.conversationId; await load(); $('chatHistory').value = String(conversation); } $('chatError').textContent = ex.message; }
         finally { busy = false; $('chatStatus').textContent = ''; ['sendChat', 'chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = false); }
     };
-    tab('provider'); load().catch(error);
-    if (location.hash === '#chat') bootstrap.Modal.getOrCreateInstance($('chatDialog')).show();
+    tab('provider');
+    load().catch(error);
 })();

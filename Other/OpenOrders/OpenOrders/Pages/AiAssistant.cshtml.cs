@@ -10,18 +10,40 @@ using OpenOrders.Data;
 namespace OpenOrders.Pages;
 
 [Authorize]
-public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory clients, IDataProtectionProvider protection) : PageModel
+public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory clients, IDataProtectionProvider protection, ILogger<AiAssistantModel> logger) : PageModel
 {
     private string Owner => User.Identity!.Name!;
     private IDataProtector Protector => protection.CreateProtector("OpenOrders.AiSecrets.v1");
     private JsonResult Error(string message, int status = 400) => new(new { error = message }) { StatusCode = status };
 
+    private async Task<IActionResult> ChatErrorAsync(AiConversation conversation, string userMessage, string message, int status, Exception? exception = null)
+    {
+        if (exception is null)
+            logger.LogError("AI 对话失败：{Message}", message);
+        else
+            logger.LogError(exception, "AI 对话失败：{Message}", message);
+
+        if (conversation.Id == 0)
+            db.Add(conversation);
+        conversation.Messages.Add(new AiMessage { Role = "user", Content = userMessage });
+        conversation.Messages.Add(new AiMessage { Role = "error", Content = message });
+        await db.SaveChangesAsync();
+        return new JsonResult(new { error = message, conversationId = conversation.Id }) { StatusCode = status };
+    }
+
+    private string ReadSecret(AiConfiguration configuration)
+    {
+        if (string.IsNullOrEmpty(configuration.Secret)) return "";
+        try { return Protector.Unprotect(configuration.Secret); }
+        catch (System.Security.Cryptography.CryptographicException) { return ""; }
+    }
+
     public async Task<IActionResult> OnGetStateAsync()
     {
         Response.Headers.CacheControl = "no-store";
+        var configurations = await db.AiConfigurations.Where(x => x.UserName == Owner).ToListAsync();
         return new JsonResult(new {
-            configurations = await db.AiConfigurations.Where(x => x.UserName == Owner)
-                .Select(x => new { x.Id, x.Kind, x.Name, x.Url, x.Model, x.Content, x.Enabled, hasSecret = x.Secret != "" }).ToListAsync(),
+            configurations = configurations.Select(x => new { x.Id, x.Kind, x.Name, x.Url, x.Model, x.Content, x.Enabled, hasSecret = x.Secret != "", secret = ReadSecret(x) }).ToList(),
             conversations = await db.AiConversations.Where(x => x.UserName == Owner).OrderByDescending(x => x.Id)
                 .Select(x => new { x.Id, x.Title }).ToListAsync()
         });
@@ -81,7 +103,7 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
         timeout.CancelAfter(TimeSpan.FromSeconds(20));
         var client = clients.CreateClient("AiChat");
         string? session = null;
-        var version = "2025-11-25";
+        var version = "2025-06-18";
         try
         {
             async Task<JsonElement> Rpc(string method, object parameters, int? id)
@@ -128,9 +150,97 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
         }
         catch (OperationCanceledException) { return Error("MCP 连接超时或已取消。", 504); }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException or KeyNotFoundException or System.Security.Cryptography.CryptographicException or ArgumentException)
-        { return Error("MCP 连接失败，请检查地址、密钥以及服务是否支持 2025-11-25 Streamable HTTP 协议。", 502); }
+        { return Error("MCP 连接失败，请检查地址、密钥以及服务是否支持 2025-06-18 Streamable HTTP 协议。", 502); }
     }
     public sealed record ChatInput(int ConversationId, int ProviderId, int? SkillId, string Message);
+
+    private sealed record McpTool(string Name, string Description, JsonElement InputSchema, string Url, string Secret, string? Session, string ProtocolVersion);
+
+    private async Task<(List<McpTool> Tools, List<string> Errors)> LoadMcpToolsAsync(CancellationToken cancellationToken)
+    {
+        var configurations = await db.AiConfigurations
+            .Where(x => x.UserName == Owner && x.Kind == "mcp" && x.Enabled)
+            .ToListAsync(cancellationToken);
+        var tools = new List<McpTool>();
+        var errors = new List<string>();
+        foreach (var config in configurations)
+        {
+            try
+            {
+                var session = (string?)null;
+                var version = "2025-06-18";
+                async Task<JsonElement> Rpc(string method, object parameters, int id)
+                {
+                    using var request = new HttpRequestMessage(HttpMethod.Post, config.Url);
+                    request.Headers.Accept.ParseAdd("application/json, text/event-stream");
+                    if (config.Secret != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Protector.Unprotect(config.Secret));
+                    if (session != null) request.Headers.Add("Mcp-Session-Id", session);
+                    request.Headers.Add("MCP-Protocol-Version", version);
+                    request.Content = JsonContent.Create(new { jsonrpc = "2.0", id, method, @params = parameters });
+                    using var response = await clients.CreateClient("AiChat").SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        var detail = (await response.Content.ReadAsStringAsync(cancellationToken)).Replace("\r", " ").Replace("\n", " ").Trim();
+                        if (detail.Length > 300) detail = detail[..300];
+                        throw new InvalidOperationException($"HTTP {(int)response.StatusCode} {response.ReasonPhrase}: {detail}");
+                    }
+                    if (response.Headers.TryGetValues("Mcp-Session-Id", out var values)) session = values.FirstOrDefault();
+                    var content = await response.Content.ReadAsStringAsync(cancellationToken);
+                    if (response.Content.Headers.ContentType?.MediaType == "text/event-stream")
+                    {
+                        var data = string.Join("\n", content.Split('\n').Where(x => x.StartsWith("data:")).Select(x => x[5..].TrimStart()));
+                        content = data;
+                    }
+                    using var document = JsonDocument.Parse(content);
+                    var root = document.RootElement;
+                    if (root.TryGetProperty("error", out var error)) throw new InvalidOperationException(error.ToString());
+                    return root.Clone();
+                }
+                var initialized = await Rpc("initialize", new { protocolVersion = version, capabilities = new { }, clientInfo = new { name = "OpenOrders", version = "1.0" } }, 1);
+                version = initialized.GetProperty("result").GetProperty("protocolVersion").GetString() ?? version;
+                using (var notification = new HttpRequestMessage(HttpMethod.Post, config.Url))
+                {
+                    notification.Headers.Accept.ParseAdd("application/json, text/event-stream");
+                    if (config.Secret != "") notification.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Protector.Unprotect(config.Secret));
+                    if (session != null) notification.Headers.Add("Mcp-Session-Id", session);
+                    notification.Headers.Add("MCP-Protocol-Version", version);
+                    notification.Content = JsonContent.Create(new { jsonrpc = "2.0", method = "notifications/initialized", @params = new { } });
+                    using var ignored = await clients.CreateClient("AiChat").SendAsync(notification, cancellationToken);
+                }
+                var listed = await Rpc("tools/list", new { }, 2);
+                foreach (var tool in listed.GetProperty("result").GetProperty("tools").EnumerateArray())
+                {
+                    var name = tool.GetProperty("name").GetString();
+                    if (string.IsNullOrWhiteSpace(name)) continue;
+                    var schema = tool.TryGetProperty("inputSchema", out var inputSchema) ? inputSchema.Clone() : JsonSerializer.SerializeToElement(new { type = "object", properties = new { } });
+                    tools.Add(new McpTool(name, tool.TryGetProperty("description", out var description) ? description.GetString() ?? "" : "", schema, config.Url, config.Secret, session, version));
+                }
+            }
+            catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException or System.Security.Cryptography.CryptographicException or ArgumentException)
+            {
+                errors.Add($"{config.Name}: {ex.Message}");
+            }
+        }
+        return (tools, errors);
+    }
+
+    private async Task<string> CallMcpToolAsync(McpTool tool, string arguments, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, tool.Url);
+        request.Headers.Accept.ParseAdd("application/json, text/event-stream");
+        if (tool.Secret != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Protector.Unprotect(tool.Secret));
+        if (tool.Session != null) request.Headers.Add("Mcp-Session-Id", tool.Session);
+        request.Headers.Add("MCP-Protocol-Version", tool.ProtocolVersion);
+        using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(arguments) ? "{}" : arguments);
+        request.Content = JsonContent.Create(new { jsonrpc = "2.0", id = 3, method = "tools/call", @params = new { name = tool.Name, arguments = document.RootElement } });
+        using var response = await clients.CreateClient("AiChat").SendAsync(request, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        var content = await response.Content.ReadAsStringAsync(cancellationToken);
+        if (response.Content.Headers.ContentType?.MediaType == "text/event-stream")
+            content = string.Join("\n", content.Split('\n').Where(x => x.StartsWith("data:")).Select(x => x[5..].TrimStart()));
+        using var result = JsonDocument.Parse(content);
+        return result.RootElement.TryGetProperty("result", out var value) ? value.ToString() : result.RootElement.ToString();
+    }
 
     public async Task<IActionResult> OnPostChatAsync([FromBody] ChatInput input)
     {
@@ -149,32 +259,69 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
         }
         if (conversation.Id != 0)
         {
-            var history = await db.AiMessages.Where(x => x.AiConversationId == conversation.Id).OrderByDescending(x => x.Id).Take(40).ToListAsync();
+            var history = await db.AiMessages
+                .Where(x => x.AiConversationId == conversation.Id && (x.Role == "user" || x.Role == "assistant"))
+                .OrderByDescending(x => x.Id).Take(40).ToListAsync();
             messages.AddRange(history.AsEnumerable().Reverse().Select(x => new { role = x.Role, content = x.Content }));
         }
         messages.Add(new { role = "user", content = input.Message });
         try
         {
+            var (mcpTools, mcpErrors) = await LoadMcpToolsAsync(HttpContext.RequestAborted);
+            if (mcpErrors.Count > 0)
+            {
+                var message = $"MT5 MCP 连接失败：{string.Join("；", mcpErrors)}。请检查 MCP 地址和 Bearer Token。";
+                return await ChatErrorAsync(conversation, input.Message, message, 502);
+            }
+            var toolMap = mcpTools.GroupBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(x => x.Key, x => x.First(), StringComparer.OrdinalIgnoreCase);
+            var tools = mcpTools.Select(x => (object)new { type = "function", function = new { name = x.Name, description = x.Description, parameters = x.InputSchema } }).ToList();
             // 地址支持服务根路径、/v1 路径或完整的 chat/completions 地址。
             var endpoint = provider.Url.TrimEnd('/');
             if (!endpoint.EndsWith("/chat/completions", StringComparison.OrdinalIgnoreCase))
                 endpoint += endpoint.EndsWith("/v1", StringComparison.OrdinalIgnoreCase) ? "/chat/completions" : "/v1/chat/completions";
-            using var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
-            if (provider.Secret != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Protector.Unprotect(provider.Secret));
-            request.Content = JsonContent.Create(new { model = provider.Model, messages, stream = false });
-            using var response = await clients.CreateClient("AiChat").SendAsync(request, HttpContext.RequestAborted);
-            if (!response.IsSuccessStatusCode) return Error($"模型服务返回 HTTP {(int)response.StatusCode}，请检查地址、模型和 API Key。", 502);
-            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(HttpContext.RequestAborted));
-            var reply = json.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
-            if (string.IsNullOrWhiteSpace(reply)) return Error("模型未返回文本内容。", 502);
+            string? reply = null;
+            for (var round = 0; round < 8 && reply == null; round++)
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
+                if (provider.Secret != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Protector.Unprotect(provider.Secret));
+                object payload = tools.Count == 0 ? new { model = provider.Model, messages, stream = false } : new { model = provider.Model, messages, tools, stream = false };
+                request.Content = JsonContent.Create(payload);
+                using var response = await clients.CreateClient("AiChat").SendAsync(request, HttpContext.RequestAborted);
+                var responseText = await response.Content.ReadAsStringAsync(HttpContext.RequestAborted);
+                if (!response.IsSuccessStatusCode)
+                {
+                    var detail = responseText.Replace("\r", " ").Replace("\n", " ").Trim();
+                    if (detail.Length > 500) detail = detail[..500];
+                    return await ChatErrorAsync(conversation, input.Message, $"模型服务返回 HTTP {(int)response.StatusCode}：{detail}", 502);
+                }
+                using var json = JsonDocument.Parse(responseText);
+                var assistant = json.RootElement.GetProperty("choices")[0].GetProperty("message");
+                var content = assistant.TryGetProperty("content", out var assistantContent) && assistantContent.ValueKind != JsonValueKind.Null
+                    ? assistantContent.ValueKind == JsonValueKind.String ? assistantContent.GetString() : assistantContent.ToString()
+                    : null;
+                var calls = assistant.TryGetProperty("tool_calls", out var toolCalls) && toolCalls.ValueKind == JsonValueKind.Array ? toolCalls : default;
+                if (calls.ValueKind != JsonValueKind.Array || calls.GetArrayLength() == 0) { reply = content; break; }
+                messages.Add(new { role = "assistant", content, tool_calls = calls });
+                foreach (var call in calls.EnumerateArray())
+                {
+                    var function = call.GetProperty("function");
+                    var name = function.GetProperty("name").GetString() ?? "";
+                    var callId = call.GetProperty("id").GetString() ?? "";
+                    var output = toolMap.TryGetValue(name, out var tool) ? await CallMcpToolAsync(tool, function.TryGetProperty("arguments", out var args) ? args.GetString() ?? "{}" : "{}", HttpContext.RequestAborted) : "未知 MCP 工具";
+                    messages.Add(new { role = "tool", tool_call_id = callId, content = output });
+                }
+            }
+            if (string.IsNullOrWhiteSpace(reply)) return await ChatErrorAsync(conversation, input.Message, "模型未返回文本内容。", 502);
             if (conversation.Id == 0) db.Add(conversation);
             conversation.Messages.Add(new AiMessage { Role = "user", Content = input.Message });
             conversation.Messages.Add(new AiMessage { Role = "assistant", Content = reply });
             await db.SaveChangesAsync();
             return new JsonResult(new { conversationId = conversation.Id, reply });
         }
-        catch (OperationCanceledException) { return Error("请求超时或已取消，请重试。", 504); }
-        catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException or System.Security.Cryptography.CryptographicException or KeyNotFoundException or ArgumentException)
-        { return Error("调用失败，请检查网络、密钥及服务是否兼容 Chat Completions 文本响应。", 502); }
+        catch (OperationCanceledException) { return await ChatErrorAsync(conversation, input.Message, "请求超时或已取消，请重试。", 504); }
+        catch (System.Security.Cryptography.CryptographicException)
+        { return await ChatErrorAsync(conversation, input.Message, "保存的 API Key 无法解密，可能是服务重启后密钥环变化。请在配置管理中重新输入 API Key 并保存。", 502); }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException or KeyNotFoundException or ArgumentException)
+        { return await ChatErrorAsync(conversation, input.Message, $"调用失败：{ex.Message}", 502, ex); }
     }
 }
