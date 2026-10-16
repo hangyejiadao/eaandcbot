@@ -1,4 +1,4 @@
-@page
+﻿@page
 @model OpenOrders.Pages.MarketAnalysisModel
 @{
     ViewData["Title"] = "行情分析";
@@ -18,6 +18,7 @@
             <p class="analysis-subtitle">EA 已收盘 K 线指标统计</p>
         </div>
         <div class="analysis-toolbar">
+            <a class="btn btn-primary" href="/AiAssistant#chat">AI 对话</a>
             <label class="symbol-picker" for="analysisSymbol">
                 <span class="symbol-picker-label">品种</span>
                 <select asp-for="Symbol"

@@ -1,0 +1,104 @@
+﻿(() => {
+    const $ = id => document.getElementById(id);
+    let state = { configurations: [], conversations: [] }, kind = 'provider', editing = 0, conversation = 0, busy = false;
+    async function api(handler, body, query = '') {
+        const response = await fetch(`/AiAssistant?handler=${handler}${query}`, body === undefined ? {} : {
+            method: 'POST', headers: { 'Content-Type': 'application/json', RequestVerificationToken: document.querySelector('#aiApp input[name="__RequestVerificationToken"]').value }, body: JSON.stringify(body)
+        });
+        if (response.redirected) throw new Error('登录已过期，请刷新页面重新登录。');
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || '操作失败，请重试。');
+        return data;
+    }
+    function error(ex) { $('aiError').textContent = ex.message; $('aiError').classList.remove('d-none'); }
+    function option(select, value, label) { select.add(new Option(label, value)); }
+    async function load() {
+        state = await api('State'); renderList();
+        const provider = $('chatProvider').value, skill = $('chatSkill').value;
+        $('chatProvider').replaceChildren(); $('chatSkill').replaceChildren(); $('chatHistory').replaceChildren();
+        option($('chatProvider'), '', '请选择模型服务'); option($('chatSkill'), '', '不使用 Skill'); option($('chatHistory'), '0', '新对话');
+        state.configurations.filter(x => x.enabled).forEach(x => {
+            if (x.kind === 'provider') option($('chatProvider'), x.id, `${x.name} · ${x.model}`);
+            if (x.kind === 'skill') option($('chatSkill'), x.id, x.name);
+        });
+        state.conversations.forEach(x => option($('chatHistory'), x.id, x.title));
+        if (provider) $('chatProvider').value = provider;
+        if (skill) $('chatSkill').value = skill;
+        $('chatHistory').value = String(conversation);
+    }
+    function renderList() {
+        $('configList').replaceChildren();
+        state.configurations.filter(x => x.kind === kind).forEach(x => {
+            const button = document.createElement('button'); button.type = 'button'; button.className = 'list-group-item list-group-item-action';
+            button.textContent = x.name + (x.enabled ? '' : '（已停用）'); button.onclick = () => edit(x); $('configList').append(button);
+        });
+    }
+    function edit(x = {}) {
+        editing = x.id || 0; $('configName').value = x.name || ''; $('configUrl').value = x.url || ''; $('configModel').value = x.model || '';
+        $('mcpTestResult').textContent = ''; $('testMcp').disabled = !editing;
+        $('configKey').value = ''; $('clearKey').checked = false; $('configContent').value = x.content || ''; $('configEnabled').checked = x.enabled ?? true;
+        $('keyStatus').textContent = x.hasSecret ? '已保存密钥（加密存储）' : '未保存密钥'; $('deleteConfig').disabled = !editing; $('saveStatus').textContent = '';
+    }
+    function tab(next) {
+        kind = next;
+        $('mcpTestPanel').hidden = kind !== 'mcp';
+        document.querySelectorAll('[data-kind]').forEach(x => x.classList.toggle('active', x.dataset.kind === kind));
+        document.querySelectorAll('[data-field]').forEach(x => x.hidden = x.dataset.field === 'content' ? kind === 'provider' : x.dataset.field === 'model' ? kind !== 'provider' : kind === 'skill');
+        $('configUrl').required = kind !== 'skill'; $('configModel').required = kind === 'provider';
+        $('contentLabel').textContent = kind === 'skill' ? 'Skill 提示词（作为系统消息发送）' : 'MCP 配置说明';
+        $('configHelp').textContent = kind === 'provider' ? '支持兼容 Chat Completions 的接口：填写根地址、/v1 地址或完整 /chat/completions 地址。' : kind === 'mcp' ? '管理 MCP 地址和密钥，支持 2025-11-25 Streamable HTTP 连接测试及工具列表查询；聊天暂不执行 MCP 工具。请保存后测试。' : '管理可在聊天中选用的提示词 Skill。';
+        renderList(); edit();
+    }
+    $('configTabs').onclick = e => { if (e.target.dataset.kind) tab(e.target.dataset.kind); };
+    $('addConfig').onclick = () => edit();
+    $('testMcp').onclick = async () => {
+        $('testMcp').disabled = true; $('mcpTestResult').textContent = '正在连接…';
+        try {
+            const result = await api('TestMcp', { id: editing, kind: 'mcp' });
+            $('mcpTestResult').textContent = `连接成功 · 协议 ${result.protocolVersion}\n` + result.tools.map(x => `${x.name}：${x.description || ''}`).join('\n') + (result.hasMore ? '\n（服务还有后续工具，此处显示第一页）' : '');
+        } catch (ex) { $('mcpTestResult').textContent = ex.message; }
+        finally { $('testMcp').disabled = !editing; }
+    };
+    $('configForm').onsubmit = async e => {
+        e.preventDefault(); $('aiError').classList.add('d-none');
+        const submit = e.submitter; submit.disabled = true;
+        try {
+            const result = await api('Save', { id: editing, kind, name: $('configName').value, url: $('configUrl').value, model: $('configModel').value, content: $('configContent').value, apiKey: $('configKey').value, clearSecret: $('clearKey').checked, enabled: $('configEnabled').checked });
+            await load(); edit(state.configurations.find(x => x.id === result.id)); $('saveStatus').textContent = '已保存';
+        } catch (ex) { error(ex); } finally { submit.disabled = false; }
+    };
+    $('deleteConfig').onclick = async () => {
+        if (!editing || !confirm('删除此配置？')) return;
+        try { await api('Delete', { id: editing, kind }); await load(); edit(); } catch (ex) { error(ex); }
+    };
+    function message(role, content) {
+        const item = document.createElement('div'); item.className = 'p-3 mb-2 rounded ' + (role === 'user' ? 'bg-light' : 'border');
+        const label = document.createElement('strong'); label.textContent = role === 'user' ? '你' : '助手';
+        const text = document.createElement('div'); text.style.whiteSpace = 'pre-wrap'; text.style.overflowWrap = 'anywhere'; text.textContent = content;
+        item.append(label, text); $('chatMessages').append(item); item.scrollIntoView({ block: 'nearest' });
+    }
+    $('newChat').onclick = () => { if (busy) return; conversation = 0; $('chatHistory').value = '0'; $('chatMessages').replaceChildren(); $('chatError').textContent = ''; };
+    $('chatHistory').onchange = async () => {
+        if (busy) return;
+        conversation = Number($('chatHistory').value); $('chatMessages').replaceChildren();
+        try { if (conversation) (await api('Messages', undefined, `&id=${conversation}`)).forEach(x => message(x.role, x.content)); }
+        catch (ex) { $('chatError').textContent = ex.message; }
+    };
+    $('deleteChat').onclick = async () => {
+        if (busy || !conversation || !confirm('删除该对话及全部消息？')) return;
+        try { await api('Delete', { id: conversation, kind: 'conversation' }); $('newChat').click(); await load(); } catch (ex) { $('chatError').textContent = ex.message; }
+    };
+    $('chatForm').onsubmit = async e => {
+        e.preventDefault(); if (busy) return;
+        const text = $('chatInput').value.trim(); if (!text) return;
+        busy = true; ['sendChat', 'chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = true);
+        $('chatError').textContent = ''; $('chatStatus').textContent = '正在等待模型回复…';
+        try {
+            const result = await api('Chat', { conversationId: conversation, providerId: Number($('chatProvider').value), skillId: Number($('chatSkill').value) || null, message: text });
+            conversation = result.conversationId; message('user', text); message('assistant', result.reply); $('chatInput').value = ''; await load();
+        } catch (ex) { $('chatError').textContent = ex.message; }
+        finally { busy = false; $('chatStatus').textContent = ''; ['sendChat', 'chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = false); }
+    };
+    tab('provider'); load().catch(error);
+    if (location.hash === '#chat') bootstrap.Modal.getOrCreateInstance($('chatDialog')).show();
+})();

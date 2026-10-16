@@ -20,6 +20,8 @@ namespace OpenOrders
     .CreateLogger();
             // Add services to the container.
             builder.Services.AddRazorPages();
+            builder.Services.AddDataProtection();
+            builder.Services.AddHttpClient("AiChat", client => client.Timeout = TimeSpan.FromSeconds(120));
             builder.Services.AddDbContext<OpenOrdersDbContext>(options =>
                 options.UseSqlite($"Data Source={databasePath}"));
             builder.Services.AddSerilog();
