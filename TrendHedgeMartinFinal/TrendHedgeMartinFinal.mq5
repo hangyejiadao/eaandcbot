@@ -7,7 +7,7 @@
 #property version   "1.11"
 #property description "趋势对冲马丁最终版（ADX + 状态机）"
 #property description "反转预警后不硬扛不一次全平，用反向对冲单逐步拆解旧马丁"
-#property description "无持仓时按 H1 ADX +DI/-DI 方向开首单，首单带固定点数止盈"
+#property description "无持仓时按 H1 ADX +DI/-DI 方向开首单，首单带 ATR 倍数止盈"
 
 #include <Trade/Trade.mqh>
 #include "Include/StateMachine.mqh"
@@ -26,7 +26,7 @@ sinput group "---------- ADX ----------"
 input int             InpADXPeriod         = 14;        ///< ADX 周期
 
 sinput group "---------- 首单止盈 ----------"
-input int             InpFirstOrderTpPoints= 12000;     ///< 无持仓时首单止盈距离（point 数；3 位小数黄金品种 12000 点 = $12.00；0 = 不设止盈）
+input double          InpFirstOrderTpAtrMult = 1.0;     ///< 首单止盈 ATR 倍率（无量纲；趋势周期已收盘 ATR，周期复用 InpReduceAtrPeriod；0 = 不设止盈）
 
 sinput group "---------- 马丁 ----------"
 input double          InpLotInitial        = 0.01;       ///< 初始手数
@@ -76,9 +76,9 @@ bool ValidateInputs()
       Print("ADX 参数非法。");
       return false;
      }
-   if(InpFirstOrderTpPoints < 0)
+   if(!MathIsValidNumber(InpFirstOrderTpAtrMult) || InpFirstOrderTpAtrMult < 0.0)
      {
-      Print("首单止盈参数非法：止盈点数不能为负。");
+      Print("首单止盈参数非法：ATR 倍率必须为有限非负数。");
       return false;
      }
    if(InpLotInitial <= 0.0 || InpMartinMultiplier <= 0.0 || InpMartinMultiplier >= 2.0 || InpMaxMartinLayer <= 0)
@@ -146,7 +146,7 @@ int OnInit()
    SInputs inputs;
    inputs.magic                    = InpMagic;
    inputs.adxPeriod                = InpADXPeriod;
-   inputs.firstOrderTpPoints       = InpFirstOrderTpPoints;
+   inputs.firstOrderTpAtrMult      = InpFirstOrderTpAtrMult;
    inputs.lotInitial               = InpLotInitial;
    inputs.martinMultiplier         = InpMartinMultiplier;
    inputs.martinDistancePips       = InpMartinDistancePips;

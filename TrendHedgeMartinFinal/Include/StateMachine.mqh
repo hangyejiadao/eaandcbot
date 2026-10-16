@@ -69,8 +69,8 @@ private:
 
    /// @brief 计算无持仓首单的止盈价。
    /// @param side 开仓方向。
-   /// @return 止盈价；止盈点数为 0 或数据无效时返回 0（表示不设止盈）。
-   /// @note 多头基于 Ask、空头基于 Bid 加减 `firstOrderTpPoints`×point；
+   /// @return 止盈价；倍率为 0 时返回 0（不设止盈）；数据无效时返回 -1（跳过首单）。
+   /// @note 使用当前品种趋势周期已收盘 ATR（shift=1，缓冲区0）× firstOrderTpAtrMult，单位为价格；多头基于 Ask、空头基于 Bid；
    ///       若距离小于品种 STOPS_LEVEL 最小距离则外扩至该值并输出日志。
    double            FirstOrderTakeProfit(const ENUM_SIDE side);
 
@@ -120,7 +120,7 @@ private:
    /// @param side 旧方向。
    void              TryReduce(const ENUM_SIDE side);
 
-   /// @brief 尝试在无本 EA 持仓时按趋势周期(H1) ADX +DI/-DI 方向开首单，并附带固定点数止盈。
+   /// @brief 尝试在无本 EA 持仓时按趋势周期(H1) ADX +DI/-DI 方向开首单，并附带 ATR 倍数止盈；ATR 或报价无效时跳过首单。
    void              HandleIdle();
 
    /// @brief 多头/空头马丁状态处理。
@@ -630,40 +630,55 @@ bool CStateMachine::CheckGlobalLoss()
 //+------------------------------------------------------------------+
    /// @brief 计算无持仓首单的止盈价。
    /// @param side 开仓方向。
-   /// @return 止盈价；止盈点数为 0 或数据无效时返回 0（表示不设止盈）。
-   /// @note 多头基于 Ask、空头基于 Bid 加减 `firstOrderTpPoints`×point；
+   /// @return 止盈价；倍率为 0 时返回 0（不设止盈）；数据无效时返回 -1（跳过首单）。
+   /// @note 使用当前品种趋势周期已收盘 ATR（shift=1，缓冲区0）× firstOrderTpAtrMult，单位为价格；多头基于 Ask、空头基于 Bid；
    ///       若距离小于品种 STOPS_LEVEL 最小距离则外扩至该值并输出日志。
 double CStateMachine::FirstOrderTakeProfit(const ENUM_SIDE side)
   {
-   if(side == SIDE_NONE || m_in.firstOrderTpPoints <= 0)
+   if(side != SIDE_LONG && side != SIDE_SHORT)
+      return -1.0;
+   if(m_in.firstOrderTpAtrMult == 0.0)
       return 0.0;
+   if(!MathIsValidNumber(m_in.firstOrderTpAtrMult) || m_in.firstOrderTpAtrMult < 0.0)
+      return -1.0;
 
+   double atr = m_market.GetAtrValue();
+   if(!MathIsValidNumber(atr) || atr <= 0.0)
+      return -1.0;
+
+   MqlTick tick;
    double point = GetPoint(m_symbol);
-   if(point <= 0.0)
-      return 0.0;
+   double tickSize = SymbolInfoDouble(m_symbol, SYMBOL_TRADE_TICK_SIZE);
+   if(!SymbolInfoTick(m_symbol, tick) || !MathIsValidNumber(tick.ask) || !MathIsValidNumber(tick.bid) ||
+      tick.bid <= 0.0 || tick.ask < tick.bid || point <= 0.0 || tickSize <= 0.0)
+      return -1.0;
 
-   double distance = (double)m_in.firstOrderTpPoints * point;
+   double distance = atr * m_in.firstOrderTpAtrMult;
+   if(!MathIsValidNumber(distance) || distance <= 0.0)
+      return -1.0;
    int stopsLevelPoints = (int)SymbolInfoInteger(m_symbol, SYMBOL_TRADE_STOPS_LEVEL);
    double minDistance = (double)stopsLevelPoints * point;
    if(distance < minDistance)
      {
-      PrintFormat("首单止盈距离 %d 点小于品种最小止损距离 %d 点，已外扩至最小距离。symbol=%s",
-                  m_in.firstOrderTpPoints,
-                  stopsLevelPoints,
-                  m_symbol);
+      PrintFormat("首单 ATR 止盈距离 %.8f 小于品种最小距离 %.8f，已外扩。symbol=%s",
+                  distance, minDistance, m_symbol);
       distance = minDistance;
      }
 
+   // 按最小价格步长向盈利方向取整，避免缩短止盈距离。
    int digits = (int)SymbolInfoInteger(m_symbol, SYMBOL_DIGITS);
-   if(side == SIDE_LONG)
-      return NormalizeDouble(SymbolInfoDouble(m_symbol, SYMBOL_ASK) + distance, digits);
-   return NormalizeDouble(SymbolInfoDouble(m_symbol, SYMBOL_BID) - distance, digits);
+   double price = (side == SIDE_LONG)
+                  ? MathCeil((tick.ask + distance) / tickSize) * tickSize
+                  : MathFloor((tick.bid - distance) / tickSize) * tickSize;
+   if(!MathIsValidNumber(price) || price <= 0.0)
+      return -1.0;
+   return NormalizeDouble(price, digits);
   }
 
 //+------------------------------------------------------------------+
 //| 首单进场                                                            |
 //+------------------------------------------------------------------+
-   /// @brief 尝试在无本 EA 持仓时按趋势周期(H1) ADX +DI/-DI 方向开首单，并附带固定点数止盈。
+   /// @brief 尝试在无本 EA 持仓时按趋势周期(H1) ADX +DI/-DI 方向开首单，并附带 ATR 倍数止盈；ATR 或报价无效时跳过首单。
 void CStateMachine::HandleIdle()
   {
    // 只有本 EA 无持仓时才允许首单，避免重启或状态错位时重复开仓。
@@ -682,6 +697,8 @@ void CStateMachine::HandleIdle()
       return;
 
    double takeProfit = FirstOrderTakeProfit(side);
+   if(takeProfit < 0.0)
+      return;
    if(!OpenTrendOrder(side, m_in.lotInitial, (side == SIDE_LONG) ? COMMENT_INIT_LONG : COMMENT_INIT_SHORT, takeProfit))
      {
       if(entryBar != 0)

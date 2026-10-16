@@ -64,7 +64,7 @@ enum ENUM_REVERSAL_SIGNAL {
 struct SInputs {
    long                    magic;                ///< 统一魔术码
    int                     adxPeriod;            ///< ADX 周期
-   int                     firstOrderTpPoints;   ///< 无持仓首单止盈距离（point 数，基于开仓方向买/卖价；3 位小数品种 12000 点 = $12.00；0 = 不设止盈）
+   double                  firstOrderTpAtrMult;  ///< 首单止盈 ATR 倍率（无量纲；趋势周期已收盘 ATR，周期复用 reduceAtrPeriod；0 = 不设止盈）
    double                  lotInitial;           ///< 初始手数
    double                  martinMultiplier;     ///< 马丁倍率（必须 < 2）
    int                     martinDistancePips;   ///< 马丁加仓间距（point 数，仅 DISTANCE_MODE_POINTS 模式生效）
