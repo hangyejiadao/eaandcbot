@@ -67,6 +67,16 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
     {
         secret = string.Empty;
         if (string.IsNullOrEmpty(configuration.Secret)) return true;
+        // Allow operator supplied Bearer tokens to be stored as plain text. The
+        // encrypted values produced by ASP.NET Data Protection start with CfDJ8.
+        // This also makes old installations usable after their key ring changes.
+        if (!configuration.Secret.StartsWith("CfDJ8", StringComparison.Ordinal))
+        {
+            secret = configuration.Secret.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                ? configuration.Secret[7..].Trim()
+                : configuration.Secret.Trim();
+            return !string.IsNullOrEmpty(secret);
+        }
         try
         {
             secret = Protector.Unprotect(configuration.Secret);
@@ -147,7 +157,7 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
         timeout.CancelAfter(TimeSpan.FromSeconds(20));
         var client = clients.CreateClient("AiChat");
         string? session = null;
-        var version = "2025-11-25";
+        var version = "2025-06-18";
         try
         {
             async Task<JsonElement> Rpc(string method, object parameters, int? id)
@@ -215,7 +225,7 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
             try
             {
                 var session = (string?)null;
-                var version = "2025-11-25";
+                var version = "2025-06-18";
                 async Task<JsonElement> Rpc(string method, object parameters, int id)
                 {
                     if (!TryReadSecret(config, out string token)) throw new InvalidOperationException("??? MCP Token ??????? MCP ??????? Bearer Token");
@@ -260,12 +270,14 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
                     using var ignored = await clients.CreateClient("AiChat").SendAsync(notification, cancellationToken);
                 }
                 var listed = await Rpc("tools/list", new { }, 2);
+                if (!TryReadSecret(config, out string toolToken))
+                    throw new InvalidOperationException("MCP Token 无法读取，请检查 Bearer Token");
                 foreach (var tool in listed.GetProperty("result").GetProperty("tools").EnumerateArray())
                 {
                     var name = tool.GetProperty("name").GetString();
                     if (string.IsNullOrWhiteSpace(name)) continue;
                     var schema = tool.TryGetProperty("inputSchema", out var inputSchema) ? inputSchema.Clone() : JsonSerializer.SerializeToElement(new { type = "object", properties = new { } });
-                    tools.Add(new McpTool(name, tool.TryGetProperty("description", out var description) ? description.GetString() ?? "" : "", schema, config.Url, token, session, version));
+                    tools.Add(new McpTool(name, tool.TryGetProperty("description", out var description) ? description.GetString() ?? "" : "", schema, config.Url, toolToken, session, version));
                 }
             }
             catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException or System.Security.Cryptography.CryptographicException or ArgumentException)

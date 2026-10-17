@@ -52,7 +52,7 @@
         document.querySelectorAll('[data-field]').forEach(x => x.hidden = x.dataset.field === 'content' ? kind === 'provider' : x.dataset.field === 'model' ? kind !== 'provider' : kind === 'skill');
         $('configUrl').required = kind !== 'skill'; $('configModel').required = kind === 'provider';
         $('contentLabel').textContent = kind === 'skill' ? 'Skill 提示词（作为系统消息发送）' : 'MCP 配置说明';
-        $('configHelp').textContent = kind === 'provider' ? '支持兼容 Chat Completions 的接口：填写根地址、/v1 地址或完整 /chat/completions 地址。' : kind === 'mcp' ? '管理 MCP 地址和密钥，支持 2025-11-25 Streamable HTTP 连接测试、工具发现和聊天调用。请保存并启用。' : '管理可在聊天中选用的提示词 Skill。';
+        $('configHelp').textContent = kind === 'provider' ? '支持兼容 Chat Completions 的接口：填写根地址、/v1 地址或完整 /chat/completions 地址。' : kind === 'mcp' ? '管理 MCP 地址和密钥，支持 Streamable HTTP 协议协商、连接测试、工具发现和聊天调用。请保存并启用。' : '管理可在聊天中选用的提示词 Skill。';
         renderList(); edit();
     }
     $('configTabs').onclick = e => { if (e.target.dataset.kind) tab(e.target.dataset.kind); };
