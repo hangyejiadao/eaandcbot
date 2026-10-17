@@ -79,6 +79,7 @@ class BacktestRuntime:
         from ..strategy import StrategyContext
         bars=list(self.feed.iter_bars(self.symbol,self.timeframe,start,end)); ctx=StrategyContext("backtest",self.feed,self.broker,self.broker.account, type("Clock",(),{"now":None})(), {}, {})
         self.strategy.on_start(ctx)
+        equity_curve = []
         for i,b in enumerate(bars):
             ctx.clock.now=b.time; self.broker.account._time=b.time; self.history.append(b)
             prev=bars[i-1] if i else None
@@ -87,4 +88,5 @@ class BacktestRuntime:
                 self.broker.on_tick(tick)
             self.strategy.on_bar(b)
             self.broker._mark_to_market(type("T",(),{"time":b.time,"symbol":b.symbol,"bid":b.close,"ask":b.close+(b.spread or 0)})())
-        self.strategy.on_stop(); return BacktestResult(self.broker.orders(),self.broker._trades,self.broker.positions(),[],{})
+            equity_curve.append(self.broker.account.snapshot())
+        self.strategy.on_stop(); return BacktestResult(self.broker.orders(),self.broker._trades,self.broker.positions(),equity_curve,{})

@@ -108,6 +108,83 @@ namespace OpenOrders.Data.Migrations
                     b.ToTable("AiMessages");
                 });
 
+            modelBuilder.Entity("OpenOrders.Data.TradeOrderRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ChartInterval")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EaRequest")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EaResponse")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("Lot")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("News")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<double?>("PendingPrice")
+                        .HasColumnType("REAL");
+
+                    b.Property<double?>("ProfitPoint")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReviewNotes")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ScreenshotPath")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ScreenshotUrl")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("StopLossPrice")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("StudiesJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserName", "CreatedUtc");
+
+                    b.ToTable("TradeOrderRecords");
+                });
+
             modelBuilder.Entity("OpenOrders.Data.UserChartSettings", b =>
                 {
                     b.Property<string>("UserName")

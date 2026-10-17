@@ -21,3 +21,20 @@ class CsvDataFeed:
             if start and b.time < start: continue
             if end and b.time > end: continue
             yield b
+
+    def load_mt5_bars(self, symbol: str, timeframe: str, count: int = 5000) -> list[Bar]:
+        """Load bars from the running MT5 terminal and cache them like CSV bars."""
+        try:
+            import MetaTrader5 as mt5
+        except ImportError as exc:
+            raise RuntimeError("MT5 数据源需要安装 MetaTrader5：pip install MetaTrader5") from exc
+        if not mt5.initialize():
+            raise RuntimeError(f"MT5 初始化失败: {mt5.last_error()}")
+        tf = getattr(mt5, f"TIMEFRAME_{timeframe}", None)
+        if tf is None:
+            raise ValueError(f"MT5 不支持周期: {timeframe}")
+        rows = mt5.copy_rates_from_pos(symbol, tf, 0, int(count))
+        if rows is None:
+            raise RuntimeError(f"读取 {symbol} {timeframe} K线失败: {mt5.last_error()}")
+        bars = [Bar(datetime.fromtimestamp(float(r["time"]), timezone.utc), symbol, timeframe, float(r["open"]), float(r["high"]), float(r["low"]), float(r["close"]), float(r["tick_volume"]), float(r["spread"])) for r in rows]
+        bars.sort(key=lambda x: x.time); self._bars[(symbol, timeframe)] = bars; return bars

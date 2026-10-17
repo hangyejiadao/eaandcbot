@@ -1,7 +1,8 @@
-using Microsoft.AspNetCore.Authentication.Cookies;
+﻿using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using OpenOrders.Data;
 using Serilog;
+using OpenOrders.Services;
 
 namespace OpenOrders
 {
@@ -22,6 +23,7 @@ namespace OpenOrders
             builder.Services.AddRazorPages();
             builder.Services.AddDataProtection();
             builder.Services.AddHttpClient("AiChat", client => client.Timeout = TimeSpan.FromSeconds(120));
+            builder.Services.AddHttpClient<GitHubImageUploader>();
             builder.Services.AddDbContext<OpenOrdersDbContext>(options =>
                 options.UseSqlite($"Data Source={databasePath}"));
             builder.Services.AddSerilog();
@@ -52,7 +54,7 @@ namespace OpenOrders
                         <head>
                             <meta charset="utf-8" />
                             <meta name="viewport" content="width=device-width, initial-scale=1" />
-                            <title>禁止访问</title>
+                            <title>绂佹璁块棶</title>
                             <style>
                                 body {
                                     margin: 0;
@@ -89,8 +91,8 @@ namespace OpenOrders
                         </head>
                         <body>
                             <main>
-                                <h1>禁止手机访问</h1>
-                                <p>该网站不支持手机端打开，请使用电脑浏览器访问。</p>
+                                <h1>绂佹鎵嬫満璁块棶</h1>
+                                <p>璇ョ綉绔欎笉鏀寔鎵嬫満绔墦寮€锛岃浣跨敤鐢佃剳娴忚鍣ㄨ闂€?/p>
                             </main>
                         </body>
                         </html>
@@ -153,3 +155,5 @@ namespace OpenOrders
         }
     }
 }
+
+

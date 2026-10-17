@@ -46,3 +46,29 @@ engine = create_engine("live", mt5_kwargs={})
 ## 开发状态
 
 完整兼容 MT5 Strategy Tester 仍需继续实现：真实 Tick 数据、四种建模模式、多品种事件合并、交易时段、保证金和强平、隔夜利息、完整挂单撮合、优化/前向测试、可视化回放及差异报告。详细规范见 `docs/开发文档.md`。
+
+## Qt 回测界面
+
+安装可选依赖：
+
+```bash
+pip install PySide6 matplotlib
+```
+
+统一 Qt 引擎入口同时提供“回测”和“实盘”两个页面。启动后可以选择 CSV K 线文件运行回测，也可以连接本机 MT5 终端监控实盘持仓：
+
+```python
+python run_qt.py my_strategy:MyStrategy
+```
+
+也可以在 Python 中启动：
+
+```python
+from mt5_engine.qt_app import run_qt
+from my_strategy import MyStrategy
+
+if __name__ == "__main__":
+    run_qt(MyStrategy)
+```
+
+CSV 至少需要 `time,open,high,low,close` 列，也可以提供 `volume` 和 `spread`。`time` 使用 ISO 8601 格式，例如 `2026-01-02T09:30:00+00:00`。
