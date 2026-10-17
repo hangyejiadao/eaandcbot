@@ -5,6 +5,7 @@ public sealed class AiConfiguration
     public int Id { get; set; }
     public string UserName { get; set; } = "";
     public string Kind { get; set; } = "provider";
+    public string Type { get; set; } = "http";
     public string Name { get; set; } = "";
     public string Url { get; set; } = "";
     public string Model { get; set; } = "";

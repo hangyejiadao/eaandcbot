@@ -29,6 +29,7 @@ namespace OpenOrders
                 .SetApplicationName("OpenOrders");
             builder.Services.AddHttpClient("AiChat", client => client.Timeout = TimeSpan.FromSeconds(120));
             builder.Services.AddHttpClient<GitHubImageUploader>();
+            builder.Services.AddScoped<McpClientService>();
             builder.Services.AddDbContext<OpenOrdersDbContext>(options =>
                 options.UseSqlite($"Data Source={databasePath}"));
             builder.Services.AddSerilog();

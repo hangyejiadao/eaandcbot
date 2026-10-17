@@ -40,7 +40,7 @@
         });
     }
     function edit(x = {}) {
-        editing = x.id || 0; $('configName').value = x.name || ''; $('configUrl').value = x.url || ''; $('configModel').value = x.model || '';
+        editing = x.id || 0; $('configName').value = x.name || ''; $('configUrl').value = x.url || ''; $('configModel').value = x.model || ''; $('mcpType').value = x.type || 'http';
         $('mcpTestResult').textContent = ''; $('testMcp').disabled = !editing;
         $('configKey').value = x.secret || ''; $('configKey').type = 'password'; $('toggleKeyVisibility').textContent = '显示'; $('toggleKeyVisibility').setAttribute('aria-pressed', 'false'); $('clearKey').checked = false; $('configContent').value = x.content || ''; $('configEnabled').checked = x.enabled ?? true;
         $('keyStatus').textContent = x.hasSecret ? '已保存密钥（加密存储）' : '未保存密钥'; $('deleteConfig').disabled = !editing; $('saveStatus').textContent = '';
@@ -50,9 +50,10 @@
         $('mcpTestPanel').hidden = kind !== 'mcp';
         document.querySelectorAll('[data-kind]').forEach(x => x.classList.toggle('active', x.dataset.kind === kind));
         document.querySelectorAll('[data-field]').forEach(x => x.hidden = x.dataset.field === 'content' ? kind === 'provider' : x.dataset.field === 'model' ? kind !== 'provider' : kind === 'skill');
-        $('configUrl').required = kind !== 'skill'; $('configModel').required = kind === 'provider';
+        $('configUrl').required = kind !== 'skill' && $('mcpType').value !== 'stdio'; $('configModel').required = kind === 'provider';
+        $('mcpType').parentElement.hidden = kind !== 'mcp';
         $('contentLabel').textContent = kind === 'skill' ? 'Skill 提示词（作为系统消息发送）' : 'MCP 配置说明';
-        $('configHelp').textContent = kind === 'provider' ? '支持兼容 Chat Completions 的接口：填写根地址、/v1 地址或完整 /chat/completions 地址。' : kind === 'mcp' ? '管理 MCP 地址和密钥，支持 Streamable HTTP 协议协商、连接测试、工具发现和聊天调用。请保存并启用。' : '管理可在聊天中选用的提示词 Skill。';
+        $('configHelp').textContent = kind === 'provider' ? '支持兼容 Chat Completions 的接口：填写根地址、/v1 地址或完整 /chat/completions 地址。' : kind === 'mcp' ? 'MCP 默认使用 http；sse 填写 SSE 地址；stdio 不需要 URL，配置内容填写 JSON：{"command":"程序","args":[],"env":{}}。' : '管理可在聊天中选用的提示词 Skill。';
         renderList(); edit();
     }
     $('configTabs').onclick = e => { if (e.target.dataset.kind) tab(e.target.dataset.kind); };
@@ -68,7 +69,7 @@
         $('testMcp').disabled = true; $('mcpTestResult').textContent = '正在连接…';
         try {
             const result = await api('TestMcp', { id: editing, kind: 'mcp' });
-            $('mcpTestResult').textContent = `连接成功 · 协议 ${result.protocolVersion}\n` + result.tools.map(x => `${x.name}：${x.description || ''}`).join('\n') + (result.hasMore ? '\n（服务还有后续工具，此处显示第一页）' : '');
+            $('mcpTestResult').textContent = `连接成功 · 类型 ${result.type} · 协议 ${result.protocolVersion}\n` + result.tools.map(x => `${x.name}：${x.description || ''}`).join('\n') + (result.hasMore ? '\n（服务还有后续工具，此处显示第一页）' : '');
         } catch (ex) { $('mcpTestResult').textContent = ex.message; }
         finally { $('testMcp').disabled = !editing; }
     };
@@ -76,7 +77,7 @@
         e.preventDefault(); $('aiError').classList.add('d-none');
         const submit = e.submitter; submit.disabled = true;
         try {
-            const result = await api('Save', { id: editing, kind, name: $('configName').value, url: $('configUrl').value, model: $('configModel').value, content: $('configContent').value, apiKey: $('configKey').value, clearSecret: $('clearKey').checked, enabled: $('configEnabled').checked });
+            const result = await api('Save', { id: editing, kind, type: $('mcpType').value, name: $('configName').value, url: $('configUrl').value, model: $('configModel').value, content: $('configContent').value, apiKey: $('configKey').value, clearSecret: $('clearKey').checked, enabled: $('configEnabled').checked });
             await load(); edit(state.configurations.find(x => x.id === result.id)); $('saveStatus').textContent = '已保存';
         } catch (ex) { error(ex); } finally { submit.disabled = false; }
     };

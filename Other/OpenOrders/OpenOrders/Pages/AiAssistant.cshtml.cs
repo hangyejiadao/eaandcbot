@@ -2,18 +2,20 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using OpenOrders.Data;
+using OpenOrders.Services;
 using JsonSerializer = System.Text.Json.JsonSerializer;
 
 namespace OpenOrders.Pages;
 
 [Authorize]
-public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory clients, IDataProtectionProvider protection, ILogger<AiAssistantModel> logger) : PageModel
+public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory clients, IDataProtectionProvider protection, ILogger<AiAssistantModel> logger, McpClientService? mcpClient = null) : PageModel
 {
     private string Owner => User.Identity!.Name!;
     private IDataProtector Protector => protection.CreateProtector("OpenOrders.AiSecrets.v1");
@@ -96,7 +98,7 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
         Response.Headers.CacheControl = "no-store";
         var configurations = await db.AiConfigurations.Where(x => x.UserName == Owner).ToListAsync();
         return new JsonResult(new {
-            configurations = configurations.Select(x => new { x.Id, x.Kind, x.Name, x.Url, x.Model, x.Content, x.Enabled, hasSecret = x.Secret != "", secret = ReadSecret(x) }).ToList(),
+            configurations = configurations.Select(x => new { x.Id, x.Kind, x.Type, x.Name, x.Url, x.Model, x.Content, x.Enabled, hasSecret = x.Secret != "", secret = ReadSecret(x) }).ToList(),
             conversations = await db.AiConversations.Where(x => x.UserName == Owner).OrderByDescending(x => x.Id)
                 .Select(x => new { x.Id, x.Title }).ToListAsync()
         });
@@ -110,18 +112,20 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
             .Select(x => new { x.Role, x.Content }).ToListAsync());
     }
 
-    public sealed record ConfigurationInput(int Id, string Kind, string Name, string? Url, string? Model, string? Content, string? ApiKey, bool ClearSecret, bool Enabled);
+    public sealed record ConfigurationInput(int Id, string Kind, string? Type, string Name, string? Url, string? Model, string? Content, string? ApiKey, bool ClearSecret, bool Enabled);
     public async Task<IActionResult> OnPostSaveAsync([FromBody] ConfigurationInput input)
     {
         if (!new[] { "provider", "mcp", "skill" }.Contains(input.Kind) || string.IsNullOrWhiteSpace(input.Name) || input.Name.Length > 100)
             return Error("请填写名称（最多 100 字）。");
-        if (input.Kind != "skill" && (!Uri.TryCreate(input.Url, UriKind.Absolute, out var uri) || (uri.Scheme != "http" && uri.Scheme != "https") || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Fragment)))
+        var mcpType = string.IsNullOrWhiteSpace(input.Type) ? "http" : input.Type.Trim().ToLowerInvariant();
+        if (input.Kind == "mcp" && !new[] { "http", "sse", "stdio" }.Contains(mcpType)) return Error("MCP 类型只能是 http、sse 或 stdio。");
+        if (input.Kind != "skill" && mcpType != "stdio" && (!Uri.TryCreate(input.Url, UriKind.Absolute, out var uri) || (uri.Scheme != "http" && uri.Scheme != "https") || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Fragment)))
             return Error("请输入有效的 HTTP/HTTPS 地址，不能包含用户名、密码或片段。");
         if (input.Kind == "provider" && string.IsNullOrWhiteSpace(input.Model)) return Error("请填写模型名称。");
         if ((input.Content?.Length ?? 0) > 32000 || (input.ApiKey?.Length ?? 0) > 4000) return Error("配置内容过长。");
         var item = input.Id == 0 ? new AiConfiguration { UserName = Owner } : await db.AiConfigurations.SingleOrDefaultAsync(x => x.Id == input.Id && x.UserName == Owner);
         if (item == null) return NotFound();
-        item.Kind = input.Kind; item.Name = input.Name.Trim(); item.Url = input.Url?.Trim() ?? "";
+        item.Kind = input.Kind; item.Type = input.Kind == "mcp" ? mcpType : "http"; item.Name = input.Name.Trim(); item.Url = input.Url?.Trim() ?? "";
         item.Model = input.Model?.Trim() ?? ""; item.Content = input.Content ?? ""; item.Enabled = input.Enabled;
         if (input.ClearSecret) item.Secret = "";
         if (!string.IsNullOrWhiteSpace(input.ApiKey)) item.Secret = Protector.Protect(input.ApiKey.Trim());
@@ -154,63 +158,19 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
         if (config == null) return Error("请先保存并启用 MCP 配置。");
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(HttpContext.RequestAborted);
         timeout.CancelAfter(TimeSpan.FromSeconds(200));
-        var client = clients.CreateClient("AiChat");
-        string? session = null;
-        var version = "2025-06-18";
         try
         {
-            async Task<JsonElement> Rpc(string method, object parameters, int? id)
-            {
-                if (!TryReadSecret(config, out string token)) throw new InvalidOperationException("??? MCP Token ??????? MCP ??????? Bearer Token");
-                LogMcpRequest(config.Name, config.Url, method, version, token);
-                using var request = new HttpRequestMessage(HttpMethod.Post, config.Url);
-                request.Headers.Accept.ParseAdd("application/json, text/event-stream");
-                if (token != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                if (session != null) request.Headers.Add("Mcp-Session-Id", session);
-                request.Headers.Add("MCP-Protocol-Version", version);
-                request.Content = JsonContent.Create(id.HasValue
-                    ? (object)new { jsonrpc = "2.0", id, method, @params = parameters }
-                    : new { jsonrpc = "2.0", method, @params = parameters });
-                using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
-                logger.LogInformation("MCP response server={Server} method={Method} status={StatusCode} contentType={ContentType}", config.Name, method, (int)response.StatusCode, response.Content.Headers.ContentType?.MediaType ?? "");
-                response.EnsureSuccessStatusCode();
-                if (response.Headers.TryGetValues("Mcp-Session-Id", out var values)) session = values.First();
-                if (!id.HasValue) return default;
-                JsonElement Parse(string content)
-                {
-                    using var document = JsonDocument.Parse(content);
-                    var root = document.RootElement;
-                    if (root.TryGetProperty("error", out _)) throw new InvalidOperationException("MCP RPC error");
-                    return root.Clone();
-                }
-                if (response.Content.Headers.ContentType?.MediaType == "text/event-stream")
-                {
-                    using var reader = new StreamReader(await response.Content.ReadAsStreamAsync(timeout.Token));
-                    var data = new System.Text.StringBuilder();
-                    while (await reader.ReadLineAsync(timeout.Token) is string line)
-                    {
-                        if (line.StartsWith("data:")) data.AppendLine(line[5..].TrimStart());
-                        if (line.Length != 0 || data.Length == 0) continue;
-                        var result = Parse(data.ToString()); data.Clear();
-                        if (result.TryGetProperty("id", out var responseId) && responseId.ToString() == id.ToString()) return result;
-                    }
-                    throw new JsonException("Missing MCP response");
-                }
-                return Parse(await response.Content.ReadAsStringAsync(timeout.Token));
-            }
-            var initialized = await Rpc("initialize", new { protocolVersion = version, capabilities = new { }, clientInfo = new { name = "OpenOrders", version = "1.0" } }, 1);
-            version = initialized.GetProperty("result").GetProperty("protocolVersion").GetString() ?? version;
-            await Rpc("notifications/initialized", new { }, null);
-            var tools = await Rpc("tools/list", new { }, 2);
-            return new JsonResult(new { protocolVersion = version, tools = tools.GetProperty("result").GetProperty("tools"), hasMore = tools.GetProperty("result").TryGetProperty("nextCursor", out _) });
+            if (!TryReadSecret(config, out string token)) throw new InvalidOperationException("MCP Token 无法读取，请重新保存 Bearer Token");
+            var result = await (mcpClient ?? new McpClientService(clients)).DiscoverAsync(config, token, timeout.Token);
+            return new JsonResult(new { type = string.IsNullOrWhiteSpace(config.Type) ? "http" : config.Type, protocolVersion = result.ProtocolVersion, tools = result.Tools, hasMore = false });
         }
         catch (OperationCanceledException) { return Error("MCP 连接超时或已取消。", 504); }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException or KeyNotFoundException or System.Security.Cryptography.CryptographicException or ArgumentException)
-        { return Error("MCP 连接失败，请检查地址、密钥以及服务是否支持 2025-11-25 Streamable HTTP 协议。", 502); }
+        { return Error($"MCP {config.Type} 连接失败：{ex.Message}", 502); }
     }
     public sealed record ChatInput(int ConversationId, int ProviderId, int? SkillId, string Message);
 
-    private sealed record McpTool(string Name, string Description, JsonElement InputSchema, string Url, string Secret, string? Session, string ProtocolVersion);
+    private sealed record McpTool(string Name, string Description, JsonElement InputSchema, AiConfiguration Configuration, string Secret);
 
     private async Task<(List<McpTool> Tools, List<string> Errors)> LoadMcpToolsAsync(CancellationToken cancellationToken)
     {
@@ -237,84 +197,26 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
     private async Task<List<McpTool>> LoadMcpToolsAsync(AiConfiguration config, CancellationToken cancellationToken)
     {
         var tools = new List<McpTool>();
-        var session = (string?)null;
-        var version = "2025-06-18";
         logger.LogInformation("MCP configuration server={Server} url={Url} kind={Kind} enabled={Enabled} hasSecret={HasSecret}", config.Name, config.Url, config.Kind, config.Enabled, !string.IsNullOrEmpty(config.Secret));
-        async Task<JsonElement> Rpc(string method, object parameters, int? id)
-        {
-            if (!TryReadSecret(config, out string token))
-            {
-                logger.LogWarning("MCP token read failed server={Server} url={Url} method={Method}", config.Name, config.Url, method);
-                throw new InvalidOperationException("MCP Token 无法读取，请检查 Bearer Token");
-            }
-            LogMcpRequest(config.Name, config.Url, method, version, token);
-            using var request = new HttpRequestMessage(HttpMethod.Post, config.Url);
-            request.Headers.Accept.ParseAdd("application/json, text/event-stream");
-            if (token != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-            if (session != null) request.Headers.Add("Mcp-Session-Id", session);
-            request.Headers.Add("MCP-Protocol-Version", version);
-            request.Content = JsonContent.Create(id.HasValue
-                ? (object)new { jsonrpc = "2.0", id, method, @params = parameters }
-                : new { jsonrpc = "2.0", method, @params = parameters });
-            logger.LogDebug("MCP request prepared server={Server} method={Method} id={Id} session={Session} token={Token}", config.Name, method, id, session ?? "none", SecretSummary(token));
-            using var response = await clients.CreateClient("AiChat").SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-            logger.LogInformation("MCP response server={Server} method={Method} status={StatusCode} contentType={ContentType}", config.Name, method, (int)response.StatusCode, response.Content.Headers.ContentType?.MediaType ?? "");
-            if (!response.IsSuccessStatusCode)
-            {
-                var detail = (await response.Content.ReadAsStringAsync(cancellationToken)).Replace("\r", " ").Replace("\n", " ").Trim();
-                if (detail.Length > 300) detail = detail[..300];
-                logger.LogWarning("MCP error body server={Server} method={Method} body={Body}", config.Name, method, detail);
-                throw new InvalidOperationException($"HTTP {(int)response.StatusCode} {response.ReasonPhrase}: {detail}");
-            }
-            if (response.Headers.TryGetValues("Mcp-Session-Id", out var values)) session = values.FirstOrDefault();
-            var content = await response.Content.ReadAsStringAsync(cancellationToken);
-            var rawContent = content.Replace("\r", " ").Replace("\n", " ").Trim();
-            if (rawContent.Length > 1000) rawContent = rawContent[..1000];
-            logger.LogDebug("MCP response body server={Server} method={Method} body={Body}", config.Name, method, rawContent);
-            if (response.Content.Headers.ContentType?.MediaType == "text/event-stream")
-                content = string.Join("\n", content.Split('\n').Where(x => x.StartsWith("data:")).Select(x => x[5..].TrimStart()));
-            if (!id.HasValue) return default;
-            using var document = JsonDocument.Parse(content);
-            var root = document.RootElement;
-            if (root.TryGetProperty("error", out var error)) throw new InvalidOperationException(error.ToString());
-            return root.Clone();
-        }
-
-        var initialized = await Rpc("initialize", new { protocolVersion = version, capabilities = new { }, clientInfo = new { name = "OpenOrders", version = "1.0" } }, 1);
-        version = initialized.GetProperty("result").GetProperty("protocolVersion").GetString() ?? version;
-        logger.LogInformation("MCP initialized server={Server} negotiatedProtocol={Protocol} session={Session}", config.Name, version, session ?? "none");
-        await Rpc("notifications/initialized", new { }, null);
-        var listed = await Rpc("tools/list", new { }, 2);
         if (!TryReadSecret(config, out string toolToken))
             throw new InvalidOperationException("MCP Token 无法读取，请检查 Bearer Token");
-        foreach (var tool in listed.GetProperty("result").GetProperty("tools").EnumerateArray())
+        var result = await (mcpClient ?? new McpClientService(clients)).DiscoverAsync(config, toolToken, cancellationToken);
+        foreach (var tool in result.Tools)
         {
-            var name = tool.GetProperty("name").GetString();
+            var name = tool["name"]?.GetValue<string>();
             if (string.IsNullOrWhiteSpace(name)) continue;
-            var schema = tool.TryGetProperty("inputSchema", out var inputSchema) ? inputSchema.Clone() : JsonSerializer.SerializeToElement(new { type = "object", properties = new { } });
-            tools.Add(new McpTool(name, tool.TryGetProperty("description", out var description) ? description.GetString() ?? "" : "", schema, config.Url, toolToken, session, version));
+            var schema = tool["inputSchema"] is JsonObject inputSchema ? JsonSerializer.SerializeToElement(inputSchema) : JsonSerializer.SerializeToElement(new { type = "object", properties = new { } });
+            tools.Add(new McpTool(name, tool["description"]?.GetValue<string>() ?? "", schema, config, toolToken));
         }
-        logger.LogInformation("MCP discovery completed server={Server} toolCount={ToolCount} session={Session}", config.Name, tools.Count, session ?? "none");
+        logger.LogInformation("MCP discovery completed server={Server} type={Type} toolCount={ToolCount}", config.Name, config.Type, tools.Count);
         return tools;
     }
 
     private async Task<string> CallMcpToolAsync(McpTool tool, string arguments, CancellationToken cancellationToken)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, tool.Url);
-        request.Headers.Accept.ParseAdd("application/json, text/event-stream");
-        string toolToken = tool.Secret;
-        if (toolToken != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", toolToken);
-        if (tool.Session != null) request.Headers.Add("Mcp-Session-Id", tool.Session);
-        request.Headers.Add("MCP-Protocol-Version", tool.ProtocolVersion);
         using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(arguments) ? "{}" : arguments);
-        request.Content = JsonContent.Create(new { jsonrpc = "2.0", id = 3, method = "tools/call", @params = new { name = tool.Name, arguments = document.RootElement } });
-        using var response = await clients.CreateClient("AiChat").SendAsync(request, cancellationToken);
-        response.EnsureSuccessStatusCode();
-        var content = await response.Content.ReadAsStringAsync(cancellationToken);
-        if (response.Content.Headers.ContentType?.MediaType == "text/event-stream")
-            content = string.Join("\n", content.Split('\n').Where(x => x.StartsWith("data:")).Select(x => x[5..].TrimStart()));
-        using var result = JsonDocument.Parse(content);
-        return result.RootElement.TryGetProperty("result", out var value) ? value.ToString() : result.RootElement.ToString();
+        var result = await (mcpClient ?? new McpClientService(clients)).CallToolAsync(tool.Configuration, tool.Secret, tool.Name, document.RootElement, cancellationToken);
+        return result.ToString();
     }
 
     public async Task<IActionResult> OnPostChatAsync([FromBody] ChatInput input)

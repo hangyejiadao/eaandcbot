@@ -23,6 +23,7 @@
                     <form id="configForm" class="col-md-7">
             <div class="mb-3"><label for="configName" class="form-label">名称</label><input id="configName" class="form-control" required maxlength="100" /></div>
             <div class="mb-3" data-field="url"><label for="configUrl" class="form-label">服务 URL</label><input id="configUrl" class="form-control" type="url" placeholder="https://your-service.example/v1" /></div>
+            <div class="mb-3"><label for="mcpType" class="form-label">MCP 类型</label><select id="mcpType" class="form-select"><option value="http">http（默认）</option><option value="sse">sse</option><option value="stdio">stdio</option></select></div>
             <div class="mb-3" data-field="model"><label for="configModel" class="form-label">模型名称</label><input id="configModel" class="form-control" /></div>
             <div class="mb-3" data-field="secret"><label for="configKey" class="form-label">API Key / Bearer Token</label><div class="input-group"><input id="configKey" class="form-control" type="password" autocomplete="new-password" placeholder="留空保留已保存的密钥" /><button id="toggleKeyVisibility" class="btn btn-outline-secondary" type="button" aria-pressed="false">显示</button></div><div id="keyStatus" class="form-text"></div><label><input id="clearKey" type="checkbox" /> 清除已保存密钥</label></div>
             <div class="mb-3" data-field="content"><label for="configContent" class="form-label" id="contentLabel">内容</label><textarea id="configContent" class="form-control" rows="8" maxlength="32000"></textarea></div>
