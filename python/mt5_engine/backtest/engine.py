@@ -52,7 +52,8 @@ class BacktestBroker:
         if self.config.position_mode==PositionMode.HEDGING or not opposite:
             p=Position(str(uuid4()),tr.symbol,tr.side,tr.volume,tr.price,tr.time,r.stop_loss,r.take_profit); self._positions[p.id]=p; return
         p=opposite[0]; closed=min(p.volume,tr.volume); direction=1 if p.side==Side.BUY else -1; pnl=(tr.price-p.entry_price)*direction*closed* self._spec(tr.symbol).contract_size
-        p.volume-=closed; p.realized_pnl+=pnl; self._realized+=pnl-tr.commission; self.account.balance+=pnl-tr.commission
+        tr.pnl = pnl-tr.commission
+        p.volume-=closed; p.realized_pnl+=pnl; self._realized+=tr.pnl; self.account.balance+=tr.pnl
         remain=tr.volume-closed
         if p.volume<=1e-12: del self._positions[p.id]
         if remain>1e-12: self._positions[str(uuid4())]=Position(str(uuid4()),tr.symbol,tr.side,remain,tr.price,tr.time,r.stop_loss,r.take_profit)

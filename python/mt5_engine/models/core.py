@@ -22,7 +22,7 @@ class Order:
 
 @dataclass(slots=True)
 class Trade:
-    id: str; order_id: str; symbol: str; side: Side; volume: float; price: float; time: datetime; commission: float = 0.0; swap: float = 0.0; slippage: float = 0.0
+    id: str; order_id: str; symbol: str; side: Side; volume: float; price: float; time: datetime; commission: float = 0.0; swap: float = 0.0; slippage: float = 0.0; pnl: float = 0.0
 
 @dataclass(slots=True)
 class Position:

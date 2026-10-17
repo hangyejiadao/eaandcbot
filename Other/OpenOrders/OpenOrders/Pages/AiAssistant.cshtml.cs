@@ -1,4 +1,6 @@
 ﻿using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
@@ -15,6 +17,27 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
     private string Owner => User.Identity!.Name!;
     private IDataProtector Protector => protection.CreateProtector("OpenOrders.AiSecrets.v1");
     private JsonResult Error(string message, int status = 400) => new(new { error = message }) { StatusCode = status };
+
+    /// <summary>Returns a safe diagnostic summary of a bearer token without logging its value.</summary>
+    /// <param name="token">The bearer token.</param>
+    /// <returns>The token presence, length, and short SHA-256 fingerprint.</returns>
+    private static string SecretSummary(string token)
+    {
+        if (string.IsNullOrWhiteSpace(token)) return "missing";
+        byte[] digest = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+        return $"present(length={token.Length},sha256={Convert.ToHexString(digest)[..12]})";
+    }
+
+    /// <summary>Writes a safe MCP request diagnostic entry.</summary>
+    /// <param name="serverName">The configured server name.</param>
+    /// <param name="url">The MCP endpoint.</param>
+    /// <param name="method">The JSON-RPC method.</param>
+    /// <param name="version">The MCP protocol version.</param>
+    /// <param name="token">The bearer token, summarized before logging.</param>
+    private void LogMcpRequest(string serverName, string url, string method, string version, string token)
+    {
+        logger.LogInformation("MCP request server={Server} method={Method} url={Url} protocol={Protocol} authorization={Authorization}", serverName, method, url, version, SecretSummary(token));
+    }
 
     private async Task<IActionResult> ChatErrorAsync(AiConversation conversation, string userMessage, string message, int status, Exception? exception = null)
     {
@@ -33,9 +56,30 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
 
     private string ReadSecret(AiConfiguration configuration)
     {
-        if (string.IsNullOrEmpty(configuration.Secret)) return "";
-        try { return Protector.Unprotect(configuration.Secret); }
-        catch (System.Security.Cryptography.CryptographicException) { return ""; }
+        return TryReadSecret(configuration, out var secret) ? secret : string.Empty;
+    }
+
+    /// <summary>Reads a stored MCP secret while reporting key-ring incompatibility clearly.</summary>
+    /// <param name="configuration">The MCP configuration.</param>
+    /// <param name="secret">The decrypted secret when available.</param>
+    /// <returns>True when the secret was decrypted successfully.</returns>
+    private bool TryReadSecret(AiConfiguration configuration, out string secret)
+    {
+        secret = string.Empty;
+        if (string.IsNullOrEmpty(configuration.Secret)) return true;
+        try
+        {
+            secret = Protector.Unprotect(configuration.Secret);
+            return true;
+        }
+        catch (System.Security.Cryptography.CryptographicException exception)
+        {
+            logger.LogWarning(exception, "MCP secret is not decryptable server={Server} url={Url}; using the stored value as a plain Bearer Token", configuration.Name, configuration.Url);
+            secret = configuration.Secret.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                ? configuration.Secret[7..].Trim()
+                : configuration.Secret.Trim();
+            return !string.IsNullOrEmpty(secret);
+        }
     }
 
     public async Task<IActionResult> OnGetStateAsync()
@@ -103,20 +147,23 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
         timeout.CancelAfter(TimeSpan.FromSeconds(20));
         var client = clients.CreateClient("AiChat");
         string? session = null;
-        var version = "2025-06-18";
+        var version = "2025-11-25";
         try
         {
             async Task<JsonElement> Rpc(string method, object parameters, int? id)
             {
+                if (!TryReadSecret(config, out string token)) throw new InvalidOperationException("??? MCP Token ??????? MCP ??????? Bearer Token");
+                LogMcpRequest(config.Name, config.Url, method, version, token);
                 using var request = new HttpRequestMessage(HttpMethod.Post, config.Url);
                 request.Headers.Accept.ParseAdd("application/json, text/event-stream");
-                if (config.Secret != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Protector.Unprotect(config.Secret));
+                if (token != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
                 if (session != null) request.Headers.Add("Mcp-Session-Id", session);
                 request.Headers.Add("MCP-Protocol-Version", version);
                 request.Content = JsonContent.Create(id.HasValue
                     ? (object)new { jsonrpc = "2.0", id, method, @params = parameters }
                     : new { jsonrpc = "2.0", method, @params = parameters });
                 using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+                logger.LogInformation("MCP response server={Server} method={Method} status={StatusCode} contentType={ContentType}", config.Name, method, (int)response.StatusCode, response.Content.Headers.ContentType?.MediaType ?? "");
                 response.EnsureSuccessStatusCode();
                 if (response.Headers.TryGetValues("Mcp-Session-Id", out var values)) session = values.First();
                 if (!id.HasValue) return default;
@@ -150,7 +197,7 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
         }
         catch (OperationCanceledException) { return Error("MCP 连接超时或已取消。", 504); }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException or KeyNotFoundException or System.Security.Cryptography.CryptographicException or ArgumentException)
-        { return Error("MCP 连接失败，请检查地址、密钥以及服务是否支持 2025-06-18 Streamable HTTP 协议。", 502); }
+        { return Error("MCP 连接失败，请检查地址、密钥以及服务是否支持 2025-11-25 Streamable HTTP 协议。", 502); }
     }
     public sealed record ChatInput(int ConversationId, int ProviderId, int? SkillId, string Message);
 
@@ -168,20 +215,24 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
             try
             {
                 var session = (string?)null;
-                var version = "2025-06-18";
+                var version = "2025-11-25";
                 async Task<JsonElement> Rpc(string method, object parameters, int id)
                 {
+                    if (!TryReadSecret(config, out string token)) throw new InvalidOperationException("??? MCP Token ??????? MCP ??????? Bearer Token");
+                    LogMcpRequest(config.Name, config.Url, method, version, token);
                     using var request = new HttpRequestMessage(HttpMethod.Post, config.Url);
                     request.Headers.Accept.ParseAdd("application/json, text/event-stream");
-                    if (config.Secret != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Protector.Unprotect(config.Secret));
+                    if (token != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
                     if (session != null) request.Headers.Add("Mcp-Session-Id", session);
                     request.Headers.Add("MCP-Protocol-Version", version);
                     request.Content = JsonContent.Create(new { jsonrpc = "2.0", id, method, @params = parameters });
                     using var response = await clients.CreateClient("AiChat").SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+                    logger.LogInformation("MCP response server={Server} method={Method} status={StatusCode} contentType={ContentType}", config.Name, method, (int)response.StatusCode, response.Content.Headers.ContentType?.MediaType ?? "");
                     if (!response.IsSuccessStatusCode)
                     {
                         var detail = (await response.Content.ReadAsStringAsync(cancellationToken)).Replace("\r", " ").Replace("\n", " ").Trim();
                         if (detail.Length > 300) detail = detail[..300];
+                        logger.LogWarning("MCP error body server={Server} method={Method} body={Body}", config.Name, method, detail);
                         throw new InvalidOperationException($"HTTP {(int)response.StatusCode} {response.ReasonPhrase}: {detail}");
                     }
                     if (response.Headers.TryGetValues("Mcp-Session-Id", out var values)) session = values.FirstOrDefault();
@@ -201,7 +252,8 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
                 using (var notification = new HttpRequestMessage(HttpMethod.Post, config.Url))
                 {
                     notification.Headers.Accept.ParseAdd("application/json, text/event-stream");
-                    if (config.Secret != "") notification.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Protector.Unprotect(config.Secret));
+                    if (!TryReadSecret(config, out string notificationToken)) throw new InvalidOperationException("??? MCP Token ??????? MCP ??????? Bearer Token");
+                    if (notificationToken != "") notification.Headers.Authorization = new AuthenticationHeaderValue("Bearer", notificationToken);
                     if (session != null) notification.Headers.Add("Mcp-Session-Id", session);
                     notification.Headers.Add("MCP-Protocol-Version", version);
                     notification.Content = JsonContent.Create(new { jsonrpc = "2.0", method = "notifications/initialized", @params = new { } });
@@ -213,11 +265,12 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
                     var name = tool.GetProperty("name").GetString();
                     if (string.IsNullOrWhiteSpace(name)) continue;
                     var schema = tool.TryGetProperty("inputSchema", out var inputSchema) ? inputSchema.Clone() : JsonSerializer.SerializeToElement(new { type = "object", properties = new { } });
-                    tools.Add(new McpTool(name, tool.TryGetProperty("description", out var description) ? description.GetString() ?? "" : "", schema, config.Url, config.Secret, session, version));
+                    tools.Add(new McpTool(name, tool.TryGetProperty("description", out var description) ? description.GetString() ?? "" : "", schema, config.Url, token, session, version));
                 }
             }
             catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException or System.Security.Cryptography.CryptographicException or ArgumentException)
             {
+                logger.LogError(ex, "MCP discovery failed server={Server} url={Url}", config.Name, config.Url);
                 errors.Add($"{config.Name}: {ex.Message}");
             }
         }
@@ -228,7 +281,8 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, tool.Url);
         request.Headers.Accept.ParseAdd("application/json, text/event-stream");
-        if (tool.Secret != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Protector.Unprotect(tool.Secret));
+        string toolToken = tool.Secret;
+        if (toolToken != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", toolToken);
         if (tool.Session != null) request.Headers.Add("Mcp-Session-Id", tool.Session);
         request.Headers.Add("MCP-Protocol-Version", tool.ProtocolVersion);
         using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(arguments) ? "{}" : arguments);
@@ -268,11 +322,13 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
         try
         {
             var (mcpTools, mcpErrors) = await LoadMcpToolsAsync(HttpContext.RequestAborted);
-            if (mcpErrors.Count > 0)
+            if (mcpErrors.Count > 0 && mcpTools.Count == 0)
             {
                 var message = $"MT5 MCP 连接失败：{string.Join("；", mcpErrors)}。请检查 MCP 地址和 Bearer Token。";
                 return await ChatErrorAsync(conversation, input.Message, message, 502);
             }
+            if (mcpErrors.Count > 0)
+                logger.LogWarning("Some MCP services are unavailable; continuing with {ToolCount} discovered tools: {Errors}", mcpTools.Count, string.Join("; ", mcpErrors));
             var toolMap = mcpTools.GroupBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(x => x.Key, x => x.First(), StringComparer.OrdinalIgnoreCase);
             var tools = mcpTools.Select(x => (object)new { type = "function", function = new { name = x.Name, description = x.Description, parameters = x.InputSchema } }).ToList();
             // 地址支持服务根路径、/v1 路径或完整的 chat/completions 地址。
@@ -325,3 +381,6 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
         { return await ChatErrorAsync(conversation, input.Message, $"调用失败：{ex.Message}", 502, ex); }
     }
 }
+
+
+

@@ -28,13 +28,25 @@ class CsvDataFeed:
             import MetaTrader5 as mt5
         except ImportError as exc:
             raise RuntimeError("MT5 数据源需要安装 MetaTrader5：pip install MetaTrader5") from exc
+        requested_symbol = symbol
         if not mt5.initialize():
             raise RuntimeError(f"MT5 初始化失败: {mt5.last_error()}")
+        info = mt5.symbol_info(symbol)
+        if info is None:
+            symbols = mt5.symbols_get() or []
+            wanted = symbol.upper()
+            matches = [s.name for s in symbols if s.name.upper() == wanted or s.name.upper().startswith(wanted)]
+            if not matches:
+                raise RuntimeError(f"MT5 找不到品种 {symbol}。请在 MT5 市场报价中显示该品种，或填写经纪商实际名称（例如 EURUSDm）")
+            symbol = matches[0]
+            info = mt5.symbol_info(symbol)
+        if not mt5.symbol_select(symbol, True):
+            raise RuntimeError(f"MT5 无法选择品种 {symbol}: {mt5.last_error()}")
         tf = getattr(mt5, f"TIMEFRAME_{timeframe}", None)
         if tf is None:
             raise ValueError(f"MT5 不支持周期: {timeframe}")
         rows = mt5.copy_rates_from_pos(symbol, tf, 0, int(count))
         if rows is None:
-            raise RuntimeError(f"读取 {symbol} {timeframe} K线失败: {mt5.last_error()}")
+            raise RuntimeError(f"读取 {symbol} {timeframe} K线失败: {mt5.last_error()}。请确认 MT5 已登录、品种已显示，并在图表中加载过历史数据")
         bars = [Bar(datetime.fromtimestamp(float(r["time"]), timezone.utc), symbol, timeframe, float(r["open"]), float(r["high"]), float(r["low"]), float(r["close"]), float(r["tick_volume"]), float(r["spread"])) for r in rows]
-        bars.sort(key=lambda x: x.time); self._bars[(symbol, timeframe)] = bars; return bars
+        bars.sort(key=lambda x: x.time); self._bars[(symbol, timeframe)] = bars; self._bars[(requested_symbol, timeframe)] = bars; return bars
