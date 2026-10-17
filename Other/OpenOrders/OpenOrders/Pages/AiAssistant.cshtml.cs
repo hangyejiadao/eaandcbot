@@ -154,7 +154,7 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
         var config = await db.AiConfigurations.SingleOrDefaultAsync(x => x.Id == input.Id && x.UserName == Owner && x.Kind == "mcp" && x.Enabled);
         if (config == null) return Error("请先保存并启用 MCP 配置。");
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(HttpContext.RequestAborted);
-        timeout.CancelAfter(TimeSpan.FromSeconds(20));
+        timeout.CancelAfter(TimeSpan.FromSeconds(200));
         var client = clients.CreateClient("AiChat");
         string? session = null;
         var version = "2025-06-18";
@@ -351,7 +351,9 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
             for (var round = 0; round < 8 && reply == null; round++)
             {
                 using var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
-                if (provider.Secret != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Protector.Unprotect(provider.Secret));
+                if (!TryReadSecret(provider, out var providerToken))
+                    return await ChatErrorAsync(conversation, input.Message, "保存的 API Key 无法读取，请在配置管理中重新输入并保存。", 502);
+                if (providerToken != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", providerToken);
                 object payload = tools.Count == 0 ? new { model = provider.Model, messages, stream = false } : new { model = provider.Model, messages, tools, stream = false };
                 request.Content = JsonContent.Create(payload);
                 using var response = await clients.CreateClient("AiChat").SendAsync(request, HttpContext.RequestAborted);
