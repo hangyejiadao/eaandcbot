@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using OpenOrders.Data;
+using JsonSerializer = System.Text.Json.JsonSerializer;
 
 namespace OpenOrders.Pages;
 
@@ -84,11 +85,9 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
         }
         catch (System.Security.Cryptography.CryptographicException exception)
         {
-            logger.LogWarning(exception, "MCP secret is not decryptable server={Server} url={Url}; using the stored value as a plain Bearer Token", configuration.Name, configuration.Url);
-            secret = configuration.Secret.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
-                ? configuration.Secret[7..].Trim()
-                : configuration.Secret.Trim();
-            return !string.IsNullOrEmpty(secret);
+            logger.LogWarning(exception, "MCP secret is not decryptable server={Server} url={Url}; the credential must be entered again", configuration.Name, configuration.Url);
+            secret = string.Empty;
+            return false;
         }
     }
 
@@ -224,61 +223,7 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
         {
             try
             {
-                var session = (string?)null;
-                var version = "2025-06-18";
-                async Task<JsonElement> Rpc(string method, object parameters, int id)
-                {
-                    if (!TryReadSecret(config, out string token)) throw new InvalidOperationException("??? MCP Token ??????? MCP ??????? Bearer Token");
-                    LogMcpRequest(config.Name, config.Url, method, version, token);
-                    using var request = new HttpRequestMessage(HttpMethod.Post, config.Url);
-                    request.Headers.Accept.ParseAdd("application/json, text/event-stream");
-                    if (token != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                    if (session != null) request.Headers.Add("Mcp-Session-Id", session);
-                    request.Headers.Add("MCP-Protocol-Version", version);
-                    request.Content = JsonContent.Create(new { jsonrpc = "2.0", id, method, @params = parameters });
-                    using var response = await clients.CreateClient("AiChat").SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-                    logger.LogInformation("MCP response server={Server} method={Method} status={StatusCode} contentType={ContentType}", config.Name, method, (int)response.StatusCode, response.Content.Headers.ContentType?.MediaType ?? "");
-                    if (!response.IsSuccessStatusCode)
-                    {
-                        var detail = (await response.Content.ReadAsStringAsync(cancellationToken)).Replace("\r", " ").Replace("\n", " ").Trim();
-                        if (detail.Length > 300) detail = detail[..300];
-                        logger.LogWarning("MCP error body server={Server} method={Method} body={Body}", config.Name, method, detail);
-                        throw new InvalidOperationException($"HTTP {(int)response.StatusCode} {response.ReasonPhrase}: {detail}");
-                    }
-                    if (response.Headers.TryGetValues("Mcp-Session-Id", out var values)) session = values.FirstOrDefault();
-                    var content = await response.Content.ReadAsStringAsync(cancellationToken);
-                    if (response.Content.Headers.ContentType?.MediaType == "text/event-stream")
-                    {
-                        var data = string.Join("\n", content.Split('\n').Where(x => x.StartsWith("data:")).Select(x => x[5..].TrimStart()));
-                        content = data;
-                    }
-                    using var document = JsonDocument.Parse(content);
-                    var root = document.RootElement;
-                    if (root.TryGetProperty("error", out var error)) throw new InvalidOperationException(error.ToString());
-                    return root.Clone();
-                }
-                var initialized = await Rpc("initialize", new { protocolVersion = version, capabilities = new { }, clientInfo = new { name = "OpenOrders", version = "1.0" } }, 1);
-                version = initialized.GetProperty("result").GetProperty("protocolVersion").GetString() ?? version;
-                using (var notification = new HttpRequestMessage(HttpMethod.Post, config.Url))
-                {
-                    notification.Headers.Accept.ParseAdd("application/json, text/event-stream");
-                    if (!TryReadSecret(config, out string notificationToken)) throw new InvalidOperationException("??? MCP Token ??????? MCP ??????? Bearer Token");
-                    if (notificationToken != "") notification.Headers.Authorization = new AuthenticationHeaderValue("Bearer", notificationToken);
-                    if (session != null) notification.Headers.Add("Mcp-Session-Id", session);
-                    notification.Headers.Add("MCP-Protocol-Version", version);
-                    notification.Content = JsonContent.Create(new { jsonrpc = "2.0", method = "notifications/initialized", @params = new { } });
-                    using var ignored = await clients.CreateClient("AiChat").SendAsync(notification, cancellationToken);
-                }
-                var listed = await Rpc("tools/list", new { }, 2);
-                if (!TryReadSecret(config, out string toolToken))
-                    throw new InvalidOperationException("MCP Token 无法读取，请检查 Bearer Token");
-                foreach (var tool in listed.GetProperty("result").GetProperty("tools").EnumerateArray())
-                {
-                    var name = tool.GetProperty("name").GetString();
-                    if (string.IsNullOrWhiteSpace(name)) continue;
-                    var schema = tool.TryGetProperty("inputSchema", out var inputSchema) ? inputSchema.Clone() : JsonSerializer.SerializeToElement(new { type = "object", properties = new { } });
-                    tools.Add(new McpTool(name, tool.TryGetProperty("description", out var description) ? description.GetString() ?? "" : "", schema, config.Url, toolToken, session, version));
-                }
+                tools.AddRange(await LoadMcpToolsAsync(config, cancellationToken));
             }
             catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException or System.Security.Cryptography.CryptographicException or ArgumentException)
             {
@@ -287,6 +232,70 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
             }
         }
         return (tools, errors);
+    }
+
+    private async Task<List<McpTool>> LoadMcpToolsAsync(AiConfiguration config, CancellationToken cancellationToken)
+    {
+        var tools = new List<McpTool>();
+        var session = (string?)null;
+        var version = "2025-06-18";
+        logger.LogInformation("MCP configuration server={Server} url={Url} kind={Kind} enabled={Enabled} hasSecret={HasSecret}", config.Name, config.Url, config.Kind, config.Enabled, !string.IsNullOrEmpty(config.Secret));
+        async Task<JsonElement> Rpc(string method, object parameters, int? id)
+        {
+            if (!TryReadSecret(config, out string token))
+            {
+                logger.LogWarning("MCP token read failed server={Server} url={Url} method={Method}", config.Name, config.Url, method);
+                throw new InvalidOperationException("MCP Token 无法读取，请检查 Bearer Token");
+            }
+            LogMcpRequest(config.Name, config.Url, method, version, token);
+            using var request = new HttpRequestMessage(HttpMethod.Post, config.Url);
+            request.Headers.Accept.ParseAdd("application/json, text/event-stream");
+            if (token != "") request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            if (session != null) request.Headers.Add("Mcp-Session-Id", session);
+            request.Headers.Add("MCP-Protocol-Version", version);
+            request.Content = JsonContent.Create(id.HasValue
+                ? (object)new { jsonrpc = "2.0", id, method, @params = parameters }
+                : new { jsonrpc = "2.0", method, @params = parameters });
+            logger.LogDebug("MCP request prepared server={Server} method={Method} id={Id} session={Session} token={Token}", config.Name, method, id, session ?? "none", SecretSummary(token));
+            using var response = await clients.CreateClient("AiChat").SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            logger.LogInformation("MCP response server={Server} method={Method} status={StatusCode} contentType={ContentType}", config.Name, method, (int)response.StatusCode, response.Content.Headers.ContentType?.MediaType ?? "");
+            if (!response.IsSuccessStatusCode)
+            {
+                var detail = (await response.Content.ReadAsStringAsync(cancellationToken)).Replace("\r", " ").Replace("\n", " ").Trim();
+                if (detail.Length > 300) detail = detail[..300];
+                logger.LogWarning("MCP error body server={Server} method={Method} body={Body}", config.Name, method, detail);
+                throw new InvalidOperationException($"HTTP {(int)response.StatusCode} {response.ReasonPhrase}: {detail}");
+            }
+            if (response.Headers.TryGetValues("Mcp-Session-Id", out var values)) session = values.FirstOrDefault();
+            var content = await response.Content.ReadAsStringAsync(cancellationToken);
+            var rawContent = content.Replace("\r", " ").Replace("\n", " ").Trim();
+            if (rawContent.Length > 1000) rawContent = rawContent[..1000];
+            logger.LogDebug("MCP response body server={Server} method={Method} body={Body}", config.Name, method, rawContent);
+            if (response.Content.Headers.ContentType?.MediaType == "text/event-stream")
+                content = string.Join("\n", content.Split('\n').Where(x => x.StartsWith("data:")).Select(x => x[5..].TrimStart()));
+            if (!id.HasValue) return default;
+            using var document = JsonDocument.Parse(content);
+            var root = document.RootElement;
+            if (root.TryGetProperty("error", out var error)) throw new InvalidOperationException(error.ToString());
+            return root.Clone();
+        }
+
+        var initialized = await Rpc("initialize", new { protocolVersion = version, capabilities = new { }, clientInfo = new { name = "OpenOrders", version = "1.0" } }, 1);
+        version = initialized.GetProperty("result").GetProperty("protocolVersion").GetString() ?? version;
+        logger.LogInformation("MCP initialized server={Server} negotiatedProtocol={Protocol} session={Session}", config.Name, version, session ?? "none");
+        await Rpc("notifications/initialized", new { }, null);
+        var listed = await Rpc("tools/list", new { }, 2);
+        if (!TryReadSecret(config, out string toolToken))
+            throw new InvalidOperationException("MCP Token 无法读取，请检查 Bearer Token");
+        foreach (var tool in listed.GetProperty("result").GetProperty("tools").EnumerateArray())
+        {
+            var name = tool.GetProperty("name").GetString();
+            if (string.IsNullOrWhiteSpace(name)) continue;
+            var schema = tool.TryGetProperty("inputSchema", out var inputSchema) ? inputSchema.Clone() : JsonSerializer.SerializeToElement(new { type = "object", properties = new { } });
+            tools.Add(new McpTool(name, tool.TryGetProperty("description", out var description) ? description.GetString() ?? "" : "", schema, config.Url, toolToken, session, version));
+        }
+        logger.LogInformation("MCP discovery completed server={Server} toolCount={ToolCount} session={Session}", config.Name, tools.Count, session ?? "none");
+        return tools;
     }
 
     private async Task<string> CallMcpToolAsync(McpTool tool, string arguments, CancellationToken cancellationToken)
@@ -334,13 +343,8 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
         try
         {
             var (mcpTools, mcpErrors) = await LoadMcpToolsAsync(HttpContext.RequestAborted);
-            if (mcpErrors.Count > 0 && mcpTools.Count == 0)
-            {
-                var message = $"MT5 MCP 连接失败：{string.Join("；", mcpErrors)}。请检查 MCP 地址和 Bearer Token。";
-                return await ChatErrorAsync(conversation, input.Message, message, 502);
-            }
             if (mcpErrors.Count > 0)
-                logger.LogWarning("Some MCP services are unavailable; continuing with {ToolCount} discovered tools: {Errors}", mcpTools.Count, string.Join("; ", mcpErrors));
+                logger.LogWarning("Some MCP services are unavailable; continuing without unavailable tools. discoveredToolCount={ToolCount} errors={Errors}", mcpTools.Count, string.Join("; ", mcpErrors));
             var toolMap = mcpTools.GroupBy(x => x.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(x => x.Key, x => x.First(), StringComparer.OrdinalIgnoreCase);
             var tools = mcpTools.Select(x => (object)new { type = "function", function = new { name = x.Name, description = x.Description, parameters = x.InputSchema } }).ToList();
             // 地址支持服务根路径、/v1 路径或完整的 chat/completions 地址。
@@ -375,7 +379,7 @@ public sealed class AiAssistantModel(OpenOrdersDbContext db, IHttpClientFactory 
                 foreach (var call in calls.EnumerateArray())
                 {
                     var function = call.GetProperty("function");
-                    var name = function.GetProperty("name").GetString() ?? "";
+                    string name = function.GetProperty("name").GetString() ?? "";
                     var callId = call.GetProperty("id").GetString() ?? "";
                     var output = toolMap.TryGetValue(name, out var tool) ? await CallMcpToolAsync(tool, function.TryGetProperty("arguments", out var args) ? args.GetString() ?? "{}" : "{}", HttpContext.RequestAborted) : "未知 MCP 工具";
                     messages.Add(new { role = "tool", tool_call_id = callId, content = output });

@@ -14,6 +14,49 @@ namespace OpenOrders.Tests;
 
 public sealed class McpCallTests
 {
+    [Fact]
+    public async Task TestTerminalMcp_UsesConfigurationJson()
+    {
+        const string configurationJson = """
+            {
+              "Id": 2,
+              "UserName": "admin",
+              "Kind": "mcp",
+              "Name": "terminal",
+              "Url": "http://127.0.0.1:22346/mcp",
+              "Model": "",
+              "Secret": "unit-test-token",
+              "Content": "直接导入 MT5 MCP：terminal",
+              "Enabled": true
+            }
+            """;
+        var configuration = JsonSerializer.Deserialize<AiConfiguration>(configurationJson)
+            ?? throw new InvalidOperationException("无法解析 MCP 配置 JSON");
+
+        var handler = new FakeMcpHandler();
+        using var http = new HttpClient(handler);
+        var factory = new TestHttpClientFactory(http);
+        var options = new DbContextOptionsBuilder<OpenOrdersDbContext>()
+            .UseSqlite("Data Source=:memory:").Options;
+        await using var db = new OpenOrdersDbContext(options);
+        await db.Database.OpenConnectionAsync();
+        await db.Database.EnsureCreatedAsync();
+        db.AiConfigurations.Add(configuration);
+        await db.SaveChangesAsync();
+        var savedConfiguration = await db.AiConfigurations.SingleAsync();
+
+        var model = CreateModel(db, factory);
+        var result = await model.OnPostTestMcpAsync(new AiAssistantModel.DeleteInput(savedConfiguration.Id, "mcp"));
+        var json = JsonSerializer.SerializeToElement(((Microsoft.AspNetCore.Mvc.JsonResult)result).Value!);
+
+        Assert.False(json.TryGetProperty("error", out _), json.ToString());
+        Assert.Equal(configuration.Url, handler.RequestUri);
+        Assert.Equal("2025-06-18", json.GetProperty("protocolVersion").GetString());
+        Assert.Equal("demo_tool", json.GetProperty("tools")[0].GetProperty("name").GetString());
+        Assert.Equal("Bearer unit-test-token", handler.Authorization);
+        Assert.Equal(new[] { "initialize", "notifications/initialized", "tools/list" }, handler.Methods);
+    }
+
     [Theory]
     [InlineData("metaeditor", "http://127.0.0.1:22345/mcp", "DMUodr6ZV3EfKcf5tlwLx4rpErJ9ZKjqgXfEyKl1eJ")]
     [InlineData("terminal", "http://127.0.0.1:22346/mcp", "DMUodr6ZV3EfKcf5tlwLx4rpErJ9ZKjqgXfEyKl1eJ")]
@@ -35,14 +78,7 @@ public sealed class McpCallTests
         });
         await db.SaveChangesAsync();
 
-        var model = new AiAssistantModel(db, factory, DataProtectionProvider.Create("OpenOrders.Tests"), NullLogger<AiAssistantModel>.Instance);
-        model.PageContext = new Microsoft.AspNetCore.Mvc.RazorPages.PageContext
-        {
-            HttpContext = new DefaultHttpContext
-            {
-                User = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.Name, "admin") }, "test"))
-            }
-        };
+        var model = CreateModel(db, factory);
 
         var result = await model.OnPostTestMcpAsync(new AiAssistantModel.DeleteInput(1, "mcp"));
         var json = JsonSerializer.SerializeToElement(((Microsoft.AspNetCore.Mvc.JsonResult)result).Value!);
@@ -54,6 +90,19 @@ public sealed class McpCallTests
         Assert.Equal(new[] { "initialize", "notifications/initialized", "tools/list" }, handler.Methods);
     }
 
+    private static AiAssistantModel CreateModel(OpenOrdersDbContext db, IHttpClientFactory factory)
+    {
+        var model = new AiAssistantModel(db, factory, DataProtectionProvider.Create("OpenOrders.Tests"), NullLogger<AiAssistantModel>.Instance);
+        model.PageContext = new Microsoft.AspNetCore.Mvc.RazorPages.PageContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.Name, "admin") }, "test"))
+            }
+        };
+        return model;
+    }
+
     private sealed class TestHttpClientFactory(HttpClient client) : IHttpClientFactory
     {
         public HttpClient CreateClient(string name) => client;
@@ -62,11 +111,13 @@ public sealed class McpCallTests
     private sealed class FakeMcpHandler : HttpMessageHandler
     {
         public string? Authorization { get; private set; }
+        public string? RequestUri { get; private set; }
         public List<string> Methods { get; } = [];
         public List<string> ProtocolVersions { get; } = [];
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            RequestUri = request.RequestUri?.ToString();
             Authorization = request.Headers.Authorization?.ToString();
             ProtocolVersions.Add(request.Headers.GetValues("MCP-Protocol-Version").Single());
             using var document = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using OpenOrders.Data;
 using Serilog;
@@ -14,6 +15,8 @@ namespace OpenOrders
             builder.WebHost.UseKestrel(x=>x.ListenAnyIP(35697));
             var databaseDirectory = Path.Combine(builder.Environment.ContentRootPath, "App_Data");
             Directory.CreateDirectory(databaseDirectory);
+            var dataProtectionKeyDirectory = Path.Combine(databaseDirectory, "DataProtection-Keys");
+            Directory.CreateDirectory(dataProtectionKeyDirectory);
             var databasePath = Path.Combine(databaseDirectory, "OpenOrders.db");
             Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
@@ -21,7 +24,9 @@ namespace OpenOrders
     .CreateLogger();
             // Add services to the container.
             builder.Services.AddRazorPages();
-            builder.Services.AddDataProtection();
+            builder.Services.AddDataProtection()
+                .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeyDirectory))
+                .SetApplicationName("OpenOrders");
             builder.Services.AddHttpClient("AiChat", client => client.Timeout = TimeSpan.FromSeconds(120));
             builder.Services.AddHttpClient<GitHubImageUploader>();
             builder.Services.AddDbContext<OpenOrdersDbContext>(options =>
