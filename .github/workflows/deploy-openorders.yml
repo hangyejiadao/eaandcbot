@@ -16,12 +16,12 @@ env:
   SERVICE_NAME: "OpenOrders"
   SERVER_HOST: "47.93.32.219"
   SERVER_PORT: "22"
-  REMOTE_DROP: "C:/Deploy/OpenOrders"
+  REMOTE_DROP: "/c/Deploy/OpenOrders/"
   INSTALL_ROOT: "C:/Apps/OpenOrders"
 
 jobs:
   build-and-deploy:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
@@ -85,7 +85,7 @@ jobs:
           }
 
       - name: Upload package to server
-        uses: appleboy/scp-action@v1.0.0
+        uses: appleboy/scp-action@v1
         with:
           host: ${{ env.SERVER_HOST }}
           port: ${{ env.SERVER_PORT }}
@@ -95,9 +95,11 @@ jobs:
           target: ${{ env.REMOTE_DROP }}
           overwrite: true
           rm: false
+          tar_dereference: true
+          command_timeout: 10m
 
       - name: Install or update NSSM service
-        uses: appleboy/ssh-action@v1.2.2
+        uses: appleboy/ssh-action@v1
         env:
           REMOTE_DROP: ${{ env.REMOTE_DROP }}
           INSTALL_ROOT: ${{ env.INSTALL_ROOT }}
@@ -110,7 +112,7 @@ jobs:
           envs: REMOTE_DROP,INSTALL_ROOT,SERVICE_NAME
           script_stop: true
           script: |
-            powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:REMOTE_DROP\artifacts\deploy\install-service.ps1" -PackageZip "$env:REMOTE_DROP\artifacts\openorders-deploy.zip" -InstallRoot "$env:INSTALL_ROOT" -ServiceName "$env:SERVICE_NAME"
+            powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\\Deploy\\OpenOrders\\artifacts\\deploy\\install-service.ps1" -PackageZip "C:\\Deploy\\OpenOrders\\artifacts\\openorders-deploy.zip" -InstallRoot "C:\\Apps\\OpenOrders" -ServiceName "OpenOrders"
 
       - name: Deployment summary
         if: success()

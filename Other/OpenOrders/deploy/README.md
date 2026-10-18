@@ -11,6 +11,7 @@ GitHub Actions 会在 `develop` 或 `main` 分支变更 `Other/OpenOrders` 后�
 
 - Windows Server；
 - 已安装并启用 OpenSSH Server，SSH 端口默认是 `22`；
+- 服务器的 OpenSSH 默认 shell 建议配置为 Git Bash（`appleboy/scp-action` 需要使用 `/c/...` 形式访问 Windows 路径）；
 - `SERVER_USERNAME` 对应的 SSH 用户有管理员权限，能够创建 Windows 服务；
 - 防火墙放行 TCP `22` 和应用 TCP `35697`；
 - 不需要预装 .NET Runtime，因为发布包是 self-contained。
