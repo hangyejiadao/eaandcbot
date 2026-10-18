@@ -2,7 +2,7 @@
 
 GitHub Actions 会在 `develop` 或 `main` 分支变更 `Other/OpenOrders` 后执行：
 
-1. 还原并测试 .NET 项目。
+1. 还原 .NET 项目（部署流程不运行单元测试）。
 2. 生成 `win-x64` 自包含发布包。
 3. 通过 OpenSSH/SCP 上传到 `47.93.32.219`。
 4. 在服务器上停止旧服务、保留 `App_Data` 和日志，并用 NSSM 注册/启动 `OpenOrders` 服务。
