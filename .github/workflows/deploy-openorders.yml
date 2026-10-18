@@ -14,7 +14,7 @@ env:
   DOTNET_VERSION: "10.0.x"
   PROJECT_FILE: "Other/OpenOrders/OpenOrders/OpenOrders.csproj"
   SERVICE_NAME: "OpenOrders"
-  SERVER_HOST: "47.93.32.219"
+  SERVER_HOST: "47.93.34.219"
   SERVER_PORT: "22"
   REMOTE_DROP: "C:/Deploy/OpenOrders/"
   INSTALL_ROOT: "C:/Apps/OpenOrders"
