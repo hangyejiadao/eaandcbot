@@ -129,7 +129,42 @@ public sealed class McpClientService(IHttpClientFactory clients)
 
     private HttpClient CreateClient(AiConfiguration config, string token) { var client = clients.CreateClient("AiChat"); client.DefaultRequestHeaders.Accept.Clear(); client.DefaultRequestHeaders.Accept.ParseAdd("application/json, text/event-stream"); if (!string.IsNullOrWhiteSpace(token)) client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token); return client; }
     private async Task<(JsonObject? Json, string? SessionId)> SendHttpAsync(HttpClient client, string url, string method, object parameters, string? session, CancellationToken ct, bool expectResponse = true, string protocol = "2025-06-18") { using var request = new HttpRequestMessage(HttpMethod.Post, url); request.Headers.Accept.ParseAdd("application/json, text/event-stream"); if (session is not null) request.Headers.TryAddWithoutValidation("Mcp-Session-Id", session); request.Headers.TryAddWithoutValidation("MCP-Protocol-Version", protocol); request.Content = new StringContent(JsonRpc(method, parameters, expectResponse).ToJsonString(), Encoding.UTF8, "application/json"); using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct); var body = await response.Content.ReadAsStringAsync(ct); response.EnsureSuccessStatusCode(); var nextSession = response.Headers.TryGetValues("Mcp-Session-Id", out var values) ? values.FirstOrDefault() : session; if (!expectResponse) return (null, nextSession); var json = ParseResponse(body); if (json is null) throw new JsonException("无法解析 MCP 响应。"); if (json["error"] is not null) throw new InvalidOperationException(json["error"]!.ToJsonString()); return (json, nextSession); }
-    private static JsonObject? ParseResponse(string body) { try { return JsonNode.Parse(body)?.AsObject(); } catch (JsonException) { var lines = body.Split('\n').Where(x => x.TrimStart().StartsWith("data:", StringComparison.OrdinalIgnoreCase)).Select(x => x[(x.IndexOf(':') + 1)..].Trim()).ToArray(); return lines.Length == 0 ? null : JsonNode.Parse(string.Join("\n", lines))?.AsObject(); } }
+    private static JsonObject? ParseResponse(string body)
+    {
+        foreach (var candidate in new[] { body, NormalizeEscapedSseNewLines(body) })
+        {
+            try
+            {
+                var json = JsonNode.Parse(candidate)?.AsObject();
+                if (json is not null) return json;
+            }
+            catch (JsonException)
+            {
+                var data = candidate.Split('\n')
+                    .Where(line => line.TrimStart().StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+                    .Select(line => line[(line.IndexOf(':') + 1)..].TrimStart())
+                    .ToArray();
+                if (data.Length == 0) continue;
+                try
+                {
+                    var json = JsonNode.Parse(string.Join("\n", data))?.AsObject();
+                    if (json is not null) return json;
+                }
+                catch (JsonException)
+                {
+                    // SSE 数据可能被代理拆成多条 data 行，继续尝试下一个候选格式。
+                }
+            }
+        }
+        return null;
+    }
+
+    private static string NormalizeEscapedSseNewLines(string body)
+    {
+        if (!body.TrimStart().StartsWith("event:", StringComparison.OrdinalIgnoreCase) || !body.Contains("\\n", StringComparison.Ordinal))
+            return body;
+        return body.Replace("\\r", "\r", StringComparison.Ordinal).Replace("\\n", "\n", StringComparison.Ordinal);
+    }
     private static JsonObject JsonRpc(string method, object parameters, bool withId) { var value = new JsonObject { ["jsonrpc"] = "2.0", ["method"] = method }; if (withId) value["id"] = Interlocked.Increment(ref _id); value["params"] = JsonSerializer.SerializeToNode(parameters); return value; }
     private static long _id;
     private static McpDiscoveryResult ToResult(string version, string? session, JsonObject? listed) { var tools = listed?["result"]?["tools"] is JsonArray array ? array.Select(x => x!.AsObject()).ToList() : []; return new(version, session, tools); }
