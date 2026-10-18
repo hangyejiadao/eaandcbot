@@ -28,21 +28,21 @@
 
 
 
-#include <Arrays\ArrayInt.mqh>
+#include <Arrays/ArrayInt.mqh>
 #include "../Include/Notify.mqh"
 #include "./InputModel.mqh"
 #include "../Include/Jiaoyi.mqh"
 #include "../Include/Util.mqh"
 #include "../Include/hash.mqh"
 #include  "../Include/Model/PositionEntity.mqh"
-#include <Arrays\List.mqh>
-#include <Generic\HashMap.mqh>
-#include <Arrays\ArrayString.mqh>
+#include <Arrays/List.mqh>
+#include <Generic/HashMap.mqh>
+#include <Arrays/ArrayString.mqh>
 #include "../Include/Shuju.mqh"
 #include "../Include/JAson.mqh"
 #include "../Include/CSafeList.mqh"
 #include "../Include/ImportDll.mqh"
-#include <Trade\Trade.mqh>
+#include <Trade/Trade.mqh>
 
 
 //+------------------------------------------------------------------+
@@ -64,16 +64,29 @@ public:
    //浮亏情况
    CHashMap<long, bool>mStopLossDetail;
    string            mHookUrl;
+   /// @brief 应用传入配置，初始化盈亏统计、分钟提醒和通知地址。
+   /// @param iInputModel 包含提醒分钟列表和通知地址的输入配置。
+   /// @note 分钟单位为分；通知地址为空时由通知类跳过发送，本方法不发起交易或通知。
    void              SetInputModel(InputModel& iInputModel);
+   /// @brief 按 JSON 配置检查持仓来源、仓位上限和自动止损止盈。
+   /// @param jsonData 包含 PositionSet 等风险参数的 JSON 配置。
+   /// @note 解析失败或分组方向无法识别时跳过相应处理；点数换算向零截断，可能修改或关闭持仓。
    void              CheckOrders(string jsonData);
    void              ListenOrders(const MqlTradeTransaction& mqltran);
+   /// @brief 为当前已选中且缺少止盈的持仓设置配置止盈点数。
+   /// @param index 待修改持仓在终端持仓列表中的索引。
+   /// @note 调用者须已选中对应持仓；换算点数向零截断，委托交易帮助器提交止盈修改。
    void              ListenAutoSetTp(int index);
    void              NotifyOrdersInfo();
    void              NotifyOrderProfit();
    void              NotifyStopLoss();
+   /// @brief 汇总各品种浮动盈亏，并按已有账户余额比例阈值执行风险控制。
+   /// @note 金额单位为账户货币；超过现有阈值时可能平仓，日志数值采用显式格式化。
    void              ExecuteOrderRiskListen();
    void              CheckPositionCount();
    void              ListenOrder();
+   /// @brief 统计服务器当日交易次数，超过配置上限时执行平仓并发送提醒。
+   /// @note 使用 EA 魔术号筛选成交；依赖终端历史数据，可能关闭持仓并发送外部通知。
    void              MonitorOrderNum();
 
 
@@ -84,6 +97,8 @@ public:
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
+/// @brief 统计服务器当日交易次数，超过配置上限时执行平仓并发送提醒。
+/// @note 使用 EA 魔术号筛选成交；依赖终端历史数据，可能关闭持仓并发送外部通知。
 void OrderHelper::MonitorOrderNum(void) {
    datetime _now= TimeLocal();
    datetime _serviceTime= TimeCurrent();
@@ -97,9 +112,9 @@ void OrderHelper::MonitorOrderNum(void) {
    datetime _start= StructToTime(dt);
    _start-=diffHours * 3600;
    int total= CountDeals(_start,_serviceTime,NULL,mInputModel.Magic);
-   string message="今天交易了"+total+"次";
+   string message=StringFormat("今天交易了%d次", total);
    printf(message);
-   printf("最多交易"+mInputModel.MaxCount);
+   PrintFormat("最多交易%d", mInputModel.MaxCount);
    if(total>mInputModel.MaxCount) {
       mjiaoyi.closeall();
       string message="你交易到最大频次,请立即停止交易";
@@ -180,6 +195,8 @@ void OrderHelper::ListenOrder() {
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
+/// @brief 汇总各品种浮动盈亏，并按已有账户余额比例阈值执行风险控制。
+/// @note 金额单位为账户货币；超过现有阈值时可能平仓，日志数值采用显式格式化。
 void OrderHelper::ExecuteOrderRiskListen(void) {
 
    double _money= MathMax(AccountInfoDouble(ACCOUNT_BALANCE),100);
@@ -212,12 +229,12 @@ void OrderHelper::ExecuteOrderRiskListen(void) {
    string _keys[];
    double _values[];
    _ProfitCache.CopyTo(_keys,_values,0);
-   for(int i=0;i<_keys.Size();i++) {
+   for(int i=0;i<ArraySize(_keys);i++) {
       string _item_symbol=   _keys[i];
       double _symbol_profit=0;
       _ProfitCache.TryGetValue(_item_symbol,_symbol_profit);
       if(_symbol_profit<0&& MathAbs(_symbol_profit/_money)>0.17) {
-         printf(_item_symbol+"的浮亏"+_symbol_profit);
+         PrintFormat("%s的浮亏%.8f", _item_symbol, _symbol_profit);
          mjiaoyi.closeall(_item_symbol,0);
       }
    }
@@ -337,6 +354,9 @@ void OrderHelper::ListenOrders(const MqlTradeTransaction &mqltran) {
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
+/// @brief 按 JSON 配置检查持仓来源、仓位上限和自动止损止盈。
+/// @param jsonData 包含 PositionSet 等风险参数的 JSON 配置。
+/// @note 解析失败或分组方向无法识别时跳过相应处理；点数换算向零截断，可能修改或关闭持仓。
 void OrderHelper::CheckOrders(string jsonData) {
 //检查是否重仓
 //检查订单是否来自ea机器人
@@ -374,7 +394,7 @@ void OrderHelper::CheckOrders(string jsonData) {
          mPosition.SymbolStr = PositionGetString(POSITION_SYMBOL);
          mPosition.Volume = PositionGetDouble(POSITION_VOLUME);
          mPosition.PostionType = (ENUM_POSITION_TYPE)PositionGetInteger(POSITION_TYPE);
-         mPosition.Time = PositionGetInteger(POSITION_TIME);
+         mPosition.Time = (datetime)PositionGetInteger(POSITION_TIME);
          mPosition.Identifier = PositionGetInteger(POSITION_IDENTIFIER);
          mPosition.CommentStr = PositionGetString(POSITION_COMMENT);
          DateCachce.TrySetValue(mPosition.Identifier, mPosition.Time);
@@ -464,7 +484,7 @@ void OrderHelper::CheckOrders(string jsonData) {
       long _minOrders[];
       SymbolDateCache.CopyTo(Keys, _minOrders, 0);
       if(_minOrders.Size() > 0) {
-         for(int i = 0; i < _minOrders.Size(); i++) {
+         for(int i = 0; i < ArraySize(_minOrders); i++) {
             long _orderId = _minOrders[i];
             if(PositionSelectByTicket(_orderId)) {
                double sl = PositionGetDouble(POSITION_SL);
@@ -472,11 +492,11 @@ void OrderHelper::CheckOrders(string jsonData) {
                string mSymbol = PositionGetString(POSITION_SYMBOL);
                long index =   PositionGetInteger(POSITION_TICKET);
                double _priceOpen=PositionGetDouble(POSITION_PRICE_OPEN);
-               ENUM_POSITION_TYPE   _positionType   =  PositionGetInteger(POSITION_TYPE);
+               ENUM_POSITION_TYPE   _positionType   = (ENUM_POSITION_TYPE)PositionGetInteger(POSITION_TYPE);
 
                if(mSymbol == _Symbol) {
                   if(tp == 0) {
-                     mjiaoyi.modifysltppointbyid(_orderId, 0, mInputModel.AutoTpPoint * mInputModel.Rate);
+                     mjiaoyi.modifysltppointbyid(_orderId, 0, (long)(mInputModel.AutoTpPoint * mInputModel.Rate));
                      PositionSelectByTicket(_orderId);
                      tp = PositionGetDouble(POSITION_TP);
                      TpCache.TrySetValue(_orderId,   tp);
@@ -485,7 +505,7 @@ void OrderHelper::CheckOrders(string jsonData) {
                      TpCache.TrySetValue(_orderId,   tp);
                   }
                   if(sl == 0) {
-                     mjiaoyi.modifysltppointbyid(_orderId,  mInputModel.AutoSlPoint * mInputModel.Rate, 0);
+                     mjiaoyi.modifysltppointbyid(_orderId,  (long)(mInputModel.AutoSlPoint * mInputModel.Rate), 0);
                      PositionSelectByTicket(_orderId);
                      sl = PositionGetDouble(POSITION_SL);
                      SlCache.TrySetValue(_orderId,   sl);
@@ -500,7 +520,7 @@ void OrderHelper::CheckOrders(string jsonData) {
                } else {
                   double _otherRate=1/ CalculateProfitPerPoint(mSymbol);
                   if(tp == 0) {
-                     mjiaoyi.modifysltppointbyid(_orderId, 0, mInputModel.AutoTpPoint * _otherRate);
+                     mjiaoyi.modifysltppointbyid(_orderId, 0, (long)(mInputModel.AutoTpPoint * _otherRate));
                      PositionSelectByTicket(_orderId);
                      tp = PositionGetDouble(POSITION_TP);
                      TpCache.TrySetValue(_orderId,   tp);
@@ -509,7 +529,7 @@ void OrderHelper::CheckOrders(string jsonData) {
                      TpCache.TrySetValue(_orderId,   tp);
                   }
                   if(sl == 0) {
-                     mjiaoyi.modifysltppointbyid(_orderId,  mInputModel.AutoSlPoint * _otherRate, 0);
+                     mjiaoyi.modifysltppointbyid(_orderId,  (long)(mInputModel.AutoSlPoint * _otherRate), 0);
                      PositionSelectByTicket(_orderId);
                      sl = PositionGetDouble(POSITION_SL);
                      SlCache.TrySetValue(_orderId,   sl);
@@ -536,7 +556,7 @@ void OrderHelper::CheckOrders(string jsonData) {
                      double _otherRate=1/ CalculateProfitPerPoint(mSymbol);
                      double _itemopenPrice=   PositionGetDouble(POSITION_PRICE_OPEN);
 
-                     ENUM_POSITION_TYPE _item_type=PositionGetInteger(POSITION_TYPE);
+                     ENUM_POSITION_TYPE _item_type=(ENUM_POSITION_TYPE)PositionGetInteger(POSITION_TYPE);
                      if(_item_type==_positionType) {
 
                         switch(_positionType) {
@@ -545,7 +565,7 @@ void OrderHelper::CheckOrders(string jsonData) {
                         {
                            double distance = ((_itemopenPrice-_priceOpen)/_point/_otherRate);
                            if(MathAbs(distance)<mInputModel.Distance) {
-                              printf("距离是"+distance);
+                              PrintFormat("距离是%.8f", distance);
                               mjiaoyi.closeOrder(i);
                            }
                         }
@@ -554,7 +574,7 @@ void OrderHelper::CheckOrders(string jsonData) {
 
                            double distance = ((_itemopenPrice-_priceOpen)/_point/_otherRate);
                            if(MathAbs(distance)<mInputModel.Distance) {
-                              printf("距离是"+distance);
+                              PrintFormat("距离是%.8f", distance);
                               mjiaoyi.closeOrder(i);
                            }
                         }
@@ -622,7 +642,9 @@ void OrderHelper::CheckOrders(string jsonData) {
             ushort u_sep;
             u_sep = StringGetCharacter(sep, 0);
             string result[];
-            key.Split(u_sep, result);
+            if(key.Split(u_sep, result) != 2) {
+               continue;
+            }
             uint size =   mPositions.Size();
             string symbol = result[0];
             ENUM_POSITION_TYPE positionType;
@@ -630,6 +652,8 @@ void OrderHelper::CheckOrders(string jsonData) {
                positionType = POSITION_TYPE_BUY;
             } else if(result[1] == "Sell") {
                positionType = POSITION_TYPE_SELL;
+            } else {
+               continue;
             }
             PositionEntity orders[];
             ArrayResize(orders, size);
@@ -735,6 +759,9 @@ void OrderHelper::NotifyOrdersInfo(void) {
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
+/// @brief 应用传入配置，初始化盈亏统计、分钟提醒和通知地址。
+/// @param iInputModel 包含提醒分钟列表和通知地址的输入配置。
+/// @note 分钟单位为分；通知地址为空时由通知类跳过发送，本方法不发起交易或通知。
 void OrderHelper::SetInputModel(InputModel & iInputModel) {
    mProfitDetail = new CHashMap<long, bool>;
    mStopLossDetail = new CHashMap<long, bool>;
@@ -749,21 +776,24 @@ void OrderHelper::SetInputModel(InputModel & iInputModel) {
       mMinutesIntArray.Add(re);
    }
    mMinutesIntArray.Sort();
-   mHookUrl = hookUrl;
-   mNotify.setHookUrl(hookUrl);
+   mHookUrl = mInputModel.hookUrl;
+   mNotify.setHookUrl(mHookUrl);
 
    mPass = true;
 }
 //+------------------------------------------------------------------+
 //|            监听是否设置止盈                                                      |
 //+------------------------------------------------------------------+
+/// @brief 为当前已选中且缺少止盈的持仓设置配置止盈点数。
+/// @param index 待修改持仓在终端持仓列表中的索引。
+/// @note 调用者须已选中对应持仓；换算点数向零截断，委托交易帮助器提交止盈修改。
 void OrderHelper::ListenAutoSetTp(int index) {
    double tpoint = PositionGetDouble(POSITION_TP);
    if(tpoint == NULL || tpoint == 0) {
       //修改止盈
       double autoTpPoint = mInputModel.Rate * mInputModel.AutoTpPoint;
       printf("修改止盈止损");
-      mjiaoyi.modifysltp(index, 0, autoTpPoint);
+      mjiaoyi.modifysltp(index, 0, (long)autoTpPoint);
    }
 }
 //+------------------------------------------------------------------+

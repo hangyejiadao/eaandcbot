@@ -209,8 +209,14 @@ public:
    /// @return ADX 强度及 +DI/-DI 方向；数据不足时标记为不可用。
    IndicatorData     getAdxWilder(string symbol);
    CCandlePattern    mCCandlePattern;
-   void              BuyGua(GuaModelEntity &);
-   void              SellGua(GuaModelEntity&);
+   /// @brief 按当前图表品种及模型参数提交自定义买入挂单。
+   /// @param m 挂单模型，包含价格、手数和止损止盈换算点数。
+   /// @note 换算后的止损止盈点数沿用向零截断到 int 的规则；提交结果由交易帮助器处理。
+   void              BuyGua(GuaModelEntity &m);
+   /// @brief 按当前图表品种及模型参数提交自定义卖出挂单。
+   /// @param m 挂单模型，包含价格、手数和止损止盈换算点数。
+   /// @note 换算后的止损止盈点数沿用向零截断到 int 的规则；提交结果由交易帮助器处理。
+   void              SellGua(GuaModelEntity &m);
 
    string            jsonbool(string t);
 
@@ -434,7 +440,7 @@ IndicatorData ApiHelper::getCandlePattern(string symbol) {
    ENUM_TIMEFRAMES times[] =  {PERIOD_M30, PERIOD_H1, PERIOD_H4, PERIOD_D1};
    IndicatorData mData;
    mData.Label = "形态";
-   for(int i = 0; i < times.Size(); i++) {
+   for(int i = 0; i < ArraySize(times); i++) {
       ENUM_TIMEFRAMES time = times[i];
       if(!IsSeriesReady(symbol, time, 15)) {
          SetTimeframeResult(mData, i, "数据不可用", "NULL");
@@ -1826,9 +1832,12 @@ void ApiHelper::setIndicatorInput(IndicatorInput & m) {
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
+/// @brief 序列化各周期指标及方向，数组遍历使用统一的有符号长度。
+/// @param d 待序列化的指标数据数组。
+/// @return JSON 数组文本，未知多空方向沿用 jsonbool 转换为 null。
 string ApiHelper::convertToJson(IndicatorData & d[]) {
    string json = "[";
-   for(int i = 0; i < d.Size(); i++) {
+   for(int i = 0; i < ArraySize(d); i++) {
       IndicatorData m = d[i];
       uint length = m.Bulls.Size();
       json += "{";
@@ -1838,7 +1847,7 @@ string ApiHelper::convertToJson(IndicatorData & d[]) {
       json += "\"FourHourValue\":" + (m.Label == NULL ? NULL : ("\"" + m.FourHourValue + "")) + "\",";
       json += "\"DayValue\":" + (m.Label == NULL ? NULL : ("\"" + m.DayValue + "\"")) + ",";
       json += "\"Bulls\":[" + jsonbool(m.Bulls[0]) + ",";
-      for(int j = 1; j < m.Bulls.Size() - 1; j++) {
+      for(int j = 1; j < ArraySize(m.Bulls) - 1; j++) {
          json += jsonbool(m.Bulls[j]);
          json += ",";
       }
@@ -1870,12 +1879,15 @@ string  ApiHelper::jsonbool(string t) {
 //+------------------------------------------------------------------+
 //|  挂单                                                                |
 //+------------------------------------------------------------------+
+/// @brief 按当前图表品种及模型参数提交自定义买入挂单。
+/// @param m 挂单模型，包含价格、手数和止损止盈换算点数。
+/// @note 换算后的止损止盈点数沿用向零截断到 int 的规则；提交结果由交易帮助器处理。
 void ApiHelper::BuyGua(GuaModelEntity & m) {
    double slPrice = 0;
    double tpPrice = 0;
    string symbol = Symbol();
    double price =  m.GuaStartPrice;
-   ulong result = mJiaoyi.buygua(price, symbol, m.GuaLot, m.GuaSl * mInputModel.Rate, m.GuaTp * mInputModel.Rate, "自定义挂单", mInputModel.Magic);
+   ulong result = mJiaoyi.buygua(price, symbol, m.GuaLot, (int)(m.GuaSl * mInputModel.Rate), (int)(m.GuaTp * mInputModel.Rate), "自定义挂单", mInputModel.Magic);
    bool isSuccess = OrderSelect(result);
    if(isSuccess) {
       slPrice = OrderGetDouble(ORDER_SL);
@@ -1888,6 +1900,9 @@ void ApiHelper::BuyGua(GuaModelEntity & m) {
 
 }
 //+-----------------------------------
+/// @brief 按当前图表品种及模型参数提交自定义卖出挂单。
+/// @param m 挂单模型，包含价格、手数和止损止盈换算点数。
+/// @note 换算后的止损止盈点数沿用向零截断到 int 的规则；提交结果由交易帮助器处理。
 void ApiHelper::SellGua(GuaModelEntity & m) {
    double slPrice = 0;
    double tpPrice = 0;
@@ -1895,7 +1910,7 @@ void ApiHelper::SellGua(GuaModelEntity & m) {
 
    double price =  m.GuaStartPrice ;
 
-   ulong result = mJiaoyi.sellgua(price, symbol, m.GuaLot, m.GuaSl * mInputModel.Rate, m.GuaTp * mInputModel.Rate, "自定义挂单", mInputModel.Magic);
+   ulong result = mJiaoyi.sellgua(price, symbol, m.GuaLot, (int)(m.GuaSl * mInputModel.Rate), (int)(m.GuaTp * mInputModel.Rate), "自定义挂单", mInputModel.Magic);
    bool isSuccess = OrderSelect(result);
    if(isSuccess) {
       slPrice = OrderGetDouble(ORDER_SL);
