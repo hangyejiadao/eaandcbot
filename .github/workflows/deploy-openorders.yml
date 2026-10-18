@@ -39,15 +39,15 @@ jobs:
         shell: bash
         env:
           SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
-          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
           APPSETTINGS_PRODUCTION_JSON: ${{ secrets.APPSETTINGS_PRODUCTION_JSON }}
         run: |
           if [ -z "$SERVER_USERNAME" ]; then
             echo "::error::Missing GitHub Actions secret SERVER_USERNAME."
             exit 1
           fi
-          if [ -z "$SERVER_PASSWORD" ]; then
-            echo "::error::Missing GitHub Actions secret SERVER_PASSWORD."
+          if [ -z "$SERVER_SSH_KEY" ]; then
+            echo "::error::Missing GitHub Actions secret SERVER_SSH_KEY."
             exit 1
           fi
           if [ -z "$APPSETTINGS_PRODUCTION_JSON" ]; then
@@ -104,25 +104,23 @@ jobs:
             throw "Deployment package was not created."
           }
 
-      - name: Install sshpass
-        shell: bash
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y sshpass
-
-      - name: Upload package with OpenSSH
+      - name: Upload package with OpenSSH key
         shell: bash
         env:
-          SSHPASS: ${{ secrets.SERVER_PASSWORD }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
           SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
           SERVER_HOST: ${{ env.SERVER_HOST }}
           SERVER_PORT: ${{ env.SERVER_PORT }}
         run: |
           set -euo pipefail
-          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30)
+          KEY_FILE="$RUNNER_TEMP/openorders-deploy-key"
+          printf '%s\n' "$SERVER_SSH_KEY" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+          trap 'rm -f "$KEY_FILE"' EXIT
 
-          sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -Command New-Item -ItemType Directory -Force -Path C:\\Deploy\\OpenOrders"
-          sshpass -e scp "${SSH_OPTS[@]}" -P "$SERVER_PORT" \
+          SSH_OPTS=(-i "$KEY_FILE" -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30)
+          ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -Command New-Item -ItemType Directory -Force -Path C:\\Deploy\\OpenOrders"
+          scp "${SSH_OPTS[@]}" -P "$SERVER_PORT" \
             artifacts/openorders-deploy.zip \
             artifacts/deploy/install-service.ps1 \
             "$SERVER_USERNAME@$SERVER_HOST:C:/Deploy/OpenOrders/"
@@ -130,15 +128,19 @@ jobs:
       - name: Install or update NSSM service
         shell: bash
         env:
-          SSHPASS: ${{ secrets.SERVER_PASSWORD }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
           SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
           SERVER_HOST: ${{ env.SERVER_HOST }}
           SERVER_PORT: ${{ env.SERVER_PORT }}
         run: |
           set -euo pipefail
-          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30)
+          KEY_FILE="$RUNNER_TEMP/openorders-deploy-key"
+          printf '%s\n' "$SERVER_SSH_KEY" > "$KEY_FILE"
+          chmod 600 "$KEY_FILE"
+          trap 'rm -f "$KEY_FILE"' EXIT
 
-          sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Deploy\\OpenOrders\\artifacts\\deploy\\install-service.ps1 -PackageZip C:\\Deploy\\OpenOrders\\artifacts\\openorders-deploy.zip -InstallRoot C:\\Apps\\OpenOrders -ServiceName OpenOrders"
+          SSH_OPTS=(-i "$KEY_FILE" -o IdentitiesOnly=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30)
+          ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Deploy\\OpenOrders\\artifacts\\deploy\\install-service.ps1 -PackageZip C:\\Deploy\\OpenOrders\\artifacts\\openorders-deploy.zip -InstallRoot C:\\Apps\\OpenOrders -ServiceName OpenOrders"
 
       - name: Deployment summary
         if: success()
