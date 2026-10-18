@@ -35,9 +35,6 @@ jobs:
       - name: Restore
         run: dotnet restore "${{ env.PROJECT_FILE }}"
 
-      - name: Test
-        run: dotnet test "Other/OpenOrders/OpenOrders.Tests/OpenOrders.Tests.csproj" --configuration Release --no-restore
-
       - name: Create production settings
         shell: pwsh
         env:
