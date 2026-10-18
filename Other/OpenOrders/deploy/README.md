@@ -18,6 +18,8 @@ GitHub Actions 会在 `develop` 或 `main` 分支变更 `Other/OpenOrders` 后�
 
 GitHub 仓库需要配置以下 Secrets：
 
+路径：仓库 `Settings` → `Secrets and variables` → `Actions` → `New repository secret`。
+
 - `SERVER_USERNAME`：服务器 SSH 用户名；
 - `SERVER_PASSWORD`：服务器 SSH 密码。不要写入 YAML 或仓库文件；
 - `APPSETTINGS_PRODUCTION_JSON`：服务器使用的完整 `appsettings.Production.json` 内容。

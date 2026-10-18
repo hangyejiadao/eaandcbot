@@ -35,6 +35,26 @@ jobs:
       - name: Restore
         run: dotnet restore "${{ env.PROJECT_FILE }}"
 
+      - name: Validate deployment secrets
+        shell: bash
+        env:
+          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          APPSETTINGS_PRODUCTION_JSON: ${{ secrets.APPSETTINGS_PRODUCTION_JSON }}
+        run: |
+          if [ -z "$SERVER_USERNAME" ]; then
+            echo "::error::Missing GitHub Actions secret SERVER_USERNAME."
+            exit 1
+          fi
+          if [ -z "$SERVER_PASSWORD" ]; then
+            echo "::error::Missing GitHub Actions secret SERVER_PASSWORD."
+            exit 1
+          fi
+          if [ -z "$APPSETTINGS_PRODUCTION_JSON" ]; then
+            echo "::error::Missing GitHub Actions secret APPSETTINGS_PRODUCTION_JSON."
+            exit 1
+          fi
+
       - name: Create production settings
         shell: pwsh
         env:
@@ -112,7 +132,7 @@ jobs:
           envs: REMOTE_DROP,INSTALL_ROOT,SERVICE_NAME
           script_stop: true
           script: |
-            powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\\Deploy\\OpenOrders\\artifacts\\deploy\\install-service.ps1" -PackageZip "C:\\Deploy\\OpenOrders\\artifacts\\openorders-deploy.zip" -InstallRoot "C:\\Apps\\OpenOrders" -ServiceName "OpenOrders"
+            powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Deploy\OpenOrders\artifacts\deploy\install-service.ps1" -PackageZip "C:\Deploy\OpenOrders\artifacts\openorders-deploy.zip" -InstallRoot "C:\Apps\OpenOrders" -ServiceName "OpenOrders"
 
       - name: Deployment summary
         if: success()
