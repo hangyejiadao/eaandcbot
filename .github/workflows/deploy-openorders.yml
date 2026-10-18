@@ -1,0 +1,123 @@
+name: Deploy OpenOrders to Windows Server
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+    paths:
+      - "Other/OpenOrders/**"
+      - ".github/workflows/deploy-openorders.yml"
+  workflow_dispatch:
+
+env:
+  DOTNET_VERSION: "10.0.x"
+  PROJECT_FILE: "Other/OpenOrders/OpenOrders/OpenOrders.csproj"
+  SERVICE_NAME: "OpenOrders"
+  SERVER_HOST: "47.93.32.219"
+  SERVER_PORT: "22"
+  REMOTE_DROP: "C:/Deploy/OpenOrders"
+  INSTALL_ROOT: "C:/Apps/OpenOrders"
+
+jobs:
+  build-and-deploy:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore
+        run: dotnet restore "${{ env.PROJECT_FILE }}"
+
+      - name: Test
+        run: dotnet test "Other/OpenOrders/OpenOrders.Tests/OpenOrders.Tests.csproj" --configuration Release --no-restore
+
+      - name: Create production settings
+        shell: pwsh
+        env:
+          APPSETTINGS_PRODUCTION_JSON: ${{ secrets.APPSETTINGS_PRODUCTION_JSON }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:APPSETTINGS_PRODUCTION_JSON)) {
+            throw "Missing repository secret APPSETTINGS_PRODUCTION_JSON."
+          }
+
+          $settingsPath = "Other/OpenOrders/OpenOrders/appsettings.Production.json"
+          [System.IO.File]::WriteAllText(
+            $settingsPath,
+            $env:APPSETTINGS_PRODUCTION_JSON,
+            [System.Text.UTF8Encoding]::new($false)
+          )
+
+      - name: Publish self-contained app
+        run: >
+          dotnet publish "${{ env.PROJECT_FILE }}"
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          --output "${{ github.workspace }}/artifacts/publish"
+          /p:PublishSingleFile=false
+          /p:DebugType=None
+          /p:DebugSymbols=false
+
+      - name: Add NSSM and installer
+        shell: pwsh
+        run: |
+          $publish = Join-Path $env:GITHUB_WORKSPACE "artifacts/publish"
+          $nssm = Join-Path $env:GITHUB_WORKSPACE "Other/OpenOrders/OpenOrders/nssm-2.24/nssm-2.24/win64/nssm.exe"
+          if (-not (Test-Path $nssm)) {
+            throw "NSSM executable not found at $nssm"
+          }
+
+          Copy-Item $nssm (Join-Path $publish "nssm.exe") -Force
+          New-Item -ItemType Directory -Force -Path (Join-Path $env:GITHUB_WORKSPACE "artifacts/deploy") | Out-Null
+          Copy-Item "Other/OpenOrders/deploy/install-service.ps1" (Join-Path $env:GITHUB_WORKSPACE "artifacts/deploy/install-service.ps1") -Force
+
+      - name: Create deployment package
+        shell: pwsh
+        run: |
+          $package = Join-Path $env:GITHUB_WORKSPACE "artifacts/openorders-deploy.zip"
+          Compress-Archive -Path "${{ github.workspace }}/artifacts/publish/*" -DestinationPath $package -Force
+          if (-not (Test-Path $package)) {
+            throw "Deployment package was not created."
+          }
+
+      - name: Upload package to server
+        uses: appleboy/scp-action@v1.0.0
+        with:
+          host: ${{ env.SERVER_HOST }}
+          port: ${{ env.SERVER_PORT }}
+          username: ${{ secrets.SERVER_USERNAME }}
+          password: ${{ secrets.SERVER_PASSWORD }}
+          source: "artifacts/openorders-deploy.zip,artifacts/deploy/install-service.ps1"
+          target: ${{ env.REMOTE_DROP }}
+          overwrite: true
+          rm: false
+
+      - name: Install or update NSSM service
+        uses: appleboy/ssh-action@v1.2.2
+        env:
+          REMOTE_DROP: ${{ env.REMOTE_DROP }}
+          INSTALL_ROOT: ${{ env.INSTALL_ROOT }}
+          SERVICE_NAME: ${{ env.SERVICE_NAME }}
+        with:
+          host: ${{ env.SERVER_HOST }}
+          port: ${{ env.SERVER_PORT }}
+          username: ${{ secrets.SERVER_USERNAME }}
+          password: ${{ secrets.SERVER_PASSWORD }}
+          envs: REMOTE_DROP,INSTALL_ROOT,SERVICE_NAME
+          script_stop: true
+          script: |
+            powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:REMOTE_DROP\artifacts\deploy\install-service.ps1" -PackageZip "$env:REMOTE_DROP\artifacts\openorders-deploy.zip" -InstallRoot "$env:INSTALL_ROOT" -ServiceName "$env:SERVICE_NAME"
+
+      - name: Deployment summary
+        if: success()
+        run: |
+          Write-Output "OpenOrders deployed to ${{ env.SERVER_HOST }}."
+          Write-Output "Service: ${{ env.SERVICE_NAME }}"
+          Write-Output "URL: http://${{ env.SERVER_HOST }}:35697"
