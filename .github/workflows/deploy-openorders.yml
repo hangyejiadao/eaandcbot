@@ -40,14 +40,16 @@ jobs:
         env:
           SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
           SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          SERVER_PAASWORD: ${{ secrets.SERVER_PAASWORD }}
           APPSETTINGS_PRODUCTION_JSON: ${{ secrets.APPSETTINGS_PRODUCTION_JSON }}
         run: |
           if [ -z "$SERVER_USERNAME" ]; then
             echo "::error::Missing GitHub Actions secret SERVER_USERNAME."
             exit 1
           fi
-          if [ -z "$SERVER_PASSWORD" ]; then
-            echo "::error::Missing GitHub Actions secret SERVER_PASSWORD."
+          PASSWORD="${SERVER_PAASWORD:-$SERVER_PASSWORD}"
+          if [ -z "$PASSWORD" ]; then
+            echo "::error::Missing GitHub Actions secret SERVER_PAASWORD (or SERVER_PASSWORD)."
             exit 1
           fi
           if [ -z "$APPSETTINGS_PRODUCTION_JSON" ]; then
@@ -108,14 +110,16 @@ jobs:
         shell: bash
         env:
           SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          SERVER_PAASWORD: ${{ secrets.SERVER_PAASWORD }}
           SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
           SERVER_HOST: ${{ env.SERVER_HOST }}
           SERVER_PORT: ${{ env.SERVER_PORT }}
         run: |
           set -euo pipefail
+          PASSWORD="${SERVER_PAASWORD:-$SERVER_PASSWORD}"
           SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no)
-          SSHPASS="$SERVER_PASSWORD" sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -Command New-Item -ItemType Directory -Force -Path C:\\Deploy\\OpenOrders"
-          SSHPASS="$SERVER_PASSWORD" sshpass -e scp "${SSH_OPTS[@]}" -P "$SERVER_PORT" \
+          SSHPASS="$PASSWORD" sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -Command New-Item -ItemType Directory -Force -Path C:\\Deploy\\OpenOrders"
+          SSHPASS="$PASSWORD" sshpass -e scp "${SSH_OPTS[@]}" -P "$SERVER_PORT" \
             artifacts/openorders-deploy.zip \
             artifacts/deploy/install-service.ps1 \
             "$SERVER_USERNAME@$SERVER_HOST:C:/Deploy/OpenOrders/"
@@ -124,13 +128,15 @@ jobs:
         shell: bash
         env:
           SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          SERVER_PAASWORD: ${{ secrets.SERVER_PAASWORD }}
           SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
           SERVER_HOST: ${{ env.SERVER_HOST }}
           SERVER_PORT: ${{ env.SERVER_PORT }}
         run: |
           set -euo pipefail
+          PASSWORD="${SERVER_PAASWORD:-$SERVER_PASSWORD}"
           SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no)
-          SSHPASS="$SERVER_PASSWORD" sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Deploy\\OpenOrders\\install-service.ps1 -PackageZip C:\\Deploy\\OpenOrders\\openorders-deploy.zip -InstallRoot C:\\Apps\\OpenOrders -ServiceName OpenOrders"
+          SSHPASS="$PASSWORD" sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Deploy\\OpenOrders\\install-service.ps1 -PackageZip C:\\Deploy\\OpenOrders\\openorders-deploy.zip -InstallRoot C:\\Apps\\OpenOrders -ServiceName OpenOrders"
 
       - name: Deployment summary
         if: success()
