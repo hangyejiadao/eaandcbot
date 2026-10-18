@@ -119,7 +119,7 @@ jobs:
           SERVER_PORT: ${{ env.SERVER_PORT }}
         run: |
           set -euo pipefail
-          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30)
+          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no)
 
           sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -Command New-Item -ItemType Directory -Force -Path C:\\Deploy\\OpenOrders"
           sshpass -e scp "${SSH_OPTS[@]}" -P "$SERVER_PORT" \
@@ -136,9 +136,9 @@ jobs:
           SERVER_PORT: ${{ env.SERVER_PORT }}
         run: |
           set -euo pipefail
-          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30)
+          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no)
 
-          sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Deploy\\OpenOrders\\artifacts\\deploy\\install-service.ps1 -PackageZip C:\\Deploy\\OpenOrders\\artifacts\\openorders-deploy.zip -InstallRoot C:\\Apps\\OpenOrders -ServiceName OpenOrders"
+          sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Deploy\\OpenOrders\\install-service.ps1 -PackageZip C:\\Deploy\\OpenOrders\\openorders-deploy.zip -InstallRoot C:\\Apps\\OpenOrders -ServiceName OpenOrders"
 
       - name: Deployment summary
         if: success()
