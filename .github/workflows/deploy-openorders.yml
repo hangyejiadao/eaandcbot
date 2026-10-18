@@ -135,6 +135,6 @@ jobs:
       - name: Deployment summary
         if: success()
         run: |
-          Write-Output "OpenOrders deployed to ${{ env.SERVER_HOST }}."
-          Write-Output "Service: ${{ env.SERVICE_NAME }}"
-          Write-Output "URL: http://${{ env.SERVER_HOST }}:35697"
+          echo "OpenOrders deployed to ${{ env.SERVER_HOST }}."
+          echo "Service: ${{ env.SERVICE_NAME }}"
+          echo "URL: http://${{ env.SERVER_HOST }}:35697"
