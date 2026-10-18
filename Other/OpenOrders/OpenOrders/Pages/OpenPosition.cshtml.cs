@@ -8,15 +8,20 @@ using NetMQ.Sockets;
 using OpenOrders.Data;
 using OpenOrders.Services;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 
 namespace OpenOrders.Pages
 {
     /// <summary>
-    /// 鎻愪緵闇€瑕佺櫥褰曞悗璁块棶鐨勫紑浠撻〉闈€?
+    /// 表示需要身份验证的开仓页面模型。
     /// </summary>
     [Authorize]
     public class OpenPositionModel : PageModel
@@ -39,12 +44,12 @@ namespace OpenOrders.Pages
             .ToHashSet(StringComparer.Ordinal);
 
         [BindProperty]
-        public string Symbol { get; set; }
+        public string Symbol { get; set; } = string.Empty;
 
-        public string Notice { get; set; }
-        public List<SelectListItem> Symbols { get; set; }
+        public string Notice { get; set; } = string.Empty;
+        public List<SelectListItem> Symbols { get; set; } = new();
         [BindProperty]
-        public string Reason { get; set; }
+        public string Reason { get; set; } = string.Empty;
 
         [BindProperty]
         public double Lot { get; set; }
@@ -53,7 +58,7 @@ namespace OpenOrders.Pages
         public double StopLossPrice { get; set; }
 
         [BindProperty]
-        public string News { get; set; }
+        public string News { get; set; } = string.Empty;
 
         [BindProperty]
         public double PendingPrice { get; set; }
@@ -69,7 +74,7 @@ namespace OpenOrders.Pages
         [TempData]
         public string? StudySettingsMessage { get; set; }
 
-        public string ResultMessage { get; set; }
+        public string? ResultMessage { get; set; }
 
         public string ActiveTab { get; set; } = "normal";
 
@@ -147,10 +152,10 @@ namespace OpenOrders.Pages
 
         private void LoadFormOptions()
         {
-            var symbols = _configuration
-          .GetSection("TradeSettings:Symbols")
-          .Get<List<string>>();
-            Notice = _configuration["TradeSettings:Notice"];
+            List<string> symbols = _configuration
+                .GetSection("TradeSettings:Symbols")
+                .Get<List<string>>() ?? new List<string>();
+            Notice = _configuration["TradeSettings:Notice"] ?? string.Empty;
             Symbols = symbols.Select(s => new SelectListItem
             {
                 Value = s,
@@ -160,61 +165,151 @@ namespace OpenOrders.Pages
 
         public async Task<IActionResult> OnPostBuy() => await SubmitOrderAsync("Buy", StringConsts.Buy() + BuildBasicOrderQuery());
 
-        /// <summary>Validates the required order fields.</summary>
-        /// <returns>True when the order fields are valid.</returns>
+        /// <summary>验证开仓订单所需的字段。</summary>
+        /// <returns>字段有效时返回 true。</returns>
         public bool IsValidate()
         {
-            if (string.IsNullOrWhiteSpace(Reason)) { ResultMessage = "???????"; return false; }
-            if (StopLossPrice == 0) { ResultMessage = "???????"; return false; }
+            if (string.IsNullOrWhiteSpace(Reason))
+            {
+                ResultMessage = "Please enter a trade reason.";
+                return false;
+            }
+
+            if (StopLossPrice == 0)
+            {
+                ResultMessage = "Please enter a stop-loss price.";
+                return false;
+            }
             return true;
         }
 
         public async Task<IActionResult> OnPostSell() => await SubmitOrderAsync("Sell", StringConsts.Sell() + BuildBasicOrderQuery());
 
-        /// <summary>Submits a drift stop loss buy order.</summary>
-        /// <returns>The rendered page.</returns>
-        public async Task<IActionResult> OnPostDriftBuy() { ActiveTab = "drift"; return await SubmitOrderAsync("DriftBuy", StringConsts.BuyWithDriftStopLoss() + BuildDriftOrderQuery()); }
+        /// <summary>提交带漂移止损的多单。</summary>
+        /// <returns>渲染后的页面响应。</returns>
+        public async Task<IActionResult> OnPostDriftBuy()
+        {
+            ActiveTab = "drift";
+            return await SubmitOrderAsync("DriftBuy", StringConsts.BuyWithDriftStopLoss() + BuildDriftOrderQuery());
+        }
 
-        /// <summary>Submits a drift stop loss sell order.</summary>
-        /// <returns>The rendered page.</returns>
-        public async Task<IActionResult> OnPostDriftSell() { ActiveTab = "drift"; return await SubmitOrderAsync("DriftSell", StringConsts.SellWithDriftStopLoss() + BuildDriftOrderQuery()); }
+        /// <summary>提交带漂移止损的空单。</summary>
+        /// <returns>渲染后的页面响应。</returns>
+        public async Task<IActionResult> OnPostDriftSell()
+        {
+            ActiveTab = "drift";
+            return await SubmitOrderAsync("DriftSell", StringConsts.SellWithDriftStopLoss() + BuildDriftOrderQuery());
+        }
 
         private string BuildBasicOrderQuery() => $"?Symbol={Uri.EscapeDataString(Symbol ?? string.Empty)}&Lot={Lot.ToString(CultureInfo.InvariantCulture)}&Sl={StopLossPrice.ToString(CultureInfo.InvariantCulture)}";
         private string BuildPendingOrderQuery() => $"?Symbol={Uri.EscapeDataString(Symbol ?? string.Empty)}&Lot={Lot.ToString(CultureInfo.InvariantCulture)}&Sl={StopLossPrice.ToString(CultureInfo.InvariantCulture)}&Price={PendingPrice.ToString(CultureInfo.InvariantCulture)}";
         private string BuildDriftOrderQuery() => $"?Symbol={Uri.EscapeDataString(Symbol ?? string.Empty)}&Lot={Lot.ToString(CultureInfo.InvariantCulture)}&Sl={StopLossPrice.ToString(CultureInfo.InvariantCulture)}{(ProfitPoint > 0 ? "&ProfitPoint=" + ProfitPoint.ToString(CultureInfo.InvariantCulture) : string.Empty)}";
 
-        /// <summary>Submits an order and stores its complete review context.</summary>
-        /// <param name="operation">The operation name.</param>
-        /// <param name="request">The exact EA request.</param>
-        /// <returns>The rendered page.</returns>
+        /// <summary>提交订单并保存完整的审核上下文。</summary>
+        /// <param name="operation">操作名称。</param>
+        /// <param name="request">要发送给 EA 的完整请求。</param>
+        /// <returns>渲染后的页面响应。</returns>
         private async Task<IActionResult> SubmitOrderAsync(string operation, string request)
         {
             string response;
-            try { using var client = new RequestSocket(_configuration["Url"] ?? string.Empty); client.SendFrame(request); response = client.ReceiveFrameString(); }
-            catch (Exception exception) { response = $"EA????: {exception.Message}"; _logger.LogError(exception, "EA order request failed for {Operation}", operation); }
-            string? screenshotPath = ExtractScreenshotPath(response);
-            string? screenshotUrl = screenshotPath == null ? null : await _imageUploader.UploadAsync(screenshotPath, $"trade-charts/{DateTime.UtcNow:yyyyMMdd}/{Guid.NewGuid():N}.png");
-            var record = new TradeOrderRecord { UserName = User.Identity?.Name ?? "anonymous", Operation = operation, Symbol = Symbol ?? string.Empty, Lot = Lot, StopLossPrice = StopLossPrice, PendingPrice = PendingPrice > 0 ? PendingPrice : null, ProfitPoint = ProfitPoint > 0 ? ProfitPoint : null, Reason = Reason ?? string.Empty, News = News ?? string.Empty, ChartInterval = _configuration["TradeSettings:ChartInterval"] ?? "60", StudiesJson = SavedStudiesJson, EaRequest = request, EaResponse = response, ScreenshotPath = screenshotPath, ScreenshotUrl = screenshotUrl };
+            try
+            {
+                using var client = new RequestSocket(_configuration["Url"] ?? string.Empty);
+                client.SendFrame(request);
+                response = client.ReceiveFrameString();
+            }
+            catch (Exception exception)
+            {
+                response = $"EA request failed: {exception.Message}";
+                _logger.LogError(exception, "EA order request failed for {Operation}", operation);
+            }
+            Dictionary<string, string> screenshotPaths = ExtractScreenshotPaths(response);
+            Dictionary<string, string> screenshotUrls = new(StringComparer.OrdinalIgnoreCase);
+            foreach ((string timeframe, string path) in screenshotPaths)
+            {
+                string fileName = $"trade-charts/{DateTime.UtcNow:yyyyMMdd}/{Guid.NewGuid():N}_{timeframe}.png";
+                string? url = await _imageUploader.UploadAsync(path, fileName);
+                if (!string.IsNullOrWhiteSpace(url))
+                {
+                    screenshotUrls[timeframe] = url;
+                }
+            }
+            string? screenshotPath = screenshotPaths.Values.FirstOrDefault();
+            string? screenshotUrl = screenshotUrls.Values.FirstOrDefault();
+            var record = new TradeOrderRecord
+            {
+                UserName = User.Identity?.Name ?? "anonymous",
+                Operation = operation,
+                Symbol = Symbol,
+                Lot = Lot,
+                StopLossPrice = StopLossPrice,
+                PendingPrice = PendingPrice > 0 ? PendingPrice : null,
+                ProfitPoint = ProfitPoint > 0 ? ProfitPoint : null,
+                Reason = Reason,
+                News = News,
+                ChartInterval = _configuration["TradeSettings:ChartInterval"] ?? "60",
+                StudiesJson = SavedStudiesJson,
+                EaRequest = request,
+                EaResponse = response,
+                ScreenshotPath = screenshotPath,
+                ScreenshotUrl = screenshotUrl,
+                ChartScreenshotPathsJson = JsonSerializer.Serialize(screenshotPaths),
+                ChartScreenshotUrlsJson = JsonSerializer.Serialize(screenshotUrls)
+            };
             _database.TradeOrderRecords.Add(record);
             await _database.SaveChangesAsync();
             ResultMessage = response;
-            LoadFormOptions(); await LoadSavedStudiesAsync(); return Page();
+            LoadFormOptions();
+            await LoadSavedStudiesAsync();
+            return Page();
         }
 
-        private static string? ExtractScreenshotPath(string response)
+        /// <summary>
+        /// 从 EA 分号分隔的响应中提取 H1、H4 和 D1 截图路径。
+        /// </summary>
+        /// <param name="response">EA 返回的接口文本。</param>
+        /// <returns>按周期名称保存的截图路径。</returns>
+        private static Dictionary<string, string> ExtractScreenshotPaths(string response)
         {
-            const string prefix = "ScreenshotPath="; int start = response.IndexOf(prefix, StringComparison.OrdinalIgnoreCase);
-            return start < 0 ? null : response[(start + prefix.Length)..].Split(';', 2)[0].Trim();
+            Dictionary<string, string> paths = new(StringComparer.OrdinalIgnoreCase);
+            foreach (string item in response.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                int separator = item.IndexOf('=');
+                if (separator <= 0 || separator == item.Length - 1)
+                {
+                    continue;
+                }
+                string key = item[..separator].Trim();
+                string path = item[(separator + 1)..].Trim();
+                if (key.Equals("ScreenshotPath", StringComparison.OrdinalIgnoreCase))
+                {
+                    key = "H1";
+                }
+                else if (key.StartsWith("Screenshot", StringComparison.OrdinalIgnoreCase))
+                {
+                    key = key["Screenshot".Length..];
+                }
+                if (key is "H1" or "H4" or "D1")
+                {
+                    paths[key] = path;
+                }
+            }
+            return paths;
         }
 
         public async Task<IActionResult> OnPostGuaBuy() => await SubmitOrderAsync("PendingBuy", StringConsts.GuaBuy() + BuildPendingOrderQuery());
         public async Task<IActionResult> OnPostGuaSell() => await SubmitOrderAsync("PendingSell", StringConsts.GuaSell() + BuildPendingOrderQuery());
     }
 
+    /// <summary>
+    /// 描述可以为开仓页面保存的图表研究项。
+    /// </summary>
+    /// <param name="Name">显示给用户的名称。</param>
+    /// <param name="Id">发送给图表提供方的标识符。</param>
     public sealed record ChartStudyOption(string Name, string Id);
 
     /// <summary>
-    /// 琛ㄧず璐㈢粡鏃ュ巻涓殑涓€鏉′簨浠惰褰曘€?
+    /// 表示 EA 返回的一条财经日历事件。
     /// </summary>
     public sealed class EconomicCalendarEvent
     {
@@ -241,7 +336,7 @@ namespace OpenOrders.Pages
     }
 
     /// <summary>
-    /// 琛ㄧず EA 杩斿洖鐨勮储缁忔棩鍘嗘帴鍙ｅ搷搴斻€?
+    /// 表示 EA 财经日历 API的响应。
     /// </summary>
     public sealed class CalendarApiResponse
     {
@@ -280,7 +375,7 @@ namespace OpenOrders.Pages
 
 
         /// <summary>
-        /// 鍏抽棴鎵€鏈夎鍗?
+        /// 返回 API路径。
         /// </summary>
         public static string CloseAllOrder()
         {
@@ -288,7 +383,7 @@ namespace OpenOrders.Pages
         }
 
         /// <summary>
-        /// 鍏抽棴鎵€鏈夊鍗?
+        /// 返回 API路径。
         /// </summary>
         public static string CloseAllBuyOrder()
         {
@@ -296,7 +391,7 @@ namespace OpenOrders.Pages
         }
 
         /// <summary>
-        /// 鍏抽棴鎵€鏈夌┖鍗?
+        /// 返回 API路径。
         /// </summary>
         public static string CloseAllSellOrder()
         {
@@ -330,9 +425,8 @@ namespace OpenOrders.Pages
         }
 
         /// <summary>
-        /// 鑾峰彇浠婃棩璐㈢粡鏃ュ巻浜嬩欢銆?
+        /// 返回获取今日财经日历事件的 API路径。
         /// </summary>
-        /// <returns>浠婃棩璐㈢粡鏃ュ巻API璺緞銆?/returns>
         public static string GetTodayEconomicCalendar()
         {
             return "/api/GetTodayEconomicCalendar";
@@ -360,18 +454,16 @@ namespace OpenOrders.Pages
         }
 
         /// <summary>
-        /// 婕傜Щ姝㈡崯澶氬崟鎺ュ彛銆?
+        /// 返回提交带漂移止损多单的 API路径。
         /// </summary>
-        /// <returns>婕傜Щ姝㈡崯澶氬崟API璺緞銆?/returns>
         public static string BuyWithDriftStopLoss()
         {
             return "/api/BuyWithDriftStopLoss";
         }
 
         /// <summary>
-        /// 婕傜Щ姝㈡崯绌哄崟鎺ュ彛銆?
+        /// 返回提交带漂移止损空单的 API路径。
         /// </summary>
-        /// <returns>婕傜Щ姝㈡崯绌哄崟API璺緞銆?/returns>
         public static string SellWithDriftStopLoss()
         {
             return "/api/SellWithDriftStopLoss";
@@ -389,10 +481,10 @@ namespace OpenOrders.Pages
 
 
         /// <summary>
-        /// getData
+        /// 从请求文本中提取查询字符串。
         /// </summary>
-        /// <param name="data"></param>
-        /// <returns></returns>
+        /// <param name="data">可能包含问号的请求文本。</param>
+        /// <returns>返回第一个问号后的文本。</returns>
         public static string getData(string data)
         {
             var txt = data.Substring(data.IndexOf('?') + 1, data.Length - data.IndexOf('?') - 1);
@@ -416,49 +508,49 @@ namespace OpenOrders.Pages
         }
 
         /// <summary>
-        /// 涓婅櫄鐮寸┖鍗?
+        /// 返回 API路径。
         /// </summary>
-        /// <returns></returns>
+        /// <returns>返回值。</returns>
         public static string UpVirtualBreakSell()
         {
             return "/api/UpVirtualBreakSell";
         }
         /// <summary>
-        /// 涓嬭櫄鐮村鍗?
+        /// 返回 API路径。
         /// </summary>
-        /// <returns></returns>
+        /// <returns>返回值。</returns>
         public static string DownVirtualBreakBuy()
         {
             return "/api/DownVirtualBreakBuy";
         }
         /// <summary>
-        /// 涓婂疄鐮磋秼鍔跨嚎澶氬崟
+        /// 返回 API路径。
         /// </summary>
-        /// <returns></returns>
+        /// <returns>返回值。</returns>
         public static string UpRealBeakTrendLineBuy()
         {
             return "/api/UpRealBeakTrendLineBuy";
         }
         /// <summary>
-        /// 涓嬪疄鐮磋秼鍔跨嚎绌哄崟
+        /// 返回 API路径。
         /// </summary>
-        /// <returns></returns>
+        /// <returns>返回值。</returns>
         public static string DownRealBreakTrendLineSell()
         {
             return "/api/DownRealBreakTrendLineSell";
         }
         /// <summary>
-        /// 涓婅櫄鐮磋秼鍔跨嚎绌哄崟
+        /// 返回 API路径。
         /// </summary>
-        /// <returns></returns>
+        /// <returns>返回值。</returns>
         public static string UpVirtualBreakTrendLineSell()
         {
             return "/api/UpVirtualBreakTrendLineSell";
         }
         /// <summary>
-        /// 涓嬭櫄鐮磋秼鍔跨嚎澶氬崟
+        /// 返回 API路径。
         /// </summary>
-        /// <returns></returns>
+        /// <returns>返回值。</returns>
         public static string DownVirtualBreakTrendLineBuy()
         {
             return "/api/DownVirtualBreakTrendLineBuy";
@@ -466,9 +558,9 @@ namespace OpenOrders.Pages
 
 
         /// <summary>
-        /// 娴嬭瘯閫氱煡
+        /// 返回发送测试通知的 API路径。
         /// </summary>
-        /// <returns></returns>
+        /// <returns>返回发送测试通知的 API路径。</returns>
         public static string TestInfo()
         {
             return "/api/TestInfo";

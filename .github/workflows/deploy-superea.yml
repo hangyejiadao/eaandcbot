@@ -1,0 +1,182 @@
+# 推送 main 或 develop 分支时构建 SuperEa；配置部署密钥后自动复制到 Windows 目标目录。
+# 必填密钥：SUPEREA_DEPLOY_HOST、SUPEREA_DEPLOY_USER、SUPEREA_DEPLOY_PRIVATE_KEY、SUPEREA_DEPLOY_PATH。
+# 可选密钥：SUPEREA_DEPLOY_PORT，未配置时使用 22。
+name: Build and Deploy SuperEa
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - "dll/SuperEa/**"
+      - ".github/workflows/deploy-superea.yml"
+  workflow_dispatch:
+
+env:
+  SOLUTION_FILE: "dll/SuperEa/SuperEa.sln"
+  PROJECT_FILE: "dll/SuperEa/src/SuperEa/SuperEa.csproj"
+  PACKAGES_DIRECTORY: "dll/SuperEa/packages"
+  BUILD_OUTPUT: "dll/SuperEa/src/SuperEa/bin/x64/Release"
+  ARTIFACT_DIRECTORY: "artifacts/superea"
+  PACKAGE_FILE: "artifacts/superea-deploy.zip"
+
+# 未配置完整部署密钥时只构建并上传构件，不执行远程复制。
+
+jobs:
+  build:
+    name: Build SuperEa
+    runs-on: windows-latest
+    outputs:
+      deploy_enabled: ${{ steps.deployment-config.outputs.deploy_enabled }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setup NuGet
+        uses: NuGet/setup-nuget@v2
+
+      - name: Restore NuGet packages
+        shell: pwsh
+        run: >-
+          nuget restore "${{ env.SOLUTION_FILE }}"
+          -NonInteractive
+          -PackagesDirectory "${{ env.PACKAGES_DIRECTORY }}"
+
+      - name: Build x64 Release
+        shell: pwsh
+        run: >-
+          msbuild "${{ env.PROJECT_FILE }}"
+          /m
+          /t:Build
+          /p:Configuration=Release
+          /p:Platform=x64
+          /p:RestorePackages=false
+          /v:minimal
+
+      - name: Stage release files
+        shell: pwsh
+        run: |
+          $source = Join-Path $env:GITHUB_WORKSPACE "${{ env.BUILD_OUTPUT }}"
+          $destination = Join-Path $env:GITHUB_WORKSPACE "${{ env.ARTIFACT_DIRECTORY }}"
+
+          if (-not (Test-Path $source)) {
+            throw "Build output directory was not found: $source"
+          }
+
+          $files = @(Get-ChildItem -Path $source -File)
+          if ($files.Count -eq 0) {
+            throw "Build output directory is empty: $source"
+          }
+
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+          Copy-Item -Path (Join-Path $source "*") -Destination $destination -Recurse -Force
+
+      - name: Create deployment package
+        shell: pwsh
+        run: |
+          $package = Join-Path $env:GITHUB_WORKSPACE "${{ env.PACKAGE_FILE }}"
+          $source = Join-Path $env:GITHUB_WORKSPACE "${{ env.ARTIFACT_DIRECTORY }}"
+          Compress-Archive -Path (Join-Path $source "*") -DestinationPath $package -Force
+
+          if (-not (Test-Path $package)) {
+            throw "Deployment package was not created: $package"
+          }
+
+      - name: Upload SuperEa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: superea-release-${{ github.sha }}
+          path: |
+            ${{ env.PACKAGE_FILE }}
+            ${{ env.ARTIFACT_DIRECTORY }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Check optional deployment configuration
+        id: deployment-config
+        shell: pwsh
+        env:
+          DEPLOY_HOST: ${{ secrets.SUPEREA_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.SUPEREA_DEPLOY_USER }}
+          DEPLOY_PRIVATE_KEY: ${{ secrets.SUPEREA_DEPLOY_PRIVATE_KEY }}
+          DEPLOY_PATH: ${{ secrets.SUPEREA_DEPLOY_PATH }}
+        run: |
+          $required = @{
+            "SUPEREA_DEPLOY_HOST" = $env:DEPLOY_HOST
+            "SUPEREA_DEPLOY_USER" = $env:DEPLOY_USER
+            "SUPEREA_DEPLOY_PRIVATE_KEY" = $env:DEPLOY_PRIVATE_KEY
+            "SUPEREA_DEPLOY_PATH" = $env:DEPLOY_PATH
+          }
+
+          $missing = @($required.GetEnumerator() | Where-Object { [string]::IsNullOrWhiteSpace($_.Value) } | Select-Object -ExpandProperty Key)
+          if ($missing.Count -gt 0) {
+            "deploy_enabled=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            Write-Host "Remote deployment is disabled. Missing optional secrets: $($missing -join ', ')"
+            exit 0
+          }
+
+          "deploy_enabled=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+  deploy:
+    name: Deploy SuperEa to Windows
+    needs: build
+    if: needs.build.outputs.deploy_enabled == 'true'
+    runs-on: windows-latest
+
+    steps:
+      - name: Download SuperEa artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: superea-release-${{ github.sha }}
+          path: artifacts
+
+      - name: Start SSH agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SUPEREA_DEPLOY_PRIVATE_KEY }}
+
+      - name: Upload package over SSH
+        shell: pwsh
+        env:
+          DEPLOY_HOST: ${{ secrets.SUPEREA_DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.SUPEREA_DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.SUPEREA_DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.SUPEREA_DEPLOY_PATH }}
+        run: |
+          $port = if ([string]::IsNullOrWhiteSpace($env:DEPLOY_PORT)) { "22" } else { $env:DEPLOY_PORT }
+          $remote = "$($env:DEPLOY_USER)@$($env:DEPLOY_HOST)"
+          $deployPath = $env:DEPLOY_PATH -replace '\\', '/'
+          $package = Join-Path $env:GITHUB_WORKSPACE "artifacts/superea-deploy.zip"
+
+          if (-not (Test-Path $package)) {
+            throw "Downloaded deployment package was not found: $package"
+          }
+
+          $remoteCommand = 'powershell.exe -NoProfile -Command "' + "New-Item -ItemType Directory -Force -Path '$deployPath' | Out-Null" + '"'
+          ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -p $port $remote $remoteCommand
+          scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -P $port $package "$remote`:$deployPath/superea-deploy.zip"
+
+      - name: Extract package on Windows server
+        shell: pwsh
+        env:
+          DEPLOY_HOST: ${{ secrets.SUPEREA_DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.SUPEREA_DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.SUPEREA_DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.SUPEREA_DEPLOY_PATH }}
+        run: |
+          $port = if ([string]::IsNullOrWhiteSpace($env:DEPLOY_PORT)) { "22" } else { $env:DEPLOY_PORT }
+          $remote = "$($env:DEPLOY_USER)@$($env:DEPLOY_HOST)"
+          $deployPath = $env:DEPLOY_PATH -replace '\\', '/'
+          $remoteZip = "$deployPath/superea-deploy.zip"
+          $command = "New-Item -ItemType Directory -Force -Path '$deployPath' | Out-Null; Expand-Archive -Path '$remoteZip' -DestinationPath '$deployPath' -Force"
+          $remoteCommand = 'powershell.exe -NoProfile -Command "' + $command + '"'
+          ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -p $port $remote $remoteCommand
+
+      - name: Deployment summary
+        run: |
+          Write-Host "SuperEa deployed to the configured Windows host."

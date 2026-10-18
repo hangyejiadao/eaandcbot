@@ -1,4 +1,4 @@
-//+------------------------------------------------------------------+
+﻿//+------------------------------------------------------------------+
 //|                                                          SuperEa |
 //|                                  Copyright 2022, MetaQuotes Ltd. |
 //|                                             https://www.mql5.com |
@@ -17,12 +17,13 @@
 #include "../Include/IndicatorData.mqh"
 #include "../Include/IndicatorInput.mqh"
 #include "../Include/JAson.mqh"
+#include "../Include/json.mqh"
 #include "../Include/CCandlePattern.mqh"
 #include "../Include/jiaoyi.mqh"
 #include "../Include/InputModel.mqh"
 #include "../Include/Model/GuaModel.mqh"
 #include "./BtnEnum.mqh"
-#include <Arrays\ArrayInt.mqh>
+#include <Arrays/ArrayInt.mqh>
 class ApiHelper {
 private:
    huaduixiang       mhua;
@@ -274,6 +275,19 @@ public:
 
 
 private:
+   /// @brief 截取指定品种的 H1、H4 和 D1 K 线图。
+   /// @param symbol 要截取的交易品种；为空时使用当前图表品种。
+   /// @return 以 ScreenshotH1、ScreenshotH4、ScreenshotD1 键值返回的本地文件路径文本。
+   string            CaptureOrderCharts(string symbol);
+   /// @brief 将订单截图路径追加到接口响应中。
+   /// @param response 原始订单处理结果。
+   /// @param symbol 截图对应的交易品种。
+   /// @return 追加截图路径后的接口响应。
+   string            AppendOrderChartScreenshots(string response, string symbol);
+   /// @brief 将交易品种转换成安全的文件名片段。
+   /// @param symbol 原始交易品种。
+   /// @return 可用于截图文件名的品种文本。
+   string            SanitizeChartFilePart(string symbol);
    void              Buy();
    void              Sell();
 };
@@ -1085,8 +1099,10 @@ string ApiHelper::Execute(string txt) {
       return "OK";
    } else if(txt == StringConsts::Buy()) {
       Buy();
+      return AppendOrderChartScreenshots("OK", Symbol());
    } else if(txt == StringConsts::Sell()) {
       Sell();
+      return AppendOrderChartScreenshots("OK", Symbol());
    } else if(txt == StringConsts::GetIndicatorData() ||
              StringFind(txt, StringConsts::GetIndicatorData() + "?Symbol=") == 0) {
       string symbol = Symbol();
@@ -1143,6 +1159,7 @@ string ApiHelper::Execute(string txt) {
       mGuaModel.GuaTp = tp;
       mGuaModel.GuaStartPrice =guaPrice;
       BuyGua(mGuaModel);
+      return AppendOrderChartScreenshots("挂多单成功", Symbol());
 
    } else if( (txt==StringConsts::GuaSell())) {
       string data =  StringConsts::getData(txt);
@@ -1179,6 +1196,7 @@ string ApiHelper::Execute(string txt) {
       mGuaModel.GuaTp = tp;
       mGuaModel.GuaStartPrice = guaPrice;
       SellGua(mGuaModel);
+      return AppendOrderChartScreenshots("挂空单成功", Symbol());
 
    } else if(StringConsts::StartWith(txt,StringConsts::UpBreakBuy())) {
 //上实破多单
@@ -1481,6 +1499,7 @@ string ApiHelper::Execute(string txt) {
       int digits = (int)SymbolInfoInteger(mSymbol, SYMBOL_DIGITS);
       double stopLoss = NormalizeDouble(Sl, digits);
       mJiaoyi.buyWithPrice(mSymbol,Lot,stopLoss,0,"",mInputModel.Magic);
+      return AppendOrderChartScreenshots("开多单成功", mSymbol);
 
    }   else if(StringConsts::StartWith(txt,StringConsts::Sell()+"?")) {
       int pos = StringFind(txt,"?");
@@ -1517,6 +1536,7 @@ string ApiHelper::Execute(string txt) {
       int digits = (int)SymbolInfoInteger(mSymbol, SYMBOL_DIGITS);
       double stopLoss = NormalizeDouble(Sl, digits);
       mJiaoyi.sellWithPrice(mSymbol,Lot,stopLoss,0,"",mInputModel.Magic);
+      return AppendOrderChartScreenshots("开空单成功", mSymbol);
    }   else if(StringConsts::StartWith(txt,StringConsts::GuaBuy()+"?")) {
       int pos = StringFind(txt,"?");
       if(pos < 0)
@@ -1558,7 +1578,7 @@ string ApiHelper::Execute(string txt) {
       double stopLoss = NormalizeDouble(Sl, digits);
       double guaPrice = NormalizeDouble(Price, digits);
       mJiaoyi.buyguaWithSlPriceAndTpPrice(guaPrice, mSymbol, Lot, stopLoss, 0, "挂多单", mInputModel.Magic);
-      return "挂多单成功";
+      return AppendOrderChartScreenshots("挂多单成功", mSymbol);
 
    }   else if(StringConsts::StartWith(txt,StringConsts::GuaSell()+"?")) {
       int pos = StringFind(txt,"?");
@@ -1601,7 +1621,7 @@ string ApiHelper::Execute(string txt) {
       double stopLoss = NormalizeDouble(Sl, digits);
       double guaPrice = NormalizeDouble(Price, digits);
       mJiaoyi.sellguaWithSlPriceAndTpPrice(guaPrice, mSymbol, Lot, stopLoss, 0, "挂空单", mInputModel.Magic);
-      return "挂空单成功";
+      return AppendOrderChartScreenshots("挂空单成功", mSymbol);
    }
 
 
@@ -1609,7 +1629,88 @@ string ApiHelper::Execute(string txt) {
    return "";
 }
 //+------------------------------------------------------------------+
-//|                                                                  |
+/// @brief 将交易品种转换成安全的截图文件名片段。
+/// @param symbol 原始交易品种。
+/// @return 替换 Windows 文件名保留字符后的品种文本。
+string ApiHelper::SanitizeChartFilePart(string symbol) {
+   if(symbol == "")
+      symbol = Symbol();
+   StringReplace(symbol, "\\", "_");
+   StringReplace(symbol, "/", "_");
+   StringReplace(symbol, ":", "_");
+   StringReplace(symbol, "*", "_");
+   StringReplace(symbol, "?", "_");
+   StringReplace(symbol, "\"", "_");
+   StringReplace(symbol, "<", "_");
+   StringReplace(symbol, ">", "_");
+   StringReplace(symbol, "|", "_");
+   return symbol;
+}
+
+//+------------------------------------------------------------------+
+/// @brief 截取指定品种的 H1、H4 和 D1 K 线图。
+/// @param symbol 要截取的交易品种；为空时使用当前图表品种。
+/// @return 以键值对形式返回成功生成的截图路径。
+string ApiHelper::CaptureOrderCharts(string symbol) {
+   if(symbol == "")
+      symbol = Symbol();
+   if(!SymbolSelect(symbol, true)) {
+      Print("无法选择截图品种: ", symbol, ", error=", GetLastError());
+      return "";
+   }
+
+   FolderCreate("OpenOrdersCharts");
+   ENUM_TIMEFRAMES periods[3] = { PERIOD_H1, PERIOD_H4, PERIOD_D1 };
+   string labels[3] = { "H1", "H4", "D1" };
+   string safeSymbol = SanitizeChartFilePart(symbol);
+   string stamp = IntegerToString((int)TimeLocal());
+   string result = "";
+
+   for(int i = 0; i < 3; i++) {
+      long chartId = ChartOpen(symbol, periods[i]);
+      if(chartId <= 0) {
+         Print("无法打开截图图表: ", symbol, " ", labels[i], ", error=", GetLastError());
+         continue;
+      }
+
+      ChartSetInteger(chartId, CHART_WIDTH_IN_PIXELS, 1280);
+      ChartSetInteger(chartId, CHART_HEIGHT_IN_PIXELS, 720);
+      ChartSetInteger(chartId, CHART_AUTOSCROLL, false);
+      ChartSetInteger(chartId, CHART_SHIFT, false);
+      ChartRedraw(chartId);
+
+      string relativePath = StringFormat("OpenOrdersCharts\\%s_%s_%s.png", safeSymbol, stamp, labels[i]);
+      ResetLastError();
+      bool saved = ChartScreenShot(chartId, relativePath, 1280, 720, ALIGN_RIGHT);
+      int screenshotError = GetLastError();
+      ChartClose(chartId);
+      if(!saved) {
+         Print("无法保存截图: ", relativePath, ", error=", screenshotError);
+         continue;
+      }
+
+      string absolutePath = StringFormat("%s\\MQL5\\Files\\%s", TerminalInfoString(TERMINAL_DATA_PATH), relativePath);
+      if(result != "")
+         result += ";";
+      result += StringFormat("Screenshot%s=%s", labels[i], absolutePath);
+   }
+   return result;
+}
+
+//+------------------------------------------------------------------+
+/// @brief 将订单截图路径追加到接口响应中。
+/// @param response 原始订单处理结果。
+/// @param symbol 截图对应的交易品种。
+/// @return 追加截图路径后的接口响应。
+string ApiHelper::AppendOrderChartScreenshots(string response, string symbol) {
+   string screenshots = CaptureOrderCharts(symbol);
+   if(screenshots == "")
+      return response;
+   if(response != "")
+      response += ";";
+   return response + screenshots;
+}
+
 //+------------------------------------------------------------------+
 void ApiHelper::Buy() {
    string st = InteractionHelper::GetData();
@@ -1700,7 +1801,7 @@ void ApiHelper::Sell() {
    isFind=true;
 #endif
 //if(isFind&&mInputModel.CanOpenOrderMinutes!="") {
-   mJiaoyi.sell(Symbol(), lot, sl, tp, mInputModel.Rate, "Sell Order", Magic);
+   mJiaoyi.sell(Symbol(), lot, sl, tp, mInputModel.Rate, "Sell Order", mMagic);
 //} else {
 // MessageBox("没有收线 不能开仓");
 //}
@@ -2199,7 +2300,7 @@ string ApiHelper::BuyWithDriftStopLoss(string mSymbol, double Lot, double Sl, do
       if(tpPoint > 0)
          tpPrice = NormalizeDouble(ask + tpPoint * pricePoint, digits);
       mJiaoyi.buyWithPrice(mSymbol, Lot, stopLoss, tpPrice, "漂移止损开多单", mInputModel.Magic);
-      return "开多单成功";
+      return AppendOrderChartScreenshots("开多单成功", mSymbol);
    }
 
    double guaPrice = NormalizeDouble(stopLoss + stopLossPoint * pricePoint, digits);
@@ -2207,7 +2308,7 @@ string ApiHelper::BuyWithDriftStopLoss(string mSymbol, double Lot, double Sl, do
    if(tpPoint > 0)
       tpPrice = NormalizeDouble(guaPrice + tpPoint * pricePoint, digits);
    mJiaoyi.buyguaWithSlPriceAndTpPrice(guaPrice, mSymbol, Lot, stopLoss, tpPrice, "漂移止损挂多单", mInputModel.Magic);
-   return "挂多单成功";
+   return AppendOrderChartScreenshots("挂多单成功", mSymbol);
 }
 //+------------------------------------------------------------------+
 //|                                                                  |
@@ -2249,7 +2350,7 @@ string ApiHelper::SellWithDriftStopLoss(string mSymbol, double Lot, double Sl, d
       if(tpPoint > 0)
          tpPrice = NormalizeDouble(bid - tpPoint * pricePoint, digits);
       mJiaoyi.sellWithPrice(mSymbol, Lot, stopLoss, tpPrice, "漂移止损开空单", mInputModel.Magic);
-      return "开空单成功";
+      return AppendOrderChartScreenshots("开空单成功", mSymbol);
    }
 
    double guaPrice = NormalizeDouble(stopLoss - stopLossPoint * pricePoint, digits);
@@ -2257,5 +2358,5 @@ string ApiHelper::SellWithDriftStopLoss(string mSymbol, double Lot, double Sl, d
    if(tpPoint > 0)
       tpPrice = NormalizeDouble(guaPrice - tpPoint * pricePoint, digits);
    mJiaoyi.sellguaWithSlPriceAndTpPrice(guaPrice, mSymbol, Lot, stopLoss, tpPrice, "漂移止损挂空单", mInputModel.Magic);
-   return "挂空单成功";
+   return AppendOrderChartScreenshots("挂空单成功", mSymbol);
 }

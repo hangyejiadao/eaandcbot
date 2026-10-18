@@ -1,44 +1,48 @@
 ﻿namespace OpenOrders.Data;
 
 /// <summary>
-/// Stores the complete context of an order submission for later trade review.
+/// 保存订单提交的完整上下文，供后续复盘使用。
 /// </summary>
 public sealed class TradeOrderRecord
 {
-    /// <summary>Gets or sets the database identifier.</summary>
+    /// <summary>获取或设置数据库标识。</summary>
     public long Id { get; set; }
-    /// <summary>Gets or sets the authenticated user name.</summary>
+    /// <summary>获取或设置已认证的用户名。</summary>
     public string UserName { get; set; } = string.Empty;
-    /// <summary>Gets or sets the order submission time in UTC.</summary>
+    /// <summary>获取或设置订单提交时间。</summary>
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
-    /// <summary>Gets or sets the requested operation, such as Buy or DriftSell.</summary>
+    /// <summary>获取或设置订单操作，例如开多或漂移止损开空。</summary>
     public string Operation { get; set; } = string.Empty;
-    /// <summary>Gets or sets the symbol.</summary>
+    /// <summary>获取或设置交易品种。</summary>
     public string Symbol { get; set; } = string.Empty;
-    /// <summary>Gets or sets the requested volume in lots.</summary>
+    /// <summary>获取或设置请求手数。</summary>
     public double Lot { get; set; }
-    /// <summary>Gets or sets the stop loss price.</summary>
+    /// <summary>获取或设置止损价格。</summary>
     public double StopLossPrice { get; set; }
-    /// <summary>Gets or sets the pending order price, when applicable.</summary>
+    /// <summary>获取或设置挂单价格。</summary>
     public double? PendingPrice { get; set; }
-    /// <summary>Gets or sets the requested profit points, when applicable.</summary>
+    /// <summary>获取或设置请求的止盈点数。</summary>
     public double? ProfitPoint { get; set; }
-    /// <summary>Gets or sets the user's trade rationale.</summary>
+    /// <summary>获取或设置交易理由。</summary>
     public string Reason { get; set; } = string.Empty;
-    /// <summary>Gets or sets the market news context.</summary>
+    /// <summary>获取或设置市场消息背景。</summary>
     public string News { get; set; } = string.Empty;
-    /// <summary>Gets or sets the configured chart interval.</summary>
+    /// <summary>获取或设置图表周期配置。</summary>
     public string ChartInterval { get; set; } = "60";
-    /// <summary>Gets or sets the selected chart studies as JSON.</summary>
+    /// <summary>获取或设置图表指标配置 JSON。</summary>
     public string StudiesJson { get; set; } = "[]";
-    /// <summary>Gets or sets the exact request sent to the EA.</summary>
+    /// <summary>获取或设置发送给 EA 的原始请求。</summary>
     public string EaRequest { get; set; } = string.Empty;
-    /// <summary>Gets or sets the EA response.</summary>
+    /// <summary>获取或设置 EA 响应。</summary>
     public string EaResponse { get; set; } = string.Empty;
-    /// <summary>Gets or sets the local chart screenshot path, when available.</summary>
+    /// <summary>获取或设置兼容旧版本的第一张截图本地路径。</summary>
     public string? ScreenshotPath { get; set; }
-    /// <summary>Gets or sets the public GitHub image URL, when uploaded.</summary>
+    /// <summary>获取或设置兼容旧版本的第一张截图公开地址。</summary>
     public string? ScreenshotUrl { get; set; }
-    /// <summary>Gets or sets the review notes.</summary>
+    /// <summary>获取或设置复盘备注。</summary>
     public string ReviewNotes { get; set; } = string.Empty;
+    /// <summary>获取或设置按周期保存的截图本地路径 JSON。</summary>
+    public string ChartScreenshotPathsJson { get; set; } = "{}";
+    /// <summary>获取或设置按周期保存的截图公开地址 JSON。</summary>
+    public string ChartScreenshotUrlsJson { get; set; } = "{}";
 }
