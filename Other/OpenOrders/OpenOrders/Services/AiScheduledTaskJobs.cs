@@ -8,12 +8,14 @@ namespace OpenOrders.Services;
 /// <summary>执行 TickerQ 已持久化的 AI 或 MCP 任务；每次执行最多 120 秒，不自动重试有副作用的操作。</summary>
 /// <param name="database">当前执行范围的任务和对话数据库。</param>
 /// <param name="tasks">任务校验、取消及 MCP 调用服务。</param>
+/// <param name="weixinDelivery">向任务绑定微信私聊投递执行结果的服务。</param>
 /// <param name="services">当前执行范围，用于按需解析对话服务，避免构造循环依赖。</param>
 /// <param name="clock">UTC 时钟。</param>
 /// <param name="logger">仅记录任务编号和错误类型的诊断日志。</param>
 public sealed class AiScheduledTaskJobs(
     OpenOrdersDbContext database,
     AiScheduledTaskService tasks,
+    WeixinScheduledDeliveryService weixinDelivery,
     IServiceProvider services,
     TimeProvider clock,
     ILogger<AiScheduledTaskJobs> logger) : ITickerFunction<AiScheduledTaskRequest>
@@ -35,19 +37,19 @@ public sealed class AiScheduledTaskJobs(
     /// <param name="taskId">业务任务编号。</param>
     /// <param name="executionId">TickerQ 的单次任务或循环发生编号。</param>
     /// <param name="cancellationToken">宿主取消标记。</param>
-    /// <returns>本次后台执行任务。</returns>
-    public async Task RunAsync(Guid taskId, Guid executionId, CancellationToken cancellationToken)
+    /// <returns>是否成功认领并完成本次执行；任务已取消、不存在或正在执行时返回 false。</returns>
+    public async Task<bool> RunAsync(Guid taskId, Guid executionId, CancellationToken cancellationToken)
     {
         var task = await database.AiScheduledTasks.AsNoTracking().SingleOrDefaultAsync(item => item.Id == taskId, cancellationToken);
         if (task == null || !task.Enabled)
         {
-            return;
+            return false;
         }
         if (!await database.AiConversations.AnyAsync(
             item => item.Id == task.ConversationId && item.UserName == task.UserName, cancellationToken))
         {
             await tasks.CancelAsync(task.UserName, task.Id, cancellationToken);
-            return;
+            return false;
         }
         var now = clock.GetUtcNow().UtcDateTime;
         var expiredLease = now.AddMinutes(-5);
@@ -62,7 +64,7 @@ public sealed class AiScheduledTaskJobs(
                 .SetProperty(item => item.LastExecutionId, executionId), cancellationToken);
         if (claimed == 0)
         {
-            return;
+            return false;
         }
         string? result = null;
         string? error = null;
@@ -96,6 +98,29 @@ public sealed class AiScheduledTaskJobs(
             logger.LogWarning("定时任务执行失败，任务编号={TaskId}，错误类型={ErrorType}", taskId, exception.GetType().Name);
             error = "定时任务执行失败，请检查模型、Skill 或 MCP 配置以及服务连接。未自动重试。";
         }
+        if (task.Delivery == "weixin")
+        {
+            var deliveryText = error ?? result ?? "定时任务已执行，但没有返回文本。";
+            using var deliveryTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            deliveryTimeout.CancelAfter(TimeSpan.FromSeconds(20));
+            try
+            {
+                await weixinDelivery.SendAsync(task, executionId,
+                    $"定时任务「{task.Name}」{(error == null ? "执行完成" : "执行失败")}：\n\n{deliveryText}",
+                    deliveryTimeout.Token);
+            }
+            catch (Exception exception)
+            {
+                logger.LogWarning("定时任务微信投递未确认，任务编号={TaskId}，错误类型={ErrorType}",
+                    taskId, exception.GetType().Name);
+                var deliveryError = "任务结果已生成，但微信回复未确认，请检查微信绑定状态。";
+                error = error == null ? deliveryError : $"{error}\n\n{deliveryError}";
+            }
+        }
+        else if (task.Delivery != "conversation")
+        {
+            error = "任务投递位置无效。";
+        }
         var finishedUtc = clock.GetUtcNow().UtcDateTime;
         var next = task.Schedule == null ? null : AiScheduledTaskService.NextOccurrence(task.Schedule, finishedUtc);
         var status = error != null ? "failed" : task.Schedule == null ? "completed" : "scheduled";
@@ -128,6 +153,7 @@ public sealed class AiScheduledTaskJobs(
                 logger.LogWarning("定时任务结果已保存，无法写回原对话，任务编号={TaskId}", taskId);
             }
         }
+        return true;
     }
 
     /// <summary>限制单次结果存储大小，并明确告知文本已截断。</summary>

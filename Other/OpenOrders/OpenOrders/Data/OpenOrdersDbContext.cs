@@ -53,6 +53,7 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
         modelBuilder.Entity<WeixinConversation>().Property(item => item.UserName).HasMaxLength(256);
         modelBuilder.Entity<WeixinConversation>().Property(item => item.BotId).HasMaxLength(256);
         modelBuilder.Entity<WeixinConversation>().Property(item => item.PeerId).HasMaxLength(256);
+        modelBuilder.Entity<WeixinConversation>().Property(item => item.ProtectedContextToken).HasMaxLength(16384);
         modelBuilder.Entity<WeixinInboxMessage>().HasIndex(item => new { item.BotId, item.RemoteMessageId }).IsUnique();
         modelBuilder.Entity<WeixinInboxMessage>().Property(item => item.UserName).HasMaxLength(256);
         modelBuilder.Entity<WeixinInboxMessage>().Property(item => item.BotId).HasMaxLength(256);
@@ -75,6 +76,9 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
 
         modelBuilder.Entity<AiScheduledTask>().HasKey(task => task.Id);
         modelBuilder.Entity<AiScheduledTask>().Property(task => task.UserName).HasMaxLength(256);
+        modelBuilder.Entity<AiScheduledTask>().Property(task => task.Delivery).HasMaxLength(32);
+        modelBuilder.Entity<AiScheduledTask>().Property(task => task.WeixinBotId).HasMaxLength(256);
+        modelBuilder.Entity<AiScheduledTask>().Property(task => task.WeixinPeerId).HasMaxLength(256);
         modelBuilder.Entity<AiScheduledTask>().Property(task => task.Name).HasMaxLength(100);
         modelBuilder.Entity<AiScheduledTask>().Property(task => task.Kind).HasMaxLength(16);
         modelBuilder.Entity<AiScheduledTask>().Property(task => task.Prompt).HasMaxLength(16000);

@@ -10,7 +10,7 @@
         <a asp-page="/ScheduledTasks" class="btn btn-outline-secondary">刷新</a>
     </div>
 </div>
-<p class="text-muted">在 AI 对话中说明执行时间、时区和操作即可创建单次或循环任务，支持执行 AI 指令及调用 MCP 工具。执行结果会写回原对话；网站服务需要保持运行。</p>
+<p class="text-muted">在 AI 对话中说明执行时间、时区和操作即可创建单次或循环任务，支持执行 AI 指令及调用 MCP 工具。任务可把结果写回原对话或回复绑定的微信私聊；网站服务需要保持运行。列表支持立即执行、取消和永久删除。</p>
 @if (!string.IsNullOrEmpty(Model.Notice))
 {
     <div class="alert alert-success" role="status">@Model.Notice</div>
@@ -44,19 +44,39 @@
                 <div style="min-width:0;overflow-wrap:anywhere">
                     <h2 class="h5 mb-1">@task.Name</h2>
                     <span class="badge text-bg-secondary">@(task.Kind == "mcp" ? "MCP 工具" : "AI 指令")</span>
+                    <span class="badge text-bg-info">@(task.Delivery == "weixin" ? "回复微信" : "写回会话")</span>
                     <span class="badge @(task.Status == "failed" ? "text-bg-danger" : task.Status == "running" ? "text-bg-primary" : "text-bg-light")">@Model.StatusLabel(task.Status)</span>
                     <span class="text-muted small ms-1">会话 #@task.ConversationId</span>
                 </div>
-                @if (task.Enabled)
-                {
-                    <form method="post" asp-page-handler="Cancel" class="m-0">
+                <div class="d-flex flex-wrap gap-2">
+                    @if (task.Enabled && task.Status != "running")
+                    {
+                        <form method="post" asp-page-handler="RunNow" class="m-0">
+                            <input type="hidden" name="id" value="@task.Id" />
+                            <input type="hidden" name="pageNumber" value="@Model.PageNumber" />
+                            <input type="hidden" name="pageSize" value="@Model.PageSize" />
+                            <input type="hidden" name="snapshotUtc" value="@Model.SnapshotParameter" />
+                            <button type="submit" class="btn btn-sm btn-outline-primary">立即执行</button>
+                        </form>
+                    }
+                    @if (task.Enabled)
+                    {
+                        <form method="post" asp-page-handler="Cancel" class="m-0">
+                            <input type="hidden" name="id" value="@task.Id" />
+                            <input type="hidden" name="pageNumber" value="@Model.PageNumber" />
+                            <input type="hidden" name="pageSize" value="@Model.PageSize" />
+                            <input type="hidden" name="snapshotUtc" value="@Model.SnapshotParameter" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">取消任务</button>
+                        </form>
+                    }
+                    <form method="post" asp-page-handler="Delete" class="m-0" onsubmit="return confirm('确定永久删除此任务吗？');">
                         <input type="hidden" name="id" value="@task.Id" />
                         <input type="hidden" name="pageNumber" value="@Model.PageNumber" />
                         <input type="hidden" name="pageSize" value="@Model.PageSize" />
                         <input type="hidden" name="snapshotUtc" value="@Model.SnapshotParameter" />
-                        <button type="submit" class="btn btn-sm btn-outline-danger">取消任务</button>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">永久删除</button>
                     </form>
-                }
+                </div>
             </div>
             <dl class="row gy-1 mb-2 small">
                 <dt class="col-sm-2 mb-0">执行计划</dt>

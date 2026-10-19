@@ -129,7 +129,7 @@ public sealed class WeixinMessageService(OpenOrdersDbContext database, WeixinPro
         try
         {
             var reset = text.Equals("/new", StringComparison.OrdinalIgnoreCase);
-            var conversationId = await GetConversationAsync(account, peer, reset, cancellationToken);
+            var conversationId = await GetConversationAsync(account, peer, reset, context, cancellationToken);
             var reply = text.Length > 16000 ? "消息最多支持 16000 字符，请缩短后重新发送。"
                 : reset ? "已开始新的微信 AI 对话。" : "";
             var aiFailed = false;
@@ -166,15 +166,19 @@ public sealed class WeixinMessageService(OpenOrdersDbContext database, WeixinPro
     /// <param name="account">已校验的网站用户及微信机器人。</param>
     /// <param name="peer">已校验的扫码人标识。</param>
     /// <param name="reset">是否明确要求新开对话。</param>
+    /// <param name="contextToken">本条微信来信提供的上下文凭据，用于后续定时任务回复。</param>
     /// <param name="cancellationToken">任务取消标记。</param>
     /// <returns>属于同一网站用户的持久化 AI 会话编号。</returns>
-    private async Task<int> GetConversationAsync(WeixinAccount account, string peer, bool reset, CancellationToken cancellationToken)
+    private async Task<int> GetConversationAsync(WeixinAccount account, string peer, bool reset, string contextToken,
+        CancellationToken cancellationToken)
     {
         var mapping = await database.WeixinConversations.SingleOrDefaultAsync(item => item.UserName == account.UserName
             && item.BotId == account.BotId && item.PeerId == peer, cancellationToken);
         if (!reset && mapping != null && await database.AiConversations.AnyAsync(item => item.Id == mapping.ConversationId
             && item.UserName == account.UserName, cancellationToken))
         {
+            mapping.ProtectedContextToken = protection.CreateProtector("OpenOrders.WeixinContextTokens.v1").Protect(contextToken);
+            await database.SaveChangesAsync(cancellationToken);
             return mapping.ConversationId;
         }
         var conversation = new AiConversation { UserName = account.UserName, Title = "微信对话" };
@@ -186,6 +190,7 @@ public sealed class WeixinMessageService(OpenOrdersDbContext database, WeixinPro
             database.WeixinConversations.Add(mapping);
         }
         mapping.ConversationId = conversation.Id;
+        mapping.ProtectedContextToken = protection.CreateProtector("OpenOrders.WeixinContextTokens.v1").Protect(contextToken);
         await database.SaveChangesAsync(cancellationToken);
         return conversation.Id;
     }

@@ -9,6 +9,15 @@ public sealed class AiScheduledTask
     /// <summary>任务所属的已认证用户名。</summary>
     public string UserName { get; set; } = "";
 
+    /// <summary>执行结果投递位置：conversation 写回网站会话，weixin 回复绑定的微信私聊。</summary>
+    public string Delivery { get; set; } = "conversation";
+
+    /// <summary>微信投递使用的机器人标识；仅 Delivery 为 weixin 时有值。</summary>
+    public string? WeixinBotId { get; set; }
+
+    /// <summary>微信投递使用的私聊对象标识；仅 Delivery 为 weixin 时有值。</summary>
+    public string? WeixinPeerId { get; set; }
+
     /// <summary>用于对话和任务列表展示的名称，最多 100 个字符。</summary>
     public string Name { get; set; } = "";
 

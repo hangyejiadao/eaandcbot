@@ -41,7 +41,8 @@ public static class AiScheduledTaskToolDefinitions
         return
         [
             Build("create_scheduled_task",
-                "创建后台定时任务。kind=ai 在指定时间执行 prompt 并将回答写回当前对话；kind=mcp 在指定时间调用用户已启用的 MCP 工具。"
+                "创建后台定时任务。kind=ai 在指定时间执行 prompt；kind=mcp 在指定时间调用用户已启用的 MCP 工具。"
+                + "delivery=conversation 写回网站会话，delivery=weixin 回复当前绑定的微信私聊；从微信对话创建且用户要求回复微信时必须使用 weixin，未填写时服务端会按微信来源自动选择。"
                 + "runAt（必须包含时区偏移的 ISO8601 时间）与 cron（五段表达式）必须二选一；周期任务固定按北京时间 Asia/Shanghai 执行，其他时区需换算。"
                 + "只有工具返回 success=true 后才能向用户确认任务创建成功。",
                 """
@@ -54,6 +55,7 @@ public static class AiScheduledTaskToolDefinitions
                     "mcpConfigurationId":{"type":"integer","description":"kind=mcp时必填，当前用户启用的MCP服务配置编号"},
                     "mcpTool":{"type":"string","description":"kind=mcp时必填，MCP服务提供的真实工具名称，不是本轮函数别名"},
                     "mcpArguments":{"type":"object","description":"MCP工具参数，缺省为空对象","additionalProperties":true},
+                    "delivery":{"type":"string","enum":["conversation","weixin"],"description":"结果投递位置；conversation=网站会话，weixin=绑定微信私聊"},
                     "runAt":{"type":"string","description":"单次执行时间，ISO8601且必须带时区偏移，例如2026-10-20T09:00:00+08:00；与cron二选一"},
                     "cron":{"type":"string","description":"周期任务的五段cron表达式，例如0 9 * * *；与runAt二选一"},
                     "timeZoneId":{"type":"string","enum":["Asia/Shanghai"],"description":"周期任务固定使用北京时间Asia/Shanghai，其他时区请先换算"}

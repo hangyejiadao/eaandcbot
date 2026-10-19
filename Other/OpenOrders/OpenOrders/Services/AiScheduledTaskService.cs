@@ -171,6 +171,7 @@ public sealed class AiScheduledTaskService(
                 UserName = item.UserName,
                 Name = item.Name,
                 Kind = item.Kind,
+                Delivery = item.Delivery,
                 ConversationId = item.ConversationId,
                 Schedule = item.Schedule,
                 TimeZoneId = item.TimeZoneId,
@@ -237,6 +238,41 @@ public sealed class AiScheduledTaskService(
         }
         await database.SaveChangesAsync(cancellationToken);
         WakeScheduler(task.Id);
+        return true;
+    }
+
+    /// <summary>永久删除当前用户的任务及其 TickerQ 调度记录。</summary>
+    /// <param name="owner">已经认证的用户名。</param>
+    /// <param name="taskId">要永久删除的任务编号。</param>
+    /// <param name="cancellationToken">删除操作的取消标记。</param>
+    /// <returns>任务属于当前用户并已删除时返回 true；任务不存在或不属于当前用户时返回 false。</returns>
+    public async Task<bool> DeleteAsync(string owner, Guid taskId, CancellationToken cancellationToken)
+    {
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        var task = await database.AiScheduledTasks.SingleOrDefaultAsync(
+            item => item.Id == taskId && item.UserName == owner, cancellationToken);
+        if (task == null)
+        {
+            return false;
+        }
+        if (task.Status == "running")
+        {
+            return false;
+        }
+        var cron = await database.Set<CronTickerEntity>().FindAsync([taskId], cancellationToken);
+        if (cron != null)
+        {
+            database.Remove(cron);
+        }
+        var once = await database.Set<TimeTickerEntity>().FindAsync([taskId], cancellationToken);
+        if (once != null)
+        {
+            database.Remove(once);
+        }
+        database.Remove(task);
+        await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        WakeScheduler(taskId);
         return true;
     }
 
@@ -360,6 +396,28 @@ public sealed class AiScheduledTaskService(
         {
             throw new ArgumentException("任务名称为 1 到 100 字，kind 只能是 ai 或 mcp。");
         }
+        var requestedDelivery = ReadString(input, "delivery").Trim().ToLowerInvariant();
+        if (requestedDelivery is not ("" or "conversation" or "weixin"))
+        {
+            throw new ArgumentException("delivery 只能是 conversation 或 weixin。");
+        }
+        var weixinMapping = await database.WeixinConversations.AsNoTracking().SingleOrDefaultAsync(
+            item => item.UserName == owner && item.ConversationId == conversationId, cancellationToken);
+        var delivery = requestedDelivery.Length == 0 && weixinMapping != null ? "weixin"
+            : requestedDelivery.Length == 0 ? "conversation" : requestedDelivery;
+        if (delivery == "weixin")
+        {
+            if (weixinMapping == null || string.IsNullOrWhiteSpace(weixinMapping.BotId)
+                || string.IsNullOrWhiteSpace(weixinMapping.PeerId))
+            {
+                throw new ArgumentException("当前对话没有可用的微信私聊目标，请从已绑定微信对话创建任务。");
+            }
+            if (!await database.WeixinAccounts.AnyAsync(item => item.UserName == owner
+                && item.BotId == weixinMapping.BotId && item.Enabled, cancellationToken))
+            {
+                throw new ArgumentException("当前微信绑定未启用或登录已失效，请先恢复微信接收。");
+            }
+        }
         var now = clock.GetUtcNow().UtcDateTime;
         var cron = ReadString(input, "cron").Trim();
         var runAt = ReadString(input, "runAt").Trim();
@@ -395,6 +453,9 @@ public sealed class AiScheduledTaskService(
         var task = new AiScheduledTask
         {
             Id = Guid.NewGuid(), UserName = owner, ConversationId = conversationId,
+            Delivery = delivery,
+            WeixinBotId = delivery == "weixin" ? weixinMapping!.BotId : null,
+            WeixinPeerId = delivery == "weixin" ? weixinMapping!.PeerId : null,
             Name = name, Kind = kind, ProviderId = providerId, SkillId = skillId,
             CreatedUtc = now, Schedule = cron.Length > 0 ? cron : null, TimeZoneId = zone, NextRunUtc = next
         };
@@ -439,7 +500,8 @@ public sealed class AiScheduledTaskService(
         {
             task.Name, task.Kind, task.Prompt, task.ProviderId, task.SkillId,
             task.McpConfigurationId, task.McpTool, task.McpArguments, task.Schedule,
-            RunAt = task.Schedule == null ? next.ToString("O", CultureInfo.InvariantCulture) : null, task.TimeZoneId
+            RunAt = task.Schedule == null ? next.ToString("O", CultureInfo.InvariantCulture) : null, task.TimeZoneId,
+            task.Delivery, task.WeixinBotId, task.WeixinPeerId
         });
         task.DeduplicationKey = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
             $"{owner}\n{conversationId}\n{requestKey}\n{parameters}")));
@@ -479,7 +541,8 @@ public sealed class AiScheduledTaskService(
             Content = $"定时任务「{task.Name}」已创建。任务编号：`{task.Id}`。"
                 + $"下次执行：{TimeZoneInfo.ConvertTimeFromUtc(next, TimeZoneInfo.FindSystemTimeZoneById(zone)):yyyy-MM-dd HH:mm:ss}（北京时间）。"
                 + (task.Schedule == null ? "执行一次。" : $"循环计划：`{task.Schedule}`。")
-                + "执行结果将回到本对话，可在定时任务页面查看或取消。"
+                + (task.Delivery == "weixin" ? "执行结果将回复到绑定的微信私聊，同时保存在本对话和定时任务页面。"
+                    : "执行结果将回到本对话，可在定时任务页面查看或取消。")
         });
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
@@ -609,7 +672,7 @@ public sealed class AiScheduledTaskService(
         return new
         {
             taskId = task.Id, name = task.Name, kind = task.Kind, status = task.Status,
-            enabled = task.Enabled, cron = task.Schedule, timeZoneId = task.TimeZoneId,
+            enabled = task.Enabled, delivery = task.Delivery, cron = task.Schedule, timeZoneId = task.TimeZoneId,
             nextRunUtc = task.NextRunUtc.HasValue ? DateTime.SpecifyKind(task.NextRunUtc.Value, DateTimeKind.Utc) : (DateTime?)null,
             conversationId = task.ConversationId
         };

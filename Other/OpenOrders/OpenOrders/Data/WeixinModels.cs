@@ -60,6 +60,9 @@ public sealed class WeixinConversation
 
     /// <summary>属于同一网站用户的 AI 会话编号。</summary>
     public int ConversationId { get; set; }
+
+    /// <summary>通过数据保护器加密保存的最近微信上下文凭据，供定时任务回复同一私聊。</summary>
+    public string ProtectedContextToken { get; set; } = "";
 }
 
 /// <summary>在调用 AI 之前认领远程消息，防止游标重放导致重复工具操作和回复。</summary>

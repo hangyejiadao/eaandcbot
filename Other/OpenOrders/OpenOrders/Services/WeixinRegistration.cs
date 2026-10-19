@@ -15,6 +15,7 @@ public static class WeixinRegistration
         services.AddScoped<WeixinProtocolClient>();
         services.AddScoped<WeixinAccountService>();
         services.AddScoped<WeixinMessageService>();
+        services.AddScoped<WeixinScheduledDeliveryService>();
         services.AddHostedService<WeixinReceiver>();
         return services;
     }

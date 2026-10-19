@@ -6,10 +6,13 @@ using OpenOrders.Services;
 
 namespace OpenOrders.Pages;
 
-/// <summary>让已登录用户查看本人通过 AI 创建的后台任务，并取消后续执行。</summary>
-/// <param name="scheduledTasks">负责查询和取消任务的调度服务。</param>
+/// <summary>让已登录用户查看本人通过 AI 创建的后台任务，并立即执行、取消或永久删除任务。</summary>
+/// <param name="scheduledTasks">负责查询、取消和删除任务的调度服务。</param>
+/// <param name="scheduledTaskJobs">负责按 TickerQ 同一认领逻辑立即执行任务的作业入口。</param>
 [Authorize]
-public sealed class ScheduledTasksModel(AiScheduledTaskService scheduledTasks) : PageModel
+public sealed class ScheduledTasksModel(
+    AiScheduledTaskService scheduledTasks,
+    AiScheduledTaskJobs scheduledTaskJobs) : PageModel
 {
     /// <summary>当前页本人的任务摘要，按创建时间和唯一标识倒序；完整执行结果按需读取。</summary>
     public IReadOnlyList<AiScheduledTask> Tasks { get; private set; } = [];
@@ -104,6 +107,71 @@ public sealed class ScheduledTasksModel(AiScheduledTaskService scheduledTasks) :
             return NotFound();
         }
         Notice = "任务已取消后续执行。正在执行的操作不会被强行中断，可能仍会完成。";
+        return RedirectToPage(new { pageNumber = PageNumber, pageSize = PageSize, snapshotUtc = SnapshotParameter });
+    }
+
+    /// <summary>验证当前用户后立即执行任务，并复用 TickerQ 作业的原子认领逻辑。</summary>
+    /// <param name="id">要立即执行的任务编号。</param>
+    /// <param name="cancellationToken">浏览器请求断开时的取消标记。</param>
+    /// <returns>执行完成或任务已在执行时返回任务列表；无权限或编号无效时返回对应错误。</returns>
+    public async Task<IActionResult> OnPostRunNowAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var owner = User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(owner))
+        {
+            return Challenge();
+        }
+        if (id == Guid.Empty)
+        {
+            return BadRequest();
+        }
+        var task = await scheduledTasks.GetAsync(owner, id, cancellationToken);
+        if (task == null)
+        {
+            return NotFound();
+        }
+        if (!task.Enabled)
+        {
+            Notice = "任务已取消或已完成，不能立即执行。";
+            return RedirectToPage(new { pageNumber = PageNumber, pageSize = PageSize, snapshotUtc = SnapshotParameter });
+        }
+        var executed = await scheduledTaskJobs.RunAsync(id, Guid.NewGuid(), cancellationToken);
+        Notice = executed
+            ? "任务已立即执行，结果已保存。"
+            : "任务当前正在执行，未重复启动。";
+        return RedirectToPage(new { pageNumber = PageNumber, pageSize = PageSize, snapshotUtc = SnapshotParameter });
+    }
+
+    /// <summary>验证当前用户后永久删除任务及其关联的 TickerQ 记录。</summary>
+    /// <param name="id">要永久删除的任务编号。</param>
+    /// <param name="cancellationToken">浏览器请求断开时的取消标记。</param>
+    /// <returns>删除后返回任务列表；无权限或编号无效时返回对应错误。</returns>
+    public async Task<IActionResult> OnPostDeleteAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var owner = User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(owner))
+        {
+            return Challenge();
+        }
+        if (id == Guid.Empty)
+        {
+            return BadRequest();
+        }
+        var task = await scheduledTasks.GetAsync(owner, id, cancellationToken);
+        if (task == null)
+        {
+            return NotFound();
+        }
+        if (task.Status == "running")
+        {
+            Notice = "任务正在执行，完成后才能永久删除。";
+            return RedirectToPage(new { pageNumber = PageNumber, pageSize = PageSize, snapshotUtc = SnapshotParameter });
+        }
+        if (!await scheduledTasks.DeleteAsync(owner, id, cancellationToken))
+        {
+            return NotFound();
+        }
+        Notice = "任务已永久删除。";
         return RedirectToPage(new { pageNumber = PageNumber, pageSize = PageSize, snapshotUtc = SnapshotParameter });
     }
 
