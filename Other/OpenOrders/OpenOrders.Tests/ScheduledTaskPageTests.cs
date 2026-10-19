@@ -19,10 +19,10 @@ namespace OpenOrders.Tests;
 /// <summary>通过真实 SQLite 验证定时任务页面的用户隔离、取消行为及 UTC 展示。</summary>
 public sealed class ScheduledTaskPageTests
 {
-    /// <summary>验证列表只包含本人最多一百条任务，启用任务不会被较新的历史记录挤出，结果查询不泄露其他用户数据。</summary>
+    /// <summary>验证列表分页覆盖全部本人历史任务，结果按需读取且不泄露其他用户数据。</summary>
     /// <returns>任务列表、结果及时间转换验证任务。</returns>
     [Fact]
-    public async Task ListsOwnTasksWithEnabledPriorityAndProtectsResultEndpoints()
+    public async Task PagesOwnTasksAndProtectsResultEndpoints()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
@@ -50,13 +50,31 @@ public sealed class ScheduledTaskPageTests
         var page = CreatePage(database, services, scheduler, "alice");
 
         Assert.IsType<PageResult>(await page.OnGetAsync(CancellationToken.None));
-        Assert.Equal(100, page.Tasks.Count);
+        Assert.Equal(20, page.Tasks.Count);
+        Assert.Equal(102, page.TotalCount);
+        Assert.Equal(6, page.TotalPages);
+        Assert.Equal(1, page.PageNumber);
+        Assert.NotNull(page.SnapshotUtc);
         Assert.All(page.Tasks, task => Assert.Equal("alice", task.UserName));
-        Assert.Equal(active.Id, page.Tasks[0].Id);
-        Assert.Single(page.Tasks, task => task.Enabled);
-        Assert.Equal(start.AddMinutes(100), page.Tasks[1].CreatedUtc);
+        Assert.Equal(start.AddMinutes(100), page.Tasks[0].CreatedUtc);
+        Assert.All(page.Tasks, task => Assert.Null(task.LastResult));
+        Assert.DoesNotContain(page.Tasks, task => task.Enabled);
         Assert.Equal("no-store", page.Response.Headers.CacheControl);
-        var own = page.Tasks[0];
+        page.PageNumber = int.MaxValue;
+        Assert.IsType<PageResult>(await page.OnGetAsync(CancellationToken.None));
+        Assert.Equal(6, page.PageNumber);
+        Assert.Equal(2, page.Tasks.Count);
+        Assert.Equal(active.Id, page.Tasks[^1].Id);
+        page.PageNumber = -1;
+        page.PageSize = int.MaxValue;
+        Assert.IsType<PageResult>(await page.OnGetAsync(CancellationToken.None));
+        Assert.Equal(1, page.PageNumber);
+        Assert.Equal(100, page.PageSize);
+        Assert.Equal(2, page.TotalPages);
+        page.PageNumber = 2;
+        Assert.IsType<PageResult>(await page.OnGetAsync(CancellationToken.None));
+        Assert.Equal(active.Id, page.Tasks[^1].Id);
+        var own = page.Tasks[^1];
         Assert.Equal(DateTimeKind.Unspecified, own.NextRunUtc!.Value.Kind);
         Assert.Equal("2026-10-19 09:15:00 (Asia/Shanghai)", page.FormatTime(own.NextRunUtc, "Asia/Shanghai"));
         Assert.Equal("2026-10-19 01:15:00 (UTC)", page.FormatTime(own.NextRunUtc, "invalid/task-timezone"));
@@ -99,6 +117,9 @@ public sealed class ScheduledTaskPageTests
         using var services = new ServiceCollection().AddHttpClient().BuildServiceProvider();
         var scheduler = new InactiveScheduler();
         var page = CreatePage(database, services, scheduler, "alice");
+        page.PageNumber = 3;
+        page.PageSize = 50;
+        page.SnapshotUtc = new DateTimeOffset(2026, 10, 20, 0, 0, 0, TimeSpan.Zero);
 
         Assert.IsType<BadRequestResult>(await page.OnPostCancelAsync(Guid.Empty, CancellationToken.None));
         Assert.IsType<NotFoundResult>(await page.OnPostCancelAsync(Guid.NewGuid(), CancellationToken.None));
@@ -107,7 +128,10 @@ public sealed class ScheduledTaskPageTests
         Assert.Equal("scheduled", foreign.Status);
         Assert.Equal(0, scheduler.RestartCount);
 
-        Assert.IsType<RedirectToPageResult>(await page.OnPostCancelAsync(own.Id, CancellationToken.None));
+        var redirect = Assert.IsType<RedirectToPageResult>(await page.OnPostCancelAsync(own.Id, CancellationToken.None));
+        Assert.Equal(3, redirect.RouteValues!["pageNumber"]);
+        Assert.Equal(50, redirect.RouteValues["pageSize"]);
+        Assert.Equal(page.SnapshotParameter, redirect.RouteValues["snapshotUtc"]);
         Assert.False(own.Enabled);
         Assert.Equal("cancelled", own.Status);
         Assert.Null(own.NextRunUtc);
@@ -154,7 +178,7 @@ public sealed class ScheduledTaskPageTests
             scheduler,
             new McpClientService(services.GetRequiredService<IHttpClientFactory>()),
             new EphemeralDataProtectionProvider(),
-            TimeProvider.System,
+            new FixedClock(),
             NullLogger<AiScheduledTaskService>.Instance);
         return new ScheduledTasksModel(service)
         {
@@ -166,6 +190,17 @@ public sealed class ScheduledTaskPageTests
                 }
             }
         };
+    }
+
+    /// <summary>提供晚于测试任务创建时间的固定 UTC 时刻，避免测试依赖执行机器日期。</summary>
+    private sealed class FixedClock : TimeProvider
+    {
+        /// <summary>返回固定的查询快照时刻。</summary>
+        /// <returns>测试任务均已创建完成的 UTC 时间。</returns>
+        public override DateTimeOffset GetUtcNow()
+        {
+            return new DateTimeOffset(2026, 10, 22, 0, 0, 0, TimeSpan.Zero);
+        }
     }
 
     /// <summary>不启动线程或网络连接的调度器替身，仅统计页面取消后的唤醒请求。</summary>

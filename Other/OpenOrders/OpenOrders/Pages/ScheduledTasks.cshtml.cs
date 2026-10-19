@@ -11,14 +11,35 @@ namespace OpenOrders.Pages;
 [Authorize]
 public sealed class ScheduledTasksModel(AiScheduledTaskService scheduledTasks) : PageModel
 {
-    /// <summary>当前用户的任务，启用任务优先、最多一百条；完整执行结果按需读取。</summary>
+    /// <summary>当前页本人的任务摘要，按创建时间和唯一标识倒序；完整执行结果按需读取。</summary>
     public IReadOnlyList<AiScheduledTask> Tasks { get; private set; } = [];
+
+    /// <summary>从一开始的任务页码，查询后限制在有效范围内。</summary>
+    [BindProperty(SupportsGet = true)]
+    public int PageNumber { get; set; } = 1;
+
+    /// <summary>每页任务数，默认二十条，查询后限制在一到一百条。</summary>
+    [BindProperty(SupportsGet = true)]
+    public int PageSize { get; set; } = AiScheduledTaskService.DefaultPageSize;
+
+    /// <summary>翻页沿用的 UTC 查询快照；刷新列表时重新生成以包含新任务。</summary>
+    [BindProperty(SupportsGet = true)]
+    public DateTimeOffset? SnapshotUtc { get; set; }
+
+    /// <summary>当前用户在快照时间内创建的任务总数。</summary>
+    public int TotalCount { get; private set; }
+
+    /// <summary>总页数，空结果也显示为一页。</summary>
+    public int TotalPages { get; private set; } = 1;
+
+    /// <summary>保留完整 UTC 精度和偏移量的快照参数，供翻页和取消表单沿用。</summary>
+    public string? SnapshotParameter => SnapshotUtc?.ToString("O", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>取消任务后在下一次页面请求中显示的操作反馈。</summary>
     [TempData]
     public string? Notice { get; set; }
 
-    /// <summary>异步读取当前用户的任务，不缓存包含用户指令的页面。</summary>
+    /// <summary>在数据库中分页读取当前用户的任务摘要，不缓存任务列表。</summary>
     /// <param name="cancellationToken">浏览器断开请求时的取消标记。</param>
     /// <returns>任务列表页面或登录挑战。</returns>
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
@@ -29,7 +50,13 @@ public sealed class ScheduledTasksModel(AiScheduledTaskService scheduledTasks) :
         {
             return Challenge();
         }
-        Tasks = await scheduledTasks.ListAsync(owner, cancellationToken);
+        var result = await scheduledTasks.ListPageAsync(owner, PageNumber, PageSize, SnapshotUtc, cancellationToken);
+        Tasks = result.Tasks;
+        PageNumber = result.PageNumber;
+        PageSize = result.PageSize;
+        SnapshotUtc = result.SnapshotUtc;
+        TotalCount = result.TotalCount;
+        TotalPages = result.TotalPages;
         return Page();
     }
 
@@ -57,7 +84,7 @@ public sealed class ScheduledTasksModel(AiScheduledTaskService scheduledTasks) :
         return new JsonResult(new { result = task.LastResult, error = task.LastError });
     }
 
-    /// <summary>通过受防伪保护的表单取消本人任务，并返回最新列表。</summary>
+    /// <summary>通过受防伪保护的表单取消本人任务，并返回原来的任务页和查询快照。</summary>
     /// <param name="id">需要取消的任务标识。</param>
     /// <param name="cancellationToken">浏览器断开请求时的取消标记。</param>
     /// <returns>刷新列表的重定向，或无效标识、所有权错误响应。</returns>
@@ -77,7 +104,7 @@ public sealed class ScheduledTasksModel(AiScheduledTaskService scheduledTasks) :
             return NotFound();
         }
         Notice = "任务已取消后续执行。正在执行的操作不会被强行中断，可能仍会完成。";
-        return RedirectToPage();
+        return RedirectToPage(new { pageNumber = PageNumber, pageSize = PageSize, snapshotUtc = SnapshotParameter });
     }
 
     /// <summary>将 UTC 执行时间转换为任务指定时区，时区不可用时明确显示 UTC。</summary>

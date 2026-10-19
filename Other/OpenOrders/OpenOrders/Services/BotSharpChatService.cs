@@ -31,7 +31,7 @@ public sealed class BotSharpChatService(
     IAiScheduledTaskToolService? scheduledTasks = null,
     AiEmailService? email = null)
 {
-    /// <summary>执行一轮对话并保留原来的会话编号、用户隔离及成功或错误消息。</summary>
+    /// <summary>执行一轮对话，以本轮注册工具说明后台能力，并保留会话编号、用户隔离及成功或错误消息。</summary>
     /// <param name="owner">已经认证的用户名。</param>
     /// <param name="conversationId">会话编号，零表示新建。</param>
     /// <param name="providerId">当前用户启用的模型配置编号。</param>
@@ -137,10 +137,15 @@ public sealed class BotSharpChatService(
                 agent.Functions.AddRange(localTools);
                 var now = DateTimeOffset.UtcNow;
                 agent.Instruction += $"\n当前 UTC 时间：{now:O}；北京时间：{now.ToOffset(TimeSpan.FromHours(8)):O}。"
+                    + "本轮已提供 create_scheduled_task、list_scheduled_tasks 和 cancel_scheduled_task，"
+                    + "由网站内置 TickerQ 调度器持久化执行，与 MCP 工具是否启用无关。"
+                    + "后台任务能力以本轮工具列表和实际调用结果为准，不要根据历史对话中没有调度器的说法拒绝调用。"
                     + "用户未说明时区时，定时任务使用 Asia/Shanghai；周期任务固定按北京时间执行，其他时区必须先换算。"
                     + "单次任务 runAt 必须带明确的时区偏移。用户要求后台执行时必须调用本地定时任务工具；"
+                    + "每五分钟执行使用 cron=\"*/5 * * * *\"；需要届时分析行情时创建 ai 任务，并完整保留用户的数据来源和仅分析限制。"
                     + "任务种类 ai 执行 AI 指令，mcp 执行已经启用的 MCP 工具。"
                     + "只在工具返回 success=true 后确认任务创建或取消，返回失败时说明原因。"
+                    + "网站进程保持运行时才会执行；没有真实回执时不能承诺已创建，也不能编造任务编号。"
                     + "MCP 函数描述包含服务配置编号与真实工具名称，创建 mcp 任务时使用这些真实值。";
             }
             var history = await database.AiMessages.AsNoTracking()

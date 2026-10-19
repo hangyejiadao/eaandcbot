@@ -32,6 +32,12 @@ public sealed class AiScheduledTaskService(
     /// <summary>应用内注册的固定 TickerQ 函数名称，禁止模型指定任意代码或函数。</summary>
     public const string FunctionName = nameof(AiScheduledTaskJobs);
 
+    /// <summary>任务列表默认每页二十条，避免一次读取大量历史任务。</summary>
+    public const int DefaultPageSize = 20;
+
+    /// <summary>单次查询最多读取一百条任务摘要。</summary>
+    public const int MaximumPageSize = 100;
+
     /// <summary>获取本轮独享的任务管理工具定义，调用方负责释放 JSON 文档。</summary>
     /// <returns>创建、查询和取消工具的定义。</returns>
     public IReadOnlyList<FunctionDef> GetToolDefinitions()
@@ -70,8 +76,32 @@ public sealed class AiScheduledTaskService(
                 case "create_scheduled_task":
                     return await CreateAsync(owner, conversationId, providerId, skillId, requestKey, json.RootElement, cancellationToken);
                 case "list_scheduled_tasks":
-                    var tasks = await ListAsync(owner, cancellationToken);
-                    return JsonSerializer.Serialize(new { success = true, tasks = tasks.Select(ToSummary) });
+                    var pageNumber = ReadPositiveInteger(json.RootElement, "pageNumber", 1, int.MaxValue);
+                    var pageSize = ReadPositiveInteger(json.RootElement, "pageSize", DefaultPageSize, MaximumPageSize);
+                    var snapshot = ReadString(json.RootElement, "snapshotUtc");
+                    DateTimeOffset? snapshotUtc = null;
+                    if (snapshot.Length > 0)
+                    {
+                        if (!DateTimeOffset.TryParseExact(snapshot, "O", CultureInfo.InvariantCulture,
+                            DateTimeStyles.None, out var parsedSnapshot))
+                        {
+                            throw new ArgumentException("snapshotUtc 必须沿用上一页返回的完整 UTC 时间。");
+                        }
+                        snapshotUtc = parsedSnapshot;
+                    }
+                    var page = await ListPageAsync(owner, pageNumber, pageSize, snapshotUtc, cancellationToken);
+                    return JsonSerializer.Serialize(new
+                    {
+                        success = true,
+                        tasks = page.Tasks.Select(ToSummary),
+                        pageNumber = page.PageNumber,
+                        pageSize = page.PageSize,
+                        totalCount = page.TotalCount,
+                        totalPages = page.TotalPages,
+                        hasPrevious = page.HasPrevious,
+                        hasNext = page.HasNext,
+                        snapshotUtc = page.SnapshotUtc.ToString("O", CultureInfo.InvariantCulture)
+                    });
                 case "cancel_scheduled_task":
                     if (!Guid.TryParse(ReadString(json.RootElement, "taskId"), out var taskId))
                     {
@@ -98,14 +128,61 @@ public sealed class AiScheduledTaskService(
         }
     }
 
-    /// <summary>查询当前用户最多一百个任务，优先展示全部启用任务，再补充最近历史。</summary>
+    /// <summary>读取当前用户任务列表的第一页；需要继续查询时使用带分页元数据的查询方法。</summary>
     /// <param name="owner">已经认证的用户名。</param>
     /// <param name="cancellationToken">查询取消标记。</param>
-    /// <returns>启用优先、同类按创建时间倒序的任务。</returns>
+    /// <returns>按创建时间和唯一标识倒序排列的第一页任务摘要。</returns>
     public async Task<IReadOnlyList<AiScheduledTask>> ListAsync(string owner, CancellationToken cancellationToken)
     {
-        return await database.AiScheduledTasks.AsNoTracking().Where(item => item.UserName == owner)
-            .OrderByDescending(item => item.Enabled).ThenByDescending(item => item.CreatedUtc).Take(100).ToListAsync(cancellationToken);
+        var page = await ListPageAsync(owner, 1, DefaultPageSize, null, cancellationToken);
+        return page.Tasks;
+    }
+
+    /// <summary>在数据库中按本人和查询时间分页，使用不可变字段排序以避免任务状态变化引起跨页重复或漏项。</summary>
+    /// <param name="owner">已经认证的用户名。</param>
+    /// <param name="pageNumber">从一开始的页码，超出范围时限制到有效页。</param>
+    /// <param name="pageSize">每页数量，限制为一到一百条。</param>
+    /// <param name="snapshotUtc">首次查询可省略；后续页沿用返回的快照时间，以排除翻页期间新建的任务。</param>
+    /// <param name="cancellationToken">数据库查询取消标记。</param>
+    /// <returns>不含完整指令、工具参数和执行结果的任务摘要及分页元数据。</returns>
+    public async Task<AiScheduledTaskPage> ListPageAsync(
+        string owner,
+        int pageNumber,
+        int pageSize,
+        DateTimeOffset? snapshotUtc,
+        CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var snapshot = snapshotUtc.HasValue && snapshotUtc.Value <= now ? snapshotUtc.Value.ToUniversalTime() : now;
+        var snapshotDate = snapshot.UtcDateTime;
+        var size = Math.Clamp(pageSize, 1, MaximumPageSize);
+        var query = database.AiScheduledTasks.AsNoTracking()
+            .Where(item => item.UserName == owner && item.CreatedUtc <= snapshotDate);
+        var totalCount = await query.CountAsync(cancellationToken);
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)size));
+        var number = Math.Clamp(pageNumber, 1, totalPages);
+        var tasks = await query.OrderByDescending(item => item.CreatedUtc)
+            .ThenByDescending(item => item.Id)
+            .Skip((number - 1) * size)
+            .Take(size)
+            .Select(item => new AiScheduledTask
+            {
+                Id = item.Id,
+                UserName = item.UserName,
+                Name = item.Name,
+                Kind = item.Kind,
+                ConversationId = item.ConversationId,
+                Schedule = item.Schedule,
+                TimeZoneId = item.TimeZoneId,
+                NextRunUtc = item.NextRunUtc,
+                Enabled = item.Enabled,
+                Status = item.Status,
+                CreatedUtc = item.CreatedUtc,
+                LastRunUtc = item.LastRunUtc,
+                LastError = item.LastError
+            })
+            .ToListAsync(cancellationToken);
+        return new AiScheduledTaskPage(tasks, number, size, totalCount, snapshot);
     }
 
     /// <summary>按任务编号和所有者读取一条任务及其最近结果。</summary>
@@ -445,6 +522,27 @@ public sealed class AiScheduledTaskService(
             return "";
         }
         return value.ValueKind == JsonValueKind.String ? value.GetString()! : throw new ArgumentException($"{name} 必须是字符串。");
+    }
+
+    /// <summary>读取带默认值的正整数分页参数，拒绝非整数和超出允许范围的输入。</summary>
+    /// <param name="input">已经验证为对象的工具参数。</param>
+    /// <param name="name">分页参数名称。</param>
+    /// <param name="defaultValue">未提交参数时使用的默认值。</param>
+    /// <param name="maximum">允许的最大整数。</param>
+    /// <returns>范围内的正整数。</returns>
+    /// <exception cref="ArgumentException">参数不是正整数或超过最大值时抛出。</exception>
+    private static int ReadPositiveInteger(JsonElement input, string name, int defaultValue, int maximum)
+    {
+        if (!input.TryGetProperty(name, out var value))
+        {
+            return defaultValue;
+        }
+        if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out var number)
+            || number < 1 || number > maximum)
+        {
+            throw new ArgumentException($"{name} 必须是一到 {maximum} 的整数。");
+        }
+        return number;
     }
 
     /// <summary>按属性名排序 JSON，避免同轮参数仅改变属性顺序就创建重复任务。</summary>
