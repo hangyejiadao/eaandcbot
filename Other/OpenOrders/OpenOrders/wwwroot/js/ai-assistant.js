@@ -1,5 +1,7 @@
 ﻿(() => {
     const $ = id => document.getElementById(id);
+    // 禁止原始 HTML，保留解析器默认的危险链接协议校验。
+    const markdown = window.markdownit({ html: false, breaks: true });
     let state = { configurations: [], conversations: [] }, kind = 'provider', editing = 0, conversation = 0, busy = false;
     async function api(handler, body, query = '') {
         const response = await fetch(`/AiAssistant?handler=${handler}${query}`, body === undefined ? {} : {
@@ -88,7 +90,15 @@
     function message(role, content) {
         const item = document.createElement('div'); item.className = 'p-3 mb-2 rounded ' + (role === 'user' ? 'bg-light' : role === 'error' ? 'border border-danger text-danger' : 'border');
         const label = document.createElement('strong'); label.textContent = role === 'user' ? '你' : role === 'error' ? '异常' : '助手';
-        const text = document.createElement('div'); text.style.whiteSpace = 'pre-wrap'; text.style.overflowWrap = 'anywhere'; text.textContent = content;
+        const text = document.createElement('div');
+        text.style.overflowWrap = 'anywhere';
+        if (role === 'assistant') {
+            text.className = 'ai-markdown';
+            text.innerHTML = markdown.render(content || '');
+        } else {
+            text.style.whiteSpace = 'pre-wrap';
+            text.textContent = content;
+        }
         item.append(label, text); $('chatMessages').append(item); item.scrollIntoView({ block: 'nearest' });
     }
     $('newChat').onclick = () => { if (busy) return; conversation = 0; $('chatHistory').value = '0'; $('chatMessages').replaceChildren(); $('chatError').textContent = ''; };

@@ -1,0 +1,64 @@
+.ai-markdown {
+    line-height: 1.7;
+}
+
+.ai-markdown > :first-child {
+    margin-top: .5rem;
+}
+
+.ai-markdown > :last-child {
+    margin-bottom: 0;
+}
+
+.ai-markdown h1, .ai-markdown h2, .ai-markdown h3,
+.ai-markdown h4, .ai-markdown h5, .ai-markdown h6 {
+    margin-top: 1.25rem;
+    margin-bottom: .75rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.ai-markdown h1 { font-size: 1.5rem; }
+.ai-markdown h2 { font-size: 1.3rem; }
+
+.ai-markdown pre {
+    padding: 1rem;
+    border-radius: .375rem;
+    background: var(--bs-tertiary-bg, #f8f9fa);
+    white-space: pre;
+    overflow-x: auto;
+}
+
+.ai-markdown pre code {
+    color: inherit;
+    overflow-wrap: normal;
+}
+
+.ai-markdown blockquote {
+    padding-left: 1rem;
+    border-left: 3px solid var(--bs-border-color, #dee2e6);
+    color: var(--bs-secondary-color, #6c757d);
+}
+
+.ai-markdown table {
+    display: block;
+    max-width: 100%;
+    margin-bottom: 1rem;
+    overflow-x: auto;
+    border-collapse: collapse;
+}
+
+.ai-markdown th, .ai-markdown td {
+    padding: .5rem .75rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+}
+
+.ai-markdown th {
+    background: var(--bs-tertiary-bg, #f8f9fa);
+}
+
+.ai-markdown img {
+    max-width: 100%;
+    height: auto;
+}
