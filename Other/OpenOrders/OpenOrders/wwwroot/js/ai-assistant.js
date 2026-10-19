@@ -19,10 +19,15 @@
         }
     };
     let state = { configurations: [], conversations: [] }, kind = 'provider', editing = 0, conversation = 0, busy = false;
-    async function api(handler, body, query = '') {
-        const response = await fetch(`/AiAssistant?handler=${handler}${query}`, body === undefined ? {} : {
+    let displayedMessages = [];
+    let messageRevision = 0;
+    let messageRequest = null;
+    async function api(handler, body, query = '', signal) {
+        const options = body === undefined ? { cache: 'no-store' } : {
             method: 'POST', headers: { 'Content-Type': 'application/json', RequestVerificationToken: document.querySelector('#aiApp input[name="__RequestVerificationToken"]').value }, body: JSON.stringify(body)
-        });
+        };
+        options.signal = signal;
+        const response = await fetch(`/AiAssistant?handler=${handler}${query}`, options);
         if (response.redirected) throw new Error('登录已过期，请刷新页面重新登录。');
         const data = await response.json().catch(() => ({}));
         if (!response.ok) { const ex = new Error(data.error || '操作失败，请重试。'); ex.conversationId = data.conversationId || 0; throw ex; }
@@ -140,7 +145,7 @@
             }
         }
     }
-    function message(role, content) {
+    function message(role, content, { scroll = true } = {}) {
         const item = document.createElement('div'); item.className = 'p-3 mb-2 rounded ' + (role === 'user' ? 'bg-light' : role === 'error' ? 'border border-danger text-danger' : 'border');
         const label = document.createElement('strong'); label.textContent = role === 'user' ? '你' : role === 'error' ? '异常' : '助手';
         const text = document.createElement('div');
@@ -187,13 +192,68 @@
             item.append(actions);
         }
         $('chatMessages').append(item);
-        item.scrollIntoView({ block: 'nearest' });
+        displayedMessages.push({ role, content: content || '' });
+        if (scroll) item.scrollIntoView({ block: 'nearest' });
     }
-    $('newChat').onclick = () => { if (busy) return; conversation = 0; $('chatHistory').value = '0'; $('chatMessages').replaceChildren(); $('chatError').textContent = ''; };
+    // 会话切换或开始发送时作废旧读取，避免慢请求覆盖当前会话和本轮回复。
+    function invalidateMessageRequest() {
+        messageRevision++;
+        messageRequest?.controller.abort();
+    }
+    function clearMessages() {
+        invalidateMessageRequest();
+        displayedMessages = [];
+        $('chatMessages').replaceChildren();
+    }
+    async function refreshMessages({ scroll = false, allowBusy = false, replace = false } = {}) {
+        if (!conversation || (busy && !allowBusy)) return false;
+        if (messageRequest) {
+            if (!replace) return false;
+            messageRequest.controller.abort();
+        }
+        const request = {
+            conversation,
+            revision: messageRevision,
+            controller: new AbortController()
+        };
+        messageRequest = request;
+        const timeout = setTimeout(() => request.controller.abort(), 15000);
+        try {
+            const messages = await api('Messages', undefined, `&id=${request.conversation}`, request.controller.signal);
+            if (messageRequest !== request || conversation !== request.conversation
+                || messageRevision !== request.revision || (busy && !allowBusy)) return false;
+            if (!Array.isArray(messages) || messages.some(x => !x || typeof x.role !== 'string' || typeof x.content !== 'string')) {
+                throw new Error('对话记录读取失败，请重试。');
+            }
+            const normalized = messages.map(x => ({ role: x.role, content: x.content }));
+            if (JSON.stringify(normalized) === JSON.stringify(displayedMessages)) return true;
+            const container = $('chatMessages');
+            const scrollTop = container.scrollTop;
+            displayedMessages = [];
+            container.replaceChildren();
+            normalized.forEach(x => message(x.role, x.content, { scroll: false }));
+            if (scroll) {
+                container.lastElementChild?.scrollIntoView({ block: 'nearest' });
+            } else {
+                // 后台结果自动到达时保持用户正在阅读的位置，不强制滚动到底部。
+                container.scrollTop = scrollTop;
+            }
+            return true;
+        } catch (ex) {
+            if (messageRequest !== request || conversation !== request.conversation
+                || messageRevision !== request.revision) return false;
+            if (ex.name === 'AbortError') throw new Error('对话记录读取超时，请重试。');
+            throw ex;
+        } finally {
+            clearTimeout(timeout);
+            if (messageRequest === request) messageRequest = null;
+        }
+    }
+    $('newChat').onclick = () => { if (busy) return; conversation = 0; $('chatHistory').value = '0'; clearMessages(); $('chatError').textContent = ''; };
     $('chatHistory').onchange = async () => {
         if (busy) return;
-        conversation = Number($('chatHistory').value); $('chatMessages').replaceChildren();
-        try { if (conversation) (await api('Messages', undefined, `&id=${conversation}`)).forEach(x => message(x.role, x.content)); }
+        conversation = Number($('chatHistory').value); clearMessages(); $('chatError').textContent = '';
+        try { await refreshMessages({ scroll: true, replace: true }); }
         catch (ex) { $('chatError').textContent = ex.message; }
     };
     $('deleteChat').onclick = async () => {
@@ -203,14 +263,33 @@
     $('chatForm').onsubmit = async e => {
         e.preventDefault(); if (busy) return;
         const text = $('chatInput').value.trim(); if (!text) return;
-        busy = true; ['sendChat', 'chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = true);
+        busy = true; invalidateMessageRequest(); ['sendChat', 'chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = true);
         $('chatError').textContent = ''; $('chatStatus').textContent = '正在等待模型回复…';
         try {
             const result = await api('Chat', { conversationId: conversation, providerId: Number($('chatProvider').value), skillId: Number($('chatSkill').value) || null, message: text });
-            conversation = result.conversationId; message('user', text); message('assistant', result.reply); $('chatInput').value = ''; await load();
-        } catch (ex) { if (ex.conversationId) { conversation = ex.conversationId; await load(); $('chatHistory').value = String(conversation); } $('chatError').textContent = ex.message; }
+            conversation = result.conversationId; message('user', text); message('assistant', result.reply); $('chatInput').value = '';
+            // 优先显示服务端持久化回执；列表或记录刷新失败仍保留已经收到的回复。
+            await refreshMessages({ scroll: true, allowBusy: true, replace: true }).catch(() => {});
+            await load().catch(() => {});
+        } catch (ex) {
+            if (ex.conversationId) {
+                conversation = ex.conversationId;
+                message('user', text);
+                message('error', ex.message);
+                await refreshMessages({ scroll: true, allowBusy: true, replace: true }).catch(() => {});
+                await load().catch(() => {});
+                $('chatHistory').value = String(conversation);
+            }
+            $('chatError').textContent = ex.message;
+        }
         finally { busy = false; $('chatStatus').textContent = ''; ['sendChat', 'chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = false); }
     };
+    // 仅在页面可见、未发送且没有在途读取时刷新当前会话，执行结果无需手动重开对话。
+    setInterval(() => {
+        if (document.visibilityState === 'visible' && !busy && conversation && !messageRequest) {
+            refreshMessages().catch(() => {});
+        }
+    }, 10000);
     tab('provider');
     load().catch(error);
 })();

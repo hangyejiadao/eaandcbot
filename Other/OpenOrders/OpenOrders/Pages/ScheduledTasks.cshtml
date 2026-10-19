@@ -1,0 +1,79 @@
+@page
+@model OpenOrders.Pages.ScheduledTasksModel
+@{
+    ViewData["Title"] = "后台定时任务";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">后台定时任务</h1>
+    <div class="d-flex gap-2">
+        <a asp-page="/AiAssistant" class="btn btn-primary">通过 AI 创建任务</a>
+        <a asp-page="/ScheduledTasks" class="btn btn-outline-secondary">刷新</a>
+    </div>
+</div>
+<p class="text-muted">在 AI 对话中说明执行时间、时区和操作即可创建单次或循环任务，支持执行 AI 指令及调用 MCP 工具。执行结果会写回原对话；网站服务需要保持运行。</p>
+@if (!string.IsNullOrEmpty(Model.Notice))
+{
+    <div class="alert alert-success" role="status">@Model.Notice</div>
+}
+<p class="text-muted small">当前显示 @Model.Tasks.Count 条本人任务，启用任务优先，最多显示 100 条。时间按每条任务的指定时区显示。</p>
+@if (Model.Tasks.Count == 0)
+{
+    <div class="border rounded bg-light p-4 text-center">
+        <p class="mb-2">还没有后台定时任务</p>
+        <a asp-page="/AiAssistant">试试发送“每天北京时间 9 点汇总行情”</a>
+    </div>
+}
+<div class="d-grid gap-3" id="scheduledTasks">
+@foreach (var task in Model.Tasks)
+{
+    <article class="card">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div style="min-width:0;overflow-wrap:anywhere">
+                    <h2 class="h5 mb-1">@task.Name</h2>
+                    <span class="badge text-bg-secondary">@(task.Kind == "mcp" ? "MCP 工具" : "AI 指令")</span>
+                    <span class="badge @(task.Status == "failed" ? "text-bg-danger" : task.Status == "running" ? "text-bg-primary" : "text-bg-light")">@Model.StatusLabel(task.Status)</span>
+                    <span class="text-muted small ms-1">会话 #@task.ConversationId</span>
+                </div>
+                @if (task.Enabled)
+                {
+                    <form method="post" asp-page-handler="Cancel" class="m-0">
+                        <input type="hidden" name="id" value="@task.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">取消任务</button>
+                    </form>
+                }
+            </div>
+            <dl class="row gy-1 mb-2 small">
+                <dt class="col-sm-2 mb-0">执行计划</dt>
+                <dd class="col-sm-10 mb-1" style="overflow-wrap:anywhere">
+                    @if (string.IsNullOrWhiteSpace(task.Schedule))
+                    {
+                        <span>单次执行</span>
+                    }
+                    else
+                    {
+                        <span>循环执行 · <code>@task.Schedule</code></span>
+                    }
+                    <span class="text-muted">（@task.TimeZoneId）</span>
+                </dd>
+                <dt class="col-sm-2 mb-0">下次执行</dt>
+                <dd class="col-sm-10 mb-1">@Model.FormatTime(task.NextRunUtc, task.TimeZoneId)</dd>
+                <dt class="col-sm-2 mb-0">最近执行</dt>
+                <dd class="col-sm-10 mb-1">@Model.FormatTime(task.LastRunUtc, task.TimeZoneId)</dd>
+            </dl>
+            @if (!string.IsNullOrEmpty(task.LastError))
+            {
+                <p class="text-danger small mb-2" style="overflow-wrap:anywhere">最近执行失败，请展开结果查看详情。</p>
+            }
+            <details data-task-result="@Url.Page("/ScheduledTasks", "Result", new { id = task.Id })">
+                <summary class="small">查看最近执行结果</summary>
+                <div data-result-status class="text-muted small mt-2" role="status"></div>
+                <pre data-result-content class="border rounded bg-light p-3 mt-2 mb-0" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto" hidden></pre>
+            </details>
+        </div>
+    </article>
+}
+</div>
+@section Scripts {
+    <script src="~/js/scheduled-tasks.js" asp-append-version="true"></script>
+}

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using OpenOrders.Data;
 using Serilog;
 using OpenOrders.Services;
+using TickerQ.DependencyInjection;
 
 namespace OpenOrders
 {
@@ -37,6 +38,7 @@ namespace OpenOrders
             builder.Services.AddOpenOrdersBotSharp(Path.Combine(databaseDirectory, "BotSharp"));
             builder.Services.AddDbContext<OpenOrdersDbContext>(options =>
                 options.UseSqlite($"Data Source={databasePath}"));
+            builder.Services.AddOpenOrdersScheduledTasks();
             builder.Services.AddSerilog();
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(options =>
@@ -51,7 +53,11 @@ namespace OpenOrders
             {
                 var database = scope.ServiceProvider.GetRequiredService<OpenOrdersDbContext>();
                 await database.Database.MigrateAsync();
+                var scheduledTasks = scope.ServiceProvider.GetRequiredService<AiScheduledTaskService>();
+                await scheduledTasks.RecoverInterruptedAsync(CancellationToken.None);
             }
+
+            app.UseTickerQ();
 
             app.UseMiddleware<RequestLogMiddleware>();
 
