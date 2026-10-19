@@ -190,7 +190,7 @@ jobs:
               }
 
               $configPath = Join-Path $dataRoot 'superea-startup.ini'
-              $startupConfig = "[StartUp]`r`nExpert=eaandcbot\SuperEa\SuperEa`r`nExpertParameters=xauusd.set`r`n"
+              $startupConfig = "[StartUp]`r`nExpert=eaandcbot\SuperEa\SuperEa`r`nExpertParameters=xauusd.set`r`nSymbol=Xauusdm`r`nPeriod=H1`r`n"
               [System.IO.File]::WriteAllText($configPath, $startupConfig, [System.Text.Encoding]::Unicode)
               $startArguments = '/portable /config:"' + $configPath + '"'
               $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
@@ -256,6 +256,6 @@ jobs:
           - EA: `eaandcbot\SuperEa\SuperEa`
           - Expected chart: `Xauusdm`, `H1`
           - MT5 started via an interactive scheduled task in portable mode; desktop process verified.
-          - xauusd.set is configured for the first chart; confirm EA initialization in MT5 Experts logs.
-          - Ensure the first saved chart is Xauusdm H1 and Algo Trading is enabled.
+          - Startup chart: Xauusdm H1, EA: SuperEa, preset: xauusd.set; confirm EA initialization in MT5 Experts logs.
+          - Ensure the broker symbol is exactly Xauusdm and Algo Trading is enabled.
           '@ | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8

@@ -23,7 +23,7 @@ SSH 用户必须能创建 `C:\Deploy\eaandcbot\SuperEa`，并访问上述 MT5 �
 
 Deploy copies SuperEa/xauusd.set unchanged to MQL5/Presets/xauusd.set under the portable installation and verifies SHA256. Preset updates trigger deployment.
 
-Startup uses /portable and /config with superea-startup.ini, selecting Expert=eaandcbot/SuperEa/SuperEa and ExpertParameters=xauusd.set. MT5 attaches the EA to the first chart in the saved profile. Keep that chart set to Xauusdm H1. An empty profile cannot start the EA. Save the account login and enable Algo Trading beforehand.
+Startup uses /portable and /config with superea-startup.ini, selecting Expert=eaandcbot/SuperEa/SuperEa and ExpertParameters=xauusd.set. The startup configuration explicitly sets Symbol=Xauusdm and Period=H1. MT5 opens a startup chart for that symbol and timeframe and loads SuperEa with xauusd.set. The broker symbol must match exactly. Existing saved charts are not changed; remove any old duplicate SuperEa attachment manually before deployment. The extra startup chart is not saved when MT5 closes and is recreated by this configuration on the next deployment start. Save the account login and enable Algo Trading beforehand.
 
 IsCheckOrderSource and DiffHour have no matching input in the current source. Inputs missing from the preset use EA defaults. The compiled EX5 must match the intended source version.
 
