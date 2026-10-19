@@ -688,7 +688,7 @@ public sealed class AiScheduledTaskService(
         }
         catch (Exception exception) when (exception is InvalidOperationException or ObjectDisposedException)
         {
-            logger.LogWarning("任务已持久化，等待调度器恢复，任务编号={TaskId}，错误类型={ErrorType}", taskId, exception.GetType().Name);
+            logger.LogError("任务已持久化，等待调度器恢复，任务编号={TaskId}，错误类型={ErrorType}", taskId, exception.GetType().Name);
         }
     }
 }

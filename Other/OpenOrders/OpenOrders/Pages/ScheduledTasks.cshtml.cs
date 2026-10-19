@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.DependencyInjection;
 using OpenOrders.Data;
 using OpenOrders.Services;
 
@@ -8,11 +9,8 @@ namespace OpenOrders.Pages;
 
 /// <summary>让已登录用户查看本人通过 AI 创建的后台任务，并立即执行、取消或永久删除任务。</summary>
 /// <param name="scheduledTasks">负责查询、取消和删除任务的调度服务。</param>
-/// <param name="scheduledTaskJobs">负责按 TickerQ 同一认领逻辑立即执行任务的作业入口。</param>
 [Authorize]
-public sealed class ScheduledTasksModel(
-    AiScheduledTaskService scheduledTasks,
-    AiScheduledTaskJobs scheduledTaskJobs) : PageModel
+public sealed class ScheduledTasksModel(AiScheduledTaskService scheduledTasks) : PageModel
 {
     /// <summary>当前页本人的任务摘要，按创建时间和唯一标识倒序；完整执行结果按需读取。</summary>
     public IReadOnlyList<AiScheduledTask> Tasks { get; private set; } = [];
@@ -135,6 +133,7 @@ public sealed class ScheduledTasksModel(
             Notice = "任务已取消或已完成，不能立即执行。";
             return RedirectToPage(new { pageNumber = PageNumber, pageSize = PageSize, snapshotUtc = SnapshotParameter });
         }
+        var scheduledTaskJobs = HttpContext.RequestServices.GetRequiredService<AiScheduledTaskJobs>();
         var executed = await scheduledTaskJobs.RunAsync(id, Guid.NewGuid(), cancellationToken);
         Notice = executed
             ? "任务已立即执行，结果已保存。"

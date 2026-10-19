@@ -63,7 +63,7 @@ public sealed class AiAssistantModel(
         }
         catch (System.Security.Cryptography.CryptographicException exception)
         {
-            logger.LogWarning(exception, "MCP secret is not decryptable server={Server} url={Url}; the credential must be entered again", configuration.Name, configuration.Url);
+            logger.LogError(exception, "MCP secret is not decryptable server={Server} url={Url}; the credential must be entered again", configuration.Name, configuration.Url);
             secret = string.Empty;
             return false;
         }

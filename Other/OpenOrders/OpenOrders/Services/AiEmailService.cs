@@ -288,7 +288,7 @@ public sealed class AiEmailService(OpenOrdersDbContext database, IDataProtection
             or MailKit.ProtocolException or MailKit.CommandException or MailKit.Security.AuthenticationException
             or MailKit.Security.SslHandshakeException or CryptographicException or OperationCanceledException)
         {
-            logger.LogWarning("邮件提交未确认，回执={DeliveryId}，错误类型={ErrorType}", delivery.Id, exception.GetType().Name);
+            logger.LogError("邮件提交未确认，回执={DeliveryId}，错误类型={ErrorType}", delivery.Id, exception.GetType().Name);
             delivery.Status = "unconfirmed";
             delivery.Message = exception is CryptographicException
                 ? "SMTP 授权码无法解密，请在邮件配置中重新输入并保存。"

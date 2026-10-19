@@ -15,10 +15,10 @@ namespace OpenOrders.Services;
 public sealed class AiScheduledTaskJobs(
     OpenOrdersDbContext database,
     AiScheduledTaskService tasks,
-    WeixinScheduledDeliveryService weixinDelivery,
     IServiceProvider services,
     TimeProvider clock,
-    ILogger<AiScheduledTaskJobs> logger) : ITickerFunction<AiScheduledTaskRequest>
+    ILogger<AiScheduledTaskJobs> logger,
+    WeixinScheduledDeliveryService? weixinDelivery = null) : ITickerFunction<AiScheduledTaskRequest>
 {
     /// <summary>由 TickerQ 触发，先检查所有权和取消状态，再原子认领任务并保存执行结果。</summary>
     /// <param name="context">携带业务任务编号和本次执行编号的调度上下文。</param>
@@ -95,26 +95,33 @@ public sealed class AiScheduledTaskJobs(
         }
         catch (Exception exception)
         {
-            logger.LogWarning("定时任务执行失败，任务编号={TaskId}，错误类型={ErrorType}", taskId, exception.GetType().Name);
+            logger.LogError("定时任务执行失败，任务编号={TaskId}，错误类型={ErrorType}", taskId, exception.GetType().Name);
             error = "定时任务执行失败，请检查模型、Skill 或 MCP 配置以及服务连接。未自动重试。";
         }
         if (task.Delivery == "weixin")
         {
             var deliveryText = error ?? result ?? "定时任务已执行，但没有返回文本。";
-            using var deliveryTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            deliveryTimeout.CancelAfter(TimeSpan.FromSeconds(20));
-            try
+            if (weixinDelivery == null)
             {
-                await weixinDelivery.SendAsync(task, executionId,
-                    $"定时任务「{task.Name}」{(error == null ? "执行完成" : "执行失败")}：\n\n{deliveryText}",
-                    deliveryTimeout.Token);
+                error = "任务需要微信投递服务，但当前运行环境未注册该服务。";
             }
-            catch (Exception exception)
+            else
             {
-                logger.LogWarning("定时任务微信投递未确认，任务编号={TaskId}，错误类型={ErrorType}",
-                    taskId, exception.GetType().Name);
-                var deliveryError = "任务结果已生成，但微信回复未确认，请检查微信绑定状态。";
-                error = error == null ? deliveryError : $"{error}\n\n{deliveryError}";
+                using var deliveryTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                deliveryTimeout.CancelAfter(TimeSpan.FromSeconds(20));
+                try
+                {
+                    await weixinDelivery.SendAsync(task, executionId,
+                        $"定时任务「{task.Name}」{(error == null ? "执行完成" : "执行失败")}：\n\n{deliveryText}",
+                        deliveryTimeout.Token);
+                }
+                catch (Exception exception)
+                {
+                    logger.LogError("定时任务微信投递未确认，任务编号={TaskId}，错误类型={ErrorType}",
+                        taskId, exception.GetType().Name);
+                    var deliveryError = "任务结果已生成，但微信回复未确认，请检查微信绑定状态。";
+                    error = error == null ? deliveryError : $"{error}\n\n{deliveryError}";
+                }
             }
         }
         else if (task.Delivery != "conversation")
@@ -150,7 +157,7 @@ public sealed class AiScheduledTaskJobs(
             catch (DbUpdateException)
             {
                 // 执行期间对话被删除时，结果仍保留在任务表，不重试外部副作用。
-                logger.LogWarning("定时任务结果已保存，无法写回原对话，任务编号={TaskId}", taskId);
+                logger.LogError("定时任务结果已保存，无法写回原对话，任务编号={TaskId}", taskId);
             }
         }
         return true;

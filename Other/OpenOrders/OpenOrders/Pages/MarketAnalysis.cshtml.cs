@@ -112,7 +112,7 @@ public sealed class MarketAnalysisModel : PageModel
         }
         catch (TimeoutException exception)
         {
-            _logger.LogWarning(
+            _logger.LogError(
                 "EA indicator request timed out for {Symbol}: {Message}",
                 selectedSymbol,
                 exception.Message);

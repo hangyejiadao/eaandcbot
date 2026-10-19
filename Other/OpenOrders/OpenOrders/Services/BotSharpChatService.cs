@@ -173,12 +173,12 @@ public sealed class BotSharpChatService(
         }
         catch (ClientResultException exception)
         {
-            logger.LogWarning("BotSharp 模型请求失败，配置编号={ProviderId}，HTTP 状态码={Status}", providerId, exception.Status);
+            logger.LogError("BotSharp 模型请求失败，配置编号={ProviderId}，HTTP 状态码={Status}", providerId, exception.Status);
             return await SaveErrorAsync(conversation, message, sourceMessage, $"模型服务返回 HTTP {exception.Status}，请检查模型地址、名称和凭证。", 502);
         }
         catch (Exception exception) when (exception is HttpRequestException or JsonException or InvalidOperationException or ArgumentException)
         {
-            logger.LogWarning("BotSharp 对话失败，配置编号={ProviderId}，错误类型={ErrorType}", providerId, exception.GetType().Name);
+            logger.LogError("BotSharp 对话失败，配置编号={ProviderId}，错误类型={ErrorType}", providerId, exception.GetType().Name);
             return await SaveErrorAsync(conversation, message, sourceMessage, "BotSharp 对话失败，请检查模型和 MCP 配置后重试。", 502);
         }
         finally
@@ -264,7 +264,7 @@ public sealed class BotSharpChatService(
             }
             catch (Exception exception) when (exception is HttpRequestException or JsonException or InvalidOperationException or CryptographicException or ArgumentException)
             {
-                logger.LogWarning("BotSharp 跳过不可用的 MCP 配置，配置编号={ConfigurationId}，错误类型={ErrorType}",
+                logger.LogError("BotSharp 跳过不可用的 MCP 配置，配置编号={ConfigurationId}，错误类型={ErrorType}",
                     configuration.Id, exception.GetType().Name);
             }
         }
