@@ -3,7 +3,7 @@ name: Deploy OpenOrders to Windows Server
 on:
   push:
     branches:
-      - main
+      - master
     paths:
       - "Other/OpenOrders/**"
       - ".github/workflows/deploy-openorders.yml"
@@ -20,7 +20,7 @@ env:
 
 jobs:
   build-and-deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
 
     steps:

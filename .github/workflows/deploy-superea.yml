@@ -1,4 +1,4 @@
-# 推送 main 分支时构建 SuperEa；配置部署密钥后自动复制到 Windows 目标目录。
+# 推送 master 分支时构建 SuperEa；配置部署密钥后自动复制到 Windows 目标目录。
 # 必填密钥：SUPEREA_DEPLOY_HOST、SUPEREA_DEPLOY_USER、SUPEREA_DEPLOY_PRIVATE_KEY、SUPEREA_DEPLOY_PATH。
 # 可选密钥：SUPEREA_DEPLOY_PORT，未配置时使用 22。
 name: Build and Deploy SuperEa
@@ -6,7 +6,7 @@ name: Build and Deploy SuperEa
 on:
   push:
     branches:
-      - main
+      - master
     paths:
       - "dll/SuperEa/**"
       - ".github/workflows/deploy-superea.yml"
@@ -25,7 +25,7 @@ env:
 jobs:
   build:
     name: Build SuperEa
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/master'
     runs-on: windows-latest
     outputs:
       deploy_enabled: ${{ steps.deployment-config.outputs.deploy_enabled }}
