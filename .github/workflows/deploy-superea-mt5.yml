@@ -163,11 +163,33 @@ jobs:
               }
               if ($matchingProcesses.Count -eq 1) {
                   $terminalProcess = Get-Process -Id $matchingProcesses[0].ProcessId -ErrorAction Stop
-                  if (-not $terminalProcess.CloseMainWindow()) {
-                      throw "Could not close the selected MT5 terminal gracefully. Check that the SSH user owns the running terminal."
+                  $closeScriptPath = Join-Path $dataRoot 'superea-close.ps1'
+                  $pathLiteral = "'" + $terminalPath.Replace("'", "''") + "'"
+                  $closeScript = '$ErrorActionPreference = "Stop"' + "`r`n" +
+                      '$process = Get-Process -Id ' + $terminalProcess.Id + ' -ErrorAction SilentlyContinue' + "`r`n" +
+                      'if ($null -eq $process) { exit 0 }' + "`r`n" +
+                      'if (-not [string]::Equals($process.Path, ' + $pathLiteral + ', [StringComparison]::OrdinalIgnoreCase)) { exit 2 }' + "`r`n" +
+                      'if (-not $process.CloseMainWindow()) { exit 3 }' + "`r`n" +
+                      'if (-not $process.WaitForExit(60000)) { exit 4 }'
+                  [IO.File]::WriteAllText($closeScriptPath, $closeScript, [Text.UTF8Encoding]::new($true))
+                  $closeTaskName = 'SuperEa-MT5-Close-' + [Guid]::NewGuid().ToString('N')
+                  $closeArguments = '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $closeScriptPath + '"'
+                  $closeAction = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument $closeArguments -WorkingDirectory $dataRoot
+                  $closePrincipal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Highest
+                  $closeSettings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 2) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+                  Register-ScheduledTask -TaskName $closeTaskName -Action $closeAction -Principal $closePrincipal -Settings $closeSettings | Out-Null
+                  try {
+                      Write-Output "Requesting graceful MT5 shutdown in the desktop session (PID $($terminalProcess.Id))."
+                      Start-ScheduledTask -TaskName $closeTaskName
+                      if (-not $terminalProcess.WaitForExit(75000)) {
+                          $closeInfo = Get-ScheduledTaskInfo -TaskName $closeTaskName
+                          throw "MT5 did not close in the desktop session. Shutdown task result: $($closeInfo.LastTaskResult). Check that the SSH user owns the desktop MT5 session and close any dialogs."
+                      }
+                      Write-Output 'Selected MT5 terminal exited; continuing deployment.'
                   }
-                  if (-not $terminalProcess.WaitForExit(60000)) {
-                      throw "The selected MT5 terminal did not close within 60 seconds."
+                  finally {
+                      Stop-ScheduledTask -TaskName $closeTaskName -ErrorAction SilentlyContinue
+                      Unregister-ScheduledTask -TaskName $closeTaskName -Confirm:$false -ErrorAction SilentlyContinue
                   }
               }
 
@@ -226,6 +248,8 @@ jobs:
               Write-Output "EA files deployed; MT5 process verified (PID $($started[0].ProcessId), session $($started[0].SessionId), SHA256 $installedHash). Check the MT5 Experts log to confirm EA initialization."
           }
           catch {
+              Write-Output ("MT5 deployment failed: " + $_.Exception.Message)
+              Write-Output $_.ScriptStackTrace
               Write-Error $_ -ErrorAction Continue
               exit 1
           }
