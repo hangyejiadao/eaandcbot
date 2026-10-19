@@ -23,9 +23,9 @@ public sealed class RequestLog
     public string? RemoteIp { get; set; }
     /// <summary>经过认证的用户名，匿名请求为空。</summary>
     public string? UserName { get; set; }
-    /// <summary>异常类型，没有异常时为空。</summary>
+    /// <summary>未处理异常的类型或页面已处理错误的类别，无失败详情时为空。</summary>
     public string? ExceptionType { get; set; }
-    /// <summary>脱敏后的异常信息与内部异常信息。</summary>
+    /// <summary>脱敏后的异常链信息或页面主动报告的安全错误说明。</summary>
     public string? ExceptionMessage { get; set; }
     /// <summary>异常调用堆栈，没有异常时为空。</summary>
     public string? ExceptionStackTrace { get; set; }

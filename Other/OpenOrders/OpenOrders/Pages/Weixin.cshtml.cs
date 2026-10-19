@@ -72,7 +72,7 @@ public sealed class WeixinModel(OpenOrdersDbContext database, WeixinAccountServi
         });
     }
 
-    /// <summary>统一处理账号操作，避免微信接口正文、配对码或 token 出现在响应及请求日志中。</summary>
+    /// <summary>分类报告账号操作失败并保存安全诊断及请求标识，接口正文、配对码和 token 不进入响应或日志。</summary>
     /// <typeparam name="T">可以安全序列化的界面结果类型。</typeparam>
     /// <param name="operation">已绑定当前网站用户的业务操作。</param>
     /// <returns>操作结果或经过脱敏的错误 JSON。</returns>
@@ -85,12 +85,26 @@ public sealed class WeixinModel(OpenOrdersDbContext database, WeixinAccountServi
         }
         catch (ArgumentException exception)
         {
-            return new JsonResult(new { error = exception.Message }) { StatusCode = 400 };
+            HttpContext.Features.Set(new HandledRequestError(exception.GetType().FullName!, exception.Message));
+            return new JsonResult(new { error = exception.Message, traceId = HttpContext.TraceIdentifier }) { StatusCode = 400 };
         }
         catch (Exception exception) when (exception is WeixinProtocolException or HttpRequestException
             or IOException or System.Text.Json.JsonException or InvalidOperationException or DbUpdateException or OperationCanceledException)
         {
-            return new JsonResult(new { error = "微信连接暂未成功，请检查网络或稍后重新扫码。" }) { StatusCode = 502 };
+            var message = exception switch
+            {
+                WeixinProtocolException protocol => $"微信接口返回错误码 {protocol.Code}，请稍后重试；登录失效时需重新扫码。",
+                HttpRequestException { HttpRequestError: HttpRequestError.NameResolutionError } => "无法解析微信接口域名，请检查服务器 DNS。",
+                HttpRequestException { HttpRequestError: HttpRequestError.SecureConnectionError } => "微信接口 TLS 连接失败，请检查服务器证书和系统时间。",
+                HttpRequestException => "服务器无法连接微信接口，请检查出站 HTTPS 网络。",
+                OperationCanceledException => "微信接口请求超时或已取消，请稍后重试。",
+                System.Text.Json.JsonException => "微信接口返回了无法解析的响应，请稍后重试或检查服务器网络代理。",
+                DbUpdateException => "微信绑定保存失败，请检查服务器数据库是否可写。",
+                _ => "微信连接暂未成功，请检查模型设置并重新生成二维码。"
+            };
+            var status = exception is OperationCanceledException ? 504 : exception is DbUpdateException ? 500 : 502;
+            HttpContext.Features.Set(new HandledRequestError(exception.GetType().FullName!, message));
+            return new JsonResult(new { error = message, traceId = HttpContext.TraceIdentifier }) { StatusCode = status };
         }
     }
 }

@@ -239,16 +239,23 @@ public sealed class AiAssistantModel(
     }
     public sealed record ChatInput(int ConversationId, int ProviderId, int? SkillId, string Message);
 
-    /// <summary>使用 BotSharp 执行当前登录用户的对话，保留既有前端协议。</summary>
+    /// <summary>执行当前用户的 BotSharp 对话，将参数校验及模型失败的安全说明交给请求日志。</summary>
     /// <param name="input">会话、模型、指令和用户输入。</param>
     /// <returns>成功回复或可在历史会话中查看的错误信息。</returns>
-    public async Task<IActionResult> OnPostChatAsync([FromBody] ChatInput input)
+    public async Task<IActionResult> OnPostChatAsync([FromBody] ChatInput? input)
     {
+        if (input == null || !ModelState.IsValid)
+        {
+            const string message = "聊天参数无效，请刷新页面并重新选择模型。";
+            HttpContext.Features.Set(new HandledRequestError("AiChatValidation", message));
+            return Error(message);
+        }
         var service = botSharpChat ?? HttpContext.RequestServices.GetRequiredService<BotSharpChatService>();
         var result = await service.ChatAsync(Owner, input.ConversationId, input.ProviderId,
             input.SkillId, input.Message, HttpContext.RequestAborted);
         if (result.Error != null)
         {
+            HttpContext.Features.Set(new HandledRequestError("AiChatError", result.Error));
             return new JsonResult(new { error = result.Error, conversationId = result.ConversationId })
             {
                 StatusCode = result.StatusCode

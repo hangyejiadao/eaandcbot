@@ -1,12 +1,18 @@
 using System.Net;
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using OpenOrders.Data;
+using OpenOrders.Pages;
 using OpenOrders.Services;
 using Xunit;
 
@@ -15,6 +21,73 @@ namespace OpenOrders.Tests;
 /// <summary>通过真实 BotSharp 注册及官方提供器验证对话集成，不连接外部模型或交易服务。</summary>
 public sealed class BotSharpChatTests
 {
+    /// <summary>聊天参数和上游失败记录安全诊断，不把模型错误正文或密钥写入请求日志。</summary>
+    /// <param name="mode">缺少模型、上游认证失败或缺少请求对象。</param>
+    /// <returns>页面及真实 SQLite 请求日志验证任务。</returns>
+    [Theory]
+    [InlineData("missing-provider")]
+    [InlineData("error")]
+    [InlineData("null-input")]
+    public async Task PageRecordsHandledChatErrors(string mode)
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
+        services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
+        services.AddDbContext<OpenOrdersDbContext>(options => options.UseSqlite(connection));
+        var handler = new ModelHandler("error");
+        services.AddHttpClient("AiChat").ConfigurePrimaryHttpMessageHandler(() => handler);
+        services.AddScoped<McpClientService>();
+        services.AddOpenOrdersBotSharp(Path.Combine(Path.GetTempPath(), "OpenOrders-BotSharp-error-tests"));
+        await using var provider = services.BuildServiceProvider();
+        await using var scope = provider.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OpenOrdersDbContext>();
+        await db.Database.EnsureCreatedAsync();
+        var configuration = new AiConfiguration
+        {
+            UserName = "alice", Kind = "provider", Name = "测试模型",
+            Url = "https://model.example/v1", Model = "test-chat", Secret = "test-api-key"
+        };
+        db.Add(configuration);
+        await db.SaveChangesAsync();
+        var context = new DefaultHttpContext
+        {
+            RequestServices = scope.ServiceProvider,
+            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "alice")], "test"))
+        };
+        context.Request.Method = "POST";
+        context.Request.Path = "/AiAssistant";
+        var page = new AiAssistantModel(db, scope.ServiceProvider.GetRequiredService<IHttpClientFactory>(),
+            scope.ServiceProvider.GetRequiredService<IDataProtectionProvider>(), NullLogger<AiAssistantModel>.Instance)
+        {
+            PageContext = new PageContext { HttpContext = context }
+        };
+        var error = "";
+        var middleware = new RequestLogMiddleware(async http =>
+        {
+            var input = mode == "null-input" ? null : new AiAssistantModel.ChatInput(0,
+                mode == "missing-provider" ? 0 : configuration.Id, null, "你好");
+            var result = Assert.IsType<JsonResult>(await page.OnPostChatAsync(input));
+            http.Response.StatusCode = result.StatusCode ?? 200;
+            using var body = JsonDocument.Parse(JsonSerializer.Serialize(result.Value));
+            error = body.RootElement.GetProperty("error").GetString()!;
+        }, NullLogger<RequestLogMiddleware>.Instance);
+        await middleware.InvokeAsync(context);
+        var log = await db.RequestLogs.SingleAsync();
+        Assert.Equal(mode == "error" ? 502 : 400, log.StatusCode);
+        Assert.Equal(error, log.ExceptionMessage);
+        Assert.NotNull(log.ExceptionType);
+        Assert.Null(log.ExceptionStackTrace);
+        Assert.DoesNotContain("test-api-key", log.ExceptionMessage);
+        Assert.Equal(mode == "error" ? 1 : 0, handler.RequestCount);
+        if (mode == "error")
+        {
+            Assert.Contains("401", error);
+        }
+    }
+
     /// <summary>验证已有地址格式可以转换为官方模型客户端的基础地址。</summary>
     /// <param name="input">现有配置地址。</param>
     /// <param name="expected">预期基础地址。</param>

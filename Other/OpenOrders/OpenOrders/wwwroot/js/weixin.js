@@ -14,7 +14,7 @@
             });
             if (response.redirected) throw new Error('登录已过期，请刷新页面重新登录。');
             const data = await response.json();
-            if (!response.ok) throw new Error(data.error || '操作未成功，请稍后重试。');
+            if (!response.ok) throw new Error((data.error || '操作未成功，请稍后重试。') + (data.traceId ? `（请求标识：${data.traceId}）` : ''));
             return data;
         } catch (error) {
             if (error.name === 'AbortError') throw new Error('连接等待超时，请稍后重试。');

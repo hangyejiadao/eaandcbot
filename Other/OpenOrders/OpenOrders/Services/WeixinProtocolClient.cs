@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -154,7 +153,8 @@ public sealed class WeixinProtocolClient(IHttpClientFactory clients)
         }
         if (body != null)
         {
-            request.Content = JsonContent.Create(body);
+            // 微信网关不能稳定处理分块 JSON；预先编码以发送明确的 Content-Length。
+            request.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
         }
         using var response = await client.SendAsync(request, cancellationToken);
         if (!response.IsSuccessStatusCode)
@@ -163,6 +163,10 @@ public sealed class WeixinProtocolClient(IHttpClientFactory clients)
         }
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
         var json = document.RootElement;
+        if (json.ValueKind != JsonValueKind.Object)
+        {
+            throw new JsonException("微信接口返回的 JSON 不是对象。");
+        }
         foreach (var name in new[] { "ret", "errcode" })
         {
             if (json.TryGetProperty(name, out var code) && code.ValueKind == JsonValueKind.Number

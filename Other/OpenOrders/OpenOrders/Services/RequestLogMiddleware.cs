@@ -16,7 +16,7 @@ public sealed class RequestLogMiddleware(RequestDelegate next, ILogger<RequestLo
     /// <summary>参数文本的最大字符数，超过上限明确标记。</summary>
     private const int ParameterLimit = 32768;
 
-    /// <summary>采集参数并在请求结束时保存结果，异常仍交给原管道处理。</summary>
+    /// <summary>采集参数并记录未处理异常或页面主动报告的安全失败原因，异常仍交给原管道处理。</summary>
     /// <param name="context">当前 HTTP 上下文。</param>
     /// <returns>请求处理与日志保存任务。</returns>
     public async Task InvokeAsync(HttpContext context)
@@ -44,12 +44,14 @@ public sealed class RequestLogMiddleware(RequestDelegate next, ILogger<RequestLo
         finally
         {
             failure ??= context.Features.Get<IExceptionHandlerFeature>()?.Error;
+            var handled = context.Features.Get<HandledRequestError>();
             record.StatusCode = failure != null && context.Response.StatusCode < 400
                 ? StatusCodes.Status500InternalServerError : context.Response.StatusCode;
             record.ElapsedMilliseconds = started.ElapsedMilliseconds;
             record.UserName = context.User.Identity?.IsAuthenticated == true ? context.User.Identity.Name : null;
-            record.ExceptionType = failure?.GetType().FullName;
-            record.ExceptionMessage = failure == null ? null : Scrub(string.Join("\n", EnumerateMessages(failure)));
+            record.ExceptionType = failure?.GetType().FullName ?? handled?.Type;
+            record.ExceptionMessage = failure != null ? Scrub(string.Join("\n", EnumerateMessages(failure)))
+                : handled == null ? null : Scrub(handled.Message);
             record.ExceptionStackTrace = failure?.StackTrace == null ? null : Scrub(failure.StackTrace);
             try
             {

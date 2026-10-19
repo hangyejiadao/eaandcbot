@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging.Abstractions;
 using OpenOrders.Data;
 using OpenOrders.Pages;
 using OpenOrders.Services;
@@ -77,10 +78,54 @@ public sealed class WeixinTests
         Assert.Equal("bot", create.AppId);
         Assert.Equal("132106", create.ClientVersion);
         Assert.False(string.IsNullOrEmpty(create.Uin));
+        Assert.Equal((long)Encoding.UTF8.GetByteCount(create.Body), create.ContentLength);
         Assert.Contains("local_token_list", create.Body);
         var verification = fixture.Handler.Requests.Last(item => item.Path.Contains("get_qrcode_status", StringComparison.Ordinal));
         Assert.Contains("verify_code=123456", verification.Path);
         Assert.Null(verification.Authorization);
+    }
+
+    /// <summary>扫码失败会分类返回并写入请求日志，原始网关正文和凭证不会泄露。</summary>
+    /// <param name="mode">模拟无效 JSON、HTTP 错误、DNS 失败或超时。</param>
+    /// <param name="status">浏览器应收到的 HTTP 状态码。</param>
+    /// <param name="description">安全诊断中应包含的错误说明。</param>
+    /// <returns>页面错误及持久化日志验证任务。</returns>
+    [Theory]
+    [InlineData("invalid-json", 502, "无法解析")]
+    [InlineData("http-error", 502, "503")]
+    [InlineData("dns", 502, "DNS")]
+    [InlineData("timeout", 504, "超时")]
+    public async Task RecordsSafeDiagnosticWhenQrCreationFails(string mode, int status, string description)
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        fixture.Handler.QrMode = mode;
+        var context = new DefaultHttpContext
+        {
+            RequestServices = fixture.Scope.ServiceProvider,
+            TraceIdentifier = "weixin-test-trace",
+            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "alice")], "test"))
+        };
+        context.Request.Method = "POST";
+        context.Request.Path = "/Weixin";
+        var page = new WeixinModel(fixture.Database, fixture.Accounts) { PageContext = new PageContext { HttpContext = context } };
+        var responseBody = "";
+        var middleware = new RequestLogMiddleware(async http =>
+        {
+            var result = Assert.IsType<JsonResult>(await page.OnPostBeginAsync(new(fixture.ProviderId, null)));
+            http.Response.StatusCode = result.StatusCode ?? 200;
+            responseBody = JsonSerializer.Serialize(result.Value, new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        }, NullLogger<RequestLogMiddleware>.Instance);
+        await middleware.InvokeAsync(context);
+        Assert.Equal(status, context.Response.StatusCode);
+        Assert.Contains(description, responseBody);
+        Assert.Contains("weixin-test-trace", responseBody);
+        Assert.DoesNotContain("private-weixin-token", responseBody);
+        var log = await fixture.Database.RequestLogs.SingleAsync();
+        Assert.Equal(status, log.StatusCode);
+        Assert.NotNull(log.ExceptionType);
+        Assert.Contains(description, log.ExceptionMessage);
+        Assert.DoesNotContain("private-weixin-token", log.ExceptionMessage);
+        Assert.Null(log.ExceptionStackTrace);
     }
 
     /// <summary>扫码时关闭接收会保存暂停状态，不会立即触发 AI 或微信回复。</summary>
@@ -166,6 +211,8 @@ public sealed class WeixinTests
         Assert.Equal("scanner@im.wechat", msg.GetProperty("to_user_id").GetString());
         Assert.Equal("private-context-token", msg.GetProperty("context_token").GetString());
         Assert.Equal("中文回复：按计划执行。📈", msg.GetProperty("item_list")[0].GetProperty("text_item").GetProperty("text").GetString());
+        Assert.All(fixture.Handler.Requests.Where(item => item.Method == "POST"), item =>
+            Assert.Equal((long)Encoding.UTF8.GetByteCount(item.Body), item.ContentLength));
         Assert.DoesNotContain("private-weixin-token", fixture.Handler.LastModelBody);
         Assert.DoesNotContain("private-context-token", fixture.Handler.LastModelBody);
         Assert.Equal(2, await fixture.Database.AiMessages.CountAsync());
@@ -373,14 +420,18 @@ public sealed class WeixinTests
     /// <param name="ClientVersion">公开协议版本头。</param>
     /// <param name="Uin">随机数字的 Base64 头。</param>
     /// <param name="Body">测试请求正文。</param>
+    /// <param name="ContentLength">发送前声明的 UTF-8 正文字节数，网关不接受未声明长度的分块请求。</param>
     private sealed record CapturedRequest(string Path, string Method, string? Authorization, string? AppId,
-        string? ClientVersion, string? Uin, string Body);
+        string? ClientVersion, string? Uin, string Body, long? ContentLength);
 
     /// <summary>模拟微信扫码、消息轮询及模型回复，不产生外部网络请求。</summary>
     private sealed class ProtocolHandler : HttpMessageHandler
     {
         /// <summary>下一扫码轮询应返回的公开状态。</summary>
         public string QrStatus { get; set; } = "confirmed";
+
+        /// <summary>模拟二维码接口的正常响应或不同失败类型。</summary>
+        public string QrMode { get; set; } = "success";
 
         /// <summary>扫码重定向主机，供域名白名单测试使用。</summary>
         public string RedirectHost { get; set; } = "ilinkai2.weixin.qq.com";
@@ -415,13 +466,30 @@ public sealed class WeixinTests
         /// <returns>本地 JSON 协议响应。</returns>
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            var contentLength = request.Content?.Headers.ContentLength;
             var body = request.Content == null ? "" : await request.Content.ReadAsStringAsync(cancellationToken);
             var path = request.RequestUri!.PathAndQuery;
             Requests.Add(new(path, request.Method.Method, request.Headers.Authorization?.ToString(), ReadHeader(request, "iLink-App-Id"),
-                ReadHeader(request, "iLink-App-ClientVersion"), ReadHeader(request, "X-WECHAT-UIN"), body));
+                ReadHeader(request, "iLink-App-ClientVersion"), ReadHeader(request, "X-WECHAT-UIN"), body, contentLength));
             object response;
             if (path.Contains("get_bot_qrcode", StringComparison.Ordinal))
             {
+                if (QrMode == "invalid-json")
+                {
+                    return new(HttpStatusCode.OK) { Content = new StringContent("private-weixin-token") };
+                }
+                if (QrMode == "http-error")
+                {
+                    return new(HttpStatusCode.ServiceUnavailable) { Content = new StringContent("private-weixin-token") };
+                }
+                if (QrMode == "dns")
+                {
+                    throw new HttpRequestException(HttpRequestError.NameResolutionError, "private-weixin-token");
+                }
+                if (QrMode == "timeout")
+                {
+                    throw new TaskCanceledException("private-weixin-token");
+                }
                 response = new { qrcode = "private-remote-qrcode", qrcode_img_content = "https://example.invalid/weixin-test-qr" };
             }
             else if (path.Contains("get_qrcode_status", StringComparison.Ordinal))

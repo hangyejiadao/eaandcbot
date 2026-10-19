@@ -36,13 +36,43 @@
                     <details>
                         <summary>参数 / 异常</summary>
                         <div style="min-width:280px;max-width:650px;overflow-wrap:anywhere">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-copy-request-log data-copy-target="request-log-copy-@log.Id" aria-label="复制此条请求日志的全部信息" title="复制此条请求日志的全部信息">复制全部</button>
+                                <span class="small text-muted" role="status" data-copy-status></span>
+                            </div>
+                            <pre id="request-log-copy-@log.Id" class="d-none">请求日志
+日志 ID：@log.Id
+时间（UTC）：@log.CreatedUtc.ToString("yyyy-MM-dd HH:mm:ss.fff")
+请求标识：@log.TraceId
+请求方法：@log.Method
+请求路径：@log.Path
+状态码：@log.StatusCode
+耗时：@log.ElapsedMilliseconds ms
+用户名：@(log.UserName ?? "匿名")
+远程 IP：@(log.RemoteIp ?? "未知")
+参数：
+@log.Parameters
+异常类型：@(log.ExceptionType ?? "无")
+异常信息：@(log.ExceptionMessage ?? "无")
+异常堆栈：@(log.ExceptionStackTrace ?? "无")</pre>
                             <strong>请求标识</strong><p>@log.TraceId</p>
                             <strong>参数</strong><pre style="white-space:pre-wrap">@log.Parameters</pre>
                             @if (log.ExceptionType != null)
                             {
-                                <strong>异常类型</strong><p>@log.ExceptionType</p>
-                                <strong>异常信息</strong><pre style="white-space:pre-wrap">@log.ExceptionMessage</pre>
-                                <strong>异常堆栈</strong><pre style="white-space:pre-wrap">@log.ExceptionStackTrace</pre>
+                                <strong>错误类型</strong><p>@log.ExceptionType</p>
+                                <strong>错误信息</strong><pre style="white-space:pre-wrap">@log.ExceptionMessage</pre>
+                                @if (log.ExceptionStackTrace != null)
+                                {
+                                    <strong>异常堆栈</strong><pre style="white-space:pre-wrap">@log.ExceptionStackTrace</pre>
+                                }
+                                else
+                                {
+                                    <p>页面已处理此错误，无未处理异常堆栈。</p>
+                                }
+                            }
+                            else if (log.StatusCode >= 400)
+                            {
+                                <p>请求失败（HTTP @log.StatusCode），该记录未附带具体错误原因。</p>
                             }
                             else
                             {
@@ -70,3 +100,7 @@
         <a asp-route-PageNumber="@(Model.PageNumber + 1)" asp-route-Search="@Model.Search" asp-route-Method="@Model.Method" asp-route-ErrorsOnly="@Model.ErrorsOnly">下一页</a>
     }
 </nav>
+
+@section Scripts {
+    <script src="~/js/request-logs.js" asp-append-version="true"></script>
+}

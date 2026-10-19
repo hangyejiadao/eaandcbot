@@ -11,6 +11,7 @@
         }
     }
     $('chatProvider').onchange = () => {
+        updateChatAvailability();
         // 浏览器禁止本地存储时，仍允许正常选择和发送消息。
         try {
             localStorage.setItem(defaultProviderKey, $('chatProvider').value);
@@ -19,10 +20,18 @@
         }
     };
     let state = { configurations: [], conversations: [] }, kind = 'provider', editing = 0, conversation = 0, busy = false;
+    let stateReady = false;
     let emailConfigDirty = false, emailTestBusy = false;
     let displayedMessages = [];
     let messageRevision = 0;
     let messageRequest = null;
+    function hasSelectedProvider() {
+        const id = Number($('chatProvider').value);
+        return stateReady && id > 0 && state.configurations.some(item => item.id === id && item.kind === 'provider' && item.enabled);
+    }
+    function updateChatAvailability() {
+        $('sendChat').disabled = busy || !hasSelectedProvider();
+    }
     async function api(handler, body, query = '', signal) {
         const options = body === undefined ? { cache: 'no-store' } : {
             method: 'POST', headers: { 'Content-Type': 'application/json', RequestVerificationToken: document.querySelector('#aiApp input[name="__RequestVerificationToken"]').value }, body: JSON.stringify(body)
@@ -66,6 +75,8 @@
         }
         if (skill) $('chatSkill').value = skill;
         $('chatHistory').value = String(conversation);
+        stateReady = true;
+        updateChatAvailability();
     }
     function renderList() {
         $('configList').replaceChildren();
@@ -332,6 +343,10 @@
     };
     $('chatForm').onsubmit = async e => {
         e.preventDefault(); if (busy) return;
+        if (!hasSelectedProvider()) {
+            $('chatError').textContent = '请等待配置加载完成，并选择已启用的大模型服务。';
+            return;
+        }
         const text = $('chatInput').value.trim(); if (!text) return;
         busy = true; invalidateMessageRequest(); ['sendChat', 'chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = true);
         $('chatError').textContent = ''; $('chatStatus').textContent = '正在等待模型回复…';
@@ -352,7 +367,7 @@
             }
             $('chatError').textContent = ex.message;
         }
-        finally { busy = false; $('chatStatus').textContent = ''; ['sendChat', 'chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = false); }
+        finally { busy = false; $('chatStatus').textContent = ''; ['chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = false); updateChatAvailability(); }
     };
     // 仅在页面可见、未发送且没有在途读取时刷新当前会话，执行结果无需手动重开对话。
     setInterval(() => {

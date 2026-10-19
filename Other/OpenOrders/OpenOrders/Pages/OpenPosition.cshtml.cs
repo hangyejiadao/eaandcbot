@@ -57,8 +57,9 @@ namespace OpenOrders.Pages
         [BindProperty]
         public double StopLossPrice { get; set; }
 
+        /// <summary>可选的消息面说明；表单空白会绑定为空值，持久化时统一保存为空字符串。</summary>
         [BindProperty]
-        public string News { get; set; } = string.Empty;
+        public string? News { get; set; }
 
         [BindProperty]
         public double PendingPrice { get; set; }
@@ -205,7 +206,7 @@ namespace OpenOrders.Pages
         private string BuildPendingOrderQuery() => $"?Symbol={Uri.EscapeDataString(Symbol ?? string.Empty)}&Lot={Lot.ToString(CultureInfo.InvariantCulture)}&Sl={StopLossPrice.ToString(CultureInfo.InvariantCulture)}&Price={PendingPrice.ToString(CultureInfo.InvariantCulture)}";
         private string BuildDriftOrderQuery() => $"?Symbol={Uri.EscapeDataString(Symbol ?? string.Empty)}&Lot={Lot.ToString(CultureInfo.InvariantCulture)}&Sl={StopLossPrice.ToString(CultureInfo.InvariantCulture)}{(ProfitPoint > 0 ? "&ProfitPoint=" + ProfitPoint.ToString(CultureInfo.InvariantCulture) : string.Empty)}";
 
-        /// <summary>提交订单并保存完整的审核上下文。</summary>
+        /// <summary>发送一次 EA 请求并保存审核上下文；可选消息面为空时写入空字符串，保存失败仍显示 EA 结果且不重发订单。</summary>
         /// <param name="operation">操作名称。</param>
         /// <param name="request">要发送给 EA 的完整请求。</param>
         /// <returns>渲染后的页面响应。</returns>
@@ -246,7 +247,7 @@ namespace OpenOrders.Pages
                 PendingPrice = PendingPrice > 0 ? PendingPrice : null,
                 ProfitPoint = ProfitPoint > 0 ? ProfitPoint : null,
                 Reason = Reason,
-                News = News,
+                News = News ?? string.Empty,
                 ChartInterval = _configuration["TradeSettings:ChartInterval"] ?? "60",
                 StudiesJson = SavedStudiesJson,
                 EaRequest = request,
@@ -257,8 +258,19 @@ namespace OpenOrders.Pages
                 ChartScreenshotUrlsJson = JsonSerializer.Serialize(screenshotUrls)
             };
             _database.TradeOrderRecords.Add(record);
-            await _database.SaveChangesAsync();
             ResultMessage = response;
+            try
+            {
+                await _database.SaveChangesAsync();
+            }
+            catch (DbUpdateException exception)
+            {
+                const string message = "EA 请求结果见上方，复盘记录保存失败。请先检查终端订单，勿重复提交。";
+                _logger.LogError("开仓复盘记录保存失败，操作={Operation}，错误类型={ErrorType}", operation, exception.GetType().Name);
+                HttpContext.Features.Set(new HandledRequestError(exception.GetType().FullName!, message));
+                Response.StatusCode = StatusCodes.Status500InternalServerError;
+                ResultMessage = response + Environment.NewLine + message;
+            }
             LoadFormOptions();
             await LoadSavedStudiesAsync();
             return Page();

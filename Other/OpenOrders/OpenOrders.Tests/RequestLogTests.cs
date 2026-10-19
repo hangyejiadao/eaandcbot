@@ -13,13 +13,15 @@ namespace OpenOrders.Tests;
 /// <summary>验证请求日志的持久化、参数脱敏和异常处理行为。</summary>
 public sealed class RequestLogTests
 {
-    /// <summary>覆盖正常请求与未处理异常，确保正文可重复读取且密码、微信配对码及二维码不会写入数据库。</summary>
+    /// <summary>覆盖正常、未处理及已处理失败，确保正文可重复读取且密码、配对码和错误说明中的凭证均脱敏。</summary>
     /// <param name="throws">是否模拟业务异常。</param>
+    /// <param name="handled">是否模拟页面捕获并主动报告的错误。</param>
     /// <returns>测试执行任务。</returns>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task RecordsParametersAndExceptions(bool throws)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task RecordsParametersAndExceptions(bool throws, bool handled)
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
@@ -46,7 +48,11 @@ public sealed class RequestLogTests
             {
                 throw new InvalidOperationException("测试异常 token=private-error-value");
             }
-            http.Response.StatusCode = 201;
+            if (handled)
+            {
+                http.Features.Set(new HandledRequestError("ValidationError", "测试参数错误 token=private-handled-value"));
+            }
+            http.Response.StatusCode = handled ? 400 : 201;
         }, NullLogger<RequestLogMiddleware>.Instance);
         if (throws)
         {
@@ -59,7 +65,7 @@ public sealed class RequestLogTests
         var log = await database.RequestLogs.SingleAsync();
         Assert.Equal("POST", log.Method);
         Assert.Equal("/test", log.Path);
-        Assert.Equal(throws ? 500 : 201, log.StatusCode);
+        Assert.Equal(throws ? 500 : handled ? 400 : 201, log.StatusCode);
         Assert.Contains("EURUSD", log.Parameters);
         Assert.DoesNotContain("private-query-value", log.Parameters);
         Assert.DoesNotContain("private-body-value", log.Parameters);
@@ -72,6 +78,13 @@ public sealed class RequestLogTests
             Assert.Contains("测试异常", log.ExceptionMessage);
             Assert.DoesNotContain("private-error-value", log.ExceptionMessage);
             Assert.NotEmpty(log.ExceptionStackTrace!);
+        }
+        if (handled)
+        {
+            Assert.Equal("ValidationError", log.ExceptionType);
+            Assert.Contains("测试参数错误", log.ExceptionMessage);
+            Assert.DoesNotContain("private-handled-value", log.ExceptionMessage);
+            Assert.Null(log.ExceptionStackTrace);
         }
     }
 }
