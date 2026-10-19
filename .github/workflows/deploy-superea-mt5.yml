@@ -81,11 +81,24 @@ jobs:
           $port = if ([string]::IsNullOrWhiteSpace($env:DEPLOY_PORT)) { "22" } else { $env:DEPLOY_PORT }
           $remote = "$($env:DEPLOY_USER)@$($env:DEPLOY_HOST)"
 
-          $createStage = "New-Item -ItemType Directory -Force -Path 'C:\Deploy\eaandcbot\SuperEa' | Out-Null"
+          $createStage = @'
+          $ErrorActionPreference = 'Stop'
+          $stageDirectory = 'C:\Deploy\eaandcbot\SuperEa'
+          if (Test-Path -LiteralPath $stageDirectory -PathType Container) {
+              Write-Output 'Staging directory already exists; using it.'
+          }
+          elseif (Test-Path -LiteralPath $stageDirectory) {
+              throw 'The staging path exists but is not a directory.'
+          }
+          else {
+              New-Item -ItemType Directory -Force -Path $stageDirectory | Out-Null
+              Write-Output 'Staging directory created.'
+          }
+          '@
           $encodedCreateStage = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($createStage))
           & sshpass -e ssh -p $port -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no -o NumberOfPasswordPrompts=1 $remote "powershell.exe -NoProfile -NonInteractive -EncodedCommand $encodedCreateStage"
           if ($LASTEXITCODE -ne 0) {
-            throw "Could not create the staging directory on the MT5 host."
+            throw "Could not verify or create the staging directory on the MT5 host (SSH exit code $LASTEXITCODE). See SSH output above."
           }
 
           $source = Join-Path $env:GITHUB_WORKSPACE "SuperEa/SuperEa.ex5"
