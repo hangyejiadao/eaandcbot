@@ -2,6 +2,22 @@
     const $ = id => document.getElementById(id);
     // 禁止原始 HTML，保留解析器默认的危险链接协议校验。
     const markdown = window.markdownit({ html: false, breaks: true });
+    const defaultProviderKey = 'aiAssistant.defaultProvider';
+    function readDefaultProvider() {
+        try {
+            return localStorage.getItem(defaultProviderKey) || '';
+        } catch {
+            return '';
+        }
+    }
+    $('chatProvider').onchange = () => {
+        // 浏览器禁止本地存储时，仍允许正常选择和发送消息。
+        try {
+            localStorage.setItem(defaultProviderKey, $('chatProvider').value);
+        } catch {
+            // 当前页面继续保留选择，重新打开时回退到第一个启用模型。
+        }
+    };
     let state = { configurations: [], conversations: [] }, kind = 'provider', editing = 0, conversation = 0, busy = false;
     async function api(handler, body, query = '') {
         const response = await fetch(`/AiAssistant?handler=${handler}${query}`, body === undefined ? {} : {
@@ -20,17 +36,22 @@
     }
     async function load() {
         state = await api('State'); renderList();
-        const provider = $('chatProvider').value, skill = $('chatSkill').value;
+        const provider = $('chatProvider').value || readDefaultProvider(), skill = $('chatSkill').value;
         $('chatProvider').replaceChildren(); $('chatSkill').replaceChildren(); $('chatHistory').replaceChildren();
-        option($('chatProvider'), '', '请选择模型服务'); option($('chatSkill'), '', '不使用 Skill'); option($('chatHistory'), '0', '新对话');
+        option($('chatSkill'), '', '不使用 Skill'); option($('chatHistory'), '0', '新对话');
         const enabledMcp = state.configurations.filter(x => x.enabled && x.kind === 'mcp');
         $('mcpStatus').textContent = enabledMcp.length ? `MCP：已启用 ${enabledMcp.length} 个服务，聊天发送时会自动发现并调用工具` : 'MCP：没有已启用的服务';
         state.configurations.filter(x => x.enabled).forEach(x => {
-            if (x.kind === 'provider') option($('chatProvider'), x.id, configLabel(x));
+            if (x.kind === 'provider') option($('chatProvider'), x.id, x.model || x.name);
             if (x.kind === 'skill') option($('chatSkill'), x.id, x.name);
         });
         state.conversations.forEach(x => option($('chatHistory'), x.id, x.title));
-        if (provider) $('chatProvider').value = provider;
+        const providers = Array.from($('chatProvider').options);
+        if (providers.length === 0) {
+            option($('chatProvider'), '', '请先配置并启用模型');
+        } else {
+            $('chatProvider').value = providers.some(x => x.value === provider) ? provider : providers[0].value;
+        }
         if (skill) $('chatSkill').value = skill;
         $('chatHistory').value = String(conversation);
     }
@@ -87,6 +108,38 @@
         if (!editing || !confirm('删除此配置？')) return;
         try { await api('Delete', { id: editing, kind }); await load(); edit(); } catch (ex) { error(ex); }
     };
+    // 优先使用剪贴板 API；普通 HTTP 页面或权限不可用时回退到选中文本复制。
+    async function copyReply(content) {
+        if (window.isSecureContext && navigator.clipboard?.writeText) {
+            try {
+                await navigator.clipboard.writeText(content);
+                return;
+            } catch {
+                // 剪贴板权限被拒绝时，继续尝试浏览器的兼容复制方式。
+            }
+        }
+        const activeElement = document.activeElement;
+        const input = document.createElement('textarea');
+        input.value = content;
+        input.readOnly = true;
+        input.tabIndex = -1;
+        input.setAttribute('aria-hidden', 'true');
+        input.style.position = 'fixed';
+        input.style.left = '-9999px';
+        input.style.top = '0';
+        document.body.append(input);
+        try {
+            input.select();
+            if (!document.execCommand('copy')) {
+                throw new Error('复制失败');
+            }
+        } finally {
+            input.remove();
+            if (activeElement?.isConnected && !activeElement.disabled) {
+                activeElement.focus({ preventScroll: true });
+            }
+        }
+    }
     function message(role, content) {
         const item = document.createElement('div'); item.className = 'p-3 mb-2 rounded ' + (role === 'user' ? 'bg-light' : role === 'error' ? 'border border-danger text-danger' : 'border');
         const label = document.createElement('strong'); label.textContent = role === 'user' ? '你' : role === 'error' ? '异常' : '助手';
@@ -99,7 +152,42 @@
             text.style.whiteSpace = 'pre-wrap';
             text.textContent = content;
         }
-        item.append(label, text); $('chatMessages').append(item); item.scrollIntoView({ block: 'nearest' });
+        item.append(label, text);
+        if (role === 'assistant') {
+            const actions = document.createElement('div');
+            actions.className = 'd-flex align-items-center gap-2 mt-2';
+            const copy = document.createElement('button');
+            copy.type = 'button';
+            copy.className = 'btn btn-sm btn-outline-secondary';
+            copy.textContent = '复制';
+            copy.title = '复制这条回复的全部内容';
+            const status = document.createElement('span');
+            status.className = 'small text-muted';
+            status.setAttribute('role', 'status');
+            copy.onclick = async () => {
+                const restoreFocus = document.activeElement === copy;
+                copy.disabled = true;
+                status.textContent = '';
+                try {
+                    // 复制完整 Markdown 原文，保留换行、表格和代码块。
+                    await copyReply(content || '');
+                    status.className = 'small text-muted';
+                    status.textContent = '已复制';
+                } catch {
+                    status.className = 'small text-danger';
+                    status.textContent = '复制失败，请选中文本手动复制';
+                } finally {
+                    copy.disabled = false;
+                    if (restoreFocus && copy.isConnected) {
+                        copy.focus({ preventScroll: true });
+                    }
+                }
+            };
+            actions.append(copy, status);
+            item.append(actions);
+        }
+        $('chatMessages').append(item);
+        item.scrollIntoView({ block: 'nearest' });
     }
     $('newChat').onclick = () => { if (busy) return; conversation = 0; $('chatHistory').value = '0'; $('chatMessages').replaceChildren(); $('chatError').textContent = ''; };
     $('chatHistory').onchange = async () => {
