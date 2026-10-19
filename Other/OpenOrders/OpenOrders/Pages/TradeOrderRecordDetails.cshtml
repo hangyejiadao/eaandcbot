@@ -1,0 +1,40 @@
+@page "{id:long}"
+@model OpenOrders.Pages.TradeOrderRecordDetailsModel
+@{
+    ViewData["Title"] = "交易记录详情";
+}
+
+<a asp-page="/TradeOrderRecords" asp-route-pageNumber="@Model.PageNumber" asp-route-search="@Model.Search">返回交易记录</a>
+<h1 class="mt-3">交易记录 #@Model.Record.Id</h1>
+<dl class="row">
+    <dt class="col-sm-3">提交时间（UTC）</dt><dd class="col-sm-9">@Model.Record.CreatedUtc.ToString("yyyy-MM-dd HH:mm:ss")</dd>
+    <dt class="col-sm-3">操作 / 品种</dt><dd class="col-sm-9">@Model.Record.Operation / @Model.Record.Symbol</dd>
+    <dt class="col-sm-3">手数</dt><dd class="col-sm-9">@Model.Record.Lot</dd>
+    <dt class="col-sm-3">止损价格</dt><dd class="col-sm-9">@Model.Record.StopLossPrice</dd>
+    <dt class="col-sm-3">挂单价格</dt><dd class="col-sm-9">@(Model.Record.PendingPrice?.ToString() ?? "未设置")</dd>
+    <dt class="col-sm-3">止盈点数</dt><dd class="col-sm-9">@(Model.Record.ProfitPoint?.ToString() ?? "未设置")</dd>
+    <dt class="col-sm-3">图表周期配置</dt><dd class="col-sm-9">@Model.Record.ChartInterval</dd>
+</dl>
+<h2 class="h5">交易理由</h2>
+<pre class="border rounded p-3 text-wrap">@Model.Record.Reason</pre>
+<h2 class="h5">市场消息背景</h2>
+<pre class="border rounded p-3 text-wrap">@Model.Record.News</pre>
+<h2 class="h5">EA 原始请求</h2>
+<pre class="border rounded p-3 text-wrap">@Model.Record.EaRequest</pre>
+<h2 class="h5">EA 响应</h2>
+<pre class="border rounded p-3 text-wrap">@Model.Record.EaResponse</pre>
+<h2 class="h5">复盘备注</h2>
+<pre class="border rounded p-3 text-wrap">@Model.Record.ReviewNotes</pre>
+<details class="mb-3">
+    <summary>图表指标及截图归档信息</summary>
+    <p class="text-muted mt-2">截图路径和地址按原始归档内容显示。</p>
+    <h3 class="h6">图表指标配置 JSON</h3>
+    <pre class="border rounded p-3 text-wrap">@Model.Record.StudiesJson</pre>
+    <h3 class="h6">各周期截图地址 JSON</h3>
+    <pre class="border rounded p-3 text-wrap">@Model.Record.ChartScreenshotUrlsJson</pre>
+    <h3 class="h6">各周期截图路径 JSON</h3>
+    <pre class="border rounded p-3 text-wrap">@Model.Record.ChartScreenshotPathsJson</pre>
+    <h3 class="h6">旧版截图地址 / 路径</h3>
+    <pre class="border rounded p-3 text-wrap">@Model.Record.ScreenshotUrl
+@Model.Record.ScreenshotPath</pre>
+</details>

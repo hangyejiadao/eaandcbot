@@ -1,0 +1,74 @@
+using System.Text;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using OpenOrders.Data;
+using OpenOrders.Services;
+using Xunit;
+
+namespace OpenOrders.Tests;
+
+/// <summary>验证请求日志的持久化、参数脱敏和异常处理行为。</summary>
+public sealed class RequestLogTests
+{
+    /// <summary>覆盖正常请求与未处理异常，确保正文可重复读取且密码不会写入数据库。</summary>
+    /// <param name="throws">是否模拟业务异常。</param>
+    /// <returns>测试执行任务。</returns>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RecordsParametersAndExceptions(bool throws)
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var services = new ServiceCollection();
+        services.AddDbContext<OpenOrdersDbContext>(options => options.UseSqlite(connection));
+        await using var provider = services.BuildServiceProvider();
+        await using var scope = provider.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<OpenOrdersDbContext>();
+        await database.Database.EnsureCreatedAsync();
+        var context = new DefaultHttpContext();
+        context.RequestServices = scope.ServiceProvider;
+        context.Request.Method = "POST";
+        context.Request.Path = "/test";
+        context.Request.QueryString = new QueryString("?symbol=EURUSD&token=private-query-value");
+        context.Request.ContentType = "application/json";
+        var body = "{\"symbol\":\"EURUSD\",\"nested\":{\"Password\":\"private-body-value\"}}";
+        context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
+        context.Request.ContentLength = context.Request.Body.Length;
+        var middleware = new RequestLogMiddleware(async http =>
+        {
+            using var reader = new StreamReader(http.Request.Body);
+            Assert.Equal(body, await reader.ReadToEndAsync());
+            if (throws)
+            {
+                throw new InvalidOperationException("测试异常 token=private-error-value");
+            }
+            http.Response.StatusCode = 201;
+        }, NullLogger<RequestLogMiddleware>.Instance);
+        if (throws)
+        {
+            await Assert.ThrowsAsync<InvalidOperationException>(() => middleware.InvokeAsync(context));
+        }
+        else
+        {
+            await middleware.InvokeAsync(context);
+        }
+        var log = await database.RequestLogs.SingleAsync();
+        Assert.Equal("POST", log.Method);
+        Assert.Equal("/test", log.Path);
+        Assert.Equal(throws ? 500 : 201, log.StatusCode);
+        Assert.Contains("EURUSD", log.Parameters);
+        Assert.DoesNotContain("private-query-value", log.Parameters);
+        Assert.DoesNotContain("private-body-value", log.Parameters);
+        if (throws)
+        {
+            Assert.Equal(typeof(InvalidOperationException).FullName, log.ExceptionType);
+            Assert.Contains("测试异常", log.ExceptionMessage);
+            Assert.DoesNotContain("private-error-value", log.ExceptionMessage);
+            Assert.NotEmpty(log.ExceptionStackTrace!);
+        }
+    }
+}

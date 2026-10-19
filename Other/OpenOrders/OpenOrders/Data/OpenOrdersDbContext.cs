@@ -18,10 +18,14 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
     /// <summary>Gets trade order records.</summary>
     public DbSet<TradeOrderRecord> TradeOrderRecords => Set<TradeOrderRecord>();
 
-    /// <summary>Configures keys, lengths, and indexes for persisted data.</summary>
-    /// <param name="modelBuilder">The EF Core model builder.</param>
+    /// <summary>保存所有入站 HTTP 请求的审计日志。</summary>
+    public DbSet<RequestLog> RequestLogs => Set<RequestLog>();
+
+    /// <summary>配置持久化数据的主键、字段长度和查询索引。</summary>
+    /// <param name="modelBuilder">数据库模型构建器。</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<RequestLog>().HasIndex(record => record.CreatedUtc);
         modelBuilder.Entity<UserChartSettings>().HasKey(settings => settings.UserName);
         modelBuilder.Entity<UserChartSettings>().Property(settings => settings.UserName).HasMaxLength(256);
         modelBuilder.Entity<TradeOrderRecord>().HasIndex(record => new { record.UserName, record.CreatedUtc });

@@ -1,10 +1,10 @@
 ﻿@page
 @model OpenOrders.Pages.AiAssistantModel
-@{ ViewData["Title"] = "AI 助手"; }
+@{ ViewData["Title"] = "BotSharp AI 助手"; }
 <div id="aiApp">
     @Html.AntiForgeryToken()
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3">AI 助手</h1>
+        <h1 class="h3">BotSharp AI 助手</h1>
         <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#configDialog">配置管理</button>
     </div>
     <div id="aiError" class="alert alert-danger d-none" role="alert"></div>
@@ -38,7 +38,7 @@
         </div></div>
     </div>
     <section id="chatDialog" class="border rounded shadow-sm bg-body mt-4" aria-labelledby="chatTitle">
-        <div class="p-3 border-bottom"><h2 class="h5 mb-0" id="chatTitle">大模型对话</h2></div>
+        <div class="p-3 border-bottom"><h2 class="h5 mb-0" id="chatTitle">BotSharp 对话</h2><p class="text-muted small mb-0 mt-2">选择模型与 Skill 后开始对话。已启用的 MCP 工具会自动接入，原有历史会话可继续使用。</p></div>
         <div class="p-3">
                 <div class="row g-2 mb-3">
                     <div class="col-md-5"><label for="chatProvider">大模型服务</label><select id="chatProvider" class="form-select"></select></div>

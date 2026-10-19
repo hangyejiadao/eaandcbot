@@ -7,8 +7,12 @@ using OpenOrders.Services;
 
 namespace OpenOrders
 {
+    /// <summary>初始化网站服务、数据库及请求处理管道。</summary>
     public class Program
     {
+        /// <summary>启动应用，并自动应用数据库迁移。</summary>
+        /// <param name="args">命令行启动参数。</param>
+        /// <returns>应用运行任务。</returns>
         public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
@@ -30,6 +34,7 @@ namespace OpenOrders
             builder.Services.AddHttpClient("AiChat", client => client.Timeout = TimeSpan.FromSeconds(120));
             builder.Services.AddHttpClient<GitHubImageUploader>();
             builder.Services.AddScoped<McpClientService>();
+            builder.Services.AddOpenOrdersBotSharp(Path.Combine(databaseDirectory, "BotSharp"));
             builder.Services.AddDbContext<OpenOrdersDbContext>(options =>
                 options.UseSqlite($"Data Source={databasePath}"));
             builder.Services.AddSerilog();
@@ -47,6 +52,8 @@ namespace OpenOrders
                 var database = scope.ServiceProvider.GetRequiredService<OpenOrdersDbContext>();
                 await database.Database.MigrateAsync();
             }
+
+            app.UseMiddleware<RequestLogMiddleware>();
 
             app.Use(async (context, next) =>
             {

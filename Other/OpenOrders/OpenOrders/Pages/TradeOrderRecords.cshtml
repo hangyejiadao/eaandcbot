@@ -1,0 +1,52 @@
+@page
+@model OpenOrders.Pages.TradeOrderRecordsModel
+@{
+    ViewData["Title"] = "交易记录";
+}
+
+<h1>交易记录</h1>
+<p class="text-muted">查看当前账号的订单提交记录。记录中的 EA 响应用于核对执行结果，提交记录不代表已成交。时间均为 UTC。</p>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-6">
+        <label asp-for="Search" class="form-label">品种或操作</label>
+        <input asp-for="Search" class="form-control" placeholder="输入品种或操作关键字" />
+    </div>
+    <div class="col-sm-auto align-self-end">
+        <button class="btn btn-primary" type="submit">查询</button>
+        <a asp-page="/TradeOrderRecords" class="btn btn-outline-secondary">重置</a>
+    </div>
+</form>
+<p>共 @Model.TotalCount 条，第 @Model.PageNumber / @Model.TotalPages 页，每页 @TradeOrderRecordsModel.PageSize 条。</p>
+@if (Model.Records.Count == 0)
+{
+    <div class="alert alert-info">暂无符合条件的交易记录。</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>编号</th><th>提交时间（UTC）</th><th>操作</th><th>品种</th><th>手数</th><th>止损价格</th><th>操作</th></tr></thead>
+            <tbody>
+            @foreach (var record in Model.Records)
+            {
+                <tr>
+                    <td>@record.Id</td><td>@record.CreatedUtc.ToString("yyyy-MM-dd HH:mm:ss")</td><td>@record.Operation</td><td>@record.Symbol</td><td>@record.Lot</td><td>@record.StopLossPrice</td>
+                    <td><a asp-page="/TradeOrderRecordDetails" asp-route-id="@record.Id" asp-route-pageNumber="@Model.PageNumber" asp-route-search="@Model.Search">查看详情</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+<nav aria-label="交易记录分页" class="d-flex gap-2">
+    @if (Model.PageNumber > 1)
+    {
+        <a class="btn btn-outline-primary" asp-route-pageNumber="1" asp-route-search="@Model.Search">首页</a>
+        <a class="btn btn-outline-primary" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-search="@Model.Search">上一页</a>
+    }
+    @if (Model.PageNumber < Model.TotalPages)
+    {
+        <a class="btn btn-outline-primary" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-search="@Model.Search">下一页</a>
+        <a class="btn btn-outline-primary" asp-route-pageNumber="@Model.TotalPages" asp-route-search="@Model.Search">末页</a>
+    }
+</nav>
