@@ -53,4 +53,10 @@
         <form id="chatForm" class="p-3 border-top"><label class="visually-hidden" for="chatInput">消息</label><textarea id="chatInput" class="form-control" rows="3" required maxlength="16000" placeholder="输入消息，Enter 换行"></textarea><div class="d-flex justify-content-end align-items-center gap-2 mt-2"><span id="chatStatus" role="status"></span><button id="sendChat" class="btn btn-primary">发送</button></div></form>
     </section>
 </div>
-@section Scripts { <script src="~/js/ai-assistant.js" asp-append-version="true"></script> }
+@section Styles {
+    <link rel="stylesheet" href="~/css/ai-assistant.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/lib/markdown-it/markdown-it.min.js" asp-append-version="true"></script>
+    <script src="~/js/ai-assistant.js" asp-append-version="true"></script>
+}
