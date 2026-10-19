@@ -134,6 +134,17 @@ namespace OpenOrders
                 context.Response.Redirect("/Account/Login");
                 return Task.CompletedTask;
             });
+            app.MapGet("/version", async (IWebHostEnvironment environment, CancellationToken cancellationToken) =>
+            {
+                var releaseLogPath = Path.Combine(environment.ContentRootPath, "release.log");
+                if (!File.Exists(releaseLogPath))
+                {
+                    return Results.NotFound(new { message = "Release log is unavailable." });
+                }
+
+                var releaseLog = await File.ReadAllTextAsync(releaseLogPath, cancellationToken);
+                return Results.Text(releaseLog, "text/plain; charset=utf-8");
+            });
             app.UseRouting();
 
             app.UseAuthentication();

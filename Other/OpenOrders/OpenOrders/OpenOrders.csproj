@@ -32,4 +32,25 @@
     <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
   </ItemGroup>
 
+  <Target Name="GenerateReleaseLog" AfterTargets="Publish">
+    <PropertyGroup>
+      <ReleaseLogPath>$(PublishDir)release.log</ReleaseLogPath>
+    </PropertyGroup>
+
+    <Delete Files="$(ReleaseLogPath)" />
+
+    <Exec
+      Command="git log -1 --no-color --date=iso-strict --format=fuller &gt; &quot;$(ReleaseLogPath)&quot;"
+      WorkingDirectory="$(MSBuildProjectDirectory)"
+      IgnoreExitCode="true">
+      <Output TaskParameter="ExitCode" PropertyName="GitLogExitCode" />
+    </Exec>
+
+    <WriteLinesToFile
+      File="$(ReleaseLogPath)"
+      Lines="Git log unavailable for this release.&#x0a;Project: $(MSBuildProjectName)"
+      Overwrite="true"
+      Condition="'$(GitLogExitCode)' != '0'" />
+  </Target>
+
 </Project>
