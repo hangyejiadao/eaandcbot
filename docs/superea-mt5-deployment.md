@@ -37,3 +37,7 @@ IsCheckOrderSource and DiffHour have no matching input in the current source. In
 登录方式与 `deploy-openorders.yml` 一致：Ubuntu + OpenSSH + `sshpass`，复用 `SERVER_USERNAME` 和 `SERVER_PASSWORD` Secrets，连接 `47.93.34.219:22`。SSH 参数与该工作流一致，不需要私钥或 known_hosts Secret。
 
 MT5 使用 `/portable` 模式：工作流从 `MT5_TERMINAL_EXE` 自动取安装目录作为数据目录，无需配置 `MT5_DATA_PATH`。重启时传入 `/portable`，EA 安装到 `<MT5安装目录>\MQL5\Experts\eaandcbot\SuperEa\SuperEa.ex5`。
+
+## MT5 desktop startup
+
+The workflow registers a per-installation SuperEa-MT5 scheduled task using the SSH account with Interactive logon and highest privileges. That same Windows account must already be logged into a desktop session (Remote Desktop may be disconnected, but do not sign out). The SSH account needs permission to register this task. MT5 must have portable-mode write access to its installation directory. The workflow checks for the selected terminal process in a desktop session; EA initialization still needs confirmation in the MT5 Experts log.

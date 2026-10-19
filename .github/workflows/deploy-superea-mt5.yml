@@ -193,8 +193,37 @@ jobs:
               $startupConfig = "[StartUp]`r`nExpert=eaandcbot\SuperEa\SuperEa`r`nExpertParameters=xauusd.set`r`n"
               [System.IO.File]::WriteAllText($configPath, $startupConfig, [System.Text.Encoding]::Unicode)
               $startArguments = '/portable /config:"' + $configPath + '"'
-              Start-Process -FilePath $terminalPath -ArgumentList $startArguments -WorkingDirectory $dataRoot -WindowStyle Hidden
-              Write-Output "Deployed and restarted MT5 with SuperEa.ex5 (SHA256 $installedHash)."
+              $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
+              $pathBytes = [Text.Encoding]::Unicode.GetBytes($terminalPath.ToLowerInvariant())
+              $pathHash = [Security.Cryptography.SHA256]::Create()
+              try {
+                  $taskSuffix = ([BitConverter]::ToString($pathHash.ComputeHash($pathBytes))).Replace('-', '').Substring(0, 12)
+              }
+              finally { $pathHash.Dispose() }
+              $taskName = "SuperEa-MT5-$taskSuffix"
+              $action = New-ScheduledTaskAction -Execute $terminalPath -Argument $startArguments -WorkingDirectory $dataRoot
+              $principal = New-ScheduledTaskPrincipal -UserId $identity.Name -LogonType Interactive -RunLevel Highest
+              $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+              Register-ScheduledTask -TaskName $taskName -Action $action -Principal $principal -Settings $settings -Force | Out-Null
+              Write-Output "Starting MT5 via scheduled task $taskName as $($identity.Name). This user must have a logged-in Windows desktop session."
+              Start-ScheduledTask -TaskName $taskName
+              $started = @()
+              for ($attempt = 0; $attempt -lt 15; $attempt++) {
+                  Start-Sleep -Seconds 2
+                  $started = @(Get-CimInstance Win32_Process -Filter "Name='$terminalName'" | Where-Object {
+                      $_.SessionId -gt 0 -and $_.ExecutablePath -and [string]::Equals(
+                          [System.IO.Path]::GetFullPath($_.ExecutablePath), $terminalPath,
+                          [System.StringComparison]::OrdinalIgnoreCase)
+                  })
+                  if ($started.Count -gt 0) { break }
+              }
+              if ($started.Count -eq 0) {
+                  $taskInfo = Get-ScheduledTaskInfo -TaskName $taskName
+                  throw "MT5 did not start in a desktop session. Task result: $($taskInfo.LastTaskResult). Log into Windows as $($identity.Name) using Remote Desktop, keep that session logged in, and retry. Also check portable-mode permissions and MT5 logs."
+              }
+              Start-Sleep -Seconds 5
+              Get-Process -Id $started[0].ProcessId -ErrorAction Stop | Out-Null
+              Write-Output "EA files deployed; MT5 process verified (PID $($started[0].ProcessId), session $($started[0].SessionId), SHA256 $installedHash). Check the MT5 Experts log to confirm EA initialization."
           }
           catch {
               Write-Error $_ -ErrorAction Continue
@@ -226,6 +255,7 @@ jobs:
 
           - EA: `eaandcbot\SuperEa\SuperEa`
           - Expected chart: `Xauusdm`, `H1`
-          - Restarted in portable mode; xauusd.set is applied to the first chart of the saved profile.
+          - MT5 started via an interactive scheduled task in portable mode; desktop process verified.
+          - xauusd.set is configured for the first chart; confirm EA initialization in MT5 Experts logs.
           - Ensure the first saved chart is Xauusdm H1 and Algo Trading is enabled.
           '@ | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
