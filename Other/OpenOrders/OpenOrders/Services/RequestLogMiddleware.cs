@@ -120,12 +120,12 @@ public sealed class RequestLogMiddleware(RequestDelegate next, ILogger<RequestLo
         return text.Length <= ParameterLimit ? text : "[脱敏参数超过 32768 字符，未记录]";
     }
 
-    /// <summary>判断参数名称是否包含凭证或密码标识。</summary>
+    /// <summary>判断参数名称是否包含凭证、密码、二维码或手机配对码标识。</summary>
     /// <param name="name">参数名称。</param>
     /// <returns>敏感参数返回真。</returns>
     private static bool Sensitive(string name)
     {
-        return Regex.IsMatch(name, "password|passwd|pwd|token|secret|authorization|cookie|api.?key|credential|密码", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        return Regex.IsMatch(name, "password|passwd|pwd|token|secret|authorization|cookie|api.?key|credential|verify.?code|qrcode|密码", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     }
 
     /// <summary>递归脱敏 JSON 对象和数组中的敏感字段。</summary>

@@ -13,7 +13,7 @@ namespace OpenOrders.Tests;
 /// <summary>验证请求日志的持久化、参数脱敏和异常处理行为。</summary>
 public sealed class RequestLogTests
 {
-    /// <summary>覆盖正常请求与未处理异常，确保正文可重复读取且密码不会写入数据库。</summary>
+    /// <summary>覆盖正常请求与未处理异常，确保正文可重复读取且密码、微信配对码及二维码不会写入数据库。</summary>
     /// <param name="throws">是否模拟业务异常。</param>
     /// <returns>测试执行任务。</returns>
     [Theory]
@@ -33,9 +33,9 @@ public sealed class RequestLogTests
         context.RequestServices = scope.ServiceProvider;
         context.Request.Method = "POST";
         context.Request.Path = "/test";
-        context.Request.QueryString = new QueryString("?symbol=EURUSD&token=private-query-value");
+        context.Request.QueryString = new QueryString("?symbol=EURUSD&token=private-query-value&verify_code=829170&qrcode=private-qr-value");
         context.Request.ContentType = "application/json";
-        var body = "{\"symbol\":\"EURUSD\",\"nested\":{\"Password\":\"private-body-value\"}}";
+        var body = "{\"symbol\":\"EURUSD\",\"nested\":{\"Password\":\"private-body-value\",\"verifyCode\":\"436208\"}}";
         context.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
         context.Request.ContentLength = context.Request.Body.Length;
         var middleware = new RequestLogMiddleware(async http =>
@@ -63,6 +63,9 @@ public sealed class RequestLogTests
         Assert.Contains("EURUSD", log.Parameters);
         Assert.DoesNotContain("private-query-value", log.Parameters);
         Assert.DoesNotContain("private-body-value", log.Parameters);
+        Assert.DoesNotContain("829170", log.Parameters);
+        Assert.DoesNotContain("436208", log.Parameters);
+        Assert.DoesNotContain("private-qr-value", log.Parameters);
         if (throws)
         {
             Assert.Equal(typeof(InvalidOperationException).FullName, log.ExceptionType);

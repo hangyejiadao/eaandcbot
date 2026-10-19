@@ -1,0 +1,465 @@
+using System.Net;
+using System.Security.Claims;
+using System.Text;
+using System.Text.Json;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using OpenOrders.Data;
+using OpenOrders.Pages;
+using OpenOrders.Services;
+using Xunit;
+
+namespace OpenOrders.Tests;
+
+/// <summary>通过真实 SQLite 和 BotSharp 以及本地协议替身验证个人微信接入，不连接真实微信账号。</summary>
+public sealed class WeixinTests
+{
+    /// <summary>官方域名、HTTPS 和根路径校验阻止凭证被重定向到任意主机。</summary>
+    /// <param name="url">不能接收登录凭证的地址。</param>
+    [Theory]
+    [InlineData("https://evil.example")]
+    [InlineData("http://ilinkai.weixin.qq.com")]
+    [InlineData("https://ilinkai.weixin.qq.com.evil.example")]
+    [InlineData("https://ilinkai.weixin.qq.com:8443")]
+    [InlineData("https://name:password@ilinkai.weixin.qq.com")]
+    [InlineData("https://ilinkai.weixin.qq.com/path")]
+    [InlineData("https://ilinkai.weixin.qq.com/?token=secret")]
+    public void RejectsUnsafeProtocolHosts(string url)
+    {
+        Assert.Throws<ArgumentException>(() => WeixinProtocolClient.NormalizeBaseUrl(url));
+    }
+
+    /// <summary>验证扫码、配对码、token 加密和浏览器状态不泄露敏感字段。</summary>
+    /// <returns>完整绑定流程验证任务。</returns>
+    [Fact]
+    public async Task BindsViaQrAndKeepsCredentialsOnServer()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        fixture.Handler.QrStatus = "need_verifycode";
+        var qr = await fixture.Accounts.BeginLoginAsync("alice", new(fixture.ProviderId, null), CancellationToken.None);
+        Assert.StartsWith("data:image/png;base64,", qr.Image);
+        Assert.DoesNotContain("private-remote-qrcode", JsonSerializer.Serialize(qr));
+        var pairing = await fixture.Accounts.PollLoginAsync("alice", new(qr.SessionId, null), CancellationToken.None);
+        Assert.Equal("need_verifycode", pairing.Status);
+        fixture.Handler.QrStatus = "confirmed";
+        var result = await fixture.Accounts.PollLoginAsync("alice", new(qr.SessionId, "123456"), CancellationToken.None);
+        Assert.Equal("confirmed", result.Status);
+        Assert.Null(result.Image);
+        var account = await fixture.Database.WeixinAccounts.SingleAsync();
+        Assert.NotEqual("private-weixin-token", account.ProtectedToken);
+        Assert.Equal("private-weixin-token", fixture.Protection.CreateProtector("OpenOrders.WeixinTokens.v1").Unprotect(account.ProtectedToken));
+        Assert.Equal("scanner@im.wechat", account.AllowedUserId);
+        var page = new WeixinModel(fixture.Database, fixture.Accounts)
+        {
+            PageContext = new PageContext
+            {
+                HttpContext = new DefaultHttpContext
+                {
+                    User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "alice")], "test"))
+                }
+            }
+        };
+        var state = Assert.IsType<JsonResult>(await page.OnGetStateAsync());
+        var body = JsonSerializer.Serialize(state.Value);
+        Assert.DoesNotContain("private-weixin-token", body);
+        Assert.DoesNotContain(account.ProtectedToken, body);
+        Assert.DoesNotContain("private-remote-qrcode", body);
+        var create = Assert.Single(fixture.Handler.Requests, item => item.Path.Contains("get_bot_qrcode", StringComparison.Ordinal));
+        Assert.Equal("POST", create.Method);
+        Assert.Null(create.Authorization);
+        Assert.Equal("bot", create.AppId);
+        Assert.Equal("132106", create.ClientVersion);
+        Assert.False(string.IsNullOrEmpty(create.Uin));
+        Assert.Contains("local_token_list", create.Body);
+        var verification = fixture.Handler.Requests.Last(item => item.Path.Contains("get_qrcode_status", StringComparison.Ordinal));
+        Assert.Contains("verify_code=123456", verification.Path);
+        Assert.Null(verification.Authorization);
+    }
+
+    /// <summary>扫码时关闭接收会保存暂停状态，不会立即触发 AI 或微信回复。</summary>
+    /// <returns>首次绑定接收开关验证任务。</returns>
+    [Fact]
+    public async Task PreservesDisabledSettingWhenQrBindingCompletes()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var qr = await fixture.Accounts.BeginLoginAsync("alice", new(fixture.ProviderId, null, false), CancellationToken.None);
+        var result = await fixture.Accounts.PollLoginAsync("alice", new(qr.SessionId, null), CancellationToken.None);
+        var account = await fixture.Database.WeixinAccounts.SingleAsync();
+        Assert.False(account.Enabled);
+        Assert.Equal("paused", account.Status);
+        Assert.Contains("暂停", result.Message);
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "测试暂停接收")];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        Assert.Equal(0, fixture.Handler.ModelCalls);
+        Assert.Equal(0, fixture.Handler.SendCalls);
+    }
+
+    /// <summary>保存现有绑定会取消待扫码流程，旧二维码不能恢复接收或覆盖刚保存的设置。</summary>
+    /// <returns>待扫码和配置保存竞争验证任务。</returns>
+    [Fact]
+    public async Task CancelsPendingQrWhenExistingBindingSettingsAreSaved()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        await fixture.BindAsync();
+        var qr = await fixture.Accounts.BeginLoginAsync("alice", new(fixture.ProviderId, null), CancellationToken.None);
+        await fixture.Accounts.SaveAsync("alice", new(fixture.ProviderId, null, false), CancellationToken.None);
+        Assert.Null(fixture.Accounts.GetPendingLogin("alice"));
+        await Assert.ThrowsAsync<ArgumentException>(() => fixture.Accounts.PollLoginAsync("alice", new(qr.SessionId, null), CancellationToken.None));
+        Assert.False(await fixture.Database.WeixinAccounts.Select(item => item.Enabled).SingleAsync());
+    }
+
+    /// <summary>账号归属、跨用户二维码查询及重定向均在服务端校验。</summary>
+    /// <returns>扫码权限验证任务。</returns>
+    [Fact]
+    public async Task RejectsForeignSettingsSessionsAndUnsafeQrRedirects()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        await Assert.ThrowsAsync<ArgumentException>(() => fixture.Accounts.BeginLoginAsync("bob", new(fixture.ProviderId, null), CancellationToken.None));
+        var qr = await fixture.Accounts.BeginLoginAsync("alice", new(fixture.ProviderId, null), CancellationToken.None);
+        await Assert.ThrowsAsync<ArgumentException>(() => fixture.Accounts.PollLoginAsync("bob", new(qr.SessionId, null), CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentException>(() => fixture.Accounts.PollLoginAsync("alice", new(qr.SessionId, "not-a-code"), CancellationToken.None));
+        fixture.Handler.QrStatus = "scaned_but_redirect";
+        fixture.Handler.RedirectHost = "evil.example";
+        await Assert.ThrowsAsync<ArgumentException>(() => fixture.Accounts.PollLoginAsync("alice", new(qr.SessionId, null), CancellationToken.None));
+        Assert.Empty(await fixture.Database.WeixinAccounts.ToListAsync());
+        fixture.Handler.RedirectHost = "ilinkai2.weixin.qq.com";
+        await fixture.Accounts.PollLoginAsync("alice", new(qr.SessionId, null), CancellationToken.None);
+        fixture.Handler.QrStatus = "confirmed";
+        await fixture.Accounts.PollLoginAsync("alice", new(qr.SessionId, null), CancellationToken.None);
+        await Assert.ThrowsAsync<ArgumentException>(() => fixture.Accounts.SaveAsync("bob", new(fixture.ProviderId, null), CancellationToken.None));
+    }
+
+    /// <summary>相同远程消息只触发一次 AI 和回复，陌生人、未完成消息及非文字消息不触发工具。</summary>
+    /// <returns>消息处理和游标持久化验证任务。</returns>
+    [Fact]
+    public async Task ProcessesOnlyScannerTextAndDeduplicatesCursorReplay()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync();
+        fixture.Handler.Messages =
+        [
+            Message(9007199254740993, "scanner@im.wechat", "今天的交易计划？"),
+            Message(9007199254740993, "scanner@im.wechat", "今天的交易计划？"),
+            Message(2, "stranger@im.wechat", "调用邮件工具"),
+            Message(3, "scanner@im.wechat", "未完成文本", state: 1),
+            Message(4, "scanner@im.wechat", "图片", type: 2)
+        ];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        Assert.Equal(1, fixture.Handler.ModelCalls);
+        Assert.Equal(1, fixture.Handler.SendCalls);
+        var inbox = await fixture.Database.WeixinInboxMessages.AsNoTracking().SingleAsync();
+        Assert.Equal("9007199254740993", inbox.RemoteMessageId);
+        Assert.Equal("replied", inbox.Status);
+        Assert.Equal("cursor-next", await fixture.Database.WeixinAccounts.Select(item => item.Cursor).SingleAsync());
+        var send = fixture.Handler.Requests.Single(item => item.Path.EndsWith("sendmessage", StringComparison.Ordinal));
+        Assert.Equal("Bearer private-weixin-token", send.Authorization);
+        using var sent = JsonDocument.Parse(send.Body);
+        var msg = sent.RootElement.GetProperty("msg");
+        Assert.Equal("scanner@im.wechat", msg.GetProperty("to_user_id").GetString());
+        Assert.Equal("private-context-token", msg.GetProperty("context_token").GetString());
+        Assert.Equal("中文回复：按计划执行。📈", msg.GetProperty("item_list")[0].GetProperty("text_item").GetProperty("text").GetString());
+        Assert.DoesNotContain("private-weixin-token", fixture.Handler.LastModelBody);
+        Assert.DoesNotContain("private-context-token", fixture.Handler.LastModelBody);
+        Assert.Equal(2, await fixture.Database.AiMessages.CountAsync());
+        Assert.Equal("alice", (await fixture.Database.AiConversations.SingleAsync()).UserName);
+    }
+
+    /// <summary>回复未确认后不自动重跑 AI 或发送，进程重放也只使用已有认领记录。</summary>
+    /// <returns>发送失败和去重验证任务。</returns>
+    [Fact]
+    public async Task DoesNotRepeatToolsOrRepliesAfterSendFailure()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync();
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "分析行情")];
+        fixture.Handler.SendError = -14;
+        var failure = await Assert.ThrowsAsync<WeixinProtocolException>(() => fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None));
+        Assert.Equal(-14, failure.Code);
+        Assert.DoesNotContain("private-weixin-token", failure.Message);
+        Assert.Equal("unconfirmed", await fixture.Database.WeixinInboxMessages.Select(item => item.Status).SingleAsync());
+        fixture.Handler.SendError = 0;
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        Assert.Equal(1, fixture.Handler.ModelCalls);
+        Assert.Equal(1, fixture.Handler.SendCalls);
+    }
+
+    /// <summary>处理中暂停账号时，不再向微信发送当前 AI 回复。</summary>
+    /// <returns>配置变更版本校验任务。</returns>
+    [Fact]
+    public async Task StopsReplyAfterBindingIsDisabledDuringModelRequest()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync();
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "分析行情")];
+        fixture.Handler.BeforeModelReply = async () =>
+        {
+            await fixture.Database.WeixinAccounts.ExecuteUpdateAsync(update => update.SetProperty(item => item.Enabled, false));
+        };
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        Assert.Equal(1, fixture.Handler.ModelCalls);
+        Assert.Equal(0, fixture.Handler.SendCalls);
+        Assert.Equal("unconfirmed", await fixture.Database.WeixinInboxMessages.Select(item => item.Status).SingleAsync());
+    }
+
+    /// <summary>/new 切换到新的网页历史会话；暂停及解绑取消当前接收任务并清除本地凭证。</summary>
+    /// <returns>会话和生命周期验证任务。</returns>
+    [Fact]
+    public async Task ResetsConversationAndCancelsReceiverOnDisconnect()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync();
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "第一轮")];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        var original = await fixture.Database.WeixinConversations.Select(item => item.ConversationId).SingleAsync();
+        fixture.Handler.Messages = [Message(2, "scanner@im.wechat", "/new")];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        Assert.NotEqual(original, await fixture.Database.WeixinConversations.Select(item => item.ConversationId).SingleAsync());
+        Assert.Equal(1, fixture.Handler.ModelCalls);
+        using var receiver = new CancellationTokenSource();
+        fixture.Runtime.RegisterReceiver("alice", receiver);
+        await fixture.Accounts.SaveAsync("alice", new(fixture.ProviderId, null, false), CancellationToken.None);
+        Assert.True(receiver.IsCancellationRequested);
+        await fixture.Accounts.DisconnectAsync("alice", CancellationToken.None);
+        Assert.Empty(await fixture.Database.WeixinAccounts.ToListAsync());
+        Assert.Equal(2, await fixture.Database.AiConversations.CountAsync());
+    }
+
+    /// <summary>真实后台接收器遇到登录失效码后停用账号，不反复调用已失效接口。</summary>
+    /// <returns>后台任务失效处理验证任务。</returns>
+    [Fact]
+    public async Task ReceiverMarksExpiredSessionAndStopsPolling()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        await fixture.BindAsync();
+        fixture.Handler.UpdatesError = -14;
+        var receiver = fixture.Scope.ServiceProvider.GetServices<IHostedService>().OfType<WeixinReceiver>().Single();
+        await receiver.StartAsync(CancellationToken.None);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        try
+        {
+            while (await fixture.Database.WeixinAccounts.AsNoTracking().AnyAsync(item => item.Enabled, timeout.Token))
+            {
+                await Task.Delay(20, timeout.Token);
+            }
+            Assert.Equal("expired", await fixture.Database.WeixinAccounts.AsNoTracking().Select(item => item.Status).SingleAsync());
+        }
+        finally
+        {
+            await receiver.StopAsync(CancellationToken.None);
+        }
+    }
+
+    /// <summary>中文和 emoji 分段保持完整，单段字节数和总发送量均有上限。</summary>
+    [Fact]
+    public void SplitsUtf8WithoutBreakingUnicodeCharacters()
+    {
+        var shortReply = string.Concat(Enumerable.Repeat("中文 📈\n", 600));
+        var parts = WeixinMessageService.SplitReply(shortReply);
+        Assert.Equal(shortReply, string.Concat(parts));
+        Assert.All(parts, item => Assert.True(Encoding.UTF8.GetByteCount(item) <= 2800));
+        var longParts = WeixinMessageService.SplitReply(new string('中', 30000));
+        Assert.Contains("网站", longParts.Last());
+        Assert.True(longParts.Sum(item => Encoding.UTF8.GetByteCount(item)) < 28000);
+    }
+
+    /// <summary>构造与公开 iLink 协议一致的单条消息，允许覆盖授权人和文本类型。</summary>
+    /// <param name="id">精确保存的大整数消息编号。</param>
+    /// <param name="sender">远程发送人标识。</param>
+    /// <param name="text">测试文字。</param>
+    /// <param name="state">消息完整状态；二表示完成。</param>
+    /// <param name="type">内容类型；一表示文字。</param>
+    /// <returns>可供协议替身序列化的消息。</returns>
+    private static object Message(long id, string sender, string text, int state = 2, int type = 1)
+    {
+        return new
+        {
+            message_id = id, from_user_id = sender, to_user_id = "test-bot", message_type = 1,
+            message_state = state, context_token = "private-context-token",
+            item_list = new[] { new { type, text_item = new { text } } }
+        };
+    }
+
+    /// <summary>提供 SQLite、真实服务注册和 HTTP 协议替身的测试资源。</summary>
+    private sealed class Fixture : IAsyncDisposable
+    {
+        /// <summary>维持内存数据库的连接。</summary>
+        private SqliteConnection connection = null!;
+
+        /// <summary>负责整个测试资源生命周期的服务容器。</summary>
+        private ServiceProvider provider = null!;
+
+        /// <summary>当前测试的独立作用域。</summary>
+        public AsyncServiceScope Scope { get; private set; }
+
+        /// <summary>当前作用域的数据库。</summary>
+        public OpenOrdersDbContext Database => Scope.ServiceProvider.GetRequiredService<OpenOrdersDbContext>();
+
+        /// <summary>实际扫码与绑定服务。</summary>
+        public WeixinAccountService Accounts => Scope.ServiceProvider.GetRequiredService<WeixinAccountService>();
+
+        /// <summary>实际长轮询和消息处理服务。</summary>
+        public WeixinMessageService Messages => Scope.ServiceProvider.GetRequiredService<WeixinMessageService>();
+
+        /// <summary>可验证取消行为的内存协调器。</summary>
+        public WeixinRuntime Runtime => Scope.ServiceProvider.GetRequiredService<WeixinRuntime>();
+
+        /// <summary>只用于测试的短期数据保护器。</summary>
+        public IDataProtectionProvider Protection { get; } = new EphemeralDataProtectionProvider();
+
+        /// <summary>微信及模型服务的本地替身。</summary>
+        public ProtocolHandler Handler { get; } = new();
+
+        /// <summary>测试用户 alice 的已启用模型编号。</summary>
+        public int ProviderId { get; private set; }
+
+        /// <summary>构造真实 SQLite 模型和应用服务，不启动真实微信后台接收。</summary>
+        /// <returns>可释放的完整测试资源。</returns>
+        public static async Task<Fixture> CreateAsync()
+        {
+            var fixture = new Fixture { connection = new SqliteConnection("Data Source=:memory:") };
+            await fixture.connection.OpenAsync();
+            var services = new ServiceCollection();
+            services.AddLogging();
+            services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
+            services.AddSingleton(fixture.Protection);
+            services.AddDbContext<OpenOrdersDbContext>(options => options.UseSqlite(fixture.connection));
+            services.AddScoped<McpClientService>();
+            services.AddOpenOrdersBotSharp(Path.Combine(Path.GetTempPath(), "OpenOrders-weixin-tests"));
+            services.AddOpenOrdersWeixin();
+            services.AddHttpClient("AiChat").ConfigurePrimaryHttpMessageHandler(() => fixture.Handler);
+            services.AddHttpClient("Weixin").ConfigurePrimaryHttpMessageHandler(() => fixture.Handler);
+            fixture.provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+            fixture.Scope = fixture.provider.CreateAsyncScope();
+            await fixture.Database.Database.EnsureCreatedAsync();
+            var model = new AiConfiguration { UserName = "alice", Kind = "provider", Name = "测试模型", Url = "https://model.example/v1", Model = "test-chat" };
+            fixture.Database.AiConfigurations.Add(model);
+            await fixture.Database.SaveChangesAsync();
+            fixture.ProviderId = model.Id;
+            return fixture;
+        }
+
+        /// <summary>使用本地替身完成一次真实服务绑定流程。</summary>
+        /// <returns>可用于消息处理的加密绑定记录。</returns>
+        public async Task<WeixinAccount> BindAsync()
+        {
+            var qr = await Accounts.BeginLoginAsync("alice", new(ProviderId, null), CancellationToken.None);
+            await Accounts.PollLoginAsync("alice", new(qr.SessionId, null), CancellationToken.None);
+            return await Database.WeixinAccounts.SingleAsync();
+        }
+
+        /// <summary>按依赖顺序释放服务作用域、容器和数据库连接。</summary>
+        /// <returns>资源释放任务。</returns>
+        public async ValueTask DisposeAsync()
+        {
+            await Scope.DisposeAsync();
+            await provider.DisposeAsync();
+            await connection.DisposeAsync();
+        }
+    }
+
+    /// <summary>记录受控协议请求，验证请求头、无凭证转发和发送次数。</summary>
+    /// <param name="Path">原始路径及编码查询，仅包含测试数据。</param>
+    /// <param name="Method">HTTP 方法。</param>
+    /// <param name="Authorization">测试认证头。</param>
+    /// <param name="AppId">应用编号头。</param>
+    /// <param name="ClientVersion">公开协议版本头。</param>
+    /// <param name="Uin">随机数字的 Base64 头。</param>
+    /// <param name="Body">测试请求正文。</param>
+    private sealed record CapturedRequest(string Path, string Method, string? Authorization, string? AppId,
+        string? ClientVersion, string? Uin, string Body);
+
+    /// <summary>模拟微信扫码、消息轮询及模型回复，不产生外部网络请求。</summary>
+    private sealed class ProtocolHandler : HttpMessageHandler
+    {
+        /// <summary>下一扫码轮询应返回的公开状态。</summary>
+        public string QrStatus { get; set; } = "confirmed";
+
+        /// <summary>扫码重定向主机，供域名白名单测试使用。</summary>
+        public string RedirectHost { get; set; } = "ilinkai2.weixin.qq.com";
+
+        /// <summary>下一批次收到的远程消息。</summary>
+        public List<object> Messages { get; set; } = [];
+
+        /// <summary>模拟消息发送的 iLink 业务错误码。</summary>
+        public int SendError { get; set; }
+
+        /// <summary>模拟长轮询的 iLink 业务错误码。</summary>
+        public int UpdatesError { get; set; }
+
+        /// <summary>实际模型调用次数。</summary>
+        public int ModelCalls { get; private set; }
+
+        /// <summary>实际回复发送次数。</summary>
+        public int SendCalls { get; private set; }
+
+        /// <summary>最近一次模型请求，用于断言微信凭证没有进入模型上下文。</summary>
+        public string LastModelBody { get; private set; } = "";
+
+        /// <summary>可在模型返回前模拟用户暂停或解除绑定。</summary>
+        public Func<Task>? BeforeModelReply { get; set; }
+
+        /// <summary>全部受控 HTTP 请求，内容只有合成测试数据。</summary>
+        public List<CapturedRequest> Requests { get; } = [];
+
+        /// <summary>依据固定路径返回公开协议兼容的合成响应。</summary>
+        /// <param name="request">应用实际发出的 HTTP 请求。</param>
+        /// <param name="cancellationToken">请求取消标记。</param>
+        /// <returns>本地 JSON 协议响应。</returns>
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var body = request.Content == null ? "" : await request.Content.ReadAsStringAsync(cancellationToken);
+            var path = request.RequestUri!.PathAndQuery;
+            Requests.Add(new(path, request.Method.Method, request.Headers.Authorization?.ToString(), ReadHeader(request, "iLink-App-Id"),
+                ReadHeader(request, "iLink-App-ClientVersion"), ReadHeader(request, "X-WECHAT-UIN"), body));
+            object response;
+            if (path.Contains("get_bot_qrcode", StringComparison.Ordinal))
+            {
+                response = new { qrcode = "private-remote-qrcode", qrcode_img_content = "https://example.invalid/weixin-test-qr" };
+            }
+            else if (path.Contains("get_qrcode_status", StringComparison.Ordinal))
+            {
+                response = new { status = QrStatus, redirect_host = RedirectHost, bot_token = "private-weixin-token",
+                    ilink_bot_id = "test-bot", ilink_user_id = "scanner@im.wechat", baseurl = WeixinProtocolClient.DefaultBaseUrl };
+            }
+            else if (path.EndsWith("getupdates", StringComparison.Ordinal))
+            {
+                response = new { ret = UpdatesError, msgs = Messages, get_updates_buf = "cursor-next" };
+            }
+            else if (path.EndsWith("sendmessage", StringComparison.Ordinal))
+            {
+                SendCalls++;
+                response = new { ret = SendError, errmsg = SendError == 0 ? "" : "private-weixin-token" };
+            }
+            else
+            {
+                ModelCalls++;
+                LastModelBody = body;
+                if (BeforeModelReply != null)
+                {
+                    await BeforeModelReply();
+                }
+                response = new { id = "weixin-test", @object = "chat.completion", created = 1, model = "test-chat",
+                    choices = new[] { new { index = 0, message = new { role = "assistant", content = "中文回复：按计划执行。📈" }, finish_reason = "stop" } },
+                    usage = new { prompt_tokens = 1, completion_tokens = 1, total_tokens = 2 } };
+            }
+            return new(HttpStatusCode.OK) { Content = new StringContent(JsonSerializer.Serialize(response), Encoding.UTF8, "application/json") };
+        }
+
+        /// <summary>读取测试请求中的单一固定协议头。</summary>
+        /// <param name="request">应用实际生成的请求。</param>
+        /// <param name="name">待校验的头名称。</param>
+        /// <returns>协议头值；未提供时为空。</returns>
+        private static string? ReadHeader(HttpRequestMessage request, string name)
+        {
+            return request.Headers.TryGetValues(name, out var values) ? values.Single() : null;
+        }
+    }
+}

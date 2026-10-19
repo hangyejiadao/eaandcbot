@@ -19,6 +19,7 @@
         }
     };
     let state = { configurations: [], conversations: [] }, kind = 'provider', editing = 0, conversation = 0, busy = false;
+    let emailConfigDirty = false, emailTestBusy = false;
     let displayedMessages = [];
     let messageRevision = 0;
     let messageRequest = null;
@@ -30,12 +31,16 @@
         const response = await fetch(`/AiAssistant?handler=${handler}${query}`, options);
         if (response.redirected) throw new Error('登录已过期，请刷新页面重新登录。');
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) { const ex = new Error(data.error || '操作失败，请重试。'); ex.conversationId = data.conversationId || 0; throw ex; }
+        if (!response.ok) { const ex = new Error(data.error || data.message || '操作失败，请重试。'); ex.conversationId = data.conversationId || 0; throw ex; }
         return data;
     }
     function error(ex) { $('aiError').textContent = ex.message; $('aiError').classList.remove('d-none'); }
     function option(select, value, label) { select.add(new Option(label, value)); }
     function configLabel(x) {
+        if (x.kind === 'email') {
+            const settings = emailSettings(x);
+            return `${x.name} · ${settings.ToAddress || '未填写收件邮箱'}`;
+        }
         const address = x.url ? ` · ${x.url}` : '';
         return `${x.name}${x.model ? ` · ${x.model}` : ''}${address}`;
     }
@@ -46,6 +51,8 @@
         option($('chatSkill'), '', '不使用 Skill'); option($('chatHistory'), '0', '新对话');
         const enabledMcp = state.configurations.filter(x => x.enabled && x.kind === 'mcp');
         $('mcpStatus').textContent = enabledMcp.length ? `MCP：已启用 ${enabledMcp.length} 个服务，聊天发送时会自动发现并调用工具` : 'MCP：没有已启用的服务';
+        const enabledEmail = state.configurations.filter(x => x.enabled && x.kind === 'email' && x.hasSecret);
+        $('emailStatus').textContent = enabledEmail.length ? `邮件：已启用 ${enabledEmail.length} 个配置，AI 可读取并向已保存的收件邮箱发送邮件` : '邮件：请在配置管理中保存并测试 SMTP 配置';
         state.configurations.filter(x => x.enabled).forEach(x => {
             if (x.kind === 'provider') option($('chatProvider'), x.id, x.model || x.name);
             if (x.kind === 'skill') option($('chatSkill'), x.id, x.name);
@@ -67,21 +74,52 @@
             button.textContent = configLabel(x) + (x.enabled ? '' : '（已停用）'); button.title = x.url || x.name; button.onclick = () => edit(x); $('configList').append(button);
         });
     }
+    function emailSettings(x) {
+        try { return JSON.parse(x.content || '{}') || {}; }
+        catch { return {}; }
+    }
     function edit(x = {}) {
         editing = x.id || 0; $('configName').value = x.name || ''; $('configUrl').value = x.url || ''; $('configModel').value = x.model || ''; $('mcpType').value = x.type || 'http';
         $('mcpTestResult').textContent = ''; $('testMcp').disabled = !editing;
         $('configKey').value = x.secret || ''; $('configKey').type = 'password'; $('toggleKeyVisibility').textContent = '显示'; $('toggleKeyVisibility').setAttribute('aria-pressed', 'false'); $('clearKey').checked = false; $('configContent').value = x.content || ''; $('configEnabled').checked = x.enabled ?? true;
         $('keyStatus').textContent = x.hasSecret ? '已保存密钥（加密存储）' : '未保存密钥'; $('deleteConfig').disabled = !editing; $('saveStatus').textContent = '';
+        const settings = kind === 'email' ? emailSettings(x) : {};
+        $('emailHost').value = settings.Host ?? 'smtp.qq.com';
+        $('emailPort').value = settings.Port ?? 465;
+        $('emailSecurity').value = settings.Security ?? 'ssl';
+        $('emailUser').value = settings.UserName ?? '953917332@qq.com';
+        $('emailFrom').value = settings.FromAddress ?? '953917332@qq.com';
+        $('emailFromName').value = settings.FromName ?? 'OpenOrders AI 助手';
+        $('emailTo').value = settings.ToAddress ?? '953917332@qq.com';
+        $('emailTestResult').textContent = '';
+        emailConfigDirty = false;
+        $('testEmail').disabled = emailTestBusy || !editing || !x.enabled || !x.hasSecret;
+        if (kind === 'email') {
+            $('configName').value = x.name || '我的邮件';
+            $('configKey').value = '';
+            $('keyStatus').textContent = x.hasSecret ? '授权码已加密保存，留空保留；已保存值不会回显给浏览器或 AI。' : '请输入邮箱服务提供的 SMTP 授权码。';
+        }
     }
     function tab(next) {
         kind = next;
         $('mcpTestPanel').hidden = kind !== 'mcp';
+        $('emailFields').hidden = kind !== 'email';
+        $('emailFields').disabled = kind !== 'email';
+        $('emailTestPanel').hidden = kind !== 'email';
         document.querySelectorAll('[data-kind]').forEach(x => x.classList.toggle('active', x.dataset.kind === kind));
-        document.querySelectorAll('[data-field]').forEach(x => x.hidden = x.dataset.field === 'content' ? kind === 'provider' : x.dataset.field === 'model' ? kind !== 'provider' : kind === 'skill');
-        $('configUrl').required = kind !== 'skill' && $('mcpType').value !== 'stdio'; $('configModel').required = kind === 'provider';
+        document.querySelectorAll('[data-field]').forEach(x => {
+            const field = x.dataset.field;
+            x.hidden = field === 'secret' ? kind === 'skill'
+                : field === 'content' ? !['mcp', 'skill'].includes(kind)
+                : field === 'model' ? kind !== 'provider'
+                : !['provider', 'mcp'].includes(kind);
+        });
+        $('configUrl').required = ['provider', 'mcp'].includes(kind) && $('mcpType').value !== 'stdio'; $('configModel').required = kind === 'provider';
+        $('configKeyLabel').textContent = kind === 'email' ? 'SMTP 密码 / 授权码' : 'API Key / Bearer Token';
         $('mcpType').parentElement.hidden = kind !== 'mcp';
         $('contentLabel').textContent = kind === 'skill' ? 'Skill 提示词（作为系统消息发送）' : 'MCP 配置说明';
         $('configHelp').textContent = kind === 'provider' ? '支持兼容 Chat Completions 的接口：填写根地址、/v1 地址或完整 /chat/completions 地址。' : kind === 'mcp' ? 'MCP 默认使用 http；sse 填写 SSE 地址；stdio 不需要 URL，配置内容填写 JSON：{"command":"程序","args":[],"env":{}}。' : '管理可在聊天中选用的提示词 Skill。';
+        if (kind === 'email') $('configHelp').textContent = '填写发件邮箱的 SMTP 参数和授权码，保存后点击“发送测试邮件”。AI 聊天和定时任务均可使用已启用配置。QQ 邮箱通常需要在邮箱设置中开启 SMTP 并生成授权码。';
         renderList(); edit();
     }
     $('configTabs').onclick = e => { if (e.target.dataset.kind) tab(e.target.dataset.kind); };
@@ -105,9 +143,41 @@
         e.preventDefault(); $('aiError').classList.add('d-none');
         const submit = e.submitter; submit.disabled = true;
         try {
-            const result = await api('Save', { id: editing, kind, type: $('mcpType').value, name: $('configName').value, url: $('configUrl').value, model: $('configModel').value, content: $('configContent').value, apiKey: $('configKey').value, clearSecret: $('clearKey').checked, enabled: $('configEnabled').checked });
+            const result = kind === 'email' ? await api('SaveEmail', {
+                id: editing, name: $('configName').value, password: $('configKey').value,
+                clearPassword: $('clearKey').checked, enabled: $('configEnabled').checked,
+                settings: {
+                    host: $('emailHost').value, port: Number($('emailPort').value), security: $('emailSecurity').value,
+                    userName: $('emailUser').value, fromAddress: $('emailFrom').value,
+                    fromName: $('emailFromName').value, toAddress: $('emailTo').value
+                }
+            }) : await api('Save', { id: editing, kind, type: $('mcpType').value, name: $('configName').value, url: $('configUrl').value, model: $('configModel').value, content: $('configContent').value, apiKey: $('configKey').value, clearSecret: $('clearKey').checked, enabled: $('configEnabled').checked });
             await load(); edit(state.configurations.find(x => x.id === result.id)); $('saveStatus').textContent = '已保存';
         } catch (ex) { error(ex); } finally { submit.disabled = false; }
+    };
+    $('configForm').addEventListener('input', () => {
+        if (kind === 'email') {
+            emailConfigDirty = true;
+            $('testEmail').disabled = true;
+            $('emailTestResult').textContent = '配置已修改，请先保存后再测试。';
+        }
+    });
+    $('testEmail').onclick = async () => {
+        if (!editing || emailTestBusy || emailConfigDirty) return;
+        const testedId = editing;
+        emailTestBusy = true;
+        $('testEmail').disabled = true;
+        $('emailTestResult').textContent = '正在向已保存的收件邮箱发送测试邮件…';
+        try {
+            const result = await api('TestEmail', { id: testedId, kind: 'email' });
+            if (kind === 'email' && editing === testedId) $('emailTestResult').textContent = `${result.message} 收件人：${result.toAddress}`;
+        } catch (ex) {
+            if (kind === 'email' && editing === testedId) $('emailTestResult').textContent = ex.message;
+        } finally {
+            emailTestBusy = false;
+            const current = state.configurations.find(x => x.id === editing && x.kind === 'email');
+            $('testEmail').disabled = kind !== 'email' || emailConfigDirty || !current?.enabled || !current?.hasSecret;
+        }
     };
     $('deleteConfig').onclick = async () => {
         if (!editing || !confirm('删除此配置？')) return;

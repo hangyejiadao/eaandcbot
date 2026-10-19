@@ -1,0 +1,132 @@
+(() => {
+    const $ = id => document.getElementById(id);
+    let state = null, login = null, busy = false, polling = false, timer = null, dirty = false, stopped = false;
+    const terminal = new Set(['confirmed', 'expired', 'verify_code_blocked', 'binded_redirect']);
+    const labels = { connected: '已连接', paused: '已暂停', retrying: '正在重连', expired: '登录已失效，请重新扫码', processing: '处理中或上次处理被中断', replied: '已回复', failed: 'AI 执行失败', unconfirmed: '处理或回复未确认' };
+    async function api(handler, body, timeout = 45000) {
+        const controller = new AbortController();
+        const cancel = setTimeout(() => controller.abort(), timeout);
+        try {
+            const response = await fetch(`/Weixin?handler=${handler}`, {
+                method: body === undefined ? 'GET' : 'POST', cache: 'no-store', signal: controller.signal,
+                headers: body === undefined ? {} : { 'Content-Type': 'application/json', RequestVerificationToken: document.querySelector('#weixinApp input[name="__RequestVerificationToken"]').value },
+                body: body === undefined ? undefined : JSON.stringify(body)
+            });
+            if (response.redirected) throw new Error('登录已过期，请刷新页面重新登录。');
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || '操作未成功，请稍后重试。');
+            return data;
+        } catch (error) {
+            if (error.name === 'AbortError') throw new Error('连接等待超时，请稍后重试。');
+            throw error;
+        } finally { clearTimeout(cancel); }
+    }
+    function showError(error) { $('weixinError').textContent = error.message; $('weixinError').hidden = false; }
+    function settings() { return { providerId: Number($('weixinProvider').value), skillId: Number($('weixinSkill').value) || null, enabled: $('weixinEnabled').checked }; }
+    function buttons() {
+        $('weixinBegin').disabled = busy || !Number($('weixinProvider').value);
+        $('weixinSave').disabled = busy || !state?.account;
+        $('weixinDisconnect').disabled = busy || (!state?.account && !login);
+    }
+    function renderLogin(value) {
+        login = value;
+        $('weixinQr').hidden = !value?.image;
+        if (value?.image?.startsWith('data:image/png;base64,')) $('weixinQr').src = value.image;
+        else $('weixinQr').removeAttribute('src');
+        $('weixinQrPlaceholder').hidden = !!value;
+        $('weixinLoginStatus').textContent = value?.message || '';
+        $('weixinVerifyForm').hidden = value?.status !== 'need_verifycode';
+        buttons();
+    }
+    async function load(initial = false) {
+        state = await api('State');
+        const account = state.account;
+        const provider = initial ? String(account?.providerId || '') : $('weixinProvider').value;
+        const skill = initial ? String(account?.skillId || '') : $('weixinSkill').value;
+        $('weixinProvider').replaceChildren();
+        $('weixinSkill').replaceChildren(new Option('不使用 Skill', ''));
+        state.configurations.forEach(item => {
+            if (item.kind === 'provider') $('weixinProvider').add(new Option(item.name + (item.model ? ` · ${item.model}` : ''), item.id));
+            if (item.kind === 'skill') $('weixinSkill').add(new Option(item.name, item.id));
+        });
+        if ([...$('weixinProvider').options].some(item => item.value === provider)) $('weixinProvider').value = provider;
+        if ([...$('weixinSkill').options].some(item => item.value === skill)) $('weixinSkill').value = skill;
+        if (initial || !dirty) $('weixinEnabled').checked = account?.enabled ?? true;
+        $('weixinStatus').textContent = account ? `${labels[account.status] || account.status}${account.lastError ? '：' + account.lastError : ''}` : '尚未绑定个人微信';
+        $('weixinStatus').className = `alert ${account?.enabled && account.status === 'connected' ? 'alert-success' : 'alert-secondary'}`;
+        $('weixinLastPoll').textContent = account?.lastPollUtc ? `最近连接：${new Date(account.lastPollUtc + (account.lastPollUtc.endsWith('Z') ? '' : 'Z')).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}（北京时间）` : '';
+        $('weixinRecent').replaceChildren();
+        (state.recent || []).forEach(item => {
+            const row = document.createElement('li');
+            row.className = 'list-group-item text-break';
+            row.textContent = `${labels[item.status] || item.status}${item.error ? '：' + item.error : ''} · ${item.id}`;
+            $('weixinRecent').append(row);
+        });
+        if (!state.recent?.length) {
+            const row = document.createElement('li'); row.className = 'list-group-item text-muted'; row.textContent = '暂无消息。'; $('weixinRecent').append(row);
+        }
+        if (initial && state.login) renderLogin(state.login);
+        buttons();
+    }
+    function schedulePoll(delay = 1500) {
+        clearTimeout(timer);
+        if (stopped || !login || terminal.has(login.status) || login.status === 'need_verifycode') return;
+        timer = setTimeout(() => poll().catch(showError), delay);
+    }
+    async function poll(verifyCode = null) {
+        if (stopped || !login || polling) return;
+        if (Date.now() >= Date.parse(login.expiresUtc.endsWith('Z') ? login.expiresUtc : login.expiresUtc + 'Z')) {
+            renderLogin({ ...login, status: 'expired', image: null, message: '二维码已过期，请重新生成。' });
+            return;
+        }
+        const sessionId = login.sessionId;
+        polling = true;
+        try {
+            const result = await api('Poll', { sessionId, verifyCode });
+            if (login?.sessionId !== sessionId) return;
+            renderLogin(result);
+            if (result.status === 'confirmed') { dirty = false; await load(true); }
+        } catch (error) {
+            if (login?.sessionId === sessionId) showError(error);
+        } finally { polling = false; schedulePoll(2500); }
+    }
+    async function action(operation) {
+        if (busy) return;
+        busy = true; buttons(); $('weixinError').hidden = true; $('weixinActionStatus').textContent = '';
+        try { await operation(); }
+        catch (error) { showError(error); }
+        finally { busy = false; buttons(); }
+    }
+    $('weixinSettings').addEventListener('input', () => { dirty = true; buttons(); });
+    $('weixinBegin').onclick = () => action(async () => {
+        if (!Number($('weixinProvider').value)) throw new Error('请先在 AI 助手中保存并启用模型配置。');
+        clearTimeout(timer); renderLogin(null);
+        $('weixinLoginStatus').textContent = '正在获取微信登录二维码…';
+        renderLogin(await api('Begin', settings()));
+        schedulePoll();
+    });
+    $('weixinSettings').onsubmit = event => {
+        event.preventDefault();
+        action(async () => {
+            await api('Save', settings());
+            clearTimeout(timer); renderLogin(null); dirty = false;
+            await load(true);
+            $('weixinActionStatus').textContent = '设置已保存，未完成的旧扫码流程已取消。';
+        });
+    };
+    $('weixinDisconnect').onclick = () => action(async () => {
+        if (!confirm('解除本地微信绑定并停止接收消息？已有 AI 历史会保留。')) return;
+        clearTimeout(timer); renderLogin(null);
+        await api('Disconnect', {}); dirty = false; await load(true); $('weixinActionStatus').textContent = '本地绑定已解除。';
+    });
+    $('weixinVerifyForm').onsubmit = event => {
+        event.preventDefault();
+        const code = $('weixinVerifyCode').value.trim(); $('weixinVerifyCode').value = '';
+        if (!/^[0-9]{1,16}$/.test(code)) return showError(new Error('请输入手机微信显示的数字配对码。'));
+        poll(code).catch(showError);
+    };
+    load(true).then(() => schedulePoll()).catch(showError);
+    setInterval(() => { if (document.visibilityState === 'visible' && !busy) load().catch(showError); }, 10000);
+    window.addEventListener('pagehide', () => { stopped = true; clearTimeout(timer); });
+    window.addEventListener('pageshow', () => { stopped = false; schedulePoll(); });
+})();

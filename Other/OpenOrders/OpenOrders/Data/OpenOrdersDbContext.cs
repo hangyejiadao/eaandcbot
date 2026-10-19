@@ -28,10 +28,43 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
     /// <summary>保存从 AI 对话创建的后台任务及最近执行结果。</summary>
     public DbSet<AiScheduledTask> AiScheduledTasks => Set<AiScheduledTask>();
 
+    /// <summary>保存邮件提交回执，按来源消息及内容防止同轮重复投递。</summary>
+    public DbSet<AiEmailDelivery> AiEmailDeliveries => Set<AiEmailDelivery>();
+
+    /// <summary>保存按网站用户隔离的个人微信绑定和加密凭证。</summary>
+    public DbSet<WeixinAccount> WeixinAccounts => Set<WeixinAccount>();
+
+    /// <summary>保存扫码人私聊与本人 AI 历史的映射。</summary>
+    public DbSet<WeixinConversation> WeixinConversations => Set<WeixinConversation>();
+
+    /// <summary>保存处理前认领的微信消息，防止重放触发重复工具操作。</summary>
+    public DbSet<WeixinInboxMessage> WeixinInboxMessages => Set<WeixinInboxMessage>();
+
     /// <summary>配置持久化数据的主键、字段长度和查询索引。</summary>
     /// <param name="modelBuilder">数据库模型构建器。</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<WeixinAccount>().HasKey(item => item.UserName);
+        modelBuilder.Entity<WeixinAccount>().Property(item => item.UserName).HasMaxLength(256);
+        modelBuilder.Entity<WeixinAccount>().Property(item => item.BotId).HasMaxLength(256);
+        modelBuilder.Entity<WeixinAccount>().Property(item => item.AllowedUserId).HasMaxLength(256);
+        modelBuilder.Entity<WeixinAccount>().HasIndex(item => item.BotId).IsUnique();
+        modelBuilder.Entity<WeixinConversation>().HasIndex(item => new { item.UserName, item.BotId, item.PeerId }).IsUnique();
+        modelBuilder.Entity<WeixinConversation>().Property(item => item.UserName).HasMaxLength(256);
+        modelBuilder.Entity<WeixinConversation>().Property(item => item.BotId).HasMaxLength(256);
+        modelBuilder.Entity<WeixinConversation>().Property(item => item.PeerId).HasMaxLength(256);
+        modelBuilder.Entity<WeixinInboxMessage>().HasIndex(item => new { item.BotId, item.RemoteMessageId }).IsUnique();
+        modelBuilder.Entity<WeixinInboxMessage>().Property(item => item.UserName).HasMaxLength(256);
+        modelBuilder.Entity<WeixinInboxMessage>().Property(item => item.BotId).HasMaxLength(256);
+        modelBuilder.Entity<WeixinInboxMessage>().Property(item => item.RemoteMessageId).HasMaxLength(256);
+        modelBuilder.Entity<WeixinInboxMessage>().Property(item => item.Status).HasMaxLength(32);
+        modelBuilder.Entity<AiEmailDelivery>().HasKey(item => item.Id);
+        modelBuilder.Entity<AiEmailDelivery>().Property(item => item.UserName).HasMaxLength(256);
+        modelBuilder.Entity<AiEmailDelivery>().Property(item => item.DeduplicationKey).HasMaxLength(64);
+        modelBuilder.Entity<AiEmailDelivery>().Property(item => item.ToAddress).HasMaxLength(320);
+        modelBuilder.Entity<AiEmailDelivery>().Property(item => item.Status).HasMaxLength(32);
+        modelBuilder.Entity<AiEmailDelivery>().Property(item => item.Message).HasMaxLength(1000);
+        modelBuilder.Entity<AiEmailDelivery>().HasIndex(item => new { item.UserName, item.DeduplicationKey }).IsUnique();
         modelBuilder.Entity<RequestLog>().HasIndex(record => record.CreatedUtc);
         modelBuilder.Entity<UserChartSettings>().HasKey(settings => settings.UserName);
         modelBuilder.Entity<UserChartSettings>().Property(settings => settings.UserName).HasMaxLength(256);
