@@ -37,20 +37,22 @@
             </div>
         </div></div>
     </div>
-    <section id="chatDialog" class="border rounded shadow-sm bg-body mt-4" aria-labelledby="chatTitle">
-        <div class="p-3 border-bottom"><h2 class="h5 mb-0" id="chatTitle">BotSharp 对话</h2><p class="text-muted small mb-0 mt-2">选择模型与 Skill 后开始对话。已启用的 MCP 工具会自动接入，原有历史会话可继续使用。</p></div>
+    <section id="chatDialog" class="border rounded shadow-sm bg-body mt-4" aria-label="AI 对话">
         <div class="p-3">
-                <div class="row g-2 mb-3">
-                    <div class="col-md-5"><label for="chatProvider">大模型服务</label><select id="chatProvider" class="form-select"></select></div>
-                    <div class="col-md-4"><label for="chatSkill">Skill</label><select id="chatSkill" class="form-select"></select></div>
-                    <div class="col-md-3 d-flex align-items-end"><button id="newChat" class="btn btn-outline-primary">新对话</button></div>
-                </div>
                 <div id="mcpStatus" class="form-text mb-2">MCP：正在检查已启用服务…</div>
-                <div class="d-flex gap-2 mb-3"><select id="chatHistory" class="form-select" aria-label="历史对话"></select><button id="deleteChat" class="btn btn-outline-danger text-nowrap">删除对话</button></div>
+                <div class="d-flex gap-2 mb-3"><select id="chatHistory" class="form-select" aria-label="历史对话"></select><button id="newChat" class="btn btn-outline-primary text-nowrap" type="button">新对话</button><button id="deleteChat" class="btn btn-outline-danger text-nowrap">删除对话</button></div>
                 <div id="chatMessages" aria-live="polite" style="min-height:260px;max-height:45vh;overflow:auto"></div>
                 <div id="chatError" class="text-danger my-2" role="alert"></div>
         </div>
-        <form id="chatForm" class="p-3 border-top"><label class="visually-hidden" for="chatInput">消息</label><textarea id="chatInput" class="form-control" rows="3" required maxlength="16000" placeholder="输入消息，Enter 换行"></textarea><div class="d-flex justify-content-end align-items-center gap-2 mt-2"><span id="chatStatus" role="status"></span><button id="sendChat" class="btn btn-primary">发送</button></div></form>
+        <form id="chatForm" class="p-3 border-top">
+            <label class="visually-hidden" for="chatInput">消息</label>
+            <textarea id="chatInput" class="form-control" rows="3" required maxlength="16000" placeholder="输入消息，Enter 换行"></textarea>
+            <div class="row g-2 align-items-end mt-2">
+                <div class="col-md-5"><label for="chatProvider" class="form-label">模型</label><select id="chatProvider" class="form-select" required></select></div>
+                <div class="col-md-4"><label for="chatSkill" class="form-label">Skill</label><select id="chatSkill" class="form-select"></select></div>
+                <div class="col-md-3 d-flex justify-content-end align-items-center gap-2"><span id="chatStatus" role="status"></span><button id="sendChat" class="btn btn-primary">发送</button></div>
+            </div>
+        </form>
     </section>
 </div>
 @section Styles {
