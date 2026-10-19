@@ -146,52 +146,35 @@ jobs:
               }
 
               $terminalName = [System.IO.Path]::GetFileName($terminalPath)
-              $terminalProcesses = @(Get-CimInstance Win32_Process -Filter "Name='$terminalName'")
-              $matchingProcesses = @($terminalProcesses | Where-Object {
-                  $_.ExecutablePath -and [string]::Equals(
-                      [System.IO.Path]::GetFullPath($_.ExecutablePath),
-                      $terminalPath,
-                      [System.StringComparison]::OrdinalIgnoreCase
-                  )
-              })
-
-              if ($terminalProcesses.Count -gt 0 -and $matchingProcesses.Count -eq 0) {
-                  throw "MT5 is running but its executable path could not be matched to MT5_TERMINAL_EXE; refusing to launch a second terminal."
-              }
-              if ($matchingProcesses.Count -gt 1) {
-                  throw "More than one process is using the selected MT5 executable; refusing to restart an ambiguous terminal."
-              }
-              if ($matchingProcesses.Count -eq 1) {
-                  $terminalProcess = Get-Process -Id $matchingProcesses[0].ProcessId -ErrorAction Stop
-                  $closeScriptPath = Join-Path $dataRoot 'superea-close.ps1'
-                  $pathLiteral = "'" + $terminalPath.Replace("'", "''") + "'"
-                  $closeScript = '$ErrorActionPreference = "Stop"' + "`r`n" +
-                      '$process = Get-Process -Id ' + $terminalProcess.Id + ' -ErrorAction SilentlyContinue' + "`r`n" +
-                      'if ($null -eq $process) { exit 0 }' + "`r`n" +
-                      'if (-not [string]::Equals($process.Path, ' + $pathLiteral + ', [StringComparison]::OrdinalIgnoreCase)) { exit 2 }' + "`r`n" +
-                      'if (-not $process.CloseMainWindow()) { exit 3 }' + "`r`n" +
-                      'if (-not $process.WaitForExit(60000)) { exit 4 }'
-                  [IO.File]::WriteAllText($closeScriptPath, $closeScript, [Text.UTF8Encoding]::new($true))
-                  $closeTaskName = 'SuperEa-MT5-Close-' + [Guid]::NewGuid().ToString('N')
-                  $closeArguments = '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $closeScriptPath + '"'
-                  $closeAction = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument $closeArguments -WorkingDirectory $dataRoot
-                  $closePrincipal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Highest
-                  $closeSettings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 2) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-                  Register-ScheduledTask -TaskName $closeTaskName -Action $closeAction -Principal $closePrincipal -Settings $closeSettings | Out-Null
+              # 重启前清理远端所有会话中的 MT5 终端、编辑器及测试器，使用固定 PID 快照逐个强杀。
+              $mt5ProcessNames = @($terminalName, 'terminal64.exe', 'metaeditor64.exe', 'metatester64.exe') | Select-Object -Unique
+              $mt5ProcessFilter = ($mt5ProcessNames | ForEach-Object { "Name='" + $_.Replace("'", "\'") + "'" }) -join ' OR '
+              $mt5Processes = @(Get-CimInstance Win32_Process -Filter $mt5ProcessFilter -ErrorAction Stop)
+              foreach ($mt5Process in $mt5Processes) {
+                  Write-Output "正在强制结束 MT5 相关进程：$($mt5Process.Name)，PID $($mt5Process.ProcessId)，会话 $($mt5Process.SessionId)。"
                   try {
-                      Write-Output "Requesting graceful MT5 shutdown in the desktop session (PID $($terminalProcess.Id))."
-                      Start-ScheduledTask -TaskName $closeTaskName
-                      if (-not $terminalProcess.WaitForExit(75000)) {
-                          $closeInfo = Get-ScheduledTaskInfo -TaskName $closeTaskName
-                          throw "MT5 did not close in the desktop session. Shutdown task result: $($closeInfo.LastTaskResult). Check that the SSH user owns the desktop MT5 session and close any dialogs."
-                      }
-                      Write-Output 'Selected MT5 terminal exited; continuing deployment.'
+                      Stop-Process -Id $mt5Process.ProcessId -Force -ErrorAction Stop
                   }
-                  finally {
-                      Stop-ScheduledTask -TaskName $closeTaskName -ErrorAction SilentlyContinue
-                      Unregister-ScheduledTask -TaskName $closeTaskName -Confirm:$false -ErrorAction SilentlyContinue
+                  catch {
+                      $stopError = $_
+                      # 快照中的进程可能自行退出；权限不足等导致仍在运行时必须中止部署。
+                      $stillRunning = @(Get-CimInstance Win32_Process -Filter "ProcessId=$($mt5Process.ProcessId)" -ErrorAction Stop)
+                      if ($stillRunning.Count -gt 0) {
+                          throw "无法结束 MT5 相关进程 $($mt5Process.Name)，PID $($mt5Process.ProcessId)：$($stopError.Exception.Message)"
+                      }
                   }
               }
+              $stopDeadline = [DateTime]::UtcNow.AddSeconds(30)
+              do {
+                  $remainingProcesses = @(Get-CimInstance Win32_Process -Filter $mt5ProcessFilter -ErrorAction Stop)
+                  if ($remainingProcesses.Count -eq 0) { break }
+                  if ([DateTime]::UtcNow -ge $stopDeadline) {
+                      $remainingDetails = ($remainingProcesses | ForEach-Object { "$($_.Name) (PID $($_.ProcessId))" }) -join ', '
+                      throw "MT5 相关进程在 30 秒内未全部退出，停止部署：$remainingDetails"
+                  }
+                  Start-Sleep -Milliseconds 250
+              } while ($true)
+              Write-Output 'MT5 相关进程已全部退出，继续安装并重新启动。'
 
               $targetDirectory = Join-Path $dataRoot 'MQL5\Experts\eaandcbot\SuperEa'
               New-Item -ItemType Directory -Force -Path $targetDirectory | Out-Null
