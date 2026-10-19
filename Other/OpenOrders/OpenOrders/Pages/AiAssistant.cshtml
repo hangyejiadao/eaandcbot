@@ -6,6 +6,7 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h1 class="h3">BotSharp AI 助手</h1>
         <div class="d-flex gap-2">
+            <a asp-page="/Weixin" class="btn btn-outline-success">微信扫码接入</a>
             <a asp-page="/ScheduledTasks" class="btn btn-outline-secondary">定时任务</a>
             <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#configDialog">配置管理</button>
         </div>
@@ -19,6 +20,7 @@
                     <button class="btn btn-outline-primary active" data-kind="provider">大模型 URL 管理</button>
                     <button class="btn btn-outline-primary" data-kind="mcp">MCP 管理</button>
                     <button class="btn btn-outline-primary" data-kind="skill">Skill 管理</button>
+                    <button class="btn btn-outline-primary" data-kind="email">邮件配置</button>
                 </div>
                 <p class="text-muted" id="configHelp"></p>
                 <div class="row g-4">
@@ -28,13 +30,25 @@
             <div class="mb-3" data-field="url"><label for="configUrl" class="form-label">服务 URL</label><input id="configUrl" class="form-control" type="url" placeholder="https://your-service.example/v1" /></div>
             <div class="mb-3"><label for="mcpType" class="form-label">MCP 类型</label><select id="mcpType" class="form-select"><option value="http">http（默认）</option><option value="sse">sse</option><option value="stdio">stdio</option></select></div>
             <div class="mb-3" data-field="model"><label for="configModel" class="form-label">模型名称</label><input id="configModel" class="form-control" /></div>
-            <div class="mb-3" data-field="secret"><label for="configKey" class="form-label">API Key / Bearer Token</label><div class="input-group"><input id="configKey" class="form-control" type="password" autocomplete="new-password" placeholder="留空保留已保存的密钥" /><button id="toggleKeyVisibility" class="btn btn-outline-secondary" type="button" aria-pressed="false">显示</button></div><div id="keyStatus" class="form-text"></div><label><input id="clearKey" type="checkbox" /> 清除已保存密钥</label></div>
+            <fieldset id="emailFields" hidden disabled>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-8"><label for="emailHost" class="form-label">SMTP 主机</label><input id="emailHost" class="form-control" required maxlength="253" placeholder="smtp.qq.com" /></div>
+                    <div class="col-md-4"><label for="emailPort" class="form-label">端口</label><input id="emailPort" class="form-control" type="number" min="1" max="65535" required value="465" /></div>
+                </div>
+                <div class="mb-3"><label for="emailSecurity" class="form-label">连接加密</label><select id="emailSecurity" class="form-select"><option value="ssl">SSL/TLS（通常使用 465）</option><option value="starttls">STARTTLS（通常使用 587）</option></select></div>
+                <div class="mb-3"><label for="emailUser" class="form-label">SMTP 登录账号</label><input id="emailUser" class="form-control" required maxlength="320" autocomplete="off" placeholder="完整邮箱账号" /></div>
+                <div class="mb-3"><label for="emailFrom" class="form-label">发件邮箱</label><input id="emailFrom" class="form-control" type="email" required maxlength="320" /></div>
+                <div class="mb-3"><label for="emailFromName" class="form-label">发件人名称</label><input id="emailFromName" class="form-control" maxlength="100" value="OpenOrders AI 助手" /></div>
+                <div class="mb-3"><label for="emailTo" class="form-label">收件邮箱</label><input id="emailTo" class="form-control" type="email" required maxlength="320" value="953917332@qq.com" /><div class="form-text">AI 使用这里保存的收件地址。修改后需重新保存。</div></div>
+            </fieldset>
+            <div class="mb-3" data-field="secret"><label for="configKey" class="form-label" id="configKeyLabel">API Key / Bearer Token</label><div class="input-group"><input id="configKey" class="form-control" type="password" autocomplete="new-password" placeholder="留空保留已保存的密钥" /><button id="toggleKeyVisibility" class="btn btn-outline-secondary" type="button" aria-pressed="false">显示</button></div><div id="keyStatus" class="form-text"></div><label><input id="clearKey" type="checkbox" /> 清除已保存密钥</label></div>
             <div class="mb-3" data-field="content"><label for="configContent" class="form-label" id="contentLabel">内容</label><textarea id="configContent" class="form-control" rows="8" maxlength="32000"></textarea></div>
             <label class="d-block mb-3"><input id="configEnabled" type="checkbox" checked /> 启用</label>
-            <button class="btn btn-primary" type="submit">保存</button>
+            <button class="btn btn-primary" id="saveConfig" type="submit">保存</button>
             <button class="btn btn-outline-danger" id="deleteConfig" type="button">删除</button>
             <span id="saveStatus" class="ms-2" role="status"></span>
             <div class="mt-3" id="mcpTestPanel" hidden><button id="testMcp" class="btn btn-outline-secondary" type="button">测试连接 / 查看工具</button><pre id="mcpTestResult" class="mt-2 text-wrap" role="status"></pre></div>
+            <div class="mt-3" id="emailTestPanel" hidden><button id="testEmail" class="btn btn-outline-secondary" type="button" disabled>发送测试邮件</button><div id="emailTestResult" class="mt-2 text-break" role="status"></div></div>
                     </form>
                 </div>
             </div>
@@ -43,6 +57,7 @@
     <section id="chatDialog" class="border rounded shadow-sm bg-body mt-4" aria-label="AI 对话">
         <div class="p-3">
                 <div id="mcpStatus" class="form-text mb-2">MCP：正在检查已启用服务…</div>
+                <div id="emailStatus" class="form-text mb-2">邮件：正在检查配置…</div>
                 <div class="d-flex gap-2 mb-3"><select id="chatHistory" class="form-select" aria-label="历史对话"></select><button id="newChat" class="btn btn-outline-primary text-nowrap" type="button">新对话</button><button id="deleteChat" class="btn btn-outline-danger text-nowrap">删除对话</button></div>
                 <div id="chatMessages" aria-live="polite" style="min-height:260px;max-height:45vh;overflow:auto"></div>
                 <div id="chatError" class="text-danger my-2" role="alert"></div>
@@ -51,6 +66,7 @@
             <label class="visually-hidden" for="chatInput">消息</label>
             <textarea id="chatInput" class="form-control" rows="3" required maxlength="16000" placeholder="输入消息，Enter 换行"></textarea>
             <p class="form-text mb-0">可通过对话创建单次或循环后台任务，例如“每天北京时间 9 点汇总行情”，也可定时调用 MCP 工具。请说明执行时间和操作，结果会写回当前对话。</p>
+            <p class="form-text mb-0">在“配置管理 → 邮件配置”保存并测试后，可让 AI 发送邮件；定时日报需明确要求“使用邮件配置发送到我的邮箱”。</p>
             <div class="row g-2 align-items-end mt-2">
                 <div class="col-md-5"><label for="chatProvider" class="form-label">模型</label><select id="chatProvider" class="form-select" required></select></div>
                 <div class="col-md-4"><label for="chatSkill" class="form-label">Skill</label><select id="chatSkill" class="form-select"></select></div>

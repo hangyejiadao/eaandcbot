@@ -17,6 +17,7 @@ using BotSharp.Core.Repository;
 using BotSharp.Core.Routing;
 using BotSharp.Core.Users.Services;
 using BotSharp.Plugin.OpenAI.Settings;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace OpenOrders.Services;
 
@@ -51,6 +52,8 @@ public static class BotSharpRegistration
         services.AddScoped<ILlmProviderService, LlmProviderService>();
         services.AddScoped<List<LlmProviderSetting>>();
         services.AddScoped<BotSharpCompletionProvider>();
+        services.TryAddScoped<IAiEmailTransport, AiEmailTransport>();
+        services.AddScoped<AiEmailService>();
         services.AddScoped<BotSharpChatService>();
         return services;
     }

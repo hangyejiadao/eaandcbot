@@ -20,6 +20,7 @@ namespace OpenOrders.Services;
 /// <param name="providers">当前请求独享的模型配置集合，不与其他用户共享。</param>
 /// <param name="logger">仅记录操作上下文的诊断日志。</param>
 /// <param name="scheduledTasks">可选的本地后台任务工具，使用独立接口避免与任务执行器循环依赖。</param>
+/// <param name="email">可选的本人邮件配置和发送服务，普通对话及后台执行均可使用。</param>
 public sealed class BotSharpChatService(
     OpenOrdersDbContext database,
     IDataProtectionProvider protection,
@@ -27,7 +28,8 @@ public sealed class BotSharpChatService(
     BotSharpCompletionProvider completion,
     List<LlmProviderSetting> providers,
     ILogger<BotSharpChatService> logger,
-    IAiScheduledTaskToolService? scheduledTasks = null)
+    IAiScheduledTaskToolService? scheduledTasks = null,
+    AiEmailService? email = null)
 {
     /// <summary>执行一轮对话并保留原来的会话编号、用户隔离及成功或错误消息。</summary>
     /// <param name="owner">已经认证的用户名。</param>
@@ -86,6 +88,7 @@ public sealed class BotSharpChatService(
         timeout.CancelAfter(TimeSpan.FromSeconds(120));
         var tools = new Dictionary<string, BotSharpMcpTool>(StringComparer.Ordinal);
         IReadOnlyList<FunctionDef> localTools = [];
+        IReadOnlyList<FunctionDef> emailTools = [];
         AiMessage? sourceMessage = null;
         try
         {
@@ -118,6 +121,16 @@ public sealed class BotSharpChatService(
                 LlmConfig = new AgentLlmConfig { Provider = "openai", Model = model.Name }
             };
             await LoadToolsAsync(owner, agent, tools, timeout.Token);
+            if (email != null)
+            {
+                emailTools = AiEmailService.GetToolDefinitions();
+                agent.Functions.AddRange(emailTools);
+                agent.Instruction += "\n用户要求邮件投递时，先调用 list_email_configurations 读取本人已启用的邮件配置，"
+                    + "再调用 send_email 发送完整内容；不要根据历史对话断言当前没有邮件工具。"
+                    + "邮箱授权码仅由服务器保管，不索取、不输出。只按用户明确的邮件要求调用发送工具。"
+                    + "工具返回 success=true 仅表示 SMTP 已接受，不能声称收件箱已经送达；失败或未确认时如实说明。"
+                    + "创建邮件日报定时任务时，将生成正文、读取邮件配置和实际调用 send_email 的要求完整写入 ai 任务的 prompt。";
+            }
             if (allowScheduling && scheduledTasks != null)
             {
                 localTools = scheduledTasks.GetToolDefinitions();
@@ -138,7 +151,7 @@ public sealed class BotSharpChatService(
                 .Select(item => new RoleDialogModel(item.Role, item.Content)).ToList();
             dialogs.Add(new RoleDialogModel("user", message));
             var reply = await completion.ReplyAsync(agent, dialogs, model,
-                async (name, arguments, token) => await CallToolAsync(tools, localTools, owner, conversation.Id,
+                async (name, arguments, token) => await CallToolAsync(tools, localTools, emailTools, owner, conversation.Id,
                     providerId, skillId, sourceMessage.Id.ToString(CultureInfo.InvariantCulture), name, arguments, token), timeout.Token);
             conversation.Messages.Add(new AiMessage { Role = "assistant", Content = reply });
             await database.SaveChangesAsync(CancellationToken.None);
@@ -169,6 +182,10 @@ public sealed class BotSharpChatService(
                 function.Definition.Parameters?.Properties?.Dispose();
             }
             foreach (var function in localTools)
+            {
+                function.Parameters?.Properties?.Dispose();
+            }
+            foreach (var function in emailTools)
             {
                 function.Parameters?.Properties?.Dispose();
             }
@@ -250,18 +267,20 @@ public sealed class BotSharpChatService(
     /// <summary>只执行本轮已经发现并授权的工具，未知工具不执行。</summary>
     /// <param name="tools">当前用户本轮可用的工具映射。</param>
     /// <param name="localTools">仅普通用户对话允许使用的本地任务工具，后台执行时为空。</param>
+    /// <param name="emailTools">本轮允许使用的邮件工具，后台执行仍可投递用户要求的日报。</param>
     /// <param name="owner">已经认证的当前用户。</param>
     /// <param name="conversationId">已经持久化的原始会话编号。</param>
     /// <param name="providerId">已经校验的模型配置编号。</param>
     /// <param name="skillId">已经校验的可选指令配置编号。</param>
-    /// <param name="requestKey">已持久化的本轮用户消息编号，用于任务创建幂等处理。</param>
+    /// <param name="requestKey">已持久化的本轮用户消息编号，用于任务创建及邮件发送去重。</param>
     /// <param name="name">模型返回的函数别名。</param>
     /// <param name="arguments">模型返回的 JSON 参数。</param>
     /// <param name="cancellationToken">本轮取消标记。</param>
-    /// <returns>本地任务管理或实际 MCP 工具返回的 JSON 文本。</returns>
+    /// <returns>邮件提交回执、本地任务管理或实际 MCP 工具返回的 JSON 文本。</returns>
     private async Task<string> CallToolAsync(
         Dictionary<string, BotSharpMcpTool> tools,
         IReadOnlyList<FunctionDef> localTools,
+        IReadOnlyList<FunctionDef> emailTools,
         string owner,
         int conversationId,
         int providerId,
@@ -271,6 +290,10 @@ public sealed class BotSharpChatService(
         string arguments,
         CancellationToken cancellationToken)
     {
+        if (email != null && emailTools.Any(tool => tool.Name == name))
+        {
+            return await email.ExecuteToolAsync(owner, conversationId, requestKey, name, arguments, cancellationToken);
+        }
         if (scheduledTasks != null && localTools.Any(tool => tool.Name == name))
         {
             return await scheduledTasks.ExecuteToolAsync(owner, conversationId, providerId, skillId,
