@@ -18,6 +18,132 @@ namespace OpenOrders.Tests;
 /// <summary>使用真实 SQLite 和模拟模型、MCP 服务验证任务持久化、所有权及执行副作用。</summary>
 public sealed class ScheduledTaskServiceTests
 {
+    /// <summary>超过一百条历史任务仍可逐页完整读取，创建新任务及变更状态不会使同一快照重复或遗漏任务。</summary>
+    /// <returns>真实 SQLite 分页、稳定排序和查询摘要验证任务。</returns>
+    [Fact]
+    public async Task PagesAllHistoryWithoutDuplicatesWhenTasksChange()
+    {
+        await using var fixture = await TaskFixture.CreateAsync();
+        var start = new DateTime(2026, 10, 18, 0, 0, 0, DateTimeKind.Utc);
+        var expected = new HashSet<Guid>();
+        for (var index = 0; index < 123; index++)
+        {
+            var task = new AiScheduledTask
+            {
+                Id = Guid.NewGuid(),
+                UserName = "alice",
+                Name = $"历史任务 {index}",
+                CreatedUtc = start.AddMinutes(index / 3),
+                Enabled = index % 2 == 0,
+                DeduplicationKey = Guid.NewGuid().ToString("N"),
+                Prompt = "列表不应读取的完整指令",
+                LastResult = "列表不应读取的完整结果"
+            };
+            expected.Add(task.Id);
+            fixture.Database.AiScheduledTasks.Add(task);
+        }
+        fixture.Database.AiScheduledTasks.Add(new AiScheduledTask
+        {
+            Id = Guid.NewGuid(),
+            UserName = "bob",
+            CreatedUtc = start,
+            DeduplicationKey = "foreign"
+        });
+        await fixture.Database.SaveChangesAsync();
+        var first = await fixture.Tasks.ListPageAsync("alice", 1, 20, null, CancellationToken.None);
+        Assert.Equal(123, first.TotalCount);
+        Assert.Equal(7, first.TotalPages);
+        Assert.False(first.HasPrevious);
+        Assert.True(first.HasNext);
+        Assert.All(first.Tasks, task => Assert.Null(task.LastResult));
+        Assert.All(first.Tasks, task => Assert.Empty(task.Prompt));
+        var changed = await fixture.Database.AiScheduledTasks.FindAsync(first.Tasks[0].Id);
+        changed!.Enabled = !changed.Enabled;
+        changed.Status = "completed";
+        var added = new AiScheduledTask
+        {
+            Id = Guid.NewGuid(),
+            UserName = "alice",
+            CreatedUtc = first.SnapshotUtc.UtcDateTime.AddTicks(1),
+            DeduplicationKey = "created-after-snapshot"
+        };
+        fixture.Database.AiScheduledTasks.Add(added);
+        await fixture.Database.SaveChangesAsync();
+        var actual = first.Tasks.Select(task => task.Id).ToList();
+        for (var pageNumber = 2; pageNumber <= first.TotalPages; pageNumber++)
+        {
+            var next = await fixture.Tasks.ListPageAsync("alice", pageNumber, 20, first.SnapshotUtc, CancellationToken.None);
+            Assert.Equal(first.TotalCount, next.TotalCount);
+            Assert.Equal(first.SnapshotUtc, next.SnapshotUtc);
+            Assert.True(next.HasPrevious);
+            Assert.Equal(pageNumber < first.TotalPages, next.HasNext);
+            actual.AddRange(next.Tasks.Select(task => task.Id));
+        }
+        Assert.Equal(123, actual.Count);
+        Assert.Equal(123, actual.Distinct().Count());
+        Assert.True(expected.SetEquals(actual));
+        Assert.DoesNotContain(added.Id, actual);
+        var empty = await fixture.Tasks.ListPageAsync("nobody", int.MaxValue, 20, null, CancellationToken.None);
+        Assert.Equal(1, empty.PageNumber);
+        Assert.Equal(1, empty.TotalPages);
+        Assert.Empty(empty.Tasks);
+        var smallest = await fixture.Tasks.ListPageAsync("alice", -5, 0, first.SnapshotUtc, CancellationToken.None);
+        Assert.Equal(1, smallest.PageNumber);
+        Assert.Equal(1, smallest.PageSize);
+        Assert.Single(smallest.Tasks);
+        var largest = await fixture.Tasks.ListPageAsync("alice", int.MaxValue, int.MaxValue, first.SnapshotUtc, CancellationToken.None);
+        Assert.Equal(2, largest.PageNumber);
+        Assert.Equal(100, largest.PageSize);
+        Assert.Equal(23, largest.Tasks.Count);
+    }
+
+    /// <summary>AI 查询工具返回可继续翻页的元数据，校验分页字段并沿用完整精度的快照时间。</summary>
+    /// <returns>工具协议分页和参数验证任务。</returns>
+    [Fact]
+    public async Task ListsScheduledTasksWithPaginationMetadata()
+    {
+        await using var fixture = await TaskFixture.CreateAsync();
+        for (var index = 0; index < 23; index++)
+        {
+            fixture.Database.AiScheduledTasks.Add(new AiScheduledTask
+            {
+                Id = Guid.NewGuid(),
+                UserName = "alice",
+                Name = $"任务 {index}",
+                CreatedUtc = new DateTime(2026, 10, 18, 0, index, 0, DateTimeKind.Utc),
+                DeduplicationKey = Guid.NewGuid().ToString("N")
+            });
+        }
+        await fixture.Database.SaveChangesAsync();
+        var firstJson = await fixture.Tasks.ExecuteToolAsync("alice", fixture.ConversationId, fixture.ProviderId, null,
+            "list_scheduled_tasks", "{}", "list", CancellationToken.None);
+        using var first = JsonDocument.Parse(firstJson);
+        var root = first.RootElement;
+        Assert.True(root.GetProperty("success").GetBoolean());
+        Assert.Equal(23, root.GetProperty("totalCount").GetInt32());
+        Assert.Equal(20, root.GetProperty("tasks").GetArrayLength());
+        Assert.True(root.GetProperty("hasNext").GetBoolean());
+        var secondInput = JsonSerializer.Serialize(new
+        {
+            pageNumber = 2,
+            snapshotUtc = root.GetProperty("snapshotUtc").GetString()
+        });
+        var secondJson = await fixture.Tasks.ExecuteToolAsync("alice", fixture.ConversationId, fixture.ProviderId, null,
+            "list_scheduled_tasks", secondInput, "list", CancellationToken.None);
+        using var second = JsonDocument.Parse(secondJson);
+        Assert.Equal(2, second.RootElement.GetProperty("pageNumber").GetInt32());
+        Assert.Equal(3, second.RootElement.GetProperty("tasks").GetArrayLength());
+        Assert.False(second.RootElement.GetProperty("hasNext").GetBoolean());
+        Assert.Equal(root.GetProperty("snapshotUtc").GetString(), second.RootElement.GetProperty("snapshotUtc").GetString());
+        foreach (var invalid in new[] { "{\"pageNumber\":0}", "{\"pageSize\":101}", "{\"pageSize\":\"20\"}", "{\"snapshotUtc\":\"invalid\"}" })
+        {
+            var invalidJson = await fixture.Tasks.ExecuteToolAsync("alice", fixture.ConversationId, fixture.ProviderId, null,
+                "list_scheduled_tasks", invalid, "list", CancellationToken.None);
+            using var error = JsonDocument.Parse(invalidJson);
+            Assert.False(error.RootElement.GetProperty("success").GetBoolean());
+        }
+    }
+
     /// <summary>同轮相同任务仅创建一次，业务记录、调度请求和成功回执同时保存。</summary>
     /// <returns>测试执行任务。</returns>
     [Fact]

@@ -62,8 +62,18 @@ public static class AiScheduledTaskToolDefinitions
                   "additionalProperties":false
                 }
                 """),
-            Build("list_scheduled_tasks", "查询当前用户的后台定时任务及状态。", """
-                {"type":"object","properties":{},"additionalProperties":false}
+            Build("list_scheduled_tasks",
+                "分页查询当前用户的后台定时任务及状态，按创建时间倒序。默认每页20条，最多100条。"
+                + "返回总数、页码及hasNext；继续查询时递增pageNumber并原样沿用snapshotUtc，直到hasNext=false。", """
+                {
+                  "type":"object",
+                  "properties":{
+                    "pageNumber":{"type":"integer","minimum":1,"description":"从1开始的页码，默认1"},
+                    "pageSize":{"type":"integer","minimum":1,"maximum":100,"description":"每页数量，默认20，最大100"},
+                    "snapshotUtc":{"type":"string","description":"翻页时原样沿用上一页返回的snapshotUtc，首次查询可省略"}
+                  },
+                  "additionalProperties":false
+                }
                 """),
             Build("cancel_scheduled_task", "取消当前用户的一个后台定时任务，不影响其他用户的任务。", """
                 {

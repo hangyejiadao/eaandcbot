@@ -15,7 +15,19 @@
 {
     <div class="alert alert-success" role="status">@Model.Notice</div>
 }
-<p class="text-muted small">当前显示 @Model.Tasks.Count 条本人任务，启用任务优先，最多显示 100 条。时间按每条任务的指定时区显示。</p>
+<form method="get" class="d-flex flex-wrap align-items-end gap-2 mb-3">
+    <div>
+        <label for="PageSize" class="form-label small mb-1">每页任务数</label>
+        <select id="PageSize" name="pageSize" class="form-select form-select-sm">
+            @foreach (var size in new[] { 20, 50, 100 })
+            {
+                <option value="@size" selected="@(Model.PageSize == size)">@size</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-sm btn-outline-secondary">查询 / 刷新</button>
+</form>
+<p class="text-muted small">共 @Model.TotalCount 条本人任务，第 @Model.PageNumber / @Model.TotalPages 页，当前显示 @Model.Tasks.Count 条。按创建时间倒序；翻页沿用查询快照，刷新后可见新任务。时间按每条任务的指定时区显示。</p>
 @if (Model.Tasks.Count == 0)
 {
     <div class="border rounded bg-light p-4 text-center">
@@ -39,6 +51,9 @@
                 {
                     <form method="post" asp-page-handler="Cancel" class="m-0">
                         <input type="hidden" name="id" value="@task.Id" />
+                        <input type="hidden" name="pageNumber" value="@Model.PageNumber" />
+                        <input type="hidden" name="pageSize" value="@Model.PageSize" />
+                        <input type="hidden" name="snapshotUtc" value="@Model.SnapshotParameter" />
                         <button type="submit" class="btn btn-sm btn-outline-danger">取消任务</button>
                     </form>
                 }
@@ -74,6 +89,19 @@
     </article>
 }
 </div>
+<nav aria-label="定时任务分页" class="d-flex flex-wrap align-items-center gap-2 mt-3">
+    @if (Model.PageNumber > 1)
+    {
+        <a class="btn btn-sm btn-outline-primary" asp-route-pageNumber="1" asp-route-pageSize="@Model.PageSize" asp-route-snapshotUtc="@Model.SnapshotParameter">首页</a>
+        <a class="btn btn-sm btn-outline-primary" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-pageSize="@Model.PageSize" asp-route-snapshotUtc="@Model.SnapshotParameter">上一页</a>
+    }
+    <span class="small text-muted">第 @Model.PageNumber / @Model.TotalPages 页</span>
+    @if (Model.PageNumber < Model.TotalPages)
+    {
+        <a class="btn btn-sm btn-outline-primary" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-pageSize="@Model.PageSize" asp-route-snapshotUtc="@Model.SnapshotParameter">下一页</a>
+        <a class="btn btn-sm btn-outline-primary" asp-route-pageNumber="@Model.TotalPages" asp-route-pageSize="@Model.PageSize" asp-route-snapshotUtc="@Model.SnapshotParameter">末页</a>
+    }
+</nav>
 @section Scripts {
     <script src="~/js/scheduled-tasks.js" asp-append-version="true"></script>
 }

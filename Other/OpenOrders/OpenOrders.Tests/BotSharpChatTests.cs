@@ -14,6 +14,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 using OpenOrders.Data;
 using OpenOrders.Pages;
 using OpenOrders.Services;
+using TickerQ.Utilities.Entities;
+using TickerQ.Utilities.Interfaces;
 using Xunit;
 
 namespace OpenOrders.Tests;
@@ -259,6 +261,120 @@ public sealed class BotSharpChatTests
             item.GetProperty("function").GetProperty("name").GetString() == "cancel_scheduled_task");
     }
 
+    /// <summary>历史中错误的调度能力说明不会移除本轮工具，无 MCP 配置时仍可创建真实的每五分钟任务。</summary>
+    /// <returns>真实任务持久化、工具回执及调度唤醒验证任务。</returns>
+    [Fact]
+    public async Task CreatesFiveMinuteTaskWithoutMcpDespiteStaleHistory()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
+        services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
+        services.AddDbContext<OpenOrdersDbContext>(options => options.UseSqlite(connection));
+        var handler = new ModelHandler("five-minute");
+        services.AddHttpClient("AiChat").ConfigurePrimaryHttpMessageHandler(() => handler);
+        services.AddScoped<McpClientService>();
+        services.AddOpenOrdersBotSharp(Path.Combine(Path.GetTempPath(), "OpenOrders-five-minute-tests"));
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<ChatTestScheduler>();
+        services.AddSingleton<ITickerQHostScheduler>(provider => provider.GetRequiredService<ChatTestScheduler>());
+        services.AddScoped<AiScheduledTaskService>();
+        services.AddScoped<IAiScheduledTaskToolService>(provider => provider.GetRequiredService<AiScheduledTaskService>());
+        await using var provider = services.BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateOnBuild = true,
+            ValidateScopes = true
+        });
+        await using var scope = provider.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<OpenOrdersDbContext>();
+        await database.Database.EnsureCreatedAsync();
+        var configuration = new AiConfiguration
+        {
+            UserName = "alice",
+            Kind = "provider",
+            Name = "测试模型",
+            Url = "https://model.example/v1",
+            Model = "test-chat"
+        };
+        var conversation = new AiConversation
+        {
+            UserName = "alice",
+            Messages = [new AiMessage { Role = "assistant", Content = "当前没有任务调度器，无法创建后台任务。" }]
+        };
+        database.AddRange(configuration, conversation);
+        await database.SaveChangesAsync();
+        var chat = scope.ServiceProvider.GetRequiredService<BotSharpChatService>();
+        var result = await chat.ChatAsync("alice", conversation.Id, configuration.Id, null,
+            "每五分钟分析 XAUUSDm，仅分析，绝不自动下单。", CancellationToken.None);
+        Assert.Equal(200, result.StatusCode);
+        var task = await database.AiScheduledTasks.SingleAsync();
+        var ticker = await database.Set<CronTickerEntity>().SingleAsync();
+        Assert.Equal("*/5 * * * *", task.Schedule);
+        Assert.Equal("0 */5 * * * *", ticker.Expression);
+        Assert.Equal(task.Id, ticker.Id);
+        Assert.Equal(conversation.Id, task.ConversationId);
+        Assert.Equal("alice", task.UserName);
+        Assert.Contains("XAUUSDm", task.Prompt);
+        Assert.Contains("绝不自动下单", task.Prompt);
+        Assert.True(task.Enabled);
+        Assert.Equal(1, provider.GetRequiredService<ChatTestScheduler>().WakeCount);
+        using var request = JsonDocument.Parse(handler.LastBody);
+        var messages = request.RootElement.GetProperty("messages").EnumerateArray().ToArray();
+        Assert.Contains(messages, item => item.GetProperty("role").GetString() == "system"
+            && item.GetProperty("content").ToString().Contains("不要根据历史对话中没有调度器的说法拒绝调用"));
+        var receipts = messages.Where(item => item.GetProperty("role").GetString() == "tool").ToArray();
+        Assert.Equal(2, receipts.Length);
+        foreach (var receipt in receipts)
+        {
+            using var output = JsonDocument.Parse(receipt.GetProperty("content").GetString()!);
+            Assert.True(output.RootElement.GetProperty("success").GetBoolean());
+            Assert.Equal(task.Id, output.RootElement.GetProperty("task").GetProperty("taskId").GetGuid());
+        }
+    }
+
+    /// <summary>仅记录创建任务后的唤醒，不启动后台线程或连接外部服务。</summary>
+    private sealed class ChatTestScheduler : ITickerQHostScheduler
+    {
+        /// <summary>测试期间调度器视为可接收唤醒。</summary>
+        public bool IsRunning => true;
+
+        /// <summary>已经持久化的创建请求触发的唤醒次数。</summary>
+        public int WakeCount { get; private set; }
+
+        /// <summary>完成模拟启动，不产生后台任务。</summary>
+        /// <param name="cancellationToken">启动取消标记。</param>
+        /// <returns>已经完成的启动任务。</returns>
+        public Task StartAsync(CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.CompletedTask;
+        }
+
+        /// <summary>完成模拟停止，不产生外部操作。</summary>
+        /// <param name="cancellationToken">停止取消标记。</param>
+        /// <returns>已经完成的停止任务。</returns>
+        public Task StopAsync(CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.CompletedTask;
+        }
+
+        /// <summary>记录带可选时间的调度唤醒。</summary>
+        /// <param name="dateTime">调用方提供的可选调度时间。</param>
+        public void RestartIfNeeded(DateTime? dateTime)
+        {
+            Restart();
+        }
+
+        /// <summary>累计创建成功后的唤醒次数。</summary>
+        public void Restart()
+        {
+            WakeCount++;
+        }
+    }
+
     /// <summary>模拟只管理定时任务的服务，并要求来源会话及消息已持久化后才接受调用。</summary>
     /// <param name="database">与对话共享的测试数据库作用域。</param>
     private sealed class ScheduledToolFake(OpenOrdersDbContext database) : IAiScheduledTaskToolService
@@ -327,7 +443,7 @@ public sealed class BotSharpChatTests
     /// <param name="RequestKey">来源用户消息标识。</param>
     private sealed record ScheduledCall(string Owner, int ConversationId, int ProviderId, int? SkillId, string RequestKey);
 
-    /// <summary>返回模型协议响应，并捕获经过 BotSharp 转换的请求。</summary>
+    /// <summary>返回模型及定时任务工具协议响应，并捕获经过 BotSharp 转换的请求。</summary>
     /// <param name="mode">测试响应模式。</param>
     private sealed class ModelHandler(string mode) : HttpMessageHandler
     {
@@ -340,7 +456,7 @@ public sealed class BotSharpChatTests
         /// <summary>真实发送到模拟 MCP 服务的工具名称。</summary>
         public List<string> CalledTools { get; } = [];
 
-        /// <summary>模拟官方客户端需要的模型响应，不产生外部调用。</summary>
+        /// <summary>模拟官方客户端的回复及周期任务调用，不产生外部调用。</summary>
         /// <param name="request">官方客户端生成的请求。</param>
         /// <param name="cancellationToken">测试取消标记。</param>
         /// <returns>模拟模型响应。</returns>
@@ -384,7 +500,7 @@ public sealed class BotSharpChatTests
             {
                 throw new OperationCanceledException(cancellationToken);
             }
-            if ((mode is "tools" or "scheduling" or "scheduling-error" or "background-forged") && RequestCount == 1)
+            if ((mode is "tools" or "scheduling" or "scheduling-error" or "background-forged" or "five-minute") && RequestCount == 1)
             {
                 using var modelRequest = JsonDocument.Parse(LastBody);
                 var toolName = mode == "tools"
@@ -393,6 +509,10 @@ public sealed class BotSharpChatTests
                         .First(name => name!.StartsWith("mcp_", StringComparison.Ordinal))
                     : "create_scheduled_task";
                 var arguments = mode == "tools" ? "{}" : "{\"name\":\"分析黄金\",\"kind\":\"ai\",\"prompt\":\"分析黄金行情\",\"cron\":\"0 9 * * *\"}";
+                if (mode == "five-minute")
+                {
+                    arguments = """{"name":"黄金五分钟分析","kind":"ai","prompt":"分析 XAUUSDm，仅分析，绝不自动下单。","cron":"*/5 * * * *"}""";
+                }
                 var toolReply = new
                 {
                     id = "test-tools", @object = "chat.completion", created = 1700000000, model = "test-chat",
