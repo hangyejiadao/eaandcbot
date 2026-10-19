@@ -110,6 +110,8 @@ jobs:
 
           $remoteScript = @'
           $ErrorActionPreference = 'Stop'
+          [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+          Write-Output "SSH login succeeded; starting MT5 installation."
           try {
               $stagePath = 'C:\Deploy\eaandcbot\SuperEa\SuperEa.ex5'
               $terminalPath = [System.IO.Path]::GetFullPath(__MT5_TERMINAL_EXE__)
@@ -190,11 +192,17 @@ jobs:
           $remoteScript = $remoteScript.Replace("__MT5_TERMINAL_EXE__", $terminalPathLiteral)
           $remoteScript = $remoteScript.Replace("__EXPECTED_SHA256__", $expectedHash)
           $remoteScript = $remoteScript.Replace("__PRESET_SHA256__", $presetHash)
-          $encodedScript = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($remoteScript))
-
-          & sshpass -e ssh -p $port -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no -o NumberOfPasswordPrompts=1 $remote "powershell.exe -NoProfile -NonInteractive -EncodedCommand $encodedScript"
+          $scriptPath = Join-Path $env:RUNNER_TEMP "install-superea.ps1"
+          [System.IO.File]::WriteAllText($scriptPath, $remoteScript, [System.Text.UTF8Encoding]::new($true))
+          $remoteScriptPath = "${remote}:C:/Deploy/eaandcbot/SuperEa/install-superea.ps1"
+          & sshpass -e scp -P $port -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no -o NumberOfPasswordPrompts=1 $scriptPath $remoteScriptPath
           if ($LASTEXITCODE -ne 0) {
-            throw "EA installation or MT5 terminal restart failed."
+            throw "Could not upload the MT5 installation script (exit code $LASTEXITCODE)."
+          }
+
+          & sshpass -e ssh -p $port -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no -o NumberOfPasswordPrompts=1 $remote "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File C:/Deploy/eaandcbot/SuperEa/install-superea.ps1"
+          if ($LASTEXITCODE -ne 0) {
+            throw "EA installation or MT5 terminal restart failed (SSH exit code $LASTEXITCODE). See remote script output above."
           }
 
       - name: Deployment summary
