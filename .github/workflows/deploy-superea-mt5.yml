@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - develop
     paths:
       - "SuperEa/SuperEa.ex5"
       - "SuperEa/xauusd.set"
@@ -16,6 +15,7 @@ permissions:
 jobs:
   deploy:
     name: Deploy to Windows MT5 terminal
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
       DEPLOY_HOST: "47.93.34.219"
