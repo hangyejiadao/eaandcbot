@@ -2,12 +2,31 @@
 using MailKit.Net.Imap;
 using MailKit.Search;
 using MimeKit;
+using Microsoft.Extensions.Configuration;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net.Mail;
 using System.Threading;
 
 namespace QQMailCleaner
 {
+    /// <summary>
+    /// 邮箱账号配置项，对应配置文件 Mailboxes 数组中的每个元素。
+    /// </summary>
+    public class MailboxAccount
+    {
+        /// <summary>
+        /// QQ 邮箱地址。
+        /// </summary>
+        public string Email { get; set; } = string.Empty;
+
+        /// <summary>
+        /// IMAP 授权码（不是 QQ 密码）。
+        /// </summary>
+        public string AuthCode { get; set; } = string.Empty;
+    }
+
     public class ClearEmail
     {
         // ================= 配置区域 =================
@@ -16,67 +35,67 @@ namespace QQMailCleaner
         private const int Port = 993;
         private const bool Ssl = true;
 
-        // 【必须修改】请在此处填入你的QQ邮箱
-        private const string Email = "sjhkihjgdf@qq.com";
+        // 每批删除邮件数，避免一次性 STORE 太多被 QQ 拒绝
+        private const int BatchSize = 200;
 
-        // 【必须修改】请在此处填入你的授权码 (注意：不是QQ密码)
-        // 获取方式：邮箱设置 -> 账户 -> POP3/IMAP... -> 开启IMAP -> 生成授权码
-        private const string Password = "upgeexvtmnyabcbj";
-
-        // 清理规则：清理多少天前的邮件 (例如 30 表示只保留最近30天的邮件)
-        private const int DaysToKeep = 7;
-
-        // 检查间隔 (小时)
-        private const int CheckIntervalHours = 24;
+        // 每批之间的休眠毫秒数，用于限速
+        private const int SleepMsPerBatch = 300;
         // ===========================================
 
-
-        public static void CleanMailbox()
+        /// <summary>
+        /// 从配置文件的 Mailboxes 数组中读取所有邮箱账号，并逐个清空邮箱。
+        /// </summary>
+        /// <param name="configuration">ASP.NET Core 配置根对象。</param>
+        public static void CleanMailboxes(IConfiguration configuration)
         {
-            var email = Email;
-            var authCode = Password;
+            var accounts = configuration.GetSection("Mailboxes").GetChildren()
+                .Select(x => new MailboxAccount
+                {
+                    Email = x["Email"] ?? string.Empty,
+                    AuthCode = x["AuthCode"] ?? string.Empty
+                })
+                .ToList();
 
+            if (accounts.Count == 0)
+            {
+                Console.WriteLine("未在配置文件的 Mailboxes 中配置任何邮箱账号。");
+                return;
+            }
+
+            foreach (var account in accounts)
+            {
+                if (string.IsNullOrWhiteSpace(account.Email) ||
+                    string.IsNullOrWhiteSpace(account.AuthCode))
+                {
+                    Console.WriteLine("[跳过] 邮箱或授权码为空，无法清理。");
+                    continue;
+                }
+
+                CleanOneMailbox(account.Email, account.AuthCode);
+            }
+        }
+
+        /// <summary>
+        /// 连接并清空指定邮箱的所有文件夹。
+        /// </summary>
+        /// <param name="email">QQ 邮箱地址。</param>
+        /// <param name="authCode">IMAP 授权码，不是 QQ 密码。</param>
+        public static void CleanOneMailbox(string email, string authCode)
+        {
             using var client = new ImapClient();
 
-            client.Connect("imap.qq.com", 993, true);
+            client.Connect(MailServer, Port, Ssl);
             client.Authenticate(email, authCode);
 
             // QQ 的根目录（Personal Namespace）
             var root = client.GetFolder(client.PersonalNamespaces[0]);
 
-            Console.WriteLine("开始清空所有文件夹...");
-            ClearFolderRecursive(root, batchSize: 200, sleepMsPerBatch: 300);
+            Console.WriteLine($"[{email}] 开始清空所有文件夹...");
+            ClearFolderRecursive(root, batchSize: BatchSize, sleepMsPerBatch: SleepMsPerBatch);
 
             client.Disconnect(true);
-            Console.WriteLine("完成 ✅");
-            //using (var client = new ImapClient())
-            //{
-            //    // 连接
-            //    Console.WriteLine($"\n[{DateTime.Now}] 正在连接到服务器 {MailServer}...");
-            //    // 忽略 SSL 证书验证错误 (仅在只有必要时开启，正式环境建议验证)
-            //    // client.ServerCertificateValidationCallback = (s, c, h, e) => true;
-            //    client.Connect(MailServer, Port, Ssl);
-
-            //    // 登录
-            //    Console.WriteLine($"正在登录 {Email}...");
-            //    client.Authenticate(Email, Password);
-
-            //    var folders = client.GetFolders(client.PersonalNamespaces[0]);
-
-            //    foreach (var folder in folders)
-            //    {
-
-            //        ClearFolderRecursive(folder);
-
-
-
-            //    }
-
-            //    client.Disconnect(true);
-            //}
+            Console.WriteLine($"[{email}] 完成 ✅");
         }
-
-
         static void ClearFolderRecursive(IMailFolder folder)
         {
             // 跳过不可 SELECT 的

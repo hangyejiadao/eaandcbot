@@ -1,0 +1,140 @@
+name: Deploy OpenOrders to Windows Server
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "Other/OpenOrders/**"
+      - ".github/workflows/deploy-openorders.yml"
+  workflow_dispatch:
+
+env:
+  DOTNET_VERSION: "10.0.x"
+  PROJECT_FILE: "Other/OpenOrders/OpenOrders/OpenOrders.csproj"
+  SERVICE_NAME: "OpenOrders"
+  SERVER_HOST: "47.93.34.219"
+  SERVER_PORT: "22"
+  REMOTE_DROP: "C:/Deploy/OpenOrders/"
+  INSTALL_ROOT: "C:/Apps/OpenOrders"
+
+jobs:
+  build-and-deploy:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore
+        run: dotnet restore "${{ env.PROJECT_FILE }}"
+
+      - name: Validate deployment secrets
+        shell: bash
+        env:
+          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          APPSETTINGS_PRODUCTION_JSON: ${{ secrets.APPSETTINGS_PRODUCTION_JSON }}
+        run: |
+          if [ -z "$SERVER_USERNAME" ]; then
+            echo "::error::Missing GitHub Actions secret SERVER_USERNAME."
+            exit 1
+          fi
+          if [ -z "$SERVER_PASSWORD" ]; then
+            echo "::error::Missing GitHub Actions secret SERVER_PASSWORD."
+            exit 1
+          fi
+          if [ -z "$APPSETTINGS_PRODUCTION_JSON" ]; then
+            echo "::error::Missing GitHub Actions secret APPSETTINGS_PRODUCTION_JSON."
+            exit 1
+          fi
+
+      - name: Create production settings
+        shell: pwsh
+        env:
+          APPSETTINGS_PRODUCTION_JSON: ${{ secrets.APPSETTINGS_PRODUCTION_JSON }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:APPSETTINGS_PRODUCTION_JSON)) {
+            throw "Missing repository secret APPSETTINGS_PRODUCTION_JSON."
+          }
+
+          $settingsPath = "Other/OpenOrders/OpenOrders/appsettings.Production.json"
+          [System.IO.File]::WriteAllText(
+            $settingsPath,
+            $env:APPSETTINGS_PRODUCTION_JSON,
+            [System.Text.UTF8Encoding]::new($false)
+          )
+
+      - name: Publish self-contained app
+        run: >
+          dotnet publish "${{ env.PROJECT_FILE }}"
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          --output "${{ github.workspace }}/artifacts/publish"
+          /p:PublishSingleFile=false
+          /p:DebugType=None
+          /p:DebugSymbols=false
+
+      - name: Add NSSM and installer
+        shell: pwsh
+        run: |
+          $publish = Join-Path $env:GITHUB_WORKSPACE "artifacts/publish"
+          $nssm = Join-Path $env:GITHUB_WORKSPACE "Other/OpenOrders/OpenOrders/nssm-2.24/nssm-2.24/win64/nssm.exe"
+          if (-not (Test-Path $nssm)) {
+            throw "NSSM executable not found at $nssm"
+          }
+
+          Copy-Item $nssm (Join-Path $publish "nssm.exe") -Force
+          New-Item -ItemType Directory -Force -Path (Join-Path $env:GITHUB_WORKSPACE "artifacts/deploy") | Out-Null
+          Copy-Item "Other/OpenOrders/deploy/install-service.ps1" (Join-Path $env:GITHUB_WORKSPACE "artifacts/deploy/install-service.ps1") -Force
+
+      - name: Create deployment package
+        shell: pwsh
+        run: |
+          $package = Join-Path $env:GITHUB_WORKSPACE "artifacts/openorders-deploy.zip"
+          Compress-Archive -Path "${{ github.workspace }}/artifacts/publish/*" -DestinationPath $package -Force
+          if (-not (Test-Path $package)) {
+            throw "Deployment package was not created."
+          }
+
+      - name: Upload package with OpenSSH password
+        shell: bash
+        env:
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+          SERVER_HOST: ${{ env.SERVER_HOST }}
+          SERVER_PORT: ${{ env.SERVER_PORT }}
+        run: |
+          set -euo pipefail
+          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no)
+          SSHPASS="$SERVER_PASSWORD" sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -Command New-Item -ItemType Directory -Force -Path C:\\Deploy\\OpenOrders"
+          SSHPASS="$SERVER_PASSWORD" sshpass -e scp "${SSH_OPTS[@]}" -P "$SERVER_PORT" \
+            artifacts/openorders-deploy.zip \
+            artifacts/deploy/install-service.ps1 \
+            "$SERVER_USERNAME@$SERVER_HOST:C:/Deploy/OpenOrders/"
+
+      - name: Install or update NSSM service
+        shell: bash
+        env:
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+          SERVER_HOST: ${{ env.SERVER_HOST }}
+          SERVER_PORT: ${{ env.SERVER_PORT }}
+        run: |
+          set -euo pipefail
+          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no)
+          SSHPASS="$SERVER_PASSWORD" sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Deploy\\OpenOrders\\install-service.ps1 -PackageZip C:\\Deploy\\OpenOrders\\openorders-deploy.zip -InstallRoot C:\\Apps\\OpenOrders -ServiceName OpenOrders"
+
+      - name: Deployment summary
+        if: success()
+        run: |
+          echo "OpenOrders deployed to ${{ env.SERVER_HOST }}."
+          echo "Service: ${{ env.SERVICE_NAME }}"
+          echo "URL: http://${{ env.SERVER_HOST }}:35697"

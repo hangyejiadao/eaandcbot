@@ -1,5 +1,6 @@
 /PriceAction/*.ex5
 *.ex5
+!SuperEa/SuperEa.ex5
 /Source/sharp/GuiMT/GuiMT/obj/Debug
 /Source/sharp/GuiMT/GuiMT/bin/Debug
 /Source/sharp/GuiMT/GuiMT/Properties
@@ -60,3 +61,14 @@ Other/OpenOrders/OpenOrders/logs/log-20260315.txt
 Other/OpenOrders/OpenOrders/logs/log-20260315.txt
 Other/OpenOrders/OpenOrders/publish/appsettings.Development.json
 Other/OpenOrders/OpenOrders/publish/
+/pythonDemo/__pycache__
+# Codex 本地 MCP 配置（含令牌，勿提交）
+.codex/config.toml
+__pycache__/mt5Util.cpython-314.pyc
+TrendHedgeMartinFinal/compile_zcode.log
+Other/OpenOrders/OpenOrders/github.json
+Other/OpenOrders/OpenOrders/appsettings.json
+python/mt5_engine/__pycache__/qt_app.cpython-314.pyc
+*.pyc
+Other/OpenOrders/OpenOrders/appsettings.Production.json
+artifacts/

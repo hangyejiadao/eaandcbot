@@ -1,0 +1,72 @@
+@page
+@model OpenOrders.Pages.RequestLogsModel
+@{
+    ViewData["Title"] = "请求日志";
+}
+<h1>请求日志</h1>
+<p class="text-muted">记录所有入站请求。时间为 UTC；敏感参数已脱敏，正文参数最多读取 32768 字符。文件及非 JSON/表单正文不记录内容。当前请求完成后写入，可刷新查看。</p>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5"><input asp-for="Search" class="form-control" placeholder="搜索请求路径" aria-label="请求路径" /></div>
+    <div class="col-md-3">
+        <select asp-for="Method" class="form-select" aria-label="请求方式">
+            <option value="">全部请求方式</option>
+            @foreach (var method in new[] { "GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS" })
+            {
+                <option value="@method">@method</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto align-self-center"><label><input asp-for="ErrorsOnly" /> 仅失败请求</label></div>
+    <div class="col-auto"><button class="btn btn-primary" type="submit">查询 / 刷新</button></div>
+</form>
+<p>共 @Model.TotalCount 条，第 @Model.PageNumber / @Model.TotalPages 页</p>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead><tr><th>时间（UTC）</th><th>方式 / 路径</th><th>状态码</th><th>耗时</th><th>用户 / IP</th><th>详情</th></tr></thead>
+        <tbody>
+        @foreach (var log in Model.Logs)
+        {
+            <tr>
+                <td class="text-nowrap">@log.CreatedUtc.ToString("yyyy-MM-dd HH:mm:ss.fff")</td>
+                <td style="overflow-wrap:anywhere"><strong>@log.Method</strong> @log.Path</td>
+                <td class="@(log.StatusCode >= 400 ? "text-danger" : "text-success")">@log.StatusCode</td>
+                <td class="text-nowrap">@(log.ElapsedMilliseconds) ms</td>
+                <td>@(log.UserName ?? "匿名")<br />@log.RemoteIp</td>
+                <td>
+                    <details>
+                        <summary>参数 / 异常</summary>
+                        <div style="min-width:280px;max-width:650px;overflow-wrap:anywhere">
+                            <strong>请求标识</strong><p>@log.TraceId</p>
+                            <strong>参数</strong><pre style="white-space:pre-wrap">@log.Parameters</pre>
+                            @if (log.ExceptionType != null)
+                            {
+                                <strong>异常类型</strong><p>@log.ExceptionType</p>
+                                <strong>异常信息</strong><pre style="white-space:pre-wrap">@log.ExceptionMessage</pre>
+                                <strong>异常堆栈</strong><pre style="white-space:pre-wrap">@log.ExceptionStackTrace</pre>
+                            }
+                            else
+                            {
+                                <p>无未处理异常</p>
+                            }
+                        </div>
+                    </details>
+                </td>
+            </tr>
+        }
+        @if (Model.Logs.Count == 0)
+        {
+            <tr><td colspan="6" class="text-center text-muted">暂无符合条件的请求日志</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+<nav aria-label="日志分页" class="d-flex gap-3">
+    @if (Model.PageNumber > 1)
+    {
+        <a asp-route-PageNumber="@(Model.PageNumber - 1)" asp-route-Search="@Model.Search" asp-route-Method="@Model.Method" asp-route-ErrorsOnly="@Model.ErrorsOnly">上一页</a>
+    }
+    @if (Model.PageNumber < Model.TotalPages)
+    {
+        <a asp-route-PageNumber="@(Model.PageNumber + 1)" asp-route-Search="@Model.Search" asp-route-Method="@Model.Method" asp-route-ErrorsOnly="@Model.ErrorsOnly">下一页</a>
+    }
+</nav>

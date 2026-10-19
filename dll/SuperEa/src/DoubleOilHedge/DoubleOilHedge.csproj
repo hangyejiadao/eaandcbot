@@ -57,17 +57,15 @@
     <Reference Include="AsyncIO, Version=0.1.69.0, Culture=neutral, PublicKeyToken=44a94435bd6f33f8, processorArchitecture=MSIL">
       <HintPath>..\..\packages\AsyncIO.0.1.69\lib\net40\AsyncIO.dll</HintPath>
     </Reference>
-    <Reference Include="HZH_Controls, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\..\..\..\..\..\Libraries\HZH_Controls.dll</HintPath>
-    </Reference>
     <Reference Include="NaCl, Version=0.1.13.0, Culture=neutral, PublicKeyToken=827c20e50a9775fa, processorArchitecture=MSIL">
       <HintPath>..\..\packages\NaCl.Net.0.1.13\lib\net472\NaCl.dll</HintPath>
     </Reference>
     <Reference Include="NetMQ, Version=4.0.1.13, Culture=neutral, PublicKeyToken=a6decef4ddc58b3a, processorArchitecture=MSIL">
       <HintPath>..\..\packages\NetMQ.4.0.1.13\lib\net47\NetMQ.dll</HintPath>
     </Reference>
-    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL" />
+    <Reference Include="Newtonsoft.Json, Version=4.0.8.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Newtonsoft.Json.4.0.8\lib\net40\Newtonsoft.Json.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
@@ -101,9 +99,6 @@
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
-    <Reference Include="WinformControlLibraryExtension">
-      <HintPath>..\WinformControlLibraryExtension\obj\Debug\WinformControlLibraryExtension.dll</HintPath>
-    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Compile Include="DoubleOilHedgeHelper.cs" />
@@ -147,6 +142,14 @@
     <ProjectReference Include="..\Common\Common\Common.csproj">
       <Project>{C923F624-1302-4ECD-ACF7-3AB37B4D2AA6}</Project>
       <Name>Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\UI\HZH_Controls\HZH_Controls.csproj">
+      <Project>{AF32E163-C577-4CBC-A072-0DC1CE0E1DA3}</Project>
+      <Name>HZH_Controls</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\WinformControlLibraryExtension\WinformControlLibraryExtension.csproj">
+      <Project>{35145425-D3A3-43E1-BD52-D3446BD37974}</Project>
+      <Name>WinformControlLibraryExtension</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

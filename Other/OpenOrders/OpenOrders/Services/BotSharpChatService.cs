@@ -1,0 +1,284 @@
+using System.ClientModel;
+using System.Security.Cryptography;
+using System.Text.Json;
+using BotSharp.Abstraction.Agents.Models;
+using BotSharp.Abstraction.Conversations.Models;
+using BotSharp.Abstraction.Functions.Models;
+using BotSharp.Abstraction.MLTasks.Settings;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.EntityFrameworkCore;
+using OpenOrders.Data;
+
+namespace OpenOrders.Services;
+
+/// <summary>将现有用户配置、SQLite 历史和 MCP 工具接入 BotSharp 原生代理及模型提供器。</summary>
+/// <param name="database">现有会话和配置数据库。</param>
+/// <param name="protection">现有密钥保护服务，兼容已保存的凭证。</param>
+/// <param name="mcp">现有 HTTP、SSE 和标准输入输出 MCP 客户端。</param>
+/// <param name="completion">基于官方提供器的 BotSharp 对话实现。</param>
+/// <param name="providers">当前请求独享的模型配置集合，不与其他用户共享。</param>
+/// <param name="logger">仅记录操作上下文的诊断日志。</param>
+public sealed class BotSharpChatService(
+    OpenOrdersDbContext database,
+    IDataProtectionProvider protection,
+    McpClientService mcp,
+    BotSharpCompletionProvider completion,
+    List<LlmProviderSetting> providers,
+    ILogger<BotSharpChatService> logger)
+{
+    /// <summary>执行一轮对话并保留原来的会话编号、用户隔离及成功或错误消息。</summary>
+    /// <param name="owner">已经认证的用户名。</param>
+    /// <param name="conversationId">会话编号，零表示新建。</param>
+    /// <param name="providerId">当前用户启用的模型配置编号。</param>
+    /// <param name="skillId">可选的当前用户指令配置编号。</param>
+    /// <param name="message">最多 16000 字符的用户输入。</param>
+    /// <param name="cancellationToken">请求断开取消标记，总处理时间另限制为 120 秒。</param>
+    /// <returns>兼容现有前端的对话结果。</returns>
+    public async Task<BotSharpChatResult> ChatAsync(
+        string owner,
+        int conversationId,
+        int providerId,
+        int? skillId,
+        string message,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(owner))
+        {
+            return new(401, 0, null, "请先登录。");
+        }
+        if (string.IsNullOrWhiteSpace(message) || message.Length > 16000)
+        {
+            return new(400, 0, null, "请输入消息，最多 16000 字。");
+        }
+        var provider = await database.AiConfigurations.SingleOrDefaultAsync(
+            item => item.Id == providerId && item.UserName == owner && item.Kind == "provider" && item.Enabled,
+            cancellationToken);
+        if (provider == null)
+        {
+            return new(400, 0, null, "请先配置并选择已启用的大模型服务。");
+        }
+        var conversation = conversationId == 0
+            ? new AiConversation { UserName = owner, Title = message[..Math.Min(40, message.Length)] }
+            : await database.AiConversations.SingleOrDefaultAsync(
+                item => item.Id == conversationId && item.UserName == owner, cancellationToken);
+        if (conversation == null)
+        {
+            return new(404, 0, null, "对话不存在。");
+        }
+        var instruction = string.Empty;
+        if (skillId.HasValue)
+        {
+            var skill = await database.AiConfigurations.SingleOrDefaultAsync(
+                item => item.Id == skillId && item.UserName == owner && item.Kind == "skill" && item.Enabled,
+                cancellationToken);
+            if (skill == null)
+            {
+                return new(400, conversation.Id, null, "所选 Skill 不可用。");
+            }
+            instruction = skill.Content;
+        }
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(120));
+        var tools = new Dictionary<string, BotSharpMcpTool>(StringComparer.Ordinal);
+        try
+        {
+            var model = new LlmModelSetting
+            {
+                Id = provider.Model,
+                Name = provider.Model,
+                ApiKey = ReadSecret(provider),
+                Endpoint = NormalizeEndpoint(provider.Url).AbsoluteUri
+            };
+            if (string.IsNullOrEmpty(model.ApiKey))
+            {
+                model.ApiKey = "not-required";
+            }
+            providers.Clear();
+            providers.Add(new LlmProviderSetting { Provider = "openai", Models = [model] });
+            var agent = new Agent
+            {
+                Id = "openorders-assistant",
+                Name = "OpenOrders BotSharp 助手",
+                Disabled = false,
+                Instruction = instruction,
+                LlmConfig = new AgentLlmConfig { Provider = "openai", Model = model.Name }
+            };
+            await LoadToolsAsync(owner, agent, tools, timeout.Token);
+            var history = await database.AiMessages.AsNoTracking()
+                .Where(item => item.AiConversationId == conversation.Id && (item.Role == "user" || item.Role == "assistant"))
+                .OrderByDescending(item => item.Id).Take(40).ToListAsync(timeout.Token);
+            var dialogs = history.AsEnumerable().Reverse()
+                .Select(item => new RoleDialogModel(item.Role, item.Content)).ToList();
+            dialogs.Add(new RoleDialogModel("user", message));
+            var reply = await completion.ReplyAsync(agent, dialogs, model,
+                async (name, arguments, token) => await CallToolAsync(tools, name, arguments, token), timeout.Token);
+            if (conversation.Id == 0)
+            {
+                database.AiConversations.Add(conversation);
+            }
+            conversation.Messages.Add(new AiMessage { Role = "user", Content = message });
+            conversation.Messages.Add(new AiMessage { Role = "assistant", Content = reply });
+            await database.SaveChangesAsync(CancellationToken.None);
+            return new(200, conversation.Id, reply, null);
+        }
+        catch (OperationCanceledException)
+        {
+            return await SaveErrorAsync(conversation, message, "请求超时或已取消，请重试。", 504);
+        }
+        catch (CryptographicException)
+        {
+            return await SaveErrorAsync(conversation, message, "保存的凭证无法解密，请在配置管理中重新输入并保存。", 502);
+        }
+        catch (ClientResultException exception)
+        {
+            logger.LogWarning("BotSharp 模型请求失败，配置编号={ProviderId}，HTTP 状态码={Status}", providerId, exception.Status);
+            return await SaveErrorAsync(conversation, message, $"模型服务返回 HTTP {exception.Status}，请检查模型地址、名称和凭证。", 502);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or JsonException or InvalidOperationException or ArgumentException)
+        {
+            logger.LogWarning("BotSharp 对话失败，配置编号={ProviderId}，错误类型={ErrorType}", providerId, exception.GetType().Name);
+            return await SaveErrorAsync(conversation, message, "BotSharp 对话失败，请检查模型和 MCP 配置后重试。", 502);
+        }
+        finally
+        {
+            foreach (var function in tools.Values)
+            {
+                function.Definition.Parameters?.Properties?.Dispose();
+            }
+            providers.Clear();
+        }
+    }
+
+    /// <summary>将原有根地址、版本地址和完整对话地址统一为官方客户端需要的基础地址。</summary>
+    /// <param name="url">现有模型服务配置地址。</param>
+    /// <returns>以斜线结尾的 HTTP 或 HTTPS 基础地址。</returns>
+    /// <exception cref="ArgumentException">地址包含凭证、查询、片段或不支持的协议时抛出。</exception>
+    public static Uri NormalizeEndpoint(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)
+            || (uri.Scheme != "http" && uri.Scheme != "https")
+            || !string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment))
+        {
+            throw new ArgumentException("模型地址必须是无凭证和查询参数的 HTTP/HTTPS 地址。", nameof(url));
+        }
+        var endpoint = uri.AbsoluteUri.TrimEnd('/');
+        if (endpoint.EndsWith("/chat/completions", StringComparison.OrdinalIgnoreCase))
+        {
+            endpoint = endpoint[..^"/chat/completions".Length];
+        }
+        else if (!endpoint.EndsWith("/v1", StringComparison.OrdinalIgnoreCase))
+        {
+            endpoint += "/v1";
+        }
+        return new Uri(endpoint + "/");
+    }
+
+    /// <summary>发现当前用户启用的 MCP 工具，并生成不冲突的 BotSharp 函数别名。</summary>
+    /// <param name="owner">已经认证的用户名。</param>
+    /// <param name="agent">待附加工具定义的代理。</param>
+    /// <param name="tools">别名到真实 MCP 工具及所属服务的映射。</param>
+    /// <param name="cancellationToken">本轮取消标记。</param>
+    /// <returns>工具发现任务。</returns>
+    private async Task LoadToolsAsync(string owner, Agent agent, Dictionary<string, BotSharpMcpTool> tools, CancellationToken cancellationToken)
+    {
+        var configurations = await database.AiConfigurations.AsNoTracking()
+            .Where(item => item.UserName == owner && item.Kind == "mcp" && item.Enabled)
+            .OrderBy(item => item.Id).ToListAsync(cancellationToken);
+        foreach (var configuration in configurations)
+        {
+            try
+            {
+                var secret = ReadSecret(configuration);
+                var discovered = await mcp.DiscoverAsync(configuration, secret, cancellationToken);
+                foreach (var tool in discovered.Tools)
+                {
+                    var name = tool["name"]?.GetValue<string>();
+                    if (string.IsNullOrWhiteSpace(name))
+                    {
+                        continue;
+                    }
+                    var alias = $"mcp_{configuration.Id}_{tools.Count}";
+                    var parameters = JsonSerializer.Deserialize<FunctionParametersDef>(
+                        tool["inputSchema"]?.ToJsonString() ?? "{\"type\":\"object\",\"properties\":{}}")
+                        ?? new FunctionParametersDef();
+                    parameters.Properties ??= JsonDocument.Parse("{}");
+                    var definition = new FunctionDef
+                    {
+                        Name = alias,
+                        Description = $"{configuration.Name} / {name}: {tool["description"]?.GetValue<string>()}",
+                        Parameters = parameters
+                    };
+                    tools.Add(alias, new BotSharpMcpTool(configuration, secret, name, definition));
+                    agent.Functions.Add(definition);
+                }
+            }
+            catch (Exception exception) when (exception is HttpRequestException or JsonException or InvalidOperationException or CryptographicException or ArgumentException)
+            {
+                logger.LogWarning("BotSharp 跳过不可用的 MCP 配置，配置编号={ConfigurationId}，错误类型={ErrorType}",
+                    configuration.Id, exception.GetType().Name);
+            }
+        }
+    }
+
+    /// <summary>只执行本轮已经发现并授权的工具，未知工具不执行。</summary>
+    /// <param name="tools">当前用户本轮可用的工具映射。</param>
+    /// <param name="name">模型返回的函数别名。</param>
+    /// <param name="arguments">模型返回的 JSON 参数。</param>
+    /// <param name="cancellationToken">本轮取消标记。</param>
+    /// <returns>实际 MCP 工具返回的 JSON 文本。</returns>
+    private async Task<string> CallToolAsync(Dictionary<string, BotSharpMcpTool> tools, string name, string arguments, CancellationToken cancellationToken)
+    {
+        if (!tools.TryGetValue(name, out var tool))
+        {
+            throw new InvalidOperationException("模型请求了本轮不可用的 MCP 工具。");
+        }
+        using var json = JsonDocument.Parse(string.IsNullOrWhiteSpace(arguments) ? "{}" : arguments);
+        var result = await mcp.CallToolAsync(tool.Configuration, tool.Secret, tool.Name, json.RootElement, cancellationToken);
+        return result.ToString();
+    }
+
+    /// <summary>兼容原有数据保护密文和历史明文凭证，不将明文写入日志。</summary>
+    /// <param name="configuration">当前用户的模型或 MCP 配置。</param>
+    /// <returns>可用于本次请求的凭证。</returns>
+    private string ReadSecret(AiConfiguration configuration)
+    {
+        var secret = configuration.Secret;
+        if (secret.StartsWith("CfDJ8", StringComparison.Ordinal))
+        {
+            return protection.CreateProtector("OpenOrders.AiSecrets.v1").Unprotect(secret);
+        }
+        return secret.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) ? secret[7..].Trim() : secret.Trim();
+    }
+
+    /// <summary>保存失败轮次，确保前端可以继续打开包含错误信息的会话。</summary>
+    /// <param name="conversation">当前用户已校验的会话。</param>
+    /// <param name="message">用户输入。</param>
+    /// <param name="error">不含凭证和原始响应正文的错误说明。</param>
+    /// <param name="status">返回给前端的 HTTP 状态码。</param>
+    /// <returns>失败结果及已保存的会话编号。</returns>
+    private async Task<BotSharpChatResult> SaveErrorAsync(AiConversation conversation, string message, string error, int status)
+    {
+        if (conversation.Id == 0)
+        {
+            database.AiConversations.Add(conversation);
+        }
+        conversation.Messages.Add(new AiMessage { Role = "user", Content = message });
+        conversation.Messages.Add(new AiMessage { Role = "error", Content = error });
+        await database.SaveChangesAsync(CancellationToken.None);
+        return new(status, conversation.Id, null, error);
+    }
+
+    /// <summary>保存单轮工具映射，不跨请求共享敏感凭证。</summary>
+    /// <param name="Configuration">所属 MCP 配置。</param>
+    /// <param name="Secret">仅本轮使用的凭证。</param>
+    /// <param name="Name">实际 MCP 工具名称。</param>
+    /// <param name="Definition">提供给 BotSharp 的函数定义。</param>
+    private sealed record BotSharpMcpTool(AiConfiguration Configuration, string Secret, string Name, FunctionDef Definition);
+}
+
+/// <summary>描述一轮对话的 HTTP 结果与原有前端兼容的数据。</summary>
+/// <param name="StatusCode">HTTP 状态码。</param>
+/// <param name="ConversationId">已保存的会话编号，未创建时为零。</param>
+/// <param name="Reply">成功时的回复。</param>
+/// <param name="Error">失败时的错误说明。</param>
+public sealed record BotSharpChatResult(int StatusCode, int ConversationId, string? Reply, string? Error);

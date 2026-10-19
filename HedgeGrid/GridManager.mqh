@@ -6,7 +6,7 @@
 #property copyright "Copyright 2026, MetaQuotes Ltd."
 #property link      "https://www.mql5.com"
 
-#include <Trade\Trade.mqh>
+#include <Trade/Trade.mqh>
 
 enum ENUM_GRID_DIRECTION
   {

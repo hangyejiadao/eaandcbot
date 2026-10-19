@@ -19,7 +19,6 @@
     <PackageReference Include="cTrader.Automate" Version="*-*" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="TrendMartin.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
 </Project>

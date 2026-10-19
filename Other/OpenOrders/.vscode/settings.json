@@ -1,0 +1,13 @@
+{
+    "csharp-dev-tools.solutionViewer.selectedWorkspaceSolutions": [
+        "OpenOrders.slnx",
+        "OpenOrders/OpenOrders.sln"
+    ],
+    "csharp-dev-tools.entityFramework.migrationPreferences": {
+        "OpenOrders.slnx": {
+            "migrationsProject": "d:\\mt5\\MQL5\\Experts\\eaandcbot\\Other\\OpenOrders\\OpenOrders\\OpenOrders.csproj",
+            "dbContextClass": "OpenOrdersDbContext",
+            "migrationsFolder": "Data\\Migrations"
+        }
+    }
+}

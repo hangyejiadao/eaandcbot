@@ -1,4 +1,4 @@
-
+ï»¿
 using BackGround.Models;
 
 using Hangfire;
@@ -19,8 +19,10 @@ namespace BackGround
     {
         public static async Task Main(string[] args)
         {
-            ClearEmail.CleanMailbox();
             var builder = WebApplication.CreateBuilder(args);
+
+            // è¯»å–é…ç½®æ–‡ä»¶ä¸­çš„é‚®ç®±è´¦å·å¹¶é€ä¸ªæ¸…ç©ºé‚®ç®±
+            ClearEmail.CleanMailboxes(builder.Configuration);
             builder.WebHost.UseKestrel(x => x.ListenAnyIP(33569));
             Log.Logger  
             = new LoggerConfiguration()
@@ -29,7 +31,7 @@ namespace BackGround
             .CreateLogger();
             builder.Services.AddSerilog(Log.Logger);
 
-            Log.Logger.Information("¿ªÊ¼Æô¶¯");
+            Log.Logger.Information("å¼€å§‹å¯åŠ¨");
             // Add services to the container.
 
             builder.Services.AddControllers();
@@ -78,17 +80,17 @@ namespace BackGround
         {
             try
             {
-                // ³¢ÊÔÖ±½Ó»ñÈ¡£¨ÊÊÓÃÓÚ Linux/macOS£©
+                // å°è¯•ç›´æ¥è·å–ï¼ˆé€‚ç”¨äº Linux/macOSï¼‰
                 return TZConvert.GetTimeZoneInfo(timeZoneId);
             }
             catch (TimeZoneNotFoundException)
             {
-                Console.WriteLine($"Ê±Çø '{timeZoneId}' Î´ÕÒµ½");
+                Console.WriteLine($"æ—¶åŒº '{timeZoneId}' æœªæ‰¾åˆ°");
                 return null;
             }
             catch (InvalidTimeZoneException)
             {
-                Console.WriteLine($"Ê±Çø '{timeZoneId}' ÎŞĞ§");
+                Console.WriteLine($"æ—¶åŒº '{timeZoneId}' æ— æ•ˆ");
                 return null;
             }
         }
@@ -100,7 +102,7 @@ namespace BackGround
     {
         public bool Authorize(DashboardContext context)
         {
-            // ÔÚÕâÀïÊµÏÖÄúµÄÊÚÈ¨Âß¼­
+            // åœ¨è¿™é‡Œå®ç°æ‚¨çš„æˆæƒé€»è¾‘
             return true;
         }
     }

@@ -1,0 +1,162 @@
+﻿@page
+@model OpenOrders.Pages.MarketAnalysisModel
+@{
+    ViewData["Title"] = "行情分析";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/market-analysis.css" asp-append-version="true" />
+}
+
+<div class="market-analysis"
+     id="marketAnalysis"
+     data-endpoint="@Url.Page("/MarketAnalysis", "Data")"
+     data-refresh-delay="30000">
+    <header class="analysis-header">
+        <div>
+            <h1>行情分析</h1>
+            <p class="analysis-subtitle">EA 已收盘 K 线指标统计</p>
+        </div>
+        <div class="analysis-toolbar">
+            <a class="btn btn-primary" href="/AiAssistant#chat">AI 对话</a>
+            <label class="symbol-picker" for="analysisSymbol">
+                <span class="symbol-picker-label">品种</span>
+                <select asp-for="Symbol"
+                        asp-items="Model.SymbolOptions"
+                        class="form-select symbol-select"
+                        id="analysisSymbol"
+                        aria-label="选择行情分析品种">
+                </select>
+            </label>
+            <span class="connection-state" id="connectionState" data-state="loading">
+                <span class="connection-dot" aria-hidden="true"></span>
+                <span id="connectionText">正在连接 EA</span>
+            </span>
+            <button class="btn btn-outline-dark refresh-button" id="refreshAnalysis" type="button">
+                <span class="refresh-symbol" aria-hidden="true">↻</span>
+                <span>刷新数据</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="analysis-meta">
+        <span>最近更新：<time id="lastUpdated">尚未更新</time></span>
+        <span>自动刷新：30 秒</span>
+    </div>
+
+    <div class="alert alert-danger analysis-alert d-none" id="analysisAlert" role="alert" aria-live="assertive"></div>
+
+    <section class="summary-section" aria-labelledby="summaryHeading">
+        <div class="section-heading">
+            <div>
+                <h2 id="summaryHeading">周期共振</h2>
+                <p>同一周期内汇总全部有效指标方向</p>
+            </div>
+            <div class="overall-signal" id="overallSignal" data-direction="neutral">
+                <span class="overall-label">全周期</span>
+                <strong id="overallDirection">等待数据</strong>
+                <span id="overallCounts">多 0 · 空 0 · 缺失 0</span>
+            </div>
+        </div>
+
+        <div class="summary-grid" id="timeframeSummaries" aria-live="polite">
+            @foreach (var timeframe in new[] { "M30", "H1", "H4", "D1" })
+            {
+                <article class="summary-card" data-direction="neutral">
+                    <div class="summary-card-heading">
+                        <span class="summary-timeframe">@timeframe</span>
+                        <span class="summary-direction">等待数据</span>
+                    </div>
+                    <div class="summary-votes">多 -- · 空 -- · 中性 -- · 缺失 --</div>
+                </article>
+            }
+        </div>
+    </section>
+
+    <section class="matrix-section" aria-labelledby="matrixHeading">
+        <div class="section-heading matrix-heading">
+            <div>
+                <h2 id="matrixHeading">指标矩阵</h2>
+                <p>数值与方向均由 EA 返回</p>
+            </div>
+            <div class="signal-legend" aria-label="指标状态图例">
+                <span class="legend-item legend-bullish">偏多</span>
+                <span class="legend-item legend-bearish">偏空</span>
+                <span class="legend-item legend-neutral">中性</span>
+                <span class="legend-item legend-unavailable">数据不可用</span>
+            </div>
+        </div>
+
+        <div class="table-responsive analysis-table-wrap">
+            <table class="table analysis-table align-middle mb-0">
+                <caption class="visually-hidden">EA 指标在 30 分钟、1 小时、4 小时和日线周期的方向统计</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">指标</th>
+                        <th scope="col">30 分钟</th>
+                        <th scope="col">1 小时</th>
+                        <th scope="col">4 小时</th>
+                        <th scope="col">日线</th>
+                    </tr>
+                </thead>
+                <tbody id="indicatorRows">
+                    <tr class="loading-row">
+                        <td colspan="5">
+                            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                            <span>正在读取 EA 指标数据</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="rules-section" aria-labelledby="rulesHeading">
+        <div class="section-heading">
+            <div>
+                <h2 id="rulesHeading">判定口径</h2>
+                <p>统计只使用已收盘 K 线，避免当前 K 线反复变化</p>
+            </div>
+        </div>
+        <dl class="rule-list">
+            <div class="rule-item">
+                <dt>MACD 零轴</dt>
+                <dd>零轴上方偏多，零轴下方偏空</dd>
+            </div>
+            <div class="rule-item">
+                <dt>MACD 关系</dt>
+                <dd>主线高于信号线偏多，低于信号线偏空</dd>
+            </div>
+            <div class="rule-item">
+                <dt>均线关系</dt>
+                <dd>短均线高于长均线偏多，低于长均线偏空</dd>
+            </div>
+            <div class="rule-item">
+                <dt>均线排列</dt>
+                <dd>短、中、长均线顺序确认趋势，混合排列记为中性</dd>
+            </div>
+            <div class="rule-item">
+                <dt>RSI</dt>
+                <dd>50 上方偏多，50 下方偏空；70/30 标记超买或超卖</dd>
+            </div>
+            <div class="rule-item">
+                <dt>K 线形态</dt>
+                <dd>采用 EA 形态识别结果，无明确方向时记为中性</dd>
+            </div>
+            <div class="rule-item">
+                <dt>Wilder ADX</dt>
+                <dd>14 周期 ADX 衡量趋势强弱，+DI 与 -DI 的相对位置判断方向</dd>
+            </div>
+            <div class="rule-item">
+                <dt>经典枢轴点</dt>
+                <dd>使用各周期上一根已收盘 K 线计算 P、三级支撑和三级阻力，不参与方向投票</dd>
+            </div>
+        </dl>
+    </section>
+
+    <p class="analysis-risk-note">指标共振是行情状态统计，不等同于开仓指令；下单仍需结合止损、波动和消息面。</p>
+</div>
+
+@section Scripts {
+    <script src="~/js/market-analysis.js" asp-append-version="true"></script>
+}

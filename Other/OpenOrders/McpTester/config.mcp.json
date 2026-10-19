@@ -1,0 +1,27 @@
+
+{
+  "mcpServers": {
+    "metaeditor": {
+      "type": "http",
+      "url": "http://127.0.0.1:22345/mcp",
+      "headers": {
+        "Authorization": "Bearer DMUodr6ZV3EfKcf5tlwLx4rpErJ9ZKjqgXfEyKl1eJ"
+      }
+    },
+    "terminal": {
+      "type": "http",
+      "url": "http://127.0.0.1:22346/mcp",
+      "headers": {
+        "Authorization": "Bearer DMUodr6ZV3EfKcf5tlwLx4rpErJ9ZKjqgXfEyKl1eJ"
+      }
+    },
+    "marketdata": {
+      "type": "http",
+      "url": "https://www.metatrader.com/mcp",
+      "headers": {
+        "Authorization": "Bearer mq-a381ddbe4473ee5e9ea59e38d5308d45"
+      }
+    }
+  }
+}
+

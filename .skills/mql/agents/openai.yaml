@@ -1,0 +1,4 @@
+interface:
+  display_name: "MQL"
+  short_description: "MQL5 EA editing and validation workflow"
+  default_prompt: "Use $mql to modify and validate an MQL5 expert advisor."

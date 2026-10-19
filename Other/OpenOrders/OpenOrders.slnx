@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="OpenOrders.Tests/OpenOrders.Tests.csproj" />
   <Project Path="OpenOrders/OpenOrders.csproj" />
+  <Project Path="McpTester/McpTester.csproj" />
 </Solution>
