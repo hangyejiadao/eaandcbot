@@ -3,9 +3,12 @@
 @{ ViewData["Title"] = "BotSharp AI 助手"; }
 <div id="aiApp">
     @Html.AntiForgeryToken()
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h1 class="h3">BotSharp AI 助手</h1>
-        <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#configDialog">配置管理</button>
+        <div class="d-flex gap-2">
+            <a asp-page="/ScheduledTasks" class="btn btn-outline-secondary">定时任务</a>
+            <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#configDialog">配置管理</button>
+        </div>
     </div>
     <div id="aiError" class="alert alert-danger d-none" role="alert"></div>
     <div class="modal fade" id="configDialog" tabindex="-1" aria-labelledby="configTitle" aria-hidden="true">
@@ -47,6 +50,7 @@
         <form id="chatForm" class="p-3 border-top">
             <label class="visually-hidden" for="chatInput">消息</label>
             <textarea id="chatInput" class="form-control" rows="3" required maxlength="16000" placeholder="输入消息，Enter 换行"></textarea>
+            <p class="form-text mb-0">可通过对话创建单次或循环后台任务，例如“每天北京时间 9 点汇总行情”，也可定时调用 MCP 工具。请说明执行时间和操作，结果会写回当前对话。</p>
             <div class="row g-2 align-items-end mt-2">
                 <div class="col-md-5"><label for="chatProvider" class="form-label">模型</label><select id="chatProvider" class="form-select" required></select></div>
                 <div class="col-md-4"><label for="chatSkill" class="form-label">Skill</label><select id="chatSkill" class="form-select"></select></div>

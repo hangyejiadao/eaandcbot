@@ -110,6 +110,150 @@ public sealed class BotSharpChatTests
         }
     }
 
+    /// <summary>验证定时任务工具使用已保存的会话和来源消息，模型后续失败时保留工具回执，后台执行禁止任务管理。</summary>
+    /// <param name="mode">创建任务、创建后模型失败、后台正常回复或后台伪造任务调用。</param>
+    /// <returns>对话工具隔离及持久化验证任务。</returns>
+    [Theory]
+    [InlineData("scheduling")]
+    [InlineData("scheduling-error")]
+    [InlineData("background")]
+    [InlineData("background-forged")]
+    public async Task UsesScheduledToolsWithPersistentConversationContext(string mode)
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
+        services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
+        services.AddDbContext<OpenOrdersDbContext>(options => options.UseSqlite(connection));
+        var handler = new ModelHandler(mode);
+        services.AddHttpClient("AiChat").ConfigurePrimaryHttpMessageHandler(() => handler);
+        services.AddHttpClient();
+        services.AddScoped<McpClientService>();
+        services.AddScoped<IAiScheduledTaskToolService, ScheduledToolFake>();
+        services.AddOpenOrdersBotSharp(Path.Combine(Path.GetTempPath(), "OpenOrders-BotSharp-scheduling-tests"));
+        await using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+        await using var scope = provider.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OpenOrdersDbContext>();
+        await db.Database.EnsureCreatedAsync();
+        var configuration = new AiConfiguration
+        {
+            UserName = "alice",
+            Kind = "provider",
+            Name = "测试模型",
+            Url = "https://model.example/v1",
+            Model = "test-chat"
+        };
+        var skill = new AiConfiguration { UserName = "alice", Kind = "skill", Name = "测试指令", Content = "请用中文回答。" };
+        db.AddRange(configuration, skill);
+        await db.SaveChangesAsync();
+        var background = mode.StartsWith("background", StringComparison.Ordinal);
+        var service = scope.ServiceProvider.GetRequiredService<BotSharpChatService>();
+        var result = await service.ChatAsync("alice", 0, configuration.Id, skill.Id, "明天早上分析黄金行情", CancellationToken.None, !background);
+        Assert.True(result.ConversationId > 0);
+        var fake = Assert.IsType<ScheduledToolFake>(scope.ServiceProvider.GetRequiredService<IAiScheduledTaskToolService>());
+        var saved = await db.AiMessages.OrderBy(item => item.Id).ToListAsync();
+        Assert.Single(saved, item => item.Role == "user");
+        using var request = JsonDocument.Parse(handler.LastBody);
+        var messages = request.RootElement.GetProperty("messages");
+        Assert.Single(messages.EnumerateArray(), item => item.GetProperty("role").GetString() == "user");
+        if (background)
+        {
+            Assert.Empty(fake.Calls);
+            Assert.Equal(mode == "background" ? 200 : 502, result.StatusCode);
+            if (request.RootElement.TryGetProperty("tools", out var declaredTools))
+            {
+                Assert.DoesNotContain(declaredTools.EnumerateArray(), item =>
+                    item.GetProperty("function").GetProperty("name").GetString()!.Contains("scheduled_task", StringComparison.Ordinal));
+            }
+            return;
+        }
+        Assert.Equal(mode == "scheduling-error" ? 502 : 200, result.StatusCode);
+        Assert.Equal(2, fake.Calls.Count);
+        Assert.All(fake.Calls, call =>
+        {
+            Assert.Equal("alice", call.Owner);
+            Assert.Equal(result.ConversationId, call.ConversationId);
+            Assert.Equal(configuration.Id, call.ProviderId);
+            Assert.Equal(skill.Id, call.SkillId);
+            Assert.Equal(saved.Single(item => item.Role == "user").Id.ToString(System.Globalization.CultureInfo.InvariantCulture), call.RequestKey);
+        });
+        Assert.Single(saved, item => item.Content == "定时任务已创建，任务编号：fake-task");
+        Assert.Equal(mode == "scheduling-error" ? "error" : "assistant", saved.Last().Role);
+        Assert.Contains(messages.EnumerateArray(), item => item.GetProperty("content").ToString().Contains("北京时间"));
+        Assert.Contains(request.RootElement.GetProperty("tools").EnumerateArray(), item =>
+            item.GetProperty("function").GetProperty("name").GetString() == "cancel_scheduled_task");
+    }
+
+    /// <summary>模拟只管理定时任务的服务，并要求来源会话及消息已持久化后才接受调用。</summary>
+    /// <param name="database">与对话共享的测试数据库作用域。</param>
+    private sealed class ScheduledToolFake(OpenOrdersDbContext database) : IAiScheduledTaskToolService
+    {
+        /// <summary>同轮重复调用的稳定结果，模拟真实服务的幂等处理。</summary>
+        private readonly Dictionary<string, string> results = [];
+
+        /// <summary>记录模型不能修改的服务端上下文。</summary>
+        public List<ScheduledCall> Calls { get; } = [];
+
+        /// <summary>返回真实参数协议以验证 BotSharp 对本地工具的转换。</summary>
+        /// <returns>本轮独享的后台任务工具定义。</returns>
+        public IReadOnlyList<BotSharp.Abstraction.Functions.Models.FunctionDef> GetToolDefinitions()
+        {
+            return AiScheduledTaskToolDefinitions.Create();
+        }
+
+        /// <summary>验证前置保存、保留成功回执，并对同轮重复创建返回同一结果。</summary>
+        /// <param name="owner">由对话服务传入的已认证用户。</param>
+        /// <param name="conversationId">已持久化的来源会话编号。</param>
+        /// <param name="providerId">当前模型配置编号。</param>
+        /// <param name="skillId">当前指令配置编号。</param>
+        /// <param name="name">请求的本地工具名称。</param>
+        /// <param name="arguments">工具 JSON 参数。</param>
+        /// <param name="requestKey">当前已持久化消息的标识。</param>
+        /// <param name="cancellationToken">当前对话取消标记。</param>
+        /// <returns>固定的模拟任务创建结果。</returns>
+        public async Task<string> ExecuteToolAsync(
+            string owner,
+            int conversationId,
+            int providerId,
+            int? skillId,
+            string name,
+            string arguments,
+            string requestKey,
+            CancellationToken cancellationToken)
+        {
+            Assert.Equal("create_scheduled_task", name);
+            Assert.True(await database.AiConversations.AnyAsync(item => item.Id == conversationId && item.UserName == owner, cancellationToken));
+            Assert.True(await database.AiMessages.AnyAsync(item => item.AiConversationId == conversationId
+                && item.Id.ToString() == requestKey && item.Role == "user", cancellationToken));
+            Calls.Add(new ScheduledCall(owner, conversationId, providerId, skillId, requestKey));
+            var key = requestKey + arguments;
+            if (results.TryGetValue(key, out var existing))
+            {
+                return existing;
+            }
+            database.AiMessages.Add(new AiMessage
+            {
+                AiConversationId = conversationId,
+                Role = "assistant",
+                Content = "定时任务已创建，任务编号：fake-task"
+            });
+            await database.SaveChangesAsync(cancellationToken);
+            const string result = "{\"success\":true,\"taskId\":\"fake-task\"}";
+            results.Add(key, result);
+            return result;
+        }
+    }
+
+    /// <summary>保存一次定时任务调用中由服务端绑定的上下文。</summary>
+    /// <param name="Owner">已认证用户。</param>
+    /// <param name="ConversationId">来源会话编号。</param>
+    /// <param name="ProviderId">当前模型配置编号。</param>
+    /// <param name="SkillId">可选指令配置编号。</param>
+    /// <param name="RequestKey">来源用户消息标识。</param>
+    private sealed record ScheduledCall(string Owner, int ConversationId, int ProviderId, int? SkillId, string RequestKey);
+
     /// <summary>返回模型协议响应，并捕获经过 BotSharp 转换的请求。</summary>
     /// <param name="mode">测试响应模式。</param>
     private sealed class ModelHandler(string mode) : HttpMessageHandler
@@ -156,7 +300,7 @@ public sealed class BotSharpChatTests
             }
             Path = request.RequestUri!.AbsolutePath;
             RequestCount++;
-            if (mode == "error")
+            if (mode == "error" || (mode == "scheduling-error" && RequestCount > 1))
             {
                 return new HttpResponseMessage(HttpStatusCode.Unauthorized)
                 {
@@ -167,10 +311,15 @@ public sealed class BotSharpChatTests
             {
                 throw new OperationCanceledException(cancellationToken);
             }
-            if (mode == "tools" && RequestCount == 1)
+            if ((mode is "tools" or "scheduling" or "scheduling-error" or "background-forged") && RequestCount == 1)
             {
                 using var modelRequest = JsonDocument.Parse(LastBody);
-                var toolName = modelRequest.RootElement.GetProperty("tools")[0].GetProperty("function").GetProperty("name").GetString();
+                var toolName = mode == "tools"
+                    ? modelRequest.RootElement.GetProperty("tools").EnumerateArray()
+                        .Select(item => item.GetProperty("function").GetProperty("name").GetString())
+                        .First(name => name!.StartsWith("mcp_", StringComparison.Ordinal))
+                    : "create_scheduled_task";
+                var arguments = mode == "tools" ? "{}" : "{\"name\":\"分析黄金\",\"kind\":\"ai\",\"prompt\":\"分析黄金行情\",\"cron\":\"0 9 * * *\"}";
                 var toolReply = new
                 {
                     id = "test-tools", @object = "chat.completion", created = 1700000000, model = "test-chat",
@@ -184,8 +333,8 @@ public sealed class BotSharpChatTests
                                 role = "assistant", content = (string?)null,
                                 tool_calls = new[]
                                 {
-                                    new { id = "call-one", type = "function", function = new { name = toolName, arguments = "{}" } },
-                                    new { id = "call-two", type = "function", function = new { name = toolName, arguments = "{}" } }
+                                    new { id = "call-one", type = "function", function = new { name = toolName, arguments } },
+                                    new { id = "call-two", type = "function", function = new { name = toolName, arguments } }
                                 }
                             }
                         }

@@ -18,6 +18,7 @@ namespace OpenOrders.Pages;
 /// <param name="logger">页面诊断日志。</param>
 /// <param name="mcpClient">MCP 服务，兼容已有测试构造方式。</param>
 /// <param name="botSharpChat">BotSharp 对话服务，由应用容器注入。</param>
+/// <param name="scheduledTasks">删除对话时取消其后台任务，兼容未启用调度器的测试构造。</param>
 [Authorize]
 public sealed class AiAssistantModel(
     OpenOrdersDbContext db,
@@ -25,7 +26,8 @@ public sealed class AiAssistantModel(
     IDataProtectionProvider protection,
     ILogger<AiAssistantModel> logger,
     McpClientService? mcpClient = null,
-    BotSharpChatService? botSharpChat = null) : PageModel
+    BotSharpChatService? botSharpChat = null,
+    AiScheduledTaskService? scheduledTasks = null) : PageModel
 {
     private string Owner => User.Identity!.Name!;
     private IDataProtector Protector => protection.CreateProtector("OpenOrders.AiSecrets.v1");
@@ -108,18 +110,31 @@ public sealed class AiAssistantModel(
         return new JsonResult(new { item.Id });
     }
 
+    /// <summary>删除本人配置或对话；删除对话前先取消关联后台任务，防止任务失去结果入口。</summary>
+    /// <param name="input">当前用户要删除的类型和编号。</param>
+    /// <returns>删除回执，目标不存在或不属于本人时返回未找到。</returns>
     public async Task<IActionResult> OnPostDeleteAsync([FromBody] DeleteInput input)
     {
         if (input.Kind == "conversation")
         {
             var conversation = await db.AiConversations.SingleOrDefaultAsync(x => x.Id == input.Id && x.UserName == Owner);
-            if (conversation == null) return NotFound();
+            if (conversation == null)
+            {
+                return NotFound();
+            }
+            if (scheduledTasks != null)
+            {
+                await scheduledTasks.CancelConversationAsync(Owner, conversation.Id, HttpContext.RequestAborted);
+            }
             db.Remove(conversation);
         }
         else
         {
             var item = await db.AiConfigurations.SingleOrDefaultAsync(x => x.Id == input.Id && x.UserName == Owner);
-            if (item == null) return NotFound();
+            if (item == null)
+            {
+                return NotFound();
+            }
             db.Remove(item);
         }
         await db.SaveChangesAsync();
