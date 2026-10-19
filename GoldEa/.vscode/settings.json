@@ -39,7 +39,6 @@
         ]
     },
     "files.exclude": {
-        "**/*.ex4": true,
-        "**/*.ex5": true
+        "**/*.ex4": true
     }
 }
