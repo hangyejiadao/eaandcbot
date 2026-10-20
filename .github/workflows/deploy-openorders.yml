@@ -17,6 +17,7 @@ env:
   SERVER_PORT: "22"
   REMOTE_DROP: "C:/Deploy/OpenOrders/"
   INSTALL_ROOT: "C:/Apps/OpenOrders"
+  APPSETTINGS_PRODUCTION_JSON: ${{ vars.APPSETTINGS_PRODUCTION_JSON }}
 
 jobs:
   build-and-deploy:
@@ -35,12 +36,11 @@ jobs:
       - name: Restore
         run: dotnet restore "${{ env.PROJECT_FILE }}"
 
-      - name: Validate deployment secrets
+      - name: Validate deployment settings
         shell: bash
         env:
           SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
           SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
-          APPSETTINGS_PRODUCTION_JSON: ${{ secrets.APPSETTINGS_PRODUCTION_JSON }}
         run: |
           if [ -z "$SERVER_USERNAME" ]; then
             echo "::error::Missing GitHub Actions secret SERVER_USERNAME."
@@ -51,17 +51,15 @@ jobs:
             exit 1
           fi
           if [ -z "$APPSETTINGS_PRODUCTION_JSON" ]; then
-            echo "::error::Missing GitHub Actions secret APPSETTINGS_PRODUCTION_JSON."
+            echo "::error::Missing GitHub Actions variable APPSETTINGS_PRODUCTION_JSON."
             exit 1
           fi
 
-      - name: Create production settings
+      - name: Create production settings from Actions variable
         shell: pwsh
-        env:
-          APPSETTINGS_PRODUCTION_JSON: ${{ secrets.APPSETTINGS_PRODUCTION_JSON }}
         run: |
           if ([string]::IsNullOrWhiteSpace($env:APPSETTINGS_PRODUCTION_JSON)) {
-            throw "Missing repository secret APPSETTINGS_PRODUCTION_JSON."
+            throw "Missing GitHub Actions variable APPSETTINGS_PRODUCTION_JSON."
           }
 
           $settingsPath = "Other/OpenOrders/OpenOrders/appsettings.Production.json"

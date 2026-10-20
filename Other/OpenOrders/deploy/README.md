@@ -16,13 +16,13 @@ GitHub Actions 会在 `develop` 或 `main` 分支变更 `Other/OpenOrders` 后�
 - 防火墙放行 TCP `22` 和应用 TCP `35697`；
 - 不需要预装 .NET Runtime，因为发布包是 self-contained。
 
-GitHub 仓库需要配置以下 Secrets：
+GitHub 仓库需要配置以下 Actions Secrets 和 Variables：
 
-路径：仓库 `Settings` → `Secrets and variables` → `Actions` → `New repository secret`。
+路径：仓库 `Settings` → `Secrets and variables` → `Actions`。
 
-- `SERVER_USERNAME`：服务器 SSH 用户名；
-- `SERVER_PASSWORD`：服务器 SSH 密码。不要写入 YAML 或仓库文件；
-- `APPSETTINGS_PRODUCTION_JSON`：服务器使用的完整 `appsettings.Production.json` 内容。
+- Secrets 页面新建 `SERVER_USERNAME`：服务器 SSH 用户名；
+- Secrets 页面新建 `SERVER_PASSWORD`：服务器 SSH 密码。不要写入 YAML 或仓库文件；
+- Variables 页面新建 `APPSETTINGS_PRODUCTION_JSON`：服务器使用的完整 `appsettings.Production.json` 内容。工作流会通过 `${{ vars.APPSETTINGS_PRODUCTION_JSON }}` 注入到 `env.APPSETTINGS_PRODUCTION_JSON`。
 
 `APPSETTINGS_PRODUCTION_JSON` 示例见同目录的 `appsettings.Production.example.json`。真实 GitHub Token、服务器密码和私钥都不能提交到仓库。
 
