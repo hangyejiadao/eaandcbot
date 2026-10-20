@@ -1,0 +1,448 @@
+using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using OpenOrders.Domain.Entities;
+using OpenOrders.Infrastructure.Persistence;
+using OpenOrders.Infrastructure.Services;
+
+namespace OpenOrders.Api.Controllers;
+
+/// <summary>提供当前用户的 AI 配置、会话、邮件、MCP 测试和 BotSharp 对话接口。</summary>
+/// <param name="db">AI 配置、会话和后台任务共用的数据库。</param>
+/// <param name="clients">MCP 测试使用的 HTTP 客户端工厂。</param>
+/// <param name="protection">AI 凭证加解密服务。</param>
+/// <param name="logger">AI 配置和 MCP 诊断日志。</param>
+/// <param name="mcpClient">可选的 MCP 发现与调用服务。</param>
+/// <param name="botSharpChat">可选的 BotSharp 对话服务。</param>
+/// <param name="scheduledTasks">可选的会话后台任务取消服务。</param>
+/// <param name="emailService">可选的 SMTP 配置保存与测试发送服务。</param>
+[ApiController]
+[Authorize]
+[Route("api/ai-assistant")]
+public sealed class AiAssistantController(
+    OpenOrdersDbContext db,
+    IHttpClientFactory clients,
+    IDataProtectionProvider protection,
+    ILogger<AiAssistantController> logger,
+    McpClientService? mcpClient = null,
+    BotSharpChatService? botSharpChat = null,
+    AiScheduledTaskService? scheduledTasks = null,
+    AiEmailService? emailService = null) : ControllerBase
+{
+    /// <summary>获取当前认证用户名，禁止由请求正文覆盖。</summary>
+    private string Owner => User.Identity!.Name!;
+
+    /// <summary>获取当前用户的 AI 凭证保护器。</summary>
+    private IDataProtector Protector => protection.CreateProtector("OpenOrders.AiSecrets.v1");
+
+    /// <summary>读取本人 AI 配置和非敏感会话摘要。</summary>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>配置、会话和安全密钥状态。</returns>
+    [HttpGet("state")]
+    public async Task<IActionResult> GetState(CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "no-store";
+        var configurations = await db.AiConfigurations
+            .AsNoTracking()
+            .Where(item => item.UserName == Owner)
+            .ToListAsync(cancellationToken);
+        return Ok(new
+        {
+            configurations = configurations.Select(item => new
+            {
+                item.Id,
+                item.Kind,
+                item.Type,
+                item.Name,
+                item.Url,
+                item.Model,
+                item.Content,
+                item.Enabled,
+                hasSecret = item.Secret != "",
+                secret = item.Kind == "email" ? "" : ReadSecret(item)
+            }).ToList(),
+            conversations = await db.AiConversations
+                .AsNoTracking()
+                .Where(item => item.UserName == Owner)
+                .OrderByDescending(item => item.Id)
+                .Select(item => new { item.Id, item.Title })
+                .ToListAsync(cancellationToken)
+        });
+    }
+
+    /// <summary>读取当前用户指定会话的消息。</summary>
+    /// <param name="id">会话标识。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>消息列表；会话不存在或不属于当前用户时返回未找到。</returns>
+    [HttpGet("messages/{id:int}")]
+    public async Task<IActionResult> GetMessages(int id, CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "no-store";
+        bool exists = await db.AiConversations
+            .AsNoTracking()
+            .AnyAsync(item => item.Id == id && item.UserName == Owner, cancellationToken);
+        if (!exists)
+        {
+            return NotFound();
+        }
+
+        return Ok(await db.AiMessages
+            .AsNoTracking()
+            .Where(item => item.AiConversationId == id)
+            .OrderBy(item => item.Id)
+            .Select(item => new { item.Role, item.Content })
+            .ToListAsync(cancellationToken));
+    }
+
+    /// <summary>保存当前用户的模型、MCP 或 Skill 配置。</summary>
+    /// <param name="input">配置输入。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保存后的配置编号或安全参数错误。</returns>
+    [HttpPost("config")]
+    public async Task<IActionResult> SaveConfiguration(
+        [FromBody] ConfigurationInput input,
+        CancellationToken cancellationToken)
+    {
+        if (!new[] { "provider", "mcp", "skill" }.Contains(input.Kind)
+            || string.IsNullOrWhiteSpace(input.Name)
+            || input.Name.Length > 100)
+        {
+            return Error("请填写名称（最多 100 字）。");
+        }
+
+        string mcpType = string.IsNullOrWhiteSpace(input.Type)
+            ? "http"
+            : input.Type.Trim().ToLowerInvariant();
+        if (input.Kind == "mcp" && !new[] { "http", "sse", "stdio" }.Contains(mcpType))
+        {
+            return Error("MCP 类型只能是 http、sse 或 stdio。");
+        }
+
+        if (input.Kind != "skill"
+            && mcpType != "stdio"
+            && (!Uri.TryCreate(input.Url, UriKind.Absolute, out Uri? uri)
+                || (uri.Scheme != "http" && uri.Scheme != "https")
+                || !string.IsNullOrEmpty(uri.UserInfo)
+                || !string.IsNullOrEmpty(uri.Fragment)))
+        {
+            return Error("请输入有效的 HTTP/HTTPS 地址，不能包含用户名、密码或片段。");
+        }
+
+        if (input.Kind == "provider" && string.IsNullOrWhiteSpace(input.Model))
+        {
+            return Error("请填写模型名称。");
+        }
+
+        if ((input.Content?.Length ?? 0) > 32000 || (input.ApiKey?.Length ?? 0) > 4000)
+        {
+            return Error("配置内容过长。");
+        }
+
+        AiConfiguration? item = input.Id == 0
+            ? new AiConfiguration { UserName = Owner }
+            : await db.AiConfigurations.SingleOrDefaultAsync(
+                existing => existing.Id == input.Id && existing.UserName == Owner,
+                cancellationToken);
+        if (item == null || (input.Id != 0 && item.Kind != input.Kind))
+        {
+            return NotFound();
+        }
+
+        item.Kind = input.Kind;
+        item.Type = input.Kind == "mcp" ? mcpType : "http";
+        item.Name = input.Name.Trim();
+        item.Url = input.Url?.Trim() ?? "";
+        item.Model = input.Model?.Trim() ?? "";
+        item.Content = input.Content ?? "";
+        item.Enabled = input.Enabled;
+        if (input.ClearSecret)
+        {
+            item.Secret = "";
+        }
+
+        if (!string.IsNullOrWhiteSpace(input.ApiKey))
+        {
+            item.Secret = Protector.Protect(input.ApiKey.Trim());
+        }
+
+        if (input.Id == 0)
+        {
+            db.Add(item);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return Ok(new { item.Id });
+    }
+
+    /// <summary>保存当前用户的 SMTP 配置，授权码只在服务端加密存储。</summary>
+    /// <param name="input">SMTP 参数和可选新授权码。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保存后的配置编号或安全参数错误。</returns>
+    [HttpPost("email")]
+    public async Task<IActionResult> SaveEmail(
+        [FromBody] AiEmailSaveInput input,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            AiEmailService service = emailService ?? HttpContext.RequestServices.GetRequiredService<AiEmailService>();
+            int id = await service.SaveAsync(Owner, input, cancellationToken);
+            return Ok(new { id });
+        }
+        catch (ArgumentException exception)
+        {
+            return Error(exception.Message);
+        }
+    }
+
+    /// <summary>向当前用户邮件配置中的固定收件地址发送 UTF-8 测试邮件。</summary>
+    /// <param name="input">已保存且启用的邮件配置编号。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>SMTP 提交回执。</returns>
+    [HttpPost("email/test")]
+    public async Task<IActionResult> TestEmail(
+        [FromBody] ItemInput input,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            AiEmailService service = emailService ?? HttpContext.RequestServices.GetRequiredService<AiEmailService>();
+            var result = await service.SendAsync(
+                Owner,
+                input.Id,
+                "OpenOrders 邮件配置测试",
+                "这是一封来自 OpenOrders AI 助手的测试邮件。\n\n中文主题、正文与换行显示正常，说明邮件编码正确。",
+                Guid.NewGuid().ToString("N"),
+                0,
+                cancellationToken);
+            return StatusCode(
+                result.Success ? StatusCodes.Status200OK : StatusCodes.Status502BadGateway,
+                new { success = result.Success, message = result.Message, toAddress = result.ToAddress });
+        }
+        catch (ArgumentException exception)
+        {
+            return Error(exception.Message);
+        }
+    }
+
+    /// <summary>删除当前用户的配置或会话，并在删除会话前取消关联后台任务。</summary>
+    /// <param name="input">待删除项目和类型。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>删除回执；项目不存在或不属于当前用户时返回未找到。</returns>
+    [HttpPost("delete")]
+    public async Task<IActionResult> Delete(
+        [FromBody] ItemInput input,
+        CancellationToken cancellationToken)
+    {
+        if (input.Kind == "conversation")
+        {
+            AiConversation? conversation = await db.AiConversations.SingleOrDefaultAsync(
+                item => item.Id == input.Id && item.UserName == Owner,
+                cancellationToken);
+            if (conversation == null)
+            {
+                return NotFound();
+            }
+
+            if (scheduledTasks != null)
+            {
+                await scheduledTasks.CancelConversationAsync(Owner, conversation.Id, cancellationToken);
+            }
+
+            db.Remove(conversation);
+        }
+        else
+        {
+            AiConfiguration? item = await db.AiConfigurations.SingleOrDefaultAsync(
+                existing => existing.Id == input.Id && existing.UserName == Owner,
+                cancellationToken);
+            if (item == null)
+            {
+                return NotFound();
+            }
+
+            db.Remove(item);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return Ok(new { success = true });
+    }
+
+    /// <summary>使用当前用户已启用的 MCP 配置执行一次工具发现。</summary>
+    /// <param name="input">MCP 配置编号。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>协议版本和工具列表；失败时返回脱敏错误。</returns>
+    [HttpPost("mcp/test")]
+    public async Task<IActionResult> TestMcp(
+        [FromBody] ItemInput input,
+        CancellationToken cancellationToken)
+    {
+        AiConfiguration? config = await db.AiConfigurations.SingleOrDefaultAsync(
+            item => item.Id == input.Id && item.UserName == Owner && item.Kind == "mcp" && item.Enabled,
+            cancellationToken);
+        if (config == null)
+        {
+            return Error("请先保存并启用 MCP 配置。");
+        }
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(200));
+        try
+        {
+            if (!TryReadSecret(config, out string token))
+            {
+                throw new InvalidOperationException("MCP Token 无法读取，请重新保存 Bearer Token");
+            }
+
+            McpClientService service = mcpClient ?? new McpClientService(clients);
+            var result = await service.DiscoverAsync(config, token, timeout.Token);
+            return Ok(new
+            {
+                type = string.IsNullOrWhiteSpace(config.Type) ? "http" : config.Type,
+                protocolVersion = result.ProtocolVersion,
+                tools = result.Tools,
+                hasMore = false
+            });
+        }
+        catch (OperationCanceledException)
+        {
+            return Error("MCP 连接超时或已取消。", StatusCodes.Status504GatewayTimeout);
+        }
+        catch (Exception exception) when (exception is HttpRequestException
+            or JsonException
+            or InvalidOperationException
+            or KeyNotFoundException
+            or System.Security.Cryptography.CryptographicException
+            or ArgumentException)
+        {
+            return Error($"MCP {config.Type} 连接失败：{exception.Message}", StatusCodes.Status502BadGateway);
+        }
+    }
+
+    /// <summary>执行当前用户的 BotSharp 对话。</summary>
+    /// <param name="input">会话、模型、Skill 和用户消息。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>成功回复或可在历史会话中查看的安全错误。</returns>
+    [HttpPost("chat")]
+    public async Task<IActionResult> Chat(
+        [FromBody] ChatInput? input,
+        CancellationToken cancellationToken)
+    {
+        if (input == null || !ModelState.IsValid)
+        {
+            const string message = "聊天参数无效，请刷新页面并重新选择模型。";
+            HttpContext.Features.Set(new HandledRequestError("AiChatValidation", message));
+            return Error(message);
+        }
+
+        BotSharpChatService service = botSharpChat
+            ?? HttpContext.RequestServices.GetRequiredService<BotSharpChatService>();
+        var result = await service.ChatAsync(
+            Owner,
+            input.ConversationId,
+            input.ProviderId,
+            input.SkillId,
+            input.Message,
+            cancellationToken);
+        if (result.Error != null)
+        {
+            HttpContext.Features.Set(new HandledRequestError("AiChatError", result.Error));
+            return StatusCode(
+                result.StatusCode,
+                new { error = result.Error, conversationId = result.ConversationId });
+        }
+
+        return Ok(new { conversationId = result.ConversationId, reply = result.Reply });
+    }
+
+    /// <summary>读取并解密保存的 AI 凭证；密钥环不兼容时返回空并记录安全诊断。</summary>
+    /// <param name="configuration">待读取凭证的配置。</param>
+    /// <returns>可用凭证；无法解密时返回空字符串。</returns>
+    private string ReadSecret(AiConfiguration configuration)
+    {
+        return TryReadSecret(configuration, out string secret) ? secret : string.Empty;
+    }
+
+    /// <summary>尝试读取并解密保存的 AI 凭证。</summary>
+    /// <param name="configuration">待读取凭证的配置。</param>
+    /// <param name="secret">成功时输出明文凭证，否则输出空字符串。</param>
+    /// <returns>凭证为空或成功解密时返回 true。</returns>
+    private bool TryReadSecret(AiConfiguration configuration, out string secret)
+    {
+        secret = string.Empty;
+        if (string.IsNullOrEmpty(configuration.Secret))
+        {
+            return true;
+        }
+
+        if (!configuration.Secret.StartsWith("CfDJ8", StringComparison.Ordinal))
+        {
+            secret = configuration.Secret.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                ? configuration.Secret[7..].Trim()
+                : configuration.Secret.Trim();
+            return !string.IsNullOrEmpty(secret);
+        }
+
+        try
+        {
+            secret = Protector.Unprotect(configuration.Secret);
+            return true;
+        }
+        catch (System.Security.Cryptography.CryptographicException exception)
+        {
+            logger.LogError(
+                exception,
+                "MCP secret is not decryptable server={Server} url={Url}; the credential must be entered again",
+                configuration.Name,
+                configuration.Url);
+            secret = string.Empty;
+            return false;
+        }
+    }
+
+    /// <summary>创建带状态码的安全 JSON 错误响应。</summary>
+    /// <param name="message">可展示给用户的安全错误说明。</param>
+    /// <param name="status">HTTP 状态码。</param>
+    /// <returns>包含错误说明的对象结果。</returns>
+    private ObjectResult Error(string message, int status = StatusCodes.Status400BadRequest)
+    {
+        return StatusCode(status, new { error = message });
+    }
+}
+
+/// <summary>表示 AI 配置保存请求。</summary>
+/// <param name="Id">配置编号；零表示新建。</param>
+/// <param name="Kind">配置类型。</param>
+/// <param name="Type">MCP 传输类型。</param>
+/// <param name="Name">配置名称。</param>
+/// <param name="Url">服务地址。</param>
+/// <param name="Model">模型名称。</param>
+/// <param name="Content">附加配置内容。</param>
+/// <param name="ApiKey">可选的新凭证。</param>
+/// <param name="ClearSecret">是否清除已有凭证。</param>
+/// <param name="Enabled">是否启用配置。</param>
+public sealed record ConfigurationInput(
+    int Id,
+    string Kind,
+    string? Type,
+    string Name,
+    string? Url,
+    string? Model,
+    string? Content,
+    string? ApiKey,
+    bool ClearSecret,
+    bool Enabled);
+
+/// <summary>表示带类型和编号的 AI 项目操作请求。</summary>
+/// <param name="Id">项目编号。</param>
+/// <param name="Kind">项目类型。</param>
+public sealed record ItemInput(int Id, string Kind);
+
+/// <summary>表示 BotSharp 对话请求。</summary>
+/// <param name="ConversationId">会话编号；零表示新会话。</param>
+/// <param name="ProviderId">模型配置编号。</param>
+/// <param name="SkillId">可选 Skill 配置编号。</param>
+/// <param name="Message">用户消息。</param>
+public sealed record ChatInput(int ConversationId, int ProviderId, int? SkillId, string Message);

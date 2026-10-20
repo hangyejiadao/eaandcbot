@@ -1,42 +1,41 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
-using OpenOrders.Data;
+using OpenOrders.Application.TradeOrders;
+using OpenOrders.Services;
 
 namespace OpenOrders.Pages;
 
-/// <summary>只读展示属于当前登录用户的单笔交易提交上下文。</summary>
-/// <param name="database">交易记录数据库。</param>
+/// <summary>从 API 读取属于当前登录用户的单笔交易记录详情。</summary>
+/// <param name="api">OpenOrders API 客户端。</param>
 [Authorize]
-public sealed class TradeOrderRecordDetailsModel(OpenOrdersDbContext database) : PageModel
+public sealed class TradeOrderRecordDetailsModel(OpenOrdersApiClient api) : PageModel
 {
-    /// <summary>通过用户归属校验后读取的记录。</summary>
-    public TradeOrderRecord Record { get; private set; } = null!;
+    /// <summary>获取当前交易记录详情。</summary>
+    public TradeOrderRecordDto Record { get; private set; } = null!;
 
-    /// <summary>返回列表时保留的原页码。</summary>
+    /// <summary>获取或设置返回列表时保留的页码。</summary>
     [BindProperty(SupportsGet = true)]
     public int PageNumber { get; set; } = 1;
 
-    /// <summary>返回列表时保留的筛选文本。</summary>
+    /// <summary>获取或设置返回列表时保留的筛选文本。</summary>
     [BindProperty(SupportsGet = true)]
     public string? Search { get; set; }
 
-    /// <summary>根据编号和用户名共同查询，防止通过修改编号读取其他用户记录。</summary>
-    /// <param name="id">交易记录的数据库编号。</param>
-    /// <param name="cancellationToken">客户端取消请求的标记。</param>
-    /// <returns>记录不存在或不属于当前用户时返回未找到，否则展示详情。</returns>
+    /// <summary>调用 API 读取交易记录详情。</summary>
+    /// <param name="id">交易记录标识。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>详情页面；不存在或不属于当前用户时返回未找到。</returns>
     public async Task<IActionResult> OnGetAsync(long id, CancellationToken cancellationToken)
     {
-        var userName = User.Identity?.Name;
+        string? userName = User.Identity?.Name;
         if (string.IsNullOrWhiteSpace(userName))
         {
             return Challenge();
         }
 
-        var record = await database.TradeOrderRecords.AsNoTracking()
-            .SingleOrDefaultAsync(item => item.Id == id && item.UserName == userName, cancellationToken);
-        if (record is null)
+        TradeOrderRecordDto? record = await api.GetTradeOrderAsync(id, cancellationToken);
+        if (record == null)
         {
             return NotFound();
         }

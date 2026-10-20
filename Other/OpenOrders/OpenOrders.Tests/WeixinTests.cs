@@ -12,9 +12,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
-using OpenOrders.Data;
-using OpenOrders.Pages;
-using OpenOrders.Services;
+using OpenOrders.Domain.Entities;
+using OpenOrders.Infrastructure.Persistence;
+using OpenOrders.Api.Controllers;
+using OpenOrders.Infrastructure.Services;
 using Xunit;
 
 namespace OpenOrders.Tests;
@@ -57,9 +58,9 @@ public sealed class WeixinTests
         Assert.NotEqual("private-weixin-token", account.ProtectedToken);
         Assert.Equal("private-weixin-token", fixture.Protection.CreateProtector("OpenOrders.WeixinTokens.v1").Unprotect(account.ProtectedToken));
         Assert.Equal("scanner@im.wechat", account.AllowedUserId);
-        var page = new WeixinModel(fixture.Database, fixture.Accounts)
+        var controller = new WeixinController(fixture.Database, fixture.Accounts)
         {
-            PageContext = new PageContext
+            ControllerContext = new ControllerContext
             {
                 HttpContext = new DefaultHttpContext
                 {
@@ -67,7 +68,7 @@ public sealed class WeixinTests
                 }
             }
         };
-        var state = Assert.IsType<JsonResult>(await page.OnGetStateAsync());
+        var state = Assert.IsType<OkObjectResult>(await controller.GetState(CancellationToken.None));
         var body = JsonSerializer.Serialize(state.Value);
         Assert.DoesNotContain("private-weixin-token", body);
         Assert.DoesNotContain(account.ProtectedToken, body);
@@ -107,11 +108,14 @@ public sealed class WeixinTests
         };
         context.Request.Method = "POST";
         context.Request.Path = "/Weixin";
-        var page = new WeixinModel(fixture.Database, fixture.Accounts) { PageContext = new PageContext { HttpContext = context } };
+        var controller = new WeixinController(fixture.Database, fixture.Accounts)
+        {
+            ControllerContext = new ControllerContext { HttpContext = context }
+        };
         var responseBody = "";
         var middleware = new RequestLogMiddleware(async http =>
         {
-            var result = Assert.IsType<JsonResult>(await page.OnPostBeginAsync(new(fixture.ProviderId, null)));
+            var result = Assert.IsAssignableFrom<ObjectResult>(await controller.Begin(new(fixture.ProviderId, null), CancellationToken.None));
             http.Response.StatusCode = result.StatusCode ?? 200;
             responseBody = JsonSerializer.Serialize(result.Value, new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
         }, NullLogger<RequestLogMiddleware>.Instance);

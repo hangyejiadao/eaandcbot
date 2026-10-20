@@ -11,9 +11,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
-using OpenOrders.Data;
-using OpenOrders.Pages;
-using OpenOrders.Services;
+using OpenOrders.Domain.Entities;
+using OpenOrders.Infrastructure.Persistence;
+using OpenOrders.Api.Controllers;
+using OpenOrders.Infrastructure.Services;
 using TickerQ.Utilities.Entities;
 using TickerQ.Utilities.Interfaces;
 using Xunit;
@@ -61,17 +62,20 @@ public sealed class BotSharpChatTests
         };
         context.Request.Method = "POST";
         context.Request.Path = "/AiAssistant";
-        var page = new AiAssistantModel(db, scope.ServiceProvider.GetRequiredService<IHttpClientFactory>(),
-            scope.ServiceProvider.GetRequiredService<IDataProtectionProvider>(), NullLogger<AiAssistantModel>.Instance)
+        var controller = new AiAssistantController(
+            db,
+            scope.ServiceProvider.GetRequiredService<IHttpClientFactory>(),
+            scope.ServiceProvider.GetRequiredService<IDataProtectionProvider>(),
+            NullLogger<AiAssistantController>.Instance)
         {
-            PageContext = new PageContext { HttpContext = context }
+            ControllerContext = new ControllerContext { HttpContext = context }
         };
         var error = "";
         var middleware = new RequestLogMiddleware(async http =>
         {
-            var input = mode == "null-input" ? null : new AiAssistantModel.ChatInput(0,
+            var input = mode == "null-input" ? null : new ChatInput(0,
                 mode == "missing-provider" ? 0 : configuration.Id, null, "你好");
-            var result = Assert.IsType<JsonResult>(await page.OnPostChatAsync(input));
+            var result = Assert.IsAssignableFrom<ObjectResult>(await controller.Chat(input, CancellationToken.None));
             http.Response.StatusCode = result.StatusCode ?? 200;
             using var body = JsonDocument.Parse(JsonSerializer.Serialize(result.Value));
             error = body.RootElement.GetProperty("error").GetString()!;

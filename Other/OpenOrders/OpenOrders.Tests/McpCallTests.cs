@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using System.Security.Claims;
 using System.Text;
@@ -6,8 +7,9 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
-using OpenOrders.Data;
-using OpenOrders.Pages;
+using OpenOrders.Domain.Entities;
+using OpenOrders.Infrastructure.Persistence;
+using OpenOrders.Api.Controllers;
 using Xunit;
 
 namespace OpenOrders.Tests;
@@ -45,9 +47,9 @@ public sealed class McpCallTests
         await db.SaveChangesAsync();
         var savedConfiguration = await db.AiConfigurations.SingleAsync();
 
-        var model = CreateModel(db, factory);
-        var result = await model.OnPostTestMcpAsync(new AiAssistantModel.DeleteInput(savedConfiguration.Id, "mcp"));
-        var json = JsonSerializer.SerializeToElement(((Microsoft.AspNetCore.Mvc.JsonResult)result).Value!);
+        var controller = CreateController(db, factory);
+        var result = await controller.TestMcp(new ItemInput(savedConfiguration.Id, "mcp"), CancellationToken.None);
+        var json = JsonSerializer.SerializeToElement(Assert.IsAssignableFrom<ObjectResult>(result).Value!);
 
         Assert.False(json.TryGetProperty("error", out _), json.ToString());
         Assert.Equal(configuration.Url, handler.RequestUri);
@@ -78,10 +80,10 @@ public sealed class McpCallTests
         });
         await db.SaveChangesAsync();
 
-        var model = CreateModel(db, factory);
+        var controller = CreateController(db, factory);
 
-        var result = await model.OnPostTestMcpAsync(new AiAssistantModel.DeleteInput(1, "mcp"));
-        var json = JsonSerializer.SerializeToElement(((Microsoft.AspNetCore.Mvc.JsonResult)result).Value!);
+        var result = await controller.TestMcp(new ItemInput(1, "mcp"), CancellationToken.None);
+        var json = JsonSerializer.SerializeToElement(Assert.IsAssignableFrom<ObjectResult>(result).Value!);
 
         Assert.Equal("2025-06-18", json.GetProperty("protocolVersion").GetString());
         Assert.Equal("demo_tool", json.GetProperty("tools")[0].GetProperty("name").GetString());
@@ -90,17 +92,21 @@ public sealed class McpCallTests
         Assert.Equal(new[] { "initialize", "notifications/initialized", "tools/list" }, handler.Methods);
     }
 
-    private static AiAssistantModel CreateModel(OpenOrdersDbContext db, IHttpClientFactory factory)
+    private static AiAssistantController CreateController(OpenOrdersDbContext db, IHttpClientFactory factory)
     {
-        var model = new AiAssistantModel(db, factory, DataProtectionProvider.Create("OpenOrders.Tests"), NullLogger<AiAssistantModel>.Instance);
-        model.PageContext = new Microsoft.AspNetCore.Mvc.RazorPages.PageContext
+        var controller = new AiAssistantController(
+            db,
+            factory,
+            DataProtectionProvider.Create("OpenOrders.Tests"),
+            NullLogger<AiAssistantController>.Instance);
+        controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext
             {
                 User = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.Name, "admin") }, "test"))
             }
         };
-        return model;
+        return controller;
     }
 
     private sealed class TestHttpClientFactory(HttpClient client) : IHttpClientFactory

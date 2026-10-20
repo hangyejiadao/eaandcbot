@@ -11,6 +11,8 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$ServiceName,
 
+    [string]$ApiServiceName = "OpenOrders.Api",
+
     [int]$StopTimeoutSeconds = 30
 )
 
@@ -24,8 +26,72 @@ function Invoke-Nssm {
 
     & $script:NssmPath @Arguments
     if ($LASTEXITCODE -ne 0) {
-        throw "NSSM failed with exit code ${LASTEXITCODE}: $($Arguments -join ' ')"
+        throw "NSSM failed with exit code ${LASTEXITCODE} while applying service configuration."
     }
+}
+
+function Stop-OpenOrdersService {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Name
+    )
+
+    $service = Get-Service -Name $Name -ErrorAction SilentlyContinue
+    if ($null -eq $service) {
+        return $false
+    }
+
+    if ($service.Status -ne "Stopped") {
+        Stop-Service -Name $Name -Force
+        (Get-Service -Name $Name).WaitForStatus(
+            "Stopped",
+            [TimeSpan]::FromSeconds($StopTimeoutSeconds)
+        )
+    }
+
+    return $true
+}
+
+function Install-OpenOrdersService {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Name,
+
+        [Parameter(Mandatory = $true)]
+        [string]$ExecutablePath,
+
+        [Parameter(Mandatory = $true)]
+        [string]$AppDirectory,
+
+        [Parameter(Mandatory = $true)]
+        [string]$DisplayName,
+
+        [Parameter(Mandatory = $true)]
+        [string]$Description,
+
+        [Parameter(Mandatory = $true)]
+        [string[]]$Environment
+    )
+
+    Invoke-Nssm -Arguments @("install", $Name, $ExecutablePath)
+    Invoke-Nssm -Arguments @("set", $Name, "AppDirectory", $AppDirectory)
+    Invoke-Nssm -Arguments @("set", $Name, "DisplayName", $DisplayName)
+    Invoke-Nssm -Arguments @("set", $Name, "Description", $Description)
+    Invoke-Nssm -Arguments @("set", $Name, "Start", "SERVICE_AUTO_START")
+    Invoke-Nssm -Arguments @("set", $Name, "AppExit", "Default", "Restart")
+    Invoke-Nssm -Arguments @("set", $Name, "AppRestartDelay", "5000")
+    Invoke-Nssm -Arguments @("set", $Name, "AppStdout", (Join-Path $InstallRoot "logs\$Name-out.log"))
+    Invoke-Nssm -Arguments @("set", $Name, "AppStderr", (Join-Path $InstallRoot "logs\$Name-err.log"))
+    Invoke-Nssm -Arguments @("set", $Name, "AppRotateFiles", "1")
+    Invoke-Nssm -Arguments @("set", $Name, "AppRotateOnline", "1")
+    Invoke-Nssm -Arguments @("set", $Name, "AppRotateBytes", "10485760")
+    Invoke-Nssm -Arguments (@("set", $Name, "AppEnvironmentExtra") + $Environment)
+
+    Start-Service -Name $Name
+    (Get-Service -Name $Name).WaitForStatus(
+        "Running",
+        [TimeSpan]::FromSeconds($StopTimeoutSeconds)
+    )
 }
 
 if (-not (Test-Path -LiteralPath $PackageZip)) {
@@ -42,28 +108,29 @@ New-Item -ItemType Directory -Force -Path $staging | Out-Null
 try {
     Expand-Archive -LiteralPath $PackageZip -DestinationPath $staging -Force
 
-    $stagedNssm = Join-Path $staging "nssm.exe"
-    $stagedApp = Join-Path $staging "OpenOrders.exe"
+    $stagedWeb = Join-Path $staging "web"
+    $stagedApi = Join-Path $staging "api"
+    $stagedNssm = Join-Path $stagedWeb "nssm.exe"
+    $stagedWebApp = Join-Path $stagedWeb "OpenOrders.exe"
+    $stagedApiApp = Join-Path $stagedApi "OpenOrders.Api.exe"
     if (-not (Test-Path -LiteralPath $stagedNssm)) {
-        throw "NSSM executable is missing from the package."
+        throw "NSSM executable is missing from the Web package."
     }
-    if (-not (Test-Path -LiteralPath $stagedApp)) {
-        throw "OpenOrders.exe is missing from the package."
+    if (-not (Test-Path -LiteralPath $stagedWebApp)) {
+        throw "OpenOrders.exe is missing from the Web package."
     }
-
-    $script:NssmPath = Join-Path $InstallRoot "nssm.exe"
-
-    $service = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
-    if ($null -ne $service -and $service.Status -ne "Stopped") {
-        Stop-Service -Name $ServiceName -Force
-        (Get-Service -Name $ServiceName).WaitForStatus(
-            "Stopped",
-            [TimeSpan]::FromSeconds($StopTimeoutSeconds)
-        )
+    if (-not (Test-Path -LiteralPath $stagedApiApp)) {
+        throw "OpenOrders.Api.exe is missing from the API package."
     }
 
-    if ($null -ne $service) {
-        Invoke-Nssm @("remove", $ServiceName, "confirm")
+    $script:NssmPath = $stagedNssm
+    $webExists = Stop-OpenOrdersService -Name $ServiceName
+    $apiExists = Stop-OpenOrdersService -Name $ApiServiceName
+    if ($webExists) {
+        Invoke-Nssm -Arguments @("remove", $ServiceName, "confirm")
+    }
+    if ($apiExists) {
+        Invoke-Nssm -Arguments @("remove", $ApiServiceName, "confirm")
     }
 
     $appData = Join-Path $InstallRoot "App_Data"
@@ -75,32 +142,39 @@ try {
         Where-Object { $_.Name -notin @("App_Data", "logs") } |
         Remove-Item -Recurse -Force
 
-    Copy-Item -Path (Join-Path $staging "*") -Destination $InstallRoot -Recurse -Force
+    $webRoot = Join-Path $InstallRoot "Web"
+    $apiRoot = Join-Path $InstallRoot "Api"
+    New-Item -ItemType Directory -Force -Path $webRoot | Out-Null
+    New-Item -ItemType Directory -Force -Path $apiRoot | Out-Null
+    Copy-Item -Path (Join-Path $stagedWeb "*") -Destination $webRoot -Recurse -Force
+    Copy-Item -Path (Join-Path $stagedApi "*") -Destination $apiRoot -Recurse -Force
+    Copy-Item -LiteralPath $stagedNssm -Destination (Join-Path $InstallRoot "nssm.exe") -Force
 
     $script:NssmPath = Join-Path $InstallRoot "nssm.exe"
-    $environment = @("ASPNETCORE_ENVIRONMENT=Production")
-
-    Invoke-Nssm @("install", $ServiceName, (Join-Path $InstallRoot "OpenOrders.exe"))
-    Invoke-Nssm @("set", $ServiceName, "AppDirectory", $InstallRoot)
-    Invoke-Nssm @("set", $ServiceName, "DisplayName", "OpenOrders")
-    Invoke-Nssm @("set", $ServiceName, "Description", "OpenOrders ASP.NET Core application")
-    Invoke-Nssm @("set", $ServiceName, "Start", "SERVICE_AUTO_START")
-    Invoke-Nssm @("set", $ServiceName, "AppExit", "Default", "Restart")
-    Invoke-Nssm @("set", $ServiceName, "AppRestartDelay", "5000")
-    Invoke-Nssm @("set", $ServiceName, "AppStdout", (Join-Path $logs "nssm-out.log"))
-    Invoke-Nssm @("set", $ServiceName, "AppStderr", (Join-Path $logs "nssm-err.log"))
-    Invoke-Nssm @("set", $ServiceName, "AppRotateFiles", "1")
-    Invoke-Nssm @("set", $ServiceName, "AppRotateOnline", "1")
-    Invoke-Nssm @("set", $ServiceName, "AppRotateBytes", "10485760")
-    Invoke-Nssm @("set", $ServiceName, "AppEnvironmentExtra", $environment)
-
-    Start-Service -Name $ServiceName
-    (Get-Service -Name $ServiceName).WaitForStatus(
-        "Running",
-        [TimeSpan]::FromSeconds($StopTimeoutSeconds)
+    $commonEnvironment = @(
+        "ASPNETCORE_ENVIRONMENT=Production",
+        "OpenOrders__DataDirectory=$appData",
+        "OpenOrders__LogDirectory=$logs",
+        "OpenOrdersApi__BaseUrl=http://127.0.0.1:35698/"
     )
 
-    Write-Host "Service '$ServiceName' is running from $InstallRoot."
+    Install-OpenOrdersService `
+        -Name $ApiServiceName `
+        -ExecutablePath (Join-Path $apiRoot "OpenOrders.Api.exe") `
+        -AppDirectory $apiRoot `
+        -DisplayName "OpenOrders API" `
+        -Description "OpenOrders DDD API and Swagger backend" `
+        -Environment $commonEnvironment
+
+    Install-OpenOrdersService `
+        -Name $ServiceName `
+        -ExecutablePath (Join-Path $webRoot "OpenOrders.exe") `
+        -AppDirectory $webRoot `
+        -DisplayName "OpenOrders Web" `
+        -Description "OpenOrders Razor Pages frontend" `
+        -Environment $commonEnvironment
+
+    Write-Host "Services '$ApiServiceName' and '$ServiceName' are running from $InstallRoot."
 }
 finally {
     if (Test-Path -LiteralPath $staging) {

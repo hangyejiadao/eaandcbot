@@ -12,9 +12,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using MimeKit;
-using OpenOrders.Data;
-using OpenOrders.Pages;
-using OpenOrders.Services;
+using OpenOrders.Domain.Entities;
+using OpenOrders.Infrastructure.Persistence;
+using OpenOrders.Api.Controllers;
+using OpenOrders.Infrastructure.Services;
 using Xunit;
 
 namespace OpenOrders.Tests;
@@ -43,11 +44,11 @@ public sealed class AiEmailTests
         Assert.Single(summaryJson.RootElement.GetProperty("configurations").EnumerateArray());
         Assert.DoesNotContain("private-smtp-password", summary);
         Assert.DoesNotContain(configuration.Secret, summary);
-        var page = new AiAssistantModel(fixture.Database,
+        var controller = new AiAssistantController(fixture.Database,
             fixture.Scope.ServiceProvider.GetRequiredService<IHttpClientFactory>(), fixture.Protection,
-            NullLogger<AiAssistantModel>.Instance)
+            NullLogger<AiAssistantController>.Instance)
         {
-            PageContext = new PageContext
+            ControllerContext = new ControllerContext
             {
                 HttpContext = new DefaultHttpContext
                 {
@@ -56,12 +57,12 @@ public sealed class AiEmailTests
                 }
             }
         };
-        var state = Assert.IsType<JsonResult>(await page.OnGetStateAsync());
+        var state = Assert.IsType<OkObjectResult>(await controller.GetState(CancellationToken.None));
         var browserJson = JsonSerializer.Serialize(state.Value);
         Assert.DoesNotContain("private-smtp-password", browserJson);
         Assert.DoesNotContain(configuration.Secret, browserJson);
-        Assert.IsType<NotFoundResult>(await page.OnPostSaveAsync(new(configuration.Id, "provider", "http", "绕过测试",
-            "https://model.example", "test-model", "", null, false, true)));
+        Assert.IsType<NotFoundResult>(await controller.SaveConfiguration(new(configuration.Id, "provider", "http", "绕过测试",
+            "https://model.example", "test-model", "", null, false, true), CancellationToken.None));
         var oldSecret = configuration.Secret;
         await fixture.Email.SaveAsync("alice", new(configuration.Id, "更新名称", Settings, "", false, true), CancellationToken.None);
         Assert.Equal(oldSecret, configuration.Secret);

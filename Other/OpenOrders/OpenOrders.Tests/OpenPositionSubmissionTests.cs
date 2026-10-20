@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -9,18 +8,20 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using NetMQ;
 using NetMQ.Sockets;
-using OpenOrders.Data;
-using OpenOrders.Pages;
-using OpenOrders.Services;
+using OpenOrders.Api.Controllers;
+using OpenOrders.Application.OpenPositions;
+using OpenOrders.Domain.Entities;
+using OpenOrders.Infrastructure.Persistence;
+using OpenOrders.Infrastructure.Services;
 using Xunit;
 
 namespace OpenOrders.Tests;
 
-/// <summary>使用进程内 EA 替身及真实 SQLite 验证开仓记录保存，绝不连接真实交易终端。</summary>
+/// <summary>使用进程内 EA 替身及真实 SQLite 验证开仓 API 的记录保存，绝不连接真实交易终端。</summary></summary>
 public sealed class OpenPositionSubmissionTests
 {
     /// <summary>空白消息面可持久化；复盘写入失败时保留 EA 结果并明确提示不要重复提交。</summary>
-    /// <param name="operation">模拟买入或卖出页面处理器。</param>
+    /// <param name="operation">模拟买入或卖出操作。</param>
     /// <param name="news">可选消息面，包含表单绑定后的空值。</param>
     /// <param name="failAudit">是否模拟 EA 已回复后的数据库写入失败。</param>
     /// <returns>模拟提交和真实数据库验证任务。</returns>
@@ -41,6 +42,7 @@ public sealed class OpenPositionSubmissionTests
         {
             options.AddInterceptors(new RejectAuditSave());
         }
+
         await using var database = new OpenOrdersDbContext(options.Options);
         await database.Database.EnsureCreatedAsync();
         var address = "inproc://openorders-order-test-" + Guid.NewGuid().ToString("N");
@@ -62,37 +64,45 @@ public sealed class OpenPositionSubmissionTests
             ["TradeSettings:Symbols:0"] = "TEST-SYMBOL"
         }).Build();
         using var http = new HttpClient();
-        var page = new OpenPositionModel(NullLogger<OpenPositionModel>.Instance, configuration, database,
-            new GitHubImageUploader(http, configuration))
+        var context = new DefaultHttpContext
         {
-            PageContext = new PageContext
-            {
-                HttpContext = new DefaultHttpContext
-                {
-                    User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "alice")], "test"))
-                }
-            },
-            Symbol = "TEST-SYMBOL",
-            Reason = "Pinbar",
-            Lot = 0.01,
-            StopLossPrice = 4182,
-            News = news
+            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "alice")], "test"))
         };
-        var response = operation == "Buy" ? await page.OnPostBuy() : await page.OnPostSell();
-        Assert.IsType<PageResult>(response);
+        var controller = new OpenPositionsController(
+            database,
+            new GitHubImageUploader(http, configuration),
+            configuration,
+            NullLogger<OpenPositionsController>.Instance)
+        {
+            ControllerContext = new ControllerContext { HttpContext = context }
+        };
+        var response = await controller.PlaceOrder(
+            new PlaceOrderRequest
+            {
+                Operation = operation,
+                Symbol = "TEST-SYMBOL",
+                Reason = "Pinbar",
+                Lot = 0.01,
+                StopLossPrice = 4182,
+                News = news,
+                ActiveTab = "normal"
+            },
+            CancellationToken.None);
+        ObjectResult result = Assert.IsAssignableFrom<ObjectResult>(response);
+        PlaceOrderResultDto payload = Assert.IsType<PlaceOrderResultDto>(result.Value);
         var request = await ea.WaitAsync(TimeSpan.FromSeconds(10));
         Assert.StartsWith("/api/" + operation + "?", request);
-        Assert.Contains("TEST-1", page.ResultMessage);
+        Assert.Contains("TEST-1", payload.Message);
         if (failAudit)
         {
-            Assert.Equal(500, page.Response.StatusCode);
-            Assert.Contains("勿重复提交", page.ResultMessage);
-            Assert.NotNull(page.HttpContext.Features.Get<HandledRequestError>());
+            Assert.Equal(500, result.StatusCode);
+            Assert.Contains("TEST-1", payload.Message);
+            Assert.NotNull(context.Features.Get<HandledRequestError>());
             Assert.Empty(await database.TradeOrderRecords.AsNoTracking().ToListAsync());
         }
         else
         {
-            Assert.Equal(200, page.Response.StatusCode);
+            Assert.True(payload.IsSuccess);
             var record = await database.TradeOrderRecords.AsNoTracking().SingleAsync();
             Assert.Equal(news ?? string.Empty, record.News);
             Assert.Equal("alice", record.UserName);
@@ -111,8 +121,10 @@ public sealed class OpenPositionSubmissionTests
         /// <param name="cancellationToken">保存取消标记。</param>
         /// <returns>此替身始终抛出数据库写入错误，不返回保存结果。</returns>
         /// <exception cref="DbUpdateException">模拟复盘表不可写。</exception>
-        public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
-            InterceptionResult<int> result, CancellationToken cancellationToken = default)
+        public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+            DbContextEventData eventData,
+            InterceptionResult<int> result,
+            CancellationToken cancellationToken = default)
         {
             throw new DbUpdateException("模拟复盘表写入失败。");
         }

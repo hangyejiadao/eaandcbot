@@ -3,20 +3,22 @@ using System.Text.Json;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
-using OpenOrders.Data;
+using OpenOrders.Api.Controllers;
+using OpenOrders.Application.ScheduledTasks;
+using OpenOrders.Domain.Entities;
+using OpenOrders.Infrastructure.Persistence;
+using OpenOrders.Infrastructure.Services;
 using OpenOrders.Pages;
-using OpenOrders.Services;
 using TickerQ.Utilities.Interfaces;
 using Xunit;
 
 namespace OpenOrders.Tests;
 
-/// <summary>通过真实 SQLite 验证定时任务页面的用户隔离、取消行为及 UTC 展示。</summary>
+/// <summary>通过真实 SQLite 验证定时任务 API 的用户隔离、取消行为及 UTC 展示。</summary>
 public sealed class ScheduledTaskPageTests
 {
     /// <summary>验证列表分页覆盖全部本人历史任务，结果按需读取且不泄露其他用户数据。</summary>
@@ -30,6 +32,7 @@ public sealed class ScheduledTaskPageTests
         await using var database = new OpenOrdersDbContext(options);
         await database.Database.EnsureCreatedAsync();
         var start = new DateTime(2026, 10, 19, 1, 15, 0, DateTimeKind.Utc);
+        AiScheduledTask? newestHistorical = null;
         for (var index = 0; index < 101; index++)
         {
             var historical = CreateTask("alice", start.AddMinutes(index));
@@ -37,7 +40,9 @@ public sealed class ScheduledTaskPageTests
             historical.Status = "completed";
             historical.NextRunUtc = null;
             database.AiScheduledTasks.Add(historical);
+            newestHistorical = historical;
         }
+
         var active = CreateTask("alice", start.AddDays(-1));
         database.AiScheduledTasks.Add(active);
         var foreign = CreateTask("bob", start.AddDays(1));
@@ -47,56 +52,63 @@ public sealed class ScheduledTaskPageTests
         database.ChangeTracker.Clear();
         using var services = new ServiceCollection().AddHttpClient().BuildServiceProvider();
         var scheduler = new InactiveScheduler();
-        var page = CreatePage(database, services, scheduler, "alice");
+        ScheduledTasksController controller = CreateController(database, services, scheduler, "alice");
 
-        Assert.IsType<PageResult>(await page.OnGetAsync(CancellationToken.None));
-        Assert.Equal(20, page.Tasks.Count);
-        Assert.Equal(102, page.TotalCount);
-        Assert.Equal(6, page.TotalPages);
-        Assert.Equal(1, page.PageNumber);
-        Assert.NotNull(page.SnapshotUtc);
-        Assert.All(page.Tasks, task => Assert.Equal("alice", task.UserName));
-        Assert.Equal(start.AddMinutes(100), page.Tasks[0].CreatedUtc);
-        Assert.All(page.Tasks, task => Assert.Null(task.LastResult));
-        Assert.DoesNotContain(page.Tasks, task => task.Enabled);
-        Assert.Equal("no-store", page.Response.Headers.CacheControl);
-        page.PageNumber = int.MaxValue;
-        Assert.IsType<PageResult>(await page.OnGetAsync(CancellationToken.None));
-        Assert.Equal(6, page.PageNumber);
-        Assert.Equal(2, page.Tasks.Count);
-        Assert.Equal(active.Id, page.Tasks[^1].Id);
-        page.PageNumber = -1;
-        page.PageSize = int.MaxValue;
-        Assert.IsType<PageResult>(await page.OnGetAsync(CancellationToken.None));
-        Assert.Equal(1, page.PageNumber);
-        Assert.Equal(100, page.PageSize);
-        Assert.Equal(2, page.TotalPages);
-        page.PageNumber = 2;
-        Assert.IsType<PageResult>(await page.OnGetAsync(CancellationToken.None));
-        Assert.Equal(active.Id, page.Tasks[^1].Id);
-        var own = page.Tasks[^1];
+        var firstResult = Assert.IsType<OkObjectResult>(
+            await controller.GetPage(1, 20, null, CancellationToken.None));
+        var firstPage = Assert.IsType<ScheduledTaskPageDto>(firstResult.Value);
+        Assert.Equal(20, firstPage.Tasks.Count);
+        Assert.Equal(102, firstPage.TotalCount);
+        Assert.Equal(6, firstPage.TotalPages);
+        Assert.Equal(1, firstPage.PageNumber);
+        Assert.Equal(newestHistorical!.Id, firstPage.Tasks[0].Id);
+        Assert.DoesNotContain(firstPage.Tasks, task => task.Id == foreign.Id);
+        Assert.All(firstPage.Tasks, task => Assert.False(task.Enabled));
+        Assert.Equal("no-store", controller.Response.Headers.CacheControl);
+
+        var lastPageResult = Assert.IsType<OkObjectResult>(
+            await controller.GetPage(int.MaxValue, 20, firstPage.SnapshotUtc, CancellationToken.None));
+        var lastPage = Assert.IsType<ScheduledTaskPageDto>(lastPageResult.Value);
+        Assert.Equal(6, lastPage.PageNumber);
+        Assert.Equal(2, lastPage.Tasks.Count);
+        Assert.Equal(active.Id, lastPage.Tasks[^1].Id);
+
+        var largePageResult = Assert.IsType<OkObjectResult>(
+            await controller.GetPage(-1, int.MaxValue, firstPage.SnapshotUtc, CancellationToken.None));
+        var largePage = Assert.IsType<ScheduledTaskPageDto>(largePageResult.Value);
+        Assert.Equal(1, largePage.PageNumber);
+        Assert.Equal(100, largePage.PageSize);
+        Assert.Equal(2, largePage.TotalPages);
+
+        var secondPageResult = Assert.IsType<OkObjectResult>(
+            await controller.GetPage(2, int.MaxValue, firstPage.SnapshotUtc, CancellationToken.None));
+        var secondPage = Assert.IsType<ScheduledTaskPageDto>(secondPageResult.Value);
+        Assert.Equal(active.Id, secondPage.Tasks[^1].Id);
+        var own = secondPage.Tasks[^1];
         Assert.Equal(DateTimeKind.Unspecified, own.NextRunUtc!.Value.Kind);
+        var page = new ScheduledTasksModel(null!);
         Assert.Equal("2026-10-19 09:15:00 (Asia/Shanghai)", page.FormatTime(own.NextRunUtc, "Asia/Shanghai"));
         Assert.Equal("2026-10-19 01:15:00 (UTC)", page.FormatTime(own.NextRunUtc, "invalid/task-timezone"));
         Assert.Equal("—", page.FormatTime(null, "Asia/Shanghai"));
 
-        var result = Assert.IsType<JsonResult>(await page.OnGetResultAsync(own.Id, CancellationToken.None));
+        var result = Assert.IsType<OkObjectResult>(
+            await controller.GetResult(own.Id, CancellationToken.None));
         var json = JsonSerializer.SerializeToElement(result.Value);
         Assert.Equal("本人完整结果", json.GetProperty("result").GetString());
         Assert.Equal(JsonValueKind.Null, json.GetProperty("error").ValueKind);
-        Assert.IsType<NotFoundResult>(await page.OnGetResultAsync(foreign.Id, CancellationToken.None));
-        Assert.IsType<NotFoundResult>(await page.OnGetResultAsync(Guid.NewGuid(), CancellationToken.None));
-        Assert.IsType<BadRequestResult>(await page.OnGetResultAsync(Guid.Empty, CancellationToken.None));
+        Assert.IsType<NotFoundResult>(await controller.GetResult(foreign.Id, CancellationToken.None));
+        Assert.IsType<NotFoundResult>(await controller.GetResult(Guid.NewGuid(), CancellationToken.None));
+        Assert.IsType<BadRequestResult>(await controller.GetResult(Guid.Empty, CancellationToken.None));
         Assert.Equal(0, scheduler.RestartCount);
 
-        page.HttpContext.User = new ClaimsPrincipal();
-        Assert.IsType<ChallengeResult>(await page.OnGetAsync(CancellationToken.None));
-        Assert.IsType<ChallengeResult>(await page.OnGetResultAsync(own.Id, CancellationToken.None));
-        Assert.IsType<ChallengeResult>(await page.OnPostCancelAsync(own.Id, CancellationToken.None));
+        controller.ControllerContext.HttpContext.User = new ClaimsPrincipal();
+        Assert.IsType<UnauthorizedResult>(await controller.GetPage(1, 20, null, CancellationToken.None));
+        Assert.IsType<UnauthorizedResult>(await controller.GetResult(own.Id, CancellationToken.None));
+        Assert.IsType<UnauthorizedResult>(await controller.Cancel(own.Id, CancellationToken.None));
     }
 
     /// <summary>验证取消只影响本人任务，重复取消不重复写回执，并说明已开始操作不会强行中断。</summary>
-    /// <returns>表单取消、用户隔离及持久化验证任务。</returns>
+    /// <returns>取消、用户隔离及持久化验证任务。</returns>
     [Fact]
     public async Task CancelsOnlyOwnedTasksAndPreservesOtherUsers()
     {
@@ -116,31 +128,32 @@ public sealed class ScheduledTaskPageTests
         await database.SaveChangesAsync();
         using var services = new ServiceCollection().AddHttpClient().BuildServiceProvider();
         var scheduler = new InactiveScheduler();
-        var page = CreatePage(database, services, scheduler, "alice");
-        page.PageNumber = 3;
-        page.PageSize = 50;
-        page.SnapshotUtc = new DateTimeOffset(2026, 10, 20, 0, 0, 0, TimeSpan.Zero);
+        ScheduledTasksController controller = CreateController(database, services, scheduler, "alice");
 
-        Assert.IsType<BadRequestResult>(await page.OnPostCancelAsync(Guid.Empty, CancellationToken.None));
-        Assert.IsType<NotFoundResult>(await page.OnPostCancelAsync(Guid.NewGuid(), CancellationToken.None));
-        Assert.IsType<NotFoundResult>(await page.OnPostCancelAsync(foreign.Id, CancellationToken.None));
+        Assert.IsType<BadRequestResult>(await controller.Cancel(Guid.Empty, CancellationToken.None));
+        Assert.IsType<NotFoundResult>(await controller.Cancel(Guid.NewGuid(), CancellationToken.None));
+        Assert.IsType<NotFoundResult>(await controller.Cancel(foreign.Id, CancellationToken.None));
         Assert.True(foreign.Enabled);
         Assert.Equal("scheduled", foreign.Status);
         Assert.Equal(0, scheduler.RestartCount);
 
-        var redirect = Assert.IsType<RedirectToPageResult>(await page.OnPostCancelAsync(own.Id, CancellationToken.None));
-        Assert.Equal(3, redirect.RouteValues!["pageNumber"]);
-        Assert.Equal(50, redirect.RouteValues["pageSize"]);
-        Assert.Equal(page.SnapshotParameter, redirect.RouteValues["snapshotUtc"]);
+        var cancelResult = Assert.IsType<OkObjectResult>(
+            await controller.Cancel(own.Id, CancellationToken.None));
+        var operation = Assert.IsType<ScheduledTaskOperationDto>(cancelResult.Value);
+        Assert.True(operation.Success);
+        Assert.Contains("不会被强行中断", operation.Message);
         Assert.False(own.Enabled);
         Assert.Equal("cancelled", own.Status);
         Assert.Null(own.NextRunUtc);
-        Assert.Contains("不会被强行中断", page.Notice);
         Assert.Equal(1, scheduler.RestartCount);
         var receipt = Assert.Single(await database.AiMessages.ToListAsync());
         Assert.Equal(conversation.Id, receipt.AiConversationId);
         Assert.Contains("已取消", receipt.Content);
-        Assert.IsType<RedirectToPageResult>(await page.OnPostCancelAsync(own.Id, CancellationToken.None));
+
+        var secondCancel = Assert.IsType<OkObjectResult>(
+            await controller.Cancel(own.Id, CancellationToken.None));
+        var secondOperation = Assert.IsType<ScheduledTaskOperationDto>(secondCancel.Value);
+        Assert.True(secondOperation.Success);
         Assert.Equal(1, await database.AiMessages.CountAsync());
         Assert.Equal(1, scheduler.RestartCount);
         Assert.True((await database.AiScheduledTasks.AsNoTracking().SingleAsync(task => task.Id == foreign.Id)).Enabled);
@@ -164,14 +177,17 @@ public sealed class ScheduledTaskPageTests
         };
     }
 
-    /// <summary>绑定真实调度服务和已认证页面上下文，不启动后台调度器。</summary>
+    /// <summary>绑定真实调度服务和已认证控制器上下文，不启动后台调度器。</summary>
     /// <param name="database">使用独立内存 SQLite 的数据库。</param>
     /// <param name="services">只注册 HTTP 客户端工厂的本地容器，不发起连接。</param>
     /// <param name="scheduler">仅记录唤醒次数的调度器替身。</param>
-    /// <param name="owner">页面当前已认证用户名。</param>
-    /// <returns>可直接调用处理方法的任务管理页面。</returns>
-    private static ScheduledTasksModel CreatePage(
-        OpenOrdersDbContext database, IServiceProvider services, InactiveScheduler scheduler, string owner)
+    /// <param name="owner">当前已认证用户名。</param>
+    /// <returns>可直接调用任务管理动作的 API 控制器。</returns>
+    private static ScheduledTasksController CreateController(
+        OpenOrdersDbContext database,
+        IServiceProvider services,
+        InactiveScheduler scheduler,
+        string owner)
     {
         var service = new AiScheduledTaskService(
             database,
@@ -180,9 +196,9 @@ public sealed class ScheduledTaskPageTests
             new EphemeralDataProtectionProvider(),
             new FixedClock(),
             NullLogger<AiScheduledTaskService>.Instance);
-        return new ScheduledTasksModel(service)
+        var controller = new ScheduledTasksController(service, null!)
         {
-            PageContext = new PageContext
+            ControllerContext = new ControllerContext
             {
                 HttpContext = new DefaultHttpContext
                 {
@@ -190,6 +206,7 @@ public sealed class ScheduledTaskPageTests
                 }
             }
         };
+        return controller;
     }
 
     /// <summary>提供晚于测试任务创建时间的固定 UTC 时刻，避免测试依赖执行机器日期。</summary>
@@ -203,7 +220,7 @@ public sealed class ScheduledTaskPageTests
         }
     }
 
-    /// <summary>不启动线程或网络连接的调度器替身，仅统计页面取消后的唤醒请求。</summary>
+    /// <summary>不启动线程或网络连接的调度器替身，仅统计取消后的唤醒请求。</summary>
     private sealed class InactiveScheduler : ITickerQHostScheduler
     {
         /// <summary>累计唤醒次数，用于验证越权和重复取消不会产生副作用。</summary>

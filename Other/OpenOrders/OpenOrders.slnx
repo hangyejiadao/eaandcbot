@@ -1,4 +1,8 @@
 <Solution>
+  <Project Path="OpenOrders.Api/OpenOrders.Api.csproj" />
+  <Project Path="OpenOrders.Application/OpenOrders.Application.csproj" />
+  <Project Path="OpenOrders.Domain/OpenOrders.Domain.csproj" />
+  <Project Path="OpenOrders.Infrastructure/OpenOrders.Infrastructure.csproj" />
   <Project Path="OpenOrders.Tests/OpenOrders.Tests.csproj" />
   <Project Path="OpenOrders/OpenOrders.csproj" />
   <Project Path="McpTester/McpTester.csproj" />

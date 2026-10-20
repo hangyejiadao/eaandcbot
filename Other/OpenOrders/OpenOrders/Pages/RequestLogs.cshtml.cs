@@ -1,56 +1,57 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
-using OpenOrders.Data;
+using OpenOrders.Application.RequestLogs;
+using OpenOrders.Domain.Common;
+using OpenOrders.Services;
 
 namespace OpenOrders.Pages;
 
-/// <summary>提供需要登录才能访问的请求日志筛选和分页查询。</summary>
-/// <param name="database">请求日志数据库。</param>
+/// <summary>从 API 读取需要登录才能查看的请求日志分页数据。</summary>
+/// <param name="api">OpenOrders API 客户端。</param>
 [Authorize]
-public sealed class RequestLogsModel(OpenOrdersDbContext database) : PageModel
+public sealed class RequestLogsModel(OpenOrdersApiClient api) : PageModel
 {
-    /// <summary>当前页的日志，按请求发生顺序倒序排列。</summary>
-    public List<RequestLog> Logs { get; private set; } = [];
-    /// <summary>路径搜索文本。</summary>
+    /// <summary>获取当前页的请求日志。</summary>
+    public IReadOnlyList<RequestLogDto> Logs { get; private set; } = [];
+
+    /// <summary>获取或设置请求路径筛选文本。</summary>
     [BindProperty(SupportsGet = true)]
     public string? Search { get; set; }
-    /// <summary>请求方法筛选，可留空。</summary>
+
+    /// <summary>获取或设置 HTTP 方法筛选值。</summary>
     [BindProperty(SupportsGet = true)]
     public string? Method { get; set; }
-    /// <summary>仅显示状态码至少为 400 或存在异常的请求。</summary>
+
+    /// <summary>获取或设置是否仅显示错误请求。</summary>
     [BindProperty(SupportsGet = true)]
     public bool ErrorsOnly { get; set; }
-    /// <summary>当前页码，从一开始。</summary>
+
+    /// <summary>获取或设置从 1 开始的页码。</summary>
     [BindProperty(SupportsGet = true)]
     public int PageNumber { get; set; } = 1;
-    /// <summary>符合筛选条件的日志数量。</summary>
-    public int TotalCount { get; private set; }
-    /// <summary>每页最多显示五十条，总页数至少为一。</summary>
-    public int TotalPages => Math.Max(1, (int)Math.Ceiling(TotalCount / 50.0));
 
-    /// <summary>异步读取一页日志，不跟踪实体以减少查询开销。</summary>
-    /// <param name="cancellationToken">客户端断开时的取消标记。</param>
-    /// <returns>页面数据加载任务。</returns>
+    /// <summary>获取当前筛选条件的日志总数。</summary>
+    public int TotalCount { get; private set; }
+
+    /// <summary>获取总页数；空结果也返回一页。</summary>
+    public int TotalPages { get; private set; } = 1;
+
+    /// <summary>从 API 读取请求日志分页结果。</summary>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>请求日志页面。</returns>
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
-        var query = database.RequestLogs.AsNoTracking();
-        if (!string.IsNullOrWhiteSpace(Search))
-        {
-            query = query.Where(log => log.Path.Contains(Search));
-        }
-        if (!string.IsNullOrWhiteSpace(Method))
-        {
-            query = query.Where(log => log.Method == Method);
-        }
-        if (ErrorsOnly)
-        {
-            query = query.Where(log => log.StatusCode >= 400 || log.ExceptionType != null);
-        }
-        TotalCount = await query.CountAsync(cancellationToken);
-        PageNumber = Math.Clamp(PageNumber, 1, TotalPages);
-        Logs = await query.OrderByDescending(log => log.Id)
-            .Skip((PageNumber - 1) * 50).Take(50).ToListAsync(cancellationToken);
+        PagedResult<RequestLogDto> page = await api.GetRequestLogPageAsync(
+            Search,
+            Method,
+            ErrorsOnly,
+            PageNumber,
+            RequestLogQueryService.DefaultPageSize,
+            cancellationToken);
+        Logs = page.Items;
+        PageNumber = page.PageNumber;
+        TotalCount = page.TotalCount;
+        TotalPages = page.TotalPages;
     }
 }
