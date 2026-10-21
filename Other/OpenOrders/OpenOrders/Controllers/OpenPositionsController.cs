@@ -13,12 +13,12 @@ using OpenOrders.Application.Services;
 
 namespace OpenOrders.Controllers;
 
-/// <summary>提供开仓设置和订单提交的 API，保存 EA 响应及全部截图路径供后台上传。</summary>
+/// <summary>提供可匿名访问的开仓设置和订单提交 API；登录用户按用户名隔离，未登录访问者共享访客身份。</summary>
 /// <param name="database">交易记录和图表设置数据库。</param>
 /// <param name="configuration">EA 地址和交易表单配置。</param>
 /// <param name="logger">开仓请求诊断日志。</param>
 [ApiController]
-[Authorize]
+[AllowAnonymous]
 [Route("api/open-position")]
 public sealed class OpenPositionsController(
     OpenOrdersDbContext database,
@@ -34,18 +34,16 @@ public sealed class OpenPositionsController(
         "STD;SMA"
     ];
 
-    /// <summary>读取交易品种、注意事项和当前用户已保存的图表研究项。</summary>
+    /// <summary>未登录访问者保存图表设置和交易记录时使用的共享身份。</summary>
+    private const string AnonymousUserName = "anonymous";
+
+    /// <summary>读取交易品种、注意事项和当前访问者已保存的图表研究项。</summary>
     /// <param name="cancellationToken">取消请求的标记。</param>
     /// <returns>开仓页面设置。</returns>
     [HttpGet("settings")]
     public async Task<IActionResult> GetSettings(CancellationToken cancellationToken)
     {
-        string? userName = User.Identity?.Name;
-        if (string.IsNullOrWhiteSpace(userName))
-        {
-            return Unauthorized();
-        }
-
+        string userName = GetEffectiveUserName();
         UserChartSettings? settings = await database.UserChartSettings
             .AsNoTracking()
             .SingleOrDefaultAsync(item => item.UserName == userName, cancellationToken);
@@ -58,7 +56,7 @@ public sealed class OpenPositionsController(
         });
     }
 
-    /// <summary>保存当前用户选择的图表研究项。</summary>
+    /// <summary>保存当前访问者选择的图表研究项；未登录访问者保存到访客身份。</summary>
     /// <param name="input">需要保存的研究项标识。</param>
     /// <param name="cancellationToken">取消请求的标记。</param>
     /// <returns>保存成功时返回 204。</returns>
@@ -67,12 +65,7 @@ public sealed class OpenPositionsController(
         [FromBody] SaveChartStudiesRequest input,
         CancellationToken cancellationToken)
     {
-        string? userName = User.Identity?.Name;
-        if (string.IsNullOrWhiteSpace(userName))
-        {
-            return Unauthorized();
-        }
-
+        string userName = GetEffectiveUserName();
         List<string> selectedStudies = (input.SelectedStudies ?? [])
             .Where(AllowedStudyIds.Contains)
             .Distinct(StringComparer.Ordinal)
@@ -91,7 +84,7 @@ public sealed class OpenPositionsController(
         return NoContent();
     }
 
-    /// <summary>向 EA 提交订单并保存完整复盘上下文。</summary>
+    /// <summary>向 EA 提交订单并保存完整复盘上下文；未登录访问者的记录归属访客身份。</summary>
     /// <param name="input">订单操作、交易参数和图表设置。</param>
     /// <param name="cancellationToken">取消请求的标记。</param>
     /// <returns>EA 响应和复盘保存状态。</returns>
@@ -100,12 +93,7 @@ public sealed class OpenPositionsController(
         [FromBody] PlaceOrderRequest input,
         CancellationToken cancellationToken)
     {
-        string? userName = User.Identity?.Name;
-        if (string.IsNullOrWhiteSpace(userName))
-        {
-            return Unauthorized();
-        }
-
+        string userName = GetEffectiveUserName();
         if (string.IsNullOrWhiteSpace(input.Reason))
         {
             return BadRequest(new PlaceOrderResultDto("Please enter a trade reason.", input.ActiveTab, false));
@@ -174,6 +162,19 @@ public sealed class OpenPositionsController(
                 StatusCodes.Status500InternalServerError,
                 new PlaceOrderResultDto(response + Environment.NewLine + message, input.ActiveTab, false));
         }
+    }
+
+    /// <summary>获取当前访问者身份；未登录或身份为空时返回共享访客身份。</summary>
+    /// <returns>用于隔离图表设置和交易记录的用户名。</returns>
+    private string GetEffectiveUserName()
+    {
+        string? userName = User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(userName))
+        {
+            return AnonymousUserName;
+        }
+
+        return userName;
     }
 
     /// <summary>解析已保存的图表研究项 JSON，并过滤不再允许的标识。</summary>
