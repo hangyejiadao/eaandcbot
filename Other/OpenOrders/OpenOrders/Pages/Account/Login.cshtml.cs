@@ -52,8 +52,8 @@ namespace OpenOrders.Pages.Account
                 principal,
                 new AuthenticationProperties
                 {
-                    IsPersistent = true,
-                    ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7)
+                    IsPersistent = false,
+                    ExpiresUtc = DateTimeOffset.UtcNow.AddHours(2)
                 });
             return RedirectToPage("/OpenPosition");
         }
