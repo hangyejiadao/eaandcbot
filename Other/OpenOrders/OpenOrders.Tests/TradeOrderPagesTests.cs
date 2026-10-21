@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using OpenOrders.Api.Controllers;
+using OpenOrders.Controllers;
 using OpenOrders.Application.TradeOrders;
 using OpenOrders.Domain.Common;
 using OpenOrders.Domain.Entities;

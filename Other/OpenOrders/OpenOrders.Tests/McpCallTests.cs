@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using OpenOrders.Domain.Entities;
 using OpenOrders.Infrastructure.Persistence;
-using OpenOrders.Api.Controllers;
+using OpenOrders.Controllers;
 using Xunit;
 
 namespace OpenOrders.Tests;

@@ -8,11 +8,12 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using NetMQ;
 using NetMQ.Sockets;
-using OpenOrders.Api.Controllers;
+using OpenOrders.Controllers;
 using OpenOrders.Application.OpenPositions;
+using OpenOrders.Application.TradeOrders;
 using OpenOrders.Domain.Entities;
 using OpenOrders.Infrastructure.Persistence;
-using OpenOrders.Infrastructure.Services;
+using OpenOrders.Application.Services;
 using Xunit;
 
 namespace OpenOrders.Tests;
@@ -54,7 +55,7 @@ public sealed class OpenPositionSubmissionTests
             server.Bind(address);
             ready.SetResult();
             Assert.True(server.TryReceiveFrameString(TimeSpan.FromSeconds(10), out var request));
-            server.SendFrame("测试 EA 已接收请求，订单编号 TEST-1");
+            server.SendFrame("测试 EA 已接收请求，订单编号 TEST-1;ScreenshotH1=C:\\missing\\h1.png;ScreenshotH4=C:\\missing\\h4.png;ScreenshotD1=C:\\missing\\d1.png");
             return request;
         });
         await ready.Task.WaitAsync(TimeSpan.FromSeconds(10));
@@ -63,14 +64,12 @@ public sealed class OpenPositionSubmissionTests
             ["Url"] = address,
             ["TradeSettings:Symbols:0"] = "TEST-SYMBOL"
         }).Build();
-        using var http = new HttpClient();
         var context = new DefaultHttpContext
         {
             User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "alice")], "test"))
         };
         var controller = new OpenPositionsController(
             database,
-            new GitHubImageUploader(http, configuration),
             configuration,
             NullLogger<OpenPositionsController>.Instance)
         {
@@ -109,6 +108,8 @@ public sealed class OpenPositionSubmissionTests
             Assert.Equal("Pinbar", record.Reason);
             Assert.Equal(operation, record.Operation);
             Assert.Equal(request, record.EaRequest);
+            Assert.Equal(3, TradeOrderScreenshots.ReadMap(record.ChartScreenshotPathsJson).Count);
+            Assert.Empty(TradeOrderScreenshots.ReadMap(record.ChartScreenshotUrlsJson));
         }
     }
 

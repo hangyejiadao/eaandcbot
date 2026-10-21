@@ -1,5 +1,4 @@
 <Solution>
-  <Project Path="OpenOrders.Api/OpenOrders.Api.csproj" />
   <Project Path="OpenOrders.Application/OpenOrders.Application.csproj" />
   <Project Path="OpenOrders.Domain/OpenOrders.Domain.csproj" />
   <Project Path="OpenOrders.Infrastructure/OpenOrders.Infrastructure.csproj" />

@@ -109,18 +109,13 @@ try {
     Expand-Archive -LiteralPath $PackageZip -DestinationPath $staging -Force
 
     $stagedWeb = Join-Path $staging "web"
-    $stagedApi = Join-Path $staging "api"
     $stagedNssm = Join-Path $stagedWeb "nssm.exe"
     $stagedWebApp = Join-Path $stagedWeb "OpenOrders.exe"
-    $stagedApiApp = Join-Path $stagedApi "OpenOrders.Api.exe"
     if (-not (Test-Path -LiteralPath $stagedNssm)) {
         throw "NSSM executable is missing from the Web package."
     }
     if (-not (Test-Path -LiteralPath $stagedWebApp)) {
         throw "OpenOrders.exe is missing from the Web package."
-    }
-    if (-not (Test-Path -LiteralPath $stagedApiApp)) {
-        throw "OpenOrders.Api.exe is missing from the API package."
     }
 
     $script:NssmPath = $stagedNssm
@@ -143,38 +138,26 @@ try {
         Remove-Item -Recurse -Force
 
     $webRoot = Join-Path $InstallRoot "Web"
-    $apiRoot = Join-Path $InstallRoot "Api"
     New-Item -ItemType Directory -Force -Path $webRoot | Out-Null
-    New-Item -ItemType Directory -Force -Path $apiRoot | Out-Null
     Copy-Item -Path (Join-Path $stagedWeb "*") -Destination $webRoot -Recurse -Force
-    Copy-Item -Path (Join-Path $stagedApi "*") -Destination $apiRoot -Recurse -Force
     Copy-Item -LiteralPath $stagedNssm -Destination (Join-Path $InstallRoot "nssm.exe") -Force
 
     $script:NssmPath = Join-Path $InstallRoot "nssm.exe"
     $commonEnvironment = @(
         "ASPNETCORE_ENVIRONMENT=Production",
         "OpenOrders__DataDirectory=$appData",
-        "OpenOrders__LogDirectory=$logs",
-        "OpenOrdersApi__BaseUrl=http://127.0.0.1:35698/"
+        "OpenOrders__LogDirectory=$logs"
     )
-
-    Install-OpenOrdersService `
-        -Name $ApiServiceName `
-        -ExecutablePath (Join-Path $apiRoot "OpenOrders.Api.exe") `
-        -AppDirectory $apiRoot `
-        -DisplayName "OpenOrders API" `
-        -Description "OpenOrders DDD API and Swagger backend" `
-        -Environment $commonEnvironment
 
     Install-OpenOrdersService `
         -Name $ServiceName `
         -ExecutablePath (Join-Path $webRoot "OpenOrders.exe") `
         -AppDirectory $webRoot `
         -DisplayName "OpenOrders Web" `
-        -Description "OpenOrders Razor Pages frontend" `
+        -Description "OpenOrders pages, controllers and background tasks" `
         -Environment $commonEnvironment
 
-    Write-Host "Services '$ApiServiceName' and '$ServiceName' are running from $InstallRoot."
+    Write-Host "Service '$ServiceName' is running from $InstallRoot."
 }
 finally {
     if (Test-Path -LiteralPath $staging) {

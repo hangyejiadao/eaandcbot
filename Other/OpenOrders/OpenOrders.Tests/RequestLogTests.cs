@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using OpenOrders.Domain.Entities;
 using OpenOrders.Infrastructure.Persistence;
-using OpenOrders.Infrastructure.Services;
+using OpenOrders.Application.Services;
 using Xunit;
 
 namespace OpenOrders.Tests;

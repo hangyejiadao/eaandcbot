@@ -72,3 +72,5 @@ python/mt5_engine/__pycache__/qt_app.cpython-314.pyc
 *.pyc
 Other/OpenOrders/OpenOrders/appsettings.Production.json
 artifacts/
+TestResult/
+TestResults/

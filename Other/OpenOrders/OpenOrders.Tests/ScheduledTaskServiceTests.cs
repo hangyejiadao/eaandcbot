@@ -8,7 +8,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using OpenOrders.Domain.Entities;
 using OpenOrders.Infrastructure.Persistence;
-using OpenOrders.Infrastructure.Services;
+using OpenOrders.Application.Services;
 using TickerQ.Utilities;
 using TickerQ.Utilities.Entities;
 using TickerQ.Utilities.Interfaces;

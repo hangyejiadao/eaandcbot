@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using OpenOrders.Application.OpenPositions;
-using OpenOrders.Services;
+using OpenOrders.Application.Services;
 
 namespace OpenOrders.Pages;
 

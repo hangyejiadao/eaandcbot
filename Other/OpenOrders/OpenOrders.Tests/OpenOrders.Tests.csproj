@@ -8,7 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\OpenOrders\OpenOrders.csproj" />
-    <ProjectReference Include="..\OpenOrders.Api\OpenOrders.Api.csproj" />
     <ProjectReference Include="..\OpenOrders.Application\OpenOrders.Application.csproj" />
     <ProjectReference Include="..\OpenOrders.Domain\OpenOrders.Domain.csproj" />
     <ProjectReference Include="..\OpenOrders.Infrastructure\OpenOrders.Infrastructure.csproj" />
