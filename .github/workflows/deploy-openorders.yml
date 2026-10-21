@@ -17,7 +17,6 @@ env:
   SERVER_PORT: "22"
   REMOTE_DROP: "C:/Deploy/OpenOrders/"
   INSTALL_ROOT: "C:/Apps/OpenOrders"
-  APPSETTINGS_PRODUCTION_JSON: ${{ vars.APPSETTINGS_PRODUCTION_JSON }}
 
 jobs:
   build-and-deploy:
@@ -51,28 +50,18 @@ jobs:
             echo "::error::Missing GitHub Actions secret SERVER_PASSWORD."
             exit 1
           fi
-          if [ -z "$APPSETTINGS_PRODUCTION_JSON" ]; then
-            echo "::error::Missing GitHub Actions variable APPSETTINGS_PRODUCTION_JSON."
-            exit 1
-          fi
 
       - name: Create production settings
         shell: pwsh
+        env:
+          APPSETTINGS_PRODUCTION_JSON: ${{ secrets.APPSETTINGS_PRODUCTION_JSON }}
         run: |
-          if ([string]::IsNullOrWhiteSpace($env:APPSETTINGS_PRODUCTION_JSON)) {
-            throw "Missing GitHub Actions variable APPSETTINGS_PRODUCTION_JSON."
-          }
+          & ./Other/OpenOrders/deploy/write-production-settings.ps1 `
+            -OutputPath ./Other/OpenOrders/OpenOrders/appsettings.Production.json
 
-          $settingsPaths = @(
-            "Other/OpenOrders/OpenOrders/appsettings.Production.json"
-          )
-          foreach ($settingsPath in $settingsPaths) {
-            [System.IO.File]::WriteAllText(
-              $settingsPath,
-              $env:APPSETTINGS_PRODUCTION_JSON,
-              [System.Text.UTF8Encoding]::new($false)
-            )
-          }
+      - name: Test deployment checks
+        shell: pwsh
+        run: ./Other/OpenOrders/deploy/tests/Test-Deployment.ps1
 
       - name: Publish OpenOrders
         run: >

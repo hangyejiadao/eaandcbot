@@ -1,7 +1,32 @@
-# ?? OpenOrders
+# OpenOrders 部署
 
-?????? `OpenOrders/OpenOrders.csproj`?????? `web` ????????? `35697`?Swagger ?? `/swagger`?
+统一宿主项目为 `OpenOrders/OpenOrders.csproj`，发布包包含 `web` 目录。
+服务监听 `35697`，健康检查为 `/api/system/health`，Swagger 为 `/swagger`。
 
-`install-service.ps1` ????????? Web/API ????????????? `App_Data` ? `logs`???????? OpenOrders ???`ApiServiceName` ?????????? API ???
+GitHub Actions 仅部署 `master`。所有修改在 `develop` 开发、验证并提交后合并到 `master`。
 
-?????? `appsettings.Production.example.json` ?????? GitHub Actions ? `APPSETTINGS_PRODUCTION_JSON` ???????
+## GitHub Secrets
+
+- `SERVER_USERNAME`：Windows SSH 用户名。
+- `SERVER_PASSWORD`：Windows SSH 密码。
+- `APPSETTINGS_PRODUCTION_JSON`：完整生产配置，参考 `appsettings.Production.example.json`。
+
+生产配置包含登录密码和图床令牌，必须放在 Secret，不能放在 Actions Variable。
+配置使用标准英文双引号。工作流会先校验 JSON 和登录配置，校验失败不会连接服务器执行安装。
+历史日志若已暴露密码或令牌，应更换相关凭据并清理日志；迁移到 Secret 不会清除历史内容。
+
+## 安装与检查
+
+`install-service.ps1` 在停止现有服务前再次校验包内配置，然后更新统一服务，保留 `App_Data` 和 `logs`。
+旧版独立 API 服务会被移除。服务进入 `Running` 后，还必须连续三次通过 HTTP 健康检查，发布才算成功。
+默认启动检查超时为 90 秒，可通过 `StartupTimeoutSeconds` 调整。
+
+启动失败时，在服务器查看 `C:\Apps\OpenOrders\logs` 内的 `OpenOrders-err.log`、`OpenOrders-out.log` 和 `web-log-*.txt`。
+脚本不会把原始应用日志上传到 Actions，避免泄露配置或交易数据。
+当前安装流程不会自动回滚数据库或发布文件。
+
+部署检查使用 PowerShell 7：
+
+```powershell
+pwsh -File ./Other/OpenOrders/deploy/tests/Test-Deployment.ps1
+```

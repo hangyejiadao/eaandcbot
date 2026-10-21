@@ -13,7 +13,13 @@ param(
 
     [string]$ApiServiceName = "OpenOrders.Api",
 
-    [int]$StopTimeoutSeconds = 30
+    [ValidateRange(1, 600)]
+    [int]$StopTimeoutSeconds = 30,
+
+    [ValidateRange(1, 600)]
+    [int]$StartupTimeoutSeconds = 90,
+
+    [uri]$HealthCheckUri = "http://127.0.0.1:35697/api/system/health"
 )
 
 $ErrorActionPreference = "Stop"
@@ -50,6 +56,52 @@ function Stop-OpenOrdersService {
     }
 
     return $true
+}
+
+function Wait-OpenOrdersReady {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Name,
+
+        [Parameter(Mandatory = $true)]
+        [uri]$Uri,
+
+        [Parameter(Mandatory = $true)]
+        [int]$TimeoutSeconds
+    )
+
+    $timer = [System.Diagnostics.Stopwatch]::StartNew()
+    $consecutiveSuccesses = 0
+    while ($timer.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
+        $service = Get-Service -Name $Name -ErrorAction Stop
+        if ($service.Status -eq "Stopped") {
+            throw "Service '$Name' stopped before HTTP readiness was confirmed."
+        }
+
+        try {
+            $response = Invoke-WebRequest -Uri $Uri -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop
+            $health = ConvertFrom-Json -InputObject $response.Content -ErrorAction Stop
+            if ([int]$response.StatusCode -eq 200 -and
+                $health.status -eq "ok" -and
+                $service.Status -eq "Running") {
+                $consecutiveSuccesses++
+                if ($consecutiveSuccesses -ge 3) {
+                    Write-Host "Service '$Name' passed consecutive HTTP readiness checks."
+                    return
+                }
+            }
+            else {
+                $consecutiveSuccesses = 0
+            }
+        }
+        catch {
+            $consecutiveSuccesses = 0
+        }
+
+        Start-Sleep -Seconds 2
+    }
+
+    throw "Service '$Name' did not become HTTP ready within $TimeoutSeconds seconds."
 }
 
 function Install-OpenOrdersService {
@@ -98,6 +150,10 @@ if (-not (Test-Path -LiteralPath $PackageZip)) {
     throw "Deployment package was not found: $PackageZip"
 }
 
+$InstallRoot = [System.IO.Path]::GetFullPath($InstallRoot).TrimEnd('\', '/')
+if ($InstallRoot -eq [System.IO.Path]::GetPathRoot($InstallRoot).TrimEnd('\', '/')) {
+    throw "InstallRoot must not be a drive root."
+}
 $parent = Split-Path -Parent $InstallRoot
 New-Item -ItemType Directory -Force -Path $parent | Out-Null
 New-Item -ItemType Directory -Force -Path $InstallRoot | Out-Null
@@ -118,6 +174,20 @@ try {
         throw "OpenOrders.exe is missing from the Web package."
     }
 
+    $settingsPath = Join-Path $stagedWeb "appsettings.Production.json"
+    try {
+        $settings = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 |
+            ConvertFrom-Json -ErrorAction Stop
+    }
+    catch {
+        throw "The package must include valid appsettings.Production.json; existing services have not been stopped."
+    }
+    if ($settings -isnot [pscustomobject] -or
+        [string]::IsNullOrWhiteSpace($settings.Authentication.UserName) -or
+        [string]::IsNullOrWhiteSpace($settings.Authentication.Password)) {
+        throw "Production authentication settings are missing; existing services have not been stopped."
+    }
+
     $script:NssmPath = $stagedNssm
     $webExists = Stop-OpenOrdersService -Name $ServiceName
     $apiExists = Stop-OpenOrdersService -Name $ApiServiceName
@@ -133,9 +203,15 @@ try {
     New-Item -ItemType Directory -Force -Path $appData | Out-Null
     New-Item -ItemType Directory -Force -Path $logs | Out-Null
 
-    Get-ChildItem -LiteralPath $InstallRoot -Force |
-        Where-Object { $_.Name -notin @("App_Data", "logs") } |
-        Remove-Item -Recurse -Force
+    foreach ($item in (Get-ChildItem -LiteralPath $InstallRoot -Force)) {
+        if ($item.Name -in @("App_Data", "logs")) {
+            continue
+        }
+        if (-not $item.FullName.StartsWith($InstallRoot + '\', [StringComparison]::OrdinalIgnoreCase)) {
+            throw "Refusing to remove a path outside InstallRoot."
+        }
+        Remove-Item -LiteralPath $item.FullName -Recurse -Force
+    }
 
     $webRoot = Join-Path $InstallRoot "Web"
     New-Item -ItemType Directory -Force -Path $webRoot | Out-Null
@@ -157,10 +233,18 @@ try {
         -Description "OpenOrders pages, controllers and background tasks" `
         -Environment $commonEnvironment
 
-    Write-Host "Service '$ServiceName' is running from $InstallRoot."
+    Wait-OpenOrdersReady -Name $ServiceName -Uri $HealthCheckUri -TimeoutSeconds $StartupTimeoutSeconds
+    Write-Host "Service '$ServiceName' is HTTP ready from $InstallRoot."
+}
+catch {
+    Write-Warning "Deployment failed. Inspect protected server logs under '$InstallRoot\logs': $ServiceName-err.log, $ServiceName-out.log and web-log-*.txt."
+    throw
 }
 finally {
     if (Test-Path -LiteralPath $staging) {
+        if ([System.IO.Path]::GetFullPath((Split-Path -Parent $staging)) -ne $parent) {
+            throw "Refusing to remove a staging path outside the deployment parent."
+        }
         Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
