@@ -12,9 +12,7 @@ on:
 env:
   DOTNET_VERSION: "10.0.x"
   WEB_PROJECT_FILE: "Other/OpenOrders/OpenOrders/OpenOrders.csproj"
-  API_PROJECT_FILE: "Other/OpenOrders/OpenOrders.Api/OpenOrders.Api.csproj"
   SERVICE_NAME: "OpenOrders"
-  API_SERVICE_NAME: "OpenOrders.Api"
   SERVER_HOST: "47.93.34.219"
   SERVER_PORT: "22"
   REMOTE_DROP: "C:/Deploy/OpenOrders/"
@@ -38,7 +36,6 @@ jobs:
       - name: Restore
         run: |
           dotnet restore "${{ env.WEB_PROJECT_FILE }}"
-          dotnet restore "${{ env.API_PROJECT_FILE }}"
 
       - name: Validate deployment settings
         shell: bash
@@ -59,7 +56,7 @@ jobs:
             exit 1
           fi
 
-      - name: Create production settings for Web and API
+      - name: Create production settings
         shell: pwsh
         run: |
           if ([string]::IsNullOrWhiteSpace($env:APPSETTINGS_PRODUCTION_JSON)) {
@@ -67,8 +64,7 @@ jobs:
           }
 
           $settingsPaths = @(
-            "Other/OpenOrders/OpenOrders/appsettings.Production.json",
-            "Other/OpenOrders/OpenOrders.Api/appsettings.Production.json"
+            "Other/OpenOrders/OpenOrders/appsettings.Production.json"
           )
           foreach ($settingsPath in $settingsPaths) {
             [System.IO.File]::WriteAllText(
@@ -78,7 +74,7 @@ jobs:
             )
           }
 
-      - name: Publish Web frontend
+      - name: Publish OpenOrders
         run: >
           dotnet publish "${{ env.WEB_PROJECT_FILE }}"
           --configuration Release
@@ -89,37 +85,23 @@ jobs:
           /p:DebugType=None
           /p:DebugSymbols=false
 
-      - name: Publish API backend
-        run: >
-          dotnet publish "${{ env.API_PROJECT_FILE }}"
-          --configuration Release
-          --runtime win-x64
-          --self-contained true
-          --output "${{ github.workspace }}/artifacts/publish/api"
-          /p:PublishSingleFile=false
-          /p:DebugType=None
-          /p:DebugSymbols=false
-
       - name: Stage deployment package
         shell: pwsh
         run: |
           $publishRoot = Join-Path $env:GITHUB_WORKSPACE "artifacts/publish"
           $web = Join-Path $publishRoot "web"
-          $api = Join-Path $publishRoot "api"
           $nssm = Join-Path $env:GITHUB_WORKSPACE "Other/OpenOrders/OpenOrders/nssm-2.24/nssm-2.24/win64/nssm.exe"
           if (-not (Test-Path $nssm)) {
             throw "NSSM executable not found at $nssm"
           }
 
           Copy-Item $nssm (Join-Path $web "nssm.exe") -Force
-          Copy-Item $nssm (Join-Path $api "nssm.exe") -Force
           New-Item -ItemType Directory -Force -Path (Join-Path $env:GITHUB_WORKSPACE "artifacts/deploy") | Out-Null
           Copy-Item "Other/OpenOrders/deploy/install-service.ps1" (Join-Path $env:GITHUB_WORKSPACE "artifacts/deploy/install-service.ps1") -Force
 
           $packageRoot = Join-Path $env:GITHUB_WORKSPACE "artifacts/package"
           New-Item -ItemType Directory -Force -Path $packageRoot | Out-Null
           Copy-Item $web (Join-Path $packageRoot "web") -Recurse -Force
-          Copy-Item $api (Join-Path $packageRoot "api") -Recurse -Force
 
       - name: Create deployment package
         shell: pwsh
@@ -147,7 +129,7 @@ jobs:
             artifacts/deploy/install-service.ps1 \
             "$SERVER_USERNAME@$SERVER_HOST:C:/Deploy/OpenOrders/"
 
-      - name: Install or update Web and API services
+      - name: Install or update OpenOrders service
         shell: bash
         env:
           SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
@@ -157,12 +139,12 @@ jobs:
         run: |
           set -euo pipefail
           SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no)
-          SSHPASS="$SERVER_PASSWORD" sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Deploy\\OpenOrders\\install-service.ps1 -PackageZip C:\\Deploy\\OpenOrders\\openorders-deploy.zip -InstallRoot C:\\Apps\\OpenOrders -ServiceName OpenOrders -ApiServiceName OpenOrders.Api"
+          SSHPASS="$SERVER_PASSWORD" sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Deploy\\OpenOrders\\install-service.ps1 -PackageZip C:\\Deploy\\OpenOrders\\openorders-deploy.zip -InstallRoot C:\\Apps\\OpenOrders -ServiceName OpenOrders"
 
       - name: Deployment summary
         if: success()
         run: |
           echo "OpenOrders Web deployed to ${{ env.SERVER_HOST }}."
           echo "Web: http://${{ env.SERVER_HOST }}:35697"
-          echo "Swagger: http://${{ env.SERVER_HOST }}:35698/swagger"
-          echo "Services: ${{ env.SERVICE_NAME }}, ${{ env.API_SERVICE_NAME }}"
+          echo "Swagger: http://${{ env.SERVER_HOST }}:35697/swagger"
+          echo "Service: ${{ env.SERVICE_NAME }}"

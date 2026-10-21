@@ -1,7 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using OpenOrders.Application.RequestLogs;
-using OpenOrders.Application.TradeOrders;
 using OpenOrders.Domain.Repositories;
 using OpenOrders.Infrastructure.Persistence;
 using OpenOrders.Infrastructure.Persistence.Repositories;
@@ -29,8 +27,6 @@ public static class InfrastructureServiceCollectionExtensions
             options.UseSqlite($"Data Source={databasePath}"));
         services.AddScoped<ITradeOrderRepository, TradeOrderRepository>();
         services.AddScoped<IRequestLogRepository, RequestLogRepository>();
-        services.AddScoped<ITradeOrderQueryService, TradeOrderQueryService>();
-        services.AddScoped<IRequestLogQueryService, RequestLogQueryService>();
         return services;
     }
 }

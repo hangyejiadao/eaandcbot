@@ -8,11 +8,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using NetMQ;
 using NetMQ.Sockets;
-using OpenOrders.Api.Controllers;
+using OpenOrders.Controllers;
 using OpenOrders.Application.OpenPositions;
 using OpenOrders.Domain.Entities;
 using OpenOrders.Infrastructure.Persistence;
-using OpenOrders.Infrastructure.Services;
+using OpenOrders.Application.Services;
 using Xunit;
 
 namespace OpenOrders.Tests;

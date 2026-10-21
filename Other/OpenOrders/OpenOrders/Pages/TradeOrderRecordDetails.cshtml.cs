@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using OpenOrders.Application.TradeOrders;
-using OpenOrders.Services;
+using OpenOrders.Application.Services;
 
 namespace OpenOrders.Pages;
 
