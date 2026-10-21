@@ -8,9 +8,9 @@ using OpenOrders.Application.Services;
 
 namespace OpenOrders.Pages;
 
-/// <summary>展示无需登录即可访问的开仓表单，并通过独立 API 保存图表设置和提交 EA 订单。</summary>
+/// <summary>展示开仓表单，并通过独立 API 保存图表设置和提交 EA 订单。</summary>
 /// <param name="api">OpenOrders API 客户端。</param>
-[AllowAnonymous]
+[Authorize]
 public class OpenPositionModel(OpenOrdersApiClient api) : PageModel
 {
     /// <summary>页面允许用户选择的图表研究项。</summary>
@@ -85,10 +85,16 @@ public class OpenPositionModel(OpenOrdersApiClient api) : PageModel
         await LoadSettingsAsync(HttpContext.RequestAborted);
     }
 
-    /// <summary>将选中的图表研究项提交给 API 保存；未登录访问者使用访客身份保存。</summary>
+    /// <summary>将选中的图表研究项提交给 API 保存。</summary>
     /// <returns>保存后返回开仓页面。</returns>
     public async Task<IActionResult> OnPostSaveStudiesAsync()
     {
+        string? userName = User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(userName))
+        {
+            return Challenge();
+        }
+
         IReadOnlyList<string> selectedStudies = (SelectedStudies ?? [])
             .Where(AllowedStudyIds.Contains)
             .Distinct(StringComparer.Ordinal)
