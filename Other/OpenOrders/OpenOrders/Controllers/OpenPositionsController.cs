@@ -6,15 +6,15 @@ using Microsoft.EntityFrameworkCore;
 using NetMQ;
 using NetMQ.Sockets;
 using OpenOrders.Application.OpenPositions;
+using OpenOrders.Application.TradeOrders;
 using OpenOrders.Domain.Entities;
 using OpenOrders.Infrastructure.Persistence;
 using OpenOrders.Application.Services;
 
 namespace OpenOrders.Controllers;
 
-/// <summary>提供开仓设置和订单提交的 API，集中处理 EA 通信、截图上传与复盘持久化。</summary>
+/// <summary>提供开仓设置和订单提交的 API，保存 EA 响应及全部截图路径供后台上传。</summary>
 /// <param name="database">交易记录和图表设置数据库。</param>
-/// <param name="imageUploader">交易截图上传服务。</param>
 /// <param name="configuration">EA 地址和交易表单配置。</param>
 /// <param name="logger">开仓请求诊断日志。</param>
 [ApiController]
@@ -22,7 +22,6 @@ namespace OpenOrders.Controllers;
 [Route("api/open-position")]
 public sealed class OpenPositionsController(
     OpenOrdersDbContext database,
-    GitHubImageUploader imageUploader,
     IConfiguration configuration,
     ILogger<OpenPositionsController> logger) : ControllerBase
 {
@@ -137,18 +136,7 @@ public sealed class OpenPositionsController(
             logger.LogError(exception, "EA order request failed for {Operation}", input.Operation);
         }
 
-        Dictionary<string, string> screenshotPaths = ExtractScreenshotPaths(response);
-        Dictionary<string, string> screenshotUrls = new(StringComparer.OrdinalIgnoreCase);
-        foreach ((string timeframe, string path) in screenshotPaths)
-        {
-            string fileName = $"trade-charts/{DateTime.UtcNow:yyyyMMdd}/{Guid.NewGuid():N}_{timeframe}.png";
-            string? url = await imageUploader.UploadAsync(path, fileName, cancellationToken);
-            if (!string.IsNullOrWhiteSpace(url))
-            {
-                screenshotUrls[timeframe] = url;
-            }
-        }
-
+        Dictionary<string, string> screenshotPaths = TradeOrderScreenshots.ExtractPaths(response);
         var record = new TradeOrderRecord
         {
             UserName = userName,
@@ -166,9 +154,7 @@ public sealed class OpenPositionsController(
             EaRequest = request,
             EaResponse = response,
             ScreenshotPath = screenshotPaths.Values.FirstOrDefault(),
-            ScreenshotUrl = screenshotUrls.Values.FirstOrDefault(),
-            ChartScreenshotPathsJson = JsonSerializer.Serialize(screenshotPaths),
-            ChartScreenshotUrlsJson = JsonSerializer.Serialize(screenshotUrls)
+            ChartScreenshotPathsJson = JsonSerializer.Serialize(screenshotPaths)
         };
         database.TradeOrderRecords.Add(record);
         try
@@ -242,39 +228,5 @@ public sealed class OpenPositionsController(
             "DriftBuy" or "DriftSell" when input.ProfitPoint > 0 => basic + $"&ProfitPoint={input.ProfitPoint.ToString(CultureInfo.InvariantCulture)}",
             _ => basic
         };
-    }
-
-    /// <summary>从 EA 分号分隔的响应中提取 H1、H4 和 D1 截图路径。</summary>
-    /// <param name="response">EA 返回的接口文本。</param>
-    /// <returns>按周期名称保存的截图路径。</returns>
-    private static Dictionary<string, string> ExtractScreenshotPaths(string response)
-    {
-        Dictionary<string, string> paths = new(StringComparer.OrdinalIgnoreCase);
-        foreach (string item in response.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            int separator = item.IndexOf('=');
-            if (separator <= 0 || separator == item.Length - 1)
-            {
-                continue;
-            }
-
-            string key = item[..separator].Trim();
-            string path = item[(separator + 1)..].Trim();
-            if (key.Equals("ScreenshotPath", StringComparison.OrdinalIgnoreCase))
-            {
-                key = "H1";
-            }
-            else if (key.StartsWith("Screenshot", StringComparison.OrdinalIgnoreCase))
-            {
-                key = key["Screenshot".Length..];
-            }
-
-            if (key is "H1" or "H4" or "D1")
-            {
-                paths[key] = path;
-            }
-        }
-
-        return paths;
     }
 }

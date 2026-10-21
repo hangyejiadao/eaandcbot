@@ -4,6 +4,10 @@
     ViewData["Title"] = "交易记录详情";
 }
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/trade-order-details.css" asp-append-version="true" />
+}
+
 <a asp-page="/TradeOrderRecords" asp-route-pageNumber="@Model.PageNumber" asp-route-search="@Model.Search">返回交易记录</a>
 <h1 class="mt-3">交易记录 #@Model.Record.Id</h1>
 <dl class="row">
@@ -19,6 +23,41 @@
 <pre class="border rounded p-3 text-wrap">@Model.Record.Reason</pre>
 <h2 class="h5">市场消息背景</h2>
 <pre class="border rounded p-3 text-wrap">@Model.Record.News</pre>
+<section class="trade-screenshots mb-4" aria-labelledby="tradeScreenshotsHeading"
+         data-screenshots-url="@Url.Page("/TradeOrderRecordDetails", "Screenshots", new { id = Model.Record.Id })"
+         data-symbol="@Model.Record.Symbol">
+    <h2 id="tradeScreenshotsHeading" class="h5">交易截图</h2>
+    @if (Model.Screenshots.Count == 0)
+    {
+        <p class="text-muted">本条交易暂无截图。</p>
+    }
+    <div class="trade-screenshot-gallery">
+        @foreach (var screenshot in Model.Screenshots)
+        {
+            <figure class="trade-screenshot" data-timeframe="@screenshot.Timeframe" data-url="@screenshot.Url">
+                <figcaption>
+                    <h3 class="h6 mb-0">@Model.Record.Symbol · @screenshot.Timeframe</h3>
+                    @if (screenshot.Url != null)
+                    {
+                        <a href="@screenshot.Url" target="_blank" rel="noopener noreferrer">查看原图</a>
+                    }
+                </figcaption>
+                @if (screenshot.Url != null)
+                {
+                    <a href="@screenshot.Url" target="_blank" rel="noopener noreferrer" aria-label="查看 @screenshot.Timeframe 原图">
+                        <img src="@screenshot.Url" alt="@Model.Record.Symbol @screenshot.Timeframe 交易截图"
+                             width="1280" height="720" loading="lazy" decoding="async" />
+                    </a>
+                    <p class="text-muted mt-2" data-image-error hidden>图片加载失败，请稍后重试或查看原图。</p>
+                }
+                else
+                {
+                    <p class="trade-screenshot-pending text-muted" role="status">等待上传，失败后将自动重试。</p>
+                }
+            </figure>
+        }
+    </div>
+</section>
 <h2 class="h5">EA 原始请求</h2>
 <pre class="border rounded p-3 text-wrap">@Model.Record.EaRequest</pre>
 <h2 class="h5">EA 响应</h2>
@@ -38,3 +77,7 @@
     <pre class="border rounded p-3 text-wrap">@Model.Record.ScreenshotUrl
 @Model.Record.ScreenshotPath</pre>
 </details>
+
+@section Scripts {
+    <script src="~/js/trade-order-details.js" asp-append-version="true"></script>
+}

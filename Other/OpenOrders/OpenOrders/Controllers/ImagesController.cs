@@ -14,7 +14,7 @@ public sealed class ImagesController(GitHubImageUploader imageUploader) : Contro
     /// <summary>单张图片允许的最大字节数，为 10 MB。</summary>
     private const int MaximumImageBytes = 10 * 1024 * 1024;
 
-    /// <summary>接收图片文件，检查文件头并上传到仓库，返回公开 URL。</summary>
+    /// <summary>接收图片文件，检查文件头并在无损压缩后上传到仓库，返回公开 URL。</summary>
     /// <param name="input">multipart/form-data 中名为 file 的图片。</param>
     /// <param name="cancellationToken">取消读取及上传的标记。</param>
     /// <returns>成功返回 URL，格式错误返回 400，过大返回 413，图床失败返回 502。</returns>
@@ -47,13 +47,24 @@ public sealed class ImagesController(GitHubImageUploader imageUploader) : Contro
         string fileName = $"images/{DateTime.UtcNow:yyyyMMdd}/{Guid.NewGuid():N}{extension}";
         try
         {
-            string? url = await imageUploader.UploadBytesAsync(bytes, fileName, cancellationToken);
-            if (url == null)
+            UploadedImageResult? uploaded = await imageUploader.UploadImageAsync(bytes, fileName, cancellationToken);
+            if (uploaded == null)
             {
                 return StatusCode(StatusCodes.Status502BadGateway, new { message = "图床未配置或上传失败。" });
             }
 
-            return Ok(new { url, fileName, size = bytes.Length });
+            return Ok(new { url = uploaded.Url, fileName, size = uploaded.Size, originalSize = uploaded.OriginalSize });
+        }
+        catch (InvalidDataException)
+        {
+            return BadRequest(new { message = "图片内容损坏，无法进行无损压缩，请重新选择图片。" });
+        }
+        catch (HttpRequestException exception) when (exception.StatusCode.HasValue)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway, new
+            {
+                message = $"GitHub 拒绝上传（HTTP {(int)exception.StatusCode.Value}），请检查仓库、分支及令牌的 Contents 写入权限。"
+            });
         }
         catch (HttpRequestException)
         {

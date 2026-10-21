@@ -53,6 +53,8 @@ public class Program
             .SetApplicationName("OpenOrders");
         builder.Services.AddHttpClient("AiChat", client => client.Timeout = TimeSpan.FromSeconds(120));
         builder.Services.AddHttpClient<GitHubImageUploader>();
+        builder.Services.AddScoped<TradeOrderScreenshotService>();
+        builder.Services.AddHostedService<TradeOrderScreenshotWorker>();
         builder.Services.AddScoped<McpClientService>();
         builder.Services.AddOpenOrdersBotSharp(Path.Combine(dataDirectory, "BotSharp"));
         builder.Services.AddOpenOrdersInfrastructure(databasePath);
