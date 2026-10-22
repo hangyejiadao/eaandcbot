@@ -12,7 +12,7 @@ namespace OpenOrders.Application.Services;
 /// <param name="weixinDelivery">向任务绑定微信私聊投递执行结果的服务。</param>
 /// <param name="services">当前执行范围，用于按需解析对话服务，避免构造循环依赖。</param>
 /// <param name="clock">UTC 时钟。</param>
-/// <param name="logger">仅记录任务编号和错误类型的诊断日志。</param>
+/// <param name="logger">记录任务编号、完整异常链和堆栈的诊断日志。</param>
 public sealed class AiScheduledTaskJobs(
     OpenOrdersDbContext database,
     AiScheduledTaskService tasks,
@@ -90,13 +90,14 @@ public sealed class AiScheduledTaskJobs(
                 error = "任务类型无效。";
             }
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException exception)
         {
+            logger.LogError(exception, "定时任务执行超时或取消，任务编号={TaskId}", taskId);
             error = "定时任务执行超时或服务已停止，未自动重试；已经发送的外部操作可能已经生效。";
         }
         catch (Exception exception)
         {
-            logger.LogError("定时任务执行失败，任务编号={TaskId}，错误类型={ErrorType}", taskId, exception.GetType().Name);
+            logger.LogError(exception, "定时任务执行失败，任务编号={TaskId}", taskId);
             error = "定时任务执行失败，请检查模型、Skill 或 MCP 配置以及服务连接。未自动重试。";
         }
         if (task.Delivery == "weixin")
@@ -118,8 +119,7 @@ public sealed class AiScheduledTaskJobs(
                 }
                 catch (Exception exception)
                 {
-                    logger.LogError("定时任务微信投递未确认，任务编号={TaskId}，错误类型={ErrorType}",
-                        taskId, exception.GetType().Name);
+                    logger.LogError(exception, "定时任务微信投递未确认，任务编号={TaskId}", taskId);
                     var deliveryError = "任务结果已生成，但微信回复未确认，请检查微信绑定状态。";
                     error = error == null ? deliveryError : $"{error}\n\n{deliveryError}";
                 }

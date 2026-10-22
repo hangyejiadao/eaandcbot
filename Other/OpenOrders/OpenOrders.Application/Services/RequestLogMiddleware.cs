@@ -40,6 +40,12 @@ public sealed class RequestLogMiddleware(RequestDelegate next, ILogger<RequestLo
         catch (Exception exception)
         {
             failure = exception;
+            logger.LogError(
+                exception,
+                "请求处理异常，TraceId={TraceId}，方法={Method}，路径={Path}",
+                record.TraceId,
+                record.Method,
+                record.Path);
             throw;
         }
         finally
@@ -63,7 +69,7 @@ public sealed class RequestLogMiddleware(RequestDelegate next, ILogger<RequestLo
             }
             catch (Exception saveError)
             {
-                logger.LogError("请求日志保存失败，TraceId={TraceId}，错误类型={ErrorType}", record.TraceId, saveError.GetType().Name);
+                logger.LogError(saveError, "请求日志保存失败，TraceId={TraceId}", record.TraceId);
             }
         }
     }
@@ -71,7 +77,7 @@ public sealed class RequestLogMiddleware(RequestDelegate next, ILogger<RequestLo
     /// <summary>读取查询、JSON 和表单参数，恢复正文位置并限制读取量，不记录原始正文或文件内容。</summary>
     /// <param name="request">当前请求。</param>
     /// <returns>脱敏后的参数 JSON。</returns>
-    private static async Task<string> ReadParametersAsync(HttpRequest request)
+    private async Task<string> ReadParametersAsync(HttpRequest request)
     {
         var result = new JsonObject();
         try
@@ -117,6 +123,7 @@ public sealed class RequestLogMiddleware(RequestDelegate next, ILogger<RequestLo
         }
         catch (Exception exception) when (exception is JsonException or IOException or InvalidDataException)
         {
+            logger.LogError(exception, "请求参数采集失败，TraceId={TraceId}", request.HttpContext.TraceIdentifier);
             result["captureStatus"] = "参数不可解析或读取失败，未记录原始正文";
         }
         var text = result.ToJsonString();

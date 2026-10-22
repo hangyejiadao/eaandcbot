@@ -40,6 +40,15 @@ Apply these rules to every changed C# declaration and every new C# file in this 
 - Never log passwords, tokens, secrets, or full request bodies.
 - Keep Razor Page handlers thin and move reusable business or persistence logic into services when the change is larger than a local fix.
 
+## Exception logging
+
+- Every exception that is caught and handled, converted to a result, retried, ignored, or otherwise prevented from propagating must be recorded with `ILogger.LogError(exception, messageTemplate, args)` at the handling boundary.
+- Always pass the original `Exception` object as the first logging argument so Serilog records the exception type, message, inner-exception chain, source and complete stack trace. Logging only `exception.Message`, `exception.GetType().Name`, an HTTP status code, or a manually selected stack-trace fragment is not acceptable.
+- Do not use `LogWarning`, `LogInformation`, `LogDebug`, or type-only text for caught exceptions. Exception records use Error level consistently; non-exception business states may continue using their appropriate levels.
+- Add safe diagnostic context such as trace ID, operation, record ID, task ID, provider ID, symbol or timeframe, but never log passwords, tokens, authorization headers, private message bodies, raw upstream responses or other credentials.
+- A catch block may omit its own log only when it immediately rethrows without changing state and a clearly identified outer boundary records the same exception with `LogError`. Do not silently swallow parsing, timeout, cancellation, database, network or background-worker exceptions.
+- Use Serilog output templates and sinks that include the `{Exception}` field. Tests for exception handling must verify that the stored record contains the exception type, inner exception and stack trace where applicable.
+
 ## Verification
 
 - Run the narrowest useful `dotnet build` or test command after changes.

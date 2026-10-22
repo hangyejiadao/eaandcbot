@@ -21,7 +21,7 @@ namespace OpenOrders.Application.Services;
 /// <param name="mcp">发现和调用当前用户已启用的 MCP 工具。</param>
 /// <param name="protection">读取已有配置凭证的数据保护服务。</param>
 /// <param name="clock">提供 UTC 当前时间，便于验证过期计划。</param>
-/// <param name="logger">仅记录任务编号和错误类型的日志。</param>
+/// <param name="logger">记录任务上下文、异常链和完整堆栈的日志。</param>
 public sealed class AiScheduledTaskService(
     OpenOrdersDbContext database,
     ITickerQHostScheduler scheduler,
@@ -119,12 +119,14 @@ public sealed class AiScheduledTaskService(
                     throw new ArgumentException("未知的定时任务工具。");
             }
         }
-        catch (JsonException)
+        catch (JsonException exception)
         {
+            logger.LogError(exception, "定时任务工具参数 JSON 无法解析，用户={UserName}，函数={FunctionName}", owner, name);
             return JsonSerializer.Serialize(new { success = false, error = "任务参数不是有效的 JSON 或字段类型不正确。" });
         }
         catch (ArgumentException exception)
         {
+            logger.LogError(exception, "定时任务工具参数无效，用户={UserName}，函数={FunctionName}", owner, name);
             return JsonSerializer.Serialize(new { success = false, error = exception.Message });
         }
     }
@@ -689,7 +691,7 @@ public sealed class AiScheduledTaskService(
         }
         catch (Exception exception) when (exception is InvalidOperationException or ObjectDisposedException)
         {
-            logger.LogError("任务已持久化，等待调度器恢复，任务编号={TaskId}，错误类型={ErrorType}", taskId, exception.GetType().Name);
+            logger.LogError(exception, "任务已持久化，等待调度器恢复，任务编号={TaskId}", taskId);
         }
     }
 }

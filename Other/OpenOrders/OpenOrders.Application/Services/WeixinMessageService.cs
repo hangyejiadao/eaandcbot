@@ -154,7 +154,7 @@ public sealed class WeixinMessageService(OpenOrdersDbContext database, WeixinPro
         catch (Exception exception) when (exception is HttpRequestException or IOException or OperationCanceledException
             or WeixinProtocolException or JsonException or InvalidOperationException or ArgumentException or CryptographicException or DbUpdateException)
         {
-            logger.LogError("微信消息处理未完成，本地消息={MessageId}，错误类型={ErrorType}", inbox.Id, exception.GetType().Name);
+            logger.LogError(exception, "微信消息处理未完成，本地消息={MessageId}", inbox.Id);
             await SaveResultAsync(inbox.Id, "unconfirmed", "处理或回复未获确认，未自动重复执行；请在网站查看 AI 历史。");
             if (exception is WeixinProtocolException { Code: -14 } || cancellationToken.IsCancellationRequested)
             {

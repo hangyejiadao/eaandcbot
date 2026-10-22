@@ -10,12 +10,14 @@ namespace OpenOrders.Controllers;
 /// <summary>提供当前用户微信扫码、模型设置和解除绑定 API，不返回机器人凭证。</summary>
 /// <param name="database">按用户筛选的网站配置和微信绑定数据库。</param>
 /// <param name="accounts">扫码及账号管理服务。</param>
+/// <param name="logger">记录微信接口异常链和完整堆栈的日志。</param>
 [ApiController]
 [Authorize]
 [Route("api/weixin")]
 public sealed class WeixinController(
     OpenOrdersDbContext database,
-    WeixinAccountService accounts) : ControllerBase
+    WeixinAccountService accounts,
+    ILogger<WeixinController>? logger = null) : ControllerBase
 {
     /// <summary>获取由认证信息确定的当前用户名。</summary>
     private string Owner => User.Identity!.Name!;
@@ -124,6 +126,7 @@ public sealed class WeixinController(
         }
         catch (ArgumentException exception)
         {
+            logger?.LogError(exception, "微信账号操作参数异常，TraceId={TraceId}", HttpContext.TraceIdentifier);
             HttpContext.Features.Set(new HandledRequestError(exception.GetType().FullName!, exception.Message));
             return StatusCode(
                 StatusCodes.Status400BadRequest,
@@ -137,6 +140,7 @@ public sealed class WeixinController(
             or DbUpdateException
             or OperationCanceledException)
         {
+            logger?.LogError(exception, "微信账号操作失败，TraceId={TraceId}", HttpContext.TraceIdentifier);
             string message = exception switch
             {
                 WeixinProtocolException protocol => $"微信接口返回错误码 {protocol.Code}，请稍后重试；登录失效时需重新扫码。",

@@ -6,10 +6,13 @@ namespace OpenOrders.Controllers;
 
 /// <summary>提供登录用户的独立图床上传入口。</summary>
 /// <param name="imageUploader">GitHub 图床上传服务。</param>
+/// <param name="logger">记录图片校验和图床请求异常链及完整堆栈的日志。</param>
 [ApiController]
 [Authorize]
 [Route("api/images")]
-public sealed class ImagesController(GitHubImageUploader imageUploader) : ControllerBase
+public sealed class ImagesController(
+    GitHubImageUploader imageUploader,
+    ILogger<ImagesController>? logger = null) : ControllerBase
 {
     /// <summary>单张图片允许的最大字节数，为 10 MB。</summary>
     private const int MaximumImageBytes = 10 * 1024 * 1024;
@@ -55,23 +58,27 @@ public sealed class ImagesController(GitHubImageUploader imageUploader) : Contro
 
             return Ok(new { url = uploaded.Url, fileName, size = uploaded.Size, originalSize = uploaded.OriginalSize });
         }
-        catch (InvalidDataException)
+        catch (InvalidDataException exception)
         {
+            logger?.LogError(exception, "图片内容损坏，文件名={FileName}", file.FileName);
             return BadRequest(new { message = "图片内容损坏，无法进行无损压缩，请重新选择图片。" });
         }
         catch (HttpRequestException exception) when (exception.StatusCode.HasValue)
         {
+            logger?.LogError(exception, "GitHub 图床拒绝上传，文件名={FileName}，状态码={StatusCode}", file.FileName, exception.StatusCode);
             return StatusCode(StatusCodes.Status502BadGateway, new
             {
                 message = $"GitHub 拒绝上传（HTTP {(int)exception.StatusCode.Value}），请检查仓库、分支及令牌的 Contents 写入权限。"
             });
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException exception)
         {
+            logger?.LogError(exception, "GitHub 图床连接失败，文件名={FileName}", file.FileName);
             return StatusCode(StatusCodes.Status502BadGateway, new { message = "无法连接图床，请稍后重试。" });
         }
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
+            logger?.LogError(exception, "GitHub 图床上传超时，文件名={FileName}", file.FileName);
             return StatusCode(StatusCodes.Status504GatewayTimeout, new { message = "图床上传超时，请稍后重试。" });
         }
     }
