@@ -189,7 +189,66 @@ public sealed class BotSharpChatTests
         }
     }
 
-    /// <summary>验证定时任务工具使用已保存的会话和来源消息，模型后续失败时保留工具回执，后台执行禁止任务管理。</summary>
+    /// <summary>验证真正流式模型响应会按增量回调文字，并报告模型、历史和保存步骤的完成状态。</summary>
+    /// <returns>WebSocket 事件底层所需的文字增量和进度验证任务。</returns>
+    [Fact]
+    public async Task StreamsModelTextAndProgressEvents()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
+        services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
+        services.AddDbContext<OpenOrdersDbContext>(options => options.UseSqlite(connection));
+        var handler = new ModelHandler("stream");
+        services.AddHttpClient("AiChat").ConfigurePrimaryHttpMessageHandler(() => handler);
+        services.AddHttpClient();
+        services.AddScoped<McpClientService>();
+        services.AddOpenOrdersBotSharp(Path.Combine(Path.GetTempPath(), "OpenOrders-BotSharp-stream-tests"));
+        await using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+        await using var scope = provider.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OpenOrdersDbContext>();
+        await db.Database.EnsureCreatedAsync();
+        var configuration = new AiConfiguration
+        {
+            UserName = "alice",
+            Kind = "provider",
+            Name = "流式模型",
+            Url = "https://model.example/v1",
+            Model = "test-chat",
+            Secret = "test-api-key"
+        };
+        db.Add(configuration);
+        await db.SaveChangesAsync();
+        var service = scope.ServiceProvider.GetRequiredService<BotSharpChatService>();
+        var deltas = new List<string>();
+        var progress = new List<BotSharpChatProgress>();
+        BotSharpChatResult result = await service.ChatAsync(
+            "alice",
+            0,
+            configuration.Id,
+            null,
+            "请流式回答",
+            CancellationToken.None,
+            onDelta: (text, _) =>
+            {
+                deltas.Add(text);
+                return ValueTask.CompletedTask;
+            },
+            onProgress: (item, _) =>
+            {
+                progress.Add(item);
+                return ValueTask.CompletedTask;
+            });
+        Assert.Equal(200, result.StatusCode);
+        Assert.Equal("流式回复", result.Reply);
+        Assert.Equal(new[] { "流式", "回复" }, deltas);
+        Assert.Contains(progress, item => item.Id == "history" && item.Status == "completed");
+        Assert.Contains(progress, item => item.Id == "model-0" && item.Status == "completed");
+        Assert.Contains(progress, item => item.Id == "save" && item.Status == "completed");
+    }
+
     /// <param name="mode">创建任务、创建后模型失败、后台正常回复或后台伪造任务调用。</param>
     /// <returns>对话工具隔离及持久化验证任务。</returns>
     [Theory]
@@ -493,6 +552,23 @@ public sealed class BotSharpChatTests
             }
             Path = request.RequestUri!.AbsolutePath;
             RequestCount++;
+            if (mode == "stream")
+            {
+                string sse = """
+                    data: {"id":"stream-1","object":"chat.completion.chunk","created":1700000000,"model":"test-chat","choices":[{"index":0,"delta":{"role":"assistant","content":"流式"},"finish_reason":null}]}
+
+                    data: {"id":"stream-1","object":"chat.completion.chunk","created":1700000000,"model":"test-chat","choices":[{"index":0,"delta":{"content":"回复"},"finish_reason":null}]}
+
+                    data: {"id":"stream-1","object":"chat.completion.chunk","created":1700000000,"model":"test-chat","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
+                    data: [DONE]
+
+                    """;
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(sse, Encoding.UTF8, "text/event-stream")
+                };
+            }
             if (mode == "error" || (mode == "scheduling-error" && RequestCount > 1))
             {
                 return new HttpResponseMessage(HttpStatusCode.Unauthorized)

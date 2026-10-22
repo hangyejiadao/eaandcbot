@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
     const $ = id => document.getElementById(id);
     // 禁止原始 HTML，保留解析器默认的危险链接协议校验。
     const markdown = window.markdownit({ html: false, breaks: true });
@@ -275,6 +275,234 @@
             }
         }
     }
+    let chatSocket = null, chatSocketReadyPromise = null, activeChatRequest = null;
+    function websocketChatUrl() {
+        const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        return `${scheme}//${location.host}/api/ai-assistant/chat/ws`;
+    }
+    function rejectActiveChatRequest(message) {
+        const request = activeChatRequest;
+        activeChatRequest = null;
+        request?.reject(new Error(message));
+    }
+    function handleChatSocketMessage(payload) {
+        const request = activeChatRequest;
+        if (!request) return;
+        if (payload.type === 'activity' || payload.type === 'delta') {
+            request.onEvent(payload);
+            return;
+        }
+        if (payload.type === 'done') {
+            activeChatRequest = null;
+            request.onEvent(payload);
+            request.resolve(payload);
+            return;
+        }
+        if (payload.type === 'error') {
+            const ex = new Error(payload.message || '对话失败，请重试。');
+            ex.conversationId = payload.conversationId || 0;
+            activeChatRequest = null;
+            request.reject(ex);
+        }
+    }
+    // 页面生命周期内复用同一条 WebSocket；服务端通过每 30 秒 Ping 保持连接。
+    function ensureChatSocket() {
+        if (chatSocket?.readyState === WebSocket.OPEN) return Promise.resolve(chatSocket);
+        if (chatSocketReadyPromise) return chatSocketReadyPromise;
+        const socket = new WebSocket(websocketChatUrl());
+        chatSocket = socket;
+        chatSocketReadyPromise = new Promise((resolve, reject) => {
+            let ready = false;
+            let settled = false;
+            const timeout = setTimeout(() => {
+                if (settled) return;
+                settled = true;
+                socket.close();
+                reject(new Error('实时通道连接超时，请检查网络后重试。'));
+            }, 10000);
+            socket.onmessage = event => {
+                let payload;
+                try {
+                    payload = JSON.parse(event.data);
+                } catch {
+                    rejectActiveChatRequest('服务器返回了无法解析的实时消息。');
+                    return;
+                }
+                if (payload.type === 'ready') {
+                    ready = true;
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timeout);
+                        resolve(socket);
+                    }
+                    return;
+                }
+                handleChatSocketMessage(payload);
+            };
+            socket.onerror = () => {
+                if (!settled) {
+                    settled = true;
+                    clearTimeout(timeout);
+                    reject(new Error('实时连接失败，请检查网络后重试。'));
+                }
+                rejectActiveChatRequest('实时连接发生错误，请重试。');
+            };
+            socket.onclose = event => {
+                clearTimeout(timeout);
+                if (chatSocket === socket) {
+                    chatSocket = null;
+                    chatSocketReadyPromise = null;
+                }
+                if (!ready && !settled) {
+                    settled = true;
+                    reject(new Error('无法建立实时连接，请确认已登录后重试。'));
+                }
+                rejectActiveChatRequest(`实时连接已断开（代码 ${event.code}），请重试。`);
+            };
+        });
+        return chatSocketReadyPromise;
+    }
+    async function chatOverWebSocket(body, onEvent) {
+        const socket = await ensureChatSocket();
+        return new Promise((resolve, reject) => {
+            if (activeChatRequest) {
+                reject(new Error('上一条消息仍在执行，请稍候。'));
+                return;
+            }
+            activeChatRequest = { onEvent, resolve, reject };
+            try {
+                socket.send(JSON.stringify(body));
+            } catch {
+                activeChatRequest = null;
+                reject(new Error('实时消息发送失败，请重试。'));
+            }
+        });
+    }
+    window.addEventListener('pagehide', () => chatSocket?.close(1000, 'page hidden'));
+
+    function streamingAssistantMessage() {
+        const item = document.createElement('div');
+        item.className = 'p-3 mb-2 rounded border';
+        const label = document.createElement('strong');
+        label.textContent = '助手';
+        const details = document.createElement('details');
+        details.className = 'ai-activity-details my-2';
+        details.open = true;
+        const summary = document.createElement('summary');
+        summary.textContent = '执行过程';
+        const list = document.createElement('div');
+        list.className = 'ai-activity-list';
+        details.append(summary, list);
+        const text = document.createElement('div');
+        text.className = 'ai-markdown';
+        text.style.overflowWrap = 'anywhere';
+        const actions = document.createElement('div');
+        actions.className = 'd-flex align-items-center gap-2 mt-2';
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'btn btn-sm btn-outline-secondary';
+        copy.textContent = '复制';
+        copy.title = '复制这条回复的全部内容';
+        const copyStatus = document.createElement('span');
+        copyStatus.className = 'small text-muted';
+        copyStatus.setAttribute('role', 'status');
+        let content = '', renderFrame = 0;
+        const render = () => {
+            renderFrame = 0;
+            text.innerHTML = markdown.render(content || '');
+            item.scrollIntoView({ block: 'nearest' });
+        };
+        const scheduleRender = () => {
+            if (!renderFrame) renderFrame = requestAnimationFrame(render);
+        };
+        copy.onclick = async () => {
+            const restoreFocus = document.activeElement === copy;
+            copy.disabled = true;
+            copyStatus.textContent = '';
+            try {
+                await copyReply(content);
+                copyStatus.className = 'small text-muted';
+                copyStatus.textContent = '已复制';
+            } catch {
+                copyStatus.className = 'small text-danger';
+                copyStatus.textContent = '复制失败，请选中文本手动复制';
+            } finally {
+                copy.disabled = false;
+                if (restoreFocus && copy.isConnected) copy.focus({ preventScroll: true });
+            }
+        };
+        actions.append(copy, copyStatus);
+        item.append(label, details, text, actions);
+        $('chatMessages').append(item);
+        item.scrollIntoView({ block: 'nearest' });
+
+        function updateActivity(progress) {
+            let entry = Array.from(list.children).find(child => child.dataset.activityId === progress.id);
+            if (!entry) {
+                entry = document.createElement('div');
+                entry.className = 'ai-activity-item';
+                entry.dataset.activityId = progress.id || '';
+                const icon = document.createElement('span');
+                icon.className = 'ai-activity-icon';
+                const body = document.createElement('div');
+                body.className = 'ai-activity-body';
+                const title = document.createElement('div');
+                title.className = 'ai-activity-title';
+                const detail = document.createElement('div');
+                detail.className = 'ai-activity-detail';
+                body.append(title, detail);
+                entry.append(icon, body);
+                list.append(entry);
+            }
+            entry.dataset.status = progress.status || 'running';
+            const icon = entry.querySelector('.ai-activity-icon');
+            icon.className = 'ai-activity-icon';
+            if (progress.status === 'running') {
+                icon.classList.add('spinner-border', 'spinner-border-sm');
+                icon.textContent = '';
+            } else if (progress.status === 'failed') {
+                icon.classList.add('text-danger');
+                icon.textContent = '!';
+            } else {
+                icon.classList.add('text-success');
+                icon.textContent = '✓';
+            }
+            entry.querySelector('.ai-activity-title').textContent = progress.title || '';
+            entry.querySelector('.ai-activity-detail').textContent = progress.detail || '';
+            summary.textContent = `执行过程 · ${list.children.length} 步`;
+            if (progress.status === 'running' && progress.title) {
+                $('chatStatus').textContent = progress.title;
+            }
+        }
+        function appendDelta(delta) {
+            content += delta || '';
+            scheduleRender();
+        }
+        function finish(reply) {
+            content = reply || content;
+            if (renderFrame) cancelAnimationFrame(renderFrame);
+            render();
+            details.open = false;
+            summary.textContent = `执行过程 · ${list.children.length} 步（已完成）`;
+            displayedMessages.push({ role: 'assistant', content });
+        }
+        function fail(message) {
+            Array.from(list.children).forEach(entry => {
+                if (entry.dataset.status === 'running') {
+                    entry.dataset.status = 'failed';
+                    const icon = entry.querySelector('.ai-activity-icon');
+                    icon.className = 'ai-activity-icon text-danger';
+                    icon.textContent = '!';
+                }
+            });
+            details.open = false;
+            const errorText = document.createElement('p');
+            errorText.className = 'text-danger mt-2 mb-0';
+            errorText.textContent = message;
+            item.append(errorText);
+        }
+        return { updateActivity, appendDelta, finish, fail };
+    }
     function message(role, content, { scroll = true } = {}) {
         const item = document.createElement('div'); item.className = 'p-3 mb-2 rounded ' + (role === 'user' ? 'bg-light' : role === 'error' ? 'border border-danger text-danger' : 'border');
         const label = document.createElement('strong'); label.textContent = role === 'user' ? '你' : role === 'error' ? '异常' : '助手';
@@ -397,27 +625,37 @@
             return;
         }
         const text = $('chatInput').value.trim(); if (!text) return;
+        const request = { conversationId: conversation, providerId: Number($('chatProvider').value), skillId: Number($('chatSkill').value) || null, message: text };
         busy = true; invalidateMessageRequest(); ['sendChat', 'chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = true);
-        $('chatError').textContent = ''; $('chatStatus').textContent = '正在等待模型回复…';
+        $('chatError').textContent = ''; $('chatStatus').textContent = '正在连接实时通道…';
+        message('user', text);
+        const assistant = streamingAssistantMessage();
+        assistant.updateActivity({ id: 'socket', kind: 'system', status: 'running', title: '正在连接实时通道', detail: '建立 WebSocket 对话连接' });
         try {
-            const result = await api('Chat', { conversationId: conversation, providerId: Number($('chatProvider').value), skillId: Number($('chatSkill').value) || null, message: text });
-            conversation = result.conversationId; message('user', text); message('assistant', result.reply); $('chatInput').value = '';
-            // 优先显示服务端持久化回执；列表或记录刷新失败仍保留已经收到的回复。
-            await refreshMessages({ scroll: true, allowBusy: true, replace: true }).catch(() => {});
+            const result = await chatOverWebSocket(request, event => {
+                if (event.type === 'activity') {
+                    assistant.updateActivity(event);
+                } else if (event.type === 'delta') {
+                    assistant.appendDelta(event.text);
+                }
+            });
+            conversation = result.conversationId;
+            assistant.finish(result.reply);
+            $('chatInput').value = '';
             await load().catch(() => {});
         } catch (ex) {
-            if (ex.conversationId) {
-                conversation = ex.conversationId;
-                message('user', text);
-                message('error', ex.message);
-                await refreshMessages({ scroll: true, allowBusy: true, replace: true }).catch(() => {});
-                await load().catch(() => {});
-                $('chatHistory').value = String(conversation);
-            }
+            assistant.fail(ex.message);
+            if (ex.conversationId) conversation = ex.conversationId;
             $('chatError').textContent = ex.message;
         }
-        finally { busy = false; $('chatStatus').textContent = ''; ['chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = false); updateChatAvailability(); }
+        finally {
+            busy = false;
+            $('chatStatus').textContent = '';
+            ['chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = false);
+            updateChatAvailability();
+        }
     };
+
     // 仅在页面可见、未发送且没有在途读取时刷新当前会话，执行结果无需手动重开对话。
     setInterval(() => {
         if (document.visibilityState === 'visible' && !busy && conversation && !messageRequest) {

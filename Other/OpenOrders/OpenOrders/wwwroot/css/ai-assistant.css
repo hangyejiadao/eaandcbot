@@ -62,3 +62,56 @@
     max-width: 100%;
     height: auto;
 }
+
+.ai-activity-details {
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: .375rem;
+    background: var(--bs-tertiary-bg, #f8f9fa);
+}
+
+.ai-activity-details > summary {
+    padding: .5rem .75rem;
+    color: var(--bs-secondary-color, #6c757d);
+    cursor: pointer;
+    user-select: none;
+}
+
+.ai-activity-list {
+    display: grid;
+    gap: .4rem;
+    padding: 0 .75rem .65rem;
+}
+
+.ai-activity-item {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+    align-items: start;
+    gap: .5rem;
+}
+
+.ai-activity-icon {
+    display: inline-grid;
+    width: 1rem;
+    height: 1rem;
+    place-items: center;
+    margin-top: .15rem;
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.ai-activity-body {
+    min-width: 0;
+}
+
+.ai-activity-title {
+    color: var(--bs-body-color, #212529);
+    font-size: .9rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ai-activity-detail {
+    color: var(--bs-secondary-color, #6c757d);
+    font-size: .8rem;
+    overflow-wrap: anywhere;
+}

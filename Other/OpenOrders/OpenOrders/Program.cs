@@ -131,6 +131,7 @@ public class Program
         }
 
         app.UseTickerQ();
+        app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(30) });
         app.UseMiddleware<RequestLogMiddleware>();
         app.UseSerilogRequestLogging(options =>
         {

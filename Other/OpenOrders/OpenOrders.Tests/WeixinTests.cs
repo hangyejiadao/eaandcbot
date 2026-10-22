@@ -223,7 +223,33 @@ public sealed class WeixinTests
         Assert.Equal("alice", (await fixture.Database.AiConversations.SingleAsync()).UserName);
     }
 
-    /// <summary>回复未确认后不自动重跑 AI 或发送，进程重放也只使用已有认领记录。</summary>
+    /// <summary>验证绑定并建立私聊上下文后，可直接通过专用服务发送文字且不触发 AI。</summary>
+    /// <returns>直接微信投递验证任务。</returns>
+    [Fact]
+    public async Task DirectDeliverySendsWithoutCallingModel()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync();
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "建立上下文")];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        int modelCalls = fixture.Handler.ModelCalls;
+        int sendCalls = fixture.Handler.SendCalls;
+        int parts = await fixture.Direct.SendAsync(
+            "alice",
+            "这是一条直接投递的微信消息",
+            "direct-test-001",
+            CancellationToken.None);
+        Assert.Equal(1, parts);
+        Assert.Equal(modelCalls, fixture.Handler.ModelCalls);
+        Assert.Equal(sendCalls + 1, fixture.Handler.SendCalls);
+        var send = fixture.Handler.Requests.Last(item => item.Path.EndsWith("sendmessage", StringComparison.Ordinal));
+        using var sent = JsonDocument.Parse(send.Body);
+        Assert.Equal("scanner@im.wechat", sent.RootElement.GetProperty("msg").GetProperty("to_user_id").GetString());
+        Assert.Equal("direct-test-001-0", sent.RootElement.GetProperty("msg").GetProperty("client_id").GetString());
+        Assert.Equal("这是一条直接投递的微信消息", sent.RootElement.GetProperty("msg").GetProperty("item_list")[0]
+            .GetProperty("text_item").GetProperty("text").GetString());
+    }
+
     /// <returns>发送失败和去重验证任务。</returns>
     [Fact]
     public async Task DoesNotRepeatToolsOrRepliesAfterSendFailure()
@@ -358,6 +384,9 @@ public sealed class WeixinTests
 
         /// <summary>实际长轮询和消息处理服务。</summary>
         public WeixinMessageService Messages => Scope.ServiceProvider.GetRequiredService<WeixinMessageService>();
+
+        /// <summary>实际直接微信投递服务。</summary>
+        public WeixinDirectDeliveryService Direct => Scope.ServiceProvider.GetRequiredService<WeixinDirectDeliveryService>();
 
         /// <summary>可验证取消行为的内存协调器。</summary>
         public WeixinRuntime Runtime => Scope.ServiceProvider.GetRequiredService<WeixinRuntime>();

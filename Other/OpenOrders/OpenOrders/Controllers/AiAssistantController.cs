@@ -1,5 +1,7 @@
 using System.ClientModel;
 using System.Diagnostics;
+using System.Net.WebSockets;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
@@ -454,6 +456,225 @@ public sealed class AiAssistantController(
         return Ok(new { conversationId = result.ConversationId, reply = result.Reply });
     }
 
+    /// <summary>通过同源 WebSocket 接收一轮对话请求，并实时推送执行步骤、文字增量及最终结果。</summary>
+    /// <param name="cancellationToken">浏览器关闭或服务停止时取消对话的标记。</param>
+    /// <returns>WebSocket 会话结束后的任务。</returns>
+    [HttpGet("chat/ws")]
+    public async Task ChatWebSocket(CancellationToken cancellationToken)
+    {
+        if (!HttpContext.WebSockets.IsWebSocketRequest)
+        {
+            Response.StatusCode = StatusCodes.Status400BadRequest;
+            await Response.WriteAsJsonAsync(new { error = "该地址仅接受 WebSocket 连接。" }, cancellationToken);
+            return;
+        }
+        string? origin = Request.Headers.Origin.ToString();
+        if (!IsSameOriginWebSocket(origin))
+        {
+            Response.StatusCode = StatusCodes.Status403Forbidden;
+            await Response.WriteAsJsonAsync(new { error = "WebSocket 来源校验失败。" }, cancellationToken);
+            return;
+        }
+
+        using WebSocket socket = await HttpContext.WebSockets.AcceptWebSocketAsync();
+        await SendWebSocketJsonAsync(socket, new { type = "ready" }, cancellationToken);
+        byte[] buffer = new byte[8192];
+        while (socket.State == WebSocketState.Open && !cancellationToken.IsCancellationRequested)
+        {
+            string? payload;
+            try
+            {
+                payload = await ReceiveWebSocketTextAsync(socket, buffer, cancellationToken);
+            }
+            catch (InvalidOperationException exception)
+            {
+                await SendWebSocketJsonAsync(
+                    socket,
+                    new { type = "error", message = exception.Message, conversationId = 0, statusCode = StatusCodes.Status400BadRequest },
+                    cancellationToken);
+                await CloseWebSocketAsync(socket, WebSocketCloseStatus.PolicyViolation, "消息格式无效");
+                break;
+            }
+            if (payload == null)
+            {
+                break;
+            }
+
+            ChatInput? input;
+            try
+            {
+                input = JsonSerializer.Deserialize<ChatInput>(payload, JsonSerializerOptions.Web);
+            }
+            catch (JsonException)
+            {
+                await SendWebSocketJsonAsync(
+                    socket,
+                    new { type = "error", message = "聊天参数不是有效 JSON。", conversationId = 0, statusCode = StatusCodes.Status400BadRequest },
+                    cancellationToken);
+                continue;
+            }
+            if (input == null)
+            {
+                await SendWebSocketJsonAsync(
+                    socket,
+                    new { type = "error", message = "聊天参数无效，请刷新页面后重试。", conversationId = 0, statusCode = StatusCodes.Status400BadRequest },
+                    cancellationToken);
+                continue;
+            }
+
+            BotSharpChatService service = botSharpChat
+                ?? HttpContext.RequestServices.GetRequiredService<BotSharpChatService>();
+            try
+            {
+                BotSharpChatResult result = await service.ChatAsync(
+                    Owner,
+                    input.ConversationId,
+                    input.ProviderId,
+                    input.SkillId,
+                    input.Message,
+                    cancellationToken,
+                    onDelta: async (text, token) => await SendWebSocketJsonAsync(socket, new { type = "delta", text }, token),
+                    onProgress: async (progress, token) => await SendWebSocketJsonAsync(socket, new
+                    {
+                        type = "activity",
+                        id = progress.Id,
+                        kind = progress.Kind,
+                        status = progress.Status,
+                        title = progress.Title,
+                        detail = progress.Detail
+                    }, token));
+                if (result.Error != null)
+                {
+                    HttpContext.Features.Set(new HandledRequestError("AiChatError", result.Error));
+                    await SendWebSocketJsonAsync(
+                        socket,
+                        new
+                        {
+                            type = "error",
+                            message = result.Error,
+                            conversationId = result.ConversationId,
+                            statusCode = result.StatusCode
+                        },
+                        cancellationToken);
+                }
+                else
+                {
+                    await SendWebSocketJsonAsync(
+                        socket,
+                        new { type = "done", conversationId = result.ConversationId, reply = result.Reply },
+                        cancellationToken);
+                }
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                break;
+            }
+            catch (WebSocketException exception)
+            {
+                logger.LogWarning(exception, "AI WebSocket 连接已断开");
+                break;
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception, "AI WebSocket 对话失败");
+                HttpContext.Features.Set(new HandledRequestError("AiChatWebSocketError", "WebSocket 对话失败，请重试。"));
+                await SendWebSocketJsonAsync(
+                    socket,
+                    new { type = "error", message = "WebSocket 对话失败，请重试。", conversationId = 0, statusCode = StatusCodes.Status500InternalServerError },
+                    CancellationToken.None);
+            }
+        }
+
+        await CloseWebSocketAsync(socket, WebSocketCloseStatus.NormalClosure, "会话结束");
+    }
+
+    /// <summary>校验浏览器的 Origin 与当前请求主机一致，阻止跨站页面复用登录 Cookie 建立连接。</summary>
+    /// <param name="origin">浏览器发送的 Origin 请求头。</param>
+    /// <returns>协议和主机均匹配时返回真。</returns>
+    private bool IsSameOriginWebSocket(string? origin)
+    {
+        if (!Uri.TryCreate(origin, UriKind.Absolute, out Uri? uri))
+        {
+            return false;
+        }
+        return (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+            && string.Equals(uri.Authority, Request.Host.Value, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>接收一条完整的 WebSocket 文本消息，拒绝二进制消息和超过 64 KiB 的正文。</summary>
+    /// <param name="socket">当前已连接 WebSocket。</param>
+    /// <param name="buffer">复用的接收缓冲区。</param>
+    /// <param name="cancellationToken">连接取消标记。</param>
+    /// <returns>完整文本；客户端关闭连接时为空。</returns>
+    /// <exception cref="InvalidOperationException">收到二进制消息或消息过大时抛出。</exception>
+    private static async Task<string?> ReceiveWebSocketTextAsync(
+        WebSocket socket,
+        byte[] buffer,
+        CancellationToken cancellationToken)
+    {
+        using var stream = new MemoryStream();
+        while (true)
+        {
+            ValueWebSocketReceiveResult result = await socket.ReceiveAsync(buffer.AsMemory(), cancellationToken);
+            if (result.MessageType == WebSocketMessageType.Close)
+            {
+                return null;
+            }
+            if (result.MessageType != WebSocketMessageType.Text)
+            {
+                throw new InvalidOperationException("WebSocket 只接受文本 JSON 消息。");
+            }
+            if (stream.Length + result.Count > 65536)
+            {
+                throw new InvalidOperationException("WebSocket 消息超过 64 KiB。");
+            }
+            stream.Write(buffer, 0, result.Count);
+            if (result.EndOfMessage)
+            {
+                return Encoding.UTF8.GetString(stream.ToArray());
+            }
+        }
+    }
+
+    /// <summary>把一个 JSON 对象作为单条 WebSocket 文本消息发送。</summary>
+    /// <param name="socket">当前已连接 WebSocket。</param>
+    /// <param name="payload">待序列化的服务端事件。</param>
+    /// <param name="cancellationToken">发送取消标记。</param>
+    /// <returns>发送任务。</returns>
+    private static async Task SendWebSocketJsonAsync(
+        WebSocket socket,
+        object payload,
+        CancellationToken cancellationToken)
+    {
+        if (socket.State != WebSocketState.Open)
+        {
+            return;
+        }
+        string json = JsonSerializer.Serialize(payload, JsonSerializerOptions.Web);
+        byte[] bytes = Encoding.UTF8.GetBytes(json);
+        await socket.SendAsync(bytes.AsMemory(), WebSocketMessageType.Text, true, cancellationToken);
+    }
+
+    /// <summary>在连接仍可写时发送正常关闭帧；已经中止的连接直接忽略。</summary>
+    /// <param name="socket">当前 WebSocket。</param>
+    /// <param name="status">关闭状态。</param>
+    /// <param name="description">关闭说明。</param>
+    /// <returns>关闭任务。</returns>
+    private static async Task CloseWebSocketAsync(WebSocket socket, WebSocketCloseStatus status, string description)
+    {
+        if (socket.State is not (WebSocketState.Open or WebSocketState.CloseReceived))
+        {
+            return;
+        }
+        try
+        {
+            await socket.CloseAsync(status, description, CancellationToken.None);
+        }
+        catch (WebSocketException)
+        {
+            socket.Abort();
+        }
+    }
     /// <summary>读取并解密保存的 AI 凭证；密钥环不兼容时返回空并记录安全诊断。</summary>
     /// <param name="configuration">待读取凭证的配置。</param>
     /// <returns>可用凭证；无法解密时返回空字符串。</returns>

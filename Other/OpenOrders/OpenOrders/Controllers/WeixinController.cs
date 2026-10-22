@@ -17,7 +17,8 @@ namespace OpenOrders.Controllers;
 public sealed class WeixinController(
     OpenOrdersDbContext database,
     WeixinAccountService accounts,
-    ILogger<WeixinController>? logger = null) : ControllerBase
+    ILogger<WeixinController>? logger = null,
+    WeixinOutboundQueue? outboundQueue = null) : ControllerBase
 {
     /// <summary>获取由认证信息确定的当前用户名。</summary>
     private string Owner => User.Identity!.Name!;
@@ -113,7 +114,24 @@ public sealed class WeixinController(
         });
     }
 
-    /// <summary>分类报告微信账号操作失败，并返回脱敏后的安全诊断。</summary>
+    /// <summary>直接向当前用户已授权的微信私聊投递文字，不调用模型。</summary>
+    /// <param name="input">文字内容和可选的幂等调用标识。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>微信接口确认接收后的分段数量。</returns>
+    [HttpPost("messages")]
+    public Task<IActionResult> SendMessage(
+        [FromBody] WeixinDirectMessageInput input,
+        CancellationToken cancellationToken)
+    {
+        return ExecuteAsync(async () =>
+        {
+            WeixinOutboundQueue queue = outboundQueue
+                ?? HttpContext.RequestServices.GetRequiredService<WeixinOutboundQueue>();
+            int parts = await queue.SendAsync(Owner, input.Text, input.ClientId, cancellationToken);
+            return new { success = true, parts };
+        });
+    }
+
     /// <typeparam name="T">可以安全序列化的操作结果类型。</typeparam>
     /// <param name="operation">已绑定当前用户的业务操作。</param>
     /// <returns>操作结果或经过脱敏的错误 JSON。</returns>
@@ -144,6 +162,8 @@ public sealed class WeixinController(
             string message = exception switch
             {
                 WeixinProtocolException protocol => $"微信接口返回错误码 {protocol.Code}，请稍后重试；登录失效时需重新扫码。",
+                System.Security.Cryptography.CryptographicException => "微信登录或私聊凭证无法解密，请重新扫码绑定。",
+                InvalidOperationException invalidOperation => invalidOperation.Message,
                 HttpRequestException { HttpRequestError: HttpRequestError.NameResolutionError } => "无法解析微信接口域名，请检查服务器 DNS。",
                 HttpRequestException { HttpRequestError: HttpRequestError.SecureConnectionError } => "微信接口 TLS 连接失败，请检查服务器证书和系统时间。",
                 HttpRequestException => "服务器无法连接微信接口，请检查出站 HTTPS 网络。",
