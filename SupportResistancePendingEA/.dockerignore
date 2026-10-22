@@ -1,0 +1,10 @@
+.git
+.gitignore
+.vs
+**/bin
+**/obj
+artifacts
+TestResults
+*.user
+*.suo
+.codex
