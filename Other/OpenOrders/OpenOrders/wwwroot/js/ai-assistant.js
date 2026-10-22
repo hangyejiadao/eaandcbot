@@ -22,6 +22,7 @@
     let state = { configurations: [], conversations: [] }, kind = 'provider', editing = 0, conversation = 0, busy = false;
     let stateReady = false;
     let emailConfigDirty = false, emailTestBusy = false;
+    let providerTestRequest = null;
     let displayedMessages = [];
     let messageRevision = 0;
     let messageRequest = null;
@@ -90,6 +91,7 @@
         catch { return {}; }
     }
     function edit(x = {}) {
+        resetProviderTest();
         editing = x.id || 0; $('configName').value = x.name || ''; $('configUrl').value = x.url || ''; $('configModel').value = x.model || ''; $('mcpType').value = x.type || 'http';
         $('mcpTestResult').textContent = ''; $('testMcp').disabled = !editing;
         $('configKey').value = x.secret || ''; $('configKey').type = 'password'; $('toggleKeyVisibility').textContent = '显示'; $('toggleKeyVisibility').setAttribute('aria-pressed', 'false'); $('clearKey').checked = false; $('configContent').value = x.content || ''; $('configEnabled').checked = x.enabled ?? true;
@@ -113,6 +115,7 @@
     }
     function tab(next) {
         kind = next;
+        $('providerTestPanel').hidden = kind !== 'provider';
         $('mcpTestPanel').hidden = kind !== 'mcp';
         $('emailFields').hidden = kind !== 'email';
         $('emailFields').disabled = kind !== 'email';
@@ -150,6 +153,51 @@
         } catch (ex) { $('mcpTestResult').textContent = ex.message; }
         finally { $('testMcp').disabled = !editing; }
     };
+    // 配置切换或输入变化时作废旧结果，避免慢请求把旧模型标成新模型测试成功。
+    function resetProviderTest() {
+        providerTestRequest?.controller.abort();
+        providerTestRequest = null;
+        $('testProvider').disabled = false;
+        $('testProvider').textContent = '测试连接';
+        $('providerTestResult').textContent = '';
+        $('providerTestResult').className = 'mt-2 text-break';
+    }
+    $('testProvider').onclick = async () => {
+        if (kind !== 'provider' || providerTestRequest) return;
+        if (!$('configUrl').reportValidity() || !$('configModel').reportValidity()) return;
+        const request = { controller: new AbortController() };
+        providerTestRequest = request;
+        $('testProvider').disabled = true;
+        $('testProvider').textContent = '测试中…';
+        $('providerTestResult').className = 'mt-2 text-break text-muted';
+        $('providerTestResult').textContent = '正在连接模型，最多等待 30 秒…';
+        const timeout = setTimeout(() => request.controller.abort(), 35000);
+        try {
+            const result = await api('TestProvider', {
+                id: editing,
+                url: $('configUrl').value,
+                model: $('configModel').value,
+                apiKey: $('configKey').value,
+                clearSecret: $('clearKey').checked
+            }, '', request.controller.signal);
+            if (providerTestRequest !== request) return;
+            if (result.success !== true) throw new Error('模型测试未得到成功确认，请重试。');
+            $('providerTestResult').className = 'mt-2 text-break text-success';
+            $('providerTestResult').textContent = `${result.message} 耗时 ${result.elapsedMilliseconds} 毫秒。`;
+        } catch (ex) {
+            if (providerTestRequest !== request) return;
+            $('providerTestResult').className = 'mt-2 text-break text-danger';
+            $('providerTestResult').textContent = ex.name === 'AbortError'
+                ? '模型测试超时或已取消，请重试。' : ex.message;
+        } finally {
+            clearTimeout(timeout);
+            if (providerTestRequest === request) {
+                providerTestRequest = null;
+                $('testProvider').disabled = false;
+                $('testProvider').textContent = '测试连接';
+            }
+        }
+    };
     $('configForm').onsubmit = async e => {
         e.preventDefault(); $('aiError').classList.add('d-none');
         const submit = e.submitter; submit.disabled = true;
@@ -167,6 +215,7 @@
         } catch (ex) { error(ex); } finally { submit.disabled = false; }
     };
     $('configForm').addEventListener('input', () => {
+        if (kind === 'provider') resetProviderTest();
         if (kind === 'email') {
             emailConfigDirty = true;
             $('testEmail').disabled = true;

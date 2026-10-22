@@ -1,3 +1,5 @@
+using System.ClientModel;
+using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
@@ -11,7 +13,7 @@ namespace OpenOrders.Controllers;
 
 /// <summary>提供当前用户的 AI 配置、会话、邮件、MCP 测试和 BotSharp 对话接口。</summary>
 /// <param name="db">AI 配置、会话和后台任务共用的数据库。</param>
-/// <param name="clients">MCP 测试使用的 HTTP 客户端工厂。</param>
+/// <param name="clients">模型和 MCP 测试使用的 HTTP 客户端工厂。</param>
 /// <param name="protection">AI 凭证加解密服务。</param>
 /// <param name="logger">AI 配置和 MCP 诊断日志。</param>
 /// <param name="mcpClient">可选的 MCP 发现与调用服务。</param>
@@ -174,6 +176,95 @@ public sealed class AiAssistantController(
 
         await db.SaveChangesAsync(cancellationToken);
         return Ok(new { item.Id });
+    }
+
+    /// <summary>测试当前表单的模型配置，允许保存前测试，不创建会话或修改配置。</summary>
+    /// <param name="input">当前 URL、模型、新密钥及可选的本人已保存配置编号。</param>
+    /// <param name="cancellationToken">请求取消标记，与三十秒测试时限共同生效。</param>
+    /// <returns>连接成功及耗时，或不包含凭证和上游正文的错误。</returns>
+    [HttpPost("provider/test")]
+    public async Task<IActionResult> TestProvider(
+        [FromBody] ProviderTestInput input,
+        CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "no-store";
+        if (input.Id < 0
+            || string.IsNullOrWhiteSpace(input.Model)
+            || input.Model.Length > 200
+            || string.IsNullOrWhiteSpace(input.Url)
+            || input.Url.Length > 2048
+            || (input.ApiKey?.Length ?? 0) > 4000)
+        {
+            return Error("请填写有效的模型地址和名称，模型名称最多 200 字、密钥最多 4000 字。");
+        }
+
+        Uri endpoint;
+        try
+        {
+            endpoint = BotSharpChatService.NormalizeEndpoint(input.Url.Trim());
+        }
+        catch (ArgumentException)
+        {
+            return Error("模型地址必须是无用户名、密码、查询参数或片段的 HTTP/HTTPS 地址。");
+        }
+
+        AiConfiguration? saved = null;
+        if (input.Id != 0)
+        {
+            saved = await db.AiConfigurations.AsNoTracking().SingleOrDefaultAsync(
+                item => item.Id == input.Id && item.UserName == Owner && item.Kind == "provider",
+                cancellationToken);
+            if (saved == null)
+            {
+                return NotFound();
+            }
+        }
+
+        string apiKey = input.ApiKey?.Trim() ?? "";
+        if (string.IsNullOrWhiteSpace(apiKey) && !input.ClearSecret && saved != null
+            && !TryReadSecret(saved, out apiKey))
+        {
+            return Error("保存的凭证无法解密，请重新输入密钥后测试。");
+        }
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(30));
+        var elapsed = Stopwatch.StartNew();
+        try
+        {
+            var service = new AiProviderTestService(clients);
+            await service.TestAsync(endpoint, input.Model.Trim(), apiKey, timeout.Token);
+            return Ok(new
+            {
+                success = true,
+                message = "连接成功，模型已正常响应。",
+                elapsedMilliseconds = elapsed.ElapsedMilliseconds
+            });
+        }
+        catch (OperationCanceledException)
+        {
+            return Error("模型测试超时或已取消，请检查服务状态后重试。", StatusCodes.Status504GatewayTimeout);
+        }
+        catch (ClientResultException exception)
+        {
+            logger.LogWarning("模型连接测试失败，配置编号={ProviderId}，HTTP 状态码={Status}", input.Id, exception.Status);
+            string hint = exception.Status switch
+            {
+                401 or 403 => "请检查密钥和模型访问权限。",
+                404 => "请检查服务 URL 和模型名称。",
+                429 => "请求受限或余额不足，请检查服务额度后重试。",
+                _ => "请检查服务地址、模型名称和服务状态。"
+            };
+            return Error($"模型服务返回 HTTP {exception.Status}，{hint}", StatusCodes.Status502BadGateway);
+        }
+        catch (Exception exception) when (exception is HttpRequestException
+            or JsonException
+            or InvalidOperationException
+            or ArgumentException)
+        {
+            logger.LogWarning("模型连接测试失败，配置编号={ProviderId}，错误类型={ErrorType}", input.Id, exception.GetType().Name);
+            return Error("模型连接失败或未返回有效文本，请检查服务地址、模型名称和响应格式。", StatusCodes.Status502BadGateway);
+        }
     }
 
     /// <summary>保存当前用户的 SMTP 配置，授权码只在服务端加密存储。</summary>
@@ -439,6 +530,14 @@ public sealed record ConfigurationInput(
 /// <param name="Id">项目编号。</param>
 /// <param name="Kind">项目类型。</param>
 public sealed record ItemInput(int Id, string Kind);
+
+/// <summary>表示不保存配置、不写入聊天历史的模型连接测试输入。</summary>
+/// <param name="Id">本人已保存的模型配置编号；零表示测试新配置。</param>
+/// <param name="Url">当前表单中的模型地址。</param>
+/// <param name="Model">当前表单中的模型名称。</param>
+/// <param name="ApiKey">可选的新密钥；留空且未清除时使用本人已保存的密钥。</param>
+/// <param name="ClearSecret">是否在本次测试中忽略已保存密钥，与保存规则一致。</param>
+public sealed record ProviderTestInput(int Id, string? Url, string? Model, string? ApiKey, bool ClearSecret);
 
 /// <summary>表示 BotSharp 对话请求。</summary>
 /// <param name="ConversationId">会话编号；零表示新会话。</param>

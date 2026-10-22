@@ -83,6 +83,17 @@ public sealed class AiAssistantModel(OpenOrdersApiClient api) : PageModel
         return ProxyAsync(api.PostJsonRawAsync("api/ai-assistant/mcp/test", input, cancellationToken));
     }
 
+    /// <summary>转发当前模型表单的连接测试，不保存配置或创建聊天。</summary>
+    /// <param name="input">当前模型地址、名称、可选新凭证及配置编号。</param>
+    /// <param name="cancellationToken">传递到 API 的请求取消标记。</param>
+    /// <returns>包含测试结果和耗时的 API 原始 JSON 响应。</returns>
+    public async Task<IActionResult> OnPostTestProviderAsync(
+        [FromBody] JsonElement input,
+        CancellationToken cancellationToken)
+    {
+        return await ProxyAsync(api.PostJsonRawAsync("api/ai-assistant/provider/test", input, cancellationToken));
+    }
+
     /// <summary>执行 BotSharp 对话。</summary>
     /// <param name="input">原始聊天请求 JSON。</param>
     /// <param name="cancellationToken">取消请求的标记。</param>
