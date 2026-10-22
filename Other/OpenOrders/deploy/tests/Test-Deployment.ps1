@@ -98,6 +98,20 @@ try {
     function Stop-Service { param($Name, [switch]$Force) $script:stopCalled = $true }
     Assert-Fails { & $installer -PackageZip $zip -InstallRoot (Join-Path $temporaryRoot "app") -ServiceName "Test" -WarningAction SilentlyContinue } "existing services have not been stopped"
     Assert-True (-not $script:stopCalled) "Invalid settings must not stop the existing service."
+
+    $databasePackage = Join-Path $temporaryRoot "database-package"
+    $databaseWeb = Join-Path $databasePackage "web"
+    New-Item -ItemType Directory -Path (Join-Path $databaseWeb "App_Data") -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $databaseWeb "nssm.exe"), "test")
+    [System.IO.File]::WriteAllText((Join-Path $databaseWeb "OpenOrders.exe"), "test")
+    [System.IO.File]::WriteAllText((Join-Path $databaseWeb "appsettings.Production.json"), '{"Authentication":{"UserName":"admin","Password":"test"}}')
+    [System.IO.File]::WriteAllText((Join-Path $databaseWeb "App_Data\OpenOrders.db"), "test")
+    $databaseZip = Join-Path $temporaryRoot "database.zip"
+    Compress-Archive -Path (Join-Path $databasePackage "*") -DestinationPath $databaseZip
+    $script:stopCalled = $false
+    Assert-Fails { & $installer -PackageZip $databaseZip -InstallRoot (Join-Path $temporaryRoot "app") -ServiceName "Test" -WarningAction SilentlyContinue } "must not contain App_Data"
+    Assert-True (-not $script:stopCalled) "A package containing a database must not stop the existing service."
+
     Write-Host "Deployment checks passed."
 }
 finally {

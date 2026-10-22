@@ -24,6 +24,13 @@
     </None>
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Remove="App_Data\**" />
+    <None Remove="App_Data\**" />
+    <Content Remove="logs\**" />
+    <None Remove="logs\**" />
+  </ItemGroup>
+
   <Target Name="GenerateReleaseLog" AfterTargets="Publish">
     <PropertyGroup>
       <ReleaseLogPath>$(PublishDir)release.log</ReleaseLogPath>

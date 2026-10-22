@@ -84,6 +84,14 @@ jobs:
             throw "NSSM executable not found at $nssm"
           }
 
+          if (Test-Path (Join-Path $web "App_Data")) {
+            throw "Publish output contains App_Data; the database must never be part of the deployment package."
+          }
+          $databaseFiles = @(Get-ChildItem -Path $web -Recurse -File -Force -Include "*.db", "*.db-wal", "*.db-shm", "*.sqlite", "*.sqlite3")
+          if ($databaseFiles.Count -gt 0) {
+            throw "Publish output contains database files: $($databaseFiles.FullName -join ', ')"
+          }
+
           Copy-Item $nssm (Join-Path $web "nssm.exe") -Force
           New-Item -ItemType Directory -Force -Path (Join-Path $env:GITHUB_WORKSPACE "artifacts/deploy") | Out-Null
           Copy-Item "Other/OpenOrders/deploy/install-service.ps1" (Join-Path $env:GITHUB_WORKSPACE "artifacts/deploy/install-service.ps1") -Force

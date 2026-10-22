@@ -18,6 +18,7 @@ GitHub Actions 仅部署 `master`。所有修改在 `develop` 开发、验证并
 ## 安装与检查
 
 `install-service.ps1` 在停止现有服务前再次校验包内配置，然后更新统一服务，保留 `App_Data` 和 `logs`。
+发布包禁止包含 `App_Data` 或任何数据库文件（`*.db`、`*.db-wal`、`*.db-shm`、`*.sqlite`），工作流和安装脚本都会在停止服务前拒绝这类包，服务器上的 `App_Data\OpenOrders.db` 不随发版替换。
 旧版独立 API 服务会被移除。服务进入 `Running` 后，还必须连续三次通过 HTTP 健康检查，发布才算成功。
 默认启动检查超时为 90 秒，可通过 `StartupTimeoutSeconds` 调整。
 

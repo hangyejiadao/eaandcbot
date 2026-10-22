@@ -188,6 +188,14 @@ try {
         throw "Production authentication settings are missing; existing services have not been stopped."
     }
 
+    if (Test-Path -LiteralPath (Join-Path $stagedWeb "App_Data")) {
+        throw "The package must not contain App_Data; existing services have not been stopped."
+    }
+    $stagedDatabaseFiles = @(Get-ChildItem -LiteralPath $stagedWeb -Recurse -File -Force -Include "*.db", "*.db-wal", "*.db-shm", "*.sqlite", "*.sqlite3")
+    if ($stagedDatabaseFiles.Count -gt 0) {
+        throw "The package must not contain database files; existing services have not been stopped."
+    }
+
     $script:NssmPath = $stagedNssm
     $webExists = Stop-OpenOrdersService -Name $ServiceName
     $apiExists = Stop-OpenOrdersService -Name $ApiServiceName
