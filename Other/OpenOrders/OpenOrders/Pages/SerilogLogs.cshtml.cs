@@ -13,12 +13,15 @@ namespace OpenOrders.Pages;
 [Authorize]
 public sealed class SerilogLogsModel(SerilogQueryService queries, ILogger<SerilogLogsModel> logger) : PageModel
 {
-    /// <summary>上海起始日期，默认今天。</summary>
+    /// <summary>上海起始日期；普通打开默认今天，指定 TraceId 时默认不限日期。</summary>
     [BindProperty(SupportsGet = true)]
-    public DateOnly? StartDate { get; set; } = DateOnly.FromDateTime(ChinaTime.FromUtc(DateTime.UtcNow));
-    /// <summary>上海结束日期，包含当日。</summary>
+    public DateOnly? StartDate { get; set; }
+    /// <summary>上海结束日期且包含当日；指定 TraceId 时默认不限日期。</summary>
     [BindProperty(SupportsGet = true)]
-    public DateOnly? EndDate { get; set; } = DateOnly.FromDateTime(ChinaTime.FromUtc(DateTime.UtcNow));
+    public DateOnly? EndDate { get; set; }
+    /// <summary>精确 TraceId，空值查询全部请求。</summary>
+    [BindProperty(SupportsGet = true)]
+    public string? TraceId { get; set; }
     /// <summary>精确日志等级，空值查询全部。</summary>
     [BindProperty(SupportsGet = true)]
     public string? Level { get; set; }
@@ -42,6 +45,14 @@ public sealed class SerilogLogsModel(SerilogQueryService queries, ILogger<Serilo
     /// <returns>页面加载任务。</returns>
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
+        if (!Request.Query.ContainsKey(nameof(StartDate))
+            && !Request.Query.ContainsKey(nameof(EndDate))
+            && string.IsNullOrWhiteSpace(TraceId))
+        {
+            DateOnly today = DateOnly.FromDateTime(ChinaTime.FromUtc(DateTime.UtcNow));
+            StartDate = today;
+            EndDate = today;
+        }
         if (StartDate > EndDate)
         {
             ModelState.AddModelError(string.Empty, "开始日期不能晚于结束日期。");
@@ -56,7 +67,7 @@ public sealed class SerilogLogsModel(SerilogQueryService queries, ILogger<Serilo
         }
         try
         {
-            Result = await queries.GetPageAsync(StartDate, EndDate, Level, Search, ExceptionsOnly, PageNumber, PageSize, cancellationToken);
+            Result = await queries.GetPageAsync(StartDate, EndDate, TraceId, Level, Search, ExceptionsOnly, PageNumber, PageSize, cancellationToken);
             PageNumber = Result.PageNumber;
             PageSize = Result.PageSize;
         }

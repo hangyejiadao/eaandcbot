@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using OpenOrders.Logging;
 using Serilog;
@@ -6,10 +7,10 @@ using Xunit;
 
 namespace OpenOrders.Tests;
 
-/// <summary>验证 Serilog 事件同步写入独立 SQLite 数据库时保留消息、属性和完整异常。</summary>
+/// <summary>验证 Serilog 事件同步写入独立 SQLite 数据库时保留消息、结构化属性、TraceId 和 JSON 异常链。</summary>
 public sealed class SqliteLogSinkTests
 {
-    /// <summary>写入包含引号、结构化属性和内部异常的事件，并验证参数化存储及重启追加。</summary>
+    /// <summary>写入包含引号、结构化属性、TraceId 和内部异常的事件，并验证参数化存储及重启追加。</summary>
     [Fact]
     public void WritesStructuredEventAndAppendsAfterRestart()
     {
@@ -24,16 +25,23 @@ public sealed class SqliteLogSinkTests
             {
                 connection.Open();
                 using SqliteCommand command = connection.CreateCommand();
-                command.CommandText = "SELECT Level, Message, Exception, Properties FROM SerilogEvents ORDER BY Id;";
+                command.CommandText = "SELECT Level, Message, Exception, Properties, TraceId FROM SerilogEvents ORDER BY Id;";
                 using SqliteDataReader reader = command.ExecuteReader();
                 Assert.True(reader.Read());
                 Assert.Equal("Error", reader.GetString(0));
                 Assert.Contains("DROP TABLE", reader.GetString(1));
-                Assert.Contains(nameof(InvalidOperationException), reader.GetString(2));
-                Assert.Contains(nameof(ArgumentException), reader.GetString(2));
-                Assert.Contains(nameof(ThrowTestException), reader.GetString(2));
+                using (JsonDocument exception = JsonDocument.Parse(reader.GetString(2)))
+                {
+                    Assert.Equal(typeof(InvalidOperationException).FullName, exception.RootElement.GetProperty("type").GetString());
+                    Assert.Equal("外层异常", exception.RootElement.GetProperty("message").GetString());
+                    JsonElement inner = Assert.Single(exception.RootElement.GetProperty("innerExceptions").EnumerateArray());
+                    Assert.Equal(typeof(ArgumentException).FullName, inner.GetProperty("type").GetString());
+                    Assert.Equal("内部异常", inner.GetProperty("message").GetString());
+                    Assert.Equal("[已脱敏]", exception.RootElement.GetProperty("data").GetProperty("ApiToken").GetString());
+                }
                 Assert.Contains("AccountId", reader.GetString(3));
                 Assert.Contains("42", reader.GetString(3));
+                Assert.Equal("request-trace-001", reader.GetString(4));
                 Assert.True(reader.Read());
                 Assert.Contains("第二次启动", reader.GetString(1));
                 Assert.False(reader.Read());
@@ -49,13 +57,14 @@ public sealed class SqliteLogSinkTests
         }
     }
 
-    /// <summary>创建真实 Serilog 管道并写入一条包含异常链的错误事件。</summary>
+    /// <summary>创建真实 Serilog 管道并写入一条包含异常链、敏感异常数据和显式 TraceId 的错误事件。</summary>
     /// <param name="databasePath">临时 SQLite 日志文件路径。</param>
     /// <param name="input">用于验证参数化 SQL 的消息属性。</param>
     private static void WriteEvent(string databasePath, string input)
     {
         using var sink = new SqliteLogSink(databasePath);
         using Logger logger = new LoggerConfiguration()
+            .Enrich.WithProperty("TraceId", "request-trace-001")
             .WriteTo.Sink(sink)
             .CreateLogger();
         try
@@ -64,11 +73,12 @@ public sealed class SqliteLogSinkTests
         }
         catch (InvalidOperationException exception)
         {
+            exception.Data["ApiToken"] = "private-token-value";
             logger.Error(exception, "处理 {Input}，账户 {AccountId}", input, 42);
         }
     }
 
-    /// <summary>抛出带内部异常的测试错误，使 SQLite 中的异常文本包含真实调用堆栈。</summary>
+    /// <summary>抛出带内部异常的测试错误，使 SQLite 中的 JSON 异常包含真实调用堆栈。</summary>
     /// <exception cref="InvalidOperationException">始终抛出并包装参数异常。</exception>
     private static void ThrowTestException()
     {

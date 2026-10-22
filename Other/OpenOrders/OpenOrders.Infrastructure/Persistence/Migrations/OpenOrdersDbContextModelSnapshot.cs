@@ -3,7 +3,6 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using OpenOrders.Domain.Entities;
 using OpenOrders.Infrastructure.Persistence;
 
 #nullable disable
@@ -286,6 +285,9 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.Property<long>("ElapsedMilliseconds")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ExceptionJson")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ExceptionMessage")
                         .HasColumnType("TEXT");
 
@@ -323,6 +325,8 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedUtc");
+
+                    b.HasIndex("TraceId");
 
                     b.ToTable("RequestLogs");
                 });
@@ -410,24 +414,6 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.HasIndex("UserName", "CreatedUtc");
 
                     b.ToTable("TradeOrderRecords");
-                });
-
-            modelBuilder.Entity("OpenOrders.Domain.Entities.UserChartSettings", b =>
-                {
-                    b.Property<string>("UserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("StudiesJson")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("UpdatedUtc")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("UserName");
-
-                    b.ToTable("UserChartSettings");
                 });
 
             modelBuilder.Entity("OpenOrders.Domain.Entities.WeixinAccount", b =>
@@ -563,6 +549,24 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("WeixinInboxMessages");
+                });
+
+            modelBuilder.Entity("OpenOrders.Infrastructure.Persistence.UserChartSettings", b =>
+                {
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("StudiesJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserName");
+
+                    b.ToTable("UserChartSettings");
                 });
 
             modelBuilder.Entity("TickerQ.Utilities.Entities.CronTickerEntity", b =>

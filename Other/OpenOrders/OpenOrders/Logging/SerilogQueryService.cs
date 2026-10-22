@@ -9,9 +9,10 @@ namespace OpenOrders.Logging;
 /// <param name="databasePath">与日志接收器共用的 SQLite 文件路径。</param>
 public sealed class SerilogQueryService(string databasePath)
 {
-    /// <summary>按上海日期、精确等级、文本和异常状态查询日志，时间倒序且同刻按编号倒序。</summary>
+    /// <summary>按上海日期、精确 TraceId、精确等级、文本和异常状态查询日志，时间倒序且同刻按编号倒序。</summary>
     /// <param name="startDate">上海起始日期，包含当日。</param>
     /// <param name="endDate">上海结束日期，包含当日。</param>
+    /// <param name="traceId">可选的精确分布式跟踪标识。</param>
     /// <param name="level">精确等级；空白表示全部。</param>
     /// <param name="search">消息、异常、属性及跟踪标识中的字面文本。</param>
     /// <param name="exceptionsOnly">是否仅查看有异常的事件。</param>
@@ -21,7 +22,7 @@ public sealed class SerilogQueryService(string databasePath)
     /// <returns>同一数据库快照中的总数与当前页。</returns>
     /// <exception cref="ArgumentException">日期范围或等级无效。</exception>
     public async Task<PagedResult<SerilogEntry>> GetPageAsync(
-        DateOnly? startDate, DateOnly? endDate, string? level, string? search,
+        DateOnly? startDate, DateOnly? endDate, string? traceId, string? level, string? search,
         bool exceptionsOnly, int pageNumber, int pageSize, CancellationToken cancellationToken = default)
     {
         if (startDate > endDate)
@@ -56,6 +57,11 @@ public sealed class SerilogQueryService(string databasePath)
         {
             conditions.Add("julianday(Timestamp) < julianday($end, '+1 day')");
             command.Parameters.AddWithValue("$end", endDate.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "T00:00:00+08:00");
+        }
+        if (!string.IsNullOrWhiteSpace(traceId))
+        {
+            conditions.Add("TraceId = $traceId");
+            command.Parameters.AddWithValue("$traceId", traceId.Trim());
         }
         if (!string.IsNullOrWhiteSpace(level))
         {

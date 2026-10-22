@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using OpenOrders.Logging;
 using Serilog.Events;
 using Serilog.Parsing;
@@ -5,13 +6,13 @@ using Xunit;
 
 namespace OpenOrders.Tests;
 
-/// <summary>通过真实 SQLite 日志验证上海日期边界、筛选条件及稳定分页。</summary>
+/// <summary>通过真实 SQLite 日志验证上海日期边界、TraceId、筛选条件及稳定分页。</summary>
 public sealed class SerilogQueryTests
 {
-    /// <summary>验证上海午夜的包含边界、等级和异常组合筛选、字面搜索以及越界分页。</summary>
+    /// <summary>验证上海午夜的包含边界、TraceId 精确筛选、等级和异常组合筛选、字面搜索以及越界分页。</summary>
     /// <returns>数据库查询验证任务。</returns>
     [Fact]
-    public async Task FiltersDatesLevelsExceptionsAndClampsPages()
+    public async Task FiltersDatesTraceIdLevelsExceptionsAndClampsPages()
     {
         string directory = Path.Combine(Path.GetTempPath(), $"OpenOrders-LogQuery-{Guid.NewGuid():N}");
         string path = Path.Combine(directory, "logs.db");
@@ -20,35 +21,43 @@ public sealed class SerilogQueryTests
             using var sink = new SqliteLogSink(path);
             var parser = new MessageTemplateParser();
             var midnight = new DateTimeOffset(2026, 10, 22, 0, 0, 0, TimeSpan.FromHours(8));
+            ActivityTraceId traceId = ActivityTraceId.CreateRandom();
             foreach (int index in new[] { -1, 0, 1, 2, 86400 })
             {
+                ActivityTraceId eventTraceId = index == 0 ? ActivityTraceId.CreateRandom() : traceId;
                 sink.Emit(new LogEvent(
                     midnight.AddSeconds(index).ToUniversalTime(),
                     index == 1 ? LogEventLevel.Information : LogEventLevel.Error,
                     index == 2 ? new InvalidOperationException("测试异常") : null,
-                    parser.Parse("消息 100%_ ' OR 1=1 --"), []));
+                    parser.Parse("消息 100%_ ' OR 1=1 --"),
+                    [],
+                    eventTraceId,
+                    default));
             }
             var service = new SerilogQueryService(path);
             var date = new DateOnly(2026, 10, 22);
-            var first = await service.GetPageAsync(date, date, null, null, false, 1, 2);
+            var first = await service.GetPageAsync(date, date, null, null, null, false, 1, 2);
             Assert.Equal(3, first.TotalCount);
             Assert.Equal(2, first.Items.Count);
             Assert.True(first.Items[0].Timestamp > first.Items[1].Timestamp);
-            var last = await service.GetPageAsync(date, date, null, null, false, int.MaxValue, 2);
+            var last = await service.GetPageAsync(date, date, null, null, null, false, int.MaxValue, 2);
             Assert.Equal(2, last.PageNumber);
             Assert.Single(last.Items);
             Assert.Equal(midnight, last.Items[0].Timestamp);
-            var errors = await service.GetPageAsync(date, date, "Error", "100%_ ' OR 1=1 --", true, 1, 25);
+            var errors = await service.GetPageAsync(date, date, null, "Error", "100%_ ' OR 1=1 --", true, 1, 25);
             Assert.Single(errors.Items);
             Assert.Contains("测试异常", errors.Items[0].Exception);
-            var empty = await service.GetPageAsync(null, null, null, "不存在", false, -1, 0);
+            var traced = await service.GetPageAsync(date, date, traceId.ToHexString(), null, null, false, 1, 25);
+            Assert.Equal(2, traced.TotalCount);
+            Assert.All(traced.Items, item => Assert.Equal(traceId.ToHexString(), item.TraceId));
+            var empty = await service.GetPageAsync(null, null, null, null, "不存在", false, -1, 0);
             Assert.Empty(empty.Items);
             Assert.Equal(1, empty.PageNumber);
             Assert.Equal(1, empty.PageSize);
             await Assert.ThrowsAsync<ArgumentException>(async () =>
-                await service.GetPageAsync(date.AddDays(1), date, null, null, false, 1, 25));
+                await service.GetPageAsync(date.AddDays(1), date, null, null, null, false, 1, 25));
             await Assert.ThrowsAsync<ArgumentException>(async () =>
-                await service.GetPageAsync(null, null, "invalid", null, false, 1, 25));
+                await service.GetPageAsync(null, null, null, "invalid", null, false, 1, 25));
         }
         finally
         {

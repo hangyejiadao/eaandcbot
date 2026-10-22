@@ -41,4 +41,7 @@ public sealed record RequestLogDto
 
     /// <summary>获取或初始化异常调用堆栈。</summary>
     public string? ExceptionStackTrace { get; init; }
+
+    /// <summary>获取或初始化包含异常链、堆栈和异常数据的脱敏 JSON。</summary>
+    public string? ExceptionJson { get; init; }
 }

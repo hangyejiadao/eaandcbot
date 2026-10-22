@@ -6,6 +6,7 @@
     {
         ["StartDate"] = Model.StartDate?.ToString("yyyy-MM-dd") ?? "",
         ["EndDate"] = Model.EndDate?.ToString("yyyy-MM-dd") ?? "",
+        ["TraceId"] = Model.TraceId ?? "",
         ["Level"] = Model.Level ?? "",
         ["Search"] = Model.Search ?? "",
         ["ExceptionsOnly"] = Model.ExceptionsOnly.ToString(),
@@ -45,9 +46,13 @@
             }
         </select>
     </div>
-    <div class="col-md-7">
+    <div class="col-md-4">
+        <label asp-for="TraceId" class="form-label">TraceId（精确匹配）</label>
+        <input asp-for="TraceId" class="form-control" placeholder="粘贴 TraceId 提取同一请求日志" />
+    </div>
+    <div class="col-md-4">
         <label asp-for="Search" class="form-label">关键词</label>
-        <input asp-for="Search" class="form-control" placeholder="搜索消息、异常、结构化属性或 TraceId" />
+        <input asp-for="Search" class="form-control" placeholder="搜索消息、异常或结构化属性" />
     </div>
     <div class="col-auto align-self-end pb-2">
         <div class="form-check">
@@ -91,8 +96,12 @@
                                         <dt>消息模板</dt><dd><pre class="text-wrap">@log.MessageTemplate</pre></dd>
                                         <dt>结构化属性</dt><dd><pre class="text-wrap">@log.Properties</pre></dd>
                                         <dt>TraceId</dt><dd>@(log.TraceId ?? "无")</dd>
+                                        @if (!string.IsNullOrWhiteSpace(log.TraceId))
+                                        {
+                                            <dd><a asp-page="/RequestLogs" asp-route-TraceId="@log.TraceId" class="btn btn-sm btn-outline-primary">查看此 TraceId 的请求日志</a></dd>
+                                        }
                                         <dt>SpanId</dt><dd>@(log.SpanId ?? "无")</dd>
-                                        <dt>异常及完整堆栈</dt><dd><pre class="text-wrap">@(log.Exception ?? "无异常")</pre></dd>
+                                        <dt>结构化异常 JSON</dt><dd><pre class="text-wrap">@(log.Exception ?? "无异常")</pre></dd>
                                     </dl>
                                 </div>
                             </details>

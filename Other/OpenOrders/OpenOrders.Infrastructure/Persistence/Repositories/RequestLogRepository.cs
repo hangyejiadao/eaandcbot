@@ -9,8 +9,9 @@ namespace OpenOrders.Infrastructure.Persistence.Repositories;
 /// <param name="database">应用 SQLite 数据库上下文。</param>
 public sealed class RequestLogRepository(OpenOrdersDbContext database) : IRequestLogRepository
 {
-    /// <summary>按路径、方法和错误状态筛选一页请求日志。</summary>
+    /// <summary>按路径、TraceId、方法和错误状态筛选一页请求日志。</summary>
     /// <param name="search">可选的请求路径筛选文本。</param>
+    /// <param name="traceId">可选的精确请求跟踪标识。</param>
     /// <param name="method">可选的 HTTP 方法。</param>
     /// <param name="errorsOnly">是否仅返回错误请求。</param>
     /// <param name="pageNumber">从 1 开始的请求页码。</param>
@@ -19,6 +20,7 @@ public sealed class RequestLogRepository(OpenOrdersDbContext database) : IReques
     /// <returns>包含当前页日志和筛选总数的分页结果。</returns>
     public async Task<PagedResult<RequestLog>> GetPageAsync(
         string? search,
+        string? traceId,
         string? method,
         bool errorsOnly,
         int pageNumber,
@@ -30,6 +32,12 @@ public sealed class RequestLogRepository(OpenOrdersDbContext database) : IReques
         {
             string normalizedSearch = search.Trim();
             query = query.Where(log => log.Path.Contains(normalizedSearch));
+        }
+
+        if (!string.IsNullOrWhiteSpace(traceId))
+        {
+            string normalizedTraceId = traceId.Trim();
+            query = query.Where(log => log.TraceId == normalizedTraceId);
         }
 
         if (!string.IsNullOrWhiteSpace(method))

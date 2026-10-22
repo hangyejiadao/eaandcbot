@@ -13,7 +13,7 @@ public sealed class SerilogEntry
     public string MessageTemplate { get; init; } = string.Empty;
     /// <summary>渲染后的完整消息。</summary>
     public string Message { get; init; } = string.Empty;
-    /// <summary>完整异常链及堆栈；无异常时为空。</summary>
+    /// <summary>包含类型、消息、堆栈、异常数据和内部异常链的 JSON；无异常时为空。</summary>
     public string? Exception { get; init; }
     /// <summary>结构化属性 JSON。</summary>
     public string Properties { get; init; } = "{}";

@@ -9,6 +9,7 @@ using OpenOrders.Application.Common;
 using OpenOrders.Application.Services;
 using OpenOrders.Logging;
 using Serilog;
+using Serilog.AspNetCore;
 using TickerQ.DependencyInjection;
 
 namespace OpenOrders;
@@ -21,8 +22,9 @@ public class Program
     /// <returns>API 运行任务。</returns>
     public static async Task Main(string[] args)
     {
-        const string outputTemplate = "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {SourceContext} {Message:lj}{NewLine}{Exception}";
+        const string outputTemplate = "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {SourceContext} {Message:lj}{NewLine}{ExceptionJson}";
         Log.Logger = new LoggerConfiguration()
+            .Enrich.With(new ExceptionJsonEnricher())
             .WriteTo.Console(outputTemplate: outputTemplate)
             .CreateLogger();
         try
@@ -62,6 +64,7 @@ public class Program
         string logDatabasePath = Path.Combine(logDirectory, "serilog-log.db");
         Log.Logger = new LoggerConfiguration()
             .Enrich.FromLogContext()
+            .Enrich.With(new ExceptionJsonEnricher())
             .WriteTo.Console(outputTemplate: outputTemplate)
             .WriteTo.File(
                 Path.Combine(logDirectory, "web-log-.txt"),
@@ -129,6 +132,14 @@ public class Program
 
         app.UseTickerQ();
         app.UseMiddleware<RequestLogMiddleware>();
+        app.UseSerilogRequestLogging(options =>
+        {
+            options.MessageTemplate = "HTTP {RequestMethod} {RequestPath} -> {StatusCode} ({Elapsed:0.0000} ms)";
+            options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+            {
+                diagnosticContext.Set("RequestTraceId", httpContext.TraceIdentifier);
+            };
+        });
         app.UseSwagger();
         app.UseSwaggerUI();
         app.MapGet("/", context =>

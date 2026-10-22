@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Diagnostics;
+using OpenOrders.Application.Common;
 using OpenOrders.Domain.Entities;
 using OpenOrders.Infrastructure.Persistence;
 
@@ -23,10 +24,17 @@ public sealed class RequestLogMiddleware(RequestDelegate next, ILogger<RequestLo
     public async Task InvokeAsync(HttpContext context)
     {
         var started = Stopwatch.StartNew();
+        string traceId = Activity.Current?.TraceId.ToHexString() ?? context.TraceIdentifier;
+        if (string.IsNullOrWhiteSpace(traceId))
+        {
+            traceId = context.TraceIdentifier;
+        }
+        context.TraceIdentifier = traceId;
+        using IDisposable? loggerTraceScope = logger.BeginScope(new Dictionary<string, object> { ["TraceId"] = traceId });
         var record = new RequestLog
         {
             CreatedUtc = DateTime.UtcNow,
-            TraceId = context.TraceIdentifier,
+            TraceId = traceId,
             Method = context.Request.Method,
             Path = context.Request.PathBase + context.Request.Path,
             RemoteIp = context.Connection.RemoteIpAddress?.ToString()
@@ -60,6 +68,7 @@ public sealed class RequestLogMiddleware(RequestDelegate next, ILogger<RequestLo
             record.ExceptionMessage = failure != null ? Scrub(string.Join("\n", EnumerateMessages(failure)))
                 : handled == null ? null : Scrub(handled.Message);
             record.ExceptionStackTrace = failure?.StackTrace == null ? null : Scrub(failure.StackTrace);
+            record.ExceptionJson = failure == null ? null : ExceptionLogSerializer.Serialize(failure);
             try
             {
                 await using var scope = context.RequestServices.CreateAsyncScope();

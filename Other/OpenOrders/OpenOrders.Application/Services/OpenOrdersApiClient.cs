@@ -57,6 +57,7 @@ public sealed class OpenOrdersApiClient(
 
     /// <summary>读取一页请求审计日志。</summary>
     /// <param name="search">可选的请求路径筛选文本。</param>
+    /// <param name="traceId">可选的精确请求跟踪标识。</param>
     /// <param name="method">可选的 HTTP 方法。</param>
     /// <param name="errorsOnly">是否仅返回错误请求。</param>
     /// <param name="pageNumber">从 1 开始的页码。</param>
@@ -65,13 +66,14 @@ public sealed class OpenOrdersApiClient(
     /// <returns>请求日志分页结果。</returns>
     public Task<PagedResult<RequestLogDto>> GetRequestLogPageAsync(
         string? search,
+        string? traceId,
         string? method,
         bool errorsOnly,
         int pageNumber,
         int pageSize,
         CancellationToken cancellationToken)
     {
-        string path = $"api/request-logs?search={Uri.EscapeDataString(search ?? string.Empty)}&method={Uri.EscapeDataString(method ?? string.Empty)}&errorsOnly={errorsOnly}&pageNumber={pageNumber}&pageSize={pageSize}";
+        string path = $"api/request-logs?search={Uri.EscapeDataString(search ?? string.Empty)}&traceId={Uri.EscapeDataString(traceId ?? string.Empty)}&method={Uri.EscapeDataString(method ?? string.Empty)}&errorsOnly={errorsOnly}&pageNumber={pageNumber}&pageSize={pageSize}";
         return GetJsonAsync<PagedResult<RequestLogDto>>(path, cancellationToken);
     }
 

@@ -68,6 +68,7 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
         modelBuilder.Entity<AiEmailDelivery>().Property(item => item.Message).HasMaxLength(1000);
         modelBuilder.Entity<AiEmailDelivery>().HasIndex(item => new { item.UserName, item.DeduplicationKey }).IsUnique();
         modelBuilder.Entity<RequestLog>().HasIndex(record => record.CreatedUtc);
+        modelBuilder.Entity<RequestLog>().HasIndex(record => record.TraceId);
         modelBuilder.Entity<UserChartSettings>().HasKey(settings => settings.UserName);
         modelBuilder.Entity<UserChartSettings>().Property(settings => settings.UserName).HasMaxLength(256);
         modelBuilder.Entity<TradeOrderRecord>().HasIndex(record => new { record.UserName, record.CreatedUtc });

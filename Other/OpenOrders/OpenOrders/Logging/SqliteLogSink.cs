@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
+using OpenOrders.Application.Common;
 using Serilog.Core;
 using Serilog.Debugging;
 using Serilog.Events;
@@ -79,10 +80,13 @@ public sealed class SqliteLogSink : ILogEventSink, IDisposable
                 command.Parameters.AddWithValue("$level", logEvent.Level.ToString());
                 command.Parameters.AddWithValue("$messageTemplate", logEvent.MessageTemplate.Text);
                 command.Parameters.AddWithValue("$message", logEvent.RenderMessage(CultureInfo.InvariantCulture));
-                command.Parameters.AddWithValue("$exception", (object?)logEvent.Exception?.ToString() ?? DBNull.Value);
+                string? exceptionJson = logEvent.Exception == null ? null : ReadStringProperty(logEvent, "ExceptionJson") ?? ExceptionLogSerializer.Serialize(logEvent.Exception);
+                command.Parameters.AddWithValue("$exception", (object?)exceptionJson ?? DBNull.Value);
                 command.Parameters.AddWithValue("$properties", RenderProperties(logEvent.Properties));
-                command.Parameters.AddWithValue("$traceId", logEvent.TraceId == default ? DBNull.Value : logEvent.TraceId.ToString());
-                command.Parameters.AddWithValue("$spanId", logEvent.SpanId == default ? DBNull.Value : logEvent.SpanId.ToString());
+                string? traceId = logEvent.TraceId == default ? ReadStringProperty(logEvent, "TraceId") ?? ReadStringProperty(logEvent, "RequestTraceId") : logEvent.TraceId.ToString();
+                string? spanId = logEvent.SpanId == default ? ReadStringProperty(logEvent, "SpanId") : logEvent.SpanId.ToString();
+                command.Parameters.AddWithValue("$traceId", (object?)traceId ?? DBNull.Value);
+                command.Parameters.AddWithValue("$spanId", (object?)spanId ?? DBNull.Value);
                 command.ExecuteNonQuery();
             }
             catch (Exception exception)
@@ -90,6 +94,19 @@ public sealed class SqliteLogSink : ILogEventSink, IDisposable
                 SelfLog.WriteLine("SQLite 日志写入失败：{0}", exception);
             }
         }
+    }
+
+    /// <summary>从结构化属性中读取文本值，供没有 Activity 跟踪标识但仍显式写入 TraceId 的日志使用。</summary>
+    /// <param name="logEvent">当前日志事件。</param>
+    /// <param name="propertyName">待读取的属性名称。</param>
+    /// <returns>属性中的字符串值；不存在或类型不匹配时为空。</returns>
+    private static string? ReadStringProperty(LogEvent logEvent, string propertyName)
+    {
+        if (!logEvent.Properties.TryGetValue(propertyName, out LogEventPropertyValue? value))
+        {
+            return null;
+        }
+        return value is ScalarValue { Value: string text } && !string.IsNullOrWhiteSpace(text) ? text : null;
     }
 
     /// <summary>释放 SQLite 连接；后续到达的关闭期日志会被安全忽略。</summary>
@@ -129,11 +146,12 @@ public sealed class SqliteLogSink : ILogEventSink, IDisposable
             );
             CREATE INDEX IF NOT EXISTS IX_SerilogEvents_Timestamp ON SerilogEvents (Timestamp);
             CREATE INDEX IF NOT EXISTS IX_SerilogEvents_Level ON SerilogEvents (Level);
+            CREATE INDEX IF NOT EXISTS IX_SerilogEvents_TraceId ON SerilogEvents (TraceId);
             """;
         command.ExecuteNonQuery();
     }
 
-    /// <summary>把 Serilog 属性字典序列化为保持类型和值层级的 JSON 对象。</summary>
+    /// <summary>把 Serilog 属性字典序列化为保持类型和值层级的 JSON 对象，并略去已单独存储的异常 JSON。</summary>
     /// <param name="properties">当前事件的结构化属性。</param>
     /// <returns>可由标准 JSON 解析器读取的属性对象文本。</returns>
     private static string RenderProperties(IReadOnlyDictionary<string, LogEventPropertyValue> properties)
@@ -143,6 +161,10 @@ public sealed class SqliteLogSink : ILogEventSink, IDisposable
         bool first = true;
         foreach ((string name, LogEventPropertyValue value) in properties)
         {
+            if (name == "ExceptionJson")
+            {
+                continue;
+            }
             if (!first)
             {
                 writer.Write(',');
