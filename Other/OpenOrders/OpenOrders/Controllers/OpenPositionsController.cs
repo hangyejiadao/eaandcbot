@@ -166,9 +166,9 @@ public sealed class OpenPositionsController(
         {
             const string message = "EA 请求结果见上方，复盘记录保存失败。请先检查终端订单，勿重复提交。";
             logger.LogError(
-                "开仓复盘记录保存失败，操作={Operation}，错误类型={ErrorType}",
-                input.Operation,
-                exception.GetType().Name);
+                exception,
+                "开仓复盘记录保存失败，操作={Operation}",
+                input.Operation);
             HttpContext.Features.Set(new HandledRequestError(exception.GetType().FullName!, message));
             return StatusCode(
                 StatusCodes.Status500InternalServerError,
@@ -179,7 +179,7 @@ public sealed class OpenPositionsController(
     /// <summary>解析已保存的图表研究项 JSON，并过滤不再允许的标识。</summary>
     /// <param name="studiesJson">数据库中保存的研究项 JSON。</param>
     /// <returns>有效的去重研究项集合。</returns>
-    private static IReadOnlyList<string> ParseStudies(string? studiesJson)
+    private IReadOnlyList<string> ParseStudies(string? studiesJson)
     {
         if (string.IsNullOrWhiteSpace(studiesJson))
         {
@@ -193,8 +193,9 @@ public sealed class OpenPositionsController(
                 .Distinct(StringComparer.Ordinal)
                 .ToArray();
         }
-        catch (JsonException)
+        catch (JsonException exception)
         {
+            logger.LogError(exception, "已保存的图表研究项 JSON 无法解析");
             return [];
         }
     }

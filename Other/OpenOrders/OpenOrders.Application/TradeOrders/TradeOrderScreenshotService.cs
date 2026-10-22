@@ -46,8 +46,11 @@ public sealed class TradeOrderScreenshotService(
             catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidDataException or UnauthorizedAccessException
                 || exception is OperationCanceledException && !cancellationToken.IsCancellationRequested)
             {
-                logger.LogWarning("交易截图上传失败，记录={RecordId}，周期={Timeframe}，错误类型={ErrorType}",
-                    record.Id, timeframe, exception.GetType().Name);
+                logger.LogError(
+                    exception,
+                    "交易截图上传失败，记录={RecordId}，周期={Timeframe}",
+                    record.Id,
+                    timeframe);
                 continue;
             }
 

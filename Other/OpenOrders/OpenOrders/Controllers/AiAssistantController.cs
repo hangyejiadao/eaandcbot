@@ -203,8 +203,9 @@ public sealed class AiAssistantController(
         {
             endpoint = BotSharpChatService.NormalizeEndpoint(input.Url.Trim());
         }
-        catch (ArgumentException)
+        catch (ArgumentException exception)
         {
+            logger.LogError(exception, "模型地址无效，配置编号={ProviderId}", input.Id);
             return Error("模型地址必须是无用户名、密码、查询参数或片段的 HTTP/HTTPS 地址。");
         }
 
@@ -241,13 +242,14 @@ public sealed class AiAssistantController(
                 elapsedMilliseconds = elapsed.ElapsedMilliseconds
             });
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException exception)
         {
+            logger.LogError(exception, "模型连接测试超时或取消，配置编号={ProviderId}", input.Id);
             return Error("模型测试超时或已取消，请检查服务状态后重试。", StatusCodes.Status504GatewayTimeout);
         }
         catch (ClientResultException exception)
         {
-            logger.LogWarning("模型连接测试失败，配置编号={ProviderId}，HTTP 状态码={Status}", input.Id, exception.Status);
+            logger.LogError(exception, "模型连接测试失败，配置编号={ProviderId}，HTTP 状态码={Status}", input.Id, exception.Status);
             string hint = exception.Status switch
             {
                 401 or 403 => "请检查密钥和模型访问权限。",
@@ -262,7 +264,7 @@ public sealed class AiAssistantController(
             or InvalidOperationException
             or ArgumentException)
         {
-            logger.LogWarning("模型连接测试失败，配置编号={ProviderId}，错误类型={ErrorType}", input.Id, exception.GetType().Name);
+            logger.LogError(exception, "模型连接测试失败，配置编号={ProviderId}", input.Id);
             return Error("模型连接失败或未返回有效文本，请检查服务地址、模型名称和响应格式。", StatusCodes.Status502BadGateway);
         }
     }
@@ -284,6 +286,7 @@ public sealed class AiAssistantController(
         }
         catch (ArgumentException exception)
         {
+            logger.LogError(exception, "保存邮件配置失败，配置编号={ConfigurationId}", input.Id);
             return Error(exception.Message);
         }
     }
@@ -314,6 +317,7 @@ public sealed class AiAssistantController(
         }
         catch (ArgumentException exception)
         {
+            logger.LogError(exception, "发送测试邮件失败，配置编号={ConfigurationId}", input.Id);
             return Error(exception.Message);
         }
     }
@@ -397,8 +401,9 @@ public sealed class AiAssistantController(
                 hasMore = false
             });
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException exception)
         {
+            logger.LogError(exception, "MCP 连接测试超时或取消，配置编号={ConfigurationId}", input.Id);
             return Error("MCP 连接超时或已取消。", StatusCodes.Status504GatewayTimeout);
         }
         catch (Exception exception) when (exception is HttpRequestException
@@ -408,6 +413,7 @@ public sealed class AiAssistantController(
             or System.Security.Cryptography.CryptographicException
             or ArgumentException)
         {
+            logger.LogError(exception, "MCP 连接测试失败，配置编号={ConfigurationId}", input.Id);
             return Error($"MCP {config.Type} 连接失败：{exception.Message}", StatusCodes.Status502BadGateway);
         }
     }

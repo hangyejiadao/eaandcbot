@@ -7,18 +7,44 @@ using OpenOrders.Infrastructure;
 using OpenOrders.Infrastructure.Persistence;
 using OpenOrders.Application.Common;
 using OpenOrders.Application.Services;
+using OpenOrders.Logging;
 using Serilog;
 using TickerQ.DependencyInjection;
 
 namespace OpenOrders;
 
-/// <summary>??? OpenOrders ?????????????????</summary>
+/// <summary>配置并运行 OpenOrders Web 宿主、后台任务、数据库和统一日志管道。</summary>
 public class Program
 {
-    /// <summary>?????????????????????????</summary>
+    /// <summary>启动宿主，完整记录致命异常，并在退出前刷新全部日志接收器。</summary>
     /// <param name="args">命令行启动参数。</param>
     /// <returns>API 运行任务。</returns>
     public static async Task Main(string[] args)
+    {
+        const string outputTemplate = "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {SourceContext} {Message:lj}{NewLine}{Exception}";
+        Log.Logger = new LoggerConfiguration()
+            .WriteTo.Console(outputTemplate: outputTemplate)
+            .CreateLogger();
+        try
+        {
+            await RunAsync(args, outputTemplate);
+        }
+        catch (Exception exception)
+        {
+            Log.Error(exception, "OpenOrders 宿主异常退出");
+            throw;
+        }
+        finally
+        {
+            await Log.CloseAndFlushAsync();
+        }
+    }
+
+    /// <summary>构建并运行应用服务，日志同时写入控制台、滚动文件和独立 SQLite 数据库。</summary>
+    /// <param name="args">命令行启动参数。</param>
+    /// <param name="outputTemplate">控制台和文件共用的完整异常输出模板。</param>
+    /// <returns>应用停止后完成的运行任务。</returns>
+    private static async Task RunAsync(string[] args, string outputTemplate)
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.WebHost.UseKestrel(options => options.ListenAnyIP(35697));
@@ -33,9 +59,15 @@ public class Program
         string logDirectory = Path.GetFullPath(configuredLogDirectory, builder.Environment.ContentRootPath);
         Directory.CreateDirectory(logDirectory);
         string databasePath = Path.Combine(dataDirectory, "OpenOrders.db");
+        string logDatabasePath = Path.Combine(logDirectory, "serilog-log.db");
         Log.Logger = new LoggerConfiguration()
-            .WriteTo.Console()
-            .WriteTo.File(Path.Combine(logDirectory, "web-log-.txt"), rollingInterval: RollingInterval.Day)
+            .Enrich.FromLogContext()
+            .WriteTo.Console(outputTemplate: outputTemplate)
+            .WriteTo.File(
+                Path.Combine(logDirectory, "web-log-.txt"),
+                rollingInterval: RollingInterval.Day,
+                outputTemplate: outputTemplate)
+            .WriteTo.Sink(new SqliteLogSink(logDatabasePath))
             .CreateLogger();
 
         builder.Services.AddRazorPages();

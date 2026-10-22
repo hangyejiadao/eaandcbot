@@ -207,6 +207,7 @@ public sealed class AiEmailService(OpenOrdersDbContext database, IDataProtection
         }
         catch (Exception exception) when (exception is ArgumentException or JsonException or InvalidOperationException)
         {
+            logger.LogError(exception, "邮件工具调用失败，用户={UserName}，函数={FunctionName}", owner, name);
             return JsonSerializer.Serialize(new { success = false, error = "邮件工具参数或配置无效，请检查配置编号、主题和正文；不能使用其他用户的配置。" });
         }
     }
@@ -289,7 +290,7 @@ public sealed class AiEmailService(OpenOrdersDbContext database, IDataProtection
             or MailKit.ProtocolException or MailKit.CommandException or MailKit.Security.AuthenticationException
             or MailKit.Security.SslHandshakeException or CryptographicException or OperationCanceledException)
         {
-            logger.LogError("邮件提交未确认，回执={DeliveryId}，错误类型={ErrorType}", delivery.Id, exception.GetType().Name);
+            logger.LogError(exception, "邮件提交未确认，回执={DeliveryId}", delivery.Id);
             delivery.Status = "unconfirmed";
             delivery.Message = exception is CryptographicException
                 ? "SMTP 授权码无法解密，请在邮件配置中重新输入并保存。"

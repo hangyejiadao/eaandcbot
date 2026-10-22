@@ -38,7 +38,8 @@ public interface IAiEmailTransport
 }
 
 /// <summary>使用 MailKit 发送邮件，保留系统证书校验并要求 TLS。</summary>
-public sealed class AiEmailTransport : IAiEmailTransport
+/// <param name="logger">记录 SMTP 连接关闭异常链和完整堆栈的日志。</param>
+public sealed class AiEmailTransport(ILogger<AiEmailTransport> logger) : IAiEmailTransport
 {
     /// <inheritdoc/>
     public async Task SendAsync(AiEmailSettings settings, string password, string subject, string body,
@@ -58,6 +59,7 @@ public sealed class AiEmailTransport : IAiEmailTransport
         }
         catch (Exception exception) when (exception is IOException or MailKit.ProtocolException or OperationCanceledException)
         {
+            logger.LogError(exception, "SMTP 已接收邮件，但连接关闭失败");
             // Dispose 负责释放连接；不重新提交邮件。
         }
     }

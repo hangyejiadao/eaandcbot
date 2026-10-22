@@ -59,7 +59,7 @@ public sealed class WeixinReceiver(IServiceScopeFactory scopes, WeixinRuntime ru
                 }
                 catch (Exception exception) when (exception is not OperationCanceledException)
                 {
-                    logger.LogError("微信接收任务同步失败，错误类型={ErrorType}", exception.GetType().Name);
+                    logger.LogError(exception, "微信接收任务同步失败");
                 }
                 await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
             }
@@ -115,7 +115,7 @@ public sealed class WeixinReceiver(IServiceScopeFactory scopes, WeixinRuntime ru
                     or WeixinProtocolException or CryptographicException or InvalidOperationException or ArgumentException or OperationCanceledException)
                 {
                     var expired = exception is WeixinProtocolException { Code: -14 or 401 or 403 } or CryptographicException;
-                    logger.LogError("微信接收暂不可用，错误类型={ErrorType}，需重新扫码={Expired}", exception.GetType().Name, expired);
+                    logger.LogError(exception, "微信接收暂不可用，需重新扫码={Expired}", expired);
                     await using var scope = scopes.CreateAsyncScope();
                     var database = scope.ServiceProvider.GetRequiredService<OpenOrdersDbContext>();
                     await database.WeixinAccounts.Where(item => item.UserName == owner && item.Generation == generation)
@@ -138,7 +138,7 @@ public sealed class WeixinReceiver(IServiceScopeFactory scopes, WeixinRuntime ru
         }
         catch (Exception exception)
         {
-            logger.LogError("微信接收循环已结束，错误类型={ErrorType}", exception.GetType().Name);
+            logger.LogError(exception, "微信接收循环已结束");
         }
     }
 }

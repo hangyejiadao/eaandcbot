@@ -27,7 +27,7 @@ public sealed class TradeOrderScreenshotWorker(
                 }
                 catch (Exception exception) when (exception is not OperationCanceledException)
                 {
-                    logger.LogError("交易截图扫描失败，错误类型={ErrorType}", exception.GetType().Name);
+                    logger.LogError(exception, "交易截图扫描失败");
                 }
 
                 await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);
