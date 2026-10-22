@@ -5,6 +5,7 @@ using OpenOrders.Application.TradeOrders;
 using Microsoft.EntityFrameworkCore;
 using OpenOrders.Infrastructure;
 using OpenOrders.Infrastructure.Persistence;
+using OpenOrders.Application.Common;
 using OpenOrders.Application.Services;
 using Serilog;
 using TickerQ.DependencyInjection;
@@ -42,6 +43,7 @@ public class Program
         builder.Services.AddHttpClient<OpenOrdersApiClient>(client =>
         {
             client.BaseAddress = new Uri("http://127.0.0.1:35697/");
+            client.Timeout = AiTimeouts.Proxy;
         });
         builder.Services.AddScoped<ITradeOrderQueryService, TradeOrderQueryService>();
         builder.Services.AddScoped<IRequestLogQueryService, RequestLogQueryService>();
@@ -51,7 +53,7 @@ public class Program
         builder.Services.AddDataProtection()
             .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeyDirectory))
             .SetApplicationName("OpenOrders");
-        builder.Services.AddHttpClient("AiChat", client => client.Timeout = TimeSpan.FromSeconds(120));
+        builder.Services.AddHttpClient("AiChat", client => client.Timeout = AiTimeouts.Client);
         builder.Services.AddHttpClient<GitHubImageUploader>();
         builder.Services.AddScoped<TradeOrderScreenshotService>();
         builder.Services.AddHostedService<TradeOrderScreenshotWorker>();

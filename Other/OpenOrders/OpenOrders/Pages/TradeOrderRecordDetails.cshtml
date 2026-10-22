@@ -11,7 +11,7 @@
 <a asp-page="/TradeOrderRecords" asp-route-pageNumber="@Model.PageNumber" asp-route-search="@Model.Search">返回交易记录</a>
 <h1 class="mt-3">交易记录 #@Model.Record.Id</h1>
 <dl class="row">
-    <dt class="col-sm-3">提交时间（UTC）</dt><dd class="col-sm-9">@Model.Record.CreatedUtc.ToString("yyyy-MM-dd HH:mm:ss")</dd>
+    <dt class="col-sm-3">提交时间（中国上海）</dt><dd class="col-sm-9">@ChinaTime.Format(Model.Record.CreatedUtc)</dd>
     <dt class="col-sm-3">操作 / 品种</dt><dd class="col-sm-9">@Model.Record.Operation / @Model.Record.Symbol</dd>
     <dt class="col-sm-3">手数</dt><dd class="col-sm-9">@Model.Record.Lot</dd>
     <dt class="col-sm-3">止损价格</dt><dd class="col-sm-9">@Model.Record.StopLossPrice</dd>

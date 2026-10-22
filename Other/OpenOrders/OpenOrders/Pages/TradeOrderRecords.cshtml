@@ -5,7 +5,7 @@
 }
 
 <h1>交易记录</h1>
-<p class="text-muted">查看当前账号的订单提交记录。记录中的 EA 响应用于核对执行结果，提交记录不代表已成交。时间均为 UTC。</p>
+<p class="text-muted">查看当前账号的订单提交记录。记录中的 EA 响应用于核对执行结果，提交记录不代表已成交。时间均为中国上海时间（UTC+8）。</p>
 <form method="get" class="row g-2 mb-3">
     <div class="col-sm-6">
         <label asp-for="Search" class="form-label">品种或操作</label>
@@ -25,12 +25,12 @@ else
 {
     <div class="table-responsive">
         <table class="table table-striped align-middle">
-            <thead><tr><th>编号</th><th>提交时间（UTC）</th><th>操作</th><th>品种</th><th>手数</th><th>止损价格</th><th>操作</th></tr></thead>
+            <thead><tr><th>编号</th><th>提交时间（中国上海）</th><th>操作</th><th>品种</th><th>手数</th><th>止损价格</th><th>操作</th></tr></thead>
             <tbody>
             @foreach (var record in Model.Records)
             {
                 <tr>
-                    <td>@record.Id</td><td>@record.CreatedUtc.ToString("yyyy-MM-dd HH:mm:ss")</td><td>@record.Operation</td><td>@record.Symbol</td><td>@record.Lot</td><td>@record.StopLossPrice</td>
+                    <td>@record.Id</td><td>@ChinaTime.Format(record.CreatedUtc)</td><td>@record.Operation</td><td>@record.Symbol</td><td>@record.Lot</td><td>@record.StopLossPrice</td>
                     <td><a asp-page="/TradeOrderRecordDetails" asp-route-id="@record.Id" asp-route-pageNumber="@Model.PageNumber" asp-route-search="@Model.Search">查看详情</a></td>
                 </tr>
             }

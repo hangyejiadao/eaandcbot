@@ -434,7 +434,7 @@
 
             const updatedAt = new Date();
             lastUpdated.dateTime = updatedAt.toISOString();
-            lastUpdated.textContent = updatedAt.toLocaleString("zh-CN", { hour12: false });
+            lastUpdated.textContent = updatedAt.toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false });
         } catch (error) {
             if (error.name !== "AbortError" || !isDisposed) {
                 const message = error.name === "AbortError"

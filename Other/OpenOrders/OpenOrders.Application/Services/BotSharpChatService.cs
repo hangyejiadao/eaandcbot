@@ -8,6 +8,7 @@ using BotSharp.Abstraction.Functions.Models;
 using BotSharp.Abstraction.MLTasks.Settings;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
+using OpenOrders.Application.Common;
 using OpenOrders.Domain.Entities;
 using OpenOrders.Infrastructure.Persistence;
 
@@ -38,7 +39,7 @@ public sealed class BotSharpChatService(
     /// <param name="providerId">当前用户启用的模型配置编号。</param>
     /// <param name="skillId">可选的当前用户指令配置编号。</param>
     /// <param name="message">最多 16000 字符的用户输入。</param>
-    /// <param name="cancellationToken">请求断开取消标记，总处理时间另限制为 120 秒。</param>
+    /// <param name="cancellationToken">请求断开取消标记，总处理时间另限制为十分钟。</param>
     /// <param name="allowScheduling">普通对话默认允许管理后台任务；定时执行必须传入 false 防止递归创建或取消任务。</param>
     /// <returns>兼容现有前端的对话结果。</returns>
     public async Task<BotSharpChatResult> ChatAsync(
@@ -86,7 +87,7 @@ public sealed class BotSharpChatService(
             instruction = skill.Content;
         }
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(120));
+        timeout.CancelAfter(AiTimeouts.Chat);
         var tools = new Dictionary<string, BotSharpMcpTool>(StringComparer.Ordinal);
         IReadOnlyList<FunctionDef> localTools = [];
         IReadOnlyList<FunctionDef> emailTools = [];

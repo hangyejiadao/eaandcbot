@@ -4,7 +4,7 @@
     ViewData["Title"] = "请求日志";
 }
 <h1>请求日志</h1>
-<p class="text-muted">记录所有入站请求。时间为 UTC；敏感参数已脱敏，正文参数最多读取 32768 字符。文件及非 JSON/表单正文不记录内容。当前请求完成后写入，可刷新查看。</p>
+<p class="text-muted">记录所有入站请求。时间为中国上海时间（UTC+8）；敏感参数已脱敏，正文参数最多读取 32768 字符。文件及非 JSON/表单正文不记录内容。当前请求完成后写入，可刷新查看。</p>
 <form method="get" class="row g-2 mb-3">
     <div class="col-md-5"><input asp-for="Search" class="form-control" placeholder="搜索请求路径" aria-label="请求路径" /></div>
     <div class="col-md-3">
@@ -22,12 +22,12 @@
 <p>共 @Model.TotalCount 条，第 @Model.PageNumber / @Model.TotalPages 页</p>
 <div class="table-responsive">
     <table class="table table-striped align-middle">
-        <thead><tr><th>时间（UTC）</th><th>方式 / 路径</th><th>状态码</th><th>耗时</th><th>用户 / IP</th><th>详情</th></tr></thead>
+        <thead><tr><th>时间（中国上海）</th><th>方式 / 路径</th><th>状态码</th><th>耗时</th><th>用户 / IP</th><th>详情</th></tr></thead>
         <tbody>
         @foreach (var log in Model.Logs)
         {
             <tr>
-                <td class="text-nowrap">@log.CreatedUtc.ToString("yyyy-MM-dd HH:mm:ss.fff")</td>
+                <td class="text-nowrap">@ChinaTime.Format(log.CreatedUtc, "yyyy-MM-dd HH:mm:ss.fff")</td>
                 <td style="overflow-wrap:anywhere"><strong>@log.Method</strong> @log.Path</td>
                 <td class="@(log.StatusCode >= 400 ? "text-danger" : "text-success")">@log.StatusCode</td>
                 <td class="text-nowrap">@(log.ElapsedMilliseconds) ms</td>
@@ -42,7 +42,7 @@
                             </div>
                             <pre id="request-log-copy-@log.Id" class="d-none">请求日志
 日志 ID：@log.Id
-时间（UTC）：@log.CreatedUtc.ToString("yyyy-MM-dd HH:mm:ss.fff")
+时间（中国上海）：@ChinaTime.Format(log.CreatedUtc, "yyyy-MM-dd HH:mm:ss.fff")
 请求标识：@log.TraceId
 请求方法：@log.Method
 请求路径：@log.Path
