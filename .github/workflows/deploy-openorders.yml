@@ -84,10 +84,12 @@ jobs:
             throw "NSSM executable not found at $nssm"
           }
 
-          if (Test-Path (Join-Path $web "App_Data")) {
+          $appDataDirectories = @(Get-ChildItem -Path $web -Recurse -Directory -Force | Where-Object { $_.Name -eq "App_Data" })
+          if ($appDataDirectories.Count -gt 0) {
             throw "Publish output contains App_Data; the database must never be part of the deployment package."
           }
-          $databaseFiles = @(Get-ChildItem -Path $web -Recurse -File -Force -Include "*.db", "*.db-wal", "*.db-shm", "*.sqlite", "*.sqlite3")
+          $databaseExtensions = @(".db", ".db-wal", ".db-shm", ".db-journal", ".sqlite", ".sqlite3")
+          $databaseFiles = @(Get-ChildItem -Path $web -Recurse -File -Force | Where-Object { $databaseExtensions -contains $_.Extension })
           if ($databaseFiles.Count -gt 0) {
             throw "Publish output contains database files: $($databaseFiles.FullName -join ', ')"
           }

@@ -57,6 +57,20 @@ try {
     Assert-True ($parseErrors.Count -eq 0) "Installer must parse without errors."
     $readyFunction = $ast.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq "Wait-OpenOrdersReady" }, $true)
     . ([scriptblock]::Create($readyFunction.Extent.Text))
+    $databaseFunction = $ast.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq "Get-DeploymentDatabaseFiles" }, $true)
+    Assert-True ($null -ne $databaseFunction) "Installer must define Get-DeploymentDatabaseFiles."
+    . ([scriptblock]::Create($databaseFunction.Extent.Text))
+
+    $cleanScan = Join-Path $temporaryRoot "clean-scan"
+    New-Item -ItemType Directory -Path $cleanScan -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $cleanScan "OpenOrders.dll"), "test")
+    [System.IO.File]::WriteAllText((Join-Path $cleanScan "OpenOrders.deps.json"), "test")
+    Assert-True (@(Get-DeploymentDatabaseFiles -Root $cleanScan).Count -eq 0) "A clean directory must not report database files."
+    [System.IO.File]::WriteAllText((Join-Path $cleanScan "OpenOrders.db"), "test")
+    Assert-True (@(Get-DeploymentDatabaseFiles -Root $cleanScan).Count -eq 1) "Database files must be detected."
+    Remove-Item -LiteralPath (Join-Path $cleanScan "OpenOrders.db") -Force
+    [System.IO.File]::WriteAllText((Join-Path $cleanScan "OpenOrders.db-wal"), "test")
+    Assert-True (@(Get-DeploymentDatabaseFiles -Root $cleanScan).Count -eq 1) "SQLite sidecar files must be detected."
 
     function Get-Service { param($Name, $ErrorAction) [pscustomobject]@{ Status = $script:serviceStatus } }
     function Start-Sleep { param($Seconds) }
@@ -111,6 +125,19 @@ try {
     $script:stopCalled = $false
     Assert-Fails { & $installer -PackageZip $databaseZip -InstallRoot (Join-Path $temporaryRoot "app") -ServiceName "Test" -WarningAction SilentlyContinue } "must not contain App_Data"
     Assert-True (-not $script:stopCalled) "A package containing a database must not stop the existing service."
+
+    $looseDatabasePackage = Join-Path $temporaryRoot "loose-database-package"
+    $looseDatabaseWeb = Join-Path $looseDatabasePackage "web"
+    New-Item -ItemType Directory -Path $looseDatabaseWeb -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $looseDatabaseWeb "nssm.exe"), "test")
+    [System.IO.File]::WriteAllText((Join-Path $looseDatabaseWeb "OpenOrders.exe"), "test")
+    [System.IO.File]::WriteAllText((Join-Path $looseDatabaseWeb "appsettings.Production.json"), '{"Authentication":{"UserName":"admin","Password":"test"}}')
+    [System.IO.File]::WriteAllText((Join-Path $looseDatabaseWeb "OpenOrders.db"), "test")
+    $looseDatabaseZip = Join-Path $temporaryRoot "loose-database.zip"
+    Compress-Archive -Path (Join-Path $looseDatabasePackage "*") -DestinationPath $looseDatabaseZip
+    $script:stopCalled = $false
+    Assert-Fails { & $installer -PackageZip $looseDatabaseZip -InstallRoot (Join-Path $temporaryRoot "app") -ServiceName "Test" -WarningAction SilentlyContinue } "must not contain database files"
+    Assert-True (-not $script:stopCalled) "A package with a loose database file must not stop the existing service."
 
     Write-Host "Deployment checks passed."
 }

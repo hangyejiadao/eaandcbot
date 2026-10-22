@@ -104,6 +104,19 @@ function Wait-OpenOrdersReady {
     throw "Service '$Name' did not become HTTP ready within $TimeoutSeconds seconds."
 }
 
+function Get-DeploymentDatabaseFiles {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Root
+    )
+
+    $databaseExtensions = @(".db", ".db-wal", ".db-shm", ".db-journal", ".sqlite", ".sqlite3")
+    return @(
+        Get-ChildItem -LiteralPath $Root -Recurse -File -Force |
+            Where-Object { $databaseExtensions -contains $_.Extension }
+    )
+}
+
 function Install-OpenOrdersService {
     param(
         [Parameter(Mandatory = $true)]
@@ -191,7 +204,7 @@ try {
     if (Test-Path -LiteralPath (Join-Path $stagedWeb "App_Data")) {
         throw "The package must not contain App_Data; existing services have not been stopped."
     }
-    $stagedDatabaseFiles = @(Get-ChildItem -LiteralPath $stagedWeb -Recurse -File -Force -Include "*.db", "*.db-wal", "*.db-shm", "*.sqlite", "*.sqlite3")
+    $stagedDatabaseFiles = @(Get-DeploymentDatabaseFiles -Root $stagedWeb)
     if ($stagedDatabaseFiles.Count -gt 0) {
         throw "The package must not contain database files; existing services have not been stopped."
     }
