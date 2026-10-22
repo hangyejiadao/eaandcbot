@@ -70,6 +70,7 @@ public class Program
             .WriteTo.Sink(new SqliteLogSink(logDatabasePath))
             .CreateLogger();
 
+        builder.Services.AddSingleton(new SerilogQueryService(logDatabasePath));
         builder.Services.AddRazorPages();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddHttpClient<OpenOrdersApiClient>(client =>

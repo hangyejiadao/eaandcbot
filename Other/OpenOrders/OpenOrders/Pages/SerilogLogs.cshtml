@@ -1,0 +1,122 @@
+@page
+@model OpenOrders.Pages.SerilogLogsModel
+@{
+    ViewData["Title"] = "应用日志";
+    var routes = new Dictionary<string, string>
+    {
+        ["StartDate"] = Model.StartDate?.ToString("yyyy-MM-dd") ?? "",
+        ["EndDate"] = Model.EndDate?.ToString("yyyy-MM-dd") ?? "",
+        ["Level"] = Model.Level ?? "",
+        ["Search"] = Model.Search ?? "",
+        ["ExceptionsOnly"] = Model.ExceptionsOnly.ToString(),
+        ["PageSize"] = Model.PageSize.ToString()
+    };
+}
+<h1>应用日志</h1>
+<p class="text-muted">查看 Serilog 日志，按时间倒序排列。日期筛选和时间显示均使用中国上海时间（UTC+8），默认查询今天。</p>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+<form method="get" class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <label asp-for="StartDate" class="form-label">开始日期</label>
+        <input asp-for="StartDate" type="date" class="form-control" />
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <label asp-for="EndDate" class="form-label">结束日期（包含当日）</label>
+        <input asp-for="EndDate" type="date" class="form-control" />
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <label asp-for="Level" class="form-label">日志等级</label>
+        <select asp-for="Level" class="form-select">
+            <option value="">全部等级</option>
+            <option value="Verbose">Verbose · 详细</option>
+            <option value="Debug">Debug · 调试</option>
+            <option value="Information">Information · 信息</option>
+            <option value="Warning">Warning · 警告</option>
+            <option value="Error">Error · 错误</option>
+            <option value="Fatal">Fatal · 致命</option>
+        </select>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <label asp-for="PageSize" class="form-label">每页条数</label>
+        <select asp-for="PageSize" class="form-select">
+            @foreach (int size in new[] { 10, 25, 50, 100 })
+            {
+                <option value="@size">@size 条</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-7">
+        <label asp-for="Search" class="form-label">关键词</label>
+        <input asp-for="Search" class="form-control" placeholder="搜索消息、异常、结构化属性或 TraceId" />
+    </div>
+    <div class="col-auto align-self-end pb-2">
+        <div class="form-check">
+            <input asp-for="ExceptionsOnly" class="form-check-input" />
+            <label asp-for="ExceptionsOnly" class="form-check-label">仅包含异常</label>
+        </div>
+    </div>
+    <div class="col-auto align-self-end">
+        <button type="submit" class="btn btn-primary">查询 / 刷新</button>
+        <a asp-page="/SerilogLogs" class="btn btn-outline-secondary">重置</a>
+    </div>
+</form>
+@if (ViewData.ModelState.IsValid)
+{
+    <p>共 <strong>@Model.Result.TotalCount</strong> 条，第 @Model.Result.PageNumber / @Model.Result.TotalPages 页</p>
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr><th scope="col">时间（中国上海）</th><th scope="col">等级</th><th scope="col">消息</th><th scope="col">详情</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var log in Model.Result.Items)
+                {
+                    var badge = log.Level switch
+                    {
+                        "Fatal" or "Error" => "bg-danger",
+                        "Warning" => "bg-warning text-dark",
+                        "Information" => "bg-primary",
+                        _ => "bg-secondary"
+                    };
+                    <tr>
+                        <td class="text-nowrap">@ChinaTime.Format(log.Timestamp.UtcDateTime, "yyyy-MM-dd HH:mm:ss.fff")</td>
+                        <td><span class="badge @badge">@log.Level</span></td>
+                        <td style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:650px">@log.Message</td>
+                        <td>
+                            <details>
+                                <summary class="text-nowrap">@(log.Exception is null ? "查看详情" : "查看异常 / 详情")</summary>
+                                <div style="min-width:280px;max-width:650px;overflow-wrap:anywhere">
+                                    <dl>
+                                        <dt>日志 ID</dt><dd>@log.Id</dd>
+                                        <dt>消息模板</dt><dd><pre class="text-wrap">@log.MessageTemplate</pre></dd>
+                                        <dt>结构化属性</dt><dd><pre class="text-wrap">@log.Properties</pre></dd>
+                                        <dt>TraceId</dt><dd>@(log.TraceId ?? "无")</dd>
+                                        <dt>SpanId</dt><dd>@(log.SpanId ?? "无")</dd>
+                                        <dt>异常及完整堆栈</dt><dd><pre class="text-wrap">@(log.Exception ?? "无异常")</pre></dd>
+                                    </dl>
+                                </div>
+                            </details>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Result.Items.Count == 0)
+                {
+                    <tr><td colspan="4" class="text-center text-muted py-4">暂无符合条件的应用日志，请调整筛选条件。</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <nav aria-label="应用日志分页" class="d-flex flex-wrap gap-2 align-items-center">
+        @if (Model.Result.PageNumber > 1)
+        {
+            <a class="btn btn-outline-secondary" asp-all-route-data="routes" asp-route-PageNumber="1">首页</a>
+            <a class="btn btn-outline-secondary" asp-all-route-data="routes" asp-route-PageNumber="@(Model.Result.PageNumber - 1)">上一页</a>
+        }
+        <span aria-current="page">第 @Model.Result.PageNumber 页</span>
+        @if (Model.Result.PageNumber < Model.Result.TotalPages)
+        {
+            <a class="btn btn-outline-secondary" asp-all-route-data="routes" asp-route-PageNumber="@(Model.Result.PageNumber + 1)">下一页</a>
+            <a class="btn btn-outline-secondary" asp-all-route-data="routes" asp-route-PageNumber="@Model.Result.TotalPages">末页</a>
+        }
+    </nav>
+}
