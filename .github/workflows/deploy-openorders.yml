@@ -71,14 +71,18 @@ jobs:
           --self-contained true
           --output "${{ github.workspace }}/artifacts/publish/web"
           /p:PublishSingleFile=false
-          /p:DebugType=None
-          /p:DebugSymbols=false
+          /p:DebugType=portable
+          /p:DebugSymbols=true
 
       - name: Stage deployment package
         shell: pwsh
         run: |
           $publishRoot = Join-Path $env:GITHUB_WORKSPACE "artifacts/publish"
           $web = Join-Path $publishRoot "web"
+          $appPdb = Join-Path $web "OpenOrders.pdb"
+          if (-not (Test-Path $appPdb)) {
+            throw "Publish output does not contain OpenOrders.pdb; exception stack traces would not include line numbers."
+          }
           $nssm = Join-Path $env:GITHUB_WORKSPACE "Other/OpenOrders/OpenOrders/nssm-2.24/nssm-2.24/win64/nssm.exe"
           if (-not (Test-Path $nssm)) {
             throw "NSSM executable not found at $nssm"
