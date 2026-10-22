@@ -189,10 +189,15 @@ public sealed class BotSharpChatTests
         }
     }
 
-    /// <summary>验证真正流式模型响应会按增量回调文字，并报告模型、历史和保存步骤的完成状态。</summary>
+    /// <summary>验证流式文字和进度事件，并确保模型因长度停止时保留已生成内容而不是整轮失败。</summary>
+    /// <param name="mode">正常停止或达到输出长度上限的流式响应。</param>
+    /// <param name="expectedReply">正常完整文本或长度截断前的部分文本。</param>
+    /// <param name="truncated">模型是否以 Length 结束。</param>
     /// <returns>WebSocket 事件底层所需的文字增量和进度验证任务。</returns>
-    [Fact]
-    public async Task StreamsModelTextAndProgressEvents()
+    [Theory]
+    [InlineData("stream", "流式回复", false)]
+    [InlineData("stream-length", "部分内容", true)]
+    public async Task StreamsModelTextAndProgressEvents(string mode, string expectedReply, bool truncated)
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
@@ -201,7 +206,7 @@ public sealed class BotSharpChatTests
         services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
         services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
         services.AddDbContext<OpenOrdersDbContext>(options => options.UseSqlite(connection));
-        var handler = new ModelHandler("stream");
+        var handler = new ModelHandler(mode);
         services.AddHttpClient("AiChat").ConfigurePrimaryHttpMessageHandler(() => handler);
         services.AddHttpClient();
         services.AddScoped<McpClientService>();
@@ -242,8 +247,13 @@ public sealed class BotSharpChatTests
                 return ValueTask.CompletedTask;
             });
         Assert.Equal(200, result.StatusCode);
-        Assert.Equal("流式回复", result.Reply);
-        Assert.Equal(new[] { "流式", "回复" }, deltas);
+        Assert.StartsWith(expectedReply, result.Reply);
+        Assert.Equal(truncated, result.Reply!.Contains("输出长度上限", StringComparison.Ordinal));
+        Assert.Equal(truncated ? new[] { "部分", "内容" } : new[] { "流式", "回复" }, deltas);
+        using (JsonDocument request = JsonDocument.Parse(handler.LastBody))
+        {
+            Assert.Equal(8192, request.RootElement.GetProperty("max_completion_tokens").GetInt32());
+        }
         Assert.Contains(progress, item => item.Id == "history" && item.Status == "completed");
         Assert.Contains(progress, item => item.Id == "model-0" && item.Status == "completed");
         Assert.Contains(progress, item => item.Id == "save" && item.Status == "completed");
@@ -552,24 +562,32 @@ public sealed class BotSharpChatTests
             }
             Path = request.RequestUri!.AbsolutePath;
             RequestCount++;
-            if (mode == "stream")
+            if (mode is "stream" or "stream-length")
             {
-                string sse = """
-                    data: {"id":"stream-1","object":"chat.completion.chunk","created":1700000000,"model":"test-chat","choices":[{"index":0,"delta":{"role":"assistant","content":"流式"},"finish_reason":null}]}
-
-                    data: {"id":"stream-1","object":"chat.completion.chunk","created":1700000000,"model":"test-chat","choices":[{"index":0,"delta":{"content":"回复"},"finish_reason":null}]}
-
-                    data: {"id":"stream-1","object":"chat.completion.chunk","created":1700000000,"model":"test-chat","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
-
-                    data: [DONE]
-
-                    """;
+                string first = mode == "stream" ? "流式" : "部分";
+                string second = mode == "stream" ? "回复" : "内容";
+                string finishReason = mode == "stream" ? "stop" : "length";
+                string firstChunk = JsonSerializer.Serialize(new
+                {
+                    id = "stream-1", @object = "chat.completion.chunk", created = 1700000000, model = "test-chat",
+                    choices = new[] { new { index = 0, delta = new { role = "assistant", content = first }, finish_reason = (string?)null } }
+                });
+                string secondChunk = JsonSerializer.Serialize(new
+                {
+                    id = "stream-1", @object = "chat.completion.chunk", created = 1700000000, model = "test-chat",
+                    choices = new[] { new { index = 0, delta = new { content = second }, finish_reason = (string?)null } }
+                });
+                string finalChunk = JsonSerializer.Serialize(new
+                {
+                    id = "stream-1", @object = "chat.completion.chunk", created = 1700000000, model = "test-chat",
+                    choices = new[] { new { index = 0, delta = new { }, finish_reason = finishReason } }
+                });
+                string sse = $"data: {firstChunk}\n\ndata: {secondChunk}\n\ndata: {finalChunk}\n\ndata: [DONE]\n\n";
                 return new HttpResponseMessage(HttpStatusCode.OK)
                 {
                     Content = new StringContent(sse, Encoding.UTF8, "text/event-stream")
                 };
-            }
-            if (mode == "error" || (mode == "scheduling-error" && RequestCount > 1))
+            }            if (mode == "error" || (mode == "scheduling-error" && RequestCount > 1))
             {
                 return new HttpResponseMessage(HttpStatusCode.Unauthorized)
                 {

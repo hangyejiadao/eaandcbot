@@ -22,6 +22,9 @@ public sealed class BotSharpCompletionProvider(
     IServiceProvider services,
     IHttpClientFactory clients) : ChatCompletionProvider(settings, logger, services)
 {
+
+    /// <summary>覆盖 BotSharp 默认的一千零二十四 token 上限，降低长中文回答被提前截断的概率。</summary>
+    private const int MaximumOutputTokens = 8192;
     /// <summary>让 BotSharp 准备请求并执行最多八轮模型调用；传入增量回调时使用 SSE 流式模型响应。</summary>
     /// <param name="agent">当前用户选择的代理指令和工具。</param>
     /// <param name="history">当前用户的历史对话及本次输入。</param>
@@ -43,6 +46,7 @@ public sealed class BotSharpCompletionProvider(
         cancellationToken.ThrowIfCancellationRequested();
         SetModelName(model.Name);
         var (_, prepared, options) = PrepareOptions(agent, history);
+        options.MaxOutputTokenCount = MaximumOutputTokens;
         var messages = prepared.ToList();
         using var http = clients.CreateClient("AiChat");
         var clientOptions = new OpenAIClientOptions
@@ -247,24 +251,29 @@ public sealed class BotSharpCompletionProvider(
         }
     }
 
-    /// <summary>验证并返回模型最终文本，拒绝非正常结束或空回复。</summary>
+    /// <summary>验证并返回模型最终文本；达到输出长度上限时保留已生成内容并明确标记截断。</summary>
     /// <param name="finishReason">模型结束原因。</param>
     /// <param name="reply">累计的完整文本。</param>
-    /// <returns>可持久化的最终文本。</returns>
-    /// <exception cref="InvalidOperationException">模型未正常完成或没有文本时抛出。</exception>
+    /// <returns>可持久化的最终文本，长度截断时附带继续生成提示。</returns>
+    /// <exception cref="InvalidOperationException">模型未正常完成且没有可保留文本时抛出。</exception>
     private static string ReadFinalReply(ChatFinishReason? finishReason, string reply)
     {
-        if (finishReason != ChatFinishReason.Stop)
-        {
-            throw new InvalidOperationException($"模型未正常完成回答：{finishReason}。");
-        }
         if (string.IsNullOrWhiteSpace(reply))
         {
-            throw new InvalidOperationException("模型未返回文本内容。");
+            throw new InvalidOperationException(finishReason == ChatFinishReason.Length
+                ? "模型达到输出长度上限，但没有返回可保存的文本。"
+                : $"模型未返回文本内容，结束原因：{finishReason}。");
         }
-        return reply;
+        if (finishReason == ChatFinishReason.Stop)
+        {
+            return reply;
+        }
+        if (finishReason == ChatFinishReason.Length)
+        {
+            return reply + "\n\n（提示：本次回答达到模型输出长度上限，以上为已生成内容。请回复“继续”以接着生成。）";
+        }
+        throw new InvalidOperationException($"模型未正常完成回答：{finishReason}。");
     }
-
     /// <summary>安全报告一个执行步骤状态；未提供流式回调时直接完成。</summary>
     /// <param name="onProgress">执行步骤状态回调。</param>
     /// <param name="progress">本轮执行步骤。</param>
