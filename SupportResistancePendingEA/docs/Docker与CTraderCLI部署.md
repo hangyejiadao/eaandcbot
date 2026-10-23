@@ -1,159 +1,152 @@
 # Docker 与 cTrader CLI 部署
 
-## 1. 执行边界
+## 1. 官方镜像
 
-`ctrader-cli.exe` 是 Windows cTrader Algo 工具，`run` 会连接 cTrader 账户并启动 cBot。Linux Docker 容器不能提供 cTrader 桌面 Algo 会话，因此本项目采用两段式流程：
-
-```text
-Windows 主机 / Docker
-  构建、单元测试、导出 .algo
-        ↓
-Windows 主机 / ctrader-cli.exe
-  校验 .algo 并执行机器人
-```
-
-Docker 的作用是让构建和测试可重复；真正执行机器人的命令始终是 `ctrader-cli.exe run`。
-
-## 2. 前置条件
-
-- Docker Desktop 已启动
-- 本机已安装 cTrader 5.9 或更高版本
-- `ctrader-cli.exe` 位于 `%LOCALAPPDATA%\Spotware\cTrader\<实例ID>`，或通过 `CTRADER_CLI_PATH` 指定
-- 已准备 cTID、交易账户、交易品种和密码文件
-
-密码文件只保存密码文本。不要提交到 Git，也不要通过命令行明文传密码。
-
-## 3. 构建产物
-
-```powershell
-pwsh ./scripts/Build-Artifact.ps1
-```
-
-脚本行为：
-
-1. `docker compose build artifact-builder`
-2. Docker 内执行 `dotnet test`
-3. Docker 内构建 cBot
-4. 导出 `artifacts/SupportResistancePendingBot.algo`
-5. 本机调用 `ctrader-cli build <project> -q`
-6. 本机调用 `ctrader-cli metadata <algo>`
-
-成功标志：
+使用 Spotware 官方无 GUI Linux 镜像：
 
 ```text
-artifacts/SupportResistancePendingBot.algo
+ghcr.io/spotware/ctrader-console:5.9.11
 ```
 
-元数据名称必须为：
+该镜像内置 cTrader CLI、.NET SDK 和 Python，支持 `linux/amd64`、`linux/arm64`，不需要 cTrader Desktop 或图形界面。
+
+## 2. 部署目标
+
+- Host：`49.51.199.210`
+- User：`ubuntu`
+- 目录：`/home/quant`
+- Compose 文件：`deploy/docker-compose.yml`
+
+最终服务器目录：
 
 ```text
-SupportResistancePendingBot
+/home/quant/
+  docker-compose.yml
+  .env
+  artifacts/SupportResistancePendingBot.algo
+  secrets/ctrader-cli.pwd
+  ctrader-data/
 ```
 
-## 4. 只校验，不连接账户
+## 3. Compose 行为
 
-```powershell
-pwsh ./scripts/Run-CTraderCli.ps1 -ValidateOnly
-```
-
-该命令只检查本地 `.algo` 和 `ctrader-cli metadata`，不需要凭据。
-
-## 5. 环境变量
-
-```powershell
-$env:CTRADER_CTID = 'your-ctid-or-email'
-$env:CTRADER_PWD_FILE = 'C:\secure\ctrader-password.txt'
-$env:CTRADER_ACCOUNT = '1234567'
-$env:CTRADER_SYMBOL = 'EURUSD'
-$env:CTRADER_CLI_PATH = 'C:\Users\you\AppData\Local\Spotware\cTrader\<instance>\ctrader-cli.exe'
-```
-
-后两项中，`CTRADER_SYMBOL` 必须与账户中实际存在的 symbol 名称一致。
-
-## 6. 分析模式启动
-
-```powershell
-pwsh ./scripts/Run-CTraderCli.ps1 -Period h1
-```
-
-cBot 默认 `EnableTrading=false`。它会输出区域和计划日志，但不会发送订单。
-
-## 7. 启用交易
-
-先确认 `CommissionPerLot` 与目标账户实际费用一致：
-
-```powershell
-pwsh ./scripts/Run-CTraderCli.ps1 `
-  -Period h1 `
-  -EnableTrading `
-  -CommissionPerLot 7
-```
-
-启用 W/M 颈线过滤：
-
-```powershell
-pwsh ./scripts/Run-CTraderCli.ps1 `
-  -Period h1 `
-  -EnableTrading `
-  -CommissionPerLot 7 `
-  -UsePatternNecklineFilter
-```
-
-脚本实际执行的核心命令等价于：
+`deploy/docker-compose.yml` 执行：
 
 ```text
-ctrader-cli.exe run <algo> \
-  --ctid=<cTID> \
-  --pwd-file=<password-file> \
-  --account=<account> \
-  --symbol=<symbol> \
-  --period=h1 \
-  --exit-on-stop \
-  --CustomParameterEnableTrading=true \
-  --CustomParameterCommissionPerLot=7 \
-  --CustomParameterUsePatternNecklineConfirmation=true
+ctrader-cli run /mnt/ctrader/algos/SupportResistancePendingBot.algo
+  --environment-variables --exit-on-stop
 ```
 
-`ctrader-cli run` 会阻塞并持续输出 cBot 日志，直到机器人停止或进程被终止。
+cTrader CLI 从环境变量读取：
 
-## 8. 其他参数
+- `CTID`
+- `PWD_FILE`
+- `ACCOUNT`
+- `SYMBOL`
+- `PERIOD`
+- cBot 参数 `EnableTrading`
+- cBot 参数 `CommissionPerLot`
+- cBot 参数 `UsePatternNecklineConfirmation`
 
-使用 `-Parameters` 传入任意 cBot 参数：
+容器没有 `ports` 配置，不监听任何端口。
 
-```powershell
-pwsh ./scripts/Run-CTraderCli.ps1 `
-  -Period h1 `
-  -Parameters @{
-    RiskPercent = 0.5
-    MaxDailyLossPercent = 2
-    MinNetRR = 1.8
-    PendingExpiryBars = 8
-  }
-```
+## 4. 密码和配置文件
 
-参数名使用 `[Parameter]` 属性名，例如 `RiskPercent`、`MinNetRR`、`PendingExpiryBars`。
-
-## 9. 可选的离线分析服务
-
-如需通过 HTTP 调用同一核心算法：
-
-```powershell
-docker compose --profile analyzer up -d
-```
-
-接口：
+`.env` 由 GitHub Actions 在部署 job 中生成：
 
 ```text
-GET  /health
-GET  /api/v1/parameters/defaults
-POST /api/v1/analyze
+CTRADER_CTID=...
+CTRADER_ACCOUNT=...
+CTRADER_SYMBOL=EURUSD
+CTRADER_PERIOD=h1
+CTRADER_ENABLE_TRADING=false
+CTRADER_COMMISSION_PER_LOT=7
+CTRADER_USE_PATTERN_FILTER=false
 ```
 
-离线分析服务只返回计划和区域，不连接 cTrader，也不代替 `ctrader-cli run`。
+密码写入：
 
-## 10. 安全注意事项
+```text
+/home/quant/secrets/ctrader-cli.pwd
+```
 
-- 先将 `EnableTrading` 保持为 `false`，确认 CLI 参数、symbol、period 和日志正确
-- 首次实盘前必须使用目标经纪商模拟账户验证随单绝对 SL/TP、到期时间和单位换算
-- 不要把密码写入 README、脚本、日志、Git 或 Docker 镜像
-- 一次只允许一个 cBot 实例和一笔活动交易
+权限为 `600`，并通过 Compose secret 只读挂载。
+
+## 5. GitHub Actions
+
+工作流：
+
+```text
+.github/workflows/support-resistance-ctrader.yml
+```
+
+触发方式：
+
+- 推送 `develop` 或 `master`：构建与测试，不部署
+- 手动 `workflow_dispatch`：
+  - `deploy=false`：只构建
+  - `deploy=true`：部署到服务器
+
+手动部署可设置：
+
+- `enable_trading`
+- `symbol`
+- `period`
+- `commission_per_lot`
+- `use_pattern_filter`
+
+## 6. GitHub Secrets
+
+在仓库 Settings → Secrets and variables → Actions 中配置：
+
+| Secret | 用途 |
+| --- | --- |
+| `SR_DEPLOY_SSH_KEY` | `ddd.pem` 的完整私钥内容 |
+| `SR_DEPLOY_KNOWN_HOSTS` | `49.51.199.210` 的 SSH known_hosts |
+| `CTRADER_CTID` | cTrader ID |
+| `CTRADER_ACCOUNT` | 交易账户号 |
+| `CTRADER_PASSWORD` | cTID 密码 |
+
+不要把 `ddd.pem`、密码或 `.env` 提交到仓库。
+
+## 7. 服务器前置条件
+
+Ubuntu 服务器需要：
+
+```bash
+docker --version
+docker compose version
+```
+
+当前用户必须能访问 Docker daemon。部署目录需要可写：
+
+```bash
+mkdir -p /home/quant/artifacts /home/quant/secrets /home/quant/ctrader-data
+chmod 700 /home/quant/secrets
+```
+
+## 8. 手工验证部署
+
+部署完成后：
+
+```bash
+cd /home/quant
+docker compose ps
+docker compose logs -f --tail=200
+```
+
+停止：
+
+```bash
+docker compose down
+```
+
+## 9. 安全边界
+
+- 不使用 HTTP 服务
+- 不暴露端口
+- 官方镜像固定版本，不使用 `latest`
+- `.algo` 只读挂载
+- 密码只通过 secret 文件挂载
+- 默认 `EnableTrading=false`
+- 首次实盘前必须先在模拟账户验证 symbol、单位、佣金、SL/TP 和账户权限

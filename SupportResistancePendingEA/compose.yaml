@@ -11,23 +11,3 @@ services:
     volumes:
       - ./artifacts:/out
     restart: "no"
-
-  analyzer:
-    profiles: ["analyzer"]
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: analyzer
-    image: support-resistance-analyzer:local
-    ports:
-      - "8080:8080"
-    restart: unless-stopped
-    environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      ASPNETCORE_URLS: http://+:8080
-    healthcheck:
-      test: ["CMD", "dotnet", "SupportResistance.Service.dll", "--healthcheck"]
-      interval: 15s
-      timeout: 5s
-      start_period: 10s
-      retries: 4

@@ -1,6 +1,6 @@
 # 支撑阻力挂单 cBot（cTrader / C#）
 
-本目录包含可编译的 cTrader cBot、纯 C# 核心算法、自动化测试，以及用 Docker 构建 `.algo` 产物后通过 `ctrader-cli.exe run` 启动机器人的脚本。
+本目录包含可编译的 cTrader cBot、纯 C# 核心算法、自动化测试，以及部署到 Ubuntu 服务器的 Docker Compose 与 GitHub Actions 配置。
 
 - [详细开发设计文档](docs/开发设计文档.md)
 - [测试验收清单](docs/测试验收清单.md)
@@ -15,62 +15,74 @@
 - M15 回踩 Buy Limit / Sell Limit，随单绝对 SL/TP 和服务器到期时间
 - 最近对侧区域止盈、净收益风险比、动态金额估值与风险预算 units
 - 唯一交易名额、持仓 SL 核对、日损失锁定、连亏暂停
-- Docker 内执行测试并构建 `SupportResistancePendingBot.algo`
-- PowerShell 启动脚本调用 `ctrader-cli.exe run`
+- 使用 Spotware 官方无 GUI Linux 镜像运行 cTrader CLI
+- 无端口监听；密码通过 Docker secret 文件只读挂载
 
-## 构建产物
-
-```powershell
-pwsh ./scripts/Build-Artifact.ps1
-```
-
-成功后产物位于：
+## 官方运行镜像
 
 ```text
-artifacts/SupportResistancePendingBot.algo
+ghcr.io/spotware/ctrader-console:5.9.11
 ```
 
-脚本会执行：
+官方镜像支持 `linux/amd64` 和 `linux/arm64`，内置 cTrader CLI、.NET SDK 和 Python；不需要 cTrader Desktop、GUI 或 X Server。
 
-1. Docker 内运行核心测试
-2. Docker 内构建 cBot
-3. 导出 `.algo`
-4. 调用 `ctrader-cli build`
-5. 调用 `ctrader-cli metadata` 校验机器人名称
+## GitHub Actions 部署
 
-## 用 cTrader CLI 执行
+工作流：
 
-密码只通过密码文件提供，不写入脚本或仓库：
-
-```powershell
-$env:CTRADER_CTID = 'your-ctid-or-email'
-$env:CTRADER_PWD_FILE = 'C:\secure\ctrader-password.txt'
-$env:CTRADER_ACCOUNT = '1234567'
-$env:CTRADER_SYMBOL = 'EURUSD'
-
-pwsh ./scripts/Run-CTraderCli.ps1 -Period h1 -ValidateOnly
-pwsh ./scripts/Run-CTraderCli.ps1 -Period h1
+```text
+.github/workflows/support-resistance-ctrader.yml
 ```
 
-默认 `EnableTrading=false`，只运行分析。确认品种、参数和风险后在本次命令中启用交易：
+- push / pull request：只构建、测试并验证 `.algo`
+- 手动 `workflow_dispatch` 且勾选 `deploy=true`：部署到
+  `ubuntu@49.51.199.210:/home/quant`
 
-```powershell
-pwsh ./scripts/Run-CTraderCli.ps1 `
-  -Period h1 `
-  -EnableTrading `
-  -CommissionPerLot 7 `
-  -UsePatternNecklineFilter
+服务器最终目录：
+
+```text
+/home/quant/
+  docker-compose.yml
+  .env
+  artifacts/SupportResistancePendingBot.algo
+  secrets/ctrader-cli.pwd
+  ctrader-data/
 ```
 
-说明：`ctrader-cli.exe` 是 Windows cTrader Algo 工具，实际机器人运行在 cTrader 环境中；Linux Docker 负责可重复构建、测试和导出 `.algo`，不能替代 cTrader 的实时行情与账户会话。
+GitHub 仓库需要配置以下 Secrets：
+
+- `SR_DEPLOY_SSH_KEY`：`ddd.pem` 的完整私钥内容
+- `SR_DEPLOY_KNOWN_HOSTS`：服务器 SSH known_hosts 内容
+- `CTRADER_CTID`
+- `CTRADER_ACCOUNT`
+- `CTRADER_PASSWORD`
+
+部署命令由工作流执行：
+
+```bash
+cd /home/quant
+docker compose pull
+docker compose up -d --remove-orphans
+```
+
+查看日志：
+
+```bash
+docker compose logs -f --tail=200
+```
+
+默认 `EnableTrading=false`。确认模拟账户、成本、symbol 和参数后再在手动部署时启用交易。
 
 ## 本地验证
 
 ```powershell
 dotnet build SupportResistancePendingEA.sln -c Release -p:AlgoPublish=false
 dotnet test tests/SupportResistance.Core.Tests/SupportResistance.Core.Tests.csproj -c Release
+docker run --rm -v "$PWD/artifacts:/mnt/ctrader/algos:ro" `
+  ghcr.io/spotware/ctrader-console:5.9.11 `
+  metadata /mnt/ctrader/algos/SupportResistancePendingBot.algo
 ```
 
-当前状态：源码、Docker 构建和 CLI 元数据校验已完成；真实账户模拟交易与样本外回测仍需使用目标经纪商执行。默认参数不是盈利承诺。
+当前状态：源码、4 项核心测试、`.algo` 构建和官方镜像元数据校验已通过；真实账户和样本外回测仍需部署后验证。
 
-版本 V1.3；日期 2026-10-23。
+版本 V1.5；日期 2026-10-23。
