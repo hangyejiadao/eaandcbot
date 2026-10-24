@@ -159,6 +159,21 @@ public sealed class AiAssistantController(
             return Error("配置内容过长。");
         }
 
+        if (input.Kind == "provider")
+        {
+            string providerUrl = input.Url?.Trim() ?? "";
+            bool duplicateUrl = await db.AiConfigurations.AnyAsync(
+                item => item.UserName == Owner
+                    && item.Kind == "provider"
+                    && item.Id != input.Id
+                    && item.Url == providerUrl,
+                cancellationToken);
+            if (duplicateUrl)
+            {
+                return Error("该大模型请求地址已存在，请直接编辑对应地址项目。");
+            }
+        }
+
         AiConfiguration? item = input.Id == 0
             ? new AiConfiguration { UserName = Owner }
             : await db.AiConfigurations

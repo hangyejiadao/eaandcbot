@@ -131,11 +131,16 @@
     }
     $('weixinSettings').addEventListener('input', () => { dirty = true; buttons(); });
     $('weixinBegin').onclick = () => action(async () => {
-        if (!Number($('weixinProvider').value)) throw new Error('请先在 AI 助手中保存并启用模型配置。');
+        if (!providerSelection().providerId) throw new Error('请先在 AI 助手中保存并启用大模型请求地址。');
         clearTimeout(timer); renderLogin(null);
         $('weixinLoginStatus').textContent = '正在获取微信登录二维码…';
-        renderLogin(await api('Begin', settings()));
-        schedulePoll();
+        try {
+            renderLogin(await api('Begin', settings()));
+            schedulePoll();
+        } catch (error) {
+            await load(true).catch(() => {});
+            throw error;
+        }
     });
     $('weixinSettings').onsubmit = event => {
         event.preventDefault();

@@ -56,7 +56,7 @@ public sealed class WeixinAccountService(OpenOrdersDbContext database, WeixinPro
                     cancellationToken);
         if (provider == null)
         {
-            throw new ArgumentException("请先选择本人已保存并启用的大模型配置。");
+            throw new ArgumentException("所选大模型请求地址未启用、已停用或不属于当前用户，请刷新页面后重试。");
         }
         string selectedModel = string.IsNullOrWhiteSpace(input.Model)
             ? provider.Model.Trim()

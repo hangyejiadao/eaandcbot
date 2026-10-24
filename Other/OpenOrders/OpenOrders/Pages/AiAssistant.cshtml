@@ -54,7 +54,7 @@
             </fieldset>
             <div class="mb-3" data-field="secret"><label for="configKey" class="form-label" id="configKeyLabel">API Key / Bearer Token</label><div class="input-group"><input id="configKey" class="form-control" type="password" autocomplete="new-password" placeholder="留空保留已保存的密钥" /><button id="toggleKeyVisibility" class="btn btn-outline-secondary" type="button" aria-pressed="false">显示</button></div><div id="keyStatus" class="form-text"></div><label><input id="clearKey" type="checkbox" /> 清除已保存密钥</label></div>
             <div class="mb-3" data-field="content"><label for="configContent" class="form-label" id="contentLabel">内容</label><textarea id="configContent" class="form-control" rows="8" maxlength="32000"></textarea></div>
-            <label class="d-block mb-3"><input id="configEnabled" type="checkbox" checked /> 启用</label>
+            <label class="d-block mb-3"><input id="configEnabled" type="checkbox" checked /> <span id="configEnabledLabel">启用</span></label>
             <button class="btn btn-primary" id="saveConfig" type="submit">保存</button>
             <button class="btn btn-outline-danger" id="deleteConfig" type="button">删除</button>
             <span id="saveStatus" class="ms-2" role="status"></span>

@@ -206,6 +206,13 @@ public sealed class AiProviderTestTests
             item.UserName == "alice" && item.Kind == "provider" && item.Enabled));
 
         database.ChangeTracker.Clear();
+        IActionResult duplicateUrl = await controller.SaveConfiguration(
+            new ConfigurationInput(0, "provider", null, "重复地址", "https://models.example/v1",
+                null, null, null, false, false, ["model-c"], "model-c"),
+            CancellationToken.None);
+        Assert.Equal(400, Assert.IsType<ObjectResult>(duplicateUrl).StatusCode);
+
+        database.ChangeTracker.Clear();
         var oldProject = await database.AiConfigurations.SingleAsync(item => item.Name == "旧项目");
         IActionResult reactivate = await controller.SaveConfiguration(
             new ConfigurationInput(oldProject.Id, "provider", null, oldProject.Name, oldProject.Url,
