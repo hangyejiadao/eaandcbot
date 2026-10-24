@@ -294,6 +294,14 @@ button.accept-policy {
   opacity: 1;
 }
 
+.app-sidebar ::deep .app-nav-link.app-nav-sublink {
+  min-height: 2.3rem;
+  margin-left: 1.1rem;
+  padding-top: .45rem;
+  padding-bottom: .45rem;
+  font-size: .88rem;
+}
+
 .app-sidebar-footer {
   display: flex;
   align-items: center;

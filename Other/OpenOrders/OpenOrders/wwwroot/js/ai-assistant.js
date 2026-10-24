@@ -224,6 +224,14 @@
         renderList(); edit();
     }
     $('configTabs').onclick = e => { if (e.target.dataset.kind) tab(e.target.dataset.kind); };
+    // 从主页左侧菜单的配置入口进入时（?config=provider|mcp|skill|email），自动打开配置弹窗并定位到对应分类。
+    if (typeof bootstrap !== 'undefined' && typeof URLSearchParams !== 'undefined') {
+        const entryKind = new URLSearchParams(location.search).get('config');
+        if (['provider', 'mcp', 'skill', 'email'].includes(entryKind)) {
+            tab(entryKind);
+            bootstrap.Modal.getOrCreateInstance($('configDialog')).show();
+        }
+    }
     $('configModel').addEventListener('change', () => {
         if (kind === 'provider') setDefaultModelOptions(selectedModels(), $('configDefaultModel').value);
         updateModelSelectionInfo();
