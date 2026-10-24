@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,46 +11,77 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/OpenPosition">OpenOrders</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item"><a class="nav-link text-dark" asp-page="/RequestLogs">请求日志</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-page="/SerilogLogs">应用日志</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-page="/TradeOrderRecords">交易记录</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-page="/AiAssistant">AI 助手 / 配置管理</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-page="/ScheduledTasks">定时任务</a></li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/OpenPosition">OpenPosition</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/MarketAnalysis">行情分析</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
-                    </ul>
+    @{
+        var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    }
+    <div class="app-shell">
+        <aside class="offcanvas-lg offcanvas-start app-sidebar" tabindex="-1" id="appSidebar"
+               aria-labelledby="appSidebarLabel">
+            <div class="offcanvas-header app-sidebar-header">
+                <a class="app-brand" asp-area="" asp-page="/OpenPosition" id="appSidebarLabel">
+                    <span class="app-brand-mark" aria-hidden="true">OO</span>
+                    <span class="app-brand-copy">
+                        <strong>OpenOrders</strong>
+                        <small>Trading Console</small>
+                    </span>
+                </a>
+                <button type="button" class="btn-close app-sidebar-close" data-bs-dismiss="offcanvas"
+                        data-bs-target="#appSidebar" aria-label="关闭菜单"></button>
+            </div>
+            <div class="offcanvas-body app-sidebar-body">
+                <nav class="app-nav" aria-label="主导航">
+                    <div class="app-nav-section">
+                        <span class="app-nav-heading">交易</span>
+                        <a class="app-nav-link @(currentPage == "/OpenPosition" ? "active" : "")"
+                           asp-area="" asp-page="/OpenPosition">交易开仓</a>
+                        <a class="app-nav-link @(currentPage == "/MarketAnalysis" ? "active" : "")"
+                           asp-area="" asp-page="/MarketAnalysis">行情分析</a>
+                        <a class="app-nav-link @(currentPage == "/TradeOrderRecords" ? "active" : "")"
+                           asp-area="" asp-page="/TradeOrderRecords">交易记录</a>
+                    </div>
+                    <div class="app-nav-section">
+                        <span class="app-nav-heading">智能助手</span>
+                        <a class="app-nav-link @(currentPage == "/AiAssistant" ? "active" : "")"
+                           asp-area="" asp-page="/AiAssistant">AI 助手 / 配置管理</a>
+                        <a class="app-nav-link @(currentPage == "/ScheduledTasks" ? "active" : "")"
+                           asp-area="" asp-page="/ScheduledTasks">定时任务</a>
+                    </div>
+                    <div class="app-nav-section">
+                        <span class="app-nav-heading">系统</span>
+                        <a class="app-nav-link @(currentPage == "/RequestLogs" ? "active" : "")"
+                           asp-area="" asp-page="/RequestLogs">请求日志</a>
+                        <a class="app-nav-link @(currentPage == "/SerilogLogs" ? "active" : "")"
+                           asp-area="" asp-page="/SerilogLogs">应用日志</a>
+                        <a class="app-nav-link @(currentPage == "/Privacy" ? "active" : "")"
+                           asp-area="" asp-page="/Privacy">隐私说明</a>
+                    </div>
+                </nav>
+                <div class="app-sidebar-footer">
+                    <span>OpenOrders</span>
+                    <small>管理控制台</small>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+        </aside>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - OpenOrders - <a asp-area="" asp-page="/Privacy">Privacy</a>
+        <div class="app-content">
+            <header class="app-mobile-header">
+                <button class="navbar-toggler app-menu-button" type="button" data-bs-toggle="offcanvas"
+                        data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="打开菜单">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <a asp-area="" asp-page="/OpenPosition">OpenOrders</a>
+            </header>
+
+            <main role="main" class="app-main">
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                <span>&copy; 2026 - OpenOrders</span>
+                <a asp-area="" asp-page="/Privacy">Privacy</a>
+            </footer>
         </div>
-    </footer>
+    </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
