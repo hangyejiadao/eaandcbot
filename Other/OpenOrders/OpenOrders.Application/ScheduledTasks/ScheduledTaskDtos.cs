@@ -112,3 +112,56 @@ public sealed record ScheduledTaskPageDto
 /// <param name="Success">操作是否成功。</param>
 /// <param name="Message">可展示给用户的中文说明。</param>
 public sealed record ScheduledTaskOperationDto(bool Success, string Message);
+
+/// <summary>表示配置界面提交的定时微信消息任务参数。</summary>
+public sealed record ScheduledMessageTaskInputDto
+{
+    /// <summary>获取或初始化任务名称。</summary>
+    public string Name { get; init; } = string.Empty;
+
+    /// <summary>获取或初始化到点原样发送到微信的自定义文本。</summary>
+    public string Message { get; init; } = string.Empty;
+
+    /// <summary>获取或初始化五段 Cron 表达式，按北京时间执行。</summary>
+    public string Cron { get; init; } = string.Empty;
+
+    /// <summary>获取或初始化保存后是否启用。</summary>
+    public bool Enabled { get; init; } = true;
+}
+
+/// <summary>表示配置界面编辑定时微信消息任务所需的完整信息。</summary>
+public sealed record ScheduledMessageTaskDetailDto
+{
+    /// <summary>获取或初始化任务唯一标识。</summary>
+    public Guid Id { get; init; }
+
+    /// <summary>获取或初始化任务名称。</summary>
+    public string Name { get; init; } = string.Empty;
+
+    /// <summary>获取或初始化消息文本。</summary>
+    public string Message { get; init; } = string.Empty;
+
+    /// <summary>获取或初始化五段 Cron 表达式。</summary>
+    public string? Cron { get; init; }
+
+    /// <summary>获取或初始化任务是否仍允许执行。</summary>
+    public bool Enabled { get; init; }
+
+    /// <summary>获取或初始化任务状态。</summary>
+    public string Status { get; init; } = "scheduled";
+
+    /// <summary>获取或初始化下一次执行时间，单位为 UTC。</summary>
+    public DateTime? NextRunUtc { get; init; }
+
+    /// <summary>获取或初始化最近执行时间，单位为 UTC。</summary>
+    public DateTime? LastRunUtc { get; init; }
+
+    /// <summary>获取或初始化最近错误说明。</summary>
+    public string? LastError { get; init; }
+}
+
+/// <summary>表示一次定时微信消息任务操作的安全反馈。</summary>
+/// <param name="Success">操作是否成功。</param>
+/// <param name="Message">可展示给用户的中文说明。</param>
+/// <param name="TaskId">受影响的任务编号；失败时可能为空。</param>
+public sealed record ScheduledMessageTaskOperationDto(bool Success, string Message, Guid? TaskId);

@@ -41,8 +41,8 @@ public static class AiScheduledTaskToolDefinitions
         return
         [
             Build("create_scheduled_task",
-                "创建后台定时任务。kind=ai 在指定时间执行 prompt；kind=mcp 在指定时间调用用户已启用的 MCP 工具。"
-                + "delivery=conversation 写回网站会话，delivery=weixin 回复当前绑定的微信私聊；从微信对话创建且用户要求回复微信时必须使用 weixin，未填写时服务端会按微信来源自动选择。"
+                "创建后台定时任务。kind=ai 在指定时间执行 prompt；kind=mcp 在指定时间调用用户已启用的 MCP 工具；kind=message 在指定时间把 prompt 中的自定义文本原样发送到绑定的微信私聊，不执行 AI 或 MCP。"
+                + "delivery=conversation 写回网站会话，delivery=weixin 回复当前绑定的微信私聊；kind=message 必须使用 weixin，从微信对话创建且用户要求回复微信时必须使用 weixin，未填写时服务端会按微信来源自动选择。"
                 + "runAt（必须包含时区偏移的 ISO8601 时间）与 cron（五段表达式）必须二选一；周期任务固定按北京时间 Asia/Shanghai 执行，其他时区需换算。"
                 + "只有工具返回 success=true 后才能向用户确认任务创建成功。",
                 """
@@ -50,8 +50,8 @@ public static class AiScheduledTaskToolDefinitions
                   "type":"object",
                   "properties":{
                     "name":{"type":"string","description":"任务名称"},
-                    "kind":{"type":"string","enum":["ai","mcp"],"description":"ai=定时运行AI指令，mcp=定时调用MCP工具"},
-                    "prompt":{"type":"string","description":"kind=ai时必填，届时执行的完整指令，不包含再次创建定时任务的要求"},
+                    "kind":{"type":"string","enum":["ai","mcp","message"],"description":"ai=定时运行AI指令，mcp=定时调用MCP工具，message=定时把自定义文本原样发送到微信私聊"},
+                    "prompt":{"type":"string","description":"kind=ai时必填，届时执行的完整指令，不包含再次创建定时任务的要求；kind=message时必填，为到点原样发送到微信的自定义消息文本"},
                     "mcpConfigurationId":{"type":"integer","description":"kind=mcp时必填，当前用户启用的MCP服务配置编号"},
                     "mcpTool":{"type":"string","description":"kind=mcp时必填，MCP服务提供的真实工具名称，不是本轮函数别名"},
                     "mcpArguments":{"type":"object","description":"MCP工具参数，缺省为空对象","additionalProperties":true},

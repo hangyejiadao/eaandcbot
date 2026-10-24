@@ -181,6 +181,60 @@ public sealed class OpenOrdersApiClient(
             cancellationToken);
     }
 
+    /// <summary>读取当前用户的一页定时微信消息任务。</summary>
+    /// <param name="pageNumber">从 1 开始的页码。</param>
+    /// <param name="pageSize">每页任务数。</param>
+    /// <param name="snapshotUtc">可选翻页快照。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>只包含 message 类型任务的分页结果。</returns>
+    public Task<ScheduledTaskPageDto> GetScheduledMessageTaskPageAsync(
+        int pageNumber,
+        int pageSize,
+        DateTimeOffset? snapshotUtc,
+        CancellationToken cancellationToken)
+    {
+        string snapshot = snapshotUtc?.ToString("O", System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
+        string path = $"api/scheduled-message-tasks?pageNumber={pageNumber}&pageSize={pageSize}&snapshotUtc={Uri.EscapeDataString(snapshot)}";
+        return GetJsonAsync<ScheduledTaskPageDto>(path, cancellationToken);
+    }
+
+    /// <summary>读取单个定时微信消息任务的完整配置，供配置界面编辑。</summary>
+    /// <param name="id">任务标识。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>任务详情；API 返回未找到时为空。</returns>
+    public Task<ScheduledMessageTaskDetailDto?> GetScheduledMessageTaskDetailAsync(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        return GetOptionalJsonAsync<ScheduledMessageTaskDetailDto>(
+            $"api/scheduled-message-tasks/{id}/detail",
+            cancellationToken);
+    }
+
+    /// <summary>新增当前用户的定时微信消息任务。</summary>
+    /// <param name="input">任务名称、消息内容和 Cron 表达式。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保留 API 状态码的操作反馈。</returns>
+    public Task<ApiResult> CreateScheduledMessageTaskAsync(
+        ScheduledMessageTaskInputDto input,
+        CancellationToken cancellationToken)
+    {
+        return SendJsonAsync(HttpMethod.Post, "api/scheduled-message-tasks", input, cancellationToken);
+    }
+
+    /// <summary>修改当前用户的定时微信消息任务。</summary>
+    /// <param name="id">任务标识。</param>
+    /// <param name="input">新的任务名称、消息内容、Cron 表达式和启用状态。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保留 API 状态码的操作反馈。</returns>
+    public Task<ApiResult> UpdateScheduledMessageTaskAsync(
+        Guid id,
+        ScheduledMessageTaskInputDto input,
+        CancellationToken cancellationToken)
+    {
+        return SendJsonAsync(HttpMethod.Put, $"api/scheduled-message-tasks/{id}", input, cancellationToken);
+    }
+
     /// <summary>读取开仓页面所需的交易品种和图表研究项设置。</summary>
     /// <param name="cancellationToken">取消请求的标记。</param>
     /// <returns>开仓页面设置。</returns>

@@ -6,7 +6,7 @@ using TickerQ.Utilities.Interfaces;
 
 namespace OpenOrders.Application.Services;
 
-/// <summary>执行 TickerQ 已持久化的 AI 或 MCP 任务；每次执行最多 120 秒，不自动重试有副作用的操作。</summary>
+/// <summary>执行 TickerQ 已持久化的 AI、MCP 或微信消息任务；每次执行最多 120 秒，不自动重试有副作用的操作。</summary>
 /// <param name="database">当前执行范围的任务和对话数据库。</param>
 /// <param name="tasks">任务校验、取消及 MCP 调用服务。</param>
 /// <param name="weixinDelivery">向任务绑定微信私聊投递执行结果的服务。</param>
@@ -46,7 +46,7 @@ public sealed class AiScheduledTaskJobs(
         {
             return false;
         }
-        if (!await database.AiConversations.AnyAsync(
+        if (task.Kind != "message" && !await database.AiConversations.AnyAsync(
             item => item.Id == task.ConversationId && item.UserName == task.UserName, cancellationToken))
         {
             await tasks.CancelAsync(task.UserName, task.Id, cancellationToken);
@@ -85,6 +85,10 @@ public sealed class AiScheduledTaskJobs(
             {
                 result = await tasks.CallMcpAsync(task, timeout.Token);
             }
+            else if (task.Kind == "message")
+            {
+                result = task.Prompt;
+            }
             else
             {
                 error = "任务类型无效。";
@@ -113,9 +117,10 @@ public sealed class AiScheduledTaskJobs(
                 deliveryTimeout.CancelAfter(TimeSpan.FromSeconds(20));
                 try
                 {
-                    await weixinDelivery.SendAsync(task, executionId,
-                        $"定时任务「{task.Name}」{(error == null ? "执行完成" : "执行失败")}：\n\n{deliveryText}",
-                        deliveryTimeout.Token);
+                    var deliveryMessage = task.Kind == "message" && error == null
+                        ? deliveryText
+                        : $"定时任务「{task.Name}」{(error == null ? "执行完成" : "执行失败")}：\n\n{deliveryText}";
+                    await weixinDelivery.SendAsync(task, executionId, deliveryMessage, deliveryTimeout.Token);
                 }
                 catch (Exception exception)
                 {
@@ -142,7 +147,7 @@ public sealed class AiScheduledTaskJobs(
                 .SetProperty(item => item.LastFinishedUtc, finishedUtc)
                 .SetProperty(item => item.NextRunUtc, item => item.Enabled ? next : null)
                 .SetProperty(item => item.Enabled, item => item.Enabled && item.Schedule != null), saveTimeout.Token);
-        if ((task.Kind == "mcp" || error != null) && await database.AiConversations.AnyAsync(
+        if ((task.Kind is "mcp" or "message" || error != null) && await database.AiConversations.AnyAsync(
             item => item.Id == task.ConversationId && item.UserName == task.UserName, saveTimeout.Token))
         {
             database.AiMessages.Add(new AiMessage
