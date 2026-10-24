@@ -28,6 +28,17 @@ public sealed class OpenOrdersApiClient(
         return SendJsonAsync(HttpMethod.Post, "api/auth/validate", input, cancellationToken);
     }
 
+    /// <summary>为当前登录账户修改密码，API 会先校验当前密码。</summary>
+    /// <param name="input">当前密码与新密码。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>API 的修改结果；失败时响应正文包含 error 说明。</returns>
+    public Task<ApiResult> ChangePasswordAsync(
+        ChangePasswordRequest input,
+        CancellationToken cancellationToken)
+    {
+        return SendJsonAsync(HttpMethod.Post, "api/auth/change-password", input, cancellationToken);
+    }
+
     /// <summary>读取当前用户的一页交易记录。</summary>
     /// <param name="search">可选的品种或操作筛选文本。</param>
     /// <param name="pageNumber">从 1 开始的页码。</param>

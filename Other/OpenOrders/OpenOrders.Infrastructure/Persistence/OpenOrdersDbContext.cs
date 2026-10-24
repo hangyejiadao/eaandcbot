@@ -44,10 +44,17 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
     /// <summary>保存处理前认领的微信消息，防止重放触发重复工具操作。</summary>
     public DbSet<WeixinInboxMessage> WeixinInboxMessages => Set<WeixinInboxMessage>();
 
+    /// <summary>保存可登录网站的账户及密码哈希，登录校验不再直接比对部署配置。</summary>
+    public DbSet<AppUser> Users => Set<AppUser>();
+
     /// <summary>配置持久化数据的主键、字段长度和查询索引。</summary>
     /// <param name="modelBuilder">数据库模型构建器。</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<AppUser>().HasKey(item => item.Id);
+        modelBuilder.Entity<AppUser>().Property(item => item.UserName).HasMaxLength(256);
+        modelBuilder.Entity<AppUser>().Property(item => item.PasswordHash).HasMaxLength(512);
+        modelBuilder.Entity<AppUser>().HasIndex(item => item.UserName).IsUnique();
         modelBuilder.Entity<WeixinAccount>().HasKey(item => item.UserName);
         modelBuilder.Entity<WeixinAccount>().Property(item => item.UserName).HasMaxLength(256);
         modelBuilder.Entity<WeixinAccount>().Property(item => item.BotId).HasMaxLength(256);

@@ -98,6 +98,7 @@ public class Program
         });
         builder.Services.AddScoped<ITradeOrderQueryService, TradeOrderQueryService>();
         builder.Services.AddScoped<IRequestLogQueryService, RequestLogQueryService>();
+        builder.Services.AddScoped<UserAccountService>();
         builder.Services.AddControllers();
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
@@ -142,6 +143,8 @@ public class Program
         {
             OpenOrdersDbContext database = scope.ServiceProvider.GetRequiredService<OpenOrdersDbContext>();
             await database.Database.MigrateAsync(CancellationToken.None);
+            UserAccountService userAccounts = scope.ServiceProvider.GetRequiredService<UserAccountService>();
+            await userAccounts.EnsureSeedUserAsync(CancellationToken.None);
             AiScheduledTaskService scheduledTasks = scope.ServiceProvider.GetRequiredService<AiScheduledTaskService>();
             await scheduledTasks.RecoverInterruptedAsync(CancellationToken.None);
             LogRetentionScheduler logRetention = scope.ServiceProvider.GetRequiredService<LogRetentionScheduler>();
