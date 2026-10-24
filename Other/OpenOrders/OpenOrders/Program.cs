@@ -74,6 +74,7 @@ public class Program
             .CreateLogger();
 
         builder.Services.AddSingleton(new SerilogQueryService(logDatabasePath));
+        builder.Services.AddScoped<LogRetentionService>();
         builder.Services.AddRazorPages();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddTransient<HttpRequestLoggingHandler>();
@@ -96,6 +97,7 @@ public class Program
         builder.Services.AddHttpClient<GitHubImageUploader>();
         builder.Services.AddScoped<TradeOrderScreenshotService>();
         builder.Services.AddHostedService<TradeOrderScreenshotWorker>();
+        builder.Services.AddHostedService<LogRetentionWorker>();
         builder.Services.AddScoped<McpClientService>();
         builder.Services.AddOpenOrdersBotSharp(Path.Combine(dataDirectory, "BotSharp"));
         builder.Services.AddOpenOrdersInfrastructure(databasePath);

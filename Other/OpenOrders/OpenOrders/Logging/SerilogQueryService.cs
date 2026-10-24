@@ -108,4 +108,46 @@ public sealed class SerilogQueryService(string databasePath)
         transaction.Commit();
         return new PagedResult<SerilogEntry>(items, pageNumber, pageSize, total);
     }
+
+    /// <summary>删除应用日志数据库中除最近指定数量之外的全部事件。</summary>
+    /// <param name="keepLatest">需要保留的最新事件数量；零表示删除全部事件。</param>
+    /// <param name="cancellationToken">删除操作取消标记。</param>
+    /// <returns>实际删除的事件数量。</returns>
+    /// <exception cref="ArgumentOutOfRangeException">保留数量为负数时抛出。</exception>
+    public async Task<int> DeleteOldEventsAsync(int keepLatest, CancellationToken cancellationToken)
+    {
+        if (keepLatest < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(keepLatest));
+        }
+        if (!File.Exists(databasePath))
+        {
+            return 0;
+        }
+        var connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = databasePath,
+            Mode = SqliteOpenMode.ReadWrite,
+            DefaultTimeout = 10,
+            Pooling = false
+        };
+        await using var connection = new SqliteConnection(connectionString.ToString());
+        await connection.OpenAsync(cancellationToken);
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandTimeout = 30;
+        command.CommandText = """
+            DELETE FROM SerilogEvents
+            WHERE Id <= COALESCE(
+                (
+                    SELECT Id
+                    FROM SerilogEvents
+                    ORDER BY Id DESC
+                    LIMIT 1 OFFSET $offset
+                ),
+                -1
+            );
+            """;
+        command.Parameters.AddWithValue("$offset", keepLatest);
+        return await command.ExecuteNonQueryAsync(cancellationToken);
+    }
 }
