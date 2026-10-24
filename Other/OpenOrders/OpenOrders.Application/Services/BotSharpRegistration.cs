@@ -54,6 +54,7 @@ public static class BotSharpRegistration
         services.AddScoped<BotSharpCompletionProvider>();
         services.TryAddScoped<IAiEmailTransport, AiEmailTransport>();
         services.AddScoped<AiEmailService>();
+        services.AddScoped<IAiSkillToolService, AiSkillToolService>();
         services.AddScoped<BotSharpChatService>();
         return services;
     }

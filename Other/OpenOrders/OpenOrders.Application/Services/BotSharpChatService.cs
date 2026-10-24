@@ -23,6 +23,7 @@ namespace OpenOrders.Application.Services;
 /// <param name="logger">仅记录操作上下文的诊断日志。</param>
 /// <param name="scheduledTasks">可选的本地后台任务工具，使用独立接口避免与任务执行器循环依赖。</param>
 /// <param name="email">可选的本人邮件配置和发送服务，普通对话及后台执行均可使用。</param>
+/// <param name="skills">可选的本地 Skill 配置管理工具，网站与微信的普通对话均可使用。</param>
 public sealed class BotSharpChatService(
     OpenOrdersDbContext database,
     IDataProtectionProvider protection,
@@ -31,7 +32,8 @@ public sealed class BotSharpChatService(
     List<LlmProviderSetting> providers,
     ILogger<BotSharpChatService> logger,
     IAiScheduledTaskToolService? scheduledTasks = null,
-    AiEmailService? email = null)
+    AiEmailService? email = null,
+    IAiSkillToolService? skills = null)
 {
     /// <summary>执行一轮对话，以本轮注册工具说明后台能力，并保留会话编号、用户隔离及成功或错误消息。</summary>
     /// <param name="owner">已经认证的用户名。</param>
@@ -110,6 +112,7 @@ public sealed class BotSharpChatService(
         var tools = new Dictionary<string, BotSharpMcpTool>(StringComparer.Ordinal);
         IReadOnlyList<FunctionDef> localTools = [];
         IReadOnlyList<FunctionDef> emailTools = [];
+        IReadOnlyList<FunctionDef> skillTools = [];
         AiMessage? sourceMessage = null;
         try
         {
@@ -183,9 +186,19 @@ public sealed class BotSharpChatService(
                     + "网站进程保持运行时才会执行；没有真实回执时不能承诺已创建，也不能编造任务编号。"
                     + "MCP 函数描述包含服务配置编号与真实工具名称，创建 mcp 任务时使用这些真实值。";
             }
+            if (allowScheduling && skills != null)
+            {
+                skillTools = skills.GetToolDefinitions();
+                agent.Functions.AddRange(skillTools);
+                agent.Instruction += "\n本轮已提供 create_skill、list_skills、update_skill 和 delete_skill 管理当前用户自己的 Skill"
+                    + "（在对话中作为系统提示词的可复用指令配置，与网站配置管理共用同一份数据）。"
+                    + "用户要求新建、查看、修改或删除 Skill 时调用这些工具；创建前可先调用 list_skills 避免同名，"
+                    + "新建 Skill 默认启用。只在工具返回 success=true 后确认操作成功，失败时说明原因。"
+                    + "Skill 内容是用户确认的提示词全文，不要在回复中大段复述。";
+            }
             await ReportProgressAsync(
                 onProgress,
-                new BotSharpChatProgress("tools", "tool", "completed", "工具环境已就绪", $"共 {tools.Count + localTools.Count + emailTools.Count} 个可用工具"),
+                new BotSharpChatProgress("tools", "tool", "completed", "工具环境已就绪", $"共 {tools.Count + localTools.Count + emailTools.Count + skillTools.Count} 个可用工具"),
                 timeout.Token);
             await ReportProgressAsync(
                 onProgress,
@@ -210,6 +223,7 @@ public sealed class BotSharpChatService(
                     tools,
                     localTools,
                     emailTools,
+                    skillTools,
                     owner,
                     conversation.Id,
                     providerId,
@@ -377,11 +391,12 @@ public sealed class BotSharpChatService(
     /// <param name="arguments">模型返回的 JSON 参数，不写入流式状态。</param>
     /// <param name="onProgress">可选的执行步骤状态回调。</param>
     /// <param name="cancellationToken">本轮取消标记。</param>
-    /// <returns>邮件提交回执、本地任务管理或实际 MCP 工具返回的 JSON 文本。</returns>
+    /// <returns>邮件提交回执、本地任务管理、Skill 管理或实际 MCP 工具返回的 JSON 文本。</returns>
     private async Task<string> CallToolAsync(
         Dictionary<string, BotSharpMcpTool> tools,
         IReadOnlyList<FunctionDef> localTools,
         IReadOnlyList<FunctionDef> emailTools,
+        IReadOnlyList<FunctionDef> skillTools,
         string owner,
         int conversationId,
         int providerId,
@@ -414,6 +429,15 @@ public sealed class BotSharpChatService(
                 name,
                 arguments,
                 requestKey,
+                cancellationToken);
+        }
+        else if (skills != null && skillTools.Any(tool => tool.Name == name))
+        {
+            result = await skills.ExecuteToolAsync(
+                owner,
+                conversationId,
+                name,
+                arguments,
                 cancellationToken);
         }
         else
