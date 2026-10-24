@@ -16,12 +16,14 @@
         <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-md-down"><div class="modal-content">
             <div class="modal-header"><h2 class="modal-title h5" id="configTitle">AI 配置管理</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button></div>
             <div class="modal-body">
-                <div class="btn-group mb-3" id="configTabs" aria-label="配置分类">
-                    <button class="btn btn-outline-primary active" data-kind="provider">大模型 URL 管理</button>
-                    <button class="btn btn-outline-primary" data-kind="mcp">MCP 管理</button>
-                    <button class="btn btn-outline-primary" data-kind="skill">Skill 管理</button>
-                    <button class="btn btn-outline-primary" data-kind="email">邮件配置</button>
-                </div>
+                <div class="config-layout">
+                <nav class="config-menu" id="configTabs" aria-label="配置分类">
+                    <button class="config-menu-item active" data-kind="provider" type="button">大模型 URL 管理</button>
+                    <button class="config-menu-item" data-kind="mcp" type="button">MCP 管理</button>
+                    <button class="config-menu-item" data-kind="skill" type="button">Skill 管理</button>
+                    <button class="config-menu-item" data-kind="email" type="button">邮件配置</button>
+                </nav>
+                <div class="config-main">
                 <p class="text-muted" id="configHelp"></p>
                 <div class="row g-4">
                     <div class="col-md-5"><div class="list-group mb-3" id="configList"></div><button id="addConfig" class="btn btn-outline-primary">新增配置</button></div>
@@ -75,6 +77,8 @@
             <div class="mt-3" id="mcpTestPanel" hidden><button id="testMcp" class="btn btn-outline-secondary" type="button">测试连接 / 查看工具</button><pre id="mcpTestResult" class="mt-2 text-wrap" role="status"></pre></div>
             <div class="mt-3" id="emailTestPanel" hidden><button id="testEmail" class="btn btn-outline-secondary" type="button" disabled>发送测试邮件</button><div id="emailTestResult" class="mt-2 text-break" role="status"></div></div>
                     </form>
+                </div>
+                </div>
                 </div>
             </div>
         </div></div>
