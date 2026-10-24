@@ -1,0 +1,4 @@
+interface:
+  display_name: "Auto Commit and Run Actions"
+  short_description: "Commit verified changes and run the relevant GitHub Action"
+  default_prompt: "Use $auto-commit-and-run-actions after completing and verifying this task to commit the changes, merge and push them, then run and verify the relevant GitHub Actions workflow."
