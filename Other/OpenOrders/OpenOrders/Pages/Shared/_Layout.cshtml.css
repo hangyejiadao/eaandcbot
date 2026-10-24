@@ -217,9 +217,9 @@ button.accept-policy {
   border: 0;
   background: transparent;
   color: #64748b;
-  font-size: .7rem;
+  font-size: .9rem;
   font-weight: 700;
-  letter-spacing: .12em;
+  letter-spacing: .06em;
   text-align: left;
 }
 
