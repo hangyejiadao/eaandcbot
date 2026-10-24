@@ -32,10 +32,10 @@
             <div class="mb-3" data-field="model">
                 <label for="configModel" class="form-label">模型</label>
                 <div class="input-group">
-                    <select id="configModel" class="form-select" required></select>
+                    <select id="configModel" class="form-select" size="8" multiple required></select>
                     <button id="loadModels" class="btn btn-outline-primary text-nowrap" type="button">加载模型</button>
                 </div>
-                <div id="modelLoadStatus" class="form-text">填写服务地址和密钥后，点击“加载模型”获取该地址可用的模型。</div>
+                <div id="modelLoadStatus" class="form-text">填写服务地址和密钥后加载模型；可按住 Ctrl/Cmd 多选，保存时每个模型会生成独立配置。</div>
             </div>
             <fieldset id="emailFields" hidden disabled>
                 <div class="row g-2 mb-3">

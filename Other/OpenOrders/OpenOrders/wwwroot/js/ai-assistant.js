@@ -90,15 +90,24 @@
         try { return JSON.parse(x.content || '{}') || {}; }
         catch { return {}; }
     }
-    function setModelOptions(models, selected = '') {
+    function selectedModels() {
+        return [...$('configModel').selectedOptions].map(item => item.value).filter(Boolean);
+    }
+    function setModelOptions(models, selected = []) {
         const values = [...new Set((Array.isArray(models) ? models : []).filter(item => typeof item === 'string' && item.trim()).map(item => item.trim()))];
+        const selectedValues = new Set(Array.isArray(selected) ? selected : selected ? [selected] : []);
         $('configModel').replaceChildren();
         if (values.length === 0) {
             option($('configModel'), '', '请先加载模型');
             return;
         }
         values.forEach(item => option($('configModel'), item, item));
-        $('configModel').value = values.includes(selected) ? selected : values[0];
+        let hasSelected = false;
+        [...$('configModel').options].forEach(item => {
+            item.selected = selectedValues.has(item.value);
+            hasSelected ||= item.selected;
+        });
+        if (!hasSelected) $('configModel').options[0].selected = true;
     }
     function resetModelList(message = '填写服务地址和密钥后，点击“加载模型”获取该地址可用的模型。') {
         modelListRequest?.controller.abort();
@@ -111,8 +120,13 @@
     function edit(x = {}) {
         resetProviderTest();
         resetModelList();
-        editing = x.id || 0; $('configName').value = x.name || ''; $('configUrl').value = x.url || ''; setModelOptions(x.model ? [x.model] : [], x.model || ''); $('mcpType').value = x.type || 'http';
-        if (x.model) $('modelLoadStatus').textContent = `已保留当前模型 ${x.model}；修改地址或密钥后可重新加载模型列表。`;
+        editing = x.id || 0; $('configName').value = x.name || ''; $('configUrl').value = x.url || ''; $('mcpType').value = x.type || 'http';
+        const relatedModels = x.model
+            ? [x.model, ...state.configurations.filter(item => item.kind === 'provider'
+                && item.id !== x.id && item.url === x.url && item.name === x.name).map(item => item.model)]
+            : [];
+        setModelOptions(relatedModels, relatedModels);
+        if (x.model) $('modelLoadStatus').textContent = `已选择 ${relatedModels.length} 个关联模型；修改地址或密钥后可重新加载模型列表。`;
         $('mcpTestResult').textContent = ''; $('testMcp').disabled = !editing;
         $('configKey').value = x.secret || ''; $('configKey').type = 'password'; $('toggleKeyVisibility').textContent = '显示'; $('toggleKeyVisibility').setAttribute('aria-pressed', 'false'); $('clearKey').checked = false; $('configContent').value = x.content || ''; $('configEnabled').checked = x.enabled ?? true;
         $('keyStatus').textContent = x.hasSecret ? '已保存密钥（加密存储）' : '未保存密钥'; $('deleteConfig').disabled = !editing; $('saveStatus').textContent = '';
@@ -202,10 +216,10 @@
             if (result.success !== true || !Array.isArray(result.models) || result.models.length === 0) {
                 throw new Error('该地址没有返回可用模型。');
             }
-            const previous = $('configModel').value;
+            const previous = selectedModels();
             setModelOptions(result.models, previous);
             $('modelLoadStatus').className = 'form-text text-success';
-            $('modelLoadStatus').textContent = `已加载 ${result.models.length} 个模型，请选择后保存。`;
+            $('modelLoadStatus').textContent = `已加载 ${result.models.length} 个模型，可按住 Ctrl/Cmd 多选后保存。`;
             if (!$('configName').value.trim()) $('configName').value = $('configModel').value;
             resetProviderTest();
         } catch (ex) {
@@ -237,7 +251,7 @@
             const result = await api('TestProvider', {
                 id: editing,
                 url: $('configUrl').value,
-                model: $('configModel').value,
+                model: selectedModels()[0] || '',
                 apiKey: $('configKey').value,
                 clearSecret: $('clearKey').checked
             }, '', request.controller.signal);
@@ -263,6 +277,7 @@
         e.preventDefault(); $('aiError').classList.add('d-none');
         const submit = e.submitter; submit.disabled = true;
         try {
+            const models = kind === 'provider' ? selectedModels() : [];
             const result = kind === 'email' ? await api('SaveEmail', {
                 id: editing, name: $('configName').value, password: $('configKey').value,
                 clearPassword: $('clearKey').checked, enabled: $('configEnabled').checked,
@@ -271,7 +286,7 @@
                     userName: $('emailUser').value, fromAddress: $('emailFrom').value,
                     fromName: $('emailFromName').value, toAddress: $('emailTo').value
                 }
-            }) : await api('Save', { id: editing, kind, type: $('mcpType').value, name: $('configName').value, url: $('configUrl').value, model: $('configModel').value, content: $('configContent').value, apiKey: $('configKey').value, clearSecret: $('clearKey').checked, enabled: $('configEnabled').checked });
+            }) : await api('Save', { id: editing, kind, type: $('mcpType').value, name: $('configName').value, url: $('configUrl').value, model: models[0] || '', models, content: $('configContent').value, apiKey: $('configKey').value, clearSecret: $('clearKey').checked, enabled: $('configEnabled').checked });
             await load(); edit(state.configurations.find(x => x.id === result.id)); $('saveStatus').textContent = '已保存';
         } catch (ex) { error(ex); } finally { submit.disabled = false; }
     };
