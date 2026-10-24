@@ -14,6 +14,9 @@ public sealed class ScheduledTasksModel(OpenOrdersApiClient api) : PageModel
     /// <summary>获取当前页的任务摘要。</summary>
     public IReadOnlyList<ScheduledTaskSummaryDto> Tasks { get; private set; } = [];
 
+    /// <summary>获取所有用户均可查看的应用内置定时任务。</summary>
+    public IReadOnlyList<SystemScheduledTaskDto> SystemTasks { get; private set; } = [];
+
     /// <summary>获取或设置从 1 开始的页码。</summary>
     [BindProperty(SupportsGet = true)]
     public int PageNumber { get; set; } = 1;
@@ -57,12 +60,23 @@ public sealed class ScheduledTasksModel(OpenOrdersApiClient api) : PageModel
             SnapshotUtc,
             cancellationToken);
         Tasks = page.Tasks;
+        SystemTasks = page.SystemTasks;
         PageNumber = page.PageNumber;
         PageSize = page.PageSize;
         SnapshotUtc = page.SnapshotUtc;
         TotalCount = page.TotalCount;
         TotalPages = page.TotalPages;
         return Page();
+    }
+
+    /// <summary>调用 API 立即执行系统日志保留清理任务。</summary>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>返回任务列表的重定向。</returns>
+    public async Task<IActionResult> OnPostRunLogRetentionAsync(CancellationToken cancellationToken)
+    {
+        ScheduledTaskOperationDto result = await api.RunLogRetentionAsync(cancellationToken);
+        Notice = result.Message;
+        return RedirectToPage(new { pageNumber = PageNumber, pageSize = PageSize, snapshotUtc = SnapshotParameter });
     }
 
     /// <summary>转发 API 请求以读取单个任务的最近执行结果。</summary>
@@ -141,6 +155,7 @@ public sealed class ScheduledTasksModel(OpenOrdersApiClient api) : PageModel
         return status switch
         {
             "scheduled" => "等待执行",
+            "disabled" => "已停用",
             "running" => "执行中",
             "completed" => "已完成",
             "failed" => "执行失败",

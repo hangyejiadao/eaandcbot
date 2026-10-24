@@ -114,6 +114,17 @@ public sealed class OpenOrdersApiClient(
         return GetJsonAsync<ScheduledTaskPageDto>(path, cancellationToken);
     }
 
+    /// <summary>立即执行应用内置的日志保留清理任务。</summary>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>本次清理结果反馈。</returns>
+    public Task<ScheduledTaskOperationDto> RunLogRetentionAsync(CancellationToken cancellationToken)
+    {
+        return SendJsonForResultAsync<ScheduledTaskOperationDto>(
+            HttpMethod.Post,
+            "api/scheduled-tasks/system/log-retention/run-now",
+            null,
+            cancellationToken);
+    }
     /// <summary>读取单个定时任务的最近结果和错误。</summary>
     /// <param name="id">任务标识。</param>
     /// <param name="cancellationToken">取消请求的标记。</param>

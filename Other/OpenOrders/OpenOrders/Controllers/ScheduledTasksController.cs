@@ -3,18 +3,21 @@ using Microsoft.AspNetCore.Mvc;
 using OpenOrders.Application.ScheduledTasks;
 using OpenOrders.Domain.Entities;
 using OpenOrders.Application.Services;
+using OpenOrders.Logging;
 
 namespace OpenOrders.Controllers;
 
 /// <summary>提供当前用户的定时任务查询和执行控制接口。</summary>
 /// <param name="scheduledTasks">任务查询与调度服务。</param>
 /// <param name="jobs">立即执行任务的 TickerQ 作业。</param>
+/// <param name="logRetention">应用内置日志清理任务的调度和状态服务。</param>
 [ApiController]
 [Authorize]
 [Route("api/scheduled-tasks")]
 public sealed class ScheduledTasksController(
     AiScheduledTaskService scheduledTasks,
-    AiScheduledTaskJobs jobs) : ControllerBase
+    AiScheduledTaskJobs jobs,
+    LogRetentionScheduler logRetention) : ControllerBase
 {
     /// <summary>读取当前用户的一页定时任务。</summary>
     /// <param name="pageNumber">从 1 开始的页码。</param>
@@ -44,6 +47,7 @@ public sealed class ScheduledTasksController(
             pageSize,
             snapshotUtc,
             cancellationToken);
+        SystemScheduledTaskDto logRetentionTask = await logRetention.GetStatusAsync(cancellationToken);
         return Ok(new ScheduledTaskPageDto
         {
             Tasks = page.Tasks.Select(Map).ToArray(),
@@ -51,10 +55,30 @@ public sealed class ScheduledTasksController(
             PageSize = page.PageSize,
             TotalCount = page.TotalCount,
             TotalPages = page.TotalPages,
-            SnapshotUtc = page.SnapshotUtc
+            SnapshotUtc = page.SnapshotUtc,
+            SystemTasks = [logRetentionTask]
         });
     }
 
+    /// <summary>立即执行应用内置的日志保留清理任务。</summary>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>本次清理删除的两类日志数量。</returns>
+    [HttpPost("system/log-retention/run-now")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> RunLogRetention(CancellationToken cancellationToken)
+    {
+        string? owner = User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(owner))
+        {
+            return Unauthorized();
+        }
+
+        LogRetentionResult result = await logRetention.RunNowAsync(cancellationToken);
+        return Ok(new ScheduledTaskOperationDto(
+            true,
+            $"日志清理完成：请求日志删除 {result.RequestLogsDeleted} 条，应用日志删除 {result.ApplicationLogsDeleted} 条。"));
+    }
     /// <summary>读取当前用户单个任务的最近执行结果。</summary>
     /// <param name="id">任务标识。</param>
     /// <param name="cancellationToken">取消请求的标记。</param>

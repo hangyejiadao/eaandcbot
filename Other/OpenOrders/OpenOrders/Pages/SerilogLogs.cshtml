@@ -84,7 +84,7 @@
                         _ => "bg-secondary"
                     };
                     <tr>
-                        <td class="text-nowrap">@ChinaTime.Format(log.Timestamp.UtcDateTime, "yyyy-MM-dd HH:mm:ss.fff")</td>
+                        <td class="text-nowrap">@ChinaTime.Format(log.TimestampUtc, "yyyy-MM-dd HH:mm:ss.fff")</td>
                         <td><span class="badge @badge">@log.Level</span></td>
                         <td style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:650px">@log.Message</td>
                         <td>

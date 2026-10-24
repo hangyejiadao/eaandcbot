@@ -42,7 +42,7 @@ public class Program
         }
     }
 
-    /// <summary>构建并运行应用服务，日志同时写入控制台、滚动文件和独立 SQLite 数据库。</summary>
+    /// <summary>构建并运行应用服务，日志同时写入控制台、滚动文件和通过 EF Core 访问的应用日志数据库。</summary>
     /// <param name="args">命令行启动参数。</param>
     /// <param name="outputTemplate">控制台和文件共用的完整异常输出模板。</param>
     /// <returns>应用停止后完成的运行任务。</returns>
@@ -62,6 +62,15 @@ public class Program
         Directory.CreateDirectory(logDirectory);
         string databasePath = Path.Combine(dataDirectory, "OpenOrders.db");
         string logDatabasePath = Path.Combine(logDirectory, "serilog-log.db");
+        string logConnectionString = $"Data Source={logDatabasePath}";
+        var applicationLogOptions = new DbContextOptionsBuilder<ApplicationLogDbContext>()
+            .UseSqlite(logConnectionString)
+            .Options;
+        await using (var applicationLogDatabase = new ApplicationLogDbContext(applicationLogOptions))
+        {
+            await applicationLogDatabase.Database.EnsureCreatedAsync();
+        }
+
         Log.Logger = new LoggerConfiguration()
             .Enrich.FromLogContext()
             .Enrich.With(new ExceptionJsonEnricher())
@@ -70,11 +79,13 @@ public class Program
                 Path.Combine(logDirectory, "web-log-.txt"),
                 rollingInterval: RollingInterval.Day,
                 outputTemplate: outputTemplate)
-            .WriteTo.Sink(new SqliteLogSink(logDatabasePath))
+            .WriteTo.Sink(new EfCoreApplicationLogSink(applicationLogOptions))
             .CreateLogger();
 
-        builder.Services.AddSingleton(new SerilogQueryService(logDatabasePath));
+        builder.Services.AddDbContext<ApplicationLogDbContext>(options => options.UseSqlite(logConnectionString));
+        builder.Services.AddScoped<SerilogQueryService>();
         builder.Services.AddScoped<LogRetentionService>();
+        builder.Services.AddScoped<LogRetentionScheduler>();
         builder.Services.AddRazorPages();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddTransient<HttpRequestLoggingHandler>();
@@ -97,11 +108,11 @@ public class Program
         builder.Services.AddHttpClient<GitHubImageUploader>();
         builder.Services.AddScoped<TradeOrderScreenshotService>();
         builder.Services.AddHostedService<TradeOrderScreenshotWorker>();
-        builder.Services.AddHostedService<LogRetentionWorker>();
         builder.Services.AddScoped<McpClientService>();
         builder.Services.AddOpenOrdersBotSharp(Path.Combine(dataDirectory, "BotSharp"));
         builder.Services.AddOpenOrdersInfrastructure(databasePath);
         builder.Services.AddOpenOrdersScheduledTasks();
+        builder.Services.MapTicker<LogRetentionJob, LogRetentionRequest>().WithMaxConcurrency(1);
         builder.Services.AddOpenOrdersWeixin();
         builder.Services.AddSerilog();
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -133,6 +144,8 @@ public class Program
             await database.Database.MigrateAsync(CancellationToken.None);
             AiScheduledTaskService scheduledTasks = scope.ServiceProvider.GetRequiredService<AiScheduledTaskService>();
             await scheduledTasks.RecoverInterruptedAsync(CancellationToken.None);
+            LogRetentionScheduler logRetention = scope.ServiceProvider.GetRequiredService<LogRetentionScheduler>();
+            await logRetention.InitializeAsync(CancellationToken.None);
         }
 
         app.UseTickerQ();

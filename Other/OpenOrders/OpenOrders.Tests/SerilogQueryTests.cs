@@ -1,4 +1,7 @@
 using System.Diagnostics;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using OpenOrders.Infrastructure.Persistence;
 using OpenOrders.Logging;
 using Serilog.Events;
 using Serilog.Parsing;
@@ -6,19 +9,32 @@ using Xunit;
 
 namespace OpenOrders.Tests;
 
-/// <summary>通过真实 SQLite 日志验证上海日期边界、TraceId、筛选条件及稳定分页。</summary>
+/// <summary>
+/// 通过真实 EF Core 日志存储验证上海日期边界、TraceId、筛选条件及稳定分页。
+/// </summary>
 public sealed class SerilogQueryTests
 {
-    /// <summary>验证上海午夜的包含边界、TraceId 精确筛选、等级和异常组合筛选、字面搜索以及越界分页。</summary>
+    /// <summary>
+    /// 验证上海午夜的包含边界、TraceId 精确筛选、等级和异常组合筛选、字面搜索以及越界分页。
+    /// </summary>
     /// <returns>数据库查询验证任务。</returns>
     [Fact]
     public async Task FiltersDatesTraceIdLevelsExceptionsAndClampsPages()
     {
         string directory = Path.Combine(Path.GetTempPath(), $"OpenOrders-LogQuery-{Guid.NewGuid():N}");
         string path = Path.Combine(directory, "logs.db");
+        Directory.CreateDirectory(directory);
+        var options = new DbContextOptionsBuilder<ApplicationLogDbContext>()
+            .UseSqlite($"Data Source={path}")
+            .Options;
         try
         {
-            using var sink = new SqliteLogSink(path);
+            await using (var database = new ApplicationLogDbContext(options))
+            {
+                await database.Database.EnsureCreatedAsync();
+            }
+
+            var sink = new EfCoreApplicationLogSink(options);
             var parser = new MessageTemplateParser();
             var midnight = new DateTimeOffset(2026, 10, 22, 0, 0, 0, TimeSpan.FromHours(8));
             ActivityTraceId traceId = ActivityTraceId.CreateRandom();
@@ -34,16 +50,18 @@ public sealed class SerilogQueryTests
                     eventTraceId,
                     default));
             }
-            var service = new SerilogQueryService(path);
+
+            await using var queryDatabase = new ApplicationLogDbContext(options);
+            var service = new SerilogQueryService(queryDatabase);
             var date = new DateOnly(2026, 10, 22);
             var first = await service.GetPageAsync(date, date, null, null, null, false, 1, 2);
             Assert.Equal(3, first.TotalCount);
             Assert.Equal(2, first.Items.Count);
-            Assert.True(first.Items[0].Timestamp > first.Items[1].Timestamp);
+            Assert.True(first.Items[0].TimestampUtc > first.Items[1].TimestampUtc);
             var last = await service.GetPageAsync(date, date, null, null, null, false, int.MaxValue, 2);
             Assert.Equal(2, last.PageNumber);
             Assert.Single(last.Items);
-            Assert.Equal(midnight, last.Items[0].Timestamp);
+            Assert.Equal(midnight.ToUniversalTime().UtcDateTime, last.Items[0].TimestampUtc);
             var errors = await service.GetPageAsync(date, date, null, "Error", "100%_ ' OR 1=1 --", true, 1, 25);
             Assert.Single(errors.Items);
             Assert.Contains("测试异常", errors.Items[0].Exception);
@@ -61,6 +79,7 @@ public sealed class SerilogQueryTests
         }
         finally
         {
+            SqliteConnection.ClearAllPools();
             if (Directory.Exists(directory))
             {
                 Directory.Delete(directory, true);

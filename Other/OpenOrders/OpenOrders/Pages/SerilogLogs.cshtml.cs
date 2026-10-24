@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using System.Data.Common;
 using OpenOrders.Application.Common;
 using OpenOrders.Domain.Common;
 using OpenOrders.Logging;
@@ -8,7 +9,7 @@ using OpenOrders.Logging;
 namespace OpenOrders.Pages;
 
 /// <summary>向已登录用户展示应用日志，验证筛选条件并提示查询故障。</summary>
-/// <param name="queries">独立 SQLite 日志查询服务。</param>
+/// <param name="queries">通过 EF Core 查询应用日志的服务。</param>
 /// <param name="logger">记录查询故障的日志服务。</param>
 [Authorize]
 public sealed class SerilogLogsModel(SerilogQueryService queries, ILogger<SerilogLogsModel> logger) : PageModel
@@ -71,7 +72,7 @@ public sealed class SerilogLogsModel(SerilogQueryService queries, ILogger<Serilo
             PageNumber = Result.PageNumber;
             PageSize = Result.PageSize;
         }
-        catch (Exception exception) when (exception is Microsoft.Data.Sqlite.SqliteException or IOException)
+        catch (Exception exception) when (exception is DbException or IOException)
         {
             logger.LogError(exception, "查询应用日志失败，跟踪标识 {TraceId}", HttpContext.TraceIdentifier);
             ModelState.AddModelError(string.Empty, "日志暂时无法读取，请稍后重试。");

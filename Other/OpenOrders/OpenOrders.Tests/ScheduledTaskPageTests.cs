@@ -11,6 +11,7 @@ using OpenOrders.Controllers;
 using OpenOrders.Application.ScheduledTasks;
 using OpenOrders.Domain.Entities;
 using OpenOrders.Infrastructure.Persistence;
+using OpenOrders.Logging;
 using OpenOrders.Application.Services;
 using OpenOrders.Pages;
 using TickerQ.Utilities.Interfaces;
@@ -31,6 +32,11 @@ public sealed class ScheduledTaskPageTests
         var options = new DbContextOptionsBuilder<OpenOrdersDbContext>().UseSqlite(connection).Options;
         await using var database = new OpenOrdersDbContext(options);
         await database.Database.EnsureCreatedAsync();
+        await using var applicationConnection = new SqliteConnection("Data Source=:memory:");
+        await applicationConnection.OpenAsync();
+        var applicationOptions = new DbContextOptionsBuilder<ApplicationLogDbContext>().UseSqlite(applicationConnection).Options;
+        await using var applicationDatabase = new ApplicationLogDbContext(applicationOptions);
+        await applicationDatabase.Database.EnsureCreatedAsync();
         var start = new DateTime(2026, 10, 19, 1, 15, 0, DateTimeKind.Utc);
         AiScheduledTask? newestHistorical = null;
         for (var index = 0; index < 101; index++)
@@ -52,7 +58,7 @@ public sealed class ScheduledTaskPageTests
         database.ChangeTracker.Clear();
         using var services = new ServiceCollection().AddHttpClient().BuildServiceProvider();
         var scheduler = new InactiveScheduler();
-        ScheduledTasksController controller = CreateController(database, services, scheduler, "alice");
+        ScheduledTasksController controller = CreateController(database, applicationDatabase, services, scheduler, "alice");
 
         var firstResult = Assert.IsType<OkObjectResult>(
             await controller.GetPage(1, 20, null, CancellationToken.None));
@@ -64,7 +70,9 @@ public sealed class ScheduledTaskPageTests
         Assert.Equal(newestHistorical!.Id, firstPage.Tasks[0].Id);
         Assert.DoesNotContain(firstPage.Tasks, task => task.Id == foreign.Id);
         Assert.All(firstPage.Tasks, task => Assert.False(task.Enabled));
-        Assert.Equal("no-store", controller.Response.Headers.CacheControl);
+        SystemScheduledTaskDto systemTask = Assert.Single(firstPage.SystemTasks);
+        Assert.Equal("日志保留清理", systemTask.Name);
+        Assert.Equal("0 3 * * *", systemTask.Schedule);        Assert.Equal("no-store", controller.Response.Headers.CacheControl);
 
         var lastPageResult = Assert.IsType<OkObjectResult>(
             await controller.GetPage(int.MaxValue, 20, firstPage.SnapshotUtc, CancellationToken.None));
@@ -117,6 +125,11 @@ public sealed class ScheduledTaskPageTests
         var options = new DbContextOptionsBuilder<OpenOrdersDbContext>().UseSqlite(connection).Options;
         await using var database = new OpenOrdersDbContext(options);
         await database.Database.EnsureCreatedAsync();
+        await using var applicationConnection = new SqliteConnection("Data Source=:memory:");
+        await applicationConnection.OpenAsync();
+        var applicationOptions = new DbContextOptionsBuilder<ApplicationLogDbContext>().UseSqlite(applicationConnection).Options;
+        await using var applicationDatabase = new ApplicationLogDbContext(applicationOptions);
+        await applicationDatabase.Database.EnsureCreatedAsync();
         var conversation = new AiConversation { UserName = "alice", Title = "任务来源对话" };
         database.AiConversations.Add(conversation);
         await database.SaveChangesAsync();
@@ -128,7 +141,7 @@ public sealed class ScheduledTaskPageTests
         await database.SaveChangesAsync();
         using var services = new ServiceCollection().AddHttpClient().BuildServiceProvider();
         var scheduler = new InactiveScheduler();
-        ScheduledTasksController controller = CreateController(database, services, scheduler, "alice");
+        ScheduledTasksController controller = CreateController(database, applicationDatabase, services, scheduler, "alice");
 
         Assert.IsType<BadRequestResult>(await controller.Cancel(Guid.Empty, CancellationToken.None));
         Assert.IsType<NotFoundResult>(await controller.Cancel(Guid.NewGuid(), CancellationToken.None));
@@ -178,13 +191,15 @@ public sealed class ScheduledTaskPageTests
     }
 
     /// <summary>绑定真实调度服务和已认证控制器上下文，不启动后台调度器。</summary>
-    /// <param name="database">使用独立内存 SQLite 的数据库。</param>
+    /// <param name="database">使用独立内存 SQLite 的任务数据库。</param>
+    /// <param name="applicationDatabase">使用独立内存 SQLite 的应用日志数据库。</param>
     /// <param name="services">只注册 HTTP 客户端工厂的本地容器，不发起连接。</param>
     /// <param name="scheduler">仅记录唤醒次数的调度器替身。</param>
     /// <param name="owner">当前已认证用户名。</param>
     /// <returns>可直接调用任务管理动作的 API 控制器。</returns>
     private static ScheduledTasksController CreateController(
         OpenOrdersDbContext database,
+        ApplicationLogDbContext applicationDatabase,
         IServiceProvider services,
         InactiveScheduler scheduler,
         string owner)
@@ -196,7 +211,13 @@ public sealed class ScheduledTaskPageTests
             new EphemeralDataProtectionProvider(),
             new FixedClock(),
             NullLogger<AiScheduledTaskService>.Instance);
-        var controller = new ScheduledTasksController(service, null!)
+        var logRetention = new LogRetentionScheduler(
+            database,
+            new LogRetentionService(database, applicationDatabase),
+            applicationDatabase,
+            new FixedClock(),
+            NullLogger<LogRetentionScheduler>.Instance);
+        var controller = new ScheduledTasksController(service, null!, logRetention)
         {
             ControllerContext = new ControllerContext
             {
