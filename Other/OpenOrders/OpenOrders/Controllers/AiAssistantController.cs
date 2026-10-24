@@ -50,6 +50,7 @@ public sealed class AiAssistantController(
         Response.Headers.CacheControl = "no-store";
         var configurations = await db.AiConfigurations
             .AsNoTracking()
+            .Include(item => item.ProviderModels)
             .Where(item => item.UserName == Owner)
             .ToListAsync(cancellationToken);
         return Ok(new
@@ -62,6 +63,9 @@ public sealed class AiAssistantController(
                 item.Name,
                 item.Url,
                 item.Model,
+                models = item.ProviderModels.Count > 0
+                    ? item.ProviderModels.Select(model => model.Name).OrderBy(name => name).ToArray()
+                    : string.IsNullOrWhiteSpace(item.Model) ? [] : new[] { item.Model },
                 item.Content,
                 item.Enabled,
                 hasSecret = item.Secret != "",
@@ -157,38 +161,54 @@ public sealed class AiAssistantController(
 
         AiConfiguration? item = input.Id == 0
             ? new AiConfiguration { UserName = Owner }
-            : await db.AiConfigurations.SingleOrDefaultAsync(
-                existing => existing.Id == input.Id && existing.UserName == Owner,
-                cancellationToken);
+            : await db.AiConfigurations
+                .Include(existing => existing.ProviderModels)
+                .SingleOrDefaultAsync(
+                    existing => existing.Id == input.Id && existing.UserName == Owner,
+                    cancellationToken);
         if (item == null || (input.Id != 0 && item.Kind != input.Kind))
         {
             return NotFound();
         }
 
-        List<AiConfiguration>? providerSiblings = null;
-        if (input.Kind == "provider" && selectedModels.Length > 1)
-        {
-            string normalizedUrl = input.Url?.Trim() ?? "";
-            string normalizedName = input.Name.Trim();
-            providerSiblings = await db.AiConfigurations
-                .Where(existing => existing.UserName == Owner
-                    && existing.Kind == "provider"
-                    && existing.Id != item.Id
-                    && existing.Url == normalizedUrl
-                    && existing.Name == normalizedName)
-                .ToListAsync(cancellationToken);
-        }
-
+        string? previousDefaultModel = item.Model;
         item.Kind = input.Kind;
         item.Type = input.Kind == "mcp" ? mcpType : "http";
         item.Name = input.Name.Trim();
         item.Url = input.Url?.Trim() ?? "";
-        item.Model = input.Kind == "provider"
-            ? selectedModels.FirstOrDefault(model => string.Equals(model, item.Model, StringComparison.OrdinalIgnoreCase))
-                ?? selectedModels[0]
-            : input.Model?.Trim() ?? "";
         item.Content = input.Content ?? "";
         item.Enabled = input.Enabled;
+        if (input.Kind == "provider")
+        {
+            string requestedDefault = input.DefaultModel?.Trim() ?? "";
+            item.Model = selectedModels.FirstOrDefault(model =>
+                    string.Equals(model, requestedDefault, StringComparison.OrdinalIgnoreCase))
+                ?? selectedModels.FirstOrDefault(model =>
+                    string.Equals(model, previousDefaultModel, StringComparison.OrdinalIgnoreCase))
+                ?? selectedModels[0];
+
+            var desiredModels = selectedModels.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var existingModels = item.ProviderModels
+                .GroupBy(model => model.Name, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
+            foreach (AiProviderModel existing in item.ProviderModels
+                .Where(model => !desiredModels.Contains(model.Name))
+                .ToList())
+            {
+                db.Remove(existing);
+            }
+            foreach (string model in selectedModels)
+            {
+                if (!existingModels.ContainsKey(model))
+                {
+                    item.ProviderModels.Add(new AiProviderModel { Name = model });
+                }
+            }
+        }
+        else
+        {
+            item.Model = input.Model?.Trim() ?? "";
+        }
         if (input.ClearSecret)
         {
             item.Secret = "";
@@ -199,54 +219,28 @@ public sealed class AiAssistantController(
             item.Secret = Protector.Protect(input.ApiKey.Trim());
         }
 
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        if (input.Kind == "provider" && input.Enabled)
+        {
+            var otherEnabledProviders = await db.AiConfigurations
+                .Where(existing => existing.UserName == Owner
+                    && existing.Kind == "provider"
+                    && existing.Id != item.Id
+                    && existing.Enabled)
+                .ToListAsync(cancellationToken);
+            foreach (AiConfiguration other in otherEnabledProviders)
+            {
+                other.Enabled = false;
+            }
+        }
         if (input.Id == 0)
         {
             db.Add(item);
         }
 
-        var savedProviderItems = new List<AiConfiguration> { item };
-        if (input.Kind == "provider" && selectedModels.Length > 1)
-        {
-            bool secretChanged = input.ClearSecret || !string.IsNullOrWhiteSpace(input.ApiKey);
-            foreach (string model in selectedModels.Where(model =>
-                !string.Equals(model, item.Model, StringComparison.OrdinalIgnoreCase)))
-            {
-                AiConfiguration? sibling = providerSiblings?.FirstOrDefault(existing =>
-                    string.Equals(existing.Model, model, StringComparison.OrdinalIgnoreCase));
-                if (sibling == null)
-                {
-                    sibling = new AiConfiguration
-                    {
-                        UserName = Owner,
-                        Kind = "provider",
-                        Type = "http",
-                        Name = item.Name,
-                        Url = item.Url,
-                        Model = model,
-                        Secret = item.Secret,
-                        Content = item.Content,
-                        Enabled = item.Enabled
-                    };
-                    db.Add(sibling);
-                }
-                else
-                {
-                    sibling.Type = "http";
-                    sibling.Url = item.Url;
-                    sibling.Model = model;
-                    sibling.Content = item.Content;
-                    sibling.Enabled = item.Enabled;
-                    if (secretChanged)
-                    {
-                        sibling.Secret = item.Secret;
-                    }
-                }
-                savedProviderItems.Add(sibling);
-            }
-        }
-
         await db.SaveChangesAsync(cancellationToken);
-        return Ok(new { item.Id, ids = savedProviderItems.Select(saved => saved.Id).ToArray() });
+        await transaction.CommitAsync(cancellationToken);
+        return Ok(new { item.Id });
     }
 
     /// <summary>测试当前表单的模型配置，允许保存前测试，不创建会话或修改配置。</summary>
@@ -595,7 +589,8 @@ public sealed class AiAssistantController(
             input.ProviderId,
             input.SkillId,
             input.Message,
-            cancellationToken);
+            cancellationToken,
+            modelName: input.Model);
         if (result.Error != null)
         {
             HttpContext.Features.Set(new HandledRequestError("AiChatError", result.Error));
@@ -684,6 +679,7 @@ public sealed class AiAssistantController(
                     input.SkillId,
                     input.Message,
                     cancellationToken,
+                    modelName: input.Model,
                     onDelta: async (text, token) => await SendWebSocketJsonAsync(socket, new { type = "delta", text }, token),
                     onProgress: async (progress, token) => await SendWebSocketJsonAsync(socket, new
                     {
@@ -893,6 +889,7 @@ public sealed class AiAssistantController(
 /// <param name="ClearSecret">是否清除已有凭证。</param>
 /// <param name="Enabled">是否启用配置。</param>
 /// <param name="Models">模型配置的多选模型；未提供时回退到 Model。</param>
+/// <param name="DefaultModel">项目的默认模型；必须属于 Models，否则保留原默认值或选择第一项。</param>
 public sealed record ConfigurationInput(
     int Id,
     string Kind,
@@ -904,7 +901,8 @@ public sealed record ConfigurationInput(
     string? ApiKey,
     bool ClearSecret,
     bool Enabled,
-    string[]? Models = null);
+    string[]? Models = null,
+    string? DefaultModel = null);
 
 /// <summary>表示带类型和编号的 AI 项目操作请求。</summary>
 /// <param name="Id">项目编号。</param>
@@ -931,4 +929,5 @@ public sealed record ProviderModelsInput(int Id, string? Url, string? ApiKey, bo
 /// <param name="ProviderId">模型配置编号。</param>
 /// <param name="SkillId">可选 Skill 配置编号。</param>
 /// <param name="Message">用户消息。</param>
-public sealed record ChatInput(int ConversationId, int ProviderId, int? SkillId, string Message);
+/// <param name="Model">用户从已启用大模型项目中选择的模型；空值使用项目默认模型。</param>
+public sealed record ChatInput(int ConversationId, int ProviderId, int? SkillId, string Message, string? Model = null);

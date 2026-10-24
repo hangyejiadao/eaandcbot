@@ -14,8 +14,11 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
 {
     /// <summary>Gets saved chart settings.</summary>
     public DbSet<UserChartSettings> UserChartSettings => Set<UserChartSettings>();
-    /// <summary>Gets AI provider configurations.</summary>
+    /// <summary>Gets AI provider projects and other AI configurations.</summary>
     public DbSet<AiConfiguration> AiConfigurations => Set<AiConfiguration>();
+
+    /// <summary>获取大模型地址项目下的可选模型。</summary>
+    public DbSet<AiProviderModel> AiProviderModels => Set<AiProviderModel>();
     /// <summary>Gets AI conversations.</summary>
     public DbSet<AiConversation> AiConversations => Set<AiConversation>();
     /// <summary>Gets AI messages.</summary>
@@ -71,6 +74,19 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
         modelBuilder.Entity<RequestLog>().HasIndex(record => record.TraceId);
         modelBuilder.Entity<UserChartSettings>().HasKey(settings => settings.UserName);
         modelBuilder.Entity<UserChartSettings>().Property(settings => settings.UserName).HasMaxLength(256);
+        modelBuilder.Entity<AiConfiguration>()
+            .HasMany(item => item.ProviderModels)
+            .WithOne()
+            .HasForeignKey(item => item.AiConfigurationId)
+            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<AiConfiguration>()
+            .HasIndex(item => item.UserName)
+            .IsUnique()
+            .HasFilter("\"Kind\" = 'provider' AND \"Enabled\" = 1");
+        modelBuilder.Entity<AiProviderModel>().Property(item => item.Name).HasMaxLength(200);
+        modelBuilder.Entity<AiProviderModel>()
+            .HasIndex(item => new { item.AiConfigurationId, item.Name })
+            .IsUnique();
         modelBuilder.Entity<TradeOrderRecord>().HasIndex(record => new { record.UserName, record.CreatedUtc });
         modelBuilder.Entity<TradeOrderRecord>().Property(record => record.UserName).HasMaxLength(256);
         modelBuilder.Entity<TradeOrderRecord>().Property(record => record.Operation).HasMaxLength(64);

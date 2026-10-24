@@ -141,7 +141,8 @@ public sealed class BotSharpChatTests
             Name = "测试模型",
             Url = "https://model.example/v1/chat/completions",
             Model = "test-chat",
-            Secret = protector.Protect("test-api-key")
+            Secret = protector.Protect("test-api-key"),
+            ProviderModels = [new AiProviderModel { Name = "test-chat" }, new AiProviderModel { Name = "alternate-chat" }]
         };
         var skill = new AiConfiguration { UserName = "alice", Kind = "skill", Name = "指令", Content = "请用中文回答。" };
         var conversation = new AiConversation
@@ -156,7 +157,9 @@ public sealed class BotSharpChatTests
         }
         await db.SaveChangesAsync();
         var service = scope.ServiceProvider.GetRequiredService<BotSharpChatService>();
-        var result = await service.ChatAsync("alice", conversation.Id, configuration.Id, skill.Id, "现在的问题", CancellationToken.None);
+        string selectedModel = mode == "success" ? "alternate-chat" : "test-chat";
+        var result = await service.ChatAsync("alice", conversation.Id, configuration.Id, skill.Id, "现在的问题",
+            CancellationToken.None, modelName: selectedModel);
         if (mode is "error" or "cancel")
         {
             Assert.Equal(mode == "error" ? 502 : 504, result.StatusCode);
@@ -176,6 +179,15 @@ public sealed class BotSharpChatTests
         Assert.Contains(messages.EnumerateArray(), item => item.GetProperty("content").ToString().Contains("请用中文回答。"));
         Assert.Contains(messages.EnumerateArray(), item => item.GetProperty("content").ToString().Contains("历史问题"));
         Assert.Contains(messages.EnumerateArray(), item => item.GetProperty("content").ToString().Contains("现在的问题"));
+        if (mode == "success")
+        {
+            Assert.Equal("alternate-chat", request.RootElement.GetProperty("model").GetString());
+            int callsBeforeInvalidModel = handler.RequestCount;
+            var unavailable = await service.ChatAsync("alice", conversation.Id, configuration.Id, null, "无效模型",
+                CancellationToken.None, modelName: "missing-model");
+            Assert.Equal(400, unavailable.StatusCode);
+            Assert.Equal(callsBeforeInvalidModel, handler.RequestCount);
+        }
         var forbidden = await service.ChatAsync("bob", conversation.Id, configuration.Id, null, "越权", CancellationToken.None);
         Assert.Equal(400, forbidden.StatusCode);
         Assert.Equal(mode == "tools" ? 2 : 1, handler.RequestCount);

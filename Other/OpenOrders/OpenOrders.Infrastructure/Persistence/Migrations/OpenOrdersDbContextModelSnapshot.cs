@@ -60,6 +60,10 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("UserName")
+                        .IsUnique()
+                        .HasFilter("\"Kind\" = 'provider' AND \"Enabled\" = 1");
+
                     b.ToTable("AiConfigurations");
                 });
 
@@ -155,6 +159,28 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.HasIndex("AiConversationId");
 
                     b.ToTable("AiMessages");
+                });
+
+            modelBuilder.Entity("OpenOrders.Domain.Entities.AiProviderModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AiConfigurationId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AiConfigurationId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("AiProviderModels");
                 });
 
             modelBuilder.Entity("OpenOrders.Domain.Entities.AiScheduledTask", b =>
@@ -764,6 +790,15 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("OpenOrders.Domain.Entities.AiProviderModel", b =>
+                {
+                    b.HasOne("OpenOrders.Domain.Entities.AiConfiguration", null)
+                        .WithMany("ProviderModels")
+                        .HasForeignKey("AiConfigurationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TickerQ.Utilities.Entities.CronTickerOccurrenceEntity<TickerQ.Utilities.Entities.CronTickerEntity>", b =>
                 {
                     b.HasOne("TickerQ.Utilities.Entities.CronTickerEntity", "CronTicker")
@@ -783,6 +818,11 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("OpenOrders.Domain.Entities.AiConfiguration", b =>
+                {
+                    b.Navigation("ProviderModels");
                 });
 
             modelBuilder.Entity("OpenOrders.Domain.Entities.AiConversation", b =>

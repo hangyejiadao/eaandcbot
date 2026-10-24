@@ -43,6 +43,7 @@ public sealed class BotSharpChatService(
     /// <param name="allowScheduling">普通对话默认允许管理后台任务；定时执行必须传入 false 防止递归创建或取消任务。</param>
     /// <param name="onDelta">可选的模型文字增量回调；为空时使用原有非流式模型请求。</param>
     /// <param name="onProgress">可选的执行步骤状态回调，只包含可安全展示的脱敏信息。</param>
+    /// <param name="modelName">可选的项目内模型名称；为空时使用项目默认模型。</param>
     /// <returns>兼容现有前端的对话结果。</returns>
     public async Task<BotSharpChatResult> ChatAsync(
         string owner,
@@ -53,7 +54,8 @@ public sealed class BotSharpChatService(
         CancellationToken cancellationToken,
         bool allowScheduling = true,
         Func<string, CancellationToken, ValueTask>? onDelta = null,
-        Func<BotSharpChatProgress, CancellationToken, ValueTask>? onProgress = null)
+        Func<BotSharpChatProgress, CancellationToken, ValueTask>? onProgress = null,
+        string? modelName = null)
     {
         if (string.IsNullOrWhiteSpace(owner))
         {
@@ -63,12 +65,25 @@ public sealed class BotSharpChatService(
         {
             return new(400, 0, null, "请输入消息，最多 16000 字。");
         }
-        var provider = await database.AiConfigurations.SingleOrDefaultAsync(
-            item => item.Id == providerId && item.UserName == owner && item.Kind == "provider" && item.Enabled,
-            cancellationToken);
+        var provider = await database.AiConfigurations
+            .Include(item => item.ProviderModels)
+            .SingleOrDefaultAsync(
+                item => item.Id == providerId && item.UserName == owner && item.Kind == "provider" && item.Enabled,
+                cancellationToken);
         if (provider == null)
         {
             return new(400, 0, null, "请先配置并选择已启用的大模型服务。");
+        }
+        string selectedModel = string.IsNullOrWhiteSpace(modelName)
+            ? provider.Model.Trim()
+            : modelName.Trim();
+        bool modelAvailable = provider.ProviderModels.Count == 0
+            ? string.Equals(provider.Model, selectedModel, StringComparison.OrdinalIgnoreCase)
+            : provider.ProviderModels.Any(item =>
+                string.Equals(item.Name, selectedModel, StringComparison.OrdinalIgnoreCase));
+        if (string.IsNullOrWhiteSpace(selectedModel) || !modelAvailable)
+        {
+            return new(400, 0, null, "所选模型已不可用，请刷新页面后重新选择。");
         }
         var conversation = conversationId == 0
             ? new AiConversation { UserName = owner, Title = message[..Math.Min(40, message.Length)] }
@@ -116,8 +131,8 @@ public sealed class BotSharpChatService(
                 timeout.Token);
             var model = new LlmModelSetting
             {
-                Id = provider.Model,
-                Name = provider.Model,
+                Id = selectedModel,
+                Name = selectedModel,
                 ApiKey = ReadSecret(provider),
                 Endpoint = NormalizeEndpoint(provider.Url).AbsoluteUri
             };

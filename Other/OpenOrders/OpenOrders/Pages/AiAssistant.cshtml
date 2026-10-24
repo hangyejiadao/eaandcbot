@@ -35,7 +35,11 @@
                     <select id="configModel" class="form-select" size="8" multiple required></select>
                     <button id="loadModels" class="btn btn-outline-primary text-nowrap" type="button">加载模型</button>
                 </div>
-                <div id="modelLoadStatus" class="form-text">填写服务地址和密钥后加载模型；可按住 Ctrl/Cmd 多选，保存时每个模型会生成独立配置。</div>
+                <div class="mt-2">
+                    <label for="configDefaultModel" class="form-label">默认模型</label>
+                    <select id="configDefaultModel" class="form-select" required></select>
+                </div>
+                <div id="modelLoadStatus" class="form-text">填写服务地址和密钥后加载模型；可按住 Ctrl/Cmd 多选，默认模型供定时任务和微信回复使用。</div>
             </div>
             <fieldset id="emailFields" hidden disabled>
                 <div class="row g-2 mb-3">

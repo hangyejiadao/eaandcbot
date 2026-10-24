@@ -148,10 +148,10 @@ public sealed class AiProviderTestTests
         Assert.Empty(await database.AiMessages.ToListAsync());
     }
 
-    /// <summary>验证多选模型保存为共享地址和密钥的独立模型配置。</summary>
-    /// <returns>多模型数据库写入验证任务。</returns>
+    /// <summary>验证多选模型保存到同一个地址项目，并自动停用其他已启用项目。</summary>
+    /// <returns>一对多模型写入及唯一启用项目验证任务。</returns>
     [Fact]
-    public async Task SavesSelectedModelsAsIndependentProviderConfigurations()
+    public async Task SavesSelectedModelsAsProjectChildrenAndKeepsOneProjectEnabled()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
@@ -159,6 +159,16 @@ public sealed class AiProviderTestTests
         await using var database = new OpenOrdersDbContext(options);
         await database.Database.EnsureCreatedAsync();
         var protection = new EphemeralDataProtectionProvider();
+        database.AiConfigurations.Add(new AiConfiguration
+        {
+            UserName = "alice",
+            Kind = "provider",
+            Name = "旧项目",
+            Url = "https://old.example/v1",
+            Model = "old-model",
+            Enabled = true
+        });
+        await database.SaveChangesAsync();
         using var handler = new ModelHandler("new");
         var controller = new AiAssistantController(
             database,
@@ -178,16 +188,22 @@ public sealed class AiProviderTestTests
 
         IActionResult action = await controller.SaveConfiguration(
             new ConfigurationInput(0, "provider", null, "批量模型", "https://models.example/v1",
-                null, null, "private-key", false, true, ["model-b", "model-a", "model-b"]),
+                null, null, "private-key", false, true, ["model-b", "model-a", "model-b"], "model-a"),
             CancellationToken.None);
         Assert.IsType<OkObjectResult>(action);
         database.ChangeTracker.Clear();
-        var saved = await database.AiConfigurations.OrderBy(item => item.Model).ToListAsync();
-        Assert.Equal(["model-a", "model-b"], saved.Select(item => item.Model).ToArray());
-        Assert.All(saved, item => Assert.Equal("https://models.example/v1", item.Url));
-        Assert.All(saved, item => Assert.Equal("批量模型", item.Name));
-        Assert.All(saved, item => Assert.True(item.Enabled));
-        Assert.All(saved, item => Assert.DoesNotContain("private-key", item.Secret));
+        var project = await database.AiConfigurations
+            .Include(item => item.ProviderModels)
+            .SingleAsync(item => item.Name == "批量模型");
+        Assert.Equal("model-a", project.Model);
+        Assert.Equal(["model-a", "model-b"], project.ProviderModels
+            .OrderBy(item => item.Name).Select(item => item.Name).ToArray());
+        Assert.Equal("https://models.example/v1", project.Url);
+        Assert.True(project.Enabled);
+        Assert.DoesNotContain("private-key", project.Secret);
+        Assert.False((await database.AiConfigurations.SingleAsync(item => item.Name == "旧项目")).Enabled);
+        Assert.Equal(1, await database.AiConfigurations.CountAsync(item =>
+            item.UserName == "alice" && item.Kind == "provider" && item.Enabled));
     }
 
     /// <summary>验证页面测试处理器转发原表单和认证 Cookie，并保留 API 错误状态。</summary>

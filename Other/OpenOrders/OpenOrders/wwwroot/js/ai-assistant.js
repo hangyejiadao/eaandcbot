@@ -26,9 +26,25 @@
     let displayedMessages = [];
     let messageRevision = 0;
     let messageRequest = null;
+    function providerModels(configuration) {
+        if (Array.isArray(configuration?.models) && configuration.models.length > 0) return configuration.models;
+        return configuration?.model ? [configuration.model] : [];
+    }
+    function chatSelection() {
+        try {
+            const value = JSON.parse($('chatProvider').value);
+            return Array.isArray(value) && value.length === 2
+                ? { providerId: Number(value[0]), model: String(value[1]) }
+                : { providerId: 0, model: '' };
+        } catch {
+            return { providerId: 0, model: '' };
+        }
+    }
     function hasSelectedProvider() {
-        const id = Number($('chatProvider').value);
-        return stateReady && id > 0 && state.configurations.some(item => item.id === id && item.kind === 'provider' && item.enabled);
+        const selection = chatSelection();
+        const provider = state.configurations.find(item =>
+            item.id === selection.providerId && item.kind === 'provider' && item.enabled);
+        return stateReady && provider && providerModels(provider).includes(selection.model);
     }
     function updateChatAvailability() {
         $('sendChat').disabled = busy || !hasSelectedProvider();
@@ -51,8 +67,11 @@
             const settings = emailSettings(x);
             return `${x.name} · ${settings.ToAddress || '未填写收件邮箱'}`;
         }
-        const address = x.url ? ` · ${x.url}` : '';
-        return `${x.name}${x.model ? ` · ${x.model}` : ''}${address}`;
+        if (x.kind === 'provider') {
+            const models = providerModels(x);
+            return `${x.name} · 默认 ${x.model || '未设置'}${models.length ? ` · ${models.length} 个模型` : ''}${x.url ? ` · ${x.url}` : ''}`;
+        }
+        return `${x.name}${x.url ? ` · ${x.url}` : ''}`;
     }
     async function load() {
         state = await api('State'); renderList();
@@ -63,8 +82,15 @@
         $('mcpStatus').textContent = enabledMcp.length ? `MCP：已启用 ${enabledMcp.length} 个服务，聊天发送时会自动发现并调用工具` : 'MCP：没有已启用的服务';
         const enabledEmail = state.configurations.filter(x => x.enabled && x.kind === 'email' && x.hasSecret);
         $('emailStatus').textContent = enabledEmail.length ? `邮件：已启用 ${enabledEmail.length} 个配置，AI 可读取并向已保存的收件邮箱发送邮件` : '邮件：请在配置管理中保存并测试 SMTP 配置';
+        let defaultChatSelection = '';
         state.configurations.filter(x => x.enabled).forEach(x => {
-            if (x.kind === 'provider') option($('chatProvider'), x.id, x.model ? `${x.model} · ${x.name}` : x.name);
+            if (x.kind === 'provider') {
+                providerModels(x).forEach(model => {
+                    const value = JSON.stringify([x.id, model]);
+                    option($('chatProvider'), value, `${model} · ${x.name}`);
+                    if (!defaultChatSelection && model === x.model) defaultChatSelection = value;
+                });
+            }
             if (x.kind === 'skill') option($('chatSkill'), x.id, x.name);
         });
         state.conversations.forEach(x => option($('chatHistory'), x.id, x.title));
@@ -72,7 +98,9 @@
         if (providers.length === 0) {
             option($('chatProvider'), '', '请先配置并启用模型');
         } else {
-            $('chatProvider').value = providers.some(x => x.value === provider) ? provider : providers[0].value;
+            $('chatProvider').value = providers.some(x => x.value === provider)
+                ? provider
+                : defaultChatSelection || providers[0].value;
         }
         if (skill) $('chatSkill').value = skill;
         $('chatHistory').value = String(conversation);
@@ -93,12 +121,23 @@
     function selectedModels() {
         return [...$('configModel').selectedOptions].map(item => item.value).filter(Boolean);
     }
+    function setDefaultModelOptions(models, selected = '') {
+        $('configDefaultModel').replaceChildren();
+        if (models.length === 0) {
+            option($('configDefaultModel'), '', '请先选择模型');
+            return;
+        }
+        models.forEach(item => option($('configDefaultModel'), item, item));
+        $('configDefaultModel').value = models.includes(selected) ? selected : models[0];
+    }
     function setModelOptions(models, selected = []) {
         const values = [...new Set((Array.isArray(models) ? models : []).filter(item => typeof item === 'string' && item.trim()).map(item => item.trim()))];
         const selectedValues = new Set(Array.isArray(selected) ? selected : selected ? [selected] : []);
+        const previousDefault = $('configDefaultModel').value;
         $('configModel').replaceChildren();
         if (values.length === 0) {
             option($('configModel'), '', '请先加载模型');
+            setDefaultModelOptions([], '');
             return;
         }
         values.forEach(item => option($('configModel'), item, item));
@@ -108,6 +147,7 @@
             hasSelected ||= item.selected;
         });
         if (!hasSelected) $('configModel').options[0].selected = true;
+        setDefaultModelOptions(selectedModels(), previousDefault);
     }
     function resetModelList(message = '填写服务地址和密钥后，点击“加载模型”获取该地址可用的模型。') {
         modelListRequest?.controller.abort();
@@ -121,12 +161,10 @@
         resetProviderTest();
         resetModelList();
         editing = x.id || 0; $('configName').value = x.name || ''; $('configUrl').value = x.url || ''; $('mcpType').value = x.type || 'http';
-        const relatedModels = x.model
-            ? [x.model, ...state.configurations.filter(item => item.kind === 'provider'
-                && item.id !== x.id && item.url === x.url && item.name === x.name).map(item => item.model)]
-            : [];
-        setModelOptions(relatedModels, relatedModels);
-        if (x.model) $('modelLoadStatus').textContent = `已选择 ${relatedModels.length} 个关联模型；修改地址或密钥后可重新加载模型列表。`;
+        const models = providerModels(x);
+        setModelOptions(models, models);
+        setDefaultModelOptions(models, x.model || '');
+        if (x.model) $('modelLoadStatus').textContent = `该项目已保存 ${models.length} 个模型；修改地址或密钥后可重新加载模型列表。`;
         $('mcpTestResult').textContent = ''; $('testMcp').disabled = !editing;
         $('configKey').value = x.secret || ''; $('configKey').type = 'password'; $('toggleKeyVisibility').textContent = '显示'; $('toggleKeyVisibility').setAttribute('aria-pressed', 'false'); $('clearKey').checked = false; $('configContent').value = x.content || ''; $('configEnabled').checked = x.enabled ?? true;
         $('keyStatus').textContent = x.hasSecret ? '已保存密钥（加密存储）' : '未保存密钥'; $('deleteConfig').disabled = !editing; $('saveStatus').textContent = '';
@@ -166,11 +204,14 @@
         $('configKeyLabel').textContent = kind === 'email' ? 'SMTP 密码 / 授权码' : 'API Key / Bearer Token';
         $('mcpType').parentElement.hidden = kind !== 'mcp';
         $('contentLabel').textContent = kind === 'skill' ? 'Skill 提示词（作为系统消息发送）' : 'MCP 配置说明';
-        $('configHelp').textContent = kind === 'provider' ? '填写兼容 OpenAI 的服务地址和密钥，点击“加载模型”后从该地址返回的列表中选择模型；同一地址可保存多个不同模型配置。聊天只显示已启用的模型。' : kind === 'mcp' ? 'MCP 默认使用 http；sse 填写 SSE 地址；stdio 不需要 URL，配置内容填写 JSON：{"command":"程序","args":[],"env":{}}。' : '管理可在聊天中选用的提示词 Skill。';
+        $('configHelp').textContent = kind === 'provider' ? '每个大模型地址项目可保存多个模型，但只能启用一个项目；聊天从启用项目中选择模型，定时任务和微信回复使用项目默认模型。' : kind === 'mcp' ? 'MCP 默认使用 http；sse 填写 SSE 地址；stdio 不需要 URL，配置内容填写 JSON：{"command":"程序","args":[],"env":{}}。' : '管理可在聊天中选用的提示词 Skill。';
         if (kind === 'email') $('configHelp').textContent = '填写发件邮箱的 SMTP 参数和授权码，保存后点击“发送测试邮件”。AI 聊天和定时任务均可使用已启用配置。QQ 邮箱通常需要在邮箱设置中开启 SMTP 并生成授权码。';
         renderList(); edit();
     }
     $('configTabs').onclick = e => { if (e.target.dataset.kind) tab(e.target.dataset.kind); };
+    $('configModel').addEventListener('change', () => {
+        if (kind === 'provider') setDefaultModelOptions(selectedModels(), $('configDefaultModel').value);
+    });
     $('addConfig').onclick = () => edit();
     $('toggleKeyVisibility').onclick = () => {
         const input = $('configKey');
@@ -278,6 +319,7 @@
         const submit = e.submitter; submit.disabled = true;
         try {
             const models = kind === 'provider' ? selectedModels() : [];
+            const defaultModel = kind === 'provider' ? $('configDefaultModel').value : '';
             const result = kind === 'email' ? await api('SaveEmail', {
                 id: editing, name: $('configName').value, password: $('configKey').value,
                 clearPassword: $('clearKey').checked, enabled: $('configEnabled').checked,
@@ -286,7 +328,7 @@
                     userName: $('emailUser').value, fromAddress: $('emailFrom').value,
                     fromName: $('emailFromName').value, toAddress: $('emailTo').value
                 }
-            }) : await api('Save', { id: editing, kind, type: $('mcpType').value, name: $('configName').value, url: $('configUrl').value, model: models[0] || '', models, content: $('configContent').value, apiKey: $('configKey').value, clearSecret: $('clearKey').checked, enabled: $('configEnabled').checked });
+            }) : await api('Save', { id: editing, kind, type: $('mcpType').value, name: $('configName').value, url: $('configUrl').value, model: defaultModel, models, defaultModel, content: $('configContent').value, apiKey: $('configKey').value, clearSecret: $('clearKey').checked, enabled: $('configEnabled').checked });
             await load(); edit(state.configurations.find(x => x.id === result.id)); $('saveStatus').textContent = '已保存';
         } catch (ex) { error(ex); } finally { submit.disabled = false; }
     };
@@ -705,7 +747,8 @@
             return;
         }
         const text = $('chatInput').value.trim(); if (!text) return;
-        const request = { conversationId: conversation, providerId: Number($('chatProvider').value), skillId: Number($('chatSkill').value) || null, message: text };
+        const selection = chatSelection();
+        const request = { conversationId: conversation, providerId: selection.providerId, model: selection.model, skillId: Number($('chatSkill').value) || null, message: text };
         busy = true; invalidateMessageRequest(); ['sendChat', 'chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = true);
         $('chatError').textContent = ''; $('chatStatus').textContent = '正在连接实时通道…';
         message('user', text);
