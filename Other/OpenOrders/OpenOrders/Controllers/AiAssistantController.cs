@@ -134,9 +134,10 @@ public sealed class AiAssistantController(
             return Error("请输入有效的 HTTP/HTTPS 地址，不能包含用户名、密码或片段。");
         }
 
-        if (input.Kind == "provider" && string.IsNullOrWhiteSpace(input.Model))
+        if (input.Kind == "provider"
+            && (string.IsNullOrWhiteSpace(input.Model) || input.Model.Length > 200))
         {
-            return Error("请填写模型名称。");
+            return Error("请选择模型名称（最多 200 字）。");
         }
 
         if ((input.Content?.Length ?? 0) > 32000 || (input.ApiKey?.Length ?? 0) > 4000)
@@ -268,6 +269,88 @@ public sealed class AiAssistantController(
         {
             logger.LogError(exception, "模型连接测试失败，配置编号={ProviderId}", input.Id);
             return Error("模型连接失败或未返回有效文本，请检查服务地址、模型名称和响应格式。", StatusCodes.Status502BadGateway);
+        }
+    }
+
+    /// <summary>按表单中的服务地址和密钥读取兼容 OpenAI 的可用模型列表，不保存配置。</summary>
+    /// <param name="input">服务地址、可选的已保存配置编号和表单密钥。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>去重排序后的模型编号或安全错误说明。</returns>
+    [HttpPost("provider/models")]
+    public async Task<IActionResult> ListProviderModels(
+        [FromBody] ProviderModelsInput input,
+        CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "no-store";
+        if (input.Id < 0
+            || string.IsNullOrWhiteSpace(input.Url)
+            || input.Url.Length > 2048
+            || (input.ApiKey?.Length ?? 0) > 4000)
+        {
+            return Error("请填写有效的模型地址，密钥最多 4000 字。");
+        }
+
+        Uri endpoint;
+        try
+        {
+            endpoint = BotSharpChatService.NormalizeEndpoint(input.Url.Trim());
+        }
+        catch (ArgumentException exception)
+        {
+            logger.LogError(exception, "模型地址无效，配置编号={ProviderId}", input.Id);
+            return Error("模型地址必须是无用户名、密码、查询参数或片段的 HTTP/HTTPS 地址。");
+        }
+
+        AiConfiguration? saved = null;
+        if (input.Id != 0)
+        {
+            saved = await db.AiConfigurations.AsNoTracking().SingleOrDefaultAsync(
+                item => item.Id == input.Id && item.UserName == Owner && item.Kind == "provider",
+                cancellationToken);
+            if (saved == null)
+            {
+                return NotFound();
+            }
+        }
+
+        string apiKey = input.ApiKey?.Trim() ?? "";
+        if (string.IsNullOrWhiteSpace(apiKey) && !input.ClearSecret && saved != null
+            && !TryReadSecret(saved, out apiKey))
+        {
+            return Error("保存的凭证无法解密，请重新输入密钥后加载模型。");
+        }
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(20));
+        try
+        {
+            var service = new AiProviderTestService(clients);
+            IReadOnlyList<string> models = await service.ListModelsAsync(endpoint, apiKey, timeout.Token);
+            return Ok(new { success = true, models });
+        }
+        catch (OperationCanceledException exception)
+        {
+            logger.LogError(exception, "模型列表读取超时或取消，配置编号={ProviderId}", input.Id);
+            return Error("读取模型列表超时或已取消，请检查服务状态后重试。", StatusCodes.Status504GatewayTimeout);
+        }
+        catch (HttpRequestException exception)
+        {
+            logger.LogError(exception, "模型列表读取失败，配置编号={ProviderId}，HTTP 状态码={Status}",
+                input.Id, exception.StatusCode);
+            string hint = exception.StatusCode switch
+            {
+                System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden => "请检查密钥和模型列表访问权限。",
+                System.Net.HttpStatusCode.NotFound => "服务地址不支持 /models 接口，请检查 URL。",
+                System.Net.HttpStatusCode.TooManyRequests => "请求受限，请稍后重试。",
+                _ => "请检查服务地址、密钥和服务状态。"
+            };
+            return Error($"模型列表接口返回 HTTP {(int?)exception.StatusCode ?? 0}，{hint}",
+                StatusCodes.Status502BadGateway);
+        }
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException or ArgumentException)
+        {
+            logger.LogError(exception, "模型列表响应无效，配置编号={ProviderId}", input.Id);
+            return Error("模型列表接口未返回有效模型，请检查服务兼容性和响应格式。", StatusCodes.Status502BadGateway);
         }
     }
 
@@ -765,6 +848,13 @@ public sealed record ItemInput(int Id, string Kind);
 /// <param name="ApiKey">可选的新密钥；留空且未清除时使用本人已保存的密钥。</param>
 /// <param name="ClearSecret">是否在本次测试中忽略已保存密钥，与保存规则一致。</param>
 public sealed record ProviderTestInput(int Id, string? Url, string? Model, string? ApiKey, bool ClearSecret);
+
+/// <summary>表示按服务地址读取可用模型列表的请求。</summary>
+/// <param name="Id">本人已保存的模型配置编号；零表示使用表单中的新配置。</param>
+/// <param name="Url">当前表单中的模型服务地址。</param>
+/// <param name="ApiKey">可选的新密钥；留空且未清除时使用本人已保存的密钥。</param>
+/// <param name="ClearSecret">是否忽略已保存密钥并使用空密钥读取。</param>
+public sealed record ProviderModelsInput(int Id, string? Url, string? ApiKey, bool ClearSecret);
 
 /// <summary>表示 BotSharp 对话请求。</summary>
 /// <param name="ConversationId">会话编号；零表示新会话。</param>

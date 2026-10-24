@@ -22,7 +22,7 @@
     let state = { configurations: [], conversations: [] }, kind = 'provider', editing = 0, conversation = 0, busy = false;
     let stateReady = false;
     let emailConfigDirty = false, emailTestBusy = false;
-    let providerTestRequest = null;
+    let providerTestRequest = null, modelListRequest = null;
     let displayedMessages = [];
     let messageRevision = 0;
     let messageRequest = null;
@@ -64,7 +64,7 @@
         const enabledEmail = state.configurations.filter(x => x.enabled && x.kind === 'email' && x.hasSecret);
         $('emailStatus').textContent = enabledEmail.length ? `邮件：已启用 ${enabledEmail.length} 个配置，AI 可读取并向已保存的收件邮箱发送邮件` : '邮件：请在配置管理中保存并测试 SMTP 配置';
         state.configurations.filter(x => x.enabled).forEach(x => {
-            if (x.kind === 'provider') option($('chatProvider'), x.id, x.model || x.name);
+            if (x.kind === 'provider') option($('chatProvider'), x.id, x.model ? `${x.model} · ${x.name}` : x.name);
             if (x.kind === 'skill') option($('chatSkill'), x.id, x.name);
         });
         state.conversations.forEach(x => option($('chatHistory'), x.id, x.title));
@@ -90,9 +90,29 @@
         try { return JSON.parse(x.content || '{}') || {}; }
         catch { return {}; }
     }
+    function setModelOptions(models, selected = '') {
+        const values = [...new Set((Array.isArray(models) ? models : []).filter(item => typeof item === 'string' && item.trim()).map(item => item.trim()))];
+        $('configModel').replaceChildren();
+        if (values.length === 0) {
+            option($('configModel'), '', '请先加载模型');
+            return;
+        }
+        values.forEach(item => option($('configModel'), item, item));
+        $('configModel').value = values.includes(selected) ? selected : values[0];
+    }
+    function resetModelList(message = '填写服务地址和密钥后，点击“加载模型”获取该地址可用的模型。') {
+        modelListRequest?.controller.abort();
+        modelListRequest = null;
+        $('loadModels').disabled = false;
+        $('loadModels').textContent = '加载模型';
+        $('modelLoadStatus').textContent = message;
+        $('modelLoadStatus').className = 'form-text';
+    }
     function edit(x = {}) {
         resetProviderTest();
-        editing = x.id || 0; $('configName').value = x.name || ''; $('configUrl').value = x.url || ''; $('configModel').value = x.model || ''; $('mcpType').value = x.type || 'http';
+        resetModelList();
+        editing = x.id || 0; $('configName').value = x.name || ''; $('configUrl').value = x.url || ''; setModelOptions(x.model ? [x.model] : [], x.model || ''); $('mcpType').value = x.type || 'http';
+        if (x.model) $('modelLoadStatus').textContent = `已保留当前模型 ${x.model}；修改地址或密钥后可重新加载模型列表。`;
         $('mcpTestResult').textContent = ''; $('testMcp').disabled = !editing;
         $('configKey').value = x.secret || ''; $('configKey').type = 'password'; $('toggleKeyVisibility').textContent = '显示'; $('toggleKeyVisibility').setAttribute('aria-pressed', 'false'); $('clearKey').checked = false; $('configContent').value = x.content || ''; $('configEnabled').checked = x.enabled ?? true;
         $('keyStatus').textContent = x.hasSecret ? '已保存密钥（加密存储）' : '未保存密钥'; $('deleteConfig').disabled = !editing; $('saveStatus').textContent = '';
@@ -132,7 +152,7 @@
         $('configKeyLabel').textContent = kind === 'email' ? 'SMTP 密码 / 授权码' : 'API Key / Bearer Token';
         $('mcpType').parentElement.hidden = kind !== 'mcp';
         $('contentLabel').textContent = kind === 'skill' ? 'Skill 提示词（作为系统消息发送）' : 'MCP 配置说明';
-        $('configHelp').textContent = kind === 'provider' ? '支持兼容 Chat Completions 的接口：填写根地址、/v1 地址或完整 /chat/completions 地址。' : kind === 'mcp' ? 'MCP 默认使用 http；sse 填写 SSE 地址；stdio 不需要 URL，配置内容填写 JSON：{"command":"程序","args":[],"env":{}}。' : '管理可在聊天中选用的提示词 Skill。';
+        $('configHelp').textContent = kind === 'provider' ? '填写兼容 OpenAI 的服务地址和密钥，点击“加载模型”后从该地址返回的列表中选择模型；同一地址可保存多个不同模型配置。聊天只显示已启用的模型。' : kind === 'mcp' ? 'MCP 默认使用 http；sse 填写 SSE 地址；stdio 不需要 URL，配置内容填写 JSON：{"command":"程序","args":[],"env":{}}。' : '管理可在聊天中选用的提示词 Skill。';
         if (kind === 'email') $('configHelp').textContent = '填写发件邮箱的 SMTP 参数和授权码，保存后点击“发送测试邮件”。AI 聊天和定时任务均可使用已启用配置。QQ 邮箱通常需要在邮箱设置中开启 SMTP 并生成授权码。';
         renderList(); edit();
     }
@@ -162,6 +182,47 @@
         $('providerTestResult').textContent = '';
         $('providerTestResult').className = 'mt-2 text-break';
     }
+    $('loadModels').onclick = async () => {
+        if (kind !== 'provider' || modelListRequest || !$('configUrl').reportValidity()) return;
+        const request = { controller: new AbortController() };
+        modelListRequest = request;
+        $('loadModels').disabled = true;
+        $('loadModels').textContent = '加载中…';
+        $('modelLoadStatus').className = 'form-text text-muted';
+        $('modelLoadStatus').textContent = '正在请求模型列表，最多等待 20 秒…';
+        const timeout = setTimeout(() => request.controller.abort(), 25000);
+        try {
+            const result = await api('LoadModels', {
+                id: editing,
+                url: $('configUrl').value,
+                apiKey: $('configKey').value,
+                clearSecret: $('clearKey').checked
+            }, '', request.controller.signal);
+            if (modelListRequest !== request) return;
+            if (result.success !== true || !Array.isArray(result.models) || result.models.length === 0) {
+                throw new Error('该地址没有返回可用模型。');
+            }
+            const previous = $('configModel').value;
+            setModelOptions(result.models, previous);
+            $('modelLoadStatus').className = 'form-text text-success';
+            $('modelLoadStatus').textContent = `已加载 ${result.models.length} 个模型，请选择后保存。`;
+            if (!$('configName').value.trim()) $('configName').value = $('configModel').value;
+            resetProviderTest();
+        } catch (ex) {
+            if (modelListRequest !== request) return;
+            setModelOptions([], '');
+            $('modelLoadStatus').className = 'form-text text-danger';
+            $('modelLoadStatus').textContent = ex.name === 'AbortError'
+                ? '模型列表加载超时或已取消，请重试。' : ex.message;
+        } finally {
+            clearTimeout(timeout);
+            if (modelListRequest === request) {
+                modelListRequest = null;
+                $('loadModels').disabled = false;
+                $('loadModels').textContent = '加载模型';
+            }
+        }
+    };
     $('testProvider').onclick = async () => {
         if (kind !== 'provider' || providerTestRequest) return;
         if (!$('configUrl').reportValidity() || !$('configModel').reportValidity()) return;
@@ -214,8 +275,12 @@
             await load(); edit(state.configurations.find(x => x.id === result.id)); $('saveStatus').textContent = '已保存';
         } catch (ex) { error(ex); } finally { submit.disabled = false; }
     };
-    $('configForm').addEventListener('input', () => {
+    $('configForm').addEventListener('input', event => {
         if (kind === 'provider') resetProviderTest();
+        if (kind === 'provider' && ['configUrl', 'configKey', 'clearKey'].includes(event.target.id)) {
+            resetModelList('服务地址或密钥已修改，请重新加载模型列表。');
+            setModelOptions([], '');
+        }
         if (kind === 'email') {
             emailConfigDirty = true;
             $('testEmail').disabled = true;

@@ -275,6 +275,10 @@ public sealed class BotSharpChatService(
         {
             endpoint = endpoint[..^"/chat/completions".Length];
         }
+        else if (endpoint.EndsWith("/models", StringComparison.OrdinalIgnoreCase))
+        {
+            endpoint = endpoint[..^"/models".Length];
+        }
         else if (!endpoint.EndsWith("/v1", StringComparison.OrdinalIgnoreCase))
         {
             endpoint += "/v1";

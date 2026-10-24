@@ -24,9 +24,16 @@
     function showError(error) { $('weixinError').textContent = error.message; $('weixinError').hidden = false; }
     function settings() { return { providerId: Number($('weixinProvider').value), skillId: Number($('weixinSkill').value) || null, enabled: $('weixinEnabled').checked }; }
     function buttons() {
+        const account = state?.account;
+        const canTest = !!account && account.status !== 'expired';
         $('weixinBegin').disabled = busy || !Number($('weixinProvider').value);
-        $('weixinSave').disabled = busy || !state?.account;
-        $('weixinDisconnect').disabled = busy || (!state?.account && !login);
+        $('weixinSave').disabled = busy || !account;
+        $('weixinTest').hidden = !account;
+        $('weixinTest').disabled = busy || !canTest || !state?.hasContext;
+        $('weixinTest').title = state?.hasContext
+            ? '向最近一次微信私聊发送一条测试消息'
+            : '请先在微信中向机器人发送一条消息，建立会话上下文后即可测试';
+        $('weixinDisconnect').disabled = busy || (!account && !login);
     }
     function renderLogin(value) {
         login = value;
@@ -114,6 +121,12 @@
             $('weixinActionStatus').textContent = '设置已保存，未完成的旧扫码流程已取消。';
         });
     };
+    $('weixinTest').onclick = () => action(async () => {
+        if (!state?.hasContext) throw new Error('请先在微信中向机器人发送一条消息，建立会话上下文后再测试。');
+        const result = await api('TestMessage', {});
+        const parts = Number(result.parts) || 1;
+        $('weixinActionStatus').textContent = `测试消息已由微信接口确认接收（${parts} 段），请查看微信。`;
+    });
     $('weixinDisconnect').onclick = () => action(async () => {
         if (!confirm('解除本地微信绑定并停止接收消息？已有 AI 历史会保留。')) return;
         clearTimeout(timer); renderLogin(null);

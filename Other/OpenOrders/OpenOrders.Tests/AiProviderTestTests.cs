@@ -177,6 +177,87 @@ public sealed class AiProviderTestTests
         Assert.Contains("proxy-error", result.Content);
     }
 
+    /// <summary>验证页面模型列表处理器转发表单内容、认证 Cookie 和 API 路径。</summary>
+    /// <returns>页面模型列表代理验证任务。</returns>
+    [Fact]
+    public async Task PageForwardsModelListRequest()
+    {
+        using var handler = new ModelListHandler();
+        using var http = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://api.example/")
+        };
+        var context = new DefaultHttpContext();
+        context.Request.Headers.Cookie = "auth=test-cookie";
+        var api = new OpenOrdersApiClient(http, new HttpContextAccessor { HttpContext = context });
+        var page = new AiAssistantModel(api)
+        {
+            PageContext = new PageContext { HttpContext = context }
+        };
+        using var input = JsonDocument.Parse("""{"id":0,"url":"https://draft.example/v1","apiKey":"draft-key","clearSecret":false}""");
+        var result = Assert.IsType<ContentResult>(
+            await page.OnPostLoadModelsAsync(input.RootElement, CancellationToken.None));
+        Assert.Equal("/api/ai-assistant/provider/models", handler.Path);
+        Assert.Equal("auth=test-cookie", handler.Cookie);
+        Assert.Equal("no-store", context.Response.Headers.CacheControl.ToString());
+        using var request = JsonDocument.Parse(handler.Body);
+        Assert.Equal("https://draft.example/v1", request.RootElement.GetProperty("url").GetString());
+        Assert.Contains("model-a", result.Content);
+    }
+
+    /// <summary>验证模型列表按已保存地址和密钥读取，并兼容对象响应、去重和排序。</summary>
+    /// <returns>模型列表、请求地址和认证头验证任务。</returns>
+    [Fact]
+    public async Task LoadsModelsFromSavedProviderAddress()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<OpenOrdersDbContext>().UseSqlite(connection).Options;
+        await using var database = new OpenOrdersDbContext(options);
+        await database.Database.EnsureCreatedAsync();
+        var protection = new EphemeralDataProtectionProvider();
+        var saved = new AiConfiguration
+        {
+            UserName = "alice",
+            Kind = "provider",
+            Name = "模型服务",
+            Url = "https://models.example/v1",
+            Model = "model-a",
+            Secret = protection.CreateProtector("OpenOrders.AiSecrets.v1").Protect("saved-key"),
+            Enabled = true
+        };
+        database.Add(saved);
+        await database.SaveChangesAsync();
+        using var handler = new ModelListHandler();
+        var controller = new AiAssistantController(
+            database,
+            new ClientFactory(handler),
+            protection,
+            NullLogger<AiAssistantController>.Instance)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext
+                {
+                    User = new ClaimsPrincipal(new ClaimsIdentity(
+                        [new Claim(ClaimTypes.Name, "alice")], "test"))
+                }
+            }
+        };
+
+        IActionResult action = await controller.ListProviderModels(
+            new ProviderModelsInput(saved.Id, saved.Url + "/models", null, false),
+            CancellationToken.None);
+        var result = Assert.IsType<OkObjectResult>(action);
+        using var response = JsonDocument.Parse(JsonSerializer.Serialize(result.Value));
+        string[] models = response.RootElement.GetProperty("models")
+            .EnumerateArray().Select(item => item.GetString()!).ToArray();
+        Assert.Equal(["model-a", "model-b", "model-c"], models);
+        Assert.Equal(HttpMethod.Get, handler.Method);
+        Assert.Equal("/v1/models", handler.Path);
+        Assert.Equal("Bearer saved-key", handler.Authorization);
+    }
+
     /// <summary>为真实模型 SDK 提供不连接外网的同名客户端。</summary>
     /// <param name="handler">捕获请求及提供响应的替代处理器。</param>
     private sealed class ClientFactory(HttpMessageHandler handler) : IHttpClientFactory
@@ -265,6 +346,48 @@ public sealed class AiProviderTestTests
             return new HttpResponseMessage(status)
             {
                 Content = new StringContent(body, Encoding.UTF8, "application/json")
+            };
+        }
+    }
+
+    /// <summary>返回多种常见模型数组形态并捕获请求地址和认证头。</summary>
+    private sealed class ModelListHandler : HttpMessageHandler
+    {
+        /// <summary>获取实际 HTTP 方法。</summary>
+        public HttpMethod? Method { get; private set; }
+
+        /// <summary>获取实际请求路径。</summary>
+        public string? Path { get; private set; }
+
+        /// <summary>获取实际认证头。</summary>
+        public string? Authorization { get; private set; }
+
+        /// <summary>获取认证 Cookie。</summary>
+        public string? Cookie { get; private set; }
+
+        /// <summary>获取请求正文。</summary>
+        public string Body { get; private set; } = "";
+
+        /// <summary>返回包含对象、字符串和重复项的模型列表。</summary>
+        /// <param name="request">模型列表请求。</param>
+        /// <param name="cancellationToken">取消标记。</param>
+        /// <returns>固定 JSON 响应。</returns>
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            Method = request.Method;
+            Path = request.RequestUri?.AbsolutePath;
+            Authorization = request.Headers.Authorization?.ToString();
+            Cookie = request.Headers.TryGetValues("Cookie", out var cookies)
+                ? string.Join(";", cookies)
+                : null;
+            Body = request.Content == null
+                ? ""
+                : await request.Content.ReadAsStringAsync(cancellationToken);
+            const string responseBody = """{"data":[{"id":"model-b"},{"id":"model-a"},{"name":"model-c"},"model-a"]}""";
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(responseBody, Encoding.UTF8, "application/json")
             };
         }
     }
