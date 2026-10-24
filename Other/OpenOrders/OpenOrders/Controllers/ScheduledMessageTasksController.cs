@@ -8,10 +8,13 @@ namespace OpenOrders.Controllers;
 
 /// <summary>提供当前用户定时微信消息任务的配置界面接口，支持新增、查询、编辑。</summary>
 /// <param name="scheduledTasks">任务校验、保存与调度服务。</param>
+/// <param name="logger">记录参数校验异常及完整堆栈的诊断日志。</param>
 [ApiController]
 [Authorize]
 [Route("api/scheduled-message-tasks")]
-public sealed class ScheduledMessageTasksController(AiScheduledTaskService scheduledTasks) : ControllerBase
+public sealed class ScheduledMessageTasksController(
+    AiScheduledTaskService scheduledTasks,
+    ILogger<ScheduledMessageTasksController> logger) : ControllerBase
 {
     /// <summary>读取当前用户的一页定时微信消息任务。</summary>
     /// <param name="pageNumber">从 1 开始的页码。</param>
@@ -120,6 +123,7 @@ public sealed class ScheduledMessageTasksController(AiScheduledTaskService sched
         }
         catch (ArgumentException exception)
         {
+            logger.LogError(exception, "创建定时微信消息任务参数无效，用户={UserName}", owner);
             return BadRequest(new ScheduledMessageTaskOperationDto(false, exception.Message, null));
         }
     }
@@ -159,6 +163,7 @@ public sealed class ScheduledMessageTasksController(AiScheduledTaskService sched
         }
         catch (ArgumentException exception)
         {
+            logger.LogError(exception, "修改定时微信消息任务参数无效，用户={UserName}，任务编号={TaskId}", owner, id);
             return BadRequest(new ScheduledMessageTaskOperationDto(false, exception.Message, null));
         }
     }
