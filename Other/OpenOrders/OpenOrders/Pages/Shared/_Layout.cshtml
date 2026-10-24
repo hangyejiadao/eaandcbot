@@ -89,8 +89,13 @@
                     </section>
                 </nav>
                 <div class="app-sidebar-footer">
-                    <span>OpenOrders</span>
-                    <small>管理控制台</small>
+                    <div class="app-sidebar-user">
+                        <span>@(User.Identity?.Name ?? "OpenOrders")</span>
+                        <small>管理控制台</small>
+                    </div>
+                    <form method="post" asp-page="/Account/Logout" class="m-0">
+                        <button type="submit" class="btn btn-sm btn-outline-light">退出登录</button>
+                    </form>
                 </div>
             </div>
         </aside>

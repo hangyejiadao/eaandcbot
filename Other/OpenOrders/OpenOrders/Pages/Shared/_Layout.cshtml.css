@@ -296,7 +296,7 @@ button.accept-policy {
 
 .app-sidebar-footer {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: .75rem;
   padding: 1rem 1.15rem;
@@ -307,6 +307,20 @@ button.accept-policy {
 
 .app-sidebar-footer small {
   color: #64748b;
+}
+
+.app-sidebar-user {
+  display: grid;
+  gap: .1rem;
+  min-width: 0;
+}
+
+.app-sidebar-user span {
+  overflow: hidden;
+  color: #e2e8f0;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .app-content {
