@@ -222,16 +222,14 @@ public sealed class AiAssistantController(
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         if (input.Kind == "provider" && input.Enabled)
         {
-            var otherEnabledProviders = await db.AiConfigurations
+            // 唯一过滤索引会立即校验，因此必须先单独停用其他项目，再保存当前启用项目。
+            await db.AiConfigurations
                 .Where(existing => existing.UserName == Owner
                     && existing.Kind == "provider"
                     && existing.Id != item.Id
                     && existing.Enabled)
-                .ToListAsync(cancellationToken);
-            foreach (AiConfiguration other in otherEnabledProviders)
-            {
-                other.Enabled = false;
-            }
+                .ExecuteUpdateAsync(update => update.SetProperty(existing => existing.Enabled, false),
+                    cancellationToken);
         }
         if (input.Id == 0)
         {

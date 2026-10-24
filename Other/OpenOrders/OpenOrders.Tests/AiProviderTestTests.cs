@@ -204,6 +204,19 @@ public sealed class AiProviderTestTests
         Assert.False((await database.AiConfigurations.SingleAsync(item => item.Name == "旧项目")).Enabled);
         Assert.Equal(1, await database.AiConfigurations.CountAsync(item =>
             item.UserName == "alice" && item.Kind == "provider" && item.Enabled));
+
+        database.ChangeTracker.Clear();
+        var oldProject = await database.AiConfigurations.SingleAsync(item => item.Name == "旧项目");
+        IActionResult reactivate = await controller.SaveConfiguration(
+            new ConfigurationInput(oldProject.Id, "provider", null, oldProject.Name, oldProject.Url,
+                null, null, null, false, true, ["old-model"], "old-model"),
+            CancellationToken.None);
+        Assert.IsType<OkObjectResult>(reactivate);
+        database.ChangeTracker.Clear();
+        Assert.True((await database.AiConfigurations.SingleAsync(item => item.Name == "旧项目")).Enabled);
+        Assert.False((await database.AiConfigurations.SingleAsync(item => item.Name == "批量模型")).Enabled);
+        Assert.Equal(1, await database.AiConfigurations.CountAsync(item =>
+            item.UserName == "alice" && item.Kind == "provider" && item.Enabled));
     }
 
     /// <summary>验证页面测试处理器转发原表单和认证 Cookie，并保留 API 错误状态。</summary>
