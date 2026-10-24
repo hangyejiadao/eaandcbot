@@ -250,6 +250,58 @@ public sealed class WeixinTests
             .GetProperty("text_item").GetProperty("text").GetString());
     }
 
+    /// <summary>微信返回 -2 或 prepare failed 时移除过期 context_token 并只重试一次。</summary>
+    /// <param name="errorDetail">服务器返回的空说明或 prepare failed 说明。</param>
+    /// <returns>上下文凭证降级发送验证任务。</returns>
+    [Theory]
+    [InlineData("")]
+    [InlineData("prepare failed")]
+    public async Task RetriesOnceWithoutContextTokenWhenServerRejectsIt(string errorDetail)
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync();
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "建立上下文")];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        fixture.Handler.SendErrorDetail = errorDetail;
+        fixture.Handler.SendErrors.Enqueue(-2);
+        int sendCalls = fixture.Handler.SendCalls;
+        int parts = await fixture.Direct.SendAsync(
+            "alice",
+            "上下文过期后的定时消息",
+            "direct-test-stale-token",
+            CancellationToken.None);
+        Assert.Equal(1, parts);
+        Assert.Equal(sendCalls + 2, fixture.Handler.SendCalls);
+        var sends = fixture.Handler.Requests.Where(item => item.Path.EndsWith("sendmessage", StringComparison.Ordinal))
+            .TakeLast(2).ToArray();
+        using var first = JsonDocument.Parse(sends[0].Body);
+        using var retry = JsonDocument.Parse(sends[1].Body);
+        Assert.True(first.RootElement.GetProperty("msg").TryGetProperty("context_token", out _));
+        Assert.False(retry.RootElement.GetProperty("msg").TryGetProperty("context_token", out _));
+    }
+
+    /// <summary>-2 为限流时不得移除上下文凭证重复发送，避免放大网关压力。</summary>
+    /// <returns>非上下文错误不重试验证任务。</returns>
+    [Fact]
+    public async Task DoesNotRetryRateLimitedSend()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync();
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "建立上下文")];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        fixture.Handler.SendError = -2;
+        fixture.Handler.SendErrorDetail = "rate limited";
+        int sendCalls = fixture.Handler.SendCalls;
+        var failure = await Assert.ThrowsAsync<WeixinProtocolException>(() => fixture.Direct.SendAsync(
+            "alice",
+            "限流消息",
+            "direct-test-rate-limit",
+            CancellationToken.None));
+        Assert.Equal(-2, failure.Code);
+        Assert.False(failure.RetryWithoutContextToken);
+        Assert.Equal(sendCalls + 1, fixture.Handler.SendCalls);
+    }
+
     /// <returns>发送失败和去重验证任务。</returns>
     [Fact]
     public async Task DoesNotRepeatToolsOrRepliesAfterSendFailure()
@@ -472,8 +524,14 @@ public sealed class WeixinTests
         /// <summary>下一批次收到的远程消息。</summary>
         public List<object> Messages { get; set; } = [];
 
-        /// <summary>模拟消息发送的 iLink 业务错误码。</summary>
+        /// <summary>模拟消息发送的默认 iLink 业务错误码。</summary>
         public int SendError { get; set; }
+
+        /// <summary>按发送顺序覆盖业务错误码；队列为空后回退到 SendError。</summary>
+        public Queue<int> SendErrors { get; } = [];
+
+        /// <summary>模拟微信返回的业务错误说明，用于区分上下文失效和限流。</summary>
+        public string SendErrorDetail { get; set; } = "";
 
         /// <summary>模拟长轮询的 iLink 业务错误码。</summary>
         public int UpdatesError { get; set; }
@@ -537,7 +595,8 @@ public sealed class WeixinTests
             else if (path.EndsWith("sendmessage", StringComparison.Ordinal))
             {
                 SendCalls++;
-                response = new { ret = SendError, errmsg = SendError == 0 ? "" : "private-weixin-token" };
+                int sendError = SendErrors.Count > 0 ? SendErrors.Dequeue() : SendError;
+                response = new { ret = sendError, errmsg = sendError == 0 ? "" : SendErrorDetail };
             }
             else
             {

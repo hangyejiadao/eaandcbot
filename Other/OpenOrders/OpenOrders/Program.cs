@@ -76,6 +76,9 @@ public class Program
         builder.Services.AddSingleton(new SerilogQueryService(logDatabasePath));
         builder.Services.AddRazorPages();
         builder.Services.AddHttpContextAccessor();
+        builder.Services.AddTransient<HttpRequestLoggingHandler>();
+        builder.Services.ConfigureHttpClientDefaults(httpClient =>
+            httpClient.AddHttpMessageHandler<HttpRequestLoggingHandler>());
         builder.Services.AddHttpClient<OpenOrdersApiClient>(client =>
         {
             client.BaseAddress = new Uri("http://127.0.0.1:35697/");
