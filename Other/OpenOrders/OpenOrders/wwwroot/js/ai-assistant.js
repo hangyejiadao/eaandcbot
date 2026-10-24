@@ -110,7 +110,8 @@
     function renderList() {
         $('configList').replaceChildren();
         state.configurations.filter(x => x.kind === kind).forEach(x => {
-            const button = document.createElement('button'); button.type = 'button'; button.className = 'list-group-item list-group-item-action';
+            const button = document.createElement('button'); button.type = 'button';
+            button.className = 'list-group-item list-group-item-action' + (x.id === editing ? ' active' : '') + (x.enabled ? '' : ' config-item-disabled');
             button.textContent = configLabel(x) + (x.enabled ? '' : '（整地址项目已停用）'); button.title = x.url || x.name; button.onclick = () => edit(x); $('configList').append(button);
         });
     }
@@ -120,6 +121,15 @@
     }
     function selectedModels() {
         return [...$('configModel').selectedOptions].map(item => item.value).filter(Boolean);
+    }
+    function updateModelSelectionInfo() {
+        const options = [...$('configModel').options].filter(item => item.value);
+        const selected = options.filter(item => item.selected).length;
+        $('modelSelectionInfo').textContent = options.length === 0 ? '未加载模型' : `已选 ${selected} / ${options.length} 个模型`;
+    }
+    function refreshModelSelection() {
+        if (kind === 'provider') setDefaultModelOptions(selectedModels(), $('configDefaultModel').value);
+        updateModelSelectionInfo();
     }
     function setDefaultModelOptions(models, selected = '') {
         $('configDefaultModel').replaceChildren();
@@ -134,10 +144,12 @@
         const values = [...new Set((Array.isArray(models) ? models : []).filter(item => typeof item === 'string' && item.trim()).map(item => item.trim()))];
         const selectedValues = new Set(Array.isArray(selected) ? selected : selected ? [selected] : []);
         const previousDefault = $('configDefaultModel').value;
+        $('modelSearch').value = '';
         $('configModel').replaceChildren();
         if (values.length === 0) {
             option($('configModel'), '', '请先加载模型');
             setDefaultModelOptions([], '');
+            updateModelSelectionInfo();
             return;
         }
         values.forEach(item => option($('configModel'), item, item));
@@ -148,6 +160,7 @@
         });
         if (!hasSelected) $('configModel').options[0].selected = true;
         setDefaultModelOptions(selectedModels(), previousDefault);
+        updateModelSelectionInfo();
     }
     function resetModelList(message = '填写服务地址和密钥后，点击“加载模型”获取该地址可用的模型。') {
         modelListRequest?.controller.abort();
@@ -184,6 +197,7 @@
             $('configKey').value = '';
             $('keyStatus').textContent = x.hasSecret ? '授权码已加密保存，留空保留；已保存值不会回显给浏览器或 AI。' : '请输入邮箱服务提供的 SMTP 授权码。';
         }
+        renderList();
     }
     function tab(next) {
         kind = next;
@@ -212,7 +226,24 @@
     $('configTabs').onclick = e => { if (e.target.dataset.kind) tab(e.target.dataset.kind); };
     $('configModel').addEventListener('change', () => {
         if (kind === 'provider') setDefaultModelOptions(selectedModels(), $('configDefaultModel').value);
+        updateModelSelectionInfo();
     });
+    $('modelSearch').addEventListener('input', () => {
+        const query = $('modelSearch').value.trim().toLowerCase();
+        [...$('configModel').options].forEach(item => {
+            item.hidden = query !== '' && !item.value.toLowerCase().includes(query);
+        });
+    });
+    $('modelSelectAll').onclick = () => {
+        [...$('configModel').options].forEach(item => {
+            if (item.value && !item.hidden) item.selected = true;
+        });
+        refreshModelSelection();
+    };
+    $('modelSelectNone').onclick = () => {
+        [...$('configModel').options].forEach(item => { item.selected = false; });
+        refreshModelSelection();
+    };
     $('addConfig').onclick = () => edit();
     $('toggleKeyVisibility').onclick = () => {
         const input = $('configKey');
@@ -261,7 +292,7 @@
             const previous = selectedModels();
             setModelOptions(result.models, previous);
             $('modelLoadStatus').className = 'form-text text-success';
-            $('modelLoadStatus').textContent = `已加载 ${result.models.length} 个模型，可按住 Ctrl/Cmd 多选后保存。`;
+            $('modelLoadStatus').textContent = `已加载 ${result.models.length} 个模型，勾选要保留的模型后保存；模型较多时可用上方搜索框过滤。`;
             if (!$('configName').value.trim()) $('configName').value = $('configModel').value;
             resetProviderTest();
         } catch (ex) {

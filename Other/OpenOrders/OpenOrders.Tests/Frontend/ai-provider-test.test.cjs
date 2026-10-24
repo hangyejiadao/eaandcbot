@@ -12,6 +12,7 @@ function createPage() {
             elements.set(id, {
                 value: '', textContent: '', className: '', disabled: false,
                 checked: false, hidden: false, options: [], dataset: {}, parentElement: {},
+                get selectedOptions() { return this.options.filter(item => item.selected); },
                 classList: { add() {}, remove() {}, toggle() {} },
                 listeners: new Map(),
                 setAttribute() {},
@@ -36,9 +37,9 @@ function createPage() {
     };
     const context = vm.createContext({
         document,
-        window: { markdownit: () => ({ render: value => value }) },
+        window: { markdownit: () => ({ render: value => value }), addEventListener() {} },
         localStorage: { getItem: () => null },
-        Option: function (label, value) { this.label = label; this.value = String(value); },
+        Option: function (label, value) { this.label = label; this.value = String(value); this.selected = false; this.hidden = false; },
         AbortController,
         setInterval() {},
         setTimeout(callback) { timers.set(++nextTimer, callback); return nextTimer; },
@@ -65,7 +66,7 @@ function respond(request, value, ok = true) {
 test('测试当前未保存表单，携带防伪令牌且重复点击只发送一次', async () => {
     const page = createPage();
     page.element('configUrl').value = 'https://model.example/v1';
-    page.element('configModel').value = 'draft-model';
+    page.element('configModel').options.push({ label: 'draft-model', value: 'draft-model', selected: true, hidden: false });
     page.element('configKey').value = 'draft-secret';
     const running = page.element('testProvider').onclick();
     await page.element('testProvider').onclick();
@@ -89,7 +90,7 @@ test('测试当前未保存表单，携带防伪令牌且重复点击只发送�
 test('输入变化作废旧请求，晚到的成功响应不能覆盖新配置', async () => {
     const page = createPage();
     const running = page.element('testProvider').onclick();
-    page.element('configForm').listeners.get('input')();
+    page.element('configForm').listeners.get('input')({ target: { id: 'configName' } });
     assert.equal(page.requests[0].options.signal.aborted, true);
     respond(page.requests[0], { success: true, message: '旧模型成功', elapsedMilliseconds: 1 });
     await running;
