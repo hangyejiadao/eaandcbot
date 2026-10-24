@@ -223,6 +223,20 @@ public sealed class WeixinTests
         Assert.Equal("alice", (await fixture.Database.AiConversations.SingleAsync()).UserName);
     }
 
+    /// <summary>验证微信绑定可选择启用项目中的非默认模型并用于后续 AI 回复。</summary>
+    /// <returns>微信模型选择持久化及模型请求验证任务。</returns>
+    [Fact]
+    public async Task UsesSelectedProjectModelForWeixinReplies()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync("alternate-chat");
+        Assert.Equal("alternate-chat", account.Model);
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "使用另一个模型回复")];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        using var request = JsonDocument.Parse(fixture.Handler.LastModelBody);
+        Assert.Equal("alternate-chat", request.RootElement.GetProperty("model").GetString());
+    }
+
     /// <summary>验证绑定并建立私聊上下文后，可直接通过专用服务发送文字且不触发 AI。</summary>
     /// <returns>直接微信投递验证任务。</returns>
     [Fact]
@@ -471,7 +485,15 @@ public sealed class WeixinTests
             fixture.provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
             fixture.Scope = fixture.provider.CreateAsyncScope();
             await fixture.Database.Database.EnsureCreatedAsync();
-            var model = new AiConfiguration { UserName = "alice", Kind = "provider", Name = "测试模型", Url = "https://model.example/v1", Model = "test-chat" };
+            var model = new AiConfiguration
+            {
+                UserName = "alice",
+                Kind = "provider",
+                Name = "测试模型",
+                Url = "https://model.example/v1",
+                Model = "test-chat",
+                ProviderModels = [new AiProviderModel { Name = "test-chat" }, new AiProviderModel { Name = "alternate-chat" }]
+            };
             fixture.Database.AiConfigurations.Add(model);
             await fixture.Database.SaveChangesAsync();
             fixture.ProviderId = model.Id;
@@ -479,10 +501,11 @@ public sealed class WeixinTests
         }
 
         /// <summary>使用本地替身完成一次真实服务绑定流程。</summary>
+        /// <param name="model">可选的项目内模型；空值使用项目默认模型。</param>
         /// <returns>可用于消息处理的加密绑定记录。</returns>
-        public async Task<WeixinAccount> BindAsync()
+        public async Task<WeixinAccount> BindAsync(string? model = null)
         {
-            var qr = await Accounts.BeginLoginAsync("alice", new(ProviderId, null), CancellationToken.None);
+            var qr = await Accounts.BeginLoginAsync("alice", new(ProviderId, null, true, model), CancellationToken.None);
             await Accounts.PollLoginAsync("alice", new(qr.SessionId, null), CancellationToken.None);
             return await Database.WeixinAccounts.SingleAsync();
         }

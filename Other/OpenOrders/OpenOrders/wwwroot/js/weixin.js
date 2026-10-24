@@ -22,11 +22,28 @@
         } finally { clearTimeout(cancel); }
     }
     function showError(error) { $('weixinError').textContent = error.message; $('weixinError').hidden = false; }
-    function settings() { return { providerId: Number($('weixinProvider').value), skillId: Number($('weixinSkill').value) || null, enabled: $('weixinEnabled').checked }; }
+    function providerSelection() {
+        try {
+            const value = JSON.parse($('weixinProvider').value);
+            return Array.isArray(value) && value.length === 2
+                ? { providerId: Number(value[0]), model: String(value[1]) }
+                : { providerId: 0, model: '' };
+        } catch {
+            return { providerId: 0, model: '' };
+        }
+    }
+    function providerModels(item) {
+        if (Array.isArray(item?.models) && item.models.length > 0) return item.models;
+        return item?.model ? [item.model] : [];
+    }
+    function settings() {
+        const provider = providerSelection();
+        return { providerId: provider.providerId, model: provider.model, skillId: Number($('weixinSkill').value) || null, enabled: $('weixinEnabled').checked };
+    }
     function buttons() {
         const account = state?.account;
         const canTest = !!account && account.status !== 'expired';
-        $('weixinBegin').disabled = busy || !Number($('weixinProvider').value);
+        $('weixinBegin').disabled = busy || !providerSelection().providerId;
         $('weixinSave').disabled = busy || !account;
         $('weixinTest').hidden = !account;
         $('weixinTest').disabled = busy || !canTest || !state?.hasContext;
@@ -48,15 +65,23 @@
     async function load(initial = false) {
         state = await api('State');
         const account = state.account;
-        const provider = initial ? String(account?.providerId || '') : $('weixinProvider').value;
+        const provider = initial
+            ? JSON.stringify([account?.providerId || 0, account?.model || ''])
+            : $('weixinProvider').value;
         const skill = initial ? String(account?.skillId || '') : $('weixinSkill').value;
         $('weixinProvider').replaceChildren();
         $('weixinSkill').replaceChildren(new Option('不使用 Skill', ''));
         state.configurations.forEach(item => {
-            if (item.kind === 'provider') $('weixinProvider').add(new Option(item.name + (item.model ? ` · ${item.model}` : ''), item.id));
+            if (item.kind === 'provider') {
+                providerModels(item).forEach(model => $('weixinProvider').add(new Option(
+                    `${model} · ${item.name}`,
+                    JSON.stringify([item.id, model]))));
+            }
             if (item.kind === 'skill') $('weixinSkill').add(new Option(item.name, item.id));
         });
+        if ($('weixinProvider').options.length === 0) $('weixinProvider').add(new Option('请先配置并启用大模型项目', ''));
         if ([...$('weixinProvider').options].some(item => item.value === provider)) $('weixinProvider').value = provider;
+        else if ($('weixinProvider').options.length > 0) $('weixinProvider').selectedIndex = 0;
         if ([...$('weixinSkill').options].some(item => item.value === skill)) $('weixinSkill').value = skill;
         if (initial || !dirty) $('weixinEnabled').checked = account?.enabled ?? true;
         $('weixinStatus').textContent = account ? `${labels[account.status] || account.status}${account.lastError ? '：' + account.lastError : ''}` : '尚未绑定个人微信';

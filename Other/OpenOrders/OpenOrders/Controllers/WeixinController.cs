@@ -32,11 +32,21 @@ public sealed class WeixinController(
         Response.Headers.CacheControl = "no-store";
         var configurations = await database.AiConfigurations
             .AsNoTracking()
+            .Include(item => item.ProviderModels)
             .Where(item => item.UserName == Owner
                 && item.Enabled
                 && (item.Kind == "provider" || item.Kind == "skill"))
-            .Select(item => new { item.Id, item.Kind, item.Name, item.Model })
             .ToListAsync(cancellationToken);
+        var configurationViews = configurations.Select(item => new
+        {
+            item.Id,
+            item.Kind,
+            item.Name,
+            item.Model,
+            models = item.ProviderModels.Count > 0
+                ? item.ProviderModels.Select(model => model.Name).OrderBy(name => name).ToArray()
+                : string.IsNullOrWhiteSpace(item.Model) ? [] : new[] { item.Model }
+        }).ToList();
         var account = await database.WeixinAccounts
             .AsNoTracking()
             .Where(item => item.UserName == Owner)
@@ -44,6 +54,7 @@ public sealed class WeixinController(
             {
                 item.BotId,
                 item.ProviderId,
+                item.Model,
                 item.SkillId,
                 item.Enabled,
                 item.Status,
@@ -61,7 +72,7 @@ public sealed class WeixinController(
         bool hasContext = await database.WeixinConversations
             .AsNoTracking()
             .AnyAsync(item => item.UserName == Owner && item.ProtectedContextToken != "", cancellationToken);
-        return Ok(new { configurations, account, recent, hasContext, login = accounts.GetPendingLogin(Owner) });
+        return Ok(new { configurations = configurationViews, account, recent, hasContext, login = accounts.GetPendingLogin(Owner) });
     }
 
     /// <summary>创建本人独享二维码，并校验拟使用的模型与 Skill。</summary>

@@ -478,6 +478,11 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("LastPollUtc")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ProtectedToken")
                         .IsRequired()
                         .HasColumnType("TEXT");

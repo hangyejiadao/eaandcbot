@@ -52,6 +52,7 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
         modelBuilder.Entity<WeixinAccount>().Property(item => item.UserName).HasMaxLength(256);
         modelBuilder.Entity<WeixinAccount>().Property(item => item.BotId).HasMaxLength(256);
         modelBuilder.Entity<WeixinAccount>().Property(item => item.AllowedUserId).HasMaxLength(256);
+        modelBuilder.Entity<WeixinAccount>().Property(item => item.Model).HasMaxLength(200);
         modelBuilder.Entity<WeixinAccount>().HasIndex(item => item.BotId).IsUnique();
         modelBuilder.Entity<WeixinConversation>().HasIndex(item => new { item.UserName, item.BotId, item.PeerId }).IsUnique();
         modelBuilder.Entity<WeixinConversation>().Property(item => item.UserName).HasMaxLength(256);
