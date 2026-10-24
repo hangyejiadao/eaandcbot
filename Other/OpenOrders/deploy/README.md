@@ -11,6 +11,16 @@ GitHub Actions 仅部署 `master`。所有修改在 `develop` 开发、验证并
 - `SERVER_PASSWORD`：Windows SSH 密码。
 - `APPSETTINGS_PRODUCTION_JSON`：完整生产配置，参考 `appsettings.Production.example.json`。
 
+发版成功通知使用以下 GitHub Actions Variables：
+
+- `RELEASE_EMAIL_TO`：通知收件人和 SMTP 登录账号。
+- `RELEASE_EMAIL_AUTH_CODE`：发件邮箱的 SMTP 授权码，不能使用网页登录密码。
+- `RELEASE_SMTP_SERVER`：SMTP 服务器，例如 `smtp.qq.com`。
+- `RELEASE_SMTP_PORT`：SMTP 端口，例如 `465`。
+- `RELEASE_SMTP_USE_SSL`：是否使用隐式 SSL，QQ 邮箱填写 `true`。
+
+Actions Variable 为明文配置，仓库内有 Actions 读取权限的成员可以看到这些值。
+
 生产配置包含登录密码和图床令牌，必须放在 Secret，不能放在 Actions Variable。
 配置使用标准英文双引号。工作流会先校验 JSON 和登录配置，校验失败不会连接服务器执行安装。
 历史日志若已暴露密码或令牌，应更换相关凭据并清理日志；迁移到 Secret 不会清除历史内容。
