@@ -47,10 +47,20 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
     /// <summary>保存可登录网站的账户及密码哈希，登录校验不再直接比对部署配置。</summary>
     public DbSet<AppUser> Users => Set<AppUser>();
 
+    /// <summary>保存 TCP 端口监听转发规则，启用后由转发引擎实际监听。</summary>
+    public DbSet<PortForwardRule> PortForwardRules => Set<PortForwardRule>();
+
     /// <summary>配置持久化数据的主键、字段长度和查询索引。</summary>
     /// <param name="modelBuilder">数据库模型构建器。</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<PortForwardRule>().HasKey(item => item.Id);
+        modelBuilder.Entity<PortForwardRule>().Property(item => item.UserName).HasMaxLength(256);
+        modelBuilder.Entity<PortForwardRule>().Property(item => item.Name).HasMaxLength(100);
+        modelBuilder.Entity<PortForwardRule>().Property(item => item.TargetHost).HasMaxLength(256);
+        modelBuilder.Entity<PortForwardRule>().Property(item => item.Remark).HasMaxLength(500);
+        modelBuilder.Entity<PortForwardRule>().HasIndex(item => item.UserName);
+        modelBuilder.Entity<PortForwardRule>().HasIndex(item => item.ListenPort).IsUnique();
         modelBuilder.Entity<AppUser>().HasKey(item => item.Id);
         modelBuilder.Entity<AppUser>().Property(item => item.UserName).HasMaxLength(256);
         modelBuilder.Entity<AppUser>().Property(item => item.PasswordHash).HasMaxLength(512);

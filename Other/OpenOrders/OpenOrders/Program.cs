@@ -99,6 +99,9 @@ public class Program
         builder.Services.AddScoped<ITradeOrderQueryService, TradeOrderQueryService>();
         builder.Services.AddScoped<IRequestLogQueryService, RequestLogQueryService>();
         builder.Services.AddScoped<UserAccountService>();
+        builder.Services.AddScoped<PortForwardService>();
+        builder.Services.AddSingleton<PortForwardRuntime>();
+        builder.Services.AddHostedService(serviceProvider => serviceProvider.GetRequiredService<PortForwardRuntime>());
         builder.Services.AddControllers();
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();

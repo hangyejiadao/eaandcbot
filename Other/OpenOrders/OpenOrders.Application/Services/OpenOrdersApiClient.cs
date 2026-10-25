@@ -319,6 +319,29 @@ public sealed class OpenOrdersApiClient(
         return SendAsync(HttpMethod.Post, path, null, cancellationToken);
     }
 
+    /// <summary>向 API PUT 一个 JSON 正文。</summary>
+    /// <typeparam name="TRequest">请求正文类型。</typeparam>
+    /// <param name="path">相对于 API 基址的路径。</param>
+    /// <param name="input">待序列化的请求正文。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保留 API 状态码和内容类型的响应。</returns>
+    public Task<ApiResult> PutJsonRawAsync<TRequest>(
+        string path,
+        TRequest input,
+        CancellationToken cancellationToken)
+    {
+        return SendJsonAsync(HttpMethod.Put, path, input, cancellationToken);
+    }
+
+    /// <summary>向 API 发送一个没有正文的 DELETE 请求。</summary>
+    /// <param name="path">相对于 API 基址的路径。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保留 API 状态码和内容类型的响应。</returns>
+    public Task<ApiResult> DeleteRawAsync(string path, CancellationToken cancellationToken)
+    {
+        return SendAsync(HttpMethod.Delete, path, null, cancellationToken);
+    }
+
     /// <summary>发送 JSON 请求并读取 API 原始响应。</summary>
     /// <typeparam name="TRequest">请求正文类型。</typeparam>
     /// <param name="method">HTTP 方法。</param>
