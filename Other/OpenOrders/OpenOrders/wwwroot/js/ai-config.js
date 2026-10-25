@@ -175,7 +175,7 @@
                 : field === 'model' ? kind !== 'provider'
                 : !['provider', 'mcp'].includes(kind);
         });
-        $('configUrl').required = ['provider', 'mcp'].includes(kind) && $('mcpType').value !== 'stdio'; $('configModel').required = kind === 'provider';
+        $('configUrl').required = ['provider', 'mcp'].includes(kind) && $('mcpType').value !== 'stdio'; $('configModel').required = kind === 'provider'; $('configDefaultModel').required = kind === 'provider';
         $('configKeyLabel').textContent = kind === 'email' ? 'SMTP 密码 / 授权码' : 'API Key / Bearer Token';
         $('configEnabledLabel').textContent = kind === 'provider' ? '启用此大模型请求地址（整项目）' : '启用配置';
         $('mcpType').parentElement.hidden = kind !== 'mcp';

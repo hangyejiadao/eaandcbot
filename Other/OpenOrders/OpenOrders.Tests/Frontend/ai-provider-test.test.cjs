@@ -118,6 +118,15 @@ test('失败显示服务端安全错误并恢复测试按钮', async () => {
     assert.equal(page.element('testProvider').disabled, false);
 });
 
+test('非模型分类不要求默认模型，避免隐藏的必填控件拦截提交', () => {
+    const mcpPage = createPage('mcp');
+    assert.equal(mcpPage.element('configDefaultModel').required, false);
+    assert.equal(mcpPage.element('configModel').required, false);
+    const providerPage = createPage();
+    assert.equal(providerPage.element('configDefaultModel').required, true);
+    assert.equal(providerPage.element('configModel').required, true);
+});
+
 test('不是模型分类时隐藏测试按钮且不能发起测试', async () => {
     const page = createPage('skill');
     assert.equal(page.element('providerTestPanel').hidden, true);
