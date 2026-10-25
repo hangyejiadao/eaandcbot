@@ -40,7 +40,15 @@
     }
     function renderList() {
         $('configList').replaceChildren();
-        state.configurations.filter(x => x.kind === kind).forEach(x => {
+        const items = state.configurations.filter(x => x.kind === kind);
+        if (items.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'list-group-item text-muted';
+            empty.textContent = '暂无配置，点击下方“新增配置”添加。';
+            $('configList').append(empty);
+            return;
+        }
+        items.forEach(x => {
             const button = document.createElement('button'); button.type = 'button';
             button.className = 'list-group-item list-group-item-action' + (x.id === editing ? ' active' : '') + (x.enabled ? '' : ' config-item-disabled');
             button.textContent = configLabel(x) + (x.enabled ? '' : '（整地址项目已停用）'); button.title = x.url || x.name; button.onclick = () => edit(x); $('configList').append(button);
@@ -101,10 +109,21 @@
         $('modelLoadStatus').textContent = message;
         $('modelLoadStatus').className = 'form-text';
     }
+    // 弹出框在测试沙箱等没有 Bootstrap 的环境中静默跳过。
+    function showDialog() {
+        if (typeof bootstrap !== 'undefined') bootstrap.Modal.getOrCreateInstance($('configDialog')).show();
+    }
+    function hideDialog() {
+        if (typeof bootstrap !== 'undefined') bootstrap.Modal.getOrCreateInstance($('configDialog')).hide();
+    }
     function edit(x = {}) {
+        fillForm(x);
+        showDialog();
+    }
+    function fillForm(x = {}) {
         resetProviderTest();
         resetModelList();
-        editing = x.id || 0; $('configName').value = x.name || ''; $('configUrl').value = x.url || ''; $('mcpType').value = x.type || 'http';
+        editing = x.id || 0; $('configDialogTitle').textContent = editing ? '编辑配置' : '新增配置'; $('configName').value = x.name || ''; $('configUrl').value = x.url || ''; $('mcpType').value = x.type || 'http';
         const models = providerModels(x);
         setModelOptions(models, models);
         setDefaultModelOptions(models, x.model || '');
@@ -151,7 +170,7 @@
         $('contentLabel').textContent = kind === 'skill' ? 'Skill 提示词（作为系统消息发送）' : 'MCP 配置说明';
         $('configHelp').textContent = kind === 'provider' ? '同一请求地址只保留一个项目，项目内可保存多个模型；启用状态作用于整个请求地址，并且只能同时启用一个项目。' : kind === 'mcp' ? 'MCP 默认使用 http；sse 填写 SSE 地址；stdio 不需要 URL，配置内容填写 JSON：{"command":"程序","args":[],"env":{}}。' : '管理可在聊天中选用的提示词 Skill。';
         if (kind === 'email') $('configHelp').textContent = '填写发件邮箱的 SMTP 参数和授权码，保存后点击“发送测试邮件”。AI 聊天和定时任务均可使用已启用配置。QQ 邮箱通常需要在邮箱设置中开启 SMTP 并生成授权码。';
-        renderList(); edit();
+        renderList(); fillForm({});
     }
     $('configModel').addEventListener('change', () => {
         if (kind === 'provider') setDefaultModelOptions(selectedModels(), $('configDefaultModel').value);
@@ -290,7 +309,7 @@
                     fromName: $('emailFromName').value, toAddress: $('emailTo').value
                 }
             }) : await api('Save', { id: editing, kind, type: $('mcpType').value, name: $('configName').value, url: $('configUrl').value, model: defaultModel, models, defaultModel, content: $('configContent').value, apiKey: $('configKey').value, clearSecret: $('clearKey').checked, enabled: $('configEnabled').checked });
-            await load(); edit(state.configurations.find(x => x.id === result.id)); $('saveStatus').textContent = '已保存';
+            await load(); hideDialog(); fillForm({});
         } catch (ex) { error(ex); } finally { submit.disabled = false; }
     };
     $('configForm').addEventListener('input', event => {
@@ -324,7 +343,7 @@
     };
     $('deleteConfig').onclick = async () => {
         if (!editing || !confirm('删除此配置？')) return;
-        try { await api('Delete', { id: editing, kind }); await load(); edit(); } catch (ex) { error(ex); }
+        try { await api('Delete', { id: editing, kind }); await load(); hideDialog(); fillForm({}); } catch (ex) { error(ex); }
     };
     applyKind();
     load().catch(error);
