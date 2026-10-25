@@ -23,6 +23,11 @@
     <div id="aiError" class="alert alert-danger d-none" role="alert"></div>
     <p class="text-muted" id="configHelp"></p>
     <div class="list-group mb-3" id="configList"></div>
+    <nav id="configPager" class="d-flex align-items-center gap-2 mb-3" aria-label="配置列表分页" hidden>
+        <button id="pagerPrev" class="btn btn-sm btn-outline-secondary" type="button">上一页</button>
+        <span id="pagerInfo" class="text-muted"></span>
+        <button id="pagerNext" class="btn btn-sm btn-outline-secondary" type="button">下一页</button>
+    </nav>
     <button id="addConfig" class="btn btn-primary">新增配置</button>
     <div class="modal fade" id="configDialog" tabindex="-1" aria-labelledby="configDialogTitle" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-md-down"><div class="modal-content">

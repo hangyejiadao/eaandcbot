@@ -5,6 +5,8 @@
     let kind = $('aiApp').dataset.configKind || 'provider';
     if (!kinds.includes(kind)) kind = 'provider';
     let state = { configurations: [], conversations: [] }, editing = 0;
+    let listPage = 1;
+    const pageSize = 10;
     let emailConfigDirty = false, emailTestBusy = false;
     let providerTestRequest = null, modelListRequest = null;
     function providerModels(configuration) {
@@ -38,9 +40,18 @@
     async function load() {
         state = await api('State'); renderList();
     }
+    function updatePager(total) {
+        const pages = Math.max(1, Math.ceil(total / pageSize));
+        if (listPage > pages) listPage = pages;
+        $('configPager').hidden = pages <= 1;
+        $('pagerPrev').disabled = listPage <= 1;
+        $('pagerNext').disabled = listPage >= pages;
+        $('pagerInfo').textContent = `第 ${listPage} / ${pages} 页，共 ${total} 条`;
+    }
     function renderList() {
         $('configList').replaceChildren();
         const items = state.configurations.filter(x => x.kind === kind);
+        updatePager(items.length);
         if (items.length === 0) {
             const empty = document.createElement('div');
             empty.className = 'list-group-item text-muted';
@@ -48,7 +59,8 @@
             $('configList').append(empty);
             return;
         }
-        items.forEach(x => {
+        const start = (listPage - 1) * pageSize;
+        items.slice(start, start + pageSize).forEach(x => {
             const button = document.createElement('button'); button.type = 'button';
             button.className = 'list-group-item list-group-item-action' + (x.id === editing ? ' active' : '') + (x.enabled ? '' : ' config-item-disabled');
             button.textContent = configLabel(x) + (x.enabled ? '' : '（整地址项目已停用）'); button.title = x.url || x.name; button.onclick = () => edit(x); $('configList').append(button);
@@ -192,6 +204,8 @@
         [...$('configModel').options].forEach(item => { item.selected = false; });
         refreshModelSelection();
     };
+    $('pagerPrev').onclick = () => { if (listPage > 1) { listPage--; renderList(); } };
+    $('pagerNext').onclick = () => { listPage++; renderList(); };
     $('addConfig').onclick = () => edit();
     $('toggleKeyVisibility').onclick = () => {
         const input = $('configKey');
