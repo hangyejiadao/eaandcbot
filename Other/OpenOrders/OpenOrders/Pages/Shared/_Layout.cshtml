@@ -65,16 +65,16 @@
                             <span class="app-nav-chevron" aria-hidden="true"></span>
                         </button>
                         <div class="app-nav-items" id="appNavAssistant">
-                            <a class="app-nav-link @(currentPage == "/AiAssistant" && string.IsNullOrEmpty(Context.Request.Query["config"]) ? "active" : "")"
+                            <a class="app-nav-link @(currentPage == "/AiAssistant" ? "active" : "")"
                                asp-area="" asp-page="/AiAssistant">AI 助手</a>
-                            <a class="app-nav-link app-nav-sublink @(currentPage == "/AiAssistant" && Context.Request.Query["config"] == "provider" ? "active" : "")"
-                               asp-area="" asp-page="/AiAssistant" asp-route-config="provider">大模型 URL 管理</a>
-                            <a class="app-nav-link app-nav-sublink @(currentPage == "/AiAssistant" && Context.Request.Query["config"] == "mcp" ? "active" : "")"
-                               asp-area="" asp-page="/AiAssistant" asp-route-config="mcp">MCP 管理</a>
-                            <a class="app-nav-link app-nav-sublink @(currentPage == "/AiAssistant" && Context.Request.Query["config"] == "skill" ? "active" : "")"
-                               asp-area="" asp-page="/AiAssistant" asp-route-config="skill">Skill 管理</a>
-                            <a class="app-nav-link app-nav-sublink @(currentPage == "/AiAssistant" && Context.Request.Query["config"] == "email" ? "active" : "")"
-                               asp-area="" asp-page="/AiAssistant" asp-route-config="email">邮件配置</a>
+                            <a class="app-nav-link app-nav-sublink @(currentPage == "/AiConfig" && Context.Request.Query["kind"] == "provider" ? "active" : "")"
+                               asp-area="" asp-page="/AiConfig" asp-route-kind="provider">大模型 URL 管理</a>
+                            <a class="app-nav-link app-nav-sublink @(currentPage == "/AiConfig" && Context.Request.Query["kind"] == "mcp" ? "active" : "")"
+                               asp-area="" asp-page="/AiConfig" asp-route-kind="mcp">MCP 管理</a>
+                            <a class="app-nav-link app-nav-sublink @(currentPage == "/AiConfig" && Context.Request.Query["kind"] == "skill" ? "active" : "")"
+                               asp-area="" asp-page="/AiConfig" asp-route-kind="skill">Skill 管理</a>
+                            <a class="app-nav-link app-nav-sublink @(currentPage == "/AiConfig" && Context.Request.Query["kind"] == "email" ? "active" : "")"
+                               asp-area="" asp-page="/AiConfig" asp-route-kind="email">邮件配置</a>
                             <a class="app-nav-link @(currentPage == "/ScheduledTasks" ? "active" : "")"
                                asp-area="" asp-page="/ScheduledTasks">定时任务</a>
                             <a class="app-nav-link @(currentPage == "/ScheduledMessages" ? "active" : "")"

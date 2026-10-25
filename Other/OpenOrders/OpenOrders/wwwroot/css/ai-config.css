@@ -1,0 +1,28 @@
+/* AI 配置管理页：列表项长地址可折行，停用项弱化显示。 */
+#configList .list-group-item {
+    overflow-wrap: anywhere;
+}
+
+#configList .list-group-item.config-item-disabled {
+    opacity: .6;
+}
+
+/* 模型多选列表：选项留足点选间距，选中项高亮，搜索过滤掉的选项不占位。 */
+.model-select {
+    min-height: 10rem;
+}
+
+.model-select option {
+    padding: .45rem .6rem;
+    border-radius: .25rem;
+}
+
+.model-select option:checked {
+    background-color: #cfe2ff;
+    color: #084298;
+    font-weight: 600;
+}
+
+.model-select option[hidden] {
+    display: none;
+}

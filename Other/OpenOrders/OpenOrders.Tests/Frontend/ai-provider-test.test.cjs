@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 // 用轻量 DOM 替身执行真实页面脚本，覆盖测试按钮的异步状态，避免外部模型调用。
-function createPage() {
+function createPage(configKind) {
     const elements = new Map();
     function element(id) {
         if (!elements.has(id)) {
@@ -54,7 +54,8 @@ function createPage() {
             return new Promise(resolve => requests.push({ url, options, resolve }));
         }
     });
-    const source = path.resolve(__dirname, '../../OpenOrders/wwwroot/js/ai-assistant.js');
+    if (configKind) element('aiApp').dataset.configKind = configKind;
+    const source = path.resolve(__dirname, '../../OpenOrders/wwwroot/js/ai-config.js');
     vm.runInContext(fs.readFileSync(source, 'utf8'), context);
     return { element, requests, timers };
 }
@@ -118,8 +119,7 @@ test('失败显示服务端安全错误并恢复测试按钮', async () => {
 });
 
 test('不是模型分类时隐藏测试按钮且不能发起测试', async () => {
-    const page = createPage();
-    page.element('configTabs').onclick({ target: { dataset: { kind: 'skill' } } });
+    const page = createPage('skill');
     assert.equal(page.element('providerTestPanel').hidden, true);
     await page.element('testProvider').onclick();
     assert.equal(page.requests.length, 0);
