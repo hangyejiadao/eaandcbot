@@ -500,7 +500,7 @@
         try { await api('Delete', { id: conversation, kind: 'conversation' }); $('newChat').click(); await load(); } catch (ex) { $('chatError').textContent = ex.message; }
     };
     // ===== 多模态附件：文件选择、粘贴、拖放，发送前先暂存再随消息提交 =====
-    const maxAttachmentBytes = 10 * 1024 * 1024;
+    const maxAttachmentBytes = 100 * 1024 * 1024;
     const maxAttachmentsPerMessage = 5;
     const supportedAttachmentExtensions = ['.pdf', '.txt', '.md', '.markdown'];
     const supportedAttachmentTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'application/pdf', 'text/plain', 'text/markdown'];
@@ -514,7 +514,7 @@
         const enabled = selectedModelIsMultimodal();
         $('attachFile').disabled = !enabled;
         $('attachmentHint').textContent = enabled
-            ? '附件：当前模型支持多模态，可点“附件”选文件、把文件拖进对话区，或在输入框按 Ctrl+V 粘贴截图/文件（图片 png/jpg/gif/webp、PDF、txt、md，单个 ≤ 10 MB，每条 ≤ 5 个）。'
+            ? '附件：当前模型支持多模态，可点“附件”选文件、把文件拖进对话区，或在输入框按 Ctrl+V 粘贴截图/文件（图片 png/jpg/gif/webp、PDF、txt、md，单个 ≤ 100 MB，每条 ≤ 5 个）。'
             : '附件：当前模型未开启多模态，无法添加附件；在配置管理中为该模型勾选“支持多模态”后可用。';
     }
     function isSupportedAttachment(file) {
@@ -535,7 +535,7 @@
                 break;
             }
             if (file.size > maxAttachmentBytes) {
-                $('chatError').textContent = `附件“${file.name || '粘贴的文件'}”超过 10 MB 上限。`;
+                $('chatError').textContent = `附件“${file.name || '粘贴的文件'}”超过 100 MB 上限。`;
                 continue;
             }
             if (!isSupportedAttachment(file)) {

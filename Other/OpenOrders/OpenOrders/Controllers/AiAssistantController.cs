@@ -164,7 +164,7 @@ public sealed class AiAssistantController(
 
         if (file.Length > AiChatAttachmentService.MaximumFileBytes)
         {
-            return Error("附件不能超过 10 MB。", StatusCodes.Status413PayloadTooLarge);
+            return Error($"附件不能超过 {AiChatAttachmentService.MaximumFileBytes / 1024 / 1024} MB。", StatusCodes.Status413PayloadTooLarge);
         }
 
         try
