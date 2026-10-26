@@ -20,6 +20,7 @@
                     <div class="mb-3"><label for="weixinProvider" class="form-label">大模型</label><select id="weixinProvider" class="form-select" required></select><div class="form-text">使用 AI 助手配置管理中本人已启用的模型。</div></div>
                     <div class="mb-3"><label for="weixinSkill" class="form-label">Skill</label><select id="weixinSkill" class="form-select"></select></div>
                     <label class="d-block mb-3"><input id="weixinEnabled" type="checkbox" checked /> 接收微信消息并回复</label>
+                    <div class="mb-3"><label for="weixinTestText" class="form-label">测试消息内容</label><input id="weixinTestText" class="form-control" placeholder="留空则发送带时间的默认测试消息" /><div class="form-text">填好后点击下方“发送测试消息”，或在输入框按回车直接发送。</div></div>
                     <div class="d-flex flex-wrap gap-2">
                         <button id="weixinBegin" class="btn btn-success" type="button" disabled>生成登录二维码</button>
                         <button id="weixinSave" class="btn btn-outline-primary" type="submit" disabled>保存设置</button>

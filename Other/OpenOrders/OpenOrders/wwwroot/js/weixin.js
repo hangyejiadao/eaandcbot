@@ -47,6 +47,7 @@
         $('weixinSave').disabled = busy || !account;
         $('weixinTest').hidden = !account;
         $('weixinTest').disabled = busy || !canTest || !state?.hasContext;
+        $('weixinTestText').disabled = busy || !canTest;
         $('weixinTest').title = state?.hasContext
             ? '向最近一次微信私聊发送一条测试消息'
             : '请先在微信中向机器人发送一条消息，建立会话上下文后即可测试';
@@ -151,9 +152,15 @@
             $('weixinActionStatus').textContent = '设置已保存，未完成的旧扫码流程已取消。';
         });
     };
+    $('weixinTestText').addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            if (!$('weixinTest').hidden && !$('weixinTest').disabled) $('weixinTest').click();
+        }
+    });
     $('weixinTest').onclick = () => action(async () => {
         if (!state?.hasContext) throw new Error('请先在微信中向机器人发送一条消息，建立会话上下文后再测试。');
-        const result = await api('TestMessage', {});
+        const result = await api('TestMessage', { text: $('weixinTestText').value });
         const parts = Number(result.parts) || 1;
         $('weixinActionStatus').textContent = `测试消息已由微信接口确认接收（${parts} 段），请查看微信。`;
     });
