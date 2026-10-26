@@ -601,6 +601,9 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("ContextUpdatedUtc")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("ConversationId")
                         .HasColumnType("INTEGER");
 

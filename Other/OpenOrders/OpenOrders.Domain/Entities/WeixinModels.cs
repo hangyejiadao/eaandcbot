@@ -66,6 +66,9 @@ public sealed class WeixinConversation
 
     /// <summary>通过数据保护器加密保存的最近微信上下文凭据，供定时任务回复同一私聊。</summary>
     public string ProtectedContextToken { get; set; } = "";
+
+    /// <summary>最近一次收到微信来信并刷新上下文凭据的 UTC 时间；尚未记录或凭据已被确认失效清除时为空。</summary>
+    public DateTime? ContextUpdatedUtc { get; set; }
 }
 
 /// <summary>在调用 AI 之前认领远程消息，防止游标重放导致重复工具操作和回复。</summary>

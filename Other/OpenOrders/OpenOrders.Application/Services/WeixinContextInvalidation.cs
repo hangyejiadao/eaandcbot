@@ -34,7 +34,9 @@ public static class WeixinContextInvalidation
         await database.WeixinConversations
             .Where(item => item.UserName == userName && item.BotId == botId && item.PeerId == peerId)
             .ExecuteUpdateAsync(
-                update => update.SetProperty(item => item.ProtectedContextToken, ""),
+                update => update
+                    .SetProperty(item => item.ProtectedContextToken, "")
+                    .SetProperty(item => item.ContextUpdatedUtc, (DateTime?)null),
                 cancellationToken);
     }
 }

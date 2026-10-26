@@ -72,7 +72,11 @@ public sealed class WeixinController(
         bool hasContext = await database.WeixinConversations
             .AsNoTracking()
             .AnyAsync(item => item.UserName == Owner && item.ProtectedContextToken != "", cancellationToken);
-        return Ok(new { configurations = configurationViews, account, recent, hasContext, login = accounts.GetPendingLogin(Owner) });
+        DateTime? contextUpdatedUtc = await database.WeixinConversations
+            .AsNoTracking()
+            .Where(item => item.UserName == Owner && item.ProtectedContextToken != "")
+            .MaxAsync(item => item.ContextUpdatedUtc, cancellationToken);
+        return Ok(new { configurations = configurationViews, account, recent, hasContext, contextUpdatedUtc, login = accounts.GetPendingLogin(Owner) });
     }
 
     /// <summary>创建本人独享二维码，并校验拟使用的模型与 Skill。</summary>

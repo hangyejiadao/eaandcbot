@@ -89,6 +89,16 @@
         $('weixinStatus').textContent = account ? `${labels[account.status] || account.status}${account.lastError ? '：' + account.lastError : ''}` : '尚未绑定个人微信';
         $('weixinStatus').className = `alert ${account?.enabled && account.status === 'connected' ? 'alert-success' : 'alert-secondary'}`;
         $('weixinLastPoll').textContent = account?.lastPollUtc ? `最近连接：${new Date(account.lastPollUtc + (account.lastPollUtc.endsWith('Z') ? '' : 'Z')).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}（北京时间）` : '';
+        if (state?.hasContext && state?.contextUpdatedUtc) {
+            const refreshed = new Date(state.contextUpdatedUtc + (state.contextUpdatedUtc.endsWith('Z') ? '' : 'Z'));
+            const hours = Math.max(0, Math.round((Date.now() - refreshed.getTime()) / 3600000));
+            const age = hours < 1 ? '不到 1 小时' : hours < 48 ? `约 ${hours} 小时` : `约 ${Math.round(hours / 24)} 天`;
+            $('weixinContextInfo').textContent = `上下文最后刷新：${refreshed.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}（${age}前，北京时间）。太久没刷新会失效，届时在微信中向机器人发送任意一条消息即可恢复。`;
+        } else if (state?.hasContext) {
+            $('weixinContextInfo').textContent = '上下文最后刷新：暂无记录，下次收到微信消息后开始记录。';
+        } else {
+            $('weixinContextInfo').textContent = '';
+        }
         $('weixinRecent').replaceChildren();
         (state.recent || []).forEach(item => {
             const row = document.createElement('li');

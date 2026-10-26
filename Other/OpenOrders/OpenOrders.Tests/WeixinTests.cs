@@ -338,6 +338,23 @@ public sealed class WeixinTests
         var stored = await fixture.Database.WeixinConversations.AsNoTracking()
             .SingleAsync(item => item.UserName == "alice");
         Assert.Equal("", stored.ProtectedContextToken);
+        Assert.Null(stored.ContextUpdatedUtc);
+    }
+
+    /// <summary>收到微信来信刷新上下文凭据时，同时记录刷新时间供页面展示新鲜程度。</summary>
+    /// <returns>上下文刷新时间记录验证任务。</returns>
+    [Fact]
+    public async Task InboundMessageRecordsContextRefreshTime()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync();
+        var before = DateTime.UtcNow;
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "建立上下文")];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        var stored = await fixture.Database.WeixinConversations.AsNoTracking()
+            .SingleAsync(item => item.UserName == "alice");
+        Assert.NotNull(stored.ContextUpdatedUtc);
+        Assert.InRange(stored.ContextUpdatedUtc!.Value, before.AddMinutes(-1), DateTime.UtcNow.AddMinutes(1));
     }
 
     /// <summary>定时投递遇到已被确认失效的上下文时同样清除凭证，任务失败原因可直接指导用户恢复。</summary>

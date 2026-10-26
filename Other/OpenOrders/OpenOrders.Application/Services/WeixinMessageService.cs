@@ -179,6 +179,7 @@ public sealed class WeixinMessageService(OpenOrdersDbContext database, WeixinPro
             && item.UserName == account.UserName, cancellationToken))
         {
             mapping.ProtectedContextToken = protection.CreateProtector("OpenOrders.WeixinContextTokens.v1").Protect(contextToken);
+            mapping.ContextUpdatedUtc = DateTime.UtcNow;
             await database.SaveChangesAsync(cancellationToken);
             return mapping.ConversationId;
         }
@@ -192,6 +193,7 @@ public sealed class WeixinMessageService(OpenOrdersDbContext database, WeixinPro
         }
         mapping.ConversationId = conversation.Id;
         mapping.ProtectedContextToken = protection.CreateProtector("OpenOrders.WeixinContextTokens.v1").Protect(contextToken);
+        mapping.ContextUpdatedUtc = DateTime.UtcNow;
         await database.SaveChangesAsync(cancellationToken);
         return conversation.Id;
     }
