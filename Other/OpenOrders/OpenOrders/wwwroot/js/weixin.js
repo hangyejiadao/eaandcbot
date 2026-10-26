@@ -46,6 +46,7 @@
         $('weixinBegin').disabled = busy || !providerSelection().providerId;
         $('weixinSave').disabled = busy || !account;
         $('weixinTest').hidden = !account;
+        $('weixinTestBlock').hidden = !account;
         $('weixinTest').disabled = busy || !canTest || !state?.hasContext;
         $('weixinTestText').disabled = busy || !canTest;
         $('weixinTest').title = state?.hasContext
