@@ -1,0 +1,46 @@
+@page
+@model OpenOrders.Pages.PortForwardsModel
+@{
+    ViewData["Title"] = "端口转发";
+}
+<div id="forwardApp">
+    @Html.AntiForgeryToken()
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3">端口转发</h1>
+    </div>
+    <div id="forwardError" class="alert alert-danger d-none" role="alert"></div>
+    <p class="text-muted">在本机监听一个 TCP 端口，把连接双向转发到目标主机端口。例如监听 88、目标主机填 <span class="font-monospace">::</span>、目标端口填 808，就会把访问本机 88 端口的流量转发到 [::]:808。监听面向所有网卡；88 等 1024 以下端口在 Windows 上需要服务以管理员身份运行才能绑定。状态与连接数每 10 秒自动刷新。</p>
+    <div class="list-group mb-3" id="forwardList"></div>
+    <nav id="forwardPager" class="d-flex align-items-center gap-2 mb-3" aria-label="转发规则列表分页" hidden>
+        <button id="pagerPrev" class="btn btn-sm btn-outline-secondary" type="button">上一页</button>
+        <span id="pagerInfo" class="text-muted"></span>
+        <button id="pagerNext" class="btn btn-sm btn-outline-secondary" type="button">下一页</button>
+    </nav>
+    <button id="addForward" class="btn btn-primary">新增转发</button>
+    <div class="modal fade" id="forwardDialog" tabindex="-1" aria-labelledby="forwardDialogTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-md-down"><div class="modal-content">
+            <div class="modal-header"><h2 class="modal-title h5" id="forwardDialogTitle">新增转发</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button></div>
+            <div class="modal-body">
+                <form id="forwardForm">
+                    <div class="mb-3"><label for="forwardName" class="form-label">名称</label><input id="forwardName" class="form-control" required maxlength="100" placeholder="例如：本地服务转发" /></div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-4"><label for="forwardListenPort" class="form-label">监听端口</label><input id="forwardListenPort" class="form-control" type="number" min="1" max="65535" required placeholder="88" /></div>
+                        <div class="col-md-5"><label for="forwardTargetHost" class="form-label">目标主机</label><input id="forwardTargetHost" class="form-control" required maxlength="256" placeholder="127.0.0.1 或 ::" /></div>
+                        <div class="col-md-3"><label for="forwardTargetPort" class="form-label">目标端口</label><input id="forwardTargetPort" class="form-control" type="number" min="1" max="65535" required placeholder="808" /></div>
+                    </div>
+                    <div class="mb-3"><label for="forwardRemark" class="form-label">备注</label><input id="forwardRemark" class="form-control" maxlength="500" /></div>
+                    <label class="d-block mb-3"><input id="forwardEnabled" type="checkbox" checked /> 启用（保存后立即开始监听）</label>
+                    <button class="btn btn-primary" id="saveForward" type="submit">保存</button>
+                    <button class="btn btn-outline-danger" id="deleteForward" type="button">删除</button>
+                    <span id="saveStatus" class="ms-2" role="status"></span>
+                </form>
+            </div>
+        </div></div>
+    </div>
+</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/port-forwards.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/port-forwards.js" asp-append-version="true"></script>
+}

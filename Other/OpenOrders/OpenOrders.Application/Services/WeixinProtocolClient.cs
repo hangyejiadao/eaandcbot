@@ -8,15 +8,23 @@ namespace OpenOrders.Application.Services;
 
 /// <summary>携带经过脱敏的微信接口错误码，不保留服务器原始正文。</summary>
 /// <param name="code">HTTP 或 iLink 业务错误码。</param>
-public sealed class WeixinProtocolException(int code) : Exception($"微信接口返回错误码 {code}。")
+/// <param name="retryWithoutContextToken">是否可在移除上下文凭证后安全重试一次。</param>
+public sealed class WeixinProtocolException(int code, bool retryWithoutContextToken = false)
+    : Exception(code == -2 && retryWithoutContextToken
+        ? "微信接口返回错误码 -2（上下文凭证可能已失效，请用户在微信中重新发送一条消息）。"
+        : $"微信接口返回错误码 {code}。")
 {
     /// <summary>用于识别会话失效等可处理状态的数字错误码。</summary>
     public int Code { get; } = code;
+
+    /// <summary>获取发送失败是否属于上下文凭证失效，可在不带 context_token 时重试一次。</summary>
+    public bool RetryWithoutContextToken { get; } = retryWithoutContextToken;
 }
 
-/// <summary>实现腾讯 iLink 的扫码登录、长轮询及文字回复协议，不自动重试发送。</summary>
-/// <param name="clients">注册为禁用自动重定向和请求日志的微信客户端工厂。</param>
-public sealed class WeixinProtocolClient(IHttpClientFactory clients)
+/// <summary>实现腾讯 iLink 的扫码登录、长轮询及文字回复协议，仅对已拒绝的上下文失效发送重试一次。</summary>
+/// <param name="clients">注册为禁用自动重定向的微信客户端工厂。</param>
+/// <param name="logger">记录上下文凭证失效后的脱敏重试事件。</param>
+public sealed class WeixinProtocolClient(IHttpClientFactory clients, ILogger<WeixinProtocolClient> logger)
 {
     /// <summary>二维码获取始终使用的微信官方服务地址。</summary>
     public const string DefaultBaseUrl = "https://ilinkai.weixin.qq.com/";
@@ -73,16 +81,18 @@ public sealed class WeixinProtocolClient(IHttpClientFactory clients)
     public async Task SendTextAsync(string baseUrl, string token, string peerId, string contextToken,
         string clientId, string text, CancellationToken cancellationToken)
     {
-        await RequestAsync(baseUrl, "ilink/bot/sendmessage", new
+        try
         {
-            msg = new
-            {
-                from_user_id = "", to_user_id = peerId, client_id = clientId,
-                message_type = 2, message_state = 2, context_token = contextToken,
-                item_list = new[] { new { type = 1, text_item = new { text } } }
-            },
-            base_info = BaseInfo()
-        }, token, false, cancellationToken);
+            await RequestAsync(baseUrl, "ilink/bot/sendmessage",
+                TextMessageBody(peerId, clientId, text, contextToken), token, false, cancellationToken);
+        }
+        catch (WeixinProtocolException exception) when (exception.RetryWithoutContextToken
+            && !string.IsNullOrWhiteSpace(contextToken))
+        {
+            logger.LogWarning("微信发送上下文凭证已失效，移除 context_token 后重试一次。");
+            await RequestAsync(baseUrl, "ilink/bot/sendmessage",
+                TextMessageBody(peerId, clientId, text, null), token, false, cancellationToken);
+        }
     }
 
     /// <summary>校验服务端返回的根地址，禁止向其他域名、明文 HTTP 或非默认端口发送凭证。</summary>
@@ -121,6 +131,44 @@ public sealed class WeixinProtocolClient(IHttpClientFactory clients)
     private static object BaseInfo()
     {
         return new { channel_version = ProtocolVersion, bot_agent = "OpenOrders/1.0.0" };
+    }
+
+    /// <summary>构造文字消息正文，并仅在上下文凭证有效时序列化 context_token 字段。</summary>
+    /// <param name="peerId">已校验的接收人标识。</param>
+    /// <param name="clientId">本次发送的稳定客户端编号。</param>
+    /// <param name="text">需要发送的 UTF-8 文字。</param>
+    /// <param name="contextToken">可选的前序消息上下文凭证。</param>
+    /// <returns>可由微信网关解析的匿名请求正文。</returns>
+    private static object TextMessageBody(string peerId, string clientId, string text, string? contextToken)
+    {
+        var message = new Dictionary<string, object?>
+        {
+            ["from_user_id"] = "",
+            ["to_user_id"] = peerId,
+            ["client_id"] = clientId,
+            ["message_type"] = 2,
+            ["message_state"] = 2,
+            ["item_list"] = new[] { new { type = 1, text_item = new { text } } }
+        };
+        if (!string.IsNullOrEmpty(contextToken))
+        {
+            message["context_token"] = contextToken;
+        }
+        return new { msg = message, base_info = BaseInfo() };
+    }
+
+    /// <summary>判断 -2 返回是否表示上下文凭证已失效，而不是限流或其他参数错误。</summary>
+    /// <param name="detail">服务器返回的 errmsg；只用于本地分类，不写入安全异常消息。</param>
+    /// <returns>空说明、prepare failed 或明确的凭证过期说明返回真。</returns>
+    private static bool IsContextTokenFailure(string detail)
+    {
+        return string.IsNullOrWhiteSpace(detail)
+            || detail.Contains("prepare failed", StringComparison.OrdinalIgnoreCase)
+            || detail.Contains("context token", StringComparison.OrdinalIgnoreCase)
+            || detail.Contains("context_token", StringComparison.OrdinalIgnoreCase)
+            || detail.Contains("expired", StringComparison.OrdinalIgnoreCase)
+            || detail.Contains("过期", StringComparison.Ordinal)
+            || detail.Contains("上下文", StringComparison.Ordinal);
     }
 
     /// <summary>构造单个受限微信请求，处理 HTTP 与业务错误码并限制响应大小。</summary>
@@ -172,7 +220,8 @@ public sealed class WeixinProtocolClient(IHttpClientFactory clients)
             if (json.TryGetProperty(name, out var code) && code.ValueKind == JsonValueKind.Number
                 && code.TryGetInt32(out var number) && number != 0)
             {
-                throw new WeixinProtocolException(number);
+                var detail = ReadString(json, "errmsg").Trim();
+                throw new WeixinProtocolException(number, number == -2 && IsContextTokenFailure(detail));
             }
         }
         return json.Clone();

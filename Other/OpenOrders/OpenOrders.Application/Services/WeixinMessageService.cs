@@ -138,7 +138,7 @@ public sealed class WeixinMessageService(OpenOrdersDbContext database, WeixinPro
             {
                 await EnsureCurrentAsync(account, cancellationToken);
                 var result = await chat.ChatAsync(account.UserName, conversationId, account.ProviderId,
-                    account.SkillId, text, cancellationToken);
+                    account.SkillId, text, cancellationToken, modelName: account.Model);
                 reply = result.Reply ?? result.Error ?? "AI 暂未返回回复，请在网站中检查模型配置。";
                 aiFailed = result.Error != null;
             }

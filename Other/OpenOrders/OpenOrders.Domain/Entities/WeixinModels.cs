@@ -1,4 +1,4 @@
-namespace OpenOrders.Domain.Entities;
+﻿namespace OpenOrders.Domain.Entities;
 
 /// <summary>保存当前网站用户的个人微信绑定，凭证加密保存且不返回浏览器。</summary>
 public sealed class WeixinAccount
@@ -23,6 +23,9 @@ public sealed class WeixinAccount
 
     /// <summary>本人已经启用的大模型配置编号。</summary>
     public int ProviderId { get; set; }
+
+    /// <summary>微信回复使用的大模型项目内模型名称；空值回退到项目默认模型。</summary>
+    public string Model { get; set; } = "";
 
     /// <summary>可选的本人 Skill 配置编号。</summary>
     public int? SkillId { get; set; }

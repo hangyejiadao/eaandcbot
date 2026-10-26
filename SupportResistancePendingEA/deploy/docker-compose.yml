@@ -1,0 +1,36 @@
+services:
+  cbot:
+    image: ghcr.io/spotware/ctrader-console:5.9.11
+    restart: unless-stopped
+    stop_grace_period: 30s
+    command: >
+      run "/mnt/ctrader/algos/SupportResistancePendingBot.algo"
+      --environment-variables --exit-on-stop
+    environment:
+      CTID: ${CTRADER_CTID:?Set CTRADER_CTID in /home/quant/.env}
+      PWD_FILE: /run/secrets/ctrader_password
+      ACCOUNT: ${CTRADER_ACCOUNT:?Set CTRADER_ACCOUNT in /home/quant/.env}
+      SYMBOL: ${CTRADER_SYMBOL:?Set CTRADER_SYMBOL in /home/quant/.env}
+      PERIOD: ${CTRADER_PERIOD:-h1}
+      EnableTrading: ${CTRADER_ENABLE_TRADING:-false}
+      CommissionPerLot: ${CTRADER_COMMISSION_PER_LOT:--1}
+      UsePatternNecklineConfirmation: ${CTRADER_USE_PATTERN_FILTER:-false}
+    secrets:
+      - ctrader_password
+    volumes:
+      - /home/quant/artifacts:/mnt/ctrader/algos:ro
+      - /home/quant/ctrader-data:/mnt/ctrader/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+
+secrets:
+  ctrader_password:
+    file: /home/quant/secrets/ctrader-cli.pwd

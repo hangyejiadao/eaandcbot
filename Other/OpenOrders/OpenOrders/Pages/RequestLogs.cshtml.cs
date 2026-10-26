@@ -19,6 +19,10 @@ public sealed class RequestLogsModel(OpenOrdersApiClient api) : PageModel
     [BindProperty(SupportsGet = true)]
     public string? Search { get; set; }
 
+    /// <summary>获取或设置用于精确关联请求日志与 Serilog 事件的 TraceId。</summary>
+    [BindProperty(SupportsGet = true)]
+    public string? TraceId { get; set; }
+
     /// <summary>获取或设置 HTTP 方法筛选值。</summary>
     [BindProperty(SupportsGet = true)]
     public string? Method { get; set; }
@@ -44,6 +48,7 @@ public sealed class RequestLogsModel(OpenOrdersApiClient api) : PageModel
     {
         PagedResult<RequestLogDto> page = await api.GetRequestLogPageAsync(
             Search,
+            TraceId,
             Method,
             ErrorsOnly,
             PageNumber,

@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
     const $ = id => document.getElementById(id);
     // 禁止原始 HTML，保留解析器默认的危险链接协议校验。
     const markdown = window.markdownit({ html: false, breaks: true });
@@ -19,16 +19,30 @@
             // 当前页面继续保留选择，重新打开时回退到第一个启用模型。
         }
     };
-    let state = { configurations: [], conversations: [] }, kind = 'provider', editing = 0, conversation = 0, busy = false;
+    let state = { configurations: [], conversations: [] }, conversation = 0, busy = false;
     let stateReady = false;
-    let emailConfigDirty = false, emailTestBusy = false;
-    let providerTestRequest = null;
     let displayedMessages = [];
     let messageRevision = 0;
     let messageRequest = null;
+    function providerModels(configuration) {
+        if (Array.isArray(configuration?.models) && configuration.models.length > 0) return configuration.models;
+        return configuration?.model ? [configuration.model] : [];
+    }
+    function chatSelection() {
+        try {
+            const value = JSON.parse($('chatProvider').value);
+            return Array.isArray(value) && value.length === 2
+                ? { providerId: Number(value[0]), model: String(value[1]) }
+                : { providerId: 0, model: '' };
+        } catch {
+            return { providerId: 0, model: '' };
+        }
+    }
     function hasSelectedProvider() {
-        const id = Number($('chatProvider').value);
-        return stateReady && id > 0 && state.configurations.some(item => item.id === id && item.kind === 'provider' && item.enabled);
+        const selection = chatSelection();
+        const provider = state.configurations.find(item =>
+            item.id === selection.providerId && item.kind === 'provider' && item.enabled);
+        return stateReady && provider && providerModels(provider).includes(selection.model);
     }
     function updateChatAvailability() {
         $('sendChat').disabled = busy || !hasSelectedProvider();
@@ -46,16 +60,8 @@
     }
     function error(ex) { $('aiError').textContent = ex.message; $('aiError').classList.remove('d-none'); }
     function option(select, value, label) { select.add(new Option(label, value)); }
-    function configLabel(x) {
-        if (x.kind === 'email') {
-            const settings = emailSettings(x);
-            return `${x.name} · ${settings.ToAddress || '未填写收件邮箱'}`;
-        }
-        const address = x.url ? ` · ${x.url}` : '';
-        return `${x.name}${x.model ? ` · ${x.model}` : ''}${address}`;
-    }
     async function load() {
-        state = await api('State'); renderList();
+        state = await api('State');
         const provider = $('chatProvider').value || readDefaultProvider(), skill = $('chatSkill').value;
         $('chatProvider').replaceChildren(); $('chatSkill').replaceChildren(); $('chatHistory').replaceChildren();
         option($('chatSkill'), '', '不使用 Skill'); option($('chatHistory'), '0', '新对话');
@@ -63,8 +69,15 @@
         $('mcpStatus').textContent = enabledMcp.length ? `MCP：已启用 ${enabledMcp.length} 个服务，聊天发送时会自动发现并调用工具` : 'MCP：没有已启用的服务';
         const enabledEmail = state.configurations.filter(x => x.enabled && x.kind === 'email' && x.hasSecret);
         $('emailStatus').textContent = enabledEmail.length ? `邮件：已启用 ${enabledEmail.length} 个配置，AI 可读取并向已保存的收件邮箱发送邮件` : '邮件：请在配置管理中保存并测试 SMTP 配置';
+        let defaultChatSelection = '';
         state.configurations.filter(x => x.enabled).forEach(x => {
-            if (x.kind === 'provider') option($('chatProvider'), x.id, x.model || x.name);
+            if (x.kind === 'provider') {
+                providerModels(x).forEach(model => {
+                    const value = JSON.stringify([x.id, model]);
+                    option($('chatProvider'), value, `${model} · ${x.name}`);
+                    if (!defaultChatSelection && model === x.model) defaultChatSelection = value;
+                });
+            }
             if (x.kind === 'skill') option($('chatSkill'), x.id, x.name);
         });
         state.conversations.forEach(x => option($('chatHistory'), x.id, x.title));
@@ -72,177 +85,15 @@
         if (providers.length === 0) {
             option($('chatProvider'), '', '请先配置并启用模型');
         } else {
-            $('chatProvider').value = providers.some(x => x.value === provider) ? provider : providers[0].value;
+            $('chatProvider').value = providers.some(x => x.value === provider)
+                ? provider
+                : defaultChatSelection || providers[0].value;
         }
         if (skill) $('chatSkill').value = skill;
         $('chatHistory').value = String(conversation);
         stateReady = true;
         updateChatAvailability();
     }
-    function renderList() {
-        $('configList').replaceChildren();
-        state.configurations.filter(x => x.kind === kind).forEach(x => {
-            const button = document.createElement('button'); button.type = 'button'; button.className = 'list-group-item list-group-item-action';
-            button.textContent = configLabel(x) + (x.enabled ? '' : '（已停用）'); button.title = x.url || x.name; button.onclick = () => edit(x); $('configList').append(button);
-        });
-    }
-    function emailSettings(x) {
-        try { return JSON.parse(x.content || '{}') || {}; }
-        catch { return {}; }
-    }
-    function edit(x = {}) {
-        resetProviderTest();
-        editing = x.id || 0; $('configName').value = x.name || ''; $('configUrl').value = x.url || ''; $('configModel').value = x.model || ''; $('mcpType').value = x.type || 'http';
-        $('mcpTestResult').textContent = ''; $('testMcp').disabled = !editing;
-        $('configKey').value = x.secret || ''; $('configKey').type = 'password'; $('toggleKeyVisibility').textContent = '显示'; $('toggleKeyVisibility').setAttribute('aria-pressed', 'false'); $('clearKey').checked = false; $('configContent').value = x.content || ''; $('configEnabled').checked = x.enabled ?? true;
-        $('keyStatus').textContent = x.hasSecret ? '已保存密钥（加密存储）' : '未保存密钥'; $('deleteConfig').disabled = !editing; $('saveStatus').textContent = '';
-        const settings = kind === 'email' ? emailSettings(x) : {};
-        $('emailHost').value = settings.Host ?? 'smtp.qq.com';
-        $('emailPort').value = settings.Port ?? 465;
-        $('emailSecurity').value = settings.Security ?? 'ssl';
-        $('emailUser').value = settings.UserName ?? '953917332@qq.com';
-        $('emailFrom').value = settings.FromAddress ?? '953917332@qq.com';
-        $('emailFromName').value = settings.FromName ?? 'OpenOrders AI 助手';
-        $('emailTo').value = settings.ToAddress ?? '953917332@qq.com';
-        $('emailTestResult').textContent = '';
-        emailConfigDirty = false;
-        $('testEmail').disabled = emailTestBusy || !editing || !x.enabled || !x.hasSecret;
-        if (kind === 'email') {
-            $('configName').value = x.name || '我的邮件';
-            $('configKey').value = '';
-            $('keyStatus').textContent = x.hasSecret ? '授权码已加密保存，留空保留；已保存值不会回显给浏览器或 AI。' : '请输入邮箱服务提供的 SMTP 授权码。';
-        }
-    }
-    function tab(next) {
-        kind = next;
-        $('providerTestPanel').hidden = kind !== 'provider';
-        $('mcpTestPanel').hidden = kind !== 'mcp';
-        $('emailFields').hidden = kind !== 'email';
-        $('emailFields').disabled = kind !== 'email';
-        $('emailTestPanel').hidden = kind !== 'email';
-        document.querySelectorAll('[data-kind]').forEach(x => x.classList.toggle('active', x.dataset.kind === kind));
-        document.querySelectorAll('[data-field]').forEach(x => {
-            const field = x.dataset.field;
-            x.hidden = field === 'secret' ? kind === 'skill'
-                : field === 'content' ? !['mcp', 'skill'].includes(kind)
-                : field === 'model' ? kind !== 'provider'
-                : !['provider', 'mcp'].includes(kind);
-        });
-        $('configUrl').required = ['provider', 'mcp'].includes(kind) && $('mcpType').value !== 'stdio'; $('configModel').required = kind === 'provider';
-        $('configKeyLabel').textContent = kind === 'email' ? 'SMTP 密码 / 授权码' : 'API Key / Bearer Token';
-        $('mcpType').parentElement.hidden = kind !== 'mcp';
-        $('contentLabel').textContent = kind === 'skill' ? 'Skill 提示词（作为系统消息发送）' : 'MCP 配置说明';
-        $('configHelp').textContent = kind === 'provider' ? '支持兼容 Chat Completions 的接口：填写根地址、/v1 地址或完整 /chat/completions 地址。' : kind === 'mcp' ? 'MCP 默认使用 http；sse 填写 SSE 地址；stdio 不需要 URL，配置内容填写 JSON：{"command":"程序","args":[],"env":{}}。' : '管理可在聊天中选用的提示词 Skill。';
-        if (kind === 'email') $('configHelp').textContent = '填写发件邮箱的 SMTP 参数和授权码，保存后点击“发送测试邮件”。AI 聊天和定时任务均可使用已启用配置。QQ 邮箱通常需要在邮箱设置中开启 SMTP 并生成授权码。';
-        renderList(); edit();
-    }
-    $('configTabs').onclick = e => { if (e.target.dataset.kind) tab(e.target.dataset.kind); };
-    $('addConfig').onclick = () => edit();
-    $('toggleKeyVisibility').onclick = () => {
-        const input = $('configKey');
-        const visible = input.type === 'text';
-        input.type = visible ? 'password' : 'text';
-        $('toggleKeyVisibility').textContent = visible ? '显示' : '隐藏';
-        $('toggleKeyVisibility').setAttribute('aria-pressed', String(!visible));
-    };
-    $('testMcp').onclick = async () => {
-        $('testMcp').disabled = true; $('mcpTestResult').textContent = '正在连接…';
-        try {
-            const result = await api('TestMcp', { id: editing, kind: 'mcp' });
-            $('mcpTestResult').textContent = `连接成功 · 类型 ${result.type} · 协议 ${result.protocolVersion}\n` + result.tools.map(x => `${x.name}：${x.description || ''}`).join('\n') + (result.hasMore ? '\n（服务还有后续工具，此处显示第一页）' : '');
-        } catch (ex) { $('mcpTestResult').textContent = ex.message; }
-        finally { $('testMcp').disabled = !editing; }
-    };
-    // 配置切换或输入变化时作废旧结果，避免慢请求把旧模型标成新模型测试成功。
-    function resetProviderTest() {
-        providerTestRequest?.controller.abort();
-        providerTestRequest = null;
-        $('testProvider').disabled = false;
-        $('testProvider').textContent = '测试连接';
-        $('providerTestResult').textContent = '';
-        $('providerTestResult').className = 'mt-2 text-break';
-    }
-    $('testProvider').onclick = async () => {
-        if (kind !== 'provider' || providerTestRequest) return;
-        if (!$('configUrl').reportValidity() || !$('configModel').reportValidity()) return;
-        const request = { controller: new AbortController() };
-        providerTestRequest = request;
-        $('testProvider').disabled = true;
-        $('testProvider').textContent = '测试中…';
-        $('providerTestResult').className = 'mt-2 text-break text-muted';
-        $('providerTestResult').textContent = '正在连接模型，最多等待 30 秒…';
-        const timeout = setTimeout(() => request.controller.abort(), 35000);
-        try {
-            const result = await api('TestProvider', {
-                id: editing,
-                url: $('configUrl').value,
-                model: $('configModel').value,
-                apiKey: $('configKey').value,
-                clearSecret: $('clearKey').checked
-            }, '', request.controller.signal);
-            if (providerTestRequest !== request) return;
-            if (result.success !== true) throw new Error('模型测试未得到成功确认，请重试。');
-            $('providerTestResult').className = 'mt-2 text-break text-success';
-            $('providerTestResult').textContent = `${result.message} 耗时 ${result.elapsedMilliseconds} 毫秒。`;
-        } catch (ex) {
-            if (providerTestRequest !== request) return;
-            $('providerTestResult').className = 'mt-2 text-break text-danger';
-            $('providerTestResult').textContent = ex.name === 'AbortError'
-                ? '模型测试超时或已取消，请重试。' : ex.message;
-        } finally {
-            clearTimeout(timeout);
-            if (providerTestRequest === request) {
-                providerTestRequest = null;
-                $('testProvider').disabled = false;
-                $('testProvider').textContent = '测试连接';
-            }
-        }
-    };
-    $('configForm').onsubmit = async e => {
-        e.preventDefault(); $('aiError').classList.add('d-none');
-        const submit = e.submitter; submit.disabled = true;
-        try {
-            const result = kind === 'email' ? await api('SaveEmail', {
-                id: editing, name: $('configName').value, password: $('configKey').value,
-                clearPassword: $('clearKey').checked, enabled: $('configEnabled').checked,
-                settings: {
-                    host: $('emailHost').value, port: Number($('emailPort').value), security: $('emailSecurity').value,
-                    userName: $('emailUser').value, fromAddress: $('emailFrom').value,
-                    fromName: $('emailFromName').value, toAddress: $('emailTo').value
-                }
-            }) : await api('Save', { id: editing, kind, type: $('mcpType').value, name: $('configName').value, url: $('configUrl').value, model: $('configModel').value, content: $('configContent').value, apiKey: $('configKey').value, clearSecret: $('clearKey').checked, enabled: $('configEnabled').checked });
-            await load(); edit(state.configurations.find(x => x.id === result.id)); $('saveStatus').textContent = '已保存';
-        } catch (ex) { error(ex); } finally { submit.disabled = false; }
-    };
-    $('configForm').addEventListener('input', () => {
-        if (kind === 'provider') resetProviderTest();
-        if (kind === 'email') {
-            emailConfigDirty = true;
-            $('testEmail').disabled = true;
-            $('emailTestResult').textContent = '配置已修改，请先保存后再测试。';
-        }
-    });
-    $('testEmail').onclick = async () => {
-        if (!editing || emailTestBusy || emailConfigDirty) return;
-        const testedId = editing;
-        emailTestBusy = true;
-        $('testEmail').disabled = true;
-        $('emailTestResult').textContent = '正在向已保存的收件邮箱发送测试邮件…';
-        try {
-            const result = await api('TestEmail', { id: testedId, kind: 'email' });
-            if (kind === 'email' && editing === testedId) $('emailTestResult').textContent = `${result.message} 收件人：${result.toAddress}`;
-        } catch (ex) {
-            if (kind === 'email' && editing === testedId) $('emailTestResult').textContent = ex.message;
-        } finally {
-            emailTestBusy = false;
-            const current = state.configurations.find(x => x.id === editing && x.kind === 'email');
-            $('testEmail').disabled = kind !== 'email' || emailConfigDirty || !current?.enabled || !current?.hasSecret;
-        }
-    };
-    $('deleteConfig').onclick = async () => {
-        if (!editing || !confirm('删除此配置？')) return;
-        try { await api('Delete', { id: editing, kind }); await load(); edit(); } catch (ex) { error(ex); }
-    };
     // 优先使用剪贴板 API；普通 HTTP 页面或权限不可用时回退到选中文本复制。
     async function copyReply(content) {
         if (window.isSecureContext && navigator.clipboard?.writeText) {
@@ -274,6 +125,234 @@
                 activeElement.focus({ preventScroll: true });
             }
         }
+    }
+    let chatSocket = null, chatSocketReadyPromise = null, activeChatRequest = null;
+    function websocketChatUrl() {
+        const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        return `${scheme}//${location.host}/api/ai-assistant/chat/ws`;
+    }
+    function rejectActiveChatRequest(message) {
+        const request = activeChatRequest;
+        activeChatRequest = null;
+        request?.reject(new Error(message));
+    }
+    function handleChatSocketMessage(payload) {
+        const request = activeChatRequest;
+        if (!request) return;
+        if (payload.type === 'activity' || payload.type === 'delta') {
+            request.onEvent(payload);
+            return;
+        }
+        if (payload.type === 'done') {
+            activeChatRequest = null;
+            request.onEvent(payload);
+            request.resolve(payload);
+            return;
+        }
+        if (payload.type === 'error') {
+            const ex = new Error(payload.message || '对话失败，请重试。');
+            ex.conversationId = payload.conversationId || 0;
+            activeChatRequest = null;
+            request.reject(ex);
+        }
+    }
+    // 页面生命周期内复用同一条 WebSocket；服务端通过每 30 秒 Ping 保持连接。
+    function ensureChatSocket() {
+        if (chatSocket?.readyState === WebSocket.OPEN) return Promise.resolve(chatSocket);
+        if (chatSocketReadyPromise) return chatSocketReadyPromise;
+        const socket = new WebSocket(websocketChatUrl());
+        chatSocket = socket;
+        chatSocketReadyPromise = new Promise((resolve, reject) => {
+            let ready = false;
+            let settled = false;
+            const timeout = setTimeout(() => {
+                if (settled) return;
+                settled = true;
+                socket.close();
+                reject(new Error('实时通道连接超时，请检查网络后重试。'));
+            }, 10000);
+            socket.onmessage = event => {
+                let payload;
+                try {
+                    payload = JSON.parse(event.data);
+                } catch {
+                    rejectActiveChatRequest('服务器返回了无法解析的实时消息。');
+                    return;
+                }
+                if (payload.type === 'ready') {
+                    ready = true;
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timeout);
+                        resolve(socket);
+                    }
+                    return;
+                }
+                handleChatSocketMessage(payload);
+            };
+            socket.onerror = () => {
+                if (!settled) {
+                    settled = true;
+                    clearTimeout(timeout);
+                    reject(new Error('实时连接失败，请检查网络后重试。'));
+                }
+                rejectActiveChatRequest('实时连接发生错误，请重试。');
+            };
+            socket.onclose = event => {
+                clearTimeout(timeout);
+                if (chatSocket === socket) {
+                    chatSocket = null;
+                    chatSocketReadyPromise = null;
+                }
+                if (!ready && !settled) {
+                    settled = true;
+                    reject(new Error('无法建立实时连接，请确认已登录后重试。'));
+                }
+                rejectActiveChatRequest(`实时连接已断开（代码 ${event.code}），请重试。`);
+            };
+        });
+        return chatSocketReadyPromise;
+    }
+    async function chatOverWebSocket(body, onEvent) {
+        const socket = await ensureChatSocket();
+        return new Promise((resolve, reject) => {
+            if (activeChatRequest) {
+                reject(new Error('上一条消息仍在执行，请稍候。'));
+                return;
+            }
+            activeChatRequest = { onEvent, resolve, reject };
+            try {
+                socket.send(JSON.stringify(body));
+            } catch {
+                activeChatRequest = null;
+                reject(new Error('实时消息发送失败，请重试。'));
+            }
+        });
+    }
+    window.addEventListener('pagehide', () => chatSocket?.close(1000, 'page hidden'));
+
+    function streamingAssistantMessage() {
+        const item = document.createElement('div');
+        item.className = 'p-3 mb-2 rounded border';
+        const label = document.createElement('strong');
+        label.textContent = '助手';
+        const details = document.createElement('details');
+        details.className = 'ai-activity-details my-2';
+        details.open = true;
+        const summary = document.createElement('summary');
+        summary.textContent = '执行过程';
+        const list = document.createElement('div');
+        list.className = 'ai-activity-list';
+        details.append(summary, list);
+        const text = document.createElement('div');
+        text.className = 'ai-markdown';
+        text.style.overflowWrap = 'anywhere';
+        const actions = document.createElement('div');
+        actions.className = 'd-flex align-items-center gap-2 mt-2';
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'btn btn-sm btn-outline-secondary';
+        copy.textContent = '复制';
+        copy.title = '复制这条回复的全部内容';
+        const copyStatus = document.createElement('span');
+        copyStatus.className = 'small text-muted';
+        copyStatus.setAttribute('role', 'status');
+        let content = '', renderFrame = 0;
+        const render = () => {
+            renderFrame = 0;
+            text.innerHTML = markdown.render(content || '');
+            item.scrollIntoView({ block: 'nearest' });
+        };
+        const scheduleRender = () => {
+            if (!renderFrame) renderFrame = requestAnimationFrame(render);
+        };
+        copy.onclick = async () => {
+            const restoreFocus = document.activeElement === copy;
+            copy.disabled = true;
+            copyStatus.textContent = '';
+            try {
+                await copyReply(content);
+                copyStatus.className = 'small text-muted';
+                copyStatus.textContent = '已复制';
+            } catch {
+                copyStatus.className = 'small text-danger';
+                copyStatus.textContent = '复制失败，请选中文本手动复制';
+            } finally {
+                copy.disabled = false;
+                if (restoreFocus && copy.isConnected) copy.focus({ preventScroll: true });
+            }
+        };
+        actions.append(copy, copyStatus);
+        item.append(label, details, text, actions);
+        $('chatMessages').append(item);
+        item.scrollIntoView({ block: 'nearest' });
+
+        function updateActivity(progress) {
+            let entry = Array.from(list.children).find(child => child.dataset.activityId === progress.id);
+            if (!entry) {
+                entry = document.createElement('div');
+                entry.className = 'ai-activity-item';
+                entry.dataset.activityId = progress.id || '';
+                const icon = document.createElement('span');
+                icon.className = 'ai-activity-icon';
+                const body = document.createElement('div');
+                body.className = 'ai-activity-body';
+                const title = document.createElement('div');
+                title.className = 'ai-activity-title';
+                const detail = document.createElement('div');
+                detail.className = 'ai-activity-detail';
+                body.append(title, detail);
+                entry.append(icon, body);
+                list.append(entry);
+            }
+            entry.dataset.status = progress.status || 'running';
+            const icon = entry.querySelector('.ai-activity-icon');
+            icon.className = 'ai-activity-icon';
+            if (progress.status === 'running') {
+                icon.classList.add('spinner-border', 'spinner-border-sm');
+                icon.textContent = '';
+            } else if (progress.status === 'failed') {
+                icon.classList.add('text-danger');
+                icon.textContent = '!';
+            } else {
+                icon.classList.add('text-success');
+                icon.textContent = '✓';
+            }
+            entry.querySelector('.ai-activity-title').textContent = progress.title || '';
+            entry.querySelector('.ai-activity-detail').textContent = progress.detail || '';
+            summary.textContent = `执行过程 · ${list.children.length} 步`;
+            if (progress.status === 'running' && progress.title) {
+                $('chatStatus').textContent = progress.title;
+            }
+        }
+        function appendDelta(delta) {
+            content += delta || '';
+            scheduleRender();
+        }
+        function finish(reply) {
+            content = reply || content;
+            if (renderFrame) cancelAnimationFrame(renderFrame);
+            render();
+            details.open = false;
+            summary.textContent = `执行过程 · ${list.children.length} 步（已完成）`;
+            displayedMessages.push({ role: 'assistant', content });
+        }
+        function fail(message) {
+            Array.from(list.children).forEach(entry => {
+                if (entry.dataset.status === 'running') {
+                    entry.dataset.status = 'failed';
+                    const icon = entry.querySelector('.ai-activity-icon');
+                    icon.className = 'ai-activity-icon text-danger';
+                    icon.textContent = '!';
+                }
+            });
+            details.open = false;
+            const errorText = document.createElement('p');
+            errorText.className = 'text-danger mt-2 mb-0';
+            errorText.textContent = message;
+            item.append(errorText);
+        }
+        return { updateActivity, appendDelta, finish, fail };
     }
     function message(role, content, { scroll = true } = {}) {
         const item = document.createElement('div'); item.className = 'p-3 mb-2 rounded ' + (role === 'user' ? 'bg-light' : role === 'error' ? 'border border-danger text-danger' : 'border');
@@ -397,33 +476,43 @@
             return;
         }
         const text = $('chatInput').value.trim(); if (!text) return;
+        const selection = chatSelection();
+        const request = { conversationId: conversation, providerId: selection.providerId, model: selection.model, skillId: Number($('chatSkill').value) || null, message: text };
         busy = true; invalidateMessageRequest(); ['sendChat', 'chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = true);
-        $('chatError').textContent = ''; $('chatStatus').textContent = '正在等待模型回复…';
+        $('chatError').textContent = ''; $('chatStatus').textContent = '正在连接实时通道…';
+        message('user', text);
+        const assistant = streamingAssistantMessage();
+        assistant.updateActivity({ id: 'socket', kind: 'system', status: 'running', title: '正在连接实时通道', detail: '建立 WebSocket 对话连接' });
         try {
-            const result = await api('Chat', { conversationId: conversation, providerId: Number($('chatProvider').value), skillId: Number($('chatSkill').value) || null, message: text });
-            conversation = result.conversationId; message('user', text); message('assistant', result.reply); $('chatInput').value = '';
-            // 优先显示服务端持久化回执；列表或记录刷新失败仍保留已经收到的回复。
-            await refreshMessages({ scroll: true, allowBusy: true, replace: true }).catch(() => {});
+            const result = await chatOverWebSocket(request, event => {
+                if (event.type === 'activity') {
+                    assistant.updateActivity(event);
+                } else if (event.type === 'delta') {
+                    assistant.appendDelta(event.text);
+                }
+            });
+            conversation = result.conversationId;
+            assistant.finish(result.reply);
+            $('chatInput').value = '';
             await load().catch(() => {});
         } catch (ex) {
-            if (ex.conversationId) {
-                conversation = ex.conversationId;
-                message('user', text);
-                message('error', ex.message);
-                await refreshMessages({ scroll: true, allowBusy: true, replace: true }).catch(() => {});
-                await load().catch(() => {});
-                $('chatHistory').value = String(conversation);
-            }
+            assistant.fail(ex.message);
+            if (ex.conversationId) conversation = ex.conversationId;
             $('chatError').textContent = ex.message;
         }
-        finally { busy = false; $('chatStatus').textContent = ''; ['chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = false); updateChatAvailability(); }
+        finally {
+            busy = false;
+            $('chatStatus').textContent = '';
+            ['chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = false);
+            updateChatAvailability();
+        }
     };
+
     // 仅在页面可见、未发送且没有在途读取时刷新当前会话，执行结果无需手动重开对话。
     setInterval(() => {
         if (document.visibilityState === 'visible' && !busy && conversation && !messageRequest) {
             refreshMessages().catch(() => {});
         }
     }, 10000);
-    tab('provider');
     load().catch(error);
 })();

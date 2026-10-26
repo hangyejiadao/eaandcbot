@@ -11,7 +11,8 @@ namespace OpenOrders.Application.Services;
 /// <param name="ProviderId">本人启用的模型配置。</param>
 /// <param name="SkillId">本人启用的可选 Skill。</param>
 /// <param name="Enabled">绑定确认或保存设置后是否启用接收。</param>
-public sealed record WeixinSettingsInput(int ProviderId, int? SkillId, bool Enabled = true);
+/// <param name="Model">项目内选择的模型；空值使用项目默认模型。</param>
+public sealed record WeixinSettingsInput(int ProviderId, int? SkillId, bool Enabled = true, string? Model = null);
 
 /// <summary>提交本地扫码状态查询或手机微信显示的配对码。</summary>
 /// <param name="SessionId">属于当前网站用户的本地会话编号。</param>
@@ -38,15 +39,35 @@ public sealed class WeixinAccountService(OpenOrdersDbContext database, WeixinPro
     /// <param name="owner">网站认证用户。</param>
     /// <param name="input">用户选择的模型和 Skill。</param>
     /// <param name="cancellationToken">请求取消标记。</param>
-    /// <returns>权限验证任务。</returns>
+    /// <returns>验证后的项目内模型名称。</returns>
     /// <exception cref="ArgumentException">模型或 Skill 未启用、不存在或不属于当前用户。</exception>
-    private async Task ValidateSettingsAsync(string owner, WeixinSettingsInput input, CancellationToken cancellationToken)
+    private async Task<string> ValidateSettingsAsync(string owner, WeixinSettingsInput input, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(owner) || !await database.AiConfigurations.AnyAsync(
-            item => item.Id == input.ProviderId && item.UserName == owner && item.Kind == "provider" && item.Enabled,
-            cancellationToken))
+        AiConfiguration? provider = string.IsNullOrWhiteSpace(owner)
+            ? null
+            : await database.AiConfigurations
+                .AsNoTracking()
+                .Include(item => item.ProviderModels)
+                .SingleOrDefaultAsync(
+                    item => item.Id == input.ProviderId
+                        && item.UserName == owner
+                        && item.Kind == "provider"
+                        && item.Enabled,
+                    cancellationToken);
+        if (provider == null)
         {
-            throw new ArgumentException("请先选择本人已保存并启用的大模型配置。");
+            throw new ArgumentException("所选大模型请求地址未启用、已停用或不属于当前用户，请刷新页面后重试。");
+        }
+        string selectedModel = string.IsNullOrWhiteSpace(input.Model)
+            ? provider.Model.Trim()
+            : input.Model.Trim();
+        bool available = provider.ProviderModels.Count == 0
+            ? string.Equals(provider.Model, selectedModel, StringComparison.OrdinalIgnoreCase)
+            : provider.ProviderModels.Any(item =>
+                string.Equals(item.Name, selectedModel, StringComparison.OrdinalIgnoreCase));
+        if (string.IsNullOrWhiteSpace(selectedModel) || !available)
+        {
+            throw new ArgumentException("所选模型不存在或不属于当前启用的大模型项目。");
         }
         if (input.SkillId.HasValue && !await database.AiConfigurations.AnyAsync(
             item => item.Id == input.SkillId && item.UserName == owner && item.Kind == "skill" && item.Enabled,
@@ -54,6 +75,7 @@ public sealed class WeixinAccountService(OpenOrdersDbContext database, WeixinPro
         {
             throw new ArgumentException("所选 Skill 不存在、未启用或不属于当前用户。");
         }
+        return selectedModel;
     }
 
     /// <summary>获取官方二维码并在服务端生成图片，一个网站用户只保留一个短期扫码流程。</summary>
@@ -63,7 +85,7 @@ public sealed class WeixinAccountService(OpenOrdersDbContext database, WeixinPro
     /// <returns>不含 token 的本地扫码视图。</returns>
     public async Task<WeixinLoginView> BeginLoginAsync(string owner, WeixinSettingsInput input, CancellationToken cancellationToken)
     {
-        await ValidateSettingsAsync(owner, input, cancellationToken);
+        string selectedModel = await ValidateSettingsAsync(owner, input, cancellationToken);
         var response = await protocol.CreateQrAsync(cancellationToken);
         var qrCode = WeixinProtocolClient.ReadString(response, "qrcode");
         var content = WeixinProtocolClient.ReadString(response, "qrcode_img_content");
@@ -74,7 +96,7 @@ public sealed class WeixinAccountService(OpenOrdersDbContext database, WeixinPro
         }
         var png = PngByteQRCodeHelper.GetQRCode(content, QRCodeGenerator.ECCLevel.M, 6);
         var login = new WeixinPendingLogin(input.ProviderId, input.SkillId, qrCode,
-            "data:image/png;base64," + Convert.ToBase64String(png), input.Enabled);
+            "data:image/png;base64," + Convert.ToBase64String(png), input.Enabled, selectedModel);
         var gate = runtime.GetGate(owner);
         await gate.WaitAsync(cancellationToken);
         try
@@ -168,7 +190,8 @@ public sealed class WeixinAccountService(OpenOrdersDbContext database, WeixinPro
     /// <returns>绑定持久化任务。</returns>
     private async Task BindAsync(string owner, WeixinPendingLogin login, JsonElement response, CancellationToken cancellationToken)
     {
-        await ValidateSettingsAsync(owner, new(login.ProviderId, login.SkillId), cancellationToken);
+        string selectedModel = await ValidateSettingsAsync(owner,
+            new(login.ProviderId, login.SkillId, login.Enabled, login.Model), cancellationToken);
         var token = WeixinProtocolClient.ReadString(response, "bot_token");
         var botId = WeixinProtocolClient.ReadString(response, "ilink_bot_id");
         var userId = WeixinProtocolClient.ReadString(response, "ilink_user_id");
@@ -193,6 +216,7 @@ public sealed class WeixinAccountService(OpenOrdersDbContext database, WeixinPro
         account.AllowedUserId = userId;
         account.ProtectedToken = protection.CreateProtector("OpenOrders.WeixinTokens.v1").Protect(token);
         account.ProviderId = login.ProviderId;
+        account.Model = selectedModel;
         account.SkillId = login.SkillId;
         account.Cursor = "";
         account.Generation = Guid.NewGuid();
@@ -210,9 +234,10 @@ public sealed class WeixinAccountService(OpenOrdersDbContext database, WeixinPro
     /// <returns>设置保存任务。</returns>
     public async Task SaveAsync(string owner, WeixinSettingsInput input, CancellationToken cancellationToken)
     {
+        string? selectedModel = null;
         if (input.Enabled)
         {
-            await ValidateSettingsAsync(owner, input, cancellationToken);
+            selectedModel = await ValidateSettingsAsync(owner, input, cancellationToken);
         }
         var gate = runtime.GetGate(owner);
         await gate.WaitAsync(cancellationToken);
@@ -227,6 +252,7 @@ public sealed class WeixinAccountService(OpenOrdersDbContext database, WeixinPro
             if (input.Enabled)
             {
                 account.ProviderId = input.ProviderId;
+                account.Model = selectedModel ?? "";
                 account.SkillId = input.SkillId;
             }
             account.Enabled = input.Enabled;

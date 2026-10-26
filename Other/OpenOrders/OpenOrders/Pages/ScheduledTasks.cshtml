@@ -15,6 +15,44 @@
 {
     <div class="alert alert-success" role="status">@Model.Notice</div>
 }
+<section class="mb-4">
+    <h2 class="h4">系统任务</h2>
+    <p class="text-muted small">系统任务始终启用，不能取消或删除；可立即执行一次，下一次执行仍按计划进行。</p>
+    <div class="d-grid gap-3">
+    @foreach (var task in Model.SystemTasks)
+    {
+        <article class="card border-primary-subtle">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                    <div style="min-width:0;overflow-wrap:anywhere">
+                        <h3 class="h5 mb-1">@task.Name</h3>
+                        <span class="badge text-bg-secondary">系统任务</span>
+                        <span class="badge text-bg-info">天计划</span>
+                        <span class="badge @(task.Status == "failed" ? "text-bg-danger" : task.Enabled ? "text-bg-success" : "text-bg-secondary")">@Model.StatusLabel(task.Status)</span>
+                        <p class="text-muted small mb-1 mt-2">@task.Description</p>
+                        <div class="small">
+                            <div>计划：<code>@task.Schedule</code>（@task.TimeZoneId）</div>
+                            <div>当前数量：应用日志 @task.CurrentApplicationLogCount.ToString("N0") 条，请求日志 @task.CurrentRequestLogCount.ToString("N0") 条；每类保留最近 @task.KeepLatest.ToString("N0") 条</div>
+                            <div>下次执行：@Model.FormatTime(task.NextRunUtc, task.TimeZoneId)</div>
+                            <div>上次计划执行：@Model.FormatTime(task.LastRunUtc, task.TimeZoneId)</div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(task.LastError))
+                        {
+                            <div class="alert alert-danger py-2 px-3 mt-2 mb-0 small">@task.LastError</div>
+                        }
+                    </div>
+                    <form method="post" asp-page-handler="RunLogRetention" class="m-0">
+                        <input type="hidden" name="pageNumber" value="@Model.PageNumber" />
+                        <input type="hidden" name="pageSize" value="@Model.PageSize" />
+                        <input type="hidden" name="snapshotUtc" value="@Model.SnapshotParameter" />
+                        <button type="submit" class="btn btn-sm btn-outline-primary">立即清理</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    }
+    </div>
+</section>
 <form method="get" class="d-flex flex-wrap align-items-end gap-2 mb-3">
     <div>
         <label for="PageSize" class="form-label small mb-1">每页任务数</label>
@@ -43,7 +81,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                 <div style="min-width:0;overflow-wrap:anywhere">
                     <h2 class="h5 mb-1">@task.Name</h2>
-                    <span class="badge text-bg-secondary">@(task.Kind == "mcp" ? "MCP 工具" : "AI 指令")</span>
+                    <span class="badge text-bg-secondary">@(task.Kind == "mcp" ? "MCP 工具" : task.Kind == "message" ? "微信消息" : "AI 指令")</span>
                     <span class="badge text-bg-info">@(task.Delivery == "weixin" ? "回复微信" : "写回会话")</span>
                     <span class="badge @(task.Status == "failed" ? "text-bg-danger" : task.Status == "running" ? "text-bg-primary" : "text-bg-light")">@Model.StatusLabel(task.Status)</span>
                     <span class="text-muted small ms-1">会话 #@task.ConversationId</span>

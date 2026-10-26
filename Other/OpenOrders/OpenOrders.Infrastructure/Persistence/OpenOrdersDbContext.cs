@@ -14,8 +14,11 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
 {
     /// <summary>Gets saved chart settings.</summary>
     public DbSet<UserChartSettings> UserChartSettings => Set<UserChartSettings>();
-    /// <summary>Gets AI provider configurations.</summary>
+    /// <summary>Gets AI provider projects and other AI configurations.</summary>
     public DbSet<AiConfiguration> AiConfigurations => Set<AiConfiguration>();
+
+    /// <summary>获取大模型地址项目下的可选模型。</summary>
+    public DbSet<AiProviderModel> AiProviderModels => Set<AiProviderModel>();
     /// <summary>Gets AI conversations.</summary>
     public DbSet<AiConversation> AiConversations => Set<AiConversation>();
     /// <summary>Gets AI messages.</summary>
@@ -41,14 +44,32 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
     /// <summary>保存处理前认领的微信消息，防止重放触发重复工具操作。</summary>
     public DbSet<WeixinInboxMessage> WeixinInboxMessages => Set<WeixinInboxMessage>();
 
+    /// <summary>保存可登录网站的账户及密码哈希，登录校验不再直接比对部署配置。</summary>
+    public DbSet<AppUser> Users => Set<AppUser>();
+
+    /// <summary>保存 TCP 端口监听转发规则，启用后由转发引擎实际监听。</summary>
+    public DbSet<PortForwardRule> PortForwardRules => Set<PortForwardRule>();
+
     /// <summary>配置持久化数据的主键、字段长度和查询索引。</summary>
     /// <param name="modelBuilder">数据库模型构建器。</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<PortForwardRule>().HasKey(item => item.Id);
+        modelBuilder.Entity<PortForwardRule>().Property(item => item.UserName).HasMaxLength(256);
+        modelBuilder.Entity<PortForwardRule>().Property(item => item.Name).HasMaxLength(100);
+        modelBuilder.Entity<PortForwardRule>().Property(item => item.TargetHost).HasMaxLength(256);
+        modelBuilder.Entity<PortForwardRule>().Property(item => item.Remark).HasMaxLength(500);
+        modelBuilder.Entity<PortForwardRule>().HasIndex(item => item.UserName);
+        modelBuilder.Entity<PortForwardRule>().HasIndex(item => item.ListenPort).IsUnique();
+        modelBuilder.Entity<AppUser>().HasKey(item => item.Id);
+        modelBuilder.Entity<AppUser>().Property(item => item.UserName).HasMaxLength(256);
+        modelBuilder.Entity<AppUser>().Property(item => item.PasswordHash).HasMaxLength(512);
+        modelBuilder.Entity<AppUser>().HasIndex(item => item.UserName).IsUnique();
         modelBuilder.Entity<WeixinAccount>().HasKey(item => item.UserName);
         modelBuilder.Entity<WeixinAccount>().Property(item => item.UserName).HasMaxLength(256);
         modelBuilder.Entity<WeixinAccount>().Property(item => item.BotId).HasMaxLength(256);
         modelBuilder.Entity<WeixinAccount>().Property(item => item.AllowedUserId).HasMaxLength(256);
+        modelBuilder.Entity<WeixinAccount>().Property(item => item.Model).HasMaxLength(200);
         modelBuilder.Entity<WeixinAccount>().HasIndex(item => item.BotId).IsUnique();
         modelBuilder.Entity<WeixinConversation>().HasIndex(item => new { item.UserName, item.BotId, item.PeerId }).IsUnique();
         modelBuilder.Entity<WeixinConversation>().Property(item => item.UserName).HasMaxLength(256);
@@ -68,8 +89,26 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
         modelBuilder.Entity<AiEmailDelivery>().Property(item => item.Message).HasMaxLength(1000);
         modelBuilder.Entity<AiEmailDelivery>().HasIndex(item => new { item.UserName, item.DeduplicationKey }).IsUnique();
         modelBuilder.Entity<RequestLog>().HasIndex(record => record.CreatedUtc);
+        modelBuilder.Entity<RequestLog>().HasIndex(record => record.TraceId);
         modelBuilder.Entity<UserChartSettings>().HasKey(settings => settings.UserName);
         modelBuilder.Entity<UserChartSettings>().Property(settings => settings.UserName).HasMaxLength(256);
+        modelBuilder.Entity<AiConfiguration>()
+            .HasMany(item => item.ProviderModels)
+            .WithOne()
+            .HasForeignKey(item => item.AiConfigurationId)
+            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<AiConfiguration>()
+            .HasIndex(item => new { item.UserName, item.Url })
+            .IsUnique()
+            .HasFilter("\"Kind\" = 'provider'");
+        modelBuilder.Entity<AiConfiguration>()
+            .HasIndex(item => item.UserName)
+            .IsUnique()
+            .HasFilter("\"Kind\" = 'provider' AND \"Enabled\" = 1");
+        modelBuilder.Entity<AiProviderModel>().Property(item => item.Name).HasMaxLength(200);
+        modelBuilder.Entity<AiProviderModel>()
+            .HasIndex(item => new { item.AiConfigurationId, item.Name })
+            .IsUnique();
         modelBuilder.Entity<TradeOrderRecord>().HasIndex(record => new { record.UserName, record.CreatedUtc });
         modelBuilder.Entity<TradeOrderRecord>().Property(record => record.UserName).HasMaxLength(256);
         modelBuilder.Entity<TradeOrderRecord>().Property(record => record.Operation).HasMaxLength(64);

@@ -141,7 +141,8 @@ public sealed class BotSharpChatTests
             Name = "测试模型",
             Url = "https://model.example/v1/chat/completions",
             Model = "test-chat",
-            Secret = protector.Protect("test-api-key")
+            Secret = protector.Protect("test-api-key"),
+            ProviderModels = [new AiProviderModel { Name = "test-chat" }, new AiProviderModel { Name = "alternate-chat" }]
         };
         var skill = new AiConfiguration { UserName = "alice", Kind = "skill", Name = "指令", Content = "请用中文回答。" };
         var conversation = new AiConversation
@@ -156,7 +157,9 @@ public sealed class BotSharpChatTests
         }
         await db.SaveChangesAsync();
         var service = scope.ServiceProvider.GetRequiredService<BotSharpChatService>();
-        var result = await service.ChatAsync("alice", conversation.Id, configuration.Id, skill.Id, "现在的问题", CancellationToken.None);
+        string selectedModel = mode == "success" ? "alternate-chat" : "test-chat";
+        var result = await service.ChatAsync("alice", conversation.Id, configuration.Id, skill.Id, "现在的问题",
+            CancellationToken.None, modelName: selectedModel);
         if (mode is "error" or "cancel")
         {
             Assert.Equal(mode == "error" ? 502 : 504, result.StatusCode);
@@ -176,6 +179,15 @@ public sealed class BotSharpChatTests
         Assert.Contains(messages.EnumerateArray(), item => item.GetProperty("content").ToString().Contains("请用中文回答。"));
         Assert.Contains(messages.EnumerateArray(), item => item.GetProperty("content").ToString().Contains("历史问题"));
         Assert.Contains(messages.EnumerateArray(), item => item.GetProperty("content").ToString().Contains("现在的问题"));
+        if (mode == "success")
+        {
+            Assert.Equal("alternate-chat", request.RootElement.GetProperty("model").GetString());
+            int callsBeforeInvalidModel = handler.RequestCount;
+            var unavailable = await service.ChatAsync("alice", conversation.Id, configuration.Id, null, "无效模型",
+                CancellationToken.None, modelName: "missing-model");
+            Assert.Equal(400, unavailable.StatusCode);
+            Assert.Equal(callsBeforeInvalidModel, handler.RequestCount);
+        }
         var forbidden = await service.ChatAsync("bob", conversation.Id, configuration.Id, null, "越权", CancellationToken.None);
         Assert.Equal(400, forbidden.StatusCode);
         Assert.Equal(mode == "tools" ? 2 : 1, handler.RequestCount);
@@ -189,7 +201,76 @@ public sealed class BotSharpChatTests
         }
     }
 
-    /// <summary>验证定时任务工具使用已保存的会话和来源消息，模型后续失败时保留工具回执，后台执行禁止任务管理。</summary>
+    /// <summary>验证流式文字和进度事件，并确保模型因长度停止时保留已生成内容而不是整轮失败。</summary>
+    /// <param name="mode">正常停止或达到输出长度上限的流式响应。</param>
+    /// <param name="expectedReply">正常完整文本或长度截断前的部分文本。</param>
+    /// <param name="truncated">模型是否以 Length 结束。</param>
+    /// <returns>WebSocket 事件底层所需的文字增量和进度验证任务。</returns>
+    [Theory]
+    [InlineData("stream", "流式回复", false)]
+    [InlineData("stream-length", "部分内容", true)]
+    public async Task StreamsModelTextAndProgressEvents(string mode, string expectedReply, bool truncated)
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
+        services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider());
+        services.AddDbContext<OpenOrdersDbContext>(options => options.UseSqlite(connection));
+        var handler = new ModelHandler(mode);
+        services.AddHttpClient("AiChat").ConfigurePrimaryHttpMessageHandler(() => handler);
+        services.AddHttpClient();
+        services.AddScoped<McpClientService>();
+        services.AddOpenOrdersBotSharp(Path.Combine(Path.GetTempPath(), "OpenOrders-BotSharp-stream-tests"));
+        await using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+        await using var scope = provider.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<OpenOrdersDbContext>();
+        await db.Database.EnsureCreatedAsync();
+        var configuration = new AiConfiguration
+        {
+            UserName = "alice",
+            Kind = "provider",
+            Name = "流式模型",
+            Url = "https://model.example/v1",
+            Model = "test-chat",
+            Secret = "test-api-key"
+        };
+        db.Add(configuration);
+        await db.SaveChangesAsync();
+        var service = scope.ServiceProvider.GetRequiredService<BotSharpChatService>();
+        var deltas = new List<string>();
+        var progress = new List<BotSharpChatProgress>();
+        BotSharpChatResult result = await service.ChatAsync(
+            "alice",
+            0,
+            configuration.Id,
+            null,
+            "请流式回答",
+            CancellationToken.None,
+            onDelta: (text, _) =>
+            {
+                deltas.Add(text);
+                return ValueTask.CompletedTask;
+            },
+            onProgress: (item, _) =>
+            {
+                progress.Add(item);
+                return ValueTask.CompletedTask;
+            });
+        Assert.Equal(200, result.StatusCode);
+        Assert.StartsWith(expectedReply, result.Reply);
+        Assert.Equal(truncated, result.Reply!.Contains("输出长度上限", StringComparison.Ordinal));
+        Assert.Equal(truncated ? new[] { "部分", "内容" } : new[] { "流式", "回复" }, deltas);
+        using (JsonDocument request = JsonDocument.Parse(handler.LastBody))
+        {
+            Assert.Equal(8192, request.RootElement.GetProperty("max_completion_tokens").GetInt32());
+        }
+        Assert.Contains(progress, item => item.Id == "history" && item.Status == "completed");
+        Assert.Contains(progress, item => item.Id == "model-0" && item.Status == "completed");
+        Assert.Contains(progress, item => item.Id == "save" && item.Status == "completed");
+    }
+
     /// <param name="mode">创建任务、创建后模型失败、后台正常回复或后台伪造任务调用。</param>
     /// <returns>对话工具隔离及持久化验证任务。</returns>
     [Theory]
@@ -493,7 +574,32 @@ public sealed class BotSharpChatTests
             }
             Path = request.RequestUri!.AbsolutePath;
             RequestCount++;
-            if (mode == "error" || (mode == "scheduling-error" && RequestCount > 1))
+            if (mode is "stream" or "stream-length")
+            {
+                string first = mode == "stream" ? "流式" : "部分";
+                string second = mode == "stream" ? "回复" : "内容";
+                string finishReason = mode == "stream" ? "stop" : "length";
+                string firstChunk = JsonSerializer.Serialize(new
+                {
+                    id = "stream-1", @object = "chat.completion.chunk", created = 1700000000, model = "test-chat",
+                    choices = new[] { new { index = 0, delta = new { role = "assistant", content = first }, finish_reason = (string?)null } }
+                });
+                string secondChunk = JsonSerializer.Serialize(new
+                {
+                    id = "stream-1", @object = "chat.completion.chunk", created = 1700000000, model = "test-chat",
+                    choices = new[] { new { index = 0, delta = new { content = second }, finish_reason = (string?)null } }
+                });
+                string finalChunk = JsonSerializer.Serialize(new
+                {
+                    id = "stream-1", @object = "chat.completion.chunk", created = 1700000000, model = "test-chat",
+                    choices = new[] { new { index = 0, delta = new { }, finish_reason = finishReason } }
+                });
+                string sse = $"data: {firstChunk}\n\ndata: {secondChunk}\n\ndata: {finalChunk}\n\ndata: [DONE]\n\n";
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(sse, Encoding.UTF8, "text/event-stream")
+                };
+            }            if (mode == "error" || (mode == "scheduling-error" && RequestCount > 1))
             {
                 return new HttpResponseMessage(HttpStatusCode.Unauthorized)
                 {

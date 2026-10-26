@@ -223,7 +223,99 @@ public sealed class WeixinTests
         Assert.Equal("alice", (await fixture.Database.AiConversations.SingleAsync()).UserName);
     }
 
-    /// <summary>回复未确认后不自动重跑 AI 或发送，进程重放也只使用已有认领记录。</summary>
+    /// <summary>验证微信绑定可选择启用项目中的非默认模型并用于后续 AI 回复。</summary>
+    /// <returns>微信模型选择持久化及模型请求验证任务。</returns>
+    [Fact]
+    public async Task UsesSelectedProjectModelForWeixinReplies()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync("alternate-chat");
+        Assert.Equal("alternate-chat", account.Model);
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "使用另一个模型回复")];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        using var request = JsonDocument.Parse(fixture.Handler.LastModelBody);
+        Assert.Equal("alternate-chat", request.RootElement.GetProperty("model").GetString());
+    }
+
+    /// <summary>验证绑定并建立私聊上下文后，可直接通过专用服务发送文字且不触发 AI。</summary>
+    /// <returns>直接微信投递验证任务。</returns>
+    [Fact]
+    public async Task DirectDeliverySendsWithoutCallingModel()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync();
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "建立上下文")];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        int modelCalls = fixture.Handler.ModelCalls;
+        int sendCalls = fixture.Handler.SendCalls;
+        int parts = await fixture.Direct.SendAsync(
+            "alice",
+            "这是一条直接投递的微信消息",
+            "direct-test-001",
+            CancellationToken.None);
+        Assert.Equal(1, parts);
+        Assert.Equal(modelCalls, fixture.Handler.ModelCalls);
+        Assert.Equal(sendCalls + 1, fixture.Handler.SendCalls);
+        var send = fixture.Handler.Requests.Last(item => item.Path.EndsWith("sendmessage", StringComparison.Ordinal));
+        using var sent = JsonDocument.Parse(send.Body);
+        Assert.Equal("scanner@im.wechat", sent.RootElement.GetProperty("msg").GetProperty("to_user_id").GetString());
+        Assert.Equal("direct-test-001-0", sent.RootElement.GetProperty("msg").GetProperty("client_id").GetString());
+        Assert.Equal("这是一条直接投递的微信消息", sent.RootElement.GetProperty("msg").GetProperty("item_list")[0]
+            .GetProperty("text_item").GetProperty("text").GetString());
+    }
+
+    /// <summary>微信返回 -2 或 prepare failed 时移除过期 context_token 并只重试一次。</summary>
+    /// <param name="errorDetail">服务器返回的空说明或 prepare failed 说明。</param>
+    /// <returns>上下文凭证降级发送验证任务。</returns>
+    [Theory]
+    [InlineData("")]
+    [InlineData("prepare failed")]
+    public async Task RetriesOnceWithoutContextTokenWhenServerRejectsIt(string errorDetail)
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync();
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "建立上下文")];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        fixture.Handler.SendErrorDetail = errorDetail;
+        fixture.Handler.SendErrors.Enqueue(-2);
+        int sendCalls = fixture.Handler.SendCalls;
+        int parts = await fixture.Direct.SendAsync(
+            "alice",
+            "上下文过期后的定时消息",
+            "direct-test-stale-token",
+            CancellationToken.None);
+        Assert.Equal(1, parts);
+        Assert.Equal(sendCalls + 2, fixture.Handler.SendCalls);
+        var sends = fixture.Handler.Requests.Where(item => item.Path.EndsWith("sendmessage", StringComparison.Ordinal))
+            .TakeLast(2).ToArray();
+        using var first = JsonDocument.Parse(sends[0].Body);
+        using var retry = JsonDocument.Parse(sends[1].Body);
+        Assert.True(first.RootElement.GetProperty("msg").TryGetProperty("context_token", out _));
+        Assert.False(retry.RootElement.GetProperty("msg").TryGetProperty("context_token", out _));
+    }
+
+    /// <summary>-2 为限流时不得移除上下文凭证重复发送，避免放大网关压力。</summary>
+    /// <returns>非上下文错误不重试验证任务。</returns>
+    [Fact]
+    public async Task DoesNotRetryRateLimitedSend()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync();
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "建立上下文")];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        fixture.Handler.SendError = -2;
+        fixture.Handler.SendErrorDetail = "rate limited";
+        int sendCalls = fixture.Handler.SendCalls;
+        var failure = await Assert.ThrowsAsync<WeixinProtocolException>(() => fixture.Direct.SendAsync(
+            "alice",
+            "限流消息",
+            "direct-test-rate-limit",
+            CancellationToken.None));
+        Assert.Equal(-2, failure.Code);
+        Assert.False(failure.RetryWithoutContextToken);
+        Assert.Equal(sendCalls + 1, fixture.Handler.SendCalls);
+    }
+
     /// <returns>发送失败和去重验证任务。</returns>
     [Fact]
     public async Task DoesNotRepeatToolsOrRepliesAfterSendFailure()
@@ -359,6 +451,9 @@ public sealed class WeixinTests
         /// <summary>实际长轮询和消息处理服务。</summary>
         public WeixinMessageService Messages => Scope.ServiceProvider.GetRequiredService<WeixinMessageService>();
 
+        /// <summary>实际直接微信投递服务。</summary>
+        public WeixinDirectDeliveryService Direct => Scope.ServiceProvider.GetRequiredService<WeixinDirectDeliveryService>();
+
         /// <summary>可验证取消行为的内存协调器。</summary>
         public WeixinRuntime Runtime => Scope.ServiceProvider.GetRequiredService<WeixinRuntime>();
 
@@ -390,7 +485,15 @@ public sealed class WeixinTests
             fixture.provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
             fixture.Scope = fixture.provider.CreateAsyncScope();
             await fixture.Database.Database.EnsureCreatedAsync();
-            var model = new AiConfiguration { UserName = "alice", Kind = "provider", Name = "测试模型", Url = "https://model.example/v1", Model = "test-chat" };
+            var model = new AiConfiguration
+            {
+                UserName = "alice",
+                Kind = "provider",
+                Name = "测试模型",
+                Url = "https://model.example/v1",
+                Model = "test-chat",
+                ProviderModels = [new AiProviderModel { Name = "test-chat" }, new AiProviderModel { Name = "alternate-chat" }]
+            };
             fixture.Database.AiConfigurations.Add(model);
             await fixture.Database.SaveChangesAsync();
             fixture.ProviderId = model.Id;
@@ -398,10 +501,11 @@ public sealed class WeixinTests
         }
 
         /// <summary>使用本地替身完成一次真实服务绑定流程。</summary>
+        /// <param name="model">可选的项目内模型；空值使用项目默认模型。</param>
         /// <returns>可用于消息处理的加密绑定记录。</returns>
-        public async Task<WeixinAccount> BindAsync()
+        public async Task<WeixinAccount> BindAsync(string? model = null)
         {
-            var qr = await Accounts.BeginLoginAsync("alice", new(ProviderId, null), CancellationToken.None);
+            var qr = await Accounts.BeginLoginAsync("alice", new(ProviderId, null, true, model), CancellationToken.None);
             await Accounts.PollLoginAsync("alice", new(qr.SessionId, null), CancellationToken.None);
             return await Database.WeixinAccounts.SingleAsync();
         }
@@ -443,8 +547,14 @@ public sealed class WeixinTests
         /// <summary>下一批次收到的远程消息。</summary>
         public List<object> Messages { get; set; } = [];
 
-        /// <summary>模拟消息发送的 iLink 业务错误码。</summary>
+        /// <summary>模拟消息发送的默认 iLink 业务错误码。</summary>
         public int SendError { get; set; }
+
+        /// <summary>按发送顺序覆盖业务错误码；队列为空后回退到 SendError。</summary>
+        public Queue<int> SendErrors { get; } = [];
+
+        /// <summary>模拟微信返回的业务错误说明，用于区分上下文失效和限流。</summary>
+        public string SendErrorDetail { get; set; } = "";
 
         /// <summary>模拟长轮询的 iLink 业务错误码。</summary>
         public int UpdatesError { get; set; }
@@ -508,7 +618,8 @@ public sealed class WeixinTests
             else if (path.EndsWith("sendmessage", StringComparison.Ordinal))
             {
                 SendCalls++;
-                response = new { ret = SendError, errmsg = SendError == 0 ? "" : "private-weixin-token" };
+                int sendError = SendErrors.Count > 0 ? SendErrors.Dequeue() : SendError;
+                response = new { ret = sendError, errmsg = sendError == 0 ? "" : SendErrorDetail };
             }
             else
             {

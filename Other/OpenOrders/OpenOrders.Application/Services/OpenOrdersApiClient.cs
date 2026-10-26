@@ -28,6 +28,17 @@ public sealed class OpenOrdersApiClient(
         return SendJsonAsync(HttpMethod.Post, "api/auth/validate", input, cancellationToken);
     }
 
+    /// <summary>为当前登录账户修改密码，API 会先校验当前密码。</summary>
+    /// <param name="input">当前密码与新密码。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>API 的修改结果；失败时响应正文包含 error 说明。</returns>
+    public Task<ApiResult> ChangePasswordAsync(
+        ChangePasswordRequest input,
+        CancellationToken cancellationToken)
+    {
+        return SendJsonAsync(HttpMethod.Post, "api/auth/change-password", input, cancellationToken);
+    }
+
     /// <summary>读取当前用户的一页交易记录。</summary>
     /// <param name="search">可选的品种或操作筛选文本。</param>
     /// <param name="pageNumber">从 1 开始的页码。</param>
@@ -57,6 +68,7 @@ public sealed class OpenOrdersApiClient(
 
     /// <summary>读取一页请求审计日志。</summary>
     /// <param name="search">可选的请求路径筛选文本。</param>
+    /// <param name="traceId">可选的精确请求跟踪标识。</param>
     /// <param name="method">可选的 HTTP 方法。</param>
     /// <param name="errorsOnly">是否仅返回错误请求。</param>
     /// <param name="pageNumber">从 1 开始的页码。</param>
@@ -65,13 +77,14 @@ public sealed class OpenOrdersApiClient(
     /// <returns>请求日志分页结果。</returns>
     public Task<PagedResult<RequestLogDto>> GetRequestLogPageAsync(
         string? search,
+        string? traceId,
         string? method,
         bool errorsOnly,
         int pageNumber,
         int pageSize,
         CancellationToken cancellationToken)
     {
-        string path = $"api/request-logs?search={Uri.EscapeDataString(search ?? string.Empty)}&method={Uri.EscapeDataString(method ?? string.Empty)}&errorsOnly={errorsOnly}&pageNumber={pageNumber}&pageSize={pageSize}";
+        string path = $"api/request-logs?search={Uri.EscapeDataString(search ?? string.Empty)}&traceId={Uri.EscapeDataString(traceId ?? string.Empty)}&method={Uri.EscapeDataString(method ?? string.Empty)}&errorsOnly={errorsOnly}&pageNumber={pageNumber}&pageSize={pageSize}";
         return GetJsonAsync<PagedResult<RequestLogDto>>(path, cancellationToken);
     }
 
@@ -112,6 +125,17 @@ public sealed class OpenOrdersApiClient(
         return GetJsonAsync<ScheduledTaskPageDto>(path, cancellationToken);
     }
 
+    /// <summary>立即执行应用内置的日志保留清理任务。</summary>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>本次清理结果反馈。</returns>
+    public Task<ScheduledTaskOperationDto> RunLogRetentionAsync(CancellationToken cancellationToken)
+    {
+        return SendJsonForResultAsync<ScheduledTaskOperationDto>(
+            HttpMethod.Post,
+            "api/scheduled-tasks/system/log-retention/run-now",
+            null,
+            cancellationToken);
+    }
     /// <summary>读取单个定时任务的最近结果和错误。</summary>
     /// <param name="id">任务标识。</param>
     /// <param name="cancellationToken">取消请求的标记。</param>
@@ -166,6 +190,60 @@ public sealed class OpenOrdersApiClient(
             $"api/scheduled-tasks/{id}",
             null,
             cancellationToken);
+    }
+
+    /// <summary>读取当前用户的一页定时微信消息任务。</summary>
+    /// <param name="pageNumber">从 1 开始的页码。</param>
+    /// <param name="pageSize">每页任务数。</param>
+    /// <param name="snapshotUtc">可选翻页快照。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>只包含 message 类型任务的分页结果。</returns>
+    public Task<ScheduledTaskPageDto> GetScheduledMessageTaskPageAsync(
+        int pageNumber,
+        int pageSize,
+        DateTimeOffset? snapshotUtc,
+        CancellationToken cancellationToken)
+    {
+        string snapshot = snapshotUtc?.ToString("O", System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
+        string path = $"api/scheduled-message-tasks?pageNumber={pageNumber}&pageSize={pageSize}&snapshotUtc={Uri.EscapeDataString(snapshot)}";
+        return GetJsonAsync<ScheduledTaskPageDto>(path, cancellationToken);
+    }
+
+    /// <summary>读取单个定时微信消息任务的完整配置，供配置界面编辑。</summary>
+    /// <param name="id">任务标识。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>任务详情；API 返回未找到时为空。</returns>
+    public Task<ScheduledMessageTaskDetailDto?> GetScheduledMessageTaskDetailAsync(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        return GetOptionalJsonAsync<ScheduledMessageTaskDetailDto>(
+            $"api/scheduled-message-tasks/{id}/detail",
+            cancellationToken);
+    }
+
+    /// <summary>新增当前用户的定时微信消息任务。</summary>
+    /// <param name="input">任务名称、消息内容和 Cron 表达式。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保留 API 状态码的操作反馈。</returns>
+    public Task<ApiResult> CreateScheduledMessageTaskAsync(
+        ScheduledMessageTaskInputDto input,
+        CancellationToken cancellationToken)
+    {
+        return SendJsonAsync(HttpMethod.Post, "api/scheduled-message-tasks", input, cancellationToken);
+    }
+
+    /// <summary>修改当前用户的定时微信消息任务。</summary>
+    /// <param name="id">任务标识。</param>
+    /// <param name="input">新的任务名称、消息内容、Cron 表达式和启用状态。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保留 API 状态码的操作反馈。</returns>
+    public Task<ApiResult> UpdateScheduledMessageTaskAsync(
+        Guid id,
+        ScheduledMessageTaskInputDto input,
+        CancellationToken cancellationToken)
+    {
+        return SendJsonAsync(HttpMethod.Put, $"api/scheduled-message-tasks/{id}", input, cancellationToken);
     }
 
     /// <summary>读取开仓页面所需的交易品种和图表研究项设置。</summary>
@@ -239,6 +317,29 @@ public sealed class OpenOrdersApiClient(
     public Task<ApiResult> PostRawAsync(string path, CancellationToken cancellationToken)
     {
         return SendAsync(HttpMethod.Post, path, null, cancellationToken);
+    }
+
+    /// <summary>向 API PUT 一个 JSON 正文。</summary>
+    /// <typeparam name="TRequest">请求正文类型。</typeparam>
+    /// <param name="path">相对于 API 基址的路径。</param>
+    /// <param name="input">待序列化的请求正文。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保留 API 状态码和内容类型的响应。</returns>
+    public Task<ApiResult> PutJsonRawAsync<TRequest>(
+        string path,
+        TRequest input,
+        CancellationToken cancellationToken)
+    {
+        return SendJsonAsync(HttpMethod.Put, path, input, cancellationToken);
+    }
+
+    /// <summary>向 API 发送一个没有正文的 DELETE 请求。</summary>
+    /// <param name="path">相对于 API 基址的路径。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保留 API 状态码和内容类型的响应。</returns>
+    public Task<ApiResult> DeleteRawAsync(string path, CancellationToken cancellationToken)
+    {
+        return SendAsync(HttpMethod.Delete, path, null, cancellationToken);
     }
 
     /// <summary>发送 JSON 请求并读取 API 原始响应。</summary>

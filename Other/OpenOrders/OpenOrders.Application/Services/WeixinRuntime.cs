@@ -8,7 +8,9 @@ namespace OpenOrders.Application.Services;
 /// <param name="QrCode">不向浏览器直接暴露的远程扫码标识。</param>
 /// <param name="Image">在服务端生成的 PNG 数据地址。</param>
 /// <param name="Enabled">绑定确认后是否立即开始接收微信消息。</param>
-public sealed record WeixinPendingLogin(int ProviderId, int? SkillId, string QrCode, string Image, bool Enabled = true)
+/// <param name="Model">微信回复使用的项目内模型名称。</param>
+public sealed record WeixinPendingLogin(int ProviderId, int? SkillId, string QrCode, string Image,
+    bool Enabled = true, string? Model = null)
 {
     /// <summary>浏览器可使用的随机本地会话编号，仍需校验网站用户。</summary>
     public Guid Id { get; } = Guid.NewGuid();

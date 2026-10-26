@@ -9,6 +9,7 @@ using OpenOrders.Application.Common;
 using OpenOrders.Application.Services;
 using OpenOrders.Logging;
 using Serilog;
+using Serilog.AspNetCore;
 using TickerQ.DependencyInjection;
 
 namespace OpenOrders;
@@ -21,8 +22,9 @@ public class Program
     /// <returns>API 运行任务。</returns>
     public static async Task Main(string[] args)
     {
-        const string outputTemplate = "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {SourceContext} {Message:lj}{NewLine}{Exception}";
+        const string outputTemplate = "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {SourceContext} {Message:lj}{NewLine}{ExceptionJson}";
         Log.Logger = new LoggerConfiguration()
+            .Enrich.With(new ExceptionJsonEnricher())
             .WriteTo.Console(outputTemplate: outputTemplate)
             .CreateLogger();
         try
@@ -40,7 +42,7 @@ public class Program
         }
     }
 
-    /// <summary>构建并运行应用服务，日志同时写入控制台、滚动文件和独立 SQLite 数据库。</summary>
+    /// <summary>构建并运行应用服务，日志同时写入控制台、滚动文件和通过 EF Core 访问的应用日志数据库。</summary>
     /// <param name="args">命令行启动参数。</param>
     /// <param name="outputTemplate">控制台和文件共用的完整异常输出模板。</param>
     /// <returns>应用停止后完成的运行任务。</returns>
@@ -60,19 +62,35 @@ public class Program
         Directory.CreateDirectory(logDirectory);
         string databasePath = Path.Combine(dataDirectory, "OpenOrders.db");
         string logDatabasePath = Path.Combine(logDirectory, "serilog-log.db");
+        string logConnectionString = $"Data Source={logDatabasePath}";
+        var applicationLogOptions = new DbContextOptionsBuilder<ApplicationLogDbContext>()
+            .UseSqlite(logConnectionString)
+            .Options;
+        await using (var applicationLogDatabase = new ApplicationLogDbContext(applicationLogOptions))
+        {
+            await applicationLogDatabase.Database.EnsureCreatedAsync();
+        }
+
         Log.Logger = new LoggerConfiguration()
             .Enrich.FromLogContext()
+            .Enrich.With(new ExceptionJsonEnricher())
             .WriteTo.Console(outputTemplate: outputTemplate)
             .WriteTo.File(
                 Path.Combine(logDirectory, "web-log-.txt"),
                 rollingInterval: RollingInterval.Day,
                 outputTemplate: outputTemplate)
-            .WriteTo.Sink(new SqliteLogSink(logDatabasePath))
+            .WriteTo.Sink(new EfCoreApplicationLogSink(applicationLogOptions))
             .CreateLogger();
 
-        builder.Services.AddSingleton(new SerilogQueryService(logDatabasePath));
+        builder.Services.AddDbContext<ApplicationLogDbContext>(options => options.UseSqlite(logConnectionString));
+        builder.Services.AddScoped<SerilogQueryService>();
+        builder.Services.AddScoped<LogRetentionService>();
+        builder.Services.AddScoped<LogRetentionScheduler>();
         builder.Services.AddRazorPages();
         builder.Services.AddHttpContextAccessor();
+        builder.Services.AddTransient<HttpRequestLoggingHandler>();
+        builder.Services.ConfigureHttpClientDefaults(httpClient =>
+            httpClient.AddHttpMessageHandler<HttpRequestLoggingHandler>());
         builder.Services.AddHttpClient<OpenOrdersApiClient>(client =>
         {
             client.BaseAddress = new Uri("http://127.0.0.1:35697/");
@@ -80,6 +98,10 @@ public class Program
         });
         builder.Services.AddScoped<ITradeOrderQueryService, TradeOrderQueryService>();
         builder.Services.AddScoped<IRequestLogQueryService, RequestLogQueryService>();
+        builder.Services.AddScoped<UserAccountService>();
+        builder.Services.AddScoped<PortForwardService>();
+        builder.Services.AddSingleton<PortForwardRuntime>();
+        builder.Services.AddHostedService(serviceProvider => serviceProvider.GetRequiredService<PortForwardRuntime>());
         builder.Services.AddControllers();
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
@@ -94,6 +116,7 @@ public class Program
         builder.Services.AddOpenOrdersBotSharp(Path.Combine(dataDirectory, "BotSharp"));
         builder.Services.AddOpenOrdersInfrastructure(databasePath);
         builder.Services.AddOpenOrdersScheduledTasks();
+        builder.Services.MapTicker<LogRetentionJob, LogRetentionRequest>().WithMaxConcurrency(1);
         builder.Services.AddOpenOrdersWeixin();
         builder.Services.AddSerilog();
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -123,12 +146,25 @@ public class Program
         {
             OpenOrdersDbContext database = scope.ServiceProvider.GetRequiredService<OpenOrdersDbContext>();
             await database.Database.MigrateAsync(CancellationToken.None);
+            UserAccountService userAccounts = scope.ServiceProvider.GetRequiredService<UserAccountService>();
+            await userAccounts.EnsureSeedUserAsync(CancellationToken.None);
             AiScheduledTaskService scheduledTasks = scope.ServiceProvider.GetRequiredService<AiScheduledTaskService>();
             await scheduledTasks.RecoverInterruptedAsync(CancellationToken.None);
+            LogRetentionScheduler logRetention = scope.ServiceProvider.GetRequiredService<LogRetentionScheduler>();
+            await logRetention.InitializeAsync(CancellationToken.None);
         }
 
         app.UseTickerQ();
+        app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(30) });
         app.UseMiddleware<RequestLogMiddleware>();
+        app.UseSerilogRequestLogging(options =>
+        {
+            options.MessageTemplate = "HTTP {RequestMethod} {RequestPath} -> {StatusCode} ({Elapsed:0.0000} ms)";
+            options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+            {
+                diagnosticContext.Set("RequestTraceId", httpContext.TraceIdentifier);
+            };
+        });
         app.UseSwagger();
         app.UseSwaggerUI();
         app.MapGet("/", context =>

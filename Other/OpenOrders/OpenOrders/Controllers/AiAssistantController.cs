@@ -1,5 +1,7 @@
 using System.ClientModel;
 using System.Diagnostics;
+using System.Net.WebSockets;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
@@ -48,6 +50,7 @@ public sealed class AiAssistantController(
         Response.Headers.CacheControl = "no-store";
         var configurations = await db.AiConfigurations
             .AsNoTracking()
+            .Include(item => item.ProviderModels)
             .Where(item => item.UserName == Owner)
             .ToListAsync(cancellationToken);
         return Ok(new
@@ -60,6 +63,9 @@ public sealed class AiAssistantController(
                 item.Name,
                 item.Url,
                 item.Model,
+                models = item.ProviderModels.Count > 0
+                    ? item.ProviderModels.Select(model => model.Name).OrderBy(name => name).ToArray()
+                    : string.IsNullOrWhiteSpace(item.Model) ? [] : new[] { item.Model },
                 item.Content,
                 item.Enabled,
                 hasSecret = item.Secret != "",
@@ -132,9 +138,20 @@ public sealed class AiAssistantController(
             return Error("请输入有效的 HTTP/HTTPS 地址，不能包含用户名、密码或片段。");
         }
 
-        if (input.Kind == "provider" && string.IsNullOrWhiteSpace(input.Model))
+        string[] selectedModels = [];
+        if (input.Kind == "provider")
         {
-            return Error("请填写模型名称。");
+            IEnumerable<string> requestedModels = input.Models
+                ?? (string.IsNullOrWhiteSpace(input.Model) ? [] : [input.Model]);
+            selectedModels = requestedModels
+                .Where(model => !string.IsNullOrWhiteSpace(model))
+                .Select(model => model.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            if (selectedModels.Length == 0 || selectedModels.Any(model => model.Length > 200))
+            {
+                return Error("请至少选择一个模型，单个模型名称最多 200 字。");
+            }
         }
 
         if ((input.Content?.Length ?? 0) > 32000 || (input.ApiKey?.Length ?? 0) > 4000)
@@ -142,23 +159,71 @@ public sealed class AiAssistantController(
             return Error("配置内容过长。");
         }
 
+        if (input.Kind == "provider")
+        {
+            string providerUrl = input.Url?.Trim() ?? "";
+            bool duplicateUrl = await db.AiConfigurations.AnyAsync(
+                item => item.UserName == Owner
+                    && item.Kind == "provider"
+                    && item.Id != input.Id
+                    && item.Url == providerUrl,
+                cancellationToken);
+            if (duplicateUrl)
+            {
+                return Error("该大模型请求地址已存在，请直接编辑对应地址项目。");
+            }
+        }
+
         AiConfiguration? item = input.Id == 0
             ? new AiConfiguration { UserName = Owner }
-            : await db.AiConfigurations.SingleOrDefaultAsync(
-                existing => existing.Id == input.Id && existing.UserName == Owner,
-                cancellationToken);
+            : await db.AiConfigurations
+                .Include(existing => existing.ProviderModels)
+                .SingleOrDefaultAsync(
+                    existing => existing.Id == input.Id && existing.UserName == Owner,
+                    cancellationToken);
         if (item == null || (input.Id != 0 && item.Kind != input.Kind))
         {
             return NotFound();
         }
 
+        string? previousDefaultModel = item.Model;
         item.Kind = input.Kind;
         item.Type = input.Kind == "mcp" ? mcpType : "http";
         item.Name = input.Name.Trim();
         item.Url = input.Url?.Trim() ?? "";
-        item.Model = input.Model?.Trim() ?? "";
         item.Content = input.Content ?? "";
         item.Enabled = input.Enabled;
+        if (input.Kind == "provider")
+        {
+            string requestedDefault = input.DefaultModel?.Trim() ?? "";
+            item.Model = selectedModels.FirstOrDefault(model =>
+                    string.Equals(model, requestedDefault, StringComparison.OrdinalIgnoreCase))
+                ?? selectedModels.FirstOrDefault(model =>
+                    string.Equals(model, previousDefaultModel, StringComparison.OrdinalIgnoreCase))
+                ?? selectedModels[0];
+
+            var desiredModels = selectedModels.ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var existingModels = item.ProviderModels
+                .GroupBy(model => model.Name, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
+            foreach (AiProviderModel existing in item.ProviderModels
+                .Where(model => !desiredModels.Contains(model.Name))
+                .ToList())
+            {
+                db.Remove(existing);
+            }
+            foreach (string model in selectedModels)
+            {
+                if (!existingModels.ContainsKey(model))
+                {
+                    item.ProviderModels.Add(new AiProviderModel { Name = model });
+                }
+            }
+        }
+        else
+        {
+            item.Model = input.Model?.Trim() ?? "";
+        }
         if (input.ClearSecret)
         {
             item.Secret = "";
@@ -169,12 +234,25 @@ public sealed class AiAssistantController(
             item.Secret = Protector.Protect(input.ApiKey.Trim());
         }
 
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        if (input.Kind == "provider" && input.Enabled)
+        {
+            // 唯一过滤索引会立即校验，因此必须先单独停用其他项目，再保存当前启用项目。
+            await db.AiConfigurations
+                .Where(existing => existing.UserName == Owner
+                    && existing.Kind == "provider"
+                    && existing.Id != item.Id
+                    && existing.Enabled)
+                .ExecuteUpdateAsync(update => update.SetProperty(existing => existing.Enabled, false),
+                    cancellationToken);
+        }
         if (input.Id == 0)
         {
             db.Add(item);
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return Ok(new { item.Id });
     }
 
@@ -266,6 +344,88 @@ public sealed class AiAssistantController(
         {
             logger.LogError(exception, "模型连接测试失败，配置编号={ProviderId}", input.Id);
             return Error("模型连接失败或未返回有效文本，请检查服务地址、模型名称和响应格式。", StatusCodes.Status502BadGateway);
+        }
+    }
+
+    /// <summary>按表单中的服务地址和密钥读取兼容 OpenAI 的可用模型列表，不保存配置。</summary>
+    /// <param name="input">服务地址、可选的已保存配置编号和表单密钥。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>去重排序后的模型编号或安全错误说明。</returns>
+    [HttpPost("provider/models")]
+    public async Task<IActionResult> ListProviderModels(
+        [FromBody] ProviderModelsInput input,
+        CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "no-store";
+        if (input.Id < 0
+            || string.IsNullOrWhiteSpace(input.Url)
+            || input.Url.Length > 2048
+            || (input.ApiKey?.Length ?? 0) > 4000)
+        {
+            return Error("请填写有效的模型地址，密钥最多 4000 字。");
+        }
+
+        Uri endpoint;
+        try
+        {
+            endpoint = BotSharpChatService.NormalizeEndpoint(input.Url.Trim());
+        }
+        catch (ArgumentException exception)
+        {
+            logger.LogError(exception, "模型地址无效，配置编号={ProviderId}", input.Id);
+            return Error("模型地址必须是无用户名、密码、查询参数或片段的 HTTP/HTTPS 地址。");
+        }
+
+        AiConfiguration? saved = null;
+        if (input.Id != 0)
+        {
+            saved = await db.AiConfigurations.AsNoTracking().SingleOrDefaultAsync(
+                item => item.Id == input.Id && item.UserName == Owner && item.Kind == "provider",
+                cancellationToken);
+            if (saved == null)
+            {
+                return NotFound();
+            }
+        }
+
+        string apiKey = input.ApiKey?.Trim() ?? "";
+        if (string.IsNullOrWhiteSpace(apiKey) && !input.ClearSecret && saved != null
+            && !TryReadSecret(saved, out apiKey))
+        {
+            return Error("保存的凭证无法解密，请重新输入密钥后加载模型。");
+        }
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(20));
+        try
+        {
+            var service = new AiProviderTestService(clients);
+            IReadOnlyList<string> models = await service.ListModelsAsync(endpoint, apiKey, timeout.Token);
+            return Ok(new { success = true, models });
+        }
+        catch (OperationCanceledException exception)
+        {
+            logger.LogError(exception, "模型列表读取超时或取消，配置编号={ProviderId}", input.Id);
+            return Error("读取模型列表超时或已取消，请检查服务状态后重试。", StatusCodes.Status504GatewayTimeout);
+        }
+        catch (HttpRequestException exception)
+        {
+            logger.LogError(exception, "模型列表读取失败，配置编号={ProviderId}，HTTP 状态码={Status}",
+                input.Id, exception.StatusCode);
+            string hint = exception.StatusCode switch
+            {
+                System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden => "请检查密钥和模型列表访问权限。",
+                System.Net.HttpStatusCode.NotFound => "服务地址不支持 /models 接口，请检查 URL。",
+                System.Net.HttpStatusCode.TooManyRequests => "请求受限，请稍后重试。",
+                _ => "请检查服务地址、密钥和服务状态。"
+            };
+            return Error($"模型列表接口返回 HTTP {(int?)exception.StatusCode ?? 0}，{hint}",
+                StatusCodes.Status502BadGateway);
+        }
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException or ArgumentException)
+        {
+            logger.LogError(exception, "模型列表响应无效，配置编号={ProviderId}", input.Id);
+            return Error("模型列表接口未返回有效模型，请检查服务兼容性和响应格式。", StatusCodes.Status502BadGateway);
         }
     }
 
@@ -442,7 +602,8 @@ public sealed class AiAssistantController(
             input.ProviderId,
             input.SkillId,
             input.Message,
-            cancellationToken);
+            cancellationToken,
+            modelName: input.Model);
         if (result.Error != null)
         {
             HttpContext.Features.Set(new HandledRequestError("AiChatError", result.Error));
@@ -454,6 +615,226 @@ public sealed class AiAssistantController(
         return Ok(new { conversationId = result.ConversationId, reply = result.Reply });
     }
 
+    /// <summary>通过同源 WebSocket 接收一轮对话请求，并实时推送执行步骤、文字增量及最终结果。</summary>
+    /// <param name="cancellationToken">浏览器关闭或服务停止时取消对话的标记。</param>
+    /// <returns>WebSocket 会话结束后的任务。</returns>
+    [HttpGet("chat/ws")]
+    public async Task ChatWebSocket(CancellationToken cancellationToken)
+    {
+        if (!HttpContext.WebSockets.IsWebSocketRequest)
+        {
+            Response.StatusCode = StatusCodes.Status400BadRequest;
+            await Response.WriteAsJsonAsync(new { error = "该地址仅接受 WebSocket 连接。" }, cancellationToken);
+            return;
+        }
+        string? origin = Request.Headers.Origin.ToString();
+        if (!IsSameOriginWebSocket(origin))
+        {
+            Response.StatusCode = StatusCodes.Status403Forbidden;
+            await Response.WriteAsJsonAsync(new { error = "WebSocket 来源校验失败。" }, cancellationToken);
+            return;
+        }
+
+        using WebSocket socket = await HttpContext.WebSockets.AcceptWebSocketAsync();
+        await SendWebSocketJsonAsync(socket, new { type = "ready" }, cancellationToken);
+        byte[] buffer = new byte[8192];
+        while (socket.State == WebSocketState.Open && !cancellationToken.IsCancellationRequested)
+        {
+            string? payload;
+            try
+            {
+                payload = await ReceiveWebSocketTextAsync(socket, buffer, cancellationToken);
+            }
+            catch (InvalidOperationException exception)
+            {
+                await SendWebSocketJsonAsync(
+                    socket,
+                    new { type = "error", message = exception.Message, conversationId = 0, statusCode = StatusCodes.Status400BadRequest },
+                    cancellationToken);
+                await CloseWebSocketAsync(socket, WebSocketCloseStatus.PolicyViolation, "消息格式无效");
+                break;
+            }
+            if (payload == null)
+            {
+                break;
+            }
+
+            ChatInput? input;
+            try
+            {
+                input = JsonSerializer.Deserialize<ChatInput>(payload, JsonSerializerOptions.Web);
+            }
+            catch (JsonException)
+            {
+                await SendWebSocketJsonAsync(
+                    socket,
+                    new { type = "error", message = "聊天参数不是有效 JSON。", conversationId = 0, statusCode = StatusCodes.Status400BadRequest },
+                    cancellationToken);
+                continue;
+            }
+            if (input == null)
+            {
+                await SendWebSocketJsonAsync(
+                    socket,
+                    new { type = "error", message = "聊天参数无效，请刷新页面后重试。", conversationId = 0, statusCode = StatusCodes.Status400BadRequest },
+                    cancellationToken);
+                continue;
+            }
+
+            BotSharpChatService service = botSharpChat
+                ?? HttpContext.RequestServices.GetRequiredService<BotSharpChatService>();
+            try
+            {
+                BotSharpChatResult result = await service.ChatAsync(
+                    Owner,
+                    input.ConversationId,
+                    input.ProviderId,
+                    input.SkillId,
+                    input.Message,
+                    cancellationToken,
+                    modelName: input.Model,
+                    onDelta: async (text, token) => await SendWebSocketJsonAsync(socket, new { type = "delta", text }, token),
+                    onProgress: async (progress, token) => await SendWebSocketJsonAsync(socket, new
+                    {
+                        type = "activity",
+                        id = progress.Id,
+                        kind = progress.Kind,
+                        status = progress.Status,
+                        title = progress.Title,
+                        detail = progress.Detail
+                    }, token));
+                if (result.Error != null)
+                {
+                    HttpContext.Features.Set(new HandledRequestError("AiChatError", result.Error));
+                    await SendWebSocketJsonAsync(
+                        socket,
+                        new
+                        {
+                            type = "error",
+                            message = result.Error,
+                            conversationId = result.ConversationId,
+                            statusCode = result.StatusCode
+                        },
+                        cancellationToken);
+                }
+                else
+                {
+                    await SendWebSocketJsonAsync(
+                        socket,
+                        new { type = "done", conversationId = result.ConversationId, reply = result.Reply },
+                        cancellationToken);
+                }
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                break;
+            }
+            catch (WebSocketException exception)
+            {
+                logger.LogWarning(exception, "AI WebSocket 连接已断开");
+                break;
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception, "AI WebSocket 对话失败");
+                HttpContext.Features.Set(new HandledRequestError("AiChatWebSocketError", "WebSocket 对话失败，请重试。"));
+                await SendWebSocketJsonAsync(
+                    socket,
+                    new { type = "error", message = "WebSocket 对话失败，请重试。", conversationId = 0, statusCode = StatusCodes.Status500InternalServerError },
+                    CancellationToken.None);
+            }
+        }
+
+        await CloseWebSocketAsync(socket, WebSocketCloseStatus.NormalClosure, "会话结束");
+    }
+
+    /// <summary>校验浏览器的 Origin 与当前请求主机一致，阻止跨站页面复用登录 Cookie 建立连接。</summary>
+    /// <param name="origin">浏览器发送的 Origin 请求头。</param>
+    /// <returns>协议和主机均匹配时返回真。</returns>
+    private bool IsSameOriginWebSocket(string? origin)
+    {
+        if (!Uri.TryCreate(origin, UriKind.Absolute, out Uri? uri))
+        {
+            return false;
+        }
+        return (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+            && string.Equals(uri.Authority, Request.Host.Value, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>接收一条完整的 WebSocket 文本消息，拒绝二进制消息和超过 64 KiB 的正文。</summary>
+    /// <param name="socket">当前已连接 WebSocket。</param>
+    /// <param name="buffer">复用的接收缓冲区。</param>
+    /// <param name="cancellationToken">连接取消标记。</param>
+    /// <returns>完整文本；客户端关闭连接时为空。</returns>
+    /// <exception cref="InvalidOperationException">收到二进制消息或消息过大时抛出。</exception>
+    private static async Task<string?> ReceiveWebSocketTextAsync(
+        WebSocket socket,
+        byte[] buffer,
+        CancellationToken cancellationToken)
+    {
+        using var stream = new MemoryStream();
+        while (true)
+        {
+            ValueWebSocketReceiveResult result = await socket.ReceiveAsync(buffer.AsMemory(), cancellationToken);
+            if (result.MessageType == WebSocketMessageType.Close)
+            {
+                return null;
+            }
+            if (result.MessageType != WebSocketMessageType.Text)
+            {
+                throw new InvalidOperationException("WebSocket 只接受文本 JSON 消息。");
+            }
+            if (stream.Length + result.Count > 65536)
+            {
+                throw new InvalidOperationException("WebSocket 消息超过 64 KiB。");
+            }
+            stream.Write(buffer, 0, result.Count);
+            if (result.EndOfMessage)
+            {
+                return Encoding.UTF8.GetString(stream.ToArray());
+            }
+        }
+    }
+
+    /// <summary>把一个 JSON 对象作为单条 WebSocket 文本消息发送。</summary>
+    /// <param name="socket">当前已连接 WebSocket。</param>
+    /// <param name="payload">待序列化的服务端事件。</param>
+    /// <param name="cancellationToken">发送取消标记。</param>
+    /// <returns>发送任务。</returns>
+    private static async Task SendWebSocketJsonAsync(
+        WebSocket socket,
+        object payload,
+        CancellationToken cancellationToken)
+    {
+        if (socket.State != WebSocketState.Open)
+        {
+            return;
+        }
+        string json = JsonSerializer.Serialize(payload, JsonSerializerOptions.Web);
+        byte[] bytes = Encoding.UTF8.GetBytes(json);
+        await socket.SendAsync(bytes.AsMemory(), WebSocketMessageType.Text, true, cancellationToken);
+    }
+
+    /// <summary>在连接仍可写时发送正常关闭帧；已经中止的连接直接忽略。</summary>
+    /// <param name="socket">当前 WebSocket。</param>
+    /// <param name="status">关闭状态。</param>
+    /// <param name="description">关闭说明。</param>
+    /// <returns>关闭任务。</returns>
+    private static async Task CloseWebSocketAsync(WebSocket socket, WebSocketCloseStatus status, string description)
+    {
+        if (socket.State is not (WebSocketState.Open or WebSocketState.CloseReceived))
+        {
+            return;
+        }
+        try
+        {
+            await socket.CloseAsync(status, description, CancellationToken.None);
+        }
+        catch (WebSocketException)
+        {
+            socket.Abort();
+        }
+    }
     /// <summary>读取并解密保存的 AI 凭证；密钥环不兼容时返回空并记录安全诊断。</summary>
     /// <param name="configuration">待读取凭证的配置。</param>
     /// <returns>可用凭证；无法解密时返回空字符串。</returns>
@@ -520,6 +901,8 @@ public sealed class AiAssistantController(
 /// <param name="ApiKey">可选的新凭证。</param>
 /// <param name="ClearSecret">是否清除已有凭证。</param>
 /// <param name="Enabled">是否启用配置。</param>
+/// <param name="Models">模型配置的多选模型；未提供时回退到 Model。</param>
+/// <param name="DefaultModel">项目的默认模型；必须属于 Models，否则保留原默认值或选择第一项。</param>
 public sealed record ConfigurationInput(
     int Id,
     string Kind,
@@ -530,7 +913,9 @@ public sealed record ConfigurationInput(
     string? Content,
     string? ApiKey,
     bool ClearSecret,
-    bool Enabled);
+    bool Enabled,
+    string[]? Models = null,
+    string? DefaultModel = null);
 
 /// <summary>表示带类型和编号的 AI 项目操作请求。</summary>
 /// <param name="Id">项目编号。</param>
@@ -545,9 +930,17 @@ public sealed record ItemInput(int Id, string Kind);
 /// <param name="ClearSecret">是否在本次测试中忽略已保存密钥，与保存规则一致。</param>
 public sealed record ProviderTestInput(int Id, string? Url, string? Model, string? ApiKey, bool ClearSecret);
 
+/// <summary>表示按服务地址读取可用模型列表的请求。</summary>
+/// <param name="Id">本人已保存的模型配置编号；零表示使用表单中的新配置。</param>
+/// <param name="Url">当前表单中的模型服务地址。</param>
+/// <param name="ApiKey">可选的新密钥；留空且未清除时使用本人已保存的密钥。</param>
+/// <param name="ClearSecret">是否忽略已保存密钥并使用空密钥读取。</param>
+public sealed record ProviderModelsInput(int Id, string? Url, string? ApiKey, bool ClearSecret);
+
 /// <summary>表示 BotSharp 对话请求。</summary>
 /// <param name="ConversationId">会话编号；零表示新会话。</param>
 /// <param name="ProviderId">模型配置编号。</param>
 /// <param name="SkillId">可选 Skill 配置编号。</param>
 /// <param name="Message">用户消息。</param>
-public sealed record ChatInput(int ConversationId, int ProviderId, int? SkillId, string Message);
+/// <param name="Model">用户从已启用大模型项目中选择的模型；空值使用项目默认模型。</param>
+public sealed record ChatInput(int ConversationId, int ProviderId, int? SkillId, string Message, string? Model = null);

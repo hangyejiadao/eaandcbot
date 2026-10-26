@@ -1,0 +1,13 @@
+services:
+  artifact-builder:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: build
+    image: support-resistance-builder:local
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - cp /workspace/src/SupportResistancePendingBot/SupportResistancePendingBot/bin/Release/net6.0/SupportResistancePendingBot.algo /out/SupportResistancePendingBot.algo
+    volumes:
+      - ./artifacts:/out
+    restart: "no"

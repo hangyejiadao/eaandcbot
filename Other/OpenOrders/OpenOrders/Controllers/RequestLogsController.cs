@@ -11,8 +11,9 @@ namespace OpenOrders.Controllers;
 [Route("api/request-logs")]
 public sealed class RequestLogsController(IRequestLogQueryService queries) : ControllerBase
 {
-    /// <summary>按路径、方法和错误状态读取一页请求日志。</summary>
+    /// <summary>按路径、TraceId、方法和错误状态读取一页请求日志。</summary>
     /// <param name="search">可选的请求路径筛选文本。</param>
+    /// <param name="traceId">可选的精确请求跟踪标识。</param>
     /// <param name="method">可选的 HTTP 方法。</param>
     /// <param name="errorsOnly">是否仅返回错误请求。</param>
     /// <param name="pageNumber">从 1 开始的页码。</param>
@@ -24,6 +25,7 @@ public sealed class RequestLogsController(IRequestLogQueryService queries) : Con
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetPage(
         [FromQuery] string? search,
+        [FromQuery] string? traceId,
         [FromQuery] string? method,
         [FromQuery] bool errorsOnly = false,
         [FromQuery] int pageNumber = 1,
@@ -32,6 +34,7 @@ public sealed class RequestLogsController(IRequestLogQueryService queries) : Con
     {
         return Ok(await queries.GetPageAsync(
             search,
+            traceId,
             method,
             errorsOnly,
             pageNumber,

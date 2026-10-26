@@ -6,8 +6,9 @@ namespace OpenOrders.Domain.Repositories;
 /// <summary>定义 HTTP 请求审计日志的只读仓储契约。</summary>
 public interface IRequestLogRepository
 {
-    /// <summary>按路径、方法和错误状态筛选一页请求日志。</summary>
+    /// <summary>按路径、TraceId、方法和错误状态筛选一页请求日志。</summary>
     /// <param name="search">可选的请求路径筛选文本。</param>
+    /// <param name="traceId">可选的精确请求跟踪标识。</param>
     /// <param name="method">可选的 HTTP 方法。</param>
     /// <param name="errorsOnly">是否仅返回状态码至少为 400 或包含异常的日志。</param>
     /// <param name="pageNumber">请求页码；仓储会规范到有效范围。</param>
@@ -16,6 +17,7 @@ public interface IRequestLogRepository
     /// <returns>包含当前页日志和筛选总数的分页结果。</returns>
     Task<PagedResult<RequestLog>> GetPageAsync(
         string? search,
+        string? traceId,
         string? method,
         bool errorsOnly,
         int pageNumber,

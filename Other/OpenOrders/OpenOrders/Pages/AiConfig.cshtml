@@ -1,0 +1,95 @@
+@page
+@model OpenOrders.Pages.AiConfigModel
+@{
+    var kind = HttpContext.Request.Query["kind"].ToString();
+    if (kind is not ("provider" or "mcp" or "skill" or "email")) kind = "provider";
+    var kindTitle = kind switch
+    {
+        "mcp" => "MCP 管理",
+        "skill" => "Skill 管理",
+        "email" => "邮件配置",
+        _ => "大模型 URL 管理"
+    };
+    ViewData["Title"] = kindTitle;
+}
+<div id="aiApp" data-config-kind="@kind">
+    @Html.AntiForgeryToken()
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3">@kindTitle</h1>
+        <div class="d-flex gap-2">
+            <a asp-page="/AiAssistant" class="btn btn-outline-primary">返回 AI 助手</a>
+        </div>
+    </div>
+    <div id="aiError" class="alert alert-danger d-none" role="alert"></div>
+    <p class="text-muted" id="configHelp"></p>
+    <div class="list-group mb-3" id="configList"></div>
+    <nav id="configPager" class="d-flex align-items-center gap-2 mb-3" aria-label="配置列表分页" hidden>
+        <button id="pagerPrev" class="btn btn-sm btn-outline-secondary" type="button">上一页</button>
+        <span id="pagerInfo" class="text-muted"></span>
+        <button id="pagerNext" class="btn btn-sm btn-outline-secondary" type="button">下一页</button>
+    </nav>
+    <button id="addConfig" class="btn btn-primary">新增配置</button>
+    <div class="modal fade" id="configDialog" tabindex="-1" aria-labelledby="configDialogTitle" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-md-down"><div class="modal-content">
+            <div class="modal-header"><h2 class="modal-title h5" id="configDialogTitle">新增配置</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button></div>
+            <div class="modal-body">
+                <form id="configForm">
+            <div class="mb-3"><label for="configName" class="form-label">名称</label><input id="configName" class="form-control" required maxlength="100" /></div>
+            <div class="mb-3" data-field="url"><label for="configUrl" class="form-label">服务 URL</label><input id="configUrl" class="form-control" type="url" placeholder="https://your-service.example/v1" /></div>
+            <div class="mb-3"><label for="mcpType" class="form-label">MCP 类型</label><select id="mcpType" class="form-select"><option value="http">http（默认）</option><option value="sse">sse</option><option value="stdio">stdio</option></select></div>
+            <div class="mb-3" data-field="model">
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                    <label for="configModel" class="form-label mb-0">模型</label>
+                    <span id="modelSelectionInfo" class="form-text mt-0">未加载模型</span>
+                </div>
+                <div class="d-flex gap-2 mt-2">
+                    <input id="modelSearch" type="search" class="form-control" placeholder="搜索模型名称…" aria-label="搜索模型" />
+                    <button id="loadModels" class="btn btn-outline-primary text-nowrap" type="button">加载模型</button>
+                </div>
+                <select id="configModel" class="form-select model-select mt-2" size="6" multiple required aria-describedby="modelLoadStatus"></select>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <button id="modelSelectAll" class="btn btn-sm btn-outline-secondary" type="button">全选</button>
+                    <button id="modelSelectNone" class="btn btn-sm btn-outline-secondary" type="button">清空选择</button>
+                </div>
+                <div class="mt-3">
+                    <label for="configDefaultModel" class="form-label">默认模型</label>
+                    <select id="configDefaultModel" class="form-select" required></select>
+                    <div class="form-text">默认模型从已选模型中指定，供定时任务和微信回复使用。</div>
+                </div>
+                <div id="modelLoadStatus" class="form-text">填写服务地址和密钥后点击“加载模型”，勾选要保留的模型后保存。</div>
+            </div>
+            <fieldset id="emailFields" hidden disabled>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-8"><label for="emailHost" class="form-label">SMTP 主机</label><input id="emailHost" class="form-control" required maxlength="253" placeholder="smtp.qq.com" /></div>
+                    <div class="col-md-4"><label for="emailPort" class="form-label">端口</label><input id="emailPort" class="form-control" type="number" min="1" max="65535" required value="465" /></div>
+                </div>
+                <div class="mb-3"><label for="emailSecurity" class="form-label">连接加密</label><select id="emailSecurity" class="form-select"><option value="ssl">SSL/TLS（通常使用 465）</option><option value="starttls">STARTTLS（通常使用 587）</option></select></div>
+                <div class="mb-3"><label for="emailUser" class="form-label">SMTP 登录账号</label><input id="emailUser" class="form-control" required maxlength="320" autocomplete="off" placeholder="完整邮箱账号" /></div>
+                <div class="mb-3"><label for="emailFrom" class="form-label">发件邮箱</label><input id="emailFrom" class="form-control" type="email" required maxlength="320" /></div>
+                <div class="mb-3"><label for="emailFromName" class="form-label">发件人名称</label><input id="emailFromName" class="form-control" maxlength="100" value="OpenOrders AI 助手" /></div>
+                <div class="mb-3"><label for="emailTo" class="form-label">收件邮箱</label><input id="emailTo" class="form-control" type="email" required maxlength="320" value="953917332@qq.com" /><div class="form-text">AI 使用这里保存的收件地址。修改后需重新保存。</div></div>
+            </fieldset>
+            <div class="mb-3" data-field="secret"><label for="configKey" class="form-label" id="configKeyLabel">API Key / Bearer Token</label><div class="input-group"><input id="configKey" class="form-control" type="password" autocomplete="new-password" placeholder="留空保留已保存的密钥" /><button id="toggleKeyVisibility" class="btn btn-outline-secondary" type="button" aria-pressed="false">显示</button></div><div id="keyStatus" class="form-text"></div><label><input id="clearKey" type="checkbox" /> 清除已保存密钥</label></div>
+            <div class="mb-3" data-field="content"><label for="configContent" class="form-label" id="contentLabel">内容</label><textarea id="configContent" class="form-control" rows="8" maxlength="32000"></textarea></div>
+            <label class="d-block mb-3"><input id="configEnabled" type="checkbox" checked /> <span id="configEnabledLabel">启用</span></label>
+            <button class="btn btn-primary" id="saveConfig" type="submit">保存</button>
+            <button class="btn btn-outline-danger" id="deleteConfig" type="button">删除</button>
+            <span id="saveStatus" class="ms-2" role="status"></span>
+            <div class="mt-3" id="providerTestPanel">
+                <button id="testProvider" class="btn btn-outline-secondary" type="button">测试连接</button>
+                <div class="form-text">按当前填写的地址、模型和密钥发送一条简短测试消息，无需先保存。</div>
+                <div id="providerTestResult" class="mt-2 text-break" role="status" aria-live="polite"></div>
+            </div>
+            <div class="mt-3" id="mcpTestPanel" hidden><button id="testMcp" class="btn btn-outline-secondary" type="button">测试连接 / 查看工具</button><pre id="mcpTestResult" class="mt-2 text-wrap" role="status"></pre></div>
+            <div class="mt-3" id="emailTestPanel" hidden><button id="testEmail" class="btn btn-outline-secondary" type="button" disabled>发送测试邮件</button><div id="emailTestResult" class="mt-2 text-break" role="status"></div></div>
+                </form>
+            </div>
+        </div></div>
+    </div>
+</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/ai-config.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/ai-config.js" asp-append-version="true"></script>
+}

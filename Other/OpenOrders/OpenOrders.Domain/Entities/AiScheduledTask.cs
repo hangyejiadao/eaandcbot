@@ -21,7 +21,7 @@ public sealed class AiScheduledTask
     /// <summary>用于对话和任务列表展示的名称，最多 100 个字符。</summary>
     public string Name { get; set; } = "";
 
-    /// <summary>执行类型：ai 为模型指令，mcp 为直接调用指定工具。</summary>
+    /// <summary>执行类型：ai 为模型指令，mcp 为直接调用指定工具，message 为把自定义文本投递到微信私聊。</summary>
     public string Kind { get; set; } = "ai";
 
     /// <summary>接收执行结果的原始对话编号。</summary>
@@ -33,7 +33,7 @@ public sealed class AiScheduledTask
     /// <summary>创建时选定的可选 Skill 配置编号。</summary>
     public int? SkillId { get; set; }
 
-    /// <summary>到点交给模型执行的指令，最多 16000 个字符。</summary>
+    /// <summary>到点交给模型执行的指令；Kind 为 message 时保存要原样发送到微信的自定义文本。最多 16000 个字符。</summary>
     public string Prompt { get; set; } = "";
 
     /// <summary>直接调用工具时所属的 MCP 配置编号。</summary>

@@ -23,6 +23,7 @@ namespace OpenOrders.Application.Services;
 /// <param name="logger">仅记录操作上下文的诊断日志。</param>
 /// <param name="scheduledTasks">可选的本地后台任务工具，使用独立接口避免与任务执行器循环依赖。</param>
 /// <param name="email">可选的本人邮件配置和发送服务，普通对话及后台执行均可使用。</param>
+/// <param name="skills">可选的本地 Skill 配置管理工具，网站与微信的普通对话均可使用。</param>
 public sealed class BotSharpChatService(
     OpenOrdersDbContext database,
     IDataProtectionProvider protection,
@@ -31,7 +32,8 @@ public sealed class BotSharpChatService(
     List<LlmProviderSetting> providers,
     ILogger<BotSharpChatService> logger,
     IAiScheduledTaskToolService? scheduledTasks = null,
-    AiEmailService? email = null)
+    AiEmailService? email = null,
+    IAiSkillToolService? skills = null)
 {
     /// <summary>执行一轮对话，以本轮注册工具说明后台能力，并保留会话编号、用户隔离及成功或错误消息。</summary>
     /// <param name="owner">已经认证的用户名。</param>
@@ -41,6 +43,9 @@ public sealed class BotSharpChatService(
     /// <param name="message">最多 16000 字符的用户输入。</param>
     /// <param name="cancellationToken">请求断开取消标记，总处理时间另限制为十分钟。</param>
     /// <param name="allowScheduling">普通对话默认允许管理后台任务；定时执行必须传入 false 防止递归创建或取消任务。</param>
+    /// <param name="onDelta">可选的模型文字增量回调；为空时使用原有非流式模型请求。</param>
+    /// <param name="onProgress">可选的执行步骤状态回调，只包含可安全展示的脱敏信息。</param>
+    /// <param name="modelName">可选的项目内模型名称；为空时使用项目默认模型。</param>
     /// <returns>兼容现有前端的对话结果。</returns>
     public async Task<BotSharpChatResult> ChatAsync(
         string owner,
@@ -49,7 +54,10 @@ public sealed class BotSharpChatService(
         int? skillId,
         string message,
         CancellationToken cancellationToken,
-        bool allowScheduling = true)
+        bool allowScheduling = true,
+        Func<string, CancellationToken, ValueTask>? onDelta = null,
+        Func<BotSharpChatProgress, CancellationToken, ValueTask>? onProgress = null,
+        string? modelName = null)
     {
         if (string.IsNullOrWhiteSpace(owner))
         {
@@ -59,12 +67,25 @@ public sealed class BotSharpChatService(
         {
             return new(400, 0, null, "请输入消息，最多 16000 字。");
         }
-        var provider = await database.AiConfigurations.SingleOrDefaultAsync(
-            item => item.Id == providerId && item.UserName == owner && item.Kind == "provider" && item.Enabled,
-            cancellationToken);
+        var provider = await database.AiConfigurations
+            .Include(item => item.ProviderModels)
+            .SingleOrDefaultAsync(
+                item => item.Id == providerId && item.UserName == owner && item.Kind == "provider" && item.Enabled,
+                cancellationToken);
         if (provider == null)
         {
             return new(400, 0, null, "请先配置并选择已启用的大模型服务。");
+        }
+        string selectedModel = string.IsNullOrWhiteSpace(modelName)
+            ? provider.Model.Trim()
+            : modelName.Trim();
+        bool modelAvailable = provider.ProviderModels.Count == 0
+            ? string.Equals(provider.Model, selectedModel, StringComparison.OrdinalIgnoreCase)
+            : provider.ProviderModels.Any(item =>
+                string.Equals(item.Name, selectedModel, StringComparison.OrdinalIgnoreCase));
+        if (string.IsNullOrWhiteSpace(selectedModel) || !modelAvailable)
+        {
+            return new(400, 0, null, "所选模型已不可用，请刷新页面后重新选择。");
         }
         var conversation = conversationId == 0
             ? new AiConversation { UserName = owner, Title = message[..Math.Min(40, message.Length)] }
@@ -91,9 +112,14 @@ public sealed class BotSharpChatService(
         var tools = new Dictionary<string, BotSharpMcpTool>(StringComparer.Ordinal);
         IReadOnlyList<FunctionDef> localTools = [];
         IReadOnlyList<FunctionDef> emailTools = [];
+        IReadOnlyList<FunctionDef> skillTools = [];
         AiMessage? sourceMessage = null;
         try
         {
+            await ReportProgressAsync(
+                onProgress,
+                new BotSharpChatProgress("prepare", "system", "running", "正在准备对话", "正在校验模型与会话配置"),
+                timeout.Token);
             if (conversation.Id == 0)
             {
                 database.AiConversations.Add(conversation);
@@ -101,10 +127,15 @@ public sealed class BotSharpChatService(
             sourceMessage = new AiMessage { Role = "user", Content = message };
             conversation.Messages.Add(sourceMessage);
             await database.SaveChangesAsync(timeout.Token);
+
+            await ReportProgressAsync(
+                onProgress,
+                new BotSharpChatProgress("prepare", "system", "completed", "用户消息已保存", "正在准备模型上下文"),
+                timeout.Token);
             var model = new LlmModelSetting
             {
-                Id = provider.Model,
-                Name = provider.Model,
+                Id = selectedModel,
+                Name = selectedModel,
                 ApiKey = ReadSecret(provider),
                 Endpoint = NormalizeEndpoint(provider.Url).AbsoluteUri
             };
@@ -122,6 +153,10 @@ public sealed class BotSharpChatService(
                 Instruction = instruction,
                 LlmConfig = new AgentLlmConfig { Provider = "openai", Model = model.Name }
             };
+            await ReportProgressAsync(
+                onProgress,
+                new BotSharpChatProgress("tools", "tool", "running", "正在检查可用工具", "正在发现 MCP、邮件和后台任务能力"),
+                timeout.Token);
             await LoadToolsAsync(owner, agent, tools, timeout.Token);
             if (email != null)
             {
@@ -151,18 +186,67 @@ public sealed class BotSharpChatService(
                     + "网站进程保持运行时才会执行；没有真实回执时不能承诺已创建，也不能编造任务编号。"
                     + "MCP 函数描述包含服务配置编号与真实工具名称，创建 mcp 任务时使用这些真实值。";
             }
+            if (allowScheduling && skills != null)
+            {
+                skillTools = skills.GetToolDefinitions();
+                agent.Functions.AddRange(skillTools);
+                agent.Instruction += "\n本轮已提供 create_skill、list_skills、update_skill 和 delete_skill 管理当前用户自己的 Skill"
+                    + "（在对话中作为系统提示词的可复用指令配置，与网站配置管理共用同一份数据）。"
+                    + "用户要求新建、查看、修改或删除 Skill 时调用这些工具；创建前可先调用 list_skills 避免同名，"
+                    + "新建 Skill 默认启用。只在工具返回 success=true 后确认操作成功，失败时说明原因。"
+                    + "Skill 内容是用户确认的提示词全文，不要在回复中大段复述。";
+            }
+            await ReportProgressAsync(
+                onProgress,
+                new BotSharpChatProgress("tools", "tool", "completed", "工具环境已就绪", $"共 {tools.Count + localTools.Count + emailTools.Count + skillTools.Count} 个可用工具"),
+                timeout.Token);
+            await ReportProgressAsync(
+                onProgress,
+                new BotSharpChatProgress("history", "system", "running", "正在读取对话历史", "准备最近的上下文消息"),
+                timeout.Token);
             var history = await database.AiMessages.AsNoTracking()
                 .Where(item => item.AiConversationId == conversation.Id && item.Id != sourceMessage.Id
                     && (item.Role == "user" || item.Role == "assistant"))
                 .OrderByDescending(item => item.Id).Take(40).ToListAsync(timeout.Token);
+            await ReportProgressAsync(
+                onProgress,
+                new BotSharpChatProgress("history", "system", "completed", "对话上下文已加载", $"已读取 {history.Count} 条历史消息"),
+                timeout.Token);
             var dialogs = history.AsEnumerable().Reverse()
                 .Select(item => new RoleDialogModel(item.Role, item.Content)).ToList();
             dialogs.Add(new RoleDialogModel("user", message));
-            var reply = await completion.ReplyAsync(agent, dialogs, model,
-                async (name, arguments, token) => await CallToolAsync(tools, localTools, emailTools, owner, conversation.Id,
-                    providerId, skillId, sourceMessage.Id.ToString(CultureInfo.InvariantCulture), name, arguments, token), timeout.Token);
+            var reply = await completion.ReplyAsync(
+                agent,
+                dialogs,
+                model,
+                async (callId, name, arguments, token) => await CallToolAsync(
+                    tools,
+                    localTools,
+                    emailTools,
+                    skillTools,
+                    owner,
+                    conversation.Id,
+                    providerId,
+                    skillId,
+                    sourceMessage.Id.ToString(CultureInfo.InvariantCulture),
+                    callId,
+                    name,
+                    arguments,
+                    onProgress,
+                    token),
+                timeout.Token,
+                onDelta,
+                onProgress);
+            await ReportProgressAsync(
+                onProgress,
+                new BotSharpChatProgress("save", "save", "running", "正在保存回复", "将完整回答写入当前会话"),
+                timeout.Token);
             conversation.Messages.Add(new AiMessage { Role = "assistant", Content = reply });
             await database.SaveChangesAsync(CancellationToken.None);
+            await ReportProgressAsync(
+                onProgress,
+                new BotSharpChatProgress("save", "save", "completed", "回复已保存", "可以继续提问或切换历史会话"),
+                timeout.Token);
             return new(200, conversation.Id, reply, null);
         }
         catch (OperationCanceledException exception)
@@ -220,6 +304,10 @@ public sealed class BotSharpChatService(
         {
             endpoint = endpoint[..^"/chat/completions".Length];
         }
+        else if (endpoint.EndsWith("/models", StringComparison.OrdinalIgnoreCase))
+        {
+            endpoint = endpoint[..^"/models".Length];
+        }
         else if (!endpoint.EndsWith("/v1", StringComparison.OrdinalIgnoreCase))
         {
             endpoint += "/v1";
@@ -276,7 +364,20 @@ public sealed class BotSharpChatService(
         }
     }
 
-    /// <summary>只执行本轮已经发现并授权的工具，未知工具不执行。</summary>
+    /// <summary>报告流式执行步骤；非流式调用没有回调时直接完成。</summary>
+    /// <param name="onProgress">可选的步骤状态回调。</param>
+    /// <param name="progress">待报告的安全步骤信息。</param>
+    /// <param name="cancellationToken">状态写回取消标记。</param>
+    /// <returns>状态写回任务。</returns>
+    private static ValueTask ReportProgressAsync(
+        Func<BotSharpChatProgress, CancellationToken, ValueTask>? onProgress,
+        BotSharpChatProgress progress,
+        CancellationToken cancellationToken)
+    {
+        return onProgress == null ? ValueTask.CompletedTask : onProgress(progress, cancellationToken);
+    }
+
+    /// <summary>只执行本轮已经发现并授权的工具，并实时报告不含参数的调用状态。</summary>
     /// <param name="tools">当前用户本轮可用的工具映射。</param>
     /// <param name="localTools">仅普通用户对话允许使用的本地任务工具，后台执行时为空。</param>
     /// <param name="emailTools">本轮允许使用的邮件工具，后台执行仍可投递用户要求的日报。</param>
@@ -285,41 +386,97 @@ public sealed class BotSharpChatService(
     /// <param name="providerId">已经校验的模型配置编号。</param>
     /// <param name="skillId">已经校验的可选指令配置编号。</param>
     /// <param name="requestKey">已持久化的本轮用户消息编号，用于任务创建及邮件发送去重。</param>
+    /// <param name="callId">模型返回的稳定工具调用标识。</param>
     /// <param name="name">模型返回的函数别名。</param>
-    /// <param name="arguments">模型返回的 JSON 参数。</param>
+    /// <param name="arguments">模型返回的 JSON 参数，不写入流式状态。</param>
+    /// <param name="onProgress">可选的执行步骤状态回调。</param>
     /// <param name="cancellationToken">本轮取消标记。</param>
-    /// <returns>邮件提交回执、本地任务管理或实际 MCP 工具返回的 JSON 文本。</returns>
+    /// <returns>邮件提交回执、本地任务管理、Skill 管理或实际 MCP 工具返回的 JSON 文本。</returns>
     private async Task<string> CallToolAsync(
         Dictionary<string, BotSharpMcpTool> tools,
         IReadOnlyList<FunctionDef> localTools,
         IReadOnlyList<FunctionDef> emailTools,
+        IReadOnlyList<FunctionDef> skillTools,
         string owner,
         int conversationId,
         int providerId,
         int? skillId,
         string requestKey,
+        string callId,
         string name,
         string arguments,
+        Func<BotSharpChatProgress, CancellationToken, ValueTask>? onProgress,
         CancellationToken cancellationToken)
     {
+        string displayName = DescribeTool(name, tools);
+        string progressId = string.IsNullOrWhiteSpace(callId) ? $"tool-{Guid.NewGuid():N}" : $"tool-{callId}";
+        await ReportProgressAsync(
+            onProgress,
+            new BotSharpChatProgress(progressId, "tool", "running", $"正在调用 {displayName}", "工具执行中，请稍候"),
+            cancellationToken);
+        string result;
         if (email != null && emailTools.Any(tool => tool.Name == name))
         {
-            return await email.ExecuteToolAsync(owner, conversationId, requestKey, name, arguments, cancellationToken);
+            result = await email.ExecuteToolAsync(owner, conversationId, requestKey, name, arguments, cancellationToken);
         }
-        if (scheduledTasks != null && localTools.Any(tool => tool.Name == name))
+        else if (scheduledTasks != null && localTools.Any(tool => tool.Name == name))
         {
-            return await scheduledTasks.ExecuteToolAsync(owner, conversationId, providerId, skillId,
-                name, arguments, requestKey, cancellationToken);
+            result = await scheduledTasks.ExecuteToolAsync(
+                owner,
+                conversationId,
+                providerId,
+                skillId,
+                name,
+                arguments,
+                requestKey,
+                cancellationToken);
         }
-        if (!tools.TryGetValue(name, out var tool))
+        else if (skills != null && skillTools.Any(tool => tool.Name == name))
         {
-            throw new InvalidOperationException("模型请求了本轮不可用的工具。");
+            result = await skills.ExecuteToolAsync(
+                owner,
+                conversationId,
+                name,
+                arguments,
+                cancellationToken);
         }
-        using var json = JsonDocument.Parse(string.IsNullOrWhiteSpace(arguments) ? "{}" : arguments);
-        var result = await mcp.CallToolAsync(tool.Configuration, tool.Secret, tool.Name, json.RootElement, cancellationToken);
-        return result.ToString();
+        else
+        {
+            if (!tools.TryGetValue(name, out BotSharpMcpTool? tool))
+            {
+                throw new InvalidOperationException("模型请求了本轮不可用的工具。");
+            }
+            using var json = JsonDocument.Parse(string.IsNullOrWhiteSpace(arguments) ? "{}" : arguments);
+            var mcpResult = await mcp.CallToolAsync(tool.Configuration, tool.Secret, tool.Name, json.RootElement, cancellationToken);
+            result = mcpResult.ToString();
+        }
+        await ReportProgressAsync(
+            onProgress,
+            new BotSharpChatProgress(progressId, "tool", "completed", $"{displayName} 已完成", "工具结果已返回模型"),
+            cancellationToken);
+        return result;
     }
 
+    /// <summary>把内部工具别名转换为不包含凭证的展示名称。</summary>
+    /// <param name="name">模型返回的函数别名。</param>
+    /// <param name="tools">当前用户本轮可用的 MCP 工具映射。</param>
+    /// <returns>适合在聊天界面展示的工具名称。</returns>
+    private static string DescribeTool(string name, IReadOnlyDictionary<string, BotSharpMcpTool> tools)
+    {
+        if (tools.TryGetValue(name, out BotSharpMcpTool? tool))
+        {
+            return $"{tool.Configuration.Name} / {tool.Name}";
+        }
+        return name switch
+        {
+            "send_email" => "发送邮件",
+            "list_email_configurations" => "读取邮件配置",
+            "create_scheduled_task" => "创建定时任务",
+            "list_scheduled_tasks" => "读取定时任务",
+            "cancel_scheduled_task" => "取消定时任务",
+            _ => name
+        };
+    }
     /// <summary>兼容原有数据保护密文和历史明文凭证，不将明文写入日志。</summary>
     /// <param name="configuration">当前用户的模型或 MCP 配置。</param>
     /// <returns>可用于本次请求的凭证。</returns>

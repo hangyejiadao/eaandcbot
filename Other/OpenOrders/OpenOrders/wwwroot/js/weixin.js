@@ -22,11 +22,35 @@
         } finally { clearTimeout(cancel); }
     }
     function showError(error) { $('weixinError').textContent = error.message; $('weixinError').hidden = false; }
-    function settings() { return { providerId: Number($('weixinProvider').value), skillId: Number($('weixinSkill').value) || null, enabled: $('weixinEnabled').checked }; }
+    function providerSelection() {
+        try {
+            const value = JSON.parse($('weixinProvider').value);
+            return Array.isArray(value) && value.length === 2
+                ? { providerId: Number(value[0]), model: String(value[1]) }
+                : { providerId: 0, model: '' };
+        } catch {
+            return { providerId: 0, model: '' };
+        }
+    }
+    function providerModels(item) {
+        if (Array.isArray(item?.models) && item.models.length > 0) return item.models;
+        return item?.model ? [item.model] : [];
+    }
+    function settings() {
+        const provider = providerSelection();
+        return { providerId: provider.providerId, model: provider.model, skillId: Number($('weixinSkill').value) || null, enabled: $('weixinEnabled').checked };
+    }
     function buttons() {
-        $('weixinBegin').disabled = busy || !Number($('weixinProvider').value);
-        $('weixinSave').disabled = busy || !state?.account;
-        $('weixinDisconnect').disabled = busy || (!state?.account && !login);
+        const account = state?.account;
+        const canTest = !!account && account.status !== 'expired';
+        $('weixinBegin').disabled = busy || !providerSelection().providerId;
+        $('weixinSave').disabled = busy || !account;
+        $('weixinTest').hidden = !account;
+        $('weixinTest').disabled = busy || !canTest || !state?.hasContext;
+        $('weixinTest').title = state?.hasContext
+            ? '向最近一次微信私聊发送一条测试消息'
+            : '请先在微信中向机器人发送一条消息，建立会话上下文后即可测试';
+        $('weixinDisconnect').disabled = busy || (!account && !login);
     }
     function renderLogin(value) {
         login = value;
@@ -41,15 +65,23 @@
     async function load(initial = false) {
         state = await api('State');
         const account = state.account;
-        const provider = initial ? String(account?.providerId || '') : $('weixinProvider').value;
+        const provider = initial
+            ? JSON.stringify([account?.providerId || 0, account?.model || ''])
+            : $('weixinProvider').value;
         const skill = initial ? String(account?.skillId || '') : $('weixinSkill').value;
         $('weixinProvider').replaceChildren();
         $('weixinSkill').replaceChildren(new Option('不使用 Skill', ''));
         state.configurations.forEach(item => {
-            if (item.kind === 'provider') $('weixinProvider').add(new Option(item.name + (item.model ? ` · ${item.model}` : ''), item.id));
+            if (item.kind === 'provider') {
+                providerModels(item).forEach(model => $('weixinProvider').add(new Option(
+                    `${model} · ${item.name}`,
+                    JSON.stringify([item.id, model]))));
+            }
             if (item.kind === 'skill') $('weixinSkill').add(new Option(item.name, item.id));
         });
+        if ($('weixinProvider').options.length === 0) $('weixinProvider').add(new Option('请先配置并启用大模型项目', ''));
         if ([...$('weixinProvider').options].some(item => item.value === provider)) $('weixinProvider').value = provider;
+        else if ($('weixinProvider').options.length > 0) $('weixinProvider').selectedIndex = 0;
         if ([...$('weixinSkill').options].some(item => item.value === skill)) $('weixinSkill').value = skill;
         if (initial || !dirty) $('weixinEnabled').checked = account?.enabled ?? true;
         $('weixinStatus').textContent = account ? `${labels[account.status] || account.status}${account.lastError ? '：' + account.lastError : ''}` : '尚未绑定个人微信';
@@ -99,11 +131,16 @@
     }
     $('weixinSettings').addEventListener('input', () => { dirty = true; buttons(); });
     $('weixinBegin').onclick = () => action(async () => {
-        if (!Number($('weixinProvider').value)) throw new Error('请先在 AI 助手中保存并启用模型配置。');
+        if (!providerSelection().providerId) throw new Error('请先在 AI 助手中保存并启用大模型请求地址。');
         clearTimeout(timer); renderLogin(null);
         $('weixinLoginStatus').textContent = '正在获取微信登录二维码…';
-        renderLogin(await api('Begin', settings()));
-        schedulePoll();
+        try {
+            renderLogin(await api('Begin', settings()));
+            schedulePoll();
+        } catch (error) {
+            await load(true).catch(() => {});
+            throw error;
+        }
     });
     $('weixinSettings').onsubmit = event => {
         event.preventDefault();
@@ -114,6 +151,12 @@
             $('weixinActionStatus').textContent = '设置已保存，未完成的旧扫码流程已取消。';
         });
     };
+    $('weixinTest').onclick = () => action(async () => {
+        if (!state?.hasContext) throw new Error('请先在微信中向机器人发送一条消息，建立会话上下文后再测试。');
+        const result = await api('TestMessage', {});
+        const parts = Number(result.parts) || 1;
+        $('weixinActionStatus').textContent = `测试消息已由微信接口确认接收（${parts} 段），请查看微信。`;
+    });
     $('weixinDisconnect').onclick = () => action(async () => {
         if (!confirm('解除本地微信绑定并停止接收消息？已有 AI 历史会保留。')) return;
         clearTimeout(timer); renderLogin(null);

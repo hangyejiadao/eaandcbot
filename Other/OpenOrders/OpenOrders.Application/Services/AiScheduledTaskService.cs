@@ -153,14 +153,16 @@ public sealed class AiScheduledTaskService(
         int pageNumber,
         int pageSize,
         DateTimeOffset? snapshotUtc,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? kind = null)
     {
         var now = clock.GetUtcNow();
         var snapshot = snapshotUtc.HasValue && snapshotUtc.Value <= now ? snapshotUtc.Value.ToUniversalTime() : now;
         var snapshotDate = snapshot.UtcDateTime;
         var size = Math.Clamp(pageSize, 1, MaximumPageSize);
         var query = database.AiScheduledTasks.AsNoTracking()
-            .Where(item => item.UserName == owner && item.CreatedUtc <= snapshotDate);
+            .Where(item => item.UserName == owner && item.CreatedUtc <= snapshotDate
+                && (kind == null || item.Kind == kind));
         var totalCount = await query.CountAsync(cancellationToken);
         var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)size));
         var number = Math.Clamp(pageNumber, 1, totalPages);
@@ -376,6 +378,166 @@ public sealed class AiScheduledTaskService(
         return result.ToJsonString();
     }
 
+    /// <summary>从配置界面创建按 Cron 循环执行的微信消息任务，投递目标取当前用户已启用的微信绑定私聊。</summary>
+    /// <param name="owner">已经认证的用户名。</param>
+    /// <param name="name">任务名称，1 到 100 字。</param>
+    /// <param name="message">到点原样发送到微信的自定义文本，1 到 16000 字。</param>
+    /// <param name="cron">五段 Cron 表达式，按北京时间 Asia/Shanghai 执行。</param>
+    /// <param name="cancellationToken">创建操作取消标记。</param>
+    /// <returns>已经持久化并注册调度的消息任务。</returns>
+    /// <exception cref="ArgumentException">名称、内容、Cron 无效、微信投递目标不可用或启用任务已达上限时抛出。</exception>
+    public async Task<AiScheduledTask> CreateMessageTaskAsync(
+        string owner, string name, string message, string cron, CancellationToken cancellationToken)
+    {
+        var (normalizedName, normalizedMessage, normalizedCron) = ValidateMessageTaskInput(name, message, cron);
+        var target = await ResolveWeixinTargetAsync(owner, cancellationToken);
+        var now = clock.GetUtcNow().UtcDateTime;
+        var next = NextOccurrence(normalizedCron, now) ?? throw new ArgumentException("cron 在未来没有可执行时间。");
+        var task = new AiScheduledTask
+        {
+            Id = Guid.NewGuid(), UserName = owner, ConversationId = 0,
+            Delivery = "weixin", WeixinBotId = target.BotId, WeixinPeerId = target.PeerId,
+            Name = normalizedName, Kind = "message", Prompt = normalizedMessage,
+            CreatedUtc = now, Schedule = normalizedCron, TimeZoneId = "Asia/Shanghai", NextRunUtc = next,
+            DeduplicationKey = Guid.NewGuid().ToString("N")
+        };
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        if (await database.AiScheduledTasks.CountAsync(item => item.UserName == owner && item.Enabled, cancellationToken) >= 100)
+        {
+            throw new ArgumentException("最多同时保留 100 个启用任务，请先取消不需要的任务。");
+        }
+        AddCronTicker(task);
+        database.AiScheduledTasks.Add(task);
+        await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        WakeScheduler(task.Id);
+        return task;
+    }
+
+    /// <summary>从配置界面修改本人微信消息任务的名称、内容、Cron 和启用状态，并按最新微信绑定刷新投递目标。</summary>
+    /// <param name="owner">已经认证的用户名。</param>
+    /// <param name="taskId">待修改的消息任务编号。</param>
+    /// <param name="name">新的任务名称，1 到 100 字。</param>
+    /// <param name="message">新的消息文本，1 到 16000 字。</param>
+    /// <param name="cron">新的五段 Cron 表达式，按北京时间执行。</param>
+    /// <param name="enabled">修改后是否继续按计划投递。</param>
+    /// <param name="cancellationToken">修改操作取消标记。</param>
+    /// <returns>修改后的任务；任务不存在、不属于当前用户或不是消息任务时返回 null。</returns>
+    /// <exception cref="ArgumentException">参数无效、任务正在执行或微信投递目标不可用时抛出。</exception>
+    public async Task<AiScheduledTask?> UpdateMessageTaskAsync(
+        string owner, Guid taskId, string name, string message, string cron, bool enabled,
+        CancellationToken cancellationToken)
+    {
+        var (normalizedName, normalizedMessage, normalizedCron) = ValidateMessageTaskInput(name, message, cron);
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        var task = await database.AiScheduledTasks.SingleOrDefaultAsync(
+            item => item.Id == taskId && item.UserName == owner && item.Kind == "message", cancellationToken);
+        if (task == null)
+        {
+            return null;
+        }
+        if (task.Status == "running")
+        {
+            throw new ArgumentException("任务正在执行，请等待本次执行结束后再修改。");
+        }
+        var target = await ResolveWeixinTargetAsync(owner, cancellationToken);
+        var now = clock.GetUtcNow().UtcDateTime;
+        var next = NextOccurrence(normalizedCron, now) ?? throw new ArgumentException("cron 在未来没有可执行时间。");
+        task.Name = normalizedName;
+        task.Prompt = normalizedMessage;
+        task.Schedule = normalizedCron;
+        task.TimeZoneId = "Asia/Shanghai";
+        task.Delivery = "weixin";
+        task.WeixinBotId = target.BotId;
+        task.WeixinPeerId = target.PeerId;
+        task.Enabled = enabled;
+        task.Status = enabled ? "scheduled" : "cancelled";
+        task.NextRunUtc = enabled ? next : null;
+        task.LastError = null;
+        var oldCron = await database.Set<CronTickerEntity>().FindAsync([taskId], cancellationToken);
+        if (oldCron != null)
+        {
+            database.Remove(oldCron);
+        }
+        var oldOnce = await database.Set<TimeTickerEntity>().FindAsync([taskId], cancellationToken);
+        if (oldOnce != null)
+        {
+            database.Remove(oldOnce);
+        }
+        if (enabled)
+        {
+            AddCronTicker(task);
+        }
+        await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        WakeScheduler(task.Id);
+        return task;
+    }
+
+    /// <summary>校验配置界面提交的消息任务参数并规范化 Cron 空格。</summary>
+    /// <param name="name">原始任务名称。</param>
+    /// <param name="message">原始消息文本。</param>
+    /// <param name="cron">原始 Cron 表达式。</param>
+    /// <returns>去除首尾空白后的名称、内容和 Cron。</returns>
+    /// <exception cref="ArgumentException">任一字段为空或超长时抛出。</exception>
+    private static (string Name, string Message, string Cron) ValidateMessageTaskInput(
+        string? name, string? message, string? cron)
+    {
+        var normalizedName = (name ?? "").Trim();
+        var normalizedMessage = (message ?? "").Trim();
+        var rawCron = (cron ?? "").Trim();
+        if (normalizedName.Length is < 1 or > 100)
+        {
+            throw new ArgumentException("任务名称为 1 到 100 字。");
+        }
+        if (normalizedMessage.Length is < 1 or > 16000)
+        {
+            throw new ArgumentException("消息内容为 1 到 16000 字，将按原文发送到微信。");
+        }
+        if (rawCron.Length == 0)
+        {
+            throw new ArgumentException("必须填写五段 Cron 表达式，例如每天北京时间 9 点为 0 9 * * *。");
+        }
+        var normalizedCron = string.Join(' ', rawCron.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return (normalizedName, normalizedMessage, normalizedCron);
+    }
+
+    /// <summary>解析当前用户可用于定时投递的微信私聊目标，要求绑定启用且已有带上下文凭据的私聊映射。</summary>
+    /// <param name="owner">已经认证的用户名。</param>
+    /// <param name="cancellationToken">查询取消标记。</param>
+    /// <returns>机器人标识和扫码人私聊标识。</returns>
+    /// <exception cref="ArgumentException">绑定未启用、缺少扫码人标识或尚无可用私聊上下文时抛出。</exception>
+    private async Task<(string BotId, string PeerId)> ResolveWeixinTargetAsync(
+        string owner, CancellationToken cancellationToken)
+    {
+        var account = await database.WeixinAccounts.AsNoTracking().SingleOrDefaultAsync(
+            item => item.UserName == owner && item.Enabled, cancellationToken);
+        if (account == null || string.IsNullOrWhiteSpace(account.AllowedUserId))
+        {
+            throw new ArgumentException("当前用户没有已启用的微信绑定，请先在微信接入页扫码登录并开启接收。");
+        }
+        var mapping = await database.WeixinConversations.AsNoTracking().SingleOrDefaultAsync(
+            item => item.UserName == owner && item.BotId == account.BotId && item.PeerId == account.AllowedUserId,
+            cancellationToken);
+        if (mapping == null || string.IsNullOrWhiteSpace(mapping.ProtectedContextToken))
+        {
+            throw new ArgumentException("尚无可用的微信私聊上下文，请先从该微信账号向机器人发送一条文字消息。");
+        }
+        return (account.BotId, account.AllowedUserId);
+    }
+
+    /// <summary>为循环任务添加 TickerQ Cron 调度记录，表达式前补秒位以符合 TickerQ 的六段格式。</summary>
+    /// <param name="task">已经计算下一次执行时间的循环任务。</param>
+    private void AddCronTicker(AiScheduledTask task)
+    {
+        var request = TickerHelper.CreateTickerRequest(new AiScheduledTaskRequest(task.Id));
+        database.Set<CronTickerEntity>().Add(new CronTickerEntity
+        {
+            Id = task.Id, Function = FunctionName, Description = task.Name,
+            Expression = "0 " + task.Schedule, Request = request, Retries = 0, RetryIntervals = []
+        });
+    }
+
     /// <summary>完成参数及所有者校验后一次保存业务任务、TickerQ 记录和成功回执。</summary>
     /// <param name="owner">已经认证的用户名。</param>
     /// <param name="conversationId">原对话编号。</param>
@@ -395,9 +557,9 @@ public sealed class AiScheduledTaskService(
         }
         var name = ReadString(input, "name").Trim();
         var kind = ReadString(input, "kind");
-        if (name.Length is < 1 or > 100 || kind is not ("ai" or "mcp"))
+        if (name.Length is < 1 or > 100 || kind is not ("ai" or "mcp" or "message"))
         {
-            throw new ArgumentException("任务名称为 1 到 100 字，kind 只能是 ai 或 mcp。");
+            throw new ArgumentException("任务名称为 1 到 100 字，kind 只能是 ai、mcp 或 message。");
         }
         var requestedDelivery = ReadString(input, "delivery").Trim().ToLowerInvariant();
         if (requestedDelivery is not ("" or "conversation" or "weixin"))
@@ -420,6 +582,10 @@ public sealed class AiScheduledTaskService(
             {
                 throw new ArgumentException("当前微信绑定未启用或登录已失效，请先恢复微信接收。");
             }
+        }
+        if (kind == "message" && delivery != "weixin")
+        {
+            throw new ArgumentException("定时消息任务只能投递到微信私聊（delivery=weixin），请从已绑定微信的对话创建，或显式指定 delivery=weixin。");
         }
         var now = clock.GetUtcNow().UtcDateTime;
         var cron = ReadString(input, "cron").Trim();
@@ -478,6 +644,14 @@ public sealed class AiScheduledTaskService(
                 && item.Kind == "skill" && item.Enabled, cancellationToken))
             {
                 throw new ArgumentException("当前 Skill 配置不可用。");
+            }
+        }
+        else if (kind == "message")
+        {
+            task.Prompt = ReadString(input, "prompt").Trim();
+            if (task.Prompt.Length is < 1 or > 16000)
+            {
+                throw new ArgumentException("定时消息内容必须为 1 到 16000 字，将按原文发送到微信。");
             }
         }
         else

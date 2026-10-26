@@ -1,0 +1,8 @@
+/* 端口转发页：列表项长地址可折行，停用项弱化显示。 */
+#forwardList .list-group-item {
+    overflow-wrap: anywhere;
+}
+
+#forwardList .list-group-item.forward-item-disabled {
+    opacity: .6;
+}

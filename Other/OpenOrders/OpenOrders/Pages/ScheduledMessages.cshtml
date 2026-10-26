@@ -1,0 +1,167 @@
+@page
+@model OpenOrders.Pages.ScheduledMessagesModel
+@{
+    ViewData["Title"] = "定时微信消息";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">定时微信消息</h1>
+    <div class="d-flex gap-2">
+        <a asp-page="/ScheduledMessages" class="btn btn-outline-secondary">刷新</a>
+        <a asp-page="/ScheduledTasks" class="btn btn-outline-primary">全部定时任务</a>
+    </div>
+</div>
+<p class="text-muted">按 Cron 表达式定时把自定义文本原样发送到你绑定的微信私聊，不执行 AI、不消耗模型额度。调度使用项目内置的 TickerQ，时间统一按北京时间（Asia/Shanghai）；网站服务需要保持运行。投递前请先在微信接入页完成扫码绑定，并从该微信向机器人发送过一条消息。</p>
+@if (!string.IsNullOrEmpty(Model.Notice))
+{
+    <div class="alert alert-success" role="status">@Model.Notice</div>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-danger" role="alert">@Model.Error</div>
+}
+@if (!string.IsNullOrEmpty(Model.FormError))
+{
+    <div class="alert alert-danger" role="alert">@Model.FormError</div>
+}
+<section class="card mb-4">
+    <div class="card-body">
+        <h2 class="h5 mb-3">@(Model.IsEditing ? "编辑定时微信消息" : "新增定时微信消息")</h2>
+        <form method="post" asp-page-handler="Save">
+            <input type="hidden" name="editId" value="@Model.EditId" />
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="TaskName" class="form-label">任务名称</label>
+                    <input id="TaskName" name="TaskName" class="form-control" maxlength="100" required value="@Model.TaskName" placeholder="例如：每日开盘提醒" />
+                </div>
+                <div class="col-md-6">
+                    <label for="cronMode" class="form-label">执行频率</label>
+                    <select id="cronMode" class="form-select">
+                        <option value="daily">每天</option>
+                        <option value="weekly">每周</option>
+                        <option value="monthly">每月</option>
+                        <option value="hourly">每小时</option>
+                        <option value="minutes">每 N 分钟</option>
+                        <option value="custom">自定义 Cron 表达式</option>
+                    </select>
+                </div>
+                <div class="col-md-6" data-cron-panel="minutes" hidden>
+                    <label for="cronInterval" class="form-label">间隔分钟（1-59）</label>
+                    <input id="cronInterval" type="number" class="form-control" min="1" max="59" value="30" />
+                </div>
+                <div class="col-md-6" data-cron-panel="minuteOfHour" hidden>
+                    <label for="cronMinute" class="form-label">每小时的第几分钟（0-59）</label>
+                    <input id="cronMinute" type="number" class="form-control" min="0" max="59" value="0" />
+                </div>
+                <div class="col-md-6" data-cron-panel="time" hidden>
+                    <label for="cronTime" class="form-label">执行时间（北京时间）</label>
+                    <input id="cronTime" type="time" class="form-control" value="09:00" />
+                </div>
+                <div class="col-md-6" data-cron-panel="dayOfMonth" hidden>
+                    <label for="cronDay" class="form-label">每月几号（1-31）</label>
+                    <input id="cronDay" type="number" class="form-control" min="1" max="31" value="1" />
+                </div>
+                <div class="col-12" data-cron-panel="weekdays" hidden>
+                    <span class="form-label d-block">星期</span>
+                    @foreach (var day in new[] { (Value: "1", Label: "周一"), (Value: "2", Label: "周二"), (Value: "3", Label: "周三"), (Value: "4", Label: "周四"), (Value: "5", Label: "周五"), (Value: "6", Label: "周六"), (Value: "0", Label: "周日") })
+                    {
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" name="cronWeekday" id="cronWeekday@(day.Value)" value="@day.Value" checked="@(day.Value == "1")" />
+                            <label class="form-check-label" for="cronWeekday@(day.Value)">@day.Label</label>
+                        </div>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <label for="Cron" class="form-label">Cron 表达式（五段，北京时间）</label>
+                    <input id="Cron" name="Cron" class="form-control" required value="@Model.Cron" placeholder="0 9 * * *" readonly />
+                    <div class="form-text" id="cronSummary">分 时 日 月 周。选择上面的执行频率自动生成；选“自定义”可直接填写表达式。</div>
+                </div>
+                <div class="col-12">
+                    <label for="MessageText" class="form-label">消息内容</label>
+                    <textarea id="MessageText" name="MessageText" class="form-control" rows="4" maxlength="16000" required placeholder="到点要发送到微信的文本">@Model.MessageText</textarea>
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input id="TaskEnabled" name="TaskEnabled" class="form-check-input" type="checkbox" value="true" checked="@Model.TaskEnabled" />
+                        <label for="TaskEnabled" class="form-check-label">启用（按计划投递）</label>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-primary">@(Model.IsEditing ? "保存修改" : "创建任务")</button>
+                @if (Model.IsEditing)
+                {
+                    <a asp-page="/ScheduledMessages" class="btn btn-outline-secondary">取消编辑</a>
+                }
+            </div>
+        </form>
+    </div>
+</section>
+<p class="text-muted small">共 @Model.TotalCount 条定时微信消息任务。支持编辑、立即执行、取消和永久删除；取消后可在编辑中重新勾选启用并保存。</p>
+@if (Model.Tasks.Count == 0)
+{
+    <div class="border rounded bg-light p-4 text-center">
+        <p class="mb-0">还没有定时微信消息任务，用上面的表单创建第一条。</p>
+    </div>
+}
+<div class="d-grid gap-3" id="scheduledMessageTasks">
+@foreach (var task in Model.Tasks)
+{
+    <article class="card">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div style="min-width:0;overflow-wrap:anywhere">
+                    <h2 class="h5 mb-1">@task.Name</h2>
+                    <span class="badge text-bg-secondary">微信消息</span>
+                    <span class="badge text-bg-info">发送到微信</span>
+                    <span class="badge @(task.Status == "failed" ? "text-bg-danger" : task.Status == "running" ? "text-bg-primary" : "text-bg-light")">@Model.StatusLabel(task.Status)</span>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-page="/ScheduledMessages" asp-route-editId="@task.Id" class="btn btn-sm btn-outline-primary">编辑</a>
+                    @if (task.Enabled && task.Status != "running")
+                    {
+                        <form method="post" asp-page-handler="RunNow" class="m-0">
+                            <input type="hidden" name="id" value="@task.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-primary">立即执行</button>
+                        </form>
+                    }
+                    @if (task.Enabled)
+                    {
+                        <form method="post" asp-page-handler="Cancel" class="m-0">
+                            <input type="hidden" name="id" value="@task.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">取消任务</button>
+                        </form>
+                    }
+                    <form method="post" asp-page-handler="Delete" class="m-0" onsubmit="return confirm('确定永久删除此任务吗？');">
+                        <input type="hidden" name="id" value="@task.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">永久删除</button>
+                    </form>
+                </div>
+            </div>
+            <dl class="row gy-1 mb-2 small">
+                <dt class="col-sm-2 mb-0">执行计划</dt>
+                <dd class="col-sm-10 mb-1" style="overflow-wrap:anywhere">
+                    <span>循环执行 · <code>@task.Schedule</code></span>
+                    <span class="text-muted">（@task.TimeZoneId）</span>
+                </dd>
+                <dt class="col-sm-2 mb-0">下次执行</dt>
+                <dd class="col-sm-10 mb-1">@Model.FormatTime(task.NextRunUtc, task.TimeZoneId)</dd>
+                <dt class="col-sm-2 mb-0">最近执行</dt>
+                <dd class="col-sm-10 mb-1">@Model.FormatTime(task.LastRunUtc, task.TimeZoneId)</dd>
+            </dl>
+            @if (!string.IsNullOrEmpty(task.LastError))
+            {
+                <p class="text-danger small mb-2" style="overflow-wrap:anywhere">最近执行失败，请展开结果查看详情。</p>
+            }
+            <details data-task-result="@Url.Page("/ScheduledMessages", "Result", new { id = task.Id })">
+                <summary class="small">查看最近执行结果</summary>
+                <div data-result-status class="text-muted small mt-2" role="status"></div>
+                <pre data-result-content class="border rounded bg-light p-3 mt-2 mb-0" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto" hidden></pre>
+            </details>
+        </div>
+    </article>
+}
+</div>
+@section Scripts {
+    <script src="~/js/scheduled-tasks.js" asp-append-version="true"></script>
+    <script src="~/js/cron-builder.js" asp-append-version="true"></script>
+}

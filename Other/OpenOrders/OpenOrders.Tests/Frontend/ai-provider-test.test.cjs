@@ -5,13 +5,14 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 // 用轻量 DOM 替身执行真实页面脚本，覆盖测试按钮的异步状态，避免外部模型调用。
-function createPage() {
+function createPage(configKind) {
     const elements = new Map();
     function element(id) {
         if (!elements.has(id)) {
             elements.set(id, {
                 value: '', textContent: '', className: '', disabled: false,
                 checked: false, hidden: false, options: [], dataset: {}, parentElement: {},
+                get selectedOptions() { return this.options.filter(item => item.selected); },
                 classList: { add() {}, remove() {}, toggle() {} },
                 listeners: new Map(),
                 setAttribute() {},
@@ -36,9 +37,9 @@ function createPage() {
     };
     const context = vm.createContext({
         document,
-        window: { markdownit: () => ({ render: value => value }) },
+        window: { markdownit: () => ({ render: value => value }), addEventListener() {} },
         localStorage: { getItem: () => null },
-        Option: function (label, value) { this.label = label; this.value = String(value); },
+        Option: function (label, value) { this.label = label; this.value = String(value); this.selected = false; this.hidden = false; },
         AbortController,
         setInterval() {},
         setTimeout(callback) { timers.set(++nextTimer, callback); return nextTimer; },
@@ -53,7 +54,8 @@ function createPage() {
             return new Promise(resolve => requests.push({ url, options, resolve }));
         }
     });
-    const source = path.resolve(__dirname, '../../OpenOrders/wwwroot/js/ai-assistant.js');
+    if (configKind) element('aiApp').dataset.configKind = configKind;
+    const source = path.resolve(__dirname, '../../OpenOrders/wwwroot/js/ai-config.js');
     vm.runInContext(fs.readFileSync(source, 'utf8'), context);
     return { element, requests, timers };
 }
@@ -65,7 +67,7 @@ function respond(request, value, ok = true) {
 test('测试当前未保存表单，携带防伪令牌且重复点击只发送一次', async () => {
     const page = createPage();
     page.element('configUrl').value = 'https://model.example/v1';
-    page.element('configModel').value = 'draft-model';
+    page.element('configModel').options.push({ label: 'draft-model', value: 'draft-model', selected: true, hidden: false });
     page.element('configKey').value = 'draft-secret';
     const running = page.element('testProvider').onclick();
     await page.element('testProvider').onclick();
@@ -89,7 +91,7 @@ test('测试当前未保存表单，携带防伪令牌且重复点击只发送�
 test('输入变化作废旧请求，晚到的成功响应不能覆盖新配置', async () => {
     const page = createPage();
     const running = page.element('testProvider').onclick();
-    page.element('configForm').listeners.get('input')();
+    page.element('configForm').listeners.get('input')({ target: { id: 'configName' } });
     assert.equal(page.requests[0].options.signal.aborted, true);
     respond(page.requests[0], { success: true, message: '旧模型成功', elapsedMilliseconds: 1 });
     await running;
@@ -116,9 +118,17 @@ test('失败显示服务端安全错误并恢复测试按钮', async () => {
     assert.equal(page.element('testProvider').disabled, false);
 });
 
+test('非模型分类不要求默认模型，避免隐藏的必填控件拦截提交', () => {
+    const mcpPage = createPage('mcp');
+    assert.equal(mcpPage.element('configDefaultModel').required, false);
+    assert.equal(mcpPage.element('configModel').required, false);
+    const providerPage = createPage();
+    assert.equal(providerPage.element('configDefaultModel').required, true);
+    assert.equal(providerPage.element('configModel').required, true);
+});
+
 test('不是模型分类时隐藏测试按钮且不能发起测试', async () => {
-    const page = createPage();
-    page.element('configTabs').onclick({ target: { dataset: { kind: 'skill' } } });
+    const page = createPage('skill');
     assert.equal(page.element('providerTestPanel').hidden, true);
     await page.element('testProvider').onclick();
     assert.equal(page.requests.length, 0);

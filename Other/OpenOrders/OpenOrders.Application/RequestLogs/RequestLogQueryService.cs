@@ -14,8 +14,9 @@ public sealed class RequestLogQueryService(IRequestLogRepository repository) : I
     /// <summary>单次查询允许返回的最大日志数。</summary>
     public const int MaximumPageSize = 100;
 
-    /// <summary>按路径、方法和错误状态读取一页请求日志。</summary>
+    /// <summary>按路径、TraceId、方法和错误状态读取一页请求日志。</summary>
     /// <param name="search">可选的请求路径筛选文本。</param>
+    /// <param name="traceId">可选的精确请求跟踪标识。</param>
     /// <param name="method">可选的 HTTP 方法。</param>
     /// <param name="errorsOnly">是否仅返回错误请求。</param>
     /// <param name="pageNumber">从 1 开始的请求页码。</param>
@@ -24,6 +25,7 @@ public sealed class RequestLogQueryService(IRequestLogRepository repository) : I
     /// <returns>映射为 DTO 的分页结果。</returns>
     public async Task<PagedResult<RequestLogDto>> GetPageAsync(
         string? search,
+        string? traceId,
         string? method,
         bool errorsOnly,
         int pageNumber,
@@ -33,6 +35,7 @@ public sealed class RequestLogQueryService(IRequestLogRepository repository) : I
         int normalizedPageSize = Math.Clamp(pageSize, 1, MaximumPageSize);
         PagedResult<RequestLog> page = await repository.GetPageAsync(
             search,
+            traceId,
             method,
             errorsOnly,
             Math.Max(1, pageNumber),
@@ -65,7 +68,8 @@ public sealed class RequestLogQueryService(IRequestLogRepository repository) : I
             UserName = record.UserName,
             ExceptionType = record.ExceptionType,
             ExceptionMessage = record.ExceptionMessage,
-            ExceptionStackTrace = record.ExceptionStackTrace
+            ExceptionStackTrace = record.ExceptionStackTrace,
+            ExceptionJson = record.ExceptionJson
         };
     }
 }

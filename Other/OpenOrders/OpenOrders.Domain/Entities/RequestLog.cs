@@ -29,4 +29,6 @@ public sealed class RequestLog
     public string? ExceptionMessage { get; set; }
     /// <summary>异常调用堆栈，没有异常时为空。</summary>
     public string? ExceptionStackTrace { get; set; }
+    /// <summary>包含异常链、堆栈和异常数据的脱敏 JSON；页面已处理错误时为空。</summary>
+    public string? ExceptionJson { get; set; }
 }

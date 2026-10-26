@@ -52,6 +52,20 @@ public sealed class WeixinModel(OpenOrdersApiClient api) : PageModel
         return ProxyAsync(api.PostJsonRawAsync("api/weixin/save", input, cancellationToken));
     }
 
+    /// <summary>请求 API 向当前用户最近授权的微信私聊发送一条固定测试消息。</summary>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>微信接口确认接收后的分段数量。</returns>
+    public Task<IActionResult> OnPostTestMessageAsync(CancellationToken cancellationToken)
+    {
+        DateTimeOffset sentAt = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(8));
+        string text = $"OpenOrders 微信消息投递测试\n\n发送时间：{sentAt:yyyy-MM-dd HH:mm:ss}（北京时间）\n如果你收到这条消息，说明微信消息投递正常。";
+        return ProxyAsync(api.PostJsonRawAsync("api/weixin/messages", new
+        {
+            text,
+            clientId = $"openorders-weixin-test-{Guid.NewGuid():N}"
+        }, cancellationToken));
+    }
+
     /// <summary>请求 API 删除当前用户的本地微信绑定。</summary>
     /// <param name="cancellationToken">取消请求的标记。</param>
     /// <returns>API 原始 JSON 响应。</returns>

@@ -3,7 +3,6 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using OpenOrders.Domain.Entities;
 using OpenOrders.Infrastructure.Persistence;
 
 #nullable disable
@@ -60,6 +59,14 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserName")
+                        .IsUnique()
+                        .HasFilter("\"Kind\" = 'provider' AND \"Enabled\" = 1");
+
+                    b.HasIndex("UserName", "Url")
+                        .IsUnique()
+                        .HasFilter("\"Kind\" = 'provider'");
 
                     b.ToTable("AiConfigurations");
                 });
@@ -156,6 +163,28 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.HasIndex("AiConversationId");
 
                     b.ToTable("AiMessages");
+                });
+
+            modelBuilder.Entity("OpenOrders.Domain.Entities.AiProviderModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AiConfigurationId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AiConfigurationId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("AiProviderModels");
                 });
 
             modelBuilder.Entity("OpenOrders.Domain.Entities.AiScheduledTask", b =>
@@ -274,6 +303,87 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.ToTable("AiScheduledTasks");
                 });
 
+            modelBuilder.Entity("OpenOrders.Domain.Entities.AppUser", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("PasswordChangedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserName")
+                        .IsUnique();
+
+                    b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("OpenOrders.Domain.Entities.PortForwardRule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ListenPort")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Remark")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TargetHost")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TargetPort")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ListenPort")
+                        .IsUnique();
+
+                    b.HasIndex("UserName");
+
+                    b.ToTable("PortForwardRules");
+                });
+
             modelBuilder.Entity("OpenOrders.Domain.Entities.RequestLog", b =>
                 {
                     b.Property<long>("Id")
@@ -285,6 +395,9 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
 
                     b.Property<long>("ElapsedMilliseconds")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("ExceptionJson")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("ExceptionMessage")
                         .HasColumnType("TEXT");
@@ -323,6 +436,8 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedUtc");
+
+                    b.HasIndex("TraceId");
 
                     b.ToTable("RequestLogs");
                 });
@@ -412,24 +527,6 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.ToTable("TradeOrderRecords");
                 });
 
-            modelBuilder.Entity("OpenOrders.Domain.Entities.UserChartSettings", b =>
-                {
-                    b.Property<string>("UserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("StudiesJson")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("UpdatedUtc")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("UserName");
-
-                    b.ToTable("UserChartSettings");
-                });
-
             modelBuilder.Entity("OpenOrders.Domain.Entities.WeixinAccount", b =>
                 {
                     b.Property<string>("UserName")
@@ -464,6 +561,11 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("LastPollUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("ProtectedToken")
@@ -563,6 +665,24 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("WeixinInboxMessages");
+                });
+
+            modelBuilder.Entity("OpenOrders.Infrastructure.Persistence.UserChartSettings", b =>
+                {
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("StudiesJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserName");
+
+                    b.ToTable("UserChartSettings");
                 });
 
             modelBuilder.Entity("TickerQ.Utilities.Entities.CronTickerEntity", b =>
@@ -760,6 +880,15 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("OpenOrders.Domain.Entities.AiProviderModel", b =>
+                {
+                    b.HasOne("OpenOrders.Domain.Entities.AiConfiguration", null)
+                        .WithMany("ProviderModels")
+                        .HasForeignKey("AiConfigurationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TickerQ.Utilities.Entities.CronTickerOccurrenceEntity<TickerQ.Utilities.Entities.CronTickerEntity>", b =>
                 {
                     b.HasOne("TickerQ.Utilities.Entities.CronTickerEntity", "CronTicker")
@@ -779,6 +908,11 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("OpenOrders.Domain.Entities.AiConfiguration", b =>
+                {
+                    b.Navigation("ProviderModels");
                 });
 
             modelBuilder.Entity("OpenOrders.Domain.Entities.AiConversation", b =>

@@ -41,15 +41,19 @@ jobs:
         env:
           SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
           SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          RELEASE_EMAIL_TO: ${{ vars.RELEASE_EMAIL_TO }}
+          RELEASE_EMAIL_AUTH_CODE: ${{ vars.RELEASE_EMAIL_AUTH_CODE }}
+          RELEASE_SMTP_SERVER: ${{ vars.RELEASE_SMTP_SERVER }}
+          RELEASE_SMTP_PORT: ${{ vars.RELEASE_SMTP_PORT }}
+          RELEASE_SMTP_USE_SSL: ${{ vars.RELEASE_SMTP_USE_SSL }}
         run: |
-          if [ -z "$SERVER_USERNAME" ]; then
-            echo "::error::Missing GitHub Actions secret SERVER_USERNAME."
-            exit 1
-          fi
-          if [ -z "$SERVER_PASSWORD" ]; then
-            echo "::error::Missing GitHub Actions secret SERVER_PASSWORD."
-            exit 1
-          fi
+          for name in SERVER_USERNAME SERVER_PASSWORD RELEASE_EMAIL_TO RELEASE_EMAIL_AUTH_CODE RELEASE_SMTP_SERVER RELEASE_SMTP_PORT RELEASE_SMTP_USE_SSL; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions variable $name."
+              exit 1
+            fi
+          done
+          echo "::add-mask::$RELEASE_EMAIL_AUTH_CODE"
 
       - name: Create production settings
         shell: pwsh
@@ -71,14 +75,18 @@ jobs:
           --self-contained true
           --output "${{ github.workspace }}/artifacts/publish/web"
           /p:PublishSingleFile=false
-          /p:DebugType=None
-          /p:DebugSymbols=false
+          /p:DebugType=portable
+          /p:DebugSymbols=true
 
       - name: Stage deployment package
         shell: pwsh
         run: |
           $publishRoot = Join-Path $env:GITHUB_WORKSPACE "artifacts/publish"
           $web = Join-Path $publishRoot "web"
+          $appPdb = Join-Path $web "OpenOrders.pdb"
+          if (-not (Test-Path $appPdb)) {
+            throw "Publish output does not contain OpenOrders.pdb; exception stack traces would not include line numbers."
+          }
           $nssm = Join-Path $env:GITHUB_WORKSPACE "Other/OpenOrders/OpenOrders/nssm-2.24/nssm-2.24/win64/nssm.exe"
           if (-not (Test-Path $nssm)) {
             throw "NSSM executable not found at $nssm"
@@ -147,3 +155,58 @@ jobs:
           echo "Web: http://${{ env.SERVER_HOST }}:35697"
           echo "Swagger: http://${{ env.SERVER_HOST }}:35697/swagger"
           echo "Service: ${{ env.SERVICE_NAME }}"
+
+      - name: Send release success email
+        if: success()
+        env:
+          RELEASE_EMAIL_TO: ${{ vars.RELEASE_EMAIL_TO }}
+          RELEASE_EMAIL_AUTH_CODE: ${{ vars.RELEASE_EMAIL_AUTH_CODE }}
+          RELEASE_SMTP_SERVER: ${{ vars.RELEASE_SMTP_SERVER }}
+          RELEASE_SMTP_PORT: ${{ vars.RELEASE_SMTP_PORT }}
+          RELEASE_SMTP_USE_SSL: ${{ vars.RELEASE_SMTP_USE_SSL }}
+          DEPLOY_SERVER: ${{ env.SERVER_HOST }}
+          DEPLOY_SERVICE: ${{ env.SERVICE_NAME }}
+        run: |
+          python - <<'PY'
+          import os
+          import smtplib
+          import ssl
+          from datetime import datetime
+          from email.message import EmailMessage
+          from zoneinfo import ZoneInfo
+
+          recipient = os.environ["RELEASE_EMAIL_TO"]
+          auth_code = os.environ["RELEASE_EMAIL_AUTH_CODE"]
+          smtp_server = os.environ["RELEASE_SMTP_SERVER"]
+          smtp_port = int(os.environ["RELEASE_SMTP_PORT"])
+          use_ssl = os.environ["RELEASE_SMTP_USE_SSL"].lower() == "true"
+          repository = os.environ["GITHUB_REPOSITORY"]
+          commit = os.environ["GITHUB_SHA"]
+          run_id = os.environ["GITHUB_RUN_ID"]
+          deployed_at = datetime.now(ZoneInfo("Asia/Shanghai")).strftime("%Y-%m-%d %H:%M:%S")
+
+          message = EmailMessage()
+          message["From"] = recipient
+          message["To"] = recipient
+          message["Subject"] = f"OpenOrders 发版成功 - {commit[:7]}"
+          message.set_content(
+              "OpenOrders 已成功发版。\n\n"
+              f"仓库：{repository}\n"
+              f"提交：{commit}\n"
+              f"服务器：{os.environ['DEPLOY_SERVER']}\n"
+              f"服务：{os.environ['DEPLOY_SERVICE']}\n"
+              f"访问地址：http://{os.environ['DEPLOY_SERVER']}:35697\n"
+              f"Actions：https://github.com/{repository}/actions/runs/{run_id}\n"
+              f"北京时间：{deployed_at}\n"
+          )
+
+          context = ssl.create_default_context()
+          if use_ssl:
+              client = smtplib.SMTP_SSL(smtp_server, smtp_port, timeout=30, context=context)
+          else:
+              client = smtplib.SMTP(smtp_server, smtp_port, timeout=30)
+              client.starttls(context=context)
+          with client:
+              client.login(recipient, auth_code)
+              client.send_message(message)
+          PY
