@@ -125,7 +125,9 @@ public sealed class AiScheduledTaskJobs(
                 catch (Exception exception)
                 {
                     logger.LogError(exception, "定时任务微信投递未确认，任务编号={TaskId}", taskId);
-                    var deliveryError = "任务结果已生成，但微信回复未确认，请检查微信绑定状态。";
+                    var deliveryError = exception is InvalidOperationException
+                        ? exception.Message
+                        : "任务结果已生成，但微信回复未确认，请检查微信绑定状态。";
                     error = error == null ? deliveryError : $"{error}\n\n{deliveryError}";
                 }
             }

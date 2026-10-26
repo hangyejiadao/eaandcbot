@@ -11,10 +11,12 @@ namespace OpenOrders.Application.Services;
 /// <param name="database">当前用户的微信账号和会话映射数据库。</param>
 /// <param name="protocol">不自动重试的微信 iLink 协议客户端。</param>
 /// <param name="protection">解密登录凭证及私聊上下文凭证的数据保护服务。</param>
+/// <param name="logger">记录上下文凭证被确认失效及清理结果的诊断日志。</param>
 public sealed class WeixinDirectDeliveryService(
     OpenOrdersDbContext database,
     WeixinProtocolClient protocol,
-    IDataProtectionProvider protection)
+    IDataProtectionProvider protection,
+    ILogger<WeixinDirectDeliveryService> logger)
 {
     /// <summary>把一段文字按微信协议上限分段发送到当前用户已绑定的扫码私聊。</summary>
     /// <param name="owner">已经认证的网站用户名。</param>
@@ -23,7 +25,7 @@ public sealed class WeixinDirectDeliveryService(
     /// <param name="cancellationToken">调用取消标记。</param>
     /// <returns>微信接口确认接收的文字分段数。</returns>
     /// <exception cref="ArgumentException">文字为空或调用标识格式无效时抛出。</exception>
-    /// <exception cref="InvalidOperationException">微信绑定或扫码私聊上下文不可用时抛出。</exception>
+    /// <exception cref="InvalidOperationException">微信绑定或扫码私聊上下文不可用，或上下文凭证已被微信确认失效时抛出；确认失效时本地保存的凭证会被清除。</exception>
     /// <exception cref="CryptographicException">保存的凭证无法解密时抛出。</exception>
     public async Task<int> SendAsync(
         string owner,
@@ -65,16 +67,27 @@ public sealed class WeixinDirectDeliveryService(
         string token = accountProtector.Unprotect(account.ProtectedToken);
         string contextToken = contextProtector.Unprotect(mapping.ProtectedContextToken);
         var parts = WeixinMessageService.SplitReply(normalizedText);
-        for (var index = 0; index < parts.Count; index++)
+        try
         {
-            await protocol.SendTextAsync(
-                account.BaseUrl,
-                token,
-                account.AllowedUserId,
-                contextToken,
-                $"{normalizedClientId}-{index}",
-                parts[index],
-                cancellationToken);
+            for (var index = 0; index < parts.Count; index++)
+            {
+                await protocol.SendTextAsync(
+                    account.BaseUrl,
+                    token,
+                    account.AllowedUserId,
+                    contextToken,
+                    $"{normalizedClientId}-{index}",
+                    parts[index],
+                    cancellationToken);
+            }
+        }
+        catch (WeixinProtocolException exception) when (WeixinContextInvalidation.IsConfirmedDead(exception))
+        {
+            logger.LogError(exception, "微信上下文凭证已被确认失效，清除本地保存的上下文，用户={UserName}", owner);
+            using var clearTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            await WeixinContextInvalidation.ClearAsync(
+                database, owner, account.BotId, account.AllowedUserId, clearTimeout.Token);
+            throw new InvalidOperationException(WeixinContextInvalidation.UserMessage, exception);
         }
         return parts.Count;
     }

@@ -316,6 +316,80 @@ public sealed class WeixinTests
         Assert.Equal(sendCalls + 1, fixture.Handler.SendCalls);
     }
 
+    /// <summary>带凭证与不带凭证两次发送都被判为上下文失效时，直接投递清除本地保存的凭证并给出可操作的提示。</summary>
+    /// <returns>上下文确认失效后的清理验证任务。</returns>
+    [Fact]
+    public async Task DirectDeliveryClearsStoredContextWhenContextConfirmedDead()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync();
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "建立上下文")];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        fixture.Handler.SendError = -2;
+        fixture.Handler.SendErrorDetail = "context token expired";
+        int sendCalls = fixture.Handler.SendCalls;
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => fixture.Direct.SendAsync(
+            "alice",
+            "上下文已死的直接消息",
+            "direct-test-dead-context",
+            CancellationToken.None));
+        Assert.Contains("上下文已失效", failure.Message);
+        Assert.Equal(sendCalls + 2, fixture.Handler.SendCalls);
+        var stored = await fixture.Database.WeixinConversations.AsNoTracking()
+            .SingleAsync(item => item.UserName == "alice");
+        Assert.Equal("", stored.ProtectedContextToken);
+    }
+
+    /// <summary>定时投递遇到已被确认失效的上下文时同样清除凭证，任务失败原因可直接指导用户恢复。</summary>
+    /// <returns>定时投递上下文清理验证任务。</returns>
+    [Fact]
+    public async Task ScheduledDeliveryClearsStoredContextWhenContextConfirmedDead()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync();
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "建立上下文")];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        fixture.Handler.SendError = -2;
+        fixture.Handler.SendErrorDetail = "context token expired";
+        var task = new AiScheduledTask
+        {
+            Id = Guid.NewGuid(),
+            UserName = "alice",
+            Delivery = "weixin",
+            WeixinBotId = account.BotId,
+            WeixinPeerId = "scanner@im.wechat",
+            Name = "定时消息",
+            Kind = "message"
+        };
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => fixture.Scheduled.SendAsync(
+            task, Guid.NewGuid(), "到点的定时消息", CancellationToken.None));
+        Assert.Contains("上下文已失效", failure.Message);
+        var stored = await fixture.Database.WeixinConversations.AsNoTracking()
+            .SingleAsync(item => item.UserName == "alice");
+        Assert.Equal("", stored.ProtectedContextToken);
+    }
+
+    /// <summary>-2 被判为限流而非上下文失效时，不得清除本地保存的上下文凭证。</summary>
+    /// <returns>限流时保留上下文的验证任务。</returns>
+    [Fact]
+    public async Task RateLimitedFailureKeepsStoredContext()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync();
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "建立上下文")];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        fixture.Handler.SendError = -2;
+        fixture.Handler.SendErrorDetail = "rate limited";
+        await Assert.ThrowsAsync<WeixinProtocolException>(() => fixture.Direct.SendAsync(
+            "alice",
+            "限流消息",
+            "direct-test-rate-limit-keep",
+            CancellationToken.None));
+        var stored = await fixture.Database.WeixinConversations.AsNoTracking()
+            .SingleAsync(item => item.UserName == "alice");
+        Assert.NotEqual("", stored.ProtectedContextToken);
+    }
+
     /// <returns>发送失败和去重验证任务。</returns>
     [Fact]
     public async Task DoesNotRepeatToolsOrRepliesAfterSendFailure()
@@ -453,6 +527,9 @@ public sealed class WeixinTests
 
         /// <summary>实际直接微信投递服务。</summary>
         public WeixinDirectDeliveryService Direct => Scope.ServiceProvider.GetRequiredService<WeixinDirectDeliveryService>();
+
+        /// <summary>定时任务微信投递服务。</summary>
+        public WeixinScheduledDeliveryService Scheduled => Scope.ServiceProvider.GetRequiredService<WeixinScheduledDeliveryService>();
 
         /// <summary>可验证取消行为的内存协调器。</summary>
         public WeixinRuntime Runtime => Scope.ServiceProvider.GetRequiredService<WeixinRuntime>();
