@@ -89,15 +89,37 @@
         $('weixinStatus').textContent = account ? `${labels[account.status] || account.status}${account.lastError ? '：' + account.lastError : ''}` : '尚未绑定个人微信';
         $('weixinStatus').className = `alert ${account?.enabled && account.status === 'connected' ? 'alert-success' : 'alert-secondary'}`;
         $('weixinLastPoll').textContent = account?.lastPollUtc ? `最近连接：${new Date(account.lastPollUtc + (account.lastPollUtc.endsWith('Z') ? '' : 'Z')).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}（北京时间）` : '';
+        const contextInfo = $('weixinContextInfo');
         if (state?.hasContext && state?.contextUpdatedUtc) {
             const refreshed = new Date(state.contextUpdatedUtc + (state.contextUpdatedUtc.endsWith('Z') ? '' : 'Z'));
             const hours = Math.max(0, Math.round((Date.now() - refreshed.getTime()) / 3600000));
             const age = hours < 1 ? '不到 1 小时' : hours < 48 ? `约 ${hours} 小时` : `约 ${Math.round(hours / 24)} 天`;
-            $('weixinContextInfo').textContent = `上下文最后刷新：${refreshed.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}（${age}前，北京时间）。太久没刷新会失效，届时在微信中向机器人发送任意一条消息即可恢复。`;
+            const refreshedText = refreshed.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' });
+            const expires = state.contextExpiresUtc
+                ? new Date(state.contextExpiresUtc + (state.contextExpiresUtc.endsWith('Z') ? '' : 'Z'))
+                : null;
+            const remainingMs = expires ? expires.getTime() - Date.now() : null;
+            if (remainingMs != null && remainingMs <= 0) {
+                contextInfo.className = 'small text-danger mb-3';
+                contextInfo.textContent = `上下文最后刷新：${refreshedText}（${age}前，北京时间）。已超过预计的 24 小时有效期，可能随时失效，请尽快在微信中向机器人发送一条消息刷新。`;
+            } else {
+                contextInfo.className = 'small text-muted mb-3';
+                const remainingHours = remainingMs == null ? null : remainingMs / 3600000;
+                const remaining = remainingHours == null
+                    ? ''
+                    : remainingHours < 1
+                        ? `约 ${Math.max(1, Math.round(remainingMs / 60000))} 分钟`
+                        : remainingHours < 48
+                            ? `约 ${Math.round(remainingHours)} 小时`
+                            : `约 ${Math.round(remainingHours / 24)} 天`;
+                contextInfo.textContent = `上下文最后刷新：${refreshedText}（${age}前，北京时间）${remaining ? `，预计还剩 ${remaining}（按 24 小时有效期估算）` : ''}。`;
+            }
         } else if (state?.hasContext) {
-            $('weixinContextInfo').textContent = '上下文最后刷新：暂无记录，下次收到微信消息后开始记录。';
+            contextInfo.className = 'small text-muted mb-3';
+            contextInfo.textContent = '上下文最后刷新：暂无记录，下次收到微信消息后开始记录。';
         } else {
-            $('weixinContextInfo').textContent = '';
+            contextInfo.className = 'small text-muted mb-3';
+            contextInfo.textContent = '';
         }
         $('weixinRecent').replaceChildren();
         (state.recent || []).forEach(item => {

@@ -316,6 +316,33 @@ public sealed class WeixinTests
         Assert.Equal(sendCalls + 1, fixture.Handler.SendCalls);
     }
 
+    /// <summary>状态接口同时返回上下文刷新时间与按 24 小时估算的预计过期时间，供页面显示剩余时长。</summary>
+    /// <returns>状态接口预计过期时间验证任务。</returns>
+    [Fact]
+    public async Task StateReportsEstimatedContextExpiry()
+    {
+        await using var fixture = await Fixture.CreateAsync();
+        var account = await fixture.BindAsync();
+        fixture.Handler.Messages = [Message(1, "scanner@im.wechat", "建立上下文")];
+        await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
+        var controller = new WeixinController(fixture.Database, fixture.Accounts)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext
+                {
+                    User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "alice")], "test"))
+                }
+            }
+        };
+        var state = Assert.IsType<OkObjectResult>(await controller.GetState(CancellationToken.None));
+        using var body = JsonDocument.Parse(JsonSerializer.Serialize(state.Value));
+        Assert.True(body.RootElement.GetProperty("hasContext").GetBoolean());
+        var updated = body.RootElement.GetProperty("contextUpdatedUtc").GetDateTime();
+        var expires = body.RootElement.GetProperty("contextExpiresUtc").GetDateTime();
+        Assert.Equal(TimeSpan.FromHours(24), expires - updated);
+    }
+
     /// <summary>带凭证与不带凭证两次发送都被判为上下文失效时，直接投递清除本地保存的凭证并给出可操作的提示。</summary>
     /// <returns>上下文确认失效后的清理验证任务。</returns>
     [Fact]

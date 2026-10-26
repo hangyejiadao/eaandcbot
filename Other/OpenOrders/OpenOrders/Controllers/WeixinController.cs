@@ -20,6 +20,9 @@ public sealed class WeixinController(
     ILogger<WeixinController>? logger = null,
     WeixinOutboundQueue? outboundQueue = null) : ControllerBase
 {
+    /// <summary>上下文凭据的预计有效时长（小时）；微信不下发准确的过期时间，此值按经验估算，仅供页面显示预计剩余时间参考。</summary>
+    private const int ContextValidHours = 24;
+
     /// <summary>获取由认证信息确定的当前用户名。</summary>
     private string Owner => User.Identity!.Name!;
 
@@ -76,7 +79,16 @@ public sealed class WeixinController(
             .AsNoTracking()
             .Where(item => item.UserName == Owner && item.ProtectedContextToken != "")
             .MaxAsync(item => item.ContextUpdatedUtc, cancellationToken);
-        return Ok(new { configurations = configurationViews, account, recent, hasContext, contextUpdatedUtc, login = accounts.GetPendingLogin(Owner) });
+        return Ok(new
+        {
+            configurations = configurationViews,
+            account,
+            recent,
+            hasContext,
+            contextUpdatedUtc,
+            contextExpiresUtc = contextUpdatedUtc?.AddHours(ContextValidHours),
+            login = accounts.GetPendingLogin(Owner)
+        });
     }
 
     /// <summary>创建本人独享二维码，并校验拟使用的模型与 Skill。</summary>
