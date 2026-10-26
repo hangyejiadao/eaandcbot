@@ -93,6 +93,7 @@
         $('chatHistory').value = String(conversation);
         stateReady = true;
         updateChatAvailability();
+        updateAttachmentAvailability();
     }
     // 优先使用剪贴板 API；普通 HTTP 页面或权限不可用时回退到选中文本复制。
     async function copyReply(content) {
@@ -335,7 +336,7 @@
             render();
             details.open = false;
             summary.textContent = `执行过程 · ${list.children.length} 步（已完成）`;
-            displayedMessages.push({ role: 'assistant', content });
+            displayedMessages.push({ role: 'assistant', content, attachments: [] });
         }
         function fail(message) {
             Array.from(list.children).forEach(entry => {
@@ -354,7 +355,16 @@
         }
         return { updateActivity, appendDelta, finish, fail };
     }
-    function message(role, content, { scroll = true } = {}) {
+    function normalizeAttachments(list) {
+        return (Array.isArray(list) ? list : []).map(item => ({
+            id: Number(item?.id) || 0,
+            fileName: String(item?.fileName || ''),
+            contentType: String(item?.contentType || ''),
+            size: Number(item?.size) || 0,
+            isImage: Boolean(item?.isImage)
+        }));
+    }
+    function message(role, content, { scroll = true, attachments = [] } = {}) {
         const item = document.createElement('div'); item.className = 'p-3 mb-2 rounded ' + (role === 'user' ? 'bg-light' : role === 'error' ? 'border border-danger text-danger' : 'border');
         const label = document.createElement('strong'); label.textContent = role === 'user' ? '你' : role === 'error' ? '异常' : '助手';
         const text = document.createElement('div');
@@ -367,6 +377,26 @@
             text.textContent = content;
         }
         item.append(label, text);
+        const normalizedAttachments = normalizeAttachments(attachments);
+        if (normalizedAttachments.length > 0) {
+            const strip = document.createElement('div');
+            strip.className = 'message-attachments';
+            normalizedAttachments.forEach(attachment => {
+                if (attachment.isImage && attachment.id) {
+                    const img = document.createElement('img');
+                    img.className = 'message-attachment-image';
+                    img.src = `/api/ai-assistant/attachments/${attachment.id}`;
+                    img.alt = attachment.fileName || '附件图片';
+                    strip.append(img);
+                } else {
+                    const chip = document.createElement('span');
+                    chip.className = 'attachment-chip';
+                    chip.textContent = attachment.fileName || '附件';
+                    strip.append(chip);
+                }
+            });
+            item.append(strip);
+        }
         if (role === 'assistant') {
             const actions = document.createElement('div');
             actions.className = 'd-flex align-items-center gap-2 mt-2';
@@ -401,7 +431,7 @@
             item.append(actions);
         }
         $('chatMessages').append(item);
-        displayedMessages.push({ role, content: content || '' });
+        displayedMessages.push({ role, content: content || '', attachments: normalizedAttachments });
         if (scroll) item.scrollIntoView({ block: 'nearest' });
     }
     // 会话切换或开始发送时作废旧读取，避免慢请求覆盖当前会话和本轮回复。
@@ -434,13 +464,13 @@
             if (!Array.isArray(messages) || messages.some(x => !x || typeof x.role !== 'string' || typeof x.content !== 'string')) {
                 throw new Error('对话记录读取失败，请重试。');
             }
-            const normalized = messages.map(x => ({ role: x.role, content: x.content }));
+            const normalized = messages.map(x => ({ role: x.role, content: x.content, attachments: normalizeAttachments(x.attachments) }));
             if (JSON.stringify(normalized) === JSON.stringify(displayedMessages)) return true;
             const container = $('chatMessages');
             const scrollTop = container.scrollTop;
             displayedMessages = [];
             container.replaceChildren();
-            normalized.forEach(x => message(x.role, x.content, { scroll: false }));
+            normalized.forEach(x => message(x.role, x.content, { scroll: false, attachments: x.attachments }));
             if (scroll) {
                 container.lastElementChild?.scrollIntoView({ block: 'nearest' });
             } else {
@@ -469,18 +499,161 @@
         if (busy || !conversation || !confirm('删除该对话及全部消息？')) return;
         try { await api('Delete', { id: conversation, kind: 'conversation' }); $('newChat').click(); await load(); } catch (ex) { $('chatError').textContent = ex.message; }
     };
+    // ===== 多模态附件：文件选择、粘贴、拖放，发送前先暂存再随消息提交 =====
+    const maxAttachmentBytes = 10 * 1024 * 1024;
+    const maxAttachmentsPerMessage = 5;
+    const supportedAttachmentExtensions = ['.pdf', '.txt', '.md', '.markdown'];
+    const supportedAttachmentTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'application/pdf', 'text/plain', 'text/markdown'];
+    let pendingAttachments = [];
+    function selectedModelIsMultimodal() {
+        const selection = chatSelection();
+        const provider = state.configurations.find(item => item.id === selection.providerId && item.kind === 'provider');
+        return Array.isArray(provider?.multimodalModels) && provider.multimodalModels.includes(selection.model);
+    }
+    function updateAttachmentAvailability() {
+        const enabled = selectedModelIsMultimodal();
+        $('attachFile').disabled = !enabled;
+        $('attachmentHint').textContent = enabled
+            ? '附件：当前模型支持多模态，可点“附件”选文件、把文件拖进对话区，或在输入框按 Ctrl+V 粘贴截图/文件（图片 png/jpg/gif/webp、PDF、txt、md，单个 ≤ 10 MB，每条 ≤ 5 个）。'
+            : '附件：当前模型未开启多模态，无法添加附件；在配置管理中为该模型勾选“支持多模态”后可用。';
+    }
+    function isSupportedAttachment(file) {
+        if (supportedAttachmentTypes.includes(file.type)) return true;
+        const name = (file.name || '').toLowerCase();
+        return supportedAttachmentExtensions.some(extension => name.endsWith(extension));
+    }
+    function addFiles(fileList) {
+        const files = [...(fileList || [])];
+        if (files.length === 0 || busy) return;
+        if (!selectedModelIsMultimodal()) {
+            $('chatError').textContent = '当前模型未开启多模态支持，无法添加附件。请在配置管理中为该模型勾选“支持多模态”，或改选多模态模型。';
+            return;
+        }
+        for (const file of files) {
+            if (pendingAttachments.length >= maxAttachmentsPerMessage) {
+                $('chatError').textContent = `每条消息最多添加 ${maxAttachmentsPerMessage} 个附件。`;
+                break;
+            }
+            if (file.size > maxAttachmentBytes) {
+                $('chatError').textContent = `附件“${file.name || '粘贴的文件'}”超过 10 MB 上限。`;
+                continue;
+            }
+            if (!isSupportedAttachment(file)) {
+                $('chatError').textContent = `不支持的文件类型：${file.name || file.type || '未知文件'}，仅支持图片（png/jpg/gif/webp）、PDF、txt、md。`;
+                continue;
+            }
+            const item = { file, name: file.name || '粘贴的图片', size: file.size, isImage: file.type.startsWith('image/'), objectUrl: null };
+            if (item.isImage && typeof URL.createObjectURL === 'function') {
+                item.objectUrl = URL.createObjectURL(file);
+            }
+            pendingAttachments.push(item);
+        }
+        renderAttachmentTray();
+    }
+    function renderAttachmentTray() {
+        const tray = $('attachmentTray');
+        tray.replaceChildren();
+        tray.hidden = pendingAttachments.length === 0;
+        pendingAttachments.forEach((item, index) => {
+            const chip = document.createElement('span');
+            chip.className = 'attachment-chip';
+            if (item.isImage && item.objectUrl) {
+                const img = document.createElement('img');
+                img.className = 'attachment-thumb';
+                img.src = item.objectUrl;
+                img.alt = item.name;
+                chip.append(img);
+            }
+            const label = document.createElement('span');
+            label.textContent = item.name;
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'btn-close attachment-remove';
+            remove.setAttribute('aria-label', `移除附件 ${item.name}`);
+            remove.onclick = () => removePendingAttachment(index);
+            chip.append(label, remove);
+            tray.append(chip);
+        });
+    }
+    function removePendingAttachment(index) {
+        const [removed] = pendingAttachments.splice(index, 1);
+        if (removed?.objectUrl && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(removed.objectUrl);
+        renderAttachmentTray();
+    }
+    function clearPendingAttachments() {
+        pendingAttachments.forEach(item => {
+            if (item.objectUrl && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(item.objectUrl);
+        });
+        pendingAttachments = [];
+        renderAttachmentTray();
+    }
+    async function uploadPendingAttachments() {
+        const uploaded = [];
+        for (const item of pendingAttachments) {
+            const form = new FormData();
+            form.append('file', item.file, item.name);
+            const response = await fetch('/api/ai-assistant/attachments', { method: 'POST', body: form });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || data.message || '附件上传失败，请重试。');
+            uploaded.push(data);
+        }
+        return uploaded;
+    }
+    $('attachFile').onclick = () => $('chatFileInput').click();
+    $('chatFileInput').addEventListener('change', () => {
+        addFiles($('chatFileInput').files);
+        $('chatFileInput').value = '';
+    });
+    $('chatInput').addEventListener('paste', event => {
+        const files = event.clipboardData?.files;
+        if (files && files.length > 0) {
+            event.preventDefault();
+            addFiles(files);
+        }
+    });
+    const chatDialogElement = $('chatDialog');
+    chatDialogElement.addEventListener('dragover', event => {
+        event.preventDefault();
+        chatDialogElement.classList.add('attachment-drop-active');
+    });
+    chatDialogElement.addEventListener('dragleave', () => chatDialogElement.classList.remove('attachment-drop-active'));
+    chatDialogElement.addEventListener('drop', event => {
+        event.preventDefault();
+        chatDialogElement.classList.remove('attachment-drop-active');
+        addFiles(event.dataTransfer?.files);
+    });
+    $('chatProvider').addEventListener('change', updateAttachmentAvailability);
+
     $('chatForm').onsubmit = async e => {
         e.preventDefault(); if (busy) return;
         if (!hasSelectedProvider()) {
             $('chatError').textContent = '请等待配置加载完成，并选择已启用的大模型服务。';
             return;
         }
-        const text = $('chatInput').value.trim(); if (!text) return;
+        const text = $('chatInput').value.trim();
+        if (!text && pendingAttachments.length === 0) return;
         const selection = chatSelection();
-        const request = { conversationId: conversation, providerId: selection.providerId, model: selection.model, skillId: Number($('chatSkill').value) || null, message: text };
-        busy = true; invalidateMessageRequest(); ['sendChat', 'chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = true);
-        $('chatError').textContent = ''; $('chatStatus').textContent = '正在连接实时通道…';
-        message('user', text);
+        busy = true; invalidateMessageRequest(); ['sendChat', 'chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill', 'attachFile'].forEach(id => $(id).disabled = true);
+        $('chatError').textContent = '';
+        let uploadedAttachments = [];
+        if (pendingAttachments.length > 0) {
+            $('chatStatus').textContent = '正在上传附件…';
+            try {
+                uploadedAttachments = await uploadPendingAttachments();
+                clearPendingAttachments();
+            } catch (ex) {
+                $('chatError').textContent = ex.message;
+                busy = false;
+                $('chatStatus').textContent = '';
+                ['chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = false);
+                updateChatAvailability();
+                updateAttachmentAvailability();
+                return;
+            }
+        }
+        const request = { conversationId: conversation, providerId: selection.providerId, model: selection.model, skillId: Number($('chatSkill').value) || null, message: text, attachmentIds: uploadedAttachments.map(item => item.id) };
+        $('chatStatus').textContent = '正在连接实时通道…';
+        message('user', text, { attachments: uploadedAttachments });
         const assistant = streamingAssistantMessage();
         assistant.updateActivity({ id: 'socket', kind: 'system', status: 'running', title: '正在连接实时通道', detail: '建立 WebSocket 对话连接' });
         try {
@@ -505,6 +678,7 @@
             $('chatStatus').textContent = '';
             ['chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = false);
             updateChatAvailability();
+            updateAttachmentAvailability();
         }
     };
 

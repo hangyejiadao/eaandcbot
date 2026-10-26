@@ -9,9 +9,25 @@
     const pageSize = 10;
     let emailConfigDirty = false, emailTestBusy = false;
     let providerTestRequest = null, modelListRequest = null;
+    let multimodalSelection = new Set();
     function providerModels(configuration) {
         if (Array.isArray(configuration?.models) && configuration.models.length > 0) return configuration.models;
         return configuration?.model ? [configuration.model] : [];
+    }
+    function providerMultimodalModels(configuration) {
+        return Array.isArray(configuration?.multimodalModels) ? configuration.multimodalModels : [];
+    }
+    function selectedMultimodalModels() {
+        return [...$('configMultimodalModel').selectedOptions].map(item => item.value).filter(Boolean);
+    }
+    // 多模态候选始终与已选模型保持一致，取消勾选的模型自动失去多模态标记。
+    function refreshMultimodalOptions() {
+        const models = selectedModels();
+        multimodalSelection = new Set([...multimodalSelection].filter(name => models.includes(name)));
+        const select = $('configMultimodalModel');
+        select.replaceChildren();
+        models.forEach(item => option(select, item, item));
+        [...select.options].forEach(item => { item.selected = multimodalSelection.has(item.value); });
     }
     async function api(handler, body, query = '', signal) {
         const options = body === undefined ? { cache: 'no-store' } : {
@@ -112,6 +128,7 @@
         if (!hasSelected) $('configModel').options[0].selected = true;
         setDefaultModelOptions(selectedModels(), previousDefault);
         updateModelSelectionInfo();
+        refreshMultimodalOptions();
     }
     function resetModelList(message = '填写服务地址和密钥后，点击“加载模型”获取该地址可用的模型。') {
         modelListRequest?.controller.abort();
@@ -173,6 +190,7 @@
             x.hidden = field === 'secret' ? kind === 'skill'
                 : field === 'content' ? !['mcp', 'skill'].includes(kind)
                 : field === 'model' ? kind !== 'provider'
+                : field === 'multimodal' ? kind !== 'provider'
                 : !['provider', 'mcp'].includes(kind);
         });
         $('configUrl').required = ['provider', 'mcp'].includes(kind) && $('mcpType').value !== 'stdio'; $('configModel').required = kind === 'provider'; $('configDefaultModel').required = kind === 'provider';
@@ -187,6 +205,10 @@
     $('configModel').addEventListener('change', () => {
         if (kind === 'provider') setDefaultModelOptions(selectedModels(), $('configDefaultModel').value);
         updateModelSelectionInfo();
+        refreshMultimodalOptions();
+    });
+    $('configMultimodalModel').addEventListener('change', () => {
+        multimodalSelection = new Set(selectedMultimodalModels());
     });
     $('modelSearch').addEventListener('input', () => {
         const query = $('modelSearch').value.trim().toLowerCase();
@@ -322,7 +344,7 @@
                     userName: $('emailUser').value, fromAddress: $('emailFrom').value,
                     fromName: $('emailFromName').value, toAddress: $('emailTo').value
                 }
-            }) : await api('Save', { id: editing, kind, type: $('mcpType').value, name: $('configName').value, url: $('configUrl').value, model: defaultModel, models, defaultModel, content: $('configContent').value, apiKey: $('configKey').value, clearSecret: $('clearKey').checked, enabled: $('configEnabled').checked });
+            }) : await api('Save', { id: editing, kind, type: $('mcpType').value, name: $('configName').value, url: $('configUrl').value, model: defaultModel, models, defaultModel, multimodalModels: kind === 'provider' ? selectedMultimodalModels() : [], content: $('configContent').value, apiKey: $('configKey').value, clearSecret: $('clearKey').checked, enabled: $('configEnabled').checked });
             await load(); hideDialog(); fillForm({});
         } catch (ex) { error(ex); } finally { submit.disabled = false; }
     };

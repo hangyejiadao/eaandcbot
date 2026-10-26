@@ -48,6 +48,9 @@ public sealed class AiProviderModel
 
     /// <summary>获取或设置服务端返回的模型名称。</summary>
     public string Name { get; set; } = "";
+
+    /// <summary>获取或设置模型是否支持多模态输入；仅开启时 AI 对话才允许为该模型添加图片或文件附件。</summary>
+    public bool Multimodal { get; set; }
 }
 
 public sealed class AiConversation
@@ -65,5 +68,36 @@ public sealed class AiMessage
     public int AiConversationId { get; set; }
     public string Role { get; set; } = "user";
     public string Content { get; set; } = "";
+    public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
+
+    /// <summary>获取或设置随这条消息一起上传的附件；仅用户消息会带附件。</summary>
+    public List<AiMessageAttachment> Attachments { get; set; } = [];
+}
+
+/// <summary>保存一条 AI 对话消息的一个附件元数据，文件内容存放在数据目录并通过相对路径引用。</summary>
+public sealed class AiMessageAttachment
+{
+    /// <summary>获取或设置附件记录编号。</summary>
+    public int Id { get; set; }
+
+    /// <summary>获取或设置附件所属消息编号。</summary>
+    public int AiMessageId { get; set; }
+
+    /// <summary>获取或设置用户上传时的原始文件名，仅用于展示和下载。</summary>
+    public string FileName { get; set; } = "";
+
+    /// <summary>获取或设置服务端按文件内容识别出的内容类型，不信任客户端声明。</summary>
+    public string ContentType { get; set; } = "";
+
+    /// <summary>获取或设置附件的实际字节数。</summary>
+    public long Size { get; set; }
+
+    /// <summary>获取或设置附件内容在附件存储根目录下的相对路径。</summary>
+    public string StoragePath { get; set; } = "";
+
+    /// <summary>获取或设置从文本类附件中提取的正文；图片和 PDF 不提取正文时为空。</summary>
+    public string? ExtractedText { get; set; }
+
+    /// <summary>获取或设置附件落库的 UTC 时间。</summary>
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
 }

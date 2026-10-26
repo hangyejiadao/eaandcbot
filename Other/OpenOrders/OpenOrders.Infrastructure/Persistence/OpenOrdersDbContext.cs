@@ -23,6 +23,9 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
     public DbSet<AiConversation> AiConversations => Set<AiConversation>();
     /// <summary>Gets AI messages.</summary>
     public DbSet<AiMessage> AiMessages => Set<AiMessage>();
+
+    /// <summary>保存 AI 对话消息的附件元数据，文件内容存放在数据目录。</summary>
+    public DbSet<AiMessageAttachment> AiMessageAttachments => Set<AiMessageAttachment>();
     /// <summary>Gets trade order records.</summary>
     public DbSet<TradeOrderRecord> TradeOrderRecords => Set<TradeOrderRecord>();
 
@@ -109,6 +112,15 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
         modelBuilder.Entity<AiProviderModel>()
             .HasIndex(item => new { item.AiConfigurationId, item.Name })
             .IsUnique();
+        modelBuilder.Entity<AiMessage>()
+            .HasMany(item => item.Attachments)
+            .WithOne()
+            .HasForeignKey(item => item.AiMessageId)
+            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<AiMessageAttachment>().Property(item => item.FileName).HasMaxLength(200);
+        modelBuilder.Entity<AiMessageAttachment>().Property(item => item.ContentType).HasMaxLength(100);
+        modelBuilder.Entity<AiMessageAttachment>().Property(item => item.StoragePath).HasMaxLength(500);
+        modelBuilder.Entity<AiMessageAttachment>().HasIndex(item => item.AiMessageId);
         modelBuilder.Entity<TradeOrderRecord>().HasIndex(record => new { record.UserName, record.CreatedUtc });
         modelBuilder.Entity<TradeOrderRecord>().Property(record => record.UserName).HasMaxLength(256);
         modelBuilder.Entity<TradeOrderRecord>().Property(record => record.Operation).HasMaxLength(64);

@@ -22,6 +22,7 @@ namespace OpenOrders.Controllers;
 /// <param name="botSharpChat">可选的 BotSharp 对话服务。</param>
 /// <param name="scheduledTasks">可选的会话后台任务取消服务。</param>
 /// <param name="emailService">可选的 SMTP 配置保存与测试发送服务。</param>
+/// <param name="chatAttachments">可选的对话附件存储服务。</param>
 [ApiController]
 [Authorize]
 [Route("api/ai-assistant")]
@@ -33,7 +34,8 @@ public sealed class AiAssistantController(
     McpClientService? mcpClient = null,
     BotSharpChatService? botSharpChat = null,
     AiScheduledTaskService? scheduledTasks = null,
-    AiEmailService? emailService = null) : ControllerBase
+    AiEmailService? emailService = null,
+    AiChatAttachmentService? chatAttachments = null) : ControllerBase
 {
     /// <summary>获取当前认证用户名，禁止由请求正文覆盖。</summary>
     private string Owner => User.Identity!.Name!;
@@ -66,6 +68,11 @@ public sealed class AiAssistantController(
                 models = item.ProviderModels.Count > 0
                     ? item.ProviderModels.Select(model => model.Name).OrderBy(name => name).ToArray()
                     : string.IsNullOrWhiteSpace(item.Model) ? [] : new[] { item.Model },
+                multimodalModels = item.ProviderModels
+                    .Where(model => model.Multimodal)
+                    .Select(model => model.Name)
+                    .OrderBy(name => name)
+                    .ToArray(),
                 item.Content,
                 item.Enabled,
                 hasSecret = item.Secret != "",
@@ -96,12 +103,133 @@ public sealed class AiAssistantController(
             return NotFound();
         }
 
-        return Ok(await db.AiMessages
+        var messages = await db.AiMessages
             .AsNoTracking()
             .Where(item => item.AiConversationId == id)
             .OrderBy(item => item.Id)
-            .Select(item => new { item.Role, item.Content })
-            .ToListAsync(cancellationToken));
+            .Select(item => new { item.Id, item.Role, item.Content })
+            .ToListAsync(cancellationToken);
+        var messageIds = messages.Select(item => item.Id).ToList();
+        var attachments = await db.AiMessageAttachments
+            .AsNoTracking()
+            .Where(item => messageIds.Contains(item.AiMessageId))
+            .OrderBy(item => item.Id)
+            .Select(item => new
+            {
+                item.Id,
+                item.AiMessageId,
+                item.FileName,
+                item.ContentType,
+                item.Size,
+                IsImage = item.ContentType.StartsWith("image/")
+            })
+            .ToListAsync(cancellationToken);
+        return Ok(messages.Select(item => new
+        {
+            item.Role,
+            item.Content,
+            attachments = attachments
+                .Where(attachment => attachment.AiMessageId == item.Id)
+                .Select(attachment => new
+                {
+                    attachment.Id,
+                    attachment.FileName,
+                    attachment.ContentType,
+                    attachment.Size,
+                    attachment.IsImage
+                })
+                .ToList()
+        }).ToList());
+    }
+
+    /// <summary>暂存一个对话附件，内容类型只按文件内容识别，等待随下一条消息认领。</summary>
+    /// <param name="input">multipart/form-data 中名为 file 的附件。</param>
+    /// <param name="cancellationToken">取消读取及写入的标记。</param>
+    /// <returns>暂存标识和元数据；类型不受支持返回 400，过大返回 413。</returns>
+    [HttpPost("attachments")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(AiChatAttachmentService.MaximumFileBytes + 64 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = AiChatAttachmentService.MaximumFileBytes + 64 * 1024)]
+    public async Task<IActionResult> StageAttachment(
+        [FromForm] ChatAttachmentUploadRequest input,
+        CancellationToken cancellationToken)
+    {
+        AiChatAttachmentService service = chatAttachments
+            ?? HttpContext.RequestServices.GetRequiredService<AiChatAttachmentService>();
+        IFormFile? file = input.File;
+        if (file == null || file.Length == 0)
+        {
+            return Error("请选择要添加的附件。");
+        }
+
+        if (file.Length > AiChatAttachmentService.MaximumFileBytes)
+        {
+            return Error("附件不能超过 10 MB。", StatusCodes.Status413PayloadTooLarge);
+        }
+
+        try
+        {
+            await using Stream stream = file.OpenReadStream();
+            AiStagedAttachment staged = await service.StageAsync(Owner, file.FileName, stream, cancellationToken);
+            return Ok(new
+            {
+                id = staged.Id,
+                fileName = staged.FileName,
+                contentType = staged.ContentType,
+                size = staged.Size,
+                isImage = staged.IsImage
+            });
+        }
+        catch (AiAttachmentSizeException exception)
+        {
+            logger.LogError(exception, "AI 对话附件超过大小上限，文件名={FileName}", file.FileName);
+            return Error(exception.Message, StatusCodes.Status413PayloadTooLarge);
+        }
+        catch (ArgumentException exception)
+        {
+            logger.LogError(exception, "AI 对话附件校验失败，文件名={FileName}", file.FileName);
+            return Error(exception.Message);
+        }
+    }
+
+    /// <summary>读取当前用户自己会话中的一个附件内容，供历史消息展示图片和下载文件。</summary>
+    /// <param name="id">附件记录编号。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>附件内容流；不存在或不属于当前用户时返回未找到。</returns>
+    [HttpGet("attachments/{id:int}")]
+    public async Task<IActionResult> DownloadAttachment(int id, CancellationToken cancellationToken)
+    {
+        AiChatAttachmentService service = chatAttachments
+            ?? HttpContext.RequestServices.GetRequiredService<AiChatAttachmentService>();
+        var attachment = await db.AiMessageAttachments
+            .AsNoTracking()
+            .SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
+        if (attachment == null)
+        {
+            return NotFound();
+        }
+
+        int? conversationId = await db.AiMessages
+            .AsNoTracking()
+            .Where(item => item.Id == attachment.AiMessageId)
+            .Select(item => (int?)item.AiConversationId)
+            .SingleOrDefaultAsync(cancellationToken);
+        bool owned = conversationId.HasValue && await db.AiConversations
+            .AsNoTracking()
+            .AnyAsync(item => item.Id == conversationId.Value && item.UserName == Owner, cancellationToken);
+        if (!owned)
+        {
+            return NotFound();
+        }
+
+        FileStream? stream = service.OpenRead(attachment.StoragePath);
+        if (stream == null)
+        {
+            return NotFound();
+        }
+
+        Response.Headers.ContentDisposition = $"inline; filename*=UTF-8''{Uri.EscapeDataString(attachment.FileName)}";
+        return File(stream, attachment.ContentType);
     }
 
     /// <summary>保存当前用户的模型、MCP 或 Skill 配置。</summary>
@@ -212,12 +340,24 @@ public sealed class AiAssistantController(
             {
                 db.Remove(existing);
             }
+            var multimodalModels = (input.MultimodalModels ?? [])
+                .Where(model => !string.IsNullOrWhiteSpace(model))
+                .Select(model => model.Trim())
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (string model in selectedModels)
             {
                 if (!existingModels.ContainsKey(model))
                 {
-                    item.ProviderModels.Add(new AiProviderModel { Name = model });
+                    item.ProviderModels.Add(new AiProviderModel
+                    {
+                        Name = model,
+                        Multimodal = multimodalModels.Contains(model)
+                    });
                 }
+            }
+            foreach (AiProviderModel existing in item.ProviderModels)
+            {
+                existing.Multimodal = multimodalModels.Contains(existing.Name);
             }
         }
         else
@@ -506,7 +646,23 @@ public sealed class AiAssistantController(
                 await scheduledTasks.CancelConversationAsync(Owner, conversation.Id, cancellationToken);
             }
 
+            var attachmentPaths = await db.AiMessageAttachments
+                .AsNoTracking()
+                .Where(attachment => db.AiMessages.Any(message =>
+                    message.AiConversationId == conversation.Id && message.Id == attachment.AiMessageId))
+                .Select(attachment => attachment.StoragePath)
+                .ToListAsync(cancellationToken);
             db.Remove(conversation);
+            await db.SaveChangesAsync(cancellationToken);
+            if (chatAttachments != null)
+            {
+                foreach (string path in attachmentPaths)
+                {
+                    chatAttachments.DeleteFile(path);
+                }
+            }
+
+            return Ok(new { success = true });
         }
         else
         {
@@ -603,7 +759,8 @@ public sealed class AiAssistantController(
             input.SkillId,
             input.Message,
             cancellationToken,
-            modelName: input.Model);
+            modelName: input.Model,
+            attachmentIds: input.AttachmentIds);
         if (result.Error != null)
         {
             HttpContext.Features.Set(new HandledRequestError("AiChatError", result.Error));
@@ -693,6 +850,7 @@ public sealed class AiAssistantController(
                     input.Message,
                     cancellationToken,
                     modelName: input.Model,
+                    attachmentIds: input.AttachmentIds,
                     onDelta: async (text, token) => await SendWebSocketJsonAsync(socket, new { type = "delta", text }, token),
                     onProgress: async (progress, token) => await SendWebSocketJsonAsync(socket, new
                     {
@@ -903,6 +1061,7 @@ public sealed class AiAssistantController(
 /// <param name="Enabled">是否启用配置。</param>
 /// <param name="Models">模型配置的多选模型；未提供时回退到 Model。</param>
 /// <param name="DefaultModel">项目的默认模型；必须属于 Models，否则保留原默认值或选择第一项。</param>
+/// <param name="MultimodalModels">在 Models 中支持多模态输入的模型名称；未提供时全部视为不支持。</param>
 public sealed record ConfigurationInput(
     int Id,
     string Kind,
@@ -915,7 +1074,8 @@ public sealed record ConfigurationInput(
     bool ClearSecret,
     bool Enabled,
     string[]? Models = null,
-    string? DefaultModel = null);
+    string? DefaultModel = null,
+    string[]? MultimodalModels = null);
 
 /// <summary>表示带类型和编号的 AI 项目操作请求。</summary>
 /// <param name="Id">项目编号。</param>
@@ -943,4 +1103,18 @@ public sealed record ProviderModelsInput(int Id, string? Url, string? ApiKey, bo
 /// <param name="SkillId">可选 Skill 配置编号。</param>
 /// <param name="Message">用户消息。</param>
 /// <param name="Model">用户从已启用大模型项目中选择的模型；空值使用项目默认模型。</param>
-public sealed record ChatInput(int ConversationId, int ProviderId, int? SkillId, string Message, string? Model = null);
+/// <param name="AttachmentIds">可选的已暂存附件标识；仅多模态模型接受。</param>
+public sealed record ChatInput(
+    int ConversationId,
+    int ProviderId,
+    int? SkillId,
+    string Message,
+    string? Model = null,
+    string[]? AttachmentIds = null);
+
+/// <summary>对话附件上传表单，在 Swagger 中展示文件选择器。</summary>
+public sealed class ChatAttachmentUploadRequest
+{
+    /// <summary>获取或设置需要暂存的单个附件文件。</summary>
+    public IFormFile? File { get; set; }
+}

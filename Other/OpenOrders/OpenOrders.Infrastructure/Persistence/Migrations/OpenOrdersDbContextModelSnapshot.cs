@@ -165,6 +165,46 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.ToTable("AiMessages");
                 });
 
+            modelBuilder.Entity("OpenOrders.Domain.Entities.AiMessageAttachment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AiMessageId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ExtractedText")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("StoragePath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AiMessageId");
+
+                    b.ToTable("AiMessageAttachments");
+                });
+
             modelBuilder.Entity("OpenOrders.Domain.Entities.AiProviderModel", b =>
                 {
                     b.Property<int>("Id")
@@ -172,6 +212,9 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("AiConfigurationId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Multimodal")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
@@ -883,6 +926,15 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("OpenOrders.Domain.Entities.AiMessageAttachment", b =>
+                {
+                    b.HasOne("OpenOrders.Domain.Entities.AiMessage", null)
+                        .WithMany("Attachments")
+                        .HasForeignKey("AiMessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("OpenOrders.Domain.Entities.AiProviderModel", b =>
                 {
                     b.HasOne("OpenOrders.Domain.Entities.AiConfiguration", null)
@@ -921,6 +973,11 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("OpenOrders.Domain.Entities.AiConversation", b =>
                 {
                     b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("OpenOrders.Domain.Entities.AiMessage", b =>
+                {
+                    b.Navigation("Attachments");
                 });
 
             modelBuilder.Entity("TickerQ.Utilities.Entities.TimeTickerEntity", b =>

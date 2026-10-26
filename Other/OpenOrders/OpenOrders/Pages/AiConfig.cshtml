@@ -56,6 +56,11 @@
                     <select id="configDefaultModel" class="form-select" required></select>
                     <div class="form-text">默认模型从已选模型中指定，供定时任务和微信回复使用。</div>
                 </div>
+                <div class="mt-3" data-field="multimodal">
+                    <label for="configMultimodalModel" class="form-label">支持多模态的模型</label>
+                    <select id="configMultimodalModel" class="form-select" size="4" multiple></select>
+                    <div class="form-text">在上方已选模型中勾选可接收图片/文件附件的模型；只有勾选的模型在 AI 对话里能上传或粘贴附件。</div>
+                </div>
                 <div id="modelLoadStatus" class="form-text">填写服务地址和密钥后点击“加载模型”，勾选要保留的模型后保存。</div>
             </div>
             <fieldset id="emailFields" hidden disabled>

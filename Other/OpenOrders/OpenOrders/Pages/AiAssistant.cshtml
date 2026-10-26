@@ -21,15 +21,18 @@
                 <div id="chatError" class="text-danger my-2" role="alert"></div>
         </div>
         <form id="chatForm" class="p-3 border-top">
+            <div id="attachmentTray" class="attachment-tray mb-2" hidden></div>
             <label class="visually-hidden" for="chatInput">消息</label>
-            <textarea id="chatInput" class="form-control" rows="3" required maxlength="16000" placeholder="输入消息，Enter 换行"></textarea>
+            <textarea id="chatInput" class="form-control" rows="3" maxlength="16000" placeholder="输入消息，Enter 换行"></textarea>
+            <input id="chatFileInput" type="file" class="d-none" multiple accept="image/png,image/jpeg,image/gif,image/webp,.pdf,.txt,.md,.markdown">
             <p class="form-text mb-0">可通过对话创建单次或循环后台任务，例如“每天北京时间 9 点汇总行情”，也可定时调用 MCP 工具。请说明执行时间和操作，结果会写回当前对话。</p>
             <p class="form-text mb-0">在左侧菜单“邮件配置”中保存并测试后，可让 AI 发送邮件；定时日报需明确要求“使用邮件配置发送到我的邮箱”。</p>
             <p class="form-text mb-0">也可直接在对话中管理 Skill，例如“创建一个叫行情简报的 Skill，内容是……”，微信对话同样支持。</p>
+            <p class="form-text mb-0" id="attachmentHint">附件：正在检查当前模型是否支持多模态…</p>
             <div class="row g-2 align-items-end mt-2">
                 <div class="col-md-5"><label for="chatProvider" class="form-label">模型</label><select id="chatProvider" class="form-select" required></select></div>
                 <div class="col-md-4"><label for="chatSkill" class="form-label">Skill</label><select id="chatSkill" class="form-select"></select></div>
-                <div class="col-md-3 d-flex justify-content-end align-items-center gap-2"><span id="chatStatus" role="status"></span><button id="sendChat" class="btn btn-primary" disabled>发送</button></div>
+                <div class="col-md-3 d-flex justify-content-end align-items-center gap-2"><span id="chatStatus" role="status"></span><button id="attachFile" type="button" class="btn btn-outline-secondary" title="添加附件" disabled>📎 附件</button><button id="sendChat" class="btn btn-primary" disabled>发送</button></div>
             </div>
         </form>
     </section>

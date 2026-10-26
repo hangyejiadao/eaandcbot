@@ -1,9 +1,11 @@
 using System.ClientModel;
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using BotSharp.Abstraction.Agents.Models;
 using BotSharp.Abstraction.Conversations.Models;
+using BotSharp.Abstraction.Files.Models;
 using BotSharp.Abstraction.Functions.Models;
 using BotSharp.Abstraction.MLTasks.Settings;
 using Microsoft.AspNetCore.DataProtection;
@@ -24,6 +26,7 @@ namespace OpenOrders.Application.Services;
 /// <param name="scheduledTasks">可选的本地后台任务工具，使用独立接口避免与任务执行器循环依赖。</param>
 /// <param name="email">可选的本人邮件配置和发送服务，普通对话及后台执行均可使用。</param>
 /// <param name="skills">可选的本地 Skill 配置管理工具，网站与微信的普通对话均可使用。</param>
+/// <param name="chatAttachments">可选的对话附件存储服务；为空时不接受任何附件。</param>
 public sealed class BotSharpChatService(
     OpenOrdersDbContext database,
     IDataProtectionProvider protection,
@@ -33,7 +36,8 @@ public sealed class BotSharpChatService(
     ILogger<BotSharpChatService> logger,
     IAiScheduledTaskToolService? scheduledTasks = null,
     AiEmailService? email = null,
-    IAiSkillToolService? skills = null)
+    IAiSkillToolService? skills = null,
+    AiChatAttachmentService? chatAttachments = null)
 {
     /// <summary>执行一轮对话，以本轮注册工具说明后台能力，并保留会话编号、用户隔离及成功或错误消息。</summary>
     /// <param name="owner">已经认证的用户名。</param>
@@ -46,6 +50,7 @@ public sealed class BotSharpChatService(
     /// <param name="onDelta">可选的模型文字增量回调；为空时使用原有非流式模型请求。</param>
     /// <param name="onProgress">可选的执行步骤状态回调，只包含可安全展示的脱敏信息。</param>
     /// <param name="modelName">可选的项目内模型名称；为空时使用项目默认模型。</param>
+    /// <param name="attachmentIds">可选的已暂存附件标识；仅所选模型开启多模态时接受，正文为空时必须提供附件。</param>
     /// <returns>兼容现有前端的对话结果。</returns>
     public async Task<BotSharpChatResult> ChatAsync(
         string owner,
@@ -57,13 +62,16 @@ public sealed class BotSharpChatService(
         bool allowScheduling = true,
         Func<string, CancellationToken, ValueTask>? onDelta = null,
         Func<BotSharpChatProgress, CancellationToken, ValueTask>? onProgress = null,
-        string? modelName = null)
+        string? modelName = null,
+        IReadOnlyList<string>? attachmentIds = null)
     {
         if (string.IsNullOrWhiteSpace(owner))
         {
             return new(401, 0, null, "请先登录。");
         }
-        if (string.IsNullOrWhiteSpace(message) || message.Length > 16000)
+        message ??= string.Empty;
+        bool hasAttachments = attachmentIds is { Count: > 0 };
+        if ((string.IsNullOrWhiteSpace(message) && !hasAttachments) || message.Length > 16000)
         {
             return new(400, 0, null, "请输入消息，最多 16000 字。");
         }
@@ -88,7 +96,11 @@ public sealed class BotSharpChatService(
             return new(400, 0, null, "所选模型已不可用，请刷新页面后重新选择。");
         }
         var conversation = conversationId == 0
-            ? new AiConversation { UserName = owner, Title = message[..Math.Min(40, message.Length)] }
+            ? new AiConversation
+            {
+                UserName = owner,
+                Title = string.IsNullOrWhiteSpace(message) ? "新对话" : message[..Math.Min(40, message.Length)]
+            }
             : await database.AiConversations.SingleOrDefaultAsync(
                 item => item.Id == conversationId && item.UserName == owner, cancellationToken);
         if (conversation == null)
@@ -107,6 +119,30 @@ public sealed class BotSharpChatService(
             }
             instruction = skill.Content;
         }
+        AiProviderModel? selectedModelRow = provider.ProviderModels.FirstOrDefault(item =>
+            string.Equals(item.Name, selectedModel, StringComparison.OrdinalIgnoreCase));
+        bool multimodal = selectedModelRow?.Multimodal ?? false;
+        IReadOnlyList<AiStagedAttachment> stagedAttachments = [];
+        if (hasAttachments)
+        {
+            if (chatAttachments == null)
+            {
+                return new(400, conversation.Id, null, "附件服务未启用，无法发送附件。");
+            }
+            if (!multimodal)
+            {
+                return new(400, conversation.Id, null, "当前模型未开启多模态支持，无法发送附件。请在配置管理中为该模型勾选“支持多模态”，或改选多模态模型。");
+            }
+            try
+            {
+                stagedAttachments = await chatAttachments.PeekAsync(owner, attachmentIds!, cancellationToken);
+            }
+            catch (ArgumentException exception)
+            {
+                logger.LogError(exception, "BotSharp 对话附件校验失败，配置编号={ProviderId}", providerId);
+                return new(400, conversation.Id, null, exception.Message);
+            }
+        }
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(AiTimeouts.Chat);
         var tools = new Dictionary<string, BotSharpMcpTool>(StringComparer.Ordinal);
@@ -114,6 +150,7 @@ public sealed class BotSharpChatService(
         IReadOnlyList<FunctionDef> emailTools = [];
         IReadOnlyList<FunctionDef> skillTools = [];
         AiMessage? sourceMessage = null;
+        List<AiMessageAttachment> messageAttachments = [];
         try
         {
             await ReportProgressAsync(
@@ -127,6 +164,25 @@ public sealed class BotSharpChatService(
             sourceMessage = new AiMessage { Role = "user", Content = message };
             conversation.Messages.Add(sourceMessage);
             await database.SaveChangesAsync(timeout.Token);
+            if (stagedAttachments.Count > 0)
+            {
+                var claimed = await chatAttachments!.ClaimAsync(owner, attachmentIds!, sourceMessage.Id, timeout.Token);
+                foreach (var claimedItem in claimed)
+                {
+                    var row = new AiMessageAttachment
+                    {
+                        AiMessageId = sourceMessage.Id,
+                        FileName = claimedItem.FileName,
+                        ContentType = claimedItem.ContentType,
+                        Size = claimedItem.Size,
+                        StoragePath = claimedItem.StoragePath,
+                        ExtractedText = claimedItem.ExtractedText
+                    };
+                    database.AiMessageAttachments.Add(row);
+                    messageAttachments.Add(row);
+                }
+                await database.SaveChangesAsync(timeout.Token);
+            }
 
             await ReportProgressAsync(
                 onProgress,
@@ -137,7 +193,8 @@ public sealed class BotSharpChatService(
                 Id = selectedModel,
                 Name = selectedModel,
                 ApiKey = ReadSecret(provider),
-                Endpoint = NormalizeEndpoint(provider.Url).AbsoluteUri
+                Endpoint = NormalizeEndpoint(provider.Url).AbsoluteUri,
+                MultiModal = multimodal
             };
             if (string.IsNullOrEmpty(model.ApiKey))
             {
@@ -212,9 +269,22 @@ public sealed class BotSharpChatService(
                 onProgress,
                 new BotSharpChatProgress("history", "system", "completed", "对话上下文已加载", $"已读取 {history.Count} 条历史消息"),
                 timeout.Token);
-            var dialogs = history.AsEnumerable().Reverse()
-                .Select(item => new RoleDialogModel(item.Role, item.Content)).ToList();
-            dialogs.Add(new RoleDialogModel("user", message));
+            var dialogMessageIds = history.Select(item => item.Id).Append(sourceMessage.Id).ToList();
+            var attachmentsByMessage = (await database.AiMessageAttachments.AsNoTracking()
+                    .Where(item => dialogMessageIds.Contains(item.AiMessageId))
+                    .ToListAsync(timeout.Token))
+                .GroupBy(item => item.AiMessageId)
+                .ToDictionary(group => group.Key, group => (IReadOnlyList<AiMessageAttachment>)group.ToList());
+            var dialogs = new List<RoleDialogModel>();
+            foreach (var historyMessage in history.AsEnumerable().Reverse())
+            {
+                dialogs.Add(await BuildDialogAsync(
+                    historyMessage,
+                    attachmentsByMessage.GetValueOrDefault(historyMessage.Id),
+                    multimodal,
+                    timeout.Token));
+            }
+            dialogs.Add(await BuildDialogAsync(sourceMessage, messageAttachments, multimodal, timeout.Token));
             var reply = await completion.ReplyAsync(
                 agent,
                 dialogs,
@@ -313,6 +383,58 @@ public sealed class BotSharpChatService(
             endpoint += "/v1";
         }
         return new Uri(endpoint + "/");
+    }
+
+    /// <summary>把一条已保存消息转换为模型对话，文本附件正文并入正文，图片附件按多模态文件附加。</summary>
+    /// <param name="message">已保存的用户或助手消息。</param>
+    /// <param name="attachments">这条消息的附件元数据；没有附件时为空。</param>
+    /// <param name="includeFiles">当前所选模型是否开启多模态；未开启时图片附件不进入请求。</param>
+    /// <param name="cancellationToken">读取图片内容的取消标记。</param>
+    /// <returns>可交给 BotSharp 完成提供器的对话条目。</returns>
+    private async Task<RoleDialogModel> BuildDialogAsync(
+        AiMessage message,
+        IReadOnlyList<AiMessageAttachment>? attachments,
+        bool includeFiles,
+        CancellationToken cancellationToken)
+    {
+        string content = message.Content;
+        if (attachments is { Count: > 0 })
+        {
+            var builder = new StringBuilder(content);
+            foreach (var attachment in attachments)
+            {
+                if (!string.IsNullOrWhiteSpace(attachment.ExtractedText))
+                {
+                    builder.Append($"\n\n【附件 {attachment.FileName} 的内容】\n{attachment.ExtractedText}");
+                }
+                else if (attachment.ContentType == "application/pdf")
+                {
+                    builder.Append($"\n\n【附件：{attachment.FileName}（PDF 文档，未提取正文）】");
+                }
+            }
+            content = builder.ToString();
+        }
+
+        var dialog = new RoleDialogModel(message.Role, content);
+        if (includeFiles && chatAttachments != null && message.Role == "user" && attachments is { Count: > 0 })
+        {
+            var files = new List<BotSharpFile>();
+            foreach (var attachment in attachments.Where(item =>
+                item.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase)))
+            {
+                string? data = await chatAttachments.BuildImageDataAsync(attachment.StoragePath, cancellationToken);
+                if (data != null)
+                {
+                    files.Add(new BotSharpFile { FileData = data });
+                }
+            }
+            if (files.Count > 0)
+            {
+                dialog.Files = files;
+            }
+        }
+
+        return dialog;
     }
 
     /// <summary>发现当前用户启用的 MCP 工具，并生成不冲突的 BotSharp 函数别名。</summary>

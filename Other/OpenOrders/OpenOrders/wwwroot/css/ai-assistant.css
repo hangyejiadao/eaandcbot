@@ -115,3 +115,51 @@
     font-size: .8rem;
     overflow-wrap: anywhere;
 }
+.attachment-tray {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.attachment-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    max-width: 100%;
+    padding: .25rem .5rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 999px;
+    background: var(--bs-light, #f8f9fa);
+    font-size: .85rem;
+    overflow-wrap: anywhere;
+}
+
+.attachment-thumb {
+    width: 2rem;
+    height: 2rem;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.attachment-remove {
+    font-size: .6rem;
+}
+
+.message-attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: .5rem;
+}
+
+.message-attachment-image {
+    max-width: 240px;
+    max-height: 240px;
+    border-radius: .5rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+}
+
+#chatDialog.attachment-drop-active {
+    outline: 2px dashed var(--bs-primary, #0d6efd);
+    outline-offset: -6px;
+}
