@@ -14,6 +14,7 @@ public static class WeixinRegistration
             .RemoveAllLoggers();
         services.AddScoped<WeixinProtocolClient>();
         services.AddScoped<WeixinAccountService>();
+        services.AddScoped<WeixinMediaService>();
         services.AddScoped<WeixinMessageService>();
         services.AddScoped<WeixinScheduledDeliveryService>();
         services.AddScoped<WeixinDirectDeliveryService>();

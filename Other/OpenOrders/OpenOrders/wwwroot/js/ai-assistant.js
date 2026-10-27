@@ -501,7 +501,7 @@
         try { await api('Delete', { id: conversation, kind: 'conversation' }); $('newChat').click(); await load(); } catch (ex) { $('chatError').textContent = ex.message; }
     };
     // ===== 多模态附件：文件选择、粘贴、拖放，发送前先暂存再随消息提交 =====
-    const maxAttachmentBytes = 100 * 1024 * 1024;
+    const maxAttachmentBytes = 500 * 1024 * 1024;
     const maxAttachmentsPerMessage = 5;
     const supportedAttachmentExtensions = ['.pdf', '.txt', '.md', '.markdown'];
     const supportedAttachmentTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'application/pdf', 'text/plain', 'text/markdown'];
@@ -566,7 +566,7 @@
         // 附件按钮始终可点：未开启多模态时点击或添加文件会走 addFiles 的提示；仅发送中禁用。
         $('attachFile').disabled = busy;
         if (enabled) {
-            $('attachmentHint').textContent = '附件：当前模型支持多模态，可点“附件”选文件、把文件拖进对话区，或在输入框按 Ctrl+V 粘贴截图/文件（图片 png/jpg/gif/webp、PDF、txt、md，单个 ≤ 100 MB，每条 ≤ 5 个）。';
+            $('attachmentHint').textContent = '附件：当前模型支持多模态，可点“附件”选文件、把文件拖进对话区，或在输入框按 Ctrl+V 粘贴截图/文件（图片 png/jpg/gif/webp、PDF、txt、md，单个 ≤ 500 MB，每条 ≤ 5 个）。';
             return;
         }
         const selection = chatSelection();
@@ -593,7 +593,7 @@
                 break;
             }
             if (file.size > maxAttachmentBytes) {
-                $('chatError').textContent = `附件“${file.name || '粘贴的文件'}”超过 100 MB 上限。`;
+                $('chatError').textContent = `附件“${file.name || '粘贴的文件'}”超过 500 MB 上限。`;
                 continue;
             }
             if (!isSupportedAttachment(file)) {

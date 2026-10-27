@@ -9,8 +9,8 @@ namespace OpenOrders.Application.Services;
 /// <param name="logger">记录附件存储异常链及完整堆栈的日志。</param>
 public sealed class AiChatAttachmentService(string rootDirectory, ILogger<AiChatAttachmentService> logger)
 {
-    /// <summary>单个附件允许的最大字节数，为 100 MB。</summary>
-    public const int MaximumFileBytes = 100 * 1024 * 1024;
+    /// <summary>单个附件允许的最大字节数，为 500 MB。</summary>
+    public const int MaximumFileBytes = 500 * 1024 * 1024;
 
     /// <summary>单条消息允许的附件数量上限。</summary>
     public const int MaximumAttachmentsPerMessage = 5;

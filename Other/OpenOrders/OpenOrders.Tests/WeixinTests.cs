@@ -203,12 +203,16 @@ public sealed class WeixinTests
         await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
         await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
         Assert.Equal(1, fixture.Handler.ModelCalls);
-        Assert.Equal(1, fixture.Handler.SendCalls);
-        var inbox = await fixture.Database.WeixinInboxMessages.AsNoTracking().SingleAsync();
-        Assert.Equal("9007199254740993", inbox.RemoteMessageId);
-        Assert.Equal("replied", inbox.Status);
+        Assert.Equal(2, fixture.Handler.SendCalls);
+        var inboxes = await fixture.Database.WeixinInboxMessages.AsNoTracking().ToListAsync();
+        Assert.Equal(2, inboxes.Count);
+        Assert.Equal("replied", inboxes.Single(item => item.RemoteMessageId == "9007199254740993").Status);
+        Assert.Equal("replied", inboxes.Single(item => item.RemoteMessageId == "4").Status);
+        Assert.Contains(fixture.Handler.Requests.Where(item => item.Path.EndsWith("sendmessage", StringComparison.Ordinal)),
+            item => ReadSentText(item.Body).Contains("附件没取下来", StringComparison.Ordinal));
         Assert.Equal("cursor-next", await fixture.Database.WeixinAccounts.Select(item => item.Cursor).SingleAsync());
-        var send = fixture.Handler.Requests.Single(item => item.Path.EndsWith("sendmessage", StringComparison.Ordinal));
+        var send = fixture.Handler.Requests.Single(item => item.Path.EndsWith("sendmessage", StringComparison.Ordinal)
+            && ReadSentText(item.Body).Contains("按计划执行", StringComparison.Ordinal));
         Assert.Equal("Bearer private-weixin-token", send.Authorization);
         using var sent = JsonDocument.Parse(send.Body);
         var msg = sent.RootElement.GetProperty("msg");
@@ -529,6 +533,16 @@ public sealed class WeixinTests
         var longParts = WeixinMessageService.SplitReply(new string('中', 30000));
         Assert.Contains("网站", longParts.Last());
         Assert.True(longParts.Sum(item => Encoding.UTF8.GetByteCount(item)) < 28000);
+    }
+
+    /// <summary>从一条已捕获的发送请求正文中解析出实际发送的文字，正文里的中文按 JSON 转义保存。</summary>
+    /// <param name="body">协议替身捕获的请求正文。</param>
+    /// <returns>发送正文中的第一段文字。</returns>
+    private static string ReadSentText(string body)
+    {
+        using var document = JsonDocument.Parse(body);
+        return document.RootElement.GetProperty("msg").GetProperty("item_list")[0]
+            .GetProperty("text_item").GetProperty("text").GetString() ?? "";
     }
 
     /// <summary>构造与公开 iLink 协议一致的单条消息，允许覆盖授权人和文本类型。</summary>
