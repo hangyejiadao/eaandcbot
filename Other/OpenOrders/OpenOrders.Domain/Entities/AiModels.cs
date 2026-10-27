@@ -51,6 +51,9 @@ public sealed class AiProviderModel
 
     /// <summary>获取或设置模型是否支持多模态输入；仅开启时 AI 对话才允许为该模型添加图片或文件附件。</summary>
     public bool Multimodal { get; set; }
+
+    /// <summary>获取或设置最近一次多模态自动检测或人工确认的 UTC 时间；为空表示从未检测也从未人工设置，对话页可自动检测一次。</summary>
+    public DateTime? MultimodalCheckedUtc { get; set; }
 }
 
 public sealed class AiConversation

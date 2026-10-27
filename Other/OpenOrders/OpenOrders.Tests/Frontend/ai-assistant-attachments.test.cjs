@@ -113,7 +113,8 @@ test('非多模态模型粘贴被拒绝并给出中文提示', async () => {
     await settle();
     page.element('chatProvider').value = JSON.stringify([1, 'text-model']);
     page.element('chatProvider').fire('change', {});
-    assert.equal(page.element('attachFile').disabled, true);
+    // 附件按钮改为始终可点，未开启多模态时由 addFiles 给出提示而不是禁用按钮。
+    assert.equal(page.element('attachFile').disabled, false);
     page.element('chatInput').fire('paste', pasteEvent([{ name: '截图.png', type: 'image/png', size: 1024 }]));
     assert.equal(page.element('attachmentTray').children.length, 0);
     assert.match(page.element('chatError').textContent, /多模态/);

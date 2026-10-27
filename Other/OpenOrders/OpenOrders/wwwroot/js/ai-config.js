@@ -10,6 +10,8 @@
     let emailConfigDirty = false, emailTestBusy = false;
     let providerTestRequest = null, modelListRequest = null;
     let multimodalSelection = new Set();
+    let multimodalProbeBusy = new Set();
+    let multimodalProbeStatus = new Map();
     function providerModels(configuration) {
         if (Array.isArray(configuration?.models) && configuration.models.length > 0) return configuration.models;
         return configuration?.model ? [configuration.model] : [];
@@ -28,6 +30,75 @@
         select.replaceChildren();
         models.forEach(item => option(select, item, item));
         [...select.options].forEach(item => { item.selected = multimodalSelection.has(item.value); });
+        renderMultimodalProbeList();
+    }
+    function editingConfiguration() {
+        return state.configurations.find(item => item.id === editing && item.kind === 'provider') || null;
+    }
+    function modelMultimodalEntry(configuration, model) {
+        const entries = Array.isArray(configuration?.modelMultimodal) ? configuration.modelMultimodal : [];
+        return entries.find(entry => entry.name === model) || null;
+    }
+    function formatMultimodalCheckedTime(checkedUtc) {
+        if (!checkedUtc) return '未检测';
+        const date = new Date(checkedUtc);
+        if (Number.isNaN(date.getTime())) return '未检测';
+        return date.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false });
+    }
+    // 每个已选模型一行：当前开关状态、上次检测/确认时间（北京时间）和自动检测按钮。
+    function renderMultimodalProbeList() {
+        const list = $('multimodalProbeList');
+        list.replaceChildren();
+        if (kind !== 'provider') return;
+        const configuration = editingConfiguration();
+        selectedModels().forEach(model => {
+            const entry = modelMultimodalEntry(configuration, model);
+            const row = document.createElement('div');
+            row.className = 'd-flex flex-wrap align-items-center gap-2 mb-1';
+            const label = document.createElement('span');
+            label.textContent = `${model}：${multimodalSelection.has(model) ? '已开启多模态' : '未开启多模态'} · 上次检测/确认 ${formatMultimodalCheckedTime(entry?.checkedUtc)}`;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-sm btn-outline-secondary';
+            button.textContent = multimodalProbeBusy.has(model) ? '检测中…' : '自动检测';
+            button.disabled = !editing || multimodalProbeBusy.has(model);
+            button.title = editing ? '用已保存的地址和密钥发送一张 1×1 测试图检测' : '请先保存配置后再检测';
+            button.onclick = () => probeMultimodal(model);
+            const status = document.createElement('span');
+            status.className = 'form-text mt-0';
+            status.textContent = multimodalProbeStatus.get(model) || '';
+            row.append(label, button, status);
+            list.append(row);
+        });
+    }
+    async function probeMultimodal(model) {
+        if (kind !== 'provider' || !editing || multimodalProbeBusy.has(model)) return;
+        multimodalProbeBusy.add(model);
+        renderMultimodalProbeList();
+        try {
+            const result = await api('ProbeMultimodal', { providerId: editing, model });
+            const configuration = editingConfiguration();
+            if (configuration) {
+                if (!Array.isArray(configuration.modelMultimodal)) configuration.modelMultimodal = [];
+                let entry = configuration.modelMultimodal.find(item => item.name === model);
+                if (!entry) {
+                    entry = { name: model, multimodal: false, checkedUtc: null };
+                    configuration.modelMultimodal.push(entry);
+                }
+                entry.multimodal = Boolean(result?.supported);
+                entry.checkedUtc = result?.checkedUtc || new Date().toISOString();
+                configuration.multimodalModels = configuration.modelMultimodal
+                    .filter(item => item.multimodal)
+                    .map(item => item.name);
+            }
+            if (result?.supported) multimodalSelection.add(model); else multimodalSelection.delete(model);
+            multimodalProbeStatus.set(model, result?.supported ? '检测结果：支持多模态，已开启。' : '检测结果：不支持多模态，已关闭。');
+        } catch (ex) {
+            multimodalProbeStatus.set(model, `检测失败：${ex.message}`);
+        } finally {
+            multimodalProbeBusy.delete(model);
+            refreshMultimodalOptions();
+        }
     }
     async function api(handler, body, query = '', signal) {
         const options = body === undefined ? { cache: 'no-store' } : {
@@ -153,6 +224,8 @@
         resetProviderTest();
         resetModelList();
         editing = x.id || 0; $('configDialogTitle').textContent = editing ? '编辑配置' : '新增配置'; $('configName').value = x.name || ''; $('configUrl').value = x.url || ''; $('mcpType').value = x.type || 'http';
+        multimodalSelection = new Set(providerMultimodalModels(x));
+        multimodalProbeStatus.clear();
         const models = providerModels(x);
         setModelOptions(models, models);
         setDefaultModelOptions(models, x.model || '');

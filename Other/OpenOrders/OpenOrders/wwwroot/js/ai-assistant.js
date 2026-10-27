@@ -94,6 +94,7 @@
         stateReady = true;
         updateChatAvailability();
         updateAttachmentAvailability();
+        maybeAutoProbeMultimodal();
     }
     // 优先使用剪贴板 API；普通 HTTP 页面或权限不可用时回退到选中文本复制。
     async function copyReply(content) {
@@ -510,12 +511,69 @@
         const provider = state.configurations.find(item => item.id === selection.providerId && item.kind === 'provider');
         return Array.isArray(provider?.multimodalModels) && provider.multimodalModels.includes(selection.model);
     }
+    // 自动检测只对从未检测也从未人工设置的模型触发一次，结果以服务端持久化为准并合并回本地状态。
+    const multimodalProbeAttempts = new Set();
+    const multimodalProbeFailures = new Map();
+    function selectedModelMultimodalEntry() {
+        const selection = chatSelection();
+        const provider = state.configurations.find(item => item.id === selection.providerId && item.kind === 'provider');
+        if (!provider || !selection.model) return null;
+        const entries = Array.isArray(provider.modelMultimodal) ? provider.modelMultimodal : [];
+        return entries.find(entry => entry.name === selection.model) || null;
+    }
+    function mergeMultimodalProbeResult(provider, model, result) {
+        if (!Array.isArray(provider.modelMultimodal)) provider.modelMultimodal = [];
+        let entry = provider.modelMultimodal.find(item => item.name === model);
+        if (!entry) {
+            entry = { name: model, multimodal: false, checkedUtc: null };
+            provider.modelMultimodal.push(entry);
+        }
+        entry.multimodal = Boolean(result?.supported);
+        entry.checkedUtc = result?.checkedUtc || new Date().toISOString();
+        provider.multimodalModels = provider.modelMultimodal
+            .filter(item => item.multimodal)
+            .map(item => item.name);
+    }
+    async function maybeAutoProbeMultimodal() {
+        try {
+            if (busy) return;
+            const selection = chatSelection();
+            if (!selection.providerId || !selection.model) return;
+            const provider = state.configurations.find(item =>
+                item.id === selection.providerId && item.kind === 'provider' && item.enabled);
+            if (!provider) return;
+            if (selectedModelIsMultimodal()) return;
+            const entry = selectedModelMultimodalEntry();
+            if (entry && entry.checkedUtc) return;
+            const key = `${selection.providerId}:${selection.model}`;
+            if (multimodalProbeAttempts.has(key)) return;
+            multimodalProbeAttempts.add(key);
+            $('attachmentHint').textContent = '附件：正在自动检测当前模型是否支持多模态…';
+            try {
+                const result = await api('ProbeMultimodal', { providerId: selection.providerId, model: selection.model });
+                mergeMultimodalProbeResult(provider, selection.model, result);
+                multimodalProbeFailures.delete(key);
+            } catch (ex) {
+                multimodalProbeFailures.set(key, ex.message || '检测失败');
+            }
+            updateAttachmentAvailability();
+        } catch {
+            // 自动检测是尽力而为，异常不影响正常对话。
+        }
+    }
     function updateAttachmentAvailability() {
         const enabled = selectedModelIsMultimodal();
-        $('attachFile').disabled = !enabled;
-        $('attachmentHint').textContent = enabled
-            ? '附件：当前模型支持多模态，可点“附件”选文件、把文件拖进对话区，或在输入框按 Ctrl+V 粘贴截图/文件（图片 png/jpg/gif/webp、PDF、txt、md，单个 ≤ 100 MB，每条 ≤ 5 个）。'
-            : '附件：当前模型未开启多模态，无法添加附件；在配置管理中为该模型勾选“支持多模态”后可用。';
+        // 附件按钮始终可点：未开启多模态时点击或添加文件会走 addFiles 的提示；仅发送中禁用。
+        $('attachFile').disabled = busy;
+        if (enabled) {
+            $('attachmentHint').textContent = '附件：当前模型支持多模态，可点“附件”选文件、把文件拖进对话区，或在输入框按 Ctrl+V 粘贴截图/文件（图片 png/jpg/gif/webp、PDF、txt、md，单个 ≤ 100 MB，每条 ≤ 5 个）。';
+            return;
+        }
+        const selection = chatSelection();
+        const failure = multimodalProbeFailures.get(`${selection.providerId}:${selection.model}`);
+        $('attachmentHint').textContent = failure
+            ? `附件：当前模型未开启多模态，自动检测失败（${failure}）；可在配置管理中对该模型点“自动检测”重试，或手动勾选“支持多模态”。`
+            : '附件：当前模型未开启多模态，无法添加附件；可在配置管理中对该模型点“自动检测”，或手动勾选“支持多模态”。';
     }
     function isSupportedAttachment(file) {
         if (supportedAttachmentTypes.includes(file.type)) return true;
@@ -526,7 +584,7 @@
         const files = [...(fileList || [])];
         if (files.length === 0 || busy) return;
         if (!selectedModelIsMultimodal()) {
-            $('chatError').textContent = '当前模型未开启多模态支持，无法添加附件。请在配置管理中为该模型勾选“支持多模态”，或改选多模态模型。';
+            $('chatError').textContent = '当前模型未开启多模态支持，无法添加附件。请在配置管理中对该模型点“自动检测”或勾选“支持多模态”，或改选多模态模型。';
             return;
         }
         for (const file of files) {
@@ -622,7 +680,10 @@
         chatDialogElement.classList.remove('attachment-drop-active');
         addFiles(event.dataTransfer?.files);
     });
-    $('chatProvider').addEventListener('change', updateAttachmentAvailability);
+    $('chatProvider').addEventListener('change', () => {
+        updateAttachmentAvailability();
+        maybeAutoProbeMultimodal();
+    });
 
     $('chatForm').onsubmit = async e => {
         e.preventDefault(); if (busy) return;

@@ -60,6 +60,8 @@
                     <label for="configMultimodalModel" class="form-label">支持多模态的模型</label>
                     <select id="configMultimodalModel" class="form-select" size="4" multiple></select>
                     <div class="form-text">在上方已选模型中勾选可接收图片/文件附件的模型；只有勾选的模型在 AI 对话里能上传或粘贴附件。</div>
+                    <div id="multimodalProbeList" class="mt-2"></div>
+                    <div class="form-text">自动检测使用已保存的服务地址和密钥，向模型发送一张 1×1 测试图判断是否支持图片输入，并保存判定结果；新增配置请先保存后再检测。</div>
                 </div>
                 <div id="modelLoadStatus" class="form-text">填写服务地址和密钥后点击“加载模型”，勾选要保留的模型后保存。</div>
             </div>

@@ -23,6 +23,7 @@ namespace OpenOrders.Controllers;
 /// <param name="scheduledTasks">可选的会话后台任务取消服务。</param>
 /// <param name="emailService">可选的 SMTP 配置保存与测试发送服务。</param>
 /// <param name="chatAttachments">可选的对话附件存储服务。</param>
+/// <param name="multimodalProbe">可选的多模态自动检测探针服务。</param>
 [ApiController]
 [Authorize]
 [Route("api/ai-assistant")]
@@ -35,7 +36,8 @@ public sealed class AiAssistantController(
     BotSharpChatService? botSharpChat = null,
     AiScheduledTaskService? scheduledTasks = null,
     AiEmailService? emailService = null,
-    AiChatAttachmentService? chatAttachments = null) : ControllerBase
+    AiChatAttachmentService? chatAttachments = null,
+    AiModelMultimodalProbeService? multimodalProbe = null) : ControllerBase
 {
     /// <summary>获取当前认证用户名，禁止由请求正文覆盖。</summary>
     private string Owner => User.Identity!.Name!;
@@ -72,6 +74,15 @@ public sealed class AiAssistantController(
                     .Where(model => model.Multimodal)
                     .Select(model => model.Name)
                     .OrderBy(name => name)
+                    .ToArray(),
+                modelMultimodal = item.ProviderModels
+                    .Select(model => new
+                    {
+                        name = model.Name,
+                        multimodal = model.Multimodal,
+                        checkedUtc = model.MultimodalCheckedUtc
+                    })
+                    .OrderBy(entry => entry.name)
                     .ToArray(),
                 item.Content,
                 item.Enabled,
@@ -330,6 +341,9 @@ public sealed class AiAssistantController(
                     string.Equals(model, previousDefaultModel, StringComparison.OrdinalIgnoreCase))
                 ?? selectedModels[0];
 
+            // 保存前先记录已有模型的多模态开关，保存时被人工切换的模型要写入确认时间。
+            var previousMultimodal = item.ProviderModels
+                .ToDictionary(model => model.Name, model => model.Multimodal, StringComparer.OrdinalIgnoreCase);
             var desiredModels = selectedModels.ToHashSet(StringComparer.OrdinalIgnoreCase);
             var existingModels = item.ProviderModels
                 .GroupBy(model => model.Name, StringComparer.OrdinalIgnoreCase)
@@ -357,7 +371,14 @@ public sealed class AiAssistantController(
             }
             foreach (AiProviderModel existing in item.ProviderModels)
             {
-                existing.Multimodal = multimodalModels.Contains(existing.Name);
+                bool updated = multimodalModels.Contains(existing.Name);
+                if (previousMultimodal.TryGetValue(existing.Name, out bool previous) && previous != updated)
+                {
+                    // 人工切换开关视为已确认，记录时间后对话页不再自动检测该模型。
+                    existing.MultimodalCheckedUtc = DateTime.UtcNow;
+                }
+
+                existing.Multimodal = updated;
             }
         }
         else
@@ -567,6 +588,87 @@ public sealed class AiAssistantController(
             logger.LogError(exception, "模型列表响应无效，配置编号={ProviderId}", input.Id);
             return Error("模型列表接口未返回有效模型，请检查服务兼容性和响应格式。", StatusCodes.Status502BadGateway);
         }
+    }
+
+    /// <summary>用一张 1×1 测试图检测当前用户某个已保存模型是否支持多模态，并持久化判定结果和检测时间。</summary>
+    /// <param name="input">本人已保存的大模型配置编号和要检测的模型名称。</param>
+    /// <param name="cancellationToken">请求取消标记，与三十秒检测时限共同生效。</param>
+    /// <returns>支持或不支持的判定及检测时间；无法判定返回 400 和原因，且不修改已保存的开关。</returns>
+    [HttpPost("provider/probe-multimodal")]
+    public async Task<IActionResult> ProbeMultimodal(
+        [FromBody] MultimodalProbeInput input,
+        CancellationToken cancellationToken)
+    {
+        Response.Headers.CacheControl = "no-store";
+        if (input.ProviderId <= 0 || string.IsNullOrWhiteSpace(input.Model) || input.Model.Length > 200)
+        {
+            return Error("请选择要检测的已保存模型，模型名称最多 200 字。");
+        }
+
+        AiConfiguration? configuration = await db.AiConfigurations
+            .Include(item => item.ProviderModels)
+            .SingleOrDefaultAsync(
+                item => item.Id == input.ProviderId && item.UserName == Owner && item.Kind == "provider",
+                cancellationToken);
+        if (configuration == null)
+        {
+            return NotFound();
+        }
+
+        string modelName = input.Model.Trim();
+        bool modelKnown = configuration.ProviderModels.Count == 0
+            ? string.Equals(configuration.Model, modelName, StringComparison.OrdinalIgnoreCase)
+            : configuration.ProviderModels.Any(item =>
+                string.Equals(item.Name, modelName, StringComparison.OrdinalIgnoreCase));
+        if (!modelKnown)
+        {
+            return Error("所选模型不属于该配置，请刷新页面后重新选择。");
+        }
+
+        Uri endpoint;
+        try
+        {
+            endpoint = BotSharpChatService.NormalizeEndpoint(configuration.Url);
+        }
+        catch (ArgumentException exception)
+        {
+            logger.LogError(exception, "多模态检测的模型地址无效，配置编号={ProviderId}", input.ProviderId);
+            return Error("模型地址必须是无用户名、密码、查询参数或片段的 HTTP/HTTPS 地址。");
+        }
+
+        if (!TryReadSecret(configuration, out string apiKey))
+        {
+            return Error("保存的凭证无法解密，请在配置管理中重新输入并保存。");
+        }
+
+        AiModelMultimodalProbeService service = multimodalProbe
+            ?? HttpContext.RequestServices.GetRequiredService<AiModelMultimodalProbeService>();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(30));
+        AiMultimodalProbeResult result = await service.ProbeAsync(endpoint, modelName, apiKey, timeout.Token);
+        if (result.Outcome == AiMultimodalProbeOutcome.Failed)
+        {
+            logger.LogError(
+                "多模态自动检测无法判定，配置编号={ProviderId}，模型={Model}，原因={Reason}",
+                input.ProviderId,
+                modelName,
+                result.FailureReason);
+            return Error(result.FailureReason ?? "自动检测失败，请稍后重试或手动设置多模态开关。");
+        }
+
+        bool supported = result.Outcome == AiMultimodalProbeOutcome.Supported;
+        AiProviderModel? row = configuration.ProviderModels.FirstOrDefault(item =>
+            string.Equals(item.Name, modelName, StringComparison.OrdinalIgnoreCase));
+        if (row == null)
+        {
+            row = new AiProviderModel { AiConfigurationId = configuration.Id, Name = modelName };
+            configuration.ProviderModels.Add(row);
+        }
+
+        row.Multimodal = supported;
+        row.MultimodalCheckedUtc = DateTime.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        return Ok(new { supported, checkedUtc = row.MultimodalCheckedUtc });
     }
 
     /// <summary>保存当前用户的 SMTP 配置，授权码只在服务端加密存储。</summary>
@@ -1096,6 +1198,11 @@ public sealed record ProviderTestInput(int Id, string? Url, string? Model, strin
 /// <param name="ApiKey">可选的新密钥；留空且未清除时使用本人已保存的密钥。</param>
 /// <param name="ClearSecret">是否忽略已保存密钥并使用空密钥读取。</param>
 public sealed record ProviderModelsInput(int Id, string? Url, string? ApiKey, bool ClearSecret);
+
+/// <summary>表示多模态自动检测请求。</summary>
+/// <param name="ProviderId">本人已保存的大模型配置编号。</param>
+/// <param name="Model">要检测的模型名称，必须属于该配置。</param>
+public sealed record MultimodalProbeInput(int ProviderId, string? Model);
 
 /// <summary>表示 BotSharp 对话请求。</summary>
 /// <param name="ConversationId">会话编号；零表示新会话。</param>

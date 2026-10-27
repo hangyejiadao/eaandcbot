@@ -96,6 +96,17 @@ public sealed class AiConfigModel(OpenOrdersApiClient api) : PageModel
         return ProxyAsync(api.PostJsonRawAsync("api/ai-assistant/provider/models", input, cancellationToken));
     }
 
+    /// <summary>转发多模态自动检测请求，判定结果由 API 持久化到模型配置。</summary>
+    /// <param name="input">已保存配置编号和模型名称。</param>
+    /// <param name="cancellationToken">传递到 API 的请求取消标记。</param>
+    /// <returns>包含支持判定和检测时间的 API 原始 JSON 响应。</returns>
+    public Task<IActionResult> OnPostProbeMultimodalAsync(
+        [FromBody] JsonElement input,
+        CancellationToken cancellationToken)
+    {
+        return ProxyAsync(api.PostJsonRawAsync("api/ai-assistant/provider/probe-multimodal", input, cancellationToken));
+    }
+
     /// <summary>设置禁止缓存并转发 API 响应。</summary>
     /// <param name="responseTask">进行中的 API 请求。</param>
     /// <returns>保留状态码和内容类型的响应。</returns>

@@ -217,6 +217,9 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.Property<bool>("Multimodal")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("MultimodalCheckedUtc")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
