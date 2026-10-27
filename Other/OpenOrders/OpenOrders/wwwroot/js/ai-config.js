@@ -62,7 +62,7 @@
             button.className = 'btn btn-sm btn-outline-secondary';
             button.textContent = multimodalProbeBusy.has(model) ? '检测中…' : '自动检测';
             button.disabled = !editing || multimodalProbeBusy.has(model);
-            button.title = editing ? '用已保存的地址和密钥发送一张 1×1 测试图检测' : '请先保存配置后再检测';
+            button.title = editing ? '用已保存的地址和密钥发送一张小测试图检测' : '请先保存配置后再检测';
             button.onclick = () => probeMultimodal(model);
             const status = document.createElement('span');
             status.className = 'form-text mt-0';

@@ -16,26 +16,33 @@ using Xunit;
 
 namespace OpenOrders.Tests;
 
-/// <summary>验证多模态探针的响应分类、请求载荷、端点持久化与人工切换开关的确认时间。</summary>
+/// <summary>验证多模态探针的强信号分类、两步确认、端点持久化与人工切换开关的确认时间。</summary>
 public sealed class AiMultimodalProbeTests
 {
-    /// <summary>验证探针响应按状态码和错误语义分类，只有明确结论才允许写回开关。</summary>
+    /// <summary>验证只有同时提到图片对象并带明确否定的错误才判不支持，其余错误一律无法判定，避免网关对请求形状的抱怨误伤多模态模型。</summary>
     /// <param name="statusCode">模拟的 HTTP 状态码。</param>
     /// <param name="responseBody">模拟的响应正文。</param>
     /// <param name="expectedOutcome">期望的判定分类名称。</param>
     [Theory]
     [InlineData(200, "{\"choices\":[{\"message\":{\"content\":\"OK\"}}]}", "Supported")]
-    [InlineData(200, "{\"id\":\"x\"}", "Failed")]
-    [InlineData(200, "not-json", "Failed")]
-    [InlineData(200, "", "Failed")]
-    [InlineData(400, "{\"error\":{\"message\":\"This model does not support image inputs.\"}}", "NotSupported")]
+    [InlineData(200, "", "Supported")]
+    [InlineData(400, "{\"error\":{\"message\":\"This model does not support image input.\"}}", "NotSupported")]
     [InlineData(400, "{\"error\":{\"message\":\"该模型不支持图片输入\"}}", "NotSupported")]
-    [InlineData(400, "{\"error\":{\"message\":\"Unknown parameter: foo\"}}", "Failed")]
+    [InlineData(400, "{\"error\":{\"message\":\"image_url is not supported for this model\"}}", "NotSupported")]
+    [InlineData(400, "{\"error\":{\"message\":\"Vision input is not supported by this model.\"}}", "NotSupported")]
+    [InlineData(400, "{\"error\":{\"message\":\"This is a text-only model and cannot process images.\"}}", "NotSupported")]
+    [InlineData(400, "{\"error\":{\"message\":\"Invalid image data.\"}}", "Failed")]
+    [InlineData(400, "{\"error\":{\"message\":\"image dimensions are too small\"}}", "Failed")]
+    [InlineData(400, "{\"error\":{\"message\":\"Unsupported parameter: 'max_tokens' is not supported with this model. Use 'max_completion_tokens' instead.\"}}", "Failed")]
+    [InlineData(400, "{\"error\":{\"message\":\"This model does not support streaming.\"}}", "Failed")]
+    [InlineData(400, "{\"error\":{\"message\":\"图片格式不正确\"}}", "Failed")]
+    [InlineData(400, "{\"error\":{\"message\":\"Bad request\"}}", "Failed")]
     [InlineData(401, "{\"error\":{\"message\":\"invalid api key\"}}", "Failed")]
     [InlineData(403, "", "Failed")]
     [InlineData(404, "{\"error\":{\"message\":\"model not found\"}}", "Failed")]
     [InlineData(429, "{\"error\":{\"message\":\"rate limited\"}}", "Failed")]
     [InlineData(500, "{\"error\":{\"message\":\"internal\"}}", "Failed")]
+    [InlineData(503, "{\"error\":{\"message\":\"service unavailable\"}}", "Failed")]
     public void ClassifiesProbeResponses(int statusCode, string responseBody, string expectedOutcome)
     {
         AiMultimodalProbeResult result = AiModelMultimodalProbeService.ClassifyResponse(statusCode, responseBody);
@@ -50,25 +57,29 @@ public sealed class AiMultimodalProbeTests
         }
     }
 
-    /// <summary>验证探针请求正文只包含一句固定文本、一张 1×1 透明图和很小的输出上限。</summary>
-    [Fact]
-    public void BuildsMinimalProbePayloadWithImage()
+    /// <summary>验证两步确认的合并规则：不支持候选只有在纯文本请求成功时成立，纯文本也失败时降级为无法判定，其余结论不受确认结果影响。</summary>
+    /// <param name="candidateOutcome">图片探针的候选分类名称。</param>
+    /// <param name="textSucceeded">纯文本确认请求是否成功。</param>
+    /// <param name="expectedOutcome">期望的最终分类名称。</param>
+    [Theory]
+    [InlineData("NotSupported", true, "NotSupported")]
+    [InlineData("NotSupported", false, "Failed")]
+    [InlineData("Supported", false, "Supported")]
+    [InlineData("Failed", true, "Failed")]
+    public void ResolvesFinalResultWithTextConfirmation(string candidateOutcome, bool textSucceeded, string expectedOutcome)
     {
-        using var document = JsonDocument.Parse(AiModelMultimodalProbeService.BuildProbePayload("vision-model"));
-        JsonElement root = document.RootElement;
-        Assert.Equal("vision-model", root.GetProperty("model").GetString());
-        Assert.Equal(8, root.GetProperty("max_tokens").GetInt32());
-        JsonElement message = Assert.Single(root.GetProperty("messages").EnumerateArray());
-        JsonElement content = message.GetProperty("content");
-        Assert.Equal("text", content[0].GetProperty("type").GetString());
-        Assert.Equal("Reply with the single word OK.", content[0].GetProperty("text").GetString());
-        Assert.Equal("image_url", content[1].GetProperty("type").GetString());
-        Assert.StartsWith(
-            "data:image/png;base64,iVBORw0KGgo",
-            content[1].GetProperty("image_url").GetProperty("url").GetString());
+        var candidate = new AiMultimodalProbeResult(
+            Enum.Parse<AiMultimodalProbeOutcome>(candidateOutcome),
+            candidateOutcome == "Failed" ? "第一步失败原因。" : null);
+        AiMultimodalProbeResult final = AiModelMultimodalProbeService.ResolveFinalResult(candidate, textSucceeded);
+        Assert.Equal(expectedOutcome, final.Outcome.ToString());
+        if (expectedOutcome == "Failed")
+        {
+            Assert.False(string.IsNullOrWhiteSpace(final.FailureReason));
+        }
     }
 
-    /// <summary>验证检测端点按用户隔离、只在判定明确时写回开关和检测时间，且不泄露上游正文。</summary>
+    /// <summary>验证检测端点按用户隔离、只在判定明确时写回开关和检测时间，且不泄露上游正文；不支持结论必须经过纯文本确认才落库。</summary>
     /// <param name="mode">要模拟的上游响应或归属场景。</param>
     /// <param name="expectedStatus">API 应返回的 HTTP 状态。</param>
     /// <param name="expectedCalls">实际允许的模型调用次数。</param>
@@ -77,7 +88,9 @@ public sealed class AiMultimodalProbeTests
     /// <returns>数据库、控制器与探针服务的验证任务。</returns>
     [Theory]
     [InlineData("supported", 200, 1, true, true)]
-    [InlineData("not-supported", 200, 1, false, true)]
+    [InlineData("not-supported", 200, 2, false, true)]
+    [InlineData("weak-error", 400, 1, false, false)]
+    [InlineData("endpoint-broken", 400, 2, false, false)]
     [InlineData("failed", 400, 1, false, false)]
     [InlineData("foreign", 404, 0, false, false)]
     [InlineData("unknown-model", 400, 0, false, false)]
@@ -155,14 +168,28 @@ public sealed class AiMultimodalProbeTests
 
         if (expectedCalls > 0)
         {
-            Assert.Equal("Bearer saved-key", handler.Authorization);
-            Assert.Equal("/v1/chat/completions", handler.Path);
-            using var request = JsonDocument.Parse(handler.Body);
+            CapturedRequest first = handler.Requests[0];
+            Assert.Equal("Bearer saved-key", first.Authorization);
+            Assert.Equal("/v1/chat/completions", first.Path);
+            Assert.DoesNotContain("max_tokens", first.Body);
+            using var request = JsonDocument.Parse(first.Body);
             Assert.Equal("vision-model", request.RootElement.GetProperty("model").GetString());
             JsonElement content = request.RootElement
                 .GetProperty("messages")[0]
                 .GetProperty("content");
+            Assert.Equal("text", content[0].GetProperty("type").GetString());
+            Assert.Equal("Reply with the single word OK.", content[0].GetProperty("text").GetString());
             Assert.Equal("image_url", content[1].GetProperty("type").GetString());
+            string imageUrl = content[1].GetProperty("image_url").GetProperty("url").GetString()!;
+            Assert.StartsWith("data:image/png;base64,iVBORw0KGgo", imageUrl);
+            byte[] png = Convert.FromBase64String(imageUrl["data:image/png;base64,".Length..]);
+            Assert.Equal(64, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16, 4)));
+            Assert.Equal(64, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20, 4)));
+        }
+
+        if (expectedCalls == 2)
+        {
+            Assert.DoesNotContain("image_url", handler.Requests[1].Body);
         }
 
         database.ChangeTracker.Clear();
@@ -243,6 +270,12 @@ public sealed class AiMultimodalProbeTests
         Assert.Equal(firstStampB, savedRows[1].MultimodalCheckedUtc);
     }
 
+    /// <summary>记录一次被捕获的模型请求，供断言协议形状。</summary>
+    /// <param name="Authorization">请求携带的认证头。</param>
+    /// <param name="Path">请求的绝对路径。</param>
+    /// <param name="Body">请求正文。</param>
+    private sealed record CapturedRequest(string? Authorization, string? Path, string Body);
+
     /// <summary>为探针服务提供不连接外网的同名客户端。</summary>
     /// <param name="handler">捕获请求及提供响应的替代处理器。</param>
     private sealed class ClientFactory(HttpMessageHandler handler) : IHttpClientFactory
@@ -257,23 +290,29 @@ public sealed class AiMultimodalProbeTests
         }
     }
 
-    /// <summary>捕获探针请求并模拟支持、不支持和服务异常三种上游响应。</summary>
+    /// <summary>捕获模型请求并按场景模拟支持、强信号不支持、弱错误和端点异常等上游响应；带图请求与纯文本确认请求分别作答。</summary>
     /// <param name="mode">本次响应场景。</param>
     private sealed class ProbeHandler(string mode) : HttpMessageHandler
     {
-        /// <summary>实际 HTTP 调用次数，用于验证未越权且没有隐式重试。</summary>
-        public int Calls { get; private set; }
+        /// <summary>模拟的正常完成响应正文。</summary>
+        private const string CompletionBody = """{"id":"chatcmpl-test","object":"chat.completion","model":"vision-model","choices":[{"index":0,"message":{"role":"assistant","content":"OK"},"finish_reason":"stop"}]}""";
 
-        /// <summary>最后请求的认证头，仅用于内存断言。</summary>
-        public string? Authorization { get; private set; }
+        /// <summary>模拟的强信号不支持响应正文。</summary>
+        private const string StrongUnsupportedBody = """{"error":{"message":"This model does not support image inputs."}}""";
 
-        /// <summary>最后请求的绝对路径。</summary>
-        public string? Path { get; private set; }
+        /// <summary>模拟的弱信号错误响应正文，只抱怨图片数据本身。</summary>
+        private const string WeakErrorBody = """{"error":{"message":"Invalid image data."}}""";
 
-        /// <summary>最后请求正文，仅用于验证协议，不写日志。</summary>
-        public string Body { get; private set; } = "";
+        /// <summary>模拟的服务异常响应正文，含不应泄露到界面的标记文本。</summary>
+        private const string PrivateBody = """{"error":{"message":"private-upstream-body"}}""";
 
-        /// <summary>记录请求并返回可预测的探针响应，不调用任何真实模型服务。</summary>
+        /// <summary>已捕获的全部请求，按到达顺序保存。</summary>
+        public List<CapturedRequest> Requests { get; } = [];
+
+        /// <summary>实际 HTTP 调用次数，用于验证确认步数和没有隐式重试。</summary>
+        public int Calls => Requests.Count;
+
+        /// <summary>记录请求并按场景返回可预测的响应，不调用任何真实模型服务。</summary>
         /// <param name="request">探针服务创建的请求。</param>
         /// <param name="cancellationToken">本次调用的取消标记。</param>
         /// <returns>模拟 HTTP 响应。</returns>
@@ -281,25 +320,27 @@ public sealed class AiMultimodalProbeTests
             HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
-            Calls++;
-            Authorization = request.Headers.Authorization?.ToString();
-            Path = request.RequestUri!.AbsolutePath;
-            Body = request.Content == null ? "" : await request.Content.ReadAsStringAsync(cancellationToken);
-            HttpStatusCode status = mode switch
+            string body = request.Content == null ? "" : await request.Content.ReadAsStringAsync(cancellationToken);
+            Requests.Add(new CapturedRequest(
+                request.Headers.Authorization?.ToString(),
+                request.RequestUri!.AbsolutePath,
+                body));
+            bool hasImage = body.Contains("image_url", StringComparison.Ordinal);
+            (HttpStatusCode status, string responseBody) = mode switch
             {
-                "not-supported" => HttpStatusCode.BadRequest,
-                "failed" => HttpStatusCode.InternalServerError,
-                _ => HttpStatusCode.OK
-            };
-            string body = mode switch
-            {
-                "not-supported" => """{"error":{"message":"This model does not support image inputs."}}""",
-                "failed" => """{"error":{"message":"private-upstream-body"}}""",
-                _ => """{"id":"chatcmpl-test","object":"chat.completion","choices":[{"index":0,"message":{"role":"assistant","content":"OK"},"finish_reason":"stop"}]}"""
+                "not-supported" => hasImage
+                    ? (HttpStatusCode.BadRequest, StrongUnsupportedBody)
+                    : (HttpStatusCode.OK, CompletionBody),
+                "endpoint-broken" => hasImage
+                    ? (HttpStatusCode.BadRequest, StrongUnsupportedBody)
+                    : (HttpStatusCode.InternalServerError, PrivateBody),
+                "weak-error" => (HttpStatusCode.BadRequest, WeakErrorBody),
+                "failed" => (HttpStatusCode.InternalServerError, PrivateBody),
+                _ => (HttpStatusCode.OK, CompletionBody)
             };
             return new HttpResponseMessage(status)
             {
-                Content = new StringContent(body, Encoding.UTF8, "application/json")
+                Content = new StringContent(responseBody, Encoding.UTF8, "application/json")
             };
         }
     }

@@ -590,7 +590,7 @@ public sealed class AiAssistantController(
         }
     }
 
-    /// <summary>用一张 1×1 测试图检测当前用户某个已保存模型是否支持多模态，并持久化判定结果和检测时间。</summary>
+    /// <summary>用一张小测试图检测当前用户某个已保存模型是否支持多模态，并持久化判定结果和检测时间。</summary>
     /// <param name="input">本人已保存的大模型配置编号和要检测的模型名称。</param>
     /// <param name="cancellationToken">请求取消标记，与三十秒检测时限共同生效。</param>
     /// <returns>支持或不支持的判定及检测时间；无法判定返回 400 和原因，且不修改已保存的开关。</returns>

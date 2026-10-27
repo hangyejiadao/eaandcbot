@@ -21,7 +21,7 @@ public sealed class WeixinMediaTests
     /// <summary>测试共用的十六字节媒体密钥，取值为一到十六。</summary>
     private static readonly byte[] AesKeyBytes = Enumerable.Range(1, 16).Select(value => (byte)value).ToArray();
 
-    /// <summary>一张 1×1 透明 PNG 的原始字节，与附件管线支持的图片格式一致。</summary>
+    /// <summary>一张最小尺寸 PNG 测试图的原始字节，与附件管线支持的图片格式一致。</summary>
     private static readonly byte[] PngBytes = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=");
 
@@ -131,6 +131,7 @@ public sealed class WeixinMediaTests
         fixture.Handler.Messages = [ImageMessage(13, AesKeyEncoded)];
         await fixture.Messages.PollOnceAsync("alice", account.Generation, CancellationToken.None);
         Assert.Equal(1, fixture.Handler.ProbeCalls);
+        Assert.Equal(1, fixture.Handler.ProbeConfirmationCalls);
         Assert.Equal(0, fixture.Handler.CdnCalls);
         Assert.Equal(0, fixture.Handler.ModelCalls);
         Assert.Equal(1, fixture.Handler.SendCalls);
@@ -406,6 +407,9 @@ public sealed class WeixinMediaTests
         /// <summary>实际探针调用次数，按探针固定文本识别。</summary>
         public int ProbeCalls { get; private set; }
 
+        /// <summary>实际探针纯文本确认调用次数，按连通性测试固定文本识别。</summary>
+        public int ProbeConfirmationCalls { get; private set; }
+
         /// <summary>实际对话模型调用次数，不含探针。</summary>
         public int ModelCalls { get; private set; }
 
@@ -471,6 +475,11 @@ public sealed class WeixinMediaTests
                     };
                 }
 
+                response = Completion();
+            }
+            else if (body.Contains("连接测试，请只回复 OK。", StringComparison.Ordinal))
+            {
+                ProbeConfirmationCalls++;
                 response = Completion();
             }
             else
