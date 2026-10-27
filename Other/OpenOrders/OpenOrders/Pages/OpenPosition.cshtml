@@ -108,8 +108,20 @@
                     <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
                 </div>
                 <div class="trade-field">
+                    <label for="SymbolCategory">品种类型</label>
+                    <select id="SymbolCategory" class="form-select">
+                        <option value="">加载中…</option>
+                    </select>
+                </div>
+                <div class="trade-field">
                     <label asp-for="Symbol">开仓品种</label>
-                    <select asp-for="Symbol" asp-items="Model.Symbols" class="form-select"></select>
+                    <div class="symbol-field-row">
+                        <select asp-for="Symbol" class="form-select" data-initial-symbol="@Model.Symbol">
+                            <option value="">请先选择类型</option>
+                        </select>
+                        <button id="symbolFavoriteToggle" type="button" class="btn btn-outline-warning favorite-button" aria-pressed="false" title="收藏当前品种" disabled>☆</button>
+                    </div>
+                    <div class="form-text text-danger" id="symbolLoadError" role="alert" hidden></div>
                 </div>
                 <div class="trade-field">
                     <label asp-for="Lot">手数</label>
@@ -416,3 +428,4 @@
         });
     })();
 </script>
+<script src="~/js/open-position-symbols.js" asp-append-version="true"></script>
