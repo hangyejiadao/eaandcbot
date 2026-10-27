@@ -129,6 +129,17 @@
         }
     }
     let chatSocket = null, chatSocketReadyPromise = null, activeChatRequest = null;
+    let activeRunId = null, cancelRequested = false, runSequence = 0;
+    function newRunId() {
+        return `run-${Date.now().toString(36)}-${++runSequence}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+    function updateCancelButton() {
+        const button = $('cancelChat');
+        if (!button) return;
+        button.classList.toggle('d-none', !busy);
+        button.disabled = cancelRequested;
+        button.textContent = cancelRequested ? '正在取消…' : '取消';
+    }
     function websocketChatUrl() {
         const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
         return `${scheme}//${location.host}/api/ai-assistant/chat/ws`;
@@ -149,6 +160,11 @@
             activeChatRequest = null;
             request.onEvent(payload);
             request.resolve(payload);
+            return;
+        }
+        if (payload.type === 'cancelled') {
+            activeChatRequest = null;
+            request.resolve({ ...payload, cancelled: true });
             return;
         }
         if (payload.type === 'error') {
@@ -354,7 +370,26 @@
             errorText.textContent = message;
             item.append(errorText);
         }
-        return { updateActivity, appendDelta, finish, fail };
+        function cancel() {
+            if (renderFrame) cancelAnimationFrame(renderFrame);
+            renderFrame = 0;
+            Array.from(list.children).forEach(entry => {
+                if (entry.dataset.status === 'running') {
+                    entry.dataset.status = 'cancelled';
+                    const icon = entry.querySelector('.ai-activity-icon');
+                    icon.className = 'ai-activity-icon text-secondary';
+                    icon.textContent = '■';
+                }
+            });
+            details.open = false;
+            summary.textContent = `执行过程 · ${list.children.length} 步（已取消）`;
+            const note = document.createElement('p');
+            note.className = 'text-muted mt-2 mb-0';
+            note.textContent = '已取消生成。';
+            item.append(note);
+            displayedMessages.push({ role: 'assistant', content: '已取消生成。', attachments: [] });
+        }
+        return { updateActivity, appendDelta, finish, fail, cancel };
     }
     function normalizeAttachments(list) {
         return (Array.isArray(list) ? list : []).map(item => ({
@@ -499,6 +534,21 @@
     $('deleteChat').onclick = async () => {
         if (busy || !conversation || !confirm('删除该对话及全部消息？')) return;
         try { await api('Delete', { id: conversation, kind: 'conversation' }); $('newChat').click(); await load(); } catch (ex) { $('chatError').textContent = ex.message; }
+    };
+    // 取消当前轮：同时走 WebSocket 消息与取消接口两条通道，哪条先到服务端都触发同一登记的取消。
+    $('cancelChat').onclick = async () => {
+        if (!busy || cancelRequested) return;
+        cancelRequested = true;
+        updateCancelButton();
+        $('chatStatus').textContent = '正在取消…';
+        try {
+            if (chatSocket?.readyState === WebSocket.OPEN) {
+                chatSocket.send(JSON.stringify({ type: 'cancel', conversationId: conversation, runId: activeRunId }));
+            }
+        } catch { }
+        try {
+            await fetch('/api/ai-assistant/chat/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ conversationId: conversation, runId: activeRunId }) });
+        } catch { }
     };
     // ===== 多模态附件：文件选择、粘贴、拖放，发送前先暂存再随消息提交 =====
     const maxAttachmentBytes = 500 * 1024 * 1024;
@@ -695,6 +745,7 @@
         if (!text && pendingAttachments.length === 0) return;
         const selection = chatSelection();
         busy = true; invalidateMessageRequest(); ['sendChat', 'chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill', 'attachFile'].forEach(id => $(id).disabled = true);
+        activeRunId = newRunId(); cancelRequested = false; updateCancelButton();
         $('chatError').textContent = '';
         let uploadedAttachments = [];
         if (pendingAttachments.length > 0) {
@@ -709,10 +760,22 @@
                 ['chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = false);
                 updateChatAvailability();
                 updateAttachmentAvailability();
+                updateCancelButton();
                 return;
             }
         }
-        const request = { conversationId: conversation, providerId: selection.providerId, model: selection.model, skillId: Number($('chatSkill').value) || null, message: text, attachmentIds: uploadedAttachments.map(item => item.id) };
+        if (cancelRequested) {
+            // 上传附件期间点了取消：附件已暂存但消息不再发送，界面直接恢复。
+            busy = false;
+            $('chatStatus').textContent = '';
+            $('chatError').textContent = '已取消发送。';
+            ['chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = false);
+            updateChatAvailability();
+            updateAttachmentAvailability();
+            updateCancelButton();
+            return;
+        }
+        const request = { conversationId: conversation, providerId: selection.providerId, model: selection.model, skillId: Number($('chatSkill').value) || null, message: text, attachmentIds: uploadedAttachments.map(item => item.id), runId: activeRunId };
         $('chatStatus').textContent = '正在连接实时通道…';
         message('user', text, { attachments: uploadedAttachments });
         const assistant = streamingAssistantMessage();
@@ -726,7 +789,11 @@
                 }
             });
             conversation = result.conversationId;
-            assistant.finish(result.reply);
+            if (result.cancelled) {
+                assistant.cancel();
+            } else {
+                assistant.finish(result.reply);
+            }
             $('chatInput').value = '';
             await load().catch(() => {});
         } catch (ex) {
@@ -740,6 +807,7 @@
             ['chatHistory', 'newChat', 'deleteChat', 'chatProvider', 'chatSkill'].forEach(id => $(id).disabled = false);
             updateChatAvailability();
             updateAttachmentAvailability();
+            updateCancelButton();
         }
     };
 

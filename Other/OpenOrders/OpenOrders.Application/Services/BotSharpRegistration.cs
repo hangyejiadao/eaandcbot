@@ -52,6 +52,7 @@ public static class BotSharpRegistration
         services.AddScoped<ILlmProviderService, LlmProviderService>();
         services.AddScoped<List<LlmProviderSetting>>();
         services.AddScoped<BotSharpCompletionProvider>();
+        services.AddSingleton<AiChatRunRegistry>();
         services.TryAddScoped<IAiEmailTransport, AiEmailTransport>();
         services.AddScoped<AiEmailService>();
         services.AddScoped<AiModelMultimodalProbeService>();

@@ -24,6 +24,7 @@ namespace OpenOrders.Controllers;
 /// <param name="emailService">可选的 SMTP 配置保存与测试发送服务。</param>
 /// <param name="chatAttachments">可选的对话附件存储服务。</param>
 /// <param name="multimodalProbe">可选的多模态自动检测探针服务。</param>
+/// <param name="chatRuns">可选的在途对话取消登记，供取消接口触发本人正在生成的轮次。</param>
 [ApiController]
 [Authorize]
 [Route("api/ai-assistant")]
@@ -37,7 +38,8 @@ public sealed class AiAssistantController(
     AiScheduledTaskService? scheduledTasks = null,
     AiEmailService? emailService = null,
     AiChatAttachmentService? chatAttachments = null,
-    AiModelMultimodalProbeService? multimodalProbe = null) : ControllerBase
+    AiModelMultimodalProbeService? multimodalProbe = null,
+    AiChatRunRegistry? chatRuns = null) : ControllerBase
 {
     /// <summary>获取当前认证用户名，禁止由请求正文覆盖。</summary>
     private string Owner => User.Identity!.Name!;
@@ -862,7 +864,12 @@ public sealed class AiAssistantController(
             input.Message,
             cancellationToken,
             modelName: input.Model,
-            attachmentIds: input.AttachmentIds);
+            attachmentIds: input.AttachmentIds,
+            runId: input.RunId);
+        if (result.Cancelled)
+        {
+            return Ok(new { conversationId = result.ConversationId, cancelled = true });
+        }
         if (result.Error != null)
         {
             HttpContext.Features.Set(new HandledRequestError("AiChatError", result.Error));
@@ -874,7 +881,19 @@ public sealed class AiAssistantController(
         return Ok(new { conversationId = result.ConversationId, reply = result.Reply });
     }
 
-    /// <summary>通过同源 WebSocket 接收一轮对话请求，并实时推送执行步骤、文字增量及最终结果。</summary>
+    /// <summary>取消当前用户自己正在生成的一轮对话；没有在途轮次时返回未取消而不是报错。</summary>
+    /// <param name="input">会话编号和可选的运行标识，任一命中本人的在途轮次即可。</param>
+    /// <returns>是否触发了某个在途轮次的取消。</returns>
+    [HttpPost("chat/cancel")]
+    public IActionResult CancelChat([FromBody] ChatCancelInput input)
+    {
+        AiChatRunRegistry registry = chatRuns
+            ?? HttpContext.RequestServices.GetRequiredService<AiChatRunRegistry>();
+        bool cancelled = registry.Cancel(Owner, input.ConversationId, input.RunId);
+        return Ok(new { cancelled });
+    }
+
+    /// <summary>通过同源 WebSocket 接收对话请求，并实时推送执行步骤、文字增量及最终结果；一轮生成期间并发接收取消消息。</summary>
     /// <param name="cancellationToken">浏览器关闭或服务停止时取消对话的标记。</param>
     /// <returns>WebSocket 会话结束后的任务。</returns>
     [HttpGet("chat/ws")]
@@ -895,79 +914,71 @@ public sealed class AiAssistantController(
         }
 
         using WebSocket socket = await HttpContext.WebSockets.AcceptWebSocketAsync();
-        await SendWebSocketJsonAsync(socket, new { type = "ready" }, cancellationToken);
+        var sendLock = new SemaphoreSlim(1, 1);
+
+        async Task SendLockedAsync(object payload, CancellationToken token)
+        {
+            await sendLock.WaitAsync(token);
+            try
+            {
+                await SendWebSocketJsonAsync(socket, payload, token);
+            }
+            finally
+            {
+                sendLock.Release();
+            }
+        }
+
+        AiChatRunRegistry registry = chatRuns
+            ?? HttpContext.RequestServices.GetRequiredService<AiChatRunRegistry>();
+        await SendLockedAsync(new { type = "ready" }, cancellationToken);
         byte[] buffer = new byte[8192];
+        Task<BotSharpChatResult>? activeRun = null;
+        Task<string?>? receiveTask = null;
+        bool closeWithViolation = false;
         while (socket.State == WebSocketState.Open && !cancellationToken.IsCancellationRequested)
         {
-            string? payload;
-            try
+            receiveTask ??= ReceiveWebSocketTextAsync(socket, buffer, cancellationToken);
+            Task completed = activeRun == null
+                ? await Task.WhenAny(receiveTask)
+                : await Task.WhenAny(receiveTask, activeRun);
+            if (activeRun != null && ReferenceEquals(completed, activeRun))
             {
-                payload = await ReceiveWebSocketTextAsync(socket, buffer, cancellationToken);
-            }
-            catch (InvalidOperationException exception)
-            {
-                await SendWebSocketJsonAsync(
-                    socket,
-                    new { type = "error", message = exception.Message, conversationId = 0, statusCode = StatusCodes.Status400BadRequest },
-                    cancellationToken);
-                await CloseWebSocketAsync(socket, WebSocketCloseStatus.PolicyViolation, "消息格式无效");
-                break;
-            }
-            if (payload == null)
-            {
-                break;
-            }
-
-            ChatInput? input;
-            try
-            {
-                input = JsonSerializer.Deserialize<ChatInput>(payload, JsonSerializerOptions.Web);
-            }
-            catch (JsonException)
-            {
-                await SendWebSocketJsonAsync(
-                    socket,
-                    new { type = "error", message = "聊天参数不是有效 JSON。", conversationId = 0, statusCode = StatusCodes.Status400BadRequest },
-                    cancellationToken);
-                continue;
-            }
-            if (input == null)
-            {
-                await SendWebSocketJsonAsync(
-                    socket,
-                    new { type = "error", message = "聊天参数无效，请刷新页面后重试。", conversationId = 0, statusCode = StatusCodes.Status400BadRequest },
-                    cancellationToken);
-                continue;
-            }
-
-            BotSharpChatService service = botSharpChat
-                ?? HttpContext.RequestServices.GetRequiredService<BotSharpChatService>();
-            try
-            {
-                BotSharpChatResult result = await service.ChatAsync(
-                    Owner,
-                    input.ConversationId,
-                    input.ProviderId,
-                    input.SkillId,
-                    input.Message,
-                    cancellationToken,
-                    modelName: input.Model,
-                    attachmentIds: input.AttachmentIds,
-                    onDelta: async (text, token) => await SendWebSocketJsonAsync(socket, new { type = "delta", text }, token),
-                    onProgress: async (progress, token) => await SendWebSocketJsonAsync(socket, new
-                    {
-                        type = "activity",
-                        id = progress.Id,
-                        kind = progress.Kind,
-                        status = progress.Status,
-                        title = progress.Title,
-                        detail = progress.Detail
-                    }, token));
-                if (result.Error != null)
+                BotSharpChatResult result;
+                try
+                {
+                    result = await activeRun;
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    break;
+                }
+                catch (WebSocketException exception)
+                {
+                    logger.LogWarning(exception, "AI WebSocket 连接已断开");
+                    break;
+                }
+                catch (Exception exception)
+                {
+                    logger.LogError(exception, "AI WebSocket 对话失败");
+                    HttpContext.Features.Set(new HandledRequestError("AiChatWebSocketError", "WebSocket 对话失败，请重试。"));
+                    await SendLockedAsync(
+                        new { type = "error", message = "WebSocket 对话失败，请重试。", conversationId = 0, statusCode = StatusCodes.Status500InternalServerError },
+                        CancellationToken.None);
+                    activeRun = null;
+                    continue;
+                }
+                activeRun = null;
+                if (result.Cancelled)
+                {
+                    await SendLockedAsync(
+                        new { type = "cancelled", conversationId = result.ConversationId },
+                        cancellationToken);
+                }
+                else if (result.Error != null)
                 {
                     HttpContext.Features.Set(new HandledRequestError("AiChatError", result.Error));
-                    await SendWebSocketJsonAsync(
-                        socket,
+                    await SendLockedAsync(
                         new
                         {
                             type = "error",
@@ -979,33 +990,133 @@ public sealed class AiAssistantController(
                 }
                 else
                 {
-                    await SendWebSocketJsonAsync(
-                        socket,
+                    await SendLockedAsync(
                         new { type = "done", conversationId = result.ConversationId, reply = result.Reply },
                         cancellationToken);
                 }
+                continue;
+            }
+
+            string? payload;
+            try
+            {
+                payload = await receiveTask;
+            }
+            catch (InvalidOperationException exception)
+            {
+                await SendLockedAsync(
+                    new { type = "error", message = exception.Message, conversationId = 0, statusCode = StatusCodes.Status400BadRequest },
+                    cancellationToken);
+                closeWithViolation = true;
+                break;
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
                 break;
             }
-            catch (WebSocketException exception)
+            receiveTask = null;
+            if (payload == null)
             {
-                logger.LogWarning(exception, "AI WebSocket 连接已断开");
                 break;
             }
-            catch (Exception exception)
+
+            if (TryReadCancelMessage(payload, out int cancelConversationId, out string? cancelRunId))
             {
-                logger.LogError(exception, "AI WebSocket 对话失败");
-                HttpContext.Features.Set(new HandledRequestError("AiChatWebSocketError", "WebSocket 对话失败，请重试。"));
-                await SendWebSocketJsonAsync(
-                    socket,
-                    new { type = "error", message = "WebSocket 对话失败，请重试。", conversationId = 0, statusCode = StatusCodes.Status500InternalServerError },
-                    CancellationToken.None);
+                registry.Cancel(Owner, cancelConversationId, cancelRunId);
+                continue;
             }
+            if (activeRun != null)
+            {
+                // 同一连接同一时刻只执行一轮，其他消息忽略，等本轮结束后再处理新请求。
+                continue;
+            }
+
+            ChatInput? input;
+            try
+            {
+                input = JsonSerializer.Deserialize<ChatInput>(payload, JsonSerializerOptions.Web);
+            }
+            catch (JsonException)
+            {
+                await SendLockedAsync(
+                    new { type = "error", message = "聊天参数不是有效 JSON。", conversationId = 0, statusCode = StatusCodes.Status400BadRequest },
+                    cancellationToken);
+                continue;
+            }
+            if (input == null)
+            {
+                await SendLockedAsync(
+                    new { type = "error", message = "聊天参数无效，请刷新页面后重试。", conversationId = 0, statusCode = StatusCodes.Status400BadRequest },
+                    cancellationToken);
+                continue;
+            }
+
+            BotSharpChatService service = botSharpChat
+                ?? HttpContext.RequestServices.GetRequiredService<BotSharpChatService>();
+            ChatInput chat = input;
+            activeRun = service.ChatAsync(
+                Owner,
+                chat.ConversationId,
+                chat.ProviderId,
+                chat.SkillId,
+                chat.Message,
+                cancellationToken,
+                modelName: chat.Model,
+                attachmentIds: chat.AttachmentIds,
+                runId: chat.RunId,
+                onDelta: async (text, token) => await SendLockedAsync(new { type = "delta", text }, token),
+                onProgress: async (progress, token) => await SendLockedAsync(new
+                {
+                    type = "activity",
+                    id = progress.Id,
+                    kind = progress.Kind,
+                    status = progress.Status,
+                    title = progress.Title,
+                    detail = progress.Detail
+                }, token));
         }
 
-        await CloseWebSocketAsync(socket, WebSocketCloseStatus.NormalClosure, "会话结束");
+        await CloseWebSocketAsync(
+            socket,
+            closeWithViolation ? WebSocketCloseStatus.PolicyViolation : WebSocketCloseStatus.NormalClosure,
+            closeWithViolation ? "消息格式无效" : "会话结束");
+    }
+
+    /// <summary>判断一条 WebSocket 文本是否为取消当前轮次的消息，并读出可选的会话编号与运行标识。</summary>
+    /// <param name="payload">客户端发送的原始文本。</param>
+    /// <param name="conversationId">取消消息携带的会话编号；未携带时为零。</param>
+    /// <param name="runId">取消消息携带的运行标识；未携带时为空。</param>
+    /// <returns>消息类型为 cancel 时返回 true；普通对话消息或无效 JSON 返回 false。</returns>
+    private static bool TryReadCancelMessage(string payload, out int conversationId, out string? runId)
+    {
+        conversationId = 0;
+        runId = null;
+        try
+        {
+            using var document = JsonDocument.Parse(payload);
+            JsonElement root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object
+                || !root.TryGetProperty("type", out JsonElement type)
+                || type.GetString() != "cancel")
+            {
+                return false;
+            }
+            if (root.TryGetProperty("conversationId", out JsonElement id)
+                && id.ValueKind == JsonValueKind.Number)
+            {
+                id.TryGetInt32(out conversationId);
+            }
+            if (root.TryGetProperty("runId", out JsonElement run)
+                && run.ValueKind == JsonValueKind.String)
+            {
+                runId = run.GetString();
+            }
+            return true;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
     }
 
     /// <summary>校验浏览器的 Origin 与当前请求主机一致，阻止跨站页面复用登录 Cookie 建立连接。</summary>
@@ -1211,13 +1322,20 @@ public sealed record MultimodalProbeInput(int ProviderId, string? Model);
 /// <param name="Message">用户消息。</param>
 /// <param name="Model">用户从已启用大模型项目中选择的模型；空值使用项目默认模型。</param>
 /// <param name="AttachmentIds">可选的已暂存附件标识；仅多模态模型接受。</param>
+/// <param name="RunId">可选的本轮运行标识；取消时前端据此定位正在生成的轮次。</param>
 public sealed record ChatInput(
     int ConversationId,
     int ProviderId,
     int? SkillId,
     string Message,
     string? Model = null,
-    string[]? AttachmentIds = null);
+    string[]? AttachmentIds = null,
+    string? RunId = null);
+
+/// <summary>表示取消一轮正在生成对话的请求。</summary>
+/// <param name="ConversationId">目标会话编号；为零时只按运行标识定位。</param>
+/// <param name="RunId">可选的运行标识；会话尚未创建时靠它定位本轮。</param>
+public sealed record ChatCancelInput(int ConversationId, string? RunId);
 
 /// <summary>对话附件上传表单，在 Swagger 中展示文件选择器。</summary>
 public sealed class ChatAttachmentUploadRequest

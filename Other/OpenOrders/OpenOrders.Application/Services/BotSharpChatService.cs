@@ -27,6 +27,7 @@ namespace OpenOrders.Application.Services;
 /// <param name="email">可选的本人邮件配置和发送服务，普通对话及后台执行均可使用。</param>
 /// <param name="skills">可选的本地 Skill 配置管理工具，网站与微信的普通对话均可使用。</param>
 /// <param name="chatAttachments">可选的对话附件存储服务；为空时不接受任何附件。</param>
+/// <param name="chatRuns">可选的在途对话取消登记；为空时不支持从其他请求取消本轮。</param>
 public sealed class BotSharpChatService(
     OpenOrdersDbContext database,
     IDataProtectionProvider protection,
@@ -37,7 +38,8 @@ public sealed class BotSharpChatService(
     IAiScheduledTaskToolService? scheduledTasks = null,
     AiEmailService? email = null,
     IAiSkillToolService? skills = null,
-    AiChatAttachmentService? chatAttachments = null)
+    AiChatAttachmentService? chatAttachments = null,
+    AiChatRunRegistry? chatRuns = null)
 {
     /// <summary>执行一轮对话，以本轮注册工具说明后台能力，并保留会话编号、用户隔离及成功或错误消息。</summary>
     /// <param name="owner">已经认证的用户名。</param>
@@ -51,6 +53,7 @@ public sealed class BotSharpChatService(
     /// <param name="onProgress">可选的执行步骤状态回调，只包含可安全展示的脱敏信息。</param>
     /// <param name="modelName">可选的项目内模型名称；为空时使用项目默认模型。</param>
     /// <param name="attachmentIds">可选的已暂存附件标识；仅所选模型开启多模态时接受，正文为空时必须提供附件。</param>
+    /// <param name="runId">可选的本轮运行标识；提供后本轮登记到取消注册表，本人可按标识或会话编号取消。</param>
     /// <returns>兼容现有前端的对话结果。</returns>
     public async Task<BotSharpChatResult> ChatAsync(
         string owner,
@@ -63,7 +66,8 @@ public sealed class BotSharpChatService(
         Func<string, CancellationToken, ValueTask>? onDelta = null,
         Func<BotSharpChatProgress, CancellationToken, ValueTask>? onProgress = null,
         string? modelName = null,
-        IReadOnlyList<string>? attachmentIds = null)
+        IReadOnlyList<string>? attachmentIds = null,
+        string? runId = null)
     {
         if (string.IsNullOrWhiteSpace(owner))
         {
@@ -143,7 +147,14 @@ public sealed class BotSharpChatService(
                 return new(400, conversation.Id, null, exception.Message);
             }
         }
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        CancellationTokenSource? runCancel = chatRuns?.BeginRun(owner, runId);
+        if (runCancel != null && conversation.Id > 0)
+        {
+            chatRuns!.AttachConversation(owner, conversation.Id, runCancel);
+        }
+        using var timeout = runCancel == null
+            ? CancellationTokenSource.CreateLinkedTokenSource(cancellationToken)
+            : CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, runCancel.Token);
         timeout.CancelAfter(AiTimeouts.Chat);
         var tools = new Dictionary<string, BotSharpMcpTool>(StringComparer.Ordinal);
         IReadOnlyList<FunctionDef> localTools = [];
@@ -164,6 +175,11 @@ public sealed class BotSharpChatService(
             sourceMessage = new AiMessage { Role = "user", Content = message };
             conversation.Messages.Add(sourceMessage);
             await database.SaveChangesAsync(timeout.Token);
+            if (runCancel != null && conversation.Id > 0)
+            {
+                // 新会话此时才有编号，补登记会话键，之后可按会话编号取消本轮。
+                chatRuns!.AttachConversation(owner, conversation.Id, runCancel);
+            }
             if (stagedAttachments.Count > 0)
             {
                 var claimed = await chatAttachments!.ClaimAsync(owner, attachmentIds!, sourceMessage.Id, timeout.Token);
@@ -321,6 +337,11 @@ public sealed class BotSharpChatService(
         }
         catch (OperationCanceledException exception)
         {
+            if (runCancel?.IsCancellationRequested == true)
+            {
+                logger.LogError(exception, "BotSharp 对话被用户取消，配置编号={ProviderId}", providerId);
+                return await SaveCancelledAsync(conversation, message, sourceMessage);
+            }
             logger.LogError(exception, "BotSharp 对话超时或取消，配置编号={ProviderId}", providerId);
             return await SaveErrorAsync(conversation, message, sourceMessage, "请求超时或已取消，请重试。", 504);
         }
@@ -354,6 +375,11 @@ public sealed class BotSharpChatService(
                 function.Parameters?.Properties?.Dispose();
             }
             providers.Clear();
+            if (runCancel != null)
+            {
+                chatRuns!.EndRun(owner, conversation.Id, runId, runCancel);
+                runCancel.Dispose();
+            }
         }
     }
 
@@ -639,6 +665,29 @@ public sealed class BotSharpChatService(
         return new(status, conversation.Id, null, error);
     }
 
+    /// <summary>保存被用户主动取消的轮次，只留一条助手侧取消记录，不写错误消息也不保留未完成的回复。</summary>
+    /// <param name="conversation">当前用户已校验的会话。</param>
+    /// <param name="message">用户输入。</param>
+    /// <param name="sourceMessage">本轮已经添加的来源消息，避免前置持久化后重复保存用户输入。</param>
+    /// <returns>带取消标志的对话结果，状态码为成功以便前端按取消而非失败收尾。</returns>
+    private async Task<BotSharpChatResult> SaveCancelledAsync(
+        AiConversation conversation,
+        string message,
+        AiMessage? sourceMessage)
+    {
+        if (conversation.Id == 0)
+        {
+            database.AiConversations.Add(conversation);
+        }
+        if (sourceMessage == null)
+        {
+            conversation.Messages.Add(new AiMessage { Role = "user", Content = message });
+        }
+        conversation.Messages.Add(new AiMessage { Role = "assistant", Content = "已取消生成。" });
+        await database.SaveChangesAsync(CancellationToken.None);
+        return new(200, conversation.Id, null, null, Cancelled: true);
+    }
+
     /// <summary>保存单轮工具映射，不跨请求共享敏感凭证。</summary>
     /// <param name="Configuration">所属 MCP 配置。</param>
     /// <param name="Secret">仅本轮使用的凭证。</param>
@@ -652,4 +701,5 @@ public sealed class BotSharpChatService(
 /// <param name="ConversationId">已保存的会话编号，未创建时为零。</param>
 /// <param name="Reply">成功时的回复。</param>
 /// <param name="Error">失败时的错误说明。</param>
-public sealed record BotSharpChatResult(int StatusCode, int ConversationId, string? Reply, string? Error);
+/// <param name="Cancelled">本轮是否被用户主动取消；取消时回复与错误均为空，会话中只留取消记录。</param>
+public sealed record BotSharpChatResult(int StatusCode, int ConversationId, string? Reply, string? Error, bool Cancelled = false);
