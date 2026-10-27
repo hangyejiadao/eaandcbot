@@ -1,0 +1,111 @@
+@page
+@model OpenOrders.Pages.TradeManagementModel
+@{
+    ViewData["Title"] = "订单管理";
+}
+<div id="tradeApp">
+    @Html.AntiForgeryToken()
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0">订单管理</h1>
+        <div class="d-flex align-items-center gap-2">
+            <span id="refreshState" class="text-muted small">每 2 秒自动刷新</span>
+            <button id="refreshNow" class="btn btn-sm btn-outline-secondary" type="button">刷新</button>
+        </div>
+    </div>
+    <div id="tradeError" class="alert alert-danger" role="alert" hidden></div>
+    <div class="card mb-3">
+        <div class="card-body">
+            <div id="accountInfo" class="d-flex flex-wrap gap-4">
+                <span class="text-muted">正在读取账户与持仓…</span>
+            </div>
+        </div>
+    </div>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="border rounded p-3 h-100">
+                <div class="text-muted small">总手数</div>
+                <div id="sumTotalVolume" class="fs-4 fw-semibold">—</div>
+                <div id="sumDirection" class="text-muted small">多 — · 空 —</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="border rounded p-3 h-100">
+                <div class="text-muted small">持仓浮盈（持仓盈亏合计）</div>
+                <div id="sumPositionsProfit" class="fs-4 fw-semibold">—</div>
+                <div class="text-muted small">与账户浮动盈亏口径不同，以此为准</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="border rounded p-3 h-100">
+                <div class="text-muted small">持仓 / 挂单</div>
+                <div id="sumCounts" class="fs-4 fw-semibold">—</div>
+                <div class="text-muted small">数据来自 MT5 MCP 实时拉取</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="border rounded p-3 h-100">
+                <div class="text-muted small">账户浮动盈亏</div>
+                <div id="sumAccountProfit" class="fs-4 fw-semibold">—</div>
+                <div class="text-muted small">MT5 账户级口径，仅供对照</div>
+            </div>
+        </div>
+    </div>
+    <h2 class="h5">当前持仓</h2>
+    <div class="table-responsive mb-4">
+        <table class="table table-sm table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>票号</th><th>品种</th><th>方向</th><th>手数</th><th>开仓价</th><th>现价</th>
+                    <th>止损</th><th>止盈</th><th>盈亏</th><th>开仓时间</th><th>Magic</th><th>备注</th><th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="positionsBody"></tbody>
+        </table>
+        <div id="positionsEmpty" class="text-muted" hidden>暂无持仓</div>
+    </div>
+    <h2 class="h5">当前挂单</h2>
+    <div class="table-responsive mb-4">
+        <table class="table table-sm table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>票号</th><th>品种</th><th>类型</th><th>手数</th><th>挂单价</th><th>现价</th>
+                    <th>止损</th><th>止盈</th><th>设置时间</th><th>Magic</th><th>备注</th><th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+        </table>
+        <div id="ordersEmpty" class="text-muted" hidden>暂无挂单</div>
+    </div>
+    <div class="modal fade" id="sltpDialog" tabindex="-1" aria-labelledby="sltpDialogTitle" aria-hidden="true">
+        <div class="modal-dialog"><div class="modal-content">
+            <div class="modal-header"><h2 class="modal-title h5" id="sltpDialogTitle">设置止盈止损</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button></div>
+            <div class="modal-body">
+                <form id="sltpForm">
+                    <p id="sltpContext" class="text-muted"></p>
+                    <div class="mb-3"><label for="sltpSl" class="form-label">止损价</label><input id="sltpSl" class="form-control" type="number" step="any" min="0" /></div>
+                    <div class="mb-3"><label for="sltpTp" class="form-label">止盈价</label><input id="sltpTp" class="form-control" type="number" step="any" min="0" /></div>
+                    <p class="text-muted small">输入框已预填当前值。把某一项清空表示保持不变，填 0 表示清除该项；两项都清空无法提交。</p>
+                    <button class="btn btn-primary" id="sltpSubmit" type="submit">保存设置</button>
+                    <span id="sltpStatus" class="ms-2" role="status"></span>
+                </form>
+            </div>
+        </div></div>
+    </div>
+    <div class="modal fade" id="confirmDialog" tabindex="-1" aria-labelledby="confirmDialogTitle" aria-hidden="true">
+        <div class="modal-dialog"><div class="modal-content">
+            <div class="modal-header"><h2 class="modal-title h5" id="confirmDialogTitle">请确认</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button></div>
+            <div class="modal-body">
+                <p id="confirmText"></p>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-danger" id="confirmYes" type="button">确认</button>
+                    <button class="btn btn-outline-secondary" id="confirmNo" type="button">取消</button>
+                </div>
+                <span id="confirmStatus" class="ms-2" role="status"></span>
+            </div>
+        </div></div>
+    </div>
+    <div id="tradeToast" class="alert alert-success position-fixed bottom-0 end-0 m-3" role="status" hidden></div>
+</div>
+@section Scripts {
+    <script src="~/js/trade-management.js" asp-append-version="true"></script>
+}
