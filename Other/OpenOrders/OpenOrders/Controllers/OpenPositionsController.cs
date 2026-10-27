@@ -16,6 +16,7 @@ namespace OpenOrders.Controllers;
 /// <summary>提供开仓设置和订单提交的 API，保存 EA 响应及全部截图路径供后台上传。</summary>
 /// <param name="database">交易记录和图表设置数据库。</param>
 /// <param name="configuration">EA 地址和交易表单配置。</param>
+/// <param name="catalog">读取 MT5 实时报价的品种目录服务，用于下单前校验止损方向。</param>
 /// <param name="logger">开仓请求诊断日志。</param>
 [ApiController]
 [Authorize]
@@ -23,6 +24,7 @@ namespace OpenOrders.Controllers;
 public sealed class OpenPositionsController(
     OpenOrdersDbContext database,
     IConfiguration configuration,
+    Mt5SymbolCatalogService catalog,
     ILogger<OpenPositionsController> logger) : ControllerBase
 {
     /// <summary>允许保存和发送给图表提供方的研究项标识。</summary>
@@ -122,6 +124,12 @@ public sealed class OpenPositionsController(
             return BadRequest(new PlaceOrderResultDto("Unsupported trade operation.", input.ActiveTab, false));
         }
 
+        string? directionError = await ValidateOrderDirectionAsync(userName, input, cancellationToken);
+        if (directionError != null)
+        {
+            return BadRequest(new PlaceOrderResultDto(directionError, input.ActiveTab, false));
+        }
+
         string request = eaPath + BuildOrderQuery(input);
         string response;
         try
@@ -174,6 +182,67 @@ public sealed class OpenPositionsController(
                 StatusCodes.Status500InternalServerError,
                 new PlaceOrderResultDto(response + Environment.NewLine + message, input.ActiveTab, false));
         }
+    }
+
+    /// <summary>在订单发往 EA 前校验止损方向：挂单按挂单价校验，市价单按 MT5 实时报价校验；取不到报价时记录日志并放行，避免 MCP 抖动堵死全部下单；漂移单由 EA 按漂移后的实际止损自行校验，这里不重复拦截。</summary>
+    /// <param name="userName">已经认证的用户名，用于读取其 MT5 MCP 配置。</param>
+    /// <param name="input">订单操作、品种与价格参数。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>方向不成立时返回中文拒绝原因；通过校验或放行时返回空。</returns>
+    private async Task<string?> ValidateOrderDirectionAsync(
+        string userName,
+        PlaceOrderRequest input,
+        CancellationToken cancellationToken)
+    {
+        if (input.Operation is "PendingBuy" or "PendingSell")
+        {
+            bool pendingIsBuy = input.Operation == "PendingBuy";
+            return OrderDirectionValidator.ValidatePendingOrder(
+                pendingIsBuy,
+                input.Symbol,
+                input.StopLossPrice,
+                input.PendingPrice);
+        }
+
+        if (input.Operation is not ("Buy" or "Sell"))
+        {
+            return null;
+        }
+
+        SymbolQuoteDto? quote;
+        try
+        {
+            quote = await catalog.GetQuoteAsync(userName, input.Symbol, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(
+                exception,
+                "下单方向校验读取 MT5 报价失败，品种={Symbol}，本次放行",
+                input.Symbol);
+            return null;
+        }
+
+        if (quote == null)
+        {
+            logger.LogWarning(
+                "下单方向校验未取得 {Symbol} 的 MT5 报价，本次放行",
+                input.Symbol);
+            return null;
+        }
+
+        bool isBuy = input.Operation == "Buy";
+        return OrderDirectionValidator.ValidateMarketOrder(
+            isBuy,
+            input.Symbol,
+            input.StopLossPrice,
+            0,
+            quote.Bid,
+            quote.Ask);
     }
 
     /// <summary>解析已保存的图表研究项 JSON，并过滤不再允许的标识。</summary>

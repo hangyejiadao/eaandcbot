@@ -101,6 +101,74 @@ public sealed class Mt5SymbolCatalogService(
         return [];
     }
 
+    /// <summary>读取指定品种的当前买价与卖价，供下单前校验止损与止盈方向使用；每次调用都实时查询，不走目录缓存。</summary>
+    /// <param name="owner">已经认证的用户名。</param>
+    /// <param name="symbol">交易品种名称，不区分大小写。</param>
+    /// <param name="cancellationToken">本次读取取消标记。</param>
+    /// <returns>品种当前报价；品种不存在或买卖价无效时返回空。</returns>
+    /// <exception cref="ArgumentException">当前用户没有可用的 MT5 MCP 配置时抛出。</exception>
+    /// <exception cref="InvalidOperationException">MCP 调用失败时抛出。</exception>
+    public async Task<SymbolQuoteDto?> GetQuoteAsync(string owner, string symbol, CancellationToken cancellationToken)
+    {
+        string target = symbol?.Trim() ?? "";
+        if (target.Length == 0)
+        {
+            return null;
+        }
+
+        (AiConfiguration configuration, string token) = await ResolveConfigurationAsync(owner, cancellationToken);
+        JsonNode result = await CallToolAsync(
+            configuration,
+            token,
+            owner,
+            MarketWatchToolName,
+            new { symbol = target, include_hidden = true },
+            cancellationToken);
+        return ParseQuote(Mt5TradeManagementService.ExtractPayload(result), target);
+    }
+
+    /// <summary>把市场报价工具的业务载荷解析成单个品种的买价与卖价。</summary>
+    /// <param name="payload">品种工具的业务载荷，顶层包含 symbols 数组，每项含 symbol、bid 与 ask 字段。</param>
+    /// <param name="symbol">目标品种名称，不区分大小写。</param>
+    /// <returns>目标品种报价；未找到该品种或买卖价无效时返回空。</returns>
+    public static SymbolQuoteDto? ParseQuote(JsonNode payload, string symbol)
+    {
+        if (payload["symbols"] is not JsonArray array)
+        {
+            return null;
+        }
+
+        foreach (JsonNode? item in array)
+        {
+            if (item is not JsonObject entry)
+            {
+                continue;
+            }
+
+            string? name = GetText(entry, "symbol");
+            if (name == null || !string.Equals(name.Trim(), symbol, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            double bid = GetNumber(entry, "bid");
+            double ask = GetNumber(entry, "ask");
+            if (bid <= 0 || ask <= 0)
+            {
+                return null;
+            }
+
+            return new SymbolQuoteDto
+            {
+                Symbol = name.Trim(),
+                Bid = bid,
+                Ask = ask
+            };
+        }
+
+        return null;
+    }
+
     /// <summary>把市场报价工具的业务载荷解析成按类型分组的品种目录：品种名去重，类型内按名称排序，类型间按名称排序。</summary>
     /// <param name="payload">品种工具的业务载荷，顶层包含 symbols 数组，每项含 symbol 与 sector 字段。</param>
     /// <returns>分组后的品种目录；载荷没有 symbols 数组时类型列表为空。</returns>
@@ -345,6 +413,20 @@ public sealed class Mt5SymbolCatalogService(
         return null;
     }
 
+    /// <summary>读取品种条目里的数值字段。</summary>
+    /// <param name="entry">单个品种对象。</param>
+    /// <param name="name">字段名。</param>
+    /// <returns>字段数值；字段缺失或不是数值时返回 0。</returns>
+    private static double GetNumber(JsonObject entry, string name)
+    {
+        if (entry[name] is JsonValue value && value.TryGetValue<double>(out double number))
+        {
+            return number;
+        }
+
+        return 0;
+    }
+
     /// <summary>兼容原有数据保护密文和历史明文凭证，不将明文写入日志。</summary>
     /// <param name="configuration">当前用户的 MCP 配置。</param>
     /// <returns>可用于本次请求的凭证。</returns>
@@ -378,6 +460,19 @@ public sealed class SymbolCatalogDto
 
     /// <summary>获取或设置本次目录拉取完成的 UTC 时间。</summary>
     public DateTime FetchedAtUtc { get; set; }
+}
+
+/// <summary>单个品种的当前报价。</summary>
+public sealed class SymbolQuoteDto
+{
+    /// <summary>获取或设置品种名称（MT5 返回的原名）。</summary>
+    public string Symbol { get; set; } = "";
+
+    /// <summary>获取或设置当前买价（bid）。</summary>
+    public double Bid { get; set; }
+
+    /// <summary>获取或设置当前卖价（ask）。</summary>
+    public double Ask { get; set; }
 }
 
 /// <summary>类型列表接口结果：全部类型名称，以及被定位品种所属的类型。</summary>

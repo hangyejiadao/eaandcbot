@@ -1,10 +1,12 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using NetMQ;
 using NetMQ.Sockets;
@@ -71,6 +73,7 @@ public sealed class OpenPositionSubmissionTests
         var controller = new OpenPositionsController(
             database,
             configuration,
+            CreateCatalog(database),
             NullLogger<OpenPositionsController>.Instance)
         {
             ControllerContext = new ControllerContext { HttpContext = context }
@@ -113,6 +116,70 @@ public sealed class OpenPositionSubmissionTests
         }
     }
 
+    /// <summary>卖出挂单止损低于挂单价时必须在发给 EA 之前被拒绝：EA 替身收不到任何请求，也不保存复盘记录。</summary>
+    /// <returns>模拟提交和数据库验证任务。</returns>
+    [Fact]
+    public async Task PendingSellWithStopBelowPendingPriceIsRejectedBeforeEa()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<OpenOrdersDbContext>().UseSqlite(connection);
+        await using var database = new OpenOrdersDbContext(options.Options);
+        await database.Database.EnsureCreatedAsync();
+        var address = "inproc://openorders-order-test-" + Guid.NewGuid().ToString("N");
+        using var server = new ResponseSocket();
+        server.Options.Linger = TimeSpan.Zero;
+        server.Bind(address);
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Url"] = address,
+            ["TradeSettings:Symbols:0"] = "TEST-SYMBOL"
+        }).Build();
+        var context = new DefaultHttpContext
+        {
+            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "alice")], "test"))
+        };
+        var controller = new OpenPositionsController(
+            database,
+            configuration,
+            CreateCatalog(database),
+            NullLogger<OpenPositionsController>.Instance)
+        {
+            ControllerContext = new ControllerContext { HttpContext = context }
+        };
+        var response = await controller.PlaceOrder(
+            new PlaceOrderRequest
+            {
+                Operation = "PendingSell",
+                Symbol = "TEST-SYMBOL",
+                Reason = "Pinbar",
+                Lot = 0.01,
+                StopLossPrice = 4050,
+                PendingPrice = 4100,
+                ActiveTab = "pending"
+            },
+            CancellationToken.None);
+        ObjectResult result = Assert.IsAssignableFrom<ObjectResult>(response);
+        Assert.Equal(400, result.StatusCode);
+        PlaceOrderResultDto payload = Assert.IsType<PlaceOrderResultDto>(result.Value);
+        Assert.False(payload.IsSuccess);
+        Assert.Contains("卖出挂单止损方向错误", payload.Message);
+        Assert.False(server.TryReceiveFrameString(TimeSpan.FromMilliseconds(300), out _));
+        Assert.Empty(await database.TradeOrderRecords.AsNoTracking().ToListAsync());
+    }
+
+    /// <summary>用测试数据库构建品种目录服务；测试库里没有任何 MCP 配置，报价读取会失败并触发下单校验放行。</summary>
+    /// <param name="database">与控制器共用的测试数据库。</param>
+    /// <returns>绑定测试数据库的品种目录服务。</returns>
+    private static Mt5SymbolCatalogService CreateCatalog(OpenOrdersDbContext database)
+    {
+        return new Mt5SymbolCatalogService(
+            database,
+            new McpClientService(new StubHttpClientFactory()),
+            new EphemeralDataProtectionProvider(),
+            NullLogger<Mt5SymbolCatalogService>.Instance);
+    }
+
     /// <summary>仅对异步保存模拟数据库故障，建表及查询仍使用真实 SQLite。</summary>
     private sealed class RejectAuditSave : SaveChangesInterceptor
     {
@@ -128,6 +195,18 @@ public sealed class OpenPositionSubmissionTests
             CancellationToken cancellationToken = default)
         {
             throw new DbUpdateException("模拟复盘表写入失败。");
+        }
+    }
+
+    /// <summary>为 McpClientService 提供最基本的 HttpClient 工厂替身；测试中不会真正发起 MCP 请求。</summary>
+    private sealed class StubHttpClientFactory : IHttpClientFactory
+    {
+        /// <summary>创建默认 HttpClient 实例。</summary>
+        /// <param name="name">客户端名称，本替身忽略该参数。</param>
+        /// <returns>新的 HttpClient 实例。</returns>
+        public HttpClient CreateClient(string name)
+        {
+            return new HttpClient();
         }
     }
 }
