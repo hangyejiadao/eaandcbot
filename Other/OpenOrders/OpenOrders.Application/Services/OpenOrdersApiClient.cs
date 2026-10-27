@@ -88,14 +88,6 @@ public sealed class OpenOrdersApiClient(
         return GetJsonAsync<PagedResult<RequestLogDto>>(path, cancellationToken);
     }
 
-    /// <summary>读取配置中允许查询的交易品种。</summary>
-    /// <param name="cancellationToken">取消请求的标记。</param>
-    /// <returns>交易品种名称集合。</returns>
-    public Task<IReadOnlyList<string>> GetMarketSymbolsAsync(CancellationToken cancellationToken)
-    {
-        return GetJsonAsync<IReadOnlyList<string>>("api/market/symbols", cancellationToken);
-    }
-
     /// <summary>读取 EA 返回的原始指标 JSON。</summary>
     /// <param name="symbol">需要查询的交易品种。</param>
     /// <param name="cancellationToken">取消请求的标记。</param>

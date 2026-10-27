@@ -114,6 +114,8 @@ public class Program
         builder.Services.AddHostedService<TradeOrderScreenshotWorker>();
         builder.Services.AddScoped<McpClientService>();
         builder.Services.AddScoped<Mt5TradeManagementService>();
+        builder.Services.AddScoped<Mt5SymbolCatalogService>();
+        builder.Services.AddScoped<UserSymbolFavoriteService>();
         builder.Services.AddScoped(serviceProvider => new AiChatAttachmentService(
             Path.Combine(dataDirectory, "AiChatAttachments"),
             serviceProvider.GetRequiredService<ILogger<AiChatAttachmentService>>()));

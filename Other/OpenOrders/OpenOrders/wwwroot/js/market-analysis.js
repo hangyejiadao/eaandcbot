@@ -8,7 +8,9 @@
 
     const endpoint = root.dataset.endpoint;
     const refreshDelay = Number(root.dataset.refreshDelay) || 30000;
+    const categorySelect = document.getElementById("analysisCategory");
     const symbolSelect = document.getElementById("analysisSymbol");
+    const favoriteButton = document.getElementById("favoriteToggle");
     const refreshButton = document.getElementById("refreshAnalysis");
     const connectionState = document.getElementById("connectionState");
     const connectionText = document.getElementById("connectionText");
@@ -43,6 +45,115 @@
     let isLoading = false;
     let hasData = false;
     let isDisposed = false;
+
+    const favoritesCategoryValue = "__favorites__";
+    const categoryLabels = new Map([
+        ["Currency", "外汇"],
+        ["Commodities", "商品"],
+        ["Crypto Currency", "加密货币"],
+        ["Indexes", "指数"],
+        ["Financial", "金融"],
+        ["Undefined", "其他"]
+    ]);
+
+    let favoriteSymbols = [];
+    let favoriteLookup = new Set();
+
+    function handlerUrl(handler, params) {
+        const url = new URL(endpoint, window.location.href);
+        url.searchParams.set("handler", handler);
+        Object.entries(params ?? {}).forEach(([key, value]) => {
+            url.searchParams.set(key, value ?? "");
+        });
+        return url;
+    }
+
+    function redirectToLogin() {
+        const returnUrl = `${window.location.pathname}${window.location.search}`;
+        window.location.assign(`/Account/Login?ReturnUrl=${encodeURIComponent(returnUrl)}`);
+    }
+
+    async function apiGet(handler, params) {
+        const response = await fetch(handlerUrl(handler, params), {
+            cache: "no-store",
+            credentials: "same-origin",
+            headers: { Accept: "application/json" }
+        });
+        if (response.status === 401) {
+            redirectToLogin();
+            throw new Error("登录已过期，正在跳转到登录页。");
+        }
+
+        const payload = await response.json().catch(() => null);
+        if (!response.ok) {
+            throw new Error(payload?.error || `读取失败（HTTP ${response.status}）`);
+        }
+
+        return payload;
+    }
+
+    async function apiPost(handler, body) {
+        const token = root.querySelector('input[name="__RequestVerificationToken"]')?.value ?? "";
+        const response = await fetch(handlerUrl(handler), {
+            method: "POST",
+            cache: "no-store",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+                RequestVerificationToken: token
+            },
+            body: JSON.stringify(body ?? {})
+        });
+        if (response.status === 401) {
+            redirectToLogin();
+            throw new Error("登录已过期，正在跳转到登录页。");
+        }
+
+        const payload = await response.json().catch(() => null);
+        if (!response.ok) {
+            throw new Error(payload?.error || `操作失败（HTTP ${response.status}）`);
+        }
+
+        return payload;
+    }
+
+    function rebuildFavoriteLookup() {
+        favoriteLookup = new Set(favoriteSymbols.map((symbol) => symbol.toLowerCase()));
+    }
+
+    function categoryLabel(category) {
+        return categoryLabels.get(category) ?? category;
+    }
+
+    function fillOptions(select, values, labels) {
+        select.replaceChildren();
+        values.forEach((value, index) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = labels ? labels[index] : value;
+            select.append(option);
+        });
+    }
+
+    function updateFavoriteButton() {
+        const symbol = symbolSelect?.value.trim() ?? "";
+        const isFavorite = symbol !== "" && favoriteLookup.has(symbol.toLowerCase());
+        favoriteButton.textContent = isFavorite ? "★" : "☆";
+        favoriteButton.setAttribute("aria-pressed", String(isFavorite));
+        favoriteButton.title = isFavorite ? "取消收藏当前品种" : "收藏当前品种";
+        favoriteButton.disabled = symbol === "" || isLoading;
+    }
+
+    function syncSymbolUrl(symbol) {
+        const pageUrl = new URL(window.location.href);
+        if (symbol) {
+            pageUrl.searchParams.set("symbol", symbol);
+        } else {
+            pageUrl.searchParams.delete("symbol");
+        }
+
+        window.history.replaceState(null, "", pageUrl);
+    }
 
     function normalizeLabel(value) {
         return String(value ?? "").replace(/\s+/g, "").toLowerCase();
@@ -390,6 +501,11 @@
         isLoading = true;
         window.clearTimeout(refreshTimer);
         symbolSelect.disabled = true;
+        if (categorySelect) {
+            categorySelect.disabled = true;
+        }
+
+        updateFavoriteButton();
         refreshButton.disabled = true;
         refreshButton.setAttribute("aria-busy", "true");
         setConnectionState(
@@ -447,17 +563,121 @@
             requestController = null;
             isLoading = false;
             symbolSelect.disabled = false;
+            if (categorySelect) {
+                categorySelect.disabled = false;
+            }
+
+            updateFavoriteButton();
             refreshButton.disabled = false;
             refreshButton.removeAttribute("aria-busy");
             scheduleRefresh();
         }
     }
 
-    symbolSelect?.addEventListener("change", () => {
-        const pageUrl = new URL(window.location.href);
-        pageUrl.searchParams.set("symbol", symbolSelect.value);
-        window.location.assign(pageUrl);
+    async function loadSymbols(category, preferredSymbol) {
+        let symbols;
+        if (category === favoritesCategoryValue) {
+            symbols = [...favoriteSymbols];
+        } else {
+            const payload = await apiGet("Symbols", { category });
+            symbols = Array.isArray(payload) ? payload : [];
+        }
+
+        if (symbols.length === 0) {
+            fillOptions(symbolSelect, [""], [category === favoritesCategoryValue ? "暂无收藏品种" : "该类型暂无品种"]);
+            symbolSelect.value = "";
+        } else {
+            fillOptions(symbolSelect, symbols);
+            const preferred = preferredSymbol
+                ? symbols.find((symbol) => symbol.toLowerCase() === preferredSymbol.toLowerCase())
+                : undefined;
+            symbolSelect.value = preferred ?? symbols[0];
+        }
+
+        updateFavoriteButton();
+        syncSymbolUrl(symbolSelect.value.trim());
+        await loadData();
+    }
+
+    async function initPicker() {
+        const initialSymbol = (root.dataset.initialSymbol ?? "").trim();
+        try {
+            const [favoritesPayload, categoriesPayload] = await Promise.all([
+                apiGet("Favorites"),
+                apiGet("Categories", { symbol: initialSymbol })
+            ]);
+            favoriteSymbols = Array.isArray(favoritesPayload) ? favoritesPayload : [];
+            rebuildFavoriteLookup();
+
+            const categories = Array.isArray(categoriesPayload?.categories) ? categoriesPayload.categories : [];
+            fillOptions(
+                categorySelect,
+                [favoritesCategoryValue, ...categories],
+                ["我的收藏", ...categories.map(categoryLabel)]);
+
+            let startCategory = categories[0] ?? favoritesCategoryValue;
+            if (favoriteSymbols.length > 0) {
+                startCategory = favoritesCategoryValue;
+            }
+
+            if (categoriesPayload?.symbolCategory) {
+                startCategory = categoriesPayload.symbolCategory;
+            }
+
+            if (initialSymbol && favoriteLookup.has(initialSymbol.toLowerCase())) {
+                startCategory = favoritesCategoryValue;
+            }
+
+            categorySelect.value = startCategory;
+            await loadSymbols(startCategory, initialSymbol || null);
+        } catch (error) {
+            setConnectionState("error", "品种目录不可用");
+            analysisAlert.textContent = error.message;
+            analysisAlert.classList.remove("d-none");
+            renderEmptyState("暂时没有可显示的指标数据");
+        }
+    }
+
+    async function toggleFavorite() {
+        const symbol = symbolSelect?.value.trim() ?? "";
+        if (!symbol) {
+            return;
+        }
+
+        const isFavorite = favoriteLookup.has(symbol.toLowerCase());
+        favoriteButton.disabled = true;
+        try {
+            const payload = await apiPost(isFavorite ? "RemoveFavorite" : "AddFavorite", { symbol });
+            if (Array.isArray(payload)) {
+                favoriteSymbols = payload;
+                rebuildFavoriteLookup();
+            }
+
+            updateFavoriteButton();
+            if (categorySelect.value === favoritesCategoryValue) {
+                await loadSymbols(favoritesCategoryValue, symbol);
+            }
+        } catch (error) {
+            analysisAlert.textContent = error.message;
+            analysisAlert.classList.remove("d-none");
+        } finally {
+            updateFavoriteButton();
+        }
+    }
+
+    categorySelect?.addEventListener("change", async () => {
+        try {
+            await loadSymbols(categorySelect.value, null);
+        } catch (error) {
+            showError(error.message);
+        }
     });
+    symbolSelect?.addEventListener("change", () => {
+        updateFavoriteButton();
+        syncSymbolUrl(symbolSelect.value.trim());
+        loadData();
+    });
+    favoriteButton?.addEventListener("click", toggleFavorite);
     refreshButton.addEventListener("click", loadData);
     window.addEventListener("beforeunload", () => {
         isDisposed = true;
@@ -465,5 +685,5 @@
         requestController?.abort();
     });
 
-    loadData();
+    initPicker();
 })();

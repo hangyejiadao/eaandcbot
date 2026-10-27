@@ -1,39 +1,19 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using OpenOrders.Application.Services;
 
 namespace OpenOrders.Pages;
 
-/// <summary>通过 API 读取行情品种和 EA 指标数据，不在页面代码中访问 NetMQ。</summary>
+/// <summary>通过 API 读取 MT5 品种目录、用户收藏和 EA 指标数据，不在页面代码中访问 NetMQ 或 MCP。</summary>
 /// <param name="api">OpenOrders API 客户端。</param>
 [AllowAnonymous]
 public sealed class MarketAnalysisModel(OpenOrdersApiClient api) : PageModel
 {
-    /// <summary>获取或设置当前选择的交易品种。</summary>
+    /// <summary>获取或设置页面初始选择的品种，来自地址参数，供前端恢复之前的选择。</summary>
     [BindProperty(SupportsGet = true)]
     public string Symbol { get; set; } = string.Empty;
-
-    /// <summary>获取可供页面选择的交易品种。</summary>
-    public IReadOnlyList<SelectListItem> SymbolOptions { get; private set; } = Array.Empty<SelectListItem>();
-
-    /// <summary>从 API 读取品种白名单并初始化页面选项。</summary>
-    /// <param name="cancellationToken">取消请求的标记。</param>
-    /// <returns>页面加载任务。</returns>
-    public async Task OnGetAsync(CancellationToken cancellationToken)
-    {
-        IReadOnlyList<string> configuredSymbols = await api.GetMarketSymbolsAsync(cancellationToken);
-        Symbol = ResolveConfiguredSymbol(Symbol, configuredSymbols)
-            ?? configuredSymbols.FirstOrDefault()
-            ?? string.Empty;
-        SymbolOptions = configuredSymbols
-            .Select(symbol => new SelectListItem(
-                symbol,
-                symbol,
-                string.Equals(symbol, Symbol, StringComparison.OrdinalIgnoreCase)))
-            .ToArray();
-    }
 
     /// <summary>调用 API 读取指定品种的 EA 指标 JSON。</summary>
     /// <param name="symbol">需要查询的交易品种。</param>
@@ -47,20 +27,76 @@ public sealed class MarketAnalysisModel(OpenOrdersApiClient api) : PageModel
         return result.ToContentResult();
     }
 
-    /// <summary>将请求品种解析为白名单中的标准名称。</summary>
-    /// <param name="requestedSymbol">请求传入的交易品种。</param>
-    /// <param name="configuredSymbols">API 返回的交易品种白名单。</param>
-    /// <returns>匹配的标准品种名；未匹配时返回空。</returns>
-    private static string? ResolveConfiguredSymbol(
-        string? requestedSymbol,
-        IReadOnlyList<string> configuredSymbols)
+    /// <summary>调用 API 读取 MT5 品种类型，并定位指定品种所属的类型。</summary>
+    /// <param name="symbol">可选的待定位品种。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保留 API 状态码和响应的内容结果。</returns>
+    public Task<IActionResult> OnGetCategoriesAsync(
+        string? symbol,
+        CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(requestedSymbol))
+        string path = $"api/market/symbol-categories?symbol={Uri.EscapeDataString(symbol ?? string.Empty)}";
+        return ProxyAsync(api.GetRawAsync(path, cancellationToken));
+    }
+
+    /// <summary>调用 API 读取指定类型下的全部品种。</summary>
+    /// <param name="category">品种类型名称。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保留 API 状态码和响应的内容结果。</returns>
+    public Task<IActionResult> OnGetSymbolsAsync(
+        string? category,
+        CancellationToken cancellationToken)
+    {
+        string path = $"api/market/symbols?category={Uri.EscapeDataString(category ?? string.Empty)}";
+        return ProxyAsync(api.GetRawAsync(path, cancellationToken));
+    }
+
+    /// <summary>调用 API 读取当前用户收藏的品种。</summary>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保留 API 状态码和响应的内容结果。</returns>
+    public Task<IActionResult> OnGetFavoritesAsync(CancellationToken cancellationToken)
+    {
+        return ProxyAsync(api.GetRawAsync("api/market/favorites", cancellationToken));
+    }
+
+    /// <summary>调用 API 收藏一个品种。</summary>
+    /// <param name="input">包含品种名称的原始 JSON。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保留 API 状态码和响应的内容结果。</returns>
+    public Task<IActionResult> OnPostAddFavoriteAsync(
+        [FromBody] JsonElement input,
+        CancellationToken cancellationToken)
+    {
+        return ProxyAsync(api.PostJsonRawAsync("api/market/favorites", input, cancellationToken));
+    }
+
+    /// <summary>调用 API 取消收藏一个品种。</summary>
+    /// <param name="input">包含品种名称的原始 JSON。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保留 API 状态码和响应的内容结果。</returns>
+    public Task<IActionResult> OnPostRemoveFavoriteAsync(
+        [FromBody] JsonElement input,
+        CancellationToken cancellationToken)
+    {
+        string symbol = string.Empty;
+        if (input.ValueKind == JsonValueKind.Object
+            && input.TryGetProperty("symbol", out JsonElement symbolElement)
+            && symbolElement.ValueKind == JsonValueKind.String)
         {
-            return null;
+            symbol = symbolElement.GetString() ?? string.Empty;
         }
 
-        return configuredSymbols.FirstOrDefault(symbol =>
-            string.Equals(symbol, requestedSymbol.Trim(), StringComparison.OrdinalIgnoreCase));
+        string path = $"api/market/favorites/{Uri.EscapeDataString(symbol)}";
+        return ProxyAsync(api.DeleteRawAsync(path, cancellationToken));
+    }
+
+    /// <summary>设置禁止缓存并转发 API 响应。</summary>
+    /// <param name="responseTask">进行中的 API 请求。</param>
+    /// <returns>保留状态码和内容类型的响应。</returns>
+    private async Task<IActionResult> ProxyAsync(Task<ApiResult> responseTask)
+    {
+        Response.Headers.CacheControl = "no-store";
+        ApiResult result = await responseTask;
+        return result.ToContentResult();
     }
 }

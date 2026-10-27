@@ -53,6 +53,9 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
     /// <summary>保存 TCP 端口监听转发规则，启用后由转发引擎实际监听。</summary>
     public DbSet<PortForwardRule> PortForwardRules => Set<PortForwardRule>();
 
+    /// <summary>保存用户在行情分析页收藏的交易品种，按用户隔离。</summary>
+    public DbSet<UserSymbolFavorite> UserSymbolFavorites => Set<UserSymbolFavorite>();
+
     /// <summary>配置持久化数据的主键、字段长度和查询索引。</summary>
     /// <param name="modelBuilder">数据库模型构建器。</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -64,6 +67,10 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
         modelBuilder.Entity<PortForwardRule>().Property(item => item.Remark).HasMaxLength(500);
         modelBuilder.Entity<PortForwardRule>().HasIndex(item => item.UserName);
         modelBuilder.Entity<PortForwardRule>().HasIndex(item => item.ListenPort).IsUnique();
+        modelBuilder.Entity<UserSymbolFavorite>().HasKey(item => item.Id);
+        modelBuilder.Entity<UserSymbolFavorite>().Property(item => item.UserName).HasMaxLength(256);
+        modelBuilder.Entity<UserSymbolFavorite>().Property(item => item.Symbol).HasMaxLength(64);
+        modelBuilder.Entity<UserSymbolFavorite>().HasIndex(item => new { item.UserName, item.Symbol }).IsUnique();
         modelBuilder.Entity<AppUser>().HasKey(item => item.Id);
         modelBuilder.Entity<AppUser>().Property(item => item.UserName).HasMaxLength(256);
         modelBuilder.Entity<AppUser>().Property(item => item.PasswordHash).HasMaxLength(512);

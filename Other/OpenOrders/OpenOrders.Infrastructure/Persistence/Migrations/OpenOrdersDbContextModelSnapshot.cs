@@ -573,6 +573,33 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.ToTable("TradeOrderRecords");
                 });
 
+            modelBuilder.Entity("OpenOrders.Domain.Entities.UserSymbolFavorite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserName", "Symbol")
+                        .IsUnique();
+
+                    b.ToTable("UserSymbolFavorites");
+                });
+
             modelBuilder.Entity("OpenOrders.Domain.Entities.WeixinAccount", b =>
                 {
                     b.Property<string>("UserName")

@@ -11,7 +11,9 @@
 <div class="market-analysis"
      id="marketAnalysis"
      data-endpoint="@Url.Page("/MarketAnalysis", "Data")"
+     data-initial-symbol="@Model.Symbol"
      data-refresh-delay="30000">
+    @Html.AntiForgeryToken()
     <header class="analysis-header">
         <div>
             <h1>行情分析</h1>
@@ -19,15 +21,28 @@
         </div>
         <div class="analysis-toolbar">
             <a class="btn btn-primary" href="/AiAssistant#chat">AI 对话</a>
-            <label class="symbol-picker" for="analysisSymbol">
-                <span class="symbol-picker-label">品种</span>
-                <select asp-for="Symbol"
-                        asp-items="Model.SymbolOptions"
-                        class="form-select symbol-select"
-                        id="analysisSymbol"
-                        aria-label="选择行情分析品种">
+            <label class="symbol-picker" for="analysisCategory">
+                <span class="symbol-picker-label">类型</span>
+                <select class="form-select symbol-select"
+                        id="analysisCategory"
+                        aria-label="选择品种类型">
+                    <option value="">加载中…</option>
                 </select>
             </label>
+            <label class="symbol-picker" for="analysisSymbol">
+                <span class="symbol-picker-label">品种</span>
+                <select class="form-select symbol-select"
+                        id="analysisSymbol"
+                        aria-label="选择行情分析品种">
+                    <option value="">请先选择类型</option>
+                </select>
+            </label>
+            <button class="btn btn-outline-warning favorite-button"
+                    id="favoriteToggle"
+                    type="button"
+                    aria-pressed="false"
+                    title="收藏当前品种"
+                    disabled>☆</button>
             <span class="connection-state" id="connectionState" data-state="loading">
                 <span class="connection-dot" aria-hidden="true"></span>
                 <span id="connectionText">正在连接 EA</span>

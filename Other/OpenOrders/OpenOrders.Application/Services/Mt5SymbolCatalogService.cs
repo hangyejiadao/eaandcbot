@@ -1,0 +1,391 @@
+using System.Collections.Concurrent;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.EntityFrameworkCore;
+using OpenOrders.Domain.Entities;
+using OpenOrders.Infrastructure.Persistence;
+
+namespace OpenOrders.Application.Services;
+
+/// <summary>通过站点已保存的 MT5 MCP 配置读取终端的全部交易品种，并按 MT5 的 sector 分类（类型）分组。</summary>
+/// <param name="database">用户配置共用的数据库。</param>
+/// <param name="mcp">发现和调用当前用户已启用 MCP 工具的客户端。</param>
+/// <param name="protection">读取已有配置凭证的数据保护服务。</param>
+/// <param name="logger">记录调用上下文、异常链和完整堆栈的日志。</param>
+public sealed class Mt5SymbolCatalogService(
+    OpenOrdersDbContext database,
+    McpClientService mcp,
+    IDataProtectionProvider protection,
+    ILogger<Mt5SymbolCatalogService> logger)
+{
+    /// <summary>MT5 MCP 提供的市场报价品种工具名称；用它识别哪个 MCP 配置是 MT5 配置，也用它读取品种目录。</summary>
+    private const string MarketWatchToolName = "get_marketwatch_symbols";
+
+    /// <summary>sector 缺失或为空时归入的类型名称，与 MT5 自身的未定义分类保持一致。</summary>
+    private const string UndefinedCategory = "Undefined";
+
+    /// <summary>单次目录读取允许的品种数量上限，覆盖当前终端的全部品种。</summary>
+    private const int CatalogLimit = 2000;
+
+    /// <summary>工具发现结果的缓存秒数；只缓存配置编号。</summary>
+    private const int DiscoveryCacheSeconds = 60;
+
+    /// <summary>品种目录的缓存秒数；目录变化不频繁，短时缓存可让类型与品种两次加载都快速返回。</summary>
+    private const int CatalogCacheSeconds = 60;
+
+    /// <summary>按用户缓存已发现的 MT5 MCP 配置编号，避免每次加载都重新做工具发现。</summary>
+    private static readonly ConcurrentDictionary<string, (int ConfigurationId, DateTime ExpiresUtc)> DiscoveryCache = new();
+
+    /// <summary>按用户缓存已解析的品种目录，避免类型与品种分步加载时重复调用 MT5。</summary>
+    private static readonly ConcurrentDictionary<string, (SymbolCatalogDto Catalog, DateTime ExpiresUtc)> CatalogCache = new();
+
+    /// <summary>读取全部类型名称，并可同时定位某个品种所属的类型，供页面初始化时恢复之前的选择。</summary>
+    /// <param name="owner">已经认证的用户名。</param>
+    /// <param name="symbol">可选的待定位品种；为空时不做定位。</param>
+    /// <param name="cancellationToken">本次读取取消标记。</param>
+    /// <returns>类型名称列表与目标品种所属类型（未找到时为空）。</returns>
+    /// <exception cref="ArgumentException">当前用户没有可用的 MT5 MCP 配置时抛出。</exception>
+    /// <exception cref="InvalidOperationException">MCP 调用失败或未返回任何品种时抛出。</exception>
+    public async Task<SymbolCategoriesDto> GetCategoriesAsync(string owner, string? symbol, CancellationToken cancellationToken)
+    {
+        SymbolCatalogDto catalog = await GetCatalogAsync(owner, cancellationToken);
+        var names = new List<string>();
+        foreach (SymbolCategoryDto category in catalog.Categories)
+        {
+            names.Add(category.Category);
+        }
+
+        string? symbolCategory = null;
+        string target = symbol?.Trim() ?? "";
+        if (target.Length > 0)
+        {
+            foreach (SymbolCategoryDto category in catalog.Categories)
+            {
+                bool contains = category.Symbols.Any(item => string.Equals(item, target, StringComparison.OrdinalIgnoreCase));
+                if (contains)
+                {
+                    symbolCategory = category.Category;
+                    break;
+                }
+            }
+        }
+
+        return new SymbolCategoriesDto
+        {
+            Categories = names,
+            SymbolCategory = symbolCategory
+        };
+    }
+
+    /// <summary>读取指定类型下的全部品种，类型名不区分大小写；类型不存在时返回空列表。</summary>
+    /// <param name="owner">已经认证的用户名。</param>
+    /// <param name="category">类型名称（MT5 的 sector 值）。</param>
+    /// <param name="cancellationToken">本次读取取消标记。</param>
+    /// <returns>该类型下的品种名称列表，已按名称排序。</returns>
+    /// <exception cref="ArgumentException">当前用户没有可用的 MT5 MCP 配置时抛出。</exception>
+    /// <exception cref="InvalidOperationException">MCP 调用失败或未返回任何品种时抛出。</exception>
+    public async Task<IReadOnlyList<string>> GetSymbolsAsync(string owner, string? category, CancellationToken cancellationToken)
+    {
+        SymbolCatalogDto catalog = await GetCatalogAsync(owner, cancellationToken);
+        string target = category?.Trim() ?? "";
+        foreach (SymbolCategoryDto item in catalog.Categories)
+        {
+            if (string.Equals(item.Category, target, StringComparison.OrdinalIgnoreCase))
+            {
+                return item.Symbols;
+            }
+        }
+
+        return [];
+    }
+
+    /// <summary>把市场报价工具的业务载荷解析成按类型分组的品种目录：品种名去重，类型内按名称排序，类型间按名称排序。</summary>
+    /// <param name="payload">品种工具的业务载荷，顶层包含 symbols 数组，每项含 symbol 与 sector 字段。</param>
+    /// <returns>分组后的品种目录；载荷没有 symbols 数组时类型列表为空。</returns>
+    public static SymbolCatalogDto ParseCatalog(JsonNode payload)
+    {
+        var groups = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (payload["symbols"] is JsonArray array)
+        {
+            foreach (JsonNode? item in array)
+            {
+                if (item is not JsonObject entry)
+                {
+                    continue;
+                }
+
+                string? name = GetText(entry, "symbol");
+                if (string.IsNullOrWhiteSpace(name))
+                {
+                    continue;
+                }
+
+                name = name.Trim();
+                if (!seen.Add(name))
+                {
+                    continue;
+                }
+
+                string category = GetText(entry, "sector")?.Trim() ?? "";
+                if (category.Length == 0)
+                {
+                    category = UndefinedCategory;
+                }
+
+                if (!groups.TryGetValue(category, out List<string>? symbols))
+                {
+                    symbols = new List<string>();
+                    groups[category] = symbols;
+                }
+
+                symbols.Add(name);
+            }
+        }
+
+        var categories = new List<SymbolCategoryDto>();
+        foreach (KeyValuePair<string, List<string>> pair in groups)
+        {
+            pair.Value.Sort(StringComparer.OrdinalIgnoreCase);
+            categories.Add(new SymbolCategoryDto
+            {
+                Category = pair.Key,
+                Symbols = pair.Value
+            });
+        }
+
+        categories.Sort((left, right) => string.Compare(left.Category, right.Category, StringComparison.OrdinalIgnoreCase));
+        return new SymbolCatalogDto
+        {
+            Categories = categories,
+            FetchedAtUtc = DateTime.UtcNow
+        };
+    }
+
+    /// <summary>读取当前用户的品种目录，优先使用短时缓存，过期后重新经 MCP 拉取并解析。</summary>
+    /// <param name="owner">已经认证的用户名。</param>
+    /// <param name="cancellationToken">本次读取取消标记。</param>
+    /// <returns>按类型分组的品种目录。</returns>
+    /// <exception cref="ArgumentException">当前用户没有可用的 MT5 MCP 配置时抛出。</exception>
+    /// <exception cref="InvalidOperationException">MCP 调用失败或未返回任何品种时抛出。</exception>
+    private async Task<SymbolCatalogDto> GetCatalogAsync(string owner, CancellationToken cancellationToken)
+    {
+        if (CatalogCache.TryGetValue(owner, out (SymbolCatalogDto Catalog, DateTime ExpiresUtc) cached) && cached.ExpiresUtc > DateTime.UtcNow)
+        {
+            return cached.Catalog;
+        }
+
+        (AiConfiguration configuration, string token) = await ResolveConfigurationAsync(owner, cancellationToken);
+        JsonNode result = await CallToolAsync(
+            configuration,
+            token,
+            owner,
+            MarketWatchToolName,
+            new { include_hidden = true, limit = CatalogLimit },
+            cancellationToken);
+        SymbolCatalogDto catalog = ParseCatalog(Mt5TradeManagementService.ExtractPayload(result));
+        if (catalog.Categories.Count == 0)
+        {
+            logger.LogError("MT5 MCP 未返回任何交易品种，用户={UserName}", owner);
+            throw new InvalidOperationException("MT5 MCP 未返回任何交易品种，请确认 MT5 终端已启动并已登录。");
+        }
+
+        CatalogCache[owner] = (catalog, DateTime.UtcNow.AddSeconds(CatalogCacheSeconds));
+        return catalog;
+    }
+
+    /// <summary>解析当前用户的 MT5 MCP 配置：取工具列表包含市场报价品种工具的已启用 MCP 配置，发现结果按配置编号短时缓存。</summary>
+    /// <param name="owner">已经认证的用户名。</param>
+    /// <param name="cancellationToken">发现操作取消标记。</param>
+    /// <returns>MT5 MCP 配置及其明文令牌。</returns>
+    /// <exception cref="ArgumentException">没有已启用的 MCP 配置、或没有任何配置提供市场报价品种工具时抛出。</exception>
+    private async Task<(AiConfiguration Configuration, string Token)> ResolveConfigurationAsync(string owner, CancellationToken cancellationToken)
+    {
+        if (DiscoveryCache.TryGetValue(owner, out (int ConfigurationId, DateTime ExpiresUtc) cached) && cached.ExpiresUtc > DateTime.UtcNow)
+        {
+            AiConfiguration? hit = await database.AiConfigurations.AsNoTracking().SingleOrDefaultAsync(
+                item => item.Id == cached.ConfigurationId && item.UserName == owner && item.Kind == "mcp" && item.Enabled,
+                cancellationToken);
+            if (hit != null)
+            {
+                return (hit, ReadSecret(hit));
+            }
+
+            DiscoveryCache.TryRemove(owner, out _);
+        }
+
+        List<AiConfiguration> configurations = await database.AiConfigurations.AsNoTracking()
+            .Where(item => item.UserName == owner && item.Kind == "mcp" && item.Enabled)
+            .OrderBy(item => item.Id)
+            .ToListAsync(cancellationToken);
+        if (configurations.Count == 0)
+        {
+            throw new ArgumentException("尚未配置 MT5 MCP：请先在「MCP 管理」中保存并启用 MT5 的 MCP 配置。");
+        }
+
+        foreach (AiConfiguration configuration in configurations)
+        {
+            string token = ReadSecret(configuration);
+            McpDiscoveryResult discovered;
+            try
+            {
+                discovered = await mcp.DiscoverAsync(configuration, token, cancellationToken);
+            }
+            catch (Exception exception) when (exception is HttpRequestException or JsonException or InvalidOperationException or CryptographicException or ArgumentException)
+            {
+                logger.LogError(
+                    exception,
+                    "品种目录跳过不可用的 MCP 配置，配置编号={ConfigurationId}",
+                    configuration.Id);
+                continue;
+            }
+
+            bool hasMarketWatchTool = discovered.Tools.Any(tool => tool["name"]?.GetValue<string>() == MarketWatchToolName);
+            if (hasMarketWatchTool)
+            {
+                DiscoveryCache[owner] = (configuration.Id, DateTime.UtcNow.AddSeconds(DiscoveryCacheSeconds));
+                return (configuration, token);
+            }
+        }
+
+        throw new ArgumentException("已启用的 MCP 配置中没有 MT5 品种工具（get_marketwatch_symbols），请确认 MT5 MCP 配置正确并已启用。");
+    }
+
+    /// <summary>调用 MCP 工具并统一处理传输异常与工具级失败，失败原因以中文异常向上抛出。</summary>
+    /// <param name="configuration">已解析的 MT5 MCP 配置。</param>
+    /// <param name="token">配置的明文令牌，不写入日志。</param>
+    /// <param name="owner">已经认证的用户名，用于日志上下文。</param>
+    /// <param name="toolName">工具真实名称。</param>
+    /// <param name="arguments">工具参数对象。</param>
+    /// <param name="cancellationToken">本次调用取消标记。</param>
+    /// <returns>MCP 工具结果（含 content 的原始结构）。</returns>
+    /// <exception cref="InvalidOperationException">传输失败或工具返回 isError 时抛出。</exception>
+    private async Task<JsonNode> CallToolAsync(
+        AiConfiguration configuration,
+        string token,
+        string owner,
+        string toolName,
+        object arguments,
+        CancellationToken cancellationToken)
+    {
+        JsonElement argumentsElement = JsonSerializer.SerializeToElement(arguments);
+        JsonNode result;
+        try
+        {
+            result = await mcp.CallToolAsync(configuration, token, toolName, argumentsElement, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(
+                exception,
+                "品种目录调用 MT5 MCP 工具失败，用户={UserName}，工具={ToolName}",
+                owner,
+                toolName);
+            throw new InvalidOperationException("无法连接 MT5 MCP 服务，请检查 MCP 配置与 MT5 终端状态。", exception);
+        }
+
+        if (result["isError"]?.GetValue<bool>() == true)
+        {
+            string detail = ExtractContentText(result);
+            if (detail.Length > 300)
+            {
+                detail = detail[..300];
+            }
+
+            logger.LogError(
+                "品种目录 MT5 MCP 工具返回失败，用户={UserName}，工具={ToolName}，原因={Detail}",
+                owner,
+                toolName,
+                detail);
+            throw new InvalidOperationException($"MT5 工具执行失败：{detail}");
+        }
+
+        return result;
+    }
+
+    /// <summary>读取工具结果 content 里的第一段文本，用于失败原因展示。</summary>
+    /// <param name="result">MCP 工具结果。</param>
+    /// <returns>第一段文本；没有文本时返回通用说明。</returns>
+    private static string ExtractContentText(JsonNode result)
+    {
+        if (result is JsonObject resultObject && resultObject["content"] is JsonArray content)
+        {
+            foreach (JsonNode? item in content)
+            {
+                if (item is JsonObject itemObject
+                    && itemObject["text"] is JsonValue textValue
+                    && textValue.TryGetValue<string>(out string? text)
+                    && !string.IsNullOrWhiteSpace(text))
+                {
+                    return text.Trim();
+                }
+            }
+        }
+
+        return "MT5 终端未提供具体原因。";
+    }
+
+    /// <summary>读取品种条目里的字符串字段。</summary>
+    /// <param name="entry">单个品种对象。</param>
+    /// <param name="name">字段名。</param>
+    /// <returns>字段文本；字段缺失或不是字符串时返回空。</returns>
+    private static string? GetText(JsonObject entry, string name)
+    {
+        if (entry[name] is JsonValue value && value.TryGetValue<string>(out string? text))
+        {
+            return text;
+        }
+
+        return null;
+    }
+
+    /// <summary>兼容原有数据保护密文和历史明文凭证，不将明文写入日志。</summary>
+    /// <param name="configuration">当前用户的 MCP 配置。</param>
+    /// <returns>可用于本次请求的凭证。</returns>
+    private string ReadSecret(AiConfiguration configuration)
+    {
+        string secret = configuration.Secret;
+        if (secret.StartsWith("CfDJ8", StringComparison.Ordinal))
+        {
+            return protection.CreateProtector("OpenOrders.AiSecrets.v1").Unprotect(secret);
+        }
+
+        return secret.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) ? secret[7..].Trim() : secret.Trim();
+    }
+}
+
+/// <summary>一个类型（MT5 的 sector）及其下的全部品种。</summary>
+public sealed class SymbolCategoryDto
+{
+    /// <summary>获取或设置类型名称，即 MT5 返回的 sector 原值。</summary>
+    public string Category { get; set; } = "";
+
+    /// <summary>获取或设置该类型下的品种名称，已去重并按名称排序。</summary>
+    public IReadOnlyList<string> Symbols { get; set; } = [];
+}
+
+/// <summary>按类型分组的完整品种目录。</summary>
+public sealed class SymbolCatalogDto
+{
+    /// <summary>获取或设置全部类型分组，已按类型名称排序。</summary>
+    public IReadOnlyList<SymbolCategoryDto> Categories { get; set; } = [];
+
+    /// <summary>获取或设置本次目录拉取完成的 UTC 时间。</summary>
+    public DateTime FetchedAtUtc { get; set; }
+}
+
+/// <summary>类型列表接口结果：全部类型名称，以及被定位品种所属的类型。</summary>
+public sealed class SymbolCategoriesDto
+{
+    /// <summary>获取或设置全部类型名称（MT5 的 sector 原值），已按名称排序。</summary>
+    public IReadOnlyList<string> Categories { get; set; } = [];
+
+    /// <summary>获取或设置被定位品种所属的类型；未请求定位或品种不存在时为空。</summary>
+    public string? SymbolCategory { get; set; }
+}
