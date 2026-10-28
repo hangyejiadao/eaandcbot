@@ -400,9 +400,9 @@ WeixinDirectDeliveryService? weixinDelivery = null)
             var arguments = new
             {
                 symbol = config.Symbol,
-                timeframe,
-                from = now.AddMinutes(-windowMinutes).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
-                to = now.AddHours(2).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)
+                period = timeframe,
+                datetime_from = now.AddMinutes(-windowMinutes).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
+                datetime_to = now.AddHours(2).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)
             };
             JsonNode result = await mcp.CallToolAsync(
                 configuration,

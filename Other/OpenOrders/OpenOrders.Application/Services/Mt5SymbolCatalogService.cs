@@ -223,9 +223,9 @@ public sealed class Mt5SymbolCatalogService(
         var arguments = new
         {
             symbol = target,
-            timeframe = normalizedTimeframe,
-            from = now.AddMinutes(-windowMinutes).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
-            to = now.AddHours(2).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)
+            period = normalizedTimeframe,
+            datetime_from = now.AddMinutes(-windowMinutes).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
+            datetime_to = now.AddHours(2).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)
         };
         JsonNode result = await CallToolAsync(
             configuration,
