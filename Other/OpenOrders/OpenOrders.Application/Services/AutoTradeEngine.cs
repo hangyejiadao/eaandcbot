@@ -23,7 +23,6 @@ namespace OpenOrders.Application.Services;
 /// <param name="providers">当前执行范围独享的模型配置集合，与对话服务同一注册方式。</param>
 /// <param name="protection">读取已保存模型与 MCP 凭证的数据保护服务。</param>
 /// <param name="eaClient">向 SuperEa 发送下单指令的 ZeroMQ 客户端。</param>
-/// <param name="strategies">校验开仓附带交易策略的服务。</param>
 /// <param name="clock">UTC 时钟。</param>
 /// <param name="logger">自动交易引擎诊断日志。</param>
 /// <param name="weixinDelivery">向配置所有者微信私聊推送成交与暂停通知的服务；未绑定微信时内部跳过。</param>
@@ -36,7 +35,6 @@ BotSharpCompletionProvider completion,
 List<LlmProviderSetting> providers,
 IDataProtectionProvider protection,
 EaOrderClient eaClient,
-TradingStrategyService strategies,
 TimeProvider clock,
 ILogger<AutoTradeEngine> logger,
 WeixinDirectDeliveryService? weixinDelivery = null)
@@ -289,22 +287,6 @@ WeixinDirectDeliveryService? weixinDelivery = null)
             return;
         }
 
-        IReadOnlyList<TradingStrategy> selectedStrategies;
-        try
-        {
-            selectedStrategies = await strategies.ResolveSelectionAsync(
-            owner,
-            AutoTradeService.ParseStrategyIds(config.StrategyIdsJson),
-            cancellationToken);
-        }
-        catch (ArgumentException exception)
-        {
-            logger.LogError(exception, "自动交易策略校验未通过，配置={ConfigId}", config.Id);
-            log.Outcome = "rejected";
-            log.RiskNote = "附带的交易策略已不可用：" + exception.Message;
-            return;
-        }
-
         string operation = isBuy ? "Buy" : "Sell";
         string path = isBuy ? "/api/Buy" : "/api/Sell";
         string request = path
@@ -338,7 +320,6 @@ WeixinDirectDeliveryService? weixinDelivery = null)
         decision,
         request,
         response,
-        selectedStrategies,
         cancellationToken);
         log.TradeOrderRecordId = recordId;
         if (!succeeded)
@@ -653,14 +634,13 @@ WeixinDirectDeliveryService? weixinDelivery = null)
         }
     }
 
-    /// <summary>把自动下单写入交易记录并附带策略快照，失败时只记日志不影响本轮结论（EA 已实际下单）。</summary>
+    /// <summary>把自动下单写入交易记录，失败时只记日志不影响本轮结论（EA 已实际下单）。</summary>
     /// <param name="config">本轮的配置快照。</param>
     /// <param name="operation">操作名：Buy 或 Sell。</param>
     /// <param name="stopLossPrice">本轮计算出的止损价。</param>
     /// <param name="decision">模型决策。</param>
     /// <param name="request">发送给 EA 的请求文本。</param>
     /// <param name="response">EA 的响应文本。</param>
-    /// <param name="selectedStrategies">已校验的交易策略列表。</param>
     /// <param name="cancellationToken">带总超时的取消标记。</param>
     /// <returns>交易记录编号；保存失败时返回空。</returns>
     private async Task<long?> SaveTradeRecordAsync(
@@ -670,7 +650,6 @@ WeixinDirectDeliveryService? weixinDelivery = null)
     AutoTradeDecision decision,
     string request,
     string response,
-    IReadOnlyList<TradingStrategy> selectedStrategies,
     CancellationToken cancellationToken)
     {
         Dictionary<string, string> screenshotPaths = TradeOrderScreenshots.ExtractPaths(response);
@@ -699,16 +678,6 @@ WeixinDirectDeliveryService? weixinDelivery = null)
             ChartScreenshotPathsJson = JsonSerializer.Serialize(screenshotPaths)
         };
         database.TradeOrderRecords.Add(record);
-        foreach (TradingStrategy strategy in selectedStrategies)
-        {
-            database.TradeOrderRecordStrategies.Add(new TradeOrderRecordStrategy
-            {
-                TradeOrderRecord = record,
-                StrategyId = strategy.Id,
-                StrategyName = strategy.Name
-            });
-        }
-
         try
         {
             await database.SaveChangesAsync(cancellationToken);

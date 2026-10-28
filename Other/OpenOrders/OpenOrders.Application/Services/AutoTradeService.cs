@@ -11,13 +11,11 @@ namespace OpenOrders.Application.Services;
 
 /// <summary>管理大模型自动交易配置：参数校验、按用户隔离的增删改查，并把启用状态同步为 TickerQ Cron 调度记录。</summary>
 /// <param name="database">自动交易配置、绑定项与运行记录数据库。</param>
-/// <param name="strategies">校验开仓附带交易策略的服务。</param>
 /// <param name="scheduler">保存后唤醒的 TickerQ 调度器。</param>
 /// <param name="clock">UTC 时钟。</param>
 /// <param name="logger">配置管理诊断日志。</param>
 public sealed class AutoTradeService(
     OpenOrdersDbContext database,
-    TradingStrategyService strategies,
     ITickerQHostScheduler scheduler,
     TimeProvider clock,
     ILogger<AutoTradeService> logger)
@@ -37,12 +35,11 @@ public sealed class AutoTradeService(
             .OrderBy(item => item.Name)
             .ToListAsync(cancellationToken);
         Dictionary<int, string> names = await LoadBindingNamesAsync(owner, cancellationToken);
-        Dictionary<int, string> strategyNames = await LoadStrategyNamesAsync(owner, cancellationToken);
         var now = clock.GetUtcNow().UtcDateTime;
-        return configs.Select(item => Map(item, names, strategyNames, now)).ToArray();
+        return configs.Select(item => Map(item, names, now)).ToArray();
     }
 
-    /// <summary>读取配置表单所需的候选项：本人的提供商（含模型）、已启用 Skill 与已启用交易策略。</summary>
+    /// <summary>读取配置表单所需的候选项：本人的提供商（含模型）与已启用 Skill。</summary>
     /// <param name="owner">已认证用户名。</param>
     /// <param name="cancellationToken">取消请求的标记。</param>
     /// <returns>表单候选项集合。</returns>
@@ -59,7 +56,6 @@ public sealed class AutoTradeService(
             .Where(item => item.UserName == owner && item.Kind == "skill" && item.Enabled)
             .OrderBy(item => item.Name)
             .ToListAsync(cancellationToken);
-        IReadOnlyList<TradingStrategy> enabledStrategies = await strategies.ListAsync(owner, true, cancellationToken);
         return new AutoTradeOptionsDto
         {
             Providers = providers.Select(item => new AutoTradeProviderOptionDto
@@ -69,8 +65,7 @@ public sealed class AutoTradeService(
                 DefaultModel = item.Model,
                 Models = item.ProviderModels.Select(model => model.Name).ToArray()
             }).ToArray(),
-            Skills = skills.Select(item => new AutoTradeNamedOptionDto(item.Id, item.Name)).ToArray(),
-            Strategies = enabledStrategies.Select(item => new AutoTradeNamedOptionDto(item.Id, item.Name)).ToArray()
+            Skills = skills.Select(item => new AutoTradeNamedOptionDto(item.Id, item.Name)).ToArray()
         };
     }
 
@@ -312,10 +307,6 @@ public sealed class AutoTradeService(
             throw new ArgumentException("置信度阈值需要在 0 到 1 之间。");
         }
 
-        IReadOnlyList<TradingStrategy> selected = await strategies.ResolveSelectionAsync(
-            owner,
-            input.StrategyIds,
-            cancellationToken);
         return new ValidatedInput(
             name,
             input.Enabled,
@@ -328,8 +319,7 @@ public sealed class AutoTradeService(
             input.Lot,
             input.StopLossDistance,
             input.TakeProfitDistance,
-            input.ConfidenceThreshold,
-            selected.Select(item => item.Id).ToArray());
+            input.ConfidenceThreshold);
     }
 
     /// <summary>把规范化后的表单值写入配置实体。</summary>
@@ -349,7 +339,7 @@ public sealed class AutoTradeService(
         config.StopLossDistance = valid.StopLossDistance;
         config.TakeProfitDistance = valid.TakeProfitDistance;
         config.ConfidenceThreshold = valid.ConfidenceThreshold;
-        config.StrategyIdsJson = JsonSerializer.Serialize(valid.StrategyIds);
+        config.StrategyIdsJson = "[]";
     }
 
     /// <summary>按配置的启用状态重建 TickerQ Cron 调度记录，与配置保存在同一次提交中；调用前配置编号必须已生成。</summary>
@@ -409,31 +399,16 @@ public sealed class AutoTradeService(
             .ToDictionaryAsync(item => item.Id, item => item.Name, cancellationToken);
     }
 
-    /// <summary>读取当前用户全部交易策略的名称映射，供列表展示策略名称。</summary>
-    /// <param name="owner">已认证用户名。</param>
-    /// <param name="cancellationToken">取消请求的标记。</param>
-    /// <returns>策略编号到名称的映射。</returns>
-    private async Task<Dictionary<int, string>> LoadStrategyNamesAsync(string owner, CancellationToken cancellationToken)
-    {
-        return await database.TradingStrategies
-            .AsNoTracking()
-            .Where(item => item.UserName == owner)
-            .ToDictionaryAsync(item => item.Id, item => item.Name, cancellationToken);
-    }
-
-    /// <summary>把配置实体转换为页面展示模型，解析策略编号并估算下一次触发时间。</summary>
+    /// <summary>把配置实体转换为页面展示模型并估算下一次触发时间。</summary>
     /// <param name="config">配置实体。</param>
     /// <param name="names">提供商与 Skill 的名称映射。</param>
-    /// <param name="strategyNames">交易策略的名称映射。</param>
     /// <param name="nowUtc">当前 UTC 时间，用于估算下一次触发。</param>
     /// <returns>页面展示模型。</returns>
     private static AutoTradeConfigDto Map(
         AutoTradeConfig config,
         IReadOnlyDictionary<int, string> names,
-        IReadOnlyDictionary<int, string> strategyNames,
         DateTime nowUtc)
     {
-        IReadOnlyList<int> strategyIds = ParseStrategyIds(config.StrategyIdsJson);
         DateTime? nextRun = null;
         if (config.Enabled && !config.AutoPaused)
         {
@@ -461,11 +436,6 @@ public sealed class AutoTradeService(
             StopLossDistance = config.StopLossDistance,
             TakeProfitDistance = config.TakeProfitDistance,
             ConfidenceThreshold = config.ConfidenceThreshold,
-            StrategyIds = strategyIds,
-            StrategyNames = strategyIds
-                .Select(id => strategyNames.GetValueOrDefault(id, ""))
-                .Where(name => name.Length > 0)
-                .ToArray(),
             AutoPaused = config.AutoPaused,
             ConsecutiveFailures = config.ConsecutiveFailures,
             LastRunUtc = config.LastRunUtc,
@@ -501,26 +471,6 @@ public sealed class AutoTradeService(
         };
     }
 
-    /// <summary>解析配置中保存的策略编号 JSON 数组；内容损坏时按空列表处理。</summary>
-    /// <param name="json">策略编号 JSON 文本。</param>
-    /// <returns>策略编号列表。</returns>
-    public static IReadOnlyList<int> ParseStrategyIds(string? json)
-    {
-        if (string.IsNullOrWhiteSpace(json))
-        {
-            return [];
-        }
-
-        try
-        {
-            return JsonSerializer.Deserialize<List<int>>(json) ?? [];
-        }
-        catch (JsonException)
-        {
-            return [];
-        }
-    }
-
     /// <summary>校验通过的配置值集合，在服务内部传递。</summary>
     /// <param name="Name">配置名称。</param>
     /// <param name="Enabled">是否启用调度。</param>
@@ -534,7 +484,6 @@ public sealed class AutoTradeService(
     /// <param name="StopLossDistance">止损距离（价格单位）。</param>
     /// <param name="TakeProfitDistance">止盈距离（价格单位）。</param>
     /// <param name="ConfidenceThreshold">置信度阈值。</param>
-    /// <param name="StrategyIds">交易策略编号列表。</param>
     private sealed record ValidatedInput(
         string Name,
         bool Enabled,
@@ -547,6 +496,5 @@ public sealed class AutoTradeService(
         decimal Lot,
         decimal StopLossDistance,
         decimal TakeProfitDistance,
-        double ConfidenceThreshold,
-        IReadOnlyList<int> StrategyIds);
+        double ConfidenceThreshold);
 }

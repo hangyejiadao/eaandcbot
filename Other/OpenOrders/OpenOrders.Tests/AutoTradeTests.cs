@@ -100,7 +100,6 @@ public sealed class AutoTradeServiceTests
         Assert.Single(mine);
         Assert.Equal("测试模型商", mine[0].ProviderName);
         Assert.Equal("趋势 Skill", mine[0].SkillName);
-        Assert.Equal(["波段策略"], mine[0].StrategyNames);
         Assert.Equal(["H1"], mine[0].Timeframes);
         Assert.Empty(await fixture.Service.ListAsync("bob", CancellationToken.None));
     }
@@ -154,7 +153,7 @@ public sealed class AutoTradeServiceTests
         Assert.Empty(await fixture.Database.Set<CronTickerEntity>().ToListAsync());
     }
 
-    /// <summary>名称重复、周期不在档位、手数与止损非法、策略为空、绑定他人配置都会被拒绝。</summary>
+    /// <summary>名称重复、周期不在档位、手数与止损非法、绑定他人配置都会被拒绝。</summary>
     /// <returns>参数校验验证任务。</returns>
     [Fact]
     public async Task RejectsInvalidInputs()
@@ -177,11 +176,6 @@ public sealed class AutoTradeServiceTests
         badStopLoss.StopLossDistance = 0;
         await Assert.ThrowsAsync<ArgumentException>(() => fixture.Service.CreateAsync(
             "alice", badStopLoss, CancellationToken.None));
-        AutoTradeConfigInputDto noStrategy = fixture.ValidInput();
-        noStrategy.Name = "无策略";
-        noStrategy.StrategyIds = [];
-        await Assert.ThrowsAsync<ArgumentException>(() => fixture.Service.CreateAsync(
-            "alice", noStrategy, CancellationToken.None));
         AutoTradeConfigInputDto foreignProvider = fixture.ValidInput();
         foreignProvider.Name = "他人配置";
         foreignProvider.ProviderId = fixture.BobProviderId;
@@ -300,10 +294,8 @@ internal sealed class AutoTradeFixture : IAsyncDisposable
             .Options;
         var database = new OpenOrdersDbContext(options);
         await database.Database.EnsureCreatedAsync();
-        var strategies = new TradingStrategyService(database, TimeProvider.System);
         var service = new AutoTradeService(
             database,
-            strategies,
             new TestScheduler(),
             TimeProvider.System,
             NullLogger<AutoTradeService>.Instance);
@@ -370,8 +362,7 @@ internal sealed class AutoTradeFixture : IAsyncDisposable
             Lot = 0.01m,
             StopLossDistance = 5m,
             TakeProfitDistance = 10m,
-            ConfidenceThreshold = 0.6,
-            StrategyIds = [StrategyId]
+            ConfidenceThreshold = 0.6
         };
     }
 

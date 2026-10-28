@@ -1,6 +1,6 @@
 (() => {
 const $ = id => document.getElementById(id);
-let configs = [], options = { providers: [], skills: [], strategies: []}, editing = 0;
+let configs = [], options = { providers: [], skills: []}, editing = 0;
 let listPage = 1;
 const pageSize = 10;
 let logsConfigId = 0, logsPage = 1;
@@ -70,7 +70,7 @@ else { state.className = 'badge text-bg-secondary'; state.textContent = '未启�
 head.append(name, state);
 const meta = document.createElement('div');
 meta.className = 'text-muted small mt-1';
-meta.textContent = `${x.symbol} · 每 ${x.cycleMinutes} 分钟 · K线 ${(x.timeframes || []).join('/') || 'H1'} · ${x.lot} 手 · 止损 ${x.stopLossDistance} / 止盈 ${x.takeProfitDistance || '不设'} · Skill：${x.skillName || '（已失效）'} · 模型：${x.modelName || '默认'}（${x.providerName || '已失效'}） · 策略：${(x.strategyNames || []).join('、') || '—'}`;
+meta.textContent = `${x.symbol} · 每 ${x.cycleMinutes} 分钟 · K线 ${(x.timeframes || []).join('/') || 'H1'} · ${x.lot} 手 · 止损 ${x.stopLossDistance} / 止盈 ${x.takeProfitDistance || '不设'} · Skill：${x.skillName || '（已失效）'} · 模型：${x.modelName || '默认'}（${x.providerName || '已失效'}）`;
 const status = document.createElement('div');
 status.className = 'text-muted small';
 status.textContent = `上次运行：${formatTime(x.lastRunUtc)} · 下次约：${x.enabled &&!x.autoPaused? formatTime(x.nextRunUtc): '—'} · 连续失败：${x.consecutiveFailures}`;
@@ -234,23 +234,6 @@ $('atLot').value = x.lot?? 0.01;
 $('atStopLoss').value = x.stopLossDistance?? 5;
 $('atTakeProfit').value = x.takeProfitDistance?? 0;
 $('atConfidence').value = x.confidenceThreshold?? 0.6;
-const strategyBox = $('atStrategies');
-strategyBox.replaceChildren();
-const selected = new Set(x.strategyIds || []);
-options.strategies.forEach(strategy => {
-const label = document.createElement('label');
-const checkbox = document.createElement('input');
-checkbox.type = 'checkbox'; checkbox.value = strategy.id; checkbox.checked = selected.has(strategy.id);
-checkbox.className = 'at-strategy-checkbox me-2';
-label.append(checkbox, document.createTextNode(strategy.name));
-strategyBox.append(label);
-});
-if (options.strategies.length === 0) {
-const hint = document.createElement('span');
-hint.className = 'text-danger small';
-hint.textContent = '尚无已启用的交易策略，请先到「策略管理」新增并启用至少一个。';
-strategyBox.append(hint);
-}
 $('atEnabled').checked = x.enabled?? false;
 $('deleteAutoTrade').disabled =!editing;
 $('autoTradeSaveStatus').textContent = '';
@@ -271,7 +254,6 @@ $('autoTradeForm').onsubmit = async e => {
 e.preventDefault(); $('autoTradeError').classList.add('d-none');
 const submit = e.submitter; submit.disabled = true;
 try {
-const strategyIds = [...document.querySelectorAll('.at-strategy-checkbox:checked')].map(item => Number(item.value));
 const timeframes = [...document.querySelectorAll('.at-tf-checkbox:checked')].map(item => item.value);
 const result = await api('Save', {
 id: editing,
@@ -286,7 +268,6 @@ lot: Number($('atLot').value),
 stopLossDistance: Number($('atStopLoss').value),
 takeProfitDistance: Number($('atTakeProfit').value),
 confidenceThreshold: Number($('atConfidence').value),
-strategyIds,
 enabled: $('atEnabled').checked
 });
 notice(result.message);

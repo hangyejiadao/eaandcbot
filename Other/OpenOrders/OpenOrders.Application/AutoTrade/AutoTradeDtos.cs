@@ -48,12 +48,6 @@ public sealed class AutoTradeConfigDto
     /// <summary>置信度阈值（0 到 1）。</summary>
     public double ConfidenceThreshold { get; set; }
 
-    /// <summary>开仓附带的交易策略编号列表。</summary>
-    public IReadOnlyList<int> StrategyIds { get; set; } = [];
-
-    /// <summary>开仓附带的交易策略名称列表，与编号顺序一致。</summary>
-    public IReadOnlyList<string> StrategyNames { get; set; } = [];
-
     /// <summary>是否因连续失败被自动暂停。</summary>
     public bool AutoPaused { get; set; }
 
@@ -109,8 +103,6 @@ public sealed class AutoTradeConfigInputDto
     /// <summary>置信度阈值（0 到 1）。</summary>
     public double ConfidenceThreshold { get; set; } = 0.6;
 
-    /// <summary>开仓附带的交易策略编号列表，至少一个。</summary>
-    public IReadOnlyList<int> StrategyIds { get; set; } = [];
 }
 
 /// <summary>自动交易配置写操作的统一反馈。</summary>
@@ -185,8 +177,6 @@ public sealed class AutoTradeOptionsDto
     /// <summary>当前用户已启用的 Skill 列表。</summary>
     public IReadOnlyList<AutoTradeNamedOptionDto> Skills { get; set; } = [];
 
-    /// <summary>当前用户已启用的交易策略列表。</summary>
-    public IReadOnlyList<AutoTradeNamedOptionDto> Strategies { get; set; } = [];
 }
 
 /// <summary>一个大模型地址项目候选项，附带其默认模型与可选模型名。</summary>
