@@ -219,7 +219,7 @@ private:
          for(int i = 0; i < count - sent; i++)
             part[i] = data[sent + i];
          ResetLastError();
-         int written = SocketSend(m_socket, part, (uint)(count - sent), 1000);
+         int written = SocketSend(m_socket, part, (uint)(count - sent));
          if(written <= 0)
             return false;
          sent += written;
