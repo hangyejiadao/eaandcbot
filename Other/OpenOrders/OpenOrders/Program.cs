@@ -117,6 +117,7 @@ public class Program
         builder.Services.AddScoped<Mt5SymbolCatalogService>();
         builder.Services.AddScoped<UserSymbolFavoriteService>();
         builder.Services.AddScoped<EaCommunicationSettingsService>();
+        builder.Services.AddScoped<TradingStrategyService>();
         builder.Services.AddHttpClient(LicenseSettingsService.VerifyHttpClientName, client =>
         {
             client.Timeout = TimeSpan.FromSeconds(10);

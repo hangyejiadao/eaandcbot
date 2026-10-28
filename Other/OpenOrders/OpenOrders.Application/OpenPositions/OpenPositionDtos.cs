@@ -47,6 +47,9 @@ public sealed record PlaceOrderRequest
     /// <summary>获取或初始化页面当前选中的图表研究项。</summary>
     public IReadOnlyList<string> SelectedStudies { get; init; } = [];
 
+    /// <summary>获取或初始化本次开仓选中的策略编号，至少一个。</summary>
+    public IReadOnlyList<int> StrategyIds { get; init; } = [];
+
     /// <summary>获取或初始化页面当前标签页。</summary>
     public string ActiveTab { get; init; } = "normal";
 }

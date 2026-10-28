@@ -18,6 +18,7 @@ namespace OpenOrders.Controllers;
 /// <param name="configuration">交易表单配置。</param>
 /// <param name="eaCommunication">解析当前 EA 通信地址的服务，设置页保存后即时生效。</param>
 /// <param name="catalog">读取 MT5 实时报价的品种目录服务，用于下单前校验止损方向。</param>
+/// <param name="strategies">校验开仓必选策略并提供策略快照来源的服务。</param>
 /// <param name="logger">开仓请求诊断日志。</param>
 [ApiController]
 [Authorize]
@@ -27,6 +28,7 @@ public sealed class OpenPositionsController(
     IConfiguration configuration,
     EaCommunicationSettingsService eaCommunication,
     Mt5SymbolCatalogService catalog,
+    TradingStrategyService strategies,
     ILogger<OpenPositionsController> logger) : ControllerBase
 {
     /// <summary>允许保存和发送给图表提供方的研究项标识。</summary>
@@ -126,6 +128,17 @@ public sealed class OpenPositionsController(
             return BadRequest(new PlaceOrderResultDto("Unsupported trade operation.", input.ActiveTab, false));
         }
 
+        IReadOnlyList<TradingStrategy> selectedStrategies;
+        try
+        {
+            selectedStrategies = await strategies.ResolveSelectionAsync(userName, input.StrategyIds, cancellationToken);
+        }
+        catch (ArgumentException exception)
+        {
+            logger.LogError(exception, "开仓策略校验未通过，用户={UserName}，操作={Operation}", userName, input.Operation);
+            return BadRequest(new PlaceOrderResultDto(exception.Message, input.ActiveTab, false));
+        }
+
         string? directionError = await ValidateOrderDirectionAsync(userName, input, cancellationToken);
         if (directionError != null)
         {
@@ -168,6 +181,16 @@ public sealed class OpenPositionsController(
             ChartScreenshotPathsJson = JsonSerializer.Serialize(screenshotPaths)
         };
         database.TradeOrderRecords.Add(record);
+        foreach (TradingStrategy strategy in selectedStrategies)
+        {
+            database.TradeOrderRecordStrategies.Add(new TradeOrderRecordStrategy
+            {
+                TradeOrderRecord = record,
+                StrategyId = strategy.Id,
+                StrategyName = strategy.Name
+            });
+        }
+
         try
         {
             await database.SaveChangesAsync(cancellationToken);

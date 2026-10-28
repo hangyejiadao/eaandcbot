@@ -1,0 +1,8 @@
+/* 策略管理页：说明长文本可折行，停用项弱化显示。 */
+#strategyList .list-group-item {
+    overflow-wrap: anywhere;
+}
+
+#strategyList .list-group-item.strategy-item-disabled {
+    opacity: .6;
+}

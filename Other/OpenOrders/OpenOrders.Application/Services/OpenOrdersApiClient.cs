@@ -6,6 +6,7 @@ using OpenOrders.Application.RequestLogs;
 using OpenOrders.Application.ScheduledTasks;
 using OpenOrders.Application.Security;
 using OpenOrders.Application.TradeOrders;
+using OpenOrders.Application.TradingStrategies;
 using OpenOrders.Domain.Common;
 
 namespace OpenOrders.Application.Services;
@@ -244,6 +245,14 @@ public sealed class OpenOrdersApiClient(
     public Task<OpenPositionSettingsDto> GetOpenPositionSettingsAsync(CancellationToken cancellationToken)
     {
         return GetJsonAsync<OpenPositionSettingsDto>("api/open-position/settings", cancellationToken);
+    }
+
+    /// <summary>读取当前用户已启用的交易策略，供开仓页面渲染必选的多选列表。</summary>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>按名称排序的已启用策略。</returns>
+    public Task<IReadOnlyList<TradingStrategyDto>> GetEnabledTradingStrategiesAsync(CancellationToken cancellationToken)
+    {
+        return GetJsonAsync<IReadOnlyList<TradingStrategyDto>>("api/trading-strategies?enabledOnly=true", cancellationToken);
     }
 
     /// <summary>保存当前用户选择的图表研究项。</summary>

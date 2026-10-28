@@ -1,12 +1,17 @@
+using Microsoft.EntityFrameworkCore;
 using OpenOrders.Domain.Common;
 using OpenOrders.Domain.Entities;
 using OpenOrders.Domain.Repositories;
+using OpenOrders.Infrastructure.Persistence;
 
 namespace OpenOrders.Application.TradeOrders;
 
 /// <summary>通过仓储读取交易记录，并隔离领域实体与外部接口模型。</summary>
 /// <param name="repository">交易记录只读仓储。</param>
-public sealed class TradeOrderQueryService(ITradeOrderRepository repository) : ITradeOrderQueryService
+/// <param name="database">读取记录所关联策略名称快照的数据库上下文。</param>
+public sealed class TradeOrderQueryService(
+    ITradeOrderRepository repository,
+    OpenOrdersDbContext database) : ITradeOrderQueryService
 {
     /// <summary>默认每页记录数。</summary>
     public const int DefaultPageSize = 20;
@@ -41,7 +46,12 @@ public sealed class TradeOrderQueryService(ITradeOrderRepository repository) : I
             Math.Max(1, pageNumber),
             normalizedPageSize,
             cancellationToken);
-        IReadOnlyList<TradeOrderRecordDto> items = page.Items.Select(Map).ToArray();
+        IReadOnlyDictionary<long, IReadOnlyList<string>> strategyNames = await LoadStrategyNamesAsync(
+            page.Items.Select(item => item.Id).ToArray(),
+            cancellationToken);
+        IReadOnlyList<TradeOrderRecordDto> items = page.Items
+            .Select(record => Map(record, strategyNames.GetValueOrDefault(record.Id, [])))
+            .ToArray();
         return new PagedResult<TradeOrderRecordDto>(
             items,
             page.PageNumber,
@@ -66,13 +76,47 @@ public sealed class TradeOrderQueryService(ITradeOrderRepository repository) : I
         }
 
         TradeOrderRecord? record = await repository.GetByIdAsync(userName.Trim(), id, cancellationToken);
-        return record == null ? null : Map(record);
+        if (record == null)
+        {
+            return null;
+        }
+
+        IReadOnlyDictionary<long, IReadOnlyList<string>> strategyNames = await LoadStrategyNamesAsync(
+            [record.Id],
+            cancellationToken);
+        return Map(record, strategyNames.GetValueOrDefault(record.Id, []));
+    }
+
+    /// <summary>批量读取多笔交易记录所关联的策略名称快照，按记录编号分组并保持选择顺序。</summary>
+    /// <param name="recordIds">需要读取策略名称的交易记录编号。</param>
+    /// <param name="cancellationToken">取消查询的标记。</param>
+    /// <returns>以交易记录编号为键的策略名称列表。</returns>
+    private async Task<IReadOnlyDictionary<long, IReadOnlyList<string>>> LoadStrategyNamesAsync(
+        IReadOnlyList<long> recordIds,
+        CancellationToken cancellationToken)
+    {
+        if (recordIds.Count == 0)
+        {
+            return new Dictionary<long, IReadOnlyList<string>>();
+        }
+
+        List<TradeOrderRecordStrategy> links = await database.TradeOrderRecordStrategies
+            .AsNoTracking()
+            .Where(item => recordIds.Contains(item.TradeOrderRecordId))
+            .OrderBy(item => item.Id)
+            .ToListAsync(cancellationToken);
+        return links
+            .GroupBy(item => item.TradeOrderRecordId)
+            .ToDictionary(
+                group => group.Key,
+                group => (IReadOnlyList<string>)group.Select(item => item.StrategyName).ToArray());
     }
 
     /// <summary>将交易记录实体映射为稳定的应用层 DTO。</summary>
     /// <param name="record">待映射的领域实体。</param>
+    /// <param name="strategyNames">该记录所关联的策略名称快照。</param>
     /// <returns>不包含持久化行为的交易记录视图。</returns>
-    private static TradeOrderRecordDto Map(TradeOrderRecord record)
+    private static TradeOrderRecordDto Map(TradeOrderRecord record, IReadOnlyList<string> strategyNames)
     {
         return new TradeOrderRecordDto
         {
@@ -89,6 +133,7 @@ public sealed class TradeOrderQueryService(ITradeOrderRepository repository) : I
             News = record.News,
             ChartInterval = record.ChartInterval,
             StudiesJson = record.StudiesJson,
+            StrategyNames = strategyNames,
             EaRequest = record.EaRequest,
             EaResponse = record.EaResponse,
             ScreenshotPath = record.ScreenshotPath,

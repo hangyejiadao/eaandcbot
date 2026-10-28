@@ -42,6 +42,9 @@ public sealed record TradeOrderRecordDto
     /// <summary>获取或初始化图表指标配置 JSON。</summary>
     public string StudiesJson { get; init; } = "[]";
 
+    /// <summary>获取或初始化下单时所选策略的名称快照，按选择顺序排列。</summary>
+    public IReadOnlyList<string> StrategyNames { get; init; } = [];
+
     /// <summary>获取或初始化发送给 EA 的原始请求。</summary>
     public string EaRequest { get; init; } = string.Empty;
 

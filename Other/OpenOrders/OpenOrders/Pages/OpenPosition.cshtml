@@ -136,6 +136,25 @@
                     <label asp-for="News">消息面</label>
                     <textarea asp-for="News" class="form-control" rows="2"></textarea>
                 </div>
+                <div class="trade-field trade-field-wide">
+                    <label>策略（必选，可多选）</label>
+                    @if (Model.AvailableStrategies.Count == 0)
+                    {
+                        <div class="form-text text-danger">暂无可用策略，请先在<a asp-page="/TradingStrategies">策略管理</a>中新增并启用策略后再开仓。</div>
+                    }
+                    else
+                    {
+                        <div class="indicator-options">
+                            @foreach (var strategy in Model.AvailableStrategies)
+                            {
+                                <label class="indicator-option" title="@strategy.Description">
+                                    <input class="form-check-input strategy-checkbox" type="checkbox" name="SelectedStrategyIds" value="@strategy.Id" checked="@Model.SelectedStrategyIds.Contains(strategy.Id)" />
+                                    <span>@strategy.Name</span>
+                                </label>
+                            }
+                        </div>
+                    }
+                </div>
             </div>
 
     <ul class="nav nav-tabs mb-3" id="openPositionTabs" role="tablist">
@@ -226,6 +245,18 @@
 
     var pendingDriftSubmitId = "";
 
+    function validateStrategies() {
+        var boxes = document.querySelectorAll(".strategy-checkbox");
+        for (var i = 0; i < boxes.length; i++) {
+            if (boxes[i].checked) {
+                return true;
+            }
+        }
+
+        alert("请至少选择一个策略！");
+        return false;
+    }
+
     function confirmBuy() {
 
         var reason = document.getElementById("Reason").value;
@@ -249,6 +280,10 @@
         if (!Lot || Lot.trim() === "" || Number(Lot) == 0) {
             alert("请填写手术！");
             document.getElementById("Lot").focus();
+            return false;
+        }
+
+        if (!validateStrategies()) {
             return false;
         }
 
@@ -284,6 +319,10 @@
             return false;
         }
 
+        if (!validateStrategies()) {
+            return false;
+        }
+
         // 确认框
         return confirm("确认开空单吗？");
     }
@@ -312,6 +351,9 @@
         if (!PendingPrice || PendingPrice.trim() === "" || Number(PendingPrice) == 0) {
             alert("请填写挂单价格！");
             document.getElementById("PendingPrice").focus();
+            return false;
+        }
+        if (!validateStrategies()) {
             return false;
         }
         return confirm("确认挂多单吗？");
@@ -343,6 +385,9 @@
             document.getElementById("PendingPrice").focus();
             return false;
         }
+        if (!validateStrategies()) {
+            return false;
+        }
         return confirm("确认挂空单吗？");
     }
 
@@ -366,6 +411,10 @@
         if (!Lot || Lot.trim() === "" || Number(Lot) == 0) {
             alert("请填写手数！");
             document.getElementById("Lot").focus();
+            return false;
+        }
+
+        if (!validateStrategies()) {
             return false;
         }
 

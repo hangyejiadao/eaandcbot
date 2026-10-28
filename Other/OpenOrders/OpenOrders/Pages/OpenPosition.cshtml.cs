@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using OpenOrders.Application.OpenPositions;
 using OpenOrders.Application.Services;
+using OpenOrders.Application.TradingStrategies;
 
 namespace OpenOrders.Pages;
 
@@ -60,6 +61,13 @@ public class OpenPositionModel(OpenOrdersApiClient api) : PageModel
     /// <summary>获取或设置页面选中的图表研究项。</summary>
     [BindProperty]
     public List<string> SelectedStudies { get; set; } = [];
+
+    /// <summary>获取或设置本次开仓选中的策略编号，至少一个。</summary>
+    [BindProperty]
+    public List<int> SelectedStrategyIds { get; set; } = [];
+
+    /// <summary>获取当前用户已启用、可供开仓选择的策略。</summary>
+    public IReadOnlyList<TradingStrategyDto> AvailableStrategies { get; private set; } = [];
 
     /// <summary>获取序列化后的已保存研究项。</summary>
     public string SavedStudiesJson { get; private set; } = "[]";
@@ -262,6 +270,10 @@ public class OpenPositionModel(OpenOrdersApiClient api) : PageModel
                     .Where(AllowedStudyIds.Contains)
                     .Distinct(StringComparer.Ordinal)
                     .ToArray(),
+                StrategyIds = (SelectedStrategyIds ?? [])
+                    .Where(id => id > 0)
+                    .Distinct()
+                    .ToArray(),
                 ActiveTab = activeTab
             },
             cancellationToken);
@@ -283,6 +295,7 @@ public class OpenPositionModel(OpenOrdersApiClient api) : PageModel
             .Distinct(StringComparer.Ordinal)
             .ToList();
         SavedStudiesJson = JsonSerializer.Serialize(SelectedStudies);
+        AvailableStrategies = await api.GetEnabledTradingStrategiesAsync(cancellationToken);
     }
 }
 

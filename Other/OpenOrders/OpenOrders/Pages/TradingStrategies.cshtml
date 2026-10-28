@@ -1,0 +1,41 @@
+@page
+@model OpenOrders.Pages.TradingStrategiesModel
+@{
+    ViewData["Title"] = "策略管理";
+}
+<div id="strategyApp">
+    @Html.AntiForgeryToken()
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3">策略管理</h1>
+    </div>
+    <div id="strategyError" class="alert alert-danger d-none" role="alert"></div>
+    <p class="text-muted">维护自己的交易策略。开仓时必须至少选择一个策略（可多选），所选策略会随订单一起记入交易记录，供事后复盘对照。停用的策略不会出现在开仓页；删除策略不影响历史记录中已保存的策略名称。</p>
+    <div class="list-group mb-3" id="strategyList"></div>
+    <nav id="strategyPager" class="d-flex align-items-center gap-2 mb-3" aria-label="策略列表分页" hidden>
+        <button id="strategyPagerPrev" class="btn btn-sm btn-outline-secondary" type="button">上一页</button>
+        <span id="strategyPagerInfo" class="text-muted"></span>
+        <button id="strategyPagerNext" class="btn btn-sm btn-outline-secondary" type="button">下一页</button>
+    </nav>
+    <button id="addStrategy" class="btn btn-primary">新增策略</button>
+    <div class="modal fade" id="strategyDialog" tabindex="-1" aria-labelledby="strategyDialogTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-md-down"><div class="modal-content">
+            <div class="modal-header"><h2 class="modal-title h5" id="strategyDialogTitle">新增策略</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button></div>
+            <div class="modal-body">
+                <form id="strategyForm">
+                    <div class="mb-3"><label for="strategyName" class="form-label">名称</label><input id="strategyName" class="form-control" required maxlength="100" placeholder="例如：孕线反转" /></div>
+                    <div class="mb-3"><label for="strategyDescription" class="form-label">说明</label><textarea id="strategyDescription" class="form-control" rows="4" maxlength="1000" placeholder="入场条件、适用品种、风险要点等"></textarea></div>
+                    <label class="d-block mb-3"><input id="strategyEnabled" type="checkbox" checked /> 启用（开仓时可选择）</label>
+                    <button class="btn btn-primary" id="saveStrategy" type="submit">保存</button>
+                    <button class="btn btn-outline-danger" id="deleteStrategy" type="button">删除</button>
+                    <span id="strategySaveStatus" class="ms-2" role="status"></span>
+                </form>
+            </div>
+        </div></div>
+    </div>
+</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/trading-strategies.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/trading-strategies.js" asp-append-version="true"></script>
+}

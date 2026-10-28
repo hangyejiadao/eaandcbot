@@ -18,6 +18,7 @@
     <dt class="col-sm-3">挂单价格</dt><dd class="col-sm-9">@(Model.Record.PendingPrice?.ToString() ?? "未设置")</dd>
     <dt class="col-sm-3">止盈点数</dt><dd class="col-sm-9">@(Model.Record.ProfitPoint?.ToString() ?? "未设置")</dd>
     <dt class="col-sm-3">图表周期配置</dt><dd class="col-sm-9">@Model.Record.ChartInterval</dd>
+    <dt class="col-sm-3">所选策略</dt><dd class="col-sm-9">@(Model.Record.StrategyNames.Count == 0 ? "未记录" : string.Join("、", Model.Record.StrategyNames))</dd>
 </dl>
 <h2 class="h5">交易理由</h2>
 <pre class="border rounded p-3 text-wrap">@Model.Record.Reason</pre>

@@ -645,6 +645,68 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.ToTable("TradeOrderRecords");
                 });
 
+            modelBuilder.Entity("OpenOrders.Domain.Entities.TradeOrderRecordStrategy", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("StrategyId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("StrategyName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("TradeOrderRecordId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TradeOrderRecordId");
+
+                    b.ToTable("TradeOrderRecordStrategies");
+                });
+
+            modelBuilder.Entity("OpenOrders.Domain.Entities.TradingStrategy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserName", "Name")
+                        .IsUnique();
+
+                    b.ToTable("TradingStrategies");
+                });
+
             modelBuilder.Entity("OpenOrders.Domain.Entities.UserSymbolFavorite", b =>
                 {
                     b.Property<int>("Id")
@@ -1044,6 +1106,17 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                         .HasForeignKey("AiConfigurationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("OpenOrders.Domain.Entities.TradeOrderRecordStrategy", b =>
+                {
+                    b.HasOne("OpenOrders.Domain.Entities.TradeOrderRecord", "TradeOrderRecord")
+                        .WithMany()
+                        .HasForeignKey("TradeOrderRecordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TradeOrderRecord");
                 });
 
             modelBuilder.Entity("TickerQ.Utilities.Entities.CronTickerOccurrenceEntity<TickerQ.Utilities.Entities.CronTickerEntity>", b =>

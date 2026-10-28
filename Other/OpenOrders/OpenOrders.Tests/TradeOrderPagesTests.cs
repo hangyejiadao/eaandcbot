@@ -45,7 +45,7 @@ public sealed class TradeOrderPagesTests
             User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "alice")], "test"))
         };
         var controller = new TradeOrdersController(
-            new TradeOrderQueryService(new TradeOrderRepository(database)))
+            new TradeOrderQueryService(new TradeOrderRepository(database), database))
         {
             ControllerContext = new ControllerContext { HttpContext = httpContext }
         };

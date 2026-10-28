@@ -70,11 +70,19 @@ public sealed class OpenPositionSubmissionTests
         {
             User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "alice")], "test"))
         };
+        var strategies = new TradingStrategyService(database, TimeProvider.System);
+        var seedOptions = new DbContextOptionsBuilder<OpenOrdersDbContext>().UseSqlite(connection);
+        await using var seedDatabase = new OpenOrdersDbContext(seedOptions.Options);
+        TradingStrategy strategy = await new TradingStrategyService(seedDatabase, TimeProvider.System).CreateAsync(
+            "alice",
+            new Application.TradingStrategies.TradingStrategyInputDto { Name = "Pinbar 反转", Description = "针形线反转入场" },
+            CancellationToken.None);
         var controller = new OpenPositionsController(
             database,
             configuration,
             new EaCommunicationSettingsService(database, configuration, NullLogger<EaCommunicationSettingsService>.Instance),
             CreateCatalog(database),
+            strategies,
             NullLogger<OpenPositionsController>.Instance)
         {
             ControllerContext = new ControllerContext { HttpContext = context }
@@ -88,6 +96,7 @@ public sealed class OpenPositionSubmissionTests
                 Lot = 0.01,
                 StopLossPrice = 4182,
                 News = news,
+                StrategyIds = [strategy.Id],
                 ActiveTab = "normal"
             },
             CancellationToken.None);
@@ -114,6 +123,9 @@ public sealed class OpenPositionSubmissionTests
             Assert.Equal(request, record.EaRequest);
             Assert.Equal(3, TradeOrderScreenshots.ReadMap(record.ChartScreenshotPathsJson).Count);
             Assert.Empty(TradeOrderScreenshots.ReadMap(record.ChartScreenshotUrlsJson));
+            TradeOrderRecordStrategy link = await database.TradeOrderRecordStrategies.AsNoTracking().SingleAsync();
+            Assert.Equal(record.Id, link.TradeOrderRecordId);
+            Assert.Equal("Pinbar 反转", link.StrategyName);
         }
     }
 
@@ -140,11 +152,17 @@ public sealed class OpenPositionSubmissionTests
         {
             User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "alice")], "test"))
         };
+        var strategies = new TradingStrategyService(database, TimeProvider.System);
+        TradingStrategy strategy = await strategies.CreateAsync(
+            "alice",
+            new Application.TradingStrategies.TradingStrategyInputDto { Name = "Pinbar 反转" },
+            CancellationToken.None);
         var controller = new OpenPositionsController(
             database,
             configuration,
             new EaCommunicationSettingsService(database, configuration, NullLogger<EaCommunicationSettingsService>.Instance),
             CreateCatalog(database),
+            strategies,
             NullLogger<OpenPositionsController>.Instance)
         {
             ControllerContext = new ControllerContext { HttpContext = context }
@@ -158,6 +176,7 @@ public sealed class OpenPositionSubmissionTests
                 Lot = 0.01,
                 StopLossPrice = 4050,
                 PendingPrice = 4100,
+                StrategyIds = [strategy.Id],
                 ActiveTab = "pending"
             },
             CancellationToken.None);
@@ -166,6 +185,59 @@ public sealed class OpenPositionSubmissionTests
         PlaceOrderResultDto payload = Assert.IsType<PlaceOrderResultDto>(result.Value);
         Assert.False(payload.IsSuccess);
         Assert.Contains("卖出挂单止损方向错误", payload.Message);
+        Assert.False(server.TryReceiveFrameString(TimeSpan.FromMilliseconds(300), out _));
+        Assert.Empty(await database.TradeOrderRecords.AsNoTracking().ToListAsync());
+    }
+
+    /// <summary>未选择任何策略时开仓必须在发给 EA 之前被拒绝：EA 替身收不到任何请求，也不保存复盘记录。</summary>
+    /// <returns>模拟提交和数据库验证任务。</returns>
+    [Fact]
+    public async Task MissingStrategySelectionIsRejectedBeforeEa()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<OpenOrdersDbContext>().UseSqlite(connection);
+        await using var database = new OpenOrdersDbContext(options.Options);
+        await database.Database.EnsureCreatedAsync();
+        var address = "inproc://openorders-order-test-" + Guid.NewGuid().ToString("N");
+        using var server = new ResponseSocket();
+        server.Options.Linger = TimeSpan.Zero;
+        server.Bind(address);
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Url"] = address,
+            ["TradeSettings:Symbols:0"] = "TEST-SYMBOL"
+        }).Build();
+        var context = new DefaultHttpContext
+        {
+            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "alice")], "test"))
+        };
+        var controller = new OpenPositionsController(
+            database,
+            configuration,
+            new EaCommunicationSettingsService(database, configuration, NullLogger<EaCommunicationSettingsService>.Instance),
+            CreateCatalog(database),
+            new TradingStrategyService(database, TimeProvider.System),
+            NullLogger<OpenPositionsController>.Instance)
+        {
+            ControllerContext = new ControllerContext { HttpContext = context }
+        };
+        var response = await controller.PlaceOrder(
+            new PlaceOrderRequest
+            {
+                Operation = "Buy",
+                Symbol = "TEST-SYMBOL",
+                Reason = "Pinbar",
+                Lot = 0.01,
+                StopLossPrice = 4182,
+                ActiveTab = "normal"
+            },
+            CancellationToken.None);
+        ObjectResult result = Assert.IsAssignableFrom<ObjectResult>(response);
+        Assert.Equal(400, result.StatusCode);
+        PlaceOrderResultDto payload = Assert.IsType<PlaceOrderResultDto>(result.Value);
+        Assert.False(payload.IsSuccess);
+        Assert.Contains("请至少选择一个策略", payload.Message);
         Assert.False(server.TryReceiveFrameString(TimeSpan.FromMilliseconds(300), out _));
         Assert.Empty(await database.TradeOrderRecords.AsNoTracking().ToListAsync());
     }
