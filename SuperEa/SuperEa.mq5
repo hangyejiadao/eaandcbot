@@ -12,6 +12,7 @@
 #include  "./Strategy.mqh"
 #include  "./UI.mqh"
 #include  "./ApiHelper.mqh"
+#include  "./WsClient.mqh"
 #include  "../Include/OrderHelper.mqh"
 #include  "../Include/JAson.mqh"
 #include  "../Include/InputModel.mqh"
@@ -23,6 +24,10 @@
 #include  "./StopMoveLoss.mqh"
 input int Port = 5556;//端口
 input int Magic = 10; //魔术码
+input bool WsEnabled = false; //启用 WebSocket 通信（EA 主动连入网站，与上面的 ZeroMQ 通道并存）
+input string WsHost = "127.0.0.1"; //网站主机（EA 与网站同机时填 127.0.0.1）
+input int WsPort = 35697; //网站端口
+input string WsToken = ""; //WebSocket 令牌（须与网站 EA 通信设置中的令牌一致）
 input string CanOpenOrderMinutes = "0,1,2,3,4,5,6,7,8,9,10"; //可以开仓的分钟数
 input bool IsCheckOrder = true; //检查订单是否重仓
 input bool isLimitPositionSum=true;//是否限制总仓位之和
@@ -86,6 +91,7 @@ CCandlePattern mCCandlePattern;
 //|                                                                  |
 //+------------------------------------------------------------------+
 ApiHelper mApiHelper(Magic);
+WsClient mWsClient;
 UI mUi(Port);
 Strategy mStrategy(Magic);
 HandleEvent mEvent(Magic);
@@ -119,6 +125,7 @@ bool IsBacktest()
 int OnInit()
   {
    Init();
+   mWsClient.Configure(WsEnabled, WsHost, WsPort, "/ws/ea", WsToken);
    if(!mApiHelper.InitializeMaHandles(Symbol()))
      {
       PrintFormat("初始化均线句柄失败，品种=%s", Symbol());
@@ -233,11 +240,28 @@ void ListenApi()
    InteractionHelper::SendFrame(response);
   }
 
+/// @brief 非阻塞轮询 WebSocket 通道：收到网站请求时交给与 ZeroMQ 通道相同的分发逻辑处理，并把响应按原请求编号回帧。
+/// @note 消息格式为「请求编号 + 换行 + 原请求文本」，与网站的会话中枢约定一致；未启用或暂无消息时立即返回。
+void ListenWs()
+  {
+   string message;
+   if(!mWsClient.PollMessage(message))
+      return;
+
+   int separator = StringFind(message, "\n");
+   string requestId = separator >= 0 ? StringSubstr(message, 0, separator) : "";
+   string request = separator >= 0 ? StringSubstr(message, separator + 1) : message;
+   Print("WsClient 接收到的信息:"+request);
+   string response = mApiHelper.Execute(request);
+   mWsClient.SendMessage(requestId + "\n" + response);
+  }
+
 /// @brief 定时器事件处理器，每 250 毫秒轮询一次 API 请求。
 /// @note 该轮询使 EA 在没有新报价时仍能向行情分析页面提供指标数据。
 void OnTimer()
   {
    ListenApi();
+   ListenWs();
   }
 
 
@@ -251,6 +275,7 @@ void Listen()
    string Jdata = InteractionHelper::GetData();
    mUi.ClickEvent();
    ListenApi();
+   ListenWs();
    mEvent.ExecuteEventQueue();
    double ask = SymbolInfoDouble(Symbol(), SYMBOL_ASK);
    double bid = SymbolInfoDouble(Symbol(), SYMBOL_BID);
@@ -280,6 +305,7 @@ void Listen()
 void OnDeinit(const int reason)
   {
    Init();
+   mWsClient.Close();
    EventKillTimer();
    mApiHelper.ReleaseMaHandles();
   }
