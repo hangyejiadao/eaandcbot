@@ -1,0 +1,64 @@
+@page
+@model OpenOrders.Pages.EaCommunicationModel
+@{
+    ViewData["Title"] = "EA 通信设置";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">EA 通信设置</h1>
+        <p class="text-muted mb-0">网站通过这个地址与 MT5 中的 SuperEa 通信（交易开仓、行情指标）。在这里修改后即时生效，不用再改配置文件和重启网站。</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success" role="alert">@Model.SuccessMessage</div>
+}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 text-muted">当前生效地址</h2>
+        <p class="fs-5 font-monospace mb-2">@(string.IsNullOrEmpty(Model.EffectiveUrl) ? "（未配置）" : Model.EffectiveUrl)</p>
+        <p class="mb-1">
+            来源：
+            @if (Model.UsesOverride)
+            {
+                <span class="badge text-bg-primary">页面设置</span>
+            }
+            else
+            {
+                <span class="badge text-bg-secondary">配置文件</span>
+            }
+        </p>
+        <p class="text-muted mb-1">配置文件默认值：<span class="font-monospace">@(string.IsNullOrEmpty(Model.ConfiguredUrl) ? "（未配置）" : Model.ConfiguredUrl)</span></p>
+        @if (!string.IsNullOrEmpty(Model.OverrideUpdatedText))
+        {
+            <p class="text-muted mb-0">@Model.OverrideUpdatedText</p>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" asp-page-handler="Save" class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="EaUrl" class="form-label">EA 通信地址</label>
+                <input asp-for="EaUrl" class="form-control font-monospace" required maxlength="256" placeholder="tcp://localhost:5556" autocomplete="off" />
+                <div class="form-text">只支持 tcp://主机:端口 形式，例如 EA 与网站在同一台服务器时填 tcp://localhost:5556。保存后下一次开仓或读取指标立即使用新地址。</div>
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">保存并生效</button>
+            </div>
+        </form>
+        <hr />
+        <form method="post" asp-page-handler="Reset">
+            <button type="submit" class="btn btn-outline-secondary">恢复为配置文件默认值</button>
+            <span class="text-muted ms-2">清除页面保存的地址，改回配置文件中的 Url。</span>
+        </form>
+    </div>
+</div>

@@ -73,6 +73,7 @@ public sealed class OpenPositionSubmissionTests
         var controller = new OpenPositionsController(
             database,
             configuration,
+            new EaCommunicationSettingsService(database, configuration, NullLogger<EaCommunicationSettingsService>.Instance),
             CreateCatalog(database),
             NullLogger<OpenPositionsController>.Instance)
         {
@@ -142,6 +143,7 @@ public sealed class OpenPositionSubmissionTests
         var controller = new OpenPositionsController(
             database,
             configuration,
+            new EaCommunicationSettingsService(database, configuration, NullLogger<EaCommunicationSettingsService>.Instance),
             CreateCatalog(database),
             NullLogger<OpenPositionsController>.Instance)
         {

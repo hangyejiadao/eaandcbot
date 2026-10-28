@@ -56,6 +56,9 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
     /// <summary>保存用户在行情分析页收藏的交易品种，按用户隔离。</summary>
     public DbSet<UserSymbolFavorite> UserSymbolFavorites => Set<UserSymbolFavorite>();
 
+    /// <summary>保存网站与 EA 通信的 NetMQ 地址覆盖设置，全表只保留一行，存在时优先于配置文件中的 Url。</summary>
+    public DbSet<EaCommunicationSetting> EaCommunicationSettings => Set<EaCommunicationSetting>();
+
     /// <summary>配置持久化数据的主键、字段长度和查询索引。</summary>
     /// <param name="modelBuilder">数据库模型构建器。</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -71,6 +74,9 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
         modelBuilder.Entity<UserSymbolFavorite>().Property(item => item.UserName).HasMaxLength(256);
         modelBuilder.Entity<UserSymbolFavorite>().Property(item => item.Symbol).HasMaxLength(64);
         modelBuilder.Entity<UserSymbolFavorite>().HasIndex(item => new { item.UserName, item.Symbol }).IsUnique();
+        modelBuilder.Entity<EaCommunicationSetting>().HasKey(item => item.Id);
+        modelBuilder.Entity<EaCommunicationSetting>().Property(item => item.Url).HasMaxLength(256);
+        modelBuilder.Entity<EaCommunicationSetting>().Property(item => item.UpdatedBy).HasMaxLength(256);
         modelBuilder.Entity<AppUser>().HasKey(item => item.Id);
         modelBuilder.Entity<AppUser>().Property(item => item.UserName).HasMaxLength(256);
         modelBuilder.Entity<AppUser>().Property(item => item.PasswordHash).HasMaxLength(512);

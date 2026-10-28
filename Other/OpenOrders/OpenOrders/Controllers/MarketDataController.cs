@@ -8,12 +8,12 @@ using OpenOrders.Application.Services;
 namespace OpenOrders.Controllers;
 
 /// <summary>提供行情分析接口：品种目录与用户收藏来自 MT5 MCP 和网站数据库，指标数据来自 EA 行情端点。</summary>
-/// <param name="configuration">包含 EA NetMQ 地址的配置。</param>
+/// <param name="eaCommunication">解析当前 EA 通信地址的服务，设置页保存后即时生效。</param>
 /// <param name="catalog">从 MT5 MCP 读取品种目录的服务。</param>
 /// <param name="favorites">管理用户收藏品种的服务。</param>
 /// <param name="logger">行情读取诊断日志。</param>
 public sealed class MarketDataController(
-    IConfiguration configuration,
+    EaCommunicationSettingsService eaCommunication,
     Mt5SymbolCatalogService catalog,
     UserSymbolFavoriteService favorites,
     ILogger<MarketDataController> logger) : ControllerBase
@@ -211,8 +211,9 @@ public sealed class MarketDataController(
 
         try
         {
+            string endpoint = await eaCommunication.GetUrlAsync(cancellationToken);
             string payload = await Task.Run(
-                () => RequestIndicatorPayload(selectedSymbol),
+                () => RequestIndicatorPayload(selectedSymbol, endpoint),
                 cancellationToken);
             ValidateIndicatorPayload(payload, selectedSymbol);
             return Content(payload, "application/json; charset=utf-8");
@@ -250,12 +251,12 @@ public sealed class MarketDataController(
 
     /// <summary>通过独立 NetMQ 请求套接字读取一次指定品种的 EA 指标响应。</summary>
     /// <param name="symbol">已经通过格式校验的交易品种。</param>
+    /// <param name="endpoint">本次请求使用的 EA 通信地址，由设置服务按当前生效值解析。</param>
     /// <returns>EA 返回的原始 JSON 文本。</returns>
     /// <exception cref="InvalidOperationException">未配置 EA 地址或 EA 返回空响应时抛出。</exception>
     /// <exception cref="TimeoutException">发送或接收超过限定时间时抛出。</exception>
-    private string RequestIndicatorPayload(string symbol)
+    private string RequestIndicatorPayload(string symbol, string endpoint)
     {
-        string endpoint = configuration["Url"] ?? string.Empty;
         if (string.IsNullOrWhiteSpace(endpoint))
         {
             throw new InvalidOperationException("行情数据源尚未配置。");

@@ -15,7 +15,8 @@ namespace OpenOrders.Controllers;
 
 /// <summary>提供开仓设置和订单提交的 API，保存 EA 响应及全部截图路径供后台上传。</summary>
 /// <param name="database">交易记录和图表设置数据库。</param>
-/// <param name="configuration">EA 地址和交易表单配置。</param>
+/// <param name="configuration">交易表单配置。</param>
+/// <param name="eaCommunication">解析当前 EA 通信地址的服务，设置页保存后即时生效。</param>
 /// <param name="catalog">读取 MT5 实时报价的品种目录服务，用于下单前校验止损方向。</param>
 /// <param name="logger">开仓请求诊断日志。</param>
 [ApiController]
@@ -24,6 +25,7 @@ namespace OpenOrders.Controllers;
 public sealed class OpenPositionsController(
     OpenOrdersDbContext database,
     IConfiguration configuration,
+    EaCommunicationSettingsService eaCommunication,
     Mt5SymbolCatalogService catalog,
     ILogger<OpenPositionsController> logger) : ControllerBase
 {
@@ -134,7 +136,8 @@ public sealed class OpenPositionsController(
         string response;
         try
         {
-            using var client = new RequestSocket(configuration["Url"] ?? string.Empty);
+            string eaUrl = await eaCommunication.GetUrlAsync(cancellationToken);
+            using var client = new RequestSocket(eaUrl);
             client.SendFrame(request);
             response = client.ReceiveFrameString();
         }
