@@ -97,6 +97,8 @@
                                asp-area="" asp-page="/SerilogLogs">应用日志</a>
                             <a class="app-nav-link @(currentPage == "/PortForwards" ? "active" : "")"
                                asp-area="" asp-page="/PortForwards">端口转发</a>
+                            <a class="app-nav-link @(currentPage == "/LicenseSettings" ? "active" : "")"
+                               asp-area="" asp-page="/LicenseSettings">授权设置</a>
                             <a class="app-nav-link @(currentPage == "/Privacy" ? "active" : "")"
                                asp-area="" asp-page="/Privacy">隐私说明</a>
                             <a class="app-nav-link @(currentPage == "/Account/ChangePassword" ? "active" : "")"
@@ -105,6 +107,7 @@
                     </section>
                 </nav>
                 <div class="app-sidebar-footer">
+                    @await Component.InvokeAsync("LicenseStatus")
                     <div class="app-sidebar-user">
                         <span>@(User.Identity?.Name ?? "OpenOrders")</span>
                         <small>管理控制台</small>

@@ -1,0 +1,99 @@
+@page
+@model OpenOrders.Pages.LicenseSettingsModel
+@{
+    ViewData["Title"] = "授权设置";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">授权设置</h1>
+        <p class="text-muted mb-0">在这里保存软件授权码，网站会向博客验证服务核对授权应用与有效期；验证结果同步显示在左侧菜单底部，保存后无需重启网站。</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success" role="alert">@Model.SuccessMessage</div>
+}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 text-muted">当前授权状态</h2>
+        @if (!Model.Status.HasLicense)
+        {
+            <p class="mb-0">
+                <span class="badge text-bg-secondary">未授权</span>
+                <span class="text-muted ms-2">尚未保存授权码，请在下方粘贴博客后台签发的授权码。</span>
+            </p>
+        }
+        else
+        {
+            <dl class="row mb-0">
+                <dt class="col-sm-3">授权状态</dt>
+                <dd class="col-sm-9"><span class="badge @Model.StatusBadgeClass">@Model.StatusBadgeText</span></dd>
+                <dt class="col-sm-3">授权应用</dt>
+                <dd class="col-sm-9">@(Model.Status.ApplicationName ?? "—")</dd>
+                <dt class="col-sm-3">授权码</dt>
+                <dd class="col-sm-9 font-monospace">@(Model.Status.MaskedLicenseKey ?? "—")</dd>
+                <dt class="col-sm-3">生效日期</dt>
+                <dd class="col-sm-9">@(Model.Status.StartDate?.ToString("yyyy-MM-dd") ?? "—")</dd>
+                <dt class="col-sm-3">到期日期</dt>
+                <dd class="col-sm-9">@(Model.Status.ExpireDate?.ToString("yyyy-MM-dd") ?? "—")</dd>
+                <dt class="col-sm-3">剩余天数</dt>
+                <dd class="col-sm-9">@Model.RemainingText</dd>
+                <dt class="col-sm-3">最近验证</dt>
+                <dd class="col-sm-9">
+                    @if (Model.LastVerifiedText == null)
+                    {
+                        <span>尚未验证</span>
+                    }
+                    else
+                    {
+                        <span>@Model.LastVerifiedText</span>
+                        @if (Model.Status.LastVerifySucceeded)
+                        {
+                            <span class="badge text-bg-success ms-1">成功</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-danger ms-1">失败</span>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Status.LastVerifyMessage))
+                        {
+                            <span class="text-muted ms-1">@Model.Status.LastVerifyMessage</span>
+                        }
+                    }
+                </dd>
+            </dl>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" asp-page-handler="Save" class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="LicenseKey" class="form-label">授权码</label>
+                <input asp-for="LicenseKey" class="form-control font-monospace" required maxlength="128" placeholder="粘贴 64 位十六进制授权码" autocomplete="off" />
+                <div class="form-text">授权码由博客后台签发（64 位十六进制）。保存时加密存储、立即向验证服务核对，页面只显示掩码，明文不会落库。</div>
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">保存并验证</button>
+            </div>
+        </form>
+        <hr />
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <form method="post" asp-page-handler="Refresh" class="m-0">
+                <button type="submit" class="btn btn-outline-primary">刷新验证</button>
+            </form>
+            <form method="post" asp-page-handler="Clear" class="m-0" onsubmit="return confirm('确定要清除已保存的授权码吗？清除后侧边栏将恢复未授权显示。');">
+                <button type="submit" class="btn btn-outline-danger">清除授权</button>
+            </form>
+            <span class="text-muted">刷新验证会重新核对授权并更新有效期缓存；清除后需要重新粘贴授权码。</span>
+        </div>
+    </div>
+</div>

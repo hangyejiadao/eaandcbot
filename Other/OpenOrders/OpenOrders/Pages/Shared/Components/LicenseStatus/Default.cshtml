@@ -1,0 +1,37 @@
+@model OpenOrders.Application.Services.LicenseStatusView
+@if (!Model.HasLicense)
+{
+    <a class="app-sidebar-license" asp-page="/LicenseSettings">
+        <span class="app-sidebar-license-title">未授权 · 去设置</span>
+    </a>
+}
+else
+{
+    <a class="app-sidebar-license" asp-page="/LicenseSettings">
+        <span class="app-sidebar-license-title">授权到期：@(Model.ExpireDate?.ToString("yyyy-MM-dd") ?? "—")</span>
+        @if (Model.IsExpired)
+        {
+            <small class="app-sidebar-license-danger">已过期</small>
+        }
+        else if (Model.IsPermanent)
+        {
+            <small class="app-sidebar-license-ok">永久授权</small>
+        }
+        else if (Model.RemainingDays == null)
+        {
+            <small>待验证</small>
+        }
+        else if (Model.RemainingDays <= 7)
+        {
+            <small class="app-sidebar-license-danger">剩余 @Model.RemainingDays 天</small>
+        }
+        else if (Model.RemainingDays <= 30)
+        {
+            <small class="app-sidebar-license-warn">剩余 @Model.RemainingDays 天</small>
+        }
+        else
+        {
+            <small class="app-sidebar-license-ok">剩余 @Model.RemainingDays 天</small>
+        }
+    </a>
+}

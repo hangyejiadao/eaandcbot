@@ -304,6 +304,7 @@ button.accept-policy {
 
 .app-sidebar-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: .75rem;
@@ -311,6 +312,43 @@ button.accept-policy {
   border-top: 1px solid rgba(148, 163, 184, .14);
   color: #94a3b8;
   font-size: .78rem;
+}
+
+.app-sidebar-footer ::deep .app-sidebar-license {
+  display: grid;
+  flex: 0 0 100%;
+  gap: .1rem;
+  padding: .5rem .6rem;
+  border: 1px solid rgba(148, 163, 184, .18);
+  border-radius: .5rem;
+  background: rgba(148, 163, 184, .07);
+  color: #94a3b8;
+  text-decoration: none;
+}
+
+.app-sidebar-footer ::deep .app-sidebar-license:hover {
+  border-color: rgba(148, 163, 184, .34);
+  color: #e2e8f0;
+}
+
+.app-sidebar-footer ::deep .app-sidebar-license-title {
+  overflow: hidden;
+  color: #e2e8f0;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-sidebar-footer ::deep .app-sidebar-license .app-sidebar-license-ok {
+  color: #4ade80;
+}
+
+.app-sidebar-footer ::deep .app-sidebar-license .app-sidebar-license-warn {
+  color: #facc15;
+}
+
+.app-sidebar-footer ::deep .app-sidebar-license .app-sidebar-license-danger {
+  color: #f87171;
 }
 
 .app-sidebar-footer small {

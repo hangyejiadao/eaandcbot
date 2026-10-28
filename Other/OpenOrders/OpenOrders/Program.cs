@@ -117,6 +117,22 @@ public class Program
         builder.Services.AddScoped<Mt5SymbolCatalogService>();
         builder.Services.AddScoped<UserSymbolFavoriteService>();
         builder.Services.AddScoped<EaCommunicationSettingsService>();
+        builder.Services.AddHttpClient(LicenseSettingsService.VerifyHttpClientName, client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(10);
+        }).ConfigureAdditionalHttpMessageHandlers((handlers, _) =>
+        {
+            // 授权验证请求体里带完整授权码，而默认请求日志处理器会记录请求正文；
+            // 专用客户端摘除该处理器，避免授权码落入请求日志。
+            for (int index = handlers.Count - 1; index >= 0; index--)
+            {
+                if (handlers[index] is HttpRequestLoggingHandler)
+                {
+                    handlers.RemoveAt(index);
+                }
+            }
+        });
+        builder.Services.AddScoped<LicenseSettingsService>();
         builder.Services.AddScoped(serviceProvider => new AiChatAttachmentService(
             Path.Combine(dataDirectory, "AiChatAttachments"),
             serviceProvider.GetRequiredService<ILogger<AiChatAttachmentService>>()));

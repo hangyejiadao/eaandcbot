@@ -403,6 +403,54 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.ToTable("EaCommunicationSettings");
                 });
 
+            modelBuilder.Entity("OpenOrders.Domain.Entities.LicenseSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AppKey")
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ApplicationName")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ExpireDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("LastVerifiedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LastVerifyMessage")
+                        .HasMaxLength(512)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("LastVerifySucceeded")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ProtectedLicenseKey")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LicenseSettings");
+                });
+
             modelBuilder.Entity("OpenOrders.Domain.Entities.PortForwardRule", b =>
                 {
                     b.Property<int>("Id")
