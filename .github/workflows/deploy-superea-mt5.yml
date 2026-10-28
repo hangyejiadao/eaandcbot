@@ -5,8 +5,9 @@ on:
     branches:
       - master
     paths:
-      - "SuperEa/SuperEa.ex5"
-      - "SuperEa/xauusd.set"
+      - "SuperEa/**"
+      - "Include/**"
+      - ".github/workflows/deploy-superea-mt5.yml"
   workflow_dispatch:
 
 permissions:
@@ -14,7 +15,7 @@ permissions:
 
 jobs:
   deploy:
-    name: Deploy to Windows MT5 terminal
+    name: Compile SuperEa on the server and deploy to MT5
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     env:
@@ -27,7 +28,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Validate deployment settings and EA file
+      - name: Validate deployment settings and EA sources
         shell: pwsh
         env:
           DEPLOY_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
@@ -48,13 +49,9 @@ jobs:
             throw "MT5_TERMINAL_EXE must be an absolute path to terminal64.exe."
           }
 
-          $source = Join-Path $env:GITHUB_WORKSPACE "SuperEa/SuperEa.ex5"
-          if (-not (Test-Path -LiteralPath $source -PathType Leaf)) {
-            throw "Compiled EA file is missing from the checkout: $source"
-          }
-
-          if ((Get-Item -LiteralPath $source).Length -eq 0) {
-            throw "Compiled EA file is empty: $source"
+          $mainSource = Join-Path $env:GITHUB_WORKSPACE "SuperEa/SuperEa.mq5"
+          if (-not (Test-Path -LiteralPath $mainSource -PathType Leaf)) {
+            throw "EA main source file is missing from the checkout: $mainSource"
           }
 
           $preset = Join-Path $env:GITHUB_WORKSPACE "SuperEa/xauusd.set"
@@ -73,7 +70,23 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y sshpass
 
-      - name: Upload EA to Windows host
+      - name: Package EA sources
+        shell: pwsh
+        run: |
+          $stageRoot = Join-Path $env:RUNNER_TEMP "superea-src"
+          New-Item -ItemType Directory -Force -Path $stageRoot | Out-Null
+          Copy-Item (Join-Path $env:GITHUB_WORKSPACE "SuperEa") (Join-Path $stageRoot "SuperEa") -Recurse -Force
+          Copy-Item (Join-Path $env:GITHUB_WORKSPACE "Include") (Join-Path $stageRoot "Include") -Recurse -Force
+          # The compiled artifact must come from the server-side compile, never from the checkout.
+          Get-ChildItem $stageRoot -Recurse -Filter *.ex5 | Remove-Item -Force
+          $zip = Join-Path $env:GITHUB_WORKSPACE "artifacts/superea-sources.zip"
+          New-Item -ItemType Directory -Force -Path (Split-Path $zip -Parent) | Out-Null
+          Compress-Archive -Path (Join-Path $stageRoot "*") -DestinationPath $zip -Force
+          if (-not (Test-Path -LiteralPath $zip)) {
+            throw "Source package was not created: $zip"
+          }
+
+      - name: Upload EA sources to Windows host
         shell: pwsh
         env:
           SSHPASS: ${{ secrets.SERVER_PASSWORD }}
@@ -83,68 +96,114 @@ jobs:
 
           $createStage = @'
           $ErrorActionPreference = 'Stop'
-          $stageDirectory = 'C:\Deploy\eaandcbot\SuperEa'
-          if (Test-Path -LiteralPath $stageDirectory -PathType Container) {
-              Write-Output 'Staging directory already exists; using it.'
-          }
-          elseif (Test-Path -LiteralPath $stageDirectory) {
-              throw 'The staging path exists but is not a directory.'
-          }
-          else {
-              New-Item -ItemType Directory -Force -Path $stageDirectory | Out-Null
-              Write-Output 'Staging directory created.'
+          foreach ($dir in @('C:\Deploy\eaandcbot\SuperEa', 'C:\Deploy\eaandcbot\build')) {
+              if (Test-Path -LiteralPath $dir -PathType Container) {
+                  Write-Output "Directory already exists; using it: $dir"
+              }
+              elseif (Test-Path -LiteralPath $dir) {
+                  throw "The path exists but is not a directory: $dir"
+              }
+              else {
+                  New-Item -ItemType Directory -Force -Path $dir | Out-Null
+                  Write-Output "Directory created: $dir"
+              }
           }
           '@
           $encodedCreateStage = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($createStage))
           & sshpass -e ssh -p $port -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no -o NumberOfPasswordPrompts=1 $remote "powershell.exe -NoProfile -NonInteractive -EncodedCommand $encodedCreateStage"
           if ($LASTEXITCODE -ne 0) {
-            throw "Could not verify or create the staging directory on the MT5 host (SSH exit code $LASTEXITCODE). See SSH output above."
+            throw "Could not verify or create the staging directories on the MT5 host (SSH exit code $LASTEXITCODE). See SSH output above."
           }
 
-          $source = Join-Path $env:GITHUB_WORKSPACE "SuperEa/SuperEa.ex5"
+          $zip = Join-Path $env:GITHUB_WORKSPACE "artifacts/superea-sources.zip"
           $preset = Join-Path $env:GITHUB_WORKSPACE "SuperEa/xauusd.set"
-          $remotePath = "${remote}:C:/Deploy/eaandcbot/SuperEa/"
-          & sshpass -e scp -P $port -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no -o NumberOfPasswordPrompts=1 $source $preset $remotePath
+          & sshpass -e scp -P $port -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no -o NumberOfPasswordPrompts=1 $zip "${remote}:C:/Deploy/eaandcbot/build/superea-sources.zip"
           if ($LASTEXITCODE -ne 0) {
-            throw "Could not upload SuperEa.ex5 to the MT5 host."
+            throw "Could not upload the EA source package to the MT5 host."
+          }
+          & sshpass -e scp -P $port -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no -o NumberOfPasswordPrompts=1 $preset "${remote}:C:/Deploy/eaandcbot/SuperEa/xauusd.set"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not upload the EA preset file to the MT5 host."
           }
 
-      - name: Install EA and restart the selected MT5 terminal
+      - name: Compile on server and install EA
         shell: pwsh
         env:
           SSHPASS: ${{ secrets.SERVER_PASSWORD }}
         run: |
           $port = if ([string]::IsNullOrWhiteSpace($env:DEPLOY_PORT)) { "22" } else { $env:DEPLOY_PORT }
           $remote = "$($env:DEPLOY_USER)@$($env:DEPLOY_HOST)"
-          $source = Join-Path $env:GITHUB_WORKSPACE "SuperEa/SuperEa.ex5"
           $presetHash = (Get-FileHash -LiteralPath (Join-Path $env:GITHUB_WORKSPACE "SuperEa/xauusd.set") -Algorithm SHA256).Hash
-          $expectedHash = (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash
           $terminalPathLiteral = "'" + $env:MT5_TERMINAL_EXE.Replace("'", "''") + "'"
 
           $remoteScript = @'
           $ErrorActionPreference = 'Stop'
           [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-          Write-Output "SSH login succeeded; starting MT5 installation."
+          Write-Output "SSH login succeeded; starting server-side compile and MT5 installation."
           try {
-              $stagePath = 'C:\Deploy\eaandcbot\SuperEa\SuperEa.ex5'
               $terminalPath = [System.IO.Path]::GetFullPath(__MT5_TERMINAL_EXE__)
               $dataRoot = Split-Path -Path $terminalPath -Parent
-              $expectedHash = '__EXPECTED_SHA256__'
+              $metaEditorPath = Join-Path $dataRoot 'metaeditor64.exe'
+              if (-not (Test-Path -LiteralPath $terminalPath -PathType Leaf)) {
+                  throw "MT5 terminal executable was not found: $terminalPath"
+              }
+              if (-not (Test-Path -LiteralPath $metaEditorPath -PathType Leaf)) {
+                  throw "MetaEditor executable was not found: $metaEditorPath"
+              }
+
               $presetStage = 'C:\Deploy\eaandcbot\SuperEa\xauusd.set'
               if ((Get-FileHash -LiteralPath $presetStage -Algorithm SHA256).Hash -ne '__PRESET_SHA256__') {
                   throw 'Uploaded parameter file hash mismatch.'
               }
 
-              if (-not (Test-Path -LiteralPath $stagePath -PathType Leaf)) {
-                  throw "Uploaded EA file was not found: $stagePath"
+              # ---- Compile the EA from the uploaded sources ----
+              $buildRoot = 'C:\Deploy\eaandcbot\build'
+              $srcRoot = Join-Path $buildRoot 'src'
+              if (Test-Path -LiteralPath $srcRoot) {
+                  Remove-Item -LiteralPath $srcRoot -Recurse -Force
               }
-              if (-not (Test-Path -LiteralPath $dataRoot -PathType Container)) {
-                  throw "MT5 data folder was not found: $dataRoot"
+              New-Item -ItemType Directory -Force -Path $srcRoot | Out-Null
+              Expand-Archive -LiteralPath (Join-Path $buildRoot 'superea-sources.zip') -DestinationPath $srcRoot -Force
+
+              $mainSource = Join-Path $srcRoot 'SuperEa\SuperEa.mq5'
+              if (-not (Test-Path -LiteralPath $mainSource -PathType Leaf)) {
+                  throw "EA main source missing after extraction: $mainSource"
               }
-              if (-not (Test-Path -LiteralPath $terminalPath -PathType Leaf)) {
-                  throw "MT5 terminal executable was not found: $terminalPath"
+              $builtEx5 = Join-Path $srcRoot 'SuperEa\SuperEa.ex5'
+              if (Test-Path -LiteralPath $builtEx5) {
+                  Remove-Item -LiteralPath $builtEx5 -Force
+              }
+              $compileLog = Join-Path $buildRoot 'compile.log'
+              if (Test-Path -LiteralPath $compileLog) {
+                  Remove-Item -LiteralPath $compileLog -Force
               }
 
+              Write-Output "Compiling $mainSource with MetaEditor (portable data folder)..."
+              # /portable is essential: without it MetaEditor resolves MQL5\Libraries from the
+              # roaming profile folder and the .NET DLL imports (SuperEa.dll, Common.dll,
+              # Helper.dll) fail, cascading into 100+ bogus errors.
+              $compileProcess = Start-Process -FilePath $metaEditorPath -ArgumentList '/portable', "/compile:`"$mainSource`"", "/log:`"$compileLog`"" -PassThru -Wait
+              Start-Sleep -Seconds 2
+              if (-not (Test-Path -LiteralPath $compileLog -PathType Leaf)) {
+                  throw "MetaEditor did not produce a compile log (process exit code $($compileProcess.ExitCode))."
+              }
+              $compileLogText = Get-Content -LiteralPath $compileLog -Raw
+              Write-Output '---- compile log (last 15 lines) ----'
+              ($compileLogText -split "`r?`n" | Select-Object -Last 15) | ForEach-Object { Write-Output $_ }
+              Write-Output '---- end of compile log ----'
+              if ($compileLogText -notmatch 'Result:\s*0 errors') {
+                  throw 'Server-side compilation failed; see the compile log above.'
+              }
+              if (-not (Test-Path -LiteralPath $builtEx5 -PathType Leaf)) {
+                  throw "Compilation reported success but the EA file was not produced: $builtEx5"
+              }
+
+              $stagePath = 'C:\Deploy\eaandcbot\SuperEa\SuperEa.ex5'
+              Copy-Item -LiteralPath $builtEx5 -Destination $stagePath -Force
+              $expectedHash = (Get-FileHash -LiteralPath $stagePath -Algorithm SHA256).Hash
+              Write-Output "Compilation succeeded; staged EA SHA256 $expectedHash."
+
+              # ---- Install the freshly compiled EA and restart the terminal ----
               $terminalName = [System.IO.Path]::GetFileName($terminalPath)
               # 重启前清理远端所有会话中的 MT5 终端、编辑器及测试器，使用固定 PID 快照逐个强杀。
               $mt5ProcessNames = @($terminalName, 'terminal64.exe', 'metaeditor64.exe', 'metatester64.exe') | Select-Object -Unique
@@ -183,7 +242,7 @@ jobs:
 
               $installedHash = (Get-FileHash -LiteralPath $targetPath -Algorithm SHA256).Hash
               if ($installedHash -ne $expectedHash) {
-                  throw "The deployed EA hash does not match the repository artifact."
+                  throw "The deployed EA hash does not match the freshly compiled artifact."
               }
 
               $presetsDirectory = Join-Path $dataRoot 'MQL5\Presets'
@@ -195,7 +254,7 @@ jobs:
               }
 
               $configPath = Join-Path $dataRoot 'superea-startup.ini'
-              $startupConfig = "[StartUp]`r`nExpert=eaandcbot\SuperEa\SuperEa`r`nExpertParameters=xauusd.set`r`nSymbol=XAUUSDm`r`nPeriod=H1`r`n"
+              $startupConfig = "[StartUp]`r`nExpert=eaandcbot\SuperEa\SuperEa`r`nExpertParameters=xauusd.set`r`nSymbol=XAUUSD`r`nPeriod=M5`r`n"
               [System.IO.File]::WriteAllText($configPath, $startupConfig, [System.Text.Encoding]::Unicode)
               $startArguments = '/portable /config:"' + $configPath + '"'
               $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
@@ -228,7 +287,7 @@ jobs:
               }
               Start-Sleep -Seconds 5
               Get-Process -Id $started[0].ProcessId -ErrorAction Stop | Out-Null
-              Write-Output "EA files deployed; MT5 process verified (PID $($started[0].ProcessId), session $($started[0].SessionId), SHA256 $installedHash). Check the MT5 Experts log to confirm EA initialization."
+              Write-Output "EA compiled on server and deployed; MT5 process verified (PID $($started[0].ProcessId), session $($started[0].SessionId), SHA256 $installedHash). Check the MT5 Experts log to confirm EA initialization."
           }
           catch {
               Write-Output ("MT5 deployment failed: " + $_.Exception.Message)
@@ -239,7 +298,6 @@ jobs:
           '@
 
           $remoteScript = $remoteScript.Replace("__MT5_TERMINAL_EXE__", $terminalPathLiteral)
-          $remoteScript = $remoteScript.Replace("__EXPECTED_SHA256__", $expectedHash)
           $remoteScript = $remoteScript.Replace("__PRESET_SHA256__", $presetHash)
           $scriptPath = Join-Path $env:RUNNER_TEMP "install-superea.ps1"
           [System.IO.File]::WriteAllText($scriptPath, $remoteScript, [System.Text.UTF8Encoding]::new($true))
@@ -251,18 +309,18 @@ jobs:
 
           & sshpass -e ssh -p $port -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no -o NumberOfPasswordPrompts=1 $remote "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File C:/Deploy/eaandcbot/SuperEa/install-superea.ps1"
           if ($LASTEXITCODE -ne 0) {
-            throw "EA installation or MT5 terminal restart failed (SSH exit code $LASTEXITCODE). See remote script output above."
+            throw "EA compilation, installation or MT5 terminal restart failed (SSH exit code $LASTEXITCODE). See remote script output above."
           }
 
       - name: Deployment summary
         shell: pwsh
         run: |
           @'
-          ## SuperEa MT5 deployment complete
+          ## SuperEa MT5 deployment complete (server-side compile)
 
-          - EA: `eaandcbot\SuperEa\SuperEa`
-          - Expected chart: `XAUUSDm`, `H1`
+          - EA: `eaandcbot\SuperEa\SuperEa`, compiled on the MT5 server from the pushed sources (`SuperEa/` + `Include/`)
+          - Expected chart: `XAUUSD`, `M5`
           - MT5 started via an interactive scheduled task in portable mode; desktop process verified.
-          - Startup chart: XAUUSDm H1, EA: SuperEa, preset: xauusd.set; confirm EA initialization in MT5 Experts logs.
-          - Ensure the broker symbol is exactly XAUUSDm and Algo Trading is enabled.
+          - Startup chart: XAUUSD M5, EA: SuperEa, preset: xauusd.set; confirm EA initialization in MT5 Experts logs.
+          - Ensure Algo Trading is enabled in the terminal.
           '@ | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
