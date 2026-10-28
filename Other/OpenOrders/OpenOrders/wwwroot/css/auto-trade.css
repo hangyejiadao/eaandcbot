@@ -1,0 +1,15 @@
+.auto-trade-item-disabled {
+    opacity: 0.75;
+}
+
+.auto-trade-log-detail {
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: var(--bs-tertiary-bg, #f8f9fa);
+    border-radius: 0.375rem;
+    padding: 0.75rem;
+    margin-top: 0.5rem;
+    max-height: 420px;
+    overflow: auto;
+    font-size: 0.8rem;
+}

@@ -1,0 +1,75 @@
+@page
+@model OpenOrders.Pages.AutoTradeModel
+@{
+    ViewData["Title"] = "自动交易";
+}
+<div id="autoTradeApp">
+    @Html.AntiForgeryToken()
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3">自动交易（大模型）</h1>
+    </div>
+    <div id="autoTradeError" class="alert alert-danger d-none" role="alert"></div>
+    <div id="autoTradeNotice" class="alert alert-success d-none" role="alert"></div>
+    <p class="text-muted">按运行周期自动把行情（报价、所选各周期 K 线）、账户与持仓交给绑定的 Skill 决策：模型只判断做多、做空或观望，仓位大小与止盈止损按配置的固定参数执行，决策通过风控（置信度、同品种已有持仓、止损方向）后经 SuperEa 下单。下单会真实成交到当前 MT5 账户，请先用「立即运行」观察几轮日志再启用调度；连续失败 3 轮会自动暂停。</p>
+    <div class="list-group mb-3" id="autoTradeList"></div>
+    <nav id="autoTradePager" class="d-flex align-items-center gap-2 mb-3" aria-label="配置列表分页" hidden>
+        <button id="autoTradePagerPrev" class="btn btn-sm btn-outline-secondary" type="button">上一页</button>
+        <span id="autoTradePagerInfo" class="text-muted"></span>
+        <button id="autoTradePagerNext" class="btn btn-sm btn-outline-secondary" type="button">下一页</button>
+    </nav>
+    <button id="addAutoTrade" class="btn btn-primary">新增自动交易</button>
+
+    <div id="autoTradeLogsSection" class="mt-4" hidden>
+        <h2 class="h5" id="autoTradeLogsTitle">运行日志</h2>
+        <div class="list-group mb-3" id="autoTradeLogs"></div>
+        <nav id="autoTradeLogsPager" class="d-flex align-items-center gap-2 mb-3" aria-label="运行日志分页" hidden>
+            <button id="autoTradeLogsPagerPrev" class="btn btn-sm btn-outline-secondary" type="button">上一页</button>
+            <span id="autoTradeLogsPagerInfo" class="text-muted"></span>
+            <button id="autoTradeLogsPagerNext" class="btn btn-sm btn-outline-secondary" type="button">下一页</button>
+        </nav>
+    </div>
+
+    <div class="modal fade" id="autoTradeDialog" tabindex="-1" aria-labelledby="autoTradeDialogTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-md-down"><div class="modal-content">
+            <div class="modal-header"><h2 class="modal-title h5" id="autoTradeDialogTitle">新增自动交易</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button></div>
+            <div class="modal-body">
+                <form id="autoTradeForm">
+                    <div class="mb-3"><label for="atName" class="form-label">名称</label><input id="atName" class="form-control" required maxlength="100" placeholder="例如：黄金 H1 趋势" /></div>
+                    <div class="mb-3"><label for="atSymbol" class="form-label">交易品种</label><input id="atSymbol" class="form-control" required maxlength="32" value="XAUUSD" /></div>
+                    <div class="mb-3"><label for="atProvider" class="form-label">大模型配置</label><select id="atProvider" class="form-select"></select></div>
+                    <div class="mb-3"><label for="atModel" class="form-label">模型</label><select id="atModel" class="form-select"></select><div class="form-text">留空（默认）时使用该配置的默认模型。</div></div>
+                    <div class="mb-3"><label for="atSkill" class="form-label">Skill（决策策略指令）</label><select id="atSkill" class="form-select"></select></div>
+                    <div class="mb-3"><label for="atCycle" class="form-label">运行周期</label>
+                        <select id="atCycle" class="form-select">
+                            <option value="5">每 5 分钟</option>
+                            <option value="15">每 15 分钟</option>
+                            <option value="30">每 30 分钟</option>
+                            <option value="60" selected>每 1 小时</option>
+                            <option value="120">每 2 小时</option>
+                            <option value="240">每 4 小时</option>
+                            <option value="360">每 6 小时</option>
+                            <option value="720">每 12 小时</option>
+                            <option value="1440">每天</option>
+                        </select>
+                    </div>
+                    <div class="mb-3"><span class="form-label d-block">K 线数据周期（多选，写入决策上下文）</span><div id="atTimeframes" class="d-flex flex-wrap gap-2"></div><div class="form-text">每个所选周期取最近 40 根 K 线一并交给模型，至少选择一个。</div></div>
+                    <div class="mb-3"><label for="atLot" class="form-label">仓位大小（手）</label><input id="atLot" class="form-control" type="number" step="0.01" min="0.01" max="10" value="0.01" required /></div>
+                    <div class="mb-3"><label for="atStopLoss" class="form-label">止损距离（价格单位）</label><input id="atStopLoss" class="form-control" type="number" step="0.1" min="0.1" value="5" required /><div class="form-text">按入场价反向偏移该距离得到止损价，例如黄金现价 4000、距离 5，多单止损为 3995。</div></div>
+                    <div class="mb-3"><label for="atTakeProfit" class="form-label">止盈距离（价格单位）</label><input id="atTakeProfit" class="form-control" type="number" step="0.1" min="0" value="0" required /><div class="form-text">0 表示不设置止盈。</div></div>
+                    <div class="mb-3"><label for="atConfidence" class="form-label">置信度阈值（0–1）</label><input id="atConfidence" class="form-control" type="number" step="0.05" min="0" max="1" value="0.6" required /></div>
+                    <div class="mb-3"><span class="form-label d-block">附带交易策略（至少选一个，随订单记入交易记录）</span><div id="atStrategies" class="d-flex flex-column gap-1"></div></div>
+                    <label class="d-block mb-3"><input id="atEnabled" type="checkbox" /> 启用调度（按运行周期自动执行；不启用时可先用「立即运行」验证）</label>
+                    <button class="btn btn-primary" id="saveAutoTrade" type="submit">保存</button>
+                    <button class="btn btn-outline-danger" id="deleteAutoTrade" type="button">删除</button>
+                    <span id="autoTradeSaveStatus" class="ms-2" role="status"></span>
+                </form>
+            </div>
+        </div></div>
+    </div>
+</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/auto-trade.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/auto-trade.js" asp-append-version="true"></script>
+}

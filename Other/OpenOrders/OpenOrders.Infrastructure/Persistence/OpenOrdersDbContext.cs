@@ -68,6 +68,12 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
     /// <summary>保存交易记录与所选策略的关联，策略名称按下单时刻快照。</summary>
     public DbSet<TradeOrderRecordStrategy> TradeOrderRecordStrategies => Set<TradeOrderRecordStrategy>();
 
+    /// <summary>保存大模型自动交易配置：周期、品种、Skill、仓位与止盈止损，按用户隔离。</summary>
+    public DbSet<AutoTradeConfig> AutoTradeConfigs => Set<AutoTradeConfig>();
+
+    /// <summary>保存自动交易每一轮的决策、风控与执行记录，供回放与排障。</summary>
+    public DbSet<AutoTradeRunLog> AutoTradeRunLogs => Set<AutoTradeRunLog>();
+
     /// <summary>配置持久化数据的主键、字段长度和查询索引。</summary>
     /// <param name="modelBuilder">数据库模型构建器。</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -105,6 +111,20 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
             .WithMany()
             .HasForeignKey(item => item.TradeOrderRecordId)
             .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<AutoTradeConfig>().HasKey(item => item.Id);
+        modelBuilder.Entity<AutoTradeConfig>().Property(item => item.UserName).HasMaxLength(256);
+        modelBuilder.Entity<AutoTradeConfig>().Property(item => item.Name).HasMaxLength(100);
+        modelBuilder.Entity<AutoTradeConfig>().Property(item => item.Symbol).HasMaxLength(32);
+        modelBuilder.Entity<AutoTradeConfig>().Property(item => item.ModelName).HasMaxLength(200);
+        modelBuilder.Entity<AutoTradeConfig>().Property(item => item.TimeframesJson).HasMaxLength(128);
+        modelBuilder.Entity<AutoTradeConfig>().Property(item => item.Status).HasMaxLength(32);
+        modelBuilder.Entity<AutoTradeConfig>().HasIndex(item => new { item.UserName, item.Name }).IsUnique();
+        modelBuilder.Entity<AutoTradeRunLog>().HasKey(item => item.Id);
+        modelBuilder.Entity<AutoTradeRunLog>().Property(item => item.UserName).HasMaxLength(256);
+        modelBuilder.Entity<AutoTradeRunLog>().Property(item => item.Outcome).HasMaxLength(32);
+        modelBuilder.Entity<AutoTradeRunLog>().Property(item => item.Action).HasMaxLength(16);
+        modelBuilder.Entity<AutoTradeRunLog>().Property(item => item.Reason).HasMaxLength(2000);
+        modelBuilder.Entity<AutoTradeRunLog>().HasIndex(item => new { item.ConfigId, item.StartedUtc });
         modelBuilder.Entity<AppUser>().HasKey(item => item.Id);
         modelBuilder.Entity<AppUser>().Property(item => item.UserName).HasMaxLength(256);
         modelBuilder.Entity<AppUser>().Property(item => item.PasswordHash).HasMaxLength(512);

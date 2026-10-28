@@ -118,6 +118,9 @@ public class Program
         builder.Services.AddScoped<UserSymbolFavoriteService>();
         builder.Services.AddScoped<EaCommunicationSettingsService>();
         builder.Services.AddScoped<TradingStrategyService>();
+        builder.Services.AddScoped<EaOrderClient>();
+        builder.Services.AddScoped<AutoTradeService>();
+        builder.Services.AddScoped<AutoTradeEngine>();
         builder.Services.AddHttpClient(LicenseSettingsService.VerifyHttpClientName, client =>
         {
             client.Timeout = TimeSpan.FromSeconds(10);

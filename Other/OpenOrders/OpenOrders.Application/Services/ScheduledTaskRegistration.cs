@@ -29,6 +29,7 @@ public static class ScheduledTaskRegistration
                 persistence.UseApplicationDbContext<OpenOrdersDbContext>(ConfigurationType.IgnoreModelCustomizer));
         });
         services.MapTicker<AiScheduledTaskJobs, AiScheduledTaskRequest>().WithMaxConcurrency(2);
+        services.MapTicker<AutoTradeJobs, AutoTradeRequest>().WithMaxConcurrency(1);
         return services;
     }
 }
