@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -22,6 +23,24 @@ public sealed class Mt5SymbolCatalogService(
 {
     /// <summary>MT5 MCP 提供的市场报价品种工具名称；用它识别哪个 MCP 配置是 MT5 配置，也用它读取品种目录。</summary>
     private const string MarketWatchToolName = "get_marketwatch_symbols";
+
+    /// <summary>MT5 MCP 提供的图表历史工具名称，用于读取指定品种与周期的 K 线。</summary>
+    private const string ChartHistoryToolName = "get_chart_history";
+
+    /// <summary>本站图表支持的周期与每个周期的分钟数；键为 MT5 周期代码。</summary>
+    private static readonly IReadOnlyDictionary<string, int> ChartTimeframeMinutes = new Dictionary<string, int>
+    {
+        ["M1"] = 1,
+        ["M5"] = 5,
+        ["M15"] = 15,
+        ["M30"] = 30,
+        ["H1"] = 60,
+        ["H4"] = 240,
+        ["D1"] = 1440
+    };
+
+    /// <summary>MT5 服务器时间相对 UTC 的固定偏移秒数（UTC+3），与本站既有 K 线口径一致。</summary>
+    private const long ServerUtcOffsetSeconds = 3 * 60 * 60;
 
     /// <summary>sector 缺失或为空时归入的类型名称，与 MT5 自身的未定义分类保持一致。</summary>
     private const string UndefinedCategory = "Undefined";
@@ -164,6 +183,176 @@ public sealed class Mt5SymbolCatalogService(
                 Bid = bid,
                 Ask = ask
             };
+        }
+
+        return null;
+    }
+
+    /// <summary>读取指定品种与周期最近若干根 K 线，供开仓页图表使用；每次调用都实时经 MCP 查询，不走目录缓存。</summary>
+    /// <param name="owner">已经认证的用户名。</param>
+    /// <param name="symbol">交易品种名称，不区分大小写。</param>
+    /// <param name="timeframe">周期代码，仅支持 M1、M5、M15、M30、H1、H4、D1，不区分大小写。</param>
+    /// <param name="count">期望返回的最近 K 线根数，内部限制在 10 到 1000 之间。</param>
+    /// <param name="cancellationToken">本次读取取消标记。</param>
+    /// <returns>按时间升序排列的 K 线列表，时间已换算为 UTC 的 Unix 秒；无历史数据时为空列表。</returns>
+    /// <exception cref="ArgumentException">品种为空、周期不受支持或当前用户没有可用的 MT5 MCP 配置时抛出。</exception>
+    /// <exception cref="InvalidOperationException">MCP 调用失败时抛出。</exception>
+    public async Task<IReadOnlyList<ChartBarDto>> GetBarsAsync(
+        string owner,
+        string symbol,
+        string timeframe,
+        int count,
+        CancellationToken cancellationToken)
+    {
+        string target = symbol?.Trim() ?? "";
+        if (target.Length == 0)
+        {
+            throw new ArgumentException("请选择交易品种。");
+        }
+
+        string normalizedTimeframe = timeframe?.Trim().ToUpperInvariant() ?? "";
+        if (!ChartTimeframeMinutes.TryGetValue(normalizedTimeframe, out int minutesPerBar))
+        {
+            throw new ArgumentException("图表周期不受支持，仅支持 M1、M5、M15、M30、H1、H4、D1。");
+        }
+
+        int barCount = Math.Clamp(count, 10, 1000);
+        (AiConfiguration configuration, string token) = await ResolveConfigurationAsync(owner, cancellationToken);
+        var now = DateTime.UtcNow;
+        double windowMinutes = minutesPerBar * (barCount * 1.6 + 120.0);
+        var arguments = new
+        {
+            symbol = target,
+            timeframe = normalizedTimeframe,
+            from = now.AddMinutes(-windowMinutes).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
+            to = now.AddHours(2).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)
+        };
+        JsonNode result = await CallToolAsync(
+            configuration,
+            token,
+            owner,
+            ChartHistoryToolName,
+            arguments,
+            cancellationToken);
+        return ParseBars(Mt5TradeManagementService.ExtractPayload(result), barCount);
+    }
+
+    /// <summary>把图表历史工具的业务载荷解析成 K 线列表：跳过时间或价格无效的条目，按时间去重并升序，只保留最近的若干根。</summary>
+    /// <param name="payload">图表历史工具的业务载荷，顶层包含 history 数组，每项含 time、open、high、low、close 与可选的成交量字段。</param>
+    /// <param name="maxCount">最多保留的最近根数。</param>
+    /// <returns>按 UTC 的 Unix 秒升序排列的 K 线列表；载荷没有 history 数组时为空列表。</returns>
+    public static IReadOnlyList<ChartBarDto> ParseBars(JsonNode payload, int maxCount)
+    {
+        if (payload["history"] is not JsonArray history)
+        {
+            return [];
+        }
+
+        var byTime = new SortedDictionary<long, ChartBarDto>();
+        foreach (JsonNode? item in history)
+        {
+            if (item is not JsonObject entry)
+            {
+                continue;
+            }
+
+            long? time = ParseBarTime(entry);
+            if (time == null)
+            {
+                continue;
+            }
+
+            double open = GetNumber(entry, "open");
+            double high = GetNumber(entry, "high");
+            double low = GetNumber(entry, "low");
+            double close = GetNumber(entry, "close");
+            if (open <= 0 || high <= 0 || low <= 0 || close <= 0 || high < low)
+            {
+                continue;
+            }
+
+            double volume = GetNumber(entry, "tick_volume");
+            if (volume <= 0)
+            {
+                volume = GetNumber(entry, "volume");
+            }
+
+            if (volume <= 0)
+            {
+                volume = GetNumber(entry, "real_volume");
+            }
+
+            byTime[time.Value] = new ChartBarDto
+            {
+                Time = time.Value,
+                Open = open,
+                High = high,
+                Low = low,
+                Close = close,
+                Volume = volume
+            };
+        }
+
+        var bars = new List<ChartBarDto>(byTime.Values);
+        if (bars.Count > maxCount)
+        {
+            bars.RemoveRange(0, bars.Count - maxCount);
+        }
+
+        return bars;
+    }
+
+    /// <summary>把单根 K 线的时间字段换算为 UTC 的 Unix 秒：数值按 MT5 服务器时间（UTC+3）的 Unix 秒理解，带时区的文本按其时区解析，无时区的文本按服务器墙钟时间理解。</summary>
+    /// <param name="entry">单根 K 线对象。</param>
+    /// <returns>UTC 的 Unix 秒；字段缺失或无法解析时返回空。</returns>
+    private static long? ParseBarTime(JsonObject entry)
+    {
+        if (entry["time"] is not JsonValue value)
+        {
+            return null;
+        }
+
+        if (value.TryGetValue<long>(out long epoch))
+        {
+            return epoch - ServerUtcOffsetSeconds;
+        }
+
+        if (value.TryGetValue<double>(out double epochDouble))
+        {
+            return (long)epochDouble - ServerUtcOffsetSeconds;
+        }
+
+        if (!value.TryGetValue<string>(out string? text) || string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        text = text.Trim();
+        bool hasZone = text.EndsWith("Z", StringComparison.OrdinalIgnoreCase)
+            || text.Contains('+')
+            || text.LastIndexOf('-') > 10;
+        if (hasZone && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTimeOffset withZone))
+        {
+            return withZone.ToUnixTimeSeconds();
+        }
+
+        string[] formats =
+        [
+            "yyyy.MM.dd HH:mm:ss",
+            "yyyy-MM-dd HH:mm:ss",
+            "yyyy-MM-ddTHH:mm:ss",
+            "yyyy.MM.ddTHH:mm:ss"
+        ];
+        if (DateTime.TryParseExact(text, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime wallClock))
+        {
+            var serverTime = new DateTimeOffset(wallClock, TimeSpan.FromSeconds(ServerUtcOffsetSeconds));
+            return serverTime.ToUnixTimeSeconds();
+        }
+
+        if (DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime fallback))
+        {
+            var serverTime = new DateTimeOffset(fallback, TimeSpan.FromSeconds(ServerUtcOffsetSeconds));
+            return serverTime.ToUnixTimeSeconds();
         }
 
         return null;
@@ -473,6 +662,28 @@ public sealed class SymbolQuoteDto
 
     /// <summary>获取或设置当前卖价（ask）。</summary>
     public double Ask { get; set; }
+}
+
+/// <summary>单根 K 线：时间为 UTC 的 Unix 秒，价格为品种计价单位，成交量为 MT5 的 tick 量（终端未提供时为 0）。</summary>
+public sealed class ChartBarDto
+{
+    /// <summary>获取或设置 K 线起始时间，UTC 的 Unix 秒。</summary>
+    public long Time { get; set; }
+
+    /// <summary>获取或设置开盘价。</summary>
+    public double Open { get; set; }
+
+    /// <summary>获取或设置最高价。</summary>
+    public double High { get; set; }
+
+    /// <summary>获取或设置最低价。</summary>
+    public double Low { get; set; }
+
+    /// <summary>获取或设置收盘价（当前未收盘的 K 线为最新价）。</summary>
+    public double Close { get; set; }
+
+    /// <summary>获取或设置成交量（tick 量）；终端未提供成交量时为 0。</summary>
+    public double Volume { get; set; }
 }
 
 /// <summary>类型列表接口结果：全部类型名称，以及被定位品种所属的类型。</summary>

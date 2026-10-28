@@ -39,45 +39,21 @@
         </aside>
 
         <div class="market-column">
-            <section class="chart-panel" aria-label="TradingView 行情图表">
+            <section class="chart-panel" aria-label="MT5 行情图表">
                 <div class="chart-heading">
                     <h2>行情图表</h2>
-                    <span>TradingView</span>
+                    <span id="chartStatus">正在连接 MT5 行情…</span>
                 </div>
-                <div class="tradingview-widget-container chart-widget-container">
-                    <div class="tradingview-widget-container__widget chart-widget-content"></div>
-                    <div class="tradingview-widget-copyright">
-                        <a href="https://www.tradingview.com/symbols/XAUUSD/?exchange=OANDA" rel="noopener nofollow" target="_blank">XAUUSD chart</a>
-                        <span>&nbsp;by TradingView</span>
-                    </div>
-                    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
-                    {
-                      "allow_symbol_change": true,
-                      "calendar": false,
-                      "details": false,
-                      "hide_side_toolbar": false,
-                      "hide_top_toolbar": false,
-                      "hide_legend": false,
-                      "hide_volume": false,
-                      "hotlist": false,
-                      "interval": "60",
-                      "locale": "en",
-                      "save_image": true,
-                      "style": "1",
-                      "symbol": "OANDA:XAUUSD",
-                      "theme": "dark",
-                      "timezone": "Asia/Shanghai",
-                      "backgroundColor": "#0F0F0F",
-                      "gridColor": "rgba(242, 242, 242, 0.2)",
-                      "watchlist": [],
-                      "withdateranges": true,
-                      "compareSymbols": [],
-                      "support_host": "https://www.tradingview.com",
-                      "studies": @Html.Raw(Model.SavedStudiesJson),
-                      "autosize": true
-                    }
-                    </script>
+                <div class="chart-toolbar" role="group" aria-label="图表周期">
+                    <button type="button" class="chart-tf-btn" data-tf="M1">M1</button>
+                    <button type="button" class="chart-tf-btn" data-tf="M5">M5</button>
+                    <button type="button" class="chart-tf-btn" data-tf="M15">M15</button>
+                    <button type="button" class="chart-tf-btn" data-tf="M30">M30</button>
+                    <button type="button" class="chart-tf-btn active" data-tf="H1">H1</button>
+                    <button type="button" class="chart-tf-btn" data-tf="H4">H4</button>
+                    <button type="button" class="chart-tf-btn" data-tf="D1">D1</button>
                 </div>
+                <div id="mt5Chart" class="chart-widget-content" data-studies='@Html.Raw(Model.SavedStudiesJson)'></div>
             </section>
 
         </div>
@@ -477,4 +453,7 @@
         });
     })();
 </script>
+<script src="~/js/lightweight-charts.standalone.production.js"></script>
+<script src="~/js/open-position-chart-math.js" asp-append-version="true"></script>
+<script src="~/js/open-position-chart.js" asp-append-version="true"></script>
 <script src="~/js/open-position-symbols.js" asp-append-version="true"></script>

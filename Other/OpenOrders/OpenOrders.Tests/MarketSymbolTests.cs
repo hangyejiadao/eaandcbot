@@ -55,6 +55,71 @@ public sealed class MarketSymbolTests
         Assert.Empty(catalog.Categories);
     }
 
+    /// <summary>K 线文本时间按 MT5 服务器时间（UTC+3）换算为 UTC 的 Unix 秒，数值字段原样保留，tick_volume 作为成交量。</summary>
+    [Fact]
+    public void ParseBars_ServerTimeText_ConvertsToUtcEpoch()
+    {
+        JsonNode payload = JsonNode.Parse("""
+            {"history":[
+              {"time":"2026.09.01 00:00:00","open":1.1,"high":1.2,"low":1.05,"close":1.15,"tick_volume":42}
+            ]}
+            """)!;
+
+        IReadOnlyList<ChartBarDto> bars = Mt5SymbolCatalogService.ParseBars(payload, 300);
+
+        ChartBarDto bar = Assert.Single(bars);
+        long expected = new DateTimeOffset(2026, 8, 31, 21, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds();
+        Assert.Equal(expected, bar.Time);
+        Assert.Equal(1.1, bar.Open);
+        Assert.Equal(1.2, bar.High);
+        Assert.Equal(1.05, bar.Low);
+        Assert.Equal(1.15, bar.Close);
+        Assert.Equal(42, bar.Volume);
+    }
+
+    /// <summary>K 线数值时间是 MT5 服务器墙钟的朴素 Unix 秒（墙钟 2026-09-01 00:00 对应数值即该时刻按 UTC 读出的秒数），解析时减去 3 小时偏移得到真实 UTC；带 Z 的 ISO 文本则按其时区原样解析。</summary>
+    [Fact]
+    public void ParseBars_NumericAndZonedTimes_ConvertCorrectly()
+    {
+        long serverEpoch = new DateTimeOffset(2026, 9, 1, 0, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds();
+        long expectedUtc = new DateTimeOffset(2026, 8, 31, 21, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds();
+        JsonNode payload = JsonNode.Parse($$"""
+            {"history":[
+              {"time":{{serverEpoch}},"open":1.1,"high":1.2,"low":1.05,"close":1.15},
+              {"time":"2026-09-01T03:00:00Z","open":1.2,"high":1.3,"low":1.15,"close":1.25}
+            ]}
+            """)!;
+
+        IReadOnlyList<ChartBarDto> bars = Mt5SymbolCatalogService.ParseBars(payload, 300);
+
+        Assert.Equal(2, bars.Count);
+        Assert.Equal(expectedUtc, bars[0].Time);
+        long zonedExpected = new DateTimeOffset(2026, 9, 1, 3, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds();
+        Assert.Equal(zonedExpected, bars[1].Time);
+    }
+
+    /// <summary>K 线跳过价格无效与高低倒挂的条目，同时间按后者覆盖，整体升序且只保留最近的指定根数。</summary>
+    [Fact]
+    public void ParseBars_SkipsInvalidDedupesSortsAndTrims()
+    {
+        JsonNode payload = JsonNode.Parse("""
+            {"history":[
+              {"time":"2026.09.01 03:00:00","open":1.3,"high":1.4,"low":1.25,"close":1.35},
+              {"time":"2026.09.01 01:00:00","open":1.1,"high":1.2,"low":1.05,"close":1.15},
+              {"time":"2026.09.01 02:00:00","open":0,"high":1.3,"low":1.15,"close":1.25},
+              {"time":"2026.09.01 04:00:00","open":1.4,"high":1.3,"low":1.45,"close":1.42},
+              {"time":"2026.09.01 03:00:00","open":1.31,"high":1.41,"low":1.26,"close":1.36}
+            ]}
+            """)!;
+
+        IReadOnlyList<ChartBarDto> bars = Mt5SymbolCatalogService.ParseBars(payload, 2);
+
+        Assert.Equal(2, bars.Count);
+        Assert.Equal(1.15, bars[0].Close);
+        Assert.Equal(1.36, bars[1].Close);
+        Assert.True(bars[0].Time < bars[1].Time);
+    }
+
     /// <summary>从空 SQLite 数据库执行真实迁移应建出收藏表，且模型与快照一致。</summary>
     /// <returns>数据库升级验证任务。</returns>
     [Fact]

@@ -184,6 +184,64 @@ public sealed class MarketDataController(
         }
     }
 
+    /// <summary>读取指定品种与周期最近若干根 K 线，数据来自当前用户 MT5 MCP 的图表历史工具。</summary>
+    /// <param name="symbol">需要查询的交易品种，须来自 MT5 品种目录。</param>
+    /// <param name="timeframe">周期代码（M1、M5、M15、M30、H1、H4、D1），缺省为 H1。</param>
+    /// <param name="count">期望返回的最近根数，缺省 300，服务层限制在 10 到 1000 之间。</param>
+    /// <param name="cancellationToken">客户端取消请求的标记。</param>
+    /// <returns>K 线数组（时间为 UTC 的 Unix 秒）；参数无效时返回说明，MCP 调用失败时返回网关错误。</returns>
+    [HttpGet("api/market/chart-history")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
+    public async Task<IActionResult> GetChartHistory(
+        [FromQuery] string? symbol,
+        [FromQuery] string? timeframe,
+        [FromQuery] int? count,
+        CancellationToken cancellationToken)
+    {
+        string? owner = User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(owner))
+        {
+            return Unauthorized();
+        }
+
+        Response.Headers.CacheControl = "no-store";
+        string selectedSymbol;
+        try
+        {
+            selectedSymbol = Mt5TradeManagementService.ValidateSymbol(symbol);
+        }
+        catch (ArgumentException exception)
+        {
+            logger.LogError(exception, "图表 K 线品种参数无效，用户={UserName}", owner);
+            return BadRequest(new { error = exception.Message });
+        }
+
+        try
+        {
+            IReadOnlyList<ChartBarDto> bars = await catalog.GetBarsAsync(
+                owner,
+                selectedSymbol,
+                timeframe ?? "H1",
+                count ?? 300,
+                cancellationToken);
+            return Ok(bars);
+        }
+        catch (ArgumentException exception)
+        {
+            logger.LogError(exception, "读取图表 K 线参数无效，用户={UserName}", owner);
+            return BadRequest(new { error = exception.Message });
+        }
+        catch (InvalidOperationException)
+        {
+            // MCP 传输与工具失败已在服务层以 LogError 记录完整异常链，此处只做结果转换。
+            return StatusCode(StatusCodes.Status502BadGateway, new { error = "无法连接 MT5 读取 K 线，请确认 MT5 终端已启动并已登录。" });
+        }
+    }
+
     /// <summary>从 EA 读取指定品种的多周期指标 JSON。</summary>
     /// <param name="symbol">需要查询的交易品种，须来自 MT5 品种目录。</param>
     /// <param name="cancellationToken">客户端取消请求的标记。</param>
