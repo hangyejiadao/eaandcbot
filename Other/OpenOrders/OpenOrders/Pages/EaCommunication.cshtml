@@ -7,7 +7,7 @@
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
     <div>
         <h1 class="h3 mb-1">EA 通信设置</h1>
-        <p class="text-muted mb-0">网站通过这个地址与 MT5 中的 SuperEa 通信（交易开仓、行情指标）。在这里修改后即时生效，不用再改配置文件和重启网站。</p>
+        <p class="text-muted mb-0">网站通过选定的通道与 MT5 中的 SuperEa 通信（交易开仓、行情指标）。在这里修改后即时生效，不用再改配置文件和重启网站。</p>
     </div>
 </div>
 
@@ -22,8 +22,21 @@
 
 <div class="card mb-3">
     <div class="card-body">
-        <h2 class="h6 text-muted">当前生效地址</h2>
-        <p class="fs-5 font-monospace mb-2">@(string.IsNullOrEmpty(Model.EffectiveUrl) ? "（未配置）" : Model.EffectiveUrl)</p>
+        <h2 class="h6 text-muted">当前生效设置</h2>
+        <p class="mb-1">通信方式：<span class="fs-6 fw-semibold">@Model.EffectiveTransportText</span></p>
+        <p class="mb-1">NetMQ 地址：<span class="font-monospace">@(string.IsNullOrEmpty(Model.EffectiveUrl) ? "（未配置）" : Model.EffectiveUrl)</span></p>
+        <p class="mb-1">
+            WebSocket 连接状态：
+            @if (Model.WsConnected)
+            {
+                <span class="badge text-bg-success">EA 已连入</span>
+            }
+            else
+            {
+                <span class="badge text-bg-secondary">EA 未连入</span>
+            }
+            <span class="text-muted ms-2">@Model.WsStatusText</span>
+        </p>
         <p class="mb-1">
             来源：
             @if (Model.UsesOverride)
@@ -35,7 +48,7 @@
                 <span class="badge text-bg-secondary">配置文件</span>
             }
         </p>
-        <p class="text-muted mb-1">配置文件默认值：<span class="font-monospace">@(string.IsNullOrEmpty(Model.ConfiguredUrl) ? "（未配置）" : Model.ConfiguredUrl)</span></p>
+        <p class="text-muted mb-1">配置文件默认 NetMQ 地址：<span class="font-monospace">@(string.IsNullOrEmpty(Model.ConfiguredUrl) ? "（未配置）" : Model.ConfiguredUrl)</span></p>
         @if (!string.IsNullOrEmpty(Model.OverrideUpdatedText))
         {
             <p class="text-muted mb-0">@Model.OverrideUpdatedText</p>
@@ -43,22 +56,43 @@
     </div>
 </div>
 
-<div class="card">
+<div class="card mb-3">
     <div class="card-body">
         <form method="post" asp-page-handler="Save" class="row g-3">
-            <div class="col-md-8">
-                <label asp-for="EaUrl" class="form-label">EA 通信地址</label>
+            <div class="col-md-6">
+                <label asp-for="Transport" class="form-label">通信方式</label>
+                <select asp-for="Transport" class="form-select">
+                    <option value="netmq">NetMQ（ZeroMQ，站点主动连接 EA）</option>
+                    <option value="websocket">WebSocket（EA 主动连入站点）</option>
+                </select>
+                <div class="form-text">过渡期两种通道都可用，切换即时生效；WebSocket 方式要求 EA 已连入（见上方连接状态）。</div>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="EaUrl" class="form-label">NetMQ 通信地址</label>
                 <input asp-for="EaUrl" class="form-control font-monospace" required maxlength="256" placeholder="tcp://localhost:5556" autocomplete="off" />
-                <div class="form-text">只支持 tcp://主机:端口 形式，例如 EA 与网站在同一台服务器时填 tcp://localhost:5556。保存后下一次开仓或读取指标立即使用新地址。</div>
+                <div class="form-text">只支持 tcp://主机:端口 形式，例如 EA 与网站在同一台服务器时填 tcp://localhost:5556。</div>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="WsToken" class="form-label">WebSocket 令牌</label>
+                <input asp-for="WsToken" class="form-control font-monospace" maxlength="128" placeholder="（未设置）" autocomplete="off" />
+                <div class="form-text">EA 参数 WsToken 必须填相同值。只能包含字母、数字、连字符与下划线。</div>
             </div>
             <div class="col-12 d-flex flex-wrap gap-2">
                 <button type="submit" class="btn btn-primary">保存并生效</button>
             </div>
         </form>
         <hr />
-        <form method="post" asp-page-handler="Reset">
-            <button type="submit" class="btn btn-outline-secondary">恢复为配置文件默认值</button>
-            <span class="text-muted ms-2">清除页面保存的地址，改回配置文件中的 Url。</span>
-        </form>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <form method="post" asp-page-handler="GenerateToken">
+                <button type="submit" class="btn btn-outline-primary">生成新令牌</button>
+            </form>
+            <form method="post" asp-page-handler="TestWebSocket">
+                <button type="submit" class="btn btn-outline-success">测试 WebSocket 通道（只读）</button>
+            </form>
+            <form method="post" asp-page-handler="Reset">
+                <button type="submit" class="btn btn-outline-secondary">恢复为配置文件默认值</button>
+            </form>
+            <span class="text-muted">生成新令牌后要同步修改 EA 的 WsToken 并重启终端；测试只读取 XAUUSD 指标，不产生订单。</span>
+        </div>
     </div>
 </div>

@@ -1,25 +1,22 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NetMQ;
-using NetMQ.Sockets;
+
 using OpenOrders.Application.Services;
 
 namespace OpenOrders.Controllers;
 
 /// <summary>提供行情分析接口：品种目录与用户收藏来自 MT5 MCP 和网站数据库，指标数据来自 EA 行情端点。</summary>
-/// <param name="eaCommunication">解析当前 EA 通信地址的服务，设置页保存后即时生效。</param>
+/// <param name="eaOrderClient">按当前通信设置向 EA 发送指标请求的客户端。</param>
 /// <param name="catalog">从 MT5 MCP 读取品种目录的服务。</param>
 /// <param name="favorites">管理用户收藏品种的服务。</param>
 /// <param name="logger">行情读取诊断日志。</param>
 public sealed class MarketDataController(
-    EaCommunicationSettingsService eaCommunication,
+    EaOrderClient eaOrderClient,
     Mt5SymbolCatalogService catalog,
     UserSymbolFavoriteService favorites,
     ILogger<MarketDataController> logger) : ControllerBase
 {
-    /// <summary>单次 EA 请求允许等待的最长时间。</summary>
-    private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
 
     /// <summary>读取 MT5 的全部品种类型，并可同时定位某个品种所属的类型。</summary>
     /// <param name="symbol">可选的待定位品种，用于页面初始化时恢复之前的选择。</param>
@@ -269,10 +266,13 @@ public sealed class MarketDataController(
 
         try
         {
-            string endpoint = await eaCommunication.GetUrlAsync(cancellationToken);
-            string payload = await Task.Run(
-                () => RequestIndicatorPayload(selectedSymbol, endpoint),
-                cancellationToken);
+            string request = $"/api/GetIndicatorData?Symbol={Uri.EscapeDataString(selectedSymbol)}";
+            string payload = await eaOrderClient.SendAsync(request, cancellationToken);
+            if (string.IsNullOrWhiteSpace(payload))
+            {
+                throw new InvalidOperationException("EA 未返回指标数据。");
+            }
+
             ValidateIndicatorPayload(payload, selectedSymbol);
             return Content(payload, "application/json; charset=utf-8");
         }
@@ -305,40 +305,6 @@ public sealed class MarketDataController(
             logger.LogError(exception, "Failed to retrieve indicator data from EA.");
             return Problem("读取 EA 指标数据失败，请稍后重试。", statusCode: StatusCodes.Status503ServiceUnavailable);
         }
-    }
-
-    /// <summary>通过独立 NetMQ 请求套接字读取一次指定品种的 EA 指标响应。</summary>
-    /// <param name="symbol">已经通过格式校验的交易品种。</param>
-    /// <param name="endpoint">本次请求使用的 EA 通信地址，由设置服务按当前生效值解析。</param>
-    /// <returns>EA 返回的原始 JSON 文本。</returns>
-    /// <exception cref="InvalidOperationException">未配置 EA 地址或 EA 返回空响应时抛出。</exception>
-    /// <exception cref="TimeoutException">发送或接收超过限定时间时抛出。</exception>
-    private string RequestIndicatorPayload(string symbol, string endpoint)
-    {
-        if (string.IsNullOrWhiteSpace(endpoint))
-        {
-            throw new InvalidOperationException("行情数据源尚未配置。");
-        }
-
-        using var client = new RequestSocket(endpoint);
-        client.Options.Linger = TimeSpan.Zero;
-        string request = $"/api/GetIndicatorData?Symbol={Uri.EscapeDataString(symbol)}";
-        if (!client.TrySendFrame(RequestTimeout, request))
-        {
-            throw new TimeoutException("Sending the indicator request to EA timed out.");
-        }
-
-        if (!client.TryReceiveFrameString(RequestTimeout, out string? payload))
-        {
-            throw new TimeoutException("Receiving the indicator response from EA timed out.");
-        }
-
-        if (string.IsNullOrWhiteSpace(payload))
-        {
-            throw new InvalidOperationException("EA 未返回指标数据。");
-        }
-
-        return payload;
     }
 
     /// <summary>验证 EA 响应是非空 JSON 数组，并识别品种不可用错误。</summary>

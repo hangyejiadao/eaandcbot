@@ -141,6 +141,107 @@ public sealed class EaCommunicationSettingsServiceTests
         Assert.Throws<ArgumentException>(() => EaCommunicationSettingsService.ValidateUrl(url));
     }
 
+    /// <summary>没有覆盖值时，完整选项为默认 NetMQ 通信与配置文件地址，令牌为空。</summary>
+    /// <returns>异步测试任务。</returns>
+    [Fact]
+    public async Task GetOptionsDefaultsToNetMqWithConfiguredUrl()
+    {
+        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
+        EaCommunicationSettingsService service = testDatabase.CreateService("tcp://localhost:5556");
+
+        EaCommunicationOptions options = await service.GetOptionsAsync(CancellationToken.None);
+
+        Assert.Equal(EaCommunicationSettingsService.TransportNetMq, options.Transport);
+        Assert.False(options.UseWebSocket);
+        Assert.Equal("tcp://localhost:5556", options.NetMqUrl);
+        Assert.Equal("", options.WsToken);
+    }
+
+    /// <summary>保存完整设置后，新服务实例读回相同的通信方式、地址与令牌。</summary>
+    /// <returns>异步测试任务。</returns>
+    [Fact]
+    public async Task SaveAllPersistsTransportAndToken()
+    {
+        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
+        EaCommunicationSettingsService service = testDatabase.CreateService(null);
+
+        EaCommunicationOptions saved = await service.SaveAllAsync(
+            "tcp://127.0.0.1:6001",
+            "WebSocket",
+            "token-abc_123",
+            "alice",
+            CancellationToken.None);
+        EaCommunicationSettingsService freshService = testDatabase.CreateService(null);
+        EaCommunicationOptions options = await freshService.GetOptionsAsync(CancellationToken.None);
+
+        Assert.True(saved.UseWebSocket);
+        Assert.Equal(EaCommunicationSettingsService.TransportWebSocket, options.Transport);
+        Assert.Equal("tcp://127.0.0.1:6001", options.NetMqUrl);
+        Assert.Equal("token-abc_123", options.WsToken);
+    }
+
+    /// <summary>选择 WebSocket 但令牌为空时保存被拒绝，避免切过去后 EA 无法连入。</summary>
+    /// <returns>异步测试任务。</returns>
+    [Fact]
+    public async Task SaveAllRejectsWebSocketWithoutToken()
+    {
+        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
+        EaCommunicationSettingsService service = testDatabase.CreateService(null);
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => service.SaveAllAsync(
+                "tcp://localhost:5556",
+                "websocket",
+                " ",
+                "alice",
+                CancellationToken.None));
+    }
+
+    /// <summary>不受支持的通信方式在保存时被拒绝。</summary>
+    /// <returns>异步测试任务。</returns>
+    [Fact]
+    public async Task SaveAllRejectsUnknownTransport()
+    {
+        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
+        EaCommunicationSettingsService service = testDatabase.CreateService(null);
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => service.SaveAllAsync(
+                "tcp://localhost:5556",
+                "carrier-pigeon",
+                "",
+                "alice",
+                CancellationToken.None));
+    }
+
+    /// <summary>通信方式规范化只认 websocket（不区分大小写与首尾空白），其余一律回退 NetMQ。</summary>
+    /// <param name="raw">原始通信方式文本。</param>
+    /// <param name="expected">预期的规范化结果。</param>
+    [Theory]
+    [InlineData("websocket", "websocket")]
+    [InlineData(" WebSocket ", "websocket")]
+    [InlineData("netmq", "netmq")]
+    [InlineData("", "netmq")]
+    [InlineData(null, "netmq")]
+    [InlineData("unknown", "netmq")]
+    public void NormalizeTransportMapsValues(string? raw, string expected)
+    {
+        Assert.Equal(expected, EaCommunicationSettingsService.NormalizeTransport(raw));
+    }
+
+    /// <summary>令牌校验拒绝非法字符与超长值，生成的新令牌可通过校验且长度为 32。</summary>
+    [Fact]
+    public void WsTokenValidationAndGeneration()
+    {
+        Assert.Throws<ArgumentException>(() => EaCommunicationSettingsService.ValidateWsToken("bad token!"));
+        Assert.Throws<ArgumentException>(() => EaCommunicationSettingsService.ValidateWsToken(new string('a', 129)));
+        Assert.Equal("", EaCommunicationSettingsService.ValidateWsToken("  "));
+
+        string generated = EaCommunicationSettingsService.GenerateWsToken();
+        Assert.Equal(32, generated.Length);
+        Assert.Equal(generated, EaCommunicationSettingsService.ValidateWsToken(generated));
+    }
+
     /// <summary>为每个测试准备一个独立的内存 SQLite 数据库与服务构造工具。</summary>
     private sealed class TestDatabase : IAsyncDisposable
     {

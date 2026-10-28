@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using OpenOrders.Domain.Entities;
@@ -5,7 +6,7 @@ using OpenOrders.Infrastructure.Persistence;
 
 namespace OpenOrders.Application.Services;
 
-/// <summary>管理网站与 SuperEa 通信的 NetMQ 地址：页面保存的覆盖值存入数据库并优先于配置文件中的 Url，每次通信前现读现用，修改后即时生效、无需重启。</summary>
+/// <summary>管理网站与 SuperEa 的通信设置：页面保存的覆盖值存入数据库并优先于配置文件默认值，每次通信前现读现用，修改后即时生效、无需重启。</summary>
 /// <param name="database">网站共用的数据库。</param>
 /// <param name="configuration">提供配置文件默认 Url 的配置。</param>
 /// <param name="logger">记录设置变更上下文的日志。</param>
@@ -26,6 +27,72 @@ public sealed class EaCommunicationSettingsService(
         }
 
         return configuration["Url"] ?? string.Empty;
+    }
+
+    /// <summary>通信方式常量：沿用 ZeroMQ（NetMQ）请求-应答通道。</summary>
+    public const string TransportNetMq = "netmq";
+
+    /// <summary>通信方式常量：经 EA 主动连入站点的 WebSocket 长连接通信。</summary>
+    public const string TransportWebSocket = "websocket";
+
+    /// <summary>解析当前生效的完整 EA 通信选项：通信方式、NetMQ 地址与 WebSocket 令牌都取数据库覆盖值（无覆盖时用默认值）。</summary>
+    /// <param name="cancellationToken">本次读取取消标记。</param>
+    /// <returns>当前生效的 EA 通信选项。</returns>
+    public async Task<EaCommunicationOptions> GetOptionsAsync(CancellationToken cancellationToken)
+    {
+        EaCommunicationSetting? setting = await GetOverrideAsync(cancellationToken);
+        string netMqUrl = setting != null && !string.IsNullOrWhiteSpace(setting.Url)
+            ? setting.Url
+            : configuration["Url"] ?? string.Empty;
+        string transport = NormalizeTransport(setting?.Transport);
+        string wsToken = setting?.WsToken?.Trim() ?? string.Empty;
+        return new EaCommunicationOptions
+        {
+            Transport = transport,
+            NetMqUrl = netMqUrl,
+            WsToken = wsToken
+        };
+    }
+
+    /// <summary>把通信方式文本规范化为受支持的常量值：空或未知值一律回退为 NetMQ，保证既有行为不变。</summary>
+    /// <param name="transport">待规范化的通信方式文本。</param>
+    /// <returns>规范化后的通信方式：websocket 或 netmq。</returns>
+    public static string NormalizeTransport(string? transport)
+    {
+        string candidate = (transport ?? string.Empty).Trim().ToLowerInvariant();
+        return candidate == TransportWebSocket ? TransportWebSocket : TransportNetMq;
+    }
+
+    /// <summary>校验 WebSocket 令牌：可为空（表示尚未设置，此时 WebSocket 端点拒绝一切连接）；非空时只允许字母、数字、连字符与下划线，最长 128 个字符。</summary>
+    /// <param name="token">待校验的令牌文本。</param>
+    /// <returns>去空白后的令牌。</returns>
+    /// <exception cref="ArgumentException">令牌过长或含不允许的字符时抛出。</exception>
+    public static string ValidateWsToken(string? token)
+    {
+        string candidate = (token ?? string.Empty).Trim();
+        if (candidate.Length > 128)
+        {
+            throw new ArgumentException("WebSocket 令牌过长，最多 128 个字符。", nameof(token));
+        }
+
+        foreach (char character in candidate)
+        {
+            bool allowed = char.IsAsciiLetterOrDigit(character) || character == '-' || character == '_';
+            if (!allowed)
+            {
+                throw new ArgumentException("WebSocket 令牌只能包含字母、数字、连字符与下划线。", nameof(token));
+            }
+        }
+
+        return candidate;
+    }
+
+    /// <summary>生成一个新的 WebSocket 共享令牌（32 位十六进制字符，密码学随机）。</summary>
+    /// <returns>新令牌文本。</returns>
+    public static string GenerateWsToken()
+    {
+        byte[] bytes = RandomNumberGenerator.GetBytes(16);
+        return Convert.ToHexString(bytes).ToLowerInvariant();
     }
 
     /// <summary>读取页面保存的 EA 通信地址覆盖值，未保存过时返回空。</summary>
@@ -77,6 +144,66 @@ public sealed class EaCommunicationSettingsService(
             normalizedUrl,
             updatedBy);
         return normalizedUrl;
+    }
+
+    /// <summary>保存完整的 EA 通信设置：NetMQ 地址、通信方式与 WebSocket 令牌一并校验后写入单行设置，之后发起的 EA 通信立即按新设置执行。</summary>
+    /// <param name="url">NetMQ 通信地址，形如 tcp://localhost:5556。</param>
+    /// <param name="transport">通信方式：netmq 或 websocket（不区分大小写，其余值视为不合法）。</param>
+    /// <param name="wsToken">WebSocket 共享令牌；通信方式为 websocket 时必须非空。</param>
+    /// <param name="updatedBy">执行保存的已认证用户名。</param>
+    /// <param name="cancellationToken">本次写入取消标记。</param>
+    /// <returns>实际保存后的完整通信选项。</returns>
+    /// <exception cref="ArgumentException">操作者为空、地址不合法、通信方式不受支持，或选用 WebSocket 但令牌为空或不合法时抛出。</exception>
+    public async Task<EaCommunicationOptions> SaveAllAsync(
+        string? url,
+        string? transport,
+        string? wsToken,
+        string updatedBy,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(updatedBy))
+        {
+            throw new ArgumentException("保存 EA 通信设置时操作者不能为空。", nameof(updatedBy));
+        }
+
+        string normalizedUrl = ValidateUrl(url);
+        string transportCandidate = (transport ?? string.Empty).Trim().ToLowerInvariant();
+        if (transportCandidate != TransportNetMq && transportCandidate != TransportWebSocket)
+        {
+            throw new ArgumentException("通信方式不受支持，只能选择 NetMQ 或 WebSocket。", nameof(transport));
+        }
+
+        string normalizedToken = ValidateWsToken(wsToken);
+        if (transportCandidate == TransportWebSocket && normalizedToken.Length == 0)
+        {
+            throw new ArgumentException("使用 WebSocket 通信前请先设置令牌，并把相同令牌填入 EA 的 WsToken 参数。", nameof(wsToken));
+        }
+
+        EaCommunicationSetting? setting = await database.EaCommunicationSettings
+            .FirstOrDefaultAsync(cancellationToken);
+        if (setting == null)
+        {
+            setting = new EaCommunicationSetting();
+            database.EaCommunicationSettings.Add(setting);
+        }
+
+        setting.Url = normalizedUrl;
+        setting.Transport = transportCandidate;
+        setting.WsToken = normalizedToken;
+        setting.UpdatedBy = updatedBy;
+        setting.UpdatedUtc = DateTime.UtcNow;
+        await database.SaveChangesAsync(cancellationToken);
+        logger.LogInformation(
+            "EA 通信设置已保存，方式={Transport}，地址={Url}，操作者={UserName}",
+            transportCandidate,
+            normalizedUrl,
+            updatedBy);
+        return new EaCommunicationOptions
+        {
+            Transport = transportCandidate,
+            NetMqUrl = normalizedUrl,
+            WsToken = normalizedToken
+        };
     }
 
     /// <summary>清除页面保存的覆盖值，使 EA 通信地址恢复为配置文件中的 Url。</summary>
@@ -155,4 +282,20 @@ public sealed class EaCommunicationSettingsService(
         string normalizedUrl = "tcp://" + uri.Authority;
         return normalizedUrl;
     }
+}
+
+/// <summary>一次 EA 通信所需的完整选项快照：通信方式、NetMQ 地址与 WebSocket 令牌。</summary>
+public sealed class EaCommunicationOptions
+{
+    /// <summary>获取或设置通信方式：netmq 或 websocket。</summary>
+    public string Transport { get; set; } = EaCommunicationSettingsService.TransportNetMq;
+
+    /// <summary>获取或设置 NetMQ 通信地址，形如 tcp://localhost:5556。</summary>
+    public string NetMqUrl { get; set; } = "";
+
+    /// <summary>获取或设置 WebSocket 共享令牌；未设置时为空字符串。</summary>
+    public string WsToken { get; set; } = "";
+
+    /// <summary>获取当前是否经 WebSocket 通道通信。</summary>
+    public bool UseWebSocket => Transport == EaCommunicationSettingsService.TransportWebSocket;
 }

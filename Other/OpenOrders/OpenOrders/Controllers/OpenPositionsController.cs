@@ -3,8 +3,6 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NetMQ;
-using NetMQ.Sockets;
 using OpenOrders.Application.OpenPositions;
 using OpenOrders.Application.TradeOrders;
 using OpenOrders.Domain.Entities;
@@ -16,7 +14,7 @@ namespace OpenOrders.Controllers;
 /// <summary>提供开仓设置和订单提交的 API，保存 EA 响应及全部截图路径供后台上传。</summary>
 /// <param name="database">交易记录和图表设置数据库。</param>
 /// <param name="configuration">交易表单配置。</param>
-/// <param name="eaCommunication">解析当前 EA 通信地址的服务，设置页保存后即时生效。</param>
+/// <param name="eaOrderClient">按当前通信设置向 EA 发送订单请求的客户端。</param>
 /// <param name="catalog">读取 MT5 实时报价的品种目录服务，用于下单前校验止损方向。</param>
 /// <param name="strategies">校验开仓必选策略并提供策略快照来源的服务。</param>
 /// <param name="logger">开仓请求诊断日志。</param>
@@ -26,7 +24,7 @@ namespace OpenOrders.Controllers;
 public sealed class OpenPositionsController(
     OpenOrdersDbContext database,
     IConfiguration configuration,
-    EaCommunicationSettingsService eaCommunication,
+    EaOrderClient eaOrderClient,
     Mt5SymbolCatalogService catalog,
     TradingStrategyService strategies,
     ILogger<OpenPositionsController> logger) : ControllerBase
@@ -149,10 +147,7 @@ public sealed class OpenPositionsController(
         string response;
         try
         {
-            string eaUrl = await eaCommunication.GetUrlAsync(cancellationToken);
-            using var client = new RequestSocket(eaUrl);
-            client.SendFrame(request);
-            response = client.ReceiveFrameString();
+            response = await eaOrderClient.SendAsync(request, cancellationToken);
         }
         catch (Exception exception)
         {

@@ -91,6 +91,8 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
         modelBuilder.Entity<UserSymbolFavorite>().HasIndex(item => new { item.UserName, item.Symbol }).IsUnique();
         modelBuilder.Entity<EaCommunicationSetting>().HasKey(item => item.Id);
         modelBuilder.Entity<EaCommunicationSetting>().Property(item => item.Url).HasMaxLength(256);
+        modelBuilder.Entity<EaCommunicationSetting>().Property(item => item.Transport).HasMaxLength(16);
+        modelBuilder.Entity<EaCommunicationSetting>().Property(item => item.WsToken).HasMaxLength(128);
         modelBuilder.Entity<EaCommunicationSetting>().Property(item => item.UpdatedBy).HasMaxLength(256);
         modelBuilder.Entity<LicenseSetting>().HasKey(item => item.Id);
         modelBuilder.Entity<LicenseSetting>().Property(item => item.ProtectedLicenseKey).HasMaxLength(2048);

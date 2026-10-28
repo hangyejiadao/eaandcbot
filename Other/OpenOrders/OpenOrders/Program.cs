@@ -1,3 +1,5 @@
+using System.Net.WebSockets;
+using System.Text;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using OpenOrders.Application.RequestLogs;
@@ -117,6 +119,7 @@ public class Program
         builder.Services.AddScoped<Mt5SymbolCatalogService>();
         builder.Services.AddScoped<UserSymbolFavoriteService>();
         builder.Services.AddScoped<EaCommunicationSettingsService>();
+        builder.Services.AddSingleton<EaWebSocketHub>();
         builder.Services.AddScoped<TradingStrategyService>();
         builder.Services.AddScoped<EaOrderClient>();
         builder.Services.AddScoped<AutoTradeService>();
@@ -183,6 +186,7 @@ public class Program
 
         app.UseTickerQ();
         app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(30) });
+        app.Map("/ws/ea", eaBranch => eaBranch.Run(HandleEaWebSocketAsync));
         app.UseMiddleware<RequestLogMiddleware>();
         app.UseSerilogRequestLogging(options =>
         {
@@ -214,5 +218,94 @@ public class Program
         app.MapStaticAssets();
         app.MapRazorPages().WithStaticAssets();
         await app.RunAsync();
+    }
+
+    /// <summary>处理 EA 主动连入的 WebSocket 会话：先校验共享令牌，再把连接登记到会话中枢并循环接收 EA 应答，直到连接断开。</summary>
+    /// <param name="context">当前连接的 HTTP 上下文。</param>
+    /// <returns>会话结束后的任务。</returns>
+    private static async Task HandleEaWebSocketAsync(HttpContext context)
+    {
+        if (!context.WebSockets.IsWebSocketRequest)
+        {
+            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+            await context.Response.WriteAsync("WebSocket request required.");
+            return;
+        }
+
+        var settingsService = context.RequestServices.GetRequiredService<EaCommunicationSettingsService>();
+        EaCommunicationOptions options = await settingsService.GetOptionsAsync(context.RequestAborted);
+        string providedToken = context.Request.Headers["X-Ea-Token"].ToString();
+        if (string.IsNullOrEmpty(providedToken))
+        {
+            providedToken = context.Request.Query["token"].ToString();
+        }
+
+        bool tokenValid = options.WsToken.Length > 0
+            && providedToken.Length == options.WsToken.Length
+            && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+                Encoding.UTF8.GetBytes(providedToken),
+                Encoding.UTF8.GetBytes(options.WsToken));
+        if (!tokenValid)
+        {
+            Log.Warning("EA WebSocket 连接被拒绝：令牌未设置或不匹配，对端={RemoteIp}", context.Connection.RemoteIpAddress);
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await context.Response.WriteAsync("EA token is missing or invalid.");
+            return;
+        }
+
+        var hub = context.RequestServices.GetRequiredService<EaWebSocketHub>();
+        using WebSocket socket = await context.WebSockets.AcceptWebSocketAsync();
+        string remoteAddress = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        await hub.RegisterAsync(socket, remoteAddress, context.RequestAborted);
+        try
+        {
+            byte[] buffer = new byte[8192];
+            using var message = new MemoryStream();
+            while (socket.State == WebSocketState.Open)
+            {
+                WebSocketReceiveResult result = await socket.ReceiveAsync(buffer, context.RequestAborted);
+                if (result.MessageType == WebSocketMessageType.Close)
+                {
+                    await socket.CloseAsync(
+                        WebSocketCloseStatus.NormalClosure,
+                        "closing",
+                        CancellationToken.None);
+                    break;
+                }
+
+                if (result.MessageType != WebSocketMessageType.Text)
+                {
+                    continue;
+                }
+
+                message.Write(buffer, 0, result.Count);
+                if (message.Length > 4 * 1024 * 1024)
+                {
+                    Log.Warning("EA WebSocket 消息超过 4MB 上限，主动断开连接。");
+                    await socket.CloseAsync(
+                        WebSocketCloseStatus.MessageTooBig,
+                        "message too big",
+                        CancellationToken.None);
+                    break;
+                }
+
+                if (!result.EndOfMessage)
+                {
+                    continue;
+                }
+
+                string text = Encoding.UTF8.GetString(message.ToArray());
+                message.SetLength(0);
+                hub.CompleteMessage(socket, text);
+            }
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            Log.Error(exception, "EA WebSocket 会话接收循环异常结束。");
+        }
+        finally
+        {
+            hub.Unregister(socket);
+        }
     }
 }

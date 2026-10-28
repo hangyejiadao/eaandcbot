@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -80,7 +80,10 @@ public sealed class OpenPositionSubmissionTests
         var controller = new OpenPositionsController(
             database,
             configuration,
-            new EaCommunicationSettingsService(database, configuration, NullLogger<EaCommunicationSettingsService>.Instance),
+            new EaOrderClient(
+                new EaCommunicationSettingsService(database, configuration, NullLogger<EaCommunicationSettingsService>.Instance),
+                new EaWebSocketHub(NullLogger<EaWebSocketHub>.Instance),
+                NullLogger<EaOrderClient>.Instance),
             CreateCatalog(database),
             strategies,
             NullLogger<OpenPositionsController>.Instance)
@@ -160,7 +163,10 @@ public sealed class OpenPositionSubmissionTests
         var controller = new OpenPositionsController(
             database,
             configuration,
-            new EaCommunicationSettingsService(database, configuration, NullLogger<EaCommunicationSettingsService>.Instance),
+            new EaOrderClient(
+                new EaCommunicationSettingsService(database, configuration, NullLogger<EaCommunicationSettingsService>.Instance),
+                new EaWebSocketHub(NullLogger<EaWebSocketHub>.Instance),
+                NullLogger<EaOrderClient>.Instance),
             CreateCatalog(database),
             strategies,
             NullLogger<OpenPositionsController>.Instance)
@@ -215,7 +221,10 @@ public sealed class OpenPositionSubmissionTests
         var controller = new OpenPositionsController(
             database,
             configuration,
-            new EaCommunicationSettingsService(database, configuration, NullLogger<EaCommunicationSettingsService>.Instance),
+            new EaOrderClient(
+                new EaCommunicationSettingsService(database, configuration, NullLogger<EaCommunicationSettingsService>.Instance),
+                new EaWebSocketHub(NullLogger<EaWebSocketHub>.Instance),
+                NullLogger<EaOrderClient>.Instance),
             CreateCatalog(database),
             new TradingStrategyService(database, TimeProvider.System),
             NullLogger<OpenPositionsController>.Instance)
