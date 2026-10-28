@@ -253,24 +253,24 @@ public:
    void              CloseAllBuyOrders();
    void              CloseAllSellOrders();
 
-   /*
-    * mSymbol: 交易品种，传空字符串时使用当前图表品种。
-    * Lot: 下单手数。
-    * Sl: 原始止损位价格。
-    * driftPoint: 漂移点数，多单时止损位向下移动。
-    * stopLossPoint: 目标止损点数，用于判断市价开多或计算挂多价。
-    * tpPoint: 止盈点数，0 表示不设置止盈。
-    */
+   /// @brief 按漂移规则开多：止损位先按漂移点数下移，止损距离小于目标止损点数时市价开多，否则在目标止损位挂多单。
+   /// @param mSymbol 交易品种，传空字符串时使用当前图表品种。
+   /// @param Lot 下单手数，单位为手。
+   /// @param Sl 原始止损位价格，单位为价格。
+   /// @param driftPoint 漂移点数，多单时止损位向下移动，单位为点。
+   /// @param stopLossPoint 目标止损点数，用于判断市价开多或计算挂多价，单位为点。
+   /// @param tpPoint 止盈点数，0 表示不设置止盈，单位为点。
+   /// @return 成功时返回附截图路径的开多单或挂多单成功文本；参数无效或发送失败时返回失败原因文本，发送失败含服务器返回码。
    string            BuyWithDriftStopLoss(string mSymbol, double Lot, double Sl, double driftPoint, double stopLossPoint, double tpPoint);
 
-   /*
-    * mSymbol: 交易品种，传空字符串时使用当前图表品种。
-    * Lot: 下单手数。
-    * Sl: 原始止损位价格。
-    * driftPoint: 漂移点数，空单时止损位向上移动。
-    * stopLossPoint: 目标止损点数，用于判断市价开空或计算挂空价。
-    * tpPoint: 止盈点数，0 表示不设置止盈。
-    */
+   /// @brief 按漂移规则开空：止损位先按漂移点数上移，止损距离小于目标止损点数时市价开空，否则在目标止损位挂空单。
+   /// @param mSymbol 交易品种，传空字符串时使用当前图表品种。
+   /// @param Lot 下单手数，单位为手。
+   /// @param Sl 原始止损位价格，单位为价格。
+   /// @param driftPoint 漂移点数，空单时止损位向上移动，单位为点。
+   /// @param stopLossPoint 目标止损点数，用于判断市价开空或计算挂空价，单位为点。
+   /// @param tpPoint 止盈点数，0 表示不设置止盈，单位为点。
+   /// @return 成功时返回附截图路径的开空单或挂空单成功文本；参数无效或发送失败时返回失败原因文本，发送失败含服务器返回码。
    string            SellWithDriftStopLoss(string mSymbol, double Lot, double Sl, double driftPoint, double stopLossPoint, double tpPoint);
 
 
@@ -284,6 +284,11 @@ private:
    /// @param symbol 截图对应的交易品种。
    /// @return 追加截图路径后的接口响应。
    string            AppendOrderChartScreenshots(string response, string symbol);
+   /// @brief 按操作名称和交易服务器返回码生成下单失败回传文本。
+   /// @param actionText 操作名称，取值为开多单、开空单、挂多单或挂空单。
+   /// @param retcode 交易服务器返回码（MqlTradeResult.retcode）。
+   /// @return 形如“开多单失败：无效止损（retcode=10016）”的文本；未收录的返回码原因记为未知错误，原文返回码始终保留在文本末尾。
+   string            OrderFailureText(string actionText, uint retcode);
    /// @brief 将交易品种转换成安全的文件名片段。
    /// @param symbol 原始交易品种。
    /// @return 可用于截图文件名的品种文本。
@@ -1499,6 +1504,8 @@ string ApiHelper::Execute(string txt) {
       int digits = (int)SymbolInfoInteger(mSymbol, SYMBOL_DIGITS);
       double stopLoss = NormalizeDouble(Sl, digits);
       mJiaoyi.buyWithPrice(mSymbol,Lot,stopLoss,0,"",mInputModel.Magic);
+      if(!mJiaoyi.getLastSendOk())
+         return OrderFailureText("开多单", mJiaoyi.getLastRetcode());
       return AppendOrderChartScreenshots("开多单成功", mSymbol);
 
    }   else if(StringConsts::StartWith(txt,StringConsts::Sell()+"?")) {
@@ -1536,6 +1543,8 @@ string ApiHelper::Execute(string txt) {
       int digits = (int)SymbolInfoInteger(mSymbol, SYMBOL_DIGITS);
       double stopLoss = NormalizeDouble(Sl, digits);
       mJiaoyi.sellWithPrice(mSymbol,Lot,stopLoss,0,"",mInputModel.Magic);
+      if(!mJiaoyi.getLastSendOk())
+         return OrderFailureText("开空单", mJiaoyi.getLastRetcode());
       return AppendOrderChartScreenshots("开空单成功", mSymbol);
    }   else if(StringConsts::StartWith(txt,StringConsts::GuaBuy()+"?")) {
       int pos = StringFind(txt,"?");
@@ -1578,6 +1587,8 @@ string ApiHelper::Execute(string txt) {
       double stopLoss = NormalizeDouble(Sl, digits);
       double guaPrice = NormalizeDouble(Price, digits);
       mJiaoyi.buyguaWithSlPriceAndTpPrice(guaPrice, mSymbol, Lot, stopLoss, 0, "挂多单", mInputModel.Magic);
+      if(!mJiaoyi.getLastSendOk())
+         return OrderFailureText("挂多单", mJiaoyi.getLastRetcode());
       return AppendOrderChartScreenshots("挂多单成功", mSymbol);
 
    }   else if(StringConsts::StartWith(txt,StringConsts::GuaSell()+"?")) {
@@ -1621,6 +1632,8 @@ string ApiHelper::Execute(string txt) {
       double stopLoss = NormalizeDouble(Sl, digits);
       double guaPrice = NormalizeDouble(Price, digits);
       mJiaoyi.sellguaWithSlPriceAndTpPrice(guaPrice, mSymbol, Lot, stopLoss, 0, "挂空单", mInputModel.Magic);
+      if(!mJiaoyi.getLastSendOk())
+         return OrderFailureText("挂空单", mJiaoyi.getLastRetcode());
       return AppendOrderChartScreenshots("挂空单成功", mSymbol);
    }
 
@@ -1709,6 +1722,26 @@ string ApiHelper::AppendOrderChartScreenshots(string response, string symbol) {
    if(response != "")
       response += ";";
    return response + screenshots;
+}
+
+//+------------------------------------------------------------------+
+/// @brief 按操作名称和交易服务器返回码生成下单失败回传文本。
+/// @param actionText 操作名称，取值为开多单、开空单、挂多单或挂空单。
+/// @param retcode 交易服务器返回码（MqlTradeResult.retcode）。
+/// @return 形如“开多单失败：无效止损（retcode=10016）”的文本；未收录的返回码原因记为未知错误，原文返回码始终保留在文本末尾。
+string ApiHelper::OrderFailureText(string actionText, uint retcode) {
+   string reason = "未知错误";
+   switch(retcode) {
+      case 10004: reason = "重新报价"; break;
+      case 10006: reason = "请求被拒绝"; break;
+      case 10014: reason = "手数无效"; break;
+      case 10015: reason = "价格无效"; break;
+      case 10016: reason = "无效止损"; break;
+      case 10017: reason = "交易被禁用"; break;
+      case 10018: reason = "市场已关闭"; break;
+      case 10019: reason = "资金不足"; break;
+   }
+   return actionText + "失败：" + reason + "（retcode=" + IntegerToString((long)retcode) + "）";
 }
 
 //+------------------------------------------------------------------+
@@ -2261,14 +2294,8 @@ void  ApiHelper::DownVirtualBreakBuyEvent(string msymbol, double mpoint, string 
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-/*
- * mSymbol: 交易品种，传空字符串时使用当前图表品种。
- * Lot: 下单手数。
- * Sl: 原始止损位价格。
- * driftPoint: 漂移点数，多单时止损位向下移动。
- * stopLossPoint: 目标止损点数，用于判断市价开多或计算挂多价。
- * tpPoint: 止盈点数，0 表示不设置止盈。
- */
+/// @brief 按漂移规则开多，实现见类声明处的接口说明。
+/// @note 止损位下移后先做方向校验；市价与挂单两条路径的发送结果都经 mJiaoyi 记录，失败时如实回传原因与服务器返回码，不附订单截图。
 string ApiHelper::BuyWithDriftStopLoss(string mSymbol, double Lot, double Sl, double driftPoint, double stopLossPoint, double tpPoint) {
    if(mSymbol == "")
       mSymbol = Symbol();
@@ -2300,6 +2327,8 @@ string ApiHelper::BuyWithDriftStopLoss(string mSymbol, double Lot, double Sl, do
       if(tpPoint > 0)
          tpPrice = NormalizeDouble(ask + tpPoint * pricePoint, digits);
       mJiaoyi.buyWithPrice(mSymbol, Lot, stopLoss, tpPrice, "漂移止损开多单", mInputModel.Magic);
+      if(!mJiaoyi.getLastSendOk())
+         return OrderFailureText("开多单", mJiaoyi.getLastRetcode());
       return AppendOrderChartScreenshots("开多单成功", mSymbol);
    }
 
@@ -2308,19 +2337,15 @@ string ApiHelper::BuyWithDriftStopLoss(string mSymbol, double Lot, double Sl, do
    if(tpPoint > 0)
       tpPrice = NormalizeDouble(guaPrice + tpPoint * pricePoint, digits);
    mJiaoyi.buyguaWithSlPriceAndTpPrice(guaPrice, mSymbol, Lot, stopLoss, tpPrice, "漂移止损挂多单", mInputModel.Magic);
+   if(!mJiaoyi.getLastSendOk())
+      return OrderFailureText("挂多单", mJiaoyi.getLastRetcode());
    return AppendOrderChartScreenshots("挂多单成功", mSymbol);
 }
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-/*
- * mSymbol: 交易品种，传空字符串时使用当前图表品种。
- * Lot: 下单手数。
- * Sl: 原始止损位价格。
- * driftPoint: 漂移点数，空单时止损位向上移动。
- * stopLossPoint: 目标止损点数，用于判断市价开空或计算挂空价。
- * tpPoint: 止盈点数，0 表示不设置止盈。
- */
+/// @brief 按漂移规则开空，实现见类声明处的接口说明。
+/// @note 止损位上移后先做方向校验；市价与挂单两条路径的发送结果都经 mJiaoyi 记录，失败时如实回传原因与服务器返回码，不附订单截图。
 string ApiHelper::SellWithDriftStopLoss(string mSymbol, double Lot, double Sl, double driftPoint, double stopLossPoint, double tpPoint) {
    if(mSymbol == "")
       mSymbol = Symbol();
@@ -2350,6 +2375,8 @@ string ApiHelper::SellWithDriftStopLoss(string mSymbol, double Lot, double Sl, d
       if(tpPoint > 0)
          tpPrice = NormalizeDouble(bid - tpPoint * pricePoint, digits);
       mJiaoyi.sellWithPrice(mSymbol, Lot, stopLoss, tpPrice, "漂移止损开空单", mInputModel.Magic);
+      if(!mJiaoyi.getLastSendOk())
+         return OrderFailureText("开空单", mJiaoyi.getLastRetcode());
       return AppendOrderChartScreenshots("开空单成功", mSymbol);
    }
 
@@ -2358,5 +2385,7 @@ string ApiHelper::SellWithDriftStopLoss(string mSymbol, double Lot, double Sl, d
    if(tpPoint > 0)
       tpPrice = NormalizeDouble(guaPrice - tpPoint * pricePoint, digits);
    mJiaoyi.sellguaWithSlPriceAndTpPrice(guaPrice, mSymbol, Lot, stopLoss, tpPrice, "漂移止损挂空单", mInputModel.Magic);
+   if(!mJiaoyi.getLastSendOk())
+      return OrderFailureText("挂空单", mJiaoyi.getLastRetcode());
    return AppendOrderChartScreenshots("挂空单成功", mSymbol);
 }
