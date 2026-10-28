@@ -1482,6 +1482,8 @@ string ApiHelper::Execute(string txt) {
       string mSymbol="";
       double Lot=0;
       double Sl=0;
+      double tpPrice=0;
+      string orderComment="";
 
       for(int i=0;i<count;i++) {
          string kv[];
@@ -1496,14 +1498,22 @@ string ApiHelper::Execute(string txt) {
 
          if(kv[0]=="Sl")
             Sl = StringToDouble(kv[1]);
+
+         if(kv[0]=="Tp")
+            tpPrice = StringToDouble(kv[1]);
+
+         if(kv[0]=="Comment")
+            orderComment = kv[1];
       }
 
       Print("Symbol=",mSymbol);
       Print("Lot=",Lot);
       Print("Sl=",Sl);
+      Print("Tp=",tpPrice);
       int digits = (int)SymbolInfoInteger(mSymbol, SYMBOL_DIGITS);
       double stopLoss = NormalizeDouble(Sl, digits);
-      mJiaoyi.buyWithPrice(mSymbol,Lot,stopLoss,0,"",mInputModel.Magic);
+      double takeProfit = NormalizeDouble(tpPrice, digits);
+      mJiaoyi.buyWithPrice(mSymbol,Lot,stopLoss,takeProfit,orderComment,mInputModel.Magic);
       if(!mJiaoyi.getLastSendOk())
          return OrderFailureText("开多单", mJiaoyi.getLastRetcode());
       return AppendOrderChartScreenshots("开多单成功", mSymbol);
@@ -1521,6 +1531,8 @@ string ApiHelper::Execute(string txt) {
       string mSymbol="";
       double Lot=0;
       double Sl=0;
+      double tpPrice=0;
+      string orderComment="";
 
       for(int i=0;i<count;i++) {
          string kv[];
@@ -1535,14 +1547,22 @@ string ApiHelper::Execute(string txt) {
 
          if(kv[0]=="Sl")
             Sl = StringToDouble(kv[1]);
+
+         if(kv[0]=="Tp")
+            tpPrice = StringToDouble(kv[1]);
+
+         if(kv[0]=="Comment")
+            orderComment = kv[1];
       }
 
       Print("Symbol=",mSymbol);
       Print("Lot=",Lot);
       Print("Sl=",Sl);
+      Print("Tp=",tpPrice);
       int digits = (int)SymbolInfoInteger(mSymbol, SYMBOL_DIGITS);
       double stopLoss = NormalizeDouble(Sl, digits);
-      mJiaoyi.sellWithPrice(mSymbol,Lot,stopLoss,0,"",mInputModel.Magic);
+      double takeProfit = NormalizeDouble(tpPrice, digits);
+      mJiaoyi.sellWithPrice(mSymbol,Lot,stopLoss,takeProfit,orderComment,mInputModel.Magic);
       if(!mJiaoyi.getLastSendOk())
          return OrderFailureText("开空单", mJiaoyi.getLastRetcode());
       return AppendOrderChartScreenshots("开空单成功", mSymbol);
