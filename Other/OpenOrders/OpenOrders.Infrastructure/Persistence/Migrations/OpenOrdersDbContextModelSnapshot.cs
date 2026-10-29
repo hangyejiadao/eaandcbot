@@ -797,6 +797,9 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
 
+                    b.Property<double?>("TakeProfitPrice")
+                        .HasColumnType("REAL");
+
                     b.Property<string>("UserName")
                         .IsRequired()
                         .HasMaxLength(256)

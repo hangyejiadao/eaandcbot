@@ -109,6 +109,11 @@
                     <div class="form-text">参考：孕线的低点或高点、Pin Bar 引线的高点或低点、订单块。</div>
                 </div>
                 <div class="trade-field trade-field-wide">
+                    <label asp-for="TakeProfitPrice">止盈价格</label>
+                    <input asp-for="TakeProfitPrice" class="form-control" type="number" step="0.01" />
+                    <div class="form-text">0 表示不设置止盈；仅市价开仓（开多单/开空单）生效，挂单与漂移止损单请留 0（漂移单用止盈点数）。</div>
+                </div>
+                <div class="trade-field trade-field-wide">
                     <label asp-for="News">消息面</label>
                     <textarea asp-for="News" class="form-control" rows="2"></textarea>
                 </div>

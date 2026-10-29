@@ -120,6 +120,21 @@ public sealed class OpenPositionsController(
             return BadRequest(new PlaceOrderResultDto("Please enter a stop-loss price.", input.ActiveTab, false));
         }
 
+        if (input.TakeProfitPrice < 0)
+        {
+            return BadRequest(new PlaceOrderResultDto("止盈价格不能为负数。", input.ActiveTab, false));
+        }
+
+        if (input.TakeProfitPrice > 0 && input.Operation is "PendingBuy" or "PendingSell")
+        {
+            return BadRequest(new PlaceOrderResultDto("挂单暂不支持止盈价格，请将止盈价格留空（0），或改用市价开仓。", input.ActiveTab, false));
+        }
+
+        if (input.TakeProfitPrice > 0 && input.Operation is "DriftBuy" or "DriftSell")
+        {
+            return BadRequest(new PlaceOrderResultDto("漂移止损单请使用止盈点数，止盈价格请留空（0）。", input.ActiveTab, false));
+        }
+
         string? eaPath = ResolveEaPath(input.Operation);
         if (eaPath == null)
         {
@@ -165,6 +180,7 @@ public sealed class OpenPositionsController(
             StopLossPrice = input.StopLossPrice,
             PendingPrice = input.PendingPrice > 0 ? input.PendingPrice : null,
             ProfitPoint = input.ProfitPoint > 0 ? input.ProfitPoint : null,
+            TakeProfitPrice = input.TakeProfitPrice > 0 ? input.TakeProfitPrice : null,
             Reason = input.Reason,
             News = input.News ?? string.Empty,
             ChartInterval = configuration["TradeSettings:ChartInterval"] ?? "60",
@@ -205,7 +221,7 @@ public sealed class OpenPositionsController(
         }
     }
 
-    /// <summary>在订单发往 EA 前校验止损方向：挂单按挂单价校验，市价单按 MT5 实时报价校验；取不到报价时记录日志并放行，避免 MCP 抖动堵死全部下单；漂移单由 EA 按漂移后的实际止损自行校验，这里不重复拦截。</summary>
+    /// <summary>在订单发往 EA 前校验止损与止盈方向：挂单按挂单价校验止损，市价单按 MT5 实时报价校验止损与止盈；取不到报价时记录日志并放行，避免 MCP 抖动堵死全部下单；漂移单由 EA 按漂移后的实际止损自行校验，这里不重复拦截。</summary>
     /// <param name="userName">已经认证的用户名，用于读取其 MT5 MCP 配置。</param>
     /// <param name="input">订单操作、品种与价格参数。</param>
     /// <param name="cancellationToken">取消请求的标记。</param>
@@ -261,7 +277,7 @@ public sealed class OpenPositionsController(
             isBuy,
             input.Symbol,
             input.StopLossPrice,
-            0,
+            input.TakeProfitPrice,
             quote.Bid,
             quote.Ask);
     }
@@ -317,6 +333,7 @@ public sealed class OpenPositionsController(
         {
             "PendingBuy" or "PendingSell" => basic + $"&Price={input.PendingPrice.ToString(CultureInfo.InvariantCulture)}",
             "DriftBuy" or "DriftSell" when input.ProfitPoint > 0 => basic + $"&ProfitPoint={input.ProfitPoint.ToString(CultureInfo.InvariantCulture)}",
+            "Buy" or "Sell" when input.TakeProfitPrice > 0 => basic + $"&Tp={input.TakeProfitPrice.ToString(CultureInfo.InvariantCulture)}",
             _ => basic
         };
     }

@@ -25,12 +25,12 @@ else
 {
     <div class="table-responsive">
         <table class="table table-striped align-middle">
-            <thead><tr><th>编号</th><th>提交时间（中国上海）</th><th>操作</th><th>品种</th><th>手数</th><th>止损价格</th><th>策略</th><th>操作</th></tr></thead>
+            <thead><tr><th>编号</th><th>提交时间（中国上海）</th><th>操作</th><th>品种</th><th>手数</th><th>止损价格</th><th>止盈价格</th><th>策略</th><th>操作</th></tr></thead>
             <tbody>
             @foreach (var record in Model.Records)
             {
                 <tr>
-                    <td>@record.Id</td><td>@ChinaTime.Format(record.CreatedUtc)</td><td>@record.Operation</td><td>@record.Symbol</td><td>@record.Lot</td><td>@record.StopLossPrice</td><td>@(record.StrategyNames.Count == 0 ? "—" : string.Join("、", record.StrategyNames))</td>
+                    <td>@record.Id</td><td>@ChinaTime.Format(record.CreatedUtc)</td><td>@record.Operation</td><td>@record.Symbol</td><td>@record.Lot</td><td>@record.StopLossPrice</td><td>@(record.TakeProfitPrice?.ToString() ?? "—")</td><td>@(record.StrategyNames.Count == 0 ? "—" : string.Join("、", record.StrategyNames))</td>
                     <td><a asp-page="/TradeOrderRecordDetails" asp-route-id="@record.Id" asp-route-pageNumber="@Model.PageNumber" asp-route-search="@Model.Search">查看详情</a></td>
                 </tr>
             }

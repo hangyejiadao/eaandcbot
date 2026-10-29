@@ -23,6 +23,8 @@ public sealed class TradeOrderRecord
     public double? PendingPrice { get; set; }
     /// <summary>获取或设置请求的止盈点数。</summary>
     public double? ProfitPoint { get; set; }
+    /// <summary>获取或设置请求的止盈价格。</summary>
+    public double? TakeProfitPrice { get; set; }
     /// <summary>获取或设置交易理由。</summary>
     public string Reason { get; set; } = string.Empty;
     /// <summary>获取或设置市场消息背景。</summary>

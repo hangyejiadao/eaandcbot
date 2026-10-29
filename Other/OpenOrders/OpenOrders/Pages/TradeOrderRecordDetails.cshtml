@@ -15,6 +15,7 @@
     <dt class="col-sm-3">操作 / 品种</dt><dd class="col-sm-9">@Model.Record.Operation / @Model.Record.Symbol</dd>
     <dt class="col-sm-3">手数</dt><dd class="col-sm-9">@Model.Record.Lot</dd>
     <dt class="col-sm-3">止损价格</dt><dd class="col-sm-9">@Model.Record.StopLossPrice</dd>
+    <dt class="col-sm-3">止盈价格</dt><dd class="col-sm-9">@(Model.Record.TakeProfitPrice?.ToString() ?? "未设置")</dd>
     <dt class="col-sm-3">挂单价格</dt><dd class="col-sm-9">@(Model.Record.PendingPrice?.ToString() ?? "未设置")</dd>
     <dt class="col-sm-3">止盈点数</dt><dd class="col-sm-9">@(Model.Record.ProfitPoint?.ToString() ?? "未设置")</dd>
     <dt class="col-sm-3">图表周期配置</dt><dd class="col-sm-9">@Model.Record.ChartInterval</dd>

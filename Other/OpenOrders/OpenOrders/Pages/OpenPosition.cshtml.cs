@@ -46,6 +46,10 @@ public class OpenPositionModel(OpenOrdersApiClient api) : PageModel
     [BindProperty]
     public double StopLossPrice { get; set; }
 
+    /// <summary>获取或设置止盈价格，0 表示不设置止盈。</summary>
+    [BindProperty]
+    public double TakeProfitPrice { get; set; }
+
     /// <summary>获取或设置市场消息背景。</summary>
     [BindProperty]
     public string? News { get; set; }
@@ -264,6 +268,7 @@ public class OpenPositionModel(OpenOrdersApiClient api) : PageModel
                 Symbol = Symbol,
                 Lot = Lot,
                 StopLossPrice = StopLossPrice,
+                TakeProfitPrice = TakeProfitPrice,
                 PendingPrice = PendingPrice,
                 ProfitPoint = ProfitPoint,
                 Reason = Reason,

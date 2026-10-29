@@ -129,6 +129,7 @@ public sealed class TradeOrderQueryService(
             StopLossPrice = record.StopLossPrice,
             PendingPrice = record.PendingPrice,
             ProfitPoint = record.ProfitPoint,
+            TakeProfitPrice = record.TakeProfitPrice,
             Reason = record.Reason,
             News = record.News,
             ChartInterval = record.ChartInterval,

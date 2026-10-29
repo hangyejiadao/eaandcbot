@@ -32,6 +32,9 @@ public sealed record PlaceOrderRequest
     /// <summary>获取或初始化止损价格。</summary>
     public double StopLossPrice { get; init; }
 
+    /// <summary>获取或初始化止盈价格，0 表示不设置止盈。</summary>
+    public double TakeProfitPrice { get; init; }
+
     /// <summary>获取或初始化挂单价格。</summary>
     public double PendingPrice { get; init; }
 

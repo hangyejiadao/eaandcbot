@@ -30,6 +30,9 @@ public sealed record TradeOrderRecordDto
     /// <summary>获取或初始化止盈点数。</summary>
     public double? ProfitPoint { get; init; }
 
+    /// <summary>获取或初始化止盈价格。</summary>
+    public double? TakeProfitPrice { get; init; }
+
     /// <summary>获取或初始化交易理由。</summary>
     public string Reason { get; init; } = string.Empty;
 
