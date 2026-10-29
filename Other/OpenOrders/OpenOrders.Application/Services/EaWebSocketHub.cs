@@ -180,7 +180,7 @@ public sealed class EaWebSocketHub(ILogger<EaWebSocketHub> logger)
     }
 
     /// <summary>经当前会话向 EA 发送一条请求并等待带相同编号的应答。</summary>
-    /// <param name="request">原请求文本（路径加查询字符串），与 NetMQ 通道的请求格式完全一致。</param>
+    /// <param name="request">原请求文本（路径加查询字符串）。</param>
     /// <param name="timeout">等待应答的最长时间。</param>
     /// <param name="cancellationToken">调用方取消标记。</param>
     /// <returns>EA 返回的响应文本。</returns>
@@ -233,7 +233,7 @@ public sealed class EaWebSocketHub(ILogger<EaWebSocketHub> logger)
     }
 }
 
-/// <summary>EA WebSocket 消息成帧约定：第一行是请求编号，其余部分是与 NetMQ 通道完全相同的原请求或响应文本。</summary>
+/// <summary>EA WebSocket 消息成帧约定：第一行是请求编号，其余部分是原请求或响应文本。</summary>
 public static class EaWsMessage
 {
     /// <summary>把请求编号与正文编码为一帧文本。</summary>

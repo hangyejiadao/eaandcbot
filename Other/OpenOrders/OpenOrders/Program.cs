@@ -233,18 +233,18 @@ public class Program
         }
 
         var settingsService = context.RequestServices.GetRequiredService<EaCommunicationSettingsService>();
-        EaCommunicationOptions options = await settingsService.GetOptionsAsync(context.RequestAborted);
+        string expectedToken = await settingsService.GetWsTokenAsync(context.RequestAborted);
         string providedToken = context.Request.Headers["X-Ea-Token"].ToString();
         if (string.IsNullOrEmpty(providedToken))
         {
             providedToken = context.Request.Query["token"].ToString();
         }
 
-        bool tokenValid = options.WsToken.Length > 0
-            && providedToken.Length == options.WsToken.Length
+        bool tokenValid = expectedToken.Length > 0
+            && providedToken.Length == expectedToken.Length
             && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
                 Encoding.UTF8.GetBytes(providedToken),
-                Encoding.UTF8.GetBytes(options.WsToken));
+                Encoding.UTF8.GetBytes(expectedToken));
         if (!tokenValid)
         {
             Log.Warning("EA WebSocket 连接被拒绝：令牌未设置或不匹配，对端={RemoteIp}", context.Connection.RemoteIpAddress);

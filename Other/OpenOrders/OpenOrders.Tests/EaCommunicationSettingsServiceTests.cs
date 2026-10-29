@@ -1,6 +1,5 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using OpenOrders.Application.Services;
 using OpenOrders.Domain.Entities;
@@ -9,53 +8,39 @@ using Xunit;
 
 namespace OpenOrders.Tests;
 
-/// <summary>验证 EA 通信地址设置的解析顺序、保存规范化、清除回退与地址校验，全部使用内存 SQLite，不连接真实 EA。</summary>
+/// <summary>验证 EA WebSocket 令牌设置的读取、保存、清除与校验，全部使用内存 SQLite，不连接真实 EA。</summary>
 public sealed class EaCommunicationSettingsServiceTests
 {
-    /// <summary>没有页面覆盖值时，生效地址回退到配置文件中的 Url。</summary>
+    /// <summary>没有保存过设置时，生效令牌为空字符串，WebSocket 端点会拒绝一切连接。</summary>
     /// <returns>异步测试任务。</returns>
     [Fact]
-    public async Task GetUrlFallsBackToConfigurationWhenNoOverride()
+    public async Task GetWsTokenReturnsEmptyWhenNothingSaved()
     {
         await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
-        EaCommunicationSettingsService service = testDatabase.CreateService("tcp://localhost:5556");
+        EaCommunicationSettingsService service = testDatabase.CreateService();
 
-        string url = await service.GetUrlAsync(CancellationToken.None);
+        string token = await service.GetWsTokenAsync(CancellationToken.None);
 
-        Assert.Equal("tcp://localhost:5556", url);
+        Assert.Equal(string.Empty, token);
     }
 
-    /// <summary>数据库与配置都没有地址时，生效地址为空字符串，沿用既有的未配置处理。</summary>
+    /// <summary>保存令牌后，新的服务实例（模拟下一次请求）立即读到新令牌，且全表只保留一行并记录操作者。</summary>
     /// <returns>异步测试任务。</returns>
     [Fact]
-    public async Task GetUrlReturnsEmptyWhenNothingConfigured()
+    public async Task SaveThenGetWsTokenUsesSavedValueAcrossInstances()
     {
         await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
-        EaCommunicationSettingsService service = testDatabase.CreateService(null);
+        EaCommunicationSettingsService service = testDatabase.CreateService();
 
-        string url = await service.GetUrlAsync(CancellationToken.None);
+        string savedToken = await service.SaveTokenAsync("token-abc_123", "alice", CancellationToken.None);
 
-        Assert.Equal(string.Empty, url);
-    }
-
-    /// <summary>保存覆盖值后，新的服务实例（模拟下一次请求）立即读到新地址，且全表只保留一行并记录操作者。</summary>
-    /// <returns>异步测试任务。</returns>
-    [Fact]
-    public async Task SaveThenGetUrlUsesOverrideAcrossInstances()
-    {
-        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
-        EaCommunicationSettingsService service = testDatabase.CreateService("tcp://localhost:5556");
-
-        string savedUrl = await service.SaveAsync("tcp://127.0.0.1:6001", "alice", CancellationToken.None);
-
-        Assert.Equal("tcp://127.0.0.1:6001", savedUrl);
+        Assert.Equal("token-abc_123", savedToken);
         await using OpenOrdersDbContext freshDatabase = testDatabase.CreateFreshDatabase();
         var freshService = new EaCommunicationSettingsService(
             freshDatabase,
-            testDatabase.BuildConfiguration("tcp://localhost:5556"),
             NullLogger<EaCommunicationSettingsService>.Instance);
-        string url = await freshService.GetUrlAsync(CancellationToken.None);
-        Assert.Equal("tcp://127.0.0.1:6001", url);
+        string token = await freshService.GetWsTokenAsync(CancellationToken.None);
+        Assert.Equal("token-abc_123", token);
         EaCommunicationSetting? saved = await freshService.GetOverrideAsync(CancellationToken.None);
         Assert.NotNull(saved);
         Assert.Equal("alice", saved.UpdatedBy);
@@ -63,17 +48,17 @@ public sealed class EaCommunicationSettingsServiceTests
         Assert.Equal(1, rowCount);
     }
 
-    /// <summary>保存时会去掉首尾空白、末尾斜杠并把主机名规范为小写。</summary>
+    /// <summary>保存令牌时会去掉首尾空白。</summary>
     /// <returns>异步测试任务。</returns>
     [Fact]
-    public async Task SaveNormalizesAddress()
+    public async Task SaveTrimsToken()
     {
         await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
-        EaCommunicationSettingsService service = testDatabase.CreateService(null);
+        EaCommunicationSettingsService service = testDatabase.CreateService();
 
-        string savedUrl = await service.SaveAsync(" tcp://LOCALHOST:5556/ ", "alice", CancellationToken.None);
+        string savedToken = await service.SaveTokenAsync("  token-xyz  ", "alice", CancellationToken.None);
 
-        Assert.Equal("tcp://localhost:5556", savedUrl);
+        Assert.Equal("token-xyz", savedToken);
     }
 
     /// <summary>重复保存只更新同一行，不新增记录，生效值以最后一次保存为准。</summary>
@@ -82,33 +67,45 @@ public sealed class EaCommunicationSettingsServiceTests
     public async Task SaveUpdatesExistingRowInsteadOfAdding()
     {
         await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
-        EaCommunicationSettingsService service = testDatabase.CreateService(null);
+        EaCommunicationSettingsService service = testDatabase.CreateService();
 
-        await service.SaveAsync("tcp://localhost:5556", "alice", CancellationToken.None);
-        await service.SaveAsync("tcp://localhost:5557", "bob", CancellationToken.None);
+        await service.SaveTokenAsync("token-one", "alice", CancellationToken.None);
+        await service.SaveTokenAsync("token-two", "bob", CancellationToken.None);
 
         int rowCount = await testDatabase.Database.EaCommunicationSettings.CountAsync();
         Assert.Equal(1, rowCount);
-        string url = await service.GetUrlAsync(CancellationToken.None);
-        Assert.Equal("tcp://localhost:5557", url);
+        string token = await service.GetWsTokenAsync(CancellationToken.None);
+        Assert.Equal("token-two", token);
     }
 
-    /// <summary>清除覆盖值后恢复配置文件地址；再次清除返回 false 表示本来就没有覆盖值。</summary>
+    /// <summary>清除设置后令牌回到未设置状态；再次清除返回 false 表示本来就没有设置行。</summary>
     /// <returns>异步测试任务。</returns>
     [Fact]
-    public async Task ClearRestoresConfigurationFallback()
+    public async Task ClearRemovesSavedToken()
     {
         await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
-        EaCommunicationSettingsService service = testDatabase.CreateService("tcp://localhost:5556");
-        await service.SaveAsync("tcp://127.0.0.1:6001", "alice", CancellationToken.None);
+        EaCommunicationSettingsService service = testDatabase.CreateService();
+        await service.SaveTokenAsync("token-abc", "alice", CancellationToken.None);
 
         bool cleared = await service.ClearAsync("alice", CancellationToken.None);
 
         Assert.True(cleared);
-        string url = await service.GetUrlAsync(CancellationToken.None);
-        Assert.Equal("tcp://localhost:5556", url);
+        string token = await service.GetWsTokenAsync(CancellationToken.None);
+        Assert.Equal(string.Empty, token);
         bool clearedAgain = await service.ClearAsync("alice", CancellationToken.None);
         Assert.False(clearedAgain);
+    }
+
+    /// <summary>保存空令牌会被拒绝，避免保存后 EA 永远无法连入。</summary>
+    /// <returns>异步测试任务。</returns>
+    [Fact]
+    public async Task SaveRejectsEmptyToken()
+    {
+        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
+        EaCommunicationSettingsService service = testDatabase.CreateService();
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => service.SaveTokenAsync("  ", "alice", CancellationToken.None));
     }
 
     /// <summary>保存时操作者为空会被拒绝，避免留下无法追溯的设置变更。</summary>
@@ -117,119 +114,13 @@ public sealed class EaCommunicationSettingsServiceTests
     public async Task SaveRejectsEmptyOperator()
     {
         await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
-        EaCommunicationSettingsService service = testDatabase.CreateService(null);
+        EaCommunicationSettingsService service = testDatabase.CreateService();
 
         await Assert.ThrowsAsync<ArgumentException>(
-            () => service.SaveAsync("tcp://localhost:5556", " ", CancellationToken.None));
+            () => service.SaveTokenAsync("token-abc", " ", CancellationToken.None));
     }
 
-    /// <summary>地址校验拒绝空值、缺协议、非 tcp 协议、缺主机、缺端口、非法端口与夹带路径的输入。</summary>
-    /// <param name="url">待校验的非法地址。</param>
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("  ")]
-    [InlineData("localhost:5556")]
-    [InlineData("http://localhost:5556")]
-    [InlineData("tcp://localhost")]
-    [InlineData("tcp://localhost:0")]
-    [InlineData("tcp://localhost:99999")]
-    [InlineData("tcp://:5556")]
-    [InlineData("tcp://localhost:5556/path")]
-    public void ValidateUrlRejectsInvalidValues(string? url)
-    {
-        Assert.Throws<ArgumentException>(() => EaCommunicationSettingsService.ValidateUrl(url));
-    }
-
-    /// <summary>没有覆盖值时，完整选项为默认 NetMQ 通信与配置文件地址，令牌为空。</summary>
-    /// <returns>异步测试任务。</returns>
-    [Fact]
-    public async Task GetOptionsDefaultsToNetMqWithConfiguredUrl()
-    {
-        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
-        EaCommunicationSettingsService service = testDatabase.CreateService("tcp://localhost:5556");
-
-        EaCommunicationOptions options = await service.GetOptionsAsync(CancellationToken.None);
-
-        Assert.Equal(EaCommunicationSettingsService.TransportNetMq, options.Transport);
-        Assert.False(options.UseWebSocket);
-        Assert.Equal("tcp://localhost:5556", options.NetMqUrl);
-        Assert.Equal("", options.WsToken);
-    }
-
-    /// <summary>保存完整设置后，新服务实例读回相同的通信方式、地址与令牌。</summary>
-    /// <returns>异步测试任务。</returns>
-    [Fact]
-    public async Task SaveAllPersistsTransportAndToken()
-    {
-        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
-        EaCommunicationSettingsService service = testDatabase.CreateService(null);
-
-        EaCommunicationOptions saved = await service.SaveAllAsync(
-            "tcp://127.0.0.1:6001",
-            "WebSocket",
-            "token-abc_123",
-            "alice",
-            CancellationToken.None);
-        EaCommunicationSettingsService freshService = testDatabase.CreateService(null);
-        EaCommunicationOptions options = await freshService.GetOptionsAsync(CancellationToken.None);
-
-        Assert.True(saved.UseWebSocket);
-        Assert.Equal(EaCommunicationSettingsService.TransportWebSocket, options.Transport);
-        Assert.Equal("tcp://127.0.0.1:6001", options.NetMqUrl);
-        Assert.Equal("token-abc_123", options.WsToken);
-    }
-
-    /// <summary>选择 WebSocket 但令牌为空时保存被拒绝，避免切过去后 EA 无法连入。</summary>
-    /// <returns>异步测试任务。</returns>
-    [Fact]
-    public async Task SaveAllRejectsWebSocketWithoutToken()
-    {
-        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
-        EaCommunicationSettingsService service = testDatabase.CreateService(null);
-
-        await Assert.ThrowsAsync<ArgumentException>(
-            () => service.SaveAllAsync(
-                "tcp://localhost:5556",
-                "websocket",
-                " ",
-                "alice",
-                CancellationToken.None));
-    }
-
-    /// <summary>不受支持的通信方式在保存时被拒绝。</summary>
-    /// <returns>异步测试任务。</returns>
-    [Fact]
-    public async Task SaveAllRejectsUnknownTransport()
-    {
-        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
-        EaCommunicationSettingsService service = testDatabase.CreateService(null);
-
-        await Assert.ThrowsAsync<ArgumentException>(
-            () => service.SaveAllAsync(
-                "tcp://localhost:5556",
-                "carrier-pigeon",
-                "",
-                "alice",
-                CancellationToken.None));
-    }
-
-    /// <summary>通信方式规范化只认 websocket（不区分大小写与首尾空白），其余一律回退 NetMQ。</summary>
-    /// <param name="raw">原始通信方式文本。</param>
-    /// <param name="expected">预期的规范化结果。</param>
-    [Theory]
-    [InlineData("websocket", "websocket")]
-    [InlineData(" WebSocket ", "websocket")]
-    [InlineData("netmq", "netmq")]
-    [InlineData("", "netmq")]
-    [InlineData(null, "netmq")]
-    [InlineData("unknown", "netmq")]
-    public void NormalizeTransportMapsValues(string? raw, string expected)
-    {
-        Assert.Equal(expected, EaCommunicationSettingsService.NormalizeTransport(raw));
-    }
-
-    /// <summary>令牌校验拒绝非法字符与超长值，生成的新令牌可通过校验且长度为 32。</summary>
+    /// <summary>令牌校验拒绝非法字符与超长值（但允许空串表示未设置），生成的新令牌可通过校验且长度为 32。</summary>
     [Fact]
     public void WsTokenValidationAndGeneration()
     {
@@ -283,29 +174,12 @@ public sealed class EaCommunicationSettingsServiceTests
             return new OpenOrdersDbContext(options);
         }
 
-        /// <summary>用给定的配置文件 Url 值构建配置对象。</summary>
-        /// <param name="configuredUrl">写入配置项 Url 的值；为 null 时不写该配置项。</param>
-        /// <returns>内存配置对象。</returns>
-        public IConfiguration BuildConfiguration(string? configuredUrl)
-        {
-            var values = new Dictionary<string, string?>();
-            if (configuredUrl != null)
-            {
-                values["Url"] = configuredUrl;
-            }
-
-            IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
-            return configuration;
-        }
-
-        /// <summary>用主上下文与给定配置值创建被测服务。</summary>
-        /// <param name="configuredUrl">配置文件中的 Url 值；为 null 时不配置。</param>
+        /// <summary>用主上下文创建被测服务。</summary>
         /// <returns>被测的 EA 通信设置服务。</returns>
-        public EaCommunicationSettingsService CreateService(string? configuredUrl)
+        public EaCommunicationSettingsService CreateService()
         {
             return new EaCommunicationSettingsService(
                 Database,
-                BuildConfiguration(configuredUrl),
                 NullLogger<EaCommunicationSettingsService>.Instance);
         }
 

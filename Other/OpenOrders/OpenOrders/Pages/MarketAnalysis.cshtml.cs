@@ -6,7 +6,7 @@ using OpenOrders.Application.Services;
 
 namespace OpenOrders.Pages;
 
-/// <summary>通过 API 读取 MT5 品种目录、用户收藏和 EA 指标数据，不在页面代码中访问 NetMQ 或 MCP。</summary>
+/// <summary>通过 API 读取 MT5 品种目录、用户收藏和 EA 指标数据，不在页面代码中直接访问 EA 通道或 MCP。</summary>
 /// <param name="api">OpenOrders API 客户端。</param>
 [AllowAnonymous]
 public sealed class MarketAnalysisModel(OpenOrdersApiClient api) : PageModel
