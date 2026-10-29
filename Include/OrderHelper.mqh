@@ -778,6 +778,7 @@ void OrderHelper::SetInputModel(InputModel & iInputModel) {
    mMinutesIntArray.Sort();
    mHookUrl = mInputModel.hookUrl;
    mNotify.setHookUrl(mHookUrl);
+   mNotify.setWxPushUrl(mInputModel.WxPushUrl);
 
    mPass = true;
 }
