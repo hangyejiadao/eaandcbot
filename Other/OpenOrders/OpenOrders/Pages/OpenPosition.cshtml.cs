@@ -76,10 +76,12 @@ public class OpenPositionModel(OpenOrdersApiClient api) : PageModel
     [TempData]
     public string? StudySettingsMessage { get; set; }
 
-    /// <summary>获取或设置 API 返回的最终订单反馈。</summary>
+    /// <summary>获取或设置 API 返回的最终订单反馈；经 TempData 跨重定向保留一次，保证刷新页面不会重复提交订单表单。</summary>
+    [TempData]
     public string? ResultMessage { get; set; }
 
-    /// <summary>获取或设置操作完成后保持的页面标签页。</summary>
+    /// <summary>获取或设置操作完成后保持的页面标签页；经 TempData 跨重定向保留一次。</summary>
+    [TempData]
     public string ActiveTab { get; set; } = "normal";
 
     /// <summary>从 API 加载交易品种、注意事项和图表设置。</summary>
@@ -244,11 +246,11 @@ public class OpenPositionModel(OpenOrdersApiClient api) : PageModel
         return SubmitOrderAsync("PendingSell", "normal", HttpContext.RequestAborted);
     }
 
-    /// <summary>调用 API 提交订单并刷新页面设置。</summary>
+    /// <summary>调用 API 提交订单后重定向回开仓页（Post/Redirect/Get）：反馈与标签页经 TempData 带回，浏览器刷新只重新加载页面、不再弹出重新提交表单提示，也不会重复下单。</summary>
     /// <param name="operation">API 支持的订单操作名称。</param>
     /// <param name="activeTab">操作完成后保持的标签页。</param>
     /// <param name="cancellationToken">取消请求的标记。</param>
-    /// <returns>显示 API 反馈的开仓页面。</returns>
+    /// <returns>重定向回开仓页的结果。</returns>
     private async Task<IActionResult> SubmitOrderAsync(
         string operation,
         string activeTab,
@@ -279,8 +281,7 @@ public class OpenPositionModel(OpenOrdersApiClient api) : PageModel
             cancellationToken);
         ActiveTab = result.ActiveTab;
         ResultMessage = result.Message;
-        await LoadSettingsAsync(cancellationToken);
-        return Page();
+        return RedirectToPage("/OpenPosition");
     }
 
     /// <summary>从 API 读取并应用开仓页面设置。</summary>
