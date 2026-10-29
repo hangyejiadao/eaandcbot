@@ -1,4 +1,4 @@
-﻿//+------------------------------------------------------------------+
+//+------------------------------------------------------------------+
 //|                                                      SuperEa.mq5 |
 //|                                  Copyright 2022, MetaQuotes Ltd. |
 //|              ---------                               https://www.mql5.com |
@@ -12,7 +12,7 @@
 #include  "./Strategy.mqh"
 #include  "./UI.mqh"
 #include  "./ApiHelper.mqh"
-#include  "./WsClient.mqh"
+#include  "./WsServer.mqh"
 #include  "../Include/OrderHelper.mqh"
 #include  "../Include/JAson.mqh"
 #include  "../Include/InputModel.mqh"
@@ -24,9 +24,9 @@
 #include  "./StopMoveLoss.mqh"
 input int Port = 5556;//端口
 input int Magic = 10; //魔术码
-input bool WsEnabled = false; //启用 WebSocket 通信（EA 主动连入网站，与上面的 ZeroMQ 通道并存）
-input string WsHost = "127.0.0.1"; //网站主机（EA 与网站同机时填 127.0.0.1）
-input int WsPort = 35697; //网站端口
+input bool WsEnabled = false; //启用 WebSocket 通信（EA 做服务端监听，网站主动连入）
+input string WsHost = "127.0.0.1"; //监听地址（与网站同机时填 127.0.0.1，只接受本机连入）
+input int WsPort = 5556; //EA WebSocket 服务监听端口
 input string WsToken = ""; //WebSocket 令牌（须与网站 EA 通信设置中的令牌一致）
 input string CanOpenOrderMinutes = "0,1,2,3,4,5,6,7,8,9,10"; //可以开仓的分钟数
 input bool IsCheckOrder = true; //检查订单是否重仓
@@ -91,7 +91,7 @@ CCandlePattern mCCandlePattern;
 //|                                                                  |
 //+------------------------------------------------------------------+
 ApiHelper mApiHelper(Magic);
-WsClient mWsClient;
+WsServer mWsServer;
 UI mUi(Port);
 Strategy mStrategy(Magic);
 HandleEvent mEvent(Magic);
@@ -125,7 +125,7 @@ bool IsBacktest()
 int OnInit()
   {
    Init();
-   mWsClient.Configure(WsEnabled, WsHost, WsPort, "/ws/ea", WsToken);
+   mWsServer.Configure(WsEnabled, WsHost, WsPort, "/ws/ea", WsToken);
    if(!mApiHelper.InitializeMaHandles(Symbol()))
      {
       PrintFormat("初始化均线句柄失败，品种=%s", Symbol());
@@ -231,15 +231,15 @@ bool isStartTimer=false;
 void ListenWs()
   {
    string message;
-   if(!mWsClient.PollMessage(message))
+   if(!mWsServer.PollMessage(message))
       return;
 
    int separator = StringFind(message, "\n");
    string requestId = separator >= 0 ? StringSubstr(message, 0, separator) : "";
    string request = separator >= 0 ? StringSubstr(message, separator + 1) : message;
-   Print("WsClient 接收到的信息:"+request);
+   Print("WsServer 接收到的信息:"+request);
    string response = mApiHelper.Execute(request);
-   mWsClient.SendMessage(requestId + "\n" + response);
+   mWsServer.SendMessage(requestId + "\n" + response);
   }
 
 /// @brief 非阻塞轮询 DLL 面板命令队列：画线下单等面板命令经此交给同一分发逻辑处理，并把响应按原序号回填给面板。
@@ -307,7 +307,7 @@ void Listen()
 void OnDeinit(const int reason)
   {
    Init();
-   mWsClient.Close();
+   mWsServer.Close();
    EventKillTimer();
    mApiHelper.ReleaseMaHandles();
   }

@@ -152,7 +152,7 @@
       <DependentUpon>DrawLineDialog.cs</DependentUpon>
     </Compile>
     <Compile Include="InteractionHelper.cs" />
-    <Compile Include="WsClientHelper.cs" />
+    <Compile Include="WsServerHelper.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RsiForm.cs">
       <SubType>Form</SubType>
