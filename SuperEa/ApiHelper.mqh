@@ -224,6 +224,10 @@ public:
    /// @brief 读取交易服务器时区当天的财经日历事件并序列化为 JSON 返回。
    /// @return 包含 success、error 和 events 数组的 JSON 字符串。
    string            GetTodayEconomicCalendar();
+   /// @brief 按请求参数读取指定品种与周期的 K 线并序列化为 JSON 数组返回（供网站图表经 WebSocket 通道直读）。
+   /// @param txt 完整请求文本，形如 /api/GetChartHistory?Symbol=XAUUSD&Period=H1&Count=300。
+   /// @return 按时间升序的 K 线 JSON 数组（time 为 UTC 的 Unix 秒）；参数无效或无数据时返回带 Error 字段的 JSON 对象。
+   string            GetChartHistory(string txt);
    /// @brief 按事件单位和倍数将数值格式化为带后缀的显示文本。
    /// @param value 预测或前值的原始数值。
    /// @param event 事件元数据，用于读取单位和倍数。
@@ -368,12 +372,94 @@ string ApiHelper::GetTodayEconomicCalendar(void) {
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
+/// @brief 按请求参数读取指定品种与周期的 K 线并序列化为 JSON 数组返回。
+/// @param txt 完整请求文本，形如 /api/GetChartHistory?Symbol=XAUUSD&Period=H1&Count=300。
+/// @return 按时间升序的 K 线 JSON 数组（time 为 UTC 的 Unix 秒，含正在形成中的最新一根）；参数无效或无数据时返回带 Error 字段的 JSON 对象。
+string ApiHelper::GetChartHistory(string txt) {
+   int pos = StringFind(txt, "?");
+   if(pos < 0)
+      return "{\"Error\":\"BadRequest\"}";
+
+   string query = StringSubstr(txt, pos + 1);
+   string params[];
+   int paramCount = StringSplit(query, '&', params);
+
+   string symbol = Symbol();
+   string periodText = "H1";
+   int count = 300;
+   for(int i = 0; i < paramCount; i++) {
+      string kv[];
+      int n = StringSplit(params[i], '=', kv);
+      if(n != 2)
+         continue;
+      if(kv[0] == "Symbol" && kv[1] != "")
+         symbol = kv[1];
+      if(kv[0] == "Period" && kv[1] != "")
+         periodText = kv[1];
+      if(kv[0] == "Count")
+         count = (int)StringToInteger(kv[1]);
+   }
+
+   if(symbol == "" || !SymbolSelect(symbol, true))
+      return "{\"Error\":\"SymbolUnavailable\"}";
+
+   ENUM_TIMEFRAMES period = PERIOD_H1;
+   if(periodText == "M1")
+      period = PERIOD_M1;
+   else if(periodText == "M5")
+      period = PERIOD_M5;
+   else if(periodText == "M15")
+      period = PERIOD_M15;
+   else if(periodText == "M30")
+      period = PERIOD_M30;
+   else if(periodText == "H1")
+      period = PERIOD_H1;
+   else if(periodText == "H4")
+      period = PERIOD_H4;
+   else if(periodText == "D1")
+      period = PERIOD_D1;
+   else
+      return "{\"Error\":\"PeriodUnsupported\"}";
+
+   if(count < 10)
+      count = 10;
+   if(count > 1000)
+      count = 1000;
+
+   MqlRates rates[];
+   int copied = CopyRates(symbol, period, 0, count, rates);
+   if(copied <= 0)
+      return "{\"Error\":\"NoData\"}";
+
+   int digits = (int)SymbolInfoInteger(symbol, SYMBOL_DIGITS);
+   bool ascending = copied == 1 || rates[0].time <= rates[copied - 1].time;
+   string json = "[";
+   for(int k = 0; k < copied; k++) {
+      int i = ascending ? k : copied - 1 - k;
+      if(k > 0)
+         json += ",";
+      // K 线时间是 MT5 服务器时间（UTC+3），换算为 UTC 的 Unix 秒与网站图表接口保持一致。
+      long utcTime = (long)rates[i].time - 3 * 3600;
+      json += "{\"time\":" + IntegerToString(utcTime)
+            + ",\"open\":" + DoubleToString(rates[i].open, digits)
+            + ",\"high\":" + DoubleToString(rates[i].high, digits)
+            + ",\"low\":" + DoubleToString(rates[i].low, digits)
+            + ",\"close\":" + DoubleToString(rates[i].close, digits)
+            + ",\"volume\":" + IntegerToString(rates[i].tick_volume)
+            + "}";
+   }
+   json += "]";
+   return json;
+}
+
+//+------------------------------------------------------------------+
+//|                                                                  |
+//+------------------------------------------------------------------+
 /// @brief 按事件单位和倍数将数值格式化为带后缀的显示文本。
 /// @param value 预测或前值的原始数值。
 /// @param event 事件元数据，用于读取单位和倍数。
 /// @return 格式化后的文本，如 "3.2%" 或 "214K"。
-string ApiHelper::FormatCalendarValue(double value, MqlCalendarEvent &event) {
-   string suffix = "";
+string ApiHelper::FormatCalendarValue(double value, MqlCalendarEvent &event) {   string suffix = "";
    if(event.unit == CALENDAR_UNIT_PERCENT)
       suffix = "%";
 
@@ -1122,6 +1208,8 @@ string ApiHelper::Execute(string txt) {
       }
       string result = Indicator(symbol);
       return result;
+   } else if(StringFind(txt, "/api/GetChartHistory?") == 0) {
+      return GetChartHistory(txt);
    } else if(txt == "/api/GetTodayEconomicCalendar") {
       return GetTodayEconomicCalendar();
    } else if(StringConsts::StartWith(txt, StringConsts::SetAllTp())) {
