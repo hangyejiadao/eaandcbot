@@ -1,5 +1,5 @@
 // 开仓页行情图表：用 Lightweight Charts 绘制当前用户 MT5 的真实 K 线，
-// 品种跟随开仓表单的选择，周期可切换，最新 K 线每 5 秒增量刷新。
+// 品种跟随开仓表单的选择，周期可切换，最新 K 线每 1 秒增量刷新。
 // 指标按页面保存的默认指标设置（原 TradingView 指标编号）映射为本地计算的
 // SMA、布林带、RSI 与 MACD。
 (() => {
@@ -476,5 +476,5 @@
         });
     });
 
-    window.setInterval(refreshTail, 5000);
+    window.setInterval(refreshTail, 1000);
 })();
