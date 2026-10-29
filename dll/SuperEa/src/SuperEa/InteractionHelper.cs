@@ -4,9 +4,6 @@ using Common.Helper;
 
 using MtApi5;
 
-using NetMQ;
-using NetMQ.Sockets;
-
 using Newtonsoft.Json;
 
 using System;
@@ -50,7 +47,6 @@ namespace SuperEa
                     Port = SocketHelper.IsPortOccupedFun2(mPort);
                     mAutoDialog.SetPortText(Port);
                     //MessageBox.Show(Port.ToString());
-                    CreateServer();
                     if (Log != null)
                     {
                         mPositionHelper.SetLogHelper(Log);
@@ -317,63 +313,82 @@ namespace SuperEa
         }
 
 
-        static ResponseSocket server;
+        /// <summary>
+        /// 面板命令队列：画线下单等面板不再经 NetMQ 网络回环发命令，
+        /// 改为把命令排进本队列，由 EA 轮询取走执行后回填响应。
+        /// </summary>
+        private static readonly ConcurrentQueue<KeyValuePair<long, string>> PanelRequests = new ConcurrentQueue<KeyValuePair<long, string>>();
 
-        public static bool CreateServer()
-        {
-            string url = Url + Port;
-            server = new ResponseSocket(url);
-            return true;
+        /// <summary>面板命令的响应回调表，键为命令序号；EA 回填响应时按序号取出回调并移除。</summary>
+        private static readonly ConcurrentDictionary<long, Action<string>> PanelCallbacks = new ConcurrentDictionary<long, Action<string>>();
 
-        }
-
-        public static bool ReceiveFrameString(out string res)
-        {
-            if (server == null)
-            {
-                res = "";
-                return false;
-            }
-            bool t = server.TryReceiveFrameString(out res);
-            return t;
-        }
-
-
-        public static void SendFrame(string txt)
-        {
-            server.SendFrame(txt);
-        }
-
-        public static string Url = "tcp://localhost:";
-
-        public static void Dispose()
-        {
-            string url = Url + Port;
-            server.Disconnect(url);
-            server.Close();
-            server.Dispose();
-        }
-
+        /// <summary>面板命令的递增序号发生器。</summary>
+        private static long panelRequestSequence;
 
         /// <summary>
-        ///Response
+        /// 面板向 EA 发起一次命令请求：命令排入队列等待 EA 轮询执行，响应到达后经回调返回。
         /// </summary>
-        /// <param name="path"></param>
-        /// <param name="api"></param>
-        /// <param name="action"></param>
-        /// <returns></returns>
+        /// <param name="path">历史参数（原 NetMQ 回环地址），现已忽略，保留签名兼容既有调用方。</param>
+        /// <param name="api">命令文本（路径加查询字符串），与 EA 的命令分发约定一致。</param>
+        /// <param name="action">响应回调；EA 执行完成后以响应文本调用。</param>
+        /// <returns>命令入队完成即结束的任务。</returns>
         public static async Task Request(string path, string api, Action<string> action)
         {
             await Task.Run(() =>
             {
-                using (var client = new RequestSocket(path))
+                long id = Interlocked.Increment(ref panelRequestSequence);
+                if (action != null)
                 {
-                    client.SendFrame(api);
-                    var res = client.ReceiveFrameString();
-                    Log.Error($"path:{path}" + $"  api:{api}" + $" res:{res}");
-                    action(res);
+                    PanelCallbacks[id] = action;
                 }
+                PanelRequests.Enqueue(new KeyValuePair<long, string>(id, api));
             });
+        }
+
+        /// <summary>
+        /// 供 EA 轮询取走一条待执行的面板命令。
+        /// </summary>
+        /// <param name="framed">取到时输出「序号 + 换行 + 命令文本」；队列为空时为空字符串。</param>
+        /// <returns>取到一条命令时为 true，否则为 false。</returns>
+        public static bool TryTakePanelRequest(out string framed)
+        {
+            KeyValuePair<long, string> item;
+            if (PanelRequests.TryDequeue(out item))
+            {
+                framed = item.Key + "\n" + item.Value;
+                return true;
+            }
+            framed = "";
+            return false;
+        }
+
+        /// <summary>
+        /// EA 执行完面板命令后回填响应，触发对应的面板回调。
+        /// </summary>
+        /// <param name="framed">「序号 + 换行 + 响应文本」，序号与取走时一致。</param>
+        public static void CompletePanelRequest(string framed)
+        {
+            if (string.IsNullOrEmpty(framed))
+            {
+                return;
+            }
+            int separator = framed.IndexOf('\n');
+            if (separator < 0)
+            {
+                return;
+            }
+            long id;
+            if (!long.TryParse(framed.Substring(0, separator), out id))
+            {
+                return;
+            }
+            string response = framed.Substring(separator + 1);
+            Action<string> callback;
+            if (PanelCallbacks.TryRemove(id, out callback) && callback != null)
+            {
+                Log.Error($"panel api res:{response}");
+                callback(response);
+            }
         }
 
 
@@ -492,7 +507,6 @@ namespace SuperEa
                     //设置默认数据  
                     SetInitJson();
                     //MessageBox.Show(Port.ToString());
-                    CreateServer();
                     if (Log != null)
                     {
                         mPositionHelper.SetLogHelper(Log);

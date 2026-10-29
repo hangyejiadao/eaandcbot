@@ -226,21 +226,7 @@ bool isStartTimer=false;
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-/// @brief 非阻塞接收并处理一次网页或其他客户端发来的 API 请求。
-/// @note 未收到请求时立即返回；收到请求后会发送对应的 API 响应。
-void ListenApi()
-  {
-   string request;
-   bool received=InteractionHelper::ReceiveFrameString(request);
-   if(!received)
-      return;
-
-   Print("接收到的信息:"+request);
-   string response=mApiHelper.Execute(request);
-   InteractionHelper::SendFrame(response);
-  }
-
-/// @brief 非阻塞轮询 WebSocket 通道：收到网站请求时交给与 ZeroMQ 通道相同的分发逻辑处理，并把响应按原请求编号回帧。
+/// @brief 非阻塞轮询 WebSocket 通道：收到网站请求时交给命令分发逻辑处理，并把响应按原请求编号回帧。
 /// @note 消息格式为「请求编号 + 换行 + 原请求文本」，与网站的会话中枢约定一致；未启用或暂无消息时立即返回。
 void ListenWs()
   {
@@ -256,12 +242,28 @@ void ListenWs()
    mWsClient.SendMessage(requestId + "\n" + response);
   }
 
+/// @brief 非阻塞轮询 DLL 面板命令队列：画线下单等面板命令经此交给同一分发逻辑处理，并把响应按原序号回填给面板。
+/// @note 消息格式为「序号 + 换行 + 命令文本」，与 DLL 的 InteractionHelper 面板队列约定一致；队列为空时立即返回。
+void ListenPanel()
+  {
+   string framed;
+   while(InteractionHelper::TryTakePanelRequest(framed))
+     {
+      int separator = StringFind(framed, "\n");
+      string requestId = separator >= 0 ? StringSubstr(framed, 0, separator) : "";
+      string request = separator >= 0 ? StringSubstr(framed, separator + 1) : framed;
+      Print("面板命令:" + request);
+      string response = mApiHelper.Execute(request);
+      InteractionHelper::CompletePanelRequest(requestId + "\n" + response);
+     }
+  }
+
 /// @brief 定时器事件处理器，每 250 毫秒轮询一次 API 请求。
 /// @note 该轮询使 EA 在没有新报价时仍能向行情分析页面提供指标数据。
 void OnTimer()
   {
-   ListenApi();
    ListenWs();
+   ListenPanel();
   }
 
 
@@ -274,8 +276,8 @@ void Listen()
 
    string Jdata = InteractionHelper::GetData();
    mUi.ClickEvent();
-   ListenApi();
    ListenWs();
+   ListenPanel();
    mEvent.ExecuteEventQueue();
    double ask = SymbolInfoDouble(Symbol(), SYMBOL_ASK);
    double bid = SymbolInfoDouble(Symbol(), SYMBOL_BID);
