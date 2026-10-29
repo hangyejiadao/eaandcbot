@@ -50,6 +50,12 @@ public sealed class EaWebSocketClientService : BackgroundService
     /// <summary>等待应答的请求表：键为请求编号，值为收到应答后完成的任务源。</summary>
     private readonly ConcurrentDictionary<string, TaskCompletionSource<string>> pending = new();
 
+    /// <summary>浏览器中转应答表：键为请求编号，值为经 /eawebsocket 连入的浏览器套接字；前端直发的只读请求经现有连接转给 EA，应答按编号原样回帧给对应浏览器。</summary>
+    private readonly ConcurrentDictionary<string, WebSocket> relayTargets = new();
+
+    /// <summary>每个浏览器中转连接一把发送锁，保证并发回帧不交错。</summary>
+    private readonly ConcurrentDictionary<WebSocket, SemaphoreSlim> relaySendLocks = new();
+
     /// <summary>初始化生产用的客户端服务：后台循环经作用域工厂读取令牌并维持与 EA 的连接。</summary>
     /// <param name="logger">日志记录器。</param>
     /// <param name="scopeFactory">用于按需创建作用域读取 EA 通信设置的作用域工厂。</param>
@@ -172,6 +178,7 @@ public sealed class EaWebSocketClientService : BackgroundService
         }
 
         logger.LogInformation("与 EA 的 WebSocket 连接已断开。");
+        relayTargets.Clear();
         foreach (KeyValuePair<string, TaskCompletionSource<string>> pair in pending)
         {
             if (pending.TryRemove(pair.Key, out TaskCompletionSource<string>? waiter))
@@ -206,7 +213,114 @@ public sealed class EaWebSocketClientService : BackgroundService
             return;
         }
 
+        if (relayTargets.TryRemove(requestId, out WebSocket? relayTarget))
+        {
+            _ = ForwardToRelayAsync(relayTarget, text);
+            return;
+        }
+
         logger.LogInformation("收到无等待方的 EA WebSocket 应答，请求编号={RequestId}，已忽略。", requestId);
+    }
+
+    /// <summary>登记一个浏览器中转请求：EA 对该编号的应答将原样回帧给指定浏览器连接。</summary>
+    /// <param name="requestId">浏览器帧自带的请求编号。</param>
+    /// <param name="target">等待应答的浏览器 WebSocket 连接。</param>
+    public void RegisterRelay(string requestId, WebSocket target)
+    {
+        relayTargets[requestId] = target;
+    }
+
+    /// <summary>注销一个浏览器中转请求登记。</summary>
+    /// <param name="requestId">先前登记的请求编号。</param>
+    public void UnregisterRelay(string requestId)
+    {
+        relayTargets.TryRemove(requestId, out _);
+    }
+
+    /// <summary>注销某条浏览器连接的全部中转登记并释放其发送锁（浏览器断开时调用）。</summary>
+    /// <param name="target">已断开的浏览器 WebSocket 连接。</param>
+    public void UnregisterRelaysFor(WebSocket target)
+    {
+        foreach (KeyValuePair<string, WebSocket> pair in relayTargets)
+        {
+            if (ReferenceEquals(pair.Value, target))
+            {
+                relayTargets.TryRemove(pair.Key, out _);
+            }
+        }
+
+        relaySendLocks.TryRemove(target, out _);
+    }
+
+    /// <summary>把浏览器成帧的只读请求原文经当前连接发给 EA（应答经中转登记回帧）。</summary>
+    /// <param name="framedText">已成帧的完整请求文本（编号加换行加原请求）。</param>
+    /// <param name="cancellationToken">调用方取消标记。</param>
+    /// <returns>已发给 EA 时为 true；尚未连接 EA 时为 false。</returns>
+    public async Task<bool> SendRawToEaAsync(string framedText, CancellationToken cancellationToken)
+    {
+        Session session;
+        lock (sessionLock)
+        {
+            if (currentSession == null || currentSession.Socket.State != WebSocketState.Open)
+            {
+                return false;
+            }
+
+            session = currentSession;
+        }
+
+        byte[] frame = Encoding.UTF8.GetBytes(framedText);
+        await session.SendLock.WaitAsync(cancellationToken);
+        try
+        {
+            await session.Socket.SendAsync(frame, WebSocketMessageType.Text, true, cancellationToken);
+            return true;
+        }
+        finally
+        {
+            session.SendLock.Release();
+        }
+    }
+
+    /// <summary>在指定浏览器连接的发送锁内发送一帧文本：中转端点的错误帧与本服务的应答回帧共用同一把锁，避免并发发送交错。</summary>
+    /// <param name="target">目标浏览器 WebSocket 连接。</param>
+    /// <param name="framedText">完整的成帧文本（编号加换行加正文）。</param>
+    /// <param name="cancellationToken">调用方取消标记。</param>
+    /// <returns>发送完成或连接已关闭时结束的任务。</returns>
+    public async Task SendToRelayTargetAsync(WebSocket target, string framedText, CancellationToken cancellationToken)
+    {
+        SemaphoreSlim sendLock = relaySendLocks.GetOrAdd(target, static _ => new SemaphoreSlim(1, 1));
+        await sendLock.WaitAsync(cancellationToken);
+        try
+        {
+            if (target.State != WebSocketState.Open)
+            {
+                return;
+            }
+
+            byte[] frame = Encoding.UTF8.GetBytes(framedText);
+            await target.SendAsync(frame, WebSocketMessageType.Text, true, cancellationToken);
+        }
+        finally
+        {
+            sendLock.Release();
+        }
+    }
+
+    /// <summary>把一帧 EA 应答原样转发给登记的浏览器连接；发送失败仅记日志，不影响 EA 连接循环。</summary>
+    /// <param name="target">等待应答的浏览器 WebSocket 连接。</param>
+    /// <param name="text">完整的成帧应答文本（编号加换行加正文）。</param>
+    /// <returns>转发完成或失败后结束的任务。</returns>
+    private async Task ForwardToRelayAsync(WebSocket target, string text)
+    {
+        try
+        {
+            await SendToRelayTargetAsync(target, text, CancellationToken.None);
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "向浏览器转发 EA 中转应答失败。");
+        }
     }
 
     /// <summary>经当前连接向 EA 发送一条请求并等待带相同编号的应答。</summary>

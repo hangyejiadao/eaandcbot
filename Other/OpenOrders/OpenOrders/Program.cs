@@ -214,10 +214,135 @@ public class Program
         app.UseRouting();
         app.UseAuthentication();
         app.UseAuthorization();
+        app.Map("/eawebsocket", relayBranch => relayBranch.Run(HandleEaWebSocketRelayAsync));
         app.MapControllers();
         app.MapStaticAssets();
         app.MapRazorPages().WithStaticAssets();
         await app.RunAsync();
+    }
+
+    /// <summary>处理 /eawebsocket 中转连接：仅登录用户可用；浏览器把成帧的只读行情请求直发过来，本方法登记中转后经站点的 EA 连接原样转发，EA 的应答由客户端服务按编号回帧给浏览器。下单等写命令不在允许名单内，交易仍走开仓页的受控接口。</summary>
+    /// <param name="context">当前 HTTP 上下文。</param>
+    /// <returns>连接关闭后结束的任务。</returns>
+    private static async Task HandleEaWebSocketRelayAsync(HttpContext context)
+    {
+        if (!context.WebSockets.IsWebSocketRequest)
+        {
+            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+            await context.Response.WriteAsync("该地址仅接受 WebSocket 连接。");
+            return;
+        }
+
+        string? owner = context.User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(owner))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return;
+        }
+
+        using WebSocket socket = await context.WebSockets.AcceptWebSocketAsync();
+        var clientService = context.RequestServices.GetRequiredService<EaWebSocketClientService>();
+        Log.Information("浏览器 EA 中转 WebSocket 已连接，用户={UserName}", owner);
+        byte[] buffer = new byte[8192];
+        using var message = new MemoryStream();
+        try
+        {
+            while (socket.State == WebSocketState.Open && !context.RequestAborted.IsCancellationRequested)
+            {
+                WebSocketReceiveResult result = await socket.ReceiveAsync(buffer, context.RequestAborted);
+                if (result.MessageType == WebSocketMessageType.Close)
+                {
+                    break;
+                }
+
+                if (result.MessageType != WebSocketMessageType.Text)
+                {
+                    continue;
+                }
+
+                message.Write(buffer, 0, result.Count);
+                if (message.Length > 64 * 1024)
+                {
+                    Log.Warning("浏览器 EA 中转消息超过 64KB 上限，主动断开，用户={UserName}", owner);
+                    break;
+                }
+
+                if (!result.EndOfMessage)
+                {
+                    continue;
+                }
+
+                string text = Encoding.UTF8.GetString(message.ToArray());
+                message.SetLength(0);
+                if (!EaWsMessage.TryDecode(text, out string requestId, out string payload))
+                {
+                    Log.Warning("浏览器 EA 中转收到未成帧消息，已忽略，用户={UserName}", owner);
+                    continue;
+                }
+
+                if (!IsRelayAllowedRequest(payload))
+                {
+                    string denied = EaWsMessage.Encode(requestId, "{\"error\":\"该通道仅允许只读行情请求（GetChartHistory / GetIndicatorData）。\"}");
+                    await clientService.SendToRelayTargetAsync(socket, denied, context.RequestAborted);
+                    continue;
+                }
+
+                clientService.RegisterRelay(requestId, socket);
+                bool sent = await clientService.SendRawToEaAsync(text, context.RequestAborted);
+                if (!sent)
+                {
+                    clientService.UnregisterRelay(requestId);
+                    string offline = EaWsMessage.Encode(requestId, "{\"error\":\"EA 未连接，请确认 MT5 已启动、EA 已加载。\"}");
+                    await clientService.SendToRelayTargetAsync(socket, offline, context.RequestAborted);
+                }
+            }
+        }
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+        {
+            // 站点停止或浏览器断开导致的取消，属正常结束。
+        }
+        catch (WebSocketException exception)
+        {
+            Log.Warning(exception, "浏览器 EA 中转 WebSocket 连接异常结束，用户={UserName}", owner);
+        }
+        finally
+        {
+            clientService.UnregisterRelaysFor(socket);
+        }
+
+        if (socket.State is WebSocketState.Open or WebSocketState.CloseReceived)
+        {
+            try
+            {
+                await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "closed", CancellationToken.None);
+            }
+            catch (WebSocketException)
+            {
+                // 浏览器已断开时关闭握手失败属正常情况。
+            }
+        }
+    }
+
+    /// <summary>判断一条 EA 请求是否属于 /eawebsocket 中转允许的只读行情命令。</summary>
+    /// <param name="payload">浏览器帧的正文（原 EA 请求文本）。</param>
+    /// <returns>仅 GetChartHistory 与 GetIndicatorData 两个只读命令返回真。</returns>
+    private static bool IsRelayAllowedRequest(string payload)
+    {
+        return IsRelayPath(payload, "/api/GetChartHistory") || IsRelayPath(payload, "/api/GetIndicatorData");
+    }
+
+    /// <summary>判断请求文本是否以指定路径开头且路径边界正确（后接查询字符串、结尾或空白）。</summary>
+    /// <param name="payload">原 EA 请求文本。</param>
+    /// <param name="path">允许的路径。</param>
+    /// <returns>路径匹配且边界正确时返回真。</returns>
+    private static bool IsRelayPath(string payload, string path)
+    {
+        if (!payload.StartsWith(path, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        return payload.Length == path.Length || payload[path.Length] is '?' or ' ' or '&';
     }
 
 }

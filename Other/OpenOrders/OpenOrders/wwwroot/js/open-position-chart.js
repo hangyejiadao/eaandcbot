@@ -222,7 +222,7 @@
         }
     }
 
-    async function fetchBars(count) {
+    async function fetchBarsHttp(count) {
         const url = `/api/market/chart-history?symbol=${encodeURIComponent(state.symbol)}&timeframe=${encodeURIComponent(state.timeframe)}&count=${count}`;
         const response = await fetch(url, {
             cache: "no-store",
@@ -241,6 +241,134 @@
         }
 
         return Array.isArray(payload) ? payload : [];
+    }
+
+    // K 线主通道：浏览器连站点的 /eawebsocket 中转端点，把 EA 的成帧协议直发给 EA
+    // （站点经它与 EA 的唯一连接转发），应答按请求编号回帧。通道不可用时退回 HTTP 接口。
+    const chartChannel = {
+        socket: null,
+        connecting: null,
+        pending: null,
+        sequence: 0
+    };
+
+    function chartSocketUrl() {
+        const scheme = window.location.protocol === "https:" ? "wss:" : "ws:";
+        return `${scheme}//${window.location.host}/eawebsocket`;
+    }
+
+    function rejectChartPending(error) {
+        if (!chartChannel.pending) {
+            return;
+        }
+
+        const pending = chartChannel.pending;
+        chartChannel.pending = null;
+        window.clearTimeout(pending.timer);
+        pending.reject(error);
+    }
+
+    function ensureChartSocket() {
+        if (chartChannel.socket && chartChannel.socket.readyState === WebSocket.OPEN) {
+            return Promise.resolve(chartChannel.socket);
+        }
+
+        if (chartChannel.connecting) {
+            return chartChannel.connecting;
+        }
+
+        chartChannel.connecting = new Promise((resolve, reject) => {
+            let socket;
+            try {
+                socket = new WebSocket(chartSocketUrl());
+            } catch (error) {
+                chartChannel.connecting = null;
+                reject(error);
+                return;
+            }
+
+            chartChannel.socket = socket;
+            socket.addEventListener("open", () => {
+                chartChannel.connecting = null;
+                resolve(socket);
+            });
+            socket.addEventListener("message", (event) => {
+                const text = typeof event.data === "string" ? event.data : "";
+                const newline = text.indexOf("\n");
+                if (newline <= 0 || !chartChannel.pending) {
+                    return;
+                }
+
+                const id = text.slice(0, newline);
+                if (id !== chartChannel.pending.id) {
+                    return;
+                }
+
+                const pending = chartChannel.pending;
+                chartChannel.pending = null;
+                window.clearTimeout(pending.timer);
+                let payload = null;
+                try {
+                    payload = JSON.parse(text.slice(newline + 1));
+                } catch {
+                    payload = null;
+                }
+
+                if (Array.isArray(payload)) {
+                    pending.resolve(payload);
+                } else if (payload && typeof payload.error === "string") {
+                    pending.reject(new Error(payload.error));
+                } else if (payload && typeof payload.Error === "string") {
+                    pending.reject(new Error(`EA 返回错误：${payload.Error}`));
+                } else {
+                    pending.reject(new Error("EA 返回了无法识别的图表数据。"));
+                }
+            });
+            const onDown = () => {
+                if (chartChannel.socket === socket) {
+                    chartChannel.socket = null;
+                }
+
+                chartChannel.connecting = null;
+                rejectChartPending(new Error("EA WebSocket 连接已断开"));
+                reject(new Error("EA WebSocket 连接失败"));
+            };
+            socket.addEventListener("close", onDown);
+            socket.addEventListener("error", onDown);
+        });
+        return chartChannel.connecting;
+    }
+
+    async function fetchBarsWebSocket(count) {
+        const socket = await ensureChartSocket();
+        const id = `chart-${++chartChannel.sequence}`;
+        const request = `/api/GetChartHistory?Symbol=${encodeURIComponent(state.symbol)}&Period=${encodeURIComponent(state.timeframe)}&Count=${count}`;
+        return await new Promise((resolve, reject) => {
+            const timer = window.setTimeout(() => {
+                if (chartChannel.pending && chartChannel.pending.id === id) {
+                    chartChannel.pending = null;
+                }
+
+                reject(new Error("EA WebSocket 响应超时"));
+            }, 10000);
+            chartChannel.pending = { id, resolve, reject, timer };
+            try {
+                socket.send(`${id}\n${request}`);
+            } catch (error) {
+                window.clearTimeout(timer);
+                chartChannel.pending = null;
+                reject(error);
+            }
+        });
+    }
+
+    async function fetchBars(count) {
+        try {
+            return await fetchBarsWebSocket(count);
+        } catch {
+            // EA 通道不可用时退回站点 HTTP 接口（数据经 MT5 MCP），保证图表仍可加载。
+            return await fetchBarsHttp(count);
+        }
     }
 
     async function loadFull() {
