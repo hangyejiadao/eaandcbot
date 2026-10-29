@@ -492,7 +492,6 @@ namespace SuperEa
             var tmpath = AppDomain.CurrentDomain.BaseDirectory;
             try
             {
-                Url = mUrl;
                 Port = mPort;
                 Thread thread = new Thread(() =>
                 {
