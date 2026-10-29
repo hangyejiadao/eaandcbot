@@ -225,7 +225,7 @@ public:
    /// @return 包含 success、error 和 events 数组的 JSON 字符串。
    string            GetTodayEconomicCalendar();
    /// @brief 按请求参数读取指定品种与周期的 K 线并序列化为 JSON 数组返回（供网站图表经 WebSocket 通道直读）。
-   /// @param txt 完整请求文本，形如 /api/GetChartHistory?Symbol=XAUUSD&Period=H1&Count=300。
+   /// @param txt 完整请求文本，形如 /api/GetChartHistory?Symbol=XAUUSD&Period=H1&Count=300&StartPos=0（StartPos 可选，从最新一根往回数的起始位置，图表向左翻页取更早历史时用）。
    /// @return 按时间升序的 K 线 JSON 数组（time 为 UTC 的 Unix 秒）；参数无效或无数据时返回带 Error 字段的 JSON 对象。
    string            GetChartHistory(string txt);
    /// @brief 按事件单位和倍数将数值格式化为带后缀的显示文本。
@@ -373,7 +373,7 @@ string ApiHelper::GetTodayEconomicCalendar(void) {
 //|                                                                  |
 //+------------------------------------------------------------------+
 /// @brief 按请求参数读取指定品种与周期的 K 线并序列化为 JSON 数组返回。
-/// @param txt 完整请求文本，形如 /api/GetChartHistory?Symbol=XAUUSD&Period=H1&Count=300。
+/// @param txt 完整请求文本，形如 /api/GetChartHistory?Symbol=XAUUSD&Period=H1&Count=300&StartPos=0（StartPos 可选，从最新一根往回数的起始位置，图表向左翻页取更早历史时用）。
 /// @return 按时间升序的 K 线 JSON 数组（time 为 UTC 的 Unix 秒，含正在形成中的最新一根）；参数无效或无数据时返回带 Error 字段的 JSON 对象。
 string ApiHelper::GetChartHistory(string txt) {
    int pos = StringFind(txt, "?");
@@ -387,6 +387,7 @@ string ApiHelper::GetChartHistory(string txt) {
    string symbol = Symbol();
    string periodText = "H1";
    int count = 300;
+   int startPos = 0;
    for(int i = 0; i < paramCount; i++) {
       string kv[];
       int n = StringSplit(params[i], '=', kv);
@@ -398,6 +399,8 @@ string ApiHelper::GetChartHistory(string txt) {
          periodText = kv[1];
       if(kv[0] == "Count")
          count = (int)StringToInteger(kv[1]);
+      if(kv[0] == "StartPos")
+         startPos = (int)StringToInteger(kv[1]);
    }
 
    if(symbol == "" || !SymbolSelect(symbol, true))
@@ -425,9 +428,11 @@ string ApiHelper::GetChartHistory(string txt) {
       count = 10;
    if(count > 1000)
       count = 1000;
+   if(startPos < 0)
+      startPos = 0;
 
    MqlRates rates[];
-   int copied = CopyRates(symbol, period, 0, count, rates);
+   int copied = CopyRates(symbol, period, startPos, count, rates);
    if(copied <= 0)
       return "{\"Error\":\"NoData\"}";
 
