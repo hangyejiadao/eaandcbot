@@ -395,14 +395,16 @@ WeixinDirectDeliveryService? weixinDelivery = null)
     {
         try
         {
-            var now = DateTime.UtcNow;
+            // 与图表接口同口径：工具按 MT5 服务器时间（UTC+3）字面标签筛选，窗口必须换算成服务器时间，
+            // 否则模型上下文会缺失正在形成中的最新 K 线。
+            var serverNow = DateTime.UtcNow.AddHours(3);
             double windowMinutes = AutoTradeMath.TimeframeMinutes(timeframe) * 90.0;
             var arguments = new
             {
                 symbol = config.Symbol,
                 period = timeframe,
-                datetime_from = now.AddMinutes(-windowMinutes).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
-                datetime_to = now.AddHours(2).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)
+                datetime_from = serverNow.AddMinutes(-windowMinutes).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
+                datetime_to = serverNow.AddHours(2).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)
             };
             JsonNode result = await mcp.CallToolAsync(
                 configuration,

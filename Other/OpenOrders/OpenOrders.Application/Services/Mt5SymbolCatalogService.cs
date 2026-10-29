@@ -218,14 +218,16 @@ public sealed class Mt5SymbolCatalogService(
 
         int barCount = Math.Clamp(count, 10, 1000);
         (AiConfiguration configuration, string token) = await ResolveConfigurationAsync(owner, cancellationToken);
-        var now = DateTime.UtcNow;
+        // 工具按 MT5 服务器时间（UTC+3）的字面标签筛选区间：窗口两端都必须换算成服务器时间，
+        // 否则区间末端比服务器时间慢 1 小时，正在形成中的最新一根 K 线会被排除，看起来像数据延迟。
+        var serverNow = DateTime.UtcNow.AddSeconds(ServerUtcOffsetSeconds);
         double windowMinutes = minutesPerBar * (barCount * 1.6 + 120.0);
         var arguments = new
         {
             symbol = target,
             period = normalizedTimeframe,
-            datetime_from = now.AddMinutes(-windowMinutes).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
-            datetime_to = now.AddHours(2).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)
+            datetime_from = serverNow.AddMinutes(-windowMinutes).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
+            datetime_to = serverNow.AddHours(2).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)
         };
         JsonNode result = await CallToolAsync(
             configuration,
