@@ -71,6 +71,10 @@ struct SInputs {
    ENUM_DISTANCE_MODE      martinDistanceMode;   ///< 马丁加仓间距模式
    double                  martinDistanceAtrMult; ///< ATR 模式下加仓间距 = 趋势周期已收盘 ATR × 该倍率（无量纲）
    int                     maxMartinLayer;       ///< 最大马丁层数
+   double                  basketTakeProfit;     ///< 篮子整体止盈金额（账户货币；旧方向首单+全部马丁单浮盈合计；0 = 禁用）
+   int                     basketBreakEvenLayers; ///< 保本退出触发层数（篮子层数达到该值且浮盈不低于保本线即整篮平仓；0 = 禁用）
+   double                  basketBreakEvenProfit; ///< 保本退出浮盈下限（账户货币）
+   int                     basketMaxHoldHours;   ///< 篮子最长持有小时数（按篮子最老一单开仓时间计；0 = 禁用）
    double                  hedgeTriggerLoss;     ///< 普通对冲触发浮亏（账户货币）
    double                  hedgeReduceRatio;     ///< 反转对冲手数比例（0.4~0.6）
    int                     reversalConfirmBars;  ///< 反转确认 K 线数（H1）

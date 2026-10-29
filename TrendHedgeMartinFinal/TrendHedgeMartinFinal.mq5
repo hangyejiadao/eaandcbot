@@ -4,7 +4,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Copyright 2026"
 #property link      "https://www.mql5.com"
-#property version   "1.11"
+#property version   "1.13"
 #property description "趋势对冲马丁最终版（ADX + 状态机）"
 #property description "反转预警后不硬扛不一次全平，用反向对冲单逐步拆解旧马丁"
 #property description "无持仓时按 H1 ADX +DI/-DI 方向开首单，首单带 ATR 倍数止盈"
@@ -35,6 +35,12 @@ input int             InpMartinDistancePips= 2500;      ///< 马丁加仓间距�
 input ENUM_DISTANCE_MODE InpMartinDistanceMode = DISTANCE_MODE_POINTS; ///< 马丁加仓间距模式（固定点数 / ATR 倍数）
 input double          InpMartinDistanceAtrMult = 0.5;   ///< ATR 模式下加仓间距 = 趋势周期已收盘 ATR × 该倍率
 input int             InpMaxMartinLayer    = 8;         ///< 最大马丁层数
+
+sinput group "---------- 马丁篮子退出 ----------"
+input double          InpBasketTakeProfit    = 20.0;    ///< 篮子整体止盈金额（账户货币；旧方向首单+全部马丁单浮盈合计达到即整篮平仓；0 = 禁用）
+input int             InpBasketBreakEvenLayers = 5;     ///< 保本退出触发层数（篮子层数达到该值且浮盈不低于保本线即整篮平仓；0 = 禁用）
+input double          InpBasketBreakEvenProfit = 0.0;   ///< 保本退出浮盈下限（账户货币；默认 0 = 篮子回到不亏即平仓离场）
+input int             InpBasketMaxHoldHours  = 0;       ///< 篮子最长持有小时数（按篮子最老一单开仓时间计，超时整篮平仓；0 = 禁用）
 
 sinput group "---------- 普通对冲 ----------"
 input double          InpHedgeTriggerLoss  = 50.0;      ///< 普通对冲触发浮亏（账户货币）
@@ -96,6 +102,11 @@ bool ValidateInputs()
       Print("马丁参数非法：ATR 模式下加仓间距倍率必须大于0。");
       return false;
      }
+   if(InpBasketTakeProfit < 0.0 || InpBasketBreakEvenLayers < 0 || InpBasketBreakEvenProfit < 0.0 || InpBasketMaxHoldHours < 0)
+     {
+      Print("马丁篮子退出参数非法：止盈金额、保本层数、保本浮盈下限、最长持有小时数均不得为负。");
+      return false;
+     }
    if(InpHedgeReduceRatio < 0.0 || InpHedgeReduceRatio > 1.0)
      {
       Print("反转对冲手数比例必须在 0..1 之间。");
@@ -153,6 +164,10 @@ int OnInit()
    inputs.martinDistanceMode       = InpMartinDistanceMode;
    inputs.martinDistanceAtrMult    = InpMartinDistanceAtrMult;
    inputs.maxMartinLayer           = InpMaxMartinLayer;
+   inputs.basketTakeProfit         = InpBasketTakeProfit;
+   inputs.basketBreakEvenLayers    = InpBasketBreakEvenLayers;
+   inputs.basketBreakEvenProfit    = InpBasketBreakEvenProfit;
+   inputs.basketMaxHoldHours       = InpBasketMaxHoldHours;
    inputs.hedgeTriggerLoss         = InpHedgeTriggerLoss;
    inputs.hedgeReduceRatio         = InpHedgeReduceRatio;
    inputs.reversalConfirmBars      = InpReversalConfirmBars;

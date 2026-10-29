@@ -38,9 +38,14 @@ public:
    /// @return 成功平仓笔数。
    int               CloseByPrefix(const string prefix);
 
-   /// @brief 市价平掉指定旧方向最老的一层持仓。
+   /// @brief 平掉注释前缀匹配的全部对冲单并复查确认。
+   /// @param prefix 注释前缀。
+   /// @return 全部平仓且复查无残留返回 true；无该前缀持仓返回 true。
+   bool              CloseByPrefixConfirmed(const string prefix);
+
+   /// @brief 市价平掉指定旧方向最老的一层持仓并复查确认。
    /// @param side 旧方向。
-   /// @return 成功平掉一层返回 true。
+   /// @return 平仓且复查持仓消失返回 true。
    bool              CloseOldestLayer(const ENUM_SIDE side);
 };
 
@@ -134,11 +139,21 @@ int CHedgeManager::CloseByPrefix(const string prefix) {
 }
 
 //+------------------------------------------------------------------+
-//| 平最老一层旧仓                                                       |
+//| 按前缀平对冲单并复查确认                                             |
 //+------------------------------------------------------------------+
-   /// @brief 市价平掉指定旧方向最老的一层持仓。
+   /// @brief 平掉注释前缀匹配的全部对冲单并复查确认。
+   /// @param prefix 注释前缀。
+   /// @return 全部平仓且复查无残留返回 true；无该前缀持仓返回 true。
+bool CHedgeManager::CloseByPrefixConfirmed(const string prefix) {
+   return ClosePositionsByPrefixConfirmed(m_symbol, m_magic, prefix, m_trade);
+}
+
+//+------------------------------------------------------------------+
+//| 平最老一层旧仓并复查确认                                             |
+//+------------------------------------------------------------------+
+   /// @brief 市价平掉指定旧方向最老的一层持仓并复查确认。
    /// @param side 旧方向。
-   /// @return 成功平掉一层返回 true。
+   /// @return 平仓且复查持仓消失返回 true。
 bool CHedgeManager::CloseOldestLayer(const ENUM_SIDE side) {
    SPositionSnapshot list[];
    int count = CollectOldSidePositions(m_symbol, m_magic, side, list);
@@ -151,8 +166,7 @@ bool CHedgeManager::CloseOldestLayer(const ENUM_SIDE side) {
 
    SPositionSnapshot one[1];
    one[0] = list[oldest];
-   int closed = CloseTickets(one, m_trade);
-   return closed == 1;
+   return CloseTicketsConfirmed(m_symbol, m_magic, one, m_trade);
 }
 
 #endif

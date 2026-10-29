@@ -97,6 +97,36 @@ int ClosePositionsByPrefix(const string symbol, const long magic, const string p
 /// @return 成功平仓笔数。
 int CloseAllEaPositions(const string symbol, const long magic, CTrade &trade);
 
+/// @brief 复查快照中的持仓是否已全部消失（平仓确认用）。
+/// @param symbol 品种名称。
+/// @param magic 魔术码。
+/// @param list 平仓前持仓快照数组。
+/// @return 快照中全部 ticket 在当前持仓中均不存在返回 true；空快照返回 true。
+bool TicketsAllClosed(const string symbol, const long magic, const SPositionSnapshot &list[]);
+
+/// @brief 按快照批量平仓并复查全部持仓消失才算成功。
+/// @param symbol 品种名称。
+/// @param magic 魔术码。
+/// @param list 持仓快照数组。
+/// @param trade 交易对象引用。
+/// @return 全部平仓且复查无残留返回 true；无持仓返回 true；任一笔失败或残留返回 false。
+bool CloseTicketsConfirmed(const string symbol, const long magic, const SPositionSnapshot &list[], CTrade &trade);
+
+/// @brief 平掉注释前缀匹配的全部持仓并复查确认。
+/// @param symbol 品种名称。
+/// @param magic 魔术码。
+/// @param prefix 注释前缀。
+/// @param trade 交易对象引用。
+/// @return 全部平仓且复查无残留返回 true；无该前缀持仓返回 true。
+bool ClosePositionsByPrefixConfirmed(const string symbol, const long magic, const string prefix, CTrade &trade);
+
+/// @brief 全平本 EA 全部持仓（同 magic）并复查确认。
+/// @param symbol 品种名称。
+/// @param magic 魔术码。
+/// @param trade 交易对象引用。
+/// @return 全部平仓且复查无残留返回 true；无持仓返回 true。
+bool CloseAllEaPositionsConfirmed(const string symbol, const long magic, CTrade &trade);
+
 /// @brief 判断注释是否属于指定旧方向的首单或马丁单。
 /// @param comment 持仓注释。
 /// @param side 方向。
@@ -397,6 +427,98 @@ int CloseAllEaPositions(const string symbol, const long magic, CTrade &trade)
    SPositionSnapshot list[];
    CollectPositionsByMagic(symbol, magic, list);
    return CloseTickets(list, trade);
+  }
+
+//+------------------------------------------------------------------+
+//| 平仓复查确认                                                        |
+//+------------------------------------------------------------------+
+   /// @brief 复查快照中的持仓是否已全部消失（平仓确认用）。
+   /// @param symbol 品种名称。
+   /// @param magic 魔术码。
+   /// @param list 平仓前持仓快照数组。
+   /// @return 快照中全部 ticket 在当前持仓中均不存在返回 true；空快照返回 true。
+   /// @note 仅凭成交回报（retcode）不足以确认：部分平仓会保留同 ticket 持仓，休市/断线时回报也可能滞后，
+   ///       故以重新扫描持仓、逐 ticket 比对消失为准。
+bool TicketsAllClosed(const string symbol, const long magic, const SPositionSnapshot &list[])
+  {
+   int count = ArraySize(list);
+   if(count == 0)
+      return true;
+
+   SPositionSnapshot current[];
+   CollectPositionsByMagic(symbol, magic, current);
+   int currentCount = ArraySize(current);
+   for(int i = 0; i < count; ++i)
+     {
+      if(list[i].ticket == 0)
+         continue;
+      for(int j = 0; j < currentCount; ++j)
+        {
+         if(current[j].ticket == list[i].ticket)
+            return false;
+        }
+     }
+   return true;
+  }
+
+//+------------------------------------------------------------------+
+//| 按快照批量平仓并复查确认                                             |
+//+------------------------------------------------------------------+
+   /// @brief 按快照批量平仓并复查全部持仓消失才算成功。
+   /// @param symbol 品种名称。
+   /// @param magic 魔术码。
+   /// @param list 持仓快照数组。
+   /// @param trade 交易对象引用。
+   /// @return 全部平仓且复查无残留返回 true；无持仓返回 true；任一笔失败或残留返回 false。
+bool CloseTicketsConfirmed(const string symbol, const long magic, const SPositionSnapshot &list[], CTrade &trade)
+  {
+   int count = ArraySize(list);
+   if(count == 0)
+      return true;
+
+   int closed = CloseTickets(list, trade);
+   if(closed != count)
+     {
+      PrintFormat("平仓确认失败：请求=%d 成功=%d，存在未平仓位。", count, closed);
+      return false;
+     }
+   if(!TicketsAllClosed(symbol, magic, list))
+     {
+      PrintFormat("平仓确认失败：成交回报成功但复查仍有残留持仓。");
+      return false;
+     }
+   return true;
+  }
+
+//+------------------------------------------------------------------+
+//| 按前缀平仓并复查确认                                                 |
+//+------------------------------------------------------------------+
+   /// @brief 平掉注释前缀匹配的全部持仓并复查确认。
+   /// @param symbol 品种名称。
+   /// @param magic 魔术码。
+   /// @param prefix 注释前缀。
+   /// @param trade 交易对象引用。
+   /// @return 全部平仓且复查无残留返回 true；无该前缀持仓返回 true。
+bool ClosePositionsByPrefixConfirmed(const string symbol, const long magic, const string prefix, CTrade &trade)
+  {
+   SPositionSnapshot list[];
+   CollectPositionsByCommentPrefix(symbol, magic, prefix, list);
+   return CloseTicketsConfirmed(symbol, magic, list, trade);
+  }
+
+//+------------------------------------------------------------------+
+//| 全平本 EA 持仓并复查确认                                             |
+//+------------------------------------------------------------------+
+   /// @brief 全平本 EA 全部持仓（同 magic）并复查确认。
+   /// @param symbol 品种名称。
+   /// @param magic 魔术码。
+   /// @param trade 交易对象引用。
+   /// @return 全部平仓且复查无残留返回 true；无持仓返回 true。
+bool CloseAllEaPositionsConfirmed(const string symbol, const long magic, CTrade &trade)
+  {
+   SPositionSnapshot list[];
+   CollectPositionsByMagic(symbol, magic, list);
+   return CloseTicketsConfirmed(symbol, magic, list, trade);
   }
 
 #endif
