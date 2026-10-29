@@ -48,11 +48,11 @@ public sealed class OpenPositionSubmissionTests
 
         await using var database = new OpenOrdersDbContext(options.Options);
         await database.Database.EnsureCreatedAsync();
-        var hub = new EaWebSocketHub(NullLogger<EaWebSocketHub>.Instance);
+        var eaClient = new EaWebSocketClientService(NullLogger<EaWebSocketClientService>.Instance);
         var eaSocket = new FakeEaWebSocket(
-            hub,
+            eaClient,
             "测试 EA 已接收请求，订单编号 TEST-1;ScreenshotH1=C:\\missing\\h1.png;ScreenshotH4=C:\\missing\\h4.png;ScreenshotD1=C:\\missing\\d1.png");
-        await hub.RegisterAsync(eaSocket, "in-test", CancellationToken.None);
+        await eaClient.AttachSocketAsync(eaSocket, "in-test", CancellationToken.None);
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["TradeSettings:Symbols:0"] = "TEST-SYMBOL"
@@ -72,7 +72,7 @@ public sealed class OpenPositionSubmissionTests
             database,
             configuration,
             new EaOrderClient(
-                hub,
+                eaClient,
                 NullLogger<EaOrderClient>.Instance),
             CreateCatalog(database),
             strategies,
@@ -149,7 +149,7 @@ public sealed class OpenPositionSubmissionTests
             database,
             configuration,
             new EaOrderClient(
-                new EaWebSocketHub(NullLogger<EaWebSocketHub>.Instance),
+                new EaWebSocketClientService(NullLogger<EaWebSocketClientService>.Instance),
                 NullLogger<EaOrderClient>.Instance),
             CreateCatalog(database),
             strategies,
@@ -200,7 +200,7 @@ public sealed class OpenPositionSubmissionTests
             database,
             configuration,
             new EaOrderClient(
-                new EaWebSocketHub(NullLogger<EaWebSocketHub>.Instance),
+                new EaWebSocketClientService(NullLogger<EaWebSocketClientService>.Instance),
                 NullLogger<EaOrderClient>.Instance),
             CreateCatalog(database),
             new TradingStrategyService(database, TimeProvider.System),
@@ -269,10 +269,10 @@ public sealed class OpenPositionSubmissionTests
         }
     }
 
-    /// <summary>EA 的 WebSocket 替身：登记进会话中枢后，收到站点请求即把请求正文记下，并按相同请求编号回一段固定响应。</summary>
-    /// <param name="hub">会话中枢，应答经它交还等待中的调用方。</param>
+    /// <summary>EA 的 WebSocket 替身：登记进网站侧客户端服务后，收到站点请求即把请求正文记下，并按相同请求编号回一段固定响应。</summary>
+    /// <param name="eaClient">网站侧客户端服务，应答经它交还等待中的调用方。</param>
     /// <param name="responseText">每次请求都返回的固定响应文本。</param>
-    private sealed class FakeEaWebSocket(EaWebSocketHub hub, string responseText) : WebSocket
+    private sealed class FakeEaWebSocket(EaWebSocketClientService eaClient, string responseText) : WebSocket
     {
         /// <summary>当前连接状态；关闭或中止后不再是 Open。</summary>
         private WebSocketState state = WebSocketState.Open;
@@ -360,7 +360,7 @@ public sealed class OpenPositionSubmissionTests
             if (EaWsMessage.TryDecode(text, out string requestId, out string payload))
             {
                 LastRequest = payload;
-                hub.CompleteMessage(this, EaWsMessage.Encode(requestId, responseText));
+                eaClient.CompleteMessage(this, EaWsMessage.Encode(requestId, responseText));
             }
 
             return Task.CompletedTask;

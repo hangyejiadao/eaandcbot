@@ -7,7 +7,7 @@
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
     <div>
         <h1 class="h3 mb-1">EA 通信设置</h1>
-        <p class="text-muted mb-0">网站通过 EA 主动连入的 WebSocket 长连接与 MT5 中的 SuperEa 通信（交易开仓、行情指标）。在这里修改后即时生效，不用再改配置文件和重启网站。</p>
+        <p class="text-muted mb-0">EA 在本机 5556 端口做 WebSocket 服务端，网站主动连入并维持长连接，与 MT5 中的 SuperEa 通信（交易开仓、行情指标）。在这里修改后即时生效，不用再改配置文件和重启网站。</p>
     </div>
 </div>
 
@@ -23,16 +23,16 @@
 <div class="card mb-3">
     <div class="card-body">
         <h2 class="h6 text-muted">当前状态</h2>
-        <p class="mb-1">通信方式：<span class="fs-6 fw-semibold">WebSocket（EA 主动连入站点）</span></p>
+        <p class="mb-1">通信方式：<span class="fs-6 fw-semibold">WebSocket（EA 做服务端，网站主动连接）</span></p>
         <p class="mb-1">
             WebSocket 连接状态：
             @if (Model.WsConnected)
             {
-                <span class="badge text-bg-success">EA 已连入</span>
+                <span class="badge text-bg-success">已连接 EA</span>
             }
             else
             {
-                <span class="badge text-bg-secondary">EA 未连入</span>
+                <span class="badge text-bg-secondary">未连接 EA</span>
             }
             <span class="text-muted ms-2">@Model.WsStatusText</span>
         </p>
@@ -44,7 +44,7 @@
             }
             else
             {
-                <span class="badge text-bg-secondary">未设置（EA 无法连入）</span>
+                <span class="badge text-bg-secondary">未设置（无法连接 EA）</span>
             }
         </p>
         @if (!string.IsNullOrEmpty(Model.OverrideUpdatedText))
@@ -77,7 +77,7 @@
             <form method="post" asp-page-handler="Reset">
                 <button type="submit" class="btn btn-outline-secondary">清除已保存令牌</button>
             </form>
-            <span class="text-muted">生成新令牌后要同步修改 EA 的 WsToken 并重启终端；测试只读取 XAUUSD 指标，不产生订单。</span>
+            <span class="text-muted">生成新令牌后要同步修改 EA 的 WsToken 并重启终端，网站会用新令牌自动重连；测试只读取 XAUUSD 指标，不产生订单。</span>
         </div>
     </div>
 </div>
