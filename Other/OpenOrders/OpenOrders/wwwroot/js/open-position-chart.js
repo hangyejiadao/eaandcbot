@@ -440,12 +440,28 @@
         const generation = state.generation;
         const earliest = state.bars[0].time;
         try {
-            const older = await fetchOlderBars(300);
+            let older = await fetchOlderBars(300);
             if (generation !== state.generation) {
                 return;
             }
 
-            const fresh = older.filter((bar) => bar.time < earliest);
+            let fresh = older.filter((bar) => bar.time < earliest);
+            if (fresh.length === 0) {
+                // WS 通道若因 EA 尚未升级而忽略 StartPos，会返回最新一批、过滤后为零；
+                // 再用 HTTP 锚点方式确认一次，仍无更早数据才判定到头。
+                try {
+                    older = await fetchBarsHttp(300, earliest);
+                } catch {
+                    older = [];
+                }
+
+                if (generation !== state.generation) {
+                    return;
+                }
+
+                fresh = older.filter((bar) => bar.time < earliest);
+            }
+
             if (fresh.length === 0) {
                 state.historyExhausted = true;
                 return;
