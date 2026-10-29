@@ -185,6 +185,7 @@ public sealed class MarketDataController(
     /// <param name="symbol">需要查询的交易品种，须来自 MT5 品种目录。</param>
     /// <param name="timeframe">周期代码（M1、M5、M15、M30、H1、H4、D1），缺省为 H1。</param>
     /// <param name="count">期望返回的最近根数，缺省 300，服务层限制在 10 到 1000 之间。</param>
+    /// <param name="before">可选的历史锚点（UTC 的 Unix 秒）：给出时返回该时间点之前最近的一批 K 线，供图表向左翻页补载。</param>
     /// <param name="cancellationToken">客户端取消请求的标记。</param>
     /// <returns>K 线数组（时间为 UTC 的 Unix 秒）；参数无效时返回说明，MCP 调用失败时返回网关错误。</returns>
     [HttpGet("api/market/chart-history")]
@@ -197,6 +198,7 @@ public sealed class MarketDataController(
         [FromQuery] string? symbol,
         [FromQuery] string? timeframe,
         [FromQuery] int? count,
+        [FromQuery] long? before,
         CancellationToken cancellationToken)
     {
         string? owner = User.Identity?.Name;
@@ -224,7 +226,8 @@ public sealed class MarketDataController(
                 selectedSymbol,
                 timeframe ?? "H1",
                 count ?? 300,
-                cancellationToken);
+                cancellationToken,
+                before);
             return Ok(bars);
         }
         catch (ArgumentException exception)

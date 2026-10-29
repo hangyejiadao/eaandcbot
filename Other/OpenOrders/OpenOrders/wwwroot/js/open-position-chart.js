@@ -1,5 +1,6 @@
 // 开仓页行情图表：用 Lightweight Charts 绘制当前用户 MT5 的真实 K 线，
-// 品种跟随开仓表单的选择，周期可切换，最新 K 线每 1 秒增量刷新。
+// 品种跟随开仓表单的选择，周期可切换，最新 K 线经 WebSocket 收到应答后立即续发请求、不断循环刷新；
+// 向左拖动接近已加载范围左边缘时，自动向前补载更早一批历史 K 线。
 // 指标按页面保存的默认指标设置（原 TradingView 指标编号）映射为本地计算的
 // SMA、布林带、RSI 与 MACD。
 (() => {
@@ -118,7 +119,13 @@
         timeframe: "H1",
         bars: [],
         loading: false,
-        generation: 0
+        generation: 0,
+        // 向左翻页补载更早历史的状态：正在补载、已确认没有更早数据、上次整表加载完成时间。
+        loadingHistory: false,
+        historyExhausted: false,
+        lastFullLoadAt: 0,
+        // 尾根增量刷新正在进行（与整表加载的 loading 分开，避免两者互相误挡）。
+        tailRunning: false
     };
 
     // 记录每个线序列已应用的最后时间，增量 update 时只补该时间之后的点，
@@ -170,7 +177,7 @@
         });
     }
 
-    function applyFull() {
+    function applyAllSeries() {
         const bars = state.bars;
         candleSeries.setData(bars);
         volumeSeries.setData(hasVolume() ? bars.map(volumePoint) : []);
@@ -192,6 +199,10 @@
             })));
         }
 
+    }
+
+    function applyFull() {
+        applyAllSeries();
         chart.timeScale().fitContent();
     }
 
@@ -222,8 +233,11 @@
         }
     }
 
-    async function fetchBarsHttp(count) {
-        const url = `/api/market/chart-history?symbol=${encodeURIComponent(state.symbol)}&timeframe=${encodeURIComponent(state.timeframe)}&count=${count}`;
+    async function fetchBarsHttp(count, before = null) {
+        let url = `/api/market/chart-history?symbol=${encodeURIComponent(state.symbol)}&timeframe=${encodeURIComponent(state.timeframe)}&count=${count}`;
+        if (before) {
+            url += `&before=${before}`;
+        }
         const response = await fetch(url, {
             cache: "no-store",
             credentials: "same-origin",
@@ -339,10 +353,29 @@
         return chartChannel.connecting;
     }
 
-    async function fetchBarsWebSocket(count) {
+    // 图表通道同一时刻只允许一个在途请求：成帧协议按编号匹配应答，
+    // 尾根循环、整表加载与历史补载若并发会互相顶替等待方，故串行排队。
+    let chartRequestTail = Promise.resolve();
+
+    function withChartRequestLock(task) {
+        const run = chartRequestTail.then(task, task);
+        chartRequestTail = run.then(
+            () => undefined,
+            () => undefined);
+        return run;
+    }
+
+    async function fetchBarsWebSocket(count, startPos = 0) {
+        return await withChartRequestLock(() => fetchBarsWebSocketLocked(count, startPos));
+    }
+
+    async function fetchBarsWebSocketLocked(count, startPos) {
         const socket = await ensureChartSocket();
         const id = `chart-${++chartChannel.sequence}`;
-        const request = `/api/GetChartHistory?Symbol=${encodeURIComponent(state.symbol)}&Period=${encodeURIComponent(state.timeframe)}&Count=${count}`;
+        let request = `/api/GetChartHistory?Symbol=${encodeURIComponent(state.symbol)}&Period=${encodeURIComponent(state.timeframe)}&Count=${count}`;
+        if (startPos > 0) {
+            request += `&StartPos=${startPos}`;
+        }
         return await new Promise((resolve, reject) => {
             const timer = window.setTimeout(() => {
                 if (chartChannel.pending && chartChannel.pending.id === id) {
@@ -371,6 +404,66 @@
         }
     }
 
+    // 取更早的一批 K 线：WebSocket 通道按已加载根数往回数（StartPos），
+    // HTTP 兜底按当前最早一根的时间锚点（before）取其之前的一批。
+    async function fetchOlderBars(count) {
+        try {
+            return await fetchBarsWebSocket(count, state.bars.length);
+        } catch {
+            return await fetchBarsHttp(count, state.bars[0].time);
+        }
+    }
+
+    // 把新补载的更早 K 线拼到最前面，并按新增根数平移可见区，保证画面不跳。
+    function applyHistoryPrepend(addedCount) {
+        const range = chart.timeScale().getVisibleLogicalRange();
+        applyAllSeries();
+        if (range) {
+            chart.timeScale().setVisibleLogicalRange({
+                from: range.from + addedCount,
+                to: range.to + addedCount
+            });
+        }
+    }
+
+    async function loadOlderHistory() {
+        if (!state.symbol || state.loading || state.loadingHistory || state.historyExhausted || state.bars.length === 0) {
+            return;
+        }
+
+        // 整表加载刚完成时的 fitContent 也会触发可见区事件，短暂冷却避免误触发补载。
+        if (Date.now() - state.lastFullLoadAt < 1200) {
+            return;
+        }
+
+        state.loadingHistory = true;
+        const generation = state.generation;
+        const earliest = state.bars[0].time;
+        try {
+            const older = await fetchOlderBars(300);
+            if (generation !== state.generation) {
+                return;
+            }
+
+            const fresh = older.filter((bar) => bar.time < earliest);
+            if (fresh.length === 0) {
+                state.historyExhausted = true;
+                return;
+            }
+
+            state.bars = fresh.concat(state.bars);
+            applyHistoryPrepend(fresh.length);
+            if (fresh.length < 300 && older.length === fresh.length) {
+                // 返回不足一整批且没有与已有数据重叠，说明更早的历史已经到头。
+                state.historyExhausted = true;
+            }
+        } catch {
+            // 补载失败不打扰用户，也不标记到头；下次再滚到左边缘时会重试。
+        } finally {
+            state.loadingHistory = false;
+        }
+    }
+
     async function loadFull() {
         if (!state.symbol || state.loading) {
             return;
@@ -387,12 +480,15 @@
             }
 
             state.bars = bars;
+            state.historyExhausted = false;
+            state.loadingHistory = false;
             if (bars.length === 0) {
                 applyFull();
                 setStatus(`${state.symbol} · ${state.timeframe} · 暂无 K 线数据`);
                 return;
             }
 
+            state.lastFullLoadAt = Date.now();
             applyFull();
             setStatus(`${state.symbol} · ${state.timeframe} · MT5 行情`);
         } catch (error) {
@@ -407,16 +503,16 @@
     }
 
     async function refreshTail() {
-        if (!state.symbol || state.loading || document.hidden) {
-            return;
+        if (!state.symbol || state.loading || state.tailRunning || document.hidden) {
+            return false;
         }
 
-        state.loading = true;
+        state.tailRunning = true;
         const generation = state.generation;
         try {
             const tail = await fetchBars(5);
             if (generation !== state.generation || tail.length === 0 || state.bars.length === 0) {
-                return;
+                return true;
             }
 
             const lastTime = state.bars[state.bars.length - 1].time;
@@ -434,12 +530,13 @@
             if (changed.length > 0) {
                 applyIncremental(changed, changed[0].time);
             }
+
+            return true;
         } catch {
-            // 增量刷新失败不打扰用户，下一个周期会重试；整表加载失败才提示。
+            // 增量刷新失败不打扰用户，循环会退避后重试；整表加载失败才提示。
+            return false;
         } finally {
-            if (generation === state.generation) {
-                state.loading = false;
-            }
+            state.tailRunning = false;
         }
     }
 
@@ -476,5 +573,32 @@
         });
     });
 
-    window.setInterval(refreshTail, 1000);
+    // 向左拖动接近已加载数据的左边缘时，自动补载更早一批 K 线。
+    chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
+        if (range && range.from < 10) {
+            loadOlderHistory();
+        }
+    });
+
+    function delay(milliseconds) {
+        return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+    }
+
+    // 尾根刷新循环：一次应答回来立即发下一次请求，不断循环，节奏由往返耗时自然决定；
+    // 整表加载中、页面不可见或暂无品种时短暂等待，请求失败时退避 1 秒避免空转。
+    async function tailLoop() {
+        for (; ;) {
+            if (!state.symbol || state.loading || document.hidden) {
+                await delay(300);
+                continue;
+            }
+
+            const succeeded = await refreshTail();
+            if (!succeeded) {
+                await delay(1000);
+            }
+        }
+    }
+
+    tailLoop();
 })();

@@ -194,15 +194,17 @@ public sealed class Mt5SymbolCatalogService(
     /// <param name="timeframe">周期代码，仅支持 M1、M5、M15、M30、H1、H4、D1，不区分大小写。</param>
     /// <param name="count">期望返回的最近 K 线根数，内部限制在 10 到 1000 之间。</param>
     /// <param name="cancellationToken">本次读取取消标记。</param>
+    /// <param name="beforeUnixSeconds">可选的历史锚点（UTC 的 Unix 秒）：给出时返回该时间点之前最近的一批 K 线，供图表向左翻页补载更早历史；为空时返回最新的一批。</param>
     /// <returns>按时间升序排列的 K 线列表，时间已换算为 UTC 的 Unix 秒；无历史数据时为空列表。</returns>
-    /// <exception cref="ArgumentException">品种为空、周期不受支持或当前用户没有可用的 MT5 MCP 配置时抛出。</exception>
+    /// <exception cref="ArgumentException">品种为空、周期不受支持、历史锚点无效或当前用户没有可用的 MT5 MCP 配置时抛出。</exception>
     /// <exception cref="InvalidOperationException">MCP 调用失败时抛出。</exception>
     public async Task<IReadOnlyList<ChartBarDto>> GetBarsAsync(
         string owner,
         string symbol,
         string timeframe,
         int count,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        long? beforeUnixSeconds = null)
     {
         string target = symbol?.Trim() ?? "";
         if (target.Length == 0)
@@ -220,14 +222,32 @@ public sealed class Mt5SymbolCatalogService(
         (AiConfiguration configuration, string token) = await ResolveConfigurationAsync(owner, cancellationToken);
         // 工具按 MT5 服务器时间（UTC+3）的字面标签筛选区间：窗口两端都必须换算成服务器时间，
         // 否则区间末端比服务器时间慢 1 小时，正在形成中的最新一根 K 线会被排除，看起来像数据延迟。
-        var serverNow = DateTime.UtcNow.AddSeconds(ServerUtcOffsetSeconds);
+        // 给出历史锚点时以锚点为窗口末端（同样换算成服务器时间标签），返回锚点之前最近的一批。
+        DateTime windowEndServer;
+        if (beforeUnixSeconds != null)
+        {
+            if (beforeUnixSeconds.Value <= 0)
+            {
+                throw new ArgumentException("历史锚点时间无效。");
+            }
+
+            windowEndServer = DateTimeOffset
+                .FromUnixTimeSeconds(beforeUnixSeconds.Value)
+                .UtcDateTime
+                .AddSeconds(ServerUtcOffsetSeconds);
+        }
+        else
+        {
+            windowEndServer = DateTime.UtcNow.AddSeconds(ServerUtcOffsetSeconds).AddHours(2);
+        }
+
         double windowMinutes = minutesPerBar * (barCount * 1.6 + 120.0);
         var arguments = new
         {
             symbol = target,
             period = normalizedTimeframe,
-            datetime_from = serverNow.AddMinutes(-windowMinutes).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
-            datetime_to = serverNow.AddHours(2).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)
+            datetime_from = windowEndServer.AddMinutes(-windowMinutes).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
+            datetime_to = windowEndServer.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)
         };
         JsonNode result = await CallToolAsync(
             configuration,
