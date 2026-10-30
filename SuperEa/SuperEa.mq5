@@ -36,7 +36,7 @@ input int PositionSum=20;//总仓位最大百分比
 input bool IsCheckPrice = true; //每隔多长时间报价
 input string Minutes = "0"; //每小时多少分钟开始通知价格 逗号隔开
 input string hookUrl = ""; //通知api Url地址
-input string WxPushUrl = ""; //微信推送地址（企业微信机器人Webhook，留空不推送）
+input string WxPushUrl = ""; //微信推送地址（OpenOrders 微信推送接口完整地址，留空不推送）
 
 input string OtherRate="BTCJPYm:100";//其他品种波动一个点换算率
 input bool IsNotifyProfitAndLoss = true; //是否通知盈利或者亏损

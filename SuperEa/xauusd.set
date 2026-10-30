@@ -8,7 +8,7 @@ IsCheckOrderSource=false
 IsCheckPrice=true
 Minutes=0
 hookUrl=https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=544fe27f-522b-4247-95be-00f29be0692b
-WxPushUrl=
+WxPushUrl=http://127.0.0.1:35697/api/weixin/ea-messages?token=a6721df9fc85ce47b90d9ff73fe14320
 OtherRate=BTCJPYm:100
 IsNotifyProfitAndLoss=true
 profitPoints=800
