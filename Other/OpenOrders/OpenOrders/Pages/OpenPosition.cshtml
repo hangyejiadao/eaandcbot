@@ -21,20 +21,19 @@
                 <span>经济日历</span>
                 <button type="button" class="calendar-toggle" id="calendarToggle" aria-controls="calendarPanel" aria-expanded="true" title="隐藏日历" aria-label="隐藏日历">隐藏</button>
             </div>
-            <div class="tradays-calendar-widget">
-                <div id="economicCalendarWidget"></div>
-                <div class="ecw-copyright">
-                    <a href="https://www.metatrader.com/?utm_source=calendar.widget&amp;utm_medium=link&amp;utm_term=economic.calendar&amp;utm_content=visit.mql5.calendar&amp;utm_campaign=202.calendar.widget" rel="noopener nofollow" target="_blank">MetaTrader World Markets</a>
-                </div>
-                <script async type="text/javascript" data-type="calendar-widget" src="https://www.tradays.com/c/js/widgets/calendar/widget.js?v=15">
-                {
-                  "width": "100%",
-                  "height": "100%",
-                  "mode": "2",
-                  "lang": "zh",
-                  "fw": "html"
-                }
+            <div class="finlogix-calendar-widget">
+                <!-- Finlogix Widget BEGIN -->
+                <div class="finlogix-container"></div>
+                <script type="text/javascript" src="https://widget.finlogix.com/Widget.js"></script>
+                <script type="text/javascript">
+                    Widget.init({
+                        widgetId: "0d56b684-13e3-40ec-8ba7-9c3da7a13161",
+                        type: "EconomicCalendar",
+                        language: "zh",
+                        isAdaptive: true
+                    });
                 </script>
+                <!-- Finlogix Widget END -->
             </div>
         </aside>
 
