@@ -160,26 +160,78 @@ body {
   white-space: nowrap;
 }
 
-.trading-workspace {
+/* TradingView 式工作区：左侧画线工具栏、中间图表、右侧停靠面板加图标栏，整体深色。 */
+.tv-workspace {
   display: grid;
-  grid-template-columns: 320px minmax(0, 1fr) 390px;
-  align-items: start;
-  gap: 14px;
+  grid-template-columns: 48px minmax(0, 1fr) auto 46px;
+  align-items: stretch;
+  gap: 10px;
 }
 
-.trading-workspace.calendar-hidden {
-  grid-template-columns: 44px minmax(0, 1fr) 390px;
+.tv-leftbar,
+.tv-rightbar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border: 1px solid #2a2e39;
+  border-radius: 6px;
+  background: #131722;
+}
+
+.tv-tool-btn {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #b2b5be;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.tv-tool-btn:hover {
+  background: #2a2e39;
+  color: #ffffff;
+}
+
+.tv-tool-btn.active {
+  background: #1f6feb;
+  color: #ffffff;
+}
+
+.tv-dock-btn {
+  width: 38px;
+  height: auto;
+  padding: 8px 0;
+  font-size: 0.8rem;
+}
+
+.tv-bar-sep {
+  width: 22px;
+  margin: 4px 0;
+  border-top: 1px solid #2a2e39;
+}
+
+.tv-dock-panel[hidden] {
+  display: none;
 }
 
 .calendar-panel {
-  position: sticky;
-  top: 12px;
+  display: flex;
+  width: 340px;
   min-width: 0;
-  max-height: calc(100vh - 145px);
-  overflow: auto;
-  border: 1px solid #343a40;
-  background: #0f0f0f;
-  color: #e9ecef;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #2a2e39;
+  border-radius: 6px;
+  background: #131722;
+  color: #d1d4dc;
 }
 
 .calendar-panel-heading {
@@ -189,7 +241,8 @@ body {
   justify-content: space-between;
   gap: 8px;
   padding: 4px 10px;
-  border-bottom: 1px solid #343a40;
+  border-bottom: 1px solid #2a2e39;
+  font-weight: 600;
 }
 
 .calendar-panel-heading a {
@@ -197,43 +250,10 @@ body {
   text-decoration: none;
 }
 
-.calendar-toggle {
-  flex: 0 0 auto;
-  padding: 4px 8px;
-  border: 1px solid #6c757d;
-  border-radius: 3px;
-  background: transparent;
-  color: #e9ecef;
-  font-size: 0.8rem;
-}
-
-.calendar-hidden .finlogix-calendar-widget,
-.calendar-hidden .calendar-panel-heading > :first-child {
-  display: none;
-}
-
-.calendar-hidden .calendar-panel {
-  overflow: hidden;
-  /* 收起后整条贴左边缘从上到下贯通，不再只是顶部一小块悬空按钮。 */
-  height: calc(100vh - 145px);
-}
-
-.calendar-hidden .calendar-panel-heading {
-  justify-content: center;
-  gap: 0;
-  padding: 4px 2px;
-  border-bottom: 0;
-}
-
-.calendar-hidden .calendar-toggle {
-  padding: 4px 1px;
-  font-size: 0.75rem;
-}
-
 .finlogix-calendar-widget {
+  flex: 1;
   width: 100%;
-  height: 550px;
-  min-height: 550px;
+  min-height: 420px;
   background: #ffffff;
 }
 
@@ -244,6 +264,7 @@ body {
   height: 100%;
   border: 0;
 }
+
 
 .market-column {
   min-width: 0;
@@ -418,65 +439,38 @@ body {
 }
 
 .order-panel {
-  position: sticky;
-  top: 12px;
+  width: 360px;
   min-width: 0;
   padding: 14px;
-  border: 1px solid #d5d9dd;
-  border-radius: 4px;
-  background: #f8f9fa;
+  overflow-y: auto;
+  border: 1px solid #2a2e39;
+  border-radius: 6px;
+  background: #131722;
+  color: #d1d4dc;
 }
 
-.order-panel-heading {
-  display: flex;
-  min-height: 40px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-  font-weight: 600;
+.order-panel .form-control,
+.order-panel .form-select {
+  border-color: #2a2e39;
+  background-color: #1e222d;
+  color: #d1d4dc;
 }
 
-.order-toggle {
-  flex: 0 0 auto;
-  padding: 4px 8px;
-  border: 1px solid #6c757d;
-  border-radius: 3px;
-  background: transparent;
-  color: #212529;
-  font-size: 0.8rem;
+.order-panel .form-control:focus,
+.order-panel .form-select:focus {
+  border-color: #1f6feb;
+  background-color: #1e222d;
+  color: #d1d4dc;
 }
 
-.trading-workspace.order-hidden {
-  grid-template-columns: 320px minmax(0, 1fr) 44px;
+.order-panel .form-control::placeholder {
+  color: #787b86;
 }
 
-.trading-workspace.calendar-hidden.order-hidden {
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
+.order-panel .text-muted {
+  color: #787b86 !important;
 }
 
-.order-hidden .order-panel {
-  overflow: hidden;
-  /* 收起后整条贴右边缘，高度与行情图表齐平，按钮钉在条的顶部。 */
-  height: clamp(640px, calc(100vh - 105px), 900px);
-  padding: 8px 4px;
-}
-
-.order-hidden .order-panel-body,
-.order-hidden .order-panel-heading > :first-child {
-  display: none;
-}
-
-.order-hidden .order-panel-heading {
-  justify-content: center;
-  gap: 0;
-  margin-bottom: 0;
-}
-
-.order-hidden .order-toggle {
-  padding: 4px 1px;
-  font-size: 0.75rem;
-}
 
 .order-actions {
   display: grid;
@@ -513,42 +507,31 @@ body {
 }
 
 @media (max-width: 991.98px) {
-  .trading-workspace {
+  .tv-workspace {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .trading-workspace.calendar-hidden {
-    grid-template-columns: 44px minmax(0, 1fr);
+  .tv-leftbar,
+  .tv-rightbar {
+    flex-direction: row;
   }
 
-  .trading-workspace.calendar-hidden .calendar-panel {
-    width: 44px;
+  .tv-rightbar {
+    justify-content: flex-end;
   }
 
-  .trading-workspace.calendar-hidden .order-panel {
-    grid-column: 1 / -1;
+  .tv-bar-sep {
+    width: auto;
+    margin: 0 4px;
+    border-top: 0;
+    border-left: 1px solid #2a2e39;
   }
 
-  .trading-workspace.order-hidden {
-    grid-template-columns: minmax(0, 1fr);
+  .calendar-panel,
+  .order-panel {
+    width: auto;
   }
 
-  .trading-workspace.calendar-hidden.order-hidden {
-    grid-template-columns: 44px minmax(0, 1fr);
-  }
-
-  .calendar-panel {
-    position: static;
-    max-height: 550px;
-  }
-
-  .calendar-hidden .calendar-panel {
-    height: auto;
-  }
-
-  .order-hidden .order-panel {
-    height: auto;
-  }
 
   .chart-panel {
     height: clamp(640px, 85vh, 760px);

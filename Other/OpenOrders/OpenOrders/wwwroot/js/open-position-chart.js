@@ -744,7 +744,6 @@
     }
 
     setupChartMenu("chartStudiesBtn", "chartStudiesMenu");
-    setupChartMenu("chartDrawBtn", "chartDrawMenu");
     document.addEventListener("click", () => {
         document.querySelectorAll(".chart-menu").forEach((item) => {
             item.hidden = true;
@@ -897,13 +896,13 @@
         }
     }
 
-    const drawButton = document.getElementById("chartDrawBtn");
-
     function setDrawTool(tool) {
         drawTool = drawTool === tool ? null : tool;
         drawPending = null;
         container.style.cursor = drawTool ? "crosshair" : "";
-        drawButton?.classList.toggle("active", drawTool !== null);
+        document.querySelectorAll("[data-draw-tool]").forEach((button) => {
+            button.classList.toggle("active", button.dataset.drawTool === drawTool);
+        });
         applyInteractionOptions();
         redrawDrawings();
     }

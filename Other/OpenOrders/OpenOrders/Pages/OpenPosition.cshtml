@@ -15,11 +15,48 @@
         <textarea id="trade-notice-text" class="form-control" readonly rows="1">@Model.Notice</textarea>
     </div>
 
-    <div class="trading-workspace" id="tradingWorkspace">
-        <aside class="calendar-panel" id="calendarPanel">
+    <div class="tv-workspace" id="tradingWorkspace">
+        <div class="tv-leftbar" role="group" aria-label="画线工具">
+            <button type="button" id="chartCursorBtn" class="tv-tool-btn" aria-pressed="false" title="十字光标：开启后，在图表上滑动手指/鼠标时十字光标实时跟随（此时图表不随之平移，双指捏合仍可缩放）">✛</button>
+            <button type="button" class="tv-tool-btn" data-draw-tool="trend" title="趋势线：在图上点两点定线">╱</button>
+            <button type="button" class="tv-tool-btn" data-draw-tool="hline" title="水平线：在图上点一次定价">―</button>
+            <span class="tv-bar-sep"></span>
+            <button type="button" class="tv-tool-btn" data-draw-action="undo" title="删除最后一条画线">↩</button>
+            <button type="button" class="tv-tool-btn" data-draw-action="clear" title="清空当前品种周期的全部画线">✕</button>
+        </div>
+
+        <div class="market-column">
+            <section class="chart-panel" aria-label="MT5 行情图表">
+                <div class="chart-heading">
+                    <h2>行情图表</h2>
+                    <span id="chartStatus">正在连接 MT5 行情…</span>
+                </div>
+                <div class="chart-toolbar" role="group" aria-label="图表周期">
+                    <button type="button" class="chart-tf-btn" data-tf="M1">M1</button>
+                    <button type="button" class="chart-tf-btn" data-tf="M5">M5</button>
+                    <button type="button" class="chart-tf-btn" data-tf="M15">M15</button>
+                    <button type="button" class="chart-tf-btn" data-tf="M30">M30</button>
+                    <button type="button" class="chart-tf-btn active" data-tf="H1">H1</button>
+                    <button type="button" class="chart-tf-btn" data-tf="H4">H4</button>
+                    <button type="button" class="chart-tf-btn" data-tf="D1">D1</button>
+                    <span class="chart-menu-wrap">
+                        <button type="button" id="chartStudiesBtn" class="chart-tf-btn" aria-haspopup="true" aria-expanded="false">指标</button>
+                        <span class="chart-menu" id="chartStudiesMenu" hidden>
+                            <label><input type="checkbox" data-study="sma" /> 均线 SMA(20)</label>
+                            <label><input type="checkbox" data-study="bollinger" /> 布林带(20, 2)</label>
+                            <label><input type="checkbox" data-study="rsi" /> RSI(14)</label>
+                            <label><input type="checkbox" data-study="macd" /> MACD(12, 26, 9)</label>
+                        </span>
+                    </span>
+                </div>
+                <div id="mt5Chart" class="chart-widget-content"></div>
+            </section>
+
+        </div>
+
+        <aside class="calendar-panel tv-dock-panel" id="calendarPanel" data-dock-panel="calendar" hidden>
             <div class="calendar-panel-heading">
                 <span>经济日历</span>
-                <button type="button" class="calendar-toggle" id="calendarToggle" aria-controls="calendarPanel" aria-expanded="true" title="隐藏日历" aria-label="隐藏日历">隐藏</button>
             </div>
             <div class="finlogix-calendar-widget">
                 <!-- Finlogix Widget BEGIN -->
@@ -37,52 +74,7 @@
             </div>
         </aside>
 
-        <div class="market-column">
-            <section class="chart-panel" aria-label="MT5 行情图表">
-                <div class="chart-heading">
-                    <h2>行情图表</h2>
-                    <span id="chartStatus">正在连接 MT5 行情…</span>
-                </div>
-                <div class="chart-toolbar" role="group" aria-label="图表周期">
-                    <button type="button" class="chart-tf-btn" data-tf="M1">M1</button>
-                    <button type="button" class="chart-tf-btn" data-tf="M5">M5</button>
-                    <button type="button" class="chart-tf-btn" data-tf="M15">M15</button>
-                    <button type="button" class="chart-tf-btn" data-tf="M30">M30</button>
-                    <button type="button" class="chart-tf-btn active" data-tf="H1">H1</button>
-                    <button type="button" class="chart-tf-btn" data-tf="H4">H4</button>
-                    <button type="button" class="chart-tf-btn" data-tf="D1">D1</button>
-                    <button type="button" id="chartCursorBtn" class="chart-tf-btn" aria-pressed="false" title="开启后，在图表上滑动手指时十字光标跟随手指移动（此时图表不随手指平移，双指捏合仍可缩放）">十字光标</button>
-                    <span class="chart-menu-wrap">
-                        <button type="button" id="chartStudiesBtn" class="chart-tf-btn" aria-haspopup="true" aria-expanded="false">指标</button>
-                        <span class="chart-menu" id="chartStudiesMenu" hidden>
-                            <label><input type="checkbox" data-study="sma" /> 均线 SMA(20)</label>
-                            <label><input type="checkbox" data-study="bollinger" /> 布林带(20, 2)</label>
-                            <label><input type="checkbox" data-study="rsi" /> RSI(14)</label>
-                            <label><input type="checkbox" data-study="macd" /> MACD(12, 26, 9)</label>
-                        </span>
-                    </span>
-                    <span class="chart-menu-wrap">
-                        <button type="button" id="chartDrawBtn" class="chart-tf-btn" aria-haspopup="true" aria-expanded="false">画线</button>
-                        <span class="chart-menu" id="chartDrawMenu" hidden>
-                            <button type="button" data-draw-tool="trend">趋势线</button>
-                            <button type="button" data-draw-tool="hline">水平线</button>
-                            <button type="button" data-draw-action="undo">删除最后一条</button>
-                            <button type="button" data-draw-action="clear">清空全部画线</button>
-                            <span class="chart-menu-hint">选工具后在图上点选位置：趋势线点两次定线，水平线点一次定价。画线模式下图表不平移，再点一次工具按钮或按 Esc 退出。画线按品种和周期保存在本浏览器。</span>
-                        </span>
-                    </span>
-                </div>
-                <div id="mt5Chart" class="chart-widget-content"></div>
-            </section>
-
-        </div>
-
-        <aside class="order-panel" id="orderPanel">
-            <div class="order-panel-heading">
-                <span>开仓</span>
-                <button type="button" class="order-toggle" id="orderToggle" aria-controls="orderPanel" aria-expanded="true" title="隐藏开仓" aria-label="隐藏开仓">隐藏</button>
-            </div>
-            <div class="order-panel-body">
+        <aside class="order-panel tv-dock-panel" id="orderPanel" data-dock-panel="order">
             <div class="trade-fields">
                 <div class="trade-field trade-field-wide">
                     <label asp-for="Reason">开仓理由</label>
@@ -184,8 +176,12 @@
             <button id="DriftSellSubmit" type="submit" asp-page-handler="DriftSell" class="d-none"></button>
         </div>
     </div>
-            </div>
         </aside>
+
+        <div class="tv-rightbar" role="group" aria-label="右侧面板">
+            <button type="button" class="tv-tool-btn tv-dock-btn" data-dock-toggle="order" title="开仓面板">开仓</button>
+            <button type="button" class="tv-tool-btn tv-dock-btn" data-dock-toggle="calendar" title="经济日历">日历</button>
+        </div>
     </div>
 
     <div class="modal fade" id="driftConfirmModal" tabindex="-1" aria-labelledby="driftConfirmTitle" aria-hidden="true">
@@ -430,73 +426,47 @@
         document.getElementById(pendingDriftSubmitId).click();
     }
 
-    (function initializeCalendarToggle() {
-        var workspace = document.getElementById("tradingWorkspace");
-        var toggle = document.getElementById("calendarToggle");
-        if (!workspace || !toggle) {
+    (function initializeTvDock() {
+        var storageKey = "openorders.tvDock";
+        var panels = document.querySelectorAll("[data-dock-panel]");
+        var buttons = document.querySelectorAll("[data-dock-toggle]");
+        if (!panels.length || !buttons.length) {
             return;
         }
 
-        var storageKey = "openOrders.calendarHidden";
-        var isHidden = false;
+        var current = "order";
         try {
-            isHidden = localStorage.getItem(storageKey) === "true";
+            var saved = window.localStorage.getItem(storageKey);
+            if (saved === "order" || saved === "calendar" || saved === "") {
+                current = saved;
+            }
         } catch (error) {
-            isHidden = false;
+            current = "order";
         }
 
-        function setCalendarHidden(hidden) {
-            workspace.classList.toggle("calendar-hidden", hidden);
-            toggle.setAttribute("aria-expanded", String(!hidden));
-            toggle.setAttribute("aria-label", hidden ? "显示日历" : "隐藏日历");
-            toggle.setAttribute("title", hidden ? "显示日历" : "隐藏日历");
-            toggle.textContent = hidden ? "显示" : "隐藏";
-        }
-
-        setCalendarHidden(isHidden);
-        toggle.addEventListener("click", function () {
-            isHidden = !workspace.classList.contains("calendar-hidden");
-            setCalendarHidden(isHidden);
+        function applyDock(name) {
+            current = name;
+            panels.forEach(function (panel) {
+                panel.hidden = panel.getAttribute("data-dock-panel") !== name;
+            });
+            buttons.forEach(function (button) {
+                button.classList.toggle("active", button.getAttribute("data-dock-toggle") === name);
+            });
             try {
-                localStorage.setItem(storageKey, String(isHidden));
+                window.localStorage.setItem(storageKey, name);
             } catch (error) {
             }
+        }
+
+        buttons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                var name = button.getAttribute("data-dock-toggle");
+                applyDock(current === name ? "" : name);
+            });
         });
+        applyDock(current);
     })();
 
-    (function initializeOrderToggle() {
-        var workspace = document.getElementById("tradingWorkspace");
-        var toggle = document.getElementById("orderToggle");
-        if (!workspace || !toggle) {
-            return;
-        }
-
-        var storageKey = "openOrders.orderHidden";
-        var isHidden = false;
-        try {
-            isHidden = localStorage.getItem(storageKey) === "true";
-        } catch (error) {
-            isHidden = false;
-        }
-
-        function setOrderHidden(hidden) {
-            workspace.classList.toggle("order-hidden", hidden);
-            toggle.setAttribute("aria-expanded", String(!hidden));
-            toggle.setAttribute("aria-label", hidden ? "显示开仓" : "隐藏开仓");
-            toggle.setAttribute("title", hidden ? "显示开仓" : "隐藏开仓");
-            toggle.textContent = hidden ? "显示" : "隐藏";
-        }
-
-        setOrderHidden(isHidden);
-        toggle.addEventListener("click", function () {
-            isHidden = !workspace.classList.contains("order-hidden");
-            setOrderHidden(isHidden);
-            try {
-                localStorage.setItem(storageKey, String(isHidden));
-            } catch (error) {
-            }
-        });
-    })();
 </script>
 <script src="~/js/lightweight-charts.standalone.production.js"></script>
 <script src="~/js/open-position-chart-math.js" asp-append-version="true"></script>
