@@ -87,12 +87,106 @@
         crosshairMarkerVisible: false
     };
 
-    let smaSeries = null;
-    let bollingerSeriesSet = null;
-    let rsiSeries = null;
-    let macdSeriesSet = null;
-    let rsiPaneIndex = -1;
-    let macdPaneIndex = -1;
+    // 指标注册表：主图指标在主窗格叠加；副图指标按 PANE_STUDY_ORDER 顺序各占一个窗格。
+    // 每个指标登记：compute 用数学模块算出「线名 -> 数据」；lines 描述每条线的类型与样式；
+    // attach 可在序列建好后补充参考价线（如 RSI 的 70/30）。
+    function studyLine(color, extra) {
+        return { kind: "line", options: { ...lineOptions, color, ...(extra || {}) } };
+    }
+
+    function bandLine(price, color, title) {
+        return { price, color, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title };
+    }
+
+    const MAIN_STUDIES = {
+        sma: { compute: (bars) => ({ main: math.smaSeries(bars, 20) }), lines: { main: studyLine("#f7b924") } },
+        ema: { compute: (bars) => ({ main: math.emaSeries(bars, 20) }), lines: { main: studyLine("#42a5f5") } },
+        vwap: { compute: (bars) => ({ main: math.vwapSeries(bars) }), lines: { main: studyLine("#ab47bc") } },
+        bollinger: {
+            compute: (bars) => math.bollingerSeries(bars, 20, 2),
+            lines: {
+                upper: studyLine("rgba(110, 168, 254, 0.7)"),
+                middle: studyLine("rgba(110, 168, 254, 0.95)"),
+                lower: studyLine("rgba(110, 168, 254, 0.7)")
+            }
+        },
+        donchian: {
+            compute: (bars) => math.donchianSeries(bars, 20),
+            lines: {
+                upper: studyLine("rgba(38, 166, 154, 0.8)"),
+                middle: studyLine("rgba(120, 123, 134, 0.8)"),
+                lower: studyLine("rgba(239, 83, 80, 0.8)")
+            }
+        },
+        sar: {
+            compute: (bars) => ({ main: math.sarSeries(bars, 0.02, 0.2) }),
+            lines: { main: { kind: "line", options: { ...lineOptions, color: "#e91e63", lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 2 } } }
+        },
+        supertrend: { compute: (bars) => ({ main: math.supertrendSeries(bars, 10, 3) }), lines: { main: studyLine("#089981") } }
+    };
+
+    const PANE_STUDY_ORDER = ["rsi", "macd", "stochastic", "cci", "atr", "adx", "williams", "obv", "roc"];
+
+    const PANE_STUDIES = {
+        rsi: {
+            compute: (bars) => ({ main: math.rsiSeries(bars, 14) }),
+            lines: { main: studyLine("#b39ddb", { lastValueVisible: true }) },
+            attach: (set) => {
+                set.main.createPriceLine(bandLine(70, "rgba(239, 83, 80, 0.6)", "70"));
+                set.main.createPriceLine(bandLine(30, "rgba(38, 166, 154, 0.6)", "30"));
+            }
+        },
+        macd: {
+            compute: (bars) => {
+                const result = math.macdSeries(bars, 12, 26, 9);
+                return {
+                    macd: result.macd,
+                    signal: result.signal,
+                    histogram: result.histogram.map((point) => ({
+                        ...point,
+                        color: point.value >= 0 ? "rgba(38, 166, 154, 0.5)" : "rgba(239, 83, 80, 0.5)"
+                    }))
+                };
+            },
+            lines: {
+                histogram: { kind: "histogram", options: { priceLineVisible: false, lastValueVisible: false } },
+                macd: studyLine("#6ea8fe"),
+                signal: studyLine("#f7b924")
+            }
+        },
+        stochastic: {
+            compute: (bars) => math.stochasticSeries(bars, 14, 3),
+            lines: { k: studyLine("#6ea8fe", { lastValueVisible: true }), d: studyLine("#f7b924", { lastValueVisible: true }) },
+            attach: (set) => {
+                set.k.createPriceLine(bandLine(80, "rgba(239, 83, 80, 0.6)", "80"));
+                set.k.createPriceLine(bandLine(20, "rgba(38, 166, 154, 0.6)", "20"));
+            }
+        },
+        cci: { compute: (bars) => ({ main: math.cciSeries(bars, 20) }), lines: { main: studyLine("#4dd0e1", { lastValueVisible: true }) } },
+        atr: { compute: (bars) => ({ main: math.atrSeries(bars, 14) }), lines: { main: studyLine("#ffb74d", { lastValueVisible: true }) } },
+        adx: {
+            compute: (bars) => math.adxSeries(bars, 14),
+            lines: {
+                adx: studyLine("#ffffff", { lastValueVisible: true }),
+                plusDi: studyLine("#26a69a"),
+                minusDi: studyLine("#ef5350")
+            }
+        },
+        williams: {
+            compute: (bars) => ({ main: math.williamsRSeries(bars, 14) }),
+            lines: { main: studyLine("#ba68c8", { lastValueVisible: true }) },
+            attach: (set) => {
+                set.main.createPriceLine(bandLine(-20, "rgba(239, 83, 80, 0.6)", "-20"));
+                set.main.createPriceLine(bandLine(-80, "rgba(38, 166, 154, 0.6)", "-80"));
+            }
+        },
+        obv: { compute: (bars) => ({ main: math.obvSeries(bars) }), lines: { main: studyLine("#81c784", { lastValueVisible: true }) } },
+        roc: { compute: (bars) => ({ main: math.rocSeries(bars, 12) }), lines: { main: studyLine("#ffd54f", { lastValueVisible: true }) } }
+    };
+
+    // 当前已创建序列的指标集合：指标名 -> { 线名 -> 序列 }；副图窗格序号另行记录。
+    const studySets = new Map();
+    const paneStudyIndexes = new Map();
 
     // 移除一个指标序列并清掉它的增量应用记录。
     function removeSeriesTracked(series) {
@@ -104,71 +198,65 @@
         lastAppliedTime.delete(series);
     }
 
-    // 按当前开启集合同步指标序列：主图指标直接增删序列；副图窗格（RSI、MACD）
-    // 按固定顺序整体重建，保证窗格序号稳定、开关任意组合都不会错位。
+    function createStudySet(definition, paneIndex) {
+        const set = {};
+        Object.entries(definition.lines).forEach(([name, line]) => {
+            const seriesType = line.kind === "histogram" ? LightweightCharts.HistogramSeries : LightweightCharts.LineSeries;
+            set[name] = chart.addSeries(seriesType, line.options, paneIndex);
+        });
+        if (definition.attach) {
+            definition.attach(set);
+        }
+
+        return set;
+    }
+
+    function removeStudySet(set) {
+        if (!set) {
+            return;
+        }
+
+        Object.values(set).forEach((series) => removeSeriesTracked(series));
+    }
+
+    // 按当前开启集合同步指标序列：主图指标直接增删序列；副图窗格整体拆除后
+    // 按固定顺序重建，保证窗格序号稳定、开关任意组合都不会错位。
     function syncStudySeries() {
-        if (activeStudies.has("sma")) {
-            if (!smaSeries) {
-                smaSeries = chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#f7b924" }, 0);
+        Object.keys(MAIN_STUDIES).forEach((key) => {
+            if (activeStudies.has(key)) {
+                if (!studySets.has(key)) {
+                    studySets.set(key, createStudySet(MAIN_STUDIES[key], 0));
+                }
+            } else if (studySets.has(key)) {
+                removeStudySet(studySets.get(key));
+                studySets.delete(key);
             }
-        } else {
-            removeSeriesTracked(smaSeries);
-            smaSeries = null;
-        }
+        });
 
-        if (activeStudies.has("bollinger")) {
-            if (!bollingerSeriesSet) {
-                bollingerSeriesSet = {
-                    upper: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "rgba(110, 168, 254, 0.7)" }, 0),
-                    middle: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "rgba(110, 168, 254, 0.95)" }, 0),
-                    lower: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "rgba(110, 168, 254, 0.7)" }, 0)
-                };
+        PANE_STUDY_ORDER.forEach((key) => {
+            if (studySets.has(key)) {
+                removeStudySet(studySets.get(key));
+                studySets.delete(key);
             }
-        } else if (bollingerSeriesSet) {
-            removeSeriesTracked(bollingerSeriesSet.upper);
-            removeSeriesTracked(bollingerSeriesSet.middle);
-            removeSeriesTracked(bollingerSeriesSet.lower);
-            bollingerSeriesSet = null;
-        }
+        });
 
-        if (rsiSeries) {
-            removeSeriesTracked(rsiSeries);
-            rsiSeries = null;
-        }
-
-        if (macdSeriesSet) {
-            removeSeriesTracked(macdSeriesSet.histogram);
-            removeSeriesTracked(macdSeriesSet.macd);
-            removeSeriesTracked(macdSeriesSet.signal);
-            macdSeriesSet = null;
-        }
-
-        [rsiPaneIndex, macdPaneIndex]
+        [...paneStudyIndexes.values()]
             .filter((paneIndex) => paneIndex > 0)
             .sort((a, b) => b - a)
             .forEach((paneIndex) => chart.removePane(paneIndex));
-        rsiPaneIndex = -1;
-        macdPaneIndex = -1;
+        paneStudyIndexes.clear();
 
-        if (activeStudies.has("rsi")) {
-            chart.addPane();
-            rsiPaneIndex = chart.panes().length - 1;
-            chart.panes()[rsiPaneIndex].setStretchFactor(0.32);
-            rsiSeries = chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#b39ddb", lastValueVisible: true }, rsiPaneIndex);
-            rsiSeries.createPriceLine({ price: 70, color: "rgba(239, 83, 80, 0.6)", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "70" });
-            rsiSeries.createPriceLine({ price: 30, color: "rgba(38, 166, 154, 0.6)", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "30" });
-        }
+        PANE_STUDY_ORDER.forEach((key) => {
+            if (!activeStudies.has(key)) {
+                return;
+            }
 
-        if (activeStudies.has("macd")) {
             chart.addPane();
-            macdPaneIndex = chart.panes().length - 1;
-            chart.panes()[macdPaneIndex].setStretchFactor(0.32);
-            macdSeriesSet = {
-                histogram: chart.addSeries(LightweightCharts.HistogramSeries, { priceLineVisible: false, lastValueVisible: false }, macdPaneIndex),
-                macd: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#6ea8fe" }, macdPaneIndex),
-                signal: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#f7b924" }, macdPaneIndex)
-            };
-        }
+            const paneIndex = chart.panes().length - 1;
+            chart.panes()[paneIndex].setStretchFactor(0.32);
+            paneStudyIndexes.set(key, paneIndex);
+            studySets.set(key, createStudySet(PANE_STUDIES[key], paneIndex));
+        });
     }
 
     syncStudySeries();
@@ -206,15 +294,12 @@
         return state.bars.some((bar) => bar.volume > 0);
     }
 
-    function computeIndicators() {
-        const bars = state.bars;
-        return {
-            sma: activeStudies.has("sma") ? math.smaSeries(bars, 20) : null,
-            bollinger: activeStudies.has("bollinger") ? math.bollingerSeries(bars, 20, 2) : null,
-            rsi: activeStudies.has("rsi") ? math.rsiSeries(bars, 14) : null,
-            macd: activeStudies.has("macd") ? math.macdSeries(bars, 12, 26, 9) : null
-        };
+    // 计算某个指标在当前 K 线上的全部线数据。
+    function computeStudyData(key) {
+        const definition = MAIN_STUDIES[key] || PANE_STUDIES[key];
+        return definition ? definition.compute(state.bars) : null;
     }
+
 
     function setLineData(series, data) {
         if (!series || !data) {
@@ -243,26 +328,18 @@
         const bars = state.bars;
         candleSeries.setData(bars);
         volumeSeries.setData(hasVolume() ? bars.map(volumePoint) : []);
-        const indicators = computeIndicators();
-        setLineData(smaSeries, indicators.sma);
-        if (bollingerSeriesSet && indicators.bollinger) {
-            setLineData(bollingerSeriesSet.upper, indicators.bollinger.upper);
-            setLineData(bollingerSeriesSet.middle, indicators.bollinger.middle);
-            setLineData(bollingerSeriesSet.lower, indicators.bollinger.lower);
-        }
+        studySets.forEach((set, key) => {
+            const data = computeStudyData(key);
+            if (!data) {
+                return;
+            }
 
-        setLineData(rsiSeries, indicators.rsi);
-        if (macdSeriesSet && indicators.macd) {
-            setLineData(macdSeriesSet.macd, indicators.macd.macd);
-            setLineData(macdSeriesSet.signal, indicators.macd.signal);
-            setLineData(macdSeriesSet.histogram, indicators.macd.histogram.map((point) => ({
-                ...point,
-                color: point.value >= 0 ? "rgba(38, 166, 154, 0.5)" : "rgba(239, 83, 80, 0.5)"
-            })));
-        }
+            Object.entries(set).forEach(([name, series]) => setLineData(series, data[name]));
+        });
 
         redrawDrawings();
     }
+
 
     function applyFull() {
         applyAllSeries();
@@ -277,26 +354,18 @@
             }
         });
 
-        const indicators = computeIndicators();
-        updateLineData(smaSeries, indicators.sma, fromTime);
-        if (bollingerSeriesSet && indicators.bollinger) {
-            updateLineData(bollingerSeriesSet.upper, indicators.bollinger.upper, fromTime);
-            updateLineData(bollingerSeriesSet.middle, indicators.bollinger.middle, fromTime);
-            updateLineData(bollingerSeriesSet.lower, indicators.bollinger.lower, fromTime);
-        }
+        studySets.forEach((set, key) => {
+            const data = computeStudyData(key);
+            if (!data) {
+                return;
+            }
 
-        updateLineData(rsiSeries, indicators.rsi, fromTime);
-        if (macdSeriesSet && indicators.macd) {
-            updateLineData(macdSeriesSet.macd, indicators.macd.macd, fromTime);
-            updateLineData(macdSeriesSet.signal, indicators.macd.signal, fromTime);
-            updateLineData(macdSeriesSet.histogram, indicators.macd.histogram.map((point) => ({
-                ...point,
-                color: point.value >= 0 ? "rgba(38, 166, 154, 0.5)" : "rgba(239, 83, 80, 0.5)"
-            })), fromTime);
-        }
+            Object.entries(set).forEach(([name, series]) => updateLineData(series, data[name], fromTime));
+        });
 
         redrawDrawings();
     }
+
 
     async function fetchBarsHttp(count, before = null) {
         let url = `/api/market/chart-history?symbol=${encodeURIComponent(state.symbol)}&timeframe=${encodeURIComponent(state.timeframe)}&count=${count}`;
