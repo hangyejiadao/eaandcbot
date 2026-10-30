@@ -55,7 +55,9 @@
             horzLines: { color: "rgba(242, 242, 242, 0.08)" }
         },
         rightPriceScale: { borderColor: "#343a40" },
-        timeScale: { borderColor: "#343a40", timeVisible: true, secondsVisible: false }
+        timeScale: { borderColor: "#343a40", timeVisible: true, secondsVisible: false },
+        // 十字光标用 Normal 模式：交点精确落在指针位置并实时跟随，不吸附到最近的 K 线。
+        crosshair: { mode: LightweightCharts.CrosshairMode.Normal }
     });
 
     const candleSeries = chart.addSeries(LightweightCharts.CandlestickSeries, {
@@ -590,8 +592,8 @@
         });
     });
 
-    // 「十字光标」模式：开启后关闭触摸拖动的图表平移，单指（或鼠标）拖动改为移动十字光标，
-    // 光标用 Normal 模式精确跟随手指位置而不是吸附到最近的 K 线；双指捏合缩放不受影响。
+    // 「十字光标」模式：开启后关闭触摸拖动的图表平移，单指拖动改为移动十字光标；
+    // 光标本身恒为 Normal 模式（建图时设置），交点精确跟随指针/手指、不吸附 K 线；双指捏合缩放不受影响。
     // 选择记在 localStorage 里，下次打开页面保持上次状态。
     const cursorButton = document.getElementById("chartCursorBtn");
     let cursorMode = false;
@@ -603,11 +605,6 @@
 
     function applyCursorMode() {
         chart.applyOptions({
-            crosshair: {
-                mode: cursorMode
-                    ? LightweightCharts.CrosshairMode.Normal
-                    : LightweightCharts.CrosshairMode.Magnet
-            },
             handleScroll: {
                 mouseWheel: true,
                 pressedMouseMove: true,
