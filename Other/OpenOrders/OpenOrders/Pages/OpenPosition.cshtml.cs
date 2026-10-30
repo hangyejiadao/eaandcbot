@@ -8,25 +8,11 @@ using OpenOrders.Application.TradingStrategies;
 
 namespace OpenOrders.Pages;
 
-/// <summary>展示开仓表单，并通过独立 API 保存图表设置和提交 EA 订单；开仓品种目录与收藏经 API 读取，与行情分析页共用同一套 MT5 品种与收藏数据。</summary>
+/// <summary>展示开仓表单，并通过独立 API 提交 EA 订单；开仓品种目录与收藏经 API 读取，与行情分析页共用同一套 MT5 品种与收藏数据。</summary>
 /// <param name="api">OpenOrders API 客户端。</param>
 [Authorize]
 public class OpenPositionModel(OpenOrdersApiClient api) : PageModel
 {
-    /// <summary>页面允许用户选择的图表研究项。</summary>
-    public static IReadOnlyList<ChartStudyOption> AvailableStudies { get; } =
-    [
-        new("RSI", "STD;RSI"),
-        new("MACD", "STD;MACD"),
-        new("Bollinger Bands", "STD;Bollinger%20Bands"),
-        new("Moving Average", "STD;SMA")
-    ];
-
-    /// <summary>允许保存和发送给图表提供方的研究项标识。</summary>
-    private static readonly HashSet<string> AllowedStudyIds = AvailableStudies
-        .Select(study => study.Id)
-        .ToHashSet(StringComparer.Ordinal);
-
     /// <summary>获取或设置交易品种。</summary>
     [BindProperty]
     public string Symbol { get; set; } = string.Empty;
@@ -62,23 +48,12 @@ public class OpenPositionModel(OpenOrdersApiClient api) : PageModel
     [BindProperty]
     public double ProfitPoint { get; set; }
 
-    /// <summary>获取或设置页面选中的图表研究项。</summary>
-    [BindProperty]
-    public List<string> SelectedStudies { get; set; } = [];
-
     /// <summary>获取或设置本次开仓选中的策略编号，至少一个。</summary>
     [BindProperty]
     public List<int> SelectedStrategyIds { get; set; } = [];
 
     /// <summary>获取当前用户已启用、可供开仓选择的策略。</summary>
     public IReadOnlyList<TradingStrategyDto> AvailableStrategies { get; private set; } = [];
-
-    /// <summary>获取序列化后的已保存研究项。</summary>
-    public string SavedStudiesJson { get; private set; } = "[]";
-
-    /// <summary>获取或设置图表设置保存后的临时提示。</summary>
-    [TempData]
-    public string? StudySettingsMessage { get; set; }
 
     /// <summary>获取或设置 API 返回的最终订单反馈；经 TempData 跨重定向保留一次，保证刷新页面不会重复提交订单表单。</summary>
     [TempData]
@@ -88,32 +63,11 @@ public class OpenPositionModel(OpenOrdersApiClient api) : PageModel
     [TempData]
     public string ActiveTab { get; set; } = "normal";
 
-    /// <summary>从 API 加载交易品种、注意事项和图表设置。</summary>
+    /// <summary>从 API 加载交易品种、注意事项和可选策略。</summary>
     /// <returns>页面加载任务。</returns>
     public async Task OnGetAsync()
     {
         await LoadSettingsAsync(HttpContext.RequestAborted);
-    }
-
-    /// <summary>将选中的图表研究项提交给 API 保存。</summary>
-    /// <returns>保存后返回开仓页面。</returns>
-    public async Task<IActionResult> OnPostSaveStudiesAsync()
-    {
-        string? userName = User.Identity?.Name;
-        if (string.IsNullOrWhiteSpace(userName))
-        {
-            return Challenge();
-        }
-
-        IReadOnlyList<string> selectedStudies = (SelectedStudies ?? [])
-            .Where(AllowedStudyIds.Contains)
-            .Distinct(StringComparer.Ordinal)
-            .ToArray();
-        ApiResult result = await api.SaveChartStudiesAsync(
-            selectedStudies,
-            HttpContext.RequestAborted);
-        StudySettingsMessage = result.IsSuccess ? "Chart studies saved" : "Chart studies could not be saved.";
-        return RedirectToPage("/OpenPosition");
     }
 
     /// <summary>调用 API 读取 MT5 品种类型，并定位指定品种所属的类型，供开仓品种两级选择初始化。</summary>
@@ -273,10 +227,7 @@ public class OpenPositionModel(OpenOrdersApiClient api) : PageModel
                 ProfitPoint = ProfitPoint,
                 Reason = Reason,
                 News = News ?? string.Empty,
-                SelectedStudies = (SelectedStudies ?? [])
-                    .Where(AllowedStudyIds.Contains)
-                    .Distinct(StringComparer.Ordinal)
-                    .ToArray(),
+                SelectedStudies = [],
                 StrategyIds = (SelectedStrategyIds ?? [])
                     .Where(id => id > 0)
                     .Distinct()
@@ -296,16 +247,6 @@ public class OpenPositionModel(OpenOrdersApiClient api) : PageModel
     {
         OpenPositionSettingsDto settings = await api.GetOpenPositionSettingsAsync(cancellationToken);
         Notice = settings.Notice;
-        SelectedStudies = settings.SelectedStudies
-            .Where(AllowedStudyIds.Contains)
-            .Distinct(StringComparer.Ordinal)
-            .ToList();
-        SavedStudiesJson = JsonSerializer.Serialize(SelectedStudies);
         AvailableStrategies = await api.GetEnabledTradingStrategiesAsync(cancellationToken);
     }
 }
-
-/// <summary>描述可以为开仓页面保存的图表研究项。</summary>
-/// <param name="Name">显示给用户的名称。</param>
-/// <param name="Id">发送给图表提供方的标识符。</param>
-public sealed record ChartStudyOption(string Name, string Id);

@@ -2,8 +2,8 @@
 // 品种跟随开仓表单的选择，周期可切换，最新 K 线经 WebSocket 收到应答后立即续发请求、不断循环刷新；
 // 向左拖动接近已加载范围左边缘时，自动向前补载更早一批历史 K 线。
 // 工具栏「十字光标」开启后，触摸拖动不再平移图表，改为十字光标实时跟随手指（或鼠标）移动，方便在手机上读价。
-// 指标按页面保存的默认指标设置（原 TradingView 指标编号）映射为本地计算的
-// SMA、布林带、RSI 与 MACD。
+// 工具栏「指标」可在图上实时开关本地计算的 SMA、布林带、RSI 与 MACD（选择记在浏览器里）；
+// 工具栏「画线」提供趋势线与水平线两种基础画线，按品种和周期保存在浏览器里。
 (() => {
     "use strict";
 
@@ -29,18 +29,23 @@
     const upColor = "#26a69a";
     const downColor = "#ef5350";
 
-    let savedStudies = [];
+    // 当前开启的指标集合（sma / bollinger / rsi / macd），由工具栏「指标」菜单实时开关，
+    // 选择保存在浏览器本地存储里，下次打开页面保持。
+    const studyStorageKey = "openorders.chartStudies";
+    const knownStudies = ["sma", "bollinger", "rsi", "macd"];
+    const activeStudies = new Set();
     try {
-        savedStudies = JSON.parse(container.dataset.studies ?? "[]");
+        const savedStudies = JSON.parse(window.localStorage.getItem(studyStorageKey) ?? "[]");
+        if (Array.isArray(savedStudies)) {
+            savedStudies.forEach((item) => {
+                if (knownStudies.includes(item)) {
+                    activeStudies.add(item);
+                }
+            });
+        }
     } catch {
-        savedStudies = [];
+        // 本地存储不可用时默认不开指标，仅本次会话内可切换。
     }
-
-    const studySet = new Set(Array.isArray(savedStudies) ? savedStudies : []);
-    const showSma = studySet.has("STD;SMA");
-    const showBollinger = studySet.has("STD;Bollinger%20Bands");
-    const showRsi = studySet.has("STD;RSI");
-    const showMacd = studySet.has("STD;MACD");
 
     const chart = LightweightCharts.createChart(container, {
         autoSize: true,
@@ -84,38 +89,89 @@
 
     let smaSeries = null;
     let bollingerSeriesSet = null;
-    if (showSma) {
-        smaSeries = chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#f7b924" }, 0);
-    }
-
-    if (showBollinger) {
-        bollingerSeriesSet = {
-            upper: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "rgba(110, 168, 254, 0.7)" }, 0),
-            middle: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "rgba(110, 168, 254, 0.95)" }, 0),
-            lower: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "rgba(110, 168, 254, 0.7)" }, 0)
-        };
-    }
-
-    let nextPaneIndex = 1;
     let rsiSeries = null;
-    if (showRsi) {
-        chart.addPane();
-        rsiSeries = chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#b39ddb", lastValueVisible: true }, nextPaneIndex);
-        nextPaneIndex += 1;
-        rsiSeries.createPriceLine({ price: 70, color: "rgba(239, 83, 80, 0.6)", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "70" });
-        rsiSeries.createPriceLine({ price: 30, color: "rgba(38, 166, 154, 0.6)", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "30" });
+    let macdSeriesSet = null;
+    let rsiPaneIndex = -1;
+    let macdPaneIndex = -1;
+
+    // 移除一个指标序列并清掉它的增量应用记录。
+    function removeSeriesTracked(series) {
+        if (!series) {
+            return;
+        }
+
+        chart.removeSeries(series);
+        lastAppliedTime.delete(series);
     }
 
-    let macdSeriesSet = null;
-    if (showMacd) {
-        chart.addPane();
-        macdSeriesSet = {
-            histogram: chart.addSeries(LightweightCharts.HistogramSeries, { priceLineVisible: false, lastValueVisible: false }, nextPaneIndex),
-            macd: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#6ea8fe" }, nextPaneIndex),
-            signal: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#f7b924" }, nextPaneIndex)
-        };
-        nextPaneIndex += 1;
+    // 按当前开启集合同步指标序列：主图指标直接增删序列；副图窗格（RSI、MACD）
+    // 按固定顺序整体重建，保证窗格序号稳定、开关任意组合都不会错位。
+    function syncStudySeries() {
+        if (activeStudies.has("sma")) {
+            if (!smaSeries) {
+                smaSeries = chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#f7b924" }, 0);
+            }
+        } else {
+            removeSeriesTracked(smaSeries);
+            smaSeries = null;
+        }
+
+        if (activeStudies.has("bollinger")) {
+            if (!bollingerSeriesSet) {
+                bollingerSeriesSet = {
+                    upper: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "rgba(110, 168, 254, 0.7)" }, 0),
+                    middle: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "rgba(110, 168, 254, 0.95)" }, 0),
+                    lower: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "rgba(110, 168, 254, 0.7)" }, 0)
+                };
+            }
+        } else if (bollingerSeriesSet) {
+            removeSeriesTracked(bollingerSeriesSet.upper);
+            removeSeriesTracked(bollingerSeriesSet.middle);
+            removeSeriesTracked(bollingerSeriesSet.lower);
+            bollingerSeriesSet = null;
+        }
+
+        if (rsiSeries) {
+            removeSeriesTracked(rsiSeries);
+            rsiSeries = null;
+        }
+
+        if (macdSeriesSet) {
+            removeSeriesTracked(macdSeriesSet.histogram);
+            removeSeriesTracked(macdSeriesSet.macd);
+            removeSeriesTracked(macdSeriesSet.signal);
+            macdSeriesSet = null;
+        }
+
+        [rsiPaneIndex, macdPaneIndex]
+            .filter((paneIndex) => paneIndex > 0)
+            .sort((a, b) => b - a)
+            .forEach((paneIndex) => chart.removePane(paneIndex));
+        rsiPaneIndex = -1;
+        macdPaneIndex = -1;
+
+        if (activeStudies.has("rsi")) {
+            chart.addPane();
+            rsiPaneIndex = chart.panes().length - 1;
+            chart.panes()[rsiPaneIndex].setStretchFactor(0.32);
+            rsiSeries = chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#b39ddb", lastValueVisible: true }, rsiPaneIndex);
+            rsiSeries.createPriceLine({ price: 70, color: "rgba(239, 83, 80, 0.6)", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "70" });
+            rsiSeries.createPriceLine({ price: 30, color: "rgba(38, 166, 154, 0.6)", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "30" });
+        }
+
+        if (activeStudies.has("macd")) {
+            chart.addPane();
+            macdPaneIndex = chart.panes().length - 1;
+            chart.panes()[macdPaneIndex].setStretchFactor(0.32);
+            macdSeriesSet = {
+                histogram: chart.addSeries(LightweightCharts.HistogramSeries, { priceLineVisible: false, lastValueVisible: false }, macdPaneIndex),
+                macd: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#6ea8fe" }, macdPaneIndex),
+                signal: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#f7b924" }, macdPaneIndex)
+            };
+        }
     }
+
+    syncStudySeries();
 
     const state = {
         symbol: "",
@@ -135,6 +191,9 @@
     // 避免向 Lightweight Charts 传入早于现有数据的时间而报错。
     const lastAppliedTime = new Map();
 
+    // 画线层（脚本后段）初始化完成后置真；品种切换在画线层就绪前只加载数据、不碰画线集。
+    let drawingsReady = false;
+
     function volumePoint(bar) {
         return {
             time: bar.time,
@@ -150,10 +209,10 @@
     function computeIndicators() {
         const bars = state.bars;
         return {
-            sma: showSma ? math.smaSeries(bars, 20) : null,
-            bollinger: showBollinger ? math.bollingerSeries(bars, 20, 2) : null,
-            rsi: showRsi ? math.rsiSeries(bars, 14) : null,
-            macd: showMacd ? math.macdSeries(bars, 12, 26, 9) : null
+            sma: activeStudies.has("sma") ? math.smaSeries(bars, 20) : null,
+            bollinger: activeStudies.has("bollinger") ? math.bollingerSeries(bars, 20, 2) : null,
+            rsi: activeStudies.has("rsi") ? math.rsiSeries(bars, 14) : null,
+            macd: activeStudies.has("macd") ? math.macdSeries(bars, 12, 26, 9) : null
         };
     }
 
@@ -202,6 +261,7 @@
             })));
         }
 
+        redrawDrawings();
     }
 
     function applyFull() {
@@ -234,6 +294,8 @@
                 color: point.value >= 0 ? "rgba(38, 166, 154, 0.5)" : "rgba(239, 83, 80, 0.5)"
             })), fromTime);
         }
+
+        redrawDrawings();
     }
 
     async function fetchBarsHttp(count, before = null) {
@@ -568,6 +630,12 @@
         if (symbol && symbol !== state.symbol) {
             state.symbol = symbol;
             state.bars = [];
+            // 画线层在本函数首次同步执行时尚未初始化（脚本后面的画线段会自行加载一次），
+            // 故只在画线层就绪后才在这里切换画线集。
+            if (drawingsReady) {
+                loadDrawings();
+            }
+
             loadFull();
         }
     }
@@ -584,10 +652,11 @@
             }
 
             state.timeframe = timeframe;
-            document.querySelectorAll(".chart-tf-btn").forEach((item) => {
+            document.querySelectorAll(".chart-tf-btn[data-tf]").forEach((item) => {
                 item.classList.toggle("active", item === button);
             });
             chart.timeScale().applyOptions({ timeVisible: timeframe !== "D1" });
+            loadDrawings();
             loadFull();
         });
     });
@@ -603,15 +672,25 @@
         cursorMode = false;
     }
 
-    function applyCursorMode() {
+    // 当前画线工具（trend / hline），null 表示不在画线模式；drawPending 是趋势线已点下的第一点。
+    let drawTool = null;
+    let drawPending = null;
+
+    // 统一计算图表的拖动行为：十字光标模式下触摸拖动让给光标；画线模式下鼠标拖动也要让给点选，
+    // 避免点选画线时图表跟着平移。
+    function applyInteractionOptions() {
         chart.applyOptions({
             handleScroll: {
                 mouseWheel: true,
-                pressedMouseMove: true,
-                horzTouchDrag: !cursorMode,
-                vertTouchDrag: !cursorMode
+                pressedMouseMove: drawTool === null,
+                horzTouchDrag: !cursorMode && drawTool === null,
+                vertTouchDrag: !cursorMode && drawTool === null
             }
         });
+    }
+
+    function applyCursorMode() {
+        applyInteractionOptions();
         cursorButton?.classList.toggle("active", cursorMode);
         cursorButton?.setAttribute("aria-pressed", cursorMode ? "true" : "false");
     }
@@ -628,8 +707,9 @@
     });
     applyCursorMode();
 
-    // 向左拖动接近已加载数据的左边缘时，自动补载更早一批 K 线。
+    // 向左拖动接近已加载数据的左边缘时，自动补载更早一批 K 线；可见区变化时画线层也要跟着重绘。
     chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
+        redrawDrawings();
         if (range && range.from < 10) {
             loadOlderHistory();
         }
@@ -638,6 +718,273 @@
     function delay(milliseconds) {
         return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
     }
+
+    // ===== 工具栏菜单（指标 / 画线）=====
+    // 点按钮展开对应菜单，点页面其它区域收起；两个菜单互斥。
+    function setupChartMenu(buttonId, menuId) {
+        const button = document.getElementById(buttonId);
+        const menu = document.getElementById(menuId);
+        if (!button || !menu) {
+            return;
+        }
+
+        button.addEventListener("click", (event) => {
+            event.stopPropagation();
+            const willOpen = menu.hidden;
+            document.querySelectorAll(".chart-menu").forEach((item) => {
+                item.hidden = true;
+            });
+            document.querySelectorAll("[aria-haspopup='true']").forEach((item) => {
+                item.setAttribute("aria-expanded", "false");
+            });
+            menu.hidden = !willOpen;
+            button.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        });
+        menu.addEventListener("click", (event) => event.stopPropagation());
+    }
+
+    setupChartMenu("chartStudiesBtn", "chartStudiesMenu");
+    setupChartMenu("chartDrawBtn", "chartDrawMenu");
+    document.addEventListener("click", () => {
+        document.querySelectorAll(".chart-menu").forEach((item) => {
+            item.hidden = true;
+        });
+        document.querySelectorAll("[aria-haspopup='true']").forEach((item) => {
+            item.setAttribute("aria-expanded", "false");
+        });
+    });
+
+    // ===== 指标开关 =====
+    document.querySelectorAll("[data-study]").forEach((checkbox) => {
+        checkbox.checked = activeStudies.has(checkbox.dataset.study);
+        checkbox.addEventListener("change", () => {
+            if (checkbox.checked) {
+                activeStudies.add(checkbox.dataset.study);
+            } else {
+                activeStudies.delete(checkbox.dataset.study);
+            }
+
+            try {
+                window.localStorage.setItem(studyStorageKey, JSON.stringify([...activeStudies]));
+            } catch {
+                // 本地存储不可用时仅本次会话内生效。
+            }
+
+            syncStudySeries();
+            applyAllSeries();
+        });
+    });
+
+    // ===== 画线（趋势线 / 水平线）=====
+    // 画线按「品种 + 周期」存 localStorage；用一块覆盖在图表上的透明 canvas 绘制，
+    // 坐标经图表的时间轴/价格轴换算，缩放、平移和新数据到达时都会重绘。
+    const drawLayer = document.createElement("canvas");
+    drawLayer.className = "chart-draw-layer";
+    container.appendChild(drawLayer);
+    const drawContext = drawLayer.getContext("2d");
+    let drawings = [];
+    drawingsReady = true;
+
+    function drawingsStorageKey() {
+        return `openorders.drawings.${state.symbol}.${state.timeframe}`;
+    }
+
+    function loadDrawings() {
+        drawings = [];
+        drawPending = null;
+        try {
+            const parsed = JSON.parse(window.localStorage.getItem(drawingsStorageKey()) ?? "[]");
+            if (Array.isArray(parsed)) {
+                drawings = parsed.filter((item) => item && (item.type === "hline" || item.type === "trend"));
+            }
+        } catch {
+            drawings = [];
+        }
+
+        redrawDrawings();
+    }
+
+    function saveDrawings() {
+        try {
+            window.localStorage.setItem(drawingsStorageKey(), JSON.stringify(drawings));
+        } catch {
+            // 本地存储不可用时画线仅本次会话内保留。
+        }
+    }
+
+    function formatPrice(price) {
+        return Math.abs(price) >= 10 ? price.toFixed(2) : price.toFixed(5);
+    }
+
+    function redrawDrawings(previewPoint) {
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        if (!width || !height || !drawContext) {
+            return;
+        }
+
+        const ratio = window.devicePixelRatio || 1;
+        if (drawLayer.width !== Math.round(width * ratio) || drawLayer.height !== Math.round(height * ratio)) {
+            drawLayer.width = Math.round(width * ratio);
+            drawLayer.height = Math.round(height * ratio);
+        }
+
+        drawContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+        drawContext.clearRect(0, 0, width, height);
+        const timeScale = chart.timeScale();
+
+        const drawHline = (price) => {
+            const y = candleSeries.priceToCoordinate(price);
+            if (y === null) {
+                return;
+            }
+
+            drawContext.strokeStyle = "#6ea8fe";
+            drawContext.lineWidth = 2;
+            drawContext.beginPath();
+            drawContext.moveTo(0, y);
+            drawContext.lineTo(width, y);
+            drawContext.stroke();
+            drawContext.fillStyle = "#6ea8fe";
+            drawContext.font = "11px sans-serif";
+            drawContext.fillText(formatPrice(price), 6, Math.max(11, y - 5));
+        };
+        const drawTrend = (first, second, dashed) => {
+            const x1 = timeScale.timeToCoordinate(first.time);
+            const y1 = candleSeries.priceToCoordinate(first.price);
+            const x2 = timeScale.timeToCoordinate(second.time);
+            const y2 = candleSeries.priceToCoordinate(second.price);
+            if (x1 === null || y1 === null || x2 === null || y2 === null) {
+                return;
+            }
+
+            drawContext.strokeStyle = "#f7b924";
+            drawContext.lineWidth = 2;
+            drawContext.setLineDash(dashed ? [6, 4] : []);
+            drawContext.beginPath();
+            drawContext.moveTo(x1, y1);
+            drawContext.lineTo(x2, y2);
+            drawContext.stroke();
+            drawContext.setLineDash([]);
+            drawContext.fillStyle = "#f7b924";
+            [ [x1, y1], [x2, y2] ].forEach(([x, y]) => {
+                drawContext.beginPath();
+                drawContext.arc(x, y, 3, 0, Math.PI * 2);
+                drawContext.fill();
+            });
+        };
+
+        drawings.forEach((item) => {
+            if (item.type === "hline") {
+                drawHline(item.price);
+            } else if (item.type === "trend" && item.p1 && item.p2) {
+                drawTrend(item.p1, item.p2, false);
+            }
+        });
+        if (drawPending) {
+            const pendingX = timeScale.timeToCoordinate(drawPending.time);
+            const pendingY = candleSeries.priceToCoordinate(drawPending.price);
+            if (pendingX !== null && pendingY !== null) {
+                drawContext.fillStyle = "#f7b924";
+                drawContext.beginPath();
+                drawContext.arc(pendingX, pendingY, 3.5, 0, Math.PI * 2);
+                drawContext.fill();
+            }
+
+            if (previewPoint) {
+                drawTrend(drawPending, previewPoint, true);
+            }
+        }
+    }
+
+    const drawButton = document.getElementById("chartDrawBtn");
+
+    function setDrawTool(tool) {
+        drawTool = drawTool === tool ? null : tool;
+        drawPending = null;
+        container.style.cursor = drawTool ? "crosshair" : "";
+        drawButton?.classList.toggle("active", drawTool !== null);
+        applyInteractionOptions();
+        redrawDrawings();
+    }
+
+    document.querySelectorAll("[data-draw-tool]").forEach((button) => {
+        button.addEventListener("click", () => {
+            setDrawTool(button.dataset.drawTool);
+            document.querySelectorAll(".chart-menu").forEach((item) => {
+                item.hidden = true;
+            });
+        });
+    });
+    document.querySelectorAll("[data-draw-action]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (button.dataset.drawAction === "undo") {
+                drawings.pop();
+            } else if (button.dataset.drawAction === "clear") {
+                drawings = [];
+            }
+
+            saveDrawings();
+            redrawDrawings();
+        });
+    });
+
+    container.addEventListener("click", (event) => {
+        if (!drawTool || !state.symbol) {
+            return;
+        }
+
+        const rect = container.getBoundingClientRect();
+        const time = chart.timeScale().coordinateToTime(event.clientX - rect.left);
+        const price = candleSeries.coordinateToPrice(event.clientY - rect.top);
+        if (time === null || time === undefined || price === null) {
+            return;
+        }
+
+        if (drawTool === "hline") {
+            drawings.push({ type: "hline", price });
+            saveDrawings();
+            redrawDrawings();
+            return;
+        }
+
+        if (!drawPending) {
+            drawPending = { time, price };
+            redrawDrawings();
+            return;
+        }
+
+        drawings.push({ type: "trend", p1: drawPending, p2: { time, price } });
+        drawPending = null;
+        saveDrawings();
+        redrawDrawings();
+    });
+
+    chart.subscribeCrosshairMove((param) => {
+        if (!drawPending || !param || !param.point) {
+            return;
+        }
+
+        const time = chart.timeScale().coordinateToTime(param.point.x);
+        const price = candleSeries.coordinateToPrice(param.point.y);
+        if (time === null || time === undefined || price === null) {
+            return;
+        }
+
+        redrawDrawings({ time, price });
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && drawTool) {
+            setDrawTool(null);
+        }
+    });
+
+    if (window.ResizeObserver) {
+        new ResizeObserver(() => redrawDrawings()).observe(container);
+    }
+
+    loadDrawings();
 
     // 尾根刷新循环：一次应答回来立即发下一次请求，不断循环，节奏由往返耗时自然决定；
     // 整表加载中、页面不可见或暂无品种时短暂等待，请求失败时退避 1 秒避免空转。

@@ -305,6 +305,72 @@ body {
   color: #ffffff;
 }
 
+.chart-menu-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.chart-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  display: flex;
+  min-width: 180px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid #343a40;
+  border-radius: 6px;
+  background: #1b1e22;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  color: #e9ecef;
+}
+
+.chart-menu[hidden] {
+  display: none;
+}
+
+.chart-menu label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.chart-menu > button {
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #e9ecef;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chart-menu label:hover,
+.chart-menu > button:hover {
+  background: #2a2e33;
+}
+
+.chart-menu-hint {
+  padding: 2px 6px;
+  color: #adb5bd;
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.chart-draw-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
 .chart-widget-content {
   position: relative;
   flex: 1;
@@ -359,47 +425,53 @@ body {
   background: #f8f9fa;
 }
 
-.indicator-settings {
-  margin-bottom: 14px;
-  padding: 10px;
-  border: 1px solid #ced4da;
-  border-radius: 3px;
-}
-
-.indicator-settings legend {
-  float: none;
-  width: auto;
-  margin: 0;
-  padding: 0 4px;
-  font-size: 0.9rem;
+.order-panel-heading {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
   font-weight: 600;
 }
 
-.indicator-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 8px;
-  margin-bottom: 8px;
-}
-
-.indicator-option {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.85rem;
-}
-
-.indicator-option .form-check-input {
+.order-toggle {
   flex: 0 0 auto;
-  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid #6c757d;
+  border-radius: 3px;
+  background: transparent;
+  color: #212529;
+  font-size: 0.8rem;
 }
 
-.study-settings-message {
-  display: block;
-  margin-top: 6px;
-  color: #146c43;
-  font-size: 0.85rem;
+.trading-workspace.order-hidden {
+  grid-template-columns: 320px minmax(0, 1fr) 44px;
+}
+
+.trading-workspace.calendar-hidden.order-hidden {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+
+.order-hidden .order-panel {
+  overflow: hidden;
+  padding: 8px 4px;
+}
+
+.order-hidden .order-panel-body,
+.order-hidden .order-panel-heading > :first-child {
+  display: none;
+}
+
+.order-hidden .order-panel-heading {
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 0;
+}
+
+.order-hidden .order-toggle {
+  padding: 4px 1px;
+  font-size: 0.75rem;
 }
 
 .order-actions {
@@ -451,6 +523,14 @@ body {
 
   .trading-workspace.calendar-hidden .order-panel {
     grid-column: 1 / -1;
+  }
+
+  .trading-workspace.order-hidden {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .trading-workspace.calendar-hidden.order-hidden {
+    grid-template-columns: 44px minmax(0, 1fr);
   }
 
   .calendar-panel {
