@@ -1,6 +1,7 @@
 // 开仓页行情图表：用 Lightweight Charts 绘制当前用户 MT5 的真实 K 线，
 // 品种跟随开仓表单的选择，周期可切换，最新 K 线经 WebSocket 收到应答后立即续发请求、不断循环刷新；
 // 向左拖动接近已加载范围左边缘时，自动向前补载更早一批历史 K 线。
+// 工具栏「十字光标」开启后，触摸拖动不再平移图表，改为十字光标实时跟随手指（或鼠标）移动，方便在手机上读价。
 // 指标按页面保存的默认指标设置（原 TradingView 指标编号）映射为本地计算的
 // SMA、布林带、RSI 与 MACD。
 (() => {
@@ -588,6 +589,47 @@
             loadFull();
         });
     });
+
+    // 「十字光标」模式：开启后关闭触摸拖动的图表平移，单指（或鼠标）拖动改为移动十字光标，
+    // 光标用 Normal 模式精确跟随手指位置而不是吸附到最近的 K 线；双指捏合缩放不受影响。
+    // 选择记在 localStorage 里，下次打开页面保持上次状态。
+    const cursorButton = document.getElementById("chartCursorBtn");
+    let cursorMode = false;
+    try {
+        cursorMode = window.localStorage.getItem("openorders.chartCursorMode") === "1";
+    } catch {
+        cursorMode = false;
+    }
+
+    function applyCursorMode() {
+        chart.applyOptions({
+            crosshair: {
+                mode: cursorMode
+                    ? LightweightCharts.CrosshairMode.Normal
+                    : LightweightCharts.CrosshairMode.Magnet
+            },
+            handleScroll: {
+                mouseWheel: true,
+                pressedMouseMove: true,
+                horzTouchDrag: !cursorMode,
+                vertTouchDrag: !cursorMode
+            }
+        });
+        cursorButton?.classList.toggle("active", cursorMode);
+        cursorButton?.setAttribute("aria-pressed", cursorMode ? "true" : "false");
+    }
+
+    cursorButton?.addEventListener("click", () => {
+        cursorMode = !cursorMode;
+        try {
+            window.localStorage.setItem("openorders.chartCursorMode", cursorMode ? "1" : "0");
+        } catch {
+            // 浏览器禁用本地存储时仅本次会话内生效，不报错。
+        }
+
+        applyCursorMode();
+    });
+    applyCursorMode();
 
     // 向左拖动接近已加载数据的左边缘时，自动补载更早一批 K 线。
     chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
