@@ -328,6 +328,11 @@
         const bars = state.bars;
         candleSeries.setData(bars);
         volumeSeries.setData(hasVolume() ? bars.map(volumePoint) : []);
+        if (altSeries) {
+            setLineData(altSeries, closeData());
+        }
+
+        updateLegend(bars[bars.length - 1]);
         studySets.forEach((set, key) => {
             const data = computeStudyData(key);
             if (!data) {
@@ -363,6 +368,11 @@
             Object.entries(set).forEach(([name, series]) => updateLineData(series, data[name], fromTime));
         });
 
+        if (altSeries) {
+            updateLineData(altSeries, closeData(), fromTime);
+        }
+
+        updateLegend(state.bars[state.bars.length - 1]);
         redrawDrawings();
     }
 
@@ -846,7 +856,221 @@
         });
     });
 
-    // ===== 画线（趋势线 / 水平线）=====
+    // ===== TradingView 式附加组件：图例、报价、图表类型、底部栏、截图与全屏 =====
+    const legendSymbol = document.getElementById("legendSymbol");
+    const legendOhlc = document.getElementById("legendOhlc");
+    const legendSell = document.getElementById("legendSell");
+    const legendBuy = document.getElementById("legendBuy");
+    const legendSpread = document.getElementById("legendSpread");
+
+    // 图例价格的小数位：日元对 3 位、大数值 2 位、其余 5 位。
+    function priceDigits() {
+        if (state.symbol.includes("JPY")) {
+            return 3;
+        }
+
+        const last = state.bars[state.bars.length - 1];
+        return last && last.close >= 100 ? 2 : 5;
+    }
+
+    function formatQuote(value) {
+        return Number.isFinite(value) ? value.toFixed(priceDigits()) : "--";
+    }
+
+    // 图例：品种 · 周期 + 当前（悬停或最新）K 线的开高低收与涨跌幅。
+    function updateLegend(bar) {
+        if (!legendSymbol || !bar) {
+            return;
+        }
+
+        legendSymbol.textContent = `${state.symbol} · ${state.timeframe}`;
+        const change = bar.close - bar.open;
+        const percent = bar.open ? change / bar.open * 100 : 0;
+        const cls = change >= 0 ? "up" : "down";
+        const sign = change >= 0 ? "+" : "-";
+        legendOhlc.innerHTML = `开 <b>${formatQuote(bar.open)}</b> 高 <b>${formatQuote(bar.high)}</b> 低 <b>${formatQuote(bar.low)}</b> 收 <b>${formatQuote(bar.close)}</b> <b class="${cls}">${sign}${formatQuote(Math.abs(change))} (${sign}${Math.abs(percent).toFixed(2)}%)</b>`;
+    }
+
+    chart.subscribeCrosshairMove((param) => {
+        const data = param && param.seriesData ? param.seriesData.get(candleSeries) : undefined;
+        updateLegend(data || state.bars[state.bars.length - 1]);
+    });
+
+    // 图例买卖价：每 2 秒从报价接口刷新（页面不可见时跳过）；点按钮打开发仓面板。
+    async function refreshQuote() {
+        if (!legendSell || !state.symbol || document.hidden) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/market/quote?symbol=${encodeURIComponent(state.symbol)}`, {
+                cache: "no-store",
+                credentials: "same-origin",
+                headers: { Accept: "application/json" }
+            });
+            if (!response.ok) {
+                return;
+            }
+
+            const quote = await response.json();
+            if (quote.symbol !== state.symbol) {
+                return;
+            }
+
+            legendSell.textContent = formatQuote(quote.bid);
+            legendBuy.textContent = formatQuote(quote.ask);
+            legendSpread.textContent = formatQuote(quote.ask - quote.bid);
+        } catch (error) {
+            // 报价刷新失败不打扰图表，下个周期再试。
+        }
+    }
+
+    window.setInterval(refreshQuote, 2000);
+
+    function openOrderDock() {
+        const panel = document.getElementById("orderPanel");
+        if (panel && panel.hidden) {
+            document.querySelector("[data-dock-toggle=\"order\"]")?.click();
+        }
+    }
+
+    legendSell?.addEventListener("click", openOrderDock);
+    legendBuy?.addEventListener("click", openOrderDock);
+
+    // 图表类型：蜡烛 / 线图 / 面积图。线与面积共用一个附加序列（收盘价），切换时重建。
+    let altSeries = null;
+    let chartType = "candles";
+    try {
+        chartType = window.localStorage.getItem("openorders.chartType") || "candles";
+    } catch (error) {
+        chartType = "candles";
+    }
+
+    function closeData() {
+        return state.bars.map((bar) => ({ time: bar.time, value: bar.close }));
+    }
+
+    function setChartType(type) {
+        chartType = type;
+        document.querySelectorAll("[data-chart-type]").forEach((button) => {
+            button.classList.toggle("active", button.dataset.chartType === type);
+        });
+        try {
+            window.localStorage.setItem("openorders.chartType", type);
+        } catch (error) {
+        }
+
+        if (altSeries) {
+            chart.removeSeries(altSeries);
+            lastAppliedTime.delete(altSeries);
+            altSeries = null;
+        }
+
+        candleSeries.applyOptions({ visible: type === "candles" });
+        if (type === "line") {
+            altSeries = chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#6ea8fe" }, 0);
+        } else if (type === "area") {
+            altSeries = chart.addSeries(LightweightCharts.AreaSeries, {
+                lineColor: "#6ea8fe",
+                topColor: "rgba(110, 168, 254, 0.4)",
+                bottomColor: "rgba(110, 168, 254, 0.02)",
+                lineWidth: 2,
+                priceLineVisible: false,
+                lastValueVisible: true,
+                crosshairMarkerVisible: true
+            }, 0);
+        }
+
+        if (altSeries) {
+            setLineData(altSeries, closeData());
+        }
+    }
+
+    document.querySelectorAll("[data-chart-type]").forEach((button) => {
+        button.addEventListener("click", () => setChartType(button.dataset.chartType));
+    });
+    if (chartType !== "candles") {
+        setChartType(chartType);
+    }
+
+    // 底部范围栏：按天数回看，或显示全部。
+    document.querySelectorAll("[data-range-days]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!state.bars.length) {
+                return;
+            }
+
+            const days = Number(button.dataset.rangeDays);
+            const lastTime = state.bars[state.bars.length - 1].time;
+            if (days <= 0) {
+                chart.timeScale().fitContent();
+            } else {
+                chart.timeScale().setVisibleRange({ from: lastTime - days * 86400, to: lastTime });
+            }
+        });
+    });
+
+    // 底部坐标栏：百分比 / 对数 / 自动缩放。
+    const pctButton = document.getElementById("chartPctBtn");
+    const logButton = document.getElementById("chartLogBtn");
+    const autoButton = document.getElementById("chartAutoBtn");
+    let scaleMode = "normal";
+    let autoScale = true;
+
+    function applyScaleMode() {
+        const mode = scaleMode === "percent"
+            ? LightweightCharts.PriceScaleMode.Percentage
+            : scaleMode === "log"
+                ? LightweightCharts.PriceScaleMode.Logarithmic
+                : LightweightCharts.PriceScaleMode.Normal;
+        chart.priceScale("right").applyOptions({ mode });
+        pctButton?.classList.toggle("active", scaleMode === "percent");
+        logButton?.classList.toggle("active", scaleMode === "log");
+    }
+
+    pctButton?.addEventListener("click", () => {
+        scaleMode = scaleMode === "percent" ? "normal" : "percent";
+        applyScaleMode();
+    });
+    logButton?.addEventListener("click", () => {
+        scaleMode = scaleMode === "log" ? "normal" : "log";
+        applyScaleMode();
+    });
+    autoButton?.addEventListener("click", () => {
+        autoScale = !autoScale;
+        chart.priceScale("right").applyOptions({ autoScale });
+        autoButton.classList.toggle("active", autoScale);
+    });
+
+    // 截图：图表截图与画线层合成后下载为 PNG。
+    document.getElementById("chartShotBtn")?.addEventListener("click", () => {
+        const shot = chart.takeScreenshot();
+        const merged = document.createElement("canvas");
+        merged.width = shot.width;
+        merged.height = shot.height;
+        const ctx = merged.getContext("2d");
+        ctx.drawImage(shot, 0, 0);
+        const layer = container.querySelector(".chart-draw-layer");
+        if (layer) {
+            ctx.drawImage(layer, 0, 0, merged.width, merged.height);
+        }
+
+        const link = document.createElement("a");
+        link.download = `${state.symbol || "chart"}-${state.timeframe}.png`;
+        link.href = merged.toDataURL("image/png");
+        link.click();
+    });
+
+    // 全屏：整个工作区进入全屏，图表随容器尺寸自动调整。
+    document.getElementById("chartFullBtn")?.addEventListener("click", () => {
+        if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {});
+        } else {
+            document.getElementById("tradingWorkspace")?.requestFullscreen?.().catch(() => {});
+        }
+    });
+
+    // ===== 画线（趋势线 / 射线 / 水平线 / 矩形 / 斐波那契）=====
     // 画线按「品种 + 周期」存 localStorage；用一块覆盖在图表上的透明 canvas 绘制，
     // 坐标经图表的时间轴/价格轴换算，缩放、平移和新数据到达时都会重绘。
     const drawLayer = document.createElement("canvas");
@@ -867,7 +1091,7 @@
         try {
             const parsed = JSON.parse(window.localStorage.getItem(drawingsStorageKey()) ?? "[]");
             if (Array.isArray(parsed)) {
-                drawings = parsed.filter((item) => item && (item.type === "hline" || item.type === "trend"));
+                drawings = parsed.filter((item) => item && ["hline", "trend", "ray", "rect", "fib"].includes(item.type));
             }
         } catch {
             drawings = [];
@@ -886,6 +1110,92 @@
 
     function formatPrice(price) {
         return Math.abs(price) >= 10 ? price.toFixed(2) : price.toFixed(5);
+    }
+
+    // 射线：从第一点出发、穿过第二点并延伸到图表边缘。
+    function drawRay(p1, p2) {
+        const timeScale = chart.timeScale();
+        const x1 = timeScale.timeToCoordinate(p1.time);
+        const y1 = candleSeries.priceToCoordinate(p1.price);
+        const x2 = timeScale.timeToCoordinate(p2.time);
+        const y2 = candleSeries.priceToCoordinate(p2.price);
+        if (x1 === null || y1 === null || x2 === null || y2 === null) {
+            return;
+        }
+
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        if (dx === 0 && dy === 0) {
+            return;
+        }
+
+        let t = Number.POSITIVE_INFINITY;
+        if (dx > 0) {
+            t = Math.min(t, (container.clientWidth - x1) / dx);
+        } else if (dx < 0) {
+            t = Math.min(t, -x1 / dx);
+        }
+
+        if (dy > 0) {
+            t = Math.min(t, (container.clientHeight - y1) / dy);
+        } else if (dy < 0) {
+            t = Math.min(t, -y1 / dy);
+        }
+
+        drawContext.strokeStyle = "#f7b924";
+        drawContext.lineWidth = 2;
+        drawContext.setLineDash([]);
+        drawContext.beginPath();
+        drawContext.moveTo(x1, y1);
+        drawContext.lineTo(x1 + dx * t, y1 + dy * t);
+        drawContext.stroke();
+        drawContext.fillStyle = "#f7b924";
+        drawContext.beginPath();
+        drawContext.arc(x1, y1, 3, 0, Math.PI * 2);
+        drawContext.fill();
+    }
+
+    // 矩形：两对角像素坐标，半透明填充加边框。
+    function drawRectCoords(x1, y1, x2, y2, dashed) {
+        if (x1 === null || y1 === null || x2 === null || y2 === null) {
+            return;
+        }
+
+        drawContext.fillStyle = "rgba(110, 168, 254, 0.08)";
+        drawContext.strokeStyle = "#6ea8fe";
+        drawContext.lineWidth = 1.5;
+        drawContext.setLineDash(dashed ? [6, 4] : []);
+        drawContext.beginPath();
+        drawContext.rect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
+        drawContext.fill();
+        drawContext.stroke();
+        drawContext.setLineDash([]);
+    }
+
+    const FIB_LEVELS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+    const FIB_COLORS = ["#f23645", "#ff9800", "#fdd835", "#089981", "#2962ff", "#9c27b0", "#787b86"];
+
+    // 斐波那契回撤：在像素横区间内按两端价格画各档位水平线与标签。
+    function drawFibCoords(fromX, toX, price1, price2, dashed) {
+        FIB_LEVELS.forEach((level, index) => {
+            const price = price1 + (price2 - price1) * level;
+            const y = candleSeries.priceToCoordinate(price);
+            if (y === null) {
+                return;
+            }
+
+            drawContext.strokeStyle = FIB_COLORS[index];
+            drawContext.lineWidth = 1;
+            drawContext.setLineDash(dashed ? [5, 4] : []);
+            drawContext.beginPath();
+            drawContext.moveTo(fromX, y);
+            drawContext.lineTo(toX, y);
+            drawContext.stroke();
+            drawContext.setLineDash([]);
+            drawContext.fillStyle = FIB_COLORS[index];
+            drawContext.font = "11px sans-serif";
+            drawContext.fillText(`${(level * 100).toFixed(1)} ${formatPrice(price)}`, fromX + 2, y - 3);
+        });
     }
 
     function redrawDrawings() {
@@ -951,6 +1261,21 @@
                 drawHline(item.price);
             } else if (item.type === "trend" && item.p1 && item.p2) {
                 drawTrend(item.p1, item.p2, false);
+            } else if (item.type === "ray" && item.p1 && item.p2) {
+                drawRay(item.p1, item.p2);
+            } else if (item.type === "rect" && item.p1 && item.p2) {
+                drawRectCoords(
+                    timeScale.timeToCoordinate(item.p1.time),
+                    candleSeries.priceToCoordinate(item.p1.price),
+                    timeScale.timeToCoordinate(item.p2.time),
+                    candleSeries.priceToCoordinate(item.p2.price),
+                    false);
+            } else if (item.type === "fib" && item.p1 && item.p2) {
+                const x1 = timeScale.timeToCoordinate(item.p1.time);
+                const x2 = timeScale.timeToCoordinate(item.p2.time);
+                if (x1 !== null && x2 !== null) {
+                    drawFibCoords(Math.min(x1, x2), Math.max(x1, x2), item.p1.price, item.p2.price, false);
+                }
             }
         });
         if (drawPending) {
@@ -964,19 +1289,33 @@
             }
 
             if (drawPreview && pendingX !== null && pendingY !== null) {
-                // 预览线：固定点连到光标的原始像素位置，末端与光标精确重叠，不做时间吸附。
-                drawContext.strokeStyle = "#f7b924";
-                drawContext.lineWidth = 2;
-                drawContext.setLineDash([6, 4]);
-                drawContext.beginPath();
-                drawContext.moveTo(pendingX, pendingY);
-                drawContext.lineTo(drawPreview.x, drawPreview.y);
-                drawContext.stroke();
-                drawContext.setLineDash([]);
-                drawContext.fillStyle = "#f7b924";
-                drawContext.beginPath();
-                drawContext.arc(drawPreview.x, drawPreview.y, 3, 0, Math.PI * 2);
-                drawContext.fill();
+                if (drawTool === "rect") {
+                    drawRectCoords(pendingX, pendingY, drawPreview.x, drawPreview.y, true);
+                } else if (drawTool === "fib") {
+                    const cursorPrice = candleSeries.coordinateToPrice(drawPreview.y);
+                    if (cursorPrice !== null) {
+                        drawFibCoords(
+                            Math.min(pendingX, drawPreview.x),
+                            Math.max(pendingX, drawPreview.x),
+                            drawPending.price,
+                            cursorPrice,
+                            true);
+                    }
+                } else {
+                    // 预览线：固定点连到光标的原始像素位置，末端与光标精确重叠，不做时间吸附。
+                    drawContext.strokeStyle = "#f7b924";
+                    drawContext.lineWidth = 2;
+                    drawContext.setLineDash([6, 4]);
+                    drawContext.beginPath();
+                    drawContext.moveTo(pendingX, pendingY);
+                    drawContext.lineTo(drawPreview.x, drawPreview.y);
+                    drawContext.stroke();
+                    drawContext.setLineDash([]);
+                    drawContext.fillStyle = "#f7b924";
+                    drawContext.beginPath();
+                    drawContext.arc(drawPreview.x, drawPreview.y, 3, 0, Math.PI * 2);
+                    drawContext.fill();
+                }
             }
         }
     }
@@ -1021,9 +1360,18 @@
 
         const rect = container.getBoundingClientRect();
         const time = chart.timeScale().coordinateToTime(event.clientX - rect.left);
-        const price = candleSeries.coordinateToPrice(event.clientY - rect.top);
+        let price = candleSeries.coordinateToPrice(event.clientY - rect.top);
         if (time === null || time === undefined || price === null) {
             return;
+        }
+
+        // 磁吸开启时，落点价格吸附到所在 K 线开/高/低/收中最近的一个。
+        if (magnetOn) {
+            const bar = state.bars.find((item) => item.time === time);
+            if (bar) {
+                price = [bar.open, bar.high, bar.low, bar.close]
+                    .reduce((best, candidate) => Math.abs(candidate - price) < Math.abs(best - price) ? candidate : best, bar.close);
+            }
         }
 
         if (drawTool === "hline") {
@@ -1039,7 +1387,7 @@
             return;
         }
 
-        drawings.push({ type: "trend", p1: drawPending, p2: { time, price } });
+        drawings.push({ type: drawTool, p1: drawPending, p2: { time, price } });
         drawPending = null;
         drawPreview = null;
         saveDrawings();
@@ -1062,6 +1410,31 @@
             setDrawTool(null);
         }
     });
+
+    // 磁吸开关（左工具栏）：状态记在 localStorage 里。
+    const magnetButton = document.getElementById("chartMagnetBtn");
+    let magnetOn = false;
+    try {
+        magnetOn = window.localStorage.getItem("openorders.chartMagnet") === "1";
+    } catch (error) {
+        magnetOn = false;
+    }
+
+    function applyMagnet() {
+        magnetButton?.classList.toggle("active", magnetOn);
+        magnetButton?.setAttribute("aria-pressed", magnetOn ? "true" : "false");
+    }
+
+    magnetButton?.addEventListener("click", () => {
+        magnetOn = !magnetOn;
+        try {
+            window.localStorage.setItem("openorders.chartMagnet", magnetOn ? "1" : "0");
+        } catch (error) {
+        }
+
+        applyMagnet();
+    });
+    applyMagnet();
 
     if (window.ResizeObserver) {
         new ResizeObserver(() => redrawDrawings()).observe(container);

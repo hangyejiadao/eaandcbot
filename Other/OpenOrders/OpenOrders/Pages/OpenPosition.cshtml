@@ -19,8 +19,12 @@
         <div class="tv-leftbar" role="group" aria-label="画线工具">
             <button type="button" id="chartCursorBtn" class="tv-tool-btn" aria-pressed="false" title="十字光标：开启后，在图表上滑动手指/鼠标时十字光标实时跟随（此时图表不随之平移，双指捏合仍可缩放）">✛</button>
             <button type="button" class="tv-tool-btn" data-draw-tool="trend" title="趋势线：在图上点两点定线">╱</button>
+            <button type="button" class="tv-tool-btn" data-draw-tool="ray" title="射线：点两点，线向第二点方向无限延伸">↗</button>
             <button type="button" class="tv-tool-btn" data-draw-tool="hline" title="水平线：在图上点一次定价">―</button>
+            <button type="button" class="tv-tool-btn" data-draw-tool="rect" title="矩形：点两点框出区域">▭</button>
+            <button type="button" class="tv-tool-btn" data-draw-tool="fib" title="斐波那契回撤：点两点定高低区间">≡</button>
             <span class="tv-bar-sep"></span>
+            <button type="button" class="tv-tool-btn" id="chartMagnetBtn" aria-pressed="false" title="磁吸：画线落点自动吸附到所在 K 线的开/高/低/收">🧲</button>
             <button type="button" class="tv-tool-btn" data-draw-action="undo" title="删除最后一条画线">↩</button>
             <button type="button" class="tv-tool-btn" data-draw-action="clear" title="清空当前品种周期的全部画线">✕</button>
         </div>
@@ -62,8 +66,41 @@
                             <label><input type="checkbox" data-study="roc" /> 变动率 ROC(12)</label>
                         </span>
                     </span>
+                    <span class="chart-toolbar-sep"></span>
+                    <button type="button" class="chart-tf-btn active" data-chart-type="candles" title="蜡烛图">蜡烛</button>
+                    <button type="button" class="chart-tf-btn" data-chart-type="line" title="线图">线图</button>
+                    <button type="button" class="chart-tf-btn" data-chart-type="area" title="面积图">面积</button>
+                    <span class="chart-toolbar-sep"></span>
+                    <button type="button" class="chart-tf-btn" id="chartShotBtn" title="把当前图表保存为 PNG 图片">截图</button>
+                    <button type="button" class="chart-tf-btn" id="chartFullBtn" title="工作区全屏">全屏</button>
                 </div>
-                <div id="mt5Chart" class="chart-widget-content"></div>
+                <div id="mt5Chart" class="chart-widget-content">
+                    <div class="chart-legend" id="chartLegend">
+                        <div class="chart-legend-main">
+                            <span class="chart-legend-symbol" id="legendSymbol">--</span>
+                            <span class="chart-legend-ohlc" id="legendOhlc"></span>
+                        </div>
+                        <div class="chart-legend-trade">
+                            <button type="button" class="legend-price legend-sell" id="legendSell" title="卖出价（点击打开发仓面板）">--</button>
+                            <span class="legend-spread" id="legendSpread"></span>
+                            <button type="button" class="legend-price legend-buy" id="legendBuy" title="买入价（点击打开发仓面板）">--</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-bottombar">
+                    <div class="chart-range-btns">
+                        <button type="button" class="chart-range-btn" data-range-days="30">1月</button>
+                        <button type="button" class="chart-range-btn" data-range-days="90">3月</button>
+                        <button type="button" class="chart-range-btn" data-range-days="180">6月</button>
+                        <button type="button" class="chart-range-btn" data-range-days="365">1年</button>
+                        <button type="button" class="chart-range-btn" data-range-days="0">全部</button>
+                    </div>
+                    <div class="chart-scale-btns">
+                        <button type="button" class="chart-scale-btn" id="chartPctBtn" title="百分比坐标">%</button>
+                        <button type="button" class="chart-scale-btn" id="chartLogBtn" title="对数坐标">log</button>
+                        <button type="button" class="chart-scale-btn active" id="chartAutoBtn" title="价格轴自动缩放">自动</button>
+                    </div>
+                </div>
             </section>
 
         </div>

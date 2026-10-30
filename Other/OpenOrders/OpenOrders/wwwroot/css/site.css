@@ -403,6 +403,124 @@ body {
   pointer-events: none;
 }
 
+.chart-legend {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+  font-size: 0.78rem;
+  color: #d1d4dc;
+}
+
+.chart-legend-main {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.chart-legend-symbol {
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.chart-legend-ohlc b {
+  font-weight: 500;
+}
+
+.chart-legend-ohlc .up {
+  color: #26a69a;
+}
+
+.chart-legend-ohlc .down {
+  color: #ef5350;
+}
+
+.chart-legend-trade {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.legend-price {
+  min-width: 74px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 4px;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.legend-sell {
+  background: #f23645;
+}
+
+.legend-buy {
+  background: #089981;
+}
+
+.legend-spread {
+  min-width: 30px;
+  text-align: center;
+  color: #b2b5be;
+}
+
+.chart-bottombar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border-top: 1px solid #2a2e39;
+  background: #131722;
+}
+
+.chart-range-btns,
+.chart-scale-btns {
+  display: flex;
+  gap: 4px;
+}
+
+.chart-range-btn,
+.chart-scale-btn {
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #b2b5be;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.chart-range-btn:hover,
+.chart-scale-btn:hover {
+  background: #2a2e39;
+  color: #ffffff;
+}
+
+.chart-scale-btn.active {
+  background: #1f6feb;
+  color: #ffffff;
+}
+
+.chart-toolbar-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px;
+  background: #343a40;
+}
+
+.tv-workspace:fullscreen {
+  padding: 8px;
+  background: #000000;
+}
+
 .chart-widget-content {
   position: relative;
   flex: 1;
