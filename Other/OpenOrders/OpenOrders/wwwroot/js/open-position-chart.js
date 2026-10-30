@@ -1383,6 +1383,7 @@
 
         if (!drawPending) {
             drawPending = { time, price };
+            drawPreview = { x: event.clientX - rect.left, y: event.clientY - rect.top };
             redrawDrawings();
             return;
         }
@@ -1394,14 +1395,15 @@
         redrawDrawings();
     });
 
-    chart.subscribeCrosshairMove((param) => {
-        if (!drawPending || !param || !param.point) {
+    // 预览追踪改用容器自身的指针事件：坐标与点击落点、画线 canvas 完全同源，
+    // 保证预览线末端与光标严丝合缝重叠（图表库十字光标事件的坐标口径并不一致）。
+    container.addEventListener("pointermove", (event) => {
+        if (!drawPending) {
             return;
         }
 
-        // 只记录光标的原始像素位置供预览线使用；不带坐标的事件（数据刷新等）不清除它，
-        // 保证追踪过程中预览线不闪烁、不消失。
-        drawPreview = { x: param.point.x, y: param.point.y };
+        const rect = container.getBoundingClientRect();
+        drawPreview = { x: event.clientX - rect.left, y: event.clientY - rect.top };
         redrawDrawings();
     });
 
