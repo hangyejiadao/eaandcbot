@@ -1395,17 +1395,27 @@
         redrawDrawings();
     });
 
-    // 预览追踪改用容器自身的指针事件：坐标与点击落点、画线 canvas 完全同源，
-    // 保证预览线末端与光标严丝合缝重叠（图表库十字光标事件的坐标口径并不一致）。
-    container.addEventListener("pointermove", (event) => {
+    // 预览追踪：在文档层捕获阶段监听指针移动（pointermove 与 mousemove 双通道），
+    // 坐标与点击落点完全同源换算；捕获阶段保证不被图表内部元素拦截，
+    // 指针移出图表范围时冻结在最后位置。这样预览线末端始终压在光标上。
+    function trackDrawPreview(event) {
         if (!drawPending) {
             return;
         }
 
         const rect = container.getBoundingClientRect();
-        drawPreview = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+            return;
+        }
+
+        drawPreview = { x, y };
         redrawDrawings();
-    });
+    }
+
+    document.addEventListener("pointermove", trackDrawPreview, true);
+    document.addEventListener("mousemove", trackDrawPreview, true);
 
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && drawTool) {
