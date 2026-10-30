@@ -1317,6 +1317,31 @@
                     drawContext.fill();
                 }
             }
+
+            // 诊断探针圈：红圈 A = 十字光标上报坐标，绿圈 B = 指针事件坐标。
+            if (probeParam) {
+                drawContext.strokeStyle = "#ff1744";
+                drawContext.lineWidth = 2;
+                drawContext.setLineDash([]);
+                drawContext.beginPath();
+                drawContext.arc(probeParam.x, probeParam.y, 9, 0, Math.PI * 2);
+                drawContext.stroke();
+                drawContext.fillStyle = "#ff1744";
+                drawContext.font = "bold 12px sans-serif";
+                drawContext.fillText("A", probeParam.x + 11, probeParam.y + 4);
+            }
+
+            if (probeClient) {
+                drawContext.strokeStyle = "#00e676";
+                drawContext.lineWidth = 2;
+                drawContext.setLineDash([]);
+                drawContext.beginPath();
+                drawContext.arc(probeClient.x, probeClient.y, 14, 0, Math.PI * 2);
+                drawContext.stroke();
+                drawContext.fillStyle = "#00e676";
+                drawContext.font = "bold 12px sans-serif";
+                drawContext.fillText("B", probeClient.x + 16, probeClient.y + 4);
+            }
         }
     }
 
@@ -1324,6 +1349,8 @@
         drawTool = drawTool === tool ? null : tool;
         drawPending = null;
         drawPreview = null;
+        probeParam = null;
+        probeClient = null;
         container.style.cursor = drawTool ? "crosshair" : "";
         document.querySelectorAll("[data-draw-tool]").forEach((button) => {
             button.classList.toggle("active", button.dataset.drawTool === drawTool);
@@ -1398,6 +1425,11 @@
     // 预览追踪：在文档层捕获阶段监听指针移动（pointermove 与 mousemove 双通道），
     // 坐标与点击落点完全同源换算；捕获阶段保证不被图表内部元素拦截，
     // 指针移出图表范围时冻结在最后位置。这样预览线末端始终压在光标上。
+    // 诊断探针（定位预览末端与光标不重叠的问题用）：probeParam 记图表十字光标上报的坐标，
+    // probeClient 记浏览器指针事件换算的坐标，重绘时以红圈 A / 绿圈 B 同时标出，便于对照。
+    let probeParam = null;
+    let probeClient = null;
+
     function trackDrawPreview(event) {
         if (!drawPending) {
             return;
@@ -1410,6 +1442,7 @@
             return;
         }
 
+        probeClient = { x, y };
         drawPreview = { x, y };
         redrawDrawings();
     }
@@ -1424,6 +1457,7 @@
             return;
         }
 
+        probeParam = { x: param.point.x, y: param.point.y };
         drawPreview = { x: param.point.x, y: param.point.y };
         redrawDrawings();
     });
