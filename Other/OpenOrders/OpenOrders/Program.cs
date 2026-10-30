@@ -154,7 +154,7 @@ public class Program
             .AddCookie(options =>
             {
                 options.LoginPath = "/Account/Login";
-                options.ExpireTimeSpan = TimeSpan.FromHours(2);
+                options.ExpireTimeSpan = TimeSpan.FromHours(12);
                 options.SlidingExpiration = false;
                 options.Events.OnRedirectToLogin = context =>
                 {
