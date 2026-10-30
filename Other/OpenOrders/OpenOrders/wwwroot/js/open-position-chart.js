@@ -672,9 +672,12 @@
         cursorMode = false;
     }
 
-    // 当前画线工具（trend / hline），null 表示不在画线模式；drawPending 是趋势线已点下的第一点。
+    // 当前画线工具（trend / hline），null 表示不在画线模式；drawPending 是趋势线已点下的第一点；
+    // drawPreview 是预览线自由端的原始像素位置（不经时间/价格换算，保证与光标严丝合缝重叠），
+    // 跨重绘一直保留，直到定线、取消或切换工具才清掉，避免尾根刷新等重绘把预览冲掉。
     let drawTool = null;
     let drawPending = null;
+    let drawPreview = null;
 
     // 统一计算图表的拖动行为：十字光标模式下触摸拖动让给光标；画线模式下鼠标拖动也要让给点选，
     // 避免点选画线时图表跟着平移。
@@ -791,6 +794,7 @@
     function loadDrawings() {
         drawings = [];
         drawPending = null;
+        drawPreview = null;
         try {
             const parsed = JSON.parse(window.localStorage.getItem(drawingsStorageKey()) ?? "[]");
             if (Array.isArray(parsed)) {
@@ -815,7 +819,7 @@
         return Math.abs(price) >= 10 ? price.toFixed(2) : price.toFixed(5);
     }
 
-    function redrawDrawings(previewPoint) {
+    function redrawDrawings() {
         const width = container.clientWidth;
         const height = container.clientHeight;
         if (!width || !height || !drawContext) {
@@ -890,8 +894,20 @@
                 drawContext.fill();
             }
 
-            if (previewPoint) {
-                drawTrend(drawPending, previewPoint, true);
+            if (drawPreview && pendingX !== null && pendingY !== null) {
+                // 预览线：固定点连到光标的原始像素位置，末端与光标精确重叠，不做时间吸附。
+                drawContext.strokeStyle = "#f7b924";
+                drawContext.lineWidth = 2;
+                drawContext.setLineDash([6, 4]);
+                drawContext.beginPath();
+                drawContext.moveTo(pendingX, pendingY);
+                drawContext.lineTo(drawPreview.x, drawPreview.y);
+                drawContext.stroke();
+                drawContext.setLineDash([]);
+                drawContext.fillStyle = "#f7b924";
+                drawContext.beginPath();
+                drawContext.arc(drawPreview.x, drawPreview.y, 3, 0, Math.PI * 2);
+                drawContext.fill();
             }
         }
     }
@@ -899,6 +915,7 @@
     function setDrawTool(tool) {
         drawTool = drawTool === tool ? null : tool;
         drawPending = null;
+        drawPreview = null;
         container.style.cursor = drawTool ? "crosshair" : "";
         document.querySelectorAll("[data-draw-tool]").forEach((button) => {
             button.classList.toggle("active", button.dataset.drawTool === drawTool);
@@ -955,6 +972,7 @@
 
         drawings.push({ type: "trend", p1: drawPending, p2: { time, price } });
         drawPending = null;
+        drawPreview = null;
         saveDrawings();
         redrawDrawings();
     });
@@ -964,13 +982,10 @@
             return;
         }
 
-        const time = chart.timeScale().coordinateToTime(param.point.x);
-        const price = candleSeries.coordinateToPrice(param.point.y);
-        if (time === null || time === undefined || price === null) {
-            return;
-        }
-
-        redrawDrawings({ time, price });
+        // 只记录光标的原始像素位置供预览线使用；不带坐标的事件（数据刷新等）不清除它，
+        // 保证追踪过程中预览线不闪烁、不消失。
+        drawPreview = { x: param.point.x, y: param.point.y };
+        redrawDrawings();
     });
 
     document.addEventListener("keydown", (event) => {
