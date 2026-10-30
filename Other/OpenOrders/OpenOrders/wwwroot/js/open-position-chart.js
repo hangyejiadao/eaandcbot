@@ -1417,6 +1417,17 @@
     document.addEventListener("pointermove", trackDrawPreview, true);
     document.addEventListener("mousemove", trackDrawPreview, true);
 
+    // 同时直接采用图表十字光标自身上报的坐标：预览末端就画在十字光标交点上，
+    // 与用户眼睛盯着的十字线同源，两者必然重叠（不做时间/价格换算，避免吸附偏移）。
+    chart.subscribeCrosshairMove((param) => {
+        if (!drawPending || !param || !param.point) {
+            return;
+        }
+
+        drawPreview = { x: param.point.x, y: param.point.y };
+        redrawDrawings();
+    });
+
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && drawTool) {
             setDrawTool(null);
