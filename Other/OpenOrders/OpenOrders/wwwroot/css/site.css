@@ -214,6 +214,8 @@ body {
 
 .calendar-hidden .calendar-panel {
   overflow: hidden;
+  /* 收起后整条贴左边缘从上到下贯通，不再只是顶部一小块悬空按钮。 */
+  height: calc(100vh - 145px);
 }
 
 .calendar-hidden .calendar-panel-heading {
@@ -455,6 +457,8 @@ body {
 
 .order-hidden .order-panel {
   overflow: hidden;
+  /* 收起后整条贴右边缘，高度与行情图表齐平，按钮钉在条的顶部。 */
+  height: clamp(640px, calc(100vh - 105px), 900px);
   padding: 8px 4px;
 }
 
@@ -536,6 +540,14 @@ body {
   .calendar-panel {
     position: static;
     max-height: 550px;
+  }
+
+  .calendar-hidden .calendar-panel {
+    height: auto;
+  }
+
+  .order-hidden .order-panel {
+    height: auto;
   }
 
   .chart-panel {
