@@ -6,7 +6,7 @@ using OpenOrders.Domain.Entities;
 
 namespace OpenOrders.Pages;
 
-/// <summary>EA 通信设置页：管理网站与 SuperEa 的 WebSocket 共享令牌，展示网站与 EA 的连接状态并可发送只读测试请求；变更即时生效、无需重启网站。</summary>
+/// <summary>EA 通信设置页：管理网站与 SuperEa 的 WebSocket 共享令牌与连接地址（主机、端口），展示网站与 EA 的连接状态并可发送只读测试请求；变更即时生效、无需重启网站。</summary>
 /// <param name="eaCommunication">读写 EA 通信设置的服务。</param>
 /// <param name="eaOrderClient">经 WebSocket 向 EA 发送请求的客户端，用于通道测试。</param>
 /// <param name="eaClient">网站侧的 EA WebSocket 客户端服务，提供与 EA 的连接状态。</param>
@@ -24,6 +24,20 @@ public sealed class EaCommunicationModel(
     /// <summary>表单中的 WebSocket 共享令牌；EA 的 WsToken 参数必须填相同值。</summary>
     [BindProperty]
     public string WsToken { get; set; } = "";
+
+    /// <summary>表单中的 EA 主机（IP 地址或主机名）；留空表示使用默认回环地址 127.0.0.1，EA 的 WsHost 参数必须指向同一台机器。</summary>
+    [BindProperty]
+    public string WsHost { get; set; } = "";
+
+    /// <summary>表单中的 EA WebSocket 监听端口文本；留空表示使用默认端口 5556，必须与 EA 的 WsPort 参数一致。</summary>
+    [BindProperty]
+    public string WsPort { get; set; } = "";
+
+    /// <summary>当前生效的连接目标地址文本（主机:端口），供状态区展示。</summary>
+    public string TargetAddressText { get; private set; } = "";
+
+    /// <summary>连接目标是否来自页面保存的设置（而非默认回环地址与默认端口）。</summary>
+    public bool TargetIsOverride { get; private set; }
 
     /// <summary>当前是否已保存页面设置（数据库里有设置行）；未保存时没有生效令牌，网站无法连接 EA。</summary>
     public bool UsesOverride { get; private set; }
@@ -52,7 +66,7 @@ public sealed class EaCommunicationModel(
         return Page();
     }
 
-    /// <summary>校验并保存 WebSocket 共享令牌，保存成功后 EA 的新连接与令牌校验立即改用新令牌。</summary>
+    /// <summary>校验并保存 EA 通信设置（令牌、主机与端口），保存成功后网站断开当前连接并按新设置自动重连。</summary>
     /// <param name="cancellationToken">取消写入的标记。</param>
     /// <returns>设置页面结果，含成功或错误提示。</returns>
     public async Task<IActionResult> OnPostSaveAsync(CancellationToken cancellationToken)
@@ -60,8 +74,8 @@ public sealed class EaCommunicationModel(
         string userName = User.Identity?.Name ?? string.Empty;
         try
         {
-            await eaCommunication.SaveTokenAsync(WsToken, userName, cancellationToken);
-            SuccessMessage = "已保存：新令牌即时生效。请确认已连接 EA（见上方连接状态）；若刚更换令牌，需同步修改 EA 的 WsToken 参数并重启终端，网站会用新令牌自动重连。";
+            string address = await eaCommunication.SaveSettingsAsync(WsToken, WsHost, WsPort, userName, cancellationToken);
+            SuccessMessage = $"已保存：网站将按新设置连接 EA（{address}），令牌与地址即时生效。请确认已连接 EA（见上方连接状态）；若刚更换令牌或地址，需同步修改 EA 的 WsToken/WsHost/WsPort 参数并重启终端。";
         }
         catch (ArgumentException exception)
         {
@@ -127,7 +141,7 @@ public sealed class EaCommunicationModel(
         return Page();
     }
 
-    /// <summary>清除已保存的令牌：清除后站点没有生效令牌，将无法通过 EA 的校验，直到重新保存令牌。</summary>
+    /// <summary>清除已保存的设置（令牌、主机与端口）：清除后站点没有生效令牌，将无法通过 EA 的校验，连接地址回退到默认回环地址与默认端口。</summary>
     /// <param name="cancellationToken">取消写入的标记。</param>
     /// <returns>设置页面结果，含清除结果提示。</returns>
     public async Task<IActionResult> OnPostResetAsync(CancellationToken cancellationToken)
@@ -137,8 +151,8 @@ public sealed class EaCommunicationModel(
         {
             bool cleared = await eaCommunication.ClearAsync(userName, cancellationToken);
             SuccessMessage = cleared
-                ? "已清除已保存的令牌。网站将无法连接 EA，请重新设置令牌并同步到 EA 后再使用。"
-                : "当前没有已保存的令牌设置。";
+                ? "已清除已保存的设置（令牌与连接地址）。网站将无法连接 EA，请重新设置令牌并同步到 EA 后再使用。"
+                : "当前没有已保存的设置。";
         }
         catch (Exception exception)
         {
@@ -150,7 +164,7 @@ public sealed class EaCommunicationModel(
         return Page();
     }
 
-    /// <summary>读取设置行与当前令牌，组装页面展示所需的当前状态，并回填表单字段。</summary>
+    /// <summary>读取设置行与当前生效设置（令牌、主机与端口），组装页面展示所需的当前状态，并回填表单字段。</summary>
     /// <param name="cancellationToken">取消读取的标记。</param>
     /// <returns>状态加载完成后的任务。</returns>
     private async Task LoadStateAsync(CancellationToken cancellationToken)
@@ -158,6 +172,14 @@ public sealed class EaCommunicationModel(
         EaCommunicationSetting? overrideSetting = await eaCommunication.GetOverrideAsync(cancellationToken);
         UsesOverride = overrideSetting != null;
         WsToken = await eaCommunication.GetWsTokenAsync(cancellationToken);
+        WsHost = overrideSetting?.WsHost ?? "";
+        WsPort = overrideSetting is { WsPort: > 0 }
+            ? overrideSetting.WsPort.ToString()
+            : "";
+        (string targetHost, int targetPort) = await eaCommunication.GetWsEndpointAsync(cancellationToken);
+        TargetAddressText = EaCommunicationSettingsService.FormatAddress(targetHost, targetPort);
+        TargetIsOverride = overrideSetting != null
+            && (!string.IsNullOrWhiteSpace(overrideSetting.WsHost) || overrideSetting.WsPort > 0);
         if (overrideSetting != null)
         {
             DateTime beijingTime = TimeZoneInfo.ConvertTimeFromUtc(overrideSetting.UpdatedUtc, BeijingTimeZone);

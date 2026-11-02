@@ -8,7 +8,7 @@ using Xunit;
 
 namespace OpenOrders.Tests;
 
-/// <summary>验证 EA WebSocket 令牌设置的读取、保存、清除与校验，全部使用内存 SQLite，不连接真实 EA。</summary>
+/// <summary>验证 EA WebSocket 通信设置（令牌、主机与端口）的读取、保存、清除与校验，全部使用内存 SQLite，不连接真实 EA。</summary>
 public sealed class EaCommunicationSettingsServiceTests
 {
     /// <summary>没有保存过设置时，生效令牌为空字符串，WebSocket 端点会拒绝一切连接。</summary>
@@ -131,6 +131,128 @@ public sealed class EaCommunicationSettingsServiceTests
         string generated = EaCommunicationSettingsService.GenerateWsToken();
         Assert.Equal(32, generated.Length);
         Assert.Equal(generated, EaCommunicationSettingsService.ValidateWsToken(generated));
+    }
+
+    /// <summary>没有保存过设置时，生效端点为默认回环地址与默认端口。</summary>
+    /// <returns>异步测试任务。</returns>
+    [Fact]
+    public async Task GetWsEndpointReturnsDefaultsWhenNothingSaved()
+    {
+        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
+        EaCommunicationSettingsService service = testDatabase.CreateService();
+
+        (string host, int port) = await service.GetWsEndpointAsync(CancellationToken.None);
+
+        Assert.Equal(EaCommunicationSettingsService.DefaultWsHost, host);
+        Assert.Equal(EaCommunicationSettingsService.DefaultWsPort, port);
+    }
+
+    /// <summary>保存完整设置后，新实例读到保存的主机、端口与令牌，返回值是生效地址文本，全表仍只保留一行。</summary>
+    /// <returns>异步测试任务。</returns>
+    [Fact]
+    public async Task SaveSettingsPersistsEndpointAndToken()
+    {
+        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
+        EaCommunicationSettingsService service = testDatabase.CreateService();
+
+        string address = await service.SaveSettingsAsync(
+            "token-abc",
+            " 192.168.1.20 ",
+            "6000",
+            "alice",
+            CancellationToken.None);
+
+        Assert.Equal("192.168.1.20:6000", address);
+        await using OpenOrdersDbContext freshDatabase = testDatabase.CreateFreshDatabase();
+        var freshService = new EaCommunicationSettingsService(
+            freshDatabase,
+            NullLogger<EaCommunicationSettingsService>.Instance);
+        (string host, int port) = await freshService.GetWsEndpointAsync(CancellationToken.None);
+        Assert.Equal("192.168.1.20", host);
+        Assert.Equal(6000, port);
+        string token = await freshService.GetWsTokenAsync(CancellationToken.None);
+        Assert.Equal("token-abc", token);
+        int rowCount = await freshDatabase.EaCommunicationSettings.CountAsync();
+        Assert.Equal(1, rowCount);
+    }
+
+    /// <summary>保存时主机与端口留空，生效端点逐项回退到默认值。</summary>
+    /// <returns>异步测试任务。</returns>
+    [Fact]
+    public async Task SaveSettingsWithBlankEndpointFallsBackToDefaults()
+    {
+        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
+        EaCommunicationSettingsService service = testDatabase.CreateService();
+
+        string address = await service.SaveSettingsAsync(
+            "token-abc",
+            " ",
+            "",
+            "alice",
+            CancellationToken.None);
+
+        Assert.Equal("127.0.0.1:5556", address);
+        (string host, int port) = await service.GetWsEndpointAsync(CancellationToken.None);
+        Assert.Equal("127.0.0.1", host);
+        Assert.Equal(5556, port);
+    }
+
+    /// <summary>只保存令牌（如生成新令牌）时保留已保存的主机与端口，不把连接地址打回默认。</summary>
+    /// <returns>异步测试任务。</returns>
+    [Fact]
+    public async Task SaveTokenPreservesSavedEndpoint()
+    {
+        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
+        EaCommunicationSettingsService service = testDatabase.CreateService();
+        await service.SaveSettingsAsync("token-one", "10.0.0.9", "6001", "alice", CancellationToken.None);
+
+        await service.SaveTokenAsync("token-two", "bob", CancellationToken.None);
+
+        (string host, int port) = await service.GetWsEndpointAsync(CancellationToken.None);
+        Assert.Equal("10.0.0.9", host);
+        Assert.Equal(6001, port);
+        string token = await service.GetWsTokenAsync(CancellationToken.None);
+        Assert.Equal("token-two", token);
+    }
+
+    /// <summary>保存完整设置时，非法主机或端口会被拒绝，且不落库。</summary>
+    /// <returns>异步测试任务。</returns>
+    [Fact]
+    public async Task SaveSettingsRejectsInvalidEndpoint()
+    {
+        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
+        EaCommunicationSettingsService service = testDatabase.CreateService();
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => service.SaveSettingsAsync("token-abc", "http://1.2.3.4", "5556", "alice", CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => service.SaveSettingsAsync("token-abc", "1.2.3.4", "70000", "alice", CancellationToken.None));
+        int rowCount = await testDatabase.Database.EaCommunicationSettings.CountAsync();
+        Assert.Equal(0, rowCount);
+    }
+
+    /// <summary>主机校验接受 IP 与主机名并去空白，拒绝带协议、空格等非法内容；空串表示使用默认主机。</summary>
+    [Fact]
+    public void WsHostValidation()
+    {
+        Assert.Equal("192.168.1.1", EaCommunicationSettingsService.ValidateWsHost(" 192.168.1.1 "));
+        Assert.Equal("ea-server.local", EaCommunicationSettingsService.ValidateWsHost("ea-server.local"));
+        Assert.Equal("", EaCommunicationSettingsService.ValidateWsHost("  "));
+        Assert.Throws<ArgumentException>(() => EaCommunicationSettingsService.ValidateWsHost("bad host"));
+        Assert.Throws<ArgumentException>(() => EaCommunicationSettingsService.ValidateWsHost("1.2.3.4:5556"));
+        Assert.Throws<ArgumentException>(() => EaCommunicationSettingsService.ValidateWsHost(new string('a', 256)));
+    }
+
+    /// <summary>端口校验接受 1–65535 的整数文本，空串解析为 0（使用默认端口），其余一律拒绝。</summary>
+    [Fact]
+    public void WsPortValidation()
+    {
+        Assert.Equal(0, EaCommunicationSettingsService.ValidateWsPort(""));
+        Assert.Equal(5556, EaCommunicationSettingsService.ValidateWsPort(" 5556 "));
+        Assert.Equal(65535, EaCommunicationSettingsService.ValidateWsPort("65535"));
+        Assert.Throws<ArgumentException>(() => EaCommunicationSettingsService.ValidateWsPort("0"));
+        Assert.Throws<ArgumentException>(() => EaCommunicationSettingsService.ValidateWsPort("65536"));
+        Assert.Throws<ArgumentException>(() => EaCommunicationSettingsService.ValidateWsPort("abc"));
     }
 
     /// <summary>为每个测试准备一个独立的内存 SQLite 数据库与服务构造工具。</summary>

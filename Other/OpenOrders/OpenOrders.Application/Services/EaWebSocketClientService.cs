@@ -7,14 +7,11 @@ using Microsoft.Extensions.Logging;
 
 namespace OpenOrders.Application.Services;
 
-/// <summary>网站侧的 EA WebSocket 客户端服务（单例，后台运行）：EA 在同机 5556 端口做 WebSocket 服务端，本服务主动连入并维持唯一长连接；站点请求以「请求编号 + 换行 + 原请求文本」成帧发送，EA 以相同编号回帧应答，本服务按编号把应答交还等待中的调用方。断线后每 5 秒自动重连，每次连接前都重新读取最新令牌。</summary>
+/// <summary>网站侧的 EA WebSocket 客户端服务（单例，后台运行）：EA 在设置页配置的主机与端口（默认本机 5556）做 WebSocket 服务端，本服务主动连入并维持唯一长连接；站点请求以「请求编号 + 换行 + 原请求文本」成帧发送，EA 以相同编号回帧应答，本服务按编号把应答交还等待中的调用方。断线后每 5 秒自动重连，每次连接前都重新读取最新令牌与连接地址；连接存续期间若设置被改动，会主动断开并按新设置重连。</summary>
 public sealed class EaWebSocketClientService : BackgroundService
 {
-    /// <summary>EA WebSocket 服务的固定地址：与站点同机部署，EA 在回环地址 5556 端口监听（即原 NetMQ 通道占用的端口）。</summary>
-    public const string EaEndpoint = "ws://127.0.0.1:5556/ws/ea";
-
-    /// <summary>状态展示用的 EA 服务地址文本。</summary>
-    private const string EaDisplayAddress = "127.0.0.1:5556";
+    /// <summary>EA WebSocket 服务的连接路径：EA 的服务端在该路径上接受网站连入。</summary>
+    private const string EaServicePath = "/ws/ea";
 
     /// <summary>记录连接、断开与未匹配消息的日志。</summary>
     private readonly ILogger<EaWebSocketClientService> logger;
@@ -376,7 +373,7 @@ public sealed class EaWebSocketClientService : BackgroundService
         }
     }
 
-    /// <summary>后台连接循环：读取最新令牌后主动连入 EA 的 WebSocket 服务，断开或失败后每 5 秒重试，直到站点停止。</summary>
+    /// <summary>后台连接循环：读取最新令牌与连接地址后主动连入 EA 的 WebSocket 服务，断开或失败后每 5 秒重试，直到站点停止。</summary>
     /// <param name="stoppingToken">站点停止标记。</param>
     /// <returns>站点停止时结束的任务。</returns>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -390,9 +387,10 @@ public sealed class EaWebSocketClientService : BackgroundService
         while (!stoppingToken.IsCancellationRequested)
         {
             ClientWebSocket? client = null;
+            CancellationTokenSource? connectionSource = null;
             try
             {
-                string token = await ResolveTokenAsync(stoppingToken);
+                (string token, string host, int port) = await ResolveConnectionSettingsAsync(stoppingToken);
                 if (string.IsNullOrEmpty(token))
                 {
                     logger.LogDebug("EA WebSocket 令牌尚未设置，暂不连接 EA。");
@@ -400,16 +398,32 @@ public sealed class EaWebSocketClientService : BackgroundService
                     continue;
                 }
 
+                string displayAddress = EaCommunicationSettingsService.FormatAddress(host, port);
                 client = new ClientWebSocket();
                 client.Options.SetRequestHeader("X-Ea-Token", token);
                 client.Options.KeepAliveInterval = TimeSpan.FromSeconds(25);
-                await client.ConnectAsync(new Uri(EaEndpoint), stoppingToken);
-                await AttachSocketAsync(client, EaDisplayAddress, stoppingToken);
-                await ReceiveLoopAsync(client, stoppingToken);
+                await client.ConnectAsync(BuildEndpointUri(host, port), stoppingToken);
+                await AttachSocketAsync(client, displayAddress, stoppingToken);
+                connectionSource = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+                Task watcher = WatchConnectionSettingsAsync(token, host, port, connectionSource);
+                try
+                {
+                    await ReceiveLoopAsync(client, connectionSource.Token);
+                }
+                finally
+                {
+                    connectionSource.Cancel();
+                    await watcher;
+                }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
                 break;
+            }
+            catch (OperationCanceledException) when (connectionSource is { IsCancellationRequested: true })
+            {
+                // 通信设置变更触发的主动断开：不是故障，循环顶部会按新设置重连。
+                logger.LogDebug("EA WebSocket 连接因设置变更主动断开，准备按新设置重连。");
             }
             catch (Exception exception)
             {
@@ -417,6 +431,7 @@ public sealed class EaWebSocketClientService : BackgroundService
             }
             finally
             {
+                connectionSource?.Dispose();
                 if (client != null)
                 {
                     Unregister(client);
@@ -435,14 +450,68 @@ public sealed class EaWebSocketClientService : BackgroundService
         }
     }
 
-    /// <summary>新建作用域并读取当前生效的 EA WebSocket 令牌（页面保存后下一次重连即用新令牌）。</summary>
+    /// <summary>新建作用域并读取当前生效的 EA 连接设置（令牌、主机与端口；页面保存后下一次重连即用新值）。</summary>
     /// <param name="cancellationToken">取消标记。</param>
-    /// <returns>当前令牌；未设置时为空字符串。</returns>
-    private async Task<string> ResolveTokenAsync(CancellationToken cancellationToken)
+    /// <returns>令牌、主机与端口组成的三元组；令牌未设置时为空字符串。</returns>
+    private async Task<(string Token, string Host, int Port)> ResolveConnectionSettingsAsync(CancellationToken cancellationToken)
     {
         using IServiceScope scope = scopeFactory!.CreateScope();
         var settingsService = scope.ServiceProvider.GetRequiredService<EaCommunicationSettingsService>();
-        return await settingsService.GetWsTokenAsync(cancellationToken);
+        string token = await settingsService.GetWsTokenAsync(cancellationToken);
+        (string host, int port) = await settingsService.GetWsEndpointAsync(cancellationToken);
+        return (token, host, port);
+    }
+
+    /// <summary>把主机与端口拼成 EA WebSocket 的连接地址；IPv6 字面地址自动加方括号。</summary>
+    /// <param name="host">EA 主机（IP 地址或主机名）。</param>
+    /// <param name="port">EA WebSocket 监听端口。</param>
+    /// <returns>完整的 ws 连接地址。</returns>
+    private static Uri BuildEndpointUri(string host, int port)
+    {
+        string hostPart = host.Contains(':')
+            ? $"[{host}]"
+            : host;
+        return new Uri($"ws://{hostPart}:{port}{EaServicePath}");
+    }
+
+    /// <summary>在连接存续期间每 5 秒复查一次 EA 通信设置：令牌、主机或端口任一与建连时不同，就取消本次连接，交由连接循环按新设置重连。</summary>
+    /// <param name="connectedToken">建立当前连接时使用的令牌。</param>
+    /// <param name="connectedHost">建立当前连接时使用的主机。</param>
+    /// <param name="connectedPort">建立当前连接时使用的端口。</param>
+    /// <param name="connectionSource">本次连接的取消源；设置变更时由本方法触发取消。</param>
+    /// <returns>连接结束或设置变更时完成的任务。</returns>
+    private async Task WatchConnectionSettingsAsync(
+        string connectedToken,
+        string connectedHost,
+        int connectedPort,
+        CancellationTokenSource connectionSource)
+    {
+        using var linkedSource = CancellationTokenSource.CreateLinkedTokenSource(connectionSource.Token);
+        while (!connectionSource.IsCancellationRequested)
+        {
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(5), linkedSource.Token);
+                (string token, string host, int port) = await ResolveConnectionSettingsAsync(linkedSource.Token);
+                bool changed = token != connectedToken
+                    || !string.Equals(host, connectedHost, StringComparison.OrdinalIgnoreCase)
+                    || port != connectedPort;
+                if (changed)
+                {
+                    logger.LogInformation("检测到 EA 通信设置已变更，断开当前连接并按新设置重连。");
+                    connectionSource.Cancel();
+                    return;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception, "监视 EA 通信设置变更失败，保留当前连接。");
+            }
+        }
     }
 
     /// <summary>循环接收 EA 发来的消息：按帧重组完整文本消息后交由应答匹配处理；单条消息超过 4MB 时主动断开。</summary>

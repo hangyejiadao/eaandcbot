@@ -557,6 +557,14 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("UpdatedUtc")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("WsHost")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("WsPort")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("WsToken")
                         .IsRequired()
                         .HasMaxLength(128)
