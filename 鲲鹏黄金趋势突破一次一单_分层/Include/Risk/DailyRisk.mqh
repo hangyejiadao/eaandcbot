@@ -1,3 +1,9 @@
+#ifndef QP_GOLD_BREAKOUT_DAILY_RISK_MQH
+#define QP_GOLD_BREAKOUT_DAILY_RISK_MQH
+
+#include "../Core/Utils.mqh"
+#include "../Trade/PositionRepository.mqh"
+
 //+------------------------------------------------------------------+
 //|                         单日风控                                 |
 //+------------------------------------------------------------------+
@@ -149,3 +155,4 @@ bool DailyRiskAllowsTrading()
    return(!g_daily_limit_triggered);
 }
 //+------------------------------------------------------------------+
+#endif

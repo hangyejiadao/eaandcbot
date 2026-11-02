@@ -1,3 +1,9 @@
+#ifndef QP_GOLD_BREAKOUT_POSITION_REPOSITORY_MQH
+#define QP_GOLD_BREAKOUT_POSITION_REPOSITORY_MQH
+
+#include "../Config/Inputs.mqh"
+#include "../Core/Globals.mqh"
+
 //+------------------------------------------------------------------+
 //|                       持仓查询与批量平仓                         |
 //+------------------------------------------------------------------+
@@ -64,3 +70,4 @@ void CloseAllStrategyPositions()
    }
 }
 //+------------------------------------------------------------------+
+#endif

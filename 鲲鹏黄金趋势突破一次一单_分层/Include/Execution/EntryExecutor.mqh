@@ -1,3 +1,9 @@
+#ifndef QP_GOLD_BREAKOUT_ENTRY_EXECUTOR_MQH
+#define QP_GOLD_BREAKOUT_ENTRY_EXECUTOR_MQH
+
+#include "../Core/Utils.mqh"
+#include "../Config/Inputs.mqh"
+
 //+------------------------------------------------------------------+
 //|                         开仓执行                                 |
 //+------------------------------------------------------------------+
@@ -143,3 +149,4 @@ bool OpenPosition(const bool is_buy,
    return(false);
 }
 //+------------------------------------------------------------------+
+#endif

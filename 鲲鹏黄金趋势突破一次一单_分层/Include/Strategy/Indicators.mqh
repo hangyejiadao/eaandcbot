@@ -1,3 +1,9 @@
+#ifndef QP_GOLD_BREAKOUT_INDICATORS_MQH
+#define QP_GOLD_BREAKOUT_INDICATORS_MQH
+
+#include "../Config/Inputs.mqh"
+#include "../Core/Globals.mqh"
+
 //+------------------------------------------------------------------+
 //|                         指标读取                                 |
 //+------------------------------------------------------------------+
@@ -78,3 +84,4 @@ int GetTrendDirection()
    return(0);
 }
 //+------------------------------------------------------------------+
+#endif

@@ -1,3 +1,15 @@
+#ifndef QP_GOLD_BREAKOUT_LIFECYCLE_MQH
+#define QP_GOLD_BREAKOUT_LIFECYCLE_MQH
+
+#include "../Core/Utils.mqh"
+#include "../Risk/DailyRisk.mqh"
+#include "../Risk/TradeGuards.mqh"
+#include "../Strategy/Indicators.mqh"
+#include "../Execution/EntryExecutor.mqh"
+#include "../Strategy/BreakoutStrategy.mqh"
+#include "../Trade/PositionManager.mqh"
+#include "../UI/StatusPanel.mqh"
+
 //+------------------------------------------------------------------+
 //|                         生命周期实现                             |
 //+------------------------------------------------------------------+
@@ -132,3 +144,4 @@ void ProcessTick()
    CheckBreakoutSignal();
 }
 //+------------------------------------------------------------------+
+#endif

@@ -1,3 +1,11 @@
+#ifndef QP_GOLD_BREAKOUT_STATUS_PANEL_MQH
+#define QP_GOLD_BREAKOUT_STATUS_PANEL_MQH
+
+#include "../Core/Utils.mqh"
+#include "../Risk/DailyRisk.mqh"
+#include "../Risk/TradeGuards.mqh"
+#include "../Trade/PositionRepository.mqh"
+
 //+------------------------------------------------------------------+
 //|                         图表状态面板                             |
 //+------------------------------------------------------------------+
@@ -31,3 +39,4 @@ void UpdateStatusPanel()
    );
 }
 //+------------------------------------------------------------------+
+#endif

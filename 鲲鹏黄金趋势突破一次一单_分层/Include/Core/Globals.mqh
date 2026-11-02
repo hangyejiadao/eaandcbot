@@ -1,3 +1,8 @@
+#ifndef QP_GOLD_BREAKOUT_GLOBALS_MQH
+#define QP_GOLD_BREAKOUT_GLOBALS_MQH
+
+#include "../Config/Inputs.mqh"
+
 //+------------------------------------------------------------------+
 //|                         全局状态                                 |
 //+------------------------------------------------------------------+
@@ -23,3 +28,4 @@ double   g_day_start_balance       = 0.0;
 /// @brief 当前自然日是否已经触发盈利或亏损限制。
 bool     g_daily_limit_triggered   = false;
 //+------------------------------------------------------------------+
+#endif

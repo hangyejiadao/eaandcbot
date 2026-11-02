@@ -1,3 +1,10 @@
+#ifndef QP_GOLD_BREAKOUT_STRATEGY_MQH
+#define QP_GOLD_BREAKOUT_STRATEGY_MQH
+
+#include "../Risk/TradeGuards.mqh"
+#include "Indicators.mqh"
+#include "../Execution/EntryExecutor.mqh"
+
 //+------------------------------------------------------------------+
 //|                     阻力支撑突破策略                             |
 //+------------------------------------------------------------------+
@@ -92,3 +99,4 @@ void CheckBreakoutSignal()
       OpenPosition(false, atr_value);
 }
 //+------------------------------------------------------------------+
+#endif

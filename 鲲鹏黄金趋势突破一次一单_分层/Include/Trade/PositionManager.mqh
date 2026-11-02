@@ -1,3 +1,9 @@
+#ifndef QP_GOLD_BREAKOUT_POSITION_MANAGER_MQH
+#define QP_GOLD_BREAKOUT_POSITION_MANAGER_MQH
+
+#include "../Core/Utils.mqh"
+#include "../Config/Inputs.mqh"
+
 //+------------------------------------------------------------------+
 //|                     持仓保护与追踪止盈                           |
 //+------------------------------------------------------------------+
@@ -142,3 +148,4 @@ void ManageOpenPositions()
    }
 }
 //+------------------------------------------------------------------+
+#endif

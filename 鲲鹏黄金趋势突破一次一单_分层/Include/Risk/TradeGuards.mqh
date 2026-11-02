@@ -1,3 +1,9 @@
+#ifndef QP_GOLD_BREAKOUT_TRADE_GUARDS_MQH
+#define QP_GOLD_BREAKOUT_TRADE_GUARDS_MQH
+
+#include "DailyRisk.mqh"
+#include "../Config/Inputs.mqh"
+
 //+------------------------------------------------------------------+
 //|                         开仓准入                                 |
 //+------------------------------------------------------------------+
@@ -98,3 +104,4 @@ bool CanOpenNewTrade()
    return(true);
 }
 //+------------------------------------------------------------------+
+#endif

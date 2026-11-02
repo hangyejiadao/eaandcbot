@@ -1,3 +1,8 @@
+#ifndef QP_GOLD_BREAKOUT_UTILS_MQH
+#define QP_GOLD_BREAKOUT_UTILS_MQH
+
+#include "Globals.mqh"
+
 //+------------------------------------------------------------------+
 //|                         通用工具                                 |
 //+------------------------------------------------------------------+
@@ -72,3 +77,4 @@ datetime GetDayStart(const datetime current_time)
    return(StructToTime(dt));
 }
 //+------------------------------------------------------------------+
+#endif
