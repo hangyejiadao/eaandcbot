@@ -1,0 +1,143 @@
+@page
+@model OpenOrders.Pages.ServerInfoModel
+@{
+    ViewData["Title"] = "服务器信息";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">服务器信息</h1>
+        <p class="text-muted mb-0">运行本网站的这台服务器的硬件与系统状态，每 5 秒自动刷新。<span id="serverInfoError" class="text-danger ms-2"></span></p>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 text-muted">系统概览</h2>
+        <div class="row g-2">
+            <div class="col-md-6">主机名：<span class="fw-semibold" id="siMachine">—</span></div>
+            <div class="col-md-6">操作系统：<span class="fw-semibold" id="siOs">—</span></div>
+            <div class="col-md-6">CPU：<span class="fw-semibold" id="siCpuName">—</span></div>
+            <div class="col-md-6">逻辑处理器：<span class="fw-semibold" id="siCores">—</span></div>
+            <div class="col-md-6">系统已运行：<span class="fw-semibold" id="siUptime">—</span></div>
+            <div class="col-md-6">采样时间：<span class="fw-semibold" id="siSampled">—</span></div>
+            <div class="col-md-6">本站进程启动：<span class="fw-semibold" id="siProcStart">—</span></div>
+            <div class="col-md-6">本站进程内存：<span class="fw-semibold" id="siProcMem">—</span></div>
+            <div class="col-md-6">运行时：<span class="fw-semibold" id="siRuntime">—</span></div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 text-muted">CPU 与内存</h2>
+        <div class="mb-3">
+            <div class="d-flex justify-content-between">
+                <span>CPU 使用率</span>
+                <span class="fw-semibold" id="siCpuText">—</span>
+            </div>
+            <div class="progress" role="progressbar" aria-label="CPU 使用率">
+                <div class="progress-bar" id="siCpuBar" style="width: 0%"></div>
+            </div>
+        </div>
+        <div>
+            <div class="d-flex justify-content-between">
+                <span>物理内存</span>
+                <span class="fw-semibold" id="siMemText">—</span>
+            </div>
+            <div class="progress" role="progressbar" aria-label="内存使用率">
+                <div class="progress-bar" id="siMemBar" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 text-muted">磁盘</h2>
+        <div id="siDrives">
+            <p class="text-muted mb-0">加载中…</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        function fmtBytes(bytes) {
+            if (bytes === null || bytes === undefined || bytes < 0) return "—";
+            var units = ["B", "KB", "MB", "GB", "TB"];
+            var value = bytes;
+            var idx = 0;
+            while (value >= 1024 && idx < units.length - 1) { value /= 1024; idx++; }
+            return value.toFixed(idx === 0 ? 0 : 2) + " " + units[idx];
+        }
+        function fmtUptime(seconds) {
+            if (seconds === null || seconds === undefined || seconds < 0) return "—";
+            var d = Math.floor(seconds / 86400);
+            var h = Math.floor((seconds % 86400) / 3600);
+            var m = Math.floor((seconds % 3600) / 60);
+            if (d > 0) return d + " 天 " + h + " 小时 " + m + " 分";
+            if (h > 0) return h + " 小时 " + m + " 分";
+            return m + " 分";
+        }
+        function barClass(percent) {
+            if (percent >= 90) return "progress-bar bg-danger";
+            if (percent >= 75) return "progress-bar bg-warning";
+            return "progress-bar";
+        }
+        function setBar(id, textId, percent, text) {
+            var bar = document.getElementById(id);
+            bar.style.width = percent + "%";
+            bar.className = barClass(percent);
+            document.getElementById(textId).textContent = text;
+        }
+        async function refresh() {
+            try {
+                var resp = await fetch("api/system/server-info");
+                if (!resp.ok) throw new Error("HTTP " + resp.status);
+                var info = await resp.json();
+                document.getElementById("serverInfoError").textContent = "";
+                document.getElementById("siMachine").textContent = info.machineName || "—";
+                document.getElementById("siOs").textContent = info.osDescription || "—";
+                document.getElementById("siCpuName").textContent = info.cpuName || "—";
+                document.getElementById("siCores").textContent = info.logicalProcessors || "—";
+                document.getElementById("siUptime").textContent = fmtUptime(info.systemUptimeSeconds);
+                document.getElementById("siSampled").textContent = new Date(info.sampledAtUtc).toLocaleString();
+                document.getElementById("siProcStart").textContent = new Date(info.processStartedLocal).toLocaleString();
+                document.getElementById("siProcMem").textContent =
+                    "工作集 " + fmtBytes(info.processWorkingSetBytes) + " / 专用 " + fmtBytes(info.processPrivateBytes);
+                document.getElementById("siRuntime").textContent = info.frameworkDescription || "—";
+                if (info.cpuUsagePercent === null || info.cpuUsagePercent === undefined) {
+                    document.getElementById("siCpuText").textContent = "—";
+                    document.getElementById("siCpuBar").style.width = "0%";
+                } else {
+                    setBar("siCpuBar", "siCpuText", info.cpuUsagePercent, info.cpuUsagePercent.toFixed(1) + " %");
+                }
+                if (info.totalMemoryBytes > 0 && info.availableMemoryBytes >= 0) {
+                    var used = info.totalMemoryBytes - info.availableMemoryBytes;
+                    var memPct = Math.round(used * 1000 / info.totalMemoryBytes) / 10;
+                    setBar("siMemBar", "siMemText", memPct,
+                        fmtBytes(used) + " / " + fmtBytes(info.totalMemoryBytes) + "（" + memPct.toFixed(1) + " %）");
+                } else {
+                    document.getElementById("siMemText").textContent = "—";
+                }
+                var drivesHtml = "";
+                (info.drives || []).forEach(function (d) {
+                    drivesHtml += "<div class=\"mb-3\">"
+                        + "<div class=\"d-flex justify-content-between\">"
+                        + "<span>" + d.name + (d.label ? "（" + d.label + "）" : "") + "</span>"
+                        + "<span class=\"fw-semibold\">可用 " + fmtBytes(d.freeBytes) + " / " + fmtBytes(d.totalBytes)
+                        + "（已用 " + d.usedPercent.toFixed(1) + " %）</span></div>"
+                        + "<div class=\"progress\" role=\"progressbar\" aria-label=\"磁盘使用率\">"
+                        + "<div class=\"" + barClass(d.usedPercent) + "\" style=\"width: " + d.usedPercent + "%\"></div>"
+                        + "</div></div>";
+                });
+                document.getElementById("siDrives").innerHTML = drivesHtml || "<p class=\"text-muted mb-0\">无可用磁盘信息</p>";
+            } catch (err) {
+                document.getElementById("serverInfoError").textContent = "刷新失败：" + err.message;
+            }
+        }
+        refresh();
+        setInterval(refresh, 5000);
+    })();
+</script>

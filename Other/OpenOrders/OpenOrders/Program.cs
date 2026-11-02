@@ -119,6 +119,7 @@ public class Program
         builder.Services.AddScoped<Mt5SymbolCatalogService>();
         builder.Services.AddScoped<UserSymbolFavoriteService>();
         builder.Services.AddScoped<EaCommunicationSettingsService>();
+        builder.Services.AddScoped<ServerInfoService>();
         builder.Services.AddSingleton<EaWebSocketClientService>();
         builder.Services.AddHostedService(serviceProvider => serviceProvider.GetRequiredService<EaWebSocketClientService>());
         builder.Services.AddScoped<TradingStrategyService>();
