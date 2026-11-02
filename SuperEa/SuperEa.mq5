@@ -22,7 +22,6 @@
 #include  "../Include/IndicatorRecommend.mqh"
 #include "../Include/Jiaoyi.mqh"
 #include  "./StopMoveLoss.mqh"
-input int Port = 5556;//端口
 input int Magic = 10; //魔术码
 input bool WsEnabled = false; //启用 WebSocket 通信（EA 做服务端监听，网站主动连入）
 input string WsHost = "127.0.0.1"; //监听地址（与网站同机时填 127.0.0.1，只接受本机连入）
@@ -93,7 +92,7 @@ CCandlePattern mCCandlePattern;
 //+------------------------------------------------------------------+
 ApiHelper mApiHelper(Magic);
 WsServer mWsServer;
-UI mUi(Port);
+UI mUi(WsPort);
 Strategy mStrategy(Magic);
 HandleEvent mEvent(Magic);
 OrderHelper mOrderHelper;
@@ -154,7 +153,6 @@ int OnInit()
 void Init()
   {
 
-   mInputModel.Port = Port;
    mInputModel.IsCheckOrder = IsCheckOrder;
    mInputModel.IsCheckOrderSource = true;
    mInputModel.IsCheckPrice = IsCheckPrice;
