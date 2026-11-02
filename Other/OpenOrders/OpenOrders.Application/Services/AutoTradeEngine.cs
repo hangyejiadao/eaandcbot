@@ -14,7 +14,7 @@ using OpenOrders.Infrastructure.Persistence;
 
 namespace OpenOrders.Application.Services;
 
-/// <summary>执行一轮大模型自动交易决策：采集报价、K 线、账户与持仓组装上下文，调用绑定 Skill 的大模型产出决策，经确定性风控后通过 SuperEa 的 ZeroMQ 通道下单，并完整记录本轮。</summary>
+/// <summary>执行一轮大模型自动交易决策：采集报价、K 线、账户与持仓组装上下文，调用绑定 Skill 的大模型产出决策，经确定性风控后通过 SuperEa 的 WebSocket 通道下单，并完整记录本轮。</summary>
 /// <param name="database">自动交易配置、运行记录与交易记录数据库。</param>
 /// <param name="catalog">读取 MT5 实时报价的品种目录服务。</param>
 /// <param name="tradeManagement">读取 MT5 账户与持仓总览的服务。</param>
@@ -22,7 +22,7 @@ namespace OpenOrders.Application.Services;
 /// <param name="completion">BotSharp 一次性补全提供器，本引擎以无工具的代理调用，避免模型在决策轮中自行调用任何工具。</param>
 /// <param name="providers">当前执行范围独享的模型配置集合，与对话服务同一注册方式。</param>
 /// <param name="protection">读取已保存模型与 MCP 凭证的数据保护服务。</param>
-/// <param name="eaClient">向 SuperEa 发送下单指令的 ZeroMQ 客户端。</param>
+/// <param name="eaClient">向 SuperEa 发送下单指令的 WebSocket 客户端。</param>
 /// <param name="clock">UTC 时钟。</param>
 /// <param name="logger">自动交易引擎诊断日志。</param>
 /// <param name="weixinDelivery">向配置所有者微信私聊推送成交与暂停通知的服务；未绑定微信时内部跳过。</param>

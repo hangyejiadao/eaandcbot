@@ -45,7 +45,9 @@ namespace SuperEa
                     SetLogHelper();
                     //设置默认数据  
                     SetInitJson();
-                    Port = SocketHelper.IsPortOccupedFun2(mPort);
+                    // 面板显示的端口就是 EA 传入的 WebSocket 监听端口；旧逻辑会试探端口占用并顺延一位，
+                    // 自从 WebSocket 服务占用 5556 后面板总显示 5557，容易误导，故直接显示真实端口。
+                    Port = mPort;
                     mAutoDialog.SetPortText(Port);
                     //MessageBox.Show(Port.ToString());
                     if (Log != null)

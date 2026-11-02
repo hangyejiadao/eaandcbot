@@ -1,6 +1,6 @@
 namespace OpenOrders.Domain.Entities;
 
-/// <summary>保存一条大模型自动交易配置：按固定周期组装行情上下文交给绑定的 Skill 决策，通过风控后经 SuperEa 的 ZeroMQ 通道下单。</summary>
+/// <summary>保存一条大模型自动交易配置：按固定周期组装行情上下文交给绑定的 Skill 决策，通过风控后经 SuperEa 的 WebSocket 通道下单。</summary>
 public sealed class AutoTradeConfig
 {
     /// <summary>配置的唯一编号。</summary>
