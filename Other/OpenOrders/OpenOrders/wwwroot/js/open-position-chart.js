@@ -1,8 +1,9 @@
 // 开仓页行情图表：用 Lightweight Charts 绘制当前用户 MT5 的真实 K 线，
 // 品种跟随开仓表单的选择，周期可切换，最新 K 线经 WebSocket 收到应答后立即续发请求、不断循环刷新；
 // 向左拖动接近已加载范围左边缘时，自动向前补载更早一批历史 K 线。
-// 指标按页面保存的默认指标设置（原 TradingView 指标编号）映射为本地计算的
-// SMA、布林带、RSI 与 MACD。
+// 工具栏「十字光标」开启后，触摸拖动不再平移图表，改为十字光标实时跟随手指（或鼠标）移动，方便在手机上读价。
+// 工具栏「指标」可在图上实时开关本地计算的 SMA、布林带、RSI 与 MACD（选择记在浏览器里）；
+// 工具栏「画线」提供趋势线与水平线两种基础画线，按品种和周期保存在浏览器里。
 (() => {
     "use strict";
 
@@ -28,18 +29,23 @@
     const upColor = "#26a69a";
     const downColor = "#ef5350";
 
-    let savedStudies = [];
+    // 当前开启的指标集合（sma / bollinger / rsi / macd），由工具栏「指标」菜单实时开关，
+    // 选择保存在浏览器本地存储里，下次打开页面保持。
+    const studyStorageKey = "openorders.chartStudies";
+    const knownStudies = ["sma", "bollinger", "rsi", "macd"];
+    const activeStudies = new Set();
     try {
-        savedStudies = JSON.parse(container.dataset.studies ?? "[]");
+        const savedStudies = JSON.parse(window.localStorage.getItem(studyStorageKey) ?? "[]");
+        if (Array.isArray(savedStudies)) {
+            savedStudies.forEach((item) => {
+                if (knownStudies.includes(item)) {
+                    activeStudies.add(item);
+                }
+            });
+        }
     } catch {
-        savedStudies = [];
+        // 本地存储不可用时默认不开指标，仅本次会话内可切换。
     }
-
-    const studySet = new Set(Array.isArray(savedStudies) ? savedStudies : []);
-    const showSma = studySet.has("STD;SMA");
-    const showBollinger = studySet.has("STD;Bollinger%20Bands");
-    const showRsi = studySet.has("STD;RSI");
-    const showMacd = studySet.has("STD;MACD");
 
     const chart = LightweightCharts.createChart(container, {
         autoSize: true,
@@ -54,7 +60,9 @@
             horzLines: { color: "rgba(242, 242, 242, 0.08)" }
         },
         rightPriceScale: { borderColor: "#343a40" },
-        timeScale: { borderColor: "#343a40", timeVisible: true, secondsVisible: false }
+        timeScale: { borderColor: "#343a40", timeVisible: true, secondsVisible: false },
+        // 十字光标用 Normal 模式：交点精确落在指针位置并实时跟随，不吸附到最近的 K 线。
+        crosshair: { mode: LightweightCharts.CrosshairMode.Normal }
     });
 
     const candleSeries = chart.addSeries(LightweightCharts.CandlestickSeries, {
@@ -79,40 +87,179 @@
         crosshairMarkerVisible: false
     };
 
-    let smaSeries = null;
-    let bollingerSeriesSet = null;
-    if (showSma) {
-        smaSeries = chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#f7b924" }, 0);
+    // 指标注册表：主图指标在主窗格叠加；副图指标按 PANE_STUDY_ORDER 顺序各占一个窗格。
+    // 每个指标登记：compute 用数学模块算出「线名 -> 数据」；lines 描述每条线的类型与样式；
+    // attach 可在序列建好后补充参考价线（如 RSI 的 70/30）。
+    function studyLine(color, extra) {
+        return { kind: "line", options: { ...lineOptions, color, ...(extra || {}) } };
     }
 
-    if (showBollinger) {
-        bollingerSeriesSet = {
-            upper: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "rgba(110, 168, 254, 0.7)" }, 0),
-            middle: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "rgba(110, 168, 254, 0.95)" }, 0),
-            lower: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "rgba(110, 168, 254, 0.7)" }, 0)
-        };
+    function bandLine(price, color, title) {
+        return { price, color, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title };
     }
 
-    let nextPaneIndex = 1;
-    let rsiSeries = null;
-    if (showRsi) {
-        chart.addPane();
-        rsiSeries = chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#b39ddb", lastValueVisible: true }, nextPaneIndex);
-        nextPaneIndex += 1;
-        rsiSeries.createPriceLine({ price: 70, color: "rgba(239, 83, 80, 0.6)", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "70" });
-        rsiSeries.createPriceLine({ price: 30, color: "rgba(38, 166, 154, 0.6)", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: "30" });
+    const MAIN_STUDIES = {
+        sma: { compute: (bars) => ({ main: math.smaSeries(bars, 20) }), lines: { main: studyLine("#f7b924") } },
+        ema: { compute: (bars) => ({ main: math.emaSeries(bars, 20) }), lines: { main: studyLine("#42a5f5") } },
+        vwap: { compute: (bars) => ({ main: math.vwapSeries(bars) }), lines: { main: studyLine("#ab47bc") } },
+        bollinger: {
+            compute: (bars) => math.bollingerSeries(bars, 20, 2),
+            lines: {
+                upper: studyLine("rgba(110, 168, 254, 0.7)"),
+                middle: studyLine("rgba(110, 168, 254, 0.95)"),
+                lower: studyLine("rgba(110, 168, 254, 0.7)")
+            }
+        },
+        donchian: {
+            compute: (bars) => math.donchianSeries(bars, 20),
+            lines: {
+                upper: studyLine("rgba(38, 166, 154, 0.8)"),
+                middle: studyLine("rgba(120, 123, 134, 0.8)"),
+                lower: studyLine("rgba(239, 83, 80, 0.8)")
+            }
+        },
+        sar: {
+            compute: (bars) => ({ main: math.sarSeries(bars, 0.02, 0.2) }),
+            lines: { main: { kind: "line", options: { ...lineOptions, color: "#e91e63", lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 2 } } }
+        },
+        supertrend: { compute: (bars) => ({ main: math.supertrendSeries(bars, 10, 3) }), lines: { main: studyLine("#089981") } }
+    };
+
+    const PANE_STUDY_ORDER = ["rsi", "macd", "stochastic", "cci", "atr", "adx", "williams", "obv", "roc"];
+
+    const PANE_STUDIES = {
+        rsi: {
+            compute: (bars) => ({ main: math.rsiSeries(bars, 14) }),
+            lines: { main: studyLine("#b39ddb", { lastValueVisible: true }) },
+            attach: (set) => {
+                set.main.createPriceLine(bandLine(70, "rgba(239, 83, 80, 0.6)", "70"));
+                set.main.createPriceLine(bandLine(30, "rgba(38, 166, 154, 0.6)", "30"));
+            }
+        },
+        macd: {
+            compute: (bars) => {
+                const result = math.macdSeries(bars, 12, 26, 9);
+                return {
+                    macd: result.macd,
+                    signal: result.signal,
+                    histogram: result.histogram.map((point) => ({
+                        ...point,
+                        color: point.value >= 0 ? "rgba(38, 166, 154, 0.5)" : "rgba(239, 83, 80, 0.5)"
+                    }))
+                };
+            },
+            lines: {
+                histogram: { kind: "histogram", options: { priceLineVisible: false, lastValueVisible: false } },
+                macd: studyLine("#6ea8fe"),
+                signal: studyLine("#f7b924")
+            }
+        },
+        stochastic: {
+            compute: (bars) => math.stochasticSeries(bars, 14, 3),
+            lines: { k: studyLine("#6ea8fe", { lastValueVisible: true }), d: studyLine("#f7b924", { lastValueVisible: true }) },
+            attach: (set) => {
+                set.k.createPriceLine(bandLine(80, "rgba(239, 83, 80, 0.6)", "80"));
+                set.k.createPriceLine(bandLine(20, "rgba(38, 166, 154, 0.6)", "20"));
+            }
+        },
+        cci: { compute: (bars) => ({ main: math.cciSeries(bars, 20) }), lines: { main: studyLine("#4dd0e1", { lastValueVisible: true }) } },
+        atr: { compute: (bars) => ({ main: math.atrSeries(bars, 14) }), lines: { main: studyLine("#ffb74d", { lastValueVisible: true }) } },
+        adx: {
+            compute: (bars) => math.adxSeries(bars, 14),
+            lines: {
+                adx: studyLine("#ffffff", { lastValueVisible: true }),
+                plusDi: studyLine("#26a69a"),
+                minusDi: studyLine("#ef5350")
+            }
+        },
+        williams: {
+            compute: (bars) => ({ main: math.williamsRSeries(bars, 14) }),
+            lines: { main: studyLine("#ba68c8", { lastValueVisible: true }) },
+            attach: (set) => {
+                set.main.createPriceLine(bandLine(-20, "rgba(239, 83, 80, 0.6)", "-20"));
+                set.main.createPriceLine(bandLine(-80, "rgba(38, 166, 154, 0.6)", "-80"));
+            }
+        },
+        obv: { compute: (bars) => ({ main: math.obvSeries(bars) }), lines: { main: studyLine("#81c784", { lastValueVisible: true }) } },
+        roc: { compute: (bars) => ({ main: math.rocSeries(bars, 12) }), lines: { main: studyLine("#ffd54f", { lastValueVisible: true }) } }
+    };
+
+    // 当前已创建序列的指标集合：指标名 -> { 线名 -> 序列 }；副图窗格序号另行记录。
+    const studySets = new Map();
+    const paneStudyIndexes = new Map();
+
+    // 移除一个指标序列并清掉它的增量应用记录。
+    function removeSeriesTracked(series) {
+        if (!series) {
+            return;
+        }
+
+        chart.removeSeries(series);
+        lastAppliedTime.delete(series);
     }
 
-    let macdSeriesSet = null;
-    if (showMacd) {
-        chart.addPane();
-        macdSeriesSet = {
-            histogram: chart.addSeries(LightweightCharts.HistogramSeries, { priceLineVisible: false, lastValueVisible: false }, nextPaneIndex),
-            macd: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#6ea8fe" }, nextPaneIndex),
-            signal: chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#f7b924" }, nextPaneIndex)
-        };
-        nextPaneIndex += 1;
+    function createStudySet(definition, paneIndex) {
+        const set = {};
+        Object.entries(definition.lines).forEach(([name, line]) => {
+            const seriesType = line.kind === "histogram" ? LightweightCharts.HistogramSeries : LightweightCharts.LineSeries;
+            set[name] = chart.addSeries(seriesType, line.options, paneIndex);
+        });
+        if (definition.attach) {
+            definition.attach(set);
+        }
+
+        return set;
     }
+
+    function removeStudySet(set) {
+        if (!set) {
+            return;
+        }
+
+        Object.values(set).forEach((series) => removeSeriesTracked(series));
+    }
+
+    // 按当前开启集合同步指标序列：主图指标直接增删序列；副图窗格整体拆除后
+    // 按固定顺序重建，保证窗格序号稳定、开关任意组合都不会错位。
+    function syncStudySeries() {
+        Object.keys(MAIN_STUDIES).forEach((key) => {
+            if (activeStudies.has(key)) {
+                if (!studySets.has(key)) {
+                    studySets.set(key, createStudySet(MAIN_STUDIES[key], 0));
+                }
+            } else if (studySets.has(key)) {
+                removeStudySet(studySets.get(key));
+                studySets.delete(key);
+            }
+        });
+
+        PANE_STUDY_ORDER.forEach((key) => {
+            if (studySets.has(key)) {
+                removeStudySet(studySets.get(key));
+                studySets.delete(key);
+            }
+        });
+
+        [...paneStudyIndexes.values()]
+            .filter((paneIndex) => paneIndex > 0)
+            .sort((a, b) => b - a)
+            .forEach((paneIndex) => chart.removePane(paneIndex));
+        paneStudyIndexes.clear();
+
+        PANE_STUDY_ORDER.forEach((key) => {
+            if (!activeStudies.has(key)) {
+                return;
+            }
+
+            chart.addPane();
+            const paneIndex = chart.panes().length - 1;
+            chart.panes()[paneIndex].setStretchFactor(0.32);
+            paneStudyIndexes.set(key, paneIndex);
+            studySets.set(key, createStudySet(PANE_STUDIES[key], paneIndex));
+        });
+    }
+
+    syncStudySeries();
 
     const state = {
         symbol: "",
@@ -132,6 +279,9 @@
     // 避免向 Lightweight Charts 传入早于现有数据的时间而报错。
     const lastAppliedTime = new Map();
 
+    // 画线层（脚本后段）初始化完成后置真；品种切换在画线层就绪前只加载数据、不碰画线集。
+    let drawingsReady = false;
+
     function volumePoint(bar) {
         return {
             time: bar.time,
@@ -144,15 +294,12 @@
         return state.bars.some((bar) => bar.volume > 0);
     }
 
-    function computeIndicators() {
-        const bars = state.bars;
-        return {
-            sma: showSma ? math.smaSeries(bars, 20) : null,
-            bollinger: showBollinger ? math.bollingerSeries(bars, 20, 2) : null,
-            rsi: showRsi ? math.rsiSeries(bars, 14) : null,
-            macd: showMacd ? math.macdSeries(bars, 12, 26, 9) : null
-        };
+    // 计算某个指标在当前 K 线上的全部线数据。
+    function computeStudyData(key) {
+        const definition = MAIN_STUDIES[key] || PANE_STUDIES[key];
+        return definition ? definition.compute(state.bars) : null;
     }
+
 
     function setLineData(series, data) {
         if (!series || !data) {
@@ -181,25 +328,23 @@
         const bars = state.bars;
         candleSeries.setData(bars);
         volumeSeries.setData(hasVolume() ? bars.map(volumePoint) : []);
-        const indicators = computeIndicators();
-        setLineData(smaSeries, indicators.sma);
-        if (bollingerSeriesSet && indicators.bollinger) {
-            setLineData(bollingerSeriesSet.upper, indicators.bollinger.upper);
-            setLineData(bollingerSeriesSet.middle, indicators.bollinger.middle);
-            setLineData(bollingerSeriesSet.lower, indicators.bollinger.lower);
+        if (altSeries) {
+            setLineData(altSeries, closeData());
         }
 
-        setLineData(rsiSeries, indicators.rsi);
-        if (macdSeriesSet && indicators.macd) {
-            setLineData(macdSeriesSet.macd, indicators.macd.macd);
-            setLineData(macdSeriesSet.signal, indicators.macd.signal);
-            setLineData(macdSeriesSet.histogram, indicators.macd.histogram.map((point) => ({
-                ...point,
-                color: point.value >= 0 ? "rgba(38, 166, 154, 0.5)" : "rgba(239, 83, 80, 0.5)"
-            })));
-        }
+        updateLegend(bars[bars.length - 1]);
+        studySets.forEach((set, key) => {
+            const data = computeStudyData(key);
+            if (!data) {
+                return;
+            }
 
+            Object.entries(set).forEach(([name, series]) => setLineData(series, data[name]));
+        });
+
+        redrawDrawings();
     }
+
 
     function applyFull() {
         applyAllSeries();
@@ -214,24 +359,23 @@
             }
         });
 
-        const indicators = computeIndicators();
-        updateLineData(smaSeries, indicators.sma, fromTime);
-        if (bollingerSeriesSet && indicators.bollinger) {
-            updateLineData(bollingerSeriesSet.upper, indicators.bollinger.upper, fromTime);
-            updateLineData(bollingerSeriesSet.middle, indicators.bollinger.middle, fromTime);
-            updateLineData(bollingerSeriesSet.lower, indicators.bollinger.lower, fromTime);
+        studySets.forEach((set, key) => {
+            const data = computeStudyData(key);
+            if (!data) {
+                return;
+            }
+
+            Object.entries(set).forEach(([name, series]) => updateLineData(series, data[name], fromTime));
+        });
+
+        if (altSeries) {
+            updateLineData(altSeries, closeData(), fromTime);
         }
 
-        updateLineData(rsiSeries, indicators.rsi, fromTime);
-        if (macdSeriesSet && indicators.macd) {
-            updateLineData(macdSeriesSet.macd, indicators.macd.macd, fromTime);
-            updateLineData(macdSeriesSet.signal, indicators.macd.signal, fromTime);
-            updateLineData(macdSeriesSet.histogram, indicators.macd.histogram.map((point) => ({
-                ...point,
-                color: point.value >= 0 ? "rgba(38, 166, 154, 0.5)" : "rgba(239, 83, 80, 0.5)"
-            })), fromTime);
-        }
+        updateLegend(state.bars[state.bars.length - 1]);
+        redrawDrawings();
     }
+
 
     async function fetchBarsHttp(count, before = null) {
         let url = `/api/market/chart-history?symbol=${encodeURIComponent(state.symbol)}&timeframe=${encodeURIComponent(state.timeframe)}&count=${count}`;
@@ -565,6 +709,12 @@
         if (symbol && symbol !== state.symbol) {
             state.symbol = symbol;
             state.bars = [];
+            // 画线层在本函数首次同步执行时尚未初始化（脚本后面的画线段会自行加载一次），
+            // 故只在画线层就绪后才在这里切换画线集。
+            if (drawingsReady) {
+                loadDrawings();
+            }
+
             loadFull();
         }
     }
@@ -581,16 +731,67 @@
             }
 
             state.timeframe = timeframe;
-            document.querySelectorAll(".chart-tf-btn").forEach((item) => {
+            document.querySelectorAll(".chart-tf-btn[data-tf]").forEach((item) => {
                 item.classList.toggle("active", item === button);
             });
             chart.timeScale().applyOptions({ timeVisible: timeframe !== "D1" });
+            loadDrawings();
             loadFull();
         });
     });
 
-    // 向左拖动接近已加载数据的左边缘时，自动补载更早一批 K 线。
+    // 「十字光标」模式：开启后关闭触摸拖动的图表平移，单指拖动改为移动十字光标；
+    // 光标本身恒为 Normal 模式（建图时设置），交点精确跟随指针/手指、不吸附 K 线；双指捏合缩放不受影响。
+    // 选择记在 localStorage 里，下次打开页面保持上次状态。
+    const cursorButton = document.getElementById("chartCursorBtn");
+    let cursorMode = false;
+    try {
+        cursorMode = window.localStorage.getItem("openorders.chartCursorMode") === "1";
+    } catch {
+        cursorMode = false;
+    }
+
+    // 当前画线工具（trend / hline），null 表示不在画线模式；drawPending 是趋势线已点下的第一点；
+    // drawPreview 是预览线自由端的原始像素位置（不经时间/价格换算，保证与光标严丝合缝重叠），
+    // 跨重绘一直保留，直到定线、取消或切换工具才清掉，避免尾根刷新等重绘把预览冲掉。
+    let drawTool = null;
+    let drawPending = null;
+    let drawPreview = null;
+
+    // 统一计算图表的拖动行为：十字光标模式下触摸拖动让给光标；画线模式下鼠标拖动也要让给点选，
+    // 避免点选画线时图表跟着平移。
+    function applyInteractionOptions() {
+        chart.applyOptions({
+            handleScroll: {
+                mouseWheel: true,
+                pressedMouseMove: drawTool === null,
+                horzTouchDrag: !cursorMode && drawTool === null,
+                vertTouchDrag: !cursorMode && drawTool === null
+            }
+        });
+    }
+
+    function applyCursorMode() {
+        applyInteractionOptions();
+        cursorButton?.classList.toggle("active", cursorMode);
+        cursorButton?.setAttribute("aria-pressed", cursorMode ? "true" : "false");
+    }
+
+    cursorButton?.addEventListener("click", () => {
+        cursorMode = !cursorMode;
+        try {
+            window.localStorage.setItem("openorders.chartCursorMode", cursorMode ? "1" : "0");
+        } catch {
+            // 浏览器禁用本地存储时仅本次会话内生效，不报错。
+        }
+
+        applyCursorMode();
+    });
+    applyCursorMode();
+
+    // 向左拖动接近已加载数据的左边缘时，自动补载更早一批 K 线；可见区变化时画线层也要跟着重绘。
     chart.timeScale().subscribeVisibleLogicalRangeChange((range) => {
+        redrawDrawings();
         if (range && range.from < 10) {
             loadOlderHistory();
         }
@@ -599,6 +800,650 @@
     function delay(milliseconds) {
         return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
     }
+
+    // ===== 工具栏菜单（指标 / 画线）=====
+    // 点按钮展开对应菜单，点页面其它区域收起；两个菜单互斥。
+    function setupChartMenu(buttonId, menuId) {
+        const button = document.getElementById(buttonId);
+        const menu = document.getElementById(menuId);
+        if (!button || !menu) {
+            return;
+        }
+
+        button.addEventListener("click", (event) => {
+            event.stopPropagation();
+            const willOpen = menu.hidden;
+            document.querySelectorAll(".chart-menu").forEach((item) => {
+                item.hidden = true;
+            });
+            document.querySelectorAll("[aria-haspopup='true']").forEach((item) => {
+                item.setAttribute("aria-expanded", "false");
+            });
+            menu.hidden = !willOpen;
+            button.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        });
+        menu.addEventListener("click", (event) => event.stopPropagation());
+    }
+
+    setupChartMenu("chartStudiesBtn", "chartStudiesMenu");
+    document.addEventListener("click", () => {
+        document.querySelectorAll(".chart-menu").forEach((item) => {
+            item.hidden = true;
+        });
+        document.querySelectorAll("[aria-haspopup='true']").forEach((item) => {
+            item.setAttribute("aria-expanded", "false");
+        });
+    });
+
+    // ===== 指标开关 =====
+    document.querySelectorAll("[data-study]").forEach((checkbox) => {
+        checkbox.checked = activeStudies.has(checkbox.dataset.study);
+        checkbox.addEventListener("change", () => {
+            if (checkbox.checked) {
+                activeStudies.add(checkbox.dataset.study);
+            } else {
+                activeStudies.delete(checkbox.dataset.study);
+            }
+
+            try {
+                window.localStorage.setItem(studyStorageKey, JSON.stringify([...activeStudies]));
+            } catch {
+                // 本地存储不可用时仅本次会话内生效。
+            }
+
+            syncStudySeries();
+            applyAllSeries();
+        });
+    });
+
+    // ===== TradingView 式附加组件：图例、报价、图表类型、底部栏、截图与全屏 =====
+    const legendSymbol = document.getElementById("legendSymbol");
+    const legendOhlc = document.getElementById("legendOhlc");
+    const legendSell = document.getElementById("legendSell");
+    const legendBuy = document.getElementById("legendBuy");
+    const legendSpread = document.getElementById("legendSpread");
+
+    // 图例价格的小数位：日元对 3 位、大数值 2 位、其余 5 位。
+    function priceDigits() {
+        if (state.symbol.includes("JPY")) {
+            return 3;
+        }
+
+        const last = state.bars[state.bars.length - 1];
+        return last && last.close >= 100 ? 2 : 5;
+    }
+
+    function formatQuote(value) {
+        return Number.isFinite(value) ? value.toFixed(priceDigits()) : "--";
+    }
+
+    // 图例：品种 · 周期 + 当前（悬停或最新）K 线的开高低收与涨跌幅。
+    function updateLegend(bar) {
+        if (!legendSymbol || !bar) {
+            return;
+        }
+
+        legendSymbol.textContent = `${state.symbol} · ${state.timeframe}`;
+        const change = bar.close - bar.open;
+        const percent = bar.open ? change / bar.open * 100 : 0;
+        const cls = change >= 0 ? "up" : "down";
+        const sign = change >= 0 ? "+" : "-";
+        legendOhlc.innerHTML = `开 <b>${formatQuote(bar.open)}</b> 高 <b>${formatQuote(bar.high)}</b> 低 <b>${formatQuote(bar.low)}</b> 收 <b>${formatQuote(bar.close)}</b> <b class="${cls}">${sign}${formatQuote(Math.abs(change))} (${sign}${Math.abs(percent).toFixed(2)}%)</b>`;
+    }
+
+    chart.subscribeCrosshairMove((param) => {
+        const data = param && param.seriesData ? param.seriesData.get(candleSeries) : undefined;
+        updateLegend(data || state.bars[state.bars.length - 1]);
+    });
+
+    // 图例买卖价：每 2 秒从报价接口刷新（页面不可见时跳过）；点按钮打开发仓面板。
+    async function refreshQuote() {
+        if (!legendSell || !state.symbol || document.hidden) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/market/quote?symbol=${encodeURIComponent(state.symbol)}`, {
+                cache: "no-store",
+                credentials: "same-origin",
+                headers: { Accept: "application/json" }
+            });
+            if (!response.ok) {
+                return;
+            }
+
+            const quote = await response.json();
+            if (quote.symbol !== state.symbol) {
+                return;
+            }
+
+            legendSell.textContent = formatQuote(quote.bid);
+            legendBuy.textContent = formatQuote(quote.ask);
+            legendSpread.textContent = formatQuote(quote.ask - quote.bid);
+        } catch (error) {
+            // 报价刷新失败不打扰图表，下个周期再试。
+        }
+    }
+
+    window.setInterval(refreshQuote, 2000);
+
+    function openOrderDock() {
+        const panel = document.getElementById("orderPanel");
+        if (panel && panel.hidden) {
+            document.querySelector("[data-dock-toggle=\"order\"]")?.click();
+        }
+    }
+
+    legendSell?.addEventListener("click", openOrderDock);
+    legendBuy?.addEventListener("click", openOrderDock);
+
+    // 图表类型：蜡烛 / 线图 / 面积图。线与面积共用一个附加序列（收盘价），切换时重建。
+    let altSeries = null;
+    let chartType = "candles";
+    try {
+        chartType = window.localStorage.getItem("openorders.chartType") || "candles";
+    } catch (error) {
+        chartType = "candles";
+    }
+
+    function closeData() {
+        return state.bars.map((bar) => ({ time: bar.time, value: bar.close }));
+    }
+
+    function setChartType(type) {
+        chartType = type;
+        document.querySelectorAll("[data-chart-type]").forEach((button) => {
+            button.classList.toggle("active", button.dataset.chartType === type);
+        });
+        try {
+            window.localStorage.setItem("openorders.chartType", type);
+        } catch (error) {
+        }
+
+        if (altSeries) {
+            chart.removeSeries(altSeries);
+            lastAppliedTime.delete(altSeries);
+            altSeries = null;
+        }
+
+        candleSeries.applyOptions({ visible: type === "candles" });
+        if (type === "line") {
+            altSeries = chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#6ea8fe" }, 0);
+        } else if (type === "area") {
+            altSeries = chart.addSeries(LightweightCharts.AreaSeries, {
+                lineColor: "#6ea8fe",
+                topColor: "rgba(110, 168, 254, 0.4)",
+                bottomColor: "rgba(110, 168, 254, 0.02)",
+                lineWidth: 2,
+                priceLineVisible: false,
+                lastValueVisible: true,
+                crosshairMarkerVisible: true
+            }, 0);
+        }
+
+        if (altSeries) {
+            setLineData(altSeries, closeData());
+        }
+    }
+
+    document.querySelectorAll("[data-chart-type]").forEach((button) => {
+        button.addEventListener("click", () => setChartType(button.dataset.chartType));
+    });
+    if (chartType !== "candles") {
+        setChartType(chartType);
+    }
+
+    // 底部范围栏：按天数回看，或显示全部。
+    document.querySelectorAll("[data-range-days]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (!state.bars.length) {
+                return;
+            }
+
+            const days = Number(button.dataset.rangeDays);
+            const lastTime = state.bars[state.bars.length - 1].time;
+            if (days <= 0) {
+                chart.timeScale().fitContent();
+            } else {
+                chart.timeScale().setVisibleRange({ from: lastTime - days * 86400, to: lastTime });
+            }
+        });
+    });
+
+    // 底部坐标栏：百分比 / 对数 / 自动缩放。
+    const pctButton = document.getElementById("chartPctBtn");
+    const logButton = document.getElementById("chartLogBtn");
+    const autoButton = document.getElementById("chartAutoBtn");
+    let scaleMode = "normal";
+    let autoScale = true;
+
+    function applyScaleMode() {
+        const mode = scaleMode === "percent"
+            ? LightweightCharts.PriceScaleMode.Percentage
+            : scaleMode === "log"
+                ? LightweightCharts.PriceScaleMode.Logarithmic
+                : LightweightCharts.PriceScaleMode.Normal;
+        chart.priceScale("right").applyOptions({ mode });
+        pctButton?.classList.toggle("active", scaleMode === "percent");
+        logButton?.classList.toggle("active", scaleMode === "log");
+    }
+
+    pctButton?.addEventListener("click", () => {
+        scaleMode = scaleMode === "percent" ? "normal" : "percent";
+        applyScaleMode();
+    });
+    logButton?.addEventListener("click", () => {
+        scaleMode = scaleMode === "log" ? "normal" : "log";
+        applyScaleMode();
+    });
+    autoButton?.addEventListener("click", () => {
+        autoScale = !autoScale;
+        chart.priceScale("right").applyOptions({ autoScale });
+        autoButton.classList.toggle("active", autoScale);
+    });
+
+    // 截图：图表截图与画线层合成后下载为 PNG。
+    document.getElementById("chartShotBtn")?.addEventListener("click", () => {
+        const shot = chart.takeScreenshot();
+        const merged = document.createElement("canvas");
+        merged.width = shot.width;
+        merged.height = shot.height;
+        const ctx = merged.getContext("2d");
+        ctx.drawImage(shot, 0, 0);
+        const layer = container.querySelector(".chart-draw-layer");
+        if (layer) {
+            ctx.drawImage(layer, 0, 0, merged.width, merged.height);
+        }
+
+        const link = document.createElement("a");
+        link.download = `${state.symbol || "chart"}-${state.timeframe}.png`;
+        link.href = merged.toDataURL("image/png");
+        link.click();
+    });
+
+    // 全屏：整个工作区进入全屏，图表随容器尺寸自动调整。
+    document.getElementById("chartFullBtn")?.addEventListener("click", () => {
+        if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {});
+        } else {
+            document.getElementById("tradingWorkspace")?.requestFullscreen?.().catch(() => {});
+        }
+    });
+
+    // ===== 画线（趋势线 / 射线 / 水平线 / 矩形 / 斐波那契）=====
+    // 画线按「品种 + 周期」存 localStorage；用一块覆盖在图表上的透明 canvas 绘制，
+    // 坐标经图表的时间轴/价格轴换算，缩放、平移和新数据到达时都会重绘。
+    const drawLayer = document.createElement("canvas");
+    drawLayer.className = "chart-draw-layer";
+    container.appendChild(drawLayer);
+    const drawContext = drawLayer.getContext("2d");
+    let drawings = [];
+    drawingsReady = true;
+
+    function drawingsStorageKey() {
+        return `openorders.drawings.${state.symbol}.${state.timeframe}`;
+    }
+
+    function loadDrawings() {
+        drawings = [];
+        drawPending = null;
+        drawPreview = null;
+        try {
+            const parsed = JSON.parse(window.localStorage.getItem(drawingsStorageKey()) ?? "[]");
+            if (Array.isArray(parsed)) {
+                drawings = parsed.filter((item) => item && ["hline", "trend", "ray", "rect", "fib"].includes(item.type));
+            }
+        } catch {
+            drawings = [];
+        }
+
+        redrawDrawings();
+    }
+
+    function saveDrawings() {
+        try {
+            window.localStorage.setItem(drawingsStorageKey(), JSON.stringify(drawings));
+        } catch {
+            // 本地存储不可用时画线仅本次会话内保留。
+        }
+    }
+
+    function formatPrice(price) {
+        return Math.abs(price) >= 10 ? price.toFixed(2) : price.toFixed(5);
+    }
+
+    // 射线：从第一点出发、穿过第二点并延伸到图表边缘。
+    function drawRay(p1, p2) {
+        const timeScale = chart.timeScale();
+        const x1 = timeScale.timeToCoordinate(p1.time);
+        const y1 = candleSeries.priceToCoordinate(p1.price);
+        const x2 = timeScale.timeToCoordinate(p2.time);
+        const y2 = candleSeries.priceToCoordinate(p2.price);
+        if (x1 === null || y1 === null || x2 === null || y2 === null) {
+            return;
+        }
+
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        if (dx === 0 && dy === 0) {
+            return;
+        }
+
+        let t = Number.POSITIVE_INFINITY;
+        if (dx > 0) {
+            t = Math.min(t, (container.clientWidth - x1) / dx);
+        } else if (dx < 0) {
+            t = Math.min(t, -x1 / dx);
+        }
+
+        if (dy > 0) {
+            t = Math.min(t, (container.clientHeight - y1) / dy);
+        } else if (dy < 0) {
+            t = Math.min(t, -y1 / dy);
+        }
+
+        drawContext.strokeStyle = "#f7b924";
+        drawContext.lineWidth = 2;
+        drawContext.setLineDash([]);
+        drawContext.beginPath();
+        drawContext.moveTo(x1, y1);
+        drawContext.lineTo(x1 + dx * t, y1 + dy * t);
+        drawContext.stroke();
+        drawContext.fillStyle = "#f7b924";
+        drawContext.beginPath();
+        drawContext.arc(x1, y1, 3, 0, Math.PI * 2);
+        drawContext.fill();
+    }
+
+    // 矩形：两对角像素坐标，半透明填充加边框。
+    function drawRectCoords(x1, y1, x2, y2, dashed) {
+        if (x1 === null || y1 === null || x2 === null || y2 === null) {
+            return;
+        }
+
+        drawContext.fillStyle = "rgba(110, 168, 254, 0.08)";
+        drawContext.strokeStyle = "#6ea8fe";
+        drawContext.lineWidth = 1.5;
+        drawContext.setLineDash(dashed ? [6, 4] : []);
+        drawContext.beginPath();
+        drawContext.rect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
+        drawContext.fill();
+        drawContext.stroke();
+        drawContext.setLineDash([]);
+    }
+
+    const FIB_LEVELS = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+    const FIB_COLORS = ["#f23645", "#ff9800", "#fdd835", "#089981", "#2962ff", "#9c27b0", "#787b86"];
+
+    // 斐波那契回撤：在像素横区间内按两端价格画各档位水平线与标签。
+    function drawFibCoords(fromX, toX, price1, price2, dashed) {
+        FIB_LEVELS.forEach((level, index) => {
+            const price = price1 + (price2 - price1) * level;
+            const y = candleSeries.priceToCoordinate(price);
+            if (y === null) {
+                return;
+            }
+
+            drawContext.strokeStyle = FIB_COLORS[index];
+            drawContext.lineWidth = 1;
+            drawContext.setLineDash(dashed ? [5, 4] : []);
+            drawContext.beginPath();
+            drawContext.moveTo(fromX, y);
+            drawContext.lineTo(toX, y);
+            drawContext.stroke();
+            drawContext.setLineDash([]);
+            drawContext.fillStyle = FIB_COLORS[index];
+            drawContext.font = "11px sans-serif";
+            drawContext.fillText(`${(level * 100).toFixed(1)} ${formatPrice(price)}`, fromX + 2, y - 3);
+        });
+    }
+
+    function redrawDrawings() {
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        if (!width || !height || !drawContext) {
+            return;
+        }
+
+        const ratio = window.devicePixelRatio || 1;
+        if (drawLayer.width !== Math.round(width * ratio) || drawLayer.height !== Math.round(height * ratio)) {
+            drawLayer.width = Math.round(width * ratio);
+            drawLayer.height = Math.round(height * ratio);
+        }
+
+        drawContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+        drawContext.clearRect(0, 0, width, height);
+        const timeScale = chart.timeScale();
+
+        const drawHline = (price) => {
+            const y = candleSeries.priceToCoordinate(price);
+            if (y === null) {
+                return;
+            }
+
+            drawContext.strokeStyle = "#6ea8fe";
+            drawContext.lineWidth = 2;
+            drawContext.beginPath();
+            drawContext.moveTo(0, y);
+            drawContext.lineTo(width, y);
+            drawContext.stroke();
+            drawContext.fillStyle = "#6ea8fe";
+            drawContext.font = "11px sans-serif";
+            drawContext.fillText(formatPrice(price), 6, Math.max(11, y - 5));
+        };
+        const drawTrend = (first, second, dashed) => {
+            const x1 = timeScale.timeToCoordinate(first.time);
+            const y1 = candleSeries.priceToCoordinate(first.price);
+            const x2 = timeScale.timeToCoordinate(second.time);
+            const y2 = candleSeries.priceToCoordinate(second.price);
+            if (x1 === null || y1 === null || x2 === null || y2 === null) {
+                return;
+            }
+
+            drawContext.strokeStyle = "#f7b924";
+            drawContext.lineWidth = 2;
+            drawContext.setLineDash(dashed ? [6, 4] : []);
+            drawContext.beginPath();
+            drawContext.moveTo(x1, y1);
+            drawContext.lineTo(x2, y2);
+            drawContext.stroke();
+            drawContext.setLineDash([]);
+            drawContext.fillStyle = "#f7b924";
+            [ [x1, y1], [x2, y2] ].forEach(([x, y]) => {
+                drawContext.beginPath();
+                drawContext.arc(x, y, 3, 0, Math.PI * 2);
+                drawContext.fill();
+            });
+        };
+
+        drawings.forEach((item) => {
+            if (item.type === "hline") {
+                drawHline(item.price);
+            } else if (item.type === "trend" && item.p1 && item.p2) {
+                drawTrend(item.p1, item.p2, false);
+            } else if (item.type === "ray" && item.p1 && item.p2) {
+                drawRay(item.p1, item.p2);
+            } else if (item.type === "rect" && item.p1 && item.p2) {
+                drawRectCoords(
+                    timeScale.timeToCoordinate(item.p1.time),
+                    candleSeries.priceToCoordinate(item.p1.price),
+                    timeScale.timeToCoordinate(item.p2.time),
+                    candleSeries.priceToCoordinate(item.p2.price),
+                    false);
+            } else if (item.type === "fib" && item.p1 && item.p2) {
+                const x1 = timeScale.timeToCoordinate(item.p1.time);
+                const x2 = timeScale.timeToCoordinate(item.p2.time);
+                if (x1 !== null && x2 !== null) {
+                    drawFibCoords(Math.min(x1, x2), Math.max(x1, x2), item.p1.price, item.p2.price, false);
+                }
+            }
+        });
+        if (drawPending) {
+            const pendingX = timeScale.timeToCoordinate(drawPending.time);
+            const pendingY = candleSeries.priceToCoordinate(drawPending.price);
+            if (pendingX !== null && pendingY !== null) {
+                drawContext.fillStyle = "#f7b924";
+                drawContext.beginPath();
+                drawContext.arc(pendingX, pendingY, 3.5, 0, Math.PI * 2);
+                drawContext.fill();
+            }
+
+            if (drawPreview && pendingX !== null && pendingY !== null) {
+                if (drawTool === "rect") {
+                    drawRectCoords(pendingX, pendingY, drawPreview.x, drawPreview.y, true);
+                } else if (drawTool === "fib") {
+                    const cursorPrice = candleSeries.coordinateToPrice(drawPreview.y);
+                    if (cursorPrice !== null) {
+                        drawFibCoords(
+                            Math.min(pendingX, drawPreview.x),
+                            Math.max(pendingX, drawPreview.x),
+                            drawPending.price,
+                            cursorPrice,
+                            true);
+                    }
+                } else {
+                    // 预览线：固定点连到光标的原始像素位置，末端与光标精确重叠，不做时间吸附。
+                    drawContext.strokeStyle = "#f7b924";
+                    drawContext.lineWidth = 2;
+                    drawContext.setLineDash([6, 4]);
+                    drawContext.beginPath();
+                    drawContext.moveTo(pendingX, pendingY);
+                    drawContext.lineTo(drawPreview.x, drawPreview.y);
+                    drawContext.stroke();
+                    drawContext.setLineDash([]);
+                    drawContext.fillStyle = "#f7b924";
+                    drawContext.beginPath();
+                    drawContext.arc(drawPreview.x, drawPreview.y, 3, 0, Math.PI * 2);
+                    drawContext.fill();
+                }
+            }
+
+        }
+    }
+
+    function setDrawTool(tool) {
+        drawTool = drawTool === tool ? null : tool;
+        drawPending = null;
+        drawPreview = null;
+        container.style.cursor = drawTool ? "crosshair" : "";
+        document.querySelectorAll("[data-draw-tool]").forEach((button) => {
+            button.classList.toggle("active", button.dataset.drawTool === drawTool);
+        });
+        applyInteractionOptions();
+        redrawDrawings();
+    }
+
+    document.querySelectorAll("[data-draw-tool]").forEach((button) => {
+        button.addEventListener("click", () => {
+            setDrawTool(button.dataset.drawTool);
+            document.querySelectorAll(".chart-menu").forEach((item) => {
+                item.hidden = true;
+            });
+        });
+    });
+    document.querySelectorAll("[data-draw-action]").forEach((button) => {
+        button.addEventListener("click", () => {
+            if (button.dataset.drawAction === "undo") {
+                drawings.pop();
+            } else if (button.dataset.drawAction === "clear") {
+                drawings = [];
+            }
+
+            saveDrawings();
+            redrawDrawings();
+        });
+    });
+
+    container.addEventListener("click", (event) => {
+        if (!drawTool || !state.symbol) {
+            return;
+        }
+
+        const rect = container.getBoundingClientRect();
+        const time = chart.timeScale().coordinateToTime(event.clientX - rect.left);
+        let price = candleSeries.coordinateToPrice(event.clientY - rect.top);
+        if (time === null || time === undefined || price === null) {
+            return;
+        }
+
+        // 磁吸开启时，落点价格吸附到所在 K 线开/高/低/收中最近的一个。
+        if (magnetOn) {
+            const bar = state.bars.find((item) => item.time === time);
+            if (bar) {
+                price = [bar.open, bar.high, bar.low, bar.close]
+                    .reduce((best, candidate) => Math.abs(candidate - price) < Math.abs(best - price) ? candidate : best, bar.close);
+            }
+        }
+
+        if (drawTool === "hline") {
+            drawings.push({ type: "hline", price });
+            saveDrawings();
+            redrawDrawings();
+            return;
+        }
+
+        if (!drawPending) {
+            drawPending = { time, price };
+            drawPreview = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+            redrawDrawings();
+            return;
+        }
+
+        drawings.push({ type: drawTool, p1: drawPending, p2: { time, price } });
+        drawPending = null;
+        drawPreview = null;
+        saveDrawings();
+        redrawDrawings();
+    });
+
+    // 预览追踪（单一数据源）：直接采用图表十字光标自身上报的坐标画预览末端，
+    // 末端与十字线交点同源同点、必然重叠；不做时间/价格换算，避免吸附偏移。
+    // （探针实测：该坐标与浏览器指针事件换算的坐标完全一致。）
+    chart.subscribeCrosshairMove((param) => {
+        if (!drawPending || !param || !param.point) {
+            return;
+        }
+
+        drawPreview = { x: param.point.x, y: param.point.y };
+        redrawDrawings();
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && drawTool) {
+            setDrawTool(null);
+        }
+    });
+
+    // 磁吸开关（左工具栏）：状态记在 localStorage 里。
+    const magnetButton = document.getElementById("chartMagnetBtn");
+    let magnetOn = false;
+    try {
+        magnetOn = window.localStorage.getItem("openorders.chartMagnet") === "1";
+    } catch (error) {
+        magnetOn = false;
+    }
+
+    function applyMagnet() {
+        magnetButton?.classList.toggle("active", magnetOn);
+        magnetButton?.setAttribute("aria-pressed", magnetOn ? "true" : "false");
+    }
+
+    magnetButton?.addEventListener("click", () => {
+        magnetOn = !magnetOn;
+        try {
+            window.localStorage.setItem("openorders.chartMagnet", magnetOn ? "1" : "0");
+        } catch (error) {
+        }
+
+        applyMagnet();
+    });
+    applyMagnet();
+
+    if (window.ResizeObserver) {
+        new ResizeObserver(() => redrawDrawings()).observe(container);
+    }
+
+    loadDrawings();
 
     // 尾根刷新循环：一次应答回来立即发下一次请求，不断循环，节奏由往返耗时自然决定；
     // 整表加载中、页面不可见或暂无品种时短暂等待，请求失败时退避 1 秒避免空转。

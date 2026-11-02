@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -239,6 +239,60 @@ public sealed class MarketDataController(
         {
             // MCP 传输与工具失败已在服务层以 LogError 记录完整异常链，此处只做结果转换。
             return StatusCode(StatusCodes.Status502BadGateway, new { error = "无法连接 MT5 读取 K 线，请确认 MT5 终端已启动并已登录。" });
+        }
+    }
+
+    /// <summary>读取指定品种的最新买卖报价，数据来自当前用户 MT5 MCP 的报价工具。</summary>
+    /// <param name="symbol">需要查询的交易品种，须来自 MT5 品种目录。</param>
+    /// <param name="cancellationToken">客户端取消请求的标记。</param>
+    /// <returns>品种与买价、卖价；参数无效时返回说明，无报价或 MCP 调用失败时返回网关错误。</returns>
+    [HttpGet("api/market/quote")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status502BadGateway)]
+    public async Task<IActionResult> GetQuote(
+        [FromQuery] string? symbol,
+        CancellationToken cancellationToken)
+    {
+        string? owner = User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(owner))
+        {
+            return Unauthorized();
+        }
+
+        Response.Headers.CacheControl = "no-store";
+        string selectedSymbol;
+        try
+        {
+            selectedSymbol = Mt5TradeManagementService.ValidateSymbol(symbol);
+        }
+        catch (ArgumentException exception)
+        {
+            logger.LogError(exception, "报价品种参数无效，用户={UserName}", owner);
+            return BadRequest(new { error = exception.Message });
+        }
+
+        try
+        {
+            SymbolQuoteDto? quote = await catalog.GetQuoteAsync(owner, selectedSymbol, cancellationToken);
+            if (quote is null)
+            {
+                return StatusCode(StatusCodes.Status502BadGateway, new { error = "暂时读不到该品种的报价。" });
+            }
+
+            return Ok(new { symbol = selectedSymbol, bid = quote.Bid, ask = quote.Ask });
+        }
+        catch (ArgumentException exception)
+        {
+            logger.LogError(exception, "读取报价参数无效，用户={UserName}", owner);
+            return BadRequest(new { error = exception.Message });
+        }
+        catch (InvalidOperationException)
+        {
+            // MCP 传输与工具失败已在服务层以 LogError 记录完整异常链，此处只做结果转换。
+            return StatusCode(StatusCodes.Status502BadGateway, new { error = "无法连接 MT5 读取报价，请确认 MT5 终端已启动并已登录。" });
         }
     }
 
