@@ -8,10 +8,11 @@
 //| 3. 突破当根 K 线成交量须放量：>= 均量 × 倍数                     |
 //| 4. 同一时间只持一单，同一拐点只交易一次                          |
 //| 5. ATR 止损（带上下限钳制）+ 盈亏比止盈，不马丁、不补仓          |
+//| 6. v1.10：EMA 趋势过滤 + MACD 动量过滤，只做顺势突破（可关）     |
 //+------------------------------------------------------------------+
 #property strict
-#property version   "1.00"
-#property description "拐点突破+放量确认 EA：分形拐点突破，突破K线放量才入场"
+#property version   "1.10"
+#property description "拐点突破+放量确认 EA：分形拐点突破，突破K线放量才入场；v1.10 新增 EMA 趋势过滤与 MACD 动量过滤"
 
 #include <Trade/Trade.mqh>
 
@@ -40,6 +41,15 @@ input bool             InpUseVolumeFilter    = true;          // 启用放量过
 input int              InpVolumeAvgPeriod    = 20;            // 均量回看根数
 input double           InpVolumeMultiplier   = 1.50;          // 放量倍数（突破K线量>=均量×倍数）
 
+//===================== 趋势与动量过滤（v1.10 新增） =================//
+input group "=== 趋势与动量过滤 ==="
+input bool             InpUseEmaFilter       = true;          // 启用 EMA 趋势过滤（顺势才入场）
+input int              InpEmaPeriod          = 100;           // EMA 周期（工作周期上计算）
+input bool             InpUseMacdFilter      = true;          // 启用 MACD 动量过滤（主线须在信号线顺方向一侧）
+input int              InpMacdFast           = 12;            // MACD 快线周期
+input int              InpMacdSlow           = 26;            // MACD 慢线周期
+input int              InpMacdSignal         = 9;             // MACD 信号线周期
+
 //============================= 止损止盈 =============================//
 input group "=== 止损止盈设置 ==="
 input int              InpATRPeriod          = 14;            // ATR周期
@@ -52,6 +62,8 @@ input int              InpCooldownBars       = 4;             // 两次入场最
 //============================= 全局变量 =============================//
 string   g_symbol            = "";
 int      g_atr_handle        = INVALID_HANDLE;
+int      g_ema_handle        = INVALID_HANDLE;   // EMA 趋势过滤句柄
+int      g_macd_handle       = INVALID_HANDLE;   // MACD 动量过滤句柄
 datetime g_last_bar_time     = 0;      // 上一根已处理K线时间
 double   g_swing_high        = 0.0;    // 最近确认的拐点高点价格
 datetime g_swing_high_time   = 0;      // 拐点高点所在K线时间
@@ -132,8 +144,27 @@ int OnInit()
       Print("创建 ATR 指标句柄失败");
       return(INIT_FAILED);
    }
-   PrintFormat("拐点突破放量 EA 启动：品种=%s 周期=%s 拐点强度=%d 放量=%.2f倍",
-               g_symbol, EnumToString(InpWorkTimeframe), InpPivotStrength, InpVolumeMultiplier);
+   if(InpUseEmaFilter)
+   {
+      g_ema_handle = iMA(g_symbol, InpWorkTimeframe, InpEmaPeriod, 0, MODE_EMA, PRICE_CLOSE);
+      if(g_ema_handle == INVALID_HANDLE)
+      {
+         Print("创建 EMA 指标句柄失败");
+         return(INIT_FAILED);
+      }
+   }
+   if(InpUseMacdFilter)
+   {
+      g_macd_handle = iMACD(g_symbol, InpWorkTimeframe, InpMacdFast, InpMacdSlow, InpMacdSignal, PRICE_CLOSE);
+      if(g_macd_handle == INVALID_HANDLE)
+      {
+         Print("创建 MACD 指标句柄失败");
+         return(INIT_FAILED);
+      }
+   }
+   PrintFormat("拐点突破放量 EA 启动：品种=%s 周期=%s 拐点强度=%d 放量=%.2f倍 EMA过滤=%s MACD过滤=%s",
+               g_symbol, EnumToString(InpWorkTimeframe), InpPivotStrength, InpVolumeMultiplier,
+               (InpUseEmaFilter ? "开" : "关"), (InpUseMacdFilter ? "开" : "关"));
    return(INIT_SUCCEEDED);
 }
 
@@ -144,6 +175,10 @@ void OnDeinit(const int reason)
 {
    if(g_atr_handle != INVALID_HANDLE)
       IndicatorRelease(g_atr_handle);
+   if(g_ema_handle != INVALID_HANDLE)
+      IndicatorRelease(g_ema_handle);
+   if(g_macd_handle != INVALID_HANDLE)
+      IndicatorRelease(g_macd_handle);
 }
 
 //+------------------------------------------------------------------+
@@ -208,6 +243,40 @@ bool VolumeSurge(const MqlRates &rates[])
    if(avg <= 0.0)
       return(false);
    return((double)rates[1].tick_volume >= avg * InpVolumeMultiplier);
+}
+
+//+------------------------------------------------------------------+
+//| 趋势与动量过滤（v1.10 新增）：用已收盘 K 线（shift=1）判断       |
+//| EMA 过滤：多头要求收盘价在 EMA 之上，空头要求在 EMA 之下         |
+//| MACD 过滤：多头要求主线在信号线之上，空头要求主线在信号线之下    |
+//| 任一开启的过滤不满足即拦截；指标读取失败按拦截处理（失败关闭）   |
+//+------------------------------------------------------------------+
+bool FilterPass(const bool is_buy, const MqlRates &rates[])
+{
+   if(InpUseEmaFilter)
+   {
+      double ema_buffer[];
+      if(CopyBuffer(g_ema_handle, 0, 1, 1, ema_buffer) != 1)
+         return(false);
+      if(is_buy && rates[1].close <= ema_buffer[0])
+         return(false);
+      if(!is_buy && rates[1].close >= ema_buffer[0])
+         return(false);
+   }
+   if(InpUseMacdFilter)
+   {
+      double main_buffer[];
+      double signal_buffer[];
+      if(CopyBuffer(g_macd_handle, 0, 1, 1, main_buffer) != 1)
+         return(false);
+      if(CopyBuffer(g_macd_handle, 1, 1, 1, signal_buffer) != 1)
+         return(false);
+      if(is_buy && main_buffer[0] <= signal_buffer[0])
+         return(false);
+      if(!is_buy && main_buffer[0] >= signal_buffer[0])
+         return(false);
+   }
+   return(true);
 }
 
 //+------------------------------------------------------------------+
@@ -291,7 +360,7 @@ void OnTick()
       bool crossed = (rates[1].close > g_swing_high + buffer) &&
                      (rates[2].close <= g_swing_high + buffer);
       bool candle_ok = (!InpRequireCandleDir || rates[1].close > rates[1].open);
-      if(crossed && candle_ok && VolumeSurge(rates))
+      if(crossed && candle_ok && VolumeSurge(rates) && FilterPass(true, rates))
       {
          double atr;
          if(GetATR(1, atr) && OpenTrade(true, atr))
@@ -311,7 +380,7 @@ void OnTick()
       bool crossed = (rates[1].close < g_swing_low - buffer) &&
                      (rates[2].close >= g_swing_low - buffer);
       bool candle_ok = (!InpRequireCandleDir || rates[1].close < rates[1].open);
-      if(crossed && candle_ok && VolumeSurge(rates))
+      if(crossed && candle_ok && VolumeSurge(rates) && FilterPass(false, rates))
       {
          double atr;
          if(GetATR(1, atr) && OpenTrade(false, atr))
