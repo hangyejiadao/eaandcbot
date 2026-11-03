@@ -11,8 +11,8 @@
 //| 6. v1.10：EMA 趋势过滤 + MACD 动量过滤，只做顺势突破（可关）     |
 //+------------------------------------------------------------------+
 #property strict
-#property version   "1.10"
-#property description "拐点突破+放量确认 EA：分形拐点突破，突破K线放量才入场；v1.10 新增 EMA 趋势过滤与 MACD 动量过滤"
+#property version   "1.11"
+#property description "拐点突破+放量确认 EA：分形拐点突破，突破K线放量才入场；v1.10 新增 EMA/MACD 过滤，v1.11 据四方对照回测将过滤默认关闭"
 
 #include <Trade/Trade.mqh>
 
@@ -43,9 +43,9 @@ input double           InpVolumeMultiplier   = 1.50;          // 放量倍数（
 
 //===================== 趋势与动量过滤（v1.10 新增） =================//
 input group "=== 趋势与动量过滤 ==="
-input bool             InpUseEmaFilter       = true;          // 启用 EMA 趋势过滤（顺势才入场）
+input bool             InpUseEmaFilter       = false;         // 启用 EMA 趋势过滤（顺势才入场；四方对照回测显示开启变差，默认关）
 input int              InpEmaPeriod          = 100;           // EMA 周期（工作周期上计算）
-input bool             InpUseMacdFilter      = true;          // 启用 MACD 动量过滤（主线须在信号线顺方向一侧）
+input bool             InpUseMacdFilter      = false;         // 启用 MACD 动量过滤（主线须在信号线顺方向一侧；四方对照回测显示开启变差，默认关）
 input int              InpMacdFast           = 12;            // MACD 快线周期
 input int              InpMacdSlow           = 26;            // MACD 慢线周期
 input int              InpMacdSignal         = 9;             // MACD 信号线周期
