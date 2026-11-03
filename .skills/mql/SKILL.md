@@ -56,3 +56,11 @@ bool OpenBuy(const string symbol, const double volume, const double stopLoss);
 - Normalize prices with `SYMBOL_DIGITS` before sending orders.
 - Convert point distances with `SymbolInfoDouble(symbol, SYMBOL_POINT) * mInputModel.Rate` when matching this EA's existing point logic.
 - For buy logic, stop loss should be below ask; for sell logic, stop loss should be above bid.
+## 代码分层
+
+- EA 按职责拆分：顶层 `.mq5` 保留属性、模块入口和事件转发；应用层负责生命周期与调用顺序；参数层保存输入；状态层集中声明运行状态；行情层读取 K 线与指标；信号层计算策略条件；执行层负责持仓查询、价格/手数规范化及交易请求。
+- 使用职责明确的 `.mqh` 模块和 include guard；依赖从入口、应用层流向能力模块，能力模块仅依赖必要的参数、状态或公共类型，禁止循环包含和反向调用应用层。小型功能可合并同类职责，不为凑层数创建空模块。
+- 每个状态说明用途、单位和写入责任；保留兼容的集中状态时必须集中声明，禁止在多个模块重复定义。复杂或复用场景优先用配置、状态对象和明确参数传递依赖。
+- 信号层不得直接发送交易请求，行情层不得夹带交易决策；应用层负责新柱、冷却、重复入场控制及成交后的状态更新；资源的创建和释放由同一生命周期所有者负责。
+- 结构重构保持输入名称、默认值、K 线索引、比较边界、调用顺序、失败路径和交易结果判定语义。行为修复应单独说明并验证，禁止借分层隐式调整策略。
+- 分层后编译所有受影响顶层 EA，并检查与重构前的行为等价性；保留中文 Doxygen 注释和原文件编码。可参考 `PivotVolumeBreakout` 的模块组织，但不复制其策略阈值或交易限制到其他 EA。
