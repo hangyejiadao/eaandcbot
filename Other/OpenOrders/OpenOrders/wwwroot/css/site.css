@@ -403,6 +403,19 @@ body {
   pointer-events: none;
 }
 
+.chart-text-editor {
+  position: absolute;
+  z-index: 9;
+  width: 180px;
+  padding: 3px 8px;
+  border: 1px solid #f7b924;
+  border-radius: 4px;
+  background: #1e222d;
+  color: #ffffff;
+  font-size: 12px;
+  outline: none;
+}
+
 .chart-legend {
   position: absolute;
   top: 8px;

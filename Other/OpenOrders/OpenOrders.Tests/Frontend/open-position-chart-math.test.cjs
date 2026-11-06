@@ -177,3 +177,14 @@ test('MFI 恒在 0 到 100 之间，自动支撑阻力返回现价两侧档位',
     assert.ok(levels.length > 0);
     levels.forEach((level) => assert.ok(level.touches >= 1 && (level.kind === 'support' || level.kind === 'resistance')));
 });
+
+test('线性回归通道对完美线性收盘拟合精确且 sigma 为 0', () => {
+    const bars = makeBars([1, 2, 3, 4]);
+    const result = math.regressionChannel(bars);
+    assert.ok(result);
+    assert.equal(result.startPrice, 1);
+    assert.equal(result.endPrice, 4);
+    assert.equal(result.sigma, 0);
+    assert.equal(result.firstTime, bars[0].time);
+    assert.equal(math.regressionChannel(makeBars([5])), null);
+});

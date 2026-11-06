@@ -984,6 +984,10 @@
     let drawTool = null;
     let drawPending = null;
     let drawPreview = null;
+    // 音叉工具的第二个锚点（趋势类工具只用 drawPending 一个待定点）。
+    let drawPending2 = null;
+    // 测量工具的结果（不保存，仅本次查看）：{ p1, p2 }。
+    let measureResult = null;
 
     // 统一计算图表的拖动行为：十字光标模式下触摸拖动让给光标；画线模式下鼠标拖动也要让给点选，
     // 避免点选画线时图表跟着平移。
@@ -1342,11 +1346,16 @@
     function loadDrawings() {
         drawings = [];
         drawPending = null;
+        drawPending2 = null;
         drawPreview = null;
+        measureResult = null;
         try {
             const parsed = JSON.parse(window.localStorage.getItem(drawingsStorageKey()) ?? "[]");
             if (Array.isArray(parsed)) {
-                drawings = parsed.filter((item) => item && ["hline", "trend", "ray", "rect", "fib"].includes(item.type));
+                drawings = parsed.filter((item) => item && [
+                    "hline", "trend", "ray", "rect", "fib",
+                    "channel", "fibext", "fibfan", "pitchfork", "regression", "text", "arrow", "ellipse"
+                ].includes(item.type));
             }
         } catch {
             drawings = [];
@@ -1407,6 +1416,60 @@
         drawContext.fillStyle = "#f7b924";
         drawContext.beginPath();
         drawContext.arc(x1, y1, 3, 0, Math.PI * 2);
+        drawContext.fill();
+    }
+
+    // 沿方向向量从 (x, y) 画一条延伸到图表边缘的射线（扇形/音叉共用）。
+    function strokeRayToEdge(x, y, dx, dy, color, dashed) {
+        if (dx === 0 && dy === 0) {
+            return;
+        }
+
+        let t = Number.POSITIVE_INFINITY;
+        if (dx > 0) {
+            t = Math.min(t, (container.clientWidth - x) / dx);
+        } else if (dx < 0) {
+            t = Math.min(t, -x / dx);
+        }
+
+        if (dy > 0) {
+            t = Math.min(t, (container.clientHeight - y) / dy);
+        } else if (dy < 0) {
+            t = Math.min(t, -y / dy);
+        }
+
+        drawContext.strokeStyle = color;
+        drawContext.lineWidth = 1.5;
+        drawContext.setLineDash(dashed ? [6, 4] : []);
+        drawContext.beginPath();
+        drawContext.moveTo(x, y);
+        drawContext.lineTo(x + dx * t, y + dy * t);
+        drawContext.stroke();
+        drawContext.setLineDash([]);
+    }
+
+    // 箭头线：直线加第二点处的实心箭头（像素坐标）。
+    function drawArrowCoords(x1, y1, x2, y2) {
+        if (x1 === null || y1 === null || x2 === null || y2 === null) {
+            return;
+        }
+
+        drawContext.strokeStyle = "#f7b924";
+        drawContext.fillStyle = "#f7b924";
+        drawContext.lineWidth = 2;
+        drawContext.setLineDash([]);
+        drawContext.beginPath();
+        drawContext.moveTo(x1, y1);
+        drawContext.lineTo(x2, y2);
+        drawContext.stroke();
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const headLength = 13;
+        const headAngle = 0.42;
+        drawContext.beginPath();
+        drawContext.moveTo(x2, y2);
+        drawContext.lineTo(x2 - headLength * Math.cos(angle - headAngle), y2 - headLength * Math.sin(angle - headAngle));
+        drawContext.lineTo(x2 - headLength * Math.cos(angle + headAngle), y2 - headLength * Math.sin(angle + headAngle));
+        drawContext.closePath();
         drawContext.fill();
     }
 
@@ -1510,6 +1573,20 @@
                 drawContext.fill();
             });
         };
+        const drawSegment = (x1, y1, x2, y2, color, width, dashed) => {
+            if (x1 === null || y1 === null || x2 === null || y2 === null) {
+                return;
+            }
+
+            drawContext.strokeStyle = color;
+            drawContext.lineWidth = width || 1.5;
+            drawContext.setLineDash(dashed ? [6, 4] : []);
+            drawContext.beginPath();
+            drawContext.moveTo(x1, y1);
+            drawContext.lineTo(x2, y2);
+            drawContext.stroke();
+            drawContext.setLineDash([]);
+        };
 
         drawings.forEach((item) => {
             if (item.type === "hline") {
@@ -1531,8 +1608,175 @@
                 if (x1 !== null && x2 !== null) {
                     drawFibCoords(Math.min(x1, x2), Math.max(x1, x2), item.p1.price, item.p2.price, false);
                 }
+            } else if (item.type === "channel" && item.p1 && item.p2) {
+                // 平行通道：主线加按落线时算好的上下偏移平移出的两条平行线，中间淡填充。
+                const x1 = timeScale.timeToCoordinate(item.p1.time);
+                const x2 = timeScale.timeToCoordinate(item.p2.time);
+                const up1 = candleSeries.priceToCoordinate(item.p1.price + (item.offUp || 0));
+                const up2 = candleSeries.priceToCoordinate(item.p2.price + (item.offUp || 0));
+                const dn1 = candleSeries.priceToCoordinate(item.p1.price - (item.offDown || 0));
+                const dn2 = candleSeries.priceToCoordinate(item.p2.price - (item.offDown || 0));
+                if (x1 !== null && x2 !== null && up1 !== null && dn2 !== null) {
+                    drawContext.fillStyle = "rgba(186, 104, 200, 0.07)";
+                    drawContext.beginPath();
+                    drawContext.moveTo(x1, up1);
+                    drawContext.lineTo(x2, up2);
+                    drawContext.lineTo(x2, dn2);
+                    drawContext.lineTo(x1, dn1);
+                    drawContext.closePath();
+                    drawContext.fill();
+                }
+
+                drawSegment(x1, candleSeries.priceToCoordinate(item.p1.price), x2, candleSeries.priceToCoordinate(item.p2.price), "#ba68c8", 1.5, true);
+                drawSegment(x1, up1, x2, up2, "#ba68c8", 1.5, false);
+                drawSegment(x1, dn1, x2, dn2, "#ba68c8", 1.5, false);
+            } else if (item.type === "fibext" && item.p1 && item.p2) {
+                // 斐波扩展：以两点腿长为单位，从第二点起向右画 0/0.618/1/1.618/2.618 档位。
+                const x2 = timeScale.timeToCoordinate(item.p2.time);
+                const leg = item.p2.price - item.p1.price;
+                if (x2 !== null) {
+                    [0, 0.618, 1, 1.618, 2.618].forEach((level, index) => {
+                        const price = item.p2.price + leg * level;
+                        const y = candleSeries.priceToCoordinate(price);
+                        if (y === null) {
+                            return;
+                        }
+
+                        const color = FIB_COLORS[Math.min(index + 2, FIB_COLORS.length - 1)];
+                        drawSegment(x2, y, width, y, color, 1, level === 0);
+                        drawContext.fillStyle = color;
+                        drawContext.font = "11px sans-serif";
+                        drawContext.fillText(`${level} ${formatPrice(price)}`, x2 + 4, y - 3);
+                    });
+                }
+            } else if (item.type === "fibfan" && item.p1 && item.p2) {
+                // 斐波扇形：从第一点出发，穿过第二点横坐标处各比例价格点的射线束。
+                const x1 = timeScale.timeToCoordinate(item.p1.time);
+                const y1 = candleSeries.priceToCoordinate(item.p1.price);
+                const x2 = timeScale.timeToCoordinate(item.p2.time);
+                if (x1 !== null && y1 !== null && x2 !== null && x2 !== x1) {
+                    [0, 0.382, 0.5, 0.618, 1].forEach((level, index) => {
+                        const targetPrice = item.p1.price + (item.p2.price - item.p1.price) * level;
+                        const y2 = candleSeries.priceToCoordinate(targetPrice);
+                        if (y2 === null) {
+                            return;
+                        }
+
+                        strokeRayToEdge(x1, y1, x2 - x1, y2 - y1, FIB_COLORS[Math.min(index + 1, FIB_COLORS.length - 1)], false);
+                    });
+                }
+            } else if (item.type === "pitchfork" && item.p1 && item.p2 && item.p3) {
+                // 安德鲁音叉：中线从第一点穿过后两点中点，两条平行线分别过后两点（像素空间同向）。
+                const ax = timeScale.timeToCoordinate(item.p1.time);
+                const ay = candleSeries.priceToCoordinate(item.p1.price);
+                const bx = timeScale.timeToCoordinate(item.p2.time);
+                const by = candleSeries.priceToCoordinate(item.p2.price);
+                const cx = timeScale.timeToCoordinate(item.p3.time);
+                const cy = candleSeries.priceToCoordinate(item.p3.price);
+                if (ax !== null && ay !== null && bx !== null && by !== null && cx !== null && cy !== null) {
+                    const dx = (bx + cx) / 2 - ax;
+                    const dy = (by + cy) / 2 - ay;
+                    drawSegment(bx, by, cx, cy, "rgba(120, 123, 134, 0.6)", 1, true);
+                    strokeRayToEdge(ax, ay, dx, dy, "#26a69a", false);
+                    strokeRayToEdge(bx, by, dx, dy, "rgba(38, 166, 154, 0.65)", false);
+                    strokeRayToEdge(cx, cy, dx, dy, "rgba(38, 166, 154, 0.65)", false);
+                    drawContext.fillStyle = "#26a69a";
+                    [[ax, ay], [bx, by], [cx, cy]].forEach(([x, y]) => {
+                        drawContext.beginPath();
+                        drawContext.arc(x, y, 3, 0, Math.PI * 2);
+                        drawContext.fill();
+                    });
+                }
+            } else if (item.type === "regression" && item.p1 && item.p2) {
+                // 线性回归通道：按两点圈定的时间范围对收盘价拟合，中线加 ±2σ 通道边。
+                const from = Math.min(item.p1.time, item.p2.time);
+                const to = Math.max(item.p1.time, item.p2.time);
+                const segment = state.bars.filter((bar) => bar.time >= from && bar.time <= to);
+                const regression = math.regressionChannel(segment);
+                if (regression) {
+                    const x1 = timeScale.timeToCoordinate(regression.firstTime);
+                    const x2 = timeScale.timeToCoordinate(regression.lastTime);
+                    const band = 2 * regression.sigma;
+                    drawSegment(x1, candleSeries.priceToCoordinate(regression.startPrice), x2, candleSeries.priceToCoordinate(regression.endPrice), "#4dd0e1", 1.5, false);
+                    drawSegment(x1, candleSeries.priceToCoordinate(regression.startPrice + band), x2, candleSeries.priceToCoordinate(regression.endPrice + band), "rgba(77, 208, 225, 0.6)", 1, true);
+                    drawSegment(x1, candleSeries.priceToCoordinate(regression.startPrice - band), x2, candleSeries.priceToCoordinate(regression.endPrice - band), "rgba(77, 208, 225, 0.6)", 1, true);
+                }
+            } else if (item.type === "text" && item.p1 && item.text) {
+                const x = timeScale.timeToCoordinate(item.p1.time);
+                const y = candleSeries.priceToCoordinate(item.p1.price);
+                if (x !== null && y !== null) {
+                    drawContext.font = "12px sans-serif";
+                    const textWidth = drawContext.measureText(item.text).width;
+                    drawContext.fillStyle = "rgba(30, 34, 45, 0.88)";
+                    drawContext.beginPath();
+                    drawContext.rect(x - 2, y - 18, textWidth + 12, 18);
+                    drawContext.fill();
+                    drawContext.fillStyle = "#f7b924";
+                    drawContext.beginPath();
+                    drawContext.arc(x, y, 2.5, 0, Math.PI * 2);
+                    drawContext.fill();
+                    drawContext.fillStyle = "#ffffff";
+                    drawContext.fillText(item.text, x + 4, y - 5);
+                }
+            } else if (item.type === "arrow" && item.p1 && item.p2) {
+                drawArrowCoords(
+                    timeScale.timeToCoordinate(item.p1.time),
+                    candleSeries.priceToCoordinate(item.p1.price),
+                    timeScale.timeToCoordinate(item.p2.time),
+                    candleSeries.priceToCoordinate(item.p2.price));
+            } else if (item.type === "ellipse" && item.p1 && item.p2) {
+                const x1 = timeScale.timeToCoordinate(item.p1.time);
+                const y1 = candleSeries.priceToCoordinate(item.p1.price);
+                const x2 = timeScale.timeToCoordinate(item.p2.time);
+                const y2 = candleSeries.priceToCoordinate(item.p2.price);
+                if (x1 !== null && y1 !== null && x2 !== null && y2 !== null) {
+                    drawContext.fillStyle = "rgba(110, 168, 254, 0.07)";
+                    drawContext.strokeStyle = "#6ea8fe";
+                    drawContext.lineWidth = 1.5;
+                    drawContext.setLineDash([]);
+                    drawContext.beginPath();
+                    drawContext.ellipse((x1 + x2) / 2, (y1 + y2) / 2, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 2, 0, 0, Math.PI * 2);
+                    drawContext.fill();
+                    drawContext.stroke();
+                }
             }
         });
+        if (measureResult && measureResult.p1 && measureResult.p2) {
+            // 测量结果：虚线连接两点，末端信息框给出价差、涨跌幅、K 线根数与时长。
+            const x1 = timeScale.timeToCoordinate(measureResult.p1.time);
+            const y1 = candleSeries.priceToCoordinate(measureResult.p1.price);
+            const x2 = timeScale.timeToCoordinate(measureResult.p2.time);
+            const y2 = candleSeries.priceToCoordinate(measureResult.p2.price);
+            if (x1 !== null && y1 !== null && x2 !== null && y2 !== null) {
+                drawSegment(x1, y1, x2, y2, "rgba(255, 255, 255, 0.85)", 1.5, true);
+                const diff = measureResult.p2.price - measureResult.p1.price;
+                const pct = measureResult.p1.price ? diff / measureResult.p1.price * 100 : 0;
+                const barCount = state.bars.filter((bar) => bar.time >= Math.min(measureResult.p1.time, measureResult.p2.time)
+                    && bar.time <= Math.max(measureResult.p1.time, measureResult.p2.time)).length;
+                const seconds = Math.abs(measureResult.p2.time - measureResult.p1.time);
+                const duration = seconds >= 86400
+                    ? `${Math.floor(seconds / 86400)}天${Math.floor(seconds % 86400 / 3600)}小时`
+                    : seconds >= 3600
+                        ? `${Math.floor(seconds / 3600)}小时${Math.floor(seconds % 3600 / 60)}分`
+                        : `${Math.floor(seconds / 60)}分`;
+                const lines = [
+                    `${diff >= 0 ? "+" : ""}${formatPrice(diff)} (${diff >= 0 ? "+" : ""}${pct.toFixed(2)}%)`,
+                    `${barCount} 根K线 · ${duration}`
+                ];
+                drawContext.font = "11px sans-serif";
+                const boxWidth = Math.max(...lines.map((line) => drawContext.measureText(line).width)) + 14;
+                const boxX = Math.min(Math.max(x2 + 8, 4), Math.max(4, width - boxWidth - 4));
+                const boxY = Math.min(Math.max(y2 - 10, 4), Math.max(4, height - 40));
+                drawContext.fillStyle = "rgba(20, 24, 33, 0.9)";
+                drawContext.beginPath();
+                drawContext.rect(boxX, boxY, boxWidth, 36);
+                drawContext.fill();
+                drawContext.fillStyle = diff >= 0 ? "#26a69a" : "#ef5350";
+                drawContext.fillText(lines[0], boxX + 7, boxY + 15);
+                drawContext.fillStyle = "#d1d4dc";
+                drawContext.fillText(lines[1], boxX + 7, boxY + 30);
+            }
+        }
         if (drawPending) {
             const pendingX = timeScale.timeToCoordinate(drawPending.time);
             const pendingY = candleSeries.priceToCoordinate(drawPending.price);
@@ -1543,8 +1787,19 @@
                 drawContext.fill();
             }
 
+            if (drawPending2) {
+                const pending2X = timeScale.timeToCoordinate(drawPending2.time);
+                const pending2Y = candleSeries.priceToCoordinate(drawPending2.price);
+                if (pending2X !== null && pending2Y !== null) {
+                    drawContext.fillStyle = "#f7b924";
+                    drawContext.beginPath();
+                    drawContext.arc(pending2X, pending2Y, 3.5, 0, Math.PI * 2);
+                    drawContext.fill();
+                }
+            }
+
             if (drawPreview && pendingX !== null && pendingY !== null) {
-                if (drawTool === "rect") {
+                if (drawTool === "rect" || drawTool === "ellipse") {
                     drawRectCoords(pendingX, pendingY, drawPreview.x, drawPreview.y, true);
                 } else if (drawTool === "fib") {
                     const cursorPrice = candleSeries.coordinateToPrice(drawPreview.y);
@@ -1570,6 +1825,30 @@
                     drawContext.beginPath();
                     drawContext.arc(drawPreview.x, drawPreview.y, 3, 0, Math.PI * 2);
                     drawContext.fill();
+                    if (drawTool === "pitchfork" && drawPending2) {
+                        // 音叉第三点预览：第二锚点也连一条虚线到光标，前两点之间画淡线。
+                        const pending2X = timeScale.timeToCoordinate(drawPending2.time);
+                        const pending2Y = candleSeries.priceToCoordinate(drawPending2.price);
+                        if (pending2X !== null && pending2Y !== null) {
+                            drawSegment(pending2X, pending2Y, drawPreview.x, drawPreview.y, "#f7b924", 2, true);
+                            drawSegment(pendingX, pendingY, pending2X, pending2Y, "rgba(247, 185, 36, 0.5)", 1, true);
+                        }
+                    }
+
+                    if (drawTool === "measure") {
+                        // 测量预览：在光标旁实时显示与第一点的价差与涨跌幅。
+                        const cursorPrice = candleSeries.coordinateToPrice(drawPreview.y);
+                        if (cursorPrice !== null) {
+                            const diff = cursorPrice - drawPending.price;
+                            const pct = drawPending.price ? diff / drawPending.price * 100 : 0;
+                            drawContext.font = "11px sans-serif";
+                            drawContext.fillStyle = diff >= 0 ? "#26a69a" : "#ef5350";
+                            drawContext.fillText(
+                                `${diff >= 0 ? "+" : ""}${formatPrice(diff)} (${diff >= 0 ? "+" : ""}${pct.toFixed(2)}%)`,
+                                drawPreview.x + 10,
+                                drawPreview.y - 8);
+                        }
+                    }
                 }
             }
 
@@ -1579,7 +1858,9 @@
     function setDrawTool(tool) {
         drawTool = drawTool === tool ? null : tool;
         drawPending = null;
+        drawPending2 = null;
         drawPreview = null;
+        measureResult = null;
         container.style.cursor = drawTool ? "crosshair" : "";
         document.querySelectorAll("[data-draw-tool]").forEach((button) => {
             button.classList.toggle("active", button.dataset.drawTool === drawTool);
@@ -1602,6 +1883,7 @@
                 drawings.pop();
             } else if (button.dataset.drawAction === "clear") {
                 drawings = [];
+                measureResult = null;
             }
 
             saveDrawings();
@@ -1637,6 +1919,11 @@
             return;
         }
 
+        if (drawTool === "text") {
+            openTextEditor(event.clientX - rect.left, event.clientY - rect.top, { time, price });
+            return;
+        }
+
         if (!drawPending) {
             drawPending = { time, price };
             drawPreview = { x: event.clientX - rect.left, y: event.clientY - rect.top };
@@ -1644,12 +1931,91 @@
             return;
         }
 
-        drawings.push({ type: drawTool, p1: drawPending, p2: { time, price } });
+        if (drawTool === "pitchfork" && !drawPending2) {
+            drawPending2 = { time, price };
+            redrawDrawings();
+            return;
+        }
+
+        if (drawTool === "measure") {
+            // 测量只展示结果，不写入保存的画线集。
+            measureResult = { p1: drawPending, p2: { time, price } };
+        } else if (drawTool === "pitchfork") {
+            drawings.push({ type: "pitchfork", p1: drawPending, p2: drawPending2, p3: { time, price } });
+            saveDrawings();
+        } else if (drawTool === "channel") {
+            const channel = { type: "channel", p1: drawPending, p2: { time, price }, offUp: 0, offDown: 0 };
+            computeChannelOffsets(channel);
+            drawings.push(channel);
+            saveDrawings();
+        } else {
+            drawings.push({ type: drawTool, p1: drawPending, p2: { time, price } });
+            saveDrawings();
+        }
+
         drawPending = null;
+        drawPending2 = null;
         drawPreview = null;
-        saveDrawings();
         redrawDrawings();
     });
+
+    // 平行通道的宽度：取两点时间范围内各根 K 线相对主线的最大上偏/下偏（价格偏移）。
+    function computeChannelOffsets(channel) {
+        const from = Math.min(channel.p1.time, channel.p2.time);
+        const to = Math.max(channel.p1.time, channel.p2.time);
+        if (channel.p2.time === channel.p1.time) {
+            return;
+        }
+
+        state.bars.forEach((bar) => {
+            if (bar.time < from || bar.time > to) {
+                return;
+            }
+
+            const ratio = (bar.time - channel.p1.time) / (channel.p2.time - channel.p1.time);
+            const linePrice = channel.p1.price + (channel.p2.price - channel.p1.price) * ratio;
+            channel.offUp = Math.max(channel.offUp, bar.high - linePrice);
+            channel.offDown = Math.max(channel.offDown, linePrice - bar.low);
+        });
+    }
+
+    // 文本标注编辑器：在落点处浮一个输入框，回车/失焦确认，Esc 取消。
+    function openTextEditor(x, y, point) {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "chart-text-editor";
+        input.placeholder = "输入标注，回车确认";
+        input.style.left = `${x}px`;
+        input.style.top = `${Math.max(0, y - 22)}px`;
+        container.appendChild(input);
+        input.focus();
+        let settled = false;
+        const settle = (save) => {
+            if (settled) {
+                return;
+            }
+
+            settled = true;
+            const text = input.value.trim();
+            input.remove();
+            if (save && text) {
+                drawings.push({ type: "text", p1: point, text });
+                saveDrawings();
+            }
+
+            redrawDrawings();
+        };
+        input.addEventListener("keydown", (event) => {
+            event.stopPropagation();
+            if (event.key === "Enter") {
+                settle(true);
+            } else if (event.key === "Escape") {
+                settle(false);
+            }
+        });
+        input.addEventListener("blur", () => settle(true));
+        input.addEventListener("click", (event) => event.stopPropagation());
+    }
 
     // 预览追踪（单一数据源）：直接采用图表十字光标自身上报的坐标画预览末端，
     // 末端与十字线交点同源同点、必然重叠；不做时间/价格换算，避免吸附偏移。

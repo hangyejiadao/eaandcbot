@@ -1289,6 +1289,44 @@ window.OpenOrdersChartMath = (() => {
         return { plus: toLineData(bars, plus), minus: toLineData(bars, minus) };
     }
 
+    // 线性回归通道：对给定 K 线段的收盘价按序号做最小二乘拟合，
+    // 返回首末拟合价与残差标准差（通道半宽取 2σ）；不足 2 根返回 null。
+    function regressionChannel(bars) {
+        if (!bars || bars.length < 2) {
+            return null;
+        }
+
+        const count = bars.length;
+        const meanX = (count - 1) / 2;
+        let meanY = 0;
+        bars.forEach((bar) => {
+            meanY += bar.close;
+        });
+
+        meanY /= count;
+        let numerator = 0;
+        let denominator = 0;
+        bars.forEach((bar, index) => {
+            numerator += (index - meanX) * (bar.close - meanY);
+            denominator += (index - meanX) ** 2;
+        });
+
+        const slope = denominator === 0 ? 0 : numerator / denominator;
+        const startPrice = meanY - slope * meanX;
+        let squared = 0;
+        bars.forEach((bar, index) => {
+            squared += (bar.close - (startPrice + slope * index)) ** 2;
+        });
+
+        return {
+            firstTime: bars[0].time,
+            lastTime: bars[count - 1].time,
+            startPrice,
+            endPrice: startPrice + slope * (count - 1),
+            sigma: Math.sqrt(squared / count)
+        };
+    }
+
     return {
         smaSeries,
         emaSeries,
@@ -1332,6 +1370,7 @@ window.OpenOrdersChartMath = (() => {
         stochRsiSeries,
         coppockSeries,
         aroonSeries,
-        vortexSeries
+        vortexSeries,
+        regressionChannel
     };
 })();
