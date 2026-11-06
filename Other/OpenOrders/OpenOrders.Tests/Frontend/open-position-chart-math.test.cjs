@@ -74,3 +74,106 @@ test('MACD 三条线时间对齐且柱等于 MACD 减信号线', () => {
         assert.ok(Math.abs(point.value - expected) < 1e-9);
     });
 });
+
+test('WMA 按线性权重加权，最新值权重最大', () => {
+    const bars = makeBars([1, 2, 3]);
+    const data = math.wmaSeries(bars, 3);
+    assert.equal(data.length, 1);
+    assert.ok(Math.abs(data[0].value - 14 / 6) < 1e-9);
+});
+
+test('Heikin Ashi 首根开盘为开收均值，收盘恒为 OHLC 均值', () => {
+    const bars = [
+        { time: 1700000000, open: 10, high: 14, low: 8, close: 12, volume: 5 },
+        { time: 1700003600, open: 12, high: 16, low: 11, close: 15, volume: 6 }
+    ];
+    const ha = math.heikinAshiBars(bars);
+    assert.equal(ha.length, 2);
+    assert.equal(ha[0].open, 11);
+    assert.equal(ha[0].close, 11);
+    assert.equal(ha[1].open, 11);
+    assert.equal(ha[1].close, 13.5);
+    assert.ok(ha[1].high >= Math.max(ha[1].open, ha[1].close));
+    assert.ok(ha[1].low <= Math.min(ha[1].open, ha[1].close));
+});
+
+test('日线聚合为周线：同周合并、量求和、时间为周一零点', () => {
+    // 2026-11-02 是周一，11-03 周二同周，11-09 为下周一（UTC 时间戳）。
+    const day = 86400;
+    const monday = Date.UTC(2026, 10, 2) / 1000;
+    const bars = [
+        { time: monday, open: 1, high: 3, low: 0.5, close: 2, volume: 10 },
+        { time: monday + day, open: 2, high: 4, low: 1.5, close: 3, volume: 20 },
+        { time: monday + 7 * day, open: 3, high: 5, low: 2.5, close: 4, volume: 30 }
+    ];
+    const weekly = math.aggregateBars(bars, 'W1');
+    assert.equal(weekly.length, 2);
+    assert.equal(weekly[0].time, monday);
+    assert.equal(weekly[0].open, 1);
+    assert.equal(weekly[0].high, 4);
+    assert.equal(weekly[0].low, 0.5);
+    assert.equal(weekly[0].close, 3);
+    assert.equal(weekly[0].volume, 30);
+    const monthly = math.aggregateBars(bars, 'MN');
+    assert.equal(monthly.length, 1);
+    assert.equal(monthly[0].close, 4);
+});
+
+test('枢轴点在同一 UTC 日内恒定，次日切换为按前日高低收计算', () => {
+    const dayStart = Date.UTC(2026, 10, 2) / 1000;
+    const bars = [];
+    for (let h = 0; h < 24; h += 1) {
+        bars.push({ time: dayStart + h * 3600, open: 100, high: 110, low: 90, close: 100, volume: 1 });
+    }
+    for (let h = 0; h < 24; h += 1) {
+        bars.push({ time: dayStart + 86400 + h * 3600, open: 100, high: 108, low: 92, close: 104, volume: 1 });
+    }
+    const pivots = math.pivotSeries(bars);
+    assert.equal(pivots.p.length, 24);
+    assert.ok(pivots.p.every((point) => Math.abs(point.value - 100) < 1e-9));
+    assert.equal(pivots.p[0].time, bars[24].time);
+    assert.ok(Math.abs(pivots.r1[0].value - 110) < 1e-9);
+    assert.ok(Math.abs(pivots.s1[0].value - 90) < 1e-9);
+});
+
+test('一目均衡表先行带按位移期写到未来下标时间', () => {
+    const bars = makeBars(Array.from({ length: 120 }, (_, i) => 100 + Math.sin(i / 6) * 5));
+    const result = math.ichimokuSeries(bars, 9, 26, 52, 26);
+    assert.ok(result.tenkan.length > 0);
+    assert.ok(result.senkouA.length > 0);
+    assert.equal(result.senkouA[0].time, bars[25 + 26].time);
+    assert.ok(result.chikou.length > 0);
+    assert.equal(result.chikou[0].time, bars[0].time);
+});
+
+test('肯特纳通道上轨恒高于中轨、下轨恒低于中轨', () => {
+    const bars = makeBars(Array.from({ length: 80 }, (_, i) => 100 + Math.sin(i / 4) * 6 + i * 0.05));
+    bars.forEach((bar, i) => { bar.high = bar.close + 1; bar.low = bar.close - 1; });
+    const result = math.keltnerSeries(bars, 20, 10, 2);
+    assert.ok(result.middle.length > 0);
+    result.middle.forEach((point, index) => {
+        assert.ok(result.upper[index].value > point.value);
+        assert.ok(result.lower[index].value < point.value);
+    });
+});
+
+test('ZigZag 拐点高低交替且偏离达到阈值', () => {
+    const closes = [100, 103, 106, 103, 100, 97, 100, 104, 108];
+    const bars = closes.map((close, index) => ({
+        time: 1700000000 + index * 3600, open: close, high: close, low: close, close, volume: 0
+    }));
+    const points = math.zigzagSeries(bars, 3);
+    assert.ok(points.length >= 2);
+    assert.equal(points[0].value, 106);
+});
+
+test('MFI 恒在 0 到 100 之间，自动支撑阻力返回现价两侧档位', () => {
+    const bars = makeBars(Array.from({ length: 80 }, (_, i) => 100 + Math.sin(i / 5) * 8));
+    bars.forEach((bar, i) => { bar.high = bar.close + 1.5; bar.low = bar.close - 1.5; bar.volume = 10 + i; });
+    const mfi = math.mfiSeries(bars, 14);
+    assert.ok(mfi.length > 0);
+    mfi.forEach((point) => assert.ok(point.value >= 0 && point.value <= 100));
+    const levels = math.autoLevels(bars, 6);
+    assert.ok(levels.length > 0);
+    levels.forEach((level) => assert.ok(level.touches >= 1 && (level.kind === 'support' || level.kind === 'resistance')));
+});

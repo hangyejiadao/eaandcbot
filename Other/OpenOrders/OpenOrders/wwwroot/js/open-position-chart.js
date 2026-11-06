@@ -32,7 +32,13 @@
     // 当前开启的指标集合（sma / bollinger / rsi / macd），由工具栏「指标」菜单实时开关，
     // 选择保存在浏览器本地存储里，下次打开页面保持。
     const studyStorageKey = "openorders.chartStudies";
-    const knownStudies = ["sma", "bollinger", "rsi", "macd"];
+    const knownStudies = [
+        "sma", "ema", "vwap", "bollinger", "donchian", "sar", "supertrend",
+        "wma", "dema", "tema", "hma", "ichimoku", "keltner", "envelopes", "pivots", "zigzag", "srlevels",
+        "rsi", "macd", "stochastic", "cci", "atr", "adx", "williams", "obv", "roc",
+        "mfi", "momentum", "ao", "trix", "dpo", "ultimate", "cmf", "chaikin", "force", "ppo",
+        "stochrsi", "coppock", "aroon", "adl", "vortex"
+    ];
     const activeStudies = new Set();
     try {
         const savedStudies = JSON.parse(window.localStorage.getItem(studyStorageKey) ?? "[]");
@@ -122,10 +128,57 @@
             compute: (bars) => ({ main: math.sarSeries(bars, 0.02, 0.2) }),
             lines: { main: { kind: "line", options: { ...lineOptions, color: "#e91e63", lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 2 } } }
         },
-        supertrend: { compute: (bars) => ({ main: math.supertrendSeries(bars, 10, 3) }), lines: { main: studyLine("#089981") } }
+        supertrend: { compute: (bars) => ({ main: math.supertrendSeries(bars, 10, 3) }), lines: { main: studyLine("#089981") } },
+        wma: { compute: (bars) => ({ main: math.wmaSeries(bars, 20) }), lines: { main: studyLine("#ff7043") } },
+        dema: { compute: (bars) => ({ main: math.demaSeries(bars, 20) }), lines: { main: studyLine("#26c6da") } },
+        tema: { compute: (bars) => ({ main: math.temaSeries(bars, 20) }), lines: { main: studyLine("#9ccc65") } },
+        hma: { compute: (bars) => ({ main: math.hmaSeries(bars, 20) }), lines: { main: studyLine("#ec407a") } },
+        ichimoku: {
+            compute: (bars) => math.ichimokuSeries(bars, 9, 26, 52, 26),
+            lines: {
+                tenkan: studyLine("#0496ff"),
+                kijun: studyLine("#991515"),
+                senkouA: studyLine("rgba(67, 160, 71, 0.8)"),
+                senkouB: studyLine("rgba(239, 83, 80, 0.8)"),
+                chikou: studyLine("rgba(120, 123, 134, 0.9)")
+            }
+        },
+        keltner: {
+            compute: (bars) => math.keltnerSeries(bars, 20, 10, 2),
+            lines: {
+                upper: studyLine("rgba(171, 71, 188, 0.7)"),
+                middle: studyLine("rgba(171, 71, 188, 0.95)"),
+                lower: studyLine("rgba(171, 71, 188, 0.7)")
+            }
+        },
+        envelopes: {
+            compute: (bars) => math.envelopesSeries(bars, 20, 0.5),
+            lines: {
+                upper: studyLine("rgba(255, 167, 38, 0.7)"),
+                middle: studyLine("rgba(255, 167, 38, 0.95)"),
+                lower: studyLine("rgba(255, 167, 38, 0.7)")
+            }
+        },
+        pivots: {
+            compute: (bars) => math.pivotSeries(bars),
+            lines: {
+                p: studyLine("rgba(209, 212, 220, 0.95)"),
+                r1: studyLine("rgba(239, 83, 80, 0.75)"),
+                s1: studyLine("rgba(38, 166, 154, 0.75)"),
+                r2: studyLine("rgba(239, 83, 80, 0.55)"),
+                s2: studyLine("rgba(38, 166, 154, 0.55)"),
+                r3: studyLine("rgba(239, 83, 80, 0.4)"),
+                s3: studyLine("rgba(38, 166, 154, 0.4)")
+            }
+        },
+        zigzag: { compute: (bars) => ({ main: math.zigzagSeries(bars, 0.5) }), lines: { main: studyLine("#fdd835") } }
     };
 
-    const PANE_STUDY_ORDER = ["rsi", "macd", "stochastic", "cci", "atr", "adx", "williams", "obv", "roc"];
+    const PANE_STUDY_ORDER = [
+        "rsi", "macd", "stochastic", "cci", "atr", "adx", "williams", "obv", "roc",
+        "mfi", "momentum", "ao", "trix", "dpo", "ultimate", "cmf", "chaikin", "force", "ppo",
+        "stochrsi", "coppock", "aroon", "adl", "vortex"
+    ];
 
     const PANE_STUDIES = {
         rsi: {
@@ -181,12 +234,112 @@
             }
         },
         obv: { compute: (bars) => ({ main: math.obvSeries(bars) }), lines: { main: studyLine("#81c784", { lastValueVisible: true }) } },
-        roc: { compute: (bars) => ({ main: math.rocSeries(bars, 12) }), lines: { main: studyLine("#ffd54f", { lastValueVisible: true }) } }
+        roc: { compute: (bars) => ({ main: math.rocSeries(bars, 12) }), lines: { main: studyLine("#ffd54f", { lastValueVisible: true }) } },
+        mfi: {
+            compute: (bars) => ({ main: math.mfiSeries(bars, 14) }),
+            lines: { main: studyLine("#4fc3f7", { lastValueVisible: true }) },
+            attach: (set) => {
+                set.main.createPriceLine(bandLine(80, "rgba(239, 83, 80, 0.6)", "80"));
+                set.main.createPriceLine(bandLine(20, "rgba(38, 166, 154, 0.6)", "20"));
+            }
+        },
+        momentum: { compute: (bars) => ({ main: math.momentumSeries(bars, 10) }), lines: { main: studyLine("#a1887f", { lastValueVisible: true }) } },
+        ao: {
+            compute: (bars) => ({
+                histogram: math.aoSeries(bars, 5, 34).map((point) => ({
+                    ...point,
+                    color: point.value >= 0 ? "rgba(38, 166, 154, 0.5)" : "rgba(239, 83, 80, 0.5)"
+                }))
+            }),
+            lines: {
+                histogram: { kind: "histogram", options: { priceLineVisible: false, lastValueVisible: true } }
+            }
+        },
+        trix: { compute: (bars) => ({ main: math.trixSeries(bars, 15) }), lines: { main: studyLine("#7986cb", { lastValueVisible: true }) } },
+        dpo: { compute: (bars) => ({ main: math.dpoSeries(bars, 20) }), lines: { main: studyLine("#64b5f6", { lastValueVisible: true }) } },
+        ultimate: {
+            compute: (bars) => ({ main: math.ultimateOscillatorSeries(bars, 7, 14, 28) }),
+            lines: { main: studyLine("#ba68c8", { lastValueVisible: true }) },
+            attach: (set) => {
+                set.main.createPriceLine(bandLine(70, "rgba(239, 83, 80, 0.6)", "70"));
+                set.main.createPriceLine(bandLine(30, "rgba(38, 166, 154, 0.6)", "30"));
+            }
+        },
+        cmf: { compute: (bars) => ({ main: math.cmfSeries(bars, 20) }), lines: { main: studyLine("#4db6ac", { lastValueVisible: true }) } },
+        chaikin: { compute: (bars) => ({ main: math.chaikinOscSeries(bars, 3, 10) }), lines: { main: studyLine("#e57373", { lastValueVisible: true }) } },
+        force: { compute: (bars) => ({ main: math.forceIndexSeries(bars, 13) }), lines: { main: studyLine("#dce775", { lastValueVisible: true }) } },
+        ppo: {
+            compute: (bars) => {
+                const result = math.ppoSeries(bars, 12, 26, 9);
+                return {
+                    ppo: result.ppo,
+                    signal: result.signal,
+                    histogram: result.histogram.map((point) => ({
+                        ...point,
+                        color: point.value >= 0 ? "rgba(38, 166, 154, 0.5)" : "rgba(239, 83, 80, 0.5)"
+                    }))
+                };
+            },
+            lines: {
+                histogram: { kind: "histogram", options: { priceLineVisible: false, lastValueVisible: false } },
+                ppo: studyLine("#6ea8fe"),
+                signal: studyLine("#f7b924")
+            }
+        },
+        stochrsi: {
+            compute: (bars) => math.stochRsiSeries(bars, 14, 14, 3, 3),
+            lines: { k: studyLine("#6ea8fe", { lastValueVisible: true }), d: studyLine("#f7b924", { lastValueVisible: true }) },
+            attach: (set) => {
+                set.k.createPriceLine(bandLine(80, "rgba(239, 83, 80, 0.6)", "80"));
+                set.k.createPriceLine(bandLine(20, "rgba(38, 166, 154, 0.6)", "20"));
+            }
+        },
+        coppock: { compute: (bars) => ({ main: math.coppockSeries(bars, 14, 11, 10) }), lines: { main: studyLine("#ffb74d", { lastValueVisible: true }) } },
+        aroon: {
+            compute: (bars) => math.aroonSeries(bars, 25),
+            lines: {
+                up: studyLine("#26a69a", { lastValueVisible: true }),
+                down: studyLine("#ef5350", { lastValueVisible: true })
+            }
+        },
+        adl: { compute: (bars) => ({ main: math.adlSeries(bars) }), lines: { main: studyLine("#90a4ae", { lastValueVisible: true }) } },
+        vortex: {
+            compute: (bars) => math.vortexSeries(bars, 14),
+            lines: {
+                plus: studyLine("#26a69a", { lastValueVisible: true }),
+                minus: studyLine("#ef5350", { lastValueVisible: true })
+            }
+        }
     };
 
     // 当前已创建序列的指标集合：指标名 -> { 线名 -> 序列 }；副图窗格序号另行记录。
     const studySets = new Map();
     const paneStudyIndexes = new Map();
+
+    // 自动支撑/阻力（srlevels）不是线序列，而是挂在 K 线序列上的价格线，
+    // 每次整表应用时按最新拐点聚类结果整体重建（关闭指标或数据为空时清空）。
+    const levelPriceLines = [];
+
+    function syncLevelLines() {
+        while (levelPriceLines.length > 0) {
+            candleSeries.removePriceLine(levelPriceLines.pop());
+        }
+
+        if (!activeStudies.has("srlevels") || state.bars.length === 0) {
+            return;
+        }
+
+        math.autoLevels(state.bars).forEach((level) => {
+            levelPriceLines.push(candleSeries.createPriceLine({
+                price: level.price,
+                color: level.kind === "resistance" ? "rgba(239, 83, 80, 0.8)" : "rgba(38, 166, 154, 0.8)",
+                lineWidth: 1,
+                lineStyle: 2,
+                axisLabelVisible: true,
+                title: `${level.kind === "resistance" ? "阻力" : "支撑"}×${level.touches}`
+            }));
+        });
+    }
 
     // 移除一个指标序列并清掉它的增量应用记录。
     function removeSeriesTracked(series) {
@@ -265,6 +418,8 @@
         symbol: "",
         timeframe: "H1",
         bars: [],
+        // 聚合周期（W1/MN）下保留的日线源数据；展示 K 线由它聚合而来，非聚合周期为 null。
+        sourceBars: null,
         loading: false,
         generation: 0,
         // 向左翻页补载更早历史的状态：正在补载、已确认没有更早数据、上次整表加载完成时间。
@@ -278,6 +433,26 @@
     // 记录每个线序列已应用的最后时间，增量 update 时只补该时间之后的点，
     // 避免向 Lightweight Charts 传入早于现有数据的时间而报错。
     const lastAppliedTime = new Map();
+
+    // 周线/月线没有直供数据：向 EA/MCP 取日线后在前端聚合（见 math.aggregateBars）。
+    function isAggregated() {
+        return state.timeframe === "W1" || state.timeframe === "MN";
+    }
+
+    function effectiveTimeframe() {
+        return isAggregated() ? "D1" : state.timeframe;
+    }
+
+    // 把一批源 K 线装入状态：聚合周期下先存日线再聚合出展示 K 线。
+    function ingestBars(rawBars) {
+        if (isAggregated()) {
+            state.sourceBars = rawBars;
+            state.bars = math.aggregateBars(rawBars, state.timeframe);
+        } else {
+            state.sourceBars = null;
+            state.bars = rawBars;
+        }
+    }
 
     // 画线层（脚本后段）初始化完成后置真；品种切换在画线层就绪前只加载数据、不碰画线集。
     let drawingsReady = false;
@@ -326,13 +501,18 @@
 
     function applyAllSeries() {
         const bars = state.bars;
-        candleSeries.setData(bars);
+        const shown = displayBars();
+        candleSeries.setData(shown);
         volumeSeries.setData(hasVolume() ? bars.map(volumePoint) : []);
         if (altSeries) {
             setLineData(altSeries, closeData());
         }
 
-        updateLegend(bars[bars.length - 1]);
+        if (barSeries) {
+            setLineData(barSeries, bars);
+        }
+
+        updateLegend(shown[shown.length - 1]);
         studySets.forEach((set, key) => {
             const data = computeStudyData(key);
             if (!data) {
@@ -342,6 +522,7 @@
             Object.entries(set).forEach(([name, series]) => setLineData(series, data[name]));
         });
 
+        syncLevelLines();
         redrawDrawings();
     }
 
@@ -352,8 +533,18 @@
     }
 
     function applyIncremental(changedBars, fromTime) {
+        if (chartType === "heikin") {
+            // 平均 K 线每根都依赖前一根的平滑值，增量更新改为整表重算。
+            applyAllSeries();
+            return;
+        }
+
         changedBars.forEach((bar) => {
             candleSeries.update(bar);
+            if (barSeries) {
+                barSeries.update(bar);
+            }
+
             if (hasVolume()) {
                 volumeSeries.update(volumePoint(bar));
             }
@@ -373,12 +564,13 @@
         }
 
         updateLegend(state.bars[state.bars.length - 1]);
+        syncLevelLines();
         redrawDrawings();
     }
 
 
     async function fetchBarsHttp(count, before = null) {
-        let url = `/api/market/chart-history?symbol=${encodeURIComponent(state.symbol)}&timeframe=${encodeURIComponent(state.timeframe)}&count=${count}`;
+        let url = `/api/market/chart-history?symbol=${encodeURIComponent(state.symbol)}&timeframe=${encodeURIComponent(effectiveTimeframe())}&count=${count}`;
         if (before) {
             url += `&before=${before}`;
         }
@@ -516,7 +708,7 @@
     async function fetchBarsWebSocketLocked(count, startPos) {
         const socket = await ensureChartSocket();
         const id = `chart-${++chartChannel.sequence}`;
-        let request = `/api/GetChartHistory?Symbol=${encodeURIComponent(state.symbol)}&Period=${encodeURIComponent(state.timeframe)}&Count=${count}`;
+        let request = `/api/GetChartHistory?Symbol=${encodeURIComponent(state.symbol)}&Period=${encodeURIComponent(effectiveTimeframe())}&Count=${count}`;
         if (startPos > 0) {
             request += `&StartPos=${startPos}`;
         }
@@ -550,11 +742,14 @@
 
     // 取更早的一批 K 线：WebSocket 通道按已加载根数往回数（StartPos），
     // HTTP 兜底按当前最早一根的时间锚点（before）取其之前的一批。
+    // 聚合周期下计数与锚点都针对日线源数据。
     async function fetchOlderBars(count) {
+        const loadedCount = isAggregated() ? (state.sourceBars ?? []).length : state.bars.length;
+        const earliest = isAggregated() ? state.sourceBars?.[0]?.time : state.bars[0]?.time;
         try {
-            return await fetchBarsWebSocket(count, state.bars.length);
+            return await fetchBarsWebSocket(count, loadedCount);
         } catch {
-            return await fetchBarsHttp(count, state.bars[0].time);
+            return await fetchBarsHttp(count, earliest);
         }
     }
 
@@ -582,9 +777,11 @@
 
         state.loadingHistory = true;
         const generation = state.generation;
-        const earliest = state.bars[0].time;
+        // 聚合周期下补载针对日线源数据：锚点取最早一根日线，批量也放大。
+        const batchCount = isAggregated() ? 1000 : 300;
+        const earliest = isAggregated() ? state.sourceBars[0].time : state.bars[0].time;
         try {
-            let older = await fetchOlderBars(300);
+            let older = await fetchOlderBars(batchCount);
             if (generation !== state.generation) {
                 return;
             }
@@ -594,7 +791,7 @@
                 // WS 通道若因 EA 尚未升级而忽略 StartPos，会返回最新一批、过滤后为零；
                 // 再用 HTTP 锚点方式确认一次，仍无更早数据才判定到头。
                 try {
-                    older = await fetchBarsHttp(300, earliest);
+                    older = await fetchBarsHttp(batchCount, earliest);
                 } catch {
                     older = [];
                 }
@@ -611,9 +808,17 @@
                 return;
             }
 
-            state.bars = fresh.concat(state.bars);
-            applyHistoryPrepend(fresh.length);
-            if (fresh.length < 300 && older.length === fresh.length) {
+            if (isAggregated()) {
+                const oldDisplayCount = state.bars.length;
+                state.sourceBars = fresh.concat(state.sourceBars);
+                state.bars = math.aggregateBars(state.sourceBars, state.timeframe);
+                applyHistoryPrepend(state.bars.length - oldDisplayCount);
+            } else {
+                state.bars = fresh.concat(state.bars);
+                applyHistoryPrepend(fresh.length);
+            }
+
+            if (fresh.length < batchCount && older.length === fresh.length) {
                 // 返回不足一整批且没有与已有数据重叠，说明更早的历史已经到头。
                 state.historyExhausted = true;
             }
@@ -634,15 +839,15 @@
         state.generation = generation;
         setStatus(`${state.symbol} · ${state.timeframe} · 正在加载 K 线…`);
         try {
-            const bars = await fetchBars(300);
+            const rawBars = await fetchBars(isAggregated() ? 1000 : 300);
             if (generation !== state.generation) {
                 return;
             }
 
-            state.bars = bars;
+            ingestBars(rawBars);
             state.historyExhausted = false;
             state.loadingHistory = false;
-            if (bars.length === 0) {
+            if (state.bars.length === 0) {
                 applyFull();
                 setStatus(`${state.symbol} · ${state.timeframe} · 暂无 K 线数据`);
                 return;
@@ -670,8 +875,30 @@
         state.tailRunning = true;
         const generation = state.generation;
         try {
-            const tail = await fetchBars(5);
+            const tail = await fetchBars(isAggregated() ? 10 : 5);
             if (generation !== state.generation || tail.length === 0 || state.bars.length === 0) {
+                return true;
+            }
+
+            if (isAggregated()) {
+                // 聚合周期：先把新日线并入源数据，再重新聚合，仅增量应用受影响的展示 K 线。
+                const source = state.sourceBars ?? [];
+                const lastDisplayTime = state.bars[state.bars.length - 1].time;
+                tail.forEach((bar) => {
+                    const lastSource = source[source.length - 1];
+                    if (!lastSource || bar.time > lastSource.time) {
+                        source.push(bar);
+                    } else if (bar.time === lastSource.time) {
+                        source[source.length - 1] = bar;
+                    }
+                });
+                state.sourceBars = source;
+                state.bars = math.aggregateBars(source, state.timeframe);
+                const changedAggregated = state.bars.filter((bar) => bar.time >= lastDisplayTime);
+                if (changedAggregated.length > 0) {
+                    applyIncremental(changedAggregated, changedAggregated[0].time);
+                }
+
                 return true;
             }
 
@@ -734,7 +961,7 @@
             document.querySelectorAll(".chart-tf-btn[data-tf]").forEach((item) => {
                 item.classList.toggle("active", item === button);
             });
-            chart.timeScale().applyOptions({ timeVisible: timeframe !== "D1" });
+            chart.timeScale().applyOptions({ timeVisible: !["D1", "W1", "MN"].includes(timeframe) });
             loadDrawings();
             loadFull();
         });
@@ -937,8 +1164,10 @@
     legendSell?.addEventListener("click", openOrderDock);
     legendBuy?.addEventListener("click", openOrderDock);
 
-    // 图表类型：蜡烛 / 线图 / 面积图。线与面积共用一个附加序列（收盘价），切换时重建。
+    // 图表类型：蜡烛 / 美国线 / 平均K线 / 线图 / 面积图。美国线用独立的柱线序列，
+    // 线与面积共用一个附加序列（收盘价）；平均K线仍用蜡烛序列，只是喂平滑后的 K 线。切换时重建附加序列。
     let altSeries = null;
+    let barSeries = null;
     let chartType = "candles";
     try {
         chartType = window.localStorage.getItem("openorders.chartType") || "candles";
@@ -948,6 +1177,11 @@
 
     function closeData() {
         return state.bars.map((bar) => ({ time: bar.time, value: bar.close }));
+    }
+
+    // 当前实际喂给蜡烛序列的 K 线：平均K线类型下为平滑后的数据，其余类型为原始数据。
+    function displayBars() {
+        return chartType === "heikin" ? math.heikinAshiBars(state.bars) : state.bars;
     }
 
     function setChartType(type) {
@@ -966,7 +1200,13 @@
             altSeries = null;
         }
 
-        candleSeries.applyOptions({ visible: type === "candles" });
+        if (barSeries) {
+            chart.removeSeries(barSeries);
+            lastAppliedTime.delete(barSeries);
+            barSeries = null;
+        }
+
+        candleSeries.applyOptions({ visible: type === "candles" || type === "heikin" });
         if (type === "line") {
             altSeries = chart.addSeries(LightweightCharts.LineSeries, { ...lineOptions, color: "#6ea8fe" }, 0);
         } else if (type === "area") {
@@ -979,11 +1219,26 @@
                 lastValueVisible: true,
                 crosshairMarkerVisible: true
             }, 0);
+        } else if (type === "bars") {
+            barSeries = chart.addSeries(LightweightCharts.BarSeries, {
+                upColor,
+                downColor,
+                priceLineVisible: false,
+                lastValueVisible: true
+            }, 0);
         }
 
         if (altSeries) {
             setLineData(altSeries, closeData());
         }
+
+        if (barSeries) {
+            setLineData(barSeries, state.bars);
+        }
+
+        // 蜡烛序列按新类型重喂数据（平均K线喂平滑数据）；此处不能调 applyAllSeries，
+        // 它依赖的画线层在本段之后才初始化，页面初始化恢复类型时会踩未初始化状态。
+        candleSeries.setData(displayBars());
     }
 
     document.querySelectorAll("[data-chart-type]").forEach((button) => {

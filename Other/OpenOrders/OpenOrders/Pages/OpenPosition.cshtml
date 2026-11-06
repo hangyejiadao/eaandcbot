@@ -43,6 +43,8 @@
                     <button type="button" class="chart-tf-btn active" data-tf="H1">H1</button>
                     <button type="button" class="chart-tf-btn" data-tf="H4">H4</button>
                     <button type="button" class="chart-tf-btn" data-tf="D1">D1</button>
+                    <button type="button" class="chart-tf-btn" data-tf="W1">W1</button>
+                    <button type="button" class="chart-tf-btn" data-tf="MN">MN</button>
                     <span class="chart-menu-wrap">
                         <button type="button" id="chartStudiesBtn" class="chart-tf-btn" aria-haspopup="true" aria-expanded="false">指标</button>
                         <span class="chart-menu" id="chartStudiesMenu" hidden>
@@ -54,6 +56,16 @@
                             <label><input type="checkbox" data-study="donchian" /> 唐奇安通道(20)</label>
                             <label><input type="checkbox" data-study="sar" /> 抛物线转向 SAR</label>
                             <label><input type="checkbox" data-study="supertrend" /> 超级趋势 SuperTrend(10, 3)</label>
+                            <label><input type="checkbox" data-study="wma" /> 加权均线 WMA(20)</label>
+                            <label><input type="checkbox" data-study="dema" /> 双重指数均线 DEMA(20)</label>
+                            <label><input type="checkbox" data-study="tema" /> 三重指数均线 TEMA(20)</label>
+                            <label><input type="checkbox" data-study="hma" /> 船体均线 HMA(20)</label>
+                            <label><input type="checkbox" data-study="ichimoku" /> 一目均衡表 Ichimoku(9, 26, 52)</label>
+                            <label><input type="checkbox" data-study="keltner" /> 肯特纳通道 Keltner(20, 10, 2)</label>
+                            <label><input type="checkbox" data-study="envelopes" /> 包络线 Envelopes(20, 0.5%)</label>
+                            <label><input type="checkbox" data-study="pivots" /> 枢轴点 Pivot Points</label>
+                            <label><input type="checkbox" data-study="zigzag" /> 之字形 ZigZag(0.5%)</label>
+                            <label><input type="checkbox" data-study="srlevels" /> 自动支撑阻力</label>
                             <span class="chart-menu-group">副图指标</span>
                             <label><input type="checkbox" data-study="rsi" /> RSI(14)</label>
                             <label><input type="checkbox" data-study="macd" /> MACD(12, 26, 9)</label>
@@ -64,12 +76,29 @@
                             <label><input type="checkbox" data-study="williams" /> 威廉指标 %R(14)</label>
                             <label><input type="checkbox" data-study="obv" /> 能量潮 OBV</label>
                             <label><input type="checkbox" data-study="roc" /> 变动率 ROC(12)</label>
+                            <label><input type="checkbox" data-study="mfi" /> 资金流量 MFI(14)</label>
+                            <label><input type="checkbox" data-study="momentum" /> 动量 Momentum(10)</label>
+                            <label><input type="checkbox" data-study="ao" /> 动量震荡 AO(5, 34)</label>
+                            <label><input type="checkbox" data-study="trix" /> TRIX(15)</label>
+                            <label><input type="checkbox" data-study="dpo" /> 去势价格 DPO(20)</label>
+                            <label><input type="checkbox" data-study="ultimate" /> 终极震荡 UO(7, 14, 28)</label>
+                            <label><input type="checkbox" data-study="cmf" /> 蔡金资金流 CMF(20)</label>
+                            <label><input type="checkbox" data-study="chaikin" /> 蔡金震荡 Chaikin(3, 10)</label>
+                            <label><input type="checkbox" data-study="force" /> 强力指数 Force(13)</label>
+                            <label><input type="checkbox" data-study="ppo" /> 价格震荡 PPO(12, 26, 9)</label>
+                            <label><input type="checkbox" data-study="stochrsi" /> 随机 RSI StochRSI(14, 14, 3, 3)</label>
+                            <label><input type="checkbox" data-study="coppock" /> 科波克曲线 Coppock(14, 11, 10)</label>
+                            <label><input type="checkbox" data-study="aroon" /> 阿隆指标 Aroon(25)</label>
+                            <label><input type="checkbox" data-study="adl" /> 累积派发线 A/D</label>
+                            <label><input type="checkbox" data-study="vortex" /> 涡旋指标 Vortex(14)</label>
                         </span>
                     </span>
                     <span class="chart-toolbar-sep"></span>
                     <button type="button" class="chart-tf-btn active" data-chart-type="candles" title="蜡烛图">蜡烛</button>
                     <button type="button" class="chart-tf-btn" data-chart-type="line" title="线图">线图</button>
                     <button type="button" class="chart-tf-btn" data-chart-type="area" title="面积图">面积</button>
+                    <button type="button" class="chart-tf-btn" data-chart-type="bars" title="美国线">美国线</button>
+                    <button type="button" class="chart-tf-btn" data-chart-type="heikin" title="平均K线">平均K</button>
                     <span class="chart-toolbar-sep"></span>
                     <button type="button" class="chart-tf-btn" id="chartShotBtn" title="把当前图表保存为 PNG 图片">截图</button>
                     <button type="button" class="chart-tf-btn" id="chartFullBtn" title="工作区全屏">全屏</button>
