@@ -1327,6 +1327,92 @@ window.OpenOrdersChartMath = (() => {
         };
     }
 
+    // 均线交叉信号：快 EMA 上穿慢 EMA 为金叉（golden）、下穿为死叉（dead），
+    // 返回 [{ time, kind }]，供图表在对应 K 线处打标记。
+    function emaCrossSignals(bars, fastPeriod, slowPeriod) {
+        const closes = closesOf(bars);
+        const fast = emaValues(closes, fastPeriod);
+        const slow = emaValues(closes, slowPeriod);
+        const signals = [];
+        for (let i = 1; i < bars.length; i += 1) {
+            if (fast[i] === null || slow[i] === null || fast[i - 1] === null || slow[i - 1] === null) {
+                continue;
+            }
+
+            if (fast[i - 1] <= slow[i - 1] && fast[i] > slow[i]) {
+                signals.push({ time: bars[i].time, kind: "golden" });
+            } else if (fast[i - 1] >= slow[i - 1] && fast[i] < slow[i]) {
+                signals.push({ time: bars[i].time, kind: "dead" });
+            }
+        }
+
+        return signals;
+    }
+
+    // K 线形态识别（只认强形态）：吞没、锤子、射击之星、早晨之星、黄昏之星。
+    // 返回 [{ time, name, direction }]，direction 为 bullish / bearish。
+    function patternSignals(bars) {
+        const results = [];
+        const body = (bar) => Math.abs(bar.close - bar.open);
+        const range = (bar) => bar.high - bar.low;
+        for (let i = 1; i < bars.length; i += 1) {
+            const bar = bars[i];
+            const previous = bars[i - 1];
+            const barRange = range(bar);
+            if (barRange <= 0) {
+                continue;
+            }
+
+            // 吞没：当根实体完全覆盖前一根实体且方向相反。
+            if (previous.close < previous.open && bar.close > bar.open
+                && bar.close >= previous.open && bar.open <= previous.close && body(bar) > body(previous)) {
+                results.push({ time: bar.time, name: "看涨吞没", direction: "bullish" });
+                continue;
+            }
+
+            if (previous.close > previous.open && bar.close < bar.open
+                && bar.open >= previous.close && bar.close <= previous.open && body(bar) > body(previous)) {
+                results.push({ time: bar.time, name: "看跌吞没", direction: "bearish" });
+                continue;
+            }
+
+            const upperShadow = bar.high - Math.max(bar.open, bar.close);
+            const lowerShadow = Math.min(bar.open, bar.close) - bar.low;
+            // 锤子：下影至少为实体两倍、上影短，出现在下跌后更可靠（此处不判前置趋势）。
+            if (body(bar) > 0 && lowerShadow >= 2 * body(bar) && upperShadow <= 0.3 * barRange) {
+                results.push({ time: bar.time, name: "锤子线", direction: "bullish" });
+                continue;
+            }
+
+            // 射击之星：上影至少为实体两倍、下影短。
+            if (body(bar) > 0 && upperShadow >= 2 * body(bar) && lowerShadow <= 0.3 * barRange) {
+                results.push({ time: bar.time, name: "射击之星", direction: "bearish" });
+                continue;
+            }
+
+            // 三连形态：早晨之星 / 黄昏之星（中间一根为小实体或十字星）。
+            if (i >= 2) {
+                const first = bars[i - 2];
+                const middle = bars[i - 1];
+                if (body(first) > 0 && range(middle) > 0 && body(middle) <= 0.3 * body(first)) {
+                    if (first.close < first.open && bar.close > bar.open
+                        && bar.close >= (first.open + first.close) / 2 && middle.close < first.close) {
+                        results.push({ time: bar.time, name: "早晨之星", direction: "bullish" });
+                        continue;
+                    }
+
+                    if (first.close > first.open && bar.close < bar.open
+                        && bar.close <= (first.open + first.close) / 2 && middle.close > first.close) {
+                        results.push({ time: bar.time, name: "黄昏之星", direction: "bearish" });
+                        continue;
+                    }
+                }
+            }
+        }
+
+        return results;
+    }
+
     return {
         smaSeries,
         emaSeries,
@@ -1371,6 +1457,8 @@ window.OpenOrdersChartMath = (() => {
         coppockSeries,
         aroonSeries,
         vortexSeries,
-        regressionChannel
+        regressionChannel,
+        emaCrossSignals,
+        patternSignals
     };
 })();

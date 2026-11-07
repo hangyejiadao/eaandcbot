@@ -112,12 +112,26 @@ public class Program
             .SetApplicationName("OpenOrders");
         builder.Services.AddHttpClient("AiChat", client => client.Timeout = AiTimeouts.Client);
         builder.Services.AddHttpClient<GitHubImageUploader>();
+        builder.Services.AddHttpClient<GiteeImageUploader>();
+        builder.Services.AddTransient<IImageUploader>(serviceProvider =>
+        {
+            IConfiguration imageConfiguration = serviceProvider.GetRequiredService<IConfiguration>();
+            string imageProvider = imageConfiguration["ImageBed:Provider"] ?? string.Empty;
+            if (string.Equals(imageProvider.Trim(), "Gitee", StringComparison.OrdinalIgnoreCase))
+            {
+                return serviceProvider.GetRequiredService<GiteeImageUploader>();
+            }
+
+            return serviceProvider.GetRequiredService<GitHubImageUploader>();
+        });
         builder.Services.AddScoped<TradeOrderScreenshotService>();
         builder.Services.AddHostedService<TradeOrderScreenshotWorker>();
         builder.Services.AddScoped<McpClientService>();
         builder.Services.AddScoped<Mt5TradeManagementService>();
         builder.Services.AddScoped<Mt5SymbolCatalogService>();
         builder.Services.AddScoped<UserSymbolFavoriteService>();
+        builder.Services.AddScoped<PriceAlertService>();
+        builder.Services.AddHostedService<PriceAlertMonitorService>();
         builder.Services.AddScoped<EaCommunicationSettingsService>();
         builder.Services.AddScoped<ServerInfoService>();
         builder.Services.AddSingleton<EaWebSocketClientService>();
@@ -142,6 +156,8 @@ public class Program
             }
         });
         builder.Services.AddScoped<LicenseSettingsService>();
+        builder.Services.AddScoped<LicenseAccountCheckService>();
+        builder.Services.AddHostedService<LicenseMonitorService>();
         builder.Services.AddScoped(serviceProvider => new AiChatAttachmentService(
             Path.Combine(dataDirectory, "AiChatAttachments"),
             serviceProvider.GetRequiredService<ILogger<AiChatAttachmentService>>()));
@@ -215,6 +231,7 @@ public class Program
         app.UseRouting();
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseLicenseGate();
         app.Map("/eawebsocket", relayBranch => relayBranch.Run(HandleEaWebSocketRelayAsync));
         app.MapControllers();
         app.MapStaticAssets();

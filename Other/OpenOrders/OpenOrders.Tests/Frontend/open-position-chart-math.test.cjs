@@ -188,3 +188,28 @@ test('线性回归通道对完美线性收盘拟合精确且 sigma 为 0', () =>
     assert.equal(result.firstTime, bars[0].time);
     assert.equal(math.regressionChannel(makeBars([5])), null);
 });
+
+test('EMA 交叉信号在单调转折数据上恰好产生一次金叉', () => {
+    const closes = [];
+    for (let i = 0; i < 40; i += 1) closes.push(100 - i);
+    for (let i = 1; i <= 40; i += 1) closes.push(60 + i * 2);
+    const signals = math.emaCrossSignals(makeBars(closes), 5, 10);
+    assert.equal(signals.filter((item) => item.kind === 'golden').length, 1);
+    assert.equal(signals.filter((item) => item.kind === 'dead').length, 0);
+});
+
+test('K 线形态能识别看涨吞没与锤子线', () => {
+    const t = 1700000000;
+    const engulf = [
+        { time: t, open: 100, high: 101, low: 94, close: 95, volume: 1 },
+        { time: t + 3600, open: 94, high: 103, low: 93, close: 102, volume: 1 }
+    ];
+    const found1 = math.patternSignals(engulf);
+    assert.ok(found1.some((item) => item.name === '看涨吞没'));
+    const hammer = [
+        { time: t, open: 100, high: 101, low: 99, close: 100.5, volume: 1 },
+        { time: t + 3600, open: 100, high: 100.6, low: 96, close: 100.4, volume: 1 }
+    ];
+    const found2 = math.patternSignals(hammer);
+    assert.ok(found2.some((item) => item.name === '锤子线'));
+});

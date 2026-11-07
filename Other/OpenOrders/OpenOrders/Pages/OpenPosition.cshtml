@@ -75,6 +75,8 @@
                             <label><input type="checkbox" data-study="pivots" /> 枢轴点 Pivot Points</label>
                             <label><input type="checkbox" data-study="zigzag" /> 之字形 ZigZag(0.5%)</label>
                             <label><input type="checkbox" data-study="srlevels" /> 自动支撑阻力</label>
+                            <label><input type="checkbox" data-study="signals" /> 金叉死叉信号（EMA 快慢线）</label>
+                            <label><input type="checkbox" data-study="patterns" /> K 线形态识别</label>
                             <span class="chart-menu-group">副图指标</span>
                             <label><input type="checkbox" data-study="rsi" /> RSI(14)</label>
                             <label><input type="checkbox" data-study="macd" /> MACD(12, 26, 9)</label>
@@ -102,6 +104,31 @@
                             <label><input type="checkbox" data-study="vortex" /> 涡旋指标 Vortex(14)</label>
                         </span>
                     </span>
+                    <span class="chart-menu-wrap">
+                        <button type="button" id="chartCompareBtn" class="chart-tf-btn" aria-haspopup="true" aria-expanded="false">对比</button>
+                        <span class="chart-menu" id="chartCompareMenu" hidden>
+                            <span class="chart-menu-group">叠加品种（相对涨跌 %，独立百分比标尺）</span>
+                            <select id="compareSymbolSelect" class="chart-compare-select"></select>
+                            <button type="button" id="compareClearButton">清除对比</button>
+                        </span>
+                    </span>
+                    <span class="chart-menu-wrap">
+                        <button type="button" id="chartAlertBtn" class="chart-tf-btn" aria-haspopup="true" aria-expanded="false">提醒</button>
+                        <span class="chart-menu" id="chartAlertMenu" hidden>
+                            <span class="chart-menu-group">价格提醒（触发后微信通知，一次性）</span>
+                            <label>价格 <input type="number" id="alertPriceInput" class="chart-alert-input" step="any" /></label>
+                            <label>方向
+                                <select id="alertConditionSelect" class="chart-alert-input">
+                                    <option value="Above">高于该价时</option>
+                                    <option value="Below">低于该价时</option>
+                                </select>
+                            </label>
+                            <label>备注 <input type="text" id="alertNoteInput" class="chart-alert-input" maxlength="128" placeholder="可选" /></label>
+                            <button type="button" id="alertAddButton">添加提醒（当前品种）</button>
+                            <span class="chart-menu-group">我的提醒</span>
+                            <div id="alertList" class="chart-alert-list"></div>
+                        </span>
+                    </span>
                     <span class="chart-toolbar-sep"></span>
                     <button type="button" class="chart-tf-btn active" data-chart-type="candles" title="蜡烛图">蜡烛</button>
                     <button type="button" class="chart-tf-btn" data-chart-type="line" title="线图">线图</button>
@@ -111,6 +138,10 @@
                     <span class="chart-toolbar-sep"></span>
                     <button type="button" class="chart-tf-btn" id="chartShotBtn" title="把当前图表保存为 PNG 图片">截图</button>
                     <button type="button" class="chart-tf-btn" id="chartFullBtn" title="工作区全屏">全屏</button>
+                    <span class="chart-toolbar-sep"></span>
+                    <button type="button" class="chart-tf-btn active" data-chart-layout="1" title="单图布局">单图</button>
+                    <button type="button" class="chart-tf-btn" data-chart-layout="2" title="双图布局：主图加一个副图">双图</button>
+                    <button type="button" class="chart-tf-btn" data-chart-layout="4" title="四图布局：主图加三个副图">四图</button>
                 </div>
                 <div id="mt5Chart" class="chart-widget-content">
                     <div class="chart-legend" id="chartLegend">
@@ -560,4 +591,5 @@
 <script src="~/js/lightweight-charts.standalone.production.js"></script>
 <script src="~/js/open-position-chart-math.js" asp-append-version="true"></script>
 <script src="~/js/open-position-chart.js" asp-append-version="true"></script>
+<script src="~/js/open-position-mini-chart.js" asp-append-version="true"></script>
 <script src="~/js/open-position-symbols.js" asp-append-version="true"></script>

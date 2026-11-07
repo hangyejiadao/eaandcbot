@@ -48,7 +48,7 @@ public sealed class TradeOrderScreenshotWorker(
         while (true)
         {
             await using AsyncServiceScope scope = scopes.CreateAsyncScope();
-            GitHubImageUploader uploader = scope.ServiceProvider.GetRequiredService<GitHubImageUploader>();
+            IImageUploader uploader = scope.ServiceProvider.GetRequiredService<IImageUploader>();
             if (!uploader.IsConfigured)
             {
                 return;

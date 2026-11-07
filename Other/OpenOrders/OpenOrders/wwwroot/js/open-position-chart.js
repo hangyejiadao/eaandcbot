@@ -35,6 +35,7 @@
     const knownStudies = [
         "sma", "ema", "vwap", "bollinger", "donchian", "sar", "supertrend",
         "wma", "dema", "tema", "hma", "ichimoku", "keltner", "envelopes", "pivots", "zigzag", "srlevels",
+        "signals", "patterns",
         "rsi", "macd", "stochastic", "cci", "atr", "adx", "williams", "obv", "roc",
         "mfi", "momentum", "ao", "trix", "dpo", "ultimate", "cmf", "chaikin", "force", "ppo",
         "stochrsi", "coppock", "aroon", "adl", "vortex"
@@ -51,6 +52,141 @@
         }
     } catch {
         // 本地存储不可用时默认不开指标，仅本次会话内可切换。
+    }
+
+    // ===== 指标参数：每个可调指标登记参数定义，用户修改的值存 localStorage 并覆盖默认 =====
+    const studyParamsStorageKey = "openorders.chartStudyParams";
+    const STUDY_PARAM_DEFS = {
+        sma: [{ name: "period", label: "周期", def: 20, min: 2, max: 500 }],
+        ema: [{ name: "period", label: "周期", def: 20, min: 2, max: 500 }],
+        bollinger: [
+            { name: "period", label: "周期", def: 20, min: 2, max: 200 },
+            { name: "mult", label: "倍数", def: 2, min: 0.5, max: 5, step: 0.1 }
+        ],
+        donchian: [{ name: "period", label: "周期", def: 20, min: 2, max: 200 }],
+        sar: [
+            { name: "step", label: "步长", def: 0.02, min: 0.001, max: 0.1, step: 0.001 },
+            { name: "maxStep", label: "最大步长", def: 0.2, min: 0.01, max: 1, step: 0.01 }
+        ],
+        supertrend: [
+            { name: "period", label: "ATR周期", def: 10, min: 2, max: 100 },
+            { name: "mult", label: "倍数", def: 3, min: 0.5, max: 10, step: 0.5 }
+        ],
+        wma: [{ name: "period", label: "周期", def: 20, min: 2, max: 500 }],
+        dema: [{ name: "period", label: "周期", def: 20, min: 2, max: 500 }],
+        tema: [{ name: "period", label: "周期", def: 20, min: 2, max: 500 }],
+        hma: [{ name: "period", label: "周期", def: 20, min: 2, max: 500 }],
+        ichimoku: [
+            { name: "tenkan", label: "转换线", def: 9, min: 1, max: 100 },
+            { name: "kijun", label: "基准线", def: 26, min: 1, max: 200 },
+            { name: "senkouB", label: "先行带B", def: 52, min: 1, max: 300 },
+            { name: "displacement", label: "位移", def: 26, min: 0, max: 100 }
+        ],
+        keltner: [
+            { name: "emaPeriod", label: "EMA周期", def: 20, min: 2, max: 200 },
+            { name: "atrPeriod", label: "ATR周期", def: 10, min: 2, max: 100 },
+            { name: "mult", label: "倍数", def: 2, min: 0.5, max: 5, step: 0.1 }
+        ],
+        envelopes: [
+            { name: "period", label: "周期", def: 20, min: 2, max: 200 },
+            { name: "deviation", label: "偏移%", def: 0.5, min: 0.05, max: 5, step: 0.05 }
+        ],
+        zigzag: [{ name: "deviation", label: "偏离%", def: 0.5, min: 0.05, max: 10, step: 0.05 }],
+        signals: [
+            { name: "fast", label: "快线EMA", def: 9, min: 2, max: 200 },
+            { name: "slow", label: "慢线EMA", def: 21, min: 3, max: 500 }
+        ],
+        rsi: [{ name: "period", label: "周期", def: 14, min: 2, max: 100 }],
+        macd: [
+            { name: "fast", label: "快线", def: 12, min: 2, max: 100 },
+            { name: "slow", label: "慢线", def: 26, min: 3, max: 200 },
+            { name: "signal", label: "信号线", def: 9, min: 2, max: 100 }
+        ],
+        stochastic: [
+            { name: "kPeriod", label: "%K周期", def: 14, min: 2, max: 100 },
+            { name: "dPeriod", label: "%D周期", def: 3, min: 1, max: 50 }
+        ],
+        cci: [{ name: "period", label: "周期", def: 20, min: 2, max: 200 }],
+        atr: [{ name: "period", label: "周期", def: 14, min: 2, max: 100 }],
+        adx: [{ name: "period", label: "周期", def: 14, min: 2, max: 100 }],
+        williams: [{ name: "period", label: "周期", def: 14, min: 2, max: 100 }],
+        roc: [{ name: "period", label: "周期", def: 12, min: 1, max: 200 }],
+        mfi: [{ name: "period", label: "周期", def: 14, min: 2, max: 100 }],
+        momentum: [{ name: "period", label: "周期", def: 10, min: 1, max: 200 }],
+        ao: [
+            { name: "fast", label: "快周期", def: 5, min: 1, max: 100 },
+            { name: "slow", label: "慢周期", def: 34, min: 2, max: 200 }
+        ],
+        trix: [{ name: "period", label: "周期", def: 15, min: 2, max: 100 }],
+        dpo: [{ name: "period", label: "周期", def: 20, min: 2, max: 200 }],
+        ultimate: [
+            { name: "fast", label: "快周期", def: 7, min: 1, max: 100 },
+            { name: "mid", label: "中周期", def: 14, min: 2, max: 100 },
+            { name: "slow", label: "慢周期", def: 28, min: 3, max: 200 }
+        ],
+        cmf: [{ name: "period", label: "周期", def: 20, min: 2, max: 200 }],
+        chaikin: [
+            { name: "fast", label: "快周期", def: 3, min: 1, max: 100 },
+            { name: "slow", label: "慢周期", def: 10, min: 2, max: 100 }
+        ],
+        force: [{ name: "period", label: "周期", def: 13, min: 1, max: 100 }],
+        ppo: [
+            { name: "fast", label: "快线", def: 12, min: 2, max: 100 },
+            { name: "slow", label: "慢线", def: 26, min: 3, max: 200 },
+            { name: "signal", label: "信号线", def: 9, min: 2, max: 100 }
+        ],
+        stochrsi: [
+            { name: "rsiPeriod", label: "RSI周期", def: 14, min: 2, max: 100 },
+            { name: "stochPeriod", label: "随机周期", def: 14, min: 2, max: 100 },
+            { name: "smoothK", label: "%K平滑", def: 3, min: 1, max: 50 },
+            { name: "smoothD", label: "%D平滑", def: 3, min: 1, max: 50 }
+        ],
+        coppock: [
+            { name: "longPeriod", label: "长ROC", def: 14, min: 2, max: 100 },
+            { name: "shortPeriod", label: "短ROC", def: 11, min: 2, max: 100 },
+            { name: "wmaPeriod", label: "WMA周期", def: 10, min: 1, max: 100 }
+        ],
+        aroon: [{ name: "period", label: "周期", def: 25, min: 2, max: 200 }],
+        vortex: [{ name: "period", label: "周期", def: 14, min: 2, max: 100 }]
+    };
+
+    let savedStudyParams = {};
+    try {
+        const parsedParams = JSON.parse(window.localStorage.getItem(studyParamsStorageKey) ?? "{}");
+        if (parsedParams && typeof parsedParams === "object") {
+            savedStudyParams = parsedParams;
+        }
+    } catch {
+        savedStudyParams = {};
+    }
+
+    const resolvedStudyParams = {};
+
+    function rebuildStudyParams() {
+        Object.keys(resolvedStudyParams).forEach((key) => delete resolvedStudyParams[key]);
+        Object.entries(STUDY_PARAM_DEFS).forEach(([key, defs]) => {
+            const resolved = {};
+            defs.forEach((param) => {
+                const saved = savedStudyParams[key]?.[param.name];
+                resolved[param.name] = typeof saved === "number" && Number.isFinite(saved) ? saved : param.def;
+            });
+            resolvedStudyParams[key] = resolved;
+        });
+    }
+
+    rebuildStudyParams();
+
+    // 取某个指标的生效参数（注册表的 compute 里调用）。
+    function sp(key) {
+        return resolvedStudyParams[key] || {};
+    }
+
+    function persistStudyParams() {
+        try {
+            window.localStorage.setItem(studyParamsStorageKey, JSON.stringify(savedStudyParams));
+        } catch {
+            // 本地存储不可用时仅本次会话内生效。
+        }
     }
 
     const chart = LightweightCharts.createChart(container, {
@@ -105,11 +241,11 @@
     }
 
     const MAIN_STUDIES = {
-        sma: { compute: (bars) => ({ main: math.smaSeries(bars, 20) }), lines: { main: studyLine("#f7b924") } },
-        ema: { compute: (bars) => ({ main: math.emaSeries(bars, 20) }), lines: { main: studyLine("#42a5f5") } },
+        sma: { compute: (bars) => ({ main: math.smaSeries(bars, sp("sma").period) }), lines: { main: studyLine("#f7b924") } },
+        ema: { compute: (bars) => ({ main: math.emaSeries(bars, sp("ema").period) }), lines: { main: studyLine("#42a5f5") } },
         vwap: { compute: (bars) => ({ main: math.vwapSeries(bars) }), lines: { main: studyLine("#ab47bc") } },
         bollinger: {
-            compute: (bars) => math.bollingerSeries(bars, 20, 2),
+            compute: (bars) => math.bollingerSeries(bars, sp("bollinger").period, sp("bollinger").mult),
             lines: {
                 upper: studyLine("rgba(110, 168, 254, 0.7)"),
                 middle: studyLine("rgba(110, 168, 254, 0.95)"),
@@ -117,7 +253,7 @@
             }
         },
         donchian: {
-            compute: (bars) => math.donchianSeries(bars, 20),
+            compute: (bars) => math.donchianSeries(bars, sp("donchian").period),
             lines: {
                 upper: studyLine("rgba(38, 166, 154, 0.8)"),
                 middle: studyLine("rgba(120, 123, 134, 0.8)"),
@@ -125,16 +261,16 @@
             }
         },
         sar: {
-            compute: (bars) => ({ main: math.sarSeries(bars, 0.02, 0.2) }),
+            compute: (bars) => ({ main: math.sarSeries(bars, sp("sar").step, sp("sar").maxStep) }),
             lines: { main: { kind: "line", options: { ...lineOptions, color: "#e91e63", lineVisible: false, pointMarkersVisible: true, pointMarkersRadius: 2 } } }
         },
-        supertrend: { compute: (bars) => ({ main: math.supertrendSeries(bars, 10, 3) }), lines: { main: studyLine("#089981") } },
-        wma: { compute: (bars) => ({ main: math.wmaSeries(bars, 20) }), lines: { main: studyLine("#ff7043") } },
-        dema: { compute: (bars) => ({ main: math.demaSeries(bars, 20) }), lines: { main: studyLine("#26c6da") } },
-        tema: { compute: (bars) => ({ main: math.temaSeries(bars, 20) }), lines: { main: studyLine("#9ccc65") } },
-        hma: { compute: (bars) => ({ main: math.hmaSeries(bars, 20) }), lines: { main: studyLine("#ec407a") } },
+        supertrend: { compute: (bars) => ({ main: math.supertrendSeries(bars, sp("supertrend").period, sp("supertrend").mult) }), lines: { main: studyLine("#089981") } },
+        wma: { compute: (bars) => ({ main: math.wmaSeries(bars, sp("wma").period) }), lines: { main: studyLine("#ff7043") } },
+        dema: { compute: (bars) => ({ main: math.demaSeries(bars, sp("dema").period) }), lines: { main: studyLine("#26c6da") } },
+        tema: { compute: (bars) => ({ main: math.temaSeries(bars, sp("tema").period) }), lines: { main: studyLine("#9ccc65") } },
+        hma: { compute: (bars) => ({ main: math.hmaSeries(bars, sp("hma").period) }), lines: { main: studyLine("#ec407a") } },
         ichimoku: {
-            compute: (bars) => math.ichimokuSeries(bars, 9, 26, 52, 26),
+            compute: (bars) => math.ichimokuSeries(bars, sp("ichimoku").tenkan, sp("ichimoku").kijun, sp("ichimoku").senkouB, sp("ichimoku").displacement),
             lines: {
                 tenkan: studyLine("#0496ff"),
                 kijun: studyLine("#991515"),
@@ -144,7 +280,7 @@
             }
         },
         keltner: {
-            compute: (bars) => math.keltnerSeries(bars, 20, 10, 2),
+            compute: (bars) => math.keltnerSeries(bars, sp("keltner").emaPeriod, sp("keltner").atrPeriod, sp("keltner").mult),
             lines: {
                 upper: studyLine("rgba(171, 71, 188, 0.7)"),
                 middle: studyLine("rgba(171, 71, 188, 0.95)"),
@@ -152,7 +288,7 @@
             }
         },
         envelopes: {
-            compute: (bars) => math.envelopesSeries(bars, 20, 0.5),
+            compute: (bars) => math.envelopesSeries(bars, sp("envelopes").period, sp("envelopes").deviation),
             lines: {
                 upper: studyLine("rgba(255, 167, 38, 0.7)"),
                 middle: studyLine("rgba(255, 167, 38, 0.95)"),
@@ -171,7 +307,7 @@
                 s3: studyLine("rgba(38, 166, 154, 0.4)")
             }
         },
-        zigzag: { compute: (bars) => ({ main: math.zigzagSeries(bars, 0.5) }), lines: { main: studyLine("#fdd835") } }
+        zigzag: { compute: (bars) => ({ main: math.zigzagSeries(bars, sp("zigzag").deviation) }), lines: { main: studyLine("#fdd835") } }
     };
 
     const PANE_STUDY_ORDER = [
@@ -182,7 +318,7 @@
 
     const PANE_STUDIES = {
         rsi: {
-            compute: (bars) => ({ main: math.rsiSeries(bars, 14) }),
+            compute: (bars) => ({ main: math.rsiSeries(bars, sp("rsi").period) }),
             lines: { main: studyLine("#b39ddb", { lastValueVisible: true }) },
             attach: (set) => {
                 set.main.createPriceLine(bandLine(70, "rgba(239, 83, 80, 0.6)", "70"));
@@ -191,7 +327,7 @@
         },
         macd: {
             compute: (bars) => {
-                const result = math.macdSeries(bars, 12, 26, 9);
+                const result = math.macdSeries(bars, sp("macd").fast, sp("macd").slow, sp("macd").signal);
                 return {
                     macd: result.macd,
                     signal: result.signal,
@@ -208,17 +344,17 @@
             }
         },
         stochastic: {
-            compute: (bars) => math.stochasticSeries(bars, 14, 3),
+            compute: (bars) => math.stochasticSeries(bars, sp("stochastic").kPeriod, sp("stochastic").dPeriod),
             lines: { k: studyLine("#6ea8fe", { lastValueVisible: true }), d: studyLine("#f7b924", { lastValueVisible: true }) },
             attach: (set) => {
                 set.k.createPriceLine(bandLine(80, "rgba(239, 83, 80, 0.6)", "80"));
                 set.k.createPriceLine(bandLine(20, "rgba(38, 166, 154, 0.6)", "20"));
             }
         },
-        cci: { compute: (bars) => ({ main: math.cciSeries(bars, 20) }), lines: { main: studyLine("#4dd0e1", { lastValueVisible: true }) } },
-        atr: { compute: (bars) => ({ main: math.atrSeries(bars, 14) }), lines: { main: studyLine("#ffb74d", { lastValueVisible: true }) } },
+        cci: { compute: (bars) => ({ main: math.cciSeries(bars, sp("cci").period) }), lines: { main: studyLine("#4dd0e1", { lastValueVisible: true }) } },
+        atr: { compute: (bars) => ({ main: math.atrSeries(bars, sp("atr").period) }), lines: { main: studyLine("#ffb74d", { lastValueVisible: true }) } },
         adx: {
-            compute: (bars) => math.adxSeries(bars, 14),
+            compute: (bars) => math.adxSeries(bars, sp("adx").period),
             lines: {
                 adx: studyLine("#ffffff", { lastValueVisible: true }),
                 plusDi: studyLine("#26a69a"),
@@ -226,7 +362,7 @@
             }
         },
         williams: {
-            compute: (bars) => ({ main: math.williamsRSeries(bars, 14) }),
+            compute: (bars) => ({ main: math.williamsRSeries(bars, sp("williams").period) }),
             lines: { main: studyLine("#ba68c8", { lastValueVisible: true }) },
             attach: (set) => {
                 set.main.createPriceLine(bandLine(-20, "rgba(239, 83, 80, 0.6)", "-20"));
@@ -234,19 +370,19 @@
             }
         },
         obv: { compute: (bars) => ({ main: math.obvSeries(bars) }), lines: { main: studyLine("#81c784", { lastValueVisible: true }) } },
-        roc: { compute: (bars) => ({ main: math.rocSeries(bars, 12) }), lines: { main: studyLine("#ffd54f", { lastValueVisible: true }) } },
+        roc: { compute: (bars) => ({ main: math.rocSeries(bars, sp("roc").period) }), lines: { main: studyLine("#ffd54f", { lastValueVisible: true }) } },
         mfi: {
-            compute: (bars) => ({ main: math.mfiSeries(bars, 14) }),
+            compute: (bars) => ({ main: math.mfiSeries(bars, sp("mfi").period) }),
             lines: { main: studyLine("#4fc3f7", { lastValueVisible: true }) },
             attach: (set) => {
                 set.main.createPriceLine(bandLine(80, "rgba(239, 83, 80, 0.6)", "80"));
                 set.main.createPriceLine(bandLine(20, "rgba(38, 166, 154, 0.6)", "20"));
             }
         },
-        momentum: { compute: (bars) => ({ main: math.momentumSeries(bars, 10) }), lines: { main: studyLine("#a1887f", { lastValueVisible: true }) } },
+        momentum: { compute: (bars) => ({ main: math.momentumSeries(bars, sp("momentum").period) }), lines: { main: studyLine("#a1887f", { lastValueVisible: true }) } },
         ao: {
             compute: (bars) => ({
-                histogram: math.aoSeries(bars, 5, 34).map((point) => ({
+                histogram: math.aoSeries(bars, sp("ao").fast, sp("ao").slow).map((point) => ({
                     ...point,
                     color: point.value >= 0 ? "rgba(38, 166, 154, 0.5)" : "rgba(239, 83, 80, 0.5)"
                 }))
@@ -255,22 +391,22 @@
                 histogram: { kind: "histogram", options: { priceLineVisible: false, lastValueVisible: true } }
             }
         },
-        trix: { compute: (bars) => ({ main: math.trixSeries(bars, 15) }), lines: { main: studyLine("#7986cb", { lastValueVisible: true }) } },
-        dpo: { compute: (bars) => ({ main: math.dpoSeries(bars, 20) }), lines: { main: studyLine("#64b5f6", { lastValueVisible: true }) } },
+        trix: { compute: (bars) => ({ main: math.trixSeries(bars, sp("trix").period) }), lines: { main: studyLine("#7986cb", { lastValueVisible: true }) } },
+        dpo: { compute: (bars) => ({ main: math.dpoSeries(bars, sp("dpo").period) }), lines: { main: studyLine("#64b5f6", { lastValueVisible: true }) } },
         ultimate: {
-            compute: (bars) => ({ main: math.ultimateOscillatorSeries(bars, 7, 14, 28) }),
+            compute: (bars) => ({ main: math.ultimateOscillatorSeries(bars, sp("ultimate").fast, sp("ultimate").mid, sp("ultimate").slow) }),
             lines: { main: studyLine("#ba68c8", { lastValueVisible: true }) },
             attach: (set) => {
                 set.main.createPriceLine(bandLine(70, "rgba(239, 83, 80, 0.6)", "70"));
                 set.main.createPriceLine(bandLine(30, "rgba(38, 166, 154, 0.6)", "30"));
             }
         },
-        cmf: { compute: (bars) => ({ main: math.cmfSeries(bars, 20) }), lines: { main: studyLine("#4db6ac", { lastValueVisible: true }) } },
-        chaikin: { compute: (bars) => ({ main: math.chaikinOscSeries(bars, 3, 10) }), lines: { main: studyLine("#e57373", { lastValueVisible: true }) } },
-        force: { compute: (bars) => ({ main: math.forceIndexSeries(bars, 13) }), lines: { main: studyLine("#dce775", { lastValueVisible: true }) } },
+        cmf: { compute: (bars) => ({ main: math.cmfSeries(bars, sp("cmf").period) }), lines: { main: studyLine("#4db6ac", { lastValueVisible: true }) } },
+        chaikin: { compute: (bars) => ({ main: math.chaikinOscSeries(bars, sp("chaikin").fast, sp("chaikin").slow) }), lines: { main: studyLine("#e57373", { lastValueVisible: true }) } },
+        force: { compute: (bars) => ({ main: math.forceIndexSeries(bars, sp("force").period) }), lines: { main: studyLine("#dce775", { lastValueVisible: true }) } },
         ppo: {
             compute: (bars) => {
-                const result = math.ppoSeries(bars, 12, 26, 9);
+                const result = math.ppoSeries(bars, sp("ppo").fast, sp("ppo").slow, sp("ppo").signal);
                 return {
                     ppo: result.ppo,
                     signal: result.signal,
@@ -287,16 +423,16 @@
             }
         },
         stochrsi: {
-            compute: (bars) => math.stochRsiSeries(bars, 14, 14, 3, 3),
+            compute: (bars) => math.stochRsiSeries(bars, sp("stochrsi").rsiPeriod, sp("stochrsi").stochPeriod, sp("stochrsi").smoothK, sp("stochrsi").smoothD),
             lines: { k: studyLine("#6ea8fe", { lastValueVisible: true }), d: studyLine("#f7b924", { lastValueVisible: true }) },
             attach: (set) => {
                 set.k.createPriceLine(bandLine(80, "rgba(239, 83, 80, 0.6)", "80"));
                 set.k.createPriceLine(bandLine(20, "rgba(38, 166, 154, 0.6)", "20"));
             }
         },
-        coppock: { compute: (bars) => ({ main: math.coppockSeries(bars, 14, 11, 10) }), lines: { main: studyLine("#ffb74d", { lastValueVisible: true }) } },
+        coppock: { compute: (bars) => ({ main: math.coppockSeries(bars, sp("coppock").longPeriod, sp("coppock").shortPeriod, sp("coppock").wmaPeriod) }), lines: { main: studyLine("#ffb74d", { lastValueVisible: true }) } },
         aroon: {
-            compute: (bars) => math.aroonSeries(bars, 25),
+            compute: (bars) => math.aroonSeries(bars, sp("aroon").period),
             lines: {
                 up: studyLine("#26a69a", { lastValueVisible: true }),
                 down: studyLine("#ef5350", { lastValueVisible: true })
@@ -304,7 +440,7 @@
         },
         adl: { compute: (bars) => ({ main: math.adlSeries(bars) }), lines: { main: studyLine("#90a4ae", { lastValueVisible: true }) } },
         vortex: {
-            compute: (bars) => math.vortexSeries(bars, 14),
+            compute: (bars) => math.vortexSeries(bars, sp("vortex").period),
             lines: {
                 plus: studyLine("#26a69a", { lastValueVisible: true }),
                 minus: studyLine("#ef5350", { lastValueVisible: true })
@@ -339,6 +475,37 @@
                 title: `${level.kind === "resistance" ? "阻力" : "支撑"}×${level.touches}`
             }));
         });
+    }
+
+    // 信号标记（signals = EMA 金叉/死叉；patterns = K 线强形态，只标最近 80 根）：
+    // 用图表库的标记插件挂在 K 线序列上，数据应用后整体重设。
+    let markersPlugin = null;
+
+    function syncSignalMarkers() {
+        const markers = [];
+        if (state.bars.length > 0 && activeStudies.has("signals")) {
+            const params = sp("signals");
+            math.emaCrossSignals(state.bars, params.fast, params.slow).forEach((signal) => {
+                markers.push(signal.kind === "golden"
+                    ? { time: signal.time, position: "belowBar", shape: "arrowUp", color: "#26a69a", text: "金叉" }
+                    : { time: signal.time, position: "aboveBar", shape: "arrowDown", color: "#ef5350", text: "死叉" });
+            });
+        }
+
+        if (state.bars.length > 0 && activeStudies.has("patterns")) {
+            math.patternSignals(state.bars.slice(-80)).forEach((pattern) => {
+                markers.push(pattern.direction === "bullish"
+                    ? { time: pattern.time, position: "belowBar", shape: "circle", color: "#089981", text: pattern.name }
+                    : { time: pattern.time, position: "aboveBar", shape: "circle", color: "#f23645", text: pattern.name });
+            });
+        }
+
+        markers.sort((a, b) => a.time - b.time);
+        if (!markersPlugin) {
+            markersPlugin = LightweightCharts.createSeriesMarkers(candleSeries, markers);
+        } else {
+            markersPlugin.setMarkers(markers);
+        }
     }
 
     // 移除一个指标序列并清掉它的增量应用记录。
@@ -523,6 +690,8 @@
         });
 
         syncLevelLines();
+        syncSignalMarkers();
+        syncAlertLines();
         redrawDrawings();
     }
 
@@ -565,6 +734,7 @@
 
         updateLegend(state.bars[state.bars.length - 1]);
         syncLevelLines();
+        syncSignalMarkers();
         redrawDrawings();
     }
 
@@ -829,6 +999,144 @@
         }
     }
 
+    // ===== 品种对比叠加：把另一品种的收盘价换算成相对涨跌幅（%）叠加到主图，
+    // 使用独立的百分比价格标尺；数据走与主图相同的 WS 优先、HTTP 兜底通道 =====
+    const compareStorageKey = "openorders.chartCompare";
+    let compareSymbol = "";
+    try {
+        compareSymbol = window.localStorage.getItem(compareStorageKey) ?? "";
+    } catch {
+        compareSymbol = "";
+    }
+
+    let compareSeries = null;
+    let compareSourceBars = [];
+
+    async function fetchCompareWebSocketLocked(symbol, count) {
+        const socket = await ensureChartSocket();
+        const id = `chart-${++chartChannel.sequence}`;
+        const request = `/api/GetChartHistory?Symbol=${encodeURIComponent(symbol)}&Period=${encodeURIComponent(effectiveTimeframe())}&Count=${count}`;
+        return await new Promise((resolve, reject) => {
+            const timer = window.setTimeout(() => {
+                if (chartChannel.pending && chartChannel.pending.id === id) {
+                    chartChannel.pending = null;
+                }
+
+                reject(new Error("EA WebSocket 响应超时"));
+            }, 10000);
+            chartChannel.pending = { id, resolve, reject, timer };
+            try {
+                socket.send(`${id}\n${request}`);
+            } catch (error) {
+                window.clearTimeout(timer);
+                chartChannel.pending = null;
+                reject(error);
+            }
+        });
+    }
+
+    async function fetchCompareHttp(symbol, count) {
+        const url = `/api/market/chart-history?symbol=${encodeURIComponent(symbol)}&timeframe=${encodeURIComponent(effectiveTimeframe())}&count=${count}`;
+        const response = await fetch(url, {
+            cache: "no-store",
+            credentials: "same-origin",
+            headers: { Accept: "application/json" }
+        });
+        if (!response.ok) {
+            throw new Error(`对比品种读取失败（HTTP ${response.status}）`);
+        }
+
+        const payload = await response.json().catch(() => null);
+        return Array.isArray(payload) ? payload : [];
+    }
+
+    async function fetchCompareBars(symbol, count) {
+        try {
+            return await withChartRequestLock(() => fetchCompareWebSocketLocked(symbol, count));
+        } catch {
+            return await fetchCompareHttp(symbol, count);
+        }
+    }
+
+    function ensureCompareSeries() {
+        if (compareSeries) {
+            return compareSeries;
+        }
+
+        compareSeries = chart.addSeries(LightweightCharts.LineSeries, {
+            color: "#ff9800",
+            lineWidth: 2,
+            priceScaleId: "compare",
+            lastValueVisible: true,
+            priceLineVisible: false,
+            priceFormat: { type: "percent", precision: 2, minMove: 0.01 }
+        }, 0);
+        return compareSeries;
+    }
+
+    // 把对比品种的原始 K 线换成以首根收盘为基准的百分比序列并写入对比序列。
+    function applyCompareData() {
+        if (!compareSeries) {
+            return;
+        }
+
+        const display = isAggregated() ? math.aggregateBars(compareSourceBars, state.timeframe) : compareSourceBars;
+        if (display.length === 0 || !display[0].close) {
+            compareSeries.setData([]);
+            return;
+        }
+
+        const base = display[0].close;
+        compareSeries.setData(display.map((bar) => ({
+            time: bar.time,
+            value: (bar.close / base - 1) * 100
+        })));
+    }
+
+    async function refreshCompare() {
+        if (!compareSymbol || compareSymbol === state.symbol || !state.symbol) {
+            compareSourceBars = [];
+            if (compareSeries) {
+                compareSeries.setData([]);
+            }
+
+            return;
+        }
+
+        const target = compareSymbol;
+        const generation = state.generation;
+        try {
+            const bars = await fetchCompareBars(target, isAggregated() ? 1000 : 300);
+            if (generation !== state.generation || target !== compareSymbol) {
+                return;
+            }
+
+            compareSourceBars = Array.isArray(bars) ? bars : [];
+            ensureCompareSeries();
+            applyCompareData();
+        } catch {
+            // 对比数据失败不影响主图，静默忽略，下个周期再试。
+        }
+    }
+
+    function setCompareSymbol(symbol) {
+        compareSymbol = symbol || "";
+        try {
+            window.localStorage.setItem(compareStorageKey, compareSymbol);
+        } catch {
+            // 本地存储不可用时仅本次会话内生效。
+        }
+
+        if (!compareSymbol && compareSeries) {
+            chart.removeSeries(compareSeries);
+            compareSeries = null;
+            compareSourceBars = [];
+            return;
+        }
+
+        void refreshCompare();
+    }
+
     async function loadFull() {
         if (!state.symbol || state.loading) {
             return;
@@ -855,6 +1163,8 @@
 
             state.lastFullLoadAt = Date.now();
             applyFull();
+            void refreshCompare();
+            void loadPriceAlerts();
             setStatus(`${state.symbol} · ${state.timeframe} · MT5 行情`);
         } catch (error) {
             if (generation === state.generation) {
@@ -1057,6 +1367,8 @@
     }
 
     setupChartMenu("chartStudiesBtn", "chartStudiesMenu");
+    setupChartMenu("chartCompareBtn", "chartCompareMenu");
+    setupChartMenu("chartAlertBtn", "chartAlertMenu");
     document.addEventListener("click", () => {
         document.querySelectorAll(".chart-menu").forEach((item) => {
             item.hidden = true;
@@ -1086,6 +1398,287 @@
             applyAllSeries();
         });
     });
+
+    // ===== 指标参数设置面板 =====
+    // 给带参数定义的指标在其菜单标签后加齿轮按钮，点开浮层改参数；
+    // 应用后立即重算生效并存 localStorage；恢复默认清除该指标的自定义值。
+    const studiesMenuEl = document.getElementById("chartStudiesMenu");
+    const settingsPanel = document.createElement("div");
+    settingsPanel.className = "chart-study-settings";
+    settingsPanel.hidden = true;
+    studiesMenuEl?.parentElement?.appendChild(settingsPanel);
+    settingsPanel.addEventListener("click", (event) => event.stopPropagation());
+    let settingsKey = null;
+
+    function closeStudySettings() {
+        settingsPanel.hidden = true;
+        settingsKey = null;
+    }
+
+    function openStudySettings(key) {
+        const defs = STUDY_PARAM_DEFS[key];
+        if (!defs) {
+            return;
+        }
+
+        settingsKey = key;
+        const current = sp(key);
+        const labelEl = document.querySelector(`[data-study="${key}"]`)?.closest("label");
+        settingsPanel.innerHTML = "";
+        const head = document.createElement("div");
+        head.className = "chart-study-settings-title";
+        head.textContent = `${labelEl ? labelEl.textContent.replace("⚙", "").trim() : key} · 参数`;
+        settingsPanel.appendChild(head);
+        defs.forEach((param) => {
+            const row = document.createElement("label");
+            row.className = "chart-study-settings-row";
+            const caption = document.createElement("span");
+            caption.textContent = param.label;
+            const input = document.createElement("input");
+            input.type = "number";
+            input.min = param.min;
+            input.max = param.max;
+            input.step = param.step ?? 1;
+            input.value = current[param.name];
+            input.dataset.paramName = param.name;
+            row.append(caption, input);
+            settingsPanel.appendChild(row);
+        });
+        const actions = document.createElement("div");
+        actions.className = "chart-study-settings-actions";
+        const resetButton = document.createElement("button");
+        resetButton.type = "button";
+        resetButton.textContent = "恢复默认";
+        resetButton.addEventListener("click", () => {
+            delete savedStudyParams[settingsKey];
+            persistStudyParams();
+            rebuildStudyParams();
+            applyAllSeries();
+            openStudySettings(settingsKey);
+        });
+        const applyButton = document.createElement("button");
+        applyButton.type = "button";
+        applyButton.textContent = "应用";
+        applyButton.addEventListener("click", () => {
+            const values = {};
+            settingsPanel.querySelectorAll("input[data-param-name]").forEach((input) => {
+                const param = defs.find((item) => item.name === input.dataset.paramName);
+                let value = Number.parseFloat(input.value);
+                if (!Number.isFinite(value)) {
+                    value = param.def;
+                }
+
+                value = Math.min(param.max, Math.max(param.min, value));
+                if ((param.step ?? 1) >= 1) {
+                    value = Math.round(value);
+                }
+
+                values[param.name] = value;
+            });
+            savedStudyParams[settingsKey] = values;
+            persistStudyParams();
+            rebuildStudyParams();
+            closeStudySettings();
+            applyAllSeries();
+        });
+        const closeButton = document.createElement("button");
+        closeButton.type = "button";
+        closeButton.textContent = "关闭";
+        closeButton.addEventListener("click", closeStudySettings);
+        actions.append(resetButton, applyButton, closeButton);
+        settingsPanel.appendChild(actions);
+        settingsPanel.hidden = false;
+        document.querySelectorAll(".chart-menu").forEach((item) => {
+            item.hidden = true;
+        });
+    }
+
+    document.querySelectorAll("[data-study]").forEach((checkbox) => {
+        const key = checkbox.dataset.study;
+        if (!STUDY_PARAM_DEFS[key]) {
+            return;
+        }
+
+        const gear = document.createElement("button");
+        gear.type = "button";
+        gear.className = "study-gear";
+        gear.textContent = "⚙";
+        gear.title = "设置参数";
+        gear.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            openStudySettings(key);
+        });
+        checkbox.closest("label")?.appendChild(gear);
+    });
+
+    // ===== 对比品种菜单接线：选项与下单表单的品种下拉保持一致 =====
+    const compareSelect = document.getElementById("compareSymbolSelect");
+    if (compareSelect) {
+        const symbolSelect = document.getElementById("Symbol");
+        const emptyOption = document.createElement("option");
+        emptyOption.value = "";
+        emptyOption.textContent = "（不叠加）";
+        compareSelect.appendChild(emptyOption);
+        if (symbolSelect) {
+            [...symbolSelect.options].forEach((option) => {
+                const cloned = document.createElement("option");
+                cloned.value = option.value;
+                cloned.textContent = option.textContent;
+                compareSelect.appendChild(cloned);
+            });
+        }
+
+        compareSelect.value = compareSymbol;
+        compareSelect.addEventListener("change", () => setCompareSymbol(compareSelect.value));
+        document.getElementById("compareClearButton")?.addEventListener("click", () => {
+            compareSelect.value = "";
+            setCompareSymbol("");
+        });
+        // 对比线低频刷新即可（30 秒），与主图尾根循环互不干扰。
+        window.setInterval(() => {
+            if (compareSymbol && !document.hidden) {
+                void refreshCompare();
+            }
+        }, 30000);
+    }
+
+    // ===== 价格提醒：增删查走站点接口，当前品种的活跃提醒在主图上画橙色虚线价格线 =====
+    let priceAlerts = [];
+    let alertPriceLines = [];
+
+    function syncAlertLines() {
+        alertPriceLines.forEach((line) => candleSeries.removePriceLine(line));
+        alertPriceLines = [];
+        priceAlerts
+            .filter((alert) => alert.isActive && alert.symbol === state.symbol)
+            .forEach((alert) => {
+                alertPriceLines.push(candleSeries.createPriceLine({
+                    price: Number(alert.targetPrice),
+                    color: "rgba(255, 152, 0, 0.9)",
+                    lineWidth: 1,
+                    lineStyle: 2,
+                    axisLabelVisible: true,
+                    title: `提醒${alert.condition === "Above" ? "↑" : "↓"}`
+                }));
+            });
+    }
+
+    function renderAlertList() {
+        const listEl = document.getElementById("alertList");
+        if (!listEl) {
+            return;
+        }
+
+        listEl.innerHTML = "";
+        if (priceAlerts.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "chart-alert-empty";
+            empty.textContent = "暂无提醒";
+            listEl.appendChild(empty);
+            return;
+        }
+
+        priceAlerts.forEach((alert) => {
+            const row = document.createElement("div");
+            row.className = "chart-alert-row";
+            const text = document.createElement("span");
+            text.textContent = `${alert.symbol} ${alert.condition === "Above" ? "≥" : "≤"} ${formatPrice(Number(alert.targetPrice))}${alert.isActive ? "" : "（已触发）"}${alert.note ? ` · ${alert.note}` : ""}`;
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "chart-alert-del";
+            del.textContent = "✕";
+            del.title = "删除提醒";
+            del.addEventListener("click", () => {
+                void deletePriceAlert(alert.id);
+            });
+            row.append(text, del);
+            listEl.appendChild(row);
+        });
+    }
+
+    async function loadPriceAlerts() {
+        try {
+            const response = await fetch("/api/price-alerts", {
+                cache: "no-store",
+                credentials: "same-origin",
+                headers: { Accept: "application/json" }
+            });
+            if (!response.ok) {
+                return;
+            }
+
+            const payload = await response.json().catch(() => null);
+            priceAlerts = Array.isArray(payload) ? payload : [];
+            renderAlertList();
+            syncAlertLines();
+        } catch {
+            // 提醒读取失败不影响图表主流程，下个周期再试。
+        }
+    }
+
+    async function deletePriceAlert(id) {
+        try {
+            await fetch(`/api/price-alerts/${id}`, { method: "DELETE", credentials: "same-origin" });
+        } catch {
+            // 删除失败时以服务器列表为准刷新。
+        }
+
+        await loadPriceAlerts();
+    }
+
+    document.getElementById("chartAlertBtn")?.addEventListener("click", () => {
+        const priceInput = document.getElementById("alertPriceInput");
+        const last = state.bars[state.bars.length - 1];
+        if (priceInput && last && !priceInput.value) {
+            priceInput.value = last.close;
+        }
+
+        void loadPriceAlerts();
+    });
+    document.getElementById("alertAddButton")?.addEventListener("click", async () => {
+        const priceInput = document.getElementById("alertPriceInput");
+        const conditionSelect = document.getElementById("alertConditionSelect");
+        const noteInput = document.getElementById("alertNoteInput");
+        const price = Number.parseFloat(priceInput?.value ?? "");
+        if (!state.symbol || !Number.isFinite(price) || price <= 0) {
+            setStatus("请先输入有效的提醒价格。");
+            return;
+        }
+
+        try {
+            const response = await fetch("/api/price-alerts", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json", Accept: "application/json" },
+                body: JSON.stringify({
+                    symbol: state.symbol,
+                    condition: conditionSelect?.value ?? "Above",
+                    targetPrice: price,
+                    note: noteInput?.value ?? ""
+                })
+            });
+            const payload = await response.json().catch(() => null);
+            if (!response.ok) {
+                setStatus(`添加提醒失败：${payload?.error ?? `HTTP ${response.status}`}`);
+                return;
+            }
+
+            if (noteInput) {
+                noteInput.value = "";
+            }
+
+            setStatus(`已添加提醒：${state.symbol} ${conditionSelect?.value === "Below" ? "低于" : "高于"} ${formatPrice(price)} 时微信通知`);
+            await loadPriceAlerts();
+        } catch (error) {
+            setStatus(`添加提醒失败：${error.message}`);
+        }
+    });
+    window.setInterval(() => {
+        if (!document.hidden) {
+            void loadPriceAlerts();
+        }
+    }, 30000);
 
     // ===== TradingView 式附加组件：图例、报价、图表类型、底部栏、截图与全屏 =====
     const legendSymbol = document.getElementById("legendSymbol");

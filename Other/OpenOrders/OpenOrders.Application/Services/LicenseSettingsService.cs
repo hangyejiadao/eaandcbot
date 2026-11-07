@@ -7,6 +7,22 @@ using OpenOrders.Infrastructure.Persistence;
 
 namespace OpenOrders.Application.Services;
 
+/// <summary>授权闸门状态：决定程序在当前授权状态下能否运行，由授权到期日与 3 天免费期推导。</summary>
+public enum LicenseGateState
+{
+    /// <summary>没有任何可用授权记录（未绑定、未保存或从未校验成功），程序不可运行。</summary>
+    NoLicense,
+
+    /// <summary>授权在有效期内，程序正常运行。</summary>
+    Valid,
+
+    /// <summary>授权已过期但仍在 3 天免费期内，程序可运行并提示尽快续期。</summary>
+    Grace,
+
+    /// <summary>授权过期且免费期已结束，程序停止运行。</summary>
+    Locked
+}
+
 /// <summary>授权状态的只读视图：供授权设置页与侧边栏组件展示，剩余天数按北京时间今天计算，负数表示已过期。</summary>
 /// <param name="HasLicense">是否已保存授权码。</param>
 /// <param name="ApplicationName">最近一次验证确认的授权应用名称；未验证成功时为空。</param>
@@ -36,6 +52,50 @@ public sealed record LicenseStatusView(
     public bool IsPermanent => StartDate.HasValue
         && ExpireDate.HasValue
         && ExpireDate.Value.Year >= StartDate.Value.Year + 90;
+
+    /// <summary>授权过期后的免费运行时长（天）：到期日之后 3 天内仍可运行，第 4 天起停止运行。</summary>
+    public const int GracePeriodDays = 3;
+
+    /// <summary>最近一次按账号校验使用的 MT5 交易账号；从未按账号校验时为空。仅作展示与诊断，不参与闸门计算。</summary>
+    public string? TradingAccount { get; init; }
+
+    /// <summary>授权闸门状态：无授权记录或无到期缓存为 NoLicense；未过期为 Valid；过期 3 天内为 Grace；过期超过 3 天为 Locked。</summary>
+    public LicenseGateState GateState
+    {
+        get
+        {
+            if (!HasLicense || RemainingDays == null)
+            {
+                return LicenseGateState.NoLicense;
+            }
+
+            if (RemainingDays.Value >= 0)
+            {
+                return LicenseGateState.Valid;
+            }
+
+            if (RemainingDays.Value >= -GracePeriodDays)
+            {
+                return LicenseGateState.Grace;
+            }
+
+            return LicenseGateState.Locked;
+        }
+    }
+
+    /// <summary>免费期剩余天数（含今天）：仅在 Grace 状态下有值，0 表示今天是免费期最后一天；其他状态为空。</summary>
+    public int? GraceDaysRemaining
+    {
+        get
+        {
+            if (GateState != LicenseGateState.Grace || RemainingDays == null)
+            {
+                return null;
+            }
+
+            return RemainingDays.Value + GracePeriodDays;
+        }
+    }
 
     /// <summary>无任何授权记录时的空状态，侧边栏组件在读取失败时用作兜底展示。</summary>
     public static LicenseStatusView Empty { get; } = new(
@@ -70,6 +130,9 @@ public sealed class LicenseSettingsService(
 
     /// <summary>配置中缺失验证地址时使用的博客授权验证服务默认地址。</summary>
     private const string DefaultVerifyUrl = "https://hangyejiadao.vip/License/Verify";
+
+    /// <summary>配置中缺失按账号校验地址时使用的博客按账号校验服务默认地址。</summary>
+    private const string DefaultVerifyByAccountUrl = "https://hangyejiadao.vip/License/VerifyByAccount";
 
     /// <summary>单次授权验证请求的最长等待时间。</summary>
     private static readonly TimeSpan VerifyTimeout = TimeSpan.FromSeconds(10);
@@ -233,14 +296,62 @@ public sealed class LicenseSettingsService(
     /// <returns>验证结果落库完成后的任务。</returns>
     private async Task VerifyAndCacheAsync(LicenseSetting setting, string licenseKey, CancellationToken cancellationToken)
     {
+        await VerifyCoreAsync(setting, new { licenseKey }, GetVerifyUrl(), cancellationToken);
+        await database.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>按 MT5 交易账号向博客校验授权：把当前交易账号（及已知的应用标识）发给按账号校验接口，博客按绑定关系返回授权起止日期并写入缓存；账号未绑定时仅记录失败原因、保留原有到期缓存。设置行不存在时自动创建，授权可完全不依赖粘贴的授权码。</summary>
+    /// <param name="account">当前 MT5 交易账号（登录名），不能为空。</param>
+    /// <param name="cancellationToken">本次验证取消标记；调用方主动取消时异常继续向外抛。</param>
+    /// <returns>校验完成并落库后的授权状态视图。</returns>
+    /// <exception cref="ArgumentException">交易账号为空时抛出。</exception>
+    public async Task<LicenseStatusView> RefreshByAccountAsync(string? account, CancellationToken cancellationToken)
+    {
+        string normalizedAccount = (account ?? string.Empty).Trim();
+        if (normalizedAccount.Length == 0)
+        {
+            throw new ArgumentException("按交易账号校验时账号不能为空。", nameof(account));
+        }
+
+        LicenseSetting? setting = await database.LicenseSettings
+            .FirstOrDefaultAsync(cancellationToken);
+        if (setting == null)
+        {
+            setting = new LicenseSetting();
+            database.LicenseSettings.Add(setting);
+        }
+
+        object payload = new
+        {
+            account = normalizedAccount,
+            appKey = setting.AppKey
+        };
+        await VerifyCoreAsync(setting, payload, GetVerifyByAccountUrl(), cancellationToken);
+        setting.TradingAccount = normalizedAccount;
+        await database.SaveChangesAsync(cancellationToken);
+        logger.LogInformation(
+            "已按交易账号刷新授权校验，账号={TradingAccount}，校验成功={Succeeded}",
+            normalizedAccount,
+            setting.LastVerifySucceeded);
+        return BuildStatus(setting);
+    }
+
+    /// <summary>向指定的博客校验接口发送一次校验请求并把信封结果应用到设置行（不落库，落库由调用方负责）：成功时更新应用与有效期缓存，失败时仅更新验证时间、结果与原因。</summary>
+    /// <param name="setting">已跟踪的授权设置行，校验结果直接写入该行。</param>
+    /// <param name="payload">请求体：按授权码校验时为 licenseKey，按账号校验时为 account 与 appKey；仅用于本次请求，不写日志。</param>
+    /// <param name="verifyUrl">本次调用的校验接口完整地址，仅用于失败日志定位。</param>
+    /// <param name="cancellationToken">本次验证取消标记；调用方主动取消时异常继续向外抛。</param>
+    /// <returns>校验结果写入设置行后的任务。</returns>
+    private async Task VerifyCoreAsync(LicenseSetting setting, object payload, string verifyUrl, CancellationToken cancellationToken)
+    {
         setting.LastVerifiedUtc = DateTime.UtcNow;
         try
         {
             using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             timeoutSource.CancelAfter(VerifyTimeout);
             HttpClient client = httpClientFactory.CreateClient(VerifyHttpClientName);
-            using JsonContent requestContent = JsonContent.Create(new { licenseKey });
-            using HttpResponseMessage response = await client.PostAsync(GetVerifyUrl(), requestContent, timeoutSource.Token);
+            using JsonContent requestContent = JsonContent.Create(payload);
+            using HttpResponseMessage response = await client.PostAsync(verifyUrl, requestContent, timeoutSource.Token);
             if (!response.IsSuccessStatusCode)
             {
                 setting.LastVerifySucceeded = false;
@@ -259,12 +370,10 @@ public sealed class LicenseSettingsService(
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "调用授权验证服务失败，地址={VerifyUrl}", GetVerifyUrl());
+            logger.LogError(exception, "调用授权验证服务失败，地址={VerifyUrl}", verifyUrl);
             setting.LastVerifySucceeded = false;
             setting.LastVerifyMessage = "暂时无法连接授权验证服务，请稍后重试。";
         }
-
-        await database.SaveChangesAsync(cancellationToken);
     }
 
     /// <summary>把验证服务响应信封应用到设置行：信封成功且带完整有效期时更新应用缓存，否则只记录失败原因。</summary>
@@ -306,20 +415,32 @@ public sealed class LicenseSettingsService(
     /// <returns>可直接供页面展示的授权状态视图。</returns>
     private LicenseStatusView BuildStatus(LicenseSetting? setting)
     {
-        if (setting == null || string.IsNullOrWhiteSpace(setting.ProtectedLicenseKey))
+        if (setting == null)
+        {
+            return LicenseStatusView.Empty;
+        }
+
+        bool hasKey = !string.IsNullOrWhiteSpace(setting.ProtectedLicenseKey);
+        bool hasRecord = hasKey
+            || !string.IsNullOrWhiteSpace(setting.TradingAccount)
+            || setting.ExpireDate.HasValue;
+        if (!hasRecord)
         {
             return LicenseStatusView.Empty;
         }
 
         string? maskedLicenseKey = null;
-        try
+        if (hasKey)
         {
-            string licenseKey = Protector.Unprotect(setting.ProtectedLicenseKey);
-            maskedLicenseKey = MaskLicenseKey(licenseKey);
-        }
-        catch (Exception exception)
-        {
-            logger.LogError(exception, "已保存的授权码解密失败，状态视图不展示掩码。");
+            try
+            {
+                string licenseKey = Protector.Unprotect(setting.ProtectedLicenseKey);
+                maskedLicenseKey = MaskLicenseKey(licenseKey);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception, "已保存的授权码解密失败，状态视图不展示掩码。");
+            }
         }
 
         int? remainingDays = null;
@@ -341,7 +462,10 @@ public sealed class LicenseSettingsService(
             setting.LastVerifiedUtc,
             setting.LastVerifySucceeded,
             setting.LastVerifyMessage,
-            maskedLicenseKey);
+            maskedLicenseKey)
+        {
+            TradingAccount = setting.TradingAccount
+        };
     }
 
     /// <summary>取北京时间（Asia/Shanghai）的今天日期，用于计算授权剩余天数。</summary>
@@ -359,6 +483,19 @@ public sealed class LicenseSettingsService(
         if (string.IsNullOrWhiteSpace(configuredUrl))
         {
             return DefaultVerifyUrl;
+        }
+
+        return configuredUrl.Trim();
+    }
+
+    /// <summary>读取按账号校验服务地址：优先配置项 License:VerifyByAccountUrl，未配置时回退到博客默认地址。</summary>
+    /// <returns>按账号校验服务的完整地址。</returns>
+    private string GetVerifyByAccountUrl()
+    {
+        string? configuredUrl = configuration["License:VerifyByAccountUrl"];
+        if (string.IsNullOrWhiteSpace(configuredUrl))
+        {
+            return DefaultVerifyByAccountUrl;
         }
 
         return configuredUrl.Trim();
