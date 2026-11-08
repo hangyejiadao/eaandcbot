@@ -2,6 +2,7 @@ using System.Net.WebSockets;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.FileProviders;
 using OpenOrders.Application.RequestLogs;
 using OpenOrders.Application.TradeOrders;
 using Microsoft.EntityFrameworkCore;
@@ -57,6 +58,8 @@ public class Program
             ? Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "App_Data"))
             : Path.GetFullPath(configuredDataDirectory, builder.Environment.ContentRootPath);
         Directory.CreateDirectory(dataDirectory);
+        string imageUploadDirectory = Path.Combine(dataDirectory, "uploads");
+        Directory.CreateDirectory(imageUploadDirectory);
         string dataProtectionKeyDirectory = Path.Combine(dataDirectory, "DataProtection-Keys");
         Directory.CreateDirectory(dataProtectionKeyDirectory);
         string configuredLogDirectory = builder.Configuration["OpenOrders:LogDirectory"] ?? "logs";
@@ -113,16 +116,21 @@ public class Program
         builder.Services.AddHttpClient("AiChat", client => client.Timeout = AiTimeouts.Client);
         builder.Services.AddHttpClient<GitHubImageUploader>();
         builder.Services.AddHttpClient<GiteeImageUploader>();
+        builder.Services.AddSingleton(new LocalImageUploader(imageUploadDirectory));
         builder.Services.AddTransient<IImageUploader>(serviceProvider =>
         {
             IConfiguration imageConfiguration = serviceProvider.GetRequiredService<IConfiguration>();
             string imageProvider = imageConfiguration["ImageBed:Provider"] ?? string.Empty;
-            if (string.Equals(imageProvider.Trim(), "Gitee", StringComparison.OrdinalIgnoreCase))
+            IImageUploader uploader = string.Equals(imageProvider.Trim(), "Gitee", StringComparison.OrdinalIgnoreCase)
+                ? serviceProvider.GetRequiredService<GiteeImageUploader>()
+                : serviceProvider.GetRequiredService<GitHubImageUploader>();
+            if (uploader.IsConfigured)
             {
-                return serviceProvider.GetRequiredService<GiteeImageUploader>();
+                return uploader;
             }
 
-            return serviceProvider.GetRequiredService<GitHubImageUploader>();
+            // 图床未配置（令牌或仓库为空）时改存本地数据目录，图片经 /uploads 路径对外提供。
+            return serviceProvider.GetRequiredService<LocalImageUploader>();
         });
         builder.Services.AddScoped<TradeOrderScreenshotService>();
         builder.Services.AddHostedService<TradeOrderScreenshotWorker>();
@@ -227,6 +235,11 @@ public class Program
                 result.Content,
                 result.ContentType ?? "text/plain; charset=utf-8",
                 statusCode: result.StatusCode);
+        });
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = new PhysicalFileProvider(imageUploadDirectory),
+            RequestPath = LocalImageUploader.RequestPath
         });
         app.UseRouting();
         app.UseAuthentication();
