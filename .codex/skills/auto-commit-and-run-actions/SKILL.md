@@ -26,11 +26,11 @@ Complete the delivery loop after a coding task: verify, commit only the task-rel
 
 ## 2. Commit And Merge
 
-1. Follow the repository's branch policy. For this repository, implement and commit on `develop`, then merge into `master`.
+1. Follow the repository's branch policy. For this repository, implement and commit directly on `master` by default unless the user specifies another branch.
 2. Synchronize with the remote before committing when doing so cannot overwrite local task changes.
 3. Stage explicit task paths. Avoid `git add -A` unless the repository is clean and every change belongs to the task.
 4. Create one coherent commit with a conventional message such as `fix:`, `feat:`, `refactor:`, or `ci:`.
-5. Merge the validated work into the repository's delivery branch using a fast-forward merge when possible.
+5. If the work is on another branch, merge it into `master` using a fast-forward merge when possible. Work committed directly on `master` needs no merge.
 6. Push the delivery branch and any source branch required by repository policy. Never use force push.
 
 ## 3. Run GitHub Actions Once

@@ -3,7 +3,7 @@
 统一宿主项目为 `OpenOrders/OpenOrders.csproj`，发布包包含 `web` 目录。
 服务监听 `35697`，健康检查为 `/api/system/health`，Swagger 为 `/swagger`。
 
-GitHub Actions 仅部署 `master`。所有修改在 `develop` 开发、验证并提交后合并到 `master`。
+GitHub Actions 仅部署 `master`。允许直接在 `master` 修改代码，并在完成必要验证和差异检查后提交；也可按需使用其他分支后合并到 `master`。
 
 ## GitHub Secrets
 
