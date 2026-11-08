@@ -4,7 +4,7 @@ using TickerQ.Utilities.Interfaces;
 
 namespace OpenOrders.Application.Services;
 
-/// <summary>TickerQ 自动交易调度入口：把到点的配置编号交给自动交易引擎执行一轮决策；授权闸门未放行（过期超免费期或无授权）时跳过本轮，不产生任何订单。</summary>
+/// <summary>TickerQ 自动交易调度入口：把到点的配置编号交给自动交易引擎执行一轮决策；授权闸门未放行（已过期或无授权）时跳过本轮，不产生任何订单。</summary>
 /// <param name="engine">自动交易决策引擎，内部以租约防止同配置重叠执行。</param>
 /// <param name="licenseSettings">读取授权状态缓存的服务，执行前先过授权闸门。</param>
 /// <param name="logger">记录闸门跳过的日志。</param>

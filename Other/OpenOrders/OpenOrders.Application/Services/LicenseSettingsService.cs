@@ -7,7 +7,7 @@ using OpenOrders.Infrastructure.Persistence;
 
 namespace OpenOrders.Application.Services;
 
-/// <summary>授权闸门状态：决定程序在当前授权状态下能否运行，由授权到期日与 3 天免费期推导。</summary>
+/// <summary>授权闸门状态：决定程序在当前授权状态下能否运行，直接由授权到期日推导，不设过期缓冲期；试用由服务端（博客）以短期授权形式发放。</summary>
 public enum LicenseGateState
 {
     /// <summary>没有任何可用授权记录（未绑定、未保存或从未校验成功），程序不可运行。</summary>
@@ -16,10 +16,7 @@ public enum LicenseGateState
     /// <summary>授权在有效期内，程序正常运行。</summary>
     Valid,
 
-    /// <summary>授权已过期但仍在 3 天免费期内，程序可运行并提示尽快续期。</summary>
-    Grace,
-
-    /// <summary>授权过期且免费期已结束，程序停止运行。</summary>
+    /// <summary>授权已过期，程序停止运行。</summary>
     Locked
 }
 
@@ -53,13 +50,10 @@ public sealed record LicenseStatusView(
         && ExpireDate.HasValue
         && ExpireDate.Value.Year >= StartDate.Value.Year + 90;
 
-    /// <summary>授权过期后的免费运行时长（天）：到期日之后 3 天内仍可运行，第 4 天起停止运行。</summary>
-    public const int GracePeriodDays = 3;
-
     /// <summary>最近一次按账号校验使用的 MT5 交易账号；从未按账号校验时为空。仅作展示与诊断，不参与闸门计算。</summary>
     public string? TradingAccount { get; init; }
 
-    /// <summary>授权闸门状态：无授权记录或无到期缓存为 NoLicense；未过期为 Valid；过期 3 天内为 Grace；过期超过 3 天为 Locked。</summary>
+    /// <summary>授权闸门状态：无授权记录或无到期缓存为 NoLicense；未过期（含到期当天）为 Valid；已过期为 Locked，不设缓冲期。</summary>
     public LicenseGateState GateState
     {
         get
@@ -74,26 +68,7 @@ public sealed record LicenseStatusView(
                 return LicenseGateState.Valid;
             }
 
-            if (RemainingDays.Value >= -GracePeriodDays)
-            {
-                return LicenseGateState.Grace;
-            }
-
             return LicenseGateState.Locked;
-        }
-    }
-
-    /// <summary>免费期剩余天数（含今天）：仅在 Grace 状态下有值，0 表示今天是免费期最后一天；其他状态为空。</summary>
-    public int? GraceDaysRemaining
-    {
-        get
-        {
-            if (GateState != LicenseGateState.Grace || RemainingDays == null)
-            {
-                return null;
-            }
-
-            return RemainingDays.Value + GracePeriodDays;
         }
     }
 

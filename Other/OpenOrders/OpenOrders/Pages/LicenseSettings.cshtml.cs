@@ -52,11 +52,6 @@ public sealed class LicenseSettingsModel(
                 return "text-bg-secondary";
             }
 
-            if (Status.GateState == LicenseGateState.Grace)
-            {
-                return "text-bg-warning";
-            }
-
             if (Status.IsExpired || Status.RemainingDays <= 7)
             {
                 return "text-bg-danger";
@@ -79,11 +74,6 @@ public sealed class LicenseSettingsModel(
             if (!Status.HasLicense)
             {
                 return "未授权";
-            }
-
-            if (Status.GateState == LicenseGateState.Grace)
-            {
-                return $"免费期剩 {Status.GraceDaysRemaining} 天";
             }
 
             if (Status.GateState == LicenseGateState.Locked)
@@ -118,11 +108,6 @@ public sealed class LicenseSettingsModel(
             if (!Status.HasLicense || Status.RemainingDays == null)
             {
                 return "—";
-            }
-
-            if (Status.GateState == LicenseGateState.Grace)
-            {
-                return $"已过期 {-Status.RemainingDays} 天，免费期剩 {Status.GraceDaysRemaining} 天";
             }
 
             if (Status.IsExpired)

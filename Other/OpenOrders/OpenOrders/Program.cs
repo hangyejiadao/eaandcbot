@@ -52,7 +52,16 @@ public class Program
     private static async Task RunAsync(string[] args, string outputTemplate)
     {
         var builder = WebApplication.CreateBuilder(args);
-        builder.WebHost.UseKestrel(options => options.ListenAnyIP(35697));
+        int sitePort = builder.Configuration.GetValue("OpenOrders:Port", 80);
+        builder.WebHost.UseKestrel(options =>
+        {
+            options.ListenAnyIP(sitePort);
+            if (sitePort != 35697)
+            {
+                // 兼容旧地址：EA 微信推送等既有调用方仍指向 35697，一并监听避免改默认端口后推送失效。
+                options.ListenAnyIP(35697);
+            }
+        });
         string configuredDataDirectory = builder.Configuration["OpenOrders:DataDirectory"] ?? string.Empty;
         string dataDirectory = string.IsNullOrWhiteSpace(configuredDataDirectory)
             ? Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "App_Data"))
@@ -98,7 +107,7 @@ public class Program
             httpClient.AddHttpMessageHandler<HttpRequestLoggingHandler>());
         builder.Services.AddHttpClient<OpenOrdersApiClient>(client =>
         {
-            client.BaseAddress = new Uri("http://127.0.0.1:35697/");
+            client.BaseAddress = new Uri($"http://127.0.0.1:{sitePort}/");
             client.Timeout = AiTimeouts.Proxy;
         });
         builder.Services.AddScoped<ITradeOrderQueryService, TradeOrderQueryService>();

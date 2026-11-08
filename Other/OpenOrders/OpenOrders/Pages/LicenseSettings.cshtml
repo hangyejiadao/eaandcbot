@@ -7,7 +7,7 @@
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
     <div>
         <h1 class="h3 mb-1">授权设置</h1>
-        <p class="text-muted mb-0">授权以 MT5 交易账号为准：网站自动按当前交易账号向博客校验授权有效期（站点启动后与每 6 小时自动进行，也可下方手动重新校验）；在博客后台给授权绑定或续期交易账号即可。下方粘贴授权码是旧的备用方式。授权过期后有 3 天免费期，免费期结束程序停止运行。</p>
+        <p class="text-muted mb-0">授权以 MT5 交易账号为准：网站自动按当前交易账号向博客校验授权有效期（站点启动后与每 1 小时自动进行，也可下方手动重新校验）；在博客后台给授权绑定或续期交易账号即可。下方粘贴授权码是旧的备用方式。授权到期后程序立即停止运行，不设缓冲期；试用请在博客后台发放短期授权。</p>
     </div>
 </div>
 
@@ -19,11 +19,6 @@
 {
     <div class="alert alert-success" role="alert">@Model.SuccessMessage</div>
 }
-@if (Model.Status.GateState == OpenOrders.Application.Services.LicenseGateState.Grace)
-{
-    <div class="alert alert-warning" role="alert">授权已过期，当前处于 3 天免费期（剩余 @(Model.Status.GraceDaysRemaining ?? 0) 天），免费期结束后程序将停止运行，请尽快在博客后台续期并重新校验。</div>
-}
-
 <div class="card mb-3">
     <div class="card-body">
         <h2 class="h6 text-muted">当前授权状态</h2>
