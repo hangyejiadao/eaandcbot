@@ -52,6 +52,49 @@ public sealed class ScheduledMessageTaskTests
         Assert.True(saved.Enabled);
     }
 
+    /// <summary>微信会话被确认过期且用户配置了邮箱时，定时消息改发邮件，任务按成功记录并注明改发。</summary>
+    /// <returns>邮件兜底投递验证任务。</returns>
+    [Fact]
+    public async Task MessageTaskFallsBackToEmailWhenWeixinSessionExpired()
+    {
+        await using var fixture = await MessageFixture.CreateAsync();
+        await fixture.SeedEmailConfigurationAsync("owner@example.com");
+        fixture.Handler.SendRet = -2;
+        fixture.Handler.SendErrMessage = "context token expired";
+        var task = await fixture.Tasks.CreateMessageTaskAsync(
+            "alice", "每日提醒", "记得查看 XAUUSD 持仓", "0 9 * * *", CancellationToken.None);
+        var executed = await fixture.Jobs.RunAsync(task.Id, Guid.NewGuid(), CancellationToken.None);
+        Assert.True(executed);
+        var sent = Assert.Single(fixture.EmailTransport.Sent);
+        Assert.Equal("owner@example.com", sent.Settings.ToAddress);
+        Assert.Contains("记得查看 XAUUSD 持仓", sent.Body);
+        var saved = await fixture.Database.AiScheduledTasks.AsNoTracking().SingleAsync(item => item.Id == task.Id);
+        Assert.Null(saved.LastError);
+        Assert.Equal("scheduled", saved.Status);
+        Assert.Contains("已改发邮件", saved.LastResult);
+        var mapping = await fixture.Database.WeixinConversations.AsNoTracking()
+            .SingleAsync(item => item.UserName == "alice");
+        Assert.Equal("", mapping.ProtectedContextToken);
+    }
+
+    /// <summary>微信会话被确认过期且用户未配置邮箱时，定时消息仍按会话过期失败记录，且不发出邮件。</summary>
+    /// <returns>无邮箱时保持失败的验证任务。</returns>
+    [Fact]
+    public async Task MessageTaskFailsWhenWeixinSessionExpiredWithoutEmail()
+    {
+        await using var fixture = await MessageFixture.CreateAsync();
+        fixture.Handler.SendRet = -2;
+        fixture.Handler.SendErrMessage = "context token expired";
+        var task = await fixture.Tasks.CreateMessageTaskAsync(
+            "alice", "每日提醒", "记得查看 XAUUSD 持仓", "0 9 * * *", CancellationToken.None);
+        var executed = await fixture.Jobs.RunAsync(task.Id, Guid.NewGuid(), CancellationToken.None);
+        Assert.True(executed);
+        Assert.Empty(fixture.EmailTransport.Sent);
+        var saved = await fixture.Database.AiScheduledTasks.AsNoTracking().SingleAsync(item => item.Id == task.Id);
+        Assert.Equal("failed", saved.Status);
+        Assert.Contains("上下文已失效", saved.LastError);
+    }
+
     /// <summary>配置界面修改消息任务后，名称、内容和 Cron 更新，停用时移除调度，重新启用时恢复调度。</summary>
     /// <returns>消息任务修改和启停验证任务。</returns>
     [Fact]
@@ -192,6 +235,8 @@ public sealed class ScheduledMessageTaskTests
         public AiScheduledTaskJobs Jobs => scope.ServiceProvider.GetRequiredService<AiScheduledTaskJobs>();
         /// <summary>模拟微信协议服务。</summary>
         public MessageHandler Handler => provider.GetRequiredService<MessageHandler>();
+        /// <summary>记录发送请求的邮件传输替身。</summary>
+        public FakeEmailTransport EmailTransport => provider.GetRequiredService<FakeEmailTransport>();
         /// <summary>测试用户的模型配置编号。</summary>
         public int ProviderId { get; private set; }
         /// <summary>任务所属对话编号。</summary>
@@ -214,6 +259,8 @@ public sealed class ScheduledMessageTaskTests
             services.AddSingleton<TestScheduler>();
             services.AddSingleton<ITickerQHostScheduler>(item => item.GetRequiredService<TestScheduler>());
             services.AddSingleton<MessageHandler>();
+            services.AddSingleton<FakeEmailTransport>();
+            services.AddScoped<IAiEmailTransport>(item => item.GetRequiredService<FakeEmailTransport>());
             services.AddHttpClient("AiChat").ConfigurePrimaryHttpMessageHandler(item => item.GetRequiredService<MessageHandler>());
             services.AddHttpClient("Weixin").ConfigurePrimaryHttpMessageHandler(item => item.GetRequiredService<MessageHandler>());
             services.AddHttpClient();
@@ -259,6 +306,27 @@ public sealed class ScheduledMessageTaskTests
                 await fixture.Database.SaveChangesAsync();
             }
             return fixture;
+        }
+
+        /// <summary>为测试用户保存一条已启用的邮件配置（授权码按生产用途加密，传输层由替身接管）。</summary>
+        /// <param name="toAddress">配置的固定收件邮箱。</param>
+        /// <returns>保存完成的任务。</returns>
+        public async Task SeedEmailConfigurationAsync(string toAddress)
+        {
+            var protection = scope.ServiceProvider.GetRequiredService<IDataProtectionProvider>();
+            var settings = new AiEmailSettings(
+                "smtp.example.com", 587, "starttls", "alice@example.com", "alice@example.com", "Alice", toAddress);
+            Database.Add(new AiConfiguration
+            {
+                UserName = "alice",
+                Kind = "email",
+                Name = "兜底邮箱",
+                Type = "smtp",
+                Content = JsonSerializer.Serialize(settings),
+                Secret = protection.CreateProtector("OpenOrders.AiSecrets.v1").Protect("smtp-auth-code"),
+                Enabled = true
+            });
+            await Database.SaveChangesAsync();
         }
 
         /// <summary>释放测试范围、容器和内存数据库。</summary>
@@ -314,12 +382,38 @@ public sealed class ScheduledMessageTaskTests
     }
 
     /// <summary>模拟微信发送接口和模型回答，不连接外部服务。</summary>
+    /// <summary>记录发送请求的邮件传输替身，不连接真实 SMTP 服务器。</summary>
+    private sealed class FakeEmailTransport : IAiEmailTransport
+    {
+        /// <summary>已发送邮件的配置、主题与正文记录。</summary>
+        public List<(AiEmailSettings Settings, string Subject, string Body)> Sent { get; } = [];
+
+        /// <summary>记录一次发送并立即成功返回。</summary>
+        /// <param name="settings">本次发送使用的邮件配置。</param>
+        /// <param name="password">SMTP 授权码（替身不使用）。</param>
+        /// <param name="subject">邮件主题。</param>
+        /// <param name="body">邮件正文。</param>
+        /// <param name="messageId">邮件消息标识（替身不使用）。</param>
+        /// <param name="cancellationToken">取消标记（替身不使用）。</param>
+        /// <returns>立即完成的任务。</returns>
+        public Task SendAsync(AiEmailSettings settings, string password, string subject, string body,
+            string messageId, CancellationToken cancellationToken)
+        {
+            Sent.Add((settings, subject, body));
+            return Task.CompletedTask;
+        }
+    }
+
     private sealed class MessageHandler : HttpMessageHandler
     {
         /// <summary>微信发送接口调用次数。</summary>
         public int SendCalls { get; private set; }
         /// <summary>最近一次微信发送请求正文。</summary>
         public string LastSendBody { get; private set; } = "";
+        /// <summary>微信发送接口返回的业务错误码；0 表示成功，非 0 时模拟发送失败。</summary>
+        public int SendRet { get; set; }
+        /// <summary>微信发送接口返回的错误说明（用于区分上下文失效与限流）。</summary>
+        public string SendErrMessage { get; set; } = "";
 
         /// <summary>处理隔离的微信发送和模型请求。</summary>
         /// <param name="request">客户端生成的请求。</param>
@@ -333,6 +427,10 @@ public sealed class ScheduledMessageTaskTests
             {
                 SendCalls++;
                 LastSendBody = body;
+                if (SendRet != 0)
+                {
+                    return JsonResponse(new { ret = SendRet, errmsg = SendErrMessage });
+                }
                 return JsonResponse(new { ret = 0 });
             }
             return JsonResponse(new
