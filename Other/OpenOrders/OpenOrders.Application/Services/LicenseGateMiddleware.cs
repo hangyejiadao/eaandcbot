@@ -3,16 +3,17 @@ using Microsoft.AspNetCore.Http;
 
 namespace OpenOrders.Application.Services;
 
-/// <summary>授权闸门中间件：授权已过期（或从未取得有效授权）时，把已登录用户的页面请求重定向到授权过期说明页；接口、EA 中转、静态文件与授权设置页本身不受影响，自动交易等后台路径另有独立闸门。状态读取失败时放行，避免本地故障误锁全站。</summary>
+/// <summary>授权闸门中间件：授权已过期（或从未取得有效授权）时，把已登录用户的页面请求重定向到授权过期说明页；接口、EA 中转、静态文件、授权设置页与 EA 通信设置页不受影响，自动交易等后台路径另有独立闸门。状态读取失败时放行，避免本地故障误锁全站。</summary>
 /// <param name="next">管线中的下一个中间件。</param>
 /// <param name="logger">记录闸门读取异常的日志。</param>
 public sealed class LicenseGateMiddleware(RequestDelegate next, ILogger<LicenseGateMiddleware> logger)
 {
-    /// <summary>不受闸门拦截的路径前缀：授权设置与过期说明页是修复入口，账户页承载登录与退出。</summary>
+    /// <summary>不受闸门拦截的路径前缀：授权设置与过期说明页是授权修复入口，EA 通信设置页是连接修复入口（无授权或授权过期时仍须能修改 EA 连接参数，才能恢复交易账号读取与授权复查），账户页承载登录与退出。</summary>
     private static readonly string[] AllowedPathPrefixes =
     {
         "/LicenseSettings",
         "/LicenseExpired",
+        "/EaCommunication",
         "/Account"
     };
 
