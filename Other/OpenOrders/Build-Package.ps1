@@ -3,22 +3,16 @@
 生成 Windows x64 发布目录和 ZIP，保留 wwwroot、配置与 NSSM。
 .DESCRIPTION
 程序及运行环境合并为 OpenOrders.exe；网页、配置和 nssm.exe 保留为外部文件。
-在临时副本中构建，不修改源码、发布配置或数据库。仅用户表为空时初始化账户。
-.PARAMETER InitialPassword
-首次初始化账户的密码。默认读取 OPENORDERS_INITIAL_PASSWORD，未设置时安全提示输入。
-.PARAMETER InitialUserName
-首次初始化账户的用户名，默认为 admin。
+在临时副本中构建，不修改源码、发布配置或数据库。仅用户表为空时使用应用代码内置凭据初始化账户。
 .PARAMETER OutputDirectory
 新发布目录；必须不存在，避免覆盖已有部署及业务数据。
 .EXAMPLE
 .\Build-Package.ps1
 .EXAMPLE
-.\Build-Package.ps1 -InitialUserName admin -OutputDirectory D:\Releases\OpenOrders
+.\Build-Package.ps1 -OutputDirectory D:\Releases\OpenOrders
 #>
 [CmdletBinding()]
 param(
-    [string]$InitialPassword = $env:OPENORDERS_INITIAL_PASSWORD,
-    [string]$InitialUserName = 'admin',
     [string]$OutputDirectory
 )
 
@@ -26,18 +20,6 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $utf8 = [Text.UTF8Encoding]::new($false)
 Get-Command dotnet -ErrorAction Stop | Out-Null
-
-if ([string]::IsNullOrWhiteSpace($InitialUserName)) {
-    throw '初始化用户名不能为空。'
-}
-if ([string]::IsNullOrEmpty($InitialPassword)) {
-    $securePassword = Read-Host '请输入首次初始化账户的密码' -AsSecureString
-    $credential = [Management.Automation.PSCredential]::new($InitialUserName, $securePassword)
-    $InitialPassword = $credential.GetNetworkCredential().Password
-}
-if ($InitialPassword.Length -lt 6 -or $InitialPassword.Length -gt 128) {
-    throw '初始化密码长度必须在 6 到 128 个字符之间。'
-}
 
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
@@ -87,10 +69,6 @@ $configText = [IO.File]::ReadAllText($configPath)
 # 兼容当前源码中重复的 OpenOrders 节点，保留原来的端口设置。
 $configText = [regex]::Replace($configText, ',\s*"OpenOrders"\s*:\s*\{\s*"DataDirectory"\s*:\s*""\s*\}\s*\}', "`n}")
 $config = $configText | ConvertFrom-Json
-$config | Add-Member -NotePropertyName Authentication -NotePropertyValue ([ordered]@{
-    UserName = $InitialUserName
-    Password = $InitialPassword
-}) -Force
 # 发布包不携带开发环境的图床令牌；需要时在发布配置中单独填写。
 foreach ($providerName in @('GitHubImage', 'GiteeImage')) {
     $provider = $config.PSObject.Properties[$providerName]
@@ -150,5 +128,5 @@ if ($databases) {
 Compress-Archive -LiteralPath $OutputDirectory -DestinationPath $archivePath -CompressionLevel Optimal
 Write-Output "发布目录：$OutputDirectory"
 Write-Output "压缩包：$archivePath"
-Write-Output '用户表为空时初始化配置的账户；已有用户不会新增或重置。'
+Write-Output '用户表为空时初始化应用内置账户；已有用户不会新增或重置。'
 Write-Output "构建临时目录：$stageRoot"
