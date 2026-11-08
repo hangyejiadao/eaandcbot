@@ -13,6 +13,7 @@
 #include  "./UI.mqh"
 #include  "./ApiHelper.mqh"
 #include  "./WsServer.mqh"
+#include  "./LicenseCheck.mqh"
 #include  "../Include/OrderHelper.mqh"
 #include  "../Include/JAson.mqh"
 #include  "../Include/InputModel.mqh"
@@ -27,6 +28,12 @@ input bool WsEnabled = false; //启用 WebSocket 通信（EA 做服务端监听�
 input string WsHost = "127.0.0.1"; //监听地址（与网站同机时填 127.0.0.1，只接受本机连入）
 input int WsPort = 5556; //EA WebSocket 服务监听端口
 input string WsToken = ""; //WebSocket 令牌（须与网站 EA 通信设置中的令牌一致）
+input string labelLicense="********授权校验*****************";
+input bool LicenseCheckEnabled = true; //启用授权校验（按交易账号向博客校验，过期超免费期弹窗并停 EA；需在 MT5 选项中允许 WebRequest 请求 https://hangyejiadao.vip）
+input string LicenseVerifyUrl = "https://hangyejiadao.vip/License/VerifyByAccount"; //授权校验接口地址
+input string LicenseAppKey = "13"; //应用 AppKey（留空则跨应用按账号查）
+input int LicenseCheckHours = 6; //授权复查间隔（小时）
+input int LicenseGraceDays = 3; //授权过期后免费天数
 input string CanOpenOrderMinutes = "0,1,2,3,4,5,6,7,8,9,10"; //可以开仓的分钟数
 input bool IsCheckOrder = true; //检查订单是否重仓
 input bool isLimitPositionSum=true;//是否限制总仓位之和
@@ -98,6 +105,7 @@ HandleEvent mEvent(Magic);
 OrderHelper mOrderHelper;
 StopMoveLoss mStopMoveLoss;
 Notify  mNotify;
+CLicenseChecker mLicenseChecker;
 bool isListenOrder = true;
 
 //+------------------------------------------------------------------+
@@ -139,6 +147,16 @@ int OnInit()
       PrintFormat("启动 250 毫秒 API 轮询定时器失败，错误码: %d", GetLastError());
       mApiHelper.ReleaseMaHandles();
       return INIT_FAILED;
+     }
+   if(LicenseCheckEnabled && !isBack)
+     {
+      mLicenseChecker.Configure(LicenseVerifyUrl, LicenseAppKey, LicenseCheckHours, LicenseGraceDays);
+      if(!mLicenseChecker.CheckOnInit())
+        {
+         EventKillTimer();
+         mApiHelper.ReleaseMaHandles();
+         return INIT_FAILED;
+        }
      }
    return INIT_SUCCEEDED;
   }
@@ -263,6 +281,8 @@ void ListenPanel()
 /// @note 该轮询使 EA 在没有新报价时仍能向行情分析页面提供指标数据。
 void OnTimer()
   {
+   if(LicenseCheckEnabled && !IsBacktest())
+      mLicenseChecker.OnTimerTick();
    ListenWs();
    ListenPanel();
   }
