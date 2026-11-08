@@ -194,7 +194,7 @@ public sealed class LicenseSettingsService(
         return BuildStatus(setting);
     }
 
-    /// <summary>重新调用验证服务核对当前授权码：成功时刷新应用与有效期缓存，失败时只记录失败结果并保留原有到期缓存。</summary>
+    /// <summary>重新调用验证服务核对当前授权码：成功时刷新应用与有效期缓存；博客明确返回无授权时清除到期缓存使闸门锁定；临时失败时只记录失败结果并保留原有到期缓存。</summary>
     /// <param name="cancellationToken">本次验证取消标记。</param>
     /// <returns>验证后的授权状态视图；未保存授权码时直接返回当前状态、不发出请求。</returns>
     public async Task<LicenseStatusView> RefreshAsync(CancellationToken cancellationToken)
@@ -289,7 +289,7 @@ public sealed class LicenseSettingsService(
         return licenseKey[..6] + "…" + licenseKey[^4..];
     }
 
-    /// <summary>调用博客授权验证服务并把结果写回设置行：成功时更新应用与有效期缓存，失败时仅更新验证时间、结果与原因，保留原有到期缓存。</summary>
+    /// <summary>调用博客授权验证服务并把结果写回设置行：成功时更新应用与有效期缓存；博客明确返回无授权时清除有效期缓存；临时失败时仅更新验证时间、结果与原因，保留原有到期缓存。</summary>
     /// <param name="setting">已跟踪的授权设置行，验证结果直接写入该行并保存。</param>
     /// <param name="licenseKey">待核对的明文授权码，仅用于本次请求，不写日志。</param>
     /// <param name="cancellationToken">本次验证取消标记；调用方主动取消时异常继续向外抛。</param>
@@ -300,7 +300,7 @@ public sealed class LicenseSettingsService(
         await database.SaveChangesAsync(cancellationToken);
     }
 
-    /// <summary>按 MT5 交易账号向博客校验授权：把当前交易账号（及已知的应用标识）发给按账号校验接口，博客按绑定关系返回授权起止日期并写入缓存；账号未绑定时仅记录失败原因、保留原有到期缓存。设置行不存在时自动创建，授权可完全不依赖粘贴的授权码。</summary>
+    /// <summary>按 MT5 交易账号向博客校验授权：把当前交易账号（及已知的应用标识）发给按账号校验接口，博客按绑定关系返回授权起止日期并写入缓存；博客明确返回无授权（账号未绑定等）时清除原有到期缓存，闸门随即锁定；临时失败（网络或服务异常）时保留原有到期缓存。交易账号与上次记录不一致时，先清除旧账号的应用与有效期缓存再校验，避免旧账号的授权被带到新账号上。设置行不存在时自动创建，授权可完全不依赖粘贴的授权码。</summary>
     /// <param name="account">当前 MT5 交易账号（登录名），不能为空。</param>
     /// <param name="cancellationToken">本次验证取消标记；调用方主动取消时异常继续向外抛。</param>
     /// <returns>校验完成并落库后的授权状态视图。</returns>
@@ -321,6 +321,16 @@ public sealed class LicenseSettingsService(
             database.LicenseSettings.Add(setting);
         }
 
+        if (!string.Equals(setting.TradingAccount, normalizedAccount, StringComparison.Ordinal))
+        {
+            // 交易账号已切换：旧账号的应用与有效期缓存对新账号一律无效，先清掉再校验；
+            // 本轮校验成功时写入新账号的授权信息，未绑定或临时失败时保持无缓存，闸门按无授权锁定。
+            setting.ApplicationName = null;
+            setting.AppKey = null;
+            setting.StartDate = null;
+            setting.ExpireDate = null;
+        }
+
         object payload = new
         {
             account = normalizedAccount,
@@ -336,7 +346,7 @@ public sealed class LicenseSettingsService(
         return BuildStatus(setting);
     }
 
-    /// <summary>向指定的博客校验接口发送一次校验请求并把信封结果应用到设置行（不落库，落库由调用方负责）：成功时更新应用与有效期缓存，失败时仅更新验证时间、结果与原因。</summary>
+    /// <summary>向指定的博客校验接口发送一次校验请求并把信封结果应用到设置行（不落库，落库由调用方负责）：成功时更新应用与有效期缓存；博客明确返回无授权时清除有效期缓存；临时失败（状态码异常、网络异常）时仅更新验证时间、结果与原因，保留原有到期缓存。</summary>
     /// <param name="setting">已跟踪的授权设置行，校验结果直接写入该行。</param>
     /// <param name="payload">请求体：按授权码校验时为 licenseKey，按账号校验时为 account 与 appKey；仅用于本次请求，不写日志。</param>
     /// <param name="verifyUrl">本次调用的校验接口完整地址，仅用于失败日志定位。</param>
@@ -376,7 +386,7 @@ public sealed class LicenseSettingsService(
         }
     }
 
-    /// <summary>把验证服务响应信封应用到设置行：信封成功且带完整有效期时更新应用缓存，否则只记录失败原因。</summary>
+    /// <summary>把验证服务响应信封应用到设置行：信封成功且带完整有效期时更新应用缓存；信封明确表示无授权时清除应用与有效期缓存（闸门随即锁定）；响应为空或数据不完整时只记录失败原因、保留原有缓存。</summary>
     /// <param name="setting">待更新的授权设置行。</param>
     /// <param name="envelope">验证服务返回的 ResultData 信封；为空表示响应不可解析。</param>
     private static void ApplyEnvelope(LicenseSetting setting, VerifyEnvelope? envelope)
@@ -390,8 +400,13 @@ public sealed class LicenseSettingsService(
 
         if (!envelope.Success)
         {
+            // 博客已明确答复无授权（账号未绑定、授权码无效或已停用）：这是确定结论而非临时故障，
+            // 清除有效期缓存使闸门立即按无授权锁定，不能再沿用上一次成功校验的到期日。
             setting.LastVerifySucceeded = false;
             setting.LastVerifyMessage = NormalizeMessage(envelope.Message) ?? "授权码无效或已停用。";
+            setting.ApplicationName = null;
+            setting.StartDate = null;
+            setting.ExpireDate = null;
             return;
         }
 
