@@ -115,7 +115,7 @@ public:
 //+------------------------------------------------------------------+
 double GetPipSize(string symbol)
   {
-   double point  = SymbolInfoDouble(symbol,SYMBOL_POINT);
+   double poi-nt  = SymbolInfoDouble(symbol,SYMBOL_POINT);
    int    digits = (int)SymbolInfoInteger(symbol,SYMBOL_DIGITS);
 
 // 5 位或 3 位小数的品种：1 pip = 10 points
