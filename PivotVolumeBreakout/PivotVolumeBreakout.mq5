@@ -144,8 +144,27 @@ int OnInit()
       Print("创建 ATR 指标句柄失败");
       return(INIT_FAILED);
    }
-   PrintFormat("拐点突破放量 EA 启动：品种=%s 周期=%s 拐点强度=%d 放量=%.2f倍",
-               g_symbol, EnumToString(InpWorkTimeframe), InpPivotStrength, InpVolumeMultiplier);
+   if(InpUseEmaFilter)
+   {
+      g_ema_handle = iMA(g_symbol, InpWorkTimeframe, InpEmaPeriod, 0, MODE_EMA, PRICE_CLOSE);
+      if(g_ema_handle == INVALID_HANDLE)
+      {
+         Print("创建 EMA 指标句柄失败");
+         return(INIT_FAILED);
+      }
+   }
+   if(InpUseMacdFilter)
+   {
+      g_macd_handle = iMACD(g_symbol, InpWorkTimeframe, InpMacdFast, InpMacdSlow, InpMacdSignal, PRICE_CLOSE);
+      if(g_macd_handle == INVALID_HANDLE)
+      {
+         Print("创建 MACD 指标句柄失败");
+         return(INIT_FAILED);
+      }
+   }
+   PrintFormat("拐点突破放量 EA 启动：品种=%s 周期=%s 拐点强度=%d 放量=%.2f倍 EMA过滤=%s MACD过滤=%s",
+               g_symbol, EnumToString(InpWorkTimeframe), InpPivotStrength, InpVolumeMultiplier,
+               (InpUseEmaFilter ? "开" : "关"), (InpUseMacdFilter ? "开" : "关"));
    return(INIT_SUCCEEDED);
 }
 
@@ -156,6 +175,10 @@ void OnDeinit(const int reason)
 {
    if(g_atr_handle != INVALID_HANDLE)
       IndicatorRelease(g_atr_handle);
+   if(g_ema_handle != INVALID_HANDLE)
+      IndicatorRelease(g_ema_handle);
+   if(g_macd_handle != INVALID_HANDLE)
+      IndicatorRelease(g_macd_handle);
 }
 
 //+------------------------------------------------------------------+
@@ -220,6 +243,40 @@ bool VolumeSurge(const MqlRates &rates[])
    if(avg <= 0.0)
       return(false);
    return((double)rates[1].tick_volume >= avg * InpVolumeMultiplier);
+}
+
+//+------------------------------------------------------------------+
+//| 趋势与动量过滤（v1.10 新增）：用已收盘 K 线（shift=1）判断       |
+//| EMA 过滤：多头要求收盘价在 EMA 之上，空头要求在 EMA 之下         |
+//| MACD 过滤：多头要求主线在信号线之上，空头要求主线在信号线之下    |
+//| 任一开启的过滤不满足即拦截；指标读取失败按拦截处理（失败关闭）   |
+//+------------------------------------------------------------------+
+bool FilterPass(const bool is_buy, const MqlRates &rates[])
+{
+   if(InpUseEmaFilter)
+   {
+      double ema_buffer[];
+      if(CopyBuffer(g_ema_handle, 0, 1, 1, ema_buffer) != 1)
+         return(false);
+      if(is_buy && rates[1].close <= ema_buffer[0])
+         return(false);
+      if(!is_buy && rates[1].close >= ema_buffer[0])
+         return(false);
+   }
+   if(InpUseMacdFilter)
+   {
+      double main_buffer[];
+      double signal_buffer[];
+      if(CopyBuffer(g_macd_handle, 0, 1, 1, main_buffer) != 1)
+         return(false);
+      if(CopyBuffer(g_macd_handle, 1, 1, 1, signal_buffer) != 1)
+         return(false);
+      if(is_buy && main_buffer[0] <= signal_buffer[0])
+         return(false);
+      if(!is_buy && main_buffer[0] >= signal_buffer[0])
+         return(false);
+   }
+   return(true);
 }
 
 //+------------------------------------------------------------------+
@@ -303,7 +360,7 @@ void OnTick()
       bool crossed = (rates[1].close > g_swing_high + buffer) &&
                      (rates[2].close <= g_swing_high + buffer);
       bool candle_ok = (!InpRequireCandleDir || rates[1].close > rates[1].open);
-      if(crossed && candle_ok && VolumeSurge(rates))
+      if(crossed && candle_ok && VolumeSurge(rates) && FilterPass(true, rates))
       {
          double atr;
          if(GetATR(1, atr) && OpenTrade(true, atr))
@@ -323,7 +380,7 @@ void OnTick()
       bool crossed = (rates[1].close < g_swing_low - buffer) &&
                      (rates[2].close >= g_swing_low - buffer);
       bool candle_ok = (!InpRequireCandleDir || rates[1].close < rates[1].open);
-      if(crossed && candle_ok && VolumeSurge(rates))
+      if(crossed && candle_ok && VolumeSurge(rates) && FilterPass(false, rates))
       {
          double atr;
          if(GetATR(1, atr) && OpenTrade(false, atr))
