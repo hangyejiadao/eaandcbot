@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using OpenOrders.Application.Security;
 using OpenOrders.Domain.Entities;
@@ -7,14 +6,12 @@ using OpenOrders.Infrastructure.Persistence;
 
 namespace OpenOrders.Application.Services;
 
-/// <summary>管理用户表账户：首次启动时从部署配置初始化种子账户，并提供登录校验与修改密码。</summary>
+/// <summary>管理用户表账户：首次启动时用硬编码凭据初始化种子账户，并提供登录校验、修改密码与管理员密码应急重置。</summary>
 /// <param name="database">保存账户记录的数据库上下文。</param>
-/// <param name="configuration">包含种子账户用户名和密码的部署配置。</param>
 /// <param name="timeProvider">提供当前 UTC 时间的时间源。</param>
 /// <param name="logger">记录种子初始化结果与凭据异常的诊断日志。</param>
 public sealed class UserAccountService(
     OpenOrdersDbContext database,
-    IConfiguration configuration,
     TimeProvider timeProvider,
     ILogger<UserAccountService> logger)
 {
@@ -24,15 +21,15 @@ public sealed class UserAccountService(
     /// <summary>新密码允许的最大长度，与登录表单的输入上限保持一致。</summary>
     public const int MaximumPasswordLength = 128;
 
-    /// <summary>管理员账户的用户名：重置接口按此名称定位账户（不区分大小写），不存在时以此名称新建。</summary>
+    /// <summary>管理员账户的用户名：种子建号与重置接口均按此名称创建或定位账户（重置时不区分大小写）。</summary>
     public const string AdminUserName = "admin";
 
-    /// <summary>重置接口为管理员账户设置的固定应急密码；仅供服务器本机应急恢复，登录后应立即修改。</summary>
-    public const string AdminResetPassword = "Change-me";
+    /// <summary>硬编码的管理员密码：种子建号时作为初始密码，重置接口则把管理员密码重置为此值；不从部署配置文件读取，登录后应立即修改。</summary>
+    public const string AdminResetPassword = "change-me";
 
-    /// <summary>当用户表为空时，用部署配置中的账户密码创建唯一初始账户；已有账户时不做任何修改。</summary>
+    /// <summary>当用户表为空时，用硬编码的管理员凭据创建唯一初始账户；已有账户时不做任何修改。</summary>
     /// <param name="cancellationToken">取消数据库操作的标记。</param>
-    /// <returns>本次创建了种子账户时为 true；已有账户或配置未提供凭据时为 false。</returns>
+    /// <returns>本次创建了种子账户时为 true；已有账户时为 false。</returns>
     public async Task<bool> EnsureSeedUserAsync(CancellationToken cancellationToken)
     {
         if (await database.Users.AnyAsync(cancellationToken))
@@ -40,24 +37,16 @@ public sealed class UserAccountService(
             return false;
         }
 
-        string userName = configuration["Authentication:UserName"] ?? string.Empty;
-        string password = configuration["Authentication:Password"] ?? string.Empty;
-        if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrEmpty(password))
-        {
-            logger.LogWarning("用户表为空且部署配置未提供 Authentication 凭据，跳过种子账户初始化。");
-            return false;
-        }
-
         DateTime now = timeProvider.GetUtcNow().UtcDateTime;
         database.Users.Add(new AppUser
         {
-            UserName = userName.Trim(),
-            PasswordHash = PasswordHasher.HashPassword(password),
+            UserName = AdminUserName,
+            PasswordHash = PasswordHasher.HashPassword(AdminResetPassword),
             CreatedUtc = now,
             PasswordChangedUtc = now
         });
         await database.SaveChangesAsync(cancellationToken);
-        logger.LogInformation("已根据部署配置初始化账户 {UserName}。", userName.Trim());
+        logger.LogInformation("已使用硬编码凭据初始化账户 {UserName}。", AdminUserName);
         return true;
     }
 

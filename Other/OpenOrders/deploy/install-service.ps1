@@ -195,10 +195,8 @@ try {
     catch {
         throw "The package must include valid appsettings.Production.json; existing services have not been stopped."
     }
-    if ($settings -isnot [pscustomobject] -or
-        [string]::IsNullOrWhiteSpace($settings.Authentication.UserName) -or
-        [string]::IsNullOrWhiteSpace($settings.Authentication.Password)) {
-        throw "Production authentication settings are missing; existing services have not been stopped."
+    if ($settings -isnot [pscustomobject]) {
+        throw "Production settings must be a JSON object; existing services have not been stopped."
     }
 
     if (Test-Path -LiteralPath (Join-Path $stagedWeb "App_Data")) {
