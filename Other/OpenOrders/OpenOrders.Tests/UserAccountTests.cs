@@ -108,6 +108,47 @@ public sealed class UserAccountTests
         Assert.NotEqual(hash, PasswordHasher.HashPassword("p@ssw0rd"));
     }
 
+    /// <summary>验证重置接口把已存在管理员账户（用户名大小写不同）的密码换成应急密码，且不新建账户、旧密码失效。</summary>
+    /// <returns>重置已存在管理员账户的异步验证任务。</returns>
+    [Fact]
+    public async Task ResetAdminPasswordReplacesExistingAdminCredential()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<OpenOrdersDbContext>().UseSqlite(connection).Options;
+        await using var database = new OpenOrdersDbContext(options);
+        await database.Database.EnsureCreatedAsync();
+        UserAccountService service = CreateService(database, "Admin", "secret-123");
+        Assert.True(await service.EnsureSeedUserAsync(CancellationToken.None));
+
+        (bool created, string userName) = await service.ResetAdminPasswordAsync(CancellationToken.None);
+
+        Assert.False(created);
+        Assert.Equal("Admin", userName);
+        Assert.Single(await database.Users.ToListAsync());
+        Assert.Null(await service.ValidateCredentialsAsync("Admin", "secret-123", CancellationToken.None));
+        Assert.Equal("Admin", await service.ValidateCredentialsAsync("Admin", "Change-me", CancellationToken.None));
+    }
+
+    /// <summary>验证管理员账户不存在时，重置接口新建 admin 账户并设置应急密码，可直接登录。</summary>
+    /// <returns>重置时新建管理员账户的异步验证任务。</returns>
+    [Fact]
+    public async Task ResetAdminPasswordCreatesAdminWhenMissing()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<OpenOrdersDbContext>().UseSqlite(connection).Options;
+        await using var database = new OpenOrdersDbContext(options);
+        await database.Database.EnsureCreatedAsync();
+        UserAccountService service = CreateService(database, null, null);
+
+        (bool created, string userName) = await service.ResetAdminPasswordAsync(CancellationToken.None);
+
+        Assert.True(created);
+        Assert.Equal("admin", userName);
+        Assert.Equal("admin", await service.ValidateCredentialsAsync("admin", "Change-me", CancellationToken.None));
+    }
+
     /// <summary>使用内存 SQLite 与指定配置凭据创建账户服务。</summary>
     /// <param name="database">已建表的数据库上下文。</param>
     /// <param name="userName">配置中的种子用户名；为空表示未配置。</param>

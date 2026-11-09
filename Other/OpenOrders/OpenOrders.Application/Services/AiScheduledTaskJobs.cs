@@ -13,13 +13,15 @@ namespace OpenOrders.Application.Services;
 /// <param name="services">当前执行范围，用于按需解析对话服务，避免构造循环依赖。</param>
 /// <param name="clock">UTC 时钟。</param>
 /// <param name="logger">记录任务编号、完整异常链和堆栈的诊断日志。</param>
+/// <param name="emailService">微信会话过期时把执行结果改发邮件的服务；未注册时不启用邮件兜底。</param>
 public sealed class AiScheduledTaskJobs(
     OpenOrdersDbContext database,
     AiScheduledTaskService tasks,
     IServiceProvider services,
     TimeProvider clock,
     ILogger<AiScheduledTaskJobs> logger,
-    WeixinScheduledDeliveryService? weixinDelivery = null) : ITickerFunction<AiScheduledTaskRequest>
+    WeixinScheduledDeliveryService? weixinDelivery = null,
+    AiEmailService? emailService = null) : ITickerFunction<AiScheduledTaskRequest>
 {
     /// <summary>由 TickerQ 触发，先检查所有权和取消状态，再原子认领任务并保存执行结果。</summary>
     /// <param name="context">携带业务任务编号和本次执行编号的调度上下文。</param>
@@ -115,12 +117,37 @@ public sealed class AiScheduledTaskJobs(
             {
                 using var deliveryTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 deliveryTimeout.CancelAfter(TimeSpan.FromSeconds(20));
+                var deliveryMessage = task.Kind == "message" && error == null
+                    ? deliveryText
+                    : $"定时任务「{task.Name}」{(error == null ? "执行完成" : "执行失败")}：\n\n{deliveryText}";
                 try
                 {
-                    var deliveryMessage = task.Kind == "message" && error == null
-                        ? deliveryText
-                        : $"定时任务「{task.Name}」{(error == null ? "执行完成" : "执行失败")}：\n\n{deliveryText}";
                     await weixinDelivery.SendAsync(task, executionId, deliveryMessage, deliveryTimeout.Token);
+                }
+                catch (WeixinSessionExpiredException exception)
+                {
+                    logger.LogError(exception, "定时任务微信会话已过期，任务编号={TaskId}，尝试改发邮件兜底", taskId);
+                    var fallback = await TryEmailFallbackAsync(
+                        task, executionId, deliveryMessage, error == null, cancellationToken);
+                    if (fallback is { Success: true })
+                    {
+                        var note = $"（微信会话已过期，本次结果已改发邮件至 {fallback.ToAddress}）";
+                        if (error == null)
+                        {
+                            result = result == null ? note : $"{result}\n\n{note}";
+                        }
+                        else
+                        {
+                            error = $"{error}\n\n{note}";
+                        }
+                    }
+                    else
+                    {
+                        var deliveryError = fallback == null
+                            ? exception.Message
+                            : $"{exception.Message}\n\n已尝试改发邮件，但邮件未发送成功：{fallback.Message}";
+                        error = error == null ? deliveryError : $"{error}\n\n{deliveryError}";
+                    }
                 }
                 catch (Exception exception)
                 {
@@ -169,6 +196,68 @@ public sealed class AiScheduledTaskJobs(
             }
         }
         return true;
+    }
+
+    /// <summary>微信会话过期后的邮件兜底：任务所属用户配置了已启用的邮件配置时，把本次投递文本改发到配置的固定收件邮箱。</summary>
+    /// <param name="task">已认领的定时任务（提供所属用户、名称与来源对话）。</param>
+    /// <param name="executionId">本次执行编号，用于生成邮件去重键，避免同一轮重复发送。</param>
+    /// <param name="deliveryMessage">原本要发往微信的完整投递文本。</param>
+    /// <param name="taskSucceeded">任务本身是否执行成功（决定邮件主题中的结果措辞）。</param>
+    /// <param name="cancellationToken">宿主取消标记。</param>
+    /// <returns>邮件发送结果；邮件服务未注册或用户未配置可用邮箱时返回 null，调用方据此按微信失败处理。</returns>
+    private async Task<AiEmailResult?> TryEmailFallbackAsync(
+        AiScheduledTask task, Guid executionId, string deliveryMessage, bool taskSucceeded,
+        CancellationToken cancellationToken)
+    {
+        if (emailService == null)
+        {
+            return null;
+        }
+        var configurationId = await database.AiConfigurations.AsNoTracking()
+            .Where(item => item.UserName == task.UserName && item.Kind == "email" && item.Enabled && item.Secret != "")
+            .OrderBy(item => item.Id)
+            .Select(item => item.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (configurationId == 0)
+        {
+            return null;
+        }
+        var subject = BuildFallbackSubject(task.Name, taskSucceeded);
+        var body = $"微信私聊会话已过期，定时任务「{task.Name}」的本次结果改由邮件发送。\n\n{deliveryMessage}";
+        if (body.Length > 63000)
+        {
+            body = body[..63000] + "\n（内容过长，已截断。）";
+        }
+        var conversationId = 0;
+        if (task.ConversationId != 0 && await database.AiConversations.AnyAsync(
+            item => item.Id == task.ConversationId && item.UserName == task.UserName, cancellationToken))
+        {
+            conversationId = task.ConversationId;
+        }
+        using var emailTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        emailTimeout.CancelAfter(TimeSpan.FromSeconds(30));
+        try
+        {
+            return await emailService.SendAsync(
+                task.UserName, configurationId, subject, body,
+                $"scheduled-weixin-fallback-{task.Id:N}-{executionId:N}", conversationId, emailTimeout.Token);
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "定时任务微信会话过期后改发邮件失败，任务编号={TaskId}", task.Id);
+            return new AiEmailResult(false, Guid.Empty, string.Empty, "邮件发送出现异常，请检查邮件配置。");
+        }
+    }
+
+    /// <summary>生成兜底邮件主题：去除控制字符并限制长度，满足邮件发送的主题校验。</summary>
+    /// <param name="taskName">任务名称（用户可控输入）。</param>
+    /// <param name="taskSucceeded">任务本身是否执行成功。</param>
+    /// <returns>不含控制字符且不超过 190 字的主题。</returns>
+    private static string BuildFallbackSubject(string taskName, bool taskSucceeded)
+    {
+        var raw = $"定时任务「{taskName}」{(taskSucceeded ? "执行完成" : "执行失败")}（微信会话已过期，改发邮件）";
+        var cleaned = new string(raw.Select(character => char.IsControl(character) ? ' ' : character).ToArray()).Trim();
+        return cleaned.Length <= 190 ? cleaned : cleaned[..190];
     }
 
     /// <summary>限制单次结果存储大小，并明确告知文本已截断。</summary>

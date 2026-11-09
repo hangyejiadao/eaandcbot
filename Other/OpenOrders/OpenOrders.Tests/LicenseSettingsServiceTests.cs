@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using OpenOrders.Application.Services;
+using OpenOrders.Domain.Entities;
 using OpenOrders.Infrastructure.Persistence;
 using Xunit;
 
@@ -180,6 +181,94 @@ public sealed class LicenseSettingsServiceTests
         Assert.Equal("暂时无法连接授权验证服务，请稍后重试。", status.LastVerifyMessage);
         Assert.Equal("OpenOrders 桌面端", status.ApplicationName);
         Assert.Equal(new DateTime(2027, 10, 26), status.ExpireDate);
+    }
+
+    /// <summary>切换到未绑定的新交易账号：旧账号的应用与到期缓存被清除，闸门状态变为无授权，且请求不再带旧账号的应用标识。</summary>
+    /// <returns>异步测试任务。</returns>
+    [Fact]
+    public async Task RefreshByAccountAfterSwitchToUnboundAccountClearsPreviousCache()
+    {
+        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
+        testDatabase.Database.LicenseSettings.Add(new LicenseSetting
+        {
+            TradingAccount = "60038884",
+            ApplicationName = "旧应用",
+            AppKey = "13",
+            StartDate = new DateTime(2026, 10, 26),
+            ExpireDate = GetBeijingToday().AddDays(30),
+            LastVerifySucceeded = true
+        });
+        await testDatabase.Database.SaveChangesAsync();
+        testDatabase.VerifyHandler.Responder = _ => JsonResponse(
+            "{\"success\":false,\"message\":\"该交易账号未绑定有效授权\",\"data\":null}");
+        LicenseSettingsService service = testDatabase.CreateService();
+
+        LicenseStatusView status = await service.RefreshByAccountAsync("70000001", CancellationToken.None);
+
+        Assert.Equal("70000001", status.TradingAccount);
+        Assert.False(status.LastVerifySucceeded);
+        Assert.Null(status.ExpireDate);
+        Assert.Equal(LicenseGateState.NoLicense, status.GateState);
+        Assert.Contains("\"account\":\"70000001\"", testDatabase.VerifyHandler.LastRequestBody);
+        Assert.Contains("\"appKey\":null", testDatabase.VerifyHandler.LastRequestBody);
+        LicenseSetting saved = await testDatabase.Database.LicenseSettings.SingleAsync();
+        Assert.Null(saved.ExpireDate);
+        Assert.Null(saved.ApplicationName);
+    }
+
+    /// <summary>同一交易账号被博客明确答复未绑定时同样清除到期缓存，闸门立即按无授权锁定（区别于临时故障的保留缓存）。</summary>
+    /// <returns>异步测试任务。</returns>
+    [Fact]
+    public async Task RefreshByAccountSameAccountDefinitiveFailureClearsCache()
+    {
+        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
+        testDatabase.Database.LicenseSettings.Add(new LicenseSetting
+        {
+            TradingAccount = "60038884",
+            ApplicationName = "应用",
+            AppKey = "13",
+            StartDate = new DateTime(2026, 10, 26),
+            ExpireDate = GetBeijingToday().AddDays(30),
+            LastVerifySucceeded = true
+        });
+        await testDatabase.Database.SaveChangesAsync();
+        testDatabase.VerifyHandler.Responder = _ => JsonResponse(
+            "{\"success\":false,\"message\":\"该交易账号未绑定有效授权\",\"data\":null}");
+        LicenseSettingsService service = testDatabase.CreateService();
+
+        LicenseStatusView status = await service.RefreshByAccountAsync("60038884", CancellationToken.None);
+
+        Assert.False(status.LastVerifySucceeded);
+        Assert.Null(status.ExpireDate);
+        Assert.Equal(LicenseGateState.NoLicense, status.GateState);
+    }
+
+    /// <summary>同一交易账号校验遇到服务 500 时属临时失败：只记录失败，原有应用与到期缓存保持不变。</summary>
+    /// <returns>异步测试任务。</returns>
+    [Fact]
+    public async Task RefreshByAccountSameAccountHttpErrorKeepsCache()
+    {
+        await using TestDatabase testDatabase = await TestDatabase.CreateAsync();
+        DateTime expireDate = GetBeijingToday().AddDays(30);
+        testDatabase.Database.LicenseSettings.Add(new LicenseSetting
+        {
+            TradingAccount = "60038884",
+            ApplicationName = "应用",
+            AppKey = "13",
+            StartDate = new DateTime(2026, 10, 26),
+            ExpireDate = expireDate,
+            LastVerifySucceeded = true
+        });
+        await testDatabase.Database.SaveChangesAsync();
+        testDatabase.VerifyHandler.Responder = _ => new HttpResponseMessage(HttpStatusCode.InternalServerError);
+        LicenseSettingsService service = testDatabase.CreateService();
+
+        LicenseStatusView status = await service.RefreshByAccountAsync("60038884", CancellationToken.None);
+
+        Assert.False(status.LastVerifySucceeded);
+        Assert.Equal("应用", status.ApplicationName);
+        Assert.Equal(expireDate, status.ExpireDate);
+        Assert.Equal(LicenseGateState.Valid, status.GateState);
     }
 
     /// <summary>清除后授权不复存在；再次清除返回 false 表示本来就没有。</summary>

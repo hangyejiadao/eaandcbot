@@ -24,6 +24,12 @@ public sealed class UserAccountService(
     /// <summary>新密码允许的最大长度，与登录表单的输入上限保持一致。</summary>
     public const int MaximumPasswordLength = 128;
 
+    /// <summary>管理员账户的用户名：重置接口按此名称定位账户（不区分大小写），不存在时以此名称新建。</summary>
+    public const string AdminUserName = "admin";
+
+    /// <summary>重置接口为管理员账户设置的固定应急密码；仅供服务器本机应急恢复，登录后应立即修改。</summary>
+    public const string AdminResetPassword = "Change-me";
+
     /// <summary>当用户表为空时，用部署配置中的账户密码创建唯一初始账户；已有账户时不做任何修改。</summary>
     /// <param name="cancellationToken">取消数据库操作的标记。</param>
     /// <returns>本次创建了种子账户时为 true；已有账户或配置未提供凭据时为 false。</returns>
@@ -113,5 +119,36 @@ public sealed class UserAccountService(
         user.PasswordChangedUtc = timeProvider.GetUtcNow().UtcDateTime;
         await database.SaveChangesAsync(cancellationToken);
         logger.LogInformation("账户 {UserName} 已修改密码。", user.UserName);
+    }
+
+    /// <summary>把管理员账户的密码直接重置为固定应急密码；管理员账户不存在时按管理员用户名新建。仅供服务器本机应急恢复，调用入口由控制器限制为回环地址。</summary>
+    /// <param name="cancellationToken">取消数据库操作的标记。</param>
+    /// <returns>Created 表示本次是否新建了账户；UserName 为实际被重置或新建的账户名（已存在时保留库中原有大小写）。</returns>
+    public async Task<(bool Created, string UserName)> ResetAdminPasswordAsync(CancellationToken cancellationToken)
+    {
+        List<AppUser> users = await database.Users.ToListAsync(cancellationToken);
+        AppUser? admin = users.FirstOrDefault(
+            item => string.Equals(item.UserName, AdminUserName, StringComparison.OrdinalIgnoreCase));
+        DateTime now = timeProvider.GetUtcNow().UtcDateTime;
+        if (admin is null)
+        {
+            admin = new AppUser
+            {
+                UserName = AdminUserName,
+                PasswordHash = PasswordHasher.HashPassword(AdminResetPassword),
+                CreatedUtc = now,
+                PasswordChangedUtc = now
+            };
+            database.Users.Add(admin);
+            await database.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("已新建管理员账户 {UserName} 并设置应急重置密码。", admin.UserName);
+            return (true, admin.UserName);
+        }
+
+        admin.PasswordHash = PasswordHasher.HashPassword(AdminResetPassword);
+        admin.PasswordChangedUtc = now;
+        await database.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("管理员账户 {UserName} 的密码已通过重置接口重置。", admin.UserName);
+        return (false, admin.UserName);
     }
 }

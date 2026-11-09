@@ -6,7 +6,7 @@ namespace OpenOrders.Application.Services;
 /// <summary>通过 GitHub Contents API 将图片保存到配置的仓库。</summary>
 /// <param name="httpClient">用于调用 GitHub 的 HTTP 客户端。</param>
 /// <param name="configuration">图床仓库、分支和访问令牌配置。</param>
-public sealed class GitHubImageUploader(HttpClient httpClient, IConfiguration configuration)
+public sealed class GitHubImageUploader(HttpClient httpClient, IConfiguration configuration) : IImageUploader
 {
     /// <summary>获取是否已配置图床令牌和仓库，用于避免未配置时反复读取本地图片。</summary>
     public bool IsConfigured => !string.IsNullOrWhiteSpace(configuration["GitHubImage:Token"])

@@ -409,7 +409,7 @@ public sealed class WeixinTests
             Name = "定时消息",
             Kind = "message"
         };
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => fixture.Scheduled.SendAsync(
+        var failure = await Assert.ThrowsAsync<WeixinSessionExpiredException>(() => fixture.Scheduled.SendAsync(
             task, Guid.NewGuid(), "到点的定时消息", CancellationToken.None));
         Assert.Contains("上下文已失效", failure.Message);
         var stored = await fixture.Database.WeixinConversations.AsNoTracking()

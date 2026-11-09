@@ -82,6 +82,26 @@ public sealed class Mt5TradeManagementService(
         };
     }
 
+    /// <summary>只读取当前 MT5 交易账号的登录名（不拉持仓与挂单），供授权按账号校验等只需要账号的场景使用。</summary>
+    /// <param name="owner">已经认证的用户名，用于配置归属校验与日志。</param>
+    /// <param name="cancellationToken">本次读取取消标记。</param>
+    /// <returns>当前交易账号的登录名字符串。</returns>
+    /// <exception cref="ArgumentException">当前用户没有可用的 MT5 MCP 配置时抛出。</exception>
+    /// <exception cref="InvalidOperationException">MCP 调用失败或未返回账户信息时抛出。</exception>
+    public async Task<string> GetAccountLoginAsync(string owner, CancellationToken cancellationToken)
+    {
+        (AiConfiguration configuration, string token) = await ResolveConfigurationAsync(owner, cancellationToken);
+        JsonNode accountResult = await CallToolAsync(configuration, token, owner, AccountToolName, new { }, cancellationToken);
+        TradeAccountDto? account = ParseAccount(ExtractPayload(accountResult));
+        if (account == null || string.IsNullOrWhiteSpace(account.Login))
+        {
+            logger.LogError("MT5 MCP 未返回交易账号，用户={UserName}", owner);
+            throw new InvalidOperationException("MT5 MCP 未返回交易账号，请确认 MT5 终端已登录交易账户。");
+        }
+
+        return account.Login.Trim();
+    }
+
     /// <summary>平仓指定票号的单个持仓。</summary>
     /// <param name="owner">已经认证的用户名，用于操作日志与配置归属校验。</param>
     /// <param name="symbol">持仓品种。</param>

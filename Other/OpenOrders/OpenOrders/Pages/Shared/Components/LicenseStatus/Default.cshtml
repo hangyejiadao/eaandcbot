@@ -9,7 +9,11 @@ else
 {
     <a class="app-sidebar-license" asp-page="/LicenseSettings">
         <span class="app-sidebar-license-title">授权到期：@(Model.ExpireDate?.ToString("yyyy-MM-dd") ?? "—")</span>
-        @if (Model.IsExpired)
+        @if (Model.GateState == OpenOrders.Application.Services.LicenseGateState.Locked)
+        {
+            <small class="app-sidebar-license-danger">已停用</small>
+        }
+        else if (Model.IsExpired)
         {
             <small class="app-sidebar-license-danger">已过期</small>
         }

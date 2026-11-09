@@ -22,7 +22,8 @@ public sealed class WeixinScheduledDeliveryService(
     /// <param name="text">需要发送的结果文本。</param>
     /// <param name="cancellationToken">执行取消标记。</param>
     /// <returns>所有文字分段均得到微信接口确认后的异步操作。</returns>
-    /// <exception cref="InvalidOperationException">绑定、会话映射不可用，或上下文凭证已被微信确认失效时抛出；确认失效时本地保存的凭证会被清除。</exception>
+    /// <exception cref="InvalidOperationException">任务没有完整的微信投递目标，或微信绑定不存在、已暂停、登录已失效时抛出。</exception>
+    /// <exception cref="WeixinSessionExpiredException">私聊上下文不存在，或上下文凭证已被微信确认失效时抛出；确认失效时本地保存的凭证会被清除，投递方可据此把结果改走邮件等其他通道。</exception>
     public async Task SendAsync(AiScheduledTask task, Guid executionId, string text,
         CancellationToken cancellationToken)
     {
@@ -44,7 +45,7 @@ public sealed class WeixinScheduledDeliveryService(
             cancellationToken);
         if (mapping == null || string.IsNullOrWhiteSpace(mapping.ProtectedContextToken))
         {
-            throw new InvalidOperationException("微信私聊上下文不存在，请先从该微信对话发送一条消息。");
+            throw new WeixinSessionExpiredException("微信私聊上下文不存在，请先从该微信对话发送一条消息。");
         }
         var token = protection.CreateProtector("OpenOrders.WeixinTokens.v1").Unprotect(account.ProtectedToken);
         var contextToken = protection.CreateProtector("OpenOrders.WeixinContextTokens.v1")
@@ -65,7 +66,26 @@ public sealed class WeixinScheduledDeliveryService(
             using var clearTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             await WeixinContextInvalidation.ClearAsync(
                 database, task.UserName, task.WeixinBotId, task.WeixinPeerId, clearTimeout.Token);
-            throw new InvalidOperationException(WeixinContextInvalidation.UserMessage, exception);
+            throw new WeixinSessionExpiredException(WeixinContextInvalidation.UserMessage, exception);
         }
+    }
+}
+
+/// <summary>微信私聊会话已过期异常：上下文不存在或凭证已被微信确认失效时抛出，投递方据此把结果改走邮件等其他通道；仍属 InvalidOperationException，原有按该类型记录失败原因的调用方行为不变。</summary>
+public sealed class WeixinSessionExpiredException : InvalidOperationException
+{
+    /// <summary>使用用户可读的会话过期说明创建异常。</summary>
+    /// <param name="message">会话过期原因说明。</param>
+    public WeixinSessionExpiredException(string message)
+        : base(message)
+    {
+    }
+
+    /// <summary>使用会话过期说明和协议层原始异常创建异常。</summary>
+    /// <param name="message">会话过期原因说明。</param>
+    /// <param name="innerException">协议层确认上下文失效的原始异常。</param>
+    public WeixinSessionExpiredException(string message, Exception innerException)
+        : base(message, innerException)
+    {
     }
 }

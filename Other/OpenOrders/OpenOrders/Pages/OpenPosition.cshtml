@@ -23,6 +23,15 @@
             <button type="button" class="tv-tool-btn" data-draw-tool="hline" title="水平线：在图上点一次定价">―</button>
             <button type="button" class="tv-tool-btn" data-draw-tool="rect" title="矩形：点两点框出区域">▭</button>
             <button type="button" class="tv-tool-btn" data-draw-tool="fib" title="斐波那契回撤：点两点定高低区间">≡</button>
+            <button type="button" class="tv-tool-btn" data-draw-tool="channel" title="平行通道：点两点定主线，按区间波动自动定宽">⋕</button>
+            <button type="button" class="tv-tool-btn" data-draw-tool="fibext" title="斐波那契扩展：点两点定一段走势，从终点向右投射扩展档位">⤢</button>
+            <button type="button" class="tv-tool-btn" data-draw-tool="fibfan" title="斐波那契扇形：点两点，从起点射出扇形射线束">扇</button>
+            <button type="button" class="tv-tool-btn" data-draw-tool="pitchfork" title="安德鲁音叉：依次点三个点（起点与一段走势的两端）">叉</button>
+            <button type="button" class="tv-tool-btn" data-draw-tool="regression" title="线性回归通道：点两点圈定时间范围，自动拟合中线与 ±2σ 通道">⋰</button>
+            <button type="button" class="tv-tool-btn" data-draw-tool="arrow" title="箭头线：点两点，箭头指向第二点">➤</button>
+            <button type="button" class="tv-tool-btn" data-draw-tool="ellipse" title="椭圆：点两点框出椭圆区域">○</button>
+            <button type="button" class="tv-tool-btn" data-draw-tool="text" title="文本标注：在图上点一次，输入文字标注">T</button>
+            <button type="button" class="tv-tool-btn" data-draw-tool="measure" title="测量：点两点，显示价差、涨跌幅、K 线根数与时长（不保存）">📏</button>
             <span class="tv-bar-sep"></span>
             <button type="button" class="tv-tool-btn" id="chartMagnetBtn" aria-pressed="false" title="磁吸：画线落点自动吸附到所在 K 线的开/高/低/收">🧲</button>
             <button type="button" class="tv-tool-btn" data-draw-action="undo" title="删除最后一条画线">↩</button>
@@ -43,6 +52,8 @@
                     <button type="button" class="chart-tf-btn active" data-tf="H1">H1</button>
                     <button type="button" class="chart-tf-btn" data-tf="H4">H4</button>
                     <button type="button" class="chart-tf-btn" data-tf="D1">D1</button>
+                    <button type="button" class="chart-tf-btn" data-tf="W1">W1</button>
+                    <button type="button" class="chart-tf-btn" data-tf="MN">MN</button>
                     <span class="chart-menu-wrap">
                         <button type="button" id="chartStudiesBtn" class="chart-tf-btn" aria-haspopup="true" aria-expanded="false">指标</button>
                         <span class="chart-menu" id="chartStudiesMenu" hidden>
@@ -54,6 +65,18 @@
                             <label><input type="checkbox" data-study="donchian" /> 唐奇安通道(20)</label>
                             <label><input type="checkbox" data-study="sar" /> 抛物线转向 SAR</label>
                             <label><input type="checkbox" data-study="supertrend" /> 超级趋势 SuperTrend(10, 3)</label>
+                            <label><input type="checkbox" data-study="wma" /> 加权均线 WMA(20)</label>
+                            <label><input type="checkbox" data-study="dema" /> 双重指数均线 DEMA(20)</label>
+                            <label><input type="checkbox" data-study="tema" /> 三重指数均线 TEMA(20)</label>
+                            <label><input type="checkbox" data-study="hma" /> 船体均线 HMA(20)</label>
+                            <label><input type="checkbox" data-study="ichimoku" /> 一目均衡表 Ichimoku(9, 26, 52)</label>
+                            <label><input type="checkbox" data-study="keltner" /> 肯特纳通道 Keltner(20, 10, 2)</label>
+                            <label><input type="checkbox" data-study="envelopes" /> 包络线 Envelopes(20, 0.5%)</label>
+                            <label><input type="checkbox" data-study="pivots" /> 枢轴点 Pivot Points</label>
+                            <label><input type="checkbox" data-study="zigzag" /> 之字形 ZigZag(0.5%)</label>
+                            <label><input type="checkbox" data-study="srlevels" /> 自动支撑阻力</label>
+                            <label><input type="checkbox" data-study="signals" /> 金叉死叉信号（EMA 快慢线）</label>
+                            <label><input type="checkbox" data-study="patterns" /> K 线形态识别</label>
                             <span class="chart-menu-group">副图指标</span>
                             <label><input type="checkbox" data-study="rsi" /> RSI(14)</label>
                             <label><input type="checkbox" data-study="macd" /> MACD(12, 26, 9)</label>
@@ -64,15 +87,61 @@
                             <label><input type="checkbox" data-study="williams" /> 威廉指标 %R(14)</label>
                             <label><input type="checkbox" data-study="obv" /> 能量潮 OBV</label>
                             <label><input type="checkbox" data-study="roc" /> 变动率 ROC(12)</label>
+                            <label><input type="checkbox" data-study="mfi" /> 资金流量 MFI(14)</label>
+                            <label><input type="checkbox" data-study="momentum" /> 动量 Momentum(10)</label>
+                            <label><input type="checkbox" data-study="ao" /> 动量震荡 AO(5, 34)</label>
+                            <label><input type="checkbox" data-study="trix" /> TRIX(15)</label>
+                            <label><input type="checkbox" data-study="dpo" /> 去势价格 DPO(20)</label>
+                            <label><input type="checkbox" data-study="ultimate" /> 终极震荡 UO(7, 14, 28)</label>
+                            <label><input type="checkbox" data-study="cmf" /> 蔡金资金流 CMF(20)</label>
+                            <label><input type="checkbox" data-study="chaikin" /> 蔡金震荡 Chaikin(3, 10)</label>
+                            <label><input type="checkbox" data-study="force" /> 强力指数 Force(13)</label>
+                            <label><input type="checkbox" data-study="ppo" /> 价格震荡 PPO(12, 26, 9)</label>
+                            <label><input type="checkbox" data-study="stochrsi" /> 随机 RSI StochRSI(14, 14, 3, 3)</label>
+                            <label><input type="checkbox" data-study="coppock" /> 科波克曲线 Coppock(14, 11, 10)</label>
+                            <label><input type="checkbox" data-study="aroon" /> 阿隆指标 Aroon(25)</label>
+                            <label><input type="checkbox" data-study="adl" /> 累积派发线 A/D</label>
+                            <label><input type="checkbox" data-study="vortex" /> 涡旋指标 Vortex(14)</label>
+                        </span>
+                    </span>
+                    <span class="chart-menu-wrap">
+                        <button type="button" id="chartCompareBtn" class="chart-tf-btn" aria-haspopup="true" aria-expanded="false">对比</button>
+                        <span class="chart-menu" id="chartCompareMenu" hidden>
+                            <span class="chart-menu-group">叠加品种（相对涨跌 %，独立百分比标尺）</span>
+                            <select id="compareSymbolSelect" class="chart-compare-select"></select>
+                            <button type="button" id="compareClearButton">清除对比</button>
+                        </span>
+                    </span>
+                    <span class="chart-menu-wrap">
+                        <button type="button" id="chartAlertBtn" class="chart-tf-btn" aria-haspopup="true" aria-expanded="false">提醒</button>
+                        <span class="chart-menu" id="chartAlertMenu" hidden>
+                            <span class="chart-menu-group">价格提醒（触发后微信通知，一次性）</span>
+                            <label>价格 <input type="number" id="alertPriceInput" class="chart-alert-input" step="any" /></label>
+                            <label>方向
+                                <select id="alertConditionSelect" class="chart-alert-input">
+                                    <option value="Above">高于该价时</option>
+                                    <option value="Below">低于该价时</option>
+                                </select>
+                            </label>
+                            <label>备注 <input type="text" id="alertNoteInput" class="chart-alert-input" maxlength="128" placeholder="可选" /></label>
+                            <button type="button" id="alertAddButton">添加提醒（当前品种）</button>
+                            <span class="chart-menu-group">我的提醒</span>
+                            <div id="alertList" class="chart-alert-list"></div>
                         </span>
                     </span>
                     <span class="chart-toolbar-sep"></span>
                     <button type="button" class="chart-tf-btn active" data-chart-type="candles" title="蜡烛图">蜡烛</button>
                     <button type="button" class="chart-tf-btn" data-chart-type="line" title="线图">线图</button>
                     <button type="button" class="chart-tf-btn" data-chart-type="area" title="面积图">面积</button>
+                    <button type="button" class="chart-tf-btn" data-chart-type="bars" title="美国线">美国线</button>
+                    <button type="button" class="chart-tf-btn" data-chart-type="heikin" title="平均K线">平均K</button>
                     <span class="chart-toolbar-sep"></span>
                     <button type="button" class="chart-tf-btn" id="chartShotBtn" title="把当前图表保存为 PNG 图片">截图</button>
                     <button type="button" class="chart-tf-btn" id="chartFullBtn" title="工作区全屏">全屏</button>
+                    <span class="chart-toolbar-sep"></span>
+                    <button type="button" class="chart-tf-btn active" data-chart-layout="1" title="单图布局">单图</button>
+                    <button type="button" class="chart-tf-btn" data-chart-layout="2" title="双图布局：主图加一个副图">双图</button>
+                    <button type="button" class="chart-tf-btn" data-chart-layout="4" title="四图布局：主图加三个副图">四图</button>
                 </div>
                 <div id="mt5Chart" class="chart-widget-content">
                     <div class="chart-legend" id="chartLegend">
@@ -522,4 +591,5 @@
 <script src="~/js/lightweight-charts.standalone.production.js"></script>
 <script src="~/js/open-position-chart-math.js" asp-append-version="true"></script>
 <script src="~/js/open-position-chart.js" asp-append-version="true"></script>
+<script src="~/js/open-position-mini-chart.js" asp-append-version="true"></script>
 <script src="~/js/open-position-symbols.js" asp-append-version="true"></script>
