@@ -1,0 +1,39 @@
+@page
+@model OpenOrders.Pages.LicenseExpiredModel
+@{
+    ViewData["Title"] = "授权已到期";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">授权已到期，程序已停止运行</h1>
+        <p class="text-muted mb-0">授权到期后除授权设置外其他页面暂停使用；已持仓与 EA 本身不受影响。</p>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 text-muted">当前授权状态</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">授权应用</dt>
+            <dd class="col-sm-9">@(Model.Status.ApplicationName ?? "—")</dd>
+            <dt class="col-sm-3">交易账号</dt>
+            <dd class="col-sm-9">@(Model.Status.TradingAccount ?? "—")</dd>
+            <dt class="col-sm-3">授权到期</dt>
+            <dd class="col-sm-9">@(Model.Status.ExpireDate?.ToString("yyyy-MM-dd") ?? "—")</dd>
+            <dt class="col-sm-3">最近校验结果</dt>
+            <dd class="col-sm-9">@(Model.Status.LastVerifyMessage ?? "尚未校验")</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="h6 text-muted">如何恢复</h2>
+        <ol class="mb-3">
+            <li>在博客后台「授权管理 → License 管理」中，确认你的 MT5 交易账号已绑定到一条未过期的授权（或先续期）。</li>
+            <li>回到本网站的授权设置页，点击「按交易账号重新校验」，校验通过后程序立即恢复。</li>
+        </ol>
+        <a class="btn btn-primary" asp-page="/LicenseSettings">去授权设置</a>
+    </div>
+</div>

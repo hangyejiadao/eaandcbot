@@ -13,8 +13,8 @@ public sealed class PortForwardService(
     OpenOrdersDbContext database,
     TimeProvider clock)
 {
-    /// <summary>站点自身占用的监听端口，禁止转发规则与之冲突。</summary>
-    public const int SitePort = 35697;
+    /// <summary>站点自身的主要监听端口（默认 80），禁止转发规则与之冲突。</summary>
+    public const int SitePort = 80;
 
     /// <summary>读取指定用户的全部转发规则，按监听端口排序。</summary>
     /// <param name="owner">规则所属的已认证用户名。</param>

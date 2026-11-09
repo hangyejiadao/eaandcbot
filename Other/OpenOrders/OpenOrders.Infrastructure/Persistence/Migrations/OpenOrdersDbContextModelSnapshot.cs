@@ -610,6 +610,10 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("StartDate")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("TradingAccount")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("UpdatedBy")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -672,6 +676,56 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.HasIndex("UserName");
 
                     b.ToTable("PortForwardRules");
+                });
+
+            modelBuilder.Entity("OpenOrders.Domain.Entities.PriceAlert", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Condition")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("TargetPrice")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("TriggeredPrice")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("TriggeredUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Symbol");
+
+                    b.HasIndex("UserName", "IsActive");
+
+                    b.ToTable("PriceAlerts");
                 });
 
             modelBuilder.Entity("OpenOrders.Domain.Entities.RequestLog", b =>

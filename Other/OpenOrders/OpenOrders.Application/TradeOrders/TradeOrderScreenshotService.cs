@@ -8,11 +8,11 @@ namespace OpenOrders.Application.TradeOrders;
 
 /// <summary>为已保存的交易记录补传全部缺失截图，每张成功后立即保存公开地址。</summary>
 /// <param name="database">交易日志数据库。</param>
-/// <param name="uploader">GitHub 图床上传客户端。</param>
+/// <param name="uploader">按配置选定的图床上传客户端（GitHub 或 Gitee）。</param>
 /// <param name="logger">不含凭据及图片内容的上传诊断日志。</param>
 public sealed class TradeOrderScreenshotService(
     OpenOrdersDbContext database,
-    GitHubImageUploader uploader,
+    IImageUploader uploader,
     ILogger<TradeOrderScreenshotService> logger)
 {
     /// <summary>逐张补传指定记录，单张失败仍继续其余截图，已上传地址保持不变。</summary>

@@ -74,6 +74,9 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
     /// <summary>保存自动交易每一轮的决策、风控与执行记录，供回放与排障。</summary>
     public DbSet<AutoTradeRunLog> AutoTradeRunLogs => Set<AutoTradeRunLog>();
 
+    /// <summary>保存用户设置的价格提醒，后台监控触发后经微信推送，按用户隔离。</summary>
+    public DbSet<PriceAlert> PriceAlerts => Set<PriceAlert>();
+
     /// <summary>配置持久化数据的主键、字段长度和查询索引。</summary>
     /// <param name="modelBuilder">数据库模型构建器。</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -89,6 +92,13 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
         modelBuilder.Entity<UserSymbolFavorite>().Property(item => item.UserName).HasMaxLength(256);
         modelBuilder.Entity<UserSymbolFavorite>().Property(item => item.Symbol).HasMaxLength(64);
         modelBuilder.Entity<UserSymbolFavorite>().HasIndex(item => new { item.UserName, item.Symbol }).IsUnique();
+        modelBuilder.Entity<PriceAlert>().HasKey(item => item.Id);
+        modelBuilder.Entity<PriceAlert>().Property(item => item.UserName).HasMaxLength(256);
+        modelBuilder.Entity<PriceAlert>().Property(item => item.Symbol).HasMaxLength(64);
+        modelBuilder.Entity<PriceAlert>().Property(item => item.Condition).HasMaxLength(16);
+        modelBuilder.Entity<PriceAlert>().Property(item => item.Note).HasMaxLength(128);
+        modelBuilder.Entity<PriceAlert>().HasIndex(item => new { item.UserName, item.IsActive });
+        modelBuilder.Entity<PriceAlert>().HasIndex(item => item.Symbol);
         modelBuilder.Entity<EaCommunicationSetting>().HasKey(item => item.Id);
         modelBuilder.Entity<EaCommunicationSetting>().Property(item => item.WsToken).HasMaxLength(128);
         modelBuilder.Entity<EaCommunicationSetting>().Property(item => item.WsHost).HasMaxLength(255);
@@ -99,6 +109,7 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
         modelBuilder.Entity<LicenseSetting>().Property(item => item.AppKey).HasMaxLength(128);
         modelBuilder.Entity<LicenseSetting>().Property(item => item.LastVerifyMessage).HasMaxLength(512);
         modelBuilder.Entity<LicenseSetting>().Property(item => item.UpdatedBy).HasMaxLength(256);
+        modelBuilder.Entity<LicenseSetting>().Property(item => item.TradingAccount).HasMaxLength(64);
         modelBuilder.Entity<TradingStrategy>().HasKey(item => item.Id);
         modelBuilder.Entity<TradingStrategy>().Property(item => item.UserName).HasMaxLength(256);
         modelBuilder.Entity<TradingStrategy>().Property(item => item.Name).HasMaxLength(100);

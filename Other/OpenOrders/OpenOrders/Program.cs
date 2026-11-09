@@ -2,6 +2,7 @@ using System.Net.WebSockets;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.FileProviders;
 using OpenOrders.Application.RequestLogs;
 using OpenOrders.Application.TradeOrders;
 using Microsoft.EntityFrameworkCore;
@@ -51,12 +52,23 @@ public class Program
     private static async Task RunAsync(string[] args, string outputTemplate)
     {
         var builder = WebApplication.CreateBuilder(args);
-        builder.WebHost.UseKestrel(options => options.ListenAnyIP(35697));
+        int sitePort = builder.Configuration.GetValue("OpenOrders:Port", 80);
+        builder.WebHost.UseKestrel(options =>
+        {
+            options.ListenAnyIP(sitePort);
+            if (sitePort != 35697)
+            {
+                // 兼容旧地址：EA 微信推送等既有调用方仍指向 35697，一并监听避免改默认端口后推送失效。
+                options.ListenAnyIP(35697);
+            }
+        });
         string configuredDataDirectory = builder.Configuration["OpenOrders:DataDirectory"] ?? string.Empty;
         string dataDirectory = string.IsNullOrWhiteSpace(configuredDataDirectory)
             ? Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "App_Data"))
             : Path.GetFullPath(configuredDataDirectory, builder.Environment.ContentRootPath);
         Directory.CreateDirectory(dataDirectory);
+        string imageUploadDirectory = Path.Combine(dataDirectory, "uploads");
+        Directory.CreateDirectory(imageUploadDirectory);
         string dataProtectionKeyDirectory = Path.Combine(dataDirectory, "DataProtection-Keys");
         Directory.CreateDirectory(dataProtectionKeyDirectory);
         string configuredLogDirectory = builder.Configuration["OpenOrders:LogDirectory"] ?? "logs";
@@ -95,7 +107,7 @@ public class Program
             httpClient.AddHttpMessageHandler<HttpRequestLoggingHandler>());
         builder.Services.AddHttpClient<OpenOrdersApiClient>(client =>
         {
-            client.BaseAddress = new Uri("http://127.0.0.1:35697/");
+            client.BaseAddress = new Uri($"http://127.0.0.1:{sitePort}/");
             client.Timeout = AiTimeouts.Proxy;
         });
         builder.Services.AddScoped<ITradeOrderQueryService, TradeOrderQueryService>();
@@ -112,12 +124,31 @@ public class Program
             .SetApplicationName("OpenOrders");
         builder.Services.AddHttpClient("AiChat", client => client.Timeout = AiTimeouts.Client);
         builder.Services.AddHttpClient<GitHubImageUploader>();
+        builder.Services.AddHttpClient<GiteeImageUploader>();
+        builder.Services.AddSingleton(new LocalImageUploader(imageUploadDirectory));
+        builder.Services.AddTransient<IImageUploader>(serviceProvider =>
+        {
+            IConfiguration imageConfiguration = serviceProvider.GetRequiredService<IConfiguration>();
+            string imageProvider = imageConfiguration["ImageBed:Provider"] ?? string.Empty;
+            IImageUploader uploader = string.Equals(imageProvider.Trim(), "Gitee", StringComparison.OrdinalIgnoreCase)
+                ? serviceProvider.GetRequiredService<GiteeImageUploader>()
+                : serviceProvider.GetRequiredService<GitHubImageUploader>();
+            if (uploader.IsConfigured)
+            {
+                return uploader;
+            }
+
+            // 图床未配置（令牌或仓库为空）时改存本地数据目录，图片经 /uploads 路径对外提供。
+            return serviceProvider.GetRequiredService<LocalImageUploader>();
+        });
         builder.Services.AddScoped<TradeOrderScreenshotService>();
         builder.Services.AddHostedService<TradeOrderScreenshotWorker>();
         builder.Services.AddScoped<McpClientService>();
         builder.Services.AddScoped<Mt5TradeManagementService>();
         builder.Services.AddScoped<Mt5SymbolCatalogService>();
         builder.Services.AddScoped<UserSymbolFavoriteService>();
+        builder.Services.AddScoped<PriceAlertService>();
+        builder.Services.AddHostedService<PriceAlertMonitorService>();
         builder.Services.AddScoped<EaCommunicationSettingsService>();
         builder.Services.AddScoped<ServerInfoService>();
         builder.Services.AddSingleton<EaWebSocketClientService>();
@@ -142,6 +173,8 @@ public class Program
             }
         });
         builder.Services.AddScoped<LicenseSettingsService>();
+        builder.Services.AddScoped<LicenseAccountCheckService>();
+        builder.Services.AddHostedService<LicenseMonitorService>();
         builder.Services.AddScoped(serviceProvider => new AiChatAttachmentService(
             Path.Combine(dataDirectory, "AiChatAttachments"),
             serviceProvider.GetRequiredService<ILogger<AiChatAttachmentService>>()));
@@ -212,9 +245,15 @@ public class Program
                 result.ContentType ?? "text/plain; charset=utf-8",
                 statusCode: result.StatusCode);
         });
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = new PhysicalFileProvider(imageUploadDirectory),
+            RequestPath = LocalImageUploader.RequestPath
+        });
         app.UseRouting();
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseLicenseGate();
         app.Map("/eawebsocket", relayBranch => relayBranch.Run(HandleEaWebSocketRelayAsync));
         app.MapControllers();
         app.MapStaticAssets();

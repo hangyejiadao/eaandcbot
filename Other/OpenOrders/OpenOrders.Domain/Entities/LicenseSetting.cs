@@ -9,6 +9,9 @@ public sealed class LicenseSetting
     /// <summary>经 DataProtection 加密后的授权码，最多 2048 个字符；明文授权码不落库。</summary>
     public string ProtectedLicenseKey { get; set; } = "";
 
+    /// <summary>最近一次按账号校验时使用的 MT5 交易账号（登录名），最多 64 个字符；从未按账号校验时为空。授权现以交易账号绑定为准，本字段记录站点当前交易账号。</summary>
+    public string? TradingAccount { get; set; }
+
     /// <summary>最近一次验证确认的授权应用名称，最多 256 个字符；从未验证成功时为空。</summary>
     public string? ApplicationName { get; set; }
 
