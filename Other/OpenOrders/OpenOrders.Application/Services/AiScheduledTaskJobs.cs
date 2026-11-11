@@ -80,8 +80,11 @@ public sealed class AiScheduledTaskJobs(
             if (task.Kind == "ai")
             {
                 var chat = services.GetRequiredService<BotSharpChatService>();
+                // 后台执行没有实时输出端，传入空的增量回调只为走流式模型请求：连接持续有数据流动，不易被网关按空闲连接掐断；
+                // 流式实现内部会汇总全部增量（含工具调用）并返回完整回复，任务结果与之前一致。
                 var response = await chat.ChatAsync(task.UserName, task.ConversationId, task.ProviderId, task.SkillId,
-                    task.Prompt, timeout.Token, allowScheduling: false);
+                    task.Prompt, timeout.Token, allowScheduling: false,
+                    onDelta: static (_, _) => ValueTask.CompletedTask);
                 result = response.Reply;
                 error = response.Error;
             }
