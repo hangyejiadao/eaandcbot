@@ -114,6 +114,35 @@ public sealed class SerilogQueryService(ApplicationLogDbContext database)
     }
 
     /// <summary>
+    /// 按编号读取单条日志的完整内容，供异常详情查看和 MCP 工具按需取用。
+    /// </summary>
+    /// <param name="id">日志数据库编号。</param>
+    /// <param name="cancellationToken">请求取消标记。</param>
+    /// <returns>找到时返回完整日志条目；不存在时返回 <see langword="null"/>。</returns>
+    public async Task<SerilogEntry?> GetByIdAsync(
+        long id,
+        CancellationToken cancellationToken = default)
+    {
+        SerilogEntry? entry = await database.Events
+            .AsNoTracking()
+            .Where(item => item.Id == id)
+            .Select(item => new SerilogEntry
+            {
+                Id = item.Id,
+                TimestampUtc = item.TimestampUtc,
+                Level = item.Level,
+                MessageTemplate = item.MessageTemplate,
+                Message = item.Message,
+                Exception = item.Exception,
+                Properties = item.Properties,
+                TraceId = item.TraceId,
+                SpanId = item.SpanId
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+        return entry;
+    }
+
+    /// <summary>
     /// 将中国上海日期转换为该日当地午夜对应的 UTC 时间。
     /// </summary>
     /// <param name="date">需要转换的上海日期。</param>
