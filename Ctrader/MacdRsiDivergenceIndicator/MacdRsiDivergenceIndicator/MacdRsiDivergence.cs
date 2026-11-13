@@ -1,14 +1,16 @@
 using System;
 using cAlgo.API;
 using cAlgo.API.Indicators;
+using MacdRsiDivergence.Core;
 
 namespace cAlgo.Indicators
 {
     /// <summary>
-    /// MACD + RSI 双指标背离指标（cTrader 版，与 MQL5 版判定口径一致）。
-    /// 在已收盘 K 线上确认价格摆动高/低点，比较相邻同类摆动点：
-    /// 底背离 = 价格创新低而 MACD 主线和/或 RSI 抬高；顶背离 = 价格创新高而指标降低。
-    /// 摆动点需要右侧 RightBars 根已收盘 K 线确认，信号天然滞后 RightBars 根，确认后不重绘。
+    /// MACD + RSI 双指标背离指标（cTrader 版，表现层）。
+    /// 本类只负责参数、输出序列、绘图与提示音；背离判定全部在核心层
+    /// （MacdRsiDivergence.Core：PivotDetector / DivergenceEvaluator / DivergenceEngine），
+    /// 与机器人共用同一套判定口径。摆动点需要右侧 RightBars 根已收盘 K 线确认，
+    /// 信号天然滞后 RightBars 根，确认后不重绘。
     /// 输出说明：BullishSignal/BearishSignal 在信号摆动点处输出价格（其余为 NaN），可直接画点；
     /// BullishType/BearishType 输出类型码（NaN = 无信号）：1 = 仅 MACD 背离，2 = 仅 RSI 背离，
     /// 3 = 双指标共振，隐藏背离在类型码基础上加 10。cBot 可用 Indicators.GetIndicator 引用本指标读取类型码分级处理。
@@ -88,192 +90,58 @@ namespace cAlgo.Indicators
         private MacdCrossOver _macd;
         // RSI 内置指标
         private RelativeStrengthIndex _rsi;
-        // 下一个待确认的摆动点下标，保证每个摆动点只判定一次
-        private int _nextPivotIndex;
-        // 上一个已确认的摆动低点下标，-1 表示还没有
-        private int _previousLowPivot = -1;
-        // 上一个已确认的摆动高点下标，-1 表示还没有
-        private int _previousHighPivot = -1;
+        // 核心层扫描引擎（持有摆动点配对状态）
+        private DivergenceEngine _engine;
+        // 核心层数据源（适配本指标的价格与指标序列）
+        private IDivergenceDataSource _dataSource;
 
-        /// <summary>初始化内置 MACD、RSI 指标与摆动点扫描状态。</summary>
+        /// <summary>初始化内置 MACD、RSI 指标，并装配核心层引擎与数据源。</summary>
         protected override void Initialize()
         {
             var source = Source ?? Bars.ClosePrices;
             _macd = Indicators.MacdCrossOver(source, MacdLongCycle, MacdShortCycle, MacdSignalPeriod);
             _rsi = Indicators.RelativeStrengthIndex(source, RsiPeriod);
-            _nextPivotIndex = LeftBars;
+            _dataSource = new DataSeriesDataSource(Bars.HighPrices, Bars.LowPrices, _macd.MACD, _rsi.Result);
+            _engine = new DivergenceEngine(new DivergenceSettings
+            {
+                LeftBars = LeftBars,
+                RightBars = RightBars,
+                MinPivotDistance = MinPivotDistance,
+                RequireBoth = RequireBoth,
+                IncludeHidden = IncludeHidden
+            });
         }
 
         /// <summary>
-        /// 每根 K 线计算时推进摆动点确认：摆动点 p 需要 p + RightBars 根已收盘，
-        /// 因此在下标到达 p + RightBars + 1 时才对其判定，保证只使用已收盘 K 线且不重绘。
+        /// 每根 K 线计算时驱动核心层引擎推进摆动点确认：摆动点 p 需要 p + RightBars 根已收盘，
+        /// 因此可确认上限为 index - 1 - RightBars，保证只使用已收盘 K 线且不重绘。
         /// </summary>
         /// <param name="index">当前正在计算的 K 线下标。</param>
         public override void Calculate(int index)
         {
             int newestConfirmable = index - 1 - RightBars;
-            while (_nextPivotIndex <= newestConfirmable)
-            {
-                CheckPivot(_nextPivotIndex, index);
-                _nextPivotIndex++;
-            }
-        }
-
-        /// <summary>检查指定下标是否为摆动高点或低点，并与上一个同类摆动点配对评估。</summary>
-        /// <param name="pivotIndex">待确认的摆动点下标，其左右邻域均已收盘。</param>
-        /// <param name="currentIndex">当前计算下标，用于区分历史计算与实时最新信号。</param>
-        private void CheckPivot(int pivotIndex, int currentIndex)
-        {
-            if (IsPivotLow(pivotIndex))
-            {
-                if (_previousLowPivot >= 0 && pivotIndex - _previousLowPivot >= MinPivotDistance)
-                {
-                    int code = EvaluatePair(true, pivotIndex, _previousLowPivot);
-                    if (code > 0)
-                        Emit(true, pivotIndex, _previousLowPivot, code, currentIndex);
-                }
-                _previousLowPivot = pivotIndex;
-            }
-
-            if (IsPivotHigh(pivotIndex))
-            {
-                if (_previousHighPivot >= 0 && pivotIndex - _previousHighPivot >= MinPivotDistance)
-                {
-                    int code = EvaluatePair(false, pivotIndex, _previousHighPivot);
-                    if (code > 0)
-                        Emit(false, pivotIndex, _previousHighPivot, code, currentIndex);
-                }
-                _previousHighPivot = pivotIndex;
-            }
-        }
-
-        /// <summary>判断指定下标是否为摆动高点（严格大于左右两侧全部 K 线最高价，相等按非摆动点处理）。</summary>
-        /// <param name="index">待判断的 K 线下标。</param>
-        /// <returns>是摆动高点返回 true。</returns>
-        private bool IsPivotHigh(int index)
-        {
-            double center = Bars.HighPrices[index];
-            for (int i = 1; i <= LeftBars; i++)
-            {
-                if (Bars.HighPrices[index - i] >= center)
-                    return false;
-            }
-            for (int i = 1; i <= RightBars; i++)
-            {
-                if (Bars.HighPrices[index + i] >= center)
-                    return false;
-            }
-            return true;
-        }
-
-        /// <summary>判断指定下标是否为摆动低点（严格小于左右两侧全部 K 线最低价，相等按非摆动点处理）。</summary>
-        /// <param name="index">待判断的 K 线下标。</param>
-        /// <returns>是摆动低点返回 true。</returns>
-        private bool IsPivotLow(int index)
-        {
-            double center = Bars.LowPrices[index];
-            for (int i = 1; i <= LeftBars; i++)
-            {
-                if (Bars.LowPrices[index - i] <= center)
-                    return false;
-            }
-            for (int i = 1; i <= RightBars; i++)
-            {
-                if (Bars.LowPrices[index + i] <= center)
-                    return false;
-            }
-            return true;
-        }
-
-        /// <summary>
-        /// 评估一对同类摆动点是否构成背离（全部为严格比较，相等一律按不背离处理）：
-        /// 常规底背离 = 价格新低更低且指标新低抬高；常规顶背离 = 价格新高更高且指标新高降低；
-        /// 隐藏底背离 = 价格新低抬高且指标新低降低；隐藏顶背离 = 价格新高降低且指标新高抬高。
-        /// </summary>
-        /// <param name="bullish">true = 在摆动低点上找底背离；false = 在摆动高点上找顶背离。</param>
-        /// <param name="newerPivot">较新的摆动点下标（信号位置）。</param>
-        /// <param name="olderPivot">较旧的摆动点下标。</param>
-        /// <returns>类型码：0 = 无背离；1 = 仅 MACD；2 = 仅 RSI；3 = 双指标共振；隐藏背离加 10；要求共振时非 3（或 13）返回 0。</returns>
-        private int EvaluatePair(bool bullish, int newerPivot, int olderPivot)
-        {
-            double macdNewer = _macd.MACD[newerPivot];
-            double macdOlder = _macd.MACD[olderPivot];
-            double rsiNewer = _rsi.Result[newerPivot];
-            double rsiOlder = _rsi.Result[olderPivot];
-            if (double.IsNaN(macdNewer) || double.IsNaN(macdOlder) || double.IsNaN(rsiNewer) || double.IsNaN(rsiOlder))
-                return 0;
-
-            bool macdDiverges = false;
-            bool rsiDiverges = false;
-            bool hidden = false;
-            if (bullish)
-            {
-                double priceNewer = Bars.LowPrices[newerPivot];
-                double priceOlder = Bars.LowPrices[olderPivot];
-                if (priceNewer < priceOlder)
-                {
-                    macdDiverges = macdNewer > macdOlder;
-                    rsiDiverges = rsiNewer > rsiOlder;
-                }
-                else if (priceNewer > priceOlder && IncludeHidden)
-                {
-                    hidden = true;
-                    macdDiverges = macdNewer < macdOlder;
-                    rsiDiverges = rsiNewer < rsiOlder;
-                }
-            }
-            else
-            {
-                double priceNewer = Bars.HighPrices[newerPivot];
-                double priceOlder = Bars.HighPrices[olderPivot];
-                if (priceNewer > priceOlder)
-                {
-                    macdDiverges = macdNewer < macdOlder;
-                    rsiDiverges = rsiNewer < rsiOlder;
-                }
-                else if (priceNewer < priceOlder && IncludeHidden)
-                {
-                    hidden = true;
-                    macdDiverges = macdNewer > macdOlder;
-                    rsiDiverges = rsiNewer > rsiOlder;
-                }
-            }
-
-            int code = 0;
-            if (macdDiverges)
-                code += 1;
-            if (rsiDiverges)
-                code += 2;
-            if (code == 0)
-                return 0;
-            if (RequireBoth && code != 3)
-                return 0;
-            if (hidden)
-                code += 10;
-            return code;
+            _engine.Advance(_dataSource, newestConfirmable, signal => Emit(signal, index));
         }
 
         /// <summary>落盘一个背离信号：写入输出序列，可选绘制图标与价格连线，并对实时新信号播放提示音。</summary>
-        /// <param name="bullish">true = 底背离；false = 顶背离。</param>
-        /// <param name="newerPivot">较新摆动点下标（信号位置）。</param>
-        /// <param name="olderPivot">较旧摆动点下标（连线起点）。</param>
-        /// <param name="code">EvaluatePair 返回的类型码。</param>
+        /// <param name="signal">核心层发出的背离信号。</param>
         /// <param name="currentIndex">当前计算下标；等于最后一根 K 线且摆动点刚确认时视为实时新信号。</param>
-        private void Emit(bool bullish, int newerPivot, int olderPivot, int code, int currentIndex)
+        private void Emit(DivergenceSignal signal, int currentIndex)
         {
-            if (bullish)
+            int newerPivot = signal.NewerIndex;
+            if (signal.Bullish)
             {
                 BullishSignal[newerPivot] = Bars.LowPrices[newerPivot];
-                BullishType[newerPivot] = code;
+                BullishType[newerPivot] = signal.Code;
             }
             else
             {
                 BearishSignal[newerPivot] = Bars.HighPrices[newerPivot];
-                BearishType[newerPivot] = code;
+                BearishType[newerPivot] = signal.Code;
             }
 
             if (DrawLines && newerPivot >= Bars.Count - 1 - LookbackBars)
-                DrawSignalObjects(bullish, newerPivot, olderPivot);
+                DrawSignalObjects(signal.Bullish, newerPivot, signal.OlderIndex);
 
             bool isFreshSignal = currentIndex == Bars.Count - 1 && newerPivot == currentIndex - 1 - RightBars;
             if (isFreshSignal && !string.IsNullOrWhiteSpace(AlertSoundFile))

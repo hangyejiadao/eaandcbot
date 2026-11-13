@@ -12,9 +12,18 @@
 //|           隐藏背离在类型码基础上加 10（11/12/13）；0=无信号。      |
 //| 注意：摆动点需要右侧 InpRightBars 根已收盘 K 线才能确认，信号     |
 //|   天然滞后 InpRightBars 根 K 线，确认后不再重绘。                 |
+//|                                                                  |
+//| 分层结构（本文件只保留入口与编排，逻辑按层拆到 Include/）：       |
+//|   DivergenceData.mqh    数据层：从句柄读取 MACD / RSI 数值        |
+//|   DivergencePivot.mqh   枢轴层：摆动高/低点判定                    |
+//|   DivergenceCore.mqh    判定层：摆动点对背离评估（纯函数）         |
+//|   DivergenceOutput.mqh  输出层：缓冲区落盘、连线绘制、提醒         |
+//|   DivergenceScanner.mqh 扫描层：遍历摆动点并驱动判定与输出         |
+//| 编译时请把整个 MacdRsiDivergence 文件夹放进 MQL5/Indicators/，    |
+//| 保证 Include 子目录与本文件同级。                                 |
 //+------------------------------------------------------------------+
 #property copyright   "Hang"
-#property version     "1.00"
+#property version     "1.10"
 #property description "MACD + RSI 双指标背离检测（仅已收盘 K 线，摆动点确认后不重绘）"
 
 #property indicator_chart_window
@@ -69,6 +78,13 @@ const string OBJECT_PREFIX = "MRDiv_";
 datetime g_lastBullAlertTime = 0;
 //--- 最近一次已提醒的看跌摆动点时间，避免同一信号重复提醒
 datetime g_lastBearAlertTime = 0;
+
+//--- 分层实现（包含顺序即依赖顺序：数据 → 枢轴 → 判定 → 输出 → 扫描）
+#include "Include/DivergenceData.mqh"
+#include "Include/DivergencePivot.mqh"
+#include "Include/DivergenceCore.mqh"
+#include "Include/DivergenceOutput.mqh"
+#include "Include/DivergenceScanner.mqh"
 
 //+------------------------------------------------------------------+
 //| 指标初始化：创建 MACD、RSI 句柄并绑定缓冲区                        |
@@ -135,6 +151,7 @@ void OnDeinit(const int reason)
 
 //+------------------------------------------------------------------+
 //| 主计算函数：每个 tick 调用；只读取已收盘 K 线（shift>=1）判定背离   |
+//| 编排：数据层取数 → 清空输出 → 扫描层分别评估高/低点两侧摆动点对     |
 //| @param  rates_total    当前可用 K 线总数                          |
 //| @param  prev_calculated 上次计算已处理的 K 线数（本指标全量重算，  |
 //|                         不依赖该值增量计算）                       |
@@ -168,7 +185,7 @@ int OnCalculate(const int rates_total,
    ArraySetAsSeries(high, true);
    ArraySetAsSeries(low, true);
 
-   //--- 本次最多回溯 InpLookbackBars 根，且不超過可用总数
+   //--- 本次最多回溯 InpLookbackBars 根，且不超过可用总数
    int limit = MathMin(rates_total, InpLookbackBars);
    double macdMain[];
    double rsiValue[];
@@ -193,317 +210,5 @@ int OnCalculate(const int rates_total,
    if(InpDrawLines)
       ChartRedraw();
    return rates_total;
-}
-
-//+------------------------------------------------------------------+
-//| 读取 MACD 主线与 RSI 数值到序列数组                                |
-//| @param  count    需要读取的根数（含当前未收盘 K 线占位）            |
-//| @param  macdMain 输出：MACD 主线数组（缓冲区 0=MAIN_LINE），       |
-//|                  按序列索引，下标即 shift                          |
-//| @param  rsiValue 输出：RSI 数值数组（缓冲区 0=主线），按序列索引    |
-//| @return 两个指标的计算根数都足够且复制成功时返回 true              |
-//+------------------------------------------------------------------+
-bool LoadIndicatorData(const int count, double &macdMain[], double &rsiValue[])
-{
-   //--- 指标尚未计算出足够根数时等待下一 tick，不使用不完整数据拼接信号
-   if(BarsCalculated(g_macdHandle) < count || BarsCalculated(g_rsiHandle) < count)
-      return false;
-
-   ArraySetAsSeries(macdMain, true);
-   ArraySetAsSeries(rsiValue, true);
-
-   ResetLastError();
-   int copiedMacd = CopyBuffer(g_macdHandle, 0, 0, count, macdMain);
-   if(copiedMacd < count)
-   {
-      PrintFormat("复制 MACD 主线失败，需要 %d 根，实际 %d 根，错误码=%d", count, copiedMacd, GetLastError());
-      return false;
-   }
-   ResetLastError();
-   int copiedRsi = CopyBuffer(g_rsiHandle, 0, 0, count, rsiValue);
-   if(copiedRsi < count)
-   {
-      PrintFormat("复制 RSI 失败，需要 %d 根，实际 %d 根，错误码=%d", count, copiedRsi, GetLastError());
-      return false;
-   }
-   return true;
-}
-
-//+------------------------------------------------------------------+
-//| 判断指定 shift 是否为摆动高点（严格大于左右两侧全部 K 线最高价）   |
-//| @param  high  最高价数组（序列索引）                              |
-//| @param  shift 待判断的 K 线 shift，必须已收盘且左右邻域完整         |
-//| @return 是摆动高点返回 true；出现相等值按非摆动点处理              |
-//+------------------------------------------------------------------+
-bool IsPivotHigh(const double &high[], const int shift)
-{
-   double center = high[shift];
-   if(!MathIsValidNumber(center))
-      return false;
-   for(int i = 1; i <= InpLeftBars; i++)
-   {
-      if(!MathIsValidNumber(high[shift + i]) || high[shift + i] >= center)
-         return false;
-   }
-   for(int i = 1; i <= InpRightBars; i++)
-   {
-      if(!MathIsValidNumber(high[shift - i]) || high[shift - i] >= center)
-         return false;
-   }
-   return true;
-}
-
-//+------------------------------------------------------------------+
-//| 判断指定 shift 是否为摆动低点（严格小于左右两侧全部 K 线最低价）   |
-//| @param  low   最低价数组（序列索引）                              |
-//| @param  shift 待判断的 K 线 shift，必须已收盘且左右邻域完整         |
-//| @return 是摆动低点返回 true；出现相等值按非摆动点处理              |
-//+------------------------------------------------------------------+
-bool IsPivotLow(const double &low[], const int shift)
-{
-   double center = low[shift];
-   if(!MathIsValidNumber(center))
-      return false;
-   for(int i = 1; i <= InpLeftBars; i++)
-   {
-      if(!MathIsValidNumber(low[shift + i]) || low[shift + i] <= center)
-         return false;
-   }
-   for(int i = 1; i <= InpRightBars; i++)
-   {
-      if(!MathIsValidNumber(low[shift - i]) || low[shift - i] <= center)
-         return false;
-   }
-   return true;
-}
-
-//+------------------------------------------------------------------+
-//| 评估一对同类摆动点是否构成背离                                     |
-//| 边界定义（全部为严格比较，相等一律按不背离处理）：                  |
-//|   常规底背离：价格新低更低，指标新低不更低（抬高）；                |
-//|   常规顶背离：价格新高更高，指标新高不更高（降低）；                |
-//|   隐藏底背离：价格新低抬高，指标新低降低（趋势延续型）；            |
-//|   隐藏顶背离：价格新高降低，指标新高抬高（趋势延续型）。            |
-//| @param  bullish    true=在摆动低点上找底背离；false=摆动高点顶背离 |
-//| @param  newerShift 较新的摆动点 shift                             |
-//| @param  olderShift 较旧的摆动点 shift                             |
-//| @param  high       最高价数组（序列索引）                         |
-//| @param  low        最低价数组（序列索引）                         |
-//| @param  macd       MACD 主线数组（序列索引）                      |
-//| @param  rsi        RSI 数组（序列索引）                           |
-//| @return 类型码：0=无背离；1=仅 MACD；2=仅 RSI；3=双指标共振；      |
-//|         隐藏背离在上述基础上加 10；要求共振时非 3（或 13）返回 0   |
-//+------------------------------------------------------------------+
-int EvaluatePair(const bool bullish,
-                 const int newerShift,
-                 const int olderShift,
-                 const double &high[],
-                 const double &low[],
-                 const double &macd[],
-                 const double &rsi[])
-{
-   double macdNewer = macd[newerShift];
-   double macdOlder = macd[olderShift];
-   double rsiNewer  = rsi[newerShift];
-   double rsiOlder  = rsi[olderShift];
-   if(!MathIsValidNumber(macdNewer) || !MathIsValidNumber(macdOlder)
-      || !MathIsValidNumber(rsiNewer) || !MathIsValidNumber(rsiOlder))
-      return 0;
-
-   bool macdDiverges = false;
-   bool rsiDiverges  = false;
-   bool hidden       = false;
-   if(bullish)
-   {
-      double priceNewer = low[newerShift];
-      double priceOlder = low[olderShift];
-      if(priceNewer < priceOlder)
-      {
-         //--- 常规底背离：价格更低的低点，指标更高的低点
-         macdDiverges = (macdNewer > macdOlder);
-         rsiDiverges  = (rsiNewer > rsiOlder);
-      }
-      else if(priceNewer > priceOlder && InpIncludeHidden)
-      {
-         //--- 隐藏底背离：价格更高的低点，指标更低的低点
-         hidden       = true;
-         macdDiverges = (macdNewer < macdOlder);
-         rsiDiverges  = (rsiNewer < rsiOlder);
-      }
-   }
-   else
-   {
-      double priceNewer = high[newerShift];
-      double priceOlder = high[olderShift];
-      if(priceNewer > priceOlder)
-      {
-         //--- 常规顶背离：价格更高的高点，指标更低的高点
-         macdDiverges = (macdNewer < macdOlder);
-         rsiDiverges  = (rsiNewer < rsiOlder);
-      }
-      else if(priceNewer < priceOlder && InpIncludeHidden)
-      {
-         //--- 隐藏顶背离：价格更低的高点，指标更高的高点
-         hidden       = true;
-         macdDiverges = (macdNewer > macdOlder);
-         rsiDiverges  = (rsiNewer > rsiOlder);
-      }
-   }
-
-   int code = 0;
-   if(macdDiverges)
-      code += 1;
-   if(rsiDiverges)
-      code += 2;
-   if(code == 0)
-      return 0;
-   if(InpRequireBoth && code != 3)
-      return 0;
-   if(hidden)
-      code += 10;
-   return code;
-}
-
-//+------------------------------------------------------------------+
-//| 扫描一侧（高点或低点）的全部摆动点，评估相邻摆动点对并发出信号     |
-//| @param  bullish true=扫描摆动低点找底背离；false=摆动高点找顶背离 |
-//| @param  limit   本次计算的最老 shift 上限（不含）                 |
-//| @param  time    K 线时间数组（序列索引）                          |
-//| @param  high    最高价数组（序列索引）                            |
-//| @param  low     最低价数组（序列索引）                            |
-//| @param  macd    MACD 主线数组（序列索引）                         |
-//| @param  rsi     RSI 数组（序列索引）                              |
-//+------------------------------------------------------------------+
-void EvaluatePivots(const bool bullish,
-                    const int limit,
-                    const datetime &time[],
-                    const double &high[],
-                    const double &low[],
-                    const double &macd[],
-                    const double &rsi[])
-{
-   int previousShift = -1;
-   //--- shift 的左右邻域都必须落在已复制范围内：shift+InpLeftBars 不超过 limit-1
-   int oldestShift = limit - 1 - InpLeftBars;
-   for(int shift = InpRightBars + 1; shift <= oldestShift; shift++)
-   {
-      bool isPivot = bullish ? IsPivotLow(low, shift) : IsPivotHigh(high, shift);
-      if(!isPivot)
-         continue;
-      if(previousShift > 0)
-      {
-         int distance = shift - previousShift;
-         if(distance >= InpMinPivotDistance)
-         {
-            int code = EvaluatePair(bullish, previousShift, shift, high, low, macd, rsi);
-            if(code > 0)
-               EmitSignal(bullish, previousShift, shift, code, time, high, low);
-         }
-      }
-      previousShift = shift;
-   }
-}
-
-//+------------------------------------------------------------------+
-//| 落盘一个背离信号：写箭头与类型码缓冲区，可选绘制价格连线与提醒     |
-//| @param  bullish    true=底背离（箭头落在低点下方价格处）；          |
-//|                    false=顶背离（箭头落在高点价格处）               |
-//| @param  newerShift 较新摆动点 shift（信号位置）                    |
-//| @param  olderShift 较旧摆动点 shift（连线起点）                    |
-//| @param  code       EvaluatePair 返回的类型码                      |
-//| @param  time       K 线时间数组（序列索引）                        |
-//| @param  high       最高价数组（序列索引）                          |
-//| @param  low        最低价数组（序列索引）                          |
-//+------------------------------------------------------------------+
-void EmitSignal(const bool bullish,
-                const int newerShift,
-                const int olderShift,
-                const int code,
-                const datetime &time[],
-                const double &high[],
-                const double &low[])
-{
-   if(bullish)
-   {
-      g_bullArrowBuffer[newerShift] = low[newerShift];
-      g_bullTypeBuffer[newerShift]  = code;
-   }
-   else
-   {
-      g_bearArrowBuffer[newerShift] = high[newerShift];
-      g_bearTypeBuffer[newerShift]  = code;
-   }
-
-   if(InpDrawLines)
-      DrawPriceLine(bullish, newerShift, olderShift, time, high, low);
-
-   //--- 只有刚确认的摆动点（shift 恰为确认下限）才允许提醒，并按摆动点时间去重
-   if(newerShift == InpRightBars + 1)
-      NotifyNewSignal(bullish, code, time[newerShift]);
-}
-
-//+------------------------------------------------------------------+
-//| 在价格图上绘制连接两个摆动点的背离连线（指标在副图窗口，不绘制）   |
-//| @param  bullish    true=连接两个低点；false=连接两个高点           |
-//| @param  newerShift 较新摆动点 shift                               |
-//| @param  olderShift 较旧摆动点 shift                               |
-//| @param  time       K 线时间数组（序列索引）                        |
-//| @param  high       最高价数组（序列索引）                          |
-//| @param  low        最低价数组（序列索引）                          |
-//+------------------------------------------------------------------+
-void DrawPriceLine(const bool bullish,
-                   const int newerShift,
-                   const int olderShift,
-                   const datetime &time[],
-                   const double &high[],
-                   const double &low[])
-{
-   string name = StringFormat("%s%s_%I64d", OBJECT_PREFIX, bullish ? "Bull" : "Bear", (long)time[olderShift]);
-   double olderPrice = bullish ? low[olderShift] : high[olderShift];
-   double newerPrice = bullish ? low[newerShift] : high[newerShift];
-   if(ObjectFind(0, name) >= 0)
-      ObjectDelete(0, name);
-   ResetLastError();
-   if(!ObjectCreate(0, name, OBJ_TREND, 0, time[olderShift], olderPrice, time[newerShift], newerPrice))
-   {
-      PrintFormat("绘制背离连线失败，对象=%s，错误码=%d", name, GetLastError());
-      return;
-   }
-   ObjectSetInteger(0, name, OBJPROP_COLOR, bullish ? clrLimeGreen : clrTomato);
-   ObjectSetInteger(0, name, OBJPROP_WIDTH, 1);
-   ObjectSetInteger(0, name, OBJPROP_STYLE, STYLE_DOT);
-   ObjectSetInteger(0, name, OBJPROP_RAY_RIGHT, false);
-   ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
-}
-
-//+------------------------------------------------------------------+
-//| 对刚确认的新信号按用户开关发送弹窗与手机推送（同一摆动点只发一次） |
-//| @param  bullish   true=底背离；false=顶背离                       |
-//| @param  code      类型码（见 EvaluatePair 说明）                  |
-//| @param  pivotTime 信号摆动点的 K 线时间                           |
-//+------------------------------------------------------------------+
-void NotifyNewSignal(const bool bullish, const int code, const datetime pivotTime)
-{
-   if(bullish && pivotTime <= g_lastBullAlertTime)
-      return;
-   if(!bullish && pivotTime <= g_lastBearAlertTime)
-      return;
-   if(bullish)
-      g_lastBullAlertTime = pivotTime;
-   else
-      g_lastBearAlertTime = pivotTime;
-
-   if(!InpAlertPopup && !InpAlertNotify)
-      return;
-   string text = StringFormat("MACD+RSI %s背离 %s %s 摆动点 %s 类型码 %d",
-                              bullish ? "底" : "顶",
-                              _Symbol,
-                              EnumToString(PERIOD_CURRENT),
-                              TimeToString(pivotTime, TIME_DATE | TIME_MINUTES),
-                              code);
-   if(InpAlertPopup)
-      Alert(text);
-   if(InpAlertNotify)
-      SendNotification(text);
 }
 //+------------------------------------------------------------------+
