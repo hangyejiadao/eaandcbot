@@ -4,7 +4,9 @@
 MQL5 侧按同样的层次拆成 .mqh。判定口径与分层前完全一致（已收盘 K 线确认摆动点、
 严格比较、类型码 1/2/3、隐藏背离 +10、RequireBoth 共振过滤），分层只改组织方式，不改行为。
 
-## cTrader（Ctrader/）
+## cTrader（Ctrader/MacdRsiDivergence/）
+
+三个项目（共享核心层、指标、机器人）统一放在 `Ctrader/MacdRsiDivergence/` 文件夹下，下表位置均相对于该文件夹。
 
 | 层 | 位置 | 职责 |
 |---|---|---|
