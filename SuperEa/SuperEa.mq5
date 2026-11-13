@@ -52,7 +52,7 @@ input int   StopLossPoint=1500;//止损点数
 input string Remind="不要频繁交易,不要重仓交易,不要止损后立即交易,不要侥幸关掉Ea";
 
 input string label="********移动止损*****************";
-input bool MoveStopOpen=false;//开关
+input bool MoveStopOpen=true;//开关
 input int  PriceStartPoint=800;//开始移动止损点数
 input int  PriceProfitAddPoint=300;//价格波动多少
 input int  PositionMoveStep=300;//移动止损步长
