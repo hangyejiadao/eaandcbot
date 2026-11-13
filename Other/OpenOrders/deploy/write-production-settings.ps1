@@ -20,11 +20,8 @@ catch {
     throw "Production settings must be valid JSON. Check ASCII quotes and commas; configuration contents are withheld."
 }
 
-if ($settings -isnot [System.Collections.IDictionary] -or
-    $settings.Authentication -isnot [System.Collections.IDictionary] -or
-    [string]::IsNullOrWhiteSpace($settings.Authentication.UserName) -or
-    [string]::IsNullOrWhiteSpace($settings.Authentication.Password)) {
-    throw "Production settings must contain Authentication.UserName and Authentication.Password."
+if ($settings -isnot [System.Collections.IDictionary]) {
+    throw "Production settings must be a JSON object."
 }
 
 [System.IO.File]::WriteAllText(

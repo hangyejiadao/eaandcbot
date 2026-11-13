@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using OpenOrders.Application.Common;
 using OpenOrders.Domain.Entities;
 using OpenOrders.Infrastructure.Persistence;
 using TickerQ.Utilities.Base;
@@ -6,7 +7,7 @@ using TickerQ.Utilities.Interfaces;
 
 namespace OpenOrders.Application.Services;
 
-/// <summary>执行 TickerQ 已持久化的 AI、MCP 或微信消息任务；每次执行最多 120 秒，不自动重试有副作用的操作。</summary>
+/// <summary>执行 TickerQ 已持久化的 AI、MCP 或微信消息任务；AI 任务与单轮对话共用十分钟超时上限，MCP 与消息任务每次执行最多 120 秒，不自动重试有副作用的操作。</summary>
 /// <param name="database">当前执行范围的任务和对话数据库。</param>
 /// <param name="tasks">任务校验、取消及 MCP 调用服务。</param>
 /// <param name="weixinDelivery">向任务绑定微信私聊投递执行结果的服务。</param>
@@ -72,14 +73,18 @@ public sealed class AiScheduledTaskJobs(
         string? result = null;
         string? error = null;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(120));
+        // AI 任务要等模型多轮调用（含工具调用）返回，与对话侧共用十分钟上限；其余任务维持 120 秒，避免慢模型被误杀。
+        timeout.CancelAfter(task.Kind == "ai" ? AiTimeouts.Chat : TimeSpan.FromSeconds(120));
         try
         {
             if (task.Kind == "ai")
             {
                 var chat = services.GetRequiredService<BotSharpChatService>();
+                // 后台执行没有实时输出端，传入空的增量回调只为走流式模型请求：连接持续有数据流动，不易被网关按空闲连接掐断；
+                // 流式实现内部会汇总全部增量（含工具调用）并返回完整回复，任务结果与之前一致。
                 var response = await chat.ChatAsync(task.UserName, task.ConversationId, task.ProviderId, task.SkillId,
-                    task.Prompt, timeout.Token, allowScheduling: false);
+                    task.Prompt, timeout.Token, allowScheduling: false,
+                    onDelta: static (_, _) => ValueTask.CompletedTask);
                 result = response.Reply;
                 error = response.Error;
             }

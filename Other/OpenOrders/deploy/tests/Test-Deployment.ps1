@@ -33,7 +33,6 @@ try {
     $output = Join-Path $temporaryRoot "settings.json"
     $notice = [string][char]0x4ea4 + [char]0x6613
     $env:APPSETTINGS_PRODUCTION_JSON = @{
-        Authentication = @{ UserName = "admin"; Password = "sentinel-secret" }
         TradeSettings = @{ Notice = $notice }
     } | ConvertTo-Json -Depth 5
     & $writer -OutputPath $output
@@ -42,12 +41,14 @@ try {
     $settings = Get-Content -LiteralPath $output -Raw -Encoding UTF8 | ConvertFrom-Json
     Assert-True ($settings.TradeSettings.Notice -eq $notice) "Settings must preserve Unicode."
 
-    $env:APPSETTINGS_PRODUCTION_JSON = '{"Authentication":{"UserName":"admin","Password' + [char]0x201c + ':"sentinel-secret"}}'
+    $env:APPSETTINGS_PRODUCTION_JSON = '{"TradeSettings":{"Notice' + [char]0x201c + ':"sentinel-secret"}}'
     Assert-Fails { & $writer -OutputPath $output } "must be valid JSON"
     $settings = Get-Content -LiteralPath $output -Raw -Encoding UTF8 | ConvertFrom-Json
     Assert-True ($settings.TradeSettings.Notice -eq $notice) "Invalid input must not overwrite existing settings."
-    $env:APPSETTINGS_PRODUCTION_JSON = '{"Authentication":{"UserName":"admin"}}'
-    Assert-Fails { & $writer -OutputPath $output } "Authentication.UserName and Authentication.Password"
+    $env:APPSETTINGS_PRODUCTION_JSON = '{"TradeSettings":{"Notice":"no-authentication-section"}}'
+    & $writer -OutputPath $output
+    $settingsWithoutAuthentication = Get-Content -LiteralPath $output -Raw -Encoding UTF8 | ConvertFrom-Json
+    Assert-True ($settingsWithoutAuthentication.TradeSettings.Notice -eq "no-authentication-section") "Settings without an Authentication section must be accepted."
     $env:APPSETTINGS_PRODUCTION_JSON = ""
     Assert-Fails { & $writer -OutputPath $output } "Missing GitHub Actions secret"
 
@@ -118,7 +119,7 @@ try {
     New-Item -ItemType Directory -Path (Join-Path $databaseWeb "App_Data") -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $databaseWeb "nssm.exe"), "test")
     [System.IO.File]::WriteAllText((Join-Path $databaseWeb "OpenOrders.exe"), "test")
-    [System.IO.File]::WriteAllText((Join-Path $databaseWeb "appsettings.Production.json"), '{"Authentication":{"UserName":"admin","Password":"test"}}')
+    [System.IO.File]::WriteAllText((Join-Path $databaseWeb "appsettings.Production.json"), '{"TradeSettings":{"Notice":"test"}}')
     [System.IO.File]::WriteAllText((Join-Path $databaseWeb "App_Data\OpenOrders.db"), "test")
     $databaseZip = Join-Path $temporaryRoot "database.zip"
     Compress-Archive -Path (Join-Path $databasePackage "*") -DestinationPath $databaseZip
@@ -131,7 +132,7 @@ try {
     New-Item -ItemType Directory -Path $looseDatabaseWeb -Force | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $looseDatabaseWeb "nssm.exe"), "test")
     [System.IO.File]::WriteAllText((Join-Path $looseDatabaseWeb "OpenOrders.exe"), "test")
-    [System.IO.File]::WriteAllText((Join-Path $looseDatabaseWeb "appsettings.Production.json"), '{"Authentication":{"UserName":"admin","Password":"test"}}')
+    [System.IO.File]::WriteAllText((Join-Path $looseDatabaseWeb "appsettings.Production.json"), '{"TradeSettings":{"Notice":"test"}}')
     [System.IO.File]::WriteAllText((Join-Path $looseDatabaseWeb "OpenOrders.db"), "test")
     $looseDatabaseZip = Join-Path $temporaryRoot "loose-database.zip"
     Compress-Archive -Path (Join-Path $looseDatabasePackage "*") -DestinationPath $looseDatabaseZip

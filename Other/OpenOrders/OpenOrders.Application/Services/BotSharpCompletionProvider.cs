@@ -8,6 +8,7 @@ using BotSharp.Plugin.OpenAI.Providers.Chat;
 using BotSharp.Plugin.OpenAI.Settings;
 using OpenAI;
 using OpenAI.Chat;
+using OpenOrders.Application.Common;
 
 namespace OpenOrders.Application.Services;
 
@@ -53,7 +54,8 @@ public sealed class BotSharpCompletionProvider(
         {
             Endpoint = new Uri(model.Endpoint!),
             Transport = new HttpClientPipelineTransport(http),
-            RetryPolicy = new ClientRetryPolicy(0)
+            RetryPolicy = new ClientRetryPolicy(0),
+            NetworkTimeout = AiTimeouts.Client
         };
         var client = new OpenAIClient(new ApiKeyCredential(model.ApiKey), clientOptions).GetChatClient(model.Name);
         return onDelta == null
