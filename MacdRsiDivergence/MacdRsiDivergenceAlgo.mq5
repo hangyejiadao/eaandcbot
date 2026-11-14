@@ -8,8 +8,8 @@
 //| 判断和交易逻辑封装在 CRsiMacdCrossStrategy 类中。                 |
 //+------------------------------------------------------------------+
 #property copyright "Hang"
-#property version   "1.20"
-#property description "RSI 超卖/超买后等待 MACD 金叉/死叉交易"
+#property version   "1.30"
+#property description "RSI 超卖/超买后等待 MACD 金叉/死叉交易，带分档移动止损"
 
 #include "Include/RsiMacdCrossStrategy.mqh"
 
@@ -34,6 +34,16 @@ input int    InpDeviationPoints = 20;         // 允许的最大滑点（点）
 input long   InpMagicNumber     = 20261114;   // EA 持仓识别魔术号
 input bool   InpEnableTrading   = true;       // 是否启用实际下单
 
+//--- 分档移动止损参数（点数按品种 _Point 计算）
+input group "移动止损"
+input bool   InpUseTrailingStop  = true;      // 是否启用移动止损
+input double InpTrailTrigger1    = 100.0;     // 第一档盈利触发点数
+input double InpTrailLock1       = 10.0;      // 第一档锁定利润点数
+input double InpTrailTrigger2    = 150.0;     // 第二档盈利触发点数
+input double InpTrailLock2       = 50.0;      // 第二档锁定利润点数
+input double InpTrailTrigger3    = 200.0;     // 第三档盈利触发点数
+input double InpTrailLock3       = 60.0;      // 第三档锁定利润点数
+
 CRsiMacdCrossStrategy g_strategy; // RSI+MACD 交叉交易策略对象
 
 //+------------------------------------------------------------------+
@@ -52,7 +62,14 @@ int OnInit()
                          InpLotSize,
                          InpDeviationPoints,
                          (ulong)InpMagicNumber,
-                         InpEnableTrading);
+                         InpEnableTrading,
+                         InpUseTrailingStop,
+                         InpTrailTrigger1,
+                         InpTrailLock1,
+                         InpTrailTrigger2,
+                         InpTrailLock2,
+                         InpTrailTrigger3,
+                         InpTrailLock3);
 }
 
 //+------------------------------------------------------------------+
@@ -64,10 +81,10 @@ void OnDeinit(const int reason) // reason：EA 卸载原因代码
 }
 
 //+------------------------------------------------------------------+
-//| 每个 tick：委托给策略类处理最新已收盘 K 线                       |
+//| 每个 tick：处理交易信号并持续管理移动止损                        |
 //+------------------------------------------------------------------+
 void OnTick()
 {
-  g_strategy.ProcessNewClosedBar();
+  g_strategy.ProcessTick();
 }
 //+------------------------------------------------------------------+

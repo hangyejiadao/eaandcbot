@@ -11,6 +11,7 @@
 #define __RSI_MACD_CROSS_STRATEGY_MQH__
 
 #include "RsiZoneJudge.mqh"
+#include "TieredTrailingStop.mqh"
 #include <Trade/Trade.mqh>
 
 //--- 等待中的交叉方向
@@ -40,6 +41,7 @@ private:
   ulong m_magicNumber;                   // EA 持仓识别魔术号
   bool m_enableTrading;                  // 是否允许实际下单
   CTrade m_trade;                        // MQL5 标准交易对象
+  CTieredTrailingStop m_trailingStop;     // 分档移动止损管理对象
 
   void ResetSignalState();                                  // 重置等待信号状态
   bool GetMacdValues(double &mainCurrent,                   // 输出：当前已收盘 MACD 主线
@@ -65,7 +67,15 @@ public:
            const double lotSize,                            // 交易手数
            const int deviationPoints,                       // 最大滑点（点）
            const ulong magicNumber,                         // EA 魔术号
-           const bool enableTrading);                       // 是否启用实际交易
+           const bool enableTrading,                        // 是否启用实际交易
+           const bool useTrailingStop,                      // 是否启用移动止损
+           const double trailingTrigger1,                   // 第一档盈利触发点数
+           const double trailingLock1,                      // 第一档锁定利润点数
+           const double trailingTrigger2,                   // 第二档盈利触发点数
+           const double trailingLock2,                      // 第二档锁定利润点数
+           const double trailingTrigger3,                   // 第三档盈利触发点数
+           const double trailingLock3);                     // 第三档锁定利润点数
+  void ProcessTick();                                       // 每个 tick：判断信号并管理移动止损
   void ProcessNewClosedBar();                               // 处理最新已收盘 K 线
   void Deinit();                                            // 释放指标资源
 };
@@ -102,7 +112,14 @@ int CRsiMacdCrossStrategy::Init(const int rsiPeriod,                   // rsiPer
                                 const double lotSize,                  // lotSize：交易手数
                                 const int deviationPoints,             // deviationPoints：最大滑点
                                 const ulong magicNumber,               // magicNumber：EA 魔术号
-                                const bool enableTrading)              // enableTrading：是否启交易
+                                const bool enableTrading,              // enableTrading：是否启交易
+                                const bool useTrailingStop,            // useTrailingStop：是否启用移动止损
+                                const double trailingTrigger1,         // trailingTrigger1：第一档触发点数
+                                const double trailingLock1,            // trailingLock1：第一档锁定点数
+                                const double trailingTrigger2,         // trailingTrigger2：第二档触发点数
+                                const double trailingLock2,            // trailingLock2：第二档锁定点数
+                                const double trailingTrigger3,         // trailingTrigger3：第三档触发点数
+                                const double trailingLock3)            // trailingLock3：第三档锁定点数
 {
   if (macdFastPeriod <= 0 || macdSlowPeriod <= 0 || macdSignalPeriod <= 0 ||
       macdFastPeriod >= macdSlowPeriod)
@@ -160,15 +177,33 @@ int CRsiMacdCrossStrategy::Init(const int rsiPeriod,                   // rsiPer
   m_trade.SetTypeFillingBySymbol(_Symbol);
   m_trade.SetAsyncMode(false);
 
+  const int trailingInitResult = m_trailingStop.Init(useTrailingStop,
+                                                      trailingTrigger1,
+                                                      trailingLock1,
+                                                      trailingTrigger2,
+                                                      trailingLock2,
+                                                      trailingTrigger3,
+                                                      trailingLock3,
+                                                      m_magicNumber,
+                                                      m_deviationPoints); // 移动止损初始化结果
+  if (trailingInitResult != INIT_SUCCEEDED)
+  {
+    IndicatorRelease(m_macdHandle);
+    m_macdHandle = INVALID_HANDLE; // 标记 MACD 句柄已释放
+    m_rsiJudge.Deinit();
+    return trailingInitResult;
+  }
+
   ResetSignalState();
 
-  PrintFormat("RSI+MACD 策略初始化完成：RSI(%d)，MACD(%d,%d,%d)，手数=%.2f，实际交易=%s。",
+  PrintFormat("RSI+MACD 策略初始化完成：RSI(%d)，MACD(%d,%d,%d)，手数=%.2f，实际交易=%s，移动止损=%s。",
               rsiPeriod,
               m_macdFastPeriod,
               m_macdSlowPeriod,
               m_macdSignalPeriod,
               m_lotSize,
-              m_enableTrading ? "开启" : "关闭");
+              m_enableTrading ? "开启" : "关闭",
+              useTrailingStop ? "开启" : "关闭");
   return INIT_SUCCEEDED;
 }
 
@@ -374,6 +409,15 @@ void CRsiMacdCrossStrategy::ProcessNewClosedBar()
     PrintFormat("RSI 出现超买，等待后续 MACD 死叉。K线=%s，RSI=%.2f。",
                 TimeToString(closedBarTime, TIME_DATE | TIME_MINUTES), rsiValue);
   }
+}
+
+//+------------------------------------------------------------------+
+//| 每个 tick：处理收盘信号，并持续管理移动止损                      |
+//+------------------------------------------------------------------+
+void CRsiMacdCrossStrategy::ProcessTick()
+{
+  ProcessNewClosedBar();              // 处理新的已收盘 K 线交易信号
+  m_trailingStop.ManagePositions();   // 每个 tick 检查并推进移动止损
 }
 
 //+------------------------------------------------------------------+
