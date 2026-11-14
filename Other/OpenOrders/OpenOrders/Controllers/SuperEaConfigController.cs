@@ -1,0 +1,215 @@
+using System.Text;
+using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using OpenOrders.Application.Services;
+using OpenOrders.Application.SuperEa;
+
+namespace OpenOrders.Controllers;
+
+/// <summary>提供当前用户 SuperEa 配置的读取、保存、导出与发送接口；配置形状与 SuperEa.dll 的 StrategySummary JSON 完全一致。</summary>
+/// <param name="configs">SuperEa 配置的保存、组装、导出与发送服务。</param>
+/// <param name="logger">记录参数校验异常及完整堆栈的诊断日志。</param>
+[ApiController]
+[Authorize]
+[Route("api/superea-config")]
+public sealed class SuperEaConfigController(
+    SuperEaConfigService configs,
+    ILogger<SuperEaConfigController> logger) : ControllerBase
+{
+    /// <summary>读取指定品种的完整配置（与 DLL 配置文件同形的 JSON）；尚未保存时返回与 WinForm 初始状态一致的默认配置。</summary>
+    /// <param name="symbol">交易品种。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>完整配置的 JSON 文本；品种不合法时返回说明。</returns>
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetConfig(
+        [FromQuery] string? symbol,
+        CancellationToken cancellationToken)
+    {
+        string? owner = User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(owner))
+        {
+            return Unauthorized();
+        }
+
+        try
+        {
+            Response.Headers.CacheControl = "no-store";
+            StrategySummary summary = await configs.GetAsync(owner, symbol ?? "", cancellationToken);
+            string json = SuperEaConfigJson.Serialize(summary);
+            return Content(json, "application/json", Encoding.UTF8);
+        }
+        catch (ArgumentException exception)
+        {
+            logger.LogError(exception, "读取 SuperEa 配置参数无效，用户={UserName}", owner);
+            return BadRequest(new SuperEaConfigOperationDto(false, exception.Message));
+        }
+    }
+
+    /// <summary>保存指定品种的完整配置：请求体为 {symbol, config}，config 为与 DLL 配置文件同形的 StrategySummary JSON。</summary>
+    /// <param name="input">包含品种与完整配置的请求体。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保存反馈；参数无效时返回说明。</returns>
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> SaveConfig(
+        [FromBody] JsonElement input,
+        CancellationToken cancellationToken)
+    {
+        string? owner = User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(owner))
+        {
+            return Unauthorized();
+        }
+
+        string symbol = ReadSymbol(input);
+        StrategySummary? config = ReadConfig(input);
+        if (config == null)
+        {
+            return BadRequest(new SuperEaConfigOperationDto(false, "配置内容为空或格式不正确。"));
+        }
+
+        try
+        {
+            await configs.SaveAsync(owner, symbol, config, cancellationToken);
+            return Ok(new SuperEaConfigOperationDto(true, $"品种 {symbol.Trim()} 的 SuperEa 配置已保存。"));
+        }
+        catch (ArgumentException exception)
+        {
+            logger.LogError(exception, "保存 SuperEa 配置参数无效，用户={UserName}，品种={Symbol}", owner, symbol);
+            return BadRequest(new SuperEaConfigOperationDto(false, exception.Message));
+        }
+    }
+
+    /// <summary>导出指定品种已保存的配置为 {品种}Config.json 下载：文件内容与 EA 启动时 SetInitJson 读入的文本一致，放入 MQL5\Libraries\SuperEa 并重启 EA 后生效。</summary>
+    /// <param name="symbol">交易品种。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>配置文件下载；尚未保存时返回未找到。</returns>
+    [HttpGet("export")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ExportConfig(
+        [FromQuery] string? symbol,
+        CancellationToken cancellationToken)
+    {
+        string? owner = User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(owner))
+        {
+            return Unauthorized();
+        }
+
+        try
+        {
+            string? json = await configs.GetStoredJsonAsync(owner, symbol ?? "", cancellationToken);
+            if (json == null)
+            {
+                return NotFound(new SuperEaConfigOperationDto(false, "该品种尚未保存 SuperEa 配置，无法导出。"));
+            }
+
+            string fileName = (symbol ?? "").Trim() + "Config.json";
+            byte[] bytes = Encoding.UTF8.GetBytes(json);
+            return File(bytes, "application/json", fileName);
+        }
+        catch (ArgumentException exception)
+        {
+            logger.LogError(exception, "导出 SuperEa 配置参数无效，用户={UserName}", owner);
+            return BadRequest(new SuperEaConfigOperationDto(false, exception.Message));
+        }
+    }
+
+    /// <summary>把指定品种已保存的配置经 WebSocket 发送到 EA 并等待其确认应答；发送失败或 EA 未确认时在反馈中写明原因。</summary>
+    /// <param name="input">包含品种的请求体。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>发送结果反馈，含 EA 原始应答。</returns>
+    [HttpPost("push")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> PushConfig(
+        [FromBody] JsonElement input,
+        CancellationToken cancellationToken)
+    {
+        string? owner = User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(owner))
+        {
+            return Unauthorized();
+        }
+
+        string symbol = ReadSymbol(input);
+        try
+        {
+            SuperEaPushResultDto result = await configs.PushAsync(owner, symbol, cancellationToken);
+            return Ok(result);
+        }
+        catch (ArgumentException exception)
+        {
+            logger.LogError(exception, "发送 SuperEa 配置参数无效，用户={UserName}，品种={Symbol}", owner, symbol);
+            return BadRequest(new SuperEaConfigOperationDto(false, exception.Message));
+        }
+    }
+
+    /// <summary>从请求体中读取品种字段（兼容 symbol 与 Symbol 两种写法）。</summary>
+    /// <param name="input">请求体 JSON。</param>
+    /// <returns>品种文本；缺失时为空字符串。</returns>
+    private static string ReadSymbol(JsonElement input)
+    {
+        if (input.ValueKind != JsonValueKind.Object)
+        {
+            return "";
+        }
+
+        if (TryGetPropertyIgnoreCase(input, "symbol", out JsonElement element) && element.ValueKind == JsonValueKind.String)
+        {
+            return element.GetString() ?? "";
+        }
+
+        return "";
+    }
+
+    /// <summary>从请求体中读取 config 字段并以 DLL 的 Newtonsoft 口径解析为完整配置。</summary>
+    /// <param name="input">请求体 JSON。</param>
+    /// <returns>完整配置；缺失或解析失败时为 null。</returns>
+    private static StrategySummary? ReadConfig(JsonElement input)
+    {
+        if (input.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        if (!TryGetPropertyIgnoreCase(input, "config", out JsonElement element))
+        {
+            return null;
+        }
+
+        if (element.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        return SuperEaConfigJson.Deserialize(element.GetRawText());
+    }
+
+    /// <summary>按不区分大小写的方式在 JSON 对象中查找属性。</summary>
+    /// <param name="input">JSON 对象。</param>
+    /// <param name="name">属性名。</param>
+    /// <param name="value">找到的属性值。</param>
+    /// <returns>找到时为 true。</returns>
+    private static bool TryGetPropertyIgnoreCase(JsonElement input, string name, out JsonElement value)
+    {
+        foreach (JsonProperty property in input.EnumerateObject())
+        {
+            if (string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                value = property.Value;
+                return true;
+            }
+        }
+
+        value = default;
+        return false;
+    }
+}

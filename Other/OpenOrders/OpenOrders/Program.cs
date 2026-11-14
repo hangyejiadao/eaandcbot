@@ -154,6 +154,7 @@ public class Program
         builder.Services.AddSingleton<EaWebSocketClientService>();
         builder.Services.AddHostedService(serviceProvider => serviceProvider.GetRequiredService<EaWebSocketClientService>());
         builder.Services.AddScoped<TradingStrategyService>();
+        builder.Services.AddScoped<SuperEaConfigService>();
         builder.Services.AddScoped<EaOrderClient>();
         builder.Services.AddScoped<AutoTradeService>();
         builder.Services.AddScoped<AutoTradeEngine>();

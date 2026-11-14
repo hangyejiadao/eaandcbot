@@ -65,6 +65,12 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
     /// <summary>保存用户自定义的交易策略，开仓时至少选择一条，按用户隔离。</summary>
     public DbSet<TradingStrategy> TradingStrategies => Set<TradingStrategy>();
 
+    /// <summary>保存 SuperEa 每份品种配置的头记录（全局止损止盈、仓位与逆势加仓），按用户与品种隔离。</summary>
+    public DbSet<SuperEaStrategyConfig> SuperEaStrategyConfigs => Set<SuperEaStrategyConfig>();
+
+    /// <summary>保存 SuperEa 配置中的每条策略行，条件组以与配置文件同形的 JSON 列保存。</summary>
+    public DbSet<SuperEaStrategyEntry> SuperEaStrategyEntries => Set<SuperEaStrategyEntry>();
+
     /// <summary>保存交易记录与所选策略的关联，策略名称按下单时刻快照。</summary>
     public DbSet<TradeOrderRecordStrategy> TradeOrderRecordStrategies => Set<TradeOrderRecordStrategy>();
 
@@ -115,6 +121,18 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
         modelBuilder.Entity<TradingStrategy>().Property(item => item.Name).HasMaxLength(100);
         modelBuilder.Entity<TradingStrategy>().Property(item => item.Description).HasMaxLength(1000);
         modelBuilder.Entity<TradingStrategy>().HasIndex(item => new { item.UserName, item.Name }).IsUnique();
+        modelBuilder.Entity<SuperEaStrategyConfig>().HasKey(item => item.Id);
+        modelBuilder.Entity<SuperEaStrategyConfig>().Property(item => item.UserName).HasMaxLength(256);
+        modelBuilder.Entity<SuperEaStrategyConfig>().Property(item => item.Symbol).HasMaxLength(64);
+        modelBuilder.Entity<SuperEaStrategyConfig>().HasIndex(item => new { item.UserName, item.Symbol }).IsUnique();
+        modelBuilder.Entity<SuperEaStrategyEntry>().HasKey(item => item.Id);
+        modelBuilder.Entity<SuperEaStrategyEntry>().Property(item => item.StrategyName).HasMaxLength(200);
+        modelBuilder.Entity<SuperEaStrategyEntry>().HasIndex(item => new { item.ConfigId, item.SortOrder });
+        modelBuilder.Entity<SuperEaStrategyEntry>()
+            .HasOne(item => item.Config)
+            .WithMany(item => item.Entries)
+            .HasForeignKey(item => item.ConfigId)
+            .OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<TradeOrderRecordStrategy>().HasKey(item => item.Id);
         modelBuilder.Entity<TradeOrderRecordStrategy>().Property(item => item.StrategyName).HasMaxLength(100);
         modelBuilder.Entity<TradeOrderRecordStrategy>().HasIndex(item => item.TradeOrderRecordId);
