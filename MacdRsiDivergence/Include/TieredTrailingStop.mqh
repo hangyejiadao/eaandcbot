@@ -1,4 +1,4 @@
-﻿//+------------------------------------------------------------------+
+//+------------------------------------------------------------------+
 //|                                               TieredTrailingStop.mqh |
 //|                                              Hang                 |
 //| 分档移动止损管理类                                               |
@@ -159,7 +159,7 @@ void CTieredTrailingStop::ManagePositions()
         PositionGetInteger(POSITION_MAGIC) != (long)m_magicNumber)
       continue;
 
-    ManagePosition(ticket, bid, ask);
+   // ManagePosition(ticket, bid, ask);
   }
 }
 
