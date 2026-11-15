@@ -1,0 +1,219 @@
+@page
+@model OpenOrders.Pages.SuperEaConfigModel
+@{
+    ViewData["Title"] = "SuperEa 配置";
+}
+<div id="supereaApp">
+    @Html.AntiForgeryToken()
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3">SuperEa 策略配置</h1>
+    </div>
+    <div id="seError" class="alert alert-danger d-none" role="alert"></div>
+    <div id="seNotice" class="alert alert-success d-none" role="alert"></div>
+    <p class="text-muted">按品种维护 SuperEa 的策略配置（复刻原 WinForm 面板 AutoDialog 的字段与默认值，点数为单位）。保存后有两种生效方式：一是点「发送到 EA」，经 WebSocket 把配置 JSON 直接发给正在运行的 EA（需要 EA/DLL 支持 /api/SetStrategyConfig 路由）；二是点「导出 JSON」，把 {品种}Config.json 下载后放入 MT5 的 MQL5\Libraries\SuperEa\ 目录，重启 EA 时自动读入。</p>
+
+    <div class="row g-2 align-items-end mb-3">
+        <div class="col-auto">
+            <label for="seSymbol" class="form-label">交易品种</label>
+            <input id="seSymbol" class="form-control" maxlength="64" value="XAUUSD" />
+        </div>
+        <div class="col-auto">
+            <button id="seLoad" class="btn btn-outline-primary" type="button">加载配置</button>
+        </div>
+        <div class="col-auto">
+            <span id="seLoadStatus" class="text-muted" role="status"></span>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header">全局设置</div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="gStopLoss" class="form-label">止损点数（点）</label>
+                    <input id="gStopLoss" class="form-control" type="number" step="1" min="0" value="800" />
+                </div>
+                <div class="col-md-3">
+                    <label for="gProfit" class="form-label">止盈点数（点）</label>
+                    <input id="gProfit" class="form-control" type="number" step="1" min="0" value="1500" />
+                </div>
+            </div>
+            <hr />
+            <div class="mb-2 fw-semibold">仓位设置</div>
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="d-block"><input type="radio" name="gPosMode" value="percentage" checked /> 百分比仓位</label>
+                    <label class="d-block"><input type="radio" name="gPosMode" value="fixed" /> 固定仓位</label>
+                </div>
+                <div class="col-md-3">
+                    <label for="gPercentageValue" class="form-label">百分比值（%，不超过 10）</label>
+                    <input id="gPercentageValue" class="form-control" type="number" step="1" min="0" max="10" value="10" />
+                </div>
+                <div class="col-md-3">
+                    <label for="gFixedValue" class="form-label">固定仓位（手）</label>
+                    <input id="gFixedValue" class="form-control" type="number" step="0.01" min="0" value="0" />
+                </div>
+            </div>
+            <hr />
+            <div class="mb-2 fw-semibold">逆势加仓（全局）</div>
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="d-block"><input id="gAddActive" type="checkbox" /> 启用逆势加仓</label>
+                </div>
+                <div class="col-md-3">
+                    <label for="gAddStartPoint" class="form-label">开始点数（点）</label>
+                    <input id="gAddStartPoint" class="form-control" type="number" step="1" min="0" value="800" />
+                </div>
+                <div class="col-md-3">
+                    <label for="gAddInterval" class="form-label">加仓间隔（点）</label>
+                    <input id="gAddInterval" class="form-control" type="number" step="1" min="0" value="600" />
+                </div>
+                <div class="col-md-3">
+                    <label for="gAddMaxCount" class="form-label">最大加仓层数</label>
+                    <input id="gAddMaxCount" class="form-control" type="number" step="1" min="0" value="1" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 class="h5 mb-0">策略列表</h2>
+        <button id="seAddStrategy" class="btn btn-primary" type="button">新增策略</button>
+    </div>
+    <div class="list-group mb-3" id="seStrategyList"></div>
+
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <button id="seSave" class="btn btn-primary" type="button">保存配置</button>
+        <button id="sePush" class="btn btn-success" type="button">发送到 EA（WebSocket）</button>
+        <a id="seExport" class="btn btn-outline-secondary" href="#" role="button">导出 JSON</a>
+        <span id="seActionStatus" role="status"></span>
+    </div>
+    <div id="sePushResult" class="alert alert-secondary d-none" role="alert"></div>
+
+    <div class="modal fade" id="seStrategyDialog" tabindex="-1" aria-labelledby="seStrategyDialogTitle" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-md-down">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="seStrategyDialogTitle">编辑策略</h2>
+                    <button class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="seStrategyForm">
+                        <div class="mb-2 fw-semibold">基本设置</div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="sName" class="form-label">策略名称</label>
+                                <input id="sName" class="form-control" maxlength="200" />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="sOrderType" class="form-label">开仓方向</label>
+                                <select id="sOrderType" class="form-select">
+                                    <option value="1">做多（Buy）</option>
+                                    <option value="2">做空（Sell）</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="sTradeFrequency" class="form-label">交易频率</label>
+                                <select id="sTradeFrequency" class="form-select">
+                                    <option value="0">一次性</option>
+                                    <option value="1">循环</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="d-inline-block me-3"><input id="sIsActive" type="checkbox" checked /> 启用策略</label>
+                                <label class="d-inline-block me-3"><input id="sCloseReverse" type="checkbox" checked /> 关闭反向订单</label>
+                                <label class="d-inline-block me-3"><input id="sIsCloseBuy" type="checkbox" checked /> 平多单</label>
+                                <label class="d-inline-block"><input id="sIsCloseSell" type="checkbox" checked /> 平空单</label>
+                            </div>
+                            <div class="col-md-4">
+                                <span class="text-muted">编号：<span id="sIdText"></span></span>
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="mb-2 fw-semibold">仓位设置</div>
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-3">
+                                <label class="d-block"><input type="radio" name="sPosMode" value="percentage" checked /> 百分比仓位</label>
+                                <label class="d-block"><input type="radio" name="sPosMode" value="fixed" /> 固定仓位</label>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="sPercentageValue" class="form-label">百分比值（%，不超过 10）</label>
+                                <input id="sPercentageValue" class="form-control" type="number" step="1" min="0" max="10" value="10" />
+                            </div>
+                            <div class="col-md-3">
+                                <label for="sFixedValue" class="form-label">固定仓位（手）</label>
+                                <input id="sFixedValue" class="form-control" type="number" step="0.01" min="0" value="0" />
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="mb-2 fw-semibold">逆势加仓（本策略）</div>
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-3">
+                                <label class="d-block"><input id="sAddActive" type="checkbox" /> 启用逆势加仓</label>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="sAddStartPoint" class="form-label">开始点数（点）</label>
+                                <input id="sAddStartPoint" class="form-control" type="number" step="1" min="0" value="800" />
+                            </div>
+                            <div class="col-md-3">
+                                <label for="sAddInterval" class="form-label">加仓间隔（点）</label>
+                                <input id="sAddInterval" class="form-control" type="number" step="1" min="0" value="600" />
+                            </div>
+                            <div class="col-md-3">
+                                <label for="sAddMaxCount" class="form-label">最大加仓层数</label>
+                                <input id="sAddMaxCount" class="form-control" type="number" step="1" min="0" value="1" />
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="mb-2 fw-semibold">RSI 突破条件（两条）</div>
+                        <div id="sRsiList"></div>
+                        <hr />
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold">均线排列条件</span>
+                            <button class="btn btn-sm btn-outline-primary" type="button" id="sAddMaArrange">添加一条</button>
+                        </div>
+                        <div id="sMaArrangeList"></div>
+                        <hr />
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold">均线交叉条件</span>
+                            <button class="btn btn-sm btn-outline-primary" type="button" id="sAddMaCross">添加一条</button>
+                        </div>
+                        <div id="sMaCrossList"></div>
+                        <hr />
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold">MACD 零轴条件</span>
+                            <button class="btn btn-sm btn-outline-primary" type="button" id="sAddMacdZero">添加一条</button>
+                        </div>
+                        <div id="sMacdZeroList"></div>
+                        <hr />
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold">MACD 交叉条件</span>
+                            <button class="btn btn-sm btn-outline-primary" type="button" id="sAddMacdCross">添加一条</button>
+                        </div>
+                        <div id="sMacdCrossList"></div>
+                        <hr />
+                        <div class="mb-2 fw-semibold">画线条件（画线名称，留空表示不用）</div>
+                        <div class="row g-3">
+                            <div class="col-md-3"><label for="lineUpBreakBuy" class="form-label">上实破多单</label><input id="lineUpBreakBuy" class="form-control" /></div>
+                            <div class="col-md-3"><label for="lineDownBreakSell" class="form-label">下实破空单</label><input id="lineDownBreakSell" class="form-control" /></div>
+                            <div class="col-md-3"><label for="lineUpVirtualBreakSell" class="form-label">上虚破空单</label><input id="lineUpVirtualBreakSell" class="form-control" /></div>
+                            <div class="col-md-3"><label for="lineDownVirtualBreakBuy" class="form-label">下虚破多单</label><input id="lineDownVirtualBreakBuy" class="form-control" /></div>
+                            <div class="col-md-3"><label for="lineUpRealBeakTrendLineBuy" class="form-label">上实破趋势线多单</label><input id="lineUpRealBeakTrendLineBuy" class="form-control" /></div>
+                            <div class="col-md-3"><label for="lineDownRealBreakTrendLineSell" class="form-label">下实破趋势线空单</label><input id="lineDownRealBreakTrendLineSell" class="form-control" /></div>
+                            <div class="col-md-3"><label for="lineUpVirtualBreakTrendLineSell" class="form-label">上虚破趋势线空单</label><input id="lineUpVirtualBreakTrendLineSell" class="form-control" /></div>
+                            <div class="col-md-3"><label for="lineDownVirtualBreakTrendLineBuy" class="form-label">下虚破趋势线多单</label><input id="lineDownVirtualBreakTrendLineBuy" class="form-control" /></div>
+                        </div>
+                        <div class="mt-4">
+                            <button class="btn btn-primary" id="sSave" type="submit">保存策略</button>
+                            <button class="btn btn-outline-danger" id="sDelete" type="button">删除策略</button>
+                            <span id="sStatus" class="ms-2" role="status"></span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/superea-config.js" asp-append-version="true"></script>
+}

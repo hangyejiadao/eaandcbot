@@ -786,6 +786,162 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.ToTable("RequestLogs");
                 });
 
+            modelBuilder.Entity("OpenOrders.Domain.Entities.SuperEaStrategyConfig", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AddAgainstTrendInterval")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("AddAgainstTrendIsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AddAgainstTrendMaxCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AddAgainstTrendStartPoint")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("PositionFixedValue")
+                        .HasColumnType("REAL");
+
+                    b.Property<bool>("PositionIsFixedPosition")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("PositionIsPercentage")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PositionPercentageValue")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ProfitPoint")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("StopLossPoint")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserName", "Symbol")
+                        .IsUnique();
+
+                    b.ToTable("SuperEaStrategyConfigs");
+                });
+
+            modelBuilder.Entity("OpenOrders.Domain.Entities.SuperEaStrategyEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AddAgainstTrendInterval")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("AddAgainstTrendIsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AddAgainstTrendMaxCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AddAgainstTrendStartPoint")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("CloseReverseOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ConfigId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsCloseBuy")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsCloseSell")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LineJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MaArrangeJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MaCrossJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MacdCrossJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MacdZeroJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("OrderType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("PositionFixedValue")
+                        .HasColumnType("REAL");
+
+                    b.Property<bool>("PositionIsFixedPosition")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("PositionIsPercentage")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PositionPercentageValue")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("RsiBreakJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("StrategyId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("StrategyName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TradeFrequency")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConfigId", "SortOrder");
+
+                    b.ToTable("SuperEaStrategyEntries");
+                });
+
             modelBuilder.Entity("OpenOrders.Domain.Entities.TradeOrderRecord", b =>
                 {
                     b.Property<long>("Id")
@@ -1337,6 +1493,17 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("OpenOrders.Domain.Entities.SuperEaStrategyEntry", b =>
+                {
+                    b.HasOne("OpenOrders.Domain.Entities.SuperEaStrategyConfig", "Config")
+                        .WithMany("Entries")
+                        .HasForeignKey("ConfigId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Config");
+                });
+
             modelBuilder.Entity("OpenOrders.Domain.Entities.TradeOrderRecordStrategy", b =>
                 {
                     b.HasOne("OpenOrders.Domain.Entities.TradeOrderRecord", "TradeOrderRecord")
@@ -1382,6 +1549,11 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("OpenOrders.Domain.Entities.AiMessage", b =>
                 {
                     b.Navigation("Attachments");
+                });
+
+            modelBuilder.Entity("OpenOrders.Domain.Entities.SuperEaStrategyConfig", b =>
+                {
+                    b.Navigation("Entries");
                 });
 
             modelBuilder.Entity("TickerQ.Utilities.Entities.TimeTickerEntity", b =>
