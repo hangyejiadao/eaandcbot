@@ -8,8 +8,8 @@
 //| 判断和交易逻辑封装在 CRsiMacdCrossStrategy 类中。                 |
 //+------------------------------------------------------------------+
 #property copyright "Hang"
-#property version   "1.30"
-#property description "RSI 超卖/超买后等待 MACD 金叉/死叉交易，带分档移动止损"
+#property version   "1.31"
+#property description "RSI 超卖/超买后等待 MACD 金叉/死叉交易，带 ATR 止盈止损和分档移动止损"
 
 #include "Include/RsiMacdCrossStrategy.mqh"
 
@@ -33,6 +33,14 @@ input double InpLotSize         = 0.10;       // 每次交易手数
 input int    InpDeviationPoints = 20;         // 允许的最大滑点（点）
 input long   InpMagicNumber     = 20261114;   // EA 持仓识别魔术号
 input bool   InpEnableTrading   = true;       // 是否启用实际下单
+
+//--- ATR 止盈止损参数（当前周期上一根收盘 K 线；自动适配 2/3/5 位报价）
+input group "ATR 止盈止损"
+input bool   InpUseAtrStopLoss          = true; // 是否启用 ATR 止损
+input double InpAtrStopMultiplier       = 1.5;  // 止损距离（ATR 倍数）
+input bool   InpUseAtrTakeProfit        = true; // 是否启用 ATR 止盈
+input double InpAtrTakeProfitMultiplier = 3.0;  // 止盈距离（ATR 倍数）
+input int    InpAtrPeriod               = 14;   // ATR 周期（根）
 
 //--- 分档移动止损参数（点数按品种 _Point 计算）
 input group "移动止损"
@@ -63,6 +71,11 @@ int OnInit()
                          InpDeviationPoints,
                          (ulong)InpMagicNumber,
                          InpEnableTrading,
+                         InpUseAtrStopLoss,
+                         InpAtrStopMultiplier,
+                         InpUseAtrTakeProfit,
+                         InpAtrTakeProfitMultiplier,
+                         InpAtrPeriod,
                          InpUseTrailingStop,
                          InpTrailTrigger1,
                          InpTrailLock1,

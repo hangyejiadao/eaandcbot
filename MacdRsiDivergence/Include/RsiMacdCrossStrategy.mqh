@@ -1,7 +1,7 @@
 ﻿//+------------------------------------------------------------------+
 //|                                          RsiMacdCrossStrategy.mqh |
 //|                                              Hang                 |
-//| RSI + MACD 交叉交易策略类                                        |
+//| RSI + MACD 交叉交易策略类（带 ATR 止盈止损）                     |
 //|                                                                  |
 //| 做多：RSI 先出现超卖，之后出现 MACD 金叉。                        |
 //| 做空：RSI 先出现超买，之后出现 MACD 死叉。                        |
@@ -40,6 +40,12 @@ private:
   int m_deviationPoints;                 // 允许的最大滑点（点）
   ulong m_magicNumber;                   // EA 持仓识别魔术号
   bool m_enableTrading;                  // 是否允许实际下单
+  int m_atrHandle;                       // ATR 指标句柄
+  int m_atrPeriod;                       // ATR 周期（根）
+  bool m_useAtrStopLoss;                 // 是否启用 ATR 止损
+  bool m_useAtrTakeProfit;               // 是否启用 ATR 止盈
+  double m_atrStopMultiplier;            // 止损距离（ATR 倍数）
+  double m_atrTakeProfitMultiplier;      // 止盈距离（ATR 倍数）
   CTrade m_trade;                        // MQL5 标准交易对象
   CTieredTrailingStop m_trailingStop;     // 分档移动止损管理对象
 
@@ -48,6 +54,12 @@ private:
                      double &mainPrevious,                  // 输出：前一根 MACD 主线
                      double &signalCurrent,                 // 输出：当前已收盘 MACD 信号线
                      double &signalPrevious);               // 输出：前一根 MACD 信号线
+  bool GetAtrValue(double &atrValue);                        // 读取上一根已收盘 K 线的 ATR
+  double NormalizePrice(const double price);                 // 按品种最小跳动规范化价格
+  bool CalculateProtection(const bool isBuy,                 // isBuy：是否为多单
+                           const double entryPrice,          // entryPrice：预计开仓价
+                           double &stopLoss,                 // 输出：止损价（0 表示不设置）
+                           double &takeProfit);              // 输出：止盈价（0 表示不设置）
   bool HasOpenPosition();                                   // 检查本 EA 是否已有持仓
   void TryOpenLong(const datetime signalBar,                // signalBar：触发信号的 K 线时间
                    const double rsiValue);                  // rsiValue：触发时的 RSI 数值
@@ -68,6 +80,11 @@ public:
            const int deviationPoints,                       // 最大滑点（点）
            const ulong magicNumber,                         // EA 魔术号
            const bool enableTrading,                        // 是否启用实际交易
+           const bool useAtrStopLoss,                       // 是否启用 ATR 止损
+           const double atrStopMultiplier,                  // 止损距离（ATR 倍数）
+           const bool useAtrTakeProfit,                     // 是否启用 ATR 止盈
+           const double atrTakeProfitMultiplier,            // 止盈距离（ATR 倍数）
+           const int atrPeriod,                             // ATR 周期（根）
            const bool useTrailingStop,                      // 是否启用移动止损
            const double trailingTrigger1,                   // 第一档盈利触发点数
            const double trailingLock1,                      // 第一档锁定利润点数
@@ -96,6 +113,12 @@ CRsiMacdCrossStrategy::CRsiMacdCrossStrategy()
   m_deviationPoints = 0;                   // 初始允许滑点为 0
   m_magicNumber = 0;                       // 初始魔术号为 0
   m_enableTrading = false;                 // 初始不允许实际下单
+  m_atrHandle = INVALID_HANDLE;            // 初始 ATR 句柄无效
+  m_atrPeriod = 0;                         // 初始 ATR 周期为 0
+  m_useAtrStopLoss = false;                // 初始不启用 ATR 止损
+  m_useAtrTakeProfit = false;              // 初始不启用 ATR 止盈
+  m_atrStopMultiplier = 0.0;               // 初始止损倍数为 0
+  m_atrTakeProfitMultiplier = 0.0;         // 初始止盈倍数为 0
 }
 
 //+------------------------------------------------------------------+
@@ -113,6 +136,11 @@ int CRsiMacdCrossStrategy::Init(const int rsiPeriod,                   // rsiPer
                                 const int deviationPoints,             // deviationPoints：最大滑点
                                 const ulong magicNumber,               // magicNumber：EA 魔术号
                                 const bool enableTrading,              // enableTrading：是否启交易
+                                const bool useAtrStopLoss,             // useAtrStopLoss：是否启用 ATR 止损
+                                const double atrStopMultiplier,        // atrStopMultiplier：止损 ATR 倍数
+                                const bool useAtrTakeProfit,           // useAtrTakeProfit：是否启用 ATR 止盈
+                                const double atrTakeProfitMultiplier,  // atrTakeProfitMultiplier：止盈 ATR 倍数
+                                const int atrPeriod,                   // atrPeriod：ATR 周期
                                 const bool useTrailingStop,            // useTrailingStop：是否启用移动止损
                                 const double trailingTrigger1,         // trailingTrigger1：第一档触发点数
                                 const double trailingLock1,            // trailingLock1：第一档锁定点数
@@ -142,6 +170,21 @@ int CRsiMacdCrossStrategy::Init(const int rsiPeriod,                   // rsiPer
     Print("参数错误：魔术号必须大于 0。");
     return INIT_PARAMETERS_INCORRECT;
   }
+  if ((useAtrStopLoss || useAtrTakeProfit) && atrPeriod <= 0)
+  {
+    Print("参数错误：ATR 周期必须大于 0。");
+    return INIT_PARAMETERS_INCORRECT;
+  }
+  if (useAtrStopLoss && atrStopMultiplier <= 0.0)
+  {
+    Print("参数错误：ATR 止损倍数必须大于 0。");
+    return INIT_PARAMETERS_INCORRECT;
+  }
+  if (useAtrTakeProfit && atrTakeProfitMultiplier <= 0.0)
+  {
+    Print("参数错误：ATR 止盈倍数必须大于 0。");
+    return INIT_PARAMETERS_INCORRECT;
+  }
 
   const int rsiInitResult = m_rsiJudge.Init(rsiPeriod,
                                             rsiAppliedPrice,
@@ -158,6 +201,11 @@ int CRsiMacdCrossStrategy::Init(const int rsiPeriod,                   // rsiPer
   m_deviationPoints = deviationPoints;     // 保存最大滑点
   m_magicNumber = magicNumber;             // 保存 EA 魔术号
   m_enableTrading = enableTrading;         // 保存是否允许下单
+  m_atrPeriod = atrPeriod;                 // 保存 ATR 周期
+  m_useAtrStopLoss = useAtrStopLoss;       // 保存 ATR 止损开关
+  m_useAtrTakeProfit = useAtrTakeProfit;   // 保存 ATR 止盈开关
+  m_atrStopMultiplier = atrStopMultiplier; // 保存 ATR 止损倍数
+  m_atrTakeProfitMultiplier = atrTakeProfitMultiplier; // 保存 ATR 止盈倍数
 
   m_macdHandle = iMACD(_Symbol,
                        PERIOD_CURRENT,
@@ -170,6 +218,19 @@ int CRsiMacdCrossStrategy::Init(const int rsiPeriod,                   // rsiPer
     PrintFormat("创建 MACD 句柄失败，错误码=%d", GetLastError());
     m_rsiJudge.Deinit();
     return INIT_FAILED;
+  }
+
+  if (m_useAtrStopLoss || m_useAtrTakeProfit)
+  {
+    m_atrHandle = iATR(_Symbol, PERIOD_CURRENT, m_atrPeriod);
+    if (m_atrHandle == INVALID_HANDLE)
+    {
+      PrintFormat("创建 ATR 句柄失败，错误码=%d", GetLastError());
+      IndicatorRelease(m_macdHandle);
+      m_macdHandle = INVALID_HANDLE;
+      m_rsiJudge.Deinit();
+      return INIT_FAILED;
+    }
   }
 
   m_trade.SetExpertMagicNumber(m_magicNumber);
@@ -188,6 +249,11 @@ int CRsiMacdCrossStrategy::Init(const int rsiPeriod,                   // rsiPer
                                                       m_deviationPoints); // 移动止损初始化结果
   if (trailingInitResult != INIT_SUCCEEDED)
   {
+    if (m_atrHandle != INVALID_HANDLE)
+    {
+      IndicatorRelease(m_atrHandle);
+      m_atrHandle = INVALID_HANDLE;
+    }
     IndicatorRelease(m_macdHandle);
     m_macdHandle = INVALID_HANDLE; // 标记 MACD 句柄已释放
     m_rsiJudge.Deinit();
@@ -196,13 +262,17 @@ int CRsiMacdCrossStrategy::Init(const int rsiPeriod,                   // rsiPer
 
   ResetSignalState();
 
-  PrintFormat("RSI+MACD 策略初始化完成：RSI(%d)，MACD(%d,%d,%d)，手数=%.2f，实际交易=%s，移动止损=%s。",
+  PrintFormat("RSI+MACD 策略初始化完成：RSI(%d)，MACD(%d,%d,%d)，手数=%.2f，实际交易=%s，ATR止损=%s(%.2f ATR)，ATR止盈=%s(%.2f ATR)，移动止损=%s。",
               rsiPeriod,
               m_macdFastPeriod,
               m_macdSlowPeriod,
               m_macdSignalPeriod,
               m_lotSize,
               m_enableTrading ? "开启" : "关闭",
+              m_useAtrStopLoss ? "开启" : "关闭",
+              m_atrStopMultiplier,
+              m_useAtrTakeProfit ? "开启" : "关闭",
+              m_atrTakeProfitMultiplier,
               useTrailingStop ? "开启" : "关闭");
   return INIT_SUCCEEDED;
 }
@@ -250,6 +320,101 @@ bool CRsiMacdCrossStrategy::GetMacdValues(double &mainCurrent,    // 输出：�
 }
 
 //+------------------------------------------------------------------+
+//| 读取上一根已收盘 K 线的 ATR                                      |
+//+------------------------------------------------------------------+
+bool CRsiMacdCrossStrategy::GetAtrValue(double &atrValue)
+{
+  atrValue = 0.0;
+  if (m_atrHandle == INVALID_HANDLE)
+  {
+    Print("读取 ATR 失败：ATR 指标句柄无效。");
+    return false;
+  }
+
+  double atrBuffer[];
+  if (CopyBuffer(m_atrHandle, 0, 1, 1, atrBuffer) != 1)
+  {
+    PrintFormat("读取 ATR 失败：错误码=%d。", GetLastError());
+    return false;
+  }
+
+  if (!MathIsValidNumber(atrBuffer[0]) || atrBuffer[0] <= 0.0)
+  {
+    PrintFormat("读取 ATR 失败：ATR 数值无效（%.*f）。", _Digits, atrBuffer[0]);
+    return false;
+  }
+
+  atrValue = atrBuffer[0];
+  return true;
+}
+
+//+------------------------------------------------------------------+
+//| 按品种最小价格跳动归整价格（适配 2/3/5 位等不同报价精度）        |
+//+------------------------------------------------------------------+
+double CRsiMacdCrossStrategy::NormalizePrice(const double price)
+{
+  const double tickSize = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_SIZE);
+  if (tickSize <= 0.0)
+    return NormalizeDouble(price, _Digits);
+
+  return NormalizeDouble(MathRound(price / tickSize) * tickSize, _Digits);
+}
+
+//+------------------------------------------------------------------+
+//| 根据 ATR 计算止损止盈价格                                        |
+//+------------------------------------------------------------------+
+bool CRsiMacdCrossStrategy::CalculateProtection(const bool isBuy, // isBuy：是否为多单
+                                                const double entryPrice, // entryPrice：预计开仓价
+                                                double &stopLoss, // 输出：止损价
+                                                double &takeProfit) // 输出：止盈价
+{
+  stopLoss = 0.0;
+  takeProfit = 0.0;
+
+  if (!m_useAtrStopLoss && !m_useAtrTakeProfit)
+    return true;
+  if (entryPrice <= 0.0)
+  {
+    Print("计算 ATR 止盈止损失败：预计开仓价无效。");
+    return false;
+  }
+
+  double atrValue = 0.0;
+  if (!GetAtrValue(atrValue))
+    return false;
+
+  const double tickSize = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_SIZE);
+  const double priceStep = (tickSize > 0.0 ? tickSize : _Point);
+  const long stopLevelPoints = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL);
+  const long freezeLevelPoints = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_FREEZE_LEVEL);
+  const double minimumDistance =
+      MathMax((double)stopLevelPoints, (double)freezeLevelPoints) * _Point + priceStep;
+  const double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+  const double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+  const double spread = (ask > bid ? ask - bid : 0.0);
+  const double stopDistance = MathMax(atrValue * m_atrStopMultiplier,
+                                      minimumDistance + spread);
+  const double takeProfitDistance = MathMax(atrValue * m_atrTakeProfitMultiplier, minimumDistance);
+
+  if (isBuy)
+  {
+    if (m_useAtrStopLoss)
+      stopLoss = NormalizePrice(entryPrice - stopDistance);
+    if (m_useAtrTakeProfit)
+      takeProfit = NormalizePrice(entryPrice + takeProfitDistance);
+  }
+  else
+  {
+    if (m_useAtrStopLoss)
+      stopLoss = NormalizePrice(entryPrice + stopDistance);
+    if (m_useAtrTakeProfit)
+      takeProfit = NormalizePrice(entryPrice - takeProfitDistance);
+  }
+
+  return true;
+}
+
+//+------------------------------------------------------------------+
 //| 检查本 EA 在当前品种上是否已有持仓                               |
 //+------------------------------------------------------------------+
 bool CRsiMacdCrossStrategy::HasOpenPosition()
@@ -289,13 +454,31 @@ void CRsiMacdCrossStrategy::TryOpenLong(const datetime signalBar, // signalBar�
     return;
   }
 
-  const bool opened = m_trade.Buy(m_lotSize, _Symbol); // 市价多单执行结果
+  const double entryPrice = SymbolInfoDouble(_Symbol, SYMBOL_ASK); // 多单预计成交价
+  double stopLoss = 0.0;
+  double takeProfit = 0.0;
+  if (!CalculateProtection(true, entryPrice, stopLoss, takeProfit))
+  {
+    PrintFormat("MACD 金叉做多已取消：无法计算 ATR 止盈止损。K线=%s，RSI=%.2f。",
+                TimeToString(signalBar, TIME_DATE | TIME_MINUTES), rsiValue);
+    return;
+  }
+
+  const bool opened = m_trade.Buy(m_lotSize,
+                                  _Symbol,
+                                  entryPrice,
+                                  stopLoss,
+                                  takeProfit); // 带 ATR 止盈止损的市价多单执行结果
   if (opened)
   {
-    PrintFormat("MACD 金叉做多成功：手数=%.2f，K线=%s，RSI=%.2f。",
+    PrintFormat("MACD 金叉做多成功：手数=%.2f，K线=%s，RSI=%.2f，止损=%.*f，止盈=%.*f。",
                 m_lotSize,
                 TimeToString(signalBar, TIME_DATE | TIME_MINUTES),
-                rsiValue);
+                rsiValue,
+                _Digits,
+                stopLoss,
+                _Digits,
+                takeProfit);
   }
   else
   {
@@ -325,13 +508,31 @@ void CRsiMacdCrossStrategy::TryOpenShort(const datetime signalBar, // signalBar�
     return;
   }
 
-  const bool opened = m_trade.Sell(m_lotSize, _Symbol); // 市价空单执行结果
+  const double entryPrice = SymbolInfoDouble(_Symbol, SYMBOL_BID); // 空单预计成交价
+  double stopLoss = 0.0;
+  double takeProfit = 0.0;
+  if (!CalculateProtection(false, entryPrice, stopLoss, takeProfit))
+  {
+    PrintFormat("MACD 死叉做空已取消：无法计算 ATR 止盈止损。K线=%s，RSI=%.2f。",
+                TimeToString(signalBar, TIME_DATE | TIME_MINUTES), rsiValue);
+    return;
+  }
+
+  const bool opened = m_trade.Sell(m_lotSize,
+                                   _Symbol,
+                                   entryPrice,
+                                   stopLoss,
+                                   takeProfit); // 带 ATR 止盈止损的市价空单执行结果
   if (opened)
   {
-    PrintFormat("MACD 死叉做空成功：手数=%.2f，K线=%s，RSI=%.2f。",
+    PrintFormat("MACD 死叉做空成功：手数=%.2f，K线=%s，RSI=%.2f，止损=%.*f，止盈=%.*f。",
                 m_lotSize,
                 TimeToString(signalBar, TIME_DATE | TIME_MINUTES),
-                rsiValue);
+                rsiValue,
+                _Digits,
+                stopLoss,
+                _Digits,
+                takeProfit);
   }
   else
   {
@@ -425,6 +626,11 @@ void CRsiMacdCrossStrategy::ProcessTick()
 //+------------------------------------------------------------------+
 void CRsiMacdCrossStrategy::Deinit()
 {
+  if (m_atrHandle != INVALID_HANDLE)
+  {
+    IndicatorRelease(m_atrHandle);
+    m_atrHandle = INVALID_HANDLE; // 标记 ATR 句柄已释放
+  }
   if (m_macdHandle != INVALID_HANDLE)
   {
     IndicatorRelease(m_macdHandle);
