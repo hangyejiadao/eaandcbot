@@ -6,8 +6,8 @@
 #define GTV_INPUTS_MQH
 
 input group "=== 周期与信号组合模式 ==="
-/// @brief 策略工作周期，默认 PERIOD_D1（日线），也可设为 PERIOD_H4（4小时线）。
-input ENUM_TIMEFRAMES InpWorkTimeframe     = PERIOD_D1;     // 工作周期 (D1 或 H4)
+/// @brief 策略工作周期，默认 PERIOD_H4（4小时线最高收益配置），也可设为 PERIOD_D1（日线）。
+input ENUM_TIMEFRAMES InpWorkTimeframe     = PERIOD_H4;     // 工作周期 (默认 H4, 可选 D1)
 /// @brief 方向信号模式：0=仅双均线，1=仅风险调整动量(IR_Mom)，2=IR_Mom与双均线双确认共振。
 input int             InpSignalMode        = 1;             // 信号模式: 0=仅均线 1=仅IR动量 2=IR动量+均线共振
 
@@ -18,16 +18,16 @@ input int             InpFastMA            = 50;            // 快速均线周�
 input int             InpSlowMA            = 200;           // 慢速均线周期 (根)
 /// @brief 均线平滑方法，默认简单移动平均 MODE_SMA。
 input ENUM_MA_METHOD  InpMAMethod          = MODE_SMA;      // 均线类型
-/// @brief 风险调整动量 (IR_Mom) 回看窗口长度，单位为 K 线根数（D1 推荐 60 或 120，H4 推荐 168）。
-input int             InpIRPeriod          = 60;            // IR_Mom 动量周期 (根, D1:60/120 H4:168)
+/// @brief 风险调整动量 (IR_Mom) 回看窗口长度，单位为 K 线根数（H4 默认 168，D1 推荐 60 或 120）。
+input int             InpIRPeriod          = 168;           // IR_Mom 动量周期 (根, H4:168 D1:60/120)
 /// @brief 风险调整动量 (IR_Mom) 入场阈值，无量纲（默认 0.25，过滤横盘微弱噪音）。
 input double          InpIRThreshold       = 0.25;          // IR_Mom 触发阈值 (默认 0.25)
 
 input group "=== 波动率门控因子 (VolGate) ==="
 /// @brief 是否启用 ATR/Close 绝对百分比上限过滤。
 input bool            InpUseVolFilter      = true;          // 启用 ATR/Close 百分比过滤
-/// @brief 允许持仓的 ATR(14)/Close 上限百分比，单位为 %（D1 推荐 2.0，H4 推荐 0.75）。
-input double          InpVolFilterMax      = 2.0;           // ATR/Close 上限 (%, D1:2.0 H4:0.75)
+/// @brief 允许持仓的 ATR(14)/Close 上限百分比，单位为 %（H4 默认 0.75，D1 推荐 2.0）。
+input double          InpVolFilterMax      = 0.75;          // ATR/Close 上限 (%, H4:0.75 D1:2.0)
 /// @brief ATR 指标计算周期，单位为 K 线根数，默认 14 根。
 input int             InpATRPeriod         = 14;            // ATR 周期 (根)
 /// @brief 是否启用 ATR/Close 滚动历史分位数门控（零绝对阈值参数，跨价格年代自适应）。
