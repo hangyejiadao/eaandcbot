@@ -26,7 +26,7 @@
 
 ## 阶段
 
-- [ ] 数据打通：MCP 拉取 XAUUSD H4/D1 全历史并落盘
-- [ ] 第一轮因子批量评估与报告
-- [ ] 入选因子组合回测（事件驱动口径与 Kronos 回测框架对齐）
-- [ ] 达标后再设计信号服务与 EA 执行层
+- [x] 数据打通：MCP 拉取 XAUUSD H4/D1 全历史并落盘（含 H4 同源聚合补齐 19 年连续无空洞 `XAUUSD_D1_full.csv`）
+- [x] 第一轮因子批量评估与报告（`output/round1-report.md`）
+- [x] 第二轮深度因子挖掘、多空拆腿归因、波动率门控组合与隔夜 Swap 成本压力测试（`output/round2-report.md`）
+- [x] EA 执行层升级：将验证通过的 `IR_Mom + VolGate` 集成至分层架构 `GoldTrendVF.mq5`（v2.00，MetaEditor `0 errors, 0 warnings`）
