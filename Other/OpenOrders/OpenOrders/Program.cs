@@ -179,6 +179,9 @@ public class Program
         builder.Services.AddScoped(serviceProvider => new AiChatAttachmentService(
             Path.Combine(dataDirectory, "AiChatAttachments"),
             serviceProvider.GetRequiredService<ILogger<AiChatAttachmentService>>()));
+        builder.Services.AddScoped(serviceProvider => new SuperEaAnalysisFileService(
+            Path.Combine(dataDirectory, "SuperEaAnalysis"),
+            serviceProvider.GetRequiredService<ILogger<SuperEaAnalysisFileService>>()));
         builder.Services.AddOpenOrdersBotSharp(Path.Combine(dataDirectory, "BotSharp"));
         builder.Services.AddOpenOrdersInfrastructure(databasePath);
         builder.Services.AddOpenOrdersScheduledTasks();

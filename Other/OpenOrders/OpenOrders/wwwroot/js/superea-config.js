@@ -412,6 +412,7 @@
         for (const [elementId, key] of LINE_FIELDS) {
             document.getElementById(elementId).value = strategy.LineEntity[key] || '';
         }
+        updateLineCaptureVisibility();
         document.getElementById('sDelete').style.display = index >= 0 ? '' : 'none';
         document.getElementById('sStatus').textContent = '';
         bootstrap.Modal.getOrCreateInstance(dialogElement).show();
@@ -479,6 +480,12 @@
             throw new Error('请先加载配置。');
         }
         collectGlobals();
+        if (config.PositionSet.IsPercentage && config.PositionSet.PercentageValue > 10) {
+            throw new Error('百分比仓位不能大于 10。');
+        }
+        if (config.StopLossPoint < 0) {
+            throw new Error('止损点数不能小于 0。');
+        }
         const data = await callHandler('Save', { symbol: currentSymbol, config: config });
         return data;
     }
@@ -533,6 +540,11 @@
     document.getElementById('seStrategyForm').addEventListener('submit', event => {
         event.preventDefault();
         const strategy = collectStrategyFromDialog();
+        const validationError = validateStrategy(strategy);
+        if (validationError) {
+            document.getElementById('sStatus').textContent = validationError;
+            return;
+        }
         if (editingIndex >= 0) {
             config.Strategies[editingIndex] = strategy;
         } else {
@@ -586,6 +598,241 @@
             showError(exception.message);
         }
     });
+
+    function validateStrategy(strategy) {
+        if (strategy.PositionSet.IsPercentage && strategy.PositionSet.PercentageValue > 10) {
+            return '百分比仓位不能大于 10。';
+        }
+        for (const item of strategy.MaArrangeEntity) {
+            if (item.IsActive && (item.ShortMaPeriod >= item.MiddleMaPeriod || item.LongMaPeriod <= item.MiddleMaPeriod)) {
+                return '均线排列：短周期必须小于中周期，长周期必须大于中周期。';
+            }
+        }
+        for (const item of strategy.MaCrossEntity) {
+            if (item.IsActive && item.ShortMaPeriod > item.LongMaPeriod) {
+                return '均线交叉：短周期必须小于长周期。';
+            }
+        }
+        return '';
+    }
+
+    function updateLineCaptureVisibility() {
+        const isBuy = document.getElementById('sOrderType').value !== '2';
+        document.querySelectorAll('.line-capture').forEach(button => {
+            button.style.display = (button.dataset.side === 'buy') === isBuy ? '' : 'none';
+        });
+    }
+
+    document.getElementById('sOrderType').addEventListener('change', updateLineCaptureVisibility);
+
+    dialogElement.addEventListener('click', async event => {
+        const button = event.target.closest('.line-capture');
+        if (!button) {
+            return;
+        }
+        const strategyId = parseInt(document.getElementById('sIdText').textContent, 10);
+        const status = document.getElementById('sStatus');
+        status.textContent = '正在向 EA 获取画线…';
+        try {
+            const data = await callHandler('Line', { line: button.dataset.line, strategyId: strategyId });
+            if (data.success && data.eaResponse) {
+                document.getElementById(button.dataset.target).value = data.eaResponse.trim();
+                status.textContent = '已从 EA 获取画线值，记得保存策略并保存配置。';
+            } else {
+                status.textContent = data.message || '获取失败。';
+            }
+        } catch (exception) {
+            status.textContent = exception.message;
+        }
+    });
+
+    document.getElementById('seImport').addEventListener('click', () => {
+        document.getElementById('seImportFile').click();
+    });
+
+    document.getElementById('seImportFile').addEventListener('change', async event => {
+        const file = event.target.files[0];
+        event.target.value = '';
+        if (!file) {
+            return;
+        }
+        try {
+            const text = await file.text();
+            config = normalizeSummary(JSON.parse(text));
+            renderGlobals();
+            renderStrategyList();
+            showNotice('已导入 ' + file.name + '，请核对后点「保存配置」写入数据库。');
+        } catch (exception) {
+            showError('导入失败：文件不是合法的 SuperEa 配置 JSON。');
+        }
+    });
+
+    function showCommandResult(box, data) {
+        box.classList.remove('d-none', 'alert-success', 'alert-warning', 'alert-secondary');
+        box.classList.add(data.success ? 'alert-success' : 'alert-warning');
+        box.textContent = data.message + (data.eaResponse ? ' EA 应答：' + data.eaResponse : '');
+    }
+
+    async function sendCommand(command, argument, statusElement, resultBox) {
+        statusElement.textContent = '正在发送到 EA…';
+        try {
+            const data = await callHandler('Command', { command: command, argument: argument ?? null });
+            statusElement.textContent = '';
+            showCommandResult(resultBox, data);
+            return data;
+        } catch (exception) {
+            statusElement.textContent = '';
+            showError(exception.message);
+            return null;
+        }
+    }
+
+    const manualStatus = document.getElementById('mStatus');
+    const manualResult = document.getElementById('mResult');
+
+    document.getElementById('gSetAllTp').addEventListener('click', async () => {
+        const value = document.getElementById('gAllTp').value.trim();
+        if (!value) {
+            showError('请先填写统一止盈值。');
+            return;
+        }
+        const status = document.getElementById('gAllTpStatus');
+        const data = await sendCommand('setAllTp', value, status, pushResult);
+        if (data) {
+            status.textContent = data.success ? '统一止盈已发送。' : '';
+        }
+    });
+
+    document.getElementById('mCloseBuy').addEventListener('click', () => {
+        if (window.confirm('确定要平全部多单？')) {
+            sendCommand('closeAllBuy', null, manualStatus, manualResult);
+        }
+    });
+    document.getElementById('mCloseSell').addEventListener('click', () => {
+        if (window.confirm('确定要平全部空单？')) {
+            sendCommand('closeAllSell', null, manualStatus, manualResult);
+        }
+    });
+    document.getElementById('mCloseAll').addEventListener('click', () => {
+        if (window.confirm('确定要平全部订单？')) {
+            sendCommand('closeAll', null, manualStatus, manualResult);
+        }
+    });
+    document.getElementById('mGuaBuy').addEventListener('click', () => {
+        const price = document.getElementById('mGuaPrice').value.trim();
+        if (!price) {
+            showError('请先填写挂单起始价。');
+            return;
+        }
+        sendCommand('guaBuy', price, manualStatus, manualResult);
+    });
+    document.getElementById('mGuaSell').addEventListener('click', () => {
+        const price = document.getElementById('mGuaPrice').value.trim();
+        if (!price) {
+            showError('请先填写挂单起始价。');
+            return;
+        }
+        sendCommand('guaSell', price, manualStatus, manualResult);
+    });
+
+    let calmTimer = null;
+    let pendingDirection = null;
+
+    function openCalm(direction) {
+        pendingDirection = direction;
+        const okButton = document.getElementById('mCalmOk');
+        let remaining = 30;
+        okButton.disabled = true;
+        okButton.textContent = '确定（' + remaining + ' 秒）';
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('seCalmModal')).show();
+        window.clearInterval(calmTimer);
+        calmTimer = window.setInterval(() => {
+            remaining--;
+            if (remaining <= 0) {
+                window.clearInterval(calmTimer);
+                okButton.disabled = false;
+                okButton.textContent = '确定';
+            } else {
+                okButton.textContent = '确定（' + remaining + ' 秒）';
+            }
+        }, 1000);
+    }
+
+    document.getElementById('seCalmModal').addEventListener('hidden.bs.modal', () => {
+        window.clearInterval(calmTimer);
+    });
+
+    document.getElementById('mCalmOk').addEventListener('click', () => {
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('seCalmModal')).hide();
+        if (pendingDirection) {
+            submitManualOrder(pendingDirection);
+        }
+    });
+
+    async function submitManualOrder(direction) {
+        manualStatus.textContent = '正在发送到 EA…';
+        const form = new FormData();
+        form.append('direction', direction);
+        form.append('analysis', document.getElementById('mAnalysis').value);
+        form.append('riskText', document.getElementById('mRisk').value);
+        form.append('backtest', document.getElementById('mBacktest').checked ? 'true' : 'false');
+        const fileInput = document.getElementById('mFile');
+        if (fileInput.files.length > 0) {
+            form.append('file', fileInput.files[0]);
+        }
+        try {
+            const token = app.querySelector('input[name="__RequestVerificationToken"]').value;
+            const response = await fetch('/SuperEaConfig?handler=ManualOrder', {
+                method: 'POST',
+                headers: { RequestVerificationToken: token },
+                body: form
+            });
+            const text = await response.text();
+            let data = null;
+            try {
+                data = JSON.parse(text);
+            } catch {
+                data = null;
+            }
+            manualStatus.textContent = '';
+            if (!data) {
+                showError('手动开单请求失败，状态码 ' + response.status);
+                return;
+            }
+            showCommandResult(manualResult, data);
+            if (data.success) {
+                document.getElementById('mAnalysis').value = '';
+                document.getElementById('mRisk').value = '';
+                fileInput.value = '';
+            }
+        } catch (exception) {
+            manualStatus.textContent = '';
+            showError(exception.message);
+        }
+    }
+
+    function onManualDirection(direction) {
+        if (document.getElementById('mBacktest').checked) {
+            submitManualOrder(direction);
+            return;
+        }
+        if (!document.getElementById('mAnalysis').value.trim()) {
+            showError('行情分析不能为空');
+            return;
+        }
+        if (!document.getElementById('mRisk').value.trim()) {
+            showError('盈亏比分析不能为空');
+            return;
+        }
+        if (document.getElementById('mFile').files.length === 0) {
+            showError('请先上传分析文档');
+            return;
+        }
+        openCalm(direction);
+    }
+
+    document.getElementById('mBuy').addEventListener('click', () => onManualDirection('buy'));
+    document.getElementById('mSell').addEventListener('click', () => onManualDirection('sell'));
 
     updateExportLink();
     loadConfig();

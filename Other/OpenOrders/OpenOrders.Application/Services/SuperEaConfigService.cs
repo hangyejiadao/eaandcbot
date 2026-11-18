@@ -175,6 +175,38 @@ public sealed class SuperEaConfigService(
             response);
     }
 
+    /// <summary>把一条已由白名单构造好的命令文本经 WebSocket 发送给 EA 并返回其应答：用于手动买入/卖出、全部平仓、挂单、统一止盈与画线获取等复刻 WinForm 窗体的即时命令；这些命令没有配置下发的 {"Success":true} 确认约定，收到非空应答即视为已送达，EA 的原始应答一并返回供页面展示。</summary>
+    /// <param name="owner">发起命令的已认证用户名；仅用于日志定位。</param>
+    /// <param name="requestText">完整请求文本（路由或路由加问号加参数），由 SuperEaCommands 白名单构造。</param>
+    /// <param name="cancellationToken">取消发送的标记。</param>
+    /// <returns>发送结果：是否收到 EA 应答、中文说明与 EA 原始应答。</returns>
+    public async Task<SuperEaPushResultDto> SendCommandAsync(
+        string owner,
+        string requestText,
+        CancellationToken cancellationToken)
+    {
+        string response;
+        try
+        {
+            response = await eaClient.SendRequestAsync(requestText, PushTimeout, cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogError(exception, "SuperEa 命令发送到 EA 失败，用户={UserName}，命令={Request}", owner, requestText);
+            return new SuperEaPushResultDto(false, "发送失败：" + exception.Message, null);
+        }
+
+        if (string.IsNullOrWhiteSpace(response))
+        {
+            return new SuperEaPushResultDto(
+                false,
+                "EA 返回空应答：EA 可能未运行、未连接，或当前 EA 版本尚未支持该命令路由。",
+                response);
+        }
+
+        return new SuperEaPushResultDto(true, "命令已发送到 EA。", response);
+    }
+
     /// <summary>按用户与品种读取配置头记录及其全部策略行。</summary>
     /// <param name="owner">配置所属的已认证用户名。</param>
     /// <param name="symbol">已规范化的交易品种。</param>

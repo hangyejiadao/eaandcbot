@@ -152,6 +152,102 @@ public sealed class SuperEaConfigController(
         }
     }
 
+    /// <summary>把一条手动命令（买入、卖出、全部平仓、挂单、统一止盈）经 WebSocket 发送给 EA：命令名与参数先经白名单构造为 EA 路由文本，不接受页面直接指定路由。</summary>
+    /// <param name="input">包含 command 与可选 argument 的请求体。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>发送结果反馈，含 EA 原始应答；命令不支持或参数不合法时返回说明。</returns>
+    [HttpPost("command")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> SendCommand(
+        [FromBody] JsonElement input,
+        CancellationToken cancellationToken)
+    {
+        string? owner = User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(owner))
+        {
+            return Unauthorized();
+        }
+
+        string command = ReadText(input, "command");
+        string argument = ReadText(input, "argument");
+        if (!SuperEaCommands.TryBuildCommandRequest(command, argument, out string request, out string error))
+        {
+            return BadRequest(new SuperEaConfigOperationDto(false, error));
+        }
+
+        SuperEaPushResultDto result = await configs.SendCommandAsync(owner, request, cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>向 EA 获取指定策略在图表上已画好的线：按画线类型与策略编号构造请求，EA 的应答即为线值文本，由页面写回对应画线字段。</summary>
+    /// <param name="input">包含 line 与 strategyId 的请求体。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>发送结果反馈，EA 应答为获取到的线值；类型不支持或编号不合法时返回说明。</returns>
+    [HttpPost("line")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CaptureLine(
+        [FromBody] JsonElement input,
+        CancellationToken cancellationToken)
+    {
+        string? owner = User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(owner))
+        {
+            return Unauthorized();
+        }
+
+        string line = ReadText(input, "line");
+        long strategyId = ReadInt64(input, "strategyId");
+        if (!SuperEaCommands.TryBuildLineRequest(line, strategyId, out string request, out string error))
+        {
+            return BadRequest(new SuperEaConfigOperationDto(false, error));
+        }
+
+        SuperEaPushResultDto result = await configs.SendCommandAsync(owner, request, cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>从请求体中读取指定名称的文本字段（不区分大小写）；缺失或不是文本时为空字符串。</summary>
+    /// <param name="input">请求体 JSON。</param>
+    /// <param name="name">字段名。</param>
+    /// <returns>字段文本；缺失时为空字符串。</returns>
+    private static string ReadText(JsonElement input, string name)
+    {
+        if (input.ValueKind != JsonValueKind.Object)
+        {
+            return "";
+        }
+
+        if (TryGetPropertyIgnoreCase(input, name, out JsonElement element) && element.ValueKind == JsonValueKind.String)
+        {
+            return element.GetString() ?? "";
+        }
+
+        return "";
+    }
+
+    /// <summary>从请求体中读取指定名称的整数值字段（不区分大小写）；缺失或不是整数时为 0。</summary>
+    /// <param name="input">请求体 JSON。</param>
+    /// <param name="name">字段名。</param>
+    /// <returns>字段整数值；缺失时为 0。</returns>
+    private static long ReadInt64(JsonElement input, string name)
+    {
+        if (input.ValueKind != JsonValueKind.Object)
+        {
+            return 0;
+        }
+
+        if (TryGetPropertyIgnoreCase(input, name, out JsonElement element)
+            && element.ValueKind == JsonValueKind.Number
+            && element.TryGetInt64(out long value))
+        {
+            return value;
+        }
+
+        return 0;
+    }
+
     /// <summary>从请求体中读取品种字段（兼容 symbol 与 Symbol 两种写法）。</summary>
     /// <param name="input">请求体 JSON。</param>
     /// <returns>品种文本；缺失时为空字符串。</returns>
