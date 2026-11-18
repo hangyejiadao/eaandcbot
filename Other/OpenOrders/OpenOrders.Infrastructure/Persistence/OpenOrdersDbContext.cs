@@ -193,11 +193,9 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
             .OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<AiConfiguration>()
             .HasIndex(item => new { item.UserName, item.Url })
-            .IsUnique()
             .HasFilter("\"Kind\" = 'provider'");
         modelBuilder.Entity<AiConfiguration>()
             .HasIndex(item => item.UserName)
-            .IsUnique()
             .HasFilter("\"Kind\" = 'provider' AND \"Enabled\" = 1");
         modelBuilder.Entity<AiProviderModel>().Property(item => item.Name).HasMaxLength(200);
         modelBuilder.Entity<AiProviderModel>()

@@ -61,11 +61,9 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("UserName")
-                        .IsUnique()
                         .HasFilter("\"Kind\" = 'provider' AND \"Enabled\" = 1");
 
                     b.HasIndex("UserName", "Url")
-                        .IsUnique()
                         .HasFilter("\"Kind\" = 'provider'");
 
                     b.ToTable("AiConfigurations");

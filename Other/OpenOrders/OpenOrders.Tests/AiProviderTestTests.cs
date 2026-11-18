@@ -148,10 +148,10 @@ public sealed class AiProviderTestTests
         Assert.Empty(await database.AiMessages.ToListAsync());
     }
 
-    /// <summary>验证多选模型保存到同一个地址项目，并自动停用其他已启用项目。</summary>
-    /// <returns>一对多模型写入及唯一启用项目验证任务。</returns>
+    /// <summary>验证多选模型保存到同一个地址项目，并允许相同地址建多个项目、同时启用多个项目。</summary>
+    /// <returns>一对多模型写入及同址多项目验证任务。</returns>
     [Fact]
-    public async Task SavesSelectedModelsAsProjectChildrenAndKeepsOneProjectEnabled()
+    public async Task SavesSelectedModelsAsProjectChildrenAndAllowsSameUrlAndMultipleEnabled()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
@@ -201,16 +201,18 @@ public sealed class AiProviderTestTests
         Assert.Equal("https://models.example/v1", project.Url);
         Assert.True(project.Enabled);
         Assert.DoesNotContain("private-key", project.Secret);
-        Assert.False((await database.AiConfigurations.SingleAsync(item => item.Name == "旧项目")).Enabled);
-        Assert.Equal(1, await database.AiConfigurations.CountAsync(item =>
+        Assert.True((await database.AiConfigurations.SingleAsync(item => item.Name == "旧项目")).Enabled);
+        Assert.Equal(2, await database.AiConfigurations.CountAsync(item =>
             item.UserName == "alice" && item.Kind == "provider" && item.Enabled));
 
         database.ChangeTracker.Clear();
-        IActionResult duplicateUrl = await controller.SaveConfiguration(
-            new ConfigurationInput(0, "provider", null, "重复地址", "https://models.example/v1",
+        IActionResult sameUrl = await controller.SaveConfiguration(
+            new ConfigurationInput(0, "provider", null, "同地址项目", "https://models.example/v1",
                 null, null, null, false, false, ["model-c"], "model-c"),
             CancellationToken.None);
-        Assert.Equal(400, Assert.IsType<ObjectResult>(duplicateUrl).StatusCode);
+        Assert.IsType<OkObjectResult>(sameUrl);
+        Assert.Equal(2, await database.AiConfigurations.CountAsync(item =>
+            item.UserName == "alice" && item.Kind == "provider" && item.Url == "https://models.example/v1"));
 
         database.ChangeTracker.Clear();
         var oldProject = await database.AiConfigurations.SingleAsync(item => item.Name == "旧项目");
@@ -221,8 +223,8 @@ public sealed class AiProviderTestTests
         Assert.IsType<OkObjectResult>(reactivate);
         database.ChangeTracker.Clear();
         Assert.True((await database.AiConfigurations.SingleAsync(item => item.Name == "旧项目")).Enabled);
-        Assert.False((await database.AiConfigurations.SingleAsync(item => item.Name == "批量模型")).Enabled);
-        Assert.Equal(1, await database.AiConfigurations.CountAsync(item =>
+        Assert.True((await database.AiConfigurations.SingleAsync(item => item.Name == "批量模型")).Enabled);
+        Assert.Equal(2, await database.AiConfigurations.CountAsync(item =>
             item.UserName == "alice" && item.Kind == "provider" && item.Enabled));
     }
 

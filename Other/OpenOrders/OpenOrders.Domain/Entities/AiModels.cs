@@ -30,7 +30,7 @@ public sealed class AiConfiguration
     /// <summary>获取或设置 Skill 提示词或 MCP 附加配置。</summary>
     public string Content { get; set; } = "";
 
-    /// <summary>获取或设置配置是否启用；每个用户只能启用一个大模型地址项目。</summary>
+    /// <summary>获取或设置配置是否启用；只有启用的大模型地址项目可供聊天、定时任务等功能选用，可同时启用多个（包括相同地址的项目）。</summary>
     public bool Enabled { get; set; } = true;
 
     /// <summary>获取或设置该大模型地址项目下可选择的模型。</summary>

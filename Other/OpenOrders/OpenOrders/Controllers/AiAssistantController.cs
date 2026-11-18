@@ -300,21 +300,6 @@ public sealed class AiAssistantController(
             return Error("配置内容过长。");
         }
 
-        if (input.Kind == "provider")
-        {
-            string providerUrl = input.Url?.Trim() ?? "";
-            bool duplicateUrl = await db.AiConfigurations.AnyAsync(
-                item => item.UserName == Owner
-                    && item.Kind == "provider"
-                    && item.Id != input.Id
-                    && item.Url == providerUrl,
-                cancellationToken);
-            if (duplicateUrl)
-            {
-                return Error("该大模型请求地址已存在，请直接编辑对应地址项目。");
-            }
-        }
-
         AiConfiguration? item = input.Id == 0
             ? new AiConfiguration { UserName = Owner }
             : await db.AiConfigurations
@@ -397,25 +382,12 @@ public sealed class AiAssistantController(
             item.Secret = Protector.Protect(input.ApiKey.Trim());
         }
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        if (input.Kind == "provider" && input.Enabled)
-        {
-            // 唯一过滤索引会立即校验，因此必须先单独停用其他项目，再保存当前启用项目。
-            await db.AiConfigurations
-                .Where(existing => existing.UserName == Owner
-                    && existing.Kind == "provider"
-                    && existing.Id != item.Id
-                    && existing.Enabled)
-                .ExecuteUpdateAsync(update => update.SetProperty(existing => existing.Enabled, false),
-                    cancellationToken);
-        }
         if (input.Id == 0)
         {
             db.Add(item);
         }
 
         await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
         return Ok(new { item.Id });
     }
 
