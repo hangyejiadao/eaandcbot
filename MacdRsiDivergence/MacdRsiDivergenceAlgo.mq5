@@ -1,4 +1,4 @@
-﻿//+------------------------------------------------------------------+
+//+------------------------------------------------------------------+
 //|                                      MacdRsiDivergenceAlgo.mq5   |
 //|                                              Hang                 |
 //| RSI 超卖/超买 + MACD 交叉交易机器人                               |
@@ -42,15 +42,15 @@ input bool   InpUseAtrTakeProfit        = true; // 是否启用 ATR 止盈
 input double InpAtrTakeProfitMultiplier = 3.0;  // 止盈距离（ATR 倍数）
 input int    InpAtrPeriod               = 14;   // ATR 周期（根）
 
-//--- 分档移动止损参数（点数按品种 _Point 计算）
+//--- 分档移动止损参数（按每手账户货币金额计算）
 input group "移动止损"
 input bool   InpUseTrailingStop  = true;      // 是否启用移动止损
-input double InpTrailTrigger1    = 100.0;     // 第一档盈利触发点数
-input double InpTrailLock1       = 10.0;      // 第一档锁定利润点数
-input double InpTrailTrigger2    = 150.0;     // 第二档盈利触发点数
-input double InpTrailLock2       = 50.0;      // 第二档锁定利润点数
-input double InpTrailTrigger3    = 200.0;     // 第三档盈利触发点数
-input double InpTrailLock3       = 60.0;      // 第三档锁定利润点数
+input double InpTrailTrigger1    = 100.0;     // 第一档触发金额（每手）
+input double InpTrailLock1       = 10.0;      // 第一档锁利金额（每手）
+input double InpTrailTrigger2    = 150.0;     // 第二档触发金额（每手）
+input double InpTrailLock2       = 50.0;      // 第二档锁利金额（每手）
+input double InpTrailTrigger3    = 200.0;     // 第三档触发金额（每手）
+input double InpTrailLock3       = 60.0;      // 第三档锁利金额（每手）
 
 CRsiMacdCrossStrategy g_strategy; // RSI+MACD 交叉交易策略对象
 
