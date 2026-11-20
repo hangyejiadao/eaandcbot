@@ -1,0 +1,39 @@
+{
+  "SchemaVersion": "sto-victory-r4.2-validation-v1",
+  "DataThrough2024Sha256": "cd7c5be7401e86fc9189400c0fe64386999d703f85e2069745c6610e1ca44e68",
+  "CandidateSha256": "cfa4c4e9ecebc9e40277eb5d051825424d59a13ff6d31b8a410ec76d6ddc2491",
+  "DevelopmentSourceSha256": "d78031b756f2a1d16e35777291f63e765261c88c8542c4090adc7ddc9ae9eedc",
+  "ConfigId": "STOV3|Pullback=0.786|PullbackBars=36|OB=75|OS=25|ExtensionBuffer=0.00|ExtensionBars=30|ConfirmBars=20|ExitEma=20|Baseline=StochasticCross",
+  "FromUtc": "2024-01-01T00:00:00Z",
+  "ToUtcExclusive": "2025-01-01T00:00:00Z",
+  "Baseline": {
+    "CostScenario": "Baseline",
+    "Trades": 1,
+    "LongTrades": 1,
+    "ShortTrades": 0,
+    "ExpectancyR": -0.9786279221106631,
+    "ProfitFactor": 0,
+    "TotalR": -0.9786279221106631,
+    "FinalBalance": 9990.213720778893,
+    "MaximumDrawdownPercent": 0.0978627922110718,
+    "LongestLosingStreak": 1,
+    "EventCounts": {
+      "TrendQualified": 141,
+      "PullbackTooDeep": 74,
+      "ExpiredReset": 138,
+      "PullbackTooLong": 14,
+      "ImpulseStartBroken": 48,
+      "CounterSwingArmed": 24,
+      "FinalExtensionSeen": 5,
+      "EntriesConfirmed": 3,
+      "SpreadRatioExceeded": 2,
+      "CooldownComplete": 3,
+      "EntryConfirmationTimeout": 2,
+      "PositionsOpened": 1,
+      "TradesClosed": 1
+    }
+  },
+  "BaselinePassed": false,
+  "Stress": null,
+  "GatePassed": false
+}

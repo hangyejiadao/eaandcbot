@@ -1,0 +1,49 @@
+﻿{
+    "schemaVersion":  "sto-victory-timeframe-audit-v1",
+    "inputPath":  "StoVictory/Data/raw/EURUSD_M15_2018_2024.csv",
+    "sha256":  "64ae37be715f1cb7ebe4b6b6badc0c1b8e2c94542109fcec51a7827a98d4fd5f",
+    "expectedMinutes":  15,
+    "barCount":  174259,
+    "firstBarUtc":  "2018-01-01T22:00:00.0000000Z",
+    "lastBarUtc":  "2024-12-31T21:45:00.0000000Z",
+    "duplicateTimestamps":  0,
+    "outOfOrderTimestamps":  0,
+    "invalidOhlcBars":  0,
+    "zeroRangeBars":  10,
+    "gapCount":  375,
+    "scheduledOrHolidayClosureGapCount":  370,
+    "unexpectedIntradayGapCount":  5,
+    "unexpectedIntradayGaps":  [
+                                   {
+                                       "fromUtc":  "2018-07-10T04:45:00.0000000Z",
+                                       "toUtc":  "2018-07-10T05:45:00.0000000Z",
+                                       "minutes":  60,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-12-24T21:00:00.0000000Z",
+                                       "toUtc":  "2018-12-24T21:30:00.0000000Z",
+                                       "minutes":  30,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-02-18T11:30:00.0000000Z",
+                                       "toUtc":  "2019-02-18T12:30:00.0000000Z",
+                                       "minutes":  60,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-03-01T13:15:00.0000000Z",
+                                       "toUtc":  "2019-03-01T13:45:00.0000000Z",
+                                       "minutes":  30,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-03-01T14:15:00.0000000Z",
+                                       "toUtc":  "2019-03-01T14:45:00.0000000Z",
+                                       "minutes":  30,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   }
+                               ],
+    "gatePassed":  true
+}

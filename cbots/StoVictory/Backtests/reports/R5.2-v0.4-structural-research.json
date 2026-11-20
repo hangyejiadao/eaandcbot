@@ -1,0 +1,561 @@
+{
+  "SchemaVersion": "sto-victory-r5.2-v4-research-v1",
+  "DataThrough2024Sha256": "cd7c5be7401e86fc9189400c0fe64386999d703f85e2069745c6610e1ca44e68",
+  "VariantCount": 6,
+  "EligibleCount": 0,
+  "StableCount": 0,
+  "Results": [
+    {
+      "ConfigId": "STOV4|Extension=CloseBreak|Confirmation=PriceBreak|StoExtreme=NotApplicable|Baseline=PriceConfirmation",
+      "ExtensionMode": "CloseBreak",
+      "ConfirmationMode": "PriceBreak",
+      "Baseline": "PriceConfirmation",
+      "StochasticExtremeMode": "NotApplicable",
+      "Trades": 75,
+      "LongTrades": 41,
+      "ShortTrades": 34,
+      "ExpectancyR": -0.18415416382385963,
+      "ProfitFactor": 0.6153686946273561,
+      "TotalR": -13.811562286789473,
+      "FinalBalance": 9862.515752477482,
+      "MaximumDrawdownPercent": 1.6668122530112472,
+      "LongestLosingStreak": 6,
+      "PositiveYears": 2,
+      "MaximumPositiveYearContribution": 0.5718091764059531,
+      "RecentTrades": 32,
+      "RecentExpectancyR": -0.1834966858874393,
+      "RecentProfitFactor": 0.6539111910043416,
+      "RecentTotalR": -5.871893948398058,
+      "Yearly": [
+        {
+          "Year": 2018,
+          "Trades": 9,
+          "ExpectancyR": 0.12666600318440008,
+          "ProfitFactor": 1.2960091314522935,
+          "NetR": 1.1399940286596006
+        },
+        {
+          "Year": 2019,
+          "Trades": 11,
+          "ExpectancyR": -0.25925835441401784,
+          "ProfitFactor": 0.29241289259215275,
+          "NetR": -2.8518418985541962
+        },
+        {
+          "Year": 2020,
+          "Trades": 13,
+          "ExpectancyR": -0.10679227054286139,
+          "ProfitFactor": 0.7123883289431691,
+          "NetR": -1.3882995170571981
+        },
+        {
+          "Year": 2021,
+          "Trades": 10,
+          "ExpectancyR": -0.48395209514396165,
+          "ProfitFactor": 0.22546019344794643,
+          "NetR": -4.839520951439616
+        },
+        {
+          "Year": 2022,
+          "Trades": 13,
+          "ExpectancyR": -0.13351348181358794,
+          "ProfitFactor": 0.7185767451606728,
+          "NetR": -1.735675263576643
+        },
+        {
+          "Year": 2023,
+          "Trades": 14,
+          "ExpectancyR": 0.06097625898458086,
+          "ProfitFactor": 1.1452342815252865,
+          "NetR": 0.853667625784132
+        },
+        {
+          "Year": 2024,
+          "Trades": 5,
+          "ExpectancyR": -0.9979772621211094,
+          "ProfitFactor": 0,
+          "NetR": -4.989886310605547
+        }
+      ],
+      "EventCounts": {
+        "InvalidInput": 4,
+        "ExpiredReset": 825,
+        "TrendQualified": 898,
+        "CounterSwingArmed": 200,
+        "FinalExtensionSeen": 79,
+        "EntriesConfirmed": 77,
+        "PositionsOpened": 75,
+        "TradesClosed": 75,
+        "CooldownComplete": 77,
+        "PullbackTooLong": 109,
+        "PullbackTooDeep": 433,
+        "ImpulseStartBroken": 277,
+        "EntryConfirmationTimeout": 2,
+        "BelowMinimumVolume": 1,
+        "SpreadRatioExceeded": 1
+      },
+      "IsEligible": false,
+      "QualifiedNeighborCount": 1,
+      "IsStable": false
+    },
+    {
+      "ConfigId": "STOV4|Extension=CloseBreak|Confirmation=StochasticCross|StoExtreme=PostExtension|Baseline=StochasticCross",
+      "ExtensionMode": "CloseBreak",
+      "ConfirmationMode": "PostExtensionStochasticCross",
+      "Baseline": "StochasticCross",
+      "StochasticExtremeMode": "PostExtension",
+      "Trades": 49,
+      "LongTrades": 29,
+      "ShortTrades": 20,
+      "ExpectancyR": 0.40881389036678184,
+      "ProfitFactor": 1.9154245386299074,
+      "TotalR": 20.03188062797231,
+      "FinalBalance": 10200.875617948772,
+      "MaximumDrawdownPercent": 0.4047294514241633,
+      "LongestLosingStreak": 4,
+      "PositiveYears": 5,
+      "MaximumPositiveYearContribution": 0.5156075844365811,
+      "RecentTrades": 22,
+      "RecentExpectancyR": 0.5997459217735066,
+      "RecentProfitFactor": 2.2573413198035612,
+      "RecentTotalR": 13.194410279017145,
+      "Yearly": [
+        {
+          "Year": 2018,
+          "Trades": 5,
+          "ExpectancyR": -0.35635912398246095,
+          "ProfitFactor": 0.45105097259242366,
+          "NetR": -1.7817956199123046
+        },
+        {
+          "Year": 2019,
+          "Trades": 7,
+          "ExpectancyR": 0.30730496166198756,
+          "ProfitFactor": 13.279999999980573,
+          "NetR": 2.151134731633913
+        },
+        {
+          "Year": 2020,
+          "Trades": 9,
+          "ExpectancyR": 0.2684118839634507,
+          "ProfitFactor": 1.4946310507451848,
+          "NetR": 2.4157069556710566
+        },
+        {
+          "Year": 2021,
+          "Trades": 6,
+          "ExpectancyR": 0.6754040469270843,
+          "ProfitFactor": 2.3059130013907683,
+          "NetR": 4.052424281562506
+        },
+        {
+          "Year": 2022,
+          "Trades": 10,
+          "ExpectancyR": 1.1741474458999426,
+          "ProfitFactor": 3.3959671030292964,
+          "NetR": 11.741474458999425
+        },
+        {
+          "Year": 2023,
+          "Trades": 11,
+          "ExpectancyR": 0.21921573819384826,
+          "ProfitFactor": 1.527260980062085,
+          "NetR": 2.411373120132331
+        },
+        {
+          "Year": 2024,
+          "Trades": 1,
+          "ExpectancyR": -0.9584373001146109,
+          "ProfitFactor": 0,
+          "NetR": -0.9584373001146109
+        }
+      ],
+      "EventCounts": {
+        "InvalidInput": 4,
+        "ExpiredReset": 851,
+        "TrendQualified": 903,
+        "CounterSwingArmed": 200,
+        "FinalExtensionSeen": 79,
+        "EntryConfirmationTimeout": 23,
+        "PullbackTooLong": 111,
+        "PullbackTooDeep": 434,
+        "ImpulseStartBroken": 279,
+        "EntriesConfirmed": 56,
+        "PositionsOpened": 49,
+        "TradesClosed": 49,
+        "CooldownComplete": 56,
+        "SpreadRatioExceeded": 7
+      },
+      "IsEligible": false,
+      "QualifiedNeighborCount": 1,
+      "IsStable": false
+    },
+    {
+      "ConfigId": "STOV4|Extension=CloseBreak|Confirmation=StochasticCross|StoExtreme=Armed|Baseline=StochasticCross",
+      "ExtensionMode": "CloseBreak",
+      "ConfirmationMode": "ArmedStochasticCross",
+      "Baseline": "StochasticCross",
+      "StochasticExtremeMode": "Armed",
+      "Trades": 72,
+      "LongTrades": 38,
+      "ShortTrades": 34,
+      "ExpectancyR": -0.04598468267839454,
+      "ProfitFactor": 0.902790561237978,
+      "TotalR": -3.310897152844407,
+      "FinalBalance": 9966.480267311263,
+      "MaximumDrawdownPercent": 1.0518185001393265,
+      "LongestLosingStreak": 5,
+      "PositiveYears": 5,
+      "MaximumPositiveYearContribution": 0.3544205534033528,
+      "RecentTrades": 31,
+      "RecentExpectancyR": -0.26947293113023824,
+      "RecentProfitFactor": 0.5325308423555596,
+      "RecentTotalR": -8.353660865037385,
+      "Yearly": [
+        {
+          "Year": 2018,
+          "Trades": 9,
+          "ExpectancyR": 0.1150044345969394,
+          "ProfitFactor": 1.2572789989100293,
+          "NetR": 1.0350399113724547
+        },
+        {
+          "Year": 2019,
+          "Trades": 11,
+          "ExpectancyR": 0.16636136338808855,
+          "ProfitFactor": 2.0380328515646,
+          "NetR": 1.829974997268974
+        },
+        {
+          "Year": 2020,
+          "Trades": 11,
+          "ExpectancyR": 0.025998280938298347,
+          "ProfitFactor": 1.0510555184688313,
+          "NetR": 0.28598109032128183
+        },
+        {
+          "Year": 2021,
+          "Trades": 10,
+          "ExpectancyR": 0.18917677132302632,
+          "ProfitFactor": 1.3548476268272156,
+          "NetR": 1.8917677132302633
+        },
+        {
+          "Year": 2022,
+          "Trades": 14,
+          "ExpectancyR": -0.3861959429072367,
+          "ProfitFactor": 0.2768193283595194,
+          "NetR": -5.406743200701314
+        },
+        {
+          "Year": 2023,
+          "Trades": 14,
+          "ExpectancyR": 0.021062267626276814,
+          "ProfitFactor": 1.0393171277396598,
+          "NetR": 0.2948717467678754
+        },
+        {
+          "Year": 2024,
+          "Trades": 3,
+          "ExpectancyR": -1.0805964703679822,
+          "ProfitFactor": 0,
+          "NetR": -3.2417894111039467
+        }
+      ],
+      "EventCounts": {
+        "InvalidInput": 4,
+        "ExpiredReset": 833,
+        "TrendQualified": 907,
+        "CounterSwingArmed": 199,
+        "FinalExtensionSeen": 78,
+        "EntriesConfirmed": 78,
+        "PositionsOpened": 72,
+        "TradesClosed": 72,
+        "CooldownComplete": 78,
+        "PullbackTooLong": 111,
+        "PullbackTooDeep": 436,
+        "ImpulseStartBroken": 282,
+        "SpreadRatioExceeded": 6
+      },
+      "IsEligible": false,
+      "QualifiedNeighborCount": 1,
+      "IsStable": false
+    },
+    {
+      "ConfigId": "STOV4|Extension=WickBreak|Confirmation=PriceBreak|StoExtreme=NotApplicable|Baseline=PriceConfirmation",
+      "ExtensionMode": "WickBreak",
+      "ConfirmationMode": "PriceBreak",
+      "Baseline": "PriceConfirmation",
+      "StochasticExtremeMode": "NotApplicable",
+      "Trades": 89,
+      "LongTrades": 51,
+      "ShortTrades": 38,
+      "ExpectancyR": -0.08738595684959434,
+      "ProfitFactor": 0.7930283606096903,
+      "TotalR": -7.7773501596138965,
+      "FinalBalance": 9922.14699612678,
+      "MaximumDrawdownPercent": 1.285273847773736,
+      "LongestLosingStreak": 6,
+      "PositiveYears": 3,
+      "MaximumPositiveYearContribution": 0.7133901854169693,
+      "RecentTrades": 38,
+      "RecentExpectancyR": -0.13441988095827523,
+      "RecentProfitFactor": 0.7206442885785581,
+      "RecentTotalR": -5.107955476414459,
+      "Yearly": [
+        {
+          "Year": 2018,
+          "Trades": 13,
+          "ExpectancyR": 0.36179096339292893,
+          "ProfitFactor": 2.190746277487673,
+          "NetR": 4.703282524108076
+        },
+        {
+          "Year": 2019,
+          "Trades": 11,
+          "ExpectancyR": -0.25833620097547805,
+          "ProfitFactor": 0.29241289259215275,
+          "NetR": -2.8416982107302586
+        },
+        {
+          "Year": 2020,
+          "Trades": 16,
+          "ExpectancyR": 0.03790034949634461,
+          "ProfitFactor": 1.1250308271272103,
+          "NetR": 0.6064055919415138
+        },
+        {
+          "Year": 2021,
+          "Trades": 11,
+          "ExpectancyR": -0.4670349625926152,
+          "ProfitFactor": 0.21429469069220874,
+          "NetR": -5.137384588518767
+        },
+        {
+          "Year": 2022,
+          "Trades": 17,
+          "ExpectancyR": -0.1130818173817922,
+          "ProfitFactor": 0.7480084074991218,
+          "NetR": -1.9223908954904674
+        },
+        {
+          "Year": 2023,
+          "Trades": 15,
+          "ExpectancyR": 0.08554487695567206,
+          "ProfitFactor": 1.2200328836373306,
+          "NetR": 1.2831731543350808
+        },
+        {
+          "Year": 2024,
+          "Trades": 6,
+          "ExpectancyR": -0.7447896225431787,
+          "ProfitFactor": 0.08668205103074406,
+          "NetR": -4.468737735259072
+        }
+      ],
+      "EventCounts": {
+        "InvalidInput": 4,
+        "ExpiredReset": 807,
+        "TrendQualified": 895,
+        "CounterSwingArmed": 200,
+        "FinalExtensionSeen": 94,
+        "EntriesConfirmed": 92,
+        "PositionsOpened": 89,
+        "TradesClosed": 89,
+        "CooldownComplete": 92,
+        "PullbackTooLong": 99,
+        "PullbackTooDeep": 426,
+        "ImpulseStartBroken": 276,
+        "EntryConfirmationTimeout": 2,
+        "SpreadRatioExceeded": 2,
+        "BelowMinimumVolume": 1
+      },
+      "IsEligible": false,
+      "QualifiedNeighborCount": 1,
+      "IsStable": false
+    },
+    {
+      "ConfigId": "STOV4|Extension=WickBreak|Confirmation=StochasticCross|StoExtreme=PostExtension|Baseline=StochasticCross",
+      "ExtensionMode": "WickBreak",
+      "ConfirmationMode": "PostExtensionStochasticCross",
+      "Baseline": "StochasticCross",
+      "StochasticExtremeMode": "PostExtension",
+      "Trades": 56,
+      "LongTrades": 36,
+      "ShortTrades": 20,
+      "ExpectancyR": 0.35653713639641804,
+      "ProfitFactor": 1.7729378082541336,
+      "TotalR": 19.96607963819941,
+      "FinalBalance": 10200.133827935308,
+      "MaximumDrawdownPercent": 0.45090422306596184,
+      "LongestLosingStreak": 4,
+      "PositiveYears": 5,
+      "MaximumPositiveYearContribution": 0.45000295790296413,
+      "RecentTrades": 25,
+      "RecentExpectancyR": 0.46019764066001867,
+      "RecentProfitFactor": 1.9134071571332112,
+      "RecentTotalR": 11.504941016500467,
+      "Yearly": [
+        {
+          "Year": 2018,
+          "Trades": 6,
+          "ExpectancyR": -0.45529836793938666,
+          "ProfitFactor": 0.34911921262533663,
+          "NetR": -2.73179020763632
+        },
+        {
+          "Year": 2019,
+          "Trades": 7,
+          "ExpectancyR": 0.30759694708555946,
+          "ProfitFactor": 13.279999999980573,
+          "NetR": 2.153178629598916
+        },
+        {
+          "Year": 2020,
+          "Trades": 11,
+          "ExpectancyR": 0.5352288016431307,
+          "ProfitFactor": 2.208285563714308,
+          "NetR": 5.887516818074438
+        },
+        {
+          "Year": 2021,
+          "Trades": 7,
+          "ExpectancyR": 0.45031905452313065,
+          "ProfitFactor": 1.7889283627996264,
+          "NetR": 3.1522333816619144
+        },
+        {
+          "Year": 2022,
+          "Trades": 11,
+          "ExpectancyR": 1.0101237487747927,
+          "ProfitFactor": 2.878485453969681,
+          "NetR": 11.11136123652272
+        },
+        {
+          "Year": 2023,
+          "Trades": 12,
+          "ExpectancyR": 0.19895512427435258,
+          "ProfitFactor": 1.520059400393282,
+          "NetR": 2.387461491292231
+        },
+        {
+          "Year": 2024,
+          "Trades": 2,
+          "ExpectancyR": -0.9969408556572428,
+          "ProfitFactor": 0,
+          "NetR": -1.9938817113144855
+        }
+      ],
+      "EventCounts": {
+        "InvalidInput": 4,
+        "ExpiredReset": 840,
+        "TrendQualified": 898,
+        "CounterSwingArmed": 200,
+        "FinalExtensionSeen": 94,
+        "EntryConfirmationTimeout": 32,
+        "PullbackTooLong": 101,
+        "PullbackTooDeep": 427,
+        "ImpulseStartBroken": 276,
+        "EntriesConfirmed": 62,
+        "PositionsOpened": 56,
+        "TradesClosed": 56,
+        "CooldownComplete": 62,
+        "SpreadRatioExceeded": 6
+      },
+      "IsEligible": false,
+      "QualifiedNeighborCount": 1,
+      "IsStable": false
+    },
+    {
+      "ConfigId": "STOV4|Extension=WickBreak|Confirmation=StochasticCross|StoExtreme=Armed|Baseline=StochasticCross",
+      "ExtensionMode": "WickBreak",
+      "ConfirmationMode": "ArmedStochasticCross",
+      "Baseline": "StochasticCross",
+      "StochasticExtremeMode": "Armed",
+      "Trades": 88,
+      "LongTrades": 50,
+      "ShortTrades": 38,
+      "ExpectancyR": -0.0011876015493020378,
+      "ProfitFactor": 0.995929969965255,
+      "TotalR": -0.10450893633857933,
+      "FinalBalance": 9998.38258056718,
+      "MaximumDrawdownPercent": 1.2141112753634067,
+      "LongestLosingStreak": 5,
+      "PositiveYears": 5,
+      "MaximumPositiveYearContribution": 0.6835861165886665,
+      "RecentTrades": 38,
+      "RecentExpectancyR": -0.21725478198284423,
+      "RecentProfitFactor": 0.5845117018510881,
+      "RecentTotalR": -8.25568171534808,
+      "Yearly": [
+        {
+          "Year": 2018,
+          "Trades": 13,
+          "ExpectancyR": 0.10605097387147061,
+          "ProfitFactor": 1.2907231729309578,
+          "NetR": 1.3786626603291179
+        },
+        {
+          "Year": 2019,
+          "Trades": 11,
+          "ExpectancyR": 0.05384897115210847,
+          "ProfitFactor": 1.214626825558004,
+          "NetR": 0.5923386826731931
+        },
+        {
+          "Year": 2020,
+          "Trades": 14,
+          "ExpectancyR": 0.41127056032662707,
+          "ProfitFactor": 2.053904182025312,
+          "NetR": 5.757787844572779
+        },
+        {
+          "Year": 2021,
+          "Trades": 12,
+          "ExpectancyR": 0.035198632619533994,
+          "ProfitFactor": 1.060622210210283,
+          "NetR": 0.42238359143440796
+        },
+        {
+          "Year": 2022,
+          "Trades": 18,
+          "ExpectancyR": -0.25239587767603683,
+          "ProfitFactor": 0.46230646091483385,
+          "NetR": -4.543125798168663
+        },
+        {
+          "Year": 2023,
+          "Trades": 15,
+          "ExpectancyR": 0.01811615678147782,
+          "ProfitFactor": 1.0361451589311121,
+          "NetR": 0.2717423517221673
+        },
+        {
+          "Year": 2024,
+          "Trades": 5,
+          "ExpectancyR": -0.7968596537803169,
+          "ProfitFactor": 0.06682348432805334,
+          "NetR": -3.9842982689015844
+        }
+      ],
+      "EventCounts": {
+        "InvalidInput": 4,
+        "ExpiredReset": 812,
+        "TrendQualified": 900,
+        "CounterSwingArmed": 198,
+        "FinalExtensionSeen": 92,
+        "EntriesConfirmed": 92,
+        "PositionsOpened": 88,
+        "TradesClosed": 88,
+        "CooldownComplete": 92,
+        "PullbackTooLong": 100,
+        "PullbackTooDeep": 430,
+        "ImpulseStartBroken": 278,
+        "SpreadRatioExceeded": 4
+      },
+      "IsEligible": false,
+      "QualifiedNeighborCount": 1,
+      "IsStable": false
+    }
+  ]
+}

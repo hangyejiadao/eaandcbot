@@ -1,0 +1,26 @@
+{
+  "Chart": {
+    "Symbol": "EURUSD",
+    "Period": "h1"
+  },
+  "Parameters": {
+    "RiskPerTradePercent": "0.1",
+    "MaximumSpreadPips": "2",
+    "DailyLossLimitPercent": "0.5",
+    "MaximumConsecutiveLosses": "3",
+    "MinimumMarginLevelPercent": "300",
+    "MaximumStopAtr": "5",
+    "MinimumTrendAtr": "3",
+    "MaximumPullbackRatio": "0.786",
+    "MaximumPullbackBars": "36",
+    "Overbought": "75",
+    "Oversold": "25",
+    "FinalExtensionExpiryBars": "30",
+    "FinalExtensionBufferAtr": "0",
+    "EntryConfirmationExpiryBars": "20",
+    "ExitEmaPeriod": "20",
+    "MaximumHoldingBars": "50",
+    "ReplayBars": "2500",
+    "DeploymentProbeStopSeconds": "0"
+  }
+}

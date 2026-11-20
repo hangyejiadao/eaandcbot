@@ -1,0 +1,60 @@
+################################################################################
+# Visual Studio and .NET/cTrader build outputs
+################################################################################
+
+**/.vs/
+**/bin/
+**/obj/
+**/__pycache__/
+*.pyc
+
+################################################################################
+# Pinbar research data and generated datasets
+################################################################################
+
+PinbarOnnxBot/Research/exports/raw/
+PinbarOnnxBot/Research/datasets/
+PinbarOnnxBot/Research/runs/
+PinbarOnnxBot/Backtests/BT1/runtime/
+PinbarOnnxBot/PinbarLiveBot/runtime/
+PinbarOnnxBot/.venv-r6/
+
+################################################################################
+# Sto Victory research data and generated reports
+################################################################################
+
+StoVictory/Data/raw/
+StoVictory/Data/processed/
+StoVictory/Research/runs/
+StoVictory/Research/exports/
+
+################################################################################
+# BreakoutOnnxBot research data and generated artifacts
+################################################################################
+
+BreakoutOnnxBot/Research/runs/
+BreakoutOnnxBot/Research/datasets/
+BreakoutOnnxBot/Research/exports/
+BreakoutOnnxBot/Research/.venv*/
+BreakoutOnnxBot/runtime/
+
+################################################################################
+# GoldShortMlBot research data and generated artifacts
+################################################################################
+
+GoldShortMlBot/Research/datasets/
+GoldShortMlBot/Research/runs/
+GoldShortMlBot/Research/.venv*/
+GoldShortMlBot/runtime/
+
+################################################################################
+# GoldShortMlBot local credentials
+################################################################################
+
+GoldShortMlBot/config/credentials.env
+GoldShortMlBot/config/.env
+GoldShortMlBot/config/*.local
+GoldShortMlBot/config/*secret*
+
+.vscode/
+.zed/

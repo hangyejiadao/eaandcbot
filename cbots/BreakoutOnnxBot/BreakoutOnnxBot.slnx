@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="BreakoutOnnxBot.Onnx/BreakoutOnnxBot.Onnx.csproj" />
+  <Project Path="BreakoutOnnxBot/BreakoutOnnxBot.csproj" />
+  <Project Path="ParityCheck/ParityCheck.csproj" />
+</Solution>

@@ -1,0 +1,150 @@
+{
+  "calibration_version": "pinbar-platt-oof-r2-v1",
+  "threshold_version": "pinbar-threshold-r2-v1",
+  "model_version": "pinbar-logistic-r2-v1",
+  "oof": {
+    "samples": 770,
+    "years": "2018-2021",
+    "purge": "event_end before fold start",
+    "embargo_hours": 12
+  },
+  "platt": {
+    "A": 0.8236049607396972,
+    "B": -0.1364658051159689,
+    "iterations": 4000,
+    "learning_rate": 0.01,
+    "l2": 0.001
+  },
+  "probability_metrics": {
+    "raw": {
+      "Positive": 133,
+      "Negative": 271,
+      "Precision": 0,
+      "Recall": 0,
+      "F1": 0,
+      "RocAuc": 0.537025219876259,
+      "PrAuc": 0.3650997320336462,
+      "LogLoss": 0.6334827754002891,
+      "Brier": 0.2207796994280614,
+      "Ece": 0.050689512724496726
+    },
+    "calibrated": {
+      "Positive": 133,
+      "Negative": 271,
+      "Precision": 0,
+      "Recall": 0,
+      "F1": 0,
+      "RocAuc": 0.537025219876259,
+      "PrAuc": 0.3650997320336462,
+      "LogLoss": 0.632764237955225,
+      "Brier": 0.22046481205038115,
+      "Ece": 0.05092643518806015
+    }
+  },
+  "threshold_selection": {
+    "period": "2022",
+    "grid": "0.20..0.45 step 0.01",
+    "minimum_trades": 60,
+    "minimum_each_direction": 20,
+    "objective": "maximum net expectancy R",
+    "selected_threshold": 0.33,
+    "stats": {
+      "Trades": 91,
+      "Bullish": 59,
+      "Bearish": 32,
+      "NetR": -22.298578028493782,
+      "Expectancy": -0.24503931899443718,
+      "ProfitFactor": 0.6497403830037578,
+      "MaxDrawdown": 22.298578028493782,
+      "LongestLosingStreak": 8,
+      "NetRWithoutTopFive": -32.05434569850556
+    }
+  },
+  "full_validation": {
+    "period": "2022-2023",
+    "stats": {
+      "Trades": 146,
+      "Bullish": 94,
+      "Bearish": 52,
+      "NetR": -16.081116208820145,
+      "Expectancy": -0.11014463156726127,
+      "ProfitFactor": 0.827299040424591,
+      "MaxDrawdown": 24.90584182229995,
+      "LongestLosingStreak": 8,
+      "NetRWithoutTopFive": -25.859555344983885
+    },
+    "rule_baseline": {
+      "Trades": 404,
+      "Bullish": 215,
+      "Bearish": 189,
+      "NetR": -87.41166447169034,
+      "Expectancy": -0.2163655061180454,
+      "ProfitFactor": 0.7007558924657941,
+      "MaxDrawdown": 97.58148538436343,
+      "LongestLosingStreak": 14,
+      "NetRWithoutTopFive": -97.19976461345907
+    }
+  },
+  "holdout_2023": {
+    "stats": {
+      "Trades": 55,
+      "Bullish": 35,
+      "Bearish": 20,
+      "NetR": 6.217461819673643,
+      "Expectancy": 0.1130447603577026,
+      "ProfitFactor": 1.2111021569221538,
+      "MaxDrawdown": 7.663928086992469,
+      "LongestLosingStreak": 5,
+      "NetRWithoutTopFive": -3.4848987824227553
+    }
+  },
+  "frozen_gate": {
+    "trades": {
+      "required": 120,
+      "actual": 146,
+      "passed": true
+    },
+    "directions": {
+      "required_each": 40,
+      "bullish": 94,
+      "bearish": 52,
+      "passed": true
+    },
+    "expectancy": {
+      "required": 0.05,
+      "actual": -0.11014463156726127,
+      "passed": false
+    },
+    "profit_factor": {
+      "required": 1.2,
+      "actual": 0.827299040424591,
+      "passed": false
+    },
+    "max_drawdown": {
+      "maximum": 12,
+      "actual": 24.90584182229995,
+      "passed": false
+    },
+    "longest_losing_streak": {
+      "maximum": 10,
+      "actual": 8,
+      "passed": true
+    },
+    "concentration": {
+      "required_without_top_five": 0,
+      "actual": -25.859555344983885,
+      "passed": false
+    },
+    "baseline_increment": {
+      "baseline_expectancy": -0.2163655061180454,
+      "model_expectancy": -0.11014463156726127,
+      "passed": true
+    }
+  },
+  "ranking_gate": {
+    "required_roc_auc": 0.58,
+    "actual_roc_auc": 0.537025219876259,
+    "passed": false
+  },
+  "final_test_included": false
+}

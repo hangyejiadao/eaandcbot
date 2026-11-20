@@ -1,0 +1,70 @@
+{
+  "dataset_version": "pinbar-dataset-r2-v1",
+  "research_version": "pinbar-research-r2",
+  "feature_version": "pinbar-features-v1",
+  "label_version": "pinbar-labels-v1",
+  "source_manifest": "xauusd-h1-2016-2023-r2.json",
+  "target": "net_r > 0",
+  "pip_size": 0.01,
+  "training_range": "2016-01-01/2021-12-31",
+  "validation_range": "2022-01-01/2023-12-31",
+  "raw_rows": 47186,
+  "normalized_rows": 47169,
+  "candidates": 1570,
+  "train_candidates": 1164,
+  "validation_candidates": 406,
+  "included_samples": 1565,
+  "train_samples": 1161,
+  "validation_samples": 404,
+  "excluded_non_entry": 4,
+  "excluded_insufficient": 1,
+  "excluded_boundary_crossing": 0,
+  "duplicate_signals": 0,
+  "non_finite_samples": 0,
+  "split_boundary_violations": 0,
+  "overlapping_events": 189,
+  "zero_variance_feature_indexes": [],
+  "direction": {
+    "train_bullish": 582,
+    "train_bearish": 579,
+    "validation_bullish": 215,
+    "validation_bearish": 189
+  },
+  "class": {
+    "train_profitable": 371,
+    "train_unprofitable": 790,
+    "validation_profitable": 133,
+    "validation_unprofitable": 271
+  },
+  "outcome": {
+    "stop_loss": 1002,
+    "take_profit": 383,
+    "timeout": 180
+  },
+  "included_by_year": {
+    "2016": 207,
+    "2017": 184,
+    "2018": 185,
+    "2019": 208,
+    "2020": 175,
+    "2021": 202,
+    "2022": 226,
+    "2023": 178
+  },
+  "maximum_monthly_share": {
+    "train_month": "2016-08",
+    "train_count": 27,
+    "train_share": 0.0233,
+    "validation_month": "2022-03",
+    "validation_count": 29,
+    "validation_share": 0.0718
+  },
+  "first_signal_utc": "2016-01-05T19:00:00Z",
+  "last_signal_utc": "2023-12-29T07:00:00Z",
+  "dataset_utf8_bytes": 531204,
+  "dataset_sha256": "8cdcb7c92f3c13f03b86052d9defaf1e81a1d8bdd092bde451efb6b24144e5f0",
+  "reproducibility_runs": 2,
+  "reproducibility_equal": true,
+  "final_test_included": false,
+  "g3_r2_status": "passed"
+}

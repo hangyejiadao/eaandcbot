@@ -1,0 +1,7 @@
+.venv/
+.research-data/
+.pytest_cache/
+__pycache__/
+*.pyc
+dist/
+build/

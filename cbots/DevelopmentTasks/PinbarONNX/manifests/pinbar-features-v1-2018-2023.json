@@ -1,0 +1,60 @@
+{
+  "dataset_version": "pinbar-dataset-v1",
+  "feature_version": "pinbar-features-v1",
+  "label_version": "pinbar-labels-v1",
+  "source_manifest": "xauusd-h1-2018-2023.json",
+  "target": "net_r > 0",
+  "pip_size": 0.01,
+  "raw_rows": 35423,
+  "normalized_rows": 35423,
+  "candidates": 1177,
+  "train_candidates": 998,
+  "validation_candidates": 179,
+  "included_samples": 1174,
+  "train_samples": 996,
+  "validation_samples": 178,
+  "excluded_non_entry": 2,
+  "excluded_insufficient": 1,
+  "excluded_boundary_crossing": 0,
+  "duplicate_signals": 0,
+  "non_finite_samples": 0,
+  "split_boundary_violations": 0,
+  "overlapping_events": 134,
+  "zero_variance_feature_indexes": [],
+  "direction": {
+    "bullish": 610,
+    "bearish": 564,
+    "validation_bullish": 98,
+    "validation_bearish": 80
+  },
+  "class": {
+    "profitable": 380,
+    "unprofitable": 794,
+    "train_profitable": 311,
+    "train_unprofitable": 685,
+    "validation_profitable": 69,
+    "validation_unprofitable": 109
+  },
+  "outcome": {
+    "stop_loss": 751,
+    "take_profit": 281,
+    "timeout": 142
+  },
+  "included_by_year": {
+    "2018": 185,
+    "2019": 208,
+    "2020": 175,
+    "2021": 202,
+    "2022": 226,
+    "2023": 178
+  },
+  "first_signal_utc": "2018-01-03T04:00:00Z",
+  "last_signal_utc": "2023-12-29T07:00:00Z",
+  "dataset_utf8_bytes": 398056,
+  "dataset_sha256": "32a36e5f16a67033bb2e100fae8d05a83e9446d2ffd4c5f8cf6ac837c35b23c7",
+  "reproducibility_runs": 2,
+  "reproducibility_equal": true,
+  "final_test_included": false,
+  "g3_status": "blocked",
+  "g3_reason": "Train has 998 valid Pinbar candidates versus the required 1000; validation has 179 versus the required 180."
+}

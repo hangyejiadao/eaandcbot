@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "sto-victory-stochastic-boundaries-v1",
+  "thresholdCases": [
+    {
+      "name": "overbought equality",
+      "slowK": 80.0,
+      "expectedOverbought": true,
+      "expectedOversold": false
+    },
+    {
+      "name": "oversold equality",
+      "slowK": 20.0,
+      "expectedOverbought": false,
+      "expectedOversold": true
+    },
+    {
+      "name": "between thresholds",
+      "slowK": 50.0,
+      "expectedOverbought": false,
+      "expectedOversold": false
+    }
+  ],
+  "crossCases": [
+    {
+      "name": "upward cross includes previous equality",
+      "previousK": 30.0,
+      "previousD": 30.0,
+      "currentK": 31.0,
+      "currentD": 30.5,
+      "expectedUpwardCross": true
+    },
+    {
+      "name": "downward cross includes previous equality",
+      "previousK": 70.0,
+      "previousD": 70.0,
+      "currentK": 69.0,
+      "currentD": 69.5,
+      "expectedDownwardCross": true
+    }
+  ],
+  "warmupCases": [
+    {
+      "barCount": 13,
+      "rawKAvailable": false,
+      "slowKAvailable": false,
+      "percentDAvailable": false
+    },
+    {
+      "barCount": 14,
+      "rawKAvailable": true,
+      "slowKAvailable": false,
+      "percentDAvailable": false
+    },
+    {
+      "barCount": 16,
+      "rawKAvailable": true,
+      "slowKAvailable": true,
+      "percentDAvailable": false
+    },
+    {
+      "barCount": 18,
+      "rawKAvailable": true,
+      "slowKAvailable": true,
+      "percentDAvailable": true
+    }
+  ]
+}

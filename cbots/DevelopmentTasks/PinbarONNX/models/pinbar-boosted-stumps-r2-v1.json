@@ -1,0 +1,619 @@
+{
+  "model_version": "pinbar-boosted-stumps-r2-v1",
+  "candidate_contract": "fixed-gradient-boosted-logistic-stumps-v1",
+  "feature_version": "pinbar-features-v1",
+  "label_version": "pinbar-labels-v1",
+  "dataset_version": "pinbar-dataset-r2-v1",
+  "random_seed": 1729,
+  "training": {
+    "samples": 1161,
+    "stump_count": 80,
+    "learning_rate": 0.05,
+    "l2": 1,
+    "minimum_leaf_samples": 40,
+    "threshold_quantiles": "0.1..0.9",
+    "shuffle": false
+  },
+  "temporal_cross_validation": {
+    "purge": "event_end before fold start",
+    "embargo_hours": 12,
+    "folds": [
+      {
+        "validation_year": 2018,
+        "train": 391,
+        "validation": 185,
+        "metrics": {
+          "Positive": 56,
+          "Negative": 129,
+          "Precision": 0,
+          "Recall": 0,
+          "F1": 0,
+          "RocAuc": 0.521733111849391,
+          "PrAuc": 0.31451645442915593,
+          "LogLoss": 0.6243444438392844,
+          "Brier": 0.21512602836251066,
+          "Ece": 0.08041488522903026
+        }
+      },
+      {
+        "validation_year": 2019,
+        "train": 575,
+        "validation": 208,
+        "metrics": {
+          "Positive": 65,
+          "Negative": 143,
+          "Precision": 0,
+          "Recall": 0,
+          "F1": 0,
+          "RocAuc": 0.5807961269499731,
+          "PrAuc": 0.4091713192180307,
+          "LogLoss": 0.6147848185151924,
+          "Brier": 0.21200182614436613,
+          "Ece": 0.08376733558242484
+        }
+      },
+      {
+        "validation_year": 2020,
+        "train": 784,
+        "validation": 175,
+        "metrics": {
+          "Positive": 63,
+          "Negative": 112,
+          "Precision": 0,
+          "Recall": 0,
+          "F1": 0,
+          "RocAuc": 0.5038973922902494,
+          "PrAuc": 0.38325483709341907,
+          "LogLoss": 0.6627477117971949,
+          "Brier": 0.23412404923806496,
+          "Ece": 0.0772717715319208
+        }
+      },
+      {
+        "validation_year": 2021,
+        "train": 959,
+        "validation": 202,
+        "metrics": {
+          "Positive": 63,
+          "Negative": 139,
+          "Precision": 0,
+          "Recall": 0,
+          "F1": 0,
+          "RocAuc": 0.49725933538883177,
+          "PrAuc": 0.3111707558624029,
+          "LogLoss": 0.6250060852251587,
+          "Brier": 0.21652106590509138,
+          "Ece": 0.08180628261042763
+        }
+      }
+    ]
+  },
+  "validation": {
+    "samples": 404,
+    "metrics": {
+      "Positive": 133,
+      "Negative": 271,
+      "Precision": 0,
+      "Recall": 0,
+      "F1": 0,
+      "RocAuc": 0.5202813306328552,
+      "PrAuc": 0.3564358202213716,
+      "LogLoss": 0.6332149476695601,
+      "Brier": 0.22062992275056367,
+      "Ece": 0.05103604971371235
+    },
+    "by_direction": {
+      "Bullish": {
+        "Positive": 72,
+        "Negative": 143,
+        "Precision": 0,
+        "Recall": 0,
+        "F1": 0,
+        "RocAuc": 0.52743783993784,
+        "PrAuc": 0.35012752065695535,
+        "LogLoss": 0.6369705264411385,
+        "Brier": 0.22251037001155707,
+        "Ece": 0.048493205747775124
+      },
+      "Bearish": {
+        "Positive": 61,
+        "Negative": 128,
+        "Precision": 0,
+        "Recall": 0,
+        "F1": 0,
+        "RocAuc": 0.5016009221311475,
+        "PrAuc": 0.3937988330920036,
+        "LogLoss": 0.6289427284320522,
+        "Brier": 0.21849078962297833,
+        "Ece": 0.06867238432038798
+      }
+    }
+  },
+  "model": {
+    "bias": -0.7558308828536319,
+    "stumps": [
+      {
+        "feature": "rsi14",
+        "Threshold": 53.21374823466233,
+        "LeftValue": 0.13288467931427736,
+        "RightValue": -0.19895850845163085
+      },
+      {
+        "feature": "rsi14",
+        "Threshold": 53.21374823466233,
+        "LeftValue": 0.12597684785803875,
+        "RightValue": -0.18980349987928508
+      },
+      {
+        "feature": "rsi14",
+        "Threshold": 53.21374823466233,
+        "LeftValue": 0.11944529308520056,
+        "RightValue": -0.18104684919114034
+      },
+      {
+        "feature": "rsi14",
+        "Threshold": 53.21374823466233,
+        "LeftValue": 0.11326759096272028,
+        "RightValue": -0.1726726255571573
+      },
+      {
+        "feature": "rsi14",
+        "Threshold": 53.21374823466233,
+        "LeftValue": 0.10742287409499518,
+        "RightValue": -0.16466550352186532
+      },
+      {
+        "feature": "body_atr",
+        "Threshold": 0.3916216809929057,
+        "LeftValue": -0.043673922456462386,
+        "RightValue": 0.37920362071174357
+      },
+      {
+        "feature": "rsi14",
+        "Threshold": 53.21374823466233,
+        "LeftValue": 0.10197863971830737,
+        "RightValue": -0.156980200389367
+      },
+      {
+        "feature": "body_atr",
+        "Threshold": 0.3916216809929057,
+        "LeftValue": -0.04156194945006804,
+        "RightValue": 0.3586639007163007
+      },
+      {
+        "feature": "rsi14",
+        "Threshold": 53.21374823466233,
+        "LeftValue": 0.09682079427838909,
+        "RightValue": -0.14964100031303795
+      },
+      {
+        "feature": "body_atr",
+        "Threshold": 0.3916216809929057,
+        "LeftValue": -0.039553174165767396,
+        "RightValue": 0.33940768307890495
+      },
+      {
+        "feature": "rsi14",
+        "Threshold": 53.21374823466233,
+        "LeftValue": 0.09193314956042734,
+        "RightValue": -0.14263306979211243
+      },
+      {
+        "feature": "adx14",
+        "Threshold": 17.497434495541533,
+        "LeftValue": -0.22192202978243847,
+        "RightValue": 0.0565730690515737
+      },
+      {
+        "feature": "body_atr",
+        "Threshold": 0.18511368674421283,
+        "LeftValue": -0.11085230839677764,
+        "RightValue": 0.11066637631878484
+      },
+      {
+        "feature": "plus_di_14",
+        "Threshold": 26.129392996455024,
+        "LeftValue": 0.054498640202289506,
+        "RightValue": -0.22104143023430253
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": -0.18533745330265142,
+        "LeftValue": -0.31776430797414246,
+        "RightValue": 0.037442784606673926
+      },
+      {
+        "feature": "adx14",
+        "Threshold": 17.497434495541533,
+        "LeftValue": -0.2151409886779984,
+        "RightValue": 0.05448674223963822
+      },
+      {
+        "feature": "body_atr",
+        "Threshold": 0.3916216809929057,
+        "LeftValue": -0.03714271604829969,
+        "RightValue": 0.3147690737264857
+      },
+      {
+        "feature": "rsi14",
+        "Threshold": 53.21374823466233,
+        "LeftValue": 0.08581611027604485,
+        "RightValue": -0.1342040930216951
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": -0.18533745330265142,
+        "LeftValue": -0.30875240820516725,
+        "RightValue": 0.03619705659384545
+      },
+      {
+        "feature": "plus_di_14",
+        "Threshold": 17.74282518872049,
+        "LeftValue": 0.12713459308347427,
+        "RightValue": -0.08766126636362749
+      },
+      {
+        "feature": "body_atr",
+        "Threshold": 0.18511368674421283,
+        "LeftValue": -0.10432498038000673,
+        "RightValue": 0.10338972487605129
+      },
+      {
+        "feature": "adx14",
+        "Threshold": 17.497434495541533,
+        "LeftValue": -0.20671241645235372,
+        "RightValue": 0.05209446258659253
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": -0.18533745330265142,
+        "LeftValue": -0.30171562343652725,
+        "RightValue": 0.035186221748157664
+      },
+      {
+        "feature": "plus_di_14",
+        "Threshold": 26.129392996455024,
+        "LeftValue": 0.05127491442136567,
+        "RightValue": -0.2101354286376844
+      },
+      {
+        "feature": "adx14",
+        "Threshold": 19.681282121837874,
+        "LeftValue": -0.15338001240223842,
+        "RightValue": 0.06571034740817934
+      },
+      {
+        "feature": "body_atr",
+        "Threshold": 0.3916216809929057,
+        "LeftValue": -0.03475263609115284,
+        "RightValue": 0.29108079673178316
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": -0.18533745330265142,
+        "LeftValue": -0.2923979881965964,
+        "RightValue": 0.03393092192922027
+      },
+      {
+        "feature": "plus_di_14",
+        "Threshold": 17.74282518872049,
+        "LeftValue": 0.1218538447819796,
+        "RightValue": -0.0844250013515571
+      },
+      {
+        "feature": "plus_di_14",
+        "Threshold": 26.129392996455024,
+        "LeftValue": 0.04847986010612274,
+        "RightValue": -0.19982798089870282
+      },
+      {
+        "feature": "adx14",
+        "Threshold": 17.497434495541533,
+        "LeftValue": -0.19575019918311945,
+        "RightValue": 0.04892413295627252
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": -0.18533745330265142,
+        "LeftValue": -0.2883177498679274,
+        "RightValue": 0.033316237953877954
+      },
+      {
+        "feature": "minus_di_14",
+        "Threshold": 28.073790768519473,
+        "LeftValue": -0.05045689031046335,
+        "RightValue": 0.19287083244600048
+      },
+      {
+        "feature": "body_atr",
+        "Threshold": 0.18511368674421283,
+        "LeftValue": -0.0981441753705736,
+        "RightValue": 0.09655544341798211
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": -0.18533745330265142,
+        "LeftValue": -0.28203693025716897,
+        "RightValue": 0.0325022604862639
+      },
+      {
+        "feature": "minus_di_14",
+        "Threshold": 28.073790768519473,
+        "LeftValue": -0.0491204708227792,
+        "RightValue": 0.18737654430226
+      },
+      {
+        "feature": "plus_di_14",
+        "Threshold": 26.129392996455024,
+        "LeftValue": 0.04615898238650801,
+        "RightValue": -0.19132873945308118
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": -0.18533745330265142,
+        "LeftValue": -0.27830449773740373,
+        "RightValue": 0.031995078106390816
+      },
+      {
+        "feature": "adx14",
+        "Threshold": 19.681282121837874,
+        "LeftValue": -0.1453636242791591,
+        "RightValue": 0.06187970114151868
+      },
+      {
+        "feature": "body_atr",
+        "Threshold": 0.18511368674421283,
+        "LeftValue": -0.09332932532025129,
+        "RightValue": 0.09135645258656751
+      },
+      {
+        "feature": "rsi14",
+        "Threshold": 53.21374823466233,
+        "LeftValue": 0.07315218225915622,
+        "RightValue": -0.11631520226816032
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": -0.18533745330265142,
+        "LeftValue": -0.2714365128080468,
+        "RightValue": 0.031075591519944965
+      },
+      {
+        "feature": "adx14",
+        "Threshold": 17.497434495541533,
+        "LeftValue": -0.1834962405747669,
+        "RightValue": 0.04544409928281204
+      },
+      {
+        "feature": "plus_di_14",
+        "Threshold": 17.74282518872049,
+        "LeftValue": 0.10869508962782586,
+        "RightValue": -0.07611756595451909
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": -0.18533745330265142,
+        "LeftValue": -0.26552113455672205,
+        "RightValue": 0.030280791948925977
+      },
+      {
+        "feature": "minus_di_14",
+        "Threshold": 28.073790768519473,
+        "LeftValue": -0.04669871906480758,
+        "RightValue": 0.17702209684791947
+      },
+      {
+        "feature": "body_atr",
+        "Threshold": 0.3916216809929057,
+        "LeftValue": -0.03113393731319238,
+        "RightValue": 0.25688210727368516
+      },
+      {
+        "feature": "plus_di_14",
+        "Threshold": 26.129392996455024,
+        "LeftValue": 0.04307854049484513,
+        "RightValue": -0.17972155187521552
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": -0.18533745330265142,
+        "LeftValue": -0.26099670114995743,
+        "RightValue": 0.029758233416937827
+      },
+      {
+        "feature": "adx14",
+        "Threshold": 19.681282121837874,
+        "LeftValue": -0.1368812752888545,
+        "RightValue": 0.05797058974221976
+      },
+      {
+        "feature": "atr14",
+        "Threshold": 5.665466317081235,
+        "LeftValue": -0.02969267075505225,
+        "RightValue": 0.25431840866356875
+      },
+      {
+        "feature": "body_atr",
+        "Threshold": 0.18511368674421283,
+        "LeftValue": -0.0871438691442635,
+        "RightValue": 0.0849983043813898
+      },
+      {
+        "feature": "plus_di_14",
+        "Threshold": 26.129392996455024,
+        "LeftValue": 0.041854171493590824,
+        "RightValue": -0.1750053434291687
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": -0.18533745330265142,
+        "LeftValue": -0.2537768972218535,
+        "RightValue": 0.02884912360361576
+      },
+      {
+        "feature": "minus_di_14",
+        "Threshold": 28.073790768519473,
+        "LeftValue": -0.044678990180184605,
+        "RightValue": 0.16908427323282088
+      },
+      {
+        "feature": "adx14",
+        "Threshold": 17.497434495541533,
+        "LeftValue": -0.1710903062209272,
+        "RightValue": 0.0421823713899529
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": -0.18533745330265142,
+        "LeftValue": -0.25031367029985996,
+        "RightValue": 0.028395050929375665
+      },
+      {
+        "feature": "plus_di_14",
+        "Threshold": 17.74282518872049,
+        "LeftValue": 0.10019542095813429,
+        "RightValue": -0.0704728643162894
+      },
+      {
+        "feature": "adx14",
+        "Threshold": 19.681282121837874,
+        "LeftValue": -0.12706427393417827,
+        "RightValue": 0.0535261241554036
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": -0.18533745330265142,
+        "LeftValue": -0.24530139158164344,
+        "RightValue": 0.027741186497138616
+      },
+      {
+        "feature": "minus_di_14",
+        "Threshold": 28.073790768519473,
+        "LeftValue": -0.042765776906324895,
+        "RightValue": 0.16120587903673606
+      },
+      {
+        "feature": "atr14",
+        "Threshold": 5.665466317081235,
+        "LeftValue": -0.02807753512999256,
+        "RightValue": 0.23928107884485764
+      },
+      {
+        "feature": "plus_di_14",
+        "Threshold": 26.129392996455024,
+        "LeftValue": 0.039606200560674466,
+        "RightValue": -0.16628506760784711
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": -0.18533745330265142,
+        "LeftValue": -0.2423550569931166,
+        "RightValue": 0.02742090306271384
+      },
+      {
+        "feature": "body_atr",
+        "Threshold": 0.18511368674421283,
+        "LeftValue": -0.08259842312114185,
+        "RightValue": 0.08023201423312896
+      },
+      {
+        "feature": "upper_shadow_ratio",
+        "Threshold": 4.566666666663534,
+        "LeftValue": -0.027702748547315505,
+        "RightValue": 0.24319407797280437
+      },
+      {
+        "feature": "body_atr",
+        "Threshold": 0.3916216809929057,
+        "LeftValue": -0.02791616342772699,
+        "RightValue": 0.22891112764310095
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": 0.1902217545702395,
+        "LeftValue": -0.02652598159423682,
+        "RightValue": 0.24059468926250915
+      },
+      {
+        "feature": "plus_di_14",
+        "Threshold": 26.129392996455024,
+        "LeftValue": 0.03934762259115602,
+        "RightValue": -0.16473683409752765
+      },
+      {
+        "feature": "adx14",
+        "Threshold": 19.681282121837874,
+        "LeftValue": -0.1223355060337342,
+        "RightValue": 0.05161120796596468
+      },
+      {
+        "feature": "body_atr",
+        "Threshold": 0.13719480631180658,
+        "LeftValue": -0.12130219864525486,
+        "RightValue": 0.05114629999395403
+      },
+      {
+        "feature": "upper_shadow_ratio",
+        "Threshold": 4.566666666663534,
+        "LeftValue": -0.026886885442875926,
+        "RightValue": 0.23638348198130815
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": -0.18533745330265142,
+        "LeftValue": -0.23340065676953908,
+        "RightValue": 0.02644435139088788
+      },
+      {
+        "feature": "minus_di_14",
+        "Threshold": 28.073790768519473,
+        "LeftValue": -0.04117945678132745,
+        "RightValue": 0.15571842874090056
+      },
+      {
+        "feature": "rsi14",
+        "Threshold": 53.21374823466233,
+        "LeftValue": 0.061410030819396305,
+        "RightValue": -0.09834597954529503
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": 0.1902217545702395,
+        "LeftValue": -0.02627577913670671,
+        "RightValue": 0.23843491613214224
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": -0.18533745330265142,
+        "LeftValue": -0.2301974542217616,
+        "RightValue": 0.02608108992095109
+      },
+      {
+        "feature": "plus_di_14",
+        "Threshold": 26.129392996455024,
+        "LeftValue": 0.037957691993996685,
+        "RightValue": -0.1593358115457861
+      },
+      {
+        "feature": "atr14",
+        "Threshold": 5.665466317081235,
+        "LeftValue": -0.026524841757427458,
+        "RightValue": 0.22625216451620309
+      },
+      {
+        "feature": "ma20_slope_atr",
+        "Threshold": 0.1902217545702395,
+        "LeftValue": -0.0255064307644887,
+        "RightValue": 0.23099767012822472
+      },
+      {
+        "feature": "plus_di_14",
+        "Threshold": 17.74282518872049,
+        "LeftValue": 0.09187462563168175,
+        "RightValue": -0.06452273504418406
+      }
+    ]
+  },
+  "onnx_export_contract": "Each stump is Greater(feature, threshold) \u002B Where(left/right), summed before Sigmoid; standard ONNX primitive operators only.",
+  "final_test_included": false
+}

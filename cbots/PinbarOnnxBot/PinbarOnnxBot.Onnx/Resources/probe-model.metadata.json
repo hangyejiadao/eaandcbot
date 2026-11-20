@@ -1,0 +1,11 @@
+{
+  "contractVersion": "1.0",
+  "modelFileName": "probe-model.onnx",
+  "sha256": "ad5add45bd9bf640bd8ac1e5bb4f66808cb1fb1b170162f68339d38ff83339a2",
+  "inputName": "features",
+  "inputShape": [1, 2],
+  "inputType": "float32",
+  "outputName": "score",
+  "outputShape": [1, 1],
+  "outputType": "float32"
+}

@@ -1,0 +1,83 @@
+﻿{
+    "schemaVersion":  "sto-victory-c4.1-candidate-v1",
+    "sourcePath":  "StoVictory/Backtests/reports/C3.1-v0.3-corrected-parameter-research.json",
+    "sourceSha256":  "d78031b756f2a1d16e35777291f63e765261c88c8542c4090adc7ddc9ae9eedc",
+    "authorizedMaximumPositiveYearContribution":  0.55,
+    "evaluatedCount":  256,
+    "eligibleCount":  4,
+    "stableCount":  4,
+    "chosenConfigId":  "STOV3|Pullback=0.786|PullbackBars=36|OB=75|OS=25|ExtensionBuffer=0.00|ExtensionBars=30|ConfirmBars=20|ExitEma=20|Baseline=StochasticCross",
+    "chosen":  {
+                   "ConfigId":  "STOV3|Pullback=0.786|PullbackBars=36|OB=75|OS=25|ExtensionBuffer=0.00|ExtensionBars=30|ConfirmBars=20|ExitEma=20|Baseline=StochasticCross",
+                   "IsEligible":  true,
+                   "QualifiedNeighborCount":  5,
+                   "IsStable":  true,
+                   "ClusterMedianExpectancyR":  0.43729829016847749,
+                   "ClusterMedianProfitFactor":  1.9984160600449399,
+                   "Result":  {
+                                  "ConfigId":  "STOV3|Pullback=0.786|PullbackBars=36|OB=75|OS=25|ExtensionBuffer=0.00|ExtensionBars=30|ConfirmBars=20|ExitEma=20|Baseline=StochasticCross",
+                                  "Baseline":  "StochasticCross",
+                                  "MaximumPullbackRatio":  0.786,
+                                  "MaximumPullbackBars":  36,
+                                  "Overbought":  75,
+                                  "Oversold":  25,
+                                  "FinalExtensionBufferAtr":  0,
+                                  "FinalExtensionExpiryBars":  30,
+                                  "EntryConfirmationExpiryBars":  20,
+                                  "ExitEmaPeriod":  20,
+                                  "TrendQualified":  762,
+                                  "Armed":  176,
+                                  "FinalExtensions":  74,
+                                  "PlannedTrades":  53,
+                                  "Trades":  48,
+                                  "LongTrades":  28,
+                                  "ShortTrades":  20,
+                                  "ExpectancyR":  0.4372982901684775,
+                                  "ProfitFactor":  2.0048356952726283,
+                                  "TotalR":  20.99031792808692,
+                                  "FinalBalance":  10210.661897169879,
+                                  "MaximumDrawdownPercent":  0.4047294514241633,
+                                  "LongestLosingStreak":  4,
+                                  "PositiveYears":  5,
+                                  "MaximumPositiveYearContribution":  0.5156075844365811,
+                                  "Yearly":  [
+                                                 {
+                                                     "Year":  2018,
+                                                     "Trades":  5,
+                                                     "NetR":  -1.7817956199123046
+                                                 },
+                                                 {
+                                                     "Year":  2019,
+                                                     "Trades":  7,
+                                                     "NetR":  2.151134731633913
+                                                 },
+                                                 {
+                                                     "Year":  2020,
+                                                     "Trades":  9,
+                                                     "NetR":  2.4157069556710566
+                                                 },
+                                                 {
+                                                     "Year":  2021,
+                                                     "Trades":  6,
+                                                     "NetR":  4.052424281562506
+                                                 },
+                                                 {
+                                                     "Year":  2022,
+                                                     "Trades":  10,
+                                                     "NetR":  11.741474458999425
+                                                 },
+                                                 {
+                                                     "Year":  2023,
+                                                     "Trades":  11,
+                                                     "NetR":  2.411373120132331
+                                                 }
+                                             ]
+                              }
+               },
+    "eligibleConfigIds":  [
+                              "STOV3|Pullback=0.786|PullbackBars=36|OB=75|OS=25|ExtensionBuffer=0.00|ExtensionBars=30|ConfirmBars=20|ExitEma=20|Baseline=StochasticCross",
+                              "STOV3|Pullback=0.786|PullbackBars=36|OB=75|OS=25|ExtensionBuffer=0.00|ExtensionBars=40|ConfirmBars=20|ExitEma=20|Baseline=StochasticCross",
+                              "STOV3|Pullback=0.786|PullbackBars=36|OB=75|OS=25|ExtensionBuffer=0.05|ExtensionBars=30|ConfirmBars=20|ExitEma=20|Baseline=StochasticCross",
+                              "STOV3|Pullback=0.786|PullbackBars=36|OB=75|OS=25|ExtensionBuffer=0.05|ExtensionBars=40|ConfirmBars=20|ExitEma=20|Baseline=StochasticCross"
+                          ]
+}

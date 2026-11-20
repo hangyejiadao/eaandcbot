@@ -1,0 +1,498 @@
+{
+  "research_version": "pinbar-research-r3",
+  "model_version": "pinbar-directional-logistic-r3-v1",
+  "feature_version": "pinbar-features-r3-v2",
+  "label_version": "pinbar-labels-v1",
+  "development": {
+    "period": "2016-2022",
+    "samples": 1387
+  },
+  "design": {
+    "period": "2023",
+    "samples": 178
+  },
+  "configuration": {
+    "iterations": 8000,
+    "learning_rate": 0.03,
+    "l2": 0.01,
+    "shuffle": false,
+    "random_seed": 1729
+  },
+  "oof": {
+    "Bullish": {
+      "samples": 423,
+      "folds": [
+        {
+          "validation_year": 2019,
+          "train": 275,
+          "validation": 100,
+          "metrics": {
+            "Positive": 36,
+            "Negative": 64,
+            "Precision": 0.5,
+            "Recall": 0.027777777777777776,
+            "F1": 0.05263157894736842,
+            "RocAuc": 0.5993923611111112,
+            "PrAuc": 0.4514835017958051,
+            "LogLoss": 0.6459671558820763,
+            "Brier": 0.22693488209221208,
+            "Ece": 0.09245752153302486
+          }
+        },
+        {
+          "validation_year": 2020,
+          "train": 376,
+          "validation": 101,
+          "metrics": {
+            "Positive": 35,
+            "Negative": 66,
+            "Precision": 0.4,
+            "Recall": 0.05714285714285714,
+            "F1": 0.09999999999999999,
+            "RocAuc": 0.5969696969696969,
+            "PrAuc": 0.45826091083800297,
+            "LogLoss": 0.644360820319157,
+            "Brier": 0.2252746150471207,
+            "Ece": 0.07515737302966308
+          }
+        },
+        {
+          "validation_year": 2021,
+          "train": 477,
+          "validation": 105,
+          "metrics": {
+            "Positive": 35,
+            "Negative": 70,
+            "Precision": 0.6,
+            "Recall": 0.08571428571428572,
+            "F1": 0.15,
+            "RocAuc": 0.5481632653061225,
+            "PrAuc": 0.3997956392979438,
+            "LogLoss": 0.644934055903782,
+            "Brier": 0.22526585613706046,
+            "Ece": 0.09895576340889427
+          }
+        },
+        {
+          "validation_year": 2022,
+          "train": 582,
+          "validation": 117,
+          "metrics": {
+            "Positive": 35,
+            "Negative": 82,
+            "Precision": 0.25,
+            "Recall": 0.02857142857142857,
+            "F1": 0.05128205128205128,
+            "RocAuc": 0.5209059233449478,
+            "PrAuc": 0.3079759215695095,
+            "LogLoss": 0.6298916128452665,
+            "Brier": 0.21920844382622695,
+            "Ece": 0.14418343037992304
+          }
+        }
+      ],
+      "platt": {
+        "A": 0.6238136354867976,
+        "B": -0.2678217020223216
+      }
+    },
+    "Bearish": {
+      "samples": 388,
+      "folds": [
+        {
+          "validation_year": 2019,
+          "train": 300,
+          "validation": 108,
+          "metrics": {
+            "Positive": 29,
+            "Negative": 79,
+            "Precision": 0,
+            "Recall": 0,
+            "F1": 0,
+            "RocAuc": 0.5683107813182017,
+            "PrAuc": 0.3168192854380937,
+            "LogLoss": 0.5865355665410683,
+            "Brier": 0.19926584781704368,
+            "Ece": 0.11194710293674014
+          }
+        },
+        {
+          "validation_year": 2020,
+          "train": 408,
+          "validation": 74,
+          "metrics": {
+            "Positive": 28,
+            "Negative": 46,
+            "Precision": 0,
+            "Recall": 0,
+            "F1": 0,
+            "RocAuc": 0.5023291925465838,
+            "PrAuc": 0.4082071182127105,
+            "LogLoss": 0.6874543981832841,
+            "Brier": 0.2445512524761848,
+            "Ece": 0.12713002921113384
+          }
+        },
+        {
+          "validation_year": 2021,
+          "train": 482,
+          "validation": 97,
+          "metrics": {
+            "Positive": 28,
+            "Negative": 69,
+            "Precision": 0,
+            "Recall": 0,
+            "F1": 0,
+            "RocAuc": 0.4927536231884058,
+            "PrAuc": 0.29776638709015146,
+            "LogLoss": 0.6109819624042544,
+            "Brier": 0.21004609833905552,
+            "Ece": 0.12475314552133117
+          }
+        },
+        {
+          "validation_year": 2022,
+          "train": 579,
+          "validation": 109,
+          "metrics": {
+            "Positive": 29,
+            "Negative": 80,
+            "Precision": 1,
+            "Recall": 0.034482758620689655,
+            "F1": 0.06666666666666667,
+            "RocAuc": 0.6629310344827586,
+            "PrAuc": 0.48030403848266107,
+            "LogLoss": 0.5566099613914827,
+            "Brier": 0.1856158358837666,
+            "Ece": 0.09743127588283435
+          }
+        }
+      ],
+      "platt": {
+        "A": 0.8685891114031574,
+        "B": -0.18029253288432173
+      }
+    }
+  },
+  "models": {
+    "Bullish": {
+      "Bias": -0.7447984659367306,
+      "platt_a": 0.6238136354867976,
+      "platt_b": -0.2678217020223216,
+      "features": [
+        {
+          "name": "body_atr",
+          "mean": 0.23111524828559718,
+          "scale": 0.1560888244680368,
+          "coefficient": 0.10124106763788915
+        },
+        {
+          "name": "lower_shadow_ratio",
+          "mean": 3.579345257213236,
+          "scale": 2.155507729581051,
+          "coefficient": 0.04490362163571268
+        },
+        {
+          "name": "upper_shadow_ratio",
+          "mean": 0.12183296009802025,
+          "scale": 0.09617697168481655,
+          "coefficient": -0.09316493265751698
+        },
+        {
+          "name": "is_bull_pin",
+          "mean": 1,
+          "scale": 1,
+          "coefficient": 0
+        },
+        {
+          "name": "is_bear_pin",
+          "mean": 0,
+          "scale": 1,
+          "coefficient": 0
+        },
+        {
+          "name": "atr14",
+          "mean": 3.799476416841693,
+          "scale": 1.8921612526445606,
+          "coefficient": 0.0782911218282293
+        },
+        {
+          "name": "adx14",
+          "mean": 27.04422858500884,
+          "scale": 11.125691857735443,
+          "coefficient": -0.03257307497377126
+        },
+        {
+          "name": "rsi14",
+          "mean": 48.72330293690815,
+          "scale": 12.395205725133707,
+          "coefficient": -0.11715758036080927
+        },
+        {
+          "name": "plus_di_14",
+          "mean": 18.45940503233941,
+          "scale": 7.0410681268858335,
+          "coefficient": -0.02424015190965887
+        },
+        {
+          "name": "minus_di_14",
+          "mean": 23.630256471908677,
+          "scale": 7.905992262951315,
+          "coefficient": -0.005948248266374654
+        },
+        {
+          "name": "ma20_slope_atr",
+          "mean": -0.011835652610052655,
+          "scale": 0.14391339097361727,
+          "coefficient": -0.01919082028145138
+        },
+        {
+          "name": "close_ma20_distance_atr",
+          "mean": -0.23280164038400963,
+          "scale": 1.5048908329169848,
+          "coefficient": -0.028599260521964105
+        },
+        {
+          "name": "dominant_shadow_atr",
+          "mean": 0.700572936149746,
+          "scale": 0.40108916663128175,
+          "coefficient": 0.0953497787623693
+        },
+        {
+          "name": "opposite_shadow_atr",
+          "mean": 0.028667922461788113,
+          "scale": 0.0328830629863818,
+          "coefficient": 0.13583796114240976
+        },
+        {
+          "name": "directional_di_spread",
+          "mean": -0.051708514395692864,
+          "scale": 0.13953348218649816,
+          "coefficient": -0.008861654872529495
+        },
+        {
+          "name": "directional_ma20_slope",
+          "mean": -0.011835652610052655,
+          "scale": 0.14391339097361727,
+          "coefficient": -0.01919082028145138
+        },
+        {
+          "name": "directional_ma20_distance",
+          "mean": -0.23280164038400963,
+          "scale": 1.5048908329169848,
+          "coefficient": -0.028599260521964105
+        },
+        {
+          "name": "adx_directional_slope",
+          "mean": -0.004704352109278171,
+          "scale": 0.055057250609594606,
+          "coefficient": 0.18378948469193424
+        }
+      ]
+    },
+    "Bearish": {
+      "Bias": -0.8562676901199636,
+      "platt_a": 0.8685891114031574,
+      "platt_b": -0.18029253288432173,
+      "features": [
+        {
+          "name": "body_atr",
+          "mean": 0.2038119196226784,
+          "scale": 0.13524290667565023,
+          "coefficient": -0.18930611636842942
+        },
+        {
+          "name": "lower_shadow_ratio",
+          "mean": 0.12195764549338863,
+          "scale": 0.09864929624788904,
+          "coefficient": -0.25074812101343386
+        },
+        {
+          "name": "upper_shadow_ratio",
+          "mean": 3.743550536735502,
+          "scale": 2.3213087789416686,
+          "coefficient": 0.021136128881023123
+        },
+        {
+          "name": "is_bull_pin",
+          "mean": 0,
+          "scale": 1,
+          "coefficient": 0
+        },
+        {
+          "name": "is_bear_pin",
+          "mean": 1,
+          "scale": 1,
+          "coefficient": 0
+        },
+        {
+          "name": "atr14",
+          "mean": 3.6817467785780673,
+          "scale": 2.004955435495034,
+          "coefficient": 0.023454429204181945
+        },
+        {
+          "name": "adx14",
+          "mean": 27.928993884968232,
+          "scale": 11.49376259751346,
+          "coefficient": 0.18842557417971004
+        },
+        {
+          "name": "rsi14",
+          "mean": 51.619038057738244,
+          "scale": 12.60785185685845,
+          "coefficient": -0.16987609167479512
+        },
+        {
+          "name": "plus_di_14",
+          "mean": 22.36384121645737,
+          "scale": 7.939187490234745,
+          "coefficient": -0.20523250354450484
+        },
+        {
+          "name": "minus_di_14",
+          "mean": 19.455618914237707,
+          "scale": 7.24153693410156,
+          "coefficient": -0.1882579247445801
+        },
+        {
+          "name": "ma20_slope_atr",
+          "mean": 0.01261429124685252,
+          "scale": 0.1493281285630377,
+          "coefficient": 0.03620973525541339
+        },
+        {
+          "name": "close_ma20_distance_atr",
+          "mean": 0.2122178517498221,
+          "scale": 1.5438790990697042,
+          "coefficient": -0.027772732404623943
+        },
+        {
+          "name": "dominant_shadow_atr",
+          "mean": 0.6300226277022796,
+          "scale": 0.338493212230888,
+          "coefficient": 0.13007314648064852
+        },
+        {
+          "name": "opposite_shadow_atr",
+          "mean": 0.02472734387850058,
+          "scale": 0.027438165697763667,
+          "coefficient": 0.12566076874664775
+        },
+        {
+          "name": "directional_di_spread",
+          "mean": -0.02908222302219651,
+          "scale": 0.1419718863674004,
+          "coefficient": 0.01874333125829332
+        },
+        {
+          "name": "directional_ma20_slope",
+          "mean": -0.01261429124685252,
+          "scale": 0.1493281285630377,
+          "coefficient": -0.03620973525541339
+        },
+        {
+          "name": "directional_ma20_distance",
+          "mean": -0.2122178517498221,
+          "scale": 1.5438790990697042,
+          "coefficient": 0.027772732404623943
+        },
+        {
+          "name": "adx_directional_slope",
+          "mean": -0.003897503053316968,
+          "scale": 0.056809608073550094,
+          "coefficient": -0.14120142943103967
+        }
+      ]
+    }
+  },
+  "design_probability_metrics": {
+    "combined": {
+      "Positive": 69,
+      "Negative": 109,
+      "Precision": 0,
+      "Recall": 0,
+      "F1": 0,
+      "RocAuc": 0.5351681957186545,
+      "PrAuc": 0.45097353555982206,
+      "LogLoss": 0.683667690534362,
+      "Brier": 0.24379191890414703,
+      "Ece": 0.10389521062148292
+    },
+    "by_direction": {
+      "Bullish": {
+        "Positive": 37,
+        "Negative": 61,
+        "Precision": 0,
+        "Recall": 0,
+        "F1": 0,
+        "RocAuc": 0.567124501550731,
+        "PrAuc": 0.48917315543057066,
+        "LogLoss": 0.662277890588709,
+        "Brier": 0.23451110264767852,
+        "Ece": 0.08597007937397415
+      },
+      "Bearish": {
+        "Positive": 32,
+        "Negative": 48,
+        "Precision": 0,
+        "Recall": 0,
+        "F1": 0,
+        "RocAuc": 0.50390625,
+        "PrAuc": 0.42516071887494544,
+        "LogLoss": 0.7098701954677878,
+        "Brier": 0.25516091881832054,
+        "Ece": 0.14513769426301631
+      }
+    }
+  },
+  "threshold_selection": {
+    "period": "2023",
+    "grid": "0.20..0.45 step 0.01",
+    "minimum_each_direction": 20,
+    "objective": "maximum net expectancy R per direction",
+    "selection": {
+      "Bullish": {
+        "threshold": 0.32,
+        "stats": {
+          "Trades": 39,
+          "Bullish": 39,
+          "Bearish": 0,
+          "NetR": 2.239189798140167,
+          "Expectancy": 0.05741512302923505,
+          "ProfitFactor": 1.1029048707185671,
+          "MaxDrawdown": 6.895523963317091,
+          "LongestLosingStreak": 4,
+          "NetRWithoutTopFive": -7.4201468658084995
+        }
+      },
+      "Bearish": {
+        "threshold": 0.31,
+        "stats": {
+          "Trades": 25,
+          "Bullish": 0,
+          "Bearish": 25,
+          "NetR": 3.803983749409238,
+          "Expectancy": 0.1521593499763695,
+          "ProfitFactor": 1.2440152719538091,
+          "MaxDrawdown": 4.654725296427794,
+          "LongestLosingStreak": 4,
+          "NetRWithoutTopFive": -5.678579732316422
+        }
+      }
+    }
+  },
+  "selected_design_stats": {
+    "Trades": 64,
+    "Bullish": 39,
+    "Bearish": 25,
+    "NetR": 6.04317354754941,
+    "Expectancy": 0.09442458668045953,
+    "ProfitFactor": 1.1618031437079424,
+    "MaxDrawdown": 5.960228244923034,
+    "LongestLosingStreak": 4,
+    "NetRWithoutTopFive": -3.64399184339367
+  },
+  "confirmation_2024_accessed": false,
+  "final_2025_accessed": false
+}

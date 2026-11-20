@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "sto-victory-t6.2-deployment-check-v1",
+  "checkedAtUtc": "2026-07-19T11:24:12.5770000Z",
+  "accountType": "Demo",
+  "symbol": "EURUSD",
+  "timeFrame": "h1",
+  "label": "EAHubs.StoVictory.v0.1",
+  "timeZone": "UTC",
+  "accessRights": "None",
+  "preset": "StoVictory/StoVictory.CBot/presets/StoVictory-H1-research.cbotset",
+  "marketOpen": false,
+  "loadedBars": 3456,
+  "requiredReplayBars": 2500,
+  "matchingPositions": 0,
+  "matchingPendingOrders": 0,
+  "normalStopPassed": true,
+  "restartPassed": true,
+  "processInterruptionRecoveryPassed": true,
+  "marketClosedBehaviorPassed": true,
+  "sensitiveFieldsStored": false,
+  "gatePassed": true
+}

@@ -1,0 +1,28 @@
+{
+  "SchemaVersion": "baseline-report-v1",
+  "ScopeVersion": "scope-v1",
+  "PatternVersion": "pattern-v1",
+  "RiskVersion": "risk-v1",
+  "Symbol": "EURUSD",
+  "TimeFrame": "H1",
+  "InputPath": "C:\\Users\\hanghang\\Desktop\\eahubs\\InsideBarMachineLearning\\sample-data.csv",
+  "BarCount": 4,
+  "StartUtc": "2024-01-01T00:00:00Z",
+  "EndUtc": "2024-01-01T03:00:00Z",
+  "PatternCount": 0,
+  "DirectionalBreakoutCount": 0,
+  "AmbiguousBreakoutCount": 0,
+  "ExpiredEventCount": 0,
+  "RejectedTradeCount": 0,
+  "Metrics": {
+    "TradeCount": 0,
+    "WinningTrades": 0,
+    "WinRatePercent": 0,
+    "TotalNetPips": 0,
+    "AverageNetPips": 0,
+    "AverageNetR": 0,
+    "ProfitFactor": 0,
+    "MaximumDrawdownPips": 0
+  },
+  "Trades": []
+}

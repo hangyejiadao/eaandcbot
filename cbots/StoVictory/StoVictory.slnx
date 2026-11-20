@@ -1,0 +1,13 @@
+<Solution>
+  <Project Path="StoVictory.Core/StoVictory.Core.csproj" />
+  <Project Path="StoVictory.Tests/StoVictory.Tests.csproj" />
+  <Project Path="StoVictory.Backtest/StoVictory.Backtest.csproj" />
+  <Project Path="StoVictory.ParameterResearch/StoVictory.ParameterResearch.csproj" />
+  <Project Path="StoVictory.V3Research/StoVictory.V3Research.csproj" />
+  <Project Path="StoVictory.AuthorizedValidation/StoVictory.AuthorizedValidation.csproj" />
+  <Project Path="StoVictory.CrossValidation/StoVictory.CrossValidation.csproj" />
+  <Project Path="StoVictory.V4Research/StoVictory.V4Research.csproj" />
+  <Project Path="StoVictory.V5Research/StoVictory.V5Research.csproj" />
+  <Project Path="StoVictory.M5Research/StoVictory.M5Research.csproj" />
+  <Project Path="StoVictory.CBot/StoVictory.CBot.csproj" />
+</Solution>

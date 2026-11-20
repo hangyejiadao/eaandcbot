@@ -1,0 +1,7 @@
+<Project>
+  <Target Name="ValidateCTraderCBotStandards"
+          BeforeTargets="BeforeBuild"
+          Condition="'$(OS)' == 'Windows_NT' and Exists('$(MSBuildThisFileDirectory)tools\Validate-CBotStandards.ps1')">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)tools\Validate-CBotStandards.ps1&quot; -ProjectDirectory &quot;$(MSBuildProjectDirectory)&quot;" />
+  </Target>
+</Project>

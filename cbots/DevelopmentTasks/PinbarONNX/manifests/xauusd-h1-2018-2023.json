@@ -1,0 +1,40 @@
+{
+  "manifest_version": "1.0",
+  "serializer_contract": "HistoricalBarCsvSerializer/v1",
+  "canonical_symbol": "XAUUSD",
+  "broker_symbol": "GOLD",
+  "timeframe": "Hour",
+  "source": "cTrader Desktop MCP",
+  "range_role": "training-and-validation-only",
+  "first_open_time_utc": "2018-01-01T23:00:00.0000000Z",
+  "last_open_time_utc": "2023-12-29T21:00:00.0000000Z",
+  "row_count": 35423,
+  "utf8_byte_count": 3638112,
+  "sha256": "7088421a73aef74854f4441684e258083c0ce37530ada08f78abebceb5a410c2",
+  "acquisition": {
+    "segment_unit": "calendar-month",
+    "segment_count": 72,
+    "request_limit_per_segment": 1000,
+    "all_segments_truncated": false,
+    "normalization": "UTC timestamp, keep last duplicate, ascending order",
+    "line_ending": "LF",
+    "encoding": "UTF-8 without BOM"
+  },
+  "reproducibility": {
+    "runs": 2,
+    "row_count_equal": true,
+    "range_equal": true,
+    "byte_count_equal": true,
+    "sha256_equal": true
+  },
+  "quality_warnings": {
+    "zero_range_rows": 5,
+    "unexplained_gap_count": 2,
+    "unexplained_gaps_utc": [
+      "2020-06-29T11:00:00Z/2020-06-30T15:00:00Z",
+      "2021-06-16T20:00:00Z/2021-06-17T04:00:00Z"
+    ]
+  },
+  "final_test_sealed": true,
+  "final_test_note": "2024-2025 is not included. The T2.1 smoke-test exposure from 2024-01-02 through 2024-01-05 is tracked separately and must be excluded or the final-test range re-frozen."
+}

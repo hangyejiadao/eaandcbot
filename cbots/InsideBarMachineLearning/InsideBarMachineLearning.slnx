@@ -1,0 +1,15 @@
+<Solution>
+  <Project Path="InsideBarMachineLearning.Core/InsideBarMachineLearning.Core.csproj" />
+  <Project Path="InsideBarMachineLearning.Backtest/InsideBarMachineLearning.Backtest.csproj" />
+  <Project Path="InsideBarMachineLearning.DataPrep/InsideBarMachineLearning.DataPrep.csproj" />
+  <Project Path="InsideBarMachineLearning.Dataset/InsideBarMachineLearning.Dataset.csproj" />
+  <Project Path="InsideBarMachineLearning.Audit/InsideBarMachineLearning.Audit.csproj" />
+  <Project Path="InsideBarMachineLearning.Training/InsideBarMachineLearning.Training.csproj" />
+  <Project Path="InsideBarMachineLearning.QualityTraining/InsideBarMachineLearning.QualityTraining.csproj" />
+  <Project Path="InsideBarMachineLearning.DirectionTraining/InsideBarMachineLearning.DirectionTraining.csproj" />
+  <Project Path="InsideBarMachineLearning.ParameterResearch/InsideBarMachineLearning.ParameterResearch.csproj" />
+  <Project Path="InsideBarMachineLearning.QualityRegression/InsideBarMachineLearning.QualityRegression.csproj" />
+  <Project Path="InsideBarMachineLearning.LightGbmResearch/InsideBarMachineLearning.LightGbmResearch.csproj" />
+  <Project Path="InsideBarMachineLearning.Thresholds/InsideBarMachineLearning.Thresholds.csproj" />
+  <Project Path="InsideBarMachineLearning.Tests/InsideBarMachineLearning.Tests.csproj" />
+</Solution>

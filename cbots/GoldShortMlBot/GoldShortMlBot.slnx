@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="GoldShortMlBot/GoldShortMlBot.csproj" />
+  <Project Path="GoldShortMlBot.Onnx/GoldShortMlBot.Onnx.csproj" />
+</Solution>

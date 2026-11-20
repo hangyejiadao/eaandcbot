@@ -1,0 +1,571 @@
+﻿{
+    "schemaVersion":  "sto-victory-timeframe-audit-v1",
+    "inputPath":  "StoVictory/Data/raw/EURUSD_M5_2018_2024.csv",
+    "sha256":  "17cae794cbf87f8b6aa05ea9358d78b6e574db0d3f946ef0907f8fcc6426e1d6",
+    "expectedMinutes":  5,
+    "barCount":  522391,
+    "firstBarUtc":  "2018-01-01T22:00:00.0000000Z",
+    "lastBarUtc":  "2024-12-31T21:55:00.0000000Z",
+    "duplicateTimestamps":  0,
+    "outOfOrderTimestamps":  0,
+    "invalidOhlcBars":  0,
+    "zeroRangeBars":  396,
+    "gapCount":  462,
+    "scheduledOrHolidayClosureGapCount":  370,
+    "unexpectedIntradayGapCount":  92,
+    "unexpectedIntradayGaps":  [
+                                   {
+                                       "fromUtc":  "2018-02-19T21:50:00.0000000Z",
+                                       "toUtc":  "2018-02-19T22:00:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-03-11T22:05:00.0000000Z",
+                                       "toUtc":  "2018-03-11T22:25:00.0000000Z",
+                                       "minutes":  20,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-05-28T19:25:00.0000000Z",
+                                       "toUtc":  "2018-05-28T19:35:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-05-29T20:55:00.0000000Z",
+                                       "toUtc":  "2018-05-29T21:05:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-07-02T07:50:00.0000000Z",
+                                       "toUtc":  "2018-07-02T08:10:00.0000000Z",
+                                       "minutes":  20,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-07-10T04:55:00.0000000Z",
+                                       "toUtc":  "2018-07-10T05:45:00.0000000Z",
+                                       "minutes":  50,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-07-10T21:40:00.0000000Z",
+                                       "toUtc":  "2018-07-10T21:50:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-07-18T09:35:00.0000000Z",
+                                       "toUtc":  "2018-07-18T09:45:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-08-08T21:20:00.0000000Z",
+                                       "toUtc":  "2018-08-08T21:30:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-12-19T21:00:00.0000000Z",
+                                       "toUtc":  "2018-12-19T21:10:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-12-23T22:30:00.0000000Z",
+                                       "toUtc":  "2018-12-23T22:40:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-12-24T19:10:00.0000000Z",
+                                       "toUtc":  "2018-12-24T19:20:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-12-24T20:55:00.0000000Z",
+                                       "toUtc":  "2018-12-24T21:05:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-12-24T21:10:00.0000000Z",
+                                       "toUtc":  "2018-12-24T21:30:00.0000000Z",
+                                       "minutes":  20,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-12-24T21:30:00.0000000Z",
+                                       "toUtc":  "2018-12-24T21:45:00.0000000Z",
+                                       "minutes":  15,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-12-24T21:45:00.0000000Z",
+                                       "toUtc":  "2018-12-24T22:00:00.0000000Z",
+                                       "minutes":  15,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2018-12-30T22:35:00.0000000Z",
+                                       "toUtc":  "2018-12-30T22:45:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-01-28T21:55:00.0000000Z",
+                                       "toUtc":  "2019-01-28T22:05:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-01-29T21:55:00.0000000Z",
+                                       "toUtc":  "2019-01-29T22:05:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-01-30T21:55:00.0000000Z",
+                                       "toUtc":  "2019-01-30T22:05:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-01-31T21:55:00.0000000Z",
+                                       "toUtc":  "2019-01-31T22:05:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-02-04T21:55:00.0000000Z",
+                                       "toUtc":  "2019-02-04T22:05:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-02-05T21:55:00.0000000Z",
+                                       "toUtc":  "2019-02-05T22:05:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-02-06T21:55:00.0000000Z",
+                                       "toUtc":  "2019-02-06T22:05:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-02-07T21:55:00.0000000Z",
+                                       "toUtc":  "2019-02-07T22:05:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-02-11T21:55:00.0000000Z",
+                                       "toUtc":  "2019-02-11T22:05:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-02-12T21:55:00.0000000Z",
+                                       "toUtc":  "2019-02-12T22:05:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-02-13T21:55:00.0000000Z",
+                                       "toUtc":  "2019-02-13T22:05:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-02-14T21:55:00.0000000Z",
+                                       "toUtc":  "2019-02-14T22:05:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-02-18T11:35:00.0000000Z",
+                                       "toUtc":  "2019-02-18T12:35:00.0000000Z",
+                                       "minutes":  60,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-02-18T20:35:00.0000000Z",
+                                       "toUtc":  "2019-02-18T20:45:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-02-18T21:55:00.0000000Z",
+                                       "toUtc":  "2019-02-18T22:05:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-03-01T13:15:00.0000000Z",
+                                       "toUtc":  "2019-03-01T13:50:00.0000000Z",
+                                       "minutes":  35,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-03-01T14:20:00.0000000Z",
+                                       "toUtc":  "2019-03-01T14:45:00.0000000Z",
+                                       "minutes":  25,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-03-07T22:20:00.0000000Z",
+                                       "toUtc":  "2019-03-07T22:30:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-03-10T21:10:00.0000000Z",
+                                       "toUtc":  "2019-03-10T21:20:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-03-21T11:55:00.0000000Z",
+                                       "toUtc":  "2019-03-21T12:05:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-04-07T22:50:00.0000000Z",
+                                       "toUtc":  "2019-04-07T23:00:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-05-02T21:10:00.0000000Z",
+                                       "toUtc":  "2019-05-02T21:20:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-07-04T01:20:00.0000000Z",
+                                       "toUtc":  "2019-07-04T01:30:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-07-18T04:40:00.0000000Z",
+                                       "toUtc":  "2019-07-18T04:50:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-09-01T21:45:00.0000000Z",
+                                       "toUtc":  "2019-09-01T21:55:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-09-08T21:20:00.0000000Z",
+                                       "toUtc":  "2019-09-08T21:30:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2019-11-15T05:15:00.0000000Z",
+                                       "toUtc":  "2019-11-15T05:25:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2020-02-06T22:35:00.0000000Z",
+                                       "toUtc":  "2020-02-06T22:45:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2020-06-08T01:45:00.0000000Z",
+                                       "toUtc":  "2020-06-08T01:55:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2020-08-23T21:10:00.0000000Z",
+                                       "toUtc":  "2020-08-23T21:20:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2020-08-31T21:05:00.0000000Z",
+                                       "toUtc":  "2020-08-31T21:15:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2020-09-06T21:20:00.0000000Z",
+                                       "toUtc":  "2020-09-06T21:30:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2020-09-15T21:15:00.0000000Z",
+                                       "toUtc":  "2020-09-15T21:25:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2020-09-15T21:45:00.0000000Z",
+                                       "toUtc":  "2020-09-15T21:55:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2020-10-18T21:35:00.0000000Z",
+                                       "toUtc":  "2020-10-18T21:45:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2021-02-10T22:05:00.0000000Z",
+                                       "toUtc":  "2021-02-10T22:15:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2021-03-29T21:20:00.0000000Z",
+                                       "toUtc":  "2021-03-29T21:30:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2021-04-29T21:20:00.0000000Z",
+                                       "toUtc":  "2021-04-29T21:30:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2021-06-06T21:20:00.0000000Z",
+                                       "toUtc":  "2021-06-06T21:30:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2021-06-27T21:15:00.0000000Z",
+                                       "toUtc":  "2021-06-27T21:25:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2021-07-04T21:15:00.0000000Z",
+                                       "toUtc":  "2021-07-04T21:25:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2021-07-29T21:10:00.0000000Z",
+                                       "toUtc":  "2021-07-29T21:20:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2021-08-15T21:30:00.0000000Z",
+                                       "toUtc":  "2021-08-15T21:40:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2021-09-05T21:15:00.0000000Z",
+                                       "toUtc":  "2021-09-05T21:30:00.0000000Z",
+                                       "minutes":  15,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2021-12-14T22:05:00.0000000Z",
+                                       "toUtc":  "2021-12-14T22:20:00.0000000Z",
+                                       "minutes":  15,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2022-01-04T22:45:00.0000000Z",
+                                       "toUtc":  "2022-01-04T22:55:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2022-02-16T22:40:00.0000000Z",
+                                       "toUtc":  "2022-02-16T22:50:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2022-03-24T21:45:00.0000000Z",
+                                       "toUtc":  "2022-03-24T21:55:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2022-11-21T22:20:00.0000000Z",
+                                       "toUtc":  "2022-11-21T22:30:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2022-12-06T22:05:00.0000000Z",
+                                       "toUtc":  "2022-12-06T22:15:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2022-12-11T22:20:00.0000000Z",
+                                       "toUtc":  "2022-12-11T22:30:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2022-12-19T22:15:00.0000000Z",
+                                       "toUtc":  "2022-12-19T22:25:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2022-12-25T22:15:00.0000000Z",
+                                       "toUtc":  "2022-12-25T22:30:00.0000000Z",
+                                       "minutes":  15,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2022-12-25T22:40:00.0000000Z",
+                                       "toUtc":  "2022-12-25T22:50:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2022-12-26T11:05:00.0000000Z",
+                                       "toUtc":  "2022-12-26T11:15:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2022-12-28T22:10:00.0000000Z",
+                                       "toUtc":  "2022-12-28T22:20:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-01-01T23:40:00.0000000Z",
+                                       "toUtc":  "2023-01-01T23:50:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-01-02T03:30:00.0000000Z",
+                                       "toUtc":  "2023-01-02T03:40:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-04-09T21:20:00.0000000Z",
+                                       "toUtc":  "2023-04-09T21:30:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-04-17T21:20:00.0000000Z",
+                                       "toUtc":  "2023-04-17T21:30:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-05-07T21:20:00.0000000Z",
+                                       "toUtc":  "2023-05-07T21:30:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-05-10T21:05:00.0000000Z",
+                                       "toUtc":  "2023-05-10T21:15:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-06-25T21:35:00.0000000Z",
+                                       "toUtc":  "2023-06-25T21:45:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-07-02T21:25:00.0000000Z",
+                                       "toUtc":  "2023-07-02T21:40:00.0000000Z",
+                                       "minutes":  15,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-07-06T21:25:00.0000000Z",
+                                       "toUtc":  "2023-07-06T21:35:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-07-10T21:05:00.0000000Z",
+                                       "toUtc":  "2023-07-10T21:15:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-07-10T21:20:00.0000000Z",
+                                       "toUtc":  "2023-07-10T21:30:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-07-16T21:15:00.0000000Z",
+                                       "toUtc":  "2023-07-16T21:30:00.0000000Z",
+                                       "minutes":  15,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-07-16T21:35:00.0000000Z",
+                                       "toUtc":  "2023-07-16T21:45:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-07-27T21:05:00.0000000Z",
+                                       "toUtc":  "2023-07-27T21:15:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-08-27T21:15:00.0000000Z",
+                                       "toUtc":  "2023-08-27T21:25:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-10-18T21:20:00.0000000Z",
+                                       "toUtc":  "2023-10-18T21:30:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2023-12-26T22:10:00.0000000Z",
+                                       "toUtc":  "2023-12-26T22:20:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2024-08-08T21:15:00.0000000Z",
+                                       "toUtc":  "2024-08-08T21:25:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   },
+                                   {
+                                       "fromUtc":  "2024-10-13T21:00:00.0000000Z",
+                                       "toUtc":  "2024-10-13T21:10:00.0000000Z",
+                                       "minutes":  10,
+                                       "classification":  "UnexpectedIntradayGap"
+                                   }
+                               ],
+    "gatePassed":  true
+}
