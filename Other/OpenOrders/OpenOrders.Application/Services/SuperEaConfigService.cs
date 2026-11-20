@@ -207,6 +207,82 @@ public sealed class SuperEaConfigService(
         return new SuperEaPushResultDto(true, "命令已发送到 EA。", response);
     }
 
+    /// <summary>把一条已由白名单构造好的批量止盈止损请求经 WebSocket 发送给 EA 并解析其结构化应答：EA 逐笔修改指定品种、指定方向的全部持仓后以 JSON 返回匹配、成功与失败笔数，本方法据此组装中文反馈；EA 返回空应答时提示当前 EA 版本可能尚未支持该路由（需要为 EA 增加 /api/SetBatchTpSl 并重新编译）。</summary>
+    /// <param name="owner">发起操作的已认证用户名；仅用于日志定位。</param>
+    /// <param name="requestText">完整请求文本（批量止盈止损路由加问号加 JSON 参数），由 SuperEaCommands 白名单构造。</param>
+    /// <param name="cancellationToken">取消发送的标记。</param>
+    /// <returns>发送结果：EA 是否全部修改成功、含笔数统计的中文说明与 EA 原始应答。</returns>
+    public async Task<SuperEaPushResultDto> SendBatchTpSlAsync(
+        string owner,
+        string requestText,
+        CancellationToken cancellationToken)
+    {
+        string response;
+        try
+        {
+            response = await eaClient.SendRequestAsync(requestText, PushTimeout, cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogError(exception, "SuperEa 批量止盈止损发送到 EA 失败，用户={UserName}，请求={Request}", owner, requestText);
+            return new SuperEaPushResultDto(false, "发送失败：" + exception.Message, null);
+        }
+
+        if (string.IsNullOrWhiteSpace(response))
+        {
+            return new SuperEaPushResultDto(
+                false,
+                "EA 返回空应答：当前 EA 版本可能尚未支持 " + SuperEaCommands.BatchTpSlRoute + " 路由，需要为 EA 增加该路由并重新编译 SuperEa.mq5 后才能使用批量设置。",
+                response);
+        }
+
+        try
+        {
+            JObject parsed = JObject.Parse(response);
+            JToken? successToken = parsed["Success"];
+            bool success = successToken != null
+                && successToken.Type == JTokenType.Boolean
+                && successToken.Value<bool>();
+            int matched = ReadBatchCount(parsed, "Matched");
+            int modified = ReadBatchCount(parsed, "Modified");
+            int failed = ReadBatchCount(parsed, "Failed");
+            string detail = "";
+            JToken? messageToken = parsed["Message"];
+            if (messageToken != null && messageToken.Type == JTokenType.String)
+            {
+                detail = messageToken.Value<string>() ?? "";
+            }
+
+            string summary = $"EA 已处理：匹配 {matched} 笔，成功修改 {modified} 笔，失败 {failed} 笔。";
+            if (detail.Length > 0)
+            {
+                summary += " " + detail;
+            }
+
+            return new SuperEaPushResultDto(success, summary, response);
+        }
+        catch (JsonException exception)
+        {
+            logger.LogError(exception, "EA 对批量止盈止损的应答不是合法 JSON，用户={UserName}", owner);
+            return new SuperEaPushResultDto(true, "命令已发送到 EA。", response);
+        }
+    }
+
+    /// <summary>从 EA 的批量止盈止损应答 JSON 中读取一个整数统计字段；缺失或不是整数时为 0。</summary>
+    /// <param name="parsed">EA 应答的 JSON 对象。</param>
+    /// <param name="name">统计字段名（Matched、Modified 或 Failed）。</param>
+    /// <returns>字段整数值；缺失时为 0。</returns>
+    private static int ReadBatchCount(JObject parsed, string name)
+    {
+        JToken? token = parsed[name];
+        if (token != null && token.Type == JTokenType.Integer)
+        {
+            return token.Value<int>();
+        }
+
+        return 0;
+    }
+
     /// <summary>按用户与品种读取配置头记录及其全部策略行。</summary>
     /// <param name="owner">配置所属的已认证用户名。</param>
     /// <param name="symbol">已规范化的交易品种。</param>

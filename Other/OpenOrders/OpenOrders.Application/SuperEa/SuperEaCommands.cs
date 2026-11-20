@@ -125,4 +125,103 @@ public static class SuperEaCommands
         request = route + "?" + json;
         return true;
     }
+
+    /// <summary>批量设置止盈止损的 EA 路由：请求文本为该路由加问号加 JSON 参数（品种、方向与可选的止损价、止盈价），EA 侧 ApiHelper 据此把该品种该方向的全部持仓逐笔改为同一组止盈止损。</summary>
+    public const string BatchTpSlRoute = "/api/SetBatchTpSl";
+
+    /// <summary>把批量设置止盈止损的页面参数构造为发送给 EA 的请求文本：品种只允许字母、数字与 . _ - + 字符，方向只允许 buy 或 sell，止损价与止盈价至少填写一个且填写时必须为大于 0 的有限数值（绝对价格）；未填写的一项不出现在 JSON 中，EA 对该项保持持仓原值不改。</summary>
+    /// <param name="symbol">交易品种（例如 XAUUSD）。</param>
+    /// <param name="direction">持仓方向：buy 为多单，sell 为空单，不区分大小写。</param>
+    /// <param name="stopLossPrice">统一止损价（绝对价格）；为 null 时不修改止损。</param>
+    /// <param name="takeProfitPrice">统一止盈价（绝对价格）；为 null 时不修改止盈。</param>
+    /// <param name="request">构造出的请求文本；失败时为空字符串。</param>
+    /// <param name="error">失败原因（中文）；成功时为空字符串。</param>
+    /// <returns>参数全部合法时为 true。</returns>
+    public static bool TryBuildBatchTpSlRequest(
+        string? symbol,
+        string? direction,
+        double? stopLossPrice,
+        double? takeProfitPrice,
+        out string request,
+        out string error)
+    {
+        request = "";
+        error = "";
+        string normalizedSymbol = (symbol ?? "").Trim();
+        if (normalizedSymbol.Length == 0)
+        {
+            error = "请填写交易品种。";
+            return false;
+        }
+
+        if (normalizedSymbol.Length > 64)
+        {
+            error = "交易品种不能超过 64 个字符。";
+            return false;
+        }
+
+        foreach (char character in normalizedSymbol)
+        {
+            bool allowed = char.IsLetterOrDigit(character)
+                || character == '.'
+                || character == '_'
+                || character == '-'
+                || character == '+';
+            if (!allowed)
+            {
+                error = "交易品种包含不允许的字符。";
+                return false;
+            }
+        }
+
+        string normalizedDirection = (direction ?? "").Trim().ToLowerInvariant();
+        if (normalizedDirection != "buy" && normalizedDirection != "sell")
+        {
+            error = "方向只能是多单（buy）或空单（sell）。";
+            return false;
+        }
+
+        if (stopLossPrice == null && takeProfitPrice == null)
+        {
+            error = "止损价与止盈价至少填写一个。";
+            return false;
+        }
+
+        if (!IsValidBatchPrice(stopLossPrice) || !IsValidBatchPrice(takeProfitPrice))
+        {
+            error = "止损价与止盈价必须是大于 0 的有限数值。";
+            return false;
+        }
+
+        var payload = new Dictionary<string, object>
+        {
+            ["Symbol"] = normalizedSymbol,
+            ["Direction"] = normalizedDirection
+        };
+        if (stopLossPrice != null)
+        {
+            payload["StopLossPrice"] = stopLossPrice.Value;
+        }
+
+        if (takeProfitPrice != null)
+        {
+            payload["TakeProfitPrice"] = takeProfitPrice.Value;
+        }
+
+        request = BatchTpSlRoute + "?" + JsonSerializer.Serialize(payload);
+        return true;
+    }
+
+    /// <summary>校验批量设置中的单个价格：未填写（null）视为合法（表示不修改该项），填写时必须是大于 0 的有限数值。</summary>
+    /// <param name="price">待校验的价格；null 表示不修改该项。</param>
+    /// <returns>未填写或为大于 0 的有限数值时为 true。</returns>
+    private static bool IsValidBatchPrice(double? price)
+    {
+        if (price == null)
+        {
+            return true;
+        }
+
+        return double.IsFinite(price.Value) && price.Value > 0;
+    }
 }

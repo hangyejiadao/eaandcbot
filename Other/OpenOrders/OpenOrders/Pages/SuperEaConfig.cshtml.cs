@@ -71,6 +71,17 @@ public sealed class SuperEaConfigModel(
         return ProxyAsync(api.PostJsonRawAsync("api/superea-config/line", input, cancellationToken));
     }
 
+    /// <summary>把一次批量设置止盈止损请求转发到 API：EA 把指定品种、指定方向的全部持仓逐笔改为同一组止盈止损，并回告成功与失败笔数。</summary>
+    /// <param name="input">包含品种、方向与可选止损价、止盈价的原始 JSON。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>API 原始 JSON 响应，含发送结果、笔数统计与 EA 应答。</returns>
+    public Task<IActionResult> OnPostBatchTpSlAsync(
+        [FromBody] JsonElement input,
+        CancellationToken cancellationToken)
+    {
+        return ProxyAsync(api.PostJsonRawAsync("api/superea-config/batch-tpsl", input, cancellationToken));
+    }
+
     /// <summary>手动开单（复刻 WinForm 的 OpenOrderDialog）：实盘模式下先校验行情分析、盈亏比分析与分析文档并留存文档，再经 API 把买入或卖出命令发给 EA；回测模式跳过校验直接发送。</summary>
     /// <param name="direction">开单方向：buy 或 sell。</param>
     /// <param name="analysis">行情分析文本；实盘模式必填。</param>

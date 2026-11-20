@@ -703,6 +703,50 @@
         }
     });
 
+    document.getElementById('bSymbol').value = document.getElementById('seSymbol').value;
+
+    document.getElementById('bApply').addEventListener('click', async () => {
+        const symbol = document.getElementById('bSymbol').value.trim();
+        const direction = document.getElementById('bDirection').value;
+        const tpText = document.getElementById('bTakeProfit').value.trim();
+        const slText = document.getElementById('bStopLoss').value.trim();
+        if (!symbol) {
+            showError('请先填写品种。');
+            return;
+        }
+        if (!tpText && !slText) {
+            showError('止盈价与止损价至少填写一个。');
+            return;
+        }
+        const dirText = direction === 'buy' ? '多单' : '空单';
+        const parts = [];
+        if (tpText) {
+            parts.push('止盈 ' + tpText);
+        }
+        if (slText) {
+            parts.push('止损 ' + slText);
+        }
+        if (!window.confirm('确定要把 ' + symbol + ' 全部' + dirText + '的' + parts.join('、') + '统一设置？')) {
+            return;
+        }
+        const status = document.getElementById('bStatus');
+        const box = document.getElementById('bResult');
+        status.textContent = '正在发送到 EA…';
+        try {
+            const data = await callHandler('BatchTpSl', {
+                symbol: symbol,
+                direction: direction,
+                stopLossPrice: slText ? Number(slText) : null,
+                takeProfitPrice: tpText ? Number(tpText) : null
+            });
+            status.textContent = '';
+            showCommandResult(box, data);
+        } catch (exception) {
+            status.textContent = '';
+            showError(exception.message);
+        }
+    });
+
     document.getElementById('mCloseBuy').addEventListener('click', () => {
         if (window.confirm('确定要平全部多单？')) {
             sendCommand('closeAllBuy', null, manualStatus, manualResult);
