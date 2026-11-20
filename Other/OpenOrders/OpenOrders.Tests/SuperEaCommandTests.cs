@@ -79,4 +79,36 @@ public sealed class SuperEaCommandTests
         Assert.Equal("", zeroId);
         return Task.CompletedTask;
     }
+
+    /// <summary>验证批量止盈止损请求为路由加 JSON 参数：止损与止盈都填写时两项都出现，只填止盈时止损不出现在 JSON 中（EA 保持原值）。</summary>
+    /// <returns>异步测试任务。</returns>
+    [Fact]
+    public Task BatchTpSlRequestsCarryJsonPayload()
+    {
+        Assert.True(SuperEaCommands.TryBuildBatchTpSlRequest("XAUUSD", "buy", 3700.5, 3900, out string both, out _));
+        Assert.Equal("/api/SetBatchTpSl?{\"Symbol\":\"XAUUSD\",\"Direction\":\"buy\",\"StopLossPrice\":3700.5,\"TakeProfitPrice\":3900}", both);
+        Assert.True(SuperEaCommands.TryBuildBatchTpSlRequest("XAUUSD", "sell", null, 3850.25, out string tpOnly, out _));
+        Assert.Equal("/api/SetBatchTpSl?{\"Symbol\":\"XAUUSD\",\"Direction\":\"sell\",\"TakeProfitPrice\":3850.25}", tpOnly);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>验证批量止盈止损在品种为空或含非法字符、方向不支持、止损与止盈都未填写、价格为零或非有限数值时被拒绝且不产生请求文本。</summary>
+    /// <returns>异步测试任务。</returns>
+    [Fact]
+    public Task InvalidBatchTpSlRequestsAreRejected()
+    {
+        Assert.False(SuperEaCommands.TryBuildBatchTpSlRequest("", "buy", 3700, 3900, out string emptySymbol, out _));
+        Assert.Equal("", emptySymbol);
+        Assert.False(SuperEaCommands.TryBuildBatchTpSlRequest("XAU USD", "buy", 3700, 3900, out string badSymbol, out _));
+        Assert.Equal("", badSymbol);
+        Assert.False(SuperEaCommands.TryBuildBatchTpSlRequest("XAUUSD", "long", 3700, 3900, out string badDirection, out _));
+        Assert.Equal("", badDirection);
+        Assert.False(SuperEaCommands.TryBuildBatchTpSlRequest("XAUUSD", "buy", null, null, out string noPrice, out _));
+        Assert.Equal("", noPrice);
+        Assert.False(SuperEaCommands.TryBuildBatchTpSlRequest("XAUUSD", "buy", 0, null, out string zeroPrice, out _));
+        Assert.Equal("", zeroPrice);
+        Assert.False(SuperEaCommands.TryBuildBatchTpSlRequest("XAUUSD", "buy", double.NaN, null, out string nanPrice, out _));
+        Assert.Equal("", nanPrice);
+        return Task.CompletedTask;
+    }
 }

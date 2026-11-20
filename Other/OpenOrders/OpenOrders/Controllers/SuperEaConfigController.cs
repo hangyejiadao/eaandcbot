@@ -208,6 +208,36 @@ public sealed class SuperEaConfigController(
         return Ok(result);
     }
 
+    /// <summary>批量设置止盈止损：把指定品种、指定方向全部持仓的止盈价与止损价经 WebSocket 发给 EA 一次性统一修改；参数先经白名单构造为 EA 路由文本，止损价与止盈价至少填写一个，未填写的一项 EA 保持原值不改。</summary>
+    /// <param name="input">包含 symbol、direction 与可选 stopLossPrice、takeProfitPrice 的请求体（价格为绝对价格）。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>发送结果反馈，含 EA 回告的匹配、成功与失败笔数；参数不合法时返回说明。</returns>
+    [HttpPost("batch-tpsl")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> BatchTpSl(
+        [FromBody] JsonElement input,
+        CancellationToken cancellationToken)
+    {
+        string? owner = User.Identity?.Name;
+        if (string.IsNullOrWhiteSpace(owner))
+        {
+            return Unauthorized();
+        }
+
+        string symbol = ReadSymbol(input);
+        string direction = ReadText(input, "direction");
+        double? stopLossPrice = ReadNumber(input, "stopLossPrice");
+        double? takeProfitPrice = ReadNumber(input, "takeProfitPrice");
+        if (!SuperEaCommands.TryBuildBatchTpSlRequest(symbol, direction, stopLossPrice, takeProfitPrice, out string request, out string error))
+        {
+            return BadRequest(new SuperEaConfigOperationDto(false, error));
+        }
+
+        SuperEaPushResultDto result = await configs.SendBatchTpSlAsync(owner, request, cancellationToken);
+        return Ok(result);
+    }
+
     /// <summary>从请求体中读取指定名称的文本字段（不区分大小写）；缺失或不是文本时为空字符串。</summary>
     /// <param name="input">请求体 JSON。</param>
     /// <param name="name">字段名。</param>
@@ -246,6 +276,27 @@ public sealed class SuperEaConfigController(
         }
 
         return 0;
+    }
+
+    /// <summary>从请求体中读取指定名称的数值字段（不区分大小写）；缺失、为 null 或不是数值时为 null，表示调用方未填写该项。</summary>
+    /// <param name="input">请求体 JSON。</param>
+    /// <param name="name">字段名。</param>
+    /// <returns>字段数值；未填写时为 null。</returns>
+    private static double? ReadNumber(JsonElement input, string name)
+    {
+        if (input.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        if (TryGetPropertyIgnoreCase(input, name, out JsonElement element)
+            && element.ValueKind == JsonValueKind.Number
+            && element.TryGetDouble(out double value))
+        {
+            return value;
+        }
+
+        return null;
     }
 
     /// <summary>从请求体中读取品种字段（兼容 symbol 与 Symbol 两种写法）。</summary>

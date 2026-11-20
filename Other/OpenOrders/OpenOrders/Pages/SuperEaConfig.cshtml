@@ -153,6 +153,41 @@
         </div>
     </div>
 
+    <div class="card mb-3">
+        <div class="card-header">批量设置止盈止损（同品种 · 同方向）</div>
+        <div class="card-body">
+            <p class="text-muted mb-3">把指定品种、指定方向的全部持仓一次性改成同一止盈价 / 止损价（填绝对价格，不是点数）。止盈、止损至少填一个，留空的一项保持各持仓原值不改。命令经 WebSocket 发给 EA 逐笔执行，EA 会回告匹配、成功与失败笔数；需要 EA 支持 /api/SetBatchTpSl 路由（随 EA 侧改动重新编译 SuperEa.mq5 后生效）。</p>
+            <div class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label for="bSymbol" class="form-label">品种</label>
+                    <input id="bSymbol" class="form-control" maxlength="64" value="XAUUSD" />
+                </div>
+                <div class="col-md-2">
+                    <label for="bDirection" class="form-label">方向</label>
+                    <select id="bDirection" class="form-select">
+                        <option value="buy" selected>多单</option>
+                        <option value="sell">空单</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="bTakeProfit" class="form-label">止盈价（可空）</label>
+                    <input id="bTakeProfit" class="form-control" type="number" step="0.01" min="0" />
+                </div>
+                <div class="col-md-2">
+                    <label for="bStopLoss" class="form-label">止损价（可空）</label>
+                    <input id="bStopLoss" class="form-control" type="number" step="0.01" min="0" />
+                </div>
+                <div class="col-md-2">
+                    <button id="bApply" class="btn btn-warning" type="button">批量设置</button>
+                </div>
+                <div class="col-md-2">
+                    <span id="bStatus" role="status"></span>
+                </div>
+            </div>
+            <div id="bResult" class="alert alert-secondary d-none mt-3" role="alert"></div>
+        </div>
+    </div>
+
     <div class="modal fade" id="seCalmModal" tabindex="-1" aria-labelledby="seCalmTitle" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">

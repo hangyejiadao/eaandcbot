@@ -159,7 +159,7 @@ void CTieredTrailingStop::ManagePositions()
         PositionGetInteger(POSITION_MAGIC) != (long)m_magicNumber)
       continue;
 
-   // ManagePosition(ticket, bid, ask);
+   ManagePosition(ticket, bid, ask);
   }
 }
 
@@ -177,6 +177,12 @@ void CTieredTrailingStop::ManagePosition(const ulong ticket, // ticket：待管�
   if (openPrice <= 0.0)
     return;
 
+  // 统一按一手的账户货币毛利计量，与实际持仓手数无关。
+  const double tickSize = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_SIZE);
+  const double tickValue = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_VALUE_PROFIT);
+  if (tickSize <= 0.0 || tickValue <= 0.0)
+    return;
+  const double pricePerUnit = tickSize / tickValue;
   double profitPoints = 0.0;       // 当前持仓盈利点数
   double targetLockPoints = 0.0;   // 当前档位要求锁定的利润点数
   int reachedTier = 0;             // 当前达到的移动止损档位
@@ -184,7 +190,7 @@ void CTieredTrailingStop::ManagePosition(const ulong ticket, // ticket：待管�
 
   if (positionType == POSITION_TYPE_BUY)
   {
-    profitPoints = (bid - openPrice) / _Point; // 多单按买价计算盈利点数
+    profitPoints = (bid - openPrice) / pricePerUnit; // 多单按买价计算盈利点数
     if (profitPoints >= m_trigger3Points)
     {
       targetLockPoints = m_lock3Points; // 使用第三档锁定利润
@@ -203,11 +209,11 @@ void CTieredTrailingStop::ManagePosition(const ulong ticket, // ticket：待管�
     else
       return;
 
-    targetStopLoss = NormalizeDouble(openPrice + targetLockPoints * _Point, _Digits); // 多单目标止损
+    targetStopLoss = NormalizeDouble(MathFloor((openPrice + targetLockPoints * pricePerUnit) / tickSize + 1e-9) * tickSize, _Digits); // 多单目标止损
   }
   else if (positionType == POSITION_TYPE_SELL)
   {
-    profitPoints = (openPrice - ask) / _Point; // 空单按卖价计算盈利点数
+    profitPoints = (openPrice - ask) / pricePerUnit; // 空单按卖价计算盈利点数
     if (profitPoints >= m_trigger3Points)
     {
       targetLockPoints = m_lock3Points; // 使用第三档锁定利润
@@ -226,7 +232,7 @@ void CTieredTrailingStop::ManagePosition(const ulong ticket, // ticket：待管�
     else
       return;
 
-    targetStopLoss = NormalizeDouble(openPrice - targetLockPoints * _Point, _Digits); // 空单目标止损
+    targetStopLoss = NormalizeDouble(MathCeil((openPrice - targetLockPoints * pricePerUnit) / tickSize - 1e-9) * tickSize, _Digits); // 空单目标止损
   }
   else
     return;
@@ -256,7 +262,7 @@ void CTieredTrailingStop::ManagePosition(const ulong ticket, // ticket：待管�
   const bool modified = m_trade.PositionModify(ticket, targetStopLoss, currentTakeProfit); // 修改止损执行结果
   if (modified)
   {
-    PrintFormat("移动止损成功：持仓=%I64u，第%d档，盈利=%.0f点，锁定=%.0f点，止损=%.*f。",
+    PrintFormat("移动止损成功：持仓=%I64u，第%d档，每手盈利=%.2f，目标锁利=%.2f，止损=%.*f。",
                 ticket, reachedTier, profitPoints, targetLockPoints, _Digits, targetStopLoss);
   }
   else
