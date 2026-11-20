@@ -1,0 +1,20 @@
+{
+  "data_sha256": "9b2bb478a8dfff899e57af64f25b3cba327e4c95cbfa6b50c346f0835ef9cf65",
+  "quotes_sha256": "82a9931007f62c82ef864f961812eb6ee210cbd9b432a0cd1dd96d711178afc8",
+  "clock_sides": {
+    "2": {
+      "4": 1,
+      "8": -1,
+      "12": -1,
+      "16": 1
+    },
+    "4": {
+      "4": 1,
+      "8": -1,
+      "12": -1,
+      "16": 1
+    }
+  },
+  "eligible": [],
+  "pick": null
+}
