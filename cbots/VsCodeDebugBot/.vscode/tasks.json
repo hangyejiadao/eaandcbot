@@ -1,0 +1,37 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "构建 VsCodeDebugBot Debug",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "build",
+                "${workspaceFolder}/VsCodeDebugBot/VsCodeDebugBot.csproj",
+                "-c",
+                "Debug",
+                "-p:IncludeSource=true",
+                "-p:IncludeSymbols=true",
+                "-p:AlgoPublish=true"
+            ],
+            "problemMatcher": "$msCompile",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "测试 VsCodeDebugBot",
+            "command": "dotnet",
+            "type": "process",
+            "args": [
+                "test",
+                "${workspaceFolder}/VsCodeDebugBot.slnx",
+                "-c",
+                "Debug"
+            ],
+            "problemMatcher": "$msCompile",
+            "group": "test"
+        }
+    ]
+}

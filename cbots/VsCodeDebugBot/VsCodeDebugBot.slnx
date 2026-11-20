@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="VsCodeDebugBot.Core/VsCodeDebugBot.Core.csproj" />
+  <Project Path="VsCodeDebugBot/VsCodeDebugBot.csproj" />
+  <Project Path="VsCodeDebugBot.Tests/VsCodeDebugBot.Tests.csproj" />
+</Solution>

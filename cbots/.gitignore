@@ -58,3 +58,7 @@ GoldShortMlBot/config/*secret*
 
 .vscode/
 .zed/
+
+# Keep the VS Code debug demo launch config. The repository root .vscode directory stays ignored.
+!VsCodeDebugBot/.vscode/
+!VsCodeDebugBot/.vscode/**

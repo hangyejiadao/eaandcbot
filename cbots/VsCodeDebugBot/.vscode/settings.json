@@ -1,0 +1,6 @@
+{
+    "dotnet.defaultSolution": "VsCodeDebugBot.slnx",
+    "csharp-dev-tools.solutionViewer.selectedWorkspaceSolutions": [
+        "VsCodeDebugBot.slnx"
+    ]
+}
