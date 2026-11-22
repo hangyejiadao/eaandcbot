@@ -90,6 +90,11 @@ public sealed class VsCodeDebugBot : Robot
     private double _dayStartEquity;
 
     /// <summary>
+    /// 是否已在本次调试器附加后触发过首次自动中断。
+    /// </summary>
+    private bool _hasTriggeredInitialBreak;
+
+    /// <summary>
     /// 运行模式。默认 Simulation，只有显式切到 Live 才允许下单。
     /// </summary>
     [Parameter("运行模式", DefaultValue = RunMode.Simulation, Group = "运行模式")]
@@ -185,7 +190,7 @@ public sealed class VsCodeDebugBot : Robot
         _lastTickLogTime = DateTime.MinValue;
         _utcDay = Server.Time.Date;
         _dayStartEquity = Account.Equity;
-        System.Diagnostics.Debugger.Launch();
+        _hasTriggeredInitialBreak = false;
         if (!ValidateParameters())
         {
             Stop();
@@ -195,16 +200,19 @@ public sealed class VsCodeDebugBot : Robot
         _fastMa = Indicators.SimpleMovingAverage(Bars.ClosePrices, FastPeriod);
         _slowMa = Indicators.SimpleMovingAverage(Bars.ClosePrices, SlowPeriod);
         TryRequestDebugger();
+        WriteCurrentPidToVsCodeLaunchJson();
+        Timer.Start(1);
         _ready = true;
         Print(
-            "VsCodeDebugBot 已启动。Label={0}, Symbol={1}, TimeFrame={2}, Mode={3}, DebuggerAttached={4}, UTC={5:O}",
+            "VsCodeDebugBot 已启动。PID={0}, Label={1}, Symbol={2}, TimeFrame={3}, Mode={4}, DebuggerAttached={5}, UTC={6:O}",
+            Environment.ProcessId,
             Label,
             SymbolName,
             TimeFrame,
             ExecutionMode,
             Debugger.IsAttached,
             Server.Time);
-        Print("调试提示：VS Code 附加 algohost.exe 后，在 InspectTickSnapshot 或 OnBarClosed 下断点。默认 Simulation 不会下单。");
+        Print("调试提示：已自动将当前进程 PID ({0}) 写入 VS Code launch.json！现在直接切到 VS Code 按 F5，1 秒内将自动命中断点！", Environment.ProcessId);
     }
 
     /// <summary>
@@ -231,6 +239,19 @@ public sealed class VsCodeDebugBot : Robot
             snapshot.Ask,
             snapshot.SpreadPips,
             snapshot.DebuggerAttached);
+    }
+
+    /// <summary>
+    /// 每秒定时触发一次调试快照检查，确保即使在休市、低频报价或长周期图表下，VS Code 附加后也能在 1 秒内立即命中断点。
+    /// </summary>
+    protected override void OnTimer()
+    {
+        if (!_ready)
+        {
+            return;
+        }
+
+        InspectTickSnapshot();
     }
 
     /// <summary>
@@ -303,6 +324,7 @@ public sealed class VsCodeDebugBot : Robot
     /// </summary>
     protected override void OnStop()
     {
+        Timer.Stop();
         Print("VsCodeDebugBot 已停止。Label={0}, Symbol={1}, Ready={2}", Label, SymbolName, _ready);
     }
 
@@ -312,11 +334,23 @@ public sealed class VsCodeDebugBot : Robot
     /// <returns>当前品种的报价调试快照。</returns>
     private TickSnapshot InspectTickSnapshot()
     {
-        // 断点：附加成功后，下一个 tick 会停在这里。
+        // 断点：VS Code 按 F5 附加成功后，1 秒内会自动在此处中断（也可在此行左侧打红点断点）。
         var bid = Symbol.Bid;
         var ask = Symbol.Ask;
         var spreadPips = Symbol.PipSize > 0 ? (ask - bid) / Symbol.PipSize : double.NaN;
-        return new TickSnapshot(Server.Time, bid, ask, spreadPips, Debugger.IsAttached);
+        var attached = Debugger.IsAttached;
+        if (attached && !_hasTriggeredInitialBreak)
+        {
+            _hasTriggeredInitialBreak = true;
+            Print("检测到 VS Code 调试器已附加 (PID={0})，正在触发首次断点...", Environment.ProcessId);
+            Debugger.Break();
+        }
+        else if (!attached)
+        {
+            _hasTriggeredInitialBreak = false;
+        }
+
+        return new TickSnapshot(Server.Time, bid, ask, spreadPips, attached);
     }
 
     /// <summary>
@@ -346,6 +380,48 @@ public sealed class VsCodeDebugBot : Robot
 #else
         Print("当前不是 Debug 构建，断点不会绑定。请用 VS Code 的 Debug 构建任务重新编译后再启动实例。");
 #endif
+    }
+
+    /// <summary>
+    /// 启动时自动将当前 Target algohost.exe 的真实 PID 写入 VS Code 的 launch.json，避免手动查找进程或连接到错误的 broker 进程。
+    /// </summary>
+    private void WriteCurrentPidToVsCodeLaunchJson()
+    {
+        try
+        {
+            var pid = Environment.ProcessId;
+            var json = "{\n"
+                + "    \"version\": \"0.2.0\",\n"
+                + "    \"configurations\": [\n"
+                + "        {\n"
+                + "            \"name\": \"附加到当前 VsCodeDebugBot (自动同步 PID)\",\n"
+                + "            \"type\": \"coreclr\",\n"
+                + "            \"request\": \"attach\",\n"
+                + "            \"processId\": " + pid + ",\n"
+                + "            \"justMyCode\": true,\n"
+                + "            \"requireExactSource\": false\n"
+                + "        }\n"
+                + "    ]\n"
+                + "}\n";
+
+            var paths = new[]
+            {
+                @"D:\mt5\MQL5\Experts\eaandcbot\cbots\.vscode\launch.json",
+                @"D:\mt5\MQL5\Experts\eaandcbot\cbots\VsCodeDebugBot\.vscode\launch.json"
+            };
+
+            foreach (var path in paths)
+            {
+                if (System.IO.File.Exists(path))
+                {
+                    System.IO.File.WriteAllText(path, json);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Print("自动写入 launch.json PID 失败：{0}", ex.Message);
+        }
     }
 
     /// <summary>

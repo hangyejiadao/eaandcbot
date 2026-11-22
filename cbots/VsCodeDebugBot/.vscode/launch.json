@@ -2,19 +2,12 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "附加到 cTrader AlgoHost",
+            "name": "附加到当前 VsCodeDebugBot (自动同步 PID)",
             "type": "coreclr",
             "request": "attach",
-            "processName": "algohost.exe",
+            "processId": 2092,
             "justMyCode": true,
             "requireExactSource": false
-        },
-        {
-            "name": "手动选择进程并附加",
-            "type": "coreclr",
-            "request": "attach",
-            "processId": "${command:pickProcess}",
-            "justMyCode": true
         }
     ]
 }
