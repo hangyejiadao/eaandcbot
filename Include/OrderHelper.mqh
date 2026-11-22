@@ -356,7 +356,7 @@ void OrderHelper::ListenOrders(const MqlTradeTransaction &mqltran) {
 //+------------------------------------------------------------------+
 /// @brief 按 JSON 配置检查持仓来源、仓位上限和自动止损止盈。
 /// @param jsonData 包含 PositionSet 等风险参数的 JSON 配置。
-/// @note 解析失败或分组方向无法识别时跳过相应处理；点数换算向零截断，可能修改或关闭持仓。
+/// @note 解析失败或分组方向无法识别时跳过相应处理；自动补止损与自动补止盈分别受 IsAutoAddSl、IsAutoSetTp 独立控制；点数换算向零截断，可能修改或关闭持仓。
 void OrderHelper::CheckOrders(string jsonData) {
 //检查是否重仓
 //检查订单是否来自ea机器人
@@ -398,8 +398,8 @@ void OrderHelper::CheckOrders(string jsonData) {
          mPosition.Identifier = PositionGetInteger(POSITION_IDENTIFIER);
          mPosition.CommentStr = PositionGetString(POSITION_COMMENT);
          DateCachce.TrySetValue(mPosition.Identifier, mPosition.Time);
-         TpCache.TrySetValue(mPosition.Identifier, mPosition.Sl);
-         SlCache.TrySetValue(mPosition.Identifier, mPosition.TP);
+         TpCache.TrySetValue(mPosition.Identifier, mPosition.TP);
+         SlCache.TrySetValue(mPosition.Identifier, mPosition.Sl);
          string mSymbol =     mPosition.SymbolStr;
          string key = "";
          if(mPosition.PostionType == POSITION_TYPE_BUY) {
@@ -495,7 +495,7 @@ void OrderHelper::CheckOrders(string jsonData) {
                ENUM_POSITION_TYPE   _positionType   = (ENUM_POSITION_TYPE)PositionGetInteger(POSITION_TYPE);
 
                if(mSymbol == _Symbol) {
-                  if(tp == 0) {
+                  if(mInputModel.IsAutoSetTp && tp == 0) {
                      mjiaoyi.modifysltppointbyid(_orderId, 0, (long)(mInputModel.AutoTpPoint * mInputModel.Rate));
                      PositionSelectByTicket(_orderId);
                      tp = PositionGetDouble(POSITION_TP);
@@ -504,7 +504,7 @@ void OrderHelper::CheckOrders(string jsonData) {
                   } else {
                      TpCache.TrySetValue(_orderId,   tp);
                   }
-                  if(sl == 0) {
+                  if(mInputModel.IsAutoAddSl && sl == 0) {
                      mjiaoyi.modifysltppointbyid(_orderId,  (long)(mInputModel.AutoSlPoint * mInputModel.Rate), 0);
                      PositionSelectByTicket(_orderId);
                      sl = PositionGetDouble(POSITION_SL);
@@ -519,7 +519,7 @@ void OrderHelper::CheckOrders(string jsonData) {
 
                } else {
                   double _otherRate=1/ CalculateProfitPerPoint(mSymbol);
-                  if(tp == 0) {
+                  if(mInputModel.IsAutoSetTp && tp == 0) {
                      mjiaoyi.modifysltppointbyid(_orderId, 0, (long)(mInputModel.AutoTpPoint * _otherRate));
                      PositionSelectByTicket(_orderId);
                      tp = PositionGetDouble(POSITION_TP);
@@ -528,7 +528,7 @@ void OrderHelper::CheckOrders(string jsonData) {
                   } else {
                      TpCache.TrySetValue(_orderId,   tp);
                   }
-                  if(sl == 0) {
+                  if(mInputModel.IsAutoAddSl && sl == 0) {
                      mjiaoyi.modifysltppointbyid(_orderId,  (long)(mInputModel.AutoSlPoint * _otherRate), 0);
                      PositionSelectByTicket(_orderId);
                      sl = PositionGetDouble(POSITION_SL);
@@ -605,20 +605,22 @@ void OrderHelper::CheckOrders(string jsonData) {
             }
             double sl = PositionGetDouble(POSITION_SL);
             double tp = PositionGetDouble(POSITION_TP);
-            if(sl == 0 || tp == 0) {
+            if((mInputModel.IsAutoAddSl && sl == 0) || (mInputModel.IsAutoSetTp && tp == 0)) {
                if(SymbolDateCache.ContainsKey(key)) {
                   long _earlierOrder;
 
                   SymbolDateCache.TryGetValue(key, _earlierOrder);
-                  if(sl == 0) {
-                     double _minSl;
-                     SlCache.TryGetValue(_earlierOrder, _minSl);
-                     mjiaoyi.modifysltpByPrice(i, _minSl, 0);
+                  if(mInputModel.IsAutoAddSl && sl == 0) {
+                     double _minSl = 0.0;
+                     if(SlCache.TryGetValue(_earlierOrder, _minSl) && _minSl > 0.0) {
+                        mjiaoyi.modifysltpByPrice(i, _minSl, 0);
+                     }
                   }
-                  if(tp == 0) {
-                     double _minTp;
-                     TpCache.TryGetValue(_earlierOrder, _minTp);
-                     mjiaoyi.modifysltpByPrice(i, 0, _minTp);
+                  if(mInputModel.IsAutoSetTp && tp == 0) {
+                     double _minTp = 0.0;
+                     if(TpCache.TryGetValue(_earlierOrder, _minTp) && _minTp > 0.0) {
+                        mjiaoyi.modifysltpByPrice(i, 0, _minTp);
+                     }
                   }
                }
 

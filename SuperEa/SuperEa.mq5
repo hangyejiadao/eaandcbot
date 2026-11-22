@@ -31,7 +31,7 @@ input string CanOpenOrderMinutes = "0,1,2,3,4,5,6,7,8,9,10"; //可以开仓的�
 input bool IsCheckOrder = true; //检查订单是否重仓
 input bool isLimitPositionSum=true;//是否限制总仓位之和
 input int PositionSum=20;//总仓位最大百分比
- 
+
 input bool IsCheckPrice = true; //每隔多长时间报价
 input string Minutes = "0"; //每小时多少分钟开始通知价格 逗号隔开
 input string hookUrl = ""; //通知api Url地址
@@ -45,15 +45,15 @@ input int stoplossPoints=800;//浮亏超过多少点开始通知
 input bool IsAutoAddSl = true; //如果没有止损止盈自动加上止损止盈
 input long AutoSlPoint = 1500; //自动设置止损点数
 input bool IsAutoSetTp = true; //没有设置止盈是否自动设置止盈
-input long AutoTpPoint = 1000; //止盈点数
+input long AutoTpPoint = 3000; //止盈点数
 input int   Distance=750;
 input int   DriftPoint=400;//漂移点数
 input int   StopLossPoint=1500;//止损点数
 input string Remind="不要频繁交易,不要重仓交易,不要止损后立即交易,不要侥幸关掉Ea";
 
 input string label="********移动止损*****************";
-input bool MoveStopOpen=false;//开关
-input int  PriceStartPoint=800;//开始移动止损点数
+input bool MoveStopOpen=true;//开关
+input int  PriceStartPoint=1000;//开始移动止损点数
 input int  PriceProfitAddPoint=300;//价格波动多少
 input int  PositionMoveStep=300;//移动止损步长
 input int  PositionMovePoint=100;//开始移动止损位置
@@ -79,7 +79,7 @@ input int IndicatorLongMaCross=40;//均线交叉长周期
 input int IndicatorMaCrossShift=0;//均线交叉偏移
 input ENUM_MA_METHOD IndicatorMaCrossMethod=MODE_SMA;//均线交叉算法
 input ENUM_APPLIED_PRICE IndicatorMaCrossAppliedPrice=PRICE_CLOSE;//均线交叉应用价格
- 
+
 
 //+------------------------------------------------------------------+
 //|                                                                  |
@@ -109,10 +109,9 @@ bool isListenOrder = true;
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-bool IsBacktest()
-  {
+bool IsBacktest() {
    return (bool)MQLInfoInteger(MQL_TESTER);
-  }
+}
 
 
 //+------------------------------------------------------------------+
@@ -122,26 +121,23 @@ bool IsBacktest()
 
 /// @brief 初始化 EA、创建四周期均线句柄、同步回测状态并启动 250 毫秒 API 轮询定时器。
 /// @return 配置、均线句柄和定时器均初始化成功时返回 INIT_SUCCEEDED，否则返回 INIT_FAILED。
-int OnInit()
-  {
+int OnInit() {
    Init();
    mWsServer.Configure(WsEnabled, WsHost, WsPort, "/ws/ea", WsToken);
-   if(!mApiHelper.InitializeMaHandles(Symbol()))
-     {
+   if(!mApiHelper.InitializeMaHandles(Symbol())) {
       PrintFormat("初始化均线句柄失败，品种=%s", Symbol());
       return INIT_FAILED;
-     }
+   }
    bool isBack= IsBacktest();
    InteractionHelper::SetIsBackTest(isBack);
    ResetLastError();
-   if(!EventSetMillisecondTimer(250))
-     {
+   if(!EventSetMillisecondTimer(250)) {
       PrintFormat("启动 250 毫秒 API 轮询定时器失败，错误码: %d", GetLastError());
       mApiHelper.ReleaseMaHandles();
       return INIT_FAILED;
-     }
+   }
    return INIT_SUCCEEDED;
-  }
+}
 
 
 
@@ -150,8 +146,7 @@ int OnInit()
 //+------------------------------------------------------------------+
 /// @brief 将 EA 输入参数写入模型，并初始化 API、策略、订单与移动止损组件。
 /// @note 此方法会更新多个全局组件的配置状态。
-void Init()
-  {
+void Init() {
 
    mInputModel.IsCheckOrder = IsCheckOrder;
    mInputModel.IsCheckOrderSource = true;
@@ -173,7 +168,7 @@ void Init()
    mInputModel.Magic = Magic;
    mInputModel.IsAutoAddSl = IsAutoAddSl;
    mInputModel.AutoSlPoint = AutoSlPoint;
-   mInputModel.IsAutoSetTp = IsAutoAddSl;
+   mInputModel.IsAutoSetTp = IsAutoSetTp;
    mInputModel.AutoTpPoint = AutoTpPoint;
 
 //移动止损
@@ -186,7 +181,7 @@ void Init()
    mInputModel.PositionMovePoint=PositionMovePoint;
    mInputModel.PositionMoveStep=PositionMoveStep;
    mInputModel.MaxCount=MaxCount;
- 
+
    mInputModel.SetOtherInfo();
 
 
@@ -221,7 +216,7 @@ void Init()
    mStrategy.SetNotify(mNotify);
 
    mStopMoveLoss.SetInput(mInputModel);
-  }
+}
 bool isStartTimer=false;
 
 //+------------------------------------------------------------------+
@@ -229,8 +224,7 @@ bool isStartTimer=false;
 //+------------------------------------------------------------------+
 /// @brief 非阻塞轮询 WebSocket 通道：收到网站请求时交给命令分发逻辑处理，并把响应按原请求编号回帧。
 /// @note 消息格式为「请求编号 + 换行 + 原请求文本」，与网站的会话中枢约定一致；未启用或暂无消息时立即返回。
-void ListenWs()
-  {
+void ListenWs() {
    string message;
    if(!mWsServer.PollMessage(message))
       return;
@@ -241,37 +235,32 @@ void ListenWs()
    Print("WsServer 接收到的信息:"+request);
    string response = mApiHelper.Execute(request);
    mWsServer.SendMessage(requestId + "\n" + response);
-  }
+}
 
 /// @brief 非阻塞轮询 DLL 面板命令队列：画线下单等面板命令经此交给同一分发逻辑处理，并把响应按原序号回填给面板。
 /// @note 消息格式为「序号 + 换行 + 命令文本」，与 DLL 的 InteractionHelper 面板队列约定一致；队列为空时立即返回。
-void ListenPanel()
-  {
+void ListenPanel() {
    string framed;
-   while(InteractionHelper::TryTakePanelRequest(framed))
-     {
+   while(InteractionHelper::TryTakePanelRequest(framed)) {
       int separator = StringFind(framed, "\n");
       string requestId = separator >= 0 ? StringSubstr(framed, 0, separator) : "";
       string request = separator >= 0 ? StringSubstr(framed, separator + 1) : framed;
       Print("面板命令:" + request);
       string response = mApiHelper.Execute(request);
       InteractionHelper::CompletePanelRequest(requestId + "\n" + response);
-     }
-  }
+   }
+}
 
 /// @brief 定时器事件处理器，每 250 毫秒轮询一次 API 请求。
 /// @note 该轮询使 EA 在没有新报价时仍能向行情分析页面提供指标数据。
-void OnTimer()
-  {
-   ListenWs();
-   ListenPanel();
-  }
+void OnTimer() {
+
+}
 
 
 /// @brief 处理一次报价事件中的 UI、API、事件队列、报价和订单监听工作。
 /// @note API 接收为非阻塞操作；事件队列和订单监听可能产生交易副作用。
-void Listen()
-  {
+void Listen() {
    int error= GetLastError();
 
 
@@ -288,43 +277,41 @@ void Listen()
    InteractionHelper::SetAskBidPrice(ask, bid, balance, profit);
 
 
-   if(isListenOrder)
-     {
+   if(isListenOrder) {
       mOrderHelper.CheckOrders(Jdata);
       isListenOrder = false;
-     }
+   }
 
    mOrderHelper.NotifyOrdersInfo();
    mOrderHelper.NotifyStopLoss();
    mOrderHelper.ExecuteOrderRiskListen();
    mOrderHelper.ListenOrder();
-  
+
    mOrderHelper.ListenPendOrderFrom();
-  }
+}
 
 
 /// @brief EA 卸载事件处理器，停止 API 轮询定时器并释放全部均线指标句柄。
 /// @param reason 终端提供的卸载原因代码。
-void OnDeinit(const int reason)
-  {
+void OnDeinit(const int reason) {
    Init();
    mWsServer.Close();
    EventKillTimer();
    mApiHelper.ReleaseMaHandles();
-  }
+}
 //+------------------------------------------------------------------+
 //| EA 报价事件函数                                                   |
 //+------------------------------------------------------------------+
-void OnTick()
-  {
+void OnTick() {
 
    string Jdata = InteractionHelper::GetData();
    mStrategy.Execute(Jdata);
    isStartTimer=true;
    Listen();
    mStopMoveLoss.Execute();
-   
-  }
+   ListenWs();
+   ListenPanel();
+}
 
 
 //+------------------------------------------------------------------+
@@ -335,9 +322,8 @@ void OnTick()
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-void OnTrade()
-  {
-  }
+void OnTrade() {
+}
 
 //+------------------------------------------------------------------+
 //|                                                                  |
@@ -346,12 +332,11 @@ void  OnTradeTransaction(
    const MqlTradeTransaction&    trans,        // 交易结构
    const MqlTradeRequest&        request,      // 请求结构
    const MqlTradeResult&         result        // 结果结构
-)
-  {
+) {
 
    mOrderHelper.ListenOrders(trans);
    isListenOrder = true;
-  }
+}
 
 
 
