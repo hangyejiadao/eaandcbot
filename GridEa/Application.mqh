@@ -8,8 +8,9 @@
 #include "MarketData.mqh"
 #include "Signals.mqh"
 #include "Execution.mqh"
+#include "Panel.mqh"
 
-/// @brief 网格 EA 应用控制器类，组合配置、状态、行情、信号与执行组件并负责 EA 全生命周期编排。
+/// @brief 网格 EA 应用控制器类，组合配置、状态、行情、信号、执行与面板组件并负责 EA 全生命周期编排。
 class CGridApplication
 {
 private:
@@ -28,6 +29,9 @@ private:
    /// @brief 持仓查询与交易请求执行组件。
    CGridExecution  m_execution;
 
+   /// @brief 图表左上角大号状态面板组件。
+   CGridPanel      m_panel;
+
    /// @brief 刷新当前生效的网格间距并写入运行状态。
    void RefreshStep()
    {
@@ -37,25 +41,48 @@ private:
    /// @brief 在图表左上角更新网格 EA 实时运行状态面板。
    /// @param buy 当前多头持仓篮子统计快照。
    /// @param sell 当前空头持仓篮子统计快照。
-   void UpdateComment(const SideStats &buy, const SideStats &sell) const
+   void UpdateComment(const SideStats &buy, const SideStats &sell)
    {
-      double equity     = AccountInfoDouble(ACCOUNT_EQUITY);
-      double point      = SymbolInfoDouble(m_config.Symbol(), SYMBOL_POINT);
-      if(point <= 0.0)
-         point = _Point;
-      double stepPrice  = m_state.StepPrice();
-      double stepPoints = (point > 0.0) ? (stepPrice / point) : 0.0;
-      double peakEquity = m_state.PeakEquity();
-      double drawdown   = (peakEquity > 0.0) ? ((peakEquity - equity) / peakEquity * 100.0) : 0.0;
+      m_panel.Update(m_config, m_state, buy, sell);
+   }
 
-      string text = StringFormat(
-         "GridEa v1.00  %s\n锚点: %.5f  间距: %.5f (%.0f点)\n多头: %d层 %.2f手 均价 %.5f 浮盈 %.2f\n空头: %d层 %.2f手 均价 %.5f 浮盈 %.2f\n权益: %.2f  峰值: %.2f  回撤: %.2f%%\n状态: %s",
-         m_config.Symbol(), m_state.Anchor(), stepPrice, stepPoints,
-         buy.count, buy.lots, buy.avgPrice, buy.profit,
-         sell.count, sell.lots, sell.avgPrice, sell.profit,
-         equity, peakEquity, drawdown,
-         m_state.IsHalted() ? "已停机（需人工处理）" : "运行中");
-      Comment(text);
+   /// @brief 在多空双侧同时持仓时优先尝试盈利侧冲抵亏损侧的对冲削仓平仓。
+   /// @param buy 当前多头持仓篮子统计快照。
+   /// @param sell 当前空头持仓篮子统计快照。
+   /// @return 触发对冲平仓且至少成功平掉 1 笔持仓时返回 true，未触发或全部失败时返回 false。
+   /// @note 副作用：基于稳定 ticket 快照批量平仓（先平被冲抵亏损单，再平盈利篮子），并逐笔记录成交结果与部分成功日志。
+   bool TryHedgeClose(const SideStats &buy, const SideStats &sell)
+   {
+      if(!m_config.UseHedgeClose())
+         return false;
+      if(buy.count == 0 || sell.count == 0)
+         return false;
+
+      double minNet = m_config.HedgeNetProfit();
+      if(buy.profit <= minNet && sell.profit <= minNet)
+         return false;
+
+      PositionSnapshot buyItems[];
+      PositionSnapshot sellItems[];
+      m_execution.CollectSidePositions(POSITION_TYPE_BUY, buyItems);
+      m_execution.CollectSidePositions(POSITION_TYPE_SELL, sellItems);
+
+      HedgePlan plan;
+      ulong     closeTickets[];
+      if(!m_signals.BuildHedgeClosePlan(buyItems, sellItems, plan, closeTickets))
+         return false;
+
+      int total = ArraySize(closeTickets);
+      PrintFormat("GridEa对冲削仓：盈利侧=%s(%d笔 浮盈=%.2f) 冲抵亏损侧=%s(%d笔 浮亏=%.2f) 预计净盈亏=%.2f",
+                  plan.winType == POSITION_TYPE_BUY ? "多头" : "空头", plan.winCount, plan.winProfit,
+                  plan.lossType == POSITION_TYPE_BUY ? "多头" : "空头", plan.lossCount, plan.lossProfit,
+                  plan.netProfit);
+
+      int closed = m_execution.CloseTickets(closeTickets, "对冲平仓");
+      if(closed < total)
+         PrintFormat("GridEa对冲削仓部分完成：成功=%d/%d symbol=%s magic=%I64d",
+                     closed, total, m_config.Symbol(), m_config.Magic());
+      return (closed > 0);
    }
 
    /// @brief 管理单侧持仓篮子的止盈与止损平仓，并在整篮止损成功后写入该侧冷却时间。
@@ -89,6 +116,51 @@ private:
             m_state.Save();
          }
       }
+   }
+
+   /// @brief 尝试按 H1 已收盘 K 线均线信号（实体突破反转，或平仓后仍存在逆势单时的均线顺势接力）开立首层仓位。
+   /// @param buy 当前多头持仓篮子统计快照。
+   /// @param sell 当前空头持仓篮子统计快照。
+   /// @return 成功开立一笔首层仓位时返回 true，未触发或被拦截时返回 false。
+   /// @note 每根 H1 已收盘 K 线最多尝试开仓一次（仅在满足开仓条件真正发起下单时记入去重时间戳，避免同柱重复开单或失败死循环）；
+   ///       仅当目标方向持仓为 0 层且通过方向模式、冷却期、趋势过滤与总手数上限校验时开仓，并入同向网格篮子管理。
+   bool TryOpenMaBreakoutLayer(const SideStats &buy, const SideStats &sell)
+   {
+      int      signal                = 0;
+      bool     isCounterContinuation = false;
+      datetime closedBarTime         = 0;
+      double   openPrice             = 0.0;
+      double   closePrice            = 0.0;
+      double   maValue               = 0.0;
+      if(!m_signals.EvaluateMaEntry(buy, sell, signal, isCounterContinuation,
+                                    closedBarTime, openPrice, closePrice, maValue))
+         return false;
+      if(signal == 0 || closedBarTime <= 0 || closedBarTime == m_state.LastMaBreakoutBarTime())
+         return false;
+
+      ENUM_POSITION_TYPE type = (signal > 0) ? POSITION_TYPE_BUY : POSITION_TYPE_SELL;
+      SideStats targetStats   = (type == POSITION_TYPE_BUY) ? buy : sell;
+      if(targetStats.count > 0)
+         return false;
+      if(!m_signals.CanAttemptOpenLayer(type, targetStats, TimeCurrent()))
+         return false;
+
+      double totalLots = buy.lots + sell.lots;
+      double volume    = m_execution.LotForLayer(0, totalLots);
+      if(volume <= 0.0)
+         return false;
+
+      m_state.SetLastMaBreakoutBarTime(closedBarTime);
+      if(m_execution.OpenLayer(type, volume))
+      {
+         PrintFormat("GridEa%s：%s H1柱=%s 开=%.5f 收=%.5f MA=%.5f 手数=%.2f",
+                     isCounterContinuation ? "残余逆势单均线顺势开首层" : "均线实体突破反转开首层",
+                     type == POSITION_TYPE_BUY ? "多头" : "空头",
+                     TimeToString(closedBarTime, TIME_DATE | TIME_MINUTES),
+                     openPrice, closePrice, maValue, volume);
+         return true;
+      }
+      return false;
    }
 
    /// @brief 尝试为指定方向开立新的一层网格仓位（每 tick 每侧最多尝试开一层）。
@@ -128,9 +200,13 @@ public:
       m_state.Configure(m_config);
       m_execution.Configure(m_config, m_state);
       m_signals.Bind(m_config, m_state, m_market);
+      m_panel.Configure(m_config);
 
       if(!m_market.InitializeHandles(m_config))
+      {
+         m_panel.Clear();
          return INIT_FAILED;
+      }
 
       m_state.Load();
       SideStats initBuy  = m_execution.CollectSideStats(POSITION_TYPE_BUY);
@@ -143,12 +219,12 @@ public:
       return INIT_SUCCEEDED;
    }
 
-   /// @brief 响应 EA 卸载事件：释放所有有效指标句柄并清空图表状态文本。
+   /// @brief 响应 EA 卸载事件：释放所有有效指标句柄并清空图表状态面板。
    /// @param reason 终端传入的卸载原因代码。
    void Shutdown(const int reason)
    {
       m_market.ReleaseHandles();
-      Comment("");
+      m_panel.Clear();
    }
 
    /// @brief 响应报价事件，按“权益硬止损 → H1 新柱刷新间距 → 篮子平仓 → 空仓重置锚点 → 开新层 → 面板更新”顺序编排主循环。
@@ -195,9 +271,16 @@ public:
          RefreshStep();
       }
 
-      //--- 记录平仓前是否持有仓位，再管理已有篮子的止盈与止损平仓
+      //--- 记录平仓前是否持有仓位；若双侧有仓则优先尝试盈利冲抵亏损的对冲削仓解套
       if(buy.count > 0 || sell.count > 0)
          m_state.SetHadPositions(true);
+      if(TryHedgeClose(buy, sell))
+      {
+         buy  = m_execution.CollectSideStats(POSITION_TYPE_BUY);
+         sell = m_execution.CollectSideStats(POSITION_TYPE_SELL);
+      }
+
+      //--- 剩余持仓继续按单侧篮子止盈与止损规则管理
       ManageBasket(POSITION_TYPE_BUY, buy, tick);
       ManageBasket(POSITION_TYPE_SELL, sell, tick);
 
@@ -221,6 +304,13 @@ public:
       //--- 开新层（时段过滤仅拦截新开仓，不拦截平仓）
       if(!m_signals.IsSessionBlocked(TimeCurrent()))
       {
+         //--- 先检测 H1 已收盘 K 线实体突破均线反转首层入场（目标侧空仓时顺势开 1 笔并入该侧篮子）
+         if(TryOpenMaBreakoutLayer(buy, sell))
+         {
+            buy  = m_execution.CollectSideStats(POSITION_TYPE_BUY);
+            sell = m_execution.CollectSideStats(POSITION_TYPE_SELL);
+         }
+
          double totalLots = buy.lots + sell.lots;
          TryOpenLayer(POSITION_TYPE_BUY, buy, totalLots, tick);
          //--- 多头若刚开新层则总手数已变化，空头侧用最新合计再判断

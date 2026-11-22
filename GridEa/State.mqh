@@ -38,6 +38,50 @@ struct SideStats
    }
 };
 
+/// @brief 单笔持仓的稳定快照结构，用于对冲配对计算与稳定 ticket 批量平仓。
+struct PositionSnapshot
+{
+   ulong              ticket;   // 持仓订单号
+   ENUM_POSITION_TYPE type;     // 持仓方向（POSITION_TYPE_BUY 或 POSITION_TYPE_SELL）
+   double             lots;     // 持仓手数（单位：手）
+   double             open;     // 开仓价格（单位：报价价格）
+   double             profit;   // 当前浮动盈亏（含库存费，单位：账户货币）
+
+   /// @brief 将单笔持仓快照全部字段重置为默认值。
+   void Reset()
+   {
+      ticket = 0;
+      type   = POSITION_TYPE_BUY;
+      lots   = 0.0;
+      open   = 0.0;
+      profit = 0.0;
+   }
+};
+
+/// @brief 对冲削仓平仓计划汇总结构，记录盈利侧、被冲抵亏损侧及合并净盈利。
+struct HedgePlan
+{
+   ENUM_POSITION_TYPE winType;    // 盈利侧方向（POSITION_TYPE_BUY 或 POSITION_TYPE_SELL）
+   ENUM_POSITION_TYPE lossType;   // 被冲抵的亏损侧方向（POSITION_TYPE_BUY 或 POSITION_TYPE_SELL）
+   int                winCount;   // 参与本次对冲的盈利侧持仓笔数（单位：笔）
+   double             winProfit;  // 参与本次对冲的盈利侧合计浮盈（单位：账户货币）
+   int                lossCount;  // 本次被削仓平掉的亏损侧持仓笔数（单位：笔）
+   double             lossProfit; // 本次被削仓平掉的亏损侧合计浮亏（单位：账户货币，负值）
+   double             netProfit;  // 本次对冲合并预计净盈亏（单位：账户货币）
+
+   /// @brief 将对冲平仓计划各字段重置为默认值。
+   void Reset()
+   {
+      winType    = POSITION_TYPE_BUY;
+      lossType   = POSITION_TYPE_SELL;
+      winCount   = 0;
+      winProfit  = 0.0;
+      lossCount  = 0;
+      lossProfit = 0.0;
+      netProfit  = 0.0;
+   }
+};
+
 /// @brief 网格 EA 运行时状态与持久化管理类，集中维护锚点、间距、权益峰值、冷却期与停机标志。
 class CGridState
 {
@@ -75,6 +119,9 @@ private:
    /// @brief 记录本策略此前是否持有未平仓仓位，用于检测“有仓→双侧全平”转换以触发锚点重置。
    bool     m_hadPositions;
 
+   /// @brief 最近一次已处理的均线实体突破反转信号对应的已收盘 H1 K 线开盘时间（单位：服务器时间秒），用于按柱去重。
+   datetime m_lastMaBreakoutBarTime;
+
    /// @brief 生成按当前品种与魔术号隔离的终端全局变量键名。
    /// @param name 状态字段短名称（如 anchor、halted、peak、buyCd、sellCd）。
    /// @return 完整的终端全局变量键名字符串。
@@ -96,7 +143,8 @@ public:
         m_sellCooldownUntil(0),
         m_failCount(0),
         m_lastBarTime(0),
-        m_hadPositions(false)
+        m_hadPositions(false),
+        m_lastMaBreakoutBarTime(0)
    {
    }
 
@@ -104,11 +152,12 @@ public:
    /// @param config 已加载的策略配置对象。
    void Configure(const CGridConfig &config)
    {
-      m_symbol       = config.Symbol();
-      m_magic        = config.Magic();
-      m_failCount    = 0;
-      m_lastBarTime  = 0;
-      m_hadPositions = false;
+      m_symbol                = config.Symbol();
+      m_magic                 = config.Magic();
+      m_failCount             = 0;
+      m_lastBarTime           = 0;
+      m_hadPositions          = false;
+      m_lastMaBreakoutBarTime = 0;
    }
 
    /// @brief 将关键运行状态写入终端全局变量，确保 EA 或终端重启后可恢复。
@@ -230,6 +279,14 @@ public:
    /// @brief 设置本策略的有持仓跟踪标志。
    /// @param hadPositions 是否持有未平仓仓位。
    void SetHadPositions(const bool hadPositions) { m_hadPositions = hadPositions; }
+
+   /// @brief 获取最近一次已处理的均线实体突破信号对应的已收盘 H1 K 线开盘时间。
+   /// @return 已处理已收盘 H1 K 线开盘时间戳（单位：服务器时间秒）。
+   datetime LastMaBreakoutBarTime() const { return m_lastMaBreakoutBarTime; }
+
+   /// @brief 更新最近一次已处理的均线实体突破信号对应的已收盘 H1 K 线开盘时间。
+   /// @param barTime 已收盘 H1 K 线开盘时间戳（单位：服务器时间秒）。
+   void SetLastMaBreakoutBarTime(const datetime barTime) { m_lastMaBreakoutBarTime = barTime; }
 };
 
 #endif

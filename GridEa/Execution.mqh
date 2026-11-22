@@ -114,6 +114,64 @@ public:
       return s;
    }
 
+   /// @brief 收集当前品种、本 EA 魔术号下某一方向的全部持仓明细快照列表。
+   /// @param type 持仓方向（POSITION_TYPE_BUY 或 POSITION_TYPE_SELL）。
+   /// @param items 输出持仓明细快照动态数组（每次调用都会先重置为实际数量）。
+   /// @return 收集到的持仓笔数（单位：笔）。
+   int CollectSidePositions(const ENUM_POSITION_TYPE type, PositionSnapshot &items[]) const
+   {
+      ArrayResize(items, 0);
+      if(CheckPointer(m_config) == POINTER_INVALID)
+         return 0;
+
+      string symbol = m_config.Symbol();
+      long   magic  = m_config.Magic();
+      int    count  = 0;
+
+      for(int i = PositionsTotal() - 1; i >= 0; i--)
+      {
+         ulong ticket = PositionGetTicket(i);
+         if(ticket == 0)
+            continue;
+         if(PositionGetString(POSITION_SYMBOL) != symbol)
+            continue;
+         if(PositionGetInteger(POSITION_MAGIC) != magic)
+            continue;
+         if((ENUM_POSITION_TYPE)PositionGetInteger(POSITION_TYPE) != type)
+            continue;
+
+         ArrayResize(items, count + 1);
+         items[count].ticket = ticket;
+         items[count].type   = type;
+         items[count].lots   = PositionGetDouble(POSITION_VOLUME);
+         items[count].open   = PositionGetDouble(POSITION_PRICE_OPEN);
+         items[count].profit = PositionGetDouble(POSITION_PROFIT) + PositionGetDouble(POSITION_SWAP);
+         count++;
+      }
+      return count;
+   }
+
+   /// @brief 按稳定的持仓 ticket 列表逐笔执行平仓，并登记每笔交易结果（支持部分成功语义）。
+   /// @param tickets 待平仓的稳定持仓 ticket 数组。
+   /// @param action 交易动作描述（用于失败日志排查，如“平仓”“对冲平仓”）。
+   /// @return 实际平仓成功的持仓笔数（单位：笔）。
+   /// @note 批量平仓非原子事务，单笔失败会递增连续失败计数并继续处理后续 ticket，连续失败达上限时触发停机。
+   int CloseTickets(const ulong &tickets[], const string action)
+   {
+      int total  = ArraySize(tickets);
+      int closed = 0;
+      for(int k = 0; k < total; k++)
+      {
+         ResetLastError();
+         bool ok      = m_trade.PositionClose(tickets[k]);
+         uint ret     = m_trade.ResultRetcode();
+         bool success = ok && (ret == TRADE_RETCODE_DONE || ret == TRADE_RETCODE_DONE_PARTIAL);
+         if(RegisterTradeResult(success, action))
+            closed++;
+      }
+      return closed;
+   }
+
    /// @brief 按当前品种最小、最大手数和手数步长规范化下单手数。
    /// @param vol 原始计划手数（单位：手）。
    /// @return 向下对齐步长并钳制在品种允许区间内的手数（单位：手，保留两位小数）。
@@ -197,17 +255,7 @@ public:
          count++;
       }
 
-      bool allOk = true;
-      for(int k = 0; k < count; k++)
-      {
-         ResetLastError();
-         bool ok = m_trade.PositionClose(tickets[k]);
-         uint ret = m_trade.ResultRetcode();
-         bool success = ok && (ret == TRADE_RETCODE_DONE || ret == TRADE_RETCODE_DONE_PARTIAL);
-         if(!RegisterTradeResult(success, "平仓"))
-            allOk = false;
-      }
-      return allOk;
+      return (CloseTickets(tickets, "平仓") == count);
    }
 };
 

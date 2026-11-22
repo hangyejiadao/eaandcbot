@@ -164,6 +164,40 @@ public:
          return false;
       return true;
    }
+
+   /// @brief 读取当前品种 PERIOD_H1 最近已收盘 K 线（shift=1）的开盘价、收盘价、开盘时间及同柱 SMA 均线值。
+   /// @param openPrice 输出已收盘 K 线开盘价（单位：报价价格）。
+   /// @param closePrice 输出已收盘 K 线收盘价（单位：报价价格）。
+   /// @param barTime 输出已收盘 K 线开盘时间戳（单位：服务器时间秒）。
+   /// @param maValue 输出同根已收盘 K 线（shift=1）的 SMA 均线值（缓冲区 0，单位：报价价格）。
+   /// @return K 线与均线数据均成功读取且数值有效（均大于 0）时返回 true；任一数据缺失或无效时返回 false。
+   /// @note 使用同一 symbol、PERIOD_H1 与 shift=1 已收盘 K 线，避免盘中重绘和跨柱拼接。
+   bool ReadClosedH1BarAndMa(double &openPrice, double &closePrice,
+                             datetime &barTime, double &maValue) const
+   {
+      openPrice  = 0.0;
+      closePrice = 0.0;
+      barTime    = 0;
+      maValue    = 0.0;
+
+      MqlRates rates[];
+      if(CopyRates(m_symbol, PERIOD_H1, 1, 1, rates) != 1)
+         return false;
+      if(rates[0].time <= 0)
+         return false;
+      if(!MathIsValidNumber(rates[0].open) || !MathIsValidNumber(rates[0].close))
+         return false;
+      if(rates[0].open <= 0.0 || rates[0].close <= 0.0)
+         return false;
+
+      if(!ReadClosedIndicator(m_hMa, 0, maValue) || maValue <= 0.0)
+         return false;
+
+      openPrice  = rates[0].open;
+      closePrice = rates[0].close;
+      barTime    = rates[0].time;
+      return true;
+   }
 };
 
 #endif

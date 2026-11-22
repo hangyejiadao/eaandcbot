@@ -21,6 +21,98 @@ private:
    /// @brief 只读行情与指标对象指针，由 Bind 方法注入。
    const CGridMarketData *m_market;
 
+   /// @brief 尝试用指定盈利侧的整体浮盈按“浮亏最大优先”顺序冲抵逆势侧亏损单，生成稳定平仓 ticket 列表。
+   /// @param winType 盈利侧方向（POSITION_TYPE_BUY 或 POSITION_TYPE_SELL）。
+   /// @param winItems 盈利侧全部持仓快照数组。
+   /// @param lossType 亏损侧方向（POSITION_TYPE_BUY 或 POSITION_TYPE_SELL）。
+   /// @param lossItems 亏损侧全部持仓快照数组。
+   /// @param plan 输出命中的对冲削仓计划汇总信息。
+   /// @param closeTickets 输出待平仓的稳定 ticket 列表（先平被冲抵亏损单，再平盈利侧篮子）。
+   /// @return 至少匹配 1 笔亏损单且合并净盈利达到 InpHedgeNetProfit 时返回 true，否则返回 false。
+   /// @note 严格从浮亏最重（profit 最小）的亏损单起连续匹配，不跳过最差套牢单去平浅亏单，确保每次削仓都改善逆势篮子均价。
+   bool TryBuildOneWayHedge(const ENUM_POSITION_TYPE winType, const PositionSnapshot &winItems[],
+                            const ENUM_POSITION_TYPE lossType, const PositionSnapshot &lossItems[],
+                            HedgePlan &plan, ulong &closeTickets[]) const
+   {
+      plan.Reset();
+      ArrayResize(closeTickets, 0);
+
+      int winCount  = ArraySize(winItems);
+      int lossTotal = ArraySize(lossItems);
+      if(winCount == 0 || lossTotal == 0)
+         return false;
+
+      double winProfit = 0.0;
+      for(int i = 0; i < winCount; i++)
+         winProfit += winItems[i].profit;
+
+      double minNet = m_config.HedgeNetProfit();
+      if(winProfit <= minNet)
+         return false;
+
+      //--- 筛选亏损侧中浮亏为负的持仓，并按浮亏从最重到最轻升序排列
+      PositionSnapshot losers[];
+      int loserCount = 0;
+      for(int i = 0; i < lossTotal; i++)
+      {
+         if(lossItems[i].profit < 0.0)
+         {
+            ArrayResize(losers, loserCount + 1);
+            losers[loserCount] = lossItems[i];
+            loserCount++;
+         }
+      }
+      if(loserCount == 0)
+         return false;
+
+      for(int i = 1; i < loserCount; i++)
+      {
+         PositionSnapshot key = losers[i];
+         int j = i - 1;
+         while(j >= 0 && losers[j].profit > key.profit)
+         {
+            losers[j + 1] = losers[j];
+            j--;
+         }
+         losers[j + 1] = key;
+      }
+
+      //--- 从浮亏最重的单子起连续吸收，直至下一笔会使合并净盈利跌破阈值
+      double runningNet = winProfit;
+      double lossProfit = 0.0;
+      int    matched    = 0;
+      for(int i = 0; i < loserCount; i++)
+      {
+         if(runningNet + losers[i].profit >= minNet - 1e-9)
+         {
+            runningNet += losers[i].profit;
+            lossProfit += losers[i].profit;
+            matched++;
+         }
+         else
+         {
+            break;
+         }
+      }
+      if(matched == 0)
+         return false;
+
+      ArrayResize(closeTickets, matched + winCount);
+      for(int i = 0; i < matched; i++)
+         closeTickets[i] = losers[i].ticket;
+      for(int i = 0; i < winCount; i++)
+         closeTickets[matched + i] = winItems[i].ticket;
+
+      plan.winType    = winType;
+      plan.lossType   = lossType;
+      plan.winCount   = winCount;
+      plan.winProfit  = winProfit;
+      plan.lossCount  = matched;
+      plan.lossProfit = lossProfit;
+      plan.netProfit  = runningNet;
+      return true;
+   }
+
 public:
    /// @brief 构造信号判定对象并将依赖指针初始化为空。
    CGridSignals()
@@ -209,6 +301,107 @@ public:
       if(IsTrendBlocked(type))
          return false;
       return true;
+   }
+
+   /// @brief 判断当前品种 PERIOD_H1 最近已收盘 K 线（shift=1）是否满足均线实体突破或残余逆势单的均线顺势入场条件。
+   /// @param buy 当前多头持仓篮子统计快照。
+   /// @param sell 当前空头持仓篮子统计快照。
+   /// @param signal 输出入场方向信号：1=做多，-1=做空，0=中性或未触发。
+   /// @param isCounterContinuation 输出触发原因：false=K 线实体跨过均线反转，true=存在逆势单时的均线顺势续开。
+   /// @param closedBarTime 输出该已收盘 H1 K 线的开盘时间戳（单位：服务器时间秒），供应用层按柱去重。
+   /// @param openPrice 输出该已收盘 H1 K 线开盘价（单位：报价价格，用于日志上下文）。
+   /// @param closePrice 输出该已收盘 H1 K 线收盘价（单位：报价价格，用于日志上下文）。
+   /// @param maValue 输出同柱 H1 SMA 均线值（缓冲区 0，单位：报价价格，用于日志上下文）。
+   /// @return 开关开启且 K 线与均线数据均有效时返回 true；功能关闭或数据不可用时返回 false（signal 置 0）。
+   /// @note 边界定义：
+   ///       1. 实体跨均线：open <= ma && close > ma 为多（1）；open >= ma && close < ma 为空（-1）；
+   ///       2. 残余逆势单均线顺势接力：若未发生实体跨越，但仍存在逆势单且顺势侧为空仓，则 close > ma && buy.count==0 && sell.count>0 为多（1），close < ma && sell.count==0 && buy.count>0 为空（-1）；
+   ///       3. 其余（含 close == ma）为中性（0）。
+   bool EvaluateMaEntry(const SideStats &buy, const SideStats &sell,
+                        int &signal, bool &isCounterContinuation,
+                        datetime &closedBarTime, double &openPrice,
+                        double &closePrice, double &maValue) const
+   {
+      signal                = 0;
+      isCounterContinuation = false;
+      closedBarTime         = 0;
+      openPrice             = 0.0;
+      closePrice            = 0.0;
+      maValue               = 0.0;
+
+      if(CheckPointer(m_config) == POINTER_INVALID || CheckPointer(m_market) == POINTER_INVALID)
+         return false;
+      if(!m_config.UseMaBreakoutEntry())
+         return false;
+
+      if(!m_market.ReadClosedH1BarAndMa(openPrice, closePrice, closedBarTime, maValue))
+         return false;
+
+      //--- 优先判定 H1 已收盘 K 线实体跨过均线反转
+      if(openPrice <= maValue && closePrice > maValue)
+      {
+         signal = 1;
+         return true;
+      }
+      if(openPrice >= maValue && closePrice < maValue)
+      {
+         signal = -1;
+         return true;
+      }
+
+      //--- 若顺势侧已平仓为空、但另一侧仍存在逆势持仓，则按已收盘柱相对均线位置顺势开首层
+      if(closePrice > maValue && buy.count == 0 && sell.count > 0)
+      {
+         signal                = 1;
+         isCounterContinuation = true;
+         return true;
+      }
+      if(closePrice < maValue && sell.count == 0 && buy.count > 0)
+      {
+         signal                = -1;
+         isCounterContinuation = true;
+         return true;
+      }
+
+      return true;
+   }
+
+   /// @brief 在多空双侧同时持仓时计算盈利侧冲抵亏损侧的对冲削仓计划（不发送交易请求）。
+   /// @param buyItems 当前多头全部持仓明细快照数组。
+   /// @param sellItems 当前空头全部持仓明细快照数组。
+   /// @param plan 输出命中的对冲削仓计划汇总信息。
+   /// @param closeTickets 输出本次待平仓的稳定 ticket 数组（先亏后盈顺序）。
+   /// @return 对冲开关开启、双侧有仓且找到满足净盈利阈值的削仓方案时返回 true，否则返回 false。
+   bool BuildHedgeClosePlan(const PositionSnapshot &buyItems[], const PositionSnapshot &sellItems[],
+                            HedgePlan &plan, ulong &closeTickets[]) const
+   {
+      plan.Reset();
+      ArrayResize(closeTickets, 0);
+
+      if(CheckPointer(m_config) == POINTER_INVALID)
+         return false;
+      if(!m_config.UseHedgeClose())
+         return false;
+      if(ArraySize(buyItems) == 0 || ArraySize(sellItems) == 0)
+         return false;
+
+      double buyTotal  = 0.0;
+      double sellTotal = 0.0;
+      for(int i = 0; i < ArraySize(buyItems); i++)
+         buyTotal += buyItems[i].profit;
+      for(int i = 0; i < ArraySize(sellItems); i++)
+         sellTotal += sellItems[i].profit;
+
+      if(buyTotal >= sellTotal)
+      {
+         if(TryBuildOneWayHedge(POSITION_TYPE_BUY, buyItems, POSITION_TYPE_SELL, sellItems, plan, closeTickets))
+            return true;
+         return TryBuildOneWayHedge(POSITION_TYPE_SELL, sellItems, POSITION_TYPE_BUY, buyItems, plan, closeTickets);
+      }
+
+      if(TryBuildOneWayHedge(POSITION_TYPE_SELL, sellItems, POSITION_TYPE_BUY, buyItems, plan, closeTickets))
+         return true;
+      return TryBuildOneWayHedge(POSITION_TYPE_BUY, buyItems, POSITION_TYPE_SELL, sellItems, plan, closeTickets);
    }
 };
 

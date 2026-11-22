@@ -59,8 +59,14 @@ input bool        InpUseTrendFilter   = true;       // 是否启用趋势过滤�
 input double      InpAdxThreshold     = 30.0;       // H1 ADX 强趋势判定阈值（无量纲）
 input int         InpMaPeriod         = 200;        // H1 趋势均线 SMA 周期（单位：根 K 线）
 input double      InpDeviationAtr     = 1.5;        // 现价偏离均线的 ATR 倍数阈值（超过即判强趋势，无量纲）
-input bool        InpAvoidRollover    = true;       // 是否避开换日时段开新层（04:55-05:05 服务器时间）
-input bool        InpFridayLateStop   = true;       // 是否在周五 23:00 后停止开新层（服务器时间）
+input bool        InpAvoidRollover      = true;       // 是否避开换日时段开新层（04:55-05:05 服务器时间）
+input bool        InpFridayLateStop     = true;       // 是否在周五 23:00 后停止开新层（服务器时间）
+input bool        InpUseMaBreakoutEntry = true;       // 是否启用 H1 K 线实体突破均线反转开首层（目标侧空仓时顺势开 1 笔）
+
+//=========================== 对冲削仓解套 ===========================//
+input group "=== 对冲解套 ==="
+input bool        InpUseHedgeClose      = true;       // 是否启用双侧同时持仓时的盈利冲抵亏损削仓解套
+input double      InpHedgeNetProfit     = 10.0;       // 对冲削仓触发的最低合并净盈利阈值（单位：账户货币）
 
 /// @brief 网格 EA 参数配置类，封装外部 input 参数并提供合法性校验与只读访问接口。
 class CGridConfig
@@ -141,6 +147,15 @@ private:
    /// @brief 是否在周五 23:00 及以后暂停开新层。
    bool         m_fridayLateStop;
 
+   /// @brief 是否启用 H1 K 线实体跨过均线时的顺势反转首层开仓。
+   bool         m_useMaBreakoutEntry;
+
+   /// @brief 是否启用双侧同时持仓时的盈利冲抵亏损削仓解套。
+   bool         m_useHedgeClose;
+
+   /// @brief 对冲削仓解套触发的最低合并净盈利阈值（单位：账户货币）。
+   double       m_hedgeNetProfit;
+
 public:
    /// @brief 构造默认配置对象并按外部输入参数完成初始赋值。
    CGridConfig()
@@ -175,8 +190,11 @@ public:
       m_adxThreshold      = InpAdxThreshold;
       m_maPeriod          = InpMaPeriod;
       m_deviationAtr      = InpDeviationAtr;
-      m_avoidRollover     = InpAvoidRollover;
-      m_fridayLateStop    = InpFridayLateStop;
+      m_avoidRollover      = InpAvoidRollover;
+      m_fridayLateStop     = InpFridayLateStop;
+      m_useMaBreakoutEntry = InpUseMaBreakoutEntry;
+      m_useHedgeClose      = InpUseHedgeClose;
+      m_hedgeNetProfit     = InpHedgeNetProfit;
    }
 
    /// @brief 校验配置参数合法性，阻止不安全或无意义配置加载。
@@ -196,6 +214,11 @@ public:
       if(m_equityStopPercent <= 0.0 || m_equityStopPercent >= 100.0)
       {
          Print("GridEa参数错误：权益回撤硬止损%应在(0,100)之间");
+         return INIT_PARAMETERS_INCORRECT;
+      }
+      if(!MathIsValidNumber(m_hedgeNetProfit))
+      {
+         Print("GridEa参数错误：对冲削仓净盈利阈值无效");
          return INIT_PARAMETERS_INCORRECT;
       }
       return INIT_SUCCEEDED;
@@ -300,6 +323,18 @@ public:
    /// @brief 获取是否在周五晚间停止开新层。
    /// @return 周五 23:00 后停开新层返回 true，否则返回 false。
    bool FridayLateStop() const { return m_fridayLateStop; }
+
+   /// @brief 获取是否启用 H1 K 线实体突破均线反转开首层。
+   /// @return 启用返回 true，关闭返回 false。
+   bool UseMaBreakoutEntry() const { return m_useMaBreakoutEntry; }
+
+   /// @brief 获取是否启用双侧同时持仓时的对冲削仓解套。
+   /// @return 启用返回 true，关闭返回 false。
+   bool UseHedgeClose() const { return m_useHedgeClose; }
+
+   /// @brief 获取对冲削仓解套的最低合并净盈利阈值。
+   /// @return 最低合并净盈利（单位：账户货币）。
+   double HedgeNetProfit() const { return m_hedgeNetProfit; }
 };
 
 #endif
