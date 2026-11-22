@@ -133,6 +133,9 @@ public:
          return INIT_FAILED;
 
       m_state.Load();
+      SideStats initBuy  = m_execution.CollectSideStats(POSITION_TYPE_BUY);
+      SideStats initSell = m_execution.CollectSideStats(POSITION_TYPE_SELL);
+      m_state.SetHadPositions(initBuy.count > 0 || initSell.count > 0);
       RefreshStep();
       PrintFormat("GridEa启动：锚点=%.5f 间距=%.5f 峰值权益=%.2f 停机=%s",
                   m_state.Anchor(), m_state.StepPrice(), m_state.PeakEquity(),
@@ -192,23 +195,26 @@ public:
          RefreshStep();
       }
 
-      //--- 先管理已有篮子的止盈与止损平仓
+      //--- 记录平仓前是否持有仓位，再管理已有篮子的止盈与止损平仓
+      if(buy.count > 0 || sell.count > 0)
+         m_state.SetHadPositions(true);
       ManageBasket(POSITION_TYPE_BUY, buy, tick);
       ManageBasket(POSITION_TYPE_SELL, sell, tick);
 
-      //--- 平仓后重新统计持仓，并在双侧空仓时按现价中间价重置锚点
+      //--- 平仓后重新统计持仓；仅在初始无有效锚点或从有仓转为双侧空仓时重置锚点（空仓等待期间锚点保持固定）
       buy  = m_execution.CollectSideStats(POSITION_TYPE_BUY);
       sell = m_execution.CollectSideStats(POSITION_TYPE_SELL);
       if(buy.count == 0 && sell.count == 0)
       {
-         double point = SymbolInfoDouble(m_config.Symbol(), SYMBOL_POINT);
-         if(point <= 0.0)
-            point = _Point;
-         double newAnchor = (tick.bid + tick.ask) * 0.5;
-         if(MathAbs(newAnchor - m_state.Anchor()) > point)
+         if(m_state.Anchor() <= 0.0 || m_state.HadPositions())
          {
-            m_state.SetAnchor(newAnchor);
-            m_state.Save();
+            double newAnchor = (tick.bid + tick.ask) * 0.5;
+            if(newAnchor > 0.0)
+            {
+               m_state.SetAnchor(newAnchor);
+               m_state.SetHadPositions(false);
+               m_state.Save();
+            }
          }
       }
 
@@ -218,10 +224,12 @@ public:
          double totalLots = buy.lots + sell.lots;
          TryOpenLayer(POSITION_TYPE_BUY, buy, totalLots, tick);
          //--- 多头若刚开新层则总手数已变化，空头侧用最新合计再判断
-         SideStats buyAfter = m_execution.CollectSideStats(POSITION_TYPE_BUY);
-         TryOpenLayer(POSITION_TYPE_SELL, sell, buyAfter.lots + sell.lots, tick);
+         buy = m_execution.CollectSideStats(POSITION_TYPE_BUY);
+         TryOpenLayer(POSITION_TYPE_SELL, sell, buy.lots + sell.lots, tick);
+         sell = m_execution.CollectSideStats(POSITION_TYPE_SELL);
       }
 
+      m_state.SetHadPositions(buy.count > 0 || sell.count > 0);
       UpdateComment(buy, sell);
    }
 };

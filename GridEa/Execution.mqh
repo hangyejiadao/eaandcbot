@@ -58,15 +58,18 @@ public:
    {
    }
 
-   /// @brief 绑定策略配置与运行状态对象，并初始化 CTrade 魔术号与最大允许滑点。
+   /// @brief 绑定策略配置与运行状态对象，并初始化 CTrade 魔术号、最大滑点及品种自适应成交模式。
    /// @param config 策略配置对象引用。
    /// @param state 运行状态对象引用。
+   /// @note 按品种自动选择 FOK/IOC 成交模式；若两者均未声明则回退为 ORDER_FILLING_RETURN。
    void Configure(const CGridConfig &config, CGridState &state)
    {
       m_config = GetPointer(config);
       m_state  = GetPointer(state);
       m_trade.SetExpertMagicNumber(config.Magic());
       m_trade.SetDeviationInPoints(GRID_TRADE_DEVIATION_POINTS);
+      if(!m_trade.SetTypeFillingBySymbol(config.Symbol()))
+         m_trade.SetTypeFilling(ORDER_FILLING_RETURN);
    }
 
    /// @brief 统计当前品种、本 EA 魔术号下某一方向（多头或空头）的全部持仓篮子信息。

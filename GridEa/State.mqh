@@ -72,6 +72,9 @@ private:
    /// @brief 最近一次已处理的 H1 K 线开盘时间（单位：服务器时间秒），由应用层新柱检测写入。
    datetime m_lastBarTime;
 
+   /// @brief 记录本策略此前是否持有未平仓仓位，用于检测“有仓→双侧全平”转换以触发锚点重置。
+   bool     m_hadPositions;
+
    /// @brief 生成按当前品种与魔术号隔离的终端全局变量键名。
    /// @param name 状态字段短名称（如 anchor、halted、peak、buyCd、sellCd）。
    /// @return 完整的终端全局变量键名字符串。
@@ -92,7 +95,8 @@ public:
         m_buyCooldownUntil(0),
         m_sellCooldownUntil(0),
         m_failCount(0),
-        m_lastBarTime(0)
+        m_lastBarTime(0),
+        m_hadPositions(false)
    {
    }
 
@@ -100,10 +104,11 @@ public:
    /// @param config 已加载的策略配置对象。
    void Configure(const CGridConfig &config)
    {
-      m_symbol      = config.Symbol();
-      m_magic       = config.Magic();
-      m_failCount   = 0;
-      m_lastBarTime = 0;
+      m_symbol       = config.Symbol();
+      m_magic        = config.Magic();
+      m_failCount    = 0;
+      m_lastBarTime  = 0;
+      m_hadPositions = false;
    }
 
    /// @brief 将关键运行状态写入终端全局变量，确保 EA 或终端重启后可恢复。
@@ -138,7 +143,7 @@ public:
       if(m_anchor <= 0.0)
       {
          MqlTick tick;
-         if(SymbolInfoTick(m_symbol, tick))
+         if(SymbolInfoTick(m_symbol, tick) && tick.bid > 0.0 && tick.ask > 0.0)
             m_anchor = (tick.bid + tick.ask) * 0.5;
       }
       Save();
@@ -217,6 +222,14 @@ public:
    /// @brief 更新最近一次已处理的 H1 K 线开盘时间。
    /// @param barTime H1 K 线开盘时间戳（单位：服务器时间秒）。
    void SetLastBarTime(const datetime barTime) { m_lastBarTime = barTime; }
+
+   /// @brief 获取本策略此前是否处于有持仓状态。
+   /// @return 此前存在未平仓仓位返回 true，一直空仓返回 false。
+   bool HadPositions() const { return m_hadPositions; }
+
+   /// @brief 设置本策略的有持仓跟踪标志。
+   /// @param hadPositions 是否持有未平仓仓位。
+   void SetHadPositions(const bool hadPositions) { m_hadPositions = hadPositions; }
 };
 
 #endif

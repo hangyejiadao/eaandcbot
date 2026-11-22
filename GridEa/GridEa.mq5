@@ -12,7 +12,7 @@
 #include "Application.mqh"
 
 /// @brief 网格 EA 全局应用控制器实例，统一管理配置、状态、行情、信号与执行各层对象。
-CGridApplication g_app;
+CGridApplication g_app; 
 
 /// @brief 响应终端初始化事件，委托应用控制器完成参数校验、句柄创建与状态恢复。
 /// @return 应用控制器初始化结果（INIT_SUCCEEDED、INIT_PARAMETERS_INCORRECT 或 INIT_FAILED）。
@@ -31,6 +31,7 @@ void OnDeinit(const int reason)
 /// @brief 响应图表新报价事件，委托应用控制器执行权益风控、篮子平仓及网格开层编排。
 void OnTick()
 {
+   
    g_app.ProcessTick();
 }
 //+------------------------------------------------------------------+

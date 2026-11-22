@@ -83,3 +83,7 @@ TestResults/
 SupportResistancePendingEA/deploy/.env
 SupportResistancePendingEA/secrets/
 SupportResistancePendingEA/**/ctrader-cli.pwd
+
+# MQL Clangd 临时调试产物与自动前向声明目录
+*.mql_dbg_build.*
+.mql-auto-forwards/
