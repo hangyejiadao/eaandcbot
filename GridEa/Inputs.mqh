@@ -1,6 +1,6 @@
 //+------------------------------------------------------------------+
 //|                                                       Inputs.mqh |
-//|  网格 EA 参数层：集中声明策略枚举与外部输入参数（保留原名与默认值） |
+//|  网格 EA 参数层：集中声明策略枚举、外部输入参数与配置封装类       |
 //+------------------------------------------------------------------+
 #ifndef GRIDEA_INPUTS_MQH
 #define GRIDEA_INPUTS_MQH
@@ -61,5 +61,245 @@ input int         InpMaPeriod         = 200;        // H1 趋势均线 SMA 周�
 input double      InpDeviationAtr     = 1.5;        // 现价偏离均线的 ATR 倍数阈值（超过即判强趋势，无量纲）
 input bool        InpAvoidRollover    = true;       // 是否避开换日时段开新层（04:55-05:05 服务器时间）
 input bool        InpFridayLateStop   = true;       // 是否在周五 23:00 后停止开新层（服务器时间）
+
+/// @brief 网格 EA 参数配置类，封装外部 input 参数并提供合法性校验与只读访问接口。
+class CGridConfig
+{
+private:
+   /// @brief 当前运行图表品种名称，由初始化阶段注入。
+   string       m_symbol;
+
+   /// @brief EA 魔术号，用于隔离本策略持仓。
+   long         m_magic;
+
+   /// @brief 铺网方向模式（双向/只多/只空）。
+   GridMode     m_mode;
+
+   /// @brief 下单注释字符串。
+   string       m_orderComment;
+
+   /// @brief 是否启用 H1 ATR 动态网格间距。
+   bool         m_useAtrStep;
+
+   /// @brief H1 ATR 动态间距系数（无量纲）。
+   double       m_atrCoef;
+
+   /// @brief H1 ATR 指标计算周期（单位：根 K 线）。
+   int          m_atrPeriod;
+
+   /// @brief 固定网格间距（单位：点）。
+   int          m_fixedStepPoints;
+
+   /// @brief 网格最小保底间距（单位：点）。
+   int          m_minStepPoints;
+
+   /// @brief 单侧最大允许开仓层数（单位：层）。
+   int          m_maxLayers;
+
+   /// @brief 首层基础下单手数（单位：手）。
+   double       m_lotPerLayer;
+
+   /// @brief 逐层手数递增倍数（无量纲，允许范围 1.0~1.3）。
+   double       m_lotMultiplier;
+
+   /// @brief 多空双侧合计最大持仓总手数上限（单位：手）。
+   double       m_maxTotalLots;
+
+   /// @brief 篮子止盈触发口径（按金额或按均价点数）。
+   BasketTpMode m_basketTpMode;
+
+   /// @brief 单侧篮子止盈金额阈值（单位：账户货币）。
+   double       m_basketTpMoney;
+
+   /// @brief 单侧篮子止盈均价偏离点数阈值（单位：点）。
+   int          m_basketTpPoints;
+
+   /// @brief 单侧篮子最大浮亏止损金额阈值（单位：账户货币）。
+   double       m_basketStopMoney;
+
+   /// @brief 单侧篮子止损后的停机冷却时长（单位：小时）。
+   int          m_stopCooldownHours;
+
+   /// @brief 账户权益自峰值回撤硬止损百分比阈值（单位：%）。
+   double       m_equityStopPercent;
+
+   /// @brief 是否启用 H1 强趋势逆势加仓过滤。
+   bool         m_useTrendFilter;
+
+   /// @brief H1 ADX 强趋势判定阈值（无量纲）。
+   double       m_adxThreshold;
+
+   /// @brief H1 趋势过滤 SMA 均线周期（单位：根 K 线）。
+   int          m_maPeriod;
+
+   /// @brief 现价偏离 H1 均线的 ATR 倍数阈值（无量纲）。
+   double       m_deviationAtr;
+
+   /// @brief 是否在每日换日时段（04:55~05:05）暂停开新层。
+   bool         m_avoidRollover;
+
+   /// @brief 是否在周五 23:00 及以后暂停开新层。
+   bool         m_fridayLateStop;
+
+public:
+   /// @brief 构造默认配置对象并按外部输入参数完成初始赋值。
+   CGridConfig()
+   {
+      LoadFromInputs(_Symbol);
+   }
+
+   /// @brief 从全局 input 参数与指定品种加载配置快照。
+   /// @param symbol 当前运行的交易品种名称。
+   void LoadFromInputs(const string symbol)
+   {
+      m_symbol            = symbol;
+      m_magic             = InpMagic;
+      m_mode              = InpMode;
+      m_orderComment      = InpOrderComment;
+      m_useAtrStep        = InpUseAtrStep;
+      m_atrCoef           = InpAtrCoef;
+      m_atrPeriod         = InpAtrPeriod;
+      m_fixedStepPoints   = InpFixedStepPoints;
+      m_minStepPoints     = InpMinStepPoints;
+      m_maxLayers         = InpMaxLayers;
+      m_lotPerLayer       = InpLotPerLayer;
+      m_lotMultiplier     = InpLotMultiplier;
+      m_maxTotalLots      = InpMaxTotalLots;
+      m_basketTpMode      = InpBasketTpMode;
+      m_basketTpMoney     = InpBasketTpMoney;
+      m_basketTpPoints    = InpBasketTpPoints;
+      m_basketStopMoney   = InpBasketStopMoney;
+      m_stopCooldownHours = InpStopCooldownHours;
+      m_equityStopPercent = InpEquityStopPercent;
+      m_useTrendFilter    = InpUseTrendFilter;
+      m_adxThreshold      = InpAdxThreshold;
+      m_maPeriod          = InpMaPeriod;
+      m_deviationAtr      = InpDeviationAtr;
+      m_avoidRollover     = InpAvoidRollover;
+      m_fridayLateStop    = InpFridayLateStop;
+   }
+
+   /// @brief 校验配置参数合法性，阻止不安全或无意义配置加载。
+   /// @return 全部参数合法时返回 INIT_SUCCEEDED，存在非法参数时返回 INIT_PARAMETERS_INCORRECT。
+   int Validate() const
+   {
+      if(m_maxLayers < 1 || m_lotPerLayer <= 0.0 || m_maxTotalLots <= 0.0)
+      {
+         Print("GridEa参数错误：层数/手数必须为正");
+         return INIT_PARAMETERS_INCORRECT;
+      }
+      if(m_lotMultiplier < 1.0 || m_lotMultiplier > 1.3)
+      {
+         PrintFormat("GridEa参数错误：手数倍数只允许1.0~1.3，当前%.2f", m_lotMultiplier);
+         return INIT_PARAMETERS_INCORRECT;
+      }
+      if(m_equityStopPercent <= 0.0 || m_equityStopPercent >= 100.0)
+      {
+         Print("GridEa参数错误：权益回撤硬止损%应在(0,100)之间");
+         return INIT_PARAMETERS_INCORRECT;
+      }
+      return INIT_SUCCEEDED;
+   }
+
+   /// @brief 获取当前绑定的交易品种名称。
+   /// @return 交易品种字符串。
+   string Symbol() const { return m_symbol; }
+
+   /// @brief 获取 EA 魔术号。
+   /// @return 魔术号整数值。
+   long Magic() const { return m_magic; }
+
+   /// @brief 获取铺网方向模式。
+   /// @return GridMode 枚举值。
+   GridMode Mode() const { return m_mode; }
+
+   /// @brief 获取下单注释文本。
+   /// @return 订单注释字符串。
+   string OrderComment() const { return m_orderComment; }
+
+   /// @brief 获取是否启用 ATR 动态间距。
+   /// @return 启用返回 true，使用固定点数间距返回 false。
+   bool UseAtrStep() const { return m_useAtrStep; }
+
+   /// @brief 获取 ATR 动态间距系数。
+   /// @return ATR 乘数系数（无量纲）。
+   double AtrCoef() const { return m_atrCoef; }
+
+   /// @brief 获取 H1 ATR 指标计算周期。
+   /// @return ATR 周期（单位：根 K 线）。
+   int AtrPeriod() const { return m_atrPeriod; }
+
+   /// @brief 获取固定网格间距点数。
+   /// @return 固定间距（单位：点）。
+   int FixedStepPoints() const { return m_fixedStepPoints; }
+
+   /// @brief 获取网格最小保底间距点数。
+   /// @return 最小保底间距（单位：点）。
+   int MinStepPoints() const { return m_minStepPoints; }
+
+   /// @brief 获取单侧最大允许层数。
+   /// @return 最大层数（单位：层）。
+   int MaxLayers() const { return m_maxLayers; }
+
+   /// @brief 获取首层基础下单手数。
+   /// @return 首层手数（单位：手）。
+   double LotPerLayer() const { return m_lotPerLayer; }
+
+   /// @brief 获取逐层手数递增倍数。
+   /// @return 手数倍数（无量纲）。
+   double LotMultiplier() const { return m_lotMultiplier; }
+
+   /// @brief 获取双侧合计最大总手数上限。
+   /// @return 总手数上限（单位：手）。
+   double MaxTotalLots() const { return m_maxTotalLots; }
+
+   /// @brief 获取篮子止盈触发口径。
+   /// @return BasketTpMode 枚举值。
+   BasketTpMode TpMode() const { return m_basketTpMode; }
+
+   /// @brief 获取篮子止盈金额阈值。
+   /// @return 止盈金额（单位：账户货币）。
+   double BasketTpMoney() const { return m_basketTpMoney; }
+
+   /// @brief 获取篮子止盈均价偏离点数阈值。
+   /// @return 止盈距离（单位：点）。
+   int BasketTpPoints() const { return m_basketTpPoints; }
+
+   /// @brief 获取单篮最大浮亏止损金额阈值。
+   /// @return 止损金额阈值（单位：账户货币）。
+   double BasketStopMoney() const { return m_basketStopMoney; }
+
+   /// @brief 获取单篮止损后的冷却停机时长。
+   /// @return 冷却时长（单位：小时）。
+   int StopCooldownHours() const { return m_stopCooldownHours; }
+
+   /// @brief 获取账户权益峰值回撤硬止损比例。
+   /// @return 硬止损回撤百分比（单位：%）。
+   double EquityStopPercent() const { return m_equityStopPercent; }
+
+   /// @brief 获取是否启用趋势过滤。
+   /// @return 启用趋势过滤返回 true，否则返回 false。
+   bool UseTrendFilter() const { return m_useTrendFilter; }
+
+   /// @brief 获取 H1 ADX 强趋势判定阈值。
+   /// @return ADX 阈值（无量纲）。
+   double AdxThreshold() const { return m_adxThreshold; }
+
+   /// @brief 获取 H1 趋势均线 SMA 计算周期。
+   /// @return 均线周期（单位：根 K 线）。
+   int MaPeriod() const { return m_maPeriod; }
+
+   /// @brief 获取现价偏离均线的 ATR 倍数阈值。
+   /// @return 偏离 ATR 倍数（无量纲）。
+   double DeviationAtr() const { return m_deviationAtr; }
+
+   /// @brief 获取是否避开每日换日时段开新层。
+   /// @return 避开换日时段返回 true，否则返回 false。
+   bool AvoidRollover() const { return m_avoidRollover; }
+
+   /// @brief 获取是否在周五晚间停止开新层。
+   /// @return 周五 23:00 后停开新层返回 true，否则返回 false。
+   bool FridayLateStop() const { return m_fridayLateStop; }
+};
 
 #endif

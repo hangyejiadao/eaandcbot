@@ -11,23 +11,26 @@
 
 #include "Application.mqh"
 
-/// @brief 响应终端初始化事件，委托应用层完成参数校验、句柄创建与状态恢复。
-/// @return 应用层初始化结果（INIT_SUCCEEDED、INIT_PARAMETERS_INCORRECT 或 INIT_FAILED）。
+/// @brief 网格 EA 全局应用控制器实例，统一管理配置、状态、行情、信号与执行各层对象。
+CGridApplication g_app;
+
+/// @brief 响应终端初始化事件，委托应用控制器完成参数校验、句柄创建与状态恢复。
+/// @return 应用控制器初始化结果（INIT_SUCCEEDED、INIT_PARAMETERS_INCORRECT 或 INIT_FAILED）。
 int OnInit()
 {
-   return GridInitialize();
+   return g_app.Initialize();
 }
 
-/// @brief 响应终端反初始化事件，委托应用层成对释放指标句柄并清理图表注释。
+/// @brief 响应终端反初始化事件，委托应用控制器成对释放指标句柄并清理图表注释。
 /// @param reason 终端传入的卸载原因代码。
 void OnDeinit(const int reason)
 {
-   GridShutdown(reason);
+   g_app.Shutdown(reason);
 }
 
-/// @brief 响应图表新报价事件，委托应用层执行权益风控、篮子平仓及网格开层编排。
+/// @brief 响应图表新报价事件，委托应用控制器执行权益风控、篮子平仓及网格开层编排。
 void OnTick()
 {
-   GridProcessTick();
+   g_app.ProcessTick();
 }
 //+------------------------------------------------------------------+
