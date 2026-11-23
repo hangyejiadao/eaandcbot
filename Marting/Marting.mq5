@@ -11,7 +11,7 @@ input ENUM_ORDER_TYPE ordertype;
 int OnInit()
   {
 //---
-   
+   int a=1;
 //---
    return(INIT_SUCCEEDED);
   }

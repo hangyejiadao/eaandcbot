@@ -44,7 +44,7 @@ input int    InpAtrPeriod               = 14;   // ATR 周期（根）
 
 //--- 分档移动止损参数（按每手账户货币金额计算）
 input group "移动止损"
-input bool   InpUseTrailingStop  = true;      // 是否启用移动止损
+input bool   InpUseTrailingStop  = false;      // 是否启用移动止损
 input double InpTrailTrigger1    = 100.0;     // 第一档触发金额（每手）
 input double InpTrailLock1       = 10.0;      // 第一档锁利金额（每手）
 input double InpTrailTrigger2    = 150.0;     // 第二档触发金额（每手）
