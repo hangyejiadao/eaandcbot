@@ -22,6 +22,7 @@
 #include  "../Include/IndicatorRecommend.mqh"
 #include "../Include/Jiaoyi.mqh"
 #include  "./StopMoveLoss.mqh"
+#include  "./DailyLossGuard.mqh"
 input int Magic = 10; //魔术码
 input bool WsEnabled = false; //启用 WebSocket 通信（EA 做服务端监听，网站主动连入）
 input string WsHost = "127.0.0.1"; //监听地址（与网站同机时填 127.0.0.1，只接受本机连入）
@@ -60,6 +61,8 @@ input int  PositionMovePoint=100;//开始移动止损位置
 
 
 input int MaxCount=3;//每天做多订单
+input bool IsEnableDailyMaxLoss = false; //是否启用每日最大亏损控制
+input double DailyMaxLossAmount = 100.0; //每日最大亏损金额（账户货币，必须大于 0）
 
 input string IndicatorSettings="********指标统计********";
 input int IndicatorRsiPeriod=14;//RSI周期
@@ -97,6 +100,8 @@ Strategy mStrategy(Magic);
 HandleEvent mEvent(Magic);
 OrderHelper mOrderHelper;
 StopMoveLoss mStopMoveLoss;
+/// @brief 每日最大亏损风控守护实例，负责监控账户当日亏损并在触达上限后全平全部持仓与挂单。
+DailyLossGuard mDailyLossGuard;
 Notify  mNotify;
 bool isListenOrder = true;
 
@@ -119,10 +124,15 @@ bool IsBacktest() {
 //+------------------------------------------------------------------+
 
 
-/// @brief 初始化 EA、创建四周期均线句柄、同步回测状态并启动 250 毫秒 API 轮询定时器。
+/// @brief 初始化 EA、校验每日最大亏损配置、创建四周期均线句柄、同步回测状态并启动 250 毫秒轮询定时器。
 /// @return 配置、均线句柄和定时器均初始化成功时返回 INIT_SUCCEEDED，否则返回 INIT_FAILED。
 int OnInit() {
    Init();
+   if(!mDailyLossGuard.Configure(IsEnableDailyMaxLoss, DailyMaxLossAmount)) {
+      PrintFormat("初始化每日最大亏损风控失败，IsEnableDailyMaxLoss=%s DailyMaxLossAmount=%.4f",
+                  IsEnableDailyMaxLoss ? "true" : "false", DailyMaxLossAmount);
+      return INIT_FAILED;
+   }
    mWsServer.Configure(WsEnabled, WsHost, WsPort, "/ws/ea", WsToken);
    if(!mApiHelper.InitializeMaHandles(Symbol())) {
       PrintFormat("初始化均线句柄失败，品种=%s", Symbol());
@@ -251,10 +261,21 @@ void ListenPanel() {
    }
 }
 
-/// @brief 定时器事件处理器，每 250 毫秒轮询一次 API 请求。
-/// @note 该轮询使 EA 在没有新报价时仍能向行情分析页面提供指标数据。
-void OnTimer() {
+/// @brief 执行每日最大亏损检查，并在触发熔断或全平事件时转发外部通知。
+/// @return 当日已触发每日最大亏损熔断时返回 true，否则返回 false。
+/// @note 可能产生撤单、平仓及外部通知副作用；未启用时直接返回 false。
+bool EnforceDailyMaxLoss() {
+   string noticeMessage = "";
+   bool breached = mDailyLossGuard.Enforce(noticeMessage);
+   if(noticeMessage != "")
+      mNotify.Info(noticeMessage);
+   return breached;
+}
 
+/// @brief 定时器事件处理器，每 250 毫秒执行一次每日最大亏损兜底监控。
+/// @note 即使当前图表品种暂无新报价，也能及时监测其他品种浮亏或手工下单并执行全平。
+void OnTimer() {
+   EnforceDailyMaxLoss();
 }
 
 
@@ -299,18 +320,23 @@ void OnDeinit(const int reason) {
    EventKillTimer();
    mApiHelper.ReleaseMaHandles();
 }
-//+------------------------------------------------------------------+
-//| EA 报价事件函数                                                   |
-//+------------------------------------------------------------------+
+/// @brief EA 报价事件处理器：先执行每日最大亏损风控，再按需执行策略、交互监听、移动止损及复核。
+/// @note 当日触发每日最大亏损熔断后，跳过策略开仓与移动止损，但保留只读接口响应，并在末尾复核确保无漏网订单。
 void OnTick() {
+   bool dailyLossBreached = EnforceDailyMaxLoss();
 
    string Jdata = InteractionHelper::GetData();
-   mStrategy.Execute(Jdata);
+   if(!dailyLossBreached)
+      mStrategy.Execute(Jdata);
    isStartTimer=true;
    Listen();
-   mStopMoveLoss.Execute();
+   if(!dailyLossBreached)
+      mStopMoveLoss.Execute();
    ListenWs();
    ListenPanel();
+
+   if(mDailyLossGuard.IsEnabled())
+      EnforceDailyMaxLoss();
 }
 
 
@@ -328,6 +354,11 @@ void OnTrade() {
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
+/// @brief 交易事务事件处理器：转发订单监听，并在新增成交或挂单时立即复核每日最大亏损风控。
+/// @param trans 终端回调的交易事务信息。
+/// @param request 关联的交易请求结构。
+/// @param result 关联的交易结果结构。
+/// @note 仅在成交新增或挂单新增事件时触发风控复核，若已超过每日最大亏损将立即全平撤单。
 void  OnTradeTransaction(
    const MqlTradeTransaction&    trans,        // 交易结构
    const MqlTradeRequest&        request,      // 请求结构
@@ -336,6 +367,11 @@ void  OnTradeTransaction(
 
    mOrderHelper.ListenOrders(trans);
    isListenOrder = true;
+
+   if(mDailyLossGuard.IsEnabled() &&
+      (trans.type == TRADE_TRANSACTION_DEAL_ADD || trans.type == TRADE_TRANSACTION_ORDER_ADD)) {
+      EnforceDailyMaxLoss();
+   }
 }
 
 

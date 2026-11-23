@@ -1,4 +1,4 @@
-﻿{
+{
   "platform"    :"mt5",
   "program_type":"expert",
   "copyright"   :"Copyright 2022, MetaQuotes Ltd.",
@@ -321,6 +321,11 @@
     },
     {
       "path":"WsServer.mqh",
+      "compile":false,
+      "relative_to_project":true
+    },
+    {
+      "path":"DailyLossGuard.mqh",
       "compile":false,
       "relative_to_project":true
     }
