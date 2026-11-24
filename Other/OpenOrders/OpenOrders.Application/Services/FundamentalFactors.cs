@@ -135,8 +135,10 @@ public static class FundamentalFactors
             string csv = await response.Content.ReadAsStringAsync(cancellationToken);
             return ParseSeries(csv);
         }
-        catch (Exception exception) when (exception is not OperationCanceledException)
+        catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
+            // 注意：HttpClient.Timeout 触发的是 TaskCanceledException（OperationCanceledException 的子类），
+            // 但此时调用方令牌并未取消，必须按拉取失败处理；只有调用方真的取消时才向上抛。
             logger.LogError(exception, "基本面因子拉取失败，序列={SeriesId}", definition.Id);
             return [];
         }

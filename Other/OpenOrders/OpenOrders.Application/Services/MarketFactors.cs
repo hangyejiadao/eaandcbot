@@ -133,7 +133,17 @@ public static class MarketFactors
         ILogger logger,
         CancellationToken cancellationToken)
     {
-        string panel = await FundamentalFactors.GetPanelTextAsync(logger, cancellationToken);
+        string panel;
+        try
+        {
+            panel = await FundamentalFactors.GetPanelTextAsync(logger, cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            // 基本面只是面板的补充行：任何失败都降级为空，绝不能拖垮整个因子接口。
+            logger.LogError(exception, "行情多因子面板读取基本面失败，已降级为仅技术因子");
+            return [];
+        }
         if (panel.StartsWith("（基本面因子不可用", StringComparison.Ordinal))
         {
             return [];
