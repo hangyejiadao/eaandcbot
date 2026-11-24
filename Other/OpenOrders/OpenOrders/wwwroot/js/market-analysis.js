@@ -586,14 +586,14 @@
 
             const payload = await response.json().catch(() => null);
             if (!response.ok) {
-                throw new Error(payload?.error || `读取失败（HTTP ${response.status}）`);
+                throw new Error(payload?.error || payload?.detail || payload?.title || `读取失败（HTTP ${response.status}）`);
             }
 
             renderFactors(payload);
         } catch (error) {
             factorsNote.textContent = error.name === "AbortError"
                 ? "多因子加载超时（服务端拉取较慢），点「刷新数据」重试；服务端缓存生成后会很快。"
-                : "多因子面板暂时不可用（需登录且已配置 MT5 MCP）。";
+                : `多因子面板暂时不可用：${error.message || "未知错误"}`;
         } finally {
             window.clearTimeout(timeout);
         }
