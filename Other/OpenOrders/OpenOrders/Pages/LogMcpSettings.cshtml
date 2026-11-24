@@ -1,0 +1,123 @@
+@page
+@model OpenOrders.Pages.LogMcpSettingsModel
+@{
+    ViewData["Title"] = "日志 MCP 配置";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">日志 MCP 配置</h1>
+        <p class="text-muted mb-0">把 OpenOrders 的应用日志以 MCP 协议只读开放给 AI 客户端（搜索日志、读取异常详情）。本机回环访问免令牌；远程访问必须开启下方开关并携带 Bearer 令牌。设置存数据库，保存后即时生效、无需重启。</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success" role="alert">@Model.SuccessMessage</div>
+}
+@if (!string.IsNullOrEmpty(Model.TestResult))
+{
+    <div class="alert alert-info" role="alert">@Model.TestResult</div>
+}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 text-muted">当前状态</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">端点地址</dt>
+            <dd class="col-sm-9 font-monospace">@Model.EndpointUrl</dd>
+            <dt class="col-sm-3">远程访问</dt>
+            <dd class="col-sm-9">
+                @if (!Model.HasSettings)
+                {
+                    <span class="badge text-bg-secondary">未配置</span>
+                    <span class="text-muted ms-2">从未在页面保存过设置：远程访问按配置文件 Mcp:LogAccessToken 决定（通常为空，即仅本机可用）。</span>
+                }
+                else if (Model.Enabled)
+                {
+                    <span class="badge text-bg-success">已启用</span>
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary">未启用</span>
+                    <span class="text-muted ms-2">仅本机回环可访问，远程请求一律拒绝。</span>
+                }
+            </dd>
+            <dt class="col-sm-3">访问令牌</dt>
+            <dd class="col-sm-9 font-monospace">@(Model.MaskedToken ?? "未配置")</dd>
+            <dt class="col-sm-3">最近保存</dt>
+            <dd class="col-sm-9">@(Model.UpdatedText ?? "—")</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 text-muted">访问设置</h2>
+        <form method="post">
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" asp-for="Enabled" />
+                <label class="form-check-label" asp-for="Enabled">允许携带令牌的远程访问</label>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="AccessToken">访问令牌（Bearer）</label>
+                <div class="input-group">
+                    <input class="form-control font-monospace" asp-for="AccessToken" autocomplete="off" maxlength="128" placeholder="尚未配置令牌" />
+                    <button class="btn btn-outline-secondary" type="button" data-copy-target="AccessToken">复制</button>
+                </div>
+                <div class="form-text">令牌相当于日志的只读钥匙，请勿外传；清空并保存等于关闭远程令牌访问。点「生成新令牌」会立即换新并启用远程访问，旧令牌即时失效。</div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit" asp-page-handler="Save">保存设置</button>
+                <button class="btn btn-outline-warning" type="submit" asp-page-handler="Generate" onclick="return confirm('生成新令牌后旧令牌立即失效，已接入的客户端需要同步更新配置，确定继续？');">生成新令牌</button>
+                <button class="btn btn-outline-info" type="submit" asp-page-handler="Test">测试连接</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 text-muted">客户端配置</h2>
+        @if (Model.ClientConfigJson is null)
+        {
+            <p class="mb-0 text-muted">尚未保存令牌：先在上方生成或保存一个令牌，这里会生成可直接粘贴到 MCP 客户端（如 Claude Code、Cursor、Muse）的配置 JSON。</p>
+        }
+        else
+        {
+            <p class="text-muted">把下面 JSON 合并进你的 MCP 客户端配置即可接入；令牌变更后需同步更新。</p>
+            <textarea class="form-control font-monospace" id="clientConfigJson" rows="10" readonly>@Model.ClientConfigJson</textarea>
+            <button class="btn btn-outline-secondary btn-sm mt-2" type="button" data-copy-target="clientConfigJson">复制配置 JSON</button>
+        }
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 text-muted">可用工具（只读）</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-3 font-monospace">search_logs</dt>
+            <dd class="col-sm-9">按日期（上海时区）、等级、关键字、TraceId 检索应用日志，支持只看异常与分页；单条只返回消息预览。</dd>
+            <dt class="col-sm-3 font-monospace">get_log_detail</dt>
+            <dd class="col-sm-9">按 search_logs 返回的编号读取单条日志全文：渲染消息、结构化属性与完整异常（含内部异常链与堆栈）。</dd>
+        </dl>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll("[data-copy-target]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            var target = document.getElementById(button.getAttribute("data-copy-target"));
+            if (target) {
+                navigator.clipboard.writeText(target.value);
+                var original = button.textContent;
+                button.textContent = "已复制";
+                setTimeout(function () { button.textContent = original; }, 1500);
+            }
+        });
+    });
+</script>

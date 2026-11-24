@@ -4,7 +4,9 @@ using System.Text;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc;
 using OpenOrders.Application.Common;
+using OpenOrders.Application.Services;
 using OpenOrders.Domain.Common;
+using OpenOrders.Infrastructure.Persistence;
 using OpenOrders.Logging;
 
 namespace OpenOrders.Controllers;
@@ -12,16 +14,19 @@ namespace OpenOrders.Controllers;
 /// <summary>
 /// 把应用日志以 MCP（Model Context Protocol，Streamable HTTP）协议只读暴露给 AI Agent，
 /// 让 Agent 能自行检索异常日志并读取完整异常详情，不再依赖人工复制粘贴日志。
-/// 仅允许本机回环访问，或携带配置项 Mcp:LogAccessToken 对应的 Bearer 令牌访问。
+/// 仅允许本机回环访问，或携带访问令牌的 Bearer 请求访问；令牌与启用开关在
+/// 「日志 MCP 配置」页维护（存数据库，改完即时生效），页面从未保存过时回退到配置项 Mcp:LogAccessToken。
 /// </summary>
 /// <param name="logQuery">应用日志查询服务。</param>
-/// <param name="configuration">应用配置，用于读取可选的 MCP 访问令牌。</param>
+/// <param name="configuration">应用配置，用于读取兜底的 MCP 访问令牌。</param>
+/// <param name="database">主数据库上下文，用于读取日志 MCP 访问设置。</param>
 /// <param name="logger">当前控制器日志。</param>
 [ApiController]
 [Route("mcp/logs")]
 public sealed class LogMcpController(
     SerilogQueryService logQuery,
     IConfiguration configuration,
+    OpenOrdersDbContext database,
     ILogger<LogMcpController> logger) : ControllerBase
 {
     /// <summary>搜索结果中单条日志消息的预览长度上限，完整内容通过详情工具读取。</summary>
@@ -47,7 +52,7 @@ public sealed class LogMcpController(
     [HttpPost]
     public async Task<IActionResult> PostAsync(CancellationToken cancellationToken)
     {
-        if (!IsAuthorized())
+        if (!await IsAuthorizedAsync(cancellationToken))
         {
             return Unauthorized();
         }
@@ -105,10 +110,13 @@ public sealed class LogMcpController(
     }
 
     /// <summary>
-    /// 校验访问来源：回环地址直接放行；其他来源必须携带与配置一致的 Bearer 令牌。
+    /// 校验访问来源：回环地址直接放行；其他来源必须携带与设置一致的 Bearer 令牌，
+    /// 且配置页的远程访问开关处于开启状态。设置以数据库为准（配置页维护），
+    /// 数据库从未保存过设置时回退到配置项 Mcp:LogAccessToken（视为已启用）。
     /// </summary>
+    /// <param name="cancellationToken">请求取消标记。</param>
     /// <returns>允许访问时返回 <see langword="true"/>。</returns>
-    private bool IsAuthorized()
+    private async Task<bool> IsAuthorizedAsync(CancellationToken cancellationToken)
     {
         IPAddress? remote = HttpContext.Connection.RemoteIpAddress;
         if (remote is not null)
@@ -120,7 +128,22 @@ public sealed class LogMcpController(
             }
         }
 
-        string configured = configuration["Mcp:LogAccessToken"] ?? string.Empty;
+        LogMcpSettings.Current settings = await LogMcpSettings.GetAsync(database, cancellationToken);
+        string configured;
+        if (settings.HasRow)
+        {
+            if (!settings.Enabled)
+            {
+                return false;
+            }
+
+            configured = settings.AccessToken;
+        }
+        else
+        {
+            configured = configuration["Mcp:LogAccessToken"] ?? string.Empty;
+        }
+
         if (string.IsNullOrWhiteSpace(configured))
         {
             return false;

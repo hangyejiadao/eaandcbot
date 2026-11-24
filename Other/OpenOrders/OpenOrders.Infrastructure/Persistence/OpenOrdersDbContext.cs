@@ -59,6 +59,9 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
     /// <summary>保存网站与 EA 的 WebSocket 通信设置（共享令牌），全表只保留一行。</summary>
     public DbSet<EaCommunicationSetting> EaCommunicationSettings => Set<EaCommunicationSetting>();
 
+    /// <summary>保存日志 MCP 的访问设置（启用开关与远程访问令牌），全表只保留一行。</summary>
+    public DbSet<LogMcpSetting> LogMcpSettings => Set<LogMcpSetting>();
+
     /// <summary>保存软件授权的加密授权码与最近一次验证缓存，全表只保留一行。</summary>
     public DbSet<LicenseSetting> LicenseSettings => Set<LicenseSetting>();
 
@@ -109,6 +112,9 @@ public sealed class OpenOrdersDbContext(DbContextOptions<OpenOrdersDbContext> op
         modelBuilder.Entity<EaCommunicationSetting>().Property(item => item.WsToken).HasMaxLength(128);
         modelBuilder.Entity<EaCommunicationSetting>().Property(item => item.WsHost).HasMaxLength(255);
         modelBuilder.Entity<EaCommunicationSetting>().Property(item => item.UpdatedBy).HasMaxLength(256);
+        modelBuilder.Entity<LogMcpSetting>().HasKey(item => item.Id);
+        modelBuilder.Entity<LogMcpSetting>().Property(item => item.AccessToken).HasMaxLength(128);
+        modelBuilder.Entity<LogMcpSetting>().Property(item => item.UpdatedBy).HasMaxLength(256);
         modelBuilder.Entity<LicenseSetting>().HasKey(item => item.Id);
         modelBuilder.Entity<LicenseSetting>().Property(item => item.ProtectedLicenseKey).HasMaxLength(2048);
         modelBuilder.Entity<LicenseSetting>().Property(item => item.ApplicationName).HasMaxLength(256);

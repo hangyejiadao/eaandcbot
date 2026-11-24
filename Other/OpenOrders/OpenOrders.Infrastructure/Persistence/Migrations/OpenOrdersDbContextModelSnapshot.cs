@@ -625,6 +625,33 @@ namespace OpenOrders.Infrastructure.Persistence.Migrations
                     b.ToTable("LicenseSettings");
                 });
 
+            modelBuilder.Entity("OpenOrders.Domain.Entities.LogMcpSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AccessToken")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LogMcpSettings");
+                });
+
             modelBuilder.Entity("OpenOrders.Domain.Entities.PortForwardRule", b =>
                 {
                     b.Property<int>("Id")
