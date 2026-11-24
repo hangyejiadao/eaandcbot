@@ -398,7 +398,8 @@ WeixinDirectDeliveryService? weixinDelivery = null)
             // 与图表接口同口径：工具按 MT5 服务器时间（UTC+3）字面标签筛选，窗口必须换算成服务器时间，
             // 否则模型上下文会缺失正在形成中的最新 K 线。
             var serverNow = DateTime.UtcNow.AddHours(3);
-            double windowMinutes = AutoTradeMath.TimeframeMinutes(timeframe) * 90.0;
+            // 窗口取 320 根：模型只看最近 40 根，但多因子面板需要 ROC168 与 MA200 的长窗口。
+            double windowMinutes = AutoTradeMath.TimeframeMinutes(timeframe) * 320.0;
             var arguments = new
             {
                 symbol = config.Symbol,
@@ -418,7 +419,29 @@ WeixinDirectDeliveryService? weixinDelivery = null)
                 return $"（{timeframe} K 线不可用：MCP 未返回历史数据。）";
             }
 
+            var bars = new List<AutoTradeFactors.Bar>();
+            foreach (JsonNode? item in history)
+            {
+                if (item is not JsonObject barObject)
+                {
+                    continue;
+                }
+
+                bars.Add(new AutoTradeFactors.Bar(
+                    ReadValue(barObject, "open"),
+                    ReadValue(barObject, "high"),
+                    ReadValue(barObject, "low"),
+                    ReadValue(barObject, "close")));
+            }
+
+            string? factorPanel = AutoTradeFactors.BuildPanelText(timeframe, bars);
             var builder = new StringBuilder();
+            if (factorPanel != null)
+            {
+                builder.AppendLine(factorPanel);
+                builder.AppendLine();
+            }
+
             builder.AppendLine(timeframe + " K 线（最近 " + Math.Min(MaxContextBars, history.Count) + " 根，时间为 MT5 服务器时间）：");
             foreach (JsonNode? item in history.TakeLast(MaxContextBars))
             {
@@ -446,7 +469,7 @@ WeixinDirectDeliveryService? weixinDelivery = null)
         }
     }
 
-    /// <summary>组装发送给模型的行情上下文：报价、K 线、账户、同品种持仓与本轮固定执行参数。</summary>
+    /// <summary>组装发送给模型的行情上下文：报价、K 线与多因子面板（含使用规则）、账户、同品种持仓与本轮固定执行参数；组装结果会随运行记录落库，因子快照因此一并留存。</summary>
     /// <param name="config">本轮的配置快照。</param>
     /// <param name="quote">当前报价。</param>
     /// <param name="overview">账户与持仓总览。</param>
@@ -462,6 +485,8 @@ WeixinDirectDeliveryService? weixinDelivery = null)
     {
         var builder = new StringBuilder();
         builder.AppendLine("现在执行一轮自动交易决策。请依据你的策略指令与下面的实时数据，只输出一个决策 JSON。");
+        builder.AppendLine();
+        builder.AppendLine("多因子面板使用规则：以动量（ROC）与 MA200 趋势背景定方向，两者冲突时降低置信度；RSI 仅作背景参考，不得单独作为开仓依据；ATR 只用于评估波动与止损尺度，不定方向。");
         builder.AppendLine();
         builder.AppendLine("");
         builder.AppendLine(string.Format(
@@ -758,6 +783,15 @@ WeixinDirectDeliveryService? weixinDelivery = null)
     private static string ReadText(JsonObject entry, string name)
     {
         return entry[name] is JsonValue value && value.TryGetValue<string>(out string? text) ? text : "";
+    }
+
+    /// <summary>读取 K 线 JSON 对象中的数值字段（因子计算用）。</summary>
+    /// <param name="entry">单根 K 线对象。</param>
+    /// <param name="name">字段名。</param>
+    /// <returns>数值；缺失或不可解析时返回 0。</returns>
+    private static double ReadValue(JsonObject entry, string name)
+    {
+        return entry[name] is JsonValue value && value.TryGetValue<double>(out double parsed) ? parsed : 0;
     }
 
     /// <summary>读取 K 线 JSON 对象中的数值字段并按不变文化格式化。</summary>
