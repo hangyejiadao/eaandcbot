@@ -126,6 +126,43 @@
         </div>
     </section>
 
+    <section class="factors-section" aria-labelledby="factorsHeading">
+        <div class="section-heading">
+            <div>
+                <h2 id="factorsHeading">多因子面板</h2>
+                <p>服务端计算（MT5 K 线 + FRED 基本面），与 AI 决策同口径，5 分钟缓存</p>
+            </div>
+        </div>
+
+        <div class="table-responsive analysis-table-wrap">
+            <table class="table analysis-table align-middle mb-0">
+                <caption class="visually-hidden">服务端多因子在 30 分钟、1 小时、4 小时和日线周期的读数</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">因子</th>
+                        <th scope="col">30 分钟</th>
+                        <th scope="col">1 小时</th>
+                        <th scope="col">4 小时</th>
+                        <th scope="col">日线</th>
+                    </tr>
+                </thead>
+                <tbody id="factorRows">
+                    <tr class="loading-row">
+                        <td colspan="5">
+                            <span>等待数据</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="fundamentals-block" id="fundamentalsBlock" hidden>
+            <h3 class="fundamentals-title">基本面 · FRED（黄金背景）</h3>
+            <ul class="fundamentals-list" id="fundamentalsList"></ul>
+        </div>
+        <p class="factors-note" id="factorsNote" aria-live="polite"></p>
+    </section>
+
     <section class="rules-section" aria-labelledby="rulesHeading">
         <div class="section-heading">
             <div>
@@ -165,6 +202,10 @@
             <div class="rule-item">
                 <dt>经典枢轴点</dt>
                 <dd>使用各周期上一根已收盘 K 线计算 P、三级支撑和三级阻力，不参与方向投票</dd>
+            </div>
+            <div class="rule-item">
+                <dt>多因子面板</dt>
+                <dd>服务端经 MT5 K 线计算：ROC 动量与 MA200 偏离定方向背景，ATR 只看波动尺度，RSI 只作背景读数；基本面来自 FRED（实际利率、美元、VIX、CPI），仅对黄金类品种展示</dd>
             </div>
         </dl>
     </section>

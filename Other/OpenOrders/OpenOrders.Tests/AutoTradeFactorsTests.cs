@@ -60,4 +60,23 @@ public sealed class AutoTradeFactorsTests
         Assert.Contains("MA200=不可用", panel);
         Assert.Contains("regime=unknown", panel);
     }
+
+    /// <summary>结构化快照应与文本面板同口径：持续上涨时动量与偏离为正、趋势为 uptrend。</summary>
+    [Fact]
+    public void BuildSnapshotMatchesPanelForRisingSeries()
+    {
+        AutoTradeFactors.FactorSnapshot? snapshot = AutoTradeFactors.BuildSnapshot(RisingBars(320, 1.0));
+        Assert.NotNull(snapshot);
+        Assert.True(snapshot!.Roc168Percent > 0);
+        Assert.True(snapshot.Ma200DeviationPercent > 0);
+        Assert.Equal("uptrend", snapshot.Regime);
+        Assert.Equal(100.0, snapshot.Rsi14);
+    }
+
+    /// <summary>结构化快照在 K 线不足 60 根时应返回 null。</summary>
+    [Fact]
+    public void BuildSnapshotReturnsNullBelowMinimumBars()
+    {
+        Assert.Null(AutoTradeFactors.BuildSnapshot(RisingBars(30, 1.0)));
+    }
 }

@@ -21,6 +21,10 @@
     const overallSignal = document.getElementById("overallSignal");
     const overallDirection = document.getElementById("overallDirection");
     const overallCounts = document.getElementById("overallCounts");
+    const factorRows = document.getElementById("factorRows");
+    const fundamentalsBlock = document.getElementById("fundamentalsBlock");
+    const fundamentalsList = document.getElementById("fundamentalsList");
+    const factorsNote = document.getElementById("factorsNote");
 
     const timeframes = [
         { property: "ThirtyMinuteValue", code: "M30", title: "30 分钟", bullIndex: 0 },
@@ -453,6 +457,126 @@
         indicatorRows.replaceChildren(fragment);
     }
 
+    function createFactorCell(directionKey, label, valueText) {
+        const tableCell = document.createElement("td");
+        const signal = document.createElement("div");
+        const direction = document.createElement("span");
+        const value = document.createElement("span");
+
+        signal.className = "signal-cell";
+        signal.dataset.direction = directionKey;
+        direction.className = "signal-direction";
+        direction.textContent = label;
+        value.className = "signal-value";
+        value.textContent = valueText ?? "";
+        signal.append(direction, value);
+        tableCell.append(signal);
+        return tableCell;
+    }
+
+    function unavailableFactorCell() {
+        return createFactorCell("unavailable", "不可用", "");
+    }
+
+    function percentFactorCell(value) {
+        if (value === null || value === undefined) {
+            return unavailableFactorCell();
+        }
+
+        const directionKey = value > 0 ? "bullish" : value < 0 ? "bearish" : "neutral";
+        const label = value > 0 ? "偏多" : value < 0 ? "偏空" : "中性";
+        const text = `${value > 0 ? "+" : ""}${value.toFixed(2)}%`;
+        return createFactorCell(directionKey, label, text);
+    }
+
+    function regimeFactorCell(regime) {
+        switch (regime) {
+            case "uptrend":
+                return createFactorCell("bullish", "上行", "");
+            case "downtrend":
+                return createFactorCell("bearish", "下行", "");
+            case "mixed":
+                return createFactorCell("neutral", "混合", "");
+            default:
+                return createFactorCell("unavailable", "未知", "");
+        }
+    }
+
+    const factorRowDefinitions = [
+        { name: "ROC24 动量", category: "短中期动量", cell: (snapshot) => percentFactorCell(snapshot.roc24Percent) },
+        { name: "ROC168 动量", category: "长周期动量", cell: (snapshot) => percentFactorCell(snapshot.roc168Percent) },
+        { name: "MA200 偏离", category: "趋势背景", cell: (snapshot) => percentFactorCell(snapshot.ma200DeviationPercent) },
+        { name: "ATR14", category: "波动尺度", cell: (snapshot) => snapshot.atr14 == null ? unavailableFactorCell() : createFactorCell("neutral", "波动", snapshot.atr14.toFixed(2)) },
+        { name: "RSI14", category: "背景读数", cell: (snapshot) => snapshot.rsi14 == null ? unavailableFactorCell() : createFactorCell("neutral", "背景", snapshot.rsi14.toFixed(1)) },
+        { name: "趋势状态", category: "动量与均线综合", cell: (snapshot) => regimeFactorCell(snapshot.regime) }
+    ];
+
+    function renderFactors(payload) {
+        const snapshots = new Map();
+        (payload.timeframes ?? []).forEach((item) => snapshots.set(item.timeframe, item.snapshot));
+
+        const fragment = document.createDocumentFragment();
+        factorRowDefinitions.forEach((definition) => {
+            const row = document.createElement("tr");
+            const heading = document.createElement("th");
+            const name = document.createElement("span");
+            const category = document.createElement("span");
+
+            heading.scope = "row";
+            name.className = "indicator-name";
+            name.textContent = definition.name;
+            category.className = "indicator-category";
+            category.textContent = definition.category;
+            heading.append(name, category);
+            row.append(heading);
+
+            timeframes.forEach((timeframe) => {
+                const snapshot = snapshots.get(timeframe.code);
+                row.append(snapshot ? definition.cell(snapshot) : unavailableFactorCell());
+            });
+            fragment.append(row);
+        });
+        factorRows.replaceChildren(fragment);
+
+        if (payload.isGold) {
+            fundamentalsBlock.hidden = false;
+            const lines = payload.fundamentals ?? [];
+            if (lines.length === 0) {
+                const item = document.createElement("li");
+                item.textContent = "基本面暂时不可用（FRED 拉取失败）。";
+                fundamentalsList.replaceChildren(item);
+            } else {
+                const items = lines.map((line) => {
+                    const item = document.createElement("li");
+                    item.textContent = line;
+                    return item;
+                });
+                fundamentalsList.replaceChildren(...items);
+            }
+        } else {
+            fundamentalsBlock.hidden = true;
+            fundamentalsList.replaceChildren();
+        }
+
+        if (payload.error) {
+            factorsNote.textContent = payload.error;
+        } else if (payload.generatedAt) {
+            const generated = new Date(payload.generatedAt);
+            factorsNote.textContent = `多因子更新于 ${generated.toLocaleString("zh-CN", { timeZone: "Asia/Shanghai", hour12: false })}（5 分钟缓存）`;
+        } else {
+            factorsNote.textContent = "";
+        }
+    }
+
+    async function loadFactors(symbol) {
+        try {
+            const payload = await apiGet("Factors", { symbol });
+            renderFactors(payload);
+        } catch {
+            factorsNote.textContent = "多因子面板暂时不可用（需登录且已配置 MT5 MCP）。";
+        }
+    }
+
     function renderEmptyState(message) {
         const row = document.createElement("tr");
         const cell = document.createElement("td");
@@ -543,6 +667,7 @@
 
             renderSummaries(indicators);
             renderIndicatorRows(indicators);
+            loadFactors(symbol);
             hasData = true;
             analysisAlert.classList.add("d-none");
             analysisAlert.textContent = "";

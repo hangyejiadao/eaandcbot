@@ -101,6 +101,18 @@ public sealed class OpenOrdersApiClient(
         return SendAsync(HttpMethod.Get, path, null, cancellationToken);
     }
 
+    /// <summary>读取服务端多因子面板 JSON（技术因子与基本面）。</summary>
+    /// <param name="symbol">需要查询的交易品种。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保留 API 状态码和内容类型的响应。</returns>
+    public Task<ApiResult> GetMarketFactorsAsync(
+        string? symbol,
+        CancellationToken cancellationToken)
+    {
+        string path = $"api/market/factors?symbol={Uri.EscapeDataString(symbol ?? string.Empty)}";
+        return SendAsync(HttpMethod.Get, path, null, cancellationToken);
+    }
+
     /// <summary>读取当前用户的一页定时任务。</summary>
     /// <param name="pageNumber">从 1 开始的页码。</param>
     /// <param name="pageSize">每页任务数。</param>

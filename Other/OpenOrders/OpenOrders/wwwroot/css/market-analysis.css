@@ -154,8 +154,33 @@
 
 .summary-section,
 .matrix-section,
+.factors-section,
 .rules-section {
   padding: 26px 0 0;
+}
+
+.fundamentals-block {
+  margin-top: 16px;
+}
+
+.fundamentals-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.fundamentals-list {
+  color: #55585d;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.factors-note {
+  color: #55585d;
+  font-size: 0.8rem;
+  margin-top: 10px;
 }
 
 .section-heading {

@@ -27,6 +27,18 @@ public sealed class MarketAnalysisModel(OpenOrdersApiClient api) : PageModel
         return result.ToContentResult();
     }
 
+    /// <summary>调用 API 读取指定品种的服务端多因子面板 JSON。</summary>
+    /// <param name="symbol">需要查询的交易品种。</param>
+    /// <param name="cancellationToken">取消请求的标记。</param>
+    /// <returns>保留 API 状态码和响应的内容结果。</returns>
+    public async Task<IActionResult> OnGetFactorsAsync(
+        string? symbol,
+        CancellationToken cancellationToken)
+    {
+        ApiResult result = await api.GetMarketFactorsAsync(symbol, cancellationToken);
+        return result.ToContentResult();
+    }
+
     /// <summary>调用 API 读取 MT5 品种类型，并定位指定品种所属的类型。</summary>
     /// <param name="symbol">可选的待定位品种。</param>
     /// <param name="cancellationToken">取消请求的标记。</param>

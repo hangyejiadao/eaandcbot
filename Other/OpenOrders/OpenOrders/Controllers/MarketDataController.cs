@@ -1,8 +1,10 @@
 ﻿using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
-
+using Microsoft.Extensions.DependencyInjection;
 using OpenOrders.Application.Services;
+using OpenOrders.Infrastructure.Persistence;
 
 namespace OpenOrders.Controllers;
 
@@ -362,6 +364,45 @@ public sealed class MarketDataController(
             logger.LogError(exception, "Failed to retrieve indicator data from EA.");
             return Problem("读取 EA 指标数据失败，请稍后重试。", statusCode: StatusCodes.Status503ServiceUnavailable);
         }
+    }
+
+    /// <summary>读取服务端多因子面板：技术因子经 MT5 MCP 拉 K 线计算（与 AI 自动交易决策同一口径），黄金类品种再附 FRED 基本面行；结果带 5 分钟缓存。</summary>
+    /// <param name="symbol">需要查询的交易品种，须来自 MT5 品种目录。</param>
+    /// <param name="cancellationToken">客户端取消请求的标记。</param>
+    /// <returns>多因子面板 JSON；品种参数无效时返回 400，未登录时返回 401。</returns>
+    [HttpGet("api/market/factors")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetFactors(
+        [FromQuery] string? symbol,
+        CancellationToken cancellationToken)
+    {
+        string selectedSymbol;
+        try
+        {
+            selectedSymbol = Mt5TradeManagementService.ValidateSymbol(symbol);
+        }
+        catch (ArgumentException exception)
+        {
+            logger.LogError(exception, "行情分析多因子品种参数无效。");
+            return Problem(exception.Message, statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        var database = HttpContext.RequestServices.GetRequiredService<OpenOrdersDbContext>();
+        var mcp = HttpContext.RequestServices.GetRequiredService<McpClientService>();
+        var protection = HttpContext.RequestServices.GetRequiredService<IDataProtectionProvider>();
+        string owner = User.Identity?.Name ?? string.Empty;
+        MarketFactors.FactorsPayload payload = await MarketFactors.GetFactorsAsync(
+            database,
+            mcp,
+            protection,
+            logger,
+            owner,
+            selectedSymbol,
+            cancellationToken);
+        return Ok(payload);
     }
 
     /// <summary>验证 EA 响应是非空 JSON 数组，并识别品种不可用错误。</summary>

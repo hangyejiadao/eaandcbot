@@ -88,6 +88,50 @@ public static class AutoTradeFactors
         return builder.ToString().TrimEnd();
     }
 
+    /// <summary>结构化因子快照（供行情分析页面渲染，与文本面板同一套计算口径）。</summary>
+    /// <param name="Roc24Percent">ROC24 动量（百分比），数据不足时为空。</param>
+    /// <param name="Roc168Percent">ROC168 动量（百分比），数据不足时为空。</param>
+    /// <param name="Ma200DeviationPercent">现价相对 MA200 的偏离（百分比），数据不足时为空。</param>
+    /// <param name="Atr14">ATR14（价格单位），数据不足时为空。</param>
+    /// <param name="Rsi14">RSI14 背景读数，数据不足时为空。</param>
+    /// <param name="Regime">趋势状态代码：uptrend、downtrend、mixed 或 unknown。</param>
+    public sealed record FactorSnapshot(
+        double? Roc24Percent,
+        double? Roc168Percent,
+        double? Ma200DeviationPercent,
+        double? Atr14,
+        double? Rsi14,
+        string Regime);
+
+    /// <summary>由 K 线序列生成结构化因子快照；根数不足时返回 null（与文本面板同一门槛）。</summary>
+    /// <param name="bars">按时间正序排列的 K 线。</param>
+    /// <returns>因子快照；K 线不足时为 null。</returns>
+    public static FactorSnapshot? BuildSnapshot(IReadOnlyList<Bar> bars)
+    {
+        if (bars.Count < MinimumBars)
+        {
+            return null;
+        }
+
+        var closes = new double[bars.Count];
+        for (int i = 0; i < bars.Count; i++)
+        {
+            closes[i] = bars[i].Close;
+        }
+
+        double? roc24 = Roc(closes, 24);
+        double? roc168 = Roc(closes, 168);
+        double? ma200 = SmaLast(closes, 200);
+        double? deviation = ma200 is > 0 ? (closes[^1] / ma200.Value - 1.0) * 100.0 : null;
+        return new FactorSnapshot(
+            roc24,
+            roc168,
+            deviation,
+            AtrLast(bars, 14),
+            RsiLast(closes, 14),
+            ResolveRegime(roc168, deviation));
+    }
+
     /// <summary>判定趋势背景：ROC168 与 MA200 偏离同为正时为 uptrend、同为负时为 downtrend、其余为 mixed，任一缺失时为 unknown。</summary>
     /// <param name="roc168">ROC168 读数（百分比），可为空。</param>
     /// <param name="deviation">价格相对 MA200 的偏离（百分比），可为空。</param>
