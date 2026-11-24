@@ -203,10 +203,11 @@ WeixinDirectDeliveryService? weixinDelivery = null)
         }
 
         string barsText = await LoadBarsTextAsync(config, cancellationToken);
+        string fundamentalsText = await LoadFundamentalsTextAsync(cancellationToken);
         List<TradePositionDto> symbolPositions = overview.Positions
         .Where(item => string.Equals(item.Symbol, config.Symbol, StringComparison.OrdinalIgnoreCase))
         .ToList();
-        string context = BuildContext(config, quote, overview, symbolPositions, barsText);
+        string context = BuildContext(config, quote, overview, symbolPositions, barsText, fundamentalsText);
         log.ContextText = Limit(context, 32000);
 
         AiConfiguration? provider = await database.AiConfigurations
@@ -379,6 +380,22 @@ WeixinDirectDeliveryService? weixinDelivery = null)
         return string.Join("\n\n", sections);
     }
 
+    /// <summary>读取基本面因子面板（FRED 宏观读数，带 30 分钟缓存）；整体失败时降级为不可用说明，不影响本轮决策（报价与持仓才是硬门槛）。</summary>
+    /// <param name="cancellationToken">带总超时的取消标记。</param>
+    /// <returns>基本面面板文本或不可用说明。</returns>
+    private async Task<string> LoadFundamentalsTextAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await FundamentalFactors.GetPanelTextAsync(logger, cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            logger.LogError(exception, "自动交易读取基本面因子失败");
+            return "（基本面因子不可用：读取失败，本轮仅凭技术面与持仓决策。）";
+        }
+    }
+
     /// <summary>读取单个周期的最近 K 线并格式化为一段文本；窗口按周期长度推算，保证能覆盖足够根数。</summary>
     /// <param name="configuration">已解析的 MT5 MCP 配置。</param>
     /// <param name="token">MCP 凭证。</param>
@@ -469,19 +486,21 @@ WeixinDirectDeliveryService? weixinDelivery = null)
         }
     }
 
-    /// <summary>组装发送给模型的行情上下文：报价、K 线与多因子面板（含使用规则）、账户、同品种持仓与本轮固定执行参数；组装结果会随运行记录落库，因子快照因此一并留存。</summary>
+    /// <summary>组装发送给模型的行情上下文：报价、K 线与多因子面板、基本面因子面板（均含使用规则）、账户、同品种持仓与本轮固定执行参数；组装结果会随运行记录落库，因子快照因此一并留存。</summary>
     /// <param name="config">本轮的配置快照。</param>
     /// <param name="quote">当前报价。</param>
     /// <param name="overview">账户与持仓总览。</param>
     /// <param name="symbolPositions">同品种的现有持仓。</param>
     /// <param name="barsText">K 线文本段。</param>
+    /// <param name="fundamentalsText">基本面因子面板文本。</param>
     /// <returns>完整的用户消息文本。</returns>
     private static string BuildContext(
     AutoTradeConfig config,
     SymbolQuoteDto quote,
     TradeOverviewDto overview,
     IReadOnlyList<TradePositionDto> symbolPositions,
-    string barsText)
+    string barsText,
+    string fundamentalsText)
     {
         var builder = new StringBuilder();
         builder.AppendLine("现在执行一轮自动交易决策。请依据你的策略指令与下面的实时数据，只输出一个决策 JSON。");
@@ -499,6 +518,10 @@ WeixinDirectDeliveryService? weixinDelivery = null)
         builder.AppendLine();
         builder.AppendLine("");
         builder.AppendLine(barsText);
+        builder.AppendLine();
+        builder.AppendLine(fundamentalsText);
+        builder.AppendLine();
+        builder.AppendLine("基本面面板使用规则：实际利率下行、美元走弱通常利多黄金，实际利率上行、美元走强通常利空；基本面定背景方向、技术因子定入场时机，两者冲突时降低置信度。");
         builder.AppendLine();
         builder.AppendLine("");
         builder.AppendLine(string.Format(
