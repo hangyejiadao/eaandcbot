@@ -77,9 +77,9 @@ public static class MarketFactors
             }
         }
 
-        IReadOnlyList<string> fundamentals = isGold
-            ? await LoadFundamentalLinesAsync(logger, cancellationToken)
-            : [];
+        Task<IReadOnlyList<string>> fundamentalsTask = isGold
+            ? LoadFundamentalLinesAsync(logger, cancellationToken)
+            : Task.FromResult<IReadOnlyList<string>>([]);
         AiConfiguration configuration;
         string token;
         try
@@ -92,23 +92,30 @@ public static class MarketFactors
             string message = exception is ArgumentException
                 ? exception.Message
                 : "MCP 配置不可用，多因子暂时无法计算。";
-            return new FactorsPayload(symbol, isGold, [], fundamentals, message, DateTimeOffset.UtcNow);
+            return new FactorsPayload(symbol, isGold, [], await fundamentalsTask, message, DateTimeOffset.UtcNow);
         }
 
-        var timeframes = new List<TimeframeFactors>();
+        var snapshotTasks = new List<Task<AutoTradeFactors.FactorSnapshot?>>();
         foreach (string timeframe in PageTimeframes)
         {
-            AutoTradeFactors.FactorSnapshot? snapshot = await LoadTimeframeSnapshotAsync(
+            snapshotTasks.Add(LoadTimeframeSnapshotAsync(
                 mcp,
                 configuration,
                 token,
                 symbol,
                 timeframe,
                 logger,
-                cancellationToken);
-            timeframes.Add(new TimeframeFactors(timeframe, snapshot));
+                cancellationToken));
         }
 
+        AutoTradeFactors.FactorSnapshot?[] snapshots = await Task.WhenAll(snapshotTasks);
+        var timeframes = new List<TimeframeFactors>();
+        for (int i = 0; i < PageTimeframes.Length; i++)
+        {
+            timeframes.Add(new TimeframeFactors(PageTimeframes[i], snapshots[i]));
+        }
+
+        IReadOnlyList<string> fundamentals = await fundamentalsTask;
         var payload = new FactorsPayload(symbol, isGold, timeframes, fundamentals, null, DateTimeOffset.UtcNow);
         lock (CacheLock)
         {

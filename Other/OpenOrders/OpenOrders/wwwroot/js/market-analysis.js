@@ -569,11 +569,33 @@
     }
 
     async function loadFactors(symbol) {
+        factorsNote.textContent = "多因子加载中…";
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 90000);
         try {
-            const payload = await apiGet("Factors", { symbol });
+            const response = await fetch(handlerUrl("Factors", { symbol }), {
+                cache: "no-store",
+                credentials: "same-origin",
+                headers: { Accept: "application/json" },
+                signal: controller.signal
+            });
+            if (response.status === 401) {
+                redirectToLogin();
+                throw new Error("登录已过期，正在跳转到登录页。");
+            }
+
+            const payload = await response.json().catch(() => null);
+            if (!response.ok) {
+                throw new Error(payload?.error || `读取失败（HTTP ${response.status}）`);
+            }
+
             renderFactors(payload);
-        } catch {
-            factorsNote.textContent = "多因子面板暂时不可用（需登录且已配置 MT5 MCP）。";
+        } catch (error) {
+            factorsNote.textContent = error.name === "AbortError"
+                ? "多因子加载超时（服务端拉取较慢），点「刷新数据」重试；服务端缓存生成后会很快。"
+                : "多因子面板暂时不可用（需登录且已配置 MT5 MCP）。";
+        } finally {
+            window.clearTimeout(timeout);
         }
     }
 

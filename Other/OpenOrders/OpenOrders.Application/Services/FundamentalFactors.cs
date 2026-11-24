@@ -25,7 +25,7 @@ public static class FundamentalFactors
     /// <summary>拉取 FRED 数据的共享 HTTP 客户端（fredgraph 公开端点，无需密钥）。</summary>
     private static readonly HttpClient Http = new()
     {
-        Timeout = TimeSpan.FromSeconds(20),
+        Timeout = TimeSpan.FromSeconds(10),
     };
 
     /// <summary>保护缓存读写的信号量，避免同一时刻重复拉取。</summary>
@@ -61,11 +61,17 @@ public static class FundamentalFactors
                 return CachedPanel;
             }
 
-            var data = new Dictionary<string, IReadOnlyList<(DateOnly Date, double Value)>>();
+            var fetchTasks = new List<Task<(SeriesDefinition Definition, IReadOnlyList<(DateOnly Date, double Value)> Points)>>();
             foreach (SeriesDefinition definition in Series)
             {
-                IReadOnlyList<(DateOnly Date, double Value)> points =
-                    await FetchSeriesAsync(definition, logger, cancellationToken);
+                fetchTasks.Add(FetchSeriesPairAsync(definition, logger, cancellationToken));
+            }
+
+            (SeriesDefinition Definition, IReadOnlyList<(DateOnly Date, double Value)> Points)[] results =
+                await Task.WhenAll(fetchTasks);
+            var data = new Dictionary<string, IReadOnlyList<(DateOnly Date, double Value)>>();
+            foreach ((SeriesDefinition definition, IReadOnlyList<(DateOnly Date, double Value)> points) in results)
+            {
                 if (points.Count > 0)
                 {
                     data[definition.Id] = points;
@@ -87,6 +93,21 @@ public static class FundamentalFactors
         {
             Gate.Release();
         }
+    }
+
+    /// <summary>拉取单个序列并把结果与序列定义配对返回（供多序列并行拉取后汇总）。</summary>
+    /// <param name="definition">序列定义。</param>
+    /// <param name="logger">记录拉取异常的日志。</param>
+    /// <param name="cancellationToken">取消标记。</param>
+    /// <returns>序列定义与读数列表的配对。</returns>
+    private static async Task<(SeriesDefinition Definition, IReadOnlyList<(DateOnly Date, double Value)> Points)> FetchSeriesPairAsync(
+        SeriesDefinition definition,
+        ILogger logger,
+        CancellationToken cancellationToken)
+    {
+        IReadOnlyList<(DateOnly Date, double Value)> points =
+            await FetchSeriesAsync(definition, logger, cancellationToken);
+        return (definition, points);
     }
 
     /// <summary>拉取并解析单个 FRED 序列最近约 550 天的数据；失败时记录异常并返回空列表（该序列在面板中标注不可用）。</summary>
