@@ -97,7 +97,8 @@
         document.getElementById('gm-bullish').textContent = fmtSigned(payload.bullishTotal) + '%';
         document.getElementById('gm-bearish').textContent = fmtSigned(payload.bearishTotal) + '%';
         document.getElementById('gm-train-note').textContent =
-            '训练样本 ' + payload.trainSamples + ' 天（岭回归，只用已实现未来收益的历史，当前预测严格样本外）。';
+            '训练样本 ' + payload.trainSamples + ' 天（岭回归，只用已实现未来收益的历史，当前预测严格样本外）。'
+            + (payload.note ? ' ' + payload.note : '');
         renderFactors(payload.factors);
         renderWaterfall(payload.waterfall);
         renderIc(payload.ic);

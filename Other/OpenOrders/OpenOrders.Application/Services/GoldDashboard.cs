@@ -173,6 +173,7 @@ public static class GoldDashboard
     /// <param name="TrainSamples">模型训练样本数（完整因子行且有未来 20 日收益的天数）。</param>
     /// <param name="ActiveFactorCount">进入模型的因子数。</param>
     /// <param name="Error">整体不可用时的说明；可用时为空。</param>
+    /// <param name="Note">口径提示（如短历史模式说明）；无提示时为空。</param>
     /// <param name="GeneratedAt">本响应的生成时刻（UTC），命中缓存时为缓存生成时刻。</param>
     public sealed record DashboardPayload(
         string Symbol,
@@ -192,6 +193,7 @@ public static class GoldDashboard
         int TrainSamples,
         int ActiveFactorCount,
         string? Error,
+        string? Note,
         DateTimeOffset GeneratedAt);
 
     /// <summary>因子定义：编号、名称、原始值单位与解读文案的高/低态短语。</summary>
@@ -308,9 +310,9 @@ public static class GoldDashboard
             return ErrorPayload(symbol, "MT5 日线拉取失败，黄金看板暂时不可用。");
         }
 
-        if (bars.Count < 320)
+        if (bars.Count < 200)
         {
-            return ErrorPayload(symbol, $"日线数据不足（仅 {bars.Count} 根，至少需要 320 根），黄金看板暂时不可用。");
+            return ErrorPayload(symbol, $"日线数据不足（仅 {bars.Count} 根，至少需要 200 根），黄金看板暂时不可用。");
         }
 
         IReadOnlyDictionary<string, IReadOnlyList<(DateOnly Date, double Value)>> fred = await fredTask;
@@ -335,7 +337,7 @@ public static class GoldDashboard
         var regime = new RegimeSection("未知", 0, 0, [], null, null, 0, [], string.Empty);
         var heatmap = new HeatmapSection([], []);
         return new DashboardPayload(
-            symbol, 0, 0, 0, 0, 0, 0, [], [], null, regime, heatmap, null, null, 0, 0, error, DateTimeOffset.UtcNow);
+            symbol, 0, 0, 0, 0, 0, 0, [], [], null, regime, heatmap, null, null, 0, 0, error, null, DateTimeOffset.UtcNow);
     }
 
     /// <summary>找到当前用户启用中的第一个 MT5 MCP 配置并读出其凭证（与自动交易引擎同一解析口径）。</summary>
@@ -380,7 +382,8 @@ public static class GoldDashboard
     }
 
     /// <summary>
-    /// 拉取日线：先按 D1 拉约 1700 天窗口；根数不足 350 时改拉 H4 并按日聚合（部分终端 D1 历史残缺）。
+    /// 拉取日线：先按 D1 分段拉约 1700 天窗口（分段绕开 MCP 单次返回的根数上限）；
+    /// 根数不足 350 时改拉 H4 分段并按日聚合（部分终端 D1 历史残缺）。
     /// </summary>
     /// <param name="mcp">MCP 客户端。</param>
     /// <param name="configuration">已解析的 MT5 MCP 配置。</param>
@@ -397,43 +400,95 @@ public static class GoldDashboard
         ILogger logger,
         CancellationToken cancellationToken)
     {
-        List<DailyBar> daily = await LoadBarsAsync(mcp, configuration, token, symbol, "D1", DailyWindowDays * 1440.0, cancellationToken);
+        List<DailyBar> daily = await LoadBarsChunkedAsync(
+            mcp, configuration, token, symbol, "D1", DailyWindowDays * 1440.0, 300.0 * 1440, cancellationToken);
         if (daily.Count >= 350)
         {
             return daily;
         }
 
         logger.LogWarning("黄金看板 D1 仅 {Count} 根，改拉 H4 聚合，品种={Symbol}", daily.Count, symbol);
-        List<DailyBar> h4 = await LoadBarsAsync(mcp, configuration, token, symbol, "H4", H4FallbackBars * 240.0, cancellationToken);
+        List<DailyBar> h4 = await LoadBarsChunkedAsync(
+            mcp, configuration, token, symbol, "H4", H4FallbackBars * 240.0, 1000.0 * 240, cancellationToken);
         return AggregateDaily(h4);
     }
 
-    /// <summary>按指定周期拉取 K 线并转成带日期的列表（时间字段兼容文本与 Unix 秒）。</summary>
+    /// <summary>
+    /// 分段拉取 K 线：把总窗口按 chunkMinutes 切成多段依次请求，按日期合并去重后正序返回。
+    /// 单次请求根数过多时 MCP 服务端可能截断，分段可绕开该上限；终端历史本身不足时结果不变。
+    /// </summary>
     /// <param name="mcp">MCP 客户端。</param>
     /// <param name="configuration">已解析的 MT5 MCP 配置。</param>
     /// <param name="token">MCP 凭证。</param>
     /// <param name="symbol">交易品种。</param>
     /// <param name="period">周期代码（D1 或 H4）。</param>
-    /// <param name="windowMinutes">向前拉取的窗口（分钟）。</param>
+    /// <param name="totalMinutes">总窗口（分钟）。</param>
+    /// <param name="chunkMinutes">每段窗口（分钟）。</param>
     /// <param name="cancellationToken">请求取消标记。</param>
-    /// <returns>按日期正序的 K 线列表（H4 时一根一条，日期为该 K 线的服务器日期）。</returns>
-    private static async Task<List<DailyBar>> LoadBarsAsync(
+    /// <returns>合并后的 K 线列表：D1 按日期去重并正序；H4 保留全部（同日多根，聚合时按序取首开末收）。</returns>
+    private static async Task<List<DailyBar>> LoadBarsChunkedAsync(
         McpClientService mcp,
         AiConfiguration configuration,
         string token,
         string symbol,
         string period,
-        double windowMinutes,
+        double totalMinutes,
+        double chunkMinutes,
+        CancellationToken cancellationToken)
+    {
+        var serverNow = DateTime.UtcNow.AddHours(3);
+        var merged = new List<DailyBar>();
+        double offset = 0;
+        while (offset < totalMinutes)
+        {
+            double span = Math.Min(chunkMinutes, totalMinutes - offset);
+            DateTime to = serverNow.AddMinutes(-offset);
+            DateTime from = to.AddMinutes(-span);
+            List<DailyBar> part = await LoadBarsRangeAsync(
+                mcp, configuration, token, symbol, period, from, to, cancellationToken);
+            merged.AddRange(part);
+            offset += span;
+        }
+
+        if (period == "D1")
+        {
+            return merged
+                .GroupBy(bar => bar.Date)
+                .Select(group => group.First())
+                .OrderBy(bar => bar.Date)
+                .ToList();
+        }
+
+        return merged.OrderBy(bar => bar.Date).ToList();
+    }
+
+    /// <summary>拉取指定时间范围内的 K 线并转成带日期的列表（时间字段兼容文本与 Unix 秒）。</summary>
+    /// <param name="mcp">MCP 客户端。</param>
+    /// <param name="configuration">已解析的 MT5 MCP 配置。</param>
+    /// <param name="token">MCP 凭证。</param>
+    /// <param name="symbol">交易品种。</param>
+    /// <param name="period">周期代码（D1 或 H4）。</param>
+    /// <param name="fromServer">起始时刻（MT5 服务器时间 UTC+3 的字面标签）。</param>
+    /// <param name="toServer">结束时刻（同上）。</param>
+    /// <param name="cancellationToken">请求取消标记。</param>
+    /// <returns>按日期正序的 K 线列表（H4 时一根一条，日期为该 K 线的服务器日期）。</returns>
+    private static async Task<List<DailyBar>> LoadBarsRangeAsync(
+        McpClientService mcp,
+        AiConfiguration configuration,
+        string token,
+        string symbol,
+        string period,
+        DateTime fromServer,
+        DateTime toServer,
         CancellationToken cancellationToken)
     {
         // 与自动交易引擎同口径：工具按 MT5 服务器时间（UTC+3）字面标签筛选。
-        var serverNow = DateTime.UtcNow.AddHours(3);
         var arguments = new
         {
             symbol,
             period,
-            datetime_from = serverNow.AddMinutes(-windowMinutes).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
-            datetime_to = serverNow.AddHours(2).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)
+            datetime_from = fromServer.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
+            datetime_to = toServer.AddHours(2).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)
         };
         JsonNode result = await mcp.CallToolAsync(
             configuration,
@@ -617,6 +672,14 @@ public static class GoldDashboard
         int n = bars.Count;
         double[] closes = bars.Select(bar => bar.Close).ToArray();
 
+        // 短历史模式：终端日线不足 400 根时（如演示终端只给约一年），z 窗口与训练门槛同比缩短，
+        // 看板照常出数但在响应里标注口径差异；历史补足后自动恢复完整口径。
+        bool shortHistory = n < 400;
+        int zWindow = shortHistory ? 120 : 252;
+        int zMinCount = shortHistory ? 60 : 120;
+        int coverageMin = shortHistory ? (int)(n * 0.8) : 250;
+        int trainMin = shortHistory ? 60 : 120;
+
         // 宏观序列按交易日对齐（前向填充：取日期不晚于当日的最晚读数）。
         double?[] dxy = Align(fred, "DTWEXBGS", bars);
         double?[] real = Align(fred, "DFII10", bars);
@@ -648,12 +711,12 @@ public static class GoldDashboard
             raw[9][t] = PercentChange(gvz, t, 20);
         }
 
-        // 可用因子：非空读数不少于 250 且最新读数存在。
+        // 可用因子：非空读数达到覆盖门槛（完整口径 250，短历史按 80% 根数）且最新读数存在。
         var active = new List<int>();
         for (int j = 0; j < Definitions.Length; j++)
         {
             int count = raw[j].Count(value => value is not null);
-            if (count >= 250 && raw[j][n - 1] is not null)
+            if (count >= coverageMin && raw[j][n - 1] is not null)
             {
                 active.Add(j);
             }
@@ -664,11 +727,11 @@ public static class GoldDashboard
             return ErrorPayload(symbol, "可用因子不足（宏观与价格因子均缺失），黄金看板暂时不可用。");
         }
 
-        // z 分数（252 日滚动，窗口内至少 120 个读数）。
+        // z 分数（滚动窗口与最少读数随历史长度取完整/短历史口径）。
         var z = new double?[Definitions.Length][];
         foreach (int j in active)
         {
-            z[j] = RollingZ(raw[j], 252, 120);
+            z[j] = RollingZ(raw[j], zWindow, zMinCount);
         }
 
         // 完整行（全部可用因子都有 z 的交易日）与未来收益。
@@ -694,9 +757,9 @@ public static class GoldDashboard
         }
 
         List<int> train = complete.Where(t => fwd20[t] is not null).ToList();
-        if (train.Count < 120)
+        if (train.Count < trainMin)
         {
-            return ErrorPayload(symbol, $"模型训练样本不足（{train.Count} 天，至少需要 120 天），黄金看板暂时不可用。");
+            return ErrorPayload(symbol, $"模型训练样本不足（{train.Count} 天，至少需要 {trainMin} 天），黄金看板暂时不可用。");
         }
 
         int k = active.Count;
@@ -758,6 +821,9 @@ public static class GoldDashboard
             train.Count,
             k,
             null,
+            shortHistory
+                ? $"终端日线历史较短（{n} 根），已按短历史模式计算（z 窗口 {zWindow} 日、训练门槛 {trainMin} 天）；在 MT5 终端加载更长历史后将自动恢复完整口径。"
+                : null,
             DateTimeOffset.UtcNow);
     }
 
