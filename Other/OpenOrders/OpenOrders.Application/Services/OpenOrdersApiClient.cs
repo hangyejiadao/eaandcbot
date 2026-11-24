@@ -113,6 +113,18 @@ public sealed class OpenOrdersApiClient(
         return SendAsync(HttpMethod.Get, path, null, cancellationToken);
     }
 
+    /// <summary>读取黄金因子看板（因子卡、SHAP 归因、IC、体制、相关性与样本外回测）。</summary>
+    /// <param name="symbol">交易品种代码。</param>
+    /// <param name="cancellationToken">请求取消标记。</param>
+    /// <returns>黄金看板接口结果。</returns>
+    public Task<ApiResult> GetGoldDashboardAsync(
+        string? symbol,
+        CancellationToken cancellationToken)
+    {
+        string path = $"api/market/gold-dashboard?symbol={Uri.EscapeDataString(symbol ?? string.Empty)}";
+        return SendAsync(HttpMethod.Get, path, null, cancellationToken);
+    }
+
     /// <summary>读取当前用户的一页定时任务。</summary>
     /// <param name="pageNumber">从 1 开始的页码。</param>
     /// <param name="pageSize">每页任务数。</param>

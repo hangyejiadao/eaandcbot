@@ -405,6 +405,45 @@ public sealed class MarketDataController(
         return Ok(payload);
     }
 
+    /// <summary>读取黄金因子看板：服务端拉 XAUUSD 日线与 FRED 宏观序列，计算因子 z 分数、岭回归信号与 SHAP 归因、滚动 IC、体制转移预测、相关矩阵与样本外回测；结果带 10 分钟缓存。</summary>
+    /// <param name="symbol">需要查询的交易品种，须来自 MT5 品种目录。</param>
+    /// <param name="cancellationToken">客户端取消请求的标记。</param>
+    /// <returns>黄金看板 JSON；品种参数无效时返回 400，未登录时返回 401。</returns>
+    [HttpGet("api/market/gold-dashboard")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetGoldDashboard(
+        [FromQuery] string? symbol,
+        CancellationToken cancellationToken)
+    {
+        string selectedSymbol;
+        try
+        {
+            selectedSymbol = Mt5TradeManagementService.ValidateSymbol(symbol);
+        }
+        catch (ArgumentException exception)
+        {
+            logger.LogError(exception, "黄金看板品种参数无效。");
+            return Problem(exception.Message, statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        var database = HttpContext.RequestServices.GetRequiredService<OpenOrdersDbContext>();
+        var mcp = HttpContext.RequestServices.GetRequiredService<McpClientService>();
+        var protection = HttpContext.RequestServices.GetRequiredService<IDataProtectionProvider>();
+        string owner = User.Identity?.Name ?? string.Empty;
+        GoldDashboard.DashboardPayload payload = await GoldDashboard.GetDashboardAsync(
+            database,
+            mcp,
+            protection,
+            logger,
+            owner,
+            selectedSymbol,
+            cancellationToken);
+        return Ok(payload);
+    }
+
     /// <summary>验证 EA 响应是非空 JSON 数组，并识别品种不可用错误。</summary>
     /// <param name="payload">EA 返回的 JSON 文本。</param>
     /// <param name="symbol">本次请求的交易品种。</param>

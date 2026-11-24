@@ -1,0 +1,168 @@
+@page
+@model OpenOrders.Pages.GoldMonitorModel
+@{
+    ViewData["Title"] = "黄金看板";
+}
+
+<link rel="stylesheet" href="~/css/gold-monitor.css" asp-append-version="true" />
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">黄金因子看板 <span class="badge text-bg-warning align-middle">Gold Monitor</span></h1>
+        <p class="text-muted mb-0">多因子信号强度 + SHAP 归因 + 体制切换预测：数据来自 MT5 日线与 FRED，全部在服务端真算（口径见页底方法说明），10 分钟缓存。</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <span class="text-muted" id="gm-updated"></span>
+        <button class="btn btn-outline-primary btn-sm" type="button" id="gm-refresh">刷新数据</button>
+    </div>
+</div>
+
+<div class="alert alert-info" id="gm-loading" role="alert">黄金看板加载中…（首次需拉长历史与宏观数据，可能要十几秒）</div>
+<div class="alert alert-danger d-none" id="gm-error" role="alert"></div>
+
+<div id="gm-content" class="d-none">
+    <div class="row g-3 mb-3">
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small" id="gm-symbol">XAUUSD · 日线收盘</div>
+                    <div class="gm-price" id="gm-price">—</div>
+                    <div id="gm-price-change" class="fw-semibold"></div>
+                    <div class="mt-2">
+                        <span class="badge text-bg-primary" id="gm-regime-badge">体制 —</span>
+                        <span class="badge text-bg-secondary" id="gm-factor-badge">因子 —</span>
+                    </div>
+                    <div class="text-muted small mt-2" id="gm-verdict"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">模型预测 · 未来 20 日收益（加性模型，SHAP 精确分解）</div>
+                    <div class="d-flex flex-wrap align-items-baseline gap-3 mt-1">
+                        <div>基准值 E[f(x)] <span class="fw-bold" id="gm-baseline">—</span></div>
+                        <div class="fs-4">→</div>
+                        <div>预测值 <span class="fw-bold fs-4" id="gm-prediction">—</span></div>
+                        <div class="text-success">看多合计 <span id="gm-bullish">—</span></div>
+                        <div class="text-danger">看空合计 <span id="gm-bearish">—</span></div>
+                    </div>
+                    <div class="text-muted small mt-2" id="gm-train-note"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="gm-factor-grid mb-4" id="gm-factors"></div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5">01 SHAP 归因 · 瀑布图</h2>
+            <p class="text-muted small">每日信号驱动因子分解：贡献 = 权重 ×（当前 z − 训练均值 z），全部贡献与基准值精确相加等于预测值。</p>
+            <div id="gm-waterfall"></div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">02 IC 追踪 · 信息系数</h2>
+                    <p class="text-muted small">滚动 60 日 Spearman 秩相关：合成信号对未来 5 日收益。</p>
+                    <div class="d-flex gap-4 flex-wrap mb-2">
+                        <div><div class="text-muted small">IC 均值</div><div class="fw-bold" id="gm-ic-mean">—</div></div>
+                        <div><div class="text-muted small">ICIR</div><div class="fw-bold" id="gm-ic-icir">—</div></div>
+                        <div><div class="text-muted small">最新 IC</div><div class="fw-bold" id="gm-ic-latest">—</div></div>
+                    </div>
+                    <div id="gm-ic-chart" class="gm-chart"></div>
+                    <h3 class="h6 mt-3">单因子 IC（对未来 20 日收益，训练段）</h3>
+                    <div id="gm-factor-ics"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">03 Regime · 热力图 + 三层判定</h2>
+                    <p class="text-muted small">月末因子 Z-Score：绿色 = 该因子当月贡献利多，红色 = 利空。</p>
+                    <div class="table-responsive">
+                        <table class="table table-sm gm-heatmap" id="gm-heatmap"></table>
+                    </div>
+                    <div class="row g-2 mt-2">
+                        <div class="col-md-4">
+                            <div class="gm-layer">
+                                <div class="fw-semibold small">L1 宏观四象限</div>
+                                <div class="gm-quadrant" id="gm-quadrant">
+                                    <div data-q="过热">过热</div>
+                                    <div data-q="滞胀">滞胀</div>
+                                    <div data-q="复苏">复苏</div>
+                                    <div data-q="通缩">通缩</div>
+                                </div>
+                                <div class="text-muted small" id="gm-quadrant-detail"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="gm-layer">
+                                <div class="fw-semibold small">L2 体制切换预测（马尔可夫）</div>
+                                <div id="gm-regime-forecast"></div>
+                                <div class="text-muted small" id="gm-regime-note"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="gm-layer">
+                                <div class="fw-semibold small">L3 事件叠加</div>
+                                <div class="gm-gauge"><div class="gm-gauge-marker" id="gm-overlay-marker"></div></div>
+                                <div class="d-flex justify-content-between text-muted small"><span>-2 压制</span><span id="gm-overlay-value">—</span><span>+2 助推</span></div>
+                                <div id="gm-overlay-flags" class="mt-1"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">04 相关性 · 矩阵 + 正交化</h2>
+                    <p class="text-muted small">近 252 日因子 Spearman 秩相关；|r| &gt; 0.7 红色高亮预警。</p>
+                    <div class="table-responsive">
+                        <table class="table table-sm gm-corr" id="gm-corr"></table>
+                    </div>
+                    <div id="gm-corr-warnings"></div>
+                    <p class="text-muted small mb-0">正交化说明：高度相关的因子对（如美元与利差）存在重复押注，解读时应把后者看作前者的残差增量而非独立信号；本看板的岭回归已通过正则化抑制共线性导致的权重失真。</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5">05 净值曲线 · 样本外回测</h2>
+                    <p class="text-muted small" id="gm-backtest-note">—</p>
+                    <div id="gm-equity-chart" class="gm-chart"></div>
+                    <div class="gm-stat-grid mt-3" id="gm-backtest-stats"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h6 text-muted">方法说明</h2>
+            <ul class="small text-muted mb-0">
+                <li>因子：美元指数（FRED 广义美元 DTWEXBGS）、实际利率（DFII10）、通胀预期（T5YIFR）、利差（实际利率−通胀预期）、地缘风险（GPR 月频前向填充）、黄金波动率（GVZCLS）及其动量、美元动量、金价动量与均线偏离；z 分数为 252 日滚动标准化。</li>
+                <li>模型：岭回归拟合未来 20 日收益，训练只用已实现未来收益的历史（当前预测严格样本外）；加性模型的 SHAP 值有解析解，瀑布精确可加。</li>
+                <li>体制：每日按趋势（价格/MA50/MA200）与波动（ATR 占价比的 252 日百分位 ≥ 80% 为高波动）打标签，转移概率由历史标签序列的马尔可夫计数估计。</li>
+                <li>回测：前 60% 样本拟合、其后样本外按信号符号持仓，单边成本 0.03%，|信号| &lt; 0.05% 空仓；风险乘数规则：当前回撤 ≥ −3% 为 1.0×，−3%~−8% 为 0.7×，更深为 0.4×。回测不构成投资建议。</li>
+                <li>宏观数据走 FRED 公开端点：47 服务器直连较慢时宏观因子会降级缺失，看板自动只用可用因子重训模型，并在因子卡上标注。</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/lightweight-charts.standalone.production.js"></script>
+    <script src="~/js/gold-monitor.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,209 @@
+/* 黄金因子看板：因子卡网格、SHAP 瀑布、四象限、概率条、事件仪表、热力图与统计网格。 */
+
+.gm-price {
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.gm-factor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 0.75rem;
+}
+
+.gm-factor-card {
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    background: var(--bs-body-bg, #fff);
+}
+
+.gm-factor-off {
+    opacity: 0.55;
+}
+
+.gm-factor-z {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.gm-pct {
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(128, 128, 128, 0.25);
+    margin: 0.4rem 0 0.2rem;
+    overflow: hidden;
+}
+
+.gm-pct-fill {
+    height: 100%;
+    background: #b8860b;
+}
+
+.gm-wf-row {
+    display: grid;
+    grid-template-columns: 190px 1fr 90px;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.18rem 0;
+}
+
+.gm-wf-name {
+    font-size: 0.875rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gm-wf-track {
+    position: relative;
+    height: 16px;
+    background: rgba(128, 128, 128, 0.08);
+    border-radius: 3px;
+}
+
+.gm-wf-bar {
+    position: absolute;
+    top: 2px;
+    height: 12px;
+    border-radius: 2px;
+}
+
+.gm-wf-bar.pos {
+    background: #198754;
+}
+
+.gm-wf-bar.neg {
+    background: #dc3545;
+}
+
+.gm-wf-zero {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(128, 128, 128, 0.5);
+}
+
+.gm-wf-value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.875rem;
+}
+
+.gm-chart {
+    width: 100%;
+    min-height: 220px;
+}
+
+.gm-layer {
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 0.5rem;
+    padding: 0.6rem;
+    height: 100%;
+}
+
+.gm-quadrant {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin: 0.4rem 0;
+}
+
+.gm-quadrant > div {
+    text-align: center;
+    padding: 0.45rem 0;
+    border-radius: 0.375rem;
+    background: rgba(128, 128, 128, 0.12);
+    font-size: 0.875rem;
+}
+
+.gm-quadrant > div.active {
+    background: #ffc107;
+    color: #212529;
+    font-weight: 700;
+}
+
+.gm-prob-row {
+    display: grid;
+    grid-template-columns: 64px 1fr 44px;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0;
+    font-size: 0.875rem;
+}
+
+.gm-prob-current {
+    font-weight: 700;
+}
+
+.gm-prob-track {
+    height: 10px;
+    border-radius: 5px;
+    background: rgba(128, 128, 128, 0.2);
+    overflow: hidden;
+}
+
+.gm-prob-fill {
+    display: block;
+    height: 100%;
+    background: #0d6efd;
+}
+
+.gm-prob-value {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.gm-gauge {
+    position: relative;
+    height: 10px;
+    border-radius: 5px;
+    margin: 0.9rem 0 0.3rem;
+    background: linear-gradient(to right, #dc3545, rgba(128, 128, 128, 0.25), #198754);
+}
+
+.gm-gauge-marker {
+    position: absolute;
+    top: -5px;
+    width: 3px;
+    height: 20px;
+    background: #212529;
+    border-radius: 2px;
+    transform: translateX(-50%);
+}
+
+.gm-heatmap td,
+.gm-heatmap th {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8rem;
+}
+
+.gm-corr td,
+.gm-corr th {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.78rem;
+    padding: 0.2rem 0.3rem;
+}
+
+.gm-corr-hot {
+    background: rgba(220, 53, 69, 0.25);
+    font-weight: 700;
+}
+
+.gm-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+    gap: 0.5rem;
+}
+
+.gm-stat {
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 0.5rem;
+    padding: 0.45rem 0.6rem;
+}
