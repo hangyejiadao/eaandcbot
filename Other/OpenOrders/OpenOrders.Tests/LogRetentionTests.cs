@@ -39,7 +39,7 @@ public sealed class LogRetentionTests
                 .Options;
             await using var applicationDatabase = new ApplicationLogDbContext(applicationOptions);
             await applicationDatabase.Database.EnsureCreatedAsync();
-            var retention = new LogRetentionService(requestDatabase, applicationDatabase);
+            var retention = new LogRetentionService(requestDatabase, applicationDatabase, NullLogger<LogRetentionService>.Instance);
             var scheduler = new LogRetentionScheduler(
                 requestDatabase,
                 retention,
@@ -113,7 +113,7 @@ public sealed class LogRetentionTests
             }));
             await applicationDatabase.SaveChangesAsync();
 
-            var retention = new LogRetentionService(requestDatabase, applicationDatabase);
+            var retention = new LogRetentionService(requestDatabase, applicationDatabase, NullLogger<LogRetentionService>.Instance);
             LogRetentionResult result = await retention.CleanupAsync(2, CancellationToken.None);
             Assert.Equal(3, result.RequestLogsDeleted);
             Assert.Equal(3, result.ApplicationLogsDeleted);

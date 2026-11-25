@@ -15,7 +15,7 @@ namespace OpenOrders.Logging;
 /// 将 Serilog 事件通过 EF Core 写入应用日志存储，保留消息模板、结构化属性、异常链和跟踪标识。
 /// </summary>
 /// <param name="options">用于为每次同步写入创建日志数据库上下文的 EF Core 选项。</param>
-public sealed class EfCoreApplicationLogSink(DbContextOptions<ApplicationLogDbContext> options) : ILogEventSink
+public sealed class EfCoreApplicationLogSink(DbContextOptions<ApplicationLogDbContext> options) : ILogEventSink, Serilog.Sinks.PeriodicBatching.IBatchedLogEventSink
 {
     /// <summary>
     /// 把结构化属性值输出为合法 JSON。
@@ -28,10 +28,14 @@ public sealed class EfCoreApplicationLogSink(DbContextOptions<ApplicationLogDbCo
     private readonly object synchronization = new();
 
     /// <summary>
-    /// 标记当前线程正在写日志，防止 EF Core 的命令日志再次进入写入器形成递归。
+    /// 标记当前异步流程正在写日志，防止 EF Core 的命令日志再次进入写入器形成递归。
     /// </summary>
-    [ThreadStatic]
-    private static bool writingOnCurrentThread;
+    private static readonly AsyncLocal<bool> Writing = new();
+
+    /// <summary>
+    /// 获取当前异步流程是否正在写日志，供批量包装器在事件入口处拦截递归事件。
+    /// </summary>
+    internal static bool IsWriting => Writing.Value;
 
     /// <summary>
     /// 同步持久化单条日志；写入失败只输出到 Serilog SelfLog，不能影响业务流程。
@@ -40,19 +44,19 @@ public sealed class EfCoreApplicationLogSink(DbContextOptions<ApplicationLogDbCo
     public void Emit(LogEvent logEvent)
     {
         ArgumentNullException.ThrowIfNull(logEvent);
-        if (writingOnCurrentThread)
+        if (Writing.Value)
         {
             return;
         }
 
         lock (synchronization)
         {
-            if (writingOnCurrentThread)
+            if (Writing.Value)
             {
                 return;
             }
 
-            writingOnCurrentThread = true;
+            Writing.Value = true;
             try
             {
                 using var database = new ApplicationLogDbContext(options);
@@ -65,9 +69,61 @@ public sealed class EfCoreApplicationLogSink(DbContextOptions<ApplicationLogDbCo
             }
             finally
             {
-                writingOnCurrentThread = false;
+                Writing.Value = false;
             }
         }
+    }
+
+    /// <summary>
+    /// 把一批日志事件在一个事务中写入应用日志存储；单条事件转换失败时只跳过该条，不影响整批落库。
+    /// </summary>
+    /// <param name="batch">等待写入的日志事件批次。</param>
+    /// <returns>批量写入任务。</returns>
+    public async Task EmitBatchAsync(IEnumerable<LogEvent> batch)
+    {
+        ArgumentNullException.ThrowIfNull(batch);
+        var entries = new List<ApplicationLogEntry>();
+        foreach (LogEvent logEvent in batch)
+        {
+            try
+            {
+                entries.Add(CreateEntry(logEvent));
+            }
+            catch (Exception exception)
+            {
+                SelfLog.WriteLine("应用日志事件转换失败：{0}", exception);
+            }
+        }
+
+        if (entries.Count == 0)
+        {
+            return;
+        }
+
+        Writing.Value = true;
+        try
+        {
+            using var database = new ApplicationLogDbContext(options);
+            database.Events.AddRange(entries);
+            await database.SaveChangesAsync();
+        }
+        catch (Exception exception)
+        {
+            SelfLog.WriteLine("应用日志批量写入失败：{0}", exception);
+        }
+        finally
+        {
+            Writing.Value = false;
+        }
+    }
+
+    /// <summary>
+    /// 批量队列为空时的回调；本写入器无需额外动作。
+    /// </summary>
+    /// <returns>已完成任务。</returns>
+    public Task OnEmptyBatchAsync()
+    {
+        return Task.CompletedTask;
     }
 
     /// <summary>

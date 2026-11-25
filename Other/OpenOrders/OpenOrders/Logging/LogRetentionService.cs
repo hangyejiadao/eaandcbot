@@ -4,13 +4,16 @@ using OpenOrders.Infrastructure.Persistence;
 namespace OpenOrders.Logging;
 
 /// <summary>
-/// 按固定数量清理请求日志和应用日志，只保留各自最新的记录。
+/// 按固定数量清理请求日志和应用日志，只保留各自最新的记录；
+/// 清理后对两个 SQLite 数据库执行 WAL 截断检查点，避免 -wal 文件长期占用磁盘。
 /// </summary>
 /// <param name="database">包含请求日志的主数据库上下文。</param>
 /// <param name="applicationLogs">通过 EF Core 访问的应用日志数据库上下文。</param>
+/// <param name="logger">记录 WAL 截断失败原因。</param>
 public sealed class LogRetentionService(
     OpenOrdersDbContext database,
-    ApplicationLogDbContext applicationLogs)
+    ApplicationLogDbContext applicationLogs,
+    ILogger<LogRetentionService> logger)
 {
     /// <summary>
     /// 每类日志每次清理后保留的最新记录数量。
@@ -55,7 +58,30 @@ public sealed class LogRetentionService(
                 .Where(item => item.Id <= applicationCutoffId)
                 .ExecuteDeleteAsync(cancellationToken);
 
+        await TruncateWalAsync(database, "主数据库", cancellationToken);
+        await TruncateWalAsync(applicationLogs, "应用日志数据库", cancellationToken);
+
         return new LogRetentionResult(requestLogsDeleted, applicationLogsDeleted);
+    }
+
+    /// <summary>
+    /// 对指定 SQLite 数据库执行截断式 WAL 检查点，把已合并的预写日志文件缩回接近零；
+    /// 有读连接阻塞时 SQLite 只截断可截断的部分，失败只记录日志不影响清理结果。
+    /// </summary>
+    /// <param name="context">目标数据库上下文。</param>
+    /// <param name="databaseName">用于日志记录的数据库名称。</param>
+    /// <param name="cancellationToken">清理操作取消标记。</param>
+    /// <returns>检查点执行任务。</returns>
+    private async Task TruncateWalAsync(DbContext context, string databaseName, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await context.Database.ExecuteSqlRawAsync("PRAGMA wal_checkpoint(TRUNCATE);", cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "日志保留清理后截断 {DatabaseName} 的 WAL 文件失败", databaseName);
+        }
     }
 }
 

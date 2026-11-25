@@ -42,7 +42,7 @@ public static class LogRetentionSchedule
     /// <summary>
     /// 系统任务用途说明。
     /// </summary>
-    public const string Description = "每天北京时间 03:00 清理请求日志和应用日志，每类只保留最新 10,000 条。";
+    public const string Description = "每天北京时间 03:00 清理请求日志和应用日志，每类只保留最新 10,000 条，并截断日志数据库的 WAL 文件。";
 }
 
 /// <summary>

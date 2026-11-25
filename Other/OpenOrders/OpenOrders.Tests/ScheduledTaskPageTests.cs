@@ -213,7 +213,7 @@ public sealed class ScheduledTaskPageTests
             NullLogger<AiScheduledTaskService>.Instance);
         var logRetention = new LogRetentionScheduler(
             database,
-            new LogRetentionService(database, applicationDatabase),
+            new LogRetentionService(database, applicationDatabase, NullLogger<LogRetentionService>.Instance),
             applicationDatabase,
             new FixedClock(),
             NullLogger<LogRetentionScheduler>.Instance);

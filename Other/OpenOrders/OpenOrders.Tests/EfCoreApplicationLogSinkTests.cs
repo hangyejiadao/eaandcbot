@@ -5,6 +5,8 @@ using OpenOrders.Infrastructure.Persistence;
 using OpenOrders.Logging;
 using Serilog;
 using Serilog.Core;
+using Serilog.Events;
+using Serilog.Parsing;
 using Xunit;
 
 namespace OpenOrders.Tests;
@@ -58,6 +60,60 @@ public sealed class EfCoreApplicationLogSinkTests
             Assert.Contains("42", entries[0].Properties);
             Assert.Equal("request-trace-001", entries[0].TraceId);
             Assert.Contains("第二次启动", entries[1].Message);
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            if (Directory.Exists(directory))
+            {
+                Directory.Delete(directory, true);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 验证一批日志事件能在一次批量调用中全部落库。
+    /// </summary>
+    /// <returns>批量写入验证任务。</returns>
+    [Fact]
+    public async Task EmitBatchAsyncWritesAllEventsInOneBatch()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), $"OpenOrders-EfLogBatch-{Guid.NewGuid():N}");
+        string databasePath = Path.Combine(directory, "serilog-log.db");
+        Directory.CreateDirectory(directory);
+        var options = new DbContextOptionsBuilder<ApplicationLogDbContext>()
+            .UseSqlite($"Data Source={databasePath}")
+            .Options;
+        try
+        {
+            await using (var database = new ApplicationLogDbContext(options))
+            {
+                await database.Database.EnsureCreatedAsync();
+            }
+
+            var sink = new EfCoreApplicationLogSink(options);
+            var parser = new MessageTemplateParser();
+            var timestamp = new DateTimeOffset(2026, 11, 25, 12, 0, 0, TimeSpan.Zero);
+            var batch = new List<LogEvent>();
+            foreach (int index in new[] { 1, 2, 3 })
+            {
+                batch.Add(new LogEvent(
+                    timestamp.AddSeconds(index),
+                    LogEventLevel.Information,
+                    null,
+                    parser.Parse($"批量事件 {{Index}}"),
+                    [new LogEventProperty("Index", new ScalarValue(index))]));
+            }
+
+            await sink.EmitBatchAsync(batch);
+
+            await using var verify = new ApplicationLogDbContext(options);
+            List<OpenOrders.Domain.Entities.ApplicationLogEntry> entries = await verify.Events
+                .OrderBy(item => item.Id)
+                .ToListAsync();
+            Assert.Equal(3, entries.Count);
+            Assert.Contains("批量事件 1", entries[0].Message);
+            Assert.Contains("批量事件 3", entries[2].Message);
         }
         finally
         {

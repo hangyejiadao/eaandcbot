@@ -79,6 +79,7 @@ public class Program
         string logConnectionString = $"Data Source={logDatabasePath}";
         var applicationLogOptions = new DbContextOptionsBuilder<ApplicationLogDbContext>()
             .UseSqlite(logConnectionString)
+            .AddInterceptors(new ApplicationLogConnectionInterceptor())
             .Options;
         await using (var applicationLogDatabase = new ApplicationLogDbContext(applicationLogOptions))
         {
@@ -89,17 +90,23 @@ public class Program
             .Enrich.FromLogContext()
             .Enrich.With(new ExceptionJsonEnricher())
             .WriteTo.Console(outputTemplate: outputTemplate)
+            // 文件日志按天滚动，只保留最近三天，避免日志文件无限增长占满磁盘。
             .WriteTo.File(
                 Path.Combine(logDirectory, "web-log-.txt"),
                 rollingInterval: RollingInterval.Day,
+                retainedFileTimeLimit: TimeSpan.FromDays(3),
                 outputTemplate: outputTemplate)
-            .WriteTo.Sink(new EfCoreApplicationLogSink(applicationLogOptions))
+            .WriteTo.Sink(new BatchingApplicationLogSink(applicationLogOptions))
             .CreateLogger();
 
-        builder.Services.AddDbContext<ApplicationLogDbContext>(options => options.UseSqlite(logConnectionString));
+        builder.Services.AddDbContext<ApplicationLogDbContext>(options => options
+            .UseSqlite(logConnectionString)
+            .AddInterceptors(new ApplicationLogConnectionInterceptor()));
         builder.Services.AddScoped<SerilogQueryService>();
         builder.Services.AddScoped<LogRetentionService>();
         builder.Services.AddScoped<LogRetentionScheduler>();
+        builder.Services.AddScoped<DiskMonitorService>();
+        builder.Services.AddScoped<DiskMonitorScheduler>();
         builder.Services.AddRazorPages();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddTransient<HttpRequestLoggingHandler>();
@@ -221,6 +228,8 @@ public class Program
             await scheduledTasks.RecoverInterruptedAsync(CancellationToken.None);
             LogRetentionScheduler logRetention = scope.ServiceProvider.GetRequiredService<LogRetentionScheduler>();
             await logRetention.InitializeAsync(CancellationToken.None);
+            DiskMonitorScheduler diskMonitor = scope.ServiceProvider.GetRequiredService<DiskMonitorScheduler>();
+            await diskMonitor.InitializeAsync(CancellationToken.None);
         }
 
         app.UseTickerQ();
