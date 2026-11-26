@@ -106,6 +106,12 @@ jobs:
           New-Item -ItemType Directory -Force -Path (Join-Path $env:GITHUB_WORKSPACE "artifacts/deploy") | Out-Null
           Copy-Item "Other/OpenOrders/deploy/install-service.ps1" (Join-Path $env:GITHUB_WORKSPACE "artifacts/deploy/install-service.ps1") -Force
 
+          $switchScript = Join-Path $env:GITHUB_WORKSPACE "mt5-mcp/Switch-Mt5Account.ps1"
+          if (-not (Test-Path $switchScript)) {
+            throw "MT5 account switch script not found at $switchScript"
+          }
+          Copy-Item $switchScript (Join-Path $env:GITHUB_WORKSPACE "artifacts/deploy/Switch-Mt5Account.ps1") -Force
+
           $packageRoot = Join-Path $env:GITHUB_WORKSPACE "artifacts/package"
           New-Item -ItemType Directory -Force -Path $packageRoot | Out-Null
           Copy-Item $web (Join-Path $packageRoot "web") -Recurse -Force
@@ -134,6 +140,7 @@ jobs:
           SSHPASS="$SERVER_PASSWORD" sshpass -e scp "${SSH_OPTS[@]}" -P "$SERVER_PORT" \
             artifacts/openorders-deploy.zip \
             artifacts/deploy/install-service.ps1 \
+            artifacts/deploy/Switch-Mt5Account.ps1 \
             "$SERVER_USERNAME@$SERVER_HOST:C:/Deploy/OpenOrders/"
 
       - name: Install or update OpenOrders service
@@ -152,6 +159,7 @@ jobs:
         if: success()
         run: |
           echo "OpenOrders Web deployed to ${{ env.SERVER_HOST }}."
+          echo "MT5 account switch script: C:/Deploy/OpenOrders/Switch-Mt5Account.ps1"
           echo "Web: http://${{ env.SERVER_HOST }}:35697"
           echo "Swagger: http://${{ env.SERVER_HOST }}:35697/swagger"
           echo "Service: ${{ env.SERVICE_NAME }}"
