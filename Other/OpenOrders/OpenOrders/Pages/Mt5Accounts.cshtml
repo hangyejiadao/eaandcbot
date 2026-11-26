@@ -1,0 +1,202 @@
+@page
+@model OpenOrders.Pages.Mt5AccountsModel
+@{
+    ViewData["Title"] = "MT5 账号";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">MT5 账号</h1>
+        <p class="text-muted mb-0">在同一个 MT5 终端里切换登录账号：选一份档案、在行内输入该账号的密码，网站经 MCP 的 login 工具把终端换到那个账号，确认生效后 EA 会随账号变更自动重新初始化，网站再把已保存的 SuperEa 策略配置重新推给它。密码只用于这一次切换，不保存、不落库。终端实际账号与当前档案对不上时（切换没生效、或终端被手动换号），EA 下单与自动交易会被拦截。</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success" role="alert">@Model.SuccessMessage</div>
+}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 text-muted">终端与对账状态</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">当前档案</dt>
+            <dd class="col-sm-9">
+                @if (Model.Status?.Profile != null)
+                {
+                    <strong>@Model.Status.Profile.Name</strong>
+                    <span class="ms-2">@Model.Status.Profile.Login@@@Model.Status.Profile.Server</span>
+                    <span class="text-muted ms-2">绑定 MCP 配置：@(Model.Status.McpConfigurationName ?? "（已删除）")</span>
+                }
+                else
+                {
+                    <span>尚未设置：在下方新建档案并切换一次后启用账号对账。</span>
+                }
+            </dd>
+            <dt class="col-sm-3">终端实时账号</dt>
+            <dd class="col-sm-9">
+                @if (Model.TerminalAccount != null && !string.IsNullOrWhiteSpace(Model.TerminalAccount.Login))
+                {
+                    <span>登录号 @Model.TerminalAccount.Login</span>
+                    <span class="text-muted ms-2">@Model.TerminalAccount.Server</span>
+                    <span class="ms-2">余额 @Model.TerminalAccount.Balance.ToString("N2") @Model.TerminalAccount.Currency</span>
+                    <span class="text-muted ms-2">净值 @Model.TerminalAccount.Equity.ToString("N2")</span>
+                }
+                else
+                {
+                    <span class="text-muted">@(Model.TerminalAccountError ?? "未查到（先新建档案并绑定可用的 MCP 配置）")</span>
+                }
+            </dd>
+            <dt class="col-sm-3">EA 通道</dt>
+            <dd class="col-sm-9">
+                <span class="font-monospace">@(Model.Status?.EaEndpoint ?? "—")</span>
+                @if (Model.Status?.EaConnected == true)
+                {
+                    <span class="badge text-bg-success ms-2">已连接</span>
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary ms-2">未连接</span>
+                }
+            </dd>
+            <dt class="col-sm-3">对账结论</dt>
+            <dd class="col-sm-9">
+                @if (Model.Status?.Profile == null)
+                {
+                    <span class="badge text-bg-secondary">未启用对账</span>
+                    <span class="ms-2">@(Model.Status?.Message)</span>
+                }
+                else if (Model.Status.Consistent)
+                {
+                    <span class="badge text-bg-success">一致</span>
+                    <span class="ms-2">@Model.Status.Message</span>
+                }
+                else
+                {
+                    <span class="badge text-bg-danger">不一致，下单已拦截</span>
+                    <span class="ms-2">@Model.Status.Message</span>
+                }
+            </dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 text-muted">账号档案</h2>
+        @if (Model.Rows.Count == 0)
+        {
+            <p class="text-muted mb-0">还没有账号档案。用下方表单新建：登录号与服务器名照 MT5 登录窗口里填的写；MCP 配置选到达这个终端的那条（多个账号共用同一个终端时，通常都选同一条）。</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>档案</th>
+                            <th>账号</th>
+                            <th>MCP 配置</th>
+                            <th>切换（输入该账号密码）</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@row.Profile.Name</strong>
+                                    @if (row.Profile.IsActive)
+                                    {
+                                        <span class="badge text-bg-primary ms-1">当前档案</span>
+                                    }
+                                    @if (row.IsTerminalCurrent)
+                                    {
+                                        <span class="badge text-bg-success ms-1">终端当前登录</span>
+                                    }
+                                </td>
+                                <td>@row.Profile.Login<span class="text-muted">@@@row.Profile.Server</span></td>
+                                <td>@row.McpName</td>
+                                <td>
+                                    @if (!row.Profile.IsActive)
+                                    {
+                                        <form method="post" asp-page-handler="Switch" class="d-flex gap-1">
+                                            <input type="hidden" name="profileId" value="@row.Profile.Id" />
+                                            <input type="password" name="password" class="form-control form-control-sm" style="max-width: 180px;" placeholder="MT5 密码（不保存）" autocomplete="off" required />
+                                            <button type="submit" class="btn btn-sm btn-primary">切换到此账号</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <a class="btn btn-sm btn-outline-secondary" asp-page="/Mt5Accounts" asp-route-edit="@row.Profile.Id">编辑</a>
+                                        @if (!row.Profile.IsActive)
+                                        {
+                                            <form method="post" asp-page-handler="Delete" class="d-inline" onsubmit="return confirm('确定删除这个账号档案吗？');">
+                                                <input type="hidden" name="profileId" value="@row.Profile.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">删除</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 text-muted">@(Model.EditId == null ? "新建账号档案" : "编辑账号档案")</h2>
+        <form method="post" asp-page-handler="Save">
+            <input type="hidden" asp-for="EditId" />
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="ProfileName">档案名称</label>
+                    <input class="form-control" asp-for="ProfileName" placeholder="例如：TTP 演示挑战号" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="McpConfigurationId">绑定的 MCP 配置</label>
+                    <select class="form-select" asp-for="McpConfigurationId">
+                        @foreach (var configuration in Model.McpConfigurations)
+                        {
+                            <option value="@configuration.Id">@configuration.Name（@configuration.UserName）@(configuration.Enabled ? "" : "（已停用）")</option>
+                        }
+                    </select>
+                    @if (Model.McpConfigurations.Count == 0)
+                    {
+                        <div class="form-text text-danger">还没有 MCP 配置，请先到「MCP 管理」建一条到达 MT5 终端的配置。</div>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="Login">MT5 登录号</label>
+                    <input class="form-control" asp-for="Login" placeholder="纯数字，例如 504085261" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="Server">MT5 服务器名</label>
+                    <input class="form-control" asp-for="Server" placeholder="例如 TTPMarkets-Server，照登录窗口里填" />
+                </div>
+            </div>
+            <div class="mt-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">保存档案</button>
+                @if (Model.EditId != null)
+                {
+                    <a class="btn btn-outline-secondary" asp-page="/Mt5Accounts">取消编辑</a>
+                }
+            </div>
+            <p class="form-text mt-2 mb-0">档案只存登录号与服务器名，不存密码；切换时在档案行里输入密码，只用于当次登录。前提：终端开着且 MCP 服务在跑、SuperEa 已挂在图表上（只需挂一次，切换账号时它会自动重新初始化）。</p>
+        </form>
+    </div>
+</div>

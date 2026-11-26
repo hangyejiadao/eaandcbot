@@ -772,6 +772,16 @@ WeixinDirectDeliveryService? weixinDelivery = null)
     string owner,
     CancellationToken cancellationToken)
     {
+        (AiConfiguration Configuration, string Token)? pinned = await Mt5AccountService.ResolvePinnedMcpAsync(
+        database,
+        protection,
+        owner,
+        cancellationToken);
+        if (pinned != null)
+        {
+            return pinned.Value;
+        }
+
         AiConfiguration? configuration = await database.AiConfigurations
         .AsNoTracking()
         .Where(item => item.UserName == owner && item.Kind == "mcp" && item.Enabled)

@@ -238,6 +238,15 @@ public static class GoldDashboard
     /// <summary>按“用户|品种”缓存的看板响应。</summary>
     private static readonly Dictionary<string, (DateTimeOffset At, DashboardPayload Payload)> Cache = new();
 
+    /// <summary>清空黄金看板缓存：切换 MT5 账号后调用，避免短时间内继续展示旧账号终端算出的看板。</summary>
+    public static void ClearCache()
+    {
+        lock (CacheLock)
+        {
+            Cache.Clear();
+        }
+    }
+
     /// <summary>拉取 FRED 序列的共享 HTTP 客户端（fredgraph 公开端点，无需密钥）。</summary>
     private static readonly HttpClient FredHttp = new()
     {
@@ -353,6 +362,16 @@ public static class GoldDashboard
         string owner,
         CancellationToken cancellationToken)
     {
+        (AiConfiguration Configuration, string Token)? pinned = await Mt5AccountService.ResolvePinnedMcpAsync(
+            database,
+            protection,
+            owner,
+            cancellationToken);
+        if (pinned != null)
+        {
+            return pinned.Value;
+        }
+
         AiConfiguration? configuration = await database.AiConfigurations
             .AsNoTracking()
             .Where(item => item.UserName == owner && item.Kind == "mcp" && item.Enabled)

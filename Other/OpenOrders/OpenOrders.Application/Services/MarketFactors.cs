@@ -47,6 +47,15 @@ public static class MarketFactors
     /// <summary>按“用户|品种”缓存的面板响应。</summary>
     private static readonly Dictionary<string, (DateTimeOffset At, FactorsPayload Payload)> Cache = new();
 
+    /// <summary>清空因子面板缓存：切换 MT5 账号后调用，避免短时间内继续展示旧账号终端算出的因子。</summary>
+    public static void ClearCache()
+    {
+        lock (CacheLock)
+        {
+            Cache.Clear();
+        }
+    }
+
     /// <summary>取得指定品种的多因子面板：优先返回 5 分钟内的缓存；MCP 未配置时返回带错误说明的响应（基本面仍尽量附带）。</summary>
     /// <param name="database">读取用户 MCP 配置的数据库上下文。</param>
     /// <param name="mcp">调用 MT5 MCP 工具的客户端。</param>
@@ -180,6 +189,16 @@ public static class MarketFactors
         string owner,
         CancellationToken cancellationToken)
     {
+        (AiConfiguration Configuration, string Token)? pinned = await Mt5AccountService.ResolvePinnedMcpAsync(
+            database,
+            protection,
+            owner,
+            cancellationToken);
+        if (pinned != null)
+        {
+            return pinned.Value;
+        }
+
         AiConfiguration? configuration = await database.AiConfigurations
             .AsNoTracking()
             .Where(item => item.UserName == owner && item.Kind == "mcp" && item.Enabled)

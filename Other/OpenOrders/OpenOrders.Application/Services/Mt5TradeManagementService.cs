@@ -456,8 +456,26 @@ public sealed class Mt5TradeManagementService(
     /// <param name="cancellationToken">发现操作取消标记。</param>
     /// <returns>交易 MCP 配置及其明文令牌。</returns>
     /// <exception cref="ArgumentException">没有已启用的 MCP 配置、或没有任何配置提供交易查询工具时抛出。</exception>
+    /// <summary>清除指定用户的工具发现缓存：切换 MT5 账号后调用，使订单管理立即改走新账号的 MCP 配置，而不是等缓存自然过期。</summary>
+    /// <param name="owner">已经认证的用户名。</param>
+    public static void ClearDiscoveryCache(string owner)
+    {
+        DiscoveryCache.TryRemove(owner, out _);
+    }
+
     private async Task<(AiConfiguration Configuration, string Token)> ResolveConfigurationAsync(string owner, CancellationToken cancellationToken)
     {
+        (AiConfiguration Configuration, string Token)? pinned = await Mt5AccountService.ResolvePinnedMcpAsync(
+            database,
+            protection,
+            owner,
+            cancellationToken);
+        if (pinned != null)
+        {
+            DiscoveryCache[owner] = (pinned.Value.Configuration.Id, DateTime.UtcNow.AddSeconds(DiscoveryCacheSeconds));
+            return pinned.Value;
+        }
+
         if (DiscoveryCache.TryGetValue(owner, out (int ConfigurationId, DateTime ExpiresUtc) cached) && cached.ExpiresUtc > DateTime.UtcNow)
         {
             AiConfiguration? hit = await database.AiConfigurations.AsNoTracking().SingleOrDefaultAsync(

@@ -153,6 +153,7 @@ public class Program
         builder.Services.AddScoped<McpClientService>();
         builder.Services.AddScoped<Mt5TradeManagementService>();
         builder.Services.AddScoped<Mt5SymbolCatalogService>();
+        builder.Services.AddScoped<Mt5AccountService>();
         builder.Services.AddScoped<UserSymbolFavoriteService>();
         builder.Services.AddScoped<PriceAlertService>();
         builder.Services.AddHostedService<PriceAlertMonitorService>();
