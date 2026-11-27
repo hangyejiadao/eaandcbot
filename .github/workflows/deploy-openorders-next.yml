@@ -1,0 +1,143 @@
+name: Deploy OpenOrdersNext to Windows Server
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "Other/OpenOrdersNext/**"
+      - ".github/workflows/deploy-openorders-next.yml"
+  workflow_dispatch:
+    inputs:
+      enable_background:
+        description: "Enable background tasks (formal cutover only)"
+        required: false
+        type: boolean
+        default: false
+
+env:
+  SERVER_HOST: "47.93.34.219"
+  SERVER_PORT: "22"
+  REMOTE_DROP: "C:/Deploy/OpenOrdersNext/"
+  INSTALL_ROOT: "C:/Apps/OpenOrdersNext"
+
+jobs:
+  build-and-deploy:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: Other/OpenOrdersNext/app/frontend/package-lock.json
+
+      - name: Build Vue frontend
+        working-directory: Other/OpenOrdersNext/app/frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Checkout TradeX
+        uses: actions/checkout@v4
+        with:
+          repository: saifullahshafin/open-source-tradingview
+          ref: f8532c31af5060ee4dbafcce11fef0ea8f984aeb
+          path: tradex-source
+          clean: false
+
+      - name: Validate installer syntax
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("Other/OpenOrdersNext/deploy/windows/Install-OpenOrdersNext.ps1", [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors -and $errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Host $_.Message }
+            throw "Install-OpenOrdersNext.ps1 has syntax errors."
+          }
+          Write-Host "Installer syntax OK."
+
+      - name: Stage deployment package
+        shell: pwsh
+        run: |
+          $workspace = $env:GITHUB_WORKSPACE
+          $source = Join-Path $workspace "Other/OpenOrdersNext/app"
+          $packageRoot = Join-Path $workspace "artifacts/package"
+          $app = Join-Path $packageRoot "app"
+          New-Item -ItemType Directory -Force -Path $app | Out-Null
+          Copy-Item (Join-Path $source "openorders") (Join-Path $app "openorders") -Recurse
+          Copy-Item (Join-Path $source "requirements.txt") (Join-Path $app "requirements.txt")
+          Copy-Item (Join-Path $source "README.md") (Join-Path $app "README.md")
+          New-Item -ItemType Directory -Force -Path (Join-Path $app "frontend") | Out-Null
+          Copy-Item (Join-Path $source "frontend/dist") (Join-Path $app "frontend/dist") -Recurse
+          $tradexDest = Join-Path $packageRoot "tradex"
+          Copy-Item (Join-Path $workspace "tradex-source") $tradexDest -Recurse
+          $gitDir = Join-Path $tradexDest ".git"
+          if (Test-Path $gitDir) {
+            Remove-Item $gitDir -Recurse -Force
+          }
+          $nssm = Join-Path $workspace "Other/OpenOrders/OpenOrders/nssm-2.24/nssm-2.24/win64/nssm.exe"
+          if (-not (Test-Path $nssm)) {
+            throw "NSSM executable not found at $nssm"
+          }
+          Copy-Item $nssm (Join-Path $packageRoot "nssm.exe")
+          Get-ChildItem -Path $packageRoot -Recurse -Directory -Filter "__pycache__" | Remove-Item -Recurse -Force
+          New-Item -ItemType Directory -Force -Path (Join-Path $workspace "artifacts/deploy") | Out-Null
+          Copy-Item (Join-Path $workspace "Other/OpenOrdersNext/deploy/windows/Install-OpenOrdersNext.ps1") (Join-Path $workspace "artifacts/deploy/Install-OpenOrdersNext.ps1")
+
+      - name: Create deployment package
+        shell: pwsh
+        run: |
+          $package = Join-Path $env:GITHUB_WORKSPACE "artifacts/openorders-next-deploy.zip"
+          $source = Join-Path $env:GITHUB_WORKSPACE "artifacts/package"
+          Compress-Archive -Path (Join-Path $source "*") -DestinationPath $package -Force
+          if (-not (Test-Path $package)) {
+            throw "Deployment package was not created."
+          }
+
+      - name: Upload package with OpenSSH password
+        shell: bash
+        env:
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+          SERVER_HOST: ${{ env.SERVER_HOST }}
+          SERVER_PORT: ${{ env.SERVER_PORT }}
+        run: |
+          set -euo pipefail
+          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no)
+          SSHPASS="$SERVER_PASSWORD" sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -Command New-Item -ItemType Directory -Force -Path C:\\Deploy\\OpenOrdersNext"
+          SSHPASS="$SERVER_PASSWORD" sshpass -e scp "${SSH_OPTS[@]}" -P "$SERVER_PORT" \
+            artifacts/openorders-next-deploy.zip \
+            artifacts/deploy/Install-OpenOrdersNext.ps1 \
+            "$SERVER_USERNAME@$SERVER_HOST:C:/Deploy/OpenOrdersNext/"
+
+      - name: Install or update OpenOrdersNext service
+        shell: bash
+        env:
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+          SERVER_HOST: ${{ env.SERVER_HOST }}
+          SERVER_PORT: ${{ env.SERVER_PORT }}
+          ENABLE_BACKGROUND: ${{ inputs.enable_background }}
+        run: |
+          set -euo pipefail
+          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no)
+          BACKGROUND_SWITCH=""
+          if [ "$ENABLE_BACKGROUND" = "true" ]; then
+            BACKGROUND_SWITCH=" -EnableBackground"
+          fi
+          SSHPASS="$SERVER_PASSWORD" sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Deploy\\OpenOrdersNext\\Install-OpenOrdersNext.ps1 -PackageZip C:\\Deploy\\OpenOrdersNext\\openorders-next-deploy.zip -InstallRoot C:\\Apps\\OpenOrdersNext -Port 8899$BACKGROUND_SWITCH"
+
+      - name: Deployment summary
+        if: success()
+        run: |
+          echo "OpenOrdersNext deployed to ${{ env.SERVER_HOST }}."
+          echo "Web: http://${{ env.SERVER_HOST }}:8899"
+          echo "Service: OpenOrdersNext (plus TradeXHub on loopback 8770/8765)"
+          echo "Background tasks enabled: ${{ inputs.enable_background }}"
