@@ -132,7 +132,7 @@ jobs:
           if [ "$ENABLE_BACKGROUND" = "true" ]; then
             BACKGROUND_SWITCH=" -EnableBackground"
           fi
-          SSHPASS="$SERVER_PASSWORD" sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Deploy\\OpenOrdersNext\\Install-OpenOrdersNext.ps1 -PackageZip C:\\Deploy\\OpenOrdersNext\\openorders-next-deploy.zip -InstallRoot C:\\Apps\\OpenOrdersNext -Port 8899$BACKGROUND_SWITCH"
+          SSHPASS="$SERVER_PASSWORD" sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Deploy\\OpenOrdersNext\\Install-OpenOrdersNext.ps1 -PackageZip C:\\Deploy\\OpenOrdersNext\\openorders-next-deploy.zip -InstallRoot C:\\Apps\\OpenOrdersNext -Port 80 -StopLegacy -EnableBackground"
 
       - name: Deployment summary
         if: success()
