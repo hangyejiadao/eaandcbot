@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>openorders 管理端</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 16px; background: #111; color: #ddd; }
+  h1 { font-size: 20px; } h2 { font-size: 16px; margin-top: 28px; border-bottom: 1px solid #333; padding-bottom: 4px; }
+  input, select, textarea, button { background: #1e1e1e; color: #ddd; border: 1px solid #444; border-radius: 6px; padding: 6px 8px; margin: 2px; }
+  button { cursor: pointer; } button:hover { background: #2a2a2a; }
+  textarea { width: 100%; height: 180px; font-family: monospace; font-size: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td, th { border: 1px solid #333; padding: 4px 6px; text-align: left; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .msg { color: #8bc34a; white-space: pre-wrap; font-size: 13px; }
+  .err { color: #ef5350; }
+  #loginBox { max-width: 320px; margin: 80px auto; }
+</style>
+</head>
+<body>
+<div id="loginBox" style="display:none">
+  <h1>openorders 管理端</h1>
+  <input type="password" id="pwd" placeholder="管理密码">
+  <button onclick="login()">登录</button>
+  <div id="loginMsg" class="err"></div>
+</div>
+
+<div id="mainBox" style="display:none">
+<h1>openorders 管理端 <small style="color:#888">(SuperEa + OpenOrders 的 Python 重写)</small></h1>
+
+<h2>策略配置</h2>
+<div class="row">
+  品种 <input id="cfgSymbol" value="XAUUSD" size="10">
+  <button onclick="loadConfig()">读取</button>
+  <button onclick="saveConfig()">保存</button>
+  <button onclick="deleteConfig()">删除</button>
+  <span id="cfgList"></span>
+</div>
+<textarea id="cfgText" placeholder="StrategySummary JSON(可直接粘贴 OpenOrders 导出的配置)"></textarea>
+<div id="cfgMsg" class="msg"></div>
+
+<h2>账户与持仓</h2>
+<div class="row">
+  <button onclick="loadAccount()">刷新账户/持仓</button>
+  <span id="acctInfo"></span>
+</div>
+<table id="posTable"><thead><tr><th>ticket</th><th>方向</th><th>手数</th><th>开仓价</th><th>现价</th><th>SL</th><th>TP</th><th>盈亏</th><th>操作</th></tr></thead><tbody></tbody></table>
+<div class="row">
+  手数 <input id="ordVol" value="0.01" size="5">
+  SL <input id="ordSl" value="0" size="8"> TP <input id="ordTp" value="0" size="8">
+  <button onclick="manualOrder(1)">买入</button>
+  <button onclick="manualOrder(-1)">卖出</button>
+</div>
+<div class="row">
+  批量改止损止盈:方向
+  <select id="batchDir"><option value="buy">多</option><option value="sell">空</option></select>
+  SL <input id="batchSl" size="8" placeholder="空=不改"> TP <input id="batchTp" size="8" placeholder="空=不改">
+  <button onclick="batchSltp()">执行</button>
+</div>
+<div id="tradeMsg" class="msg"></div>
+
+<h2>AI 供应方</h2>
+<div class="row">
+  名称 <input id="pvName" size="10"> 地址 <input id="pvUrl" size="28" placeholder="https://.../v1">
+  Key <input id="pvKey" size="16"> 模型 <input id="pvModel" size="14">
+  <button onclick="addProvider()">添加</button>
+</div>
+<table id="pvTable"><thead><tr><th>id</th><th>名称</th><th>地址</th><th>模型</th><th>启用</th><th>操作</th></tr></thead><tbody></tbody></table>
+
+<h2>AI 信号</h2>
+<div class="row">
+  品种 <input id="sigSymbol" value="XAUUSD" size="10">
+  周期 <select id="sigTf"><option>H1</option><option selected>H4</option><option>D1</option></select>
+  数据源 <select id="sigSource"><option value="mt5">MT5终端</option><option value="csv">CSV文件</option></select>
+  CSV路径 <input id="sigCsv" size="34" placeholder="/path/to/XAUUSD_H4.csv">
+  <button onclick="genSignal()">生成信号</button>
+  <button onclick="runVerdict()">回验 pending 信号</button>
+  <button onclick="loadSignals()">刷新台账</button>
+</div>
+<div id="panelBox" class="msg"></div>
+<table id="sigTable"><thead><tr><th>id</th><th>时间</th><th>品种</th><th>方向</th><th>入场</th><th>SL</th><th>TP</th><th>置信度</th><th>状态</th><th>出场</th><th>R</th><th>理由</th></tr></thead><tbody></tbody></table>
+<div id="statsBox" class="msg"></div>
+
+<h2>定时信号任务</h2>
+<div class="row">
+  名称 <input id="taskName" size="12"> 品种 <input id="taskSymbol" value="XAUUSD" size="10">
+  周期 <select id="taskTf"><option>H1</option><option selected>H4</option><option>D1</option></select>
+  间隔(分钟) <input id="taskInt" value="240" size="5">
+  <button onclick="addTask()">添加(默认停用)</button>
+  <button onclick="loadTasks()">刷新</button>
+</div>
+<table id="taskTable"><thead><tr><th>id</th><th>名称</th><th>品种</th><th>周期</th><th>间隔</th><th>启用</th><th>上次运行</th><th>结果</th><th>操作</th></tr></thead><tbody></tbody></table>
+
+<h2>日志</h2>
+<button onclick="loadLogs()">刷新日志</button>
+<div id="logBox" class="msg"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+async function api(path, opts = {}) {
+  const r = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  if (r.status === 401) { $('loginBox').style.display = 'block'; $('mainBox').style.display = 'none'; throw new Error('未登录'); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || r.statusText);
+  return data;
+}
+async function login() {
+  const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('pwd').value }) });
+  if (r.ok) { $('loginBox').style.display = 'none'; $('mainBox').style.display = 'block'; init(); }
+  else $('loginMsg').textContent = '密码不正确';
+}
+function show(el, obj, isErr) { el.textContent = typeof obj === 'string' ? obj : JSON.stringify(obj, null, 1); el.className = isErr ? 'err' : 'msg'; }
+
+async function loadConfig() {
+  try {
+    const d = await api('/api/configs/' + $('cfgSymbol').value);
+    $('cfgText').value = JSON.stringify(d.config, null, 1);
+    show($('cfgMsg'), '读取成功 ' + d.updated_at);
+  } catch (e) { show($('cfgMsg'), e.message, true); }
+  loadConfigList();
+}
+async function loadConfigList() {
+  const list = await api('/api/configs').catch(() => []);
+  $('cfgList').textContent = list.map(x => x.symbol).join(' / ');
+}
+async function saveConfig() {
+  try {
+    const body = JSON.parse($('cfgText').value);
+    const d = await api('/api/configs/' + $('cfgSymbol').value, { method: 'PUT', body: JSON.stringify(body) });
+    show($('cfgMsg'), '保存成功,' + d.strategies + ' 个策略');
+  } catch (e) { show($('cfgMsg'), e.message, true); }
+  loadConfigList();
+}
+async function deleteConfig() {
+  await api('/api/configs/' + $('cfgSymbol').value, { method: 'DELETE' });
+  $('cfgText').value = ''; loadConfigList();
+}
+
+async function loadAccount() {
+  try {
+    const a = await api('/api/account?symbol=' + $('cfgSymbol').value);
+    $('acctInfo').textContent = `账户 ${a.login} 余额 ${a.balance} 净值 ${a.equity} 服务器 ${a.server}`;
+    const ps = await api('/api/positions?symbol=' + $('cfgSymbol').value);
+    $('posTable').querySelector('tbody').innerHTML = ps.map(p =>
+      `<tr><td>${p.ticket}</td><td>${p.direction > 0 ? '多' : '空'}</td><td>${p.volume}</td><td>${p.price_open}</td><td>${p.price_current}</td><td>${p.sl}</td><td>${p.tp}</td><td>${p.profit}</td><td><button onclick="closePos(${p.ticket})">平仓</button></td></tr>`).join('');
+  } catch (e) { show($('tradeMsg'), e.message, true); }
+}
+async function manualOrder(dir) {
+  try {
+    const d = await api('/api/trade/order', { method: 'POST', body: JSON.stringify({ symbol: $('cfgSymbol').value, direction: dir > 0 ? 'buy' : 'sell', volume: parseFloat($('ordVol').value), sl: parseFloat($('ordSl').value), tp: parseFloat($('ordTp').value) }) });
+    show($('tradeMsg'), d); loadAccount();
+  } catch (e) { show($('tradeMsg'), e.message, true); }
+}
+async function closePos(ticket) {
+  try { show($('tradeMsg'), await api('/api/trade/close', { method: 'POST', body: JSON.stringify({ symbol: $('cfgSymbol').value, ticket }) })); loadAccount(); }
+  catch (e) { show($('tradeMsg'), e.message, true); }
+}
+async function batchSltp() {
+  try {
+    const body = { symbol: $('cfgSymbol').value, direction: $('batchDir').value, sl: $('batchSl').value === '' ? null : parseFloat($('batchSl').value), tp: $('batchTp').value === '' ? null : parseFloat($('batchTp').value) };
+    show($('tradeMsg'), await api('/api/trade/batch-sltp', { method: 'POST', body: JSON.stringify(body) })); loadAccount();
+  } catch (e) { show($('tradeMsg'), e.message, true); }
+}
+
+async function loadProviders() {
+  const list = await api('/api/providers').catch(() => []);
+  $('pvTable').querySelector('tbody').innerHTML = list.map(p =>
+    `<tr><td>${p.id}</td><td>${p.name}</td><td>${p.base_url}</td><td>${p.model}</td><td>${p.enabled ? '是' : '否'}</td><td><button onclick="delProvider(${p.id})">删除</button></td></tr>`).join('');
+}
+async function addProvider() {
+  await api('/api/providers', { method: 'POST', body: JSON.stringify({ name: $('pvName').value, base_url: $('pvUrl').value, api_key: $('pvKey').value, model: $('pvModel').value }) });
+  loadProviders();
+}
+async function delProvider(id) { await api('/api/providers/' + id, { method: 'DELETE' }); loadProviders(); }
+
+async function genSignal() {
+  try {
+    const d = await api('/api/signals/generate', { method: 'POST', body: JSON.stringify({ symbol: $('sigSymbol').value, timeframe: $('sigTf').value, source: $('sigSource').value, csv_path: $('sigCsv').value }) });
+    show($('panelBox'), '因子面板:' + JSON.stringify(d.panel) + (d.signal ? '\n信号:' + JSON.stringify(d.signal) : '\n' + (d.note || '')));
+    loadSignals();
+  } catch (e) { show($('panelBox'), e.message, true); }
+}
+async function loadSignals() {
+  const list = await api('/api/signals?limit=50').catch(() => []);
+  $('sigTable').querySelector('tbody').innerHTML = list.map(s =>
+    `<tr><td>${s.id}</td><td>${s.created_at}</td><td>${s.symbol}</td><td>${s.direction > 0 ? '多' : '空'}</td><td>${s.entry}</td><td>${s.stop_loss}</td><td>${s.take_profit}</td><td>${s.confidence}</td><td>${s.status}</td><td>${s.exit_price ?? ''}</td><td>${s.r_multiple ?? ''}</td><td>${(s.reason || '').slice(0, 60)}</td></tr>`).join('');
+  const st = await api('/api/signals/stats').catch(() => ({}));
+  $('statsBox').textContent = '胜率分桶:' + JSON.stringify(st);
+}
+async function runVerdict() {
+  try {
+    const d = await api('/api/signals/verdict', { method: 'POST', body: JSON.stringify({ symbol: $('sigSymbol').value, timeframe: $('sigTf').value, source: $('sigSource').value, csv_path: $('sigCsv').value }) });
+    show($('panelBox'), '回验:' + JSON.stringify(d)); loadSignals();
+  } catch (e) { show($('panelBox'), e.message, true); }
+}
+
+async function loadTasks() {
+  const list = await api('/api/tasks').catch(() => []);
+  $('taskTable').querySelector('tbody').innerHTML = list.map(t =>
+    `<tr><td>${t.id}</td><td>${t.name}</td><td>${t.symbol}</td><td>${t.timeframe}</td><td>${t.interval_minutes}</td><td>${t.enabled ? '是' : '否'}</td><td>${t.last_run_at ?? ''}</td><td>${(t.last_result || '').slice(0, 40)}</td><td><button onclick="toggleTask(${t.id}, ${t.enabled ? 0 : 1})">${t.enabled ? '停用' : '启用'}</button> <button onclick="delTask(${t.id})">删除</button></td></tr>`).join('');
+}
+async function addTask() {
+  await api('/api/tasks', { method: 'POST', body: JSON.stringify({ name: $('taskName').value, symbol: $('taskSymbol').value, timeframe: $('taskTf').value, interval_minutes: parseInt($('taskInt').value), enabled: false }) });
+  loadTasks();
+}
+async function toggleTask(id, enabled) { await api('/api/tasks/' + id, { method: 'PUT', body: JSON.stringify({ enabled: !!enabled }) }); loadTasks(); }
+async function delTask(id) { await api('/api/tasks/' + id, { method: 'DELETE' }); loadTasks(); }
+
+async function loadLogs() {
+  const list = await api('/api/logs?limit=50').catch(() => []);
+  $('logBox').textContent = list.map(l => `${l.created_at} [${l.level}] ${l.message}`).join('\n');
+}
+
+function init() { loadConfigList(); loadProviders(); loadSignals(); loadTasks(); loadLogs(); }
+api('/api/configs').then(() => { $('mainBox').style.display = 'block'; init(); }).catch(() => { $('loginBox').style.display = 'block'; });
+</script>
+</body>
+</html>

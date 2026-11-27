@@ -1,0 +1,2047 @@
+# -*- coding: utf-8 -*-
+"""
+FastAPI 管理端 —— OpenOrders 的 Python 对应物。
+
+功能对照:
+  策略配置(按品种存 StrategySummary JSON)  <-> OpenOrders SuperEa 配置页
+  账户/持仓/手动交易/批量改止损止盈        <-> 经 MT5 网关直连终端(不再经 EA)
+  AI 供应方配置                            <-> OpenOrders AI 配置(多供应方)
+  定时信号任务 + 信号台账 + 胜率统计       <-> 旧系统缺失的部分(设计稿落地)
+  日志                                    <-> app_logs 表
+
+安全默认:交易类接口需环境变量 OPENORDERS_TRADE_ENABLED=1 才真正执行;
+管理密码 OPENORDERS_ADMIN_PASSWORD(默认 admin,部署必须改)。
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import threading
+import time
+from datetime import datetime
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, Response
+
+from ..application import price_alerts as price_alert_svc
+from ..application import signals as signal_svc
+from ..application.accounts import Mt5AccountService
+from ..application.autotrade import AutoTradeManager
+from ..application.ea_orders import EaOrderService
+from ..application.errors import ServiceError
+from ..domain import ea_protocol as ea_proto
+from ..domain.models import StrategySummary
+from ..infrastructure.ea_ws_client import EaWsClient
+from ..infrastructure.mt5_gateway import Mt5Gateway
+from ..infrastructure.persistence import db
+from ..simulator import load_csv
+
+TF_MAP = {"M1": 1, "M5": 5, "M15": 15, "M30": 30,
+          "H1": 16385, "H4": 16388, "D1": 16408}
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+app = FastAPI(title="openorders 管理端")
+
+# ---------------- 登录与用户 ----------------
+# 多用户(users 表,PBKDF2 哈希)+ 环境变量引导管理员(用户名 admin,
+# 令牌与旧版单密码模式同值)。中间件同时记录请求日志(/api/*)。
+
+from ..application.users import UserService
+from ..infrastructure.persistence import ai_configs
+from ..infrastructure.persistence import strategy_configs as configs_repo
+from ..infrastructure.persistence import sidecar
+
+_users = UserService(db.connect)
+_PUBLIC_PATHS = {"/", "/api/login", "/favicon.ico"}
+
+
+def _record_request_log(request: Request, username: str, status: int,
+                        duration_ms: int) -> None:
+    try:
+        from ..infrastructure.persistence import ef as _ef
+        conn = db.connect()
+        try:
+            conn.execute(
+                "INSERT INTO RequestLogs (CreatedUtc, TraceId, Method,"
+                " Path, Parameters, StatusCode, ElapsedMilliseconds,"
+                " RemoteIp, UserName) VALUES (?, '', ?, ?, '', ?, ?,"
+                " ?, ?)",
+                (_ef.utc_text(), request.method, request.url.path,
+                 status, duration_ms,
+                 request.client.host if request.client else "",
+                 username or None))
+            conn.commit()
+        finally:
+            conn.close()
+    except Exception:
+        pass  # 日志失败不影响业务请求
+
+
+@app.middleware("http")
+async def auth_middleware(request: Request, call_next):
+    import time as _t
+    path = request.url.path
+    started = _t.time()
+    username = ""
+    if path in _PUBLIC_PATHS or not path.startswith("/api/"):
+        response = await call_next(request)
+    else:
+        username = _users.validate_token(
+            request.cookies.get("openorders_session") or "") or ""
+        if not username:
+            response = JSONResponse({"detail": "未登录"}, status_code=401)
+        else:
+            request.state.username = username
+            if _license_gate_blocks(path):
+                response = JSONResponse(
+                    {"detail": "授权无效或已过期,请先在授权设置页处理",
+                     "gate_state": _license_gate_state()},
+                    status_code=403)
+            else:
+                response = await call_next(request)
+    if path.startswith("/api/"):
+        _record_request_log(request, username, response.status_code,
+                            int((_t.time() - started) * 1000))
+    return response
+
+
+@app.post("/api/login")
+async def login(payload: dict):
+    result = _users.authenticate(str(payload.get("username", "")),
+                                 str(payload.get("password", "")))
+    if result is None:
+        raise HTTPException(401, "用户名或密码不正确")
+    username, token = result
+    resp = JSONResponse({"ok": True, "username": username})
+    resp.set_cookie("openorders_session", token, httponly=True,
+                    max_age=7 * 24 * 3600)
+    return resp
+
+
+@app.post("/api/logout")
+async def logout():
+    resp = JSONResponse({"ok": True})
+    resp.delete_cookie("openorders_session")
+    return resp
+
+
+@app.get("/api/me")
+async def me(request: Request):
+    username = getattr(request.state, "username", "")
+    return {"username": username, "is_admin": _users.is_admin(username)}
+
+
+def _require_admin(request: Request) -> str:
+    username = getattr(request.state, "username", "")
+    if not _users.is_admin(username):
+        raise HTTPException(403, "需要管理员权限")
+    return username
+
+
+@app.get("/api/users")
+async def list_users(request: Request):
+    _require_admin(request)
+    return _users.list_users()
+
+
+@app.post("/api/users")
+async def create_user(request: Request, payload: dict):
+    _require_admin(request)
+    try:
+        return _users.create_user(str(payload.get("username", "")),
+                                  str(payload.get("password", "")),
+                                  str(payload.get("role", "user")))
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+@app.put("/api/users/{user_id}")
+async def update_user(request: Request, user_id: str, payload: dict):
+    _require_admin(request)
+    try:
+        _users.update_user(user_id, payload)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+    return {"ok": True}
+
+
+@app.delete("/api/users/{user_id}")
+async def delete_user(request: Request, user_id: str):
+    current = _require_admin(request)
+    try:
+        _users.delete_user(user_id, current)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+    return {"ok": True}
+
+
+@app.post("/api/users/me/password")
+async def change_my_password(request: Request, payload: dict):
+    username = getattr(request.state, "username", "")
+    try:
+        _users.change_password(username,
+                               str(payload.get("old_password", "")),
+                               str(payload.get("new_password", "")))
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+    return {"ok": True}
+
+
+@app.get("/api/request-logs")
+async def list_request_logs(limit: int = 100, path: str = "",
+                            status: int = 0):
+    from ..infrastructure.persistence import ef as _ef
+    conn = db.connect()
+    try:
+        sql = "SELECT * FROM RequestLogs WHERE 1=1"
+        args: list = []
+        if path:
+            sql += " AND Path LIKE ?"
+            args.append(f"%{path}%")
+        if status:
+            sql += " AND StatusCode=?"
+            args.append(status)
+        sql += " ORDER BY Id DESC LIMIT ?"
+        args.append(max(1, min(limit, 1000)))
+        rows = conn.execute(sql, args).fetchall()
+        return [{
+            "id": r["Id"],
+            "created_at": _ef.utc_text(
+                _ef.parse_dt(r["CreatedUtc"]) or _ef.utc_now()),
+            "username": r["UserName"] or "", "method": r["Method"],
+            "path": r["Path"], "status": r["StatusCode"],
+            "duration_ms": r["ElapsedMilliseconds"],
+            "ip": r["RemoteIp"] or "",
+        } for r in rows]
+    finally:
+        conn.close()
+
+
+@app.get("/")
+async def index():
+    if _FRONTEND_DIR is not None:
+        return FileResponse(_FRONTEND_DIR / "index.html")
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+# ---------------- MT5 网关(懒连接,按品种缓存) ----------------
+
+_gateways: dict[str, Mt5Gateway] = {}
+
+
+def gateway(symbol: str) -> Mt5Gateway:
+    gw = _gateways.get(symbol)
+    if gw is None:
+        try:
+            gw = Mt5Gateway(symbol)
+            gw.connect()
+        except Exception as e:
+            raise HTTPException(503, f"MT5 不可用:{e}")
+        _gateways[symbol] = gw
+    return gw
+
+
+def trade_enabled() -> None:
+    if os.environ.get("OPENORDERS_TRADE_ENABLED") != "1":
+        raise HTTPException(403, "交易接口未启用(设置 OPENORDERS_TRADE_ENABLED=1)")
+
+
+def bars_for(symbol: str, timeframe: str, source: str,
+             csv_path: str | None, count: int = 500) -> list[dict]:
+    if source == "csv":
+        if not csv_path:
+            raise HTTPException(400, "source=csv 时必须提供 csv_path")
+        bars = load_csv(csv_path)
+        for b in bars:
+            b["time"] = str(b["time"])
+        return bars[-count:]
+    gw = gateway(symbol)
+    bars = gw.closed_bars(TF_MAP[timeframe], count)
+    for b in bars:
+        b["time"] = datetime.fromtimestamp(b["time"]).strftime("%Y-%m-%d %H:%M:%S")
+    return bars
+
+
+# ---------------- 策略配置 ----------------
+
+@app.get("/api/configs")
+async def list_configs():
+    conn = db.connect()
+    try:
+        return configs_repo.list_symbols(conn)
+    finally:
+        conn.close()
+
+
+@app.get("/api/configs/{symbol}")
+async def get_config(symbol: str):
+    conn = db.connect()
+    try:
+        payload = configs_repo.get_payload(conn, symbol)
+        if payload is None:
+            raise HTTPException(404, "该品种暂无配置")
+        return {"symbol": symbol, "config": payload,
+                "updated_at": db.now_str()}
+    finally:
+        conn.close()
+
+
+@app.put("/api/configs/{symbol}")
+async def put_config(symbol: str, payload: dict):
+    try:
+        summary = StrategySummary.from_dict(payload)  # 结构校验
+    except Exception as e:
+        raise HTTPException(400, f"配置结构不合法:{e}")
+    conn = db.connect()
+    try:
+        configs_repo.save_payload(conn, symbol, summary.to_dict())
+        conn.commit()
+    finally:
+        conn.close()
+    db.log(f"保存策略配置 {symbol}({len(summary.strategies)} 个策略)")
+    return {"ok": True, "strategies": len(summary.strategies)}
+
+
+@app.delete("/api/configs/{symbol}")
+async def delete_config(symbol: str):
+    conn = db.connect()
+    try:
+        configs_repo.delete(conn, symbol)
+        conn.commit()
+    finally:
+        conn.close()
+    return {"ok": True}
+
+
+# ---------------- 账户 / 持仓 / 交易 ----------------
+
+@app.get("/api/account")
+async def account(symbol: str = "XAUUSD"):
+    return gateway(symbol).account()
+
+
+@app.get("/api/positions")
+async def positions(symbol: str = "XAUUSD"):
+    return gateway(symbol).positions()
+
+
+@app.post("/api/trade/order")
+async def trade_order(payload: dict):
+    trade_enabled()
+    symbol = str(payload.get("symbol", "XAUUSD"))
+    direction = 1 if payload.get("direction", "buy") == "buy" else -1
+    gw = gateway(symbol)
+    result = gw.market_order(direction, float(payload["volume"]),
+                             float(payload.get("sl", 0.0)),
+                             float(payload.get("tp", 0.0)),
+                             comment="openorders-web")
+    db.log(f"手动下单 {symbol} {'多' if direction > 0 else '空'} "
+           f"{payload['volume']}手 -> {result}")
+    return result
+
+
+@app.post("/api/trade/close")
+async def trade_close(payload: dict):
+    trade_enabled()
+    symbol = str(payload.get("symbol", "XAUUSD"))
+    result = gateway(symbol).close_position(int(payload["ticket"]))
+    db.log(f"平仓 {symbol} ticket {payload['ticket']} -> {result}")
+    return result
+
+
+@app.post("/api/trade/batch-sltp")
+async def trade_batch_sltp(payload: dict):
+    trade_enabled()
+    symbol = str(payload.get("symbol", "XAUUSD"))
+    direction = 1 if payload.get("direction", "buy") == "buy" else -1
+    sl = payload.get("sl")
+    tp = payload.get("tp")
+    result = gateway(symbol).batch_set_sltp(
+        direction, float(sl) if sl is not None else None,
+        float(tp) if tp is not None else None)
+    db.log(f"批量改止损止盈 {symbol} -> {result}")
+    return result
+
+
+# ---------------- 价格提醒 ----------------
+# 一次性提醒:触发后自动停用并记日志(与旧系统 PriceAlertMonitorService
+# 的 fire-once 口径一致);微信/邮件通知通道在后续期次接入后挂到触发点。
+
+def _price_alert_public(row) -> dict:
+    from ..infrastructure.persistence import ef as _ef
+    return {
+        "id": row["Id"], "symbol": row["Symbol"],
+        "direction": "above" if row["Condition"] == "Above" else "below",
+        "price": float(row["TargetPrice"]), "note": row["Note"],
+        "enabled": 1 if row["IsActive"] else 0,
+        "created_at": _ef.utc_text(
+            _ef.parse_dt(row["CreatedUtc"]) or _ef.utc_now()),
+        "last_triggered_at": _ef.utc_text(
+            _ef.parse_dt(row["TriggeredUtc"]) or _ef.utc_now())
+        if row["TriggeredUtc"] else "",
+    }
+
+
+@app.get("/api/price-alerts")
+async def list_price_alerts():
+    conn = db.connect()
+    try:
+        rows = conn.execute(
+            "SELECT * FROM PriceAlerts ORDER BY Id DESC").fetchall()
+        return [_price_alert_public(r) for r in rows]
+    finally:
+        conn.close()
+
+
+@app.post("/api/price-alerts")
+async def create_price_alert(payload: dict):
+    direction = str(payload.get("direction", "above"))
+    if direction not in ("above", "below"):
+        raise HTTPException(400, "direction 只能是 above/below")
+    price = float(payload.get("price", 0))
+    if price <= 0:
+        raise HTTPException(400, "价格必须大于 0")
+    symbol = str(payload.get("symbol", "XAUUSD")).upper()
+    from ..infrastructure.persistence import ef as _ef
+    conn = db.connect()
+    try:
+        cur = conn.execute(
+            "INSERT INTO PriceAlerts (UserName, Symbol, Condition,"
+            " TargetPrice, Note, IsActive, CreatedUtc) VALUES ('', ?,"
+            " ?, ?, ?, 1, ?)",
+            (symbol, "Above" if direction == "above" else "Below",
+             price, str(payload.get("note", "")), _ef.utc_text()))
+        conn.commit()
+        return {"ok": True, "id": cur.lastrowid}
+    finally:
+        conn.close()
+
+
+@app.put("/api/price-alerts/{alert_id}")
+async def update_price_alert(alert_id: int, payload: dict):
+    conn = db.connect()
+    try:
+        row = conn.execute("SELECT * FROM PriceAlerts WHERE Id=?",
+                           (alert_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404, "提醒不存在")
+        current = _price_alert_public(row)
+        enabled = int(payload.get("enabled", current["enabled"]))
+        price = float(payload.get("price", current["price"]))
+        note = str(payload.get("note", current["note"]))
+        conn.execute(
+            "UPDATE PriceAlerts SET IsActive=?, TargetPrice=?, Note=?"
+            " WHERE Id=?", (enabled, price, note, alert_id))
+        conn.commit()
+        return {"ok": True}
+    finally:
+        conn.close()
+
+
+@app.delete("/api/price-alerts/{alert_id}")
+async def delete_price_alert(alert_id: int):
+    conn = db.connect()
+    try:
+        conn.execute("DELETE FROM PriceAlerts WHERE Id=?", (alert_id,))
+        conn.commit()
+        return {"ok": True}
+    finally:
+        conn.close()
+
+
+# ---------------- 交易策略(复盘标签库) ----------------
+# 直连旧库 TradingStrategies:用户自定义的策略条目(名称+说明+启用),
+# 开仓时可多选、随订单记录保存供复盘。名称全局唯一(名称 ≤100 字、
+# 说明 ≤1000 字)。
+
+def _strategy_public(row) -> dict:
+    from ..infrastructure.persistence import ef as _ef
+    return {"id": row["Id"], "name": row["Name"],
+            "description": row["Description"],
+            "enabled": 1 if row["Enabled"] else 0,
+            "created_at": _ef.utc_text(
+                _ef.parse_dt(row["CreatedUtc"]) or _ef.utc_now()),
+            "updated_at": _ef.utc_text(
+                _ef.parse_dt(row["UpdatedUtc"]) or _ef.utc_now())}
+
+
+@app.get("/api/trading-strategies")
+async def list_trading_strategies():
+    conn = db.connect()
+    try:
+        rows = conn.execute(
+            "SELECT * FROM TradingStrategies ORDER BY Id").fetchall()
+        return [_strategy_public(r) for r in rows]
+    finally:
+        conn.close()
+
+
+@app.post("/api/trading-strategies")
+async def create_trading_strategy(payload: dict):
+    name = str(payload.get("name", "")).strip()
+    if not name or len(name) > 100:
+        raise HTTPException(400, "名称必填且不超过 100 字")
+    description = str(payload.get("description", ""))[:1000]
+    from ..infrastructure.persistence import ef as _ef
+    conn = db.connect()
+    try:
+        if conn.execute("SELECT 1 FROM TradingStrategies WHERE Name=?",
+                        (name,)).fetchone():
+            raise HTTPException(400, "同名策略已存在")
+        stamp = _ef.utc_text()
+        cur = conn.execute(
+            "INSERT INTO TradingStrategies (UserName, Name,"
+            " Description, Enabled, CreatedUtc, UpdatedUtc) VALUES"
+            " ('', ?, ?, ?, ?, ?)",
+            (name, description, int(payload.get("enabled", 1)),
+             stamp, stamp))
+        conn.commit()
+        return {"ok": True, "id": cur.lastrowid}
+    finally:
+        conn.close()
+
+
+@app.put("/api/trading-strategies/{strategy_id}")
+async def update_trading_strategy(strategy_id: int, payload: dict):
+    from ..infrastructure.persistence import ef as _ef
+    conn = db.connect()
+    try:
+        row = conn.execute("SELECT * FROM TradingStrategies WHERE Id=?",
+                           (strategy_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404, "策略不存在")
+        name = str(payload.get("name", row["Name"])).strip()
+        if not name or len(name) > 100:
+            raise HTTPException(400, "名称必填且不超过 100 字")
+        if conn.execute(
+                "SELECT 1 FROM TradingStrategies WHERE Name=?"
+                " AND Id<>?", (name, strategy_id)).fetchone():
+            raise HTTPException(400, "同名策略已存在")
+        conn.execute(
+            "UPDATE TradingStrategies SET Name=?, Description=?,"
+            " Enabled=?, UpdatedUtc=? WHERE Id=?",
+            (name, str(payload.get("description",
+                                   row["Description"]))[:1000],
+             int(payload.get("enabled", row["Enabled"])),
+             _ef.utc_text(), strategy_id))
+        conn.commit()
+        return {"ok": True}
+    finally:
+        conn.close()
+
+
+@app.delete("/api/trading-strategies/{strategy_id}")
+async def delete_trading_strategy(strategy_id: int):
+    conn = db.connect()
+    try:
+        conn.execute("DELETE FROM TradingStrategies WHERE Id=?",
+                     (strategy_id,))
+        conn.commit()
+        return {"ok": True}
+    finally:
+        conn.close()
+
+
+# ---------------- 自动交易(runner 托管) ----------------
+# 表现层只做参数翻译,托管逻辑在应用服务 AutoTradeManager。
+
+def _gateway_or_error(symbol: str) -> Mt5Gateway:
+    try:
+        return gateway(symbol)
+    except HTTPException as e:
+        raise ServiceError(str(e.detail), e.status_code)
+
+
+def _trade_enabled_or_error() -> None:
+    try:
+        trade_enabled()
+    except HTTPException as e:
+        raise ServiceError(str(e.detail), e.status_code)
+
+
+_autotrade = AutoTradeManager(db.connect, _gateway_or_error,
+                              _trade_enabled_or_error, db.log, db.now_str)
+
+
+@app.get("/api/autotrade")
+async def autotrade_status():
+    return _autotrade.status_all()
+
+
+@app.post("/api/autotrade/start")
+async def autotrade_start(payload: dict):
+    try:
+        _autotrade.start(str(payload.get("symbol", "XAUUSD")),
+                         bool(payload.get("send", False)),
+                         bool(payload.get("trailing", False)))
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+    return {"ok": True}
+
+
+@app.post("/api/autotrade/stop")
+async def autotrade_stop(payload: dict):
+    try:
+        _autotrade.stop(str(payload.get("symbol", "XAUUSD")))
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+    return {"ok": True}
+
+
+# ---------------- EA 通信 ----------------
+# 对应 .NET 版 EaCommunication 页 + EaOrderClient + 通信设置服务:
+# 设置存 DB 单行、现读现用、改动即时生效;WS 客户端随应用启动拉起
+# (独立线程 + 事件循环,协议见 openorders/ea.py)。
+
+def _ea_settings_row():
+    conn = db.connect()
+    try:
+        row = conn.execute(
+            "SELECT * FROM EaCommunicationSettings ORDER BY Id"
+            " LIMIT 1").fetchone()
+        if row is None:
+            return None
+        return {"ws_token": row["WsToken"], "ws_host": row["WsHost"],
+                "ws_port": row["WsPort"],
+                "updated_at": row["UpdatedUtc"]}
+    finally:
+        conn.close()
+
+
+def _ea_settings_save(token: str, host: str, port: int) -> None:
+    from ..infrastructure.persistence import ef as _ef
+    conn = db.connect()
+    try:
+        row = conn.execute(
+            "SELECT Id FROM EaCommunicationSettings ORDER BY Id"
+            " LIMIT 1").fetchone()
+        if row is None:
+            conn.execute(
+                "INSERT INTO EaCommunicationSettings (WsToken,"
+                " WsHost, WsPort, UpdatedBy, UpdatedUtc) VALUES"
+                " (?, ?, ?, 'python', ?)",
+                (token, host, port, _ef.utc_text()))
+        else:
+            conn.execute(
+                "UPDATE EaCommunicationSettings SET WsToken=?,"
+                " WsHost=?, WsPort=?, UpdatedBy='python',"
+                " UpdatedUtc=? WHERE Id=?",
+                (token, host, port, _ef.utc_text(), row["Id"]))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def _ea_provider():
+    """解析当前生效的 (令牌, 主机, 端口):未保存逐项回退默认值。"""
+    row = _ea_settings_row()
+    token = row["ws_token"].strip() if row else ""
+    host = (row["ws_host"].strip()
+            if row and row["ws_host"].strip() else ea_proto.DEFAULT_WS_HOST)
+    port = (row["ws_port"]
+            if row and row["ws_port"] > 0 else ea_proto.DEFAULT_WS_PORT)
+    return token, host, port
+
+
+_ea_client = EaWsClient(_ea_provider, logger=db.log)
+
+# 应用服务组装(组合根):账号服务提供对账闸门,EA 订单服务经闸门发送,
+# 账号服务的切换后重推反过来经 EA 订单服务发送。
+_accounts = Mt5AccountService(db.connect, _ea_client.status, db.log)
+_ea_orders = EaOrderService(_ea_client, _accounts.block_reason)
+_accounts.bind_ea_orders(_ea_orders)
+
+
+def ea_send(request: str) -> str:
+    """表现层适配:把 EA 订单服务的结果/异常翻译为 HTTP 语义。"""
+    try:
+        return _ea_orders.send(request)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+@app.get("/api/ea/settings")
+async def get_ea_settings():
+    row = _ea_settings_row()
+    token, host, port = _ea_provider()
+    return {
+        "has_token": bool(token),
+        "ws_token_masked": ea_proto.mask_token(token),
+        "ws_host": host,
+        "ws_port": port,
+        "updated_at": row["updated_at"] if row else "",
+    }
+
+
+@app.put("/api/ea/settings")
+async def put_ea_settings(payload: dict):
+    row = _ea_settings_row()
+    try:
+        if "ws_token" in payload:
+            token = ea_proto.validate_ws_token(payload.get("ws_token"))
+            if not token:
+                raise HTTPException(400, "令牌不能为空;如需停用请清除设置。")
+        else:
+            token = row["ws_token"] if row else ""
+        host = (ea_proto.validate_ws_host(payload.get("ws_host"))
+                if "ws_host" in payload else (row["ws_host"] if row else ""))
+        port = (ea_proto.validate_ws_port(payload.get("ws_port"))
+                if "ws_port" in payload else (row["ws_port"] if row else 0))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    _ea_settings_save(token, host, port)
+    db.log("EA 通信设置已保存")
+    return {"ok": True}
+
+
+@app.post("/api/ea/settings/generate-token")
+async def generate_ea_token():
+    """生成并立即保存新令牌;完整令牌只在本次响应里返回一次,供抄到 EA 侧。"""
+    token = ea_proto.generate_ws_token()
+    row = _ea_settings_row()
+    _ea_settings_save(token, row["ws_host"] if row else "",
+                      row["ws_port"] if row else 0)
+    db.log("EA WebSocket 令牌已重新生成")
+    return {"ok": True, "token": token}
+
+
+@app.post("/api/ea/settings/reset")
+async def reset_ea_settings():
+    _ea_settings_save("", "", 0)
+    db.log("EA 通信设置已清除")
+    return {"ok": True}
+
+
+@app.get("/api/ea/status")
+async def ea_status():
+    _, host, port = _ea_provider()
+    status = _ea_client.status()
+    status["endpoint"] = f"{host}:{port}"
+    return status
+
+
+@app.post("/api/ea/test")
+async def ea_test():
+    """只读往返测试(同 .NET 设置页):取 XAUUSD 指标数据验证通道。"""
+    payload = ea_send("/api/GetIndicatorData?Symbol=XAUUSD")
+    return {"ok": True, "bytes": len(payload), "preview": payload[:200]}
+
+
+@app.post("/api/ea/request")
+async def ea_request(payload: dict):
+    request = str(payload.get("request", "")).strip()
+    if not request.startswith("/api/"):
+        raise HTTPException(400, "请求文本须以 /api/ 开头")
+    return {"response": ea_send(request)}
+
+
+@app.post("/api/ea/push-config")
+async def ea_push_config(payload: dict):
+    """把已保存的品种配置推送到 EA(同 .NET PushAsync 的成帧与口径)。"""
+    symbol = str(payload.get("symbol", "XAUUSD")).upper()
+    conn = db.connect()
+    try:
+        config_json = configs_repo.get_payload_text(conn, symbol)
+    finally:
+        conn.close()
+    if config_json is None:
+        raise HTTPException(404, "该品种尚未保存配置,请先保存后再发送到 EA。")
+    from urllib.parse import quote
+    request = (f"/api/SetStrategyConfig?Symbol={quote(symbol)}\n"
+               f"{config_json}")
+    response = ea_send(request)
+    if not response.strip():
+        return {"ok": False,
+                "message": "EA 返回空应答:当前 EA 版本可能尚未支持 "
+                           "/api/SetStrategyConfig 路由。",
+                "response": response}
+    ok = '"Success":true' in response.replace(" ", "")
+    return {"ok": ok,
+            "message": "EA 已确认接收配置。" if ok else "EA 未确认成功,见原始应答。",
+            "response": response}
+
+
+@app.post("/api/ea/command")
+async def ea_command(payload: dict):
+    """手动命令白名单(同 SuperEaConfigController command 端点):
+    命令名先经白名单构造为 EA 路由文本,不接受页面直接指定路由。"""
+    request, error = ea_proto.build_command_request(
+        payload.get("command"), payload.get("argument"))
+    if error:
+        raise HTTPException(400, error)
+    response = ea_send(request)
+    db.log(f"EA 命令 {payload.get('command')} -> {request} -> {response[:120]}")
+    return {"request": request, "response": response}
+
+
+@app.post("/api/ea/batch-tpsl")
+async def ea_batch_tpsl(payload: dict):
+    """经 EA 批量设置某品种某方向全部持仓的止盈止损(同 .NET 路由)。"""
+    request, error = ea_proto.build_batch_tpsl_request(
+        payload.get("symbol"), payload.get("direction"),
+        payload.get("stop_loss_price"), payload.get("take_profit_price"))
+    if error:
+        raise HTTPException(400, error)
+    response = ea_send(request)
+    db.log(f"EA 批量止盈止损 {request} -> {response[:120]}")
+    return {"request": request, "response": response}
+
+
+# ---------------- 交易订单记录 ----------------
+# 直连旧库 TradeOrderRecords(+ TradeOrderRecordStrategies 策略名
+# 快照):下单留档(操作/品种/手数/止损止盈/理由/新闻/所选策略/EA
+# 请求与应答),事后补复盘笔记与截图链接。
+
+def _record_public(row) -> dict:
+    from ..infrastructure.persistence import ef as _ef
+    return {
+        "id": row["Id"],
+        "created_at": _ef.utc_text(
+            _ef.parse_dt(row["CreatedUtc"]) or _ef.utc_now()),
+        "operation": row["Operation"], "symbol": row["Symbol"],
+        "lot": row["Lot"], "stop_loss_price": row["StopLossPrice"],
+        "pending_price": row["PendingPrice"],
+        "profit_point": row["ProfitPoint"],
+        "take_profit_price": row["TakeProfitPrice"],
+        "reason": row["Reason"], "news": row["News"],
+        "chart_interval": row["ChartInterval"],
+        "studies_json": row["StudiesJson"],
+        "ea_request": row["EaRequest"], "ea_response": row["EaResponse"],
+        "screenshot_path": row["ScreenshotPath"],
+        "screenshot_url": row["ScreenshotUrl"],
+        "review_notes": row["ReviewNotes"],
+    }
+
+
+def _record_with_strategies(conn, row) -> dict:
+    item = _record_public(row)
+    names = conn.execute(
+        "SELECT StrategyName FROM TradeOrderRecordStrategies"
+        " WHERE TradeOrderRecordId=? ORDER BY Id",
+        (row["Id"],)).fetchall()
+    item["strategy_names"] = [n["StrategyName"] for n in names]
+    return item
+
+
+@app.get("/api/order-records")
+async def list_order_records(symbol: str | None = None, limit: int = 100):
+    conn = db.connect()
+    try:
+        if symbol:
+            rows = conn.execute(
+                "SELECT * FROM TradeOrderRecords WHERE Symbol=?"
+                " ORDER BY Id DESC LIMIT ?",
+                (symbol.upper(), limit)).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM TradeOrderRecords ORDER BY Id DESC"
+                " LIMIT ?", (limit,)).fetchall()
+        return [_record_with_strategies(conn, r) for r in rows]
+    finally:
+        conn.close()
+
+
+@app.get("/api/order-records/{record_id}")
+async def get_order_record(record_id: int):
+    conn = db.connect()
+    try:
+        row = conn.execute(
+            "SELECT * FROM TradeOrderRecords WHERE Id=?",
+            (record_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404, "记录不存在")
+        return _record_with_strategies(conn, row)
+    finally:
+        conn.close()
+
+
+@app.post("/api/order-records")
+async def create_order_record(payload: dict):
+    from ..infrastructure.persistence import ef as _ef
+    conn = db.connect()
+    try:
+        cur = conn.execute(
+            "INSERT INTO TradeOrderRecords (UserName, CreatedUtc,"
+            " Operation, Symbol, Lot, StopLossPrice, PendingPrice,"
+            " ProfitPoint, TakeProfitPrice, Reason, News,"
+            " ChartInterval, StudiesJson, EaRequest, EaResponse,"
+            " ScreenshotPath, ScreenshotUrl, ReviewNotes,"
+            " ChartScreenshotPathsJson, ChartScreenshotUrlsJson)"
+            " VALUES ('', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
+            " ?, ?, ?, '{}', '{}')",
+            (_ef.utc_text(), str(payload.get("operation", "")),
+             str(payload.get("symbol", "")).upper(),
+             float(payload.get("lot", 0)),
+             float(payload.get("stop_loss_price", 0)),
+             payload.get("pending_price"), payload.get("profit_point"),
+             payload.get("take_profit_price"),
+             str(payload.get("reason", "")), str(payload.get("news", "")),
+             str(payload.get("chart_interval", "60")),
+             json.dumps(payload.get("studies", []), ensure_ascii=False),
+             str(payload.get("ea_request", "")),
+             str(payload.get("ea_response", "")),
+             payload.get("screenshot_path"), payload.get("screenshot_url"),
+             str(payload.get("review_notes", ""))))
+        record_id = cur.lastrowid
+        for name in payload.get("strategy_names", []):
+            found = conn.execute(
+                "SELECT Id FROM TradingStrategies WHERE Name=?",
+                (str(name),)).fetchone()
+            conn.execute(
+                "INSERT INTO TradeOrderRecordStrategies"
+                " (TradeOrderRecordId, StrategyId, StrategyName)"
+                " VALUES (?, ?, ?)",
+                (record_id, found["Id"] if found else 0, str(name)))
+        conn.commit()
+        return {"ok": True, "id": record_id}
+    finally:
+        conn.close()
+
+
+@app.put("/api/order-records/{record_id}")
+async def update_order_record(record_id: int, payload: dict):
+    conn = db.connect()
+    try:
+        row = conn.execute(
+            "SELECT * FROM TradeOrderRecords WHERE Id=?",
+            (record_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404, "记录不存在")
+        conn.execute(
+            "UPDATE TradeOrderRecords SET ReviewNotes=?,"
+            " ScreenshotUrl=? WHERE Id=?",
+            (str(payload.get("review_notes", row["ReviewNotes"])),
+             payload.get("screenshot_url", row["ScreenshotUrl"]),
+             record_id))
+        conn.commit()
+        return {"ok": True}
+    finally:
+        conn.close()
+
+
+@app.delete("/api/order-records/{record_id}")
+async def delete_order_record(record_id: int):
+    conn = db.connect()
+    try:
+        conn.execute("DELETE FROM TradeOrderRecords WHERE Id=?",
+                     (record_id,))
+        conn.execute(
+            "DELETE FROM TradeOrderRecordStrategies"
+            " WHERE TradeOrderRecordId=?", (record_id,))
+        conn.commit()
+        return {"ok": True}
+    finally:
+        conn.close()
+
+
+# ---------------- MT5 账号与 MCP 配置 ----------------
+# 表现层:配置/档案的 CRUD 与状态/切换端点;切换与对账逻辑在应用服务
+# Mt5AccountService(见 application/accounts.py,对应 .NET 9392b22 口径:
+# 密码不落库、对账闸门登录号级精确核对、消费方钉当前档案的 MCP 配置)。
+
+def _mcp_config_public(item: dict) -> dict:
+    item = dict(item)
+    token = item.pop("token", None)
+    item["token_masked"] = ea_proto.mask_token(token or "")
+    item["has_token"] = token is not None
+    return item
+
+
+@app.get("/api/mcp-configs")
+async def list_mcp_configs():
+    conn = db.connect()
+    try:
+        return [_mcp_config_public(d)
+                for d in ai_configs.list_mcp_configs(conn)]
+    finally:
+        conn.close()
+
+
+@app.post("/api/mcp-configs")
+async def create_mcp_config(payload: dict):
+    name = str(payload.get("name", "")).strip()
+    url = str(payload.get("url", "")).strip()
+    if not name or not url:
+        raise HTTPException(400, "名称与端点地址必填")
+    conn = db.connect()
+    try:
+        new_id = ai_configs.create_mcp_config(
+            conn, name, url, str(payload.get("token", "")),
+            bool(payload.get("enabled", True)))
+        conn.commit()
+        return {"ok": True, "id": new_id}
+    finally:
+        conn.close()
+
+
+@app.put("/api/mcp-configs/{config_id}")
+async def update_mcp_config(config_id: int, payload: dict):
+    conn = db.connect()
+    try:
+        row = ai_configs.get_mcp_config(conn, config_id)
+        if row is None:
+            raise HTTPException(404, "MCP 配置不存在")
+        token = row["token"]
+        if "token" in payload:
+            token = str(payload["token"])
+        ai_configs.update_mcp_config(
+            conn, config_id,
+            str(payload.get("name", row["name"])),
+            str(payload.get("url", row["url"])), token,
+            bool(payload.get("enabled", row["enabled"])))
+        conn.commit()
+        return {"ok": True}
+    finally:
+        conn.close()
+
+
+@app.delete("/api/mcp-configs/{config_id}")
+async def delete_mcp_config(config_id: int):
+    conn = db.connect()
+    try:
+        used = conn.execute(
+            "SELECT COUNT(*) AS n FROM Mt5AccountProfiles"
+            " WHERE McpConfigurationId=?", (config_id,)).fetchone()
+        if used["n"]:
+            raise HTTPException(400, "该 MCP 配置仍被账号档案引用,不能删除")
+        ai_configs.delete_mcp_config(conn, config_id)
+        conn.commit()
+        return {"ok": True}
+    finally:
+        conn.close()
+
+
+@app.get("/api/mt5-accounts")
+async def list_mt5_accounts():
+    return _accounts.list_profiles()
+
+
+@app.post("/api/mt5-accounts")
+async def create_mt5_account(payload: dict):
+    login = str(payload.get("login", "")).strip()
+    server = str(payload.get("server", "")).strip()
+    config_id = payload.get("mcp_configuration_id")
+    if not login or not server or not config_id:
+        raise HTTPException(400, "登录号、服务器与 MCP 配置必填")
+    if _accounts.get_mcp_config(int(config_id)) is None:
+        raise HTTPException(400, "所选 MCP 配置不存在")
+    new_id = _accounts.create_profile(
+        str(payload.get("name", "")), login, server, int(config_id))
+    return {"ok": True, "id": new_id}
+
+
+@app.put("/api/mt5-accounts/{profile_id}")
+async def update_mt5_account(profile_id: int, payload: dict):
+    try:
+        _accounts.update_profile(profile_id, payload)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+    return {"ok": True}
+
+
+@app.delete("/api/mt5-accounts/{profile_id}")
+async def delete_mt5_account(profile_id: int):
+    _accounts.delete_profile(profile_id)
+    _accounts.invalidate_cache()
+    return {"ok": True}
+
+
+@app.get("/api/mt5-accounts/status")
+async def mt5_account_status():
+    return _accounts.account_status()
+
+
+@app.post("/api/mt5-accounts/{profile_id}/switch")
+async def switch_mt5_account(profile_id: int, payload: dict):
+    """切换当前终端账号:密码只用于当次 login 调用,不落库不写日志。"""
+    try:
+        return _accounts.switch(profile_id,
+                                str(payload.get("password", "")))
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+# ---------------- AI 助手 ----------------
+
+from ..application.assistant import AssistantService
+
+_assistant = AssistantService(db.connect)
+
+
+@app.get("/api/assistant/conversations")
+async def list_conversations():
+    return _assistant.list_conversations()
+
+
+@app.post("/api/assistant/conversations")
+async def create_conversation(payload: dict):
+    return _assistant.create_conversation(
+        str(payload.get("title", "")),
+        payload.get("provider_id"),
+        str(payload.get("model", "")))
+
+
+@app.put("/api/assistant/conversations/{conversation_id}")
+async def rename_conversation(conversation_id: int, payload: dict):
+    try:
+        _assistant.rename_conversation(conversation_id,
+                                       str(payload.get("title", "")))
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+    return {"ok": True}
+
+
+@app.delete("/api/assistant/conversations/{conversation_id}")
+async def delete_conversation(conversation_id: int):
+    _assistant.delete_conversation(conversation_id)
+    return {"ok": True}
+
+
+@app.get("/api/assistant/conversations/{conversation_id}/messages")
+async def list_conversation_messages(conversation_id: int):
+    try:
+        return _assistant.list_messages(conversation_id)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+@app.post("/api/assistant/conversations/{conversation_id}/send")
+async def send_conversation_message(conversation_id: int, payload: dict):
+    try:
+        return _assistant.send(conversation_id,
+                               str(payload.get("content", "")),
+                               payload.get("provider_id"),
+                               str(payload.get("model", "")))
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+# ---------------- AI 定时任务 ----------------
+
+from ..application.scheduled_tasks import ScheduledTaskService
+
+_ai_tasks = ScheduledTaskService(db.connect)
+
+
+@app.get("/api/ai-tasks")
+async def list_ai_tasks(kind: str = ""):
+    return _ai_tasks.list_tasks(kind)
+
+
+@app.post("/api/ai-tasks")
+async def create_ai_task(payload: dict):
+    try:
+        return _ai_tasks.create_task(payload)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+@app.put("/api/ai-tasks/{task_id}")
+async def update_ai_task(task_id: str, payload: dict):
+    try:
+        return _ai_tasks.update_task(task_id, payload)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+@app.delete("/api/ai-tasks/{task_id}")
+async def delete_ai_task(task_id: str):
+    _ai_tasks.delete_task(task_id)
+    return {"ok": True}
+
+
+@app.post("/api/ai-tasks/{task_id}/run")
+async def run_ai_task(task_id: str):
+    try:
+        return _ai_tasks.run_now(task_id)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+# ---------------- AI 供应方 ----------------
+
+@app.get("/api/providers")
+async def list_providers():
+    conn = db.connect()
+    try:
+        out = []
+        for d in ai_configs.list_providers(conn):
+            d["api_key"] = "***" if d["api_key"] else ""
+            out.append(d)
+        return out
+    finally:
+        conn.close()
+
+
+@app.post("/api/providers")
+async def create_provider(payload: dict):
+    conn = db.connect()
+    try:
+        new_id = ai_configs.create_provider(
+            conn, payload["name"], payload["base_url"],
+            payload.get("api_key", ""), payload.get("model", ""),
+            bool(payload.get("enabled", True)))
+        conn.commit()
+        return {"id": new_id}
+    finally:
+        conn.close()
+
+
+@app.delete("/api/providers/{provider_id}")
+async def delete_provider(provider_id: int):
+    conn = db.connect()
+    try:
+        ai_configs.delete_provider(conn, provider_id)
+        conn.commit()
+    finally:
+        conn.close()
+    return {"ok": True}
+
+
+@app.put("/api/providers/{provider_id}")
+async def update_provider(provider_id: int, payload: dict):
+    conn = db.connect()
+    try:
+        row = ai_configs.get_provider(conn, provider_id)
+        if row is None:
+            raise HTTPException(404, "供应方不存在")
+        api_key = row["api_key"]
+        if "api_key" in payload and payload["api_key"] not in ("", "***"):
+            api_key = payload["api_key"]
+        elif row["secret_protected"]:
+            api_key = None  # 密文原样保留,不覆盖
+        ai_configs.update_provider(
+            conn, provider_id,
+            str(payload.get("name", row["name"])),
+            str(payload.get("base_url", row["base_url"])),
+            api_key,
+            str(payload.get("model", row["model"])),
+            bool(payload.get("enabled", row["enabled"])))
+        conn.commit()
+        return {"ok": True}
+    finally:
+        conn.close()
+
+
+@app.post("/api/providers/{provider_id}/test")
+async def test_provider(provider_id: int):
+    """测试供应方连通性:发一条最小对话,回模型答复摘要。"""
+    provider = _provider_by_id(provider_id)
+    if provider is None:
+        raise HTTPException(404, "供应方不存在")
+    from ..infrastructure import llm_client
+    try:
+        reply = llm_client.chat_messages(
+            provider["base_url"], provider["api_key"], provider["model"],
+            [{"role": "user", "content": "请只回复两个字:正常"}],
+            timeout=30)
+    except Exception as e:
+        raise HTTPException(502, f"供应方调用失败:{e}")
+    return {"ok": True, "reply": reply[:80]}
+
+
+def _provider_by_id(provider_id: int | None) -> dict | None:
+    conn = db.connect()
+    try:
+        if provider_id:
+            return ai_configs.get_provider(conn, provider_id)
+        return ai_configs.first_enabled_provider(conn)
+    finally:
+        conn.close()
+
+
+# ---------------- AI 信号 ----------------
+
+@app.post("/api/signals/generate")
+async def generate_signal(payload: dict):
+    symbol = str(payload.get("symbol", "XAUUSD"))
+    timeframe = str(payload.get("timeframe", "H4"))
+    source = str(payload.get("source", "mt5"))
+    bars = bars_for(symbol, timeframe, source, payload.get("csv_path"))
+    if len(bars) < 60:
+        raise HTTPException(400, f"K 线不足({len(bars)} 根)")
+    provider = _provider_by_id(payload.get("provider_id"))
+    result = signal_svc.generate(symbol, timeframe, bars, provider, source)
+    if result.get("signal"):
+        db.log(f"生成信号 {symbol} {timeframe} -> id {result['signal']['id']} "
+               f"状态 {result['signal']['status']}")
+    return result
+
+
+@app.post("/api/signals")
+async def create_signal(payload: dict):
+    row = signal_svc.create_signal(
+        str(payload.get("symbol", "XAUUSD")), str(payload.get("timeframe", "H4")),
+        str(payload.get("bar_time", "")), int(payload["direction"]),
+        float(payload["entry"]), float(payload["stop_loss"]),
+        float(payload["take_profit"]), float(payload.get("confidence", 0.0)),
+        str(payload.get("regime", "")), int(payload.get("quality", 0)),
+        str(payload.get("reason", "")))
+    return row
+
+
+@app.get("/api/signals")
+async def list_signals(status: str | None = None, limit: int = 100):
+    conn = sidecar.connect()
+    try:
+        if status:
+            rows = conn.execute(
+                "SELECT * FROM signals WHERE status=? ORDER BY id DESC LIMIT ?",
+                (status, limit)).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM signals ORDER BY id DESC LIMIT ?",
+                (limit,)).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+@app.post("/api/signals/verdict")
+async def verdict(payload: dict):
+    symbol = str(payload.get("symbol", "XAUUSD"))
+    timeframe = str(payload.get("timeframe", "H4"))
+    source = str(payload.get("source", "csv"))
+    bars = bars_for(symbol, timeframe, source, payload.get("csv_path"),
+                    count=100000)
+    result = signal_svc.run_verdicts(symbol, bars)
+    db.log(f"信号回验 {symbol}:{result}")
+    return result
+
+
+@app.get("/api/signals/stats")
+async def signal_stats():
+    return signal_svc.stats()
+
+
+# ---------------- 定时信号任务 ----------------
+
+@app.get("/api/tasks")
+async def list_tasks():
+    conn = sidecar.connect()
+    try:
+        rows = conn.execute("SELECT * FROM scheduled_tasks ORDER BY id").fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+@app.post("/api/tasks")
+async def create_task(payload: dict):
+    conn = sidecar.connect()
+    try:
+        cur = conn.execute(
+            "INSERT INTO scheduled_tasks (name, symbol, timeframe,"
+            " interval_minutes, provider_id, enabled) VALUES (?, ?, ?, ?, ?, ?)",
+            (payload["name"], payload.get("symbol", "XAUUSD"),
+             payload.get("timeframe", "H4"),
+             int(payload.get("interval_minutes", 240)),
+             payload.get("provider_id"),
+             1 if payload.get("enabled") else 0))
+        conn.commit()
+        return {"id": int(cur.lastrowid)}
+    finally:
+        conn.close()
+
+
+@app.put("/api/tasks/{task_id}")
+async def update_task(task_id: int, payload: dict):
+    conn = sidecar.connect()
+    try:
+        row = conn.execute("SELECT * FROM scheduled_tasks WHERE id=?",
+                           (task_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404, "任务不存在")
+        merged = {**dict(row), **payload}
+        conn.execute(
+            "UPDATE scheduled_tasks SET name=?, symbol=?, timeframe=?,"
+            " interval_minutes=?, provider_id=?, enabled=? WHERE id=?",
+            (merged["name"], merged["symbol"], merged["timeframe"],
+             int(merged["interval_minutes"]), merged["provider_id"],
+             1 if merged["enabled"] else 0, task_id))
+        conn.commit()
+    finally:
+        conn.close()
+    return {"ok": True}
+
+
+@app.delete("/api/tasks/{task_id}")
+async def delete_task(task_id: int):
+    conn = sidecar.connect()
+    try:
+        conn.execute("DELETE FROM scheduled_tasks WHERE id=?", (task_id,))
+        conn.commit()
+    finally:
+        conn.close()
+    return {"ok": True}
+
+
+def _scheduler_loop() -> None:
+    while True:
+        try:
+            conn = sidecar.connect()
+            try:
+                tasks = conn.execute(
+                    "SELECT * FROM scheduled_tasks WHERE enabled=1").fetchall()
+            finally:
+                conn.close()
+            now = datetime.now()
+            for task in tasks:
+                last = task["last_run_at"]
+                due = True
+                if last:
+                    last_dt = datetime.strptime(last, "%Y-%m-%d %H:%M:%S")
+                    due = (now - last_dt).total_seconds() >= \
+                        task["interval_minutes"] * 60
+                if not due:
+                    continue
+                result_text = ""
+                try:
+                    bars = bars_for(task["symbol"], task["timeframe"], "mt5",
+                                    None)
+                    provider = _provider_by_id(task["provider_id"])
+                    result = signal_svc.generate(task["symbol"],
+                                                 task["timeframe"], bars,
+                                                 provider, "mt5-task")
+                    sig = result.get("signal")
+                    result_text = (f"信号 id {sig['id']} 状态 {sig['status']}"
+                                   if sig else result.get("note", "无信号"))
+                except Exception as e:
+                    result_text = f"失败:{e}"
+                conn = sidecar.connect()
+                try:
+                    conn.execute(
+                        "UPDATE scheduled_tasks SET last_run_at=?,"
+                        " last_result=? WHERE id=?",
+                        (db.now_str(), result_text[:500], task["id"]))
+                    conn.commit()
+                finally:
+                    conn.close()
+                db.log(f"定时任务「{task['name']}」:{result_text}")
+        except Exception as e:
+            db.log(f"调度器异常:{e}", "error")
+        try:
+            _ai_tasks.tick()  # AI 定时任务到期执行(与信号任务共用调度循环)
+        except Exception as e:
+            db.log(f"AI 定时任务调度异常:{e}", "error")
+        time.sleep(60)
+
+
+@app.on_event("startup")
+async def _startup() -> None:
+    db.init()  # 校验 OPENORDERS_DB 指向旧 .NET 库(直连,不建表)
+    if os.environ.get("OPENORDERS_BACKGROUND_ENABLED", "1") == "0":
+        db.log("后台任务未启动:OPENORDERS_BACKGROUND_ENABLED=0(预览模式)")
+        return
+    threading.Thread(target=_scheduler_loop, daemon=True).start()
+    threading.Thread(
+        target=price_alert_svc.run_loop,
+        args=(db.connect, gateway, db.log, db.now_str),
+        daemon=True).start()
+    threading.Thread(
+        target=system_info_svc.run_disk_monitor_loop,
+        args=(_system_info, db.log),
+        daemon=True).start()
+    _forward_manager.start()
+    _forward_manager.sync()
+    _system_info.notify = _notify_channels
+    threading.Thread(target=_weixin.run_receiver_loop,
+                     daemon=True).start()
+    threading.Thread(
+        target=license_svc.run_license_monitor_loop,
+        args=(_license, _current_terminal_login, db.log),
+        daemon=True).start()
+    _ea_client.start()
+
+
+@app.get("/api/logs")
+async def list_logs(limit: int = 100, level: str = "", keyword: str = ""):
+    short = {"Verbose": "info", "Debug": "debug",
+             "Information": "info", "Warning": "warn",
+             "Error": "error", "Fatal": "error"}
+    names = {"info": "Information", "warn": "Warning",
+             "error": "Error", "debug": "Debug"}
+    conn = db.connect_log()
+    try:
+        sql = "SELECT * FROM Events WHERE 1=1"
+        args: list = []
+        if level:
+            sql += " AND Level=?"
+            args.append(names.get(level, level))
+        if keyword:
+            sql += " AND Message LIKE ?"
+            args.append(f"%{keyword}%")
+        sql += " ORDER BY Id DESC LIMIT ?"
+        args.append(max(1, min(limit, 1000)))
+        rows = conn.execute(sql, args).fetchall()
+        return [{"id": r["Id"], "created_at": r["TimestampUtc"],
+                 "level": short.get(r["Level"], "info"),
+                 "message": r["Message"]} for r in rows]
+    finally:
+        conn.close()
+
+
+# ---------------- 日志 MCP ----------------
+
+from ..application.log_mcp import LogMcpService
+
+_log_mcp = LogMcpService(db.connect)
+
+
+@app.post("/mcp/logs")
+async def mcp_logs_endpoint(request: Request):
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse(
+            {"jsonrpc": "2.0", "id": None,
+             "error": {"code": -32700, "message": "请求体不是合法 JSON"}},
+            status_code=400)
+    client_host = request.client.host if request.client else ""
+    is_loopback = client_host in ("127.0.0.1", "::1", "localhost")
+    auth = request.headers.get("Authorization", "")
+    bearer = auth[7:] if auth.lower().startswith("bearer ") else ""
+    status, body = _log_mcp.handle_rpc(payload, is_loopback, bearer)
+    if body is None:
+        return JSONResponse(None, status_code=status)
+    return JSONResponse(body, status_code=status)
+
+
+@app.get("/api/log-mcp/settings")
+async def get_log_mcp_settings(request: Request):
+    _require_admin(request)
+    result = _log_mcp.get_settings_public()
+    result["endpoint"] = "/mcp/logs"
+    return result
+
+
+@app.put("/api/log-mcp/settings")
+async def save_log_mcp_settings(request: Request, payload: dict):
+    _require_admin(request)
+    token = payload.get("token")
+    return _log_mcp.save_settings(bool(payload.get("enabled", False)),
+                                  None if token is None else str(token))
+
+
+@app.post("/api/log-mcp/settings/generate-token")
+async def generate_log_mcp_token(request: Request):
+    _require_admin(request)
+    token = _log_mcp.generate_and_save()
+    result = _log_mcp.get_settings_public()
+    result["token"] = token  # 完整令牌仅此次返回,供复制进客户端配置
+    return result
+
+
+@app.post("/api/log-mcp/settings/test")
+async def test_log_mcp(request: Request):
+    _require_admin(request)
+    status, body = _log_mcp.handle_rpc(
+        {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, True, "")
+    tools = []
+    if body and body.get("result"):
+        tools = [t["name"] for t in body["result"].get("tools", [])]
+    return {"ok": status == 200 and bool(tools), "tools": tools}
+
+
+# ---------------- 授权 ----------------
+
+from ..application import license as license_svc
+
+_license = license_svc.LicenseService(db.connect)
+_license_gate_cache = {"state": "Valid", "at": 0.0}
+_LICENSE_GATE_ALLOWED = ("/api/license/", "/api/login", "/api/me",
+                         "/api/logout")
+
+
+def _license_gate_state() -> str:
+    import time as _t
+    now = _t.time()
+    if now - _license_gate_cache["at"] > 10:
+        try:
+            _license_gate_cache["state"] = _license.get_status()[
+                "gate_state"]
+        except Exception:
+            _license_gate_cache["state"] = "Valid"  # 读状态失败放行(同 .NET)
+        _license_gate_cache["at"] = now
+    return _license_gate_cache["state"]
+
+
+def _license_gate_blocks(path: str) -> bool:
+    if not license_svc.gate_enabled():
+        return False
+    if any(path.startswith(p) for p in _LICENSE_GATE_ALLOWED):
+        return False
+    return _license_gate_state() != "Valid"
+
+
+@app.get("/api/license/status")
+async def license_status():
+    result = _license.get_status()
+    result["gate_enabled"] = license_svc.gate_enabled()
+    return result
+
+
+@app.post("/api/license/save-key")
+async def license_save_key(request: Request, payload: dict):
+    _require_admin(request)
+    try:
+        return _license.save_key(str(payload.get("license_key", "")))
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+@app.post("/api/license/refresh-by-account")
+async def license_refresh_by_account(request: Request, payload: dict):
+    _require_admin(request)
+    account = str(payload.get("account", "")).strip()
+    if not account:
+        account = _current_terminal_login() or ""
+    try:
+        return _license.refresh_by_account(account)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+@app.post("/api/license/verify")
+async def license_verify(request: Request):
+    _require_admin(request)
+    return _license.verify_saved_key()
+
+
+def _current_terminal_login() -> str:
+    """经当前 MT5 档案绑定的 MCP 读终端登录号(授权监控/按账号校验用)。"""
+    try:
+        config = _accounts.resolve_mcp_config()
+        if config is None:
+            return ""
+        info, _error = _accounts.fetch_terminal_account(config)
+        return str(info.get("login", "")) if info else ""
+    except Exception:
+        return ""
+
+
+# ---------------- 端口转发 ----------------
+
+from ..application.port_forwards import ForwardManager, PortForwardService
+
+_port_forwards = PortForwardService(db.connect)
+_forward_manager = ForwardManager(_port_forwards, db.log)
+
+
+@app.get("/api/port-forwards")
+async def list_port_forwards():
+    states = _forward_manager.states()
+    result = []
+    for rule in _port_forwards.list_rules():
+        item = dict(rule)
+        item["runtime"] = states.get(
+            rule["id"], {"state": "stopped" if not rule["enabled"]
+                         else "starting",
+                         "connections": 0, "error": ""})
+        result.append(item)
+    return result
+
+
+@app.post("/api/port-forwards")
+async def create_port_forward(payload: dict):
+    try:
+        result = _port_forwards.create_rule(payload)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+    _forward_manager.sync()
+    return result
+
+
+@app.put("/api/port-forwards/{rule_id}")
+async def update_port_forward(rule_id: int, payload: dict):
+    try:
+        result = _port_forwards.update_rule(rule_id, payload)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+    _forward_manager.sync()
+    return result
+
+
+@app.delete("/api/port-forwards/{rule_id}")
+async def delete_port_forward(rule_id: int):
+    try:
+        _port_forwards.delete_rule(rule_id)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+    _forward_manager.sync()
+    return {"ok": True}
+
+
+# ---------------- 微信(iLink) ----------------
+
+from ..application.weixin import WeixinService
+from ..infrastructure import email_client
+
+_weixin = WeixinService(db.connect, _assistant, db.log)
+
+
+def _weixin_owner(request: Request) -> str:
+    return getattr(request.state, "username", "admin")
+
+
+@app.get("/api/weixin/account")
+async def weixin_account(request: Request):
+    return _weixin.get_account(_weixin_owner(request)) or {}
+
+
+@app.post("/api/weixin/login/start")
+async def weixin_login_start(request: Request, payload: dict):
+    try:
+        return _weixin.start_login(
+            _weixin_owner(request), int(payload.get("provider_id", 0)),
+            str(payload.get("model", "")),
+            bool(payload.get("enabled", True)))
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+@app.post("/api/weixin/login/poll")
+async def weixin_login_poll(request: Request, payload: dict):
+    try:
+        return _weixin.poll_login(
+            _weixin_owner(request), str(payload.get("session_id", "")),
+            str(payload.get("verify_code", "")))
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+@app.put("/api/weixin/settings")
+async def weixin_settings(request: Request, payload: dict):
+    try:
+        return _weixin.update_settings(
+            _weixin_owner(request), int(payload.get("provider_id", 0)),
+            str(payload.get("model", "")),
+            bool(payload.get("enabled", True)))
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+@app.post("/api/weixin/unbind")
+async def weixin_unbind(request: Request):
+    _weixin.unbind(_weixin_owner(request))
+    return {"ok": True}
+
+
+@app.get("/api/weixin/peers")
+async def weixin_peers(request: Request):
+    return _weixin.list_peers(_weixin_owner(request))
+
+
+@app.get("/api/weixin/messages")
+async def weixin_messages(request: Request, limit: int = 50):
+    return _weixin.list_messages(_weixin_owner(request), limit)
+
+
+@app.post("/api/weixin/send")
+async def weixin_send(request: Request, payload: dict):
+    ok, note = _weixin.send_direct(
+        _weixin_owner(request), str(payload.get("peer_id", "")),
+        str(payload.get("text", "")))
+    if not ok:
+        raise HTTPException(502, f"微信发送失败:{note}")
+    return {"ok": True}
+
+
+def _notify_channels(text: str) -> None:
+    """系统通知双通道:微信(第一个已绑定账号的白名单用户)+ 邮件。"""
+    try:
+        conn = db.connect()
+        try:
+            row = conn.execute(
+                "SELECT UserName, AllowedUserId FROM WeixinAccounts"
+                " WHERE Enabled=1 ORDER BY UserName LIMIT 1").fetchone()
+        finally:
+            conn.close()
+        if row is not None and row["AllowedUserId"]:
+            _weixin.send_direct(row["UserName"],
+                                row["AllowedUserId"], text)
+    except Exception:
+        pass
+    try:
+        config = email_client.load_email_config(sidecar.connect)
+        if config:
+            email_client.send_email(config, "OpenOrders 系统通知", text)
+    except Exception:
+        pass
+
+
+def _task_weixin_sender(task, text: str):
+    return _weixin.send_for_task(
+        task["weixin_bot_id"], task["weixin_peer_id"],
+        f"【定时任务「{task['name']}」】\n{text}")
+
+
+def _task_email_sender(task, text: str):
+    config = email_client.load_email_config(sidecar.connect)
+    if not config:
+        return False, "未配置邮件(SMTP)"
+    return email_client.send_email(
+        config, f"OpenOrders 定时任务:{task['name']}", text)
+
+
+_ai_tasks.weixin_sender = _task_weixin_sender
+_ai_tasks.email_sender = _task_email_sender
+
+
+@app.get("/api/system/email-config")
+async def get_email_config(request: Request):
+    _require_admin(request)
+    config = email_client.load_email_config(sidecar.connect)
+    result = dict(config)
+    if result.get("password"):
+        result["password"] = "***"
+    return result
+
+
+@app.put("/api/system/email-config")
+async def save_email_config(request: Request, payload: dict):
+    _require_admin(request)
+    config = email_client.load_email_config(sidecar.connect)
+    for key in ("host", "username", "from_addr", "to_addr"):
+        if key in payload:
+            config[key] = str(payload[key])
+    if "port" in payload:
+        config["port"] = int(payload["port"])
+    if "use_ssl" in payload:
+        config["use_ssl"] = bool(payload["use_ssl"])
+    if payload.get("password") and payload["password"] != "***":
+        config["password"] = str(payload["password"])
+    email_client.save_email_config(sidecar.connect, config)
+    return {"ok": True}
+
+
+# ---------------- 服务器信息 ----------------
+
+from ..application import system_info as system_info_svc
+
+_system_info = system_info_svc.SystemInfoService(db.connect, db.db_path())
+
+
+@app.get("/api/system/server-info")
+async def server_info():
+    return _system_info.collect()
+
+
+@app.put("/api/system/disk-threshold")
+async def set_disk_threshold(request: Request, payload: dict):
+    _require_admin(request)
+    percent = _system_info.set_disk_threshold(
+        int(payload.get("percent", 90)))
+    return {"ok": True, "percent": percent}
+
+
+# ---------------- 行情因子 ----------------
+
+from ..application.factors import factor_panel
+
+
+@app.get("/api/market/factors")
+async def market_factors(symbol: str = "XAUUSD", tf: str = "H4"):
+    bars = bars_for(symbol, tf, "mt5", None, 400)
+    if not bars:
+        raise HTTPException(503, "无可用 K 线数据")
+    panel = factor_panel(bars)
+    panel["symbol"] = symbol
+    panel["timeframe"] = tf
+    return panel
+
+
+# ---------------- TradeX 看图(反向代理) ----------------
+# TradeX 是独立服务(本机 127.0.0.1:8770 HTTP / 8765 WS,无自有鉴权),
+# 只能经本节代理对外:登录 + 授权闸门校验后转发,并做三件适配——
+#   1. Origin/Referer 改写为 http://localhost:8770(过它的来源校验);
+#   2. 文本应答里的绝对路径 /api/ 等改写到 /tradex/ 前缀下,避免与
+#      本站 /api 冲突;
+#   3. /api/symbols 应答的 ws_port 改写为本站端口,浏览器据此连到
+#      本站根路径的 WS 中继(@app.websocket("/")),再转发到 8765。
+# TradeX 为 AGPL-3.0,界面自带的 "Based on TradeX" 署名不得去除。
+
+import httpx
+import websockets as _ws_client
+from fastapi import WebSocket
+
+_TRADEX_HTTP = os.environ.get("OPENORDERS_TRADEX_HTTP",
+                              "http://127.0.0.1:8770")
+_TRADEX_WS = os.environ.get("OPENORDERS_TRADEX_WS",
+                            "ws://127.0.0.1:8765")
+_TRADEX_ORIGIN = "http://localhost:8770"
+_REWRITE_TYPES = ("text/html", "application/javascript",
+                  "text/javascript")
+
+
+def _tradex_rewrite(content: bytes) -> bytes:
+    text = content.decode("utf-8", errors="ignore")
+    for quote in ('"', "'", "`"):
+        text = text.replace(f"{quote}/api/", f"{quote}/tradex/api/")
+        text = text.replace(f"{quote}/api{quote}",
+                            f"{quote}/tradex/api{quote}")
+    text = text.replace('src="/', 'src="/tradex/')
+    text = text.replace("src='/", "src='/tradex/")
+    text = text.replace('href="/', 'href="/tradex/')
+    text = text.replace("href='/", "href='/tradex/")
+    return text.encode("utf-8")
+
+
+def _tradex_check(request: Request) -> str:
+    username = _users.validate_token(
+        request.cookies.get("openorders_session") or "") or ""
+    if not username:
+        raise HTTPException(401, "未登录")
+    if _license_gate_blocks("/api/"):
+        raise HTTPException(403, "授权无效或已过期")
+    return username
+
+
+@app.get("/api/tradex/status")
+async def tradex_status():
+    try:
+        async with httpx.AsyncClient(timeout=3,
+                                     trust_env=False) as client:
+            resp = await client.get(f"{_TRADEX_HTTP}/api/status")
+        return {"online": resp.status_code == 200,
+                "upstream": _TRADEX_HTTP}
+    except Exception:
+        return {"online": False, "upstream": _TRADEX_HTTP}
+
+
+@app.api_route("/tradex", methods=["GET", "POST", "PUT", "DELETE",
+                                   "PATCH"])
+@app.api_route("/tradex/{path:path}", methods=["GET", "POST", "PUT",
+                                               "DELETE", "PATCH"])
+async def tradex_proxy(request: Request, path: str = ""):
+    _tradex_check(request)
+    upstream = f"{_TRADEX_HTTP}/{path}"
+    if request.url.query:
+        upstream += f"?{request.url.query}"
+    headers = {k: v for k, v in request.headers.items()
+               if k.lower() not in ("host", "cookie", "origin",
+                                    "referer", "connection",
+                                    "content-length")}
+    headers["Origin"] = _TRADEX_ORIGIN
+    headers["Referer"] = _TRADEX_ORIGIN + "/"
+    body = await request.body()
+    try:
+        async with httpx.AsyncClient(timeout=30,
+                                     trust_env=False) as client:
+            resp = await client.request(
+                request.method, upstream, headers=headers,
+                content=body or None)
+    except httpx.ConnectError:
+        raise HTTPException(
+            502, "TradeX 服务未启动(127.0.0.1:8770 无响应),"
+                 "请先按 deploy/tradex/README 启动它")
+    except Exception as e:
+        raise HTTPException(502, f"TradeX 代理失败:{e}")
+    content = resp.content
+    content_type = resp.headers.get("content-type", "")
+    if path.rstrip("/") == "api/symbols" and "json" in content_type:
+        try:
+            data = json.loads(content)
+            if isinstance(data, dict) and data.get("ws_port"):
+                data["ws_port"] = _request_public_port(request)
+                content = json.dumps(data).encode("utf-8")
+        except ValueError:
+            pass
+    elif any(t in content_type for t in _REWRITE_TYPES):
+        content = _tradex_rewrite(content)
+    out_headers = {k: v for k, v in resp.headers.items()
+                   if k.lower() not in ("content-length",
+                                        "content-encoding",
+                                        "transfer-encoding",
+                                        "connection")}
+    return Response(content=content, status_code=resp.status_code,
+                    headers=out_headers,
+                    media_type=resp.headers.get("content-type"))
+
+
+def _request_public_port(request: Request) -> int:
+    if request.url.port:
+        return request.url.port
+    host = request.headers.get("host", "")
+    if ":" in host:
+        try:
+            return int(host.rsplit(":", 1)[1])
+        except ValueError:
+            pass
+    return 443 if request.url.scheme == "https" else 80
+
+
+@app.websocket("/")
+async def tradex_ws_relay(websocket: WebSocket):
+    token = websocket.cookies.get("openorders_session") or ""
+    if not _users.validate_token(token) or _license_gate_blocks("/api/"):
+        await websocket.close(code=4403)
+        return
+    await websocket.accept()
+    try:
+        async with _ws_client.connect(
+                _TRADEX_WS, origin=_TRADEX_ORIGIN,
+                max_size=16 * 1024 * 1024) as upstream:
+            import asyncio
+
+            async def to_upstream():
+                while True:
+                    message = await websocket.receive()
+                    if message.get("type") == "websocket.disconnect":
+                        return
+                    if message.get("text") is not None:
+                        await upstream.send(message["text"])
+                    elif message.get("bytes") is not None:
+                        await upstream.send(message["bytes"])
+
+            async def to_client():
+                async for message in upstream:
+                    if isinstance(message, bytes):
+                        await websocket.send_bytes(message)
+                    else:
+                        await websocket.send_text(message)
+
+            tasks = [asyncio.ensure_future(to_upstream()),
+                     asyncio.ensure_future(to_client())]
+            _, pending = await asyncio.wait(
+                tasks, return_when=asyncio.FIRST_COMPLETED)
+            for task in pending:
+                task.cancel()
+    except Exception:
+        try:
+            await websocket.close()
+        except Exception:
+            pass
+
+
+# ---------------- Vue 前端托管(可选) ----------------
+# 设置 OPENORDERS_FRONTEND_DIR 指向 frontend 的构建产物目录(dist)后,
+# 根路径与 SPA 路由由 Vue 接管;未设置时保持原静态管理端不变。
+
+_FRONTEND_DIR = (Path(os.environ["OPENORDERS_FRONTEND_DIR"])
+                 if os.environ.get("OPENORDERS_FRONTEND_DIR") else None)
+
+
+@app.get("/{full_path:path}")
+async def spa_fallback(full_path: str):
+    if _FRONTEND_DIR is None or full_path.startswith("api/"):
+        raise HTTPException(404, "not found")
+    candidate = _FRONTEND_DIR / full_path
+    if full_path and candidate.is_file():
+        return FileResponse(candidate)
+    return FileResponse(_FRONTEND_DIR / "index.html")
+
+
+def main() -> None:
+    import uvicorn
+
+    host = os.environ.get("OPENORDERS_HOST", "127.0.0.1")
+    port = int(os.environ.get("OPENORDERS_PORT", "8899"))
+    uvicorn.run(app, host=host, port=port)
+
+
+if __name__ == "__main__":
+    main()

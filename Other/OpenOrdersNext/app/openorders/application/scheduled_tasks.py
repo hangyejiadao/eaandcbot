@@ -1,0 +1,362 @@
+# -*- coding: utf-8 -*-
+"""
+AI 定时任务(应用服务,直连旧库 AiScheduledTasks,Id 为 Guid):
+
+  - 三类任务:ai(提示词经供应方生成)、mcp(调用 MCP 配置的工具)、
+    message(纯文本,即「定时消息」);
+  - 调度为五段 cron,按任务时区(默认 Asia/Shanghai)求下一次触发;
+    落库统一存 UTC(NextRunUtc,与 .NET 同口径),服务内比较与展示
+    再换算为服务器本地墙钟时间;
+  - 投递:conversation 把结果作为消息追加进绑定会话(失败时追加
+    role=error 消息,同 .NET);weixin/email 投递经宿主注入的
+    weixin_sender / email_sender 钩子实际发送;
+  - 宿主调度循环周期调用 tick();run_now 供页面手动执行。
+"""
+
+from __future__ import annotations
+
+import json
+import uuid
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+from ..domain.cron import next_occurrence, validate_cron
+from ..infrastructure import llm_client
+from ..infrastructure.mcp_client import McpClient, McpError
+from ..infrastructure.persistence import ai_configs, ef
+from ..infrastructure.persistence.db import now_str
+from .errors import ServiceError
+
+_KINDS = ("ai", "mcp", "message")
+_DELIVERIES = ("conversation", "weixin", "email")
+_TIME_FORMAT = "%Y-%m-%d %H:%M:%S"
+_LOCAL_TZ = datetime.now().astimezone().tzinfo
+
+
+def _fmt(dt):
+    return dt.strftime(_TIME_FORMAT) if dt else None
+
+
+def _utc_to_local_text(value):
+    moment = ef.parse_dt(value)
+    if moment is None:
+        return None
+    return _fmt(moment.astimezone(_LOCAL_TZ).replace(tzinfo=None))
+
+
+def _local_text_to_utc(local_text):
+    if not local_text:
+        return None
+    naive = datetime.strptime(local_text, _TIME_FORMAT)
+    aware = naive.replace(tzinfo=_LOCAL_TZ)
+    return ef.utc_text(aware.astimezone(timezone.utc))
+
+
+def _task_public(row) -> dict:
+    return {
+        "id": row["Id"], "name": row["Name"], "kind": row["Kind"],
+        "prompt": row["Prompt"],
+        "provider_id": row["ProviderId"] or None,
+        "conversation_id": row["ConversationId"] or None,
+        "mcp_configuration_id": row["McpConfigurationId"],
+        "mcp_tool": row["McpTool"],
+        "mcp_arguments": row["McpArguments"] or "{}",
+        "delivery": row["Delivery"],
+        "weixin_bot_id": row["WeixinBotId"] or "",
+        "weixin_peer_id": row["WeixinPeerId"] or "",
+        "schedule": row["Schedule"] or "",
+        "timezone": row["TimeZoneId"] or "Asia/Shanghai",
+        "enabled": 1 if row["Enabled"] else 0,
+        "status": row["Status"] or "scheduled",
+        "last_run_at": _utc_to_local_text(row["LastRunUtc"]),
+        "next_run_at": _utc_to_local_text(row["NextRunUtc"]),
+        "last_result": row["LastResult"] or "",
+        "last_error": row["LastError"] or "",
+        "created_at": _utc_to_local_text(row["CreatedUtc"]) or "",
+    }
+
+
+class ScheduledTaskService:
+    def __init__(self, connect):
+        self._connect = connect
+        # 投递钩子(宿主注入):fn(task, text) -> (成功, 说明)
+        self.weixin_sender = None
+        self.email_sender = None
+
+    # ---------- CRUD ----------
+
+    def _get(self, conn, task_id):
+        row = conn.execute(
+            "SELECT * FROM AiScheduledTasks WHERE Id=?",
+            (str(task_id),)).fetchone()
+        return _task_public(row) if row else None
+
+    def list_tasks(self, kind=""):
+        conn = self._connect()
+        try:
+            if kind:
+                rows = conn.execute(
+                    "SELECT * FROM AiScheduledTasks WHERE Kind=?"
+                    " ORDER BY CreatedUtc", (kind,)).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT * FROM AiScheduledTasks"
+                    " ORDER BY CreatedUtc").fetchall()
+            return [_task_public(r) for r in rows]
+        finally:
+            conn.close()
+
+    def _validate(self, payload, base):
+        def pick(key, default=""):
+            if key in payload:
+                return payload[key]
+            return base[key] if base else default
+
+        kind = str(pick("kind", "ai")).lower()
+        if kind not in _KINDS:
+            raise ServiceError("任务类型只能是 ai / mcp / message", 400)
+        delivery = str(pick("delivery", "conversation")).lower()
+        if delivery not in _DELIVERIES:
+            raise ServiceError("投递方式只能是 conversation / weixin / email",
+                               400)
+        schedule = str(pick("schedule", "")).strip()
+        if not schedule:
+            raise ServiceError("cron 表达式必填(五段:分 时 日 月 周)", 400)
+        try:
+            validate_cron(schedule)
+        except ValueError as e:
+            raise ServiceError(str(e), 400)
+        arguments = str(pick("mcp_arguments", "{}")) or "{}"
+        try:
+            json.loads(arguments)
+        except ValueError:
+            raise ServiceError("MCP 参数必须是合法 JSON", 400)
+        if kind == "mcp" and not str(pick("mcp_tool", "")).strip():
+            raise ServiceError("MCP 类任务必须填写工具名", 400)
+        if kind in ("ai", "message") and not str(pick("prompt", "")).strip():
+            raise ServiceError("提示词/消息内容必填", 400)
+        return {
+            "name": str(pick("name", "")),
+            "kind": kind,
+            "prompt": str(pick("prompt", "")),
+            "provider_id": pick("provider_id", None),
+            "conversation_id": pick("conversation_id", None),
+            "mcp_configuration_id": pick("mcp_configuration_id", None),
+            "mcp_tool": str(pick("mcp_tool", "")),
+            "mcp_arguments": arguments,
+            "delivery": delivery,
+            "weixin_bot_id": str(pick("weixin_bot_id", "")),
+            "weixin_peer_id": str(pick("weixin_peer_id", "")),
+            "schedule": schedule,
+            "timezone": str(pick("timezone", "Asia/Shanghai"))
+            or "Asia/Shanghai",
+            "enabled": 1 if pick("enabled", 1) else 0,
+        }
+
+    def _next_run(self, fields):
+        if not fields["enabled"]:
+            return None
+        nxt = next_occurrence(fields["schedule"], datetime.now(
+            ZoneInfo(fields["timezone"])), fields["timezone"])
+        if nxt is None:
+            return None
+        return _fmt(nxt.astimezone().replace(tzinfo=None))
+
+    def create_task(self, payload):
+        fields = self._validate(payload, None)
+        task_id = str(uuid.uuid4())
+        conn = self._connect()
+        try:
+            conn.execute(
+                "INSERT INTO AiScheduledTasks (Id, UserName, Delivery,"
+                " WeixinBotId, WeixinPeerId, Name, Kind,"
+                " ConversationId, ProviderId, SkillId, Prompt,"
+                " McpConfigurationId, McpTool, McpArguments, Schedule,"
+                " TimeZoneId, NextRunUtc, Enabled, Status,"
+                " DeduplicationKey, CreatedUtc) VALUES (?, '', ?, ?,"
+                " ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?,"
+                " 'scheduled', '', ?)",
+                (task_id, fields["delivery"], fields["weixin_bot_id"]
+                 or None, fields["weixin_peer_id"] or None,
+                 fields["name"], fields["kind"],
+                 fields["conversation_id"] or 0,
+                 fields["provider_id"] or 0, fields["prompt"],
+                 fields["mcp_configuration_id"], fields["mcp_tool"],
+                 fields["mcp_arguments"], fields["schedule"],
+                 fields["timezone"],
+                 _local_text_to_utc(self._next_run(fields)),
+                 fields["enabled"], ef.utc_text()))
+            conn.commit()
+            return self._get(conn, task_id)
+        finally:
+            conn.close()
+
+    def update_task(self, task_id, payload):
+        conn = self._connect()
+        try:
+            base = self._get(conn, task_id)
+            if base is None:
+                raise ServiceError("任务不存在", 404)
+            fields = self._validate(payload, base)
+            conn.execute(
+                "UPDATE AiScheduledTasks SET Delivery=?,"
+                " WeixinBotId=?, WeixinPeerId=?, Name=?, Kind=?,"
+                " ConversationId=?, ProviderId=?, Prompt=?,"
+                " McpConfigurationId=?, McpTool=?, McpArguments=?,"
+                " Schedule=?, TimeZoneId=?, NextRunUtc=?, Enabled=?"
+                " WHERE Id=?",
+                (fields["delivery"], fields["weixin_bot_id"] or None,
+                 fields["weixin_peer_id"] or None, fields["name"],
+                 fields["kind"], fields["conversation_id"] or 0,
+                 fields["provider_id"] or 0, fields["prompt"],
+                 fields["mcp_configuration_id"], fields["mcp_tool"],
+                 fields["mcp_arguments"], fields["schedule"],
+                 fields["timezone"],
+                 _local_text_to_utc(self._next_run(fields)),
+                 fields["enabled"], str(task_id)))
+            conn.commit()
+            return self._get(conn, task_id)
+        finally:
+            conn.close()
+
+    def delete_task(self, task_id):
+        conn = self._connect()
+        try:
+            conn.execute("DELETE FROM AiScheduledTasks WHERE Id=?",
+                         (str(task_id),))
+            conn.commit()
+        finally:
+            conn.close()
+
+    # ---------- 执行 ----------
+
+    def _execute(self, conn, task):
+        """执行一次,返回 (结果文本, 错误文本)。"""
+        kind = task["kind"]
+        if kind == "message":
+            return task["prompt"], ""
+        if kind == "ai":
+            provider = None
+            if task["provider_id"]:
+                provider = ai_configs.get_provider(
+                    conn, task["provider_id"])
+            if provider is None:
+                provider = ai_configs.first_enabled_provider(conn)
+            if provider is None:
+                return "", "尚未配置 AI 供应方"
+            if provider["api_key"] is None:
+                return "", "供应方密钥是 .NET 加密存储,请先重录"
+            try:
+                reply = llm_client.chat_messages(
+                    provider["base_url"], provider["api_key"],
+                    provider["model"],
+                    [{"role": "user", "content": task["prompt"]}],
+                    timeout=120)
+                return reply, ""
+            except Exception as e:
+                return "", f"供应方调用失败:{e}"
+        # kind == mcp
+        config = None
+        if task["mcp_configuration_id"]:
+            config = ai_configs.get_mcp_config(
+                conn, task["mcp_configuration_id"])
+        if config is None:
+            config = ai_configs.first_enabled_mcp(conn)
+        if config is None:
+            return "", "尚未配置 MCP"
+        if config["token"] is None:
+            return "", "MCP 令牌是 .NET 加密存储,请先重录"
+        try:
+            client = McpClient(config["url"], config["token"])
+            text, is_error = client.call_tool(
+                task["mcp_tool"],
+                json.loads(task["mcp_arguments"] or "{}"))
+            if is_error:
+                return "", f"MCP 工具返回错误:{text[:300]}"
+            return text, ""
+        except McpError as e:
+            return "", f"MCP 调用失败:{e}"
+        except ValueError:
+            return "", "MCP 参数 JSON 不合法"
+
+    def _deliver(self, conn, task, result, error):
+        """投递执行结果,返回投递说明(拼进 last_result 展示)。"""
+        if task["delivery"] == "conversation":
+            cid = task["conversation_id"]
+            if not cid:
+                return "未绑定会话,结果仅记录"
+            exists = conn.execute(
+                "SELECT Id FROM AiConversations WHERE Id=?",
+                (cid,)).fetchone()
+            if exists is None:
+                return "绑定会话不存在,结果仅记录"
+            stamp = ef.utc_text()
+            if error:
+                conn.execute(
+                    "INSERT INTO AiMessages (AiConversationId, Role,"
+                    " Content, CreatedUtc) VALUES (?, 'error', ?, ?)",
+                    (cid, f"定时任务「{task['name']}」:{error}", stamp))
+            else:
+                conn.execute(
+                    "INSERT INTO AiMessages (AiConversationId, Role,"
+                    " Content, CreatedUtc) VALUES (?, 'assistant', ?,"
+                    " ?)",
+                    (cid, f"【定时任务「{task['name']}」】\n{result}",
+                     stamp))
+            return "已投递到会话"
+        text = error or result
+        if task["delivery"] == "weixin":
+            if self.weixin_sender is None:
+                return "微信投递未接入,结果仅记录"
+            if not task["weixin_peer_id"]:
+                return "微信投递缺少目标联系人,结果仅记录"
+            ok, note = self.weixin_sender(task, text)
+            return "已通过微信发送" if ok else f"微信发送失败:{note}"
+        if self.email_sender is None:
+            return "邮件投递未配置,结果仅记录"
+        ok, note = self.email_sender(task, text)
+        return "已通过邮件发送" if ok else f"邮件发送失败:{note}"
+
+    def run_now(self, task_id):
+        conn = self._connect()
+        try:
+            task = self._get(conn, task_id)
+            if task is None:
+                raise ServiceError("任务不存在", 404)
+            result, error = self._execute(conn, task)
+            note = self._deliver(conn, task, result, error)
+            fields = {"schedule": task["schedule"],
+                      "timezone": task["timezone"],
+                      "enabled": task["enabled"]}
+            conn.execute(
+                "UPDATE AiScheduledTasks SET LastRunUtc=?,"
+                " LastFinishedUtc=?, LastResult=?, LastError=?,"
+                " Status=?, NextRunUtc=? WHERE Id=?",
+                (ef.utc_text(), ef.utc_text(),
+                 (result[:2000] + f"（{note}）") if result else "",
+                 error[:500], "error" if error else "scheduled",
+                 _local_text_to_utc(self._next_run(fields)),
+                 str(task_id)))
+            conn.commit()
+            return self._get(conn, task_id)
+        finally:
+            conn.close()
+
+    def tick(self):
+        """执行全部到期任务,返回执行个数(宿主调度循环周期调用)。"""
+        conn = self._connect()
+        try:
+            rows = conn.execute(
+                "SELECT Id, NextRunUtc FROM AiScheduledTasks"
+                " WHERE Enabled=1 AND NextRunUtc IS NOT NULL").fetchall()
+        finally:
+            conn.close()
+        now = ef.utc_now()
+        due = [r["Id"] for r in rows
+               if (ef.parse_dt(r["NextRunUtc"]) or now) <= now]
+        for task_id in due:
+            try:
+                self.run_now(task_id)
+            except Exception:
+                pass  # 单个任务异常不影响其他任务与主循环
+        return len(due)

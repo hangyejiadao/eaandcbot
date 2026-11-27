@@ -1,0 +1,225 @@
+<template>
+  <div>
+    <el-card>
+      <template #header>
+        AI 供应方（OpenAI 兼容：muse2api 网关 / OpenAI / DeepSeek 等）
+        <el-button class="fr" type="primary" @click="openDialog()">添加供应方</el-button>
+      </template>
+      <el-table :data="providers" stripe empty-text="暂无供应方">
+        <el-table-column prop="name" label="名称" width="180" />
+        <el-table-column prop="base_url" label="Base URL" />
+        <el-table-column prop="model" label="默认模型" width="200" />
+        <el-table-column label="密钥" width="90">
+          <template #default="{ row }">{{ row.api_key ? '已设置' : '未设置' }}</template>
+        </el-table-column>
+        <el-table-column label="启用" width="80">
+          <template #default="{ row }">
+            <el-tag v-if="row.enabled" type="success">启用</el-tag>
+            <el-tag v-else type="info">停用</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="220">
+          <template #default="{ row }">
+            <el-button text type="primary" @click="test(row)">测试连接</el-button>
+            <el-button text @click="openDialog(row)">编辑</el-button>
+            <el-button text type="danger" @click="remove(row)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <el-alert
+        class="note"
+        type="info"
+        show-icon
+        :closable="false"
+        title="AI 助手、AI 信号生成都用这里启用的供应方（未指定时取第一个启用的）。注意 muse2api 网关不支持 tool_calls，助手为纯对话模式。"
+      />
+    </el-card>
+
+    <el-card class="email-card">
+      <template #header>邮件投递配置（SMTP，管理员）</template>
+      <el-form label-width="90px" class="email-form">
+        <el-form-item label="SMTP 主机">
+          <el-input v-model="email.host" placeholder="如 smtp.qq.com" />
+        </el-form-item>
+        <el-form-item label="端口">
+          <el-input-number v-model="email.port" :min="1" :max="65535" />
+          <el-checkbox v-model="email.use_ssl" class="ssl-box">SSL</el-checkbox>
+        </el-form-item>
+        <el-form-item label="账号">
+          <el-input v-model="email.username" />
+        </el-form-item>
+        <el-form-item label="密码">
+          <el-input
+            v-model="email.password"
+            type="password"
+            show-password
+            placeholder="留空或 *** = 不修改"
+          />
+        </el-form-item>
+        <el-form-item label="发件人">
+          <el-input v-model="email.from_addr" />
+        </el-form-item>
+        <el-form-item label="默认收件人">
+          <el-input v-model="email.to_addr" />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="saveEmail">保存邮件配置</el-button>
+          <span class="hint">供定时任务邮件投递与磁盘告警使用</span>
+        </el-form-item>
+      </el-form>
+    </el-card>
+
+    <el-dialog v-model="dialog" :title="form.id ? '编辑供应方' : '添加供应方'" width="520px">
+      <el-form label-width="90px">
+        <el-form-item label="名称">
+          <el-input v-model="form.name" placeholder="如 muse2api" />
+        </el-form-item>
+        <el-form-item label="Base URL">
+          <el-input
+            v-model="form.base_url"
+            placeholder="https://muse.hangyejiadao.vip/v1"
+          />
+        </el-form-item>
+        <el-form-item label="API Key">
+          <el-input
+            v-model="form.api_key"
+            type="password"
+            show-password
+            :placeholder="form.id ? '留空 = 不修改' : ''"
+          />
+        </el-form-item>
+        <el-form-item label="默认模型">
+          <el-input v-model="form.model" placeholder="如 muse-spark" />
+        </el-form-item>
+        <el-form-item label="启用">
+          <el-switch v-model="form.enabled" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="dialog = false">取消</el-button>
+        <el-button type="primary" @click="save">保存</el-button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { onMounted, reactive, ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import client from '../api/client'
+
+const providers = ref([])
+const email = reactive({
+  host: '', port: 465, use_ssl: true, username: '', password: '',
+  from_addr: '', to_addr: '',
+})
+const dialog = ref(false)
+const form = reactive({
+  id: null, name: '', base_url: '', api_key: '', model: '', enabled: true,
+})
+
+function err(e, fallback) {
+  return (e.response && e.response.data && e.response.data.detail) || fallback
+}
+
+async function load() {
+  const resp = await client.get('/api/providers')
+  providers.value = resp.data
+  try {
+    const mail = await client.get('/api/system/email-config')
+    Object.assign(email, {
+      host: mail.data.host || '', port: mail.data.port || 465,
+      use_ssl: mail.data.use_ssl !== false,
+      username: mail.data.username || '',
+      password: mail.data.password || '',
+      from_addr: mail.data.from_addr || '',
+      to_addr: mail.data.to_addr || '',
+    })
+  } catch (e) {
+    // 非管理员或未配置时静默
+  }
+}
+
+async function saveEmail() {
+  try {
+    await client.put('/api/system/email-config', email)
+    ElMessage.success('邮件配置已保存')
+  } catch (e) {
+    ElMessage.error(err(e, '保存失败（需要管理员）'))
+  }
+}
+
+function openDialog(row) {
+  if (row) {
+    Object.assign(form, {
+      id: row.id, name: row.name, base_url: row.base_url, api_key: '',
+      model: row.model, enabled: row.enabled === 1,
+    })
+  } else {
+    Object.assign(form, {
+      id: null, name: '', base_url: '', api_key: '', model: '',
+      enabled: true,
+    })
+  }
+  dialog.value = true
+}
+
+async function save() {
+  try {
+    if (form.id) {
+      await client.put(`/api/providers/${form.id}`, form)
+    } else {
+      await client.post('/api/providers', form)
+    }
+    ElMessage.success('已保存')
+    dialog.value = false
+    await load()
+  } catch (e) {
+    ElMessage.error(err(e, '保存失败'))
+  }
+}
+
+async function remove(row) {
+  await ElMessageBox.confirm(`删除供应方「${row.name}」？`, '确认', {
+    type: 'warning',
+  })
+  await client.delete(`/api/providers/${row.id}`)
+  await load()
+}
+
+async function test(row) {
+  try {
+    const resp = await client.post(`/api/providers/${row.id}/test`, {}, {
+      timeout: 40000,
+    })
+    ElMessage.success(`连通正常，模型回复：${resp.data.reply}`)
+  } catch (e) {
+    ElMessage.error(err(e, '测试失败'))
+  }
+}
+
+onMounted(load)
+</script>
+
+<style scoped>
+.fr {
+  float: right;
+}
+.note {
+  margin-top: 16px;
+}
+.email-card {
+  margin-top: 16px;
+}
+.email-form {
+  max-width: 560px;
+}
+.ssl-box {
+  margin-left: 12px;
+}
+.hint {
+  margin-left: 12px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+</style>

@@ -1,0 +1,261 @@
+<template>
+  <div>
+    <el-card>
+      <template #header>
+        {{ fixedKind === 'message' ? '定时消息（到点发送的纯文本消息）' : 'AI 定时任务' }}
+        <el-button class="fr" type="primary" @click="openDialog()">新建</el-button>
+      </template>
+      <el-table :data="tasks" stripe empty-text="暂无任务">
+        <el-table-column prop="name" label="名称" width="150" />
+        <el-table-column v-if="!fixedKind" label="类型" width="90">
+          <template #default="{ row }">
+            {{ { ai: 'AI 生成', mcp: 'MCP 调用', message: '定时消息' }[row.kind] }}
+          </template>
+        </el-table-column>
+        <el-table-column label="投递" width="100">
+          <template #default="{ row }">
+            {{ { conversation: '会话', weixin: '微信', email: '邮件' }[row.delivery] }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="schedule" label="Cron" width="130" />
+        <el-table-column prop="next_run_at" label="下次运行" width="160">
+          <template #default="{ row }">{{ row.next_run_at || '—' }}</template>
+        </el-table-column>
+        <el-table-column prop="last_run_at" label="上次运行" width="160">
+          <template #default="{ row }">{{ row.last_run_at || '—' }}</template>
+        </el-table-column>
+        <el-table-column label="状态" width="150">
+          <template #default="{ row }">
+            <el-tag v-if="row.last_error" type="danger">出错</el-tag>
+            <el-tag v-else type="success">{{ row.status }}</el-tag>
+            <div class="result-text">{{ row.last_error || row.last_result }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column label="启用" width="80">
+          <template #default="{ row }">
+            <el-switch
+              :model-value="row.enabled === 1"
+              @change="(v) => toggleEnabled(row, v)"
+            />
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="200">
+          <template #default="{ row }">
+            <el-button text type="primary" @click="runNow(row)">立即执行</el-button>
+            <el-button text @click="openDialog(row)">编辑</el-button>
+            <el-button text type="danger" @click="remove(row)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+      <el-alert
+        class="note"
+        type="info"
+        show-icon
+        :closable="false"
+        title="Cron 为五段（分 时 日 月 周），按任务时区计算。投递到会话的结果会出现在 AI 助手对应会话里；微信/邮件投递在相应子系统接入后启用，当前结果仅记录。"
+      />
+    </el-card>
+
+    <el-dialog v-model="dialog" :title="form.id ? '编辑任务' : '新建任务'" width="560px">
+      <el-form label-width="100px">
+        <el-form-item label="名称">
+          <el-input v-model="form.name" placeholder="如 每日黄金早报" />
+        </el-form-item>
+        <el-form-item v-if="!fixedKind" label="类型">
+          <el-radio-group v-model="form.kind">
+            <el-radio value="ai">AI 生成</el-radio>
+            <el-radio value="mcp">MCP 调用</el-radio>
+            <el-radio value="message">定时消息</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item v-if="form.kind === 'ai'" label="提示词">
+          <el-input v-model="form.prompt" type="textarea" :rows="3" />
+        </el-form-item>
+        <el-form-item v-if="form.kind === 'message'" label="消息内容">
+          <el-input v-model="form.prompt" type="textarea" :rows="3" />
+        </el-form-item>
+        <el-form-item v-if="form.kind === 'ai'" label="供应方">
+          <el-select v-model="form.provider_id" clearable placeholder="默认第一个启用的" class="full">
+            <el-option v-for="p in providers" :key="p.id" :label="p.name" :value="p.id" />
+          </el-select>
+        </el-form-item>
+        <el-form-item v-if="form.kind === 'mcp'" label="MCP 配置">
+          <el-select v-model="form.mcp_configuration_id" clearable placeholder="默认第一个启用的" class="full">
+            <el-option v-for="c in mcpConfigs" :key="c.id" :label="c.name" :value="c.id" />
+          </el-select>
+        </el-form-item>
+        <el-form-item v-if="form.kind === 'mcp'" label="工具名">
+          <el-input v-model="form.mcp_tool" placeholder="如 get_trading_account_info" />
+        </el-form-item>
+        <el-form-item v-if="form.kind === 'mcp'" label="参数 JSON">
+          <el-input v-model="form.mcp_arguments" type="textarea" :rows="2" />
+        </el-form-item>
+        <el-form-item label="投递方式">
+          <el-radio-group v-model="form.delivery">
+            <el-radio value="conversation">会话</el-radio>
+            <el-radio value="weixin">微信</el-radio>
+            <el-radio value="email">邮件</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item v-if="form.delivery === 'conversation'" label="目标会话">
+          <el-select v-model="form.conversation_id" clearable placeholder="不绑定则仅记录结果" class="full">
+            <el-option
+              v-for="c in conversations"
+              :key="c.id"
+              :label="c.title"
+              :value="c.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item v-if="form.delivery === 'weixin'" label="微信 Peer">
+          <el-input v-model="form.weixin_peer_id" placeholder="机器人/联系人标识（五期接入后生效）" />
+        </el-form-item>
+        <el-form-item label="Cron">
+          <el-input v-model="form.schedule" placeholder="0 9 * * *（每天 9:00）" />
+        </el-form-item>
+        <el-form-item label="时区">
+          <el-input v-model="form.timezone" />
+        </el-form-item>
+        <el-form-item label="启用">
+          <el-switch v-model="form.enabled" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="dialog = false">取消</el-button>
+        <el-button type="primary" @click="save">保存</el-button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import { onMounted, reactive, ref } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import client from '../api/client'
+
+const props = defineProps({
+  fixedKind: { type: String, default: '' },
+})
+
+const tasks = ref([])
+const providers = ref([])
+const conversations = ref([])
+const mcpConfigs = ref([])
+const dialog = ref(false)
+const form = reactive({
+  id: null, name: '', kind: 'ai', prompt: '', provider_id: null,
+  conversation_id: null, mcp_configuration_id: null, mcp_tool: '',
+  mcp_arguments: '{}', delivery: 'conversation', weixin_bot_id: '',
+  weixin_peer_id: '', schedule: '0 9 * * *', timezone: 'Asia/Shanghai',
+  enabled: true,
+})
+
+function err(e, fallback) {
+  return (e.response && e.response.data && e.response.data.detail) || fallback
+}
+
+async function load() {
+  const params = props.fixedKind ? { kind: props.fixedKind } : {}
+  const resp = await client.get('/api/ai-tasks', { params })
+  tasks.value = resp.data
+}
+
+async function loadOptions() {
+  const [p, c, m] = await Promise.all([
+    client.get('/api/providers'),
+    client.get('/api/assistant/conversations'),
+    client.get('/api/mcp-configs'),
+  ])
+  providers.value = p.data
+  conversations.value = c.data
+  mcpConfigs.value = m.data
+}
+
+function openDialog(row) {
+  if (row) {
+    Object.assign(form, { ...row, enabled: row.enabled === 1 })
+  } else {
+    Object.assign(form, {
+      id: null, name: '', kind: props.fixedKind || 'ai', prompt: '',
+      provider_id: null, conversation_id: null, mcp_configuration_id: null,
+      mcp_tool: '', mcp_arguments: '{}', delivery: 'conversation',
+      weixin_bot_id: '', weixin_peer_id: '', schedule: '0 9 * * *',
+      timezone: 'Asia/Shanghai', enabled: true,
+    })
+  }
+  dialog.value = true
+}
+
+async function save() {
+  try {
+    if (form.id) {
+      await client.put(`/api/ai-tasks/${form.id}`, form)
+    } else {
+      await client.post('/api/ai-tasks', form)
+    }
+    ElMessage.success('已保存')
+    dialog.value = false
+    await load()
+  } catch (e) {
+    ElMessage.error(err(e, '保存失败'))
+  }
+}
+
+async function toggleEnabled(row, value) {
+  try {
+    await client.put(`/api/ai-tasks/${row.id}`, { enabled: value })
+    await load()
+  } catch (e) {
+    ElMessage.error(err(e, '切换失败'))
+  }
+}
+
+async function runNow(row) {
+  try {
+    const resp = await client.post(`/api/ai-tasks/${row.id}/run`, {}, {
+      timeout: 150000,
+    })
+    if (resp.data.last_error) {
+      ElMessage.error(`执行出错：${resp.data.last_error}`)
+    } else {
+      ElMessage.success('执行完成')
+    }
+    await load()
+  } catch (e) {
+    ElMessage.error(err(e, '执行失败'))
+  }
+}
+
+async function remove(row) {
+  await ElMessageBox.confirm(`删除任务「${row.name}」？`, '确认', {
+    type: 'warning',
+  })
+  await client.delete(`/api/ai-tasks/${row.id}`)
+  await load()
+}
+
+onMounted(() => {
+  load()
+  loadOptions()
+})
+</script>
+
+<style scoped>
+.fr {
+  float: right;
+}
+.full {
+  width: 100%;
+}
+.note {
+  margin-top: 16px;
+}
+.result-text {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>

@@ -1,0 +1,133 @@
+# -*- coding: utf-8 -*-
+"""
+AI 配置仓库:直连旧库 AiConfigurations 表(Kind 区分 provider/mcp)。
+
+对外保持应用层一直用的字典形状(provider: id/name/base_url/api_key/
+model/enabled;mcp: id/name/url/token/enabled),凭证按 ef.read_secret
+口径读取:CfDJ8 密文读不到时 api_key/token 为 None 并带
+secret_protected=True,调用方据此提示重录;写回一律明文,.NET 侧
+同样可读。
+"""
+
+from __future__ import annotations
+
+from . import ef
+
+
+def _provider(row) -> dict:
+    secret = ef.read_secret(row["Secret"])
+    return {"id": row["Id"], "name": row["Name"],
+            "base_url": row["Url"], "api_key": secret,
+            "model": row["Model"], "enabled": bool(row["Enabled"]),
+            "secret_protected": secret is None}
+
+
+def _mcp(row) -> dict:
+    secret = ef.read_secret(row["Secret"])
+    return {"id": row["Id"], "name": row["Name"], "url": row["Url"],
+            "token": secret, "enabled": bool(row["Enabled"]),
+            "secret_protected": secret is None}
+
+
+def list_providers(conn) -> list[dict]:
+    rows = conn.execute(
+        "SELECT * FROM AiConfigurations WHERE Kind='provider'"
+        " ORDER BY Id").fetchall()
+    return [_provider(r) for r in rows]
+
+
+def get_provider(conn, provider_id: int) -> dict | None:
+    row = conn.execute(
+        "SELECT * FROM AiConfigurations WHERE Kind='provider'"
+        " AND Id=?", (provider_id,)).fetchone()
+    return _provider(row) if row else None
+
+
+def first_enabled_provider(conn) -> dict | None:
+    row = conn.execute(
+        "SELECT * FROM AiConfigurations WHERE Kind='provider'"
+        " AND Enabled=1 ORDER BY Id LIMIT 1").fetchone()
+    return _provider(row) if row else None
+
+
+def create_provider(conn, name: str, base_url: str, api_key: str,
+                    model: str, enabled: bool) -> int:
+    cur = conn.execute(
+        "INSERT INTO AiConfigurations (UserName, Kind, Type, Name,"
+        " Url, Model, Secret, Content, Enabled) VALUES ('',"
+        " 'provider', 'http', ?, ?, ?, ?, '', ?)",
+        (name, base_url, model, api_key, 1 if enabled else 0))
+    return int(cur.lastrowid)
+
+
+def update_provider(conn, provider_id: int, name: str, base_url: str,
+                    api_key: str | None, model: str,
+                    enabled: bool) -> None:
+    if api_key is None:  # 不改凭证(留空/*** 或原值是密文)
+        conn.execute(
+            "UPDATE AiConfigurations SET Name=?, Url=?, Model=?,"
+            " Enabled=? WHERE Id=?",
+            (name, base_url, model, 1 if enabled else 0, provider_id))
+    else:
+        conn.execute(
+            "UPDATE AiConfigurations SET Name=?, Url=?, Model=?,"
+            " Secret=?, Enabled=? WHERE Id=?",
+            (name, base_url, model, api_key,
+             1 if enabled else 0, provider_id))
+
+
+def delete_provider(conn, provider_id: int) -> None:
+    conn.execute(
+        "DELETE FROM AiConfigurations WHERE Kind='provider' AND Id=?",
+        (provider_id,))
+
+
+def list_mcp_configs(conn) -> list[dict]:
+    rows = conn.execute(
+        "SELECT * FROM AiConfigurations WHERE Kind='mcp'"
+        " ORDER BY Id").fetchall()
+    return [_mcp(r) for r in rows]
+
+
+def get_mcp_config(conn, config_id: int) -> dict | None:
+    row = conn.execute(
+        "SELECT * FROM AiConfigurations WHERE Kind='mcp' AND Id=?",
+        (config_id,)).fetchone()
+    return _mcp(row) if row else None
+
+
+def first_enabled_mcp(conn) -> dict | None:
+    row = conn.execute(
+        "SELECT * FROM AiConfigurations WHERE Kind='mcp'"
+        " AND Enabled=1 ORDER BY Id LIMIT 1").fetchone()
+    return _mcp(row) if row else None
+
+
+def create_mcp_config(conn, name: str, url: str, token: str,
+                      enabled: bool) -> int:
+    cur = conn.execute(
+        "INSERT INTO AiConfigurations (UserName, Kind, Type, Name,"
+        " Url, Model, Secret, Content, Enabled) VALUES ('',"
+        " 'mcp', 'http', ?, ?, '', ?, '', ?)",
+        (name, url, token, 1 if enabled else 0))
+    return int(cur.lastrowid)
+
+
+def update_mcp_config(conn, config_id: int, name: str, url: str,
+                      token: str | None, enabled: bool) -> None:
+    if token is None:
+        conn.execute(
+            "UPDATE AiConfigurations SET Name=?, Url=?, Enabled=?"
+            " WHERE Id=?",
+            (name, url, 1 if enabled else 0, config_id))
+    else:
+        conn.execute(
+            "UPDATE AiConfigurations SET Name=?, Url=?, Secret=?,"
+            " Enabled=? WHERE Id=?",
+            (name, url, token, 1 if enabled else 0, config_id))
+
+
+def delete_mcp_config(conn, config_id: int) -> None:
+    conn.execute(
+        "DELETE FROM AiConfigurations WHERE Kind='mcp' AND Id=?",
+        (config_id,))
