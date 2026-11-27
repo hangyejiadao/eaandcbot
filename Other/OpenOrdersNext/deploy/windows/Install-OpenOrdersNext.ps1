@@ -19,7 +19,9 @@ param(
     [ValidateRange(1, 65535)]
     [int]$Port = 8899,
 
-    [switch]$EnableBackground
+    [switch]$EnableBackground,
+
+    [switch]$StopLegacy
 )
 
 $ErrorActionPreference = "Stop"
@@ -309,6 +311,23 @@ try {
     $script:NssmPath = $stagedNssm
     Remove-ManagedService -Name $ServiceName
     Remove-ManagedService -Name $TradeXServiceName
+
+    if ($StopLegacy) {
+        foreach ($legacyName in @("OpenOrders", "OpenOrders.Api")) {
+            $legacy = Get-Service -Name $legacyName -ErrorAction SilentlyContinue
+            if ($null -ne $legacy) {
+                if ($legacy.Status -ne "Stopped") {
+                    Stop-Service -Name $legacyName -Force
+                    (Get-Service -Name $legacyName).WaitForStatus(
+                        "Stopped",
+                        [TimeSpan]::FromSeconds(30)
+                    )
+                }
+                Set-Service -Name $legacyName -StartupType Disabled
+                Write-Host "Legacy service '$legacyName' stopped and disabled."
+            }
+        }
+    }
 
     $preserved = @("runtime", "data", "logs", "secrets")
     foreach ($directoryName in $preserved) {
