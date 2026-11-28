@@ -29,6 +29,7 @@ $ErrorActionPreference = "Stop"
 function Invoke-Nssm {
     param(
         [Parameter(Mandatory = $true)]
+        [AllowEmptyString()]
         [string[]]$Arguments
     )
 
