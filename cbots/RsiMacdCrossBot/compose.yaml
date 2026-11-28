@@ -1,0 +1,13 @@
+services:
+  artifact-builder:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: build
+    image: rsi-macd-cross-bot-builder:local
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - cp /workspace/RsiMacdCrossBot/bin/Release/net6.0/RsiMacdCrossBot.algo /out/RsiMacdCrossBot.algo
+    volumes:
+      - ./artifacts:/out
+    restart: "no"

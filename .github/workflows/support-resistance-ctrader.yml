@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
-        description: "Deploy to Ubuntu server 49.51.199.210:/home/quant"
+        description: "Deploy to Ubuntu server ($CTRADER_DEPLOY_HOST:/home/quant)"
         type: boolean
         default: false
       enable_trading:
@@ -100,6 +100,28 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
+      - name: Validate deployment variables and secrets
+        shell: bash
+        env:
+          DEPLOY_HOST: ${{ vars.CTRADER_DEPLOY_HOST }}
+          SR_DEPLOY_SSH_KEY: ${{ secrets.SR_DEPLOY_SSH_KEY }}
+          SR_DEPLOY_KNOWN_HOSTS: ${{ secrets.SR_DEPLOY_KNOWN_HOSTS }}
+          CTRADER_CTID: ${{ secrets.CTRADER_CTID }}
+          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          CTRADER_PASSWORD: ${{ secrets.CTRADER_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DEPLOY_HOST" ]; then
+            echo "::error::Missing GitHub Actions repository variable CTRADER_DEPLOY_HOST."
+            exit 1
+          fi
+          for name in SR_DEPLOY_SSH_KEY SR_DEPLOY_KNOWN_HOSTS CTRADER_CTID CTRADER_ACCOUNT CTRADER_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret $name."
+              exit 1
+            fi
+          done
+
       - name: Checkout deployment files
         uses: actions/checkout@v4
 
@@ -145,11 +167,15 @@ jobs:
       - name: Upload deployment package
         shell: bash
         env:
-          DEPLOY_HOST: "49.51.199.210"
-          DEPLOY_USER: ubuntu
+          DEPLOY_HOST: ${{ vars.CTRADER_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.CTRADER_DEPLOY_USER || 'ubuntu' }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.SR_DEPLOY_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
+          if [ -z "$DEPLOY_HOST" ]; then
+            echo "::error::Missing GitHub Actions repository variable CTRADER_DEPLOY_HOST."
+            exit 1
+          fi
           test -n "$DEPLOY_KNOWN_HOSTS"
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
           ssh -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o StrictHostKeyChecking=yes \
@@ -160,11 +186,12 @@ jobs:
       - name: Deploy with Docker Compose
         shell: bash
         env:
-          DEPLOY_HOST: "49.51.199.210"
-          DEPLOY_USER: ubuntu
+          DEPLOY_HOST: ${{ vars.CTRADER_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.CTRADER_DEPLOY_USER || 'ubuntu' }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.SR_DEPLOY_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
+          test -n "$DEPLOY_HOST"
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
           ssh -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o StrictHostKeyChecking=yes \
             "$DEPLOY_USER@$DEPLOY_HOST" 'bash -s' <<'REMOTE'

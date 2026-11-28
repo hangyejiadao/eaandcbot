@@ -1,0 +1,67 @@
+# 目标服务器部署目录：${CTRADER_DEPLOY_USER:-ubuntu}@${CTRADER_DEPLOY_HOST}:/home/quant/rsi-macd-cross-bot
+# 独立 Compose 项目名，与 /home/quant 下现有 SupportResistancePendingBot 完全隔离
+name: rsi-macd-cross-bot
+
+# 目标服务器部署目录：${CTRADER_DEPLOY_USER:-ubuntu}@${CTRADER_DEPLOY_HOST}:/home/quant/rsi-macd-cross-bot
+# 独立 Compose 项目名，与 /home/quant 下现有 SupportResistancePendingBot 完全隔离
+name: rsi-macd-cross-bot
+
+services:
+  cbot:
+    image: ghcr.io/spotware/ctrader-console:5.9.11
+    restart: unless-stopped
+    stop_grace_period: 30s
+    command: >
+      run "/mnt/ctrader/algos/RsiMacdCrossBot.algo"
+      --environment-variables --exit-on-stop
+    environment:
+      CTID: ${CTRADER_CTID:?Set CTRADER_CTID in /home/quant/rsi-macd-cross-bot/.env}
+      PWD_FILE: /run/secrets/ctrader_password
+      ACCOUNT: ${CTRADER_ACCOUNT:?Set CTRADER_ACCOUNT in /home/quant/rsi-macd-cross-bot/.env}
+      SYMBOL: ${CTRADER_SYMBOL:?Set CTRADER_SYMBOL in /home/quant/rsi-macd-cross-bot/.env}
+      PERIOD: ${CTRADER_PERIOD:-h1}
+      EnableTrading: ${CTRADER_ENABLE_TRADING:-false}
+      LotSize: ${CTRADER_LOT_SIZE:-0.10}
+      MaxSlippagePips: ${CTRADER_MAX_SLIPPAGE_PIPS:-2.0}
+      MaxSpreadPips: ${CTRADER_MAX_SPREAD_PIPS:-5.0}
+      MaxPositions: ${CTRADER_MAX_POSITIONS:-1}
+      BotLabel: ${CTRADER_BOT_LABEL:-EAHubs.RsiMacdCrossBot.v1}
+      RsiPeriod: ${CTRADER_RSI_PERIOD:-14}
+      OversoldLevel: ${CTRADER_OVERSOLD_LEVEL:-30.0}
+      OverboughtLevel: ${CTRADER_OVERBOUGHT_LEVEL:-70.0}
+      UseCustomMacdTimeFrame: ${CTRADER_USE_CUSTOM_MACD_TF:-false}
+      MacdTimeFrame: ${CTRADER_MACD_TIMEFRAME:-Hour}
+      MacdFastPeriod: ${CTRADER_MACD_FAST:-12}
+      MacdSlowPeriod: ${CTRADER_MACD_SLOW:-26}
+      MacdSignalPeriod: ${CTRADER_MACD_SIGNAL:-9}
+      UseAtrStopLoss: ${CTRADER_USE_ATR_SL:-true}
+      AtrStopMultiplier: ${CTRADER_ATR_SL_MULT:-1.5}
+      UseAtrTakeProfit: ${CTRADER_USE_ATR_TP:-true}
+      AtrTakeProfitMultiplier: ${CTRADER_ATR_TP_MULT:-3.0}
+      AtrPeriod: ${CTRADER_ATR_PERIOD:-14}
+      UseTrailingStop: ${CTRADER_USE_TRAILING_STOP:-false}
+      TrailTrigger1: ${CTRADER_TRAIL_TRIGGER_1:-100.0}
+      TrailLock1: ${CTRADER_TRAIL_LOCK_1:-10.0}
+      TrailTrigger2: ${CTRADER_TRAIL_TRIGGER_2:-150.0}
+      TrailLock2: ${CTRADER_TRAIL_LOCK_2:-50.0}
+      TrailTrigger3: ${CTRADER_TRAIL_TRIGGER_3:-200.0}
+      TrailLock3: ${CTRADER_TRAIL_LOCK_3:-60.0}
+    secrets:
+      - ctrader_password
+    volumes:
+      - ./artifacts:/mnt/ctrader/algos:ro
+      - ./ctrader-data:/mnt/ctrader/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+
+secrets:
+  ctrader_password:
+    file: ./secrets/ctrader-cli.pwd

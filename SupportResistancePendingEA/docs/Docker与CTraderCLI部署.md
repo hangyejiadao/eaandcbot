@@ -95,17 +95,22 @@ CTRADER_USE_PATTERN_FILTER=false
 - `commission_per_lot`
 - `use_pattern_filter`
 
-## 6. GitHub Secrets
+## 6. GitHub Variables 与 Secrets
 
-在仓库 Settings → Secrets and variables → Actions 中配置：
+在仓库 **Settings → Secrets and variables → Actions** 中配置：
+
+- **Repository variables（非敏感）**：
+  - `CTRADER_DEPLOY_HOST`：部署目标服务器 IP（例如 `49.51.199.210`）
+  - `CTRADER_DEPLOY_USER`：SSH 登录用户（可选，默认 `ubuntu`）
+- **Repository / Environment Secrets（敏感凭据）**：
 
 | Secret | 用途 |
 | --- | --- |
 | `SR_DEPLOY_SSH_KEY` | `ddd.pem` 的完整私钥内容 |
-| `SR_DEPLOY_KNOWN_HOSTS` | `49.51.199.210` 的 SSH known_hosts |
-| `CTRADER_CTID` | cTrader ID |
-| `CTRADER_ACCOUNT` | 交易账户号 |
-| `CTRADER_PASSWORD` | cTID 密码 |
+| `SR_DEPLOY_KNOWN_HOSTS` | 目标服务器的 SSH known_hosts |
+| `CTRADER_CTID` | cTrader ID（登录 cTrader 的邮箱或 cTID 用户名） |
+| `CTRADER_ACCOUNT` | 该 cTID 名下的数字交易账户号 |
+| `CTRADER_PASSWORD` | cTID 登录密码 |
 
 不要把 `ddd.pem`、密码或 `.env` 提交到仓库。
 

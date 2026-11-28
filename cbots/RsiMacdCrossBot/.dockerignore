@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+artifacts/
+deploy/.env
+deploy/secrets/
+deploy/ctrader-data/
+deploy/artifacts/
+.git/
+*.user
+*.suo

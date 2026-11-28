@@ -1,0 +1,239 @@
+name: Build and Deploy RsiMacdCrossBot
+
+on:
+  push:
+    branches:
+      - develop
+      - master
+    paths:
+      - "cbots/RsiMacdCrossBot/**"
+      - ".github/workflows/rsi-macd-cross-ctrader.yml"
+  pull_request:
+    paths:
+      - "cbots/RsiMacdCrossBot/**"
+      - ".github/workflows/rsi-macd-cross-ctrader.yml"
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Deploy to Ubuntu server ($CTRADER_DEPLOY_HOST:/home/quant/rsi-macd-cross-bot)"
+        type: boolean
+        default: false
+      enable_trading:
+        description: "Set cBot EnableTrading after deployment"
+        type: boolean
+        default: false
+      symbol:
+        description: "Trading symbol"
+        type: string
+        default: "XAUUSD"
+      period:
+        description: "Chart period for RSI and ATR (e.g. m15, h1, h4)"
+        type: string
+        default: "h1"
+      use_custom_macd_tf:
+        description: "Use custom MACD timeframe instead of chart period"
+        type: boolean
+        default: false
+      macd_timeframe:
+        description: "Custom MACD TimeFrame (e.g. Minute15, Hour, Hour4)"
+        type: string
+        default: "Hour"
+      lot_size:
+        description: "Order lot size"
+        type: string
+        default: "0.10"
+      max_spread_pips:
+        description: "Maximum allowed spread in pips (0=disabled)"
+        type: string
+        default: "5.0"
+      use_trailing_stop:
+        description: "Enable 3-tier per-lot trailing stop"
+        type: boolean
+        default: false
+      bot_label:
+        description: "Unique cBot position isolation label"
+        type: string
+        default: "EAHubs.RsiMacdCrossBot.v1"
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  PROJECT_ROOT: cbots/RsiMacdCrossBot
+  ALGO_NAME: RsiMacdCrossBot.algo
+  CTRADER_IMAGE: ghcr.io/spotware/ctrader-console:5.9.11
+  DEPLOY_DIR: /home/quant/rsi-macd-cross-bot
+
+jobs:
+  build:
+    name: Build and validate cBot
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cbots/RsiMacdCrossBot
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore
+        run: dotnet restore RsiMacdCrossBot.sln
+
+      - name: Build
+        run: dotnet build RsiMacdCrossBot.sln -c Release --no-restore -p:AlgoPublish=false
+
+      - name: Test
+        run: dotnet test RsiMacdCrossBot.Tests/RsiMacdCrossBot.Tests.csproj -c Release --no-build --nologo
+
+      - name: Stage artifact
+        run: |
+          mkdir -p artifacts
+          cp RsiMacdCrossBot/bin/Release/net6.0/RsiMacdCrossBot.algo artifacts/RsiMacdCrossBot.algo
+
+      - name: Validate artifact with official cTrader image
+        run: |
+          docker run --rm \
+            -v "$PWD/artifacts:/mnt/ctrader/algos:ro" \
+            "$CTRADER_IMAGE" \
+            metadata /mnt/ctrader/algos/RsiMacdCrossBot.algo
+
+      - name: Upload cBot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rsi-macd-cross-algo-${{ github.sha }}
+          path: cbots/RsiMacdCrossBot/artifacts/RsiMacdCrossBot.algo
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy:
+    name: Deploy to Ubuntu /home/quant/rsi-macd-cross-bot
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DEPLOY_HOST: ${{ vars.CTRADER_DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.CTRADER_DEPLOY_USER || 'ubuntu' }}
+    steps:
+      - name: Validate deployment variables and secrets
+        shell: bash
+        env:
+          SR_DEPLOY_SSH_KEY: ${{ secrets.SR_DEPLOY_SSH_KEY }}
+          SR_DEPLOY_KNOWN_HOSTS: ${{ secrets.SR_DEPLOY_KNOWN_HOSTS }}
+          CTRADER_CTID: ${{ secrets.CTRADER_CTID }}
+          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          CTRADER_PASSWORD: ${{ secrets.CTRADER_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DEPLOY_HOST" ]; then
+            echo "::error::Missing GitHub Actions repository variable CTRADER_DEPLOY_HOST."
+            exit 1
+          fi
+          for name in SR_DEPLOY_SSH_KEY SR_DEPLOY_KNOWN_HOSTS CTRADER_CTID CTRADER_ACCOUNT CTRADER_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret $name."
+              exit 1
+            fi
+          done
+
+      - name: Checkout deployment files
+        uses: actions/checkout@v4
+
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: rsi-macd-cross-algo-${{ github.sha }}
+          path: deploy-package/artifacts
+
+      - name: Stage deployment package
+        shell: bash
+        env:
+          CTRADER_CTID: ${{ secrets.CTRADER_CTID }}
+          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
+          CTRADER_PASSWORD: ${{ secrets.CTRADER_PASSWORD }}
+          CTRADER_SYMBOL: ${{ inputs.symbol }}
+          CTRADER_PERIOD: ${{ inputs.period }}
+          CTRADER_ENABLE_TRADING: ${{ inputs.enable_trading }}
+          CTRADER_USE_CUSTOM_MACD_TF: ${{ inputs.use_custom_macd_tf }}
+          CTRADER_MACD_TIMEFRAME: ${{ inputs.macd_timeframe }}
+          CTRADER_LOT_SIZE: ${{ inputs.lot_size }}
+          CTRADER_MAX_SPREAD_PIPS: ${{ inputs.max_spread_pips }}
+          CTRADER_USE_TRAILING_STOP: ${{ inputs.use_trailing_stop }}
+          CTRADER_BOT_LABEL: ${{ inputs.bot_label }}
+        run: |
+          set -euo pipefail
+          test -n "$CTRADER_CTID"
+          test -n "$CTRADER_ACCOUNT"
+          test -n "$CTRADER_PASSWORD"
+          mkdir -p deploy-package/secrets
+          cp cbots/RsiMacdCrossBot/deploy/docker-compose.yml deploy-package/docker-compose.yml
+          {
+            printf 'CTRADER_CTID=%s\n' "$CTRADER_CTID"
+            printf 'CTRADER_ACCOUNT=%s\n' "$CTRADER_ACCOUNT"
+            printf 'CTRADER_SYMBOL=%s\n' "$CTRADER_SYMBOL"
+            printf 'CTRADER_PERIOD=%s\n' "$CTRADER_PERIOD"
+            printf 'CTRADER_ENABLE_TRADING=%s\n' "$CTRADER_ENABLE_TRADING"
+            printf 'CTRADER_USE_CUSTOM_MACD_TF=%s\n' "$CTRADER_USE_CUSTOM_MACD_TF"
+            printf 'CTRADER_MACD_TIMEFRAME=%s\n' "$CTRADER_MACD_TIMEFRAME"
+            printf 'CTRADER_LOT_SIZE=%s\n' "$CTRADER_LOT_SIZE"
+            printf 'CTRADER_MAX_SPREAD_PIPS=%s\n' "$CTRADER_MAX_SPREAD_PIPS"
+            printf 'CTRADER_USE_TRAILING_STOP=%s\n' "$CTRADER_USE_TRAILING_STOP"
+            printf 'CTRADER_BOT_LABEL=%s\n' "$CTRADER_BOT_LABEL"
+          } > deploy-package/.env
+          printf '%s' "$CTRADER_PASSWORD" > deploy-package/secrets/ctrader-cli.pwd
+          chmod 600 deploy-package/.env deploy-package/secrets/ctrader-cli.pwd
+          tar -czf rsi-macd-cross-deploy.tar.gz -C deploy-package .
+
+      - name: Start SSH agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SR_DEPLOY_SSH_KEY }}
+
+      - name: Upload deployment package
+        shell: bash
+        env:
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.SR_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$DEPLOY_KNOWN_HOSTS"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          ssh -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p $DEPLOY_DIR"
+          scp -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o StrictHostKeyChecking=yes \
+            rsi-macd-cross-deploy.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_DIR/rsi-macd-cross-deploy.tar.gz"
+
+      - name: Deploy with Docker Compose
+        shell: bash
+        env:
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.SR_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          ssh -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" "DEPLOY_DIR='$DEPLOY_DIR' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd "$DEPLOY_DIR"
+          tar -xzf rsi-macd-cross-deploy.tar.gz
+          rm -f rsi-macd-cross-deploy.tar.gz
+          mkdir -p ctrader-data
+          chmod 700 secrets
+          chmod 600 .env secrets/ctrader-cli.pwd
+          docker compose pull
+          docker compose up -d --remove-orphans
+          sleep 15
+          docker compose ps
+          if ! docker compose ps --status running --services | grep -qx cbot; then
+            docker compose logs --no-color --tail=200
+            exit 1
+          fi
+          REMOTE
+
+      - name: Cleanup local secrets
+        if: always()
+        shell: bash
+        run: rm -rf deploy-package rsi-macd-cross-deploy.tar.gz
