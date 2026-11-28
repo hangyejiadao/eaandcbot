@@ -325,11 +325,9 @@ try {
     $stagedTradeX = Join-Path $staging "tradex"
     $stagedNssm = Join-Path $staging "nssm.exe"
     $requiredFiles = @(
-        (Join-Path $stagedApp "openorders\web\app.py"),
+        (Join-Path $stagedApp "OpenOrdersNext.exe"),
         (Join-Path $stagedApp "frontend\dist\index.html"),
-        (Join-Path $stagedApp "requirements.txt"),
-        (Join-Path $stagedTradeX "hub\server.py"),
-        (Join-Path $stagedTradeX "requirements.txt"),
+        (Join-Path $stagedTradeX "TradeXHub.exe"),
         $stagedNssm
     )
 
@@ -339,54 +337,14 @@ try {
         }
     }
 
-    # 先把包自带 Python 部署到位并验证核心依赖可导入；验证不过直接中止，
-    # 此时还没有停任何服务，旧系统不受影响。
-    $stagedPython = Join-Path $staging "python\python.exe"
-    $script:UseBundledPython = Test-Path -LiteralPath $stagedPython
-    if ($script:UseBundledPython) {
-        $bundledRoot = Join-Path $InstallRoot "runtime\python"
-        New-Item -ItemType Directory -Force -Path (Join-Path $InstallRoot "runtime") | Out-Null
-        if (Test-Path -LiteralPath $bundledRoot) {
-            Remove-Item -LiteralPath $bundledRoot -Recurse -Force
-        }
-        Copy-Item -LiteralPath (Join-Path $staging "python") -Destination $bundledRoot -Recurse -Force
-        $bundledPython = Join-Path $bundledRoot "python.exe"
-        # 自愈：把 ._pth 写成确定内容。嵌入式 Python 处于路径隔离模式：
-        # 不读 PYTHONPATH、也不自动把脚本所在目录加入 sys.path，
-        # 所以应用目录与 TradeX hub 目录必须显式写进 ._pth。
-        $pthFile = Get-ChildItem $bundledRoot -Filter 'python*._pth' | Select-Object -First 1
-        if ($null -ne $pthFile) {
-            Set-Content -Path $pthFile.FullName -Encoding ASCII -Value @(
-                "python312.zip",
-                ".",
-                "Lib\site-packages",
-                (Join-Path $InstallRoot "app"),
-                (Join-Path $InstallRoot "tradex"),
-                (Join-Path $InstallRoot "tradex\hub"),
-                "import site"
-            )
-        }
-        & $bundledPython -c "import fastapi, uvicorn, numpy, pandas, pyarrow, websockets, MetaTrader5; print('Bundled Python OK')"
-        if ($LASTEXITCODE -ne 0) {
-            Write-Host "Bundled python sys.path:"
-            & $bundledPython -c "import sys; [print(p) for p in sys.path]"
-            if ($null -ne $pthFile) {
-                Write-Host "pth file content:"
-                Get-Content $pthFile.FullName | ForEach-Object { Write-Host $_ }
-            }
-            Write-Host "site-packages fastapi exists: $(Test-Path (Join-Path $bundledRoot 'Lib\site-packages\fastapi'))"
-            Get-ChildItem (Join-Path $bundledRoot "Lib\site-packages") -ErrorAction SilentlyContinue | Select-Object -First 30 | ForEach-Object { Write-Host $_.Name }
-            throw "The bundled Python runtime failed its import check; nothing was stopped."
-        }
-        $script:BundledPythonExe = $bundledPython
-    }
+    # 部署包是 PyInstaller 打好的 exe（自带运行时），服务器不需要 Python。
 
     $script:NssmPath = $stagedNssm
     $script:LegacyStopped = $false
     Remove-ManagedService -Name $ServiceName
     Remove-ManagedService -Name $TradeXServiceName
 
-    $preserved = @("runtime", "data", "logs", "secrets")
+    $preserved = @("data", "logs", "secrets")
     foreach ($directoryName in $preserved) {
         New-Item -ItemType Directory -Force -Path (Join-Path $InstallRoot $directoryName) | Out-Null
     }
@@ -410,53 +368,6 @@ try {
     Copy-Item -LiteralPath $stagedTradeX -Destination $tradexRoot -Recurse -Force
     Copy-Item -LiteralPath $stagedNssm -Destination (Join-Path $InstallRoot "nssm.exe") -Force
     $script:NssmPath = Join-Path $InstallRoot "nssm.exe"
-
-    # Python 运行时已在停服务之前部署并验证完毕（包自带嵌入式 Python 时）；
-    # 没有自带运行时才回退到查找/安装系统 Python 的老路。
-    if ($script:UseBundledPython) {
-        Write-Host "Using the bundled Python runtime from the deployment package."
-        $venvPython = $script:BundledPythonExe
-    }
-    else {
-        $python = Find-Python
-        if ($null -eq $python) {
-            Write-Host "Python 3.10+ was not found; installing Python 3.12."
-            Install-Python -DownloadDirectory $staging
-            $python = Find-Python
-        }
-        if ($null -eq $python) {
-            throw "Python 3.10+ is still unavailable after installation."
-        }
-
-        $runtimeRoot = Join-Path $InstallRoot "runtime"
-        $venvPython = Join-Path $runtimeRoot "Scripts\python.exe"
-        if (-not (Test-Path -LiteralPath $venvPython)) {
-            & $python.Executable @($python.PrefixArguments) -m venv $runtimeRoot
-            if ($LASTEXITCODE -ne 0) {
-                throw "Failed to create the Python virtual environment."
-            }
-        }
-
-        & $venvPython -m pip install --upgrade pip
-        if ($LASTEXITCODE -ne 0) {
-            throw "Failed to update pip."
-        }
-
-        & $venvPython -m pip install `
-            -r (Join-Path $appRoot "requirements.txt") `
-            -r (Join-Path $tradexRoot "requirements.txt") `
-            MetaTrader5
-        if ($LASTEXITCODE -ne 0) {
-            throw "Failed to install Python dependencies."
-        }
-    }
-
-    # 注册服务前先按服务实际的导入方式验一遍：TradeX 的同级模块与主应用包都能导入，
-    # 避免服务注册后才发现导入失败。
-    & $venvPython -c "import layouts_store, openorders.web.app; print('Service import check OK')"
-    if ($LASTEXITCODE -ne 0) {
-        throw "Service import check failed (layouts_store / openorders.web.app)."
-    }
 
     $secretPath = Join-Path $InstallRoot "secrets\admin-password.txt"
     $adminPassword = ""
@@ -494,21 +405,20 @@ try {
         "OPENORDERS_HOST=0.0.0.0",
         "OPENORDERS_PORT=$Port",
         "OPENORDERS_ADMIN_PASSWORD=$adminPassword",
-        "OPENORDERS_BACKGROUND_ENABLED=$backgroundValue",
-        "PYTHONPATH=$appRoot"
+        "OPENORDERS_BACKGROUND_ENABLED=$backgroundValue"
     )
 
     $tradeXEnvironment = @(
         "LOCAL_MT5=1",
         "HUB_HTTP_PORT=8770",
         "HUB_WS_PORT=8765",
-        "PYTHONPATH=$tradexRoot"
+        "TRADEX_DATA=$(Join-Path $InstallRoot "data\tradex")"
     )
 
     Install-ManagedService `
         -Name $TradeXServiceName `
-        -ExecutablePath $venvPython `
-        -Parameters ('"' + (Join-Path $tradexRoot "hub\server.py") + '"') `
+        -ExecutablePath (Join-Path $tradexRoot "TradeXHub.exe") `
+        -Parameters "" `
         -AppDirectory $tradexRoot `
         -DisplayName "TradeX Hub" `
         -Description "TradeX chart hub; loopback only, accessed through OpenOrdersNext" `
@@ -541,8 +451,8 @@ try {
 
     Install-ManagedService `
         -Name $ServiceName `
-        -ExecutablePath $venvPython `
-        -Parameters "-m openorders.web.app" `
+        -ExecutablePath (Join-Path $appRoot "OpenOrdersNext.exe") `
+        -Parameters "" `
         -AppDirectory $appRoot `
         -DisplayName "OpenOrdersNext" `
         -Description "OpenOrders Python and Vue migration preview" `
