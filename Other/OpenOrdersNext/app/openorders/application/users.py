@@ -11,6 +11,11 @@
   - 会话令牌 = sha256("openorders:" + 用户名 + ":" + 密码哈希),
     改密即失效;环境变量管理员(OPENORDERS_ADMIN_PASSWORD)的
     令牌与旧版单密码模式同值,已有会话不失效。
+  - 引导管理员的密码是安装时生成的初始密码:未改密前(边车库
+    local_settings 没有 admin_password_hash)登录后必须先改密,
+    中间件会拦住其余接口;改密把 Identity 格式哈希写入边车库,
+    此后只认新密码,环境变量里的初始密码与旧令牌同时失效。
+    找回办法:删掉边车库该键即恢复为初始密码登录。
 """
 
 from __future__ import annotations
@@ -20,12 +25,20 @@ import os
 import secrets
 import uuid
 
-from ..infrastructure.persistence import ef
+from ..infrastructure.persistence import ef, sidecar
 from .errors import ServiceError
+
+# 边车库 local_settings 里引导管理员改密后的密码哈希键
+ADMIN_PASSWORD_HASH_KEY = "admin_password_hash"
 
 
 def _env_admin_password() -> str:
     return os.environ.get("OPENORDERS_ADMIN_PASSWORD", "admin")
+
+
+def _admin_password_hash() -> str:
+    """引导管理员改密后的哈希(边车库);空串表示仍在用初始密码。"""
+    return sidecar.get_setting(ADMIN_PASSWORD_HASH_KEY, "")
 
 
 def env_admin_token() -> str:
@@ -61,9 +74,15 @@ class UserService:
                     stored = row["UserName"]
                     return stored, user_token(stored,
                                               row["PasswordHash"])
-            if username in ("", "admin") and secrets.compare_digest(
-                    password, _env_admin_password()):
-                return "admin", env_admin_token()
+            if username in ("", "admin"):
+                override = _admin_password_hash()
+                if override:
+                    # 已改密:只认新密码,初始密码不再可用
+                    if ef.verify_identity_hash(password, override):
+                        return "admin", user_token("admin", override)
+                elif secrets.compare_digest(
+                        password, _env_admin_password()):
+                    return "admin", env_admin_token()
             return None
         finally:
             conn.close()
@@ -71,7 +90,12 @@ class UserService:
     def validate_token(self, token: str):
         if not token:
             return None
-        if secrets.compare_digest(token, env_admin_token()):
+        override = _admin_password_hash()
+        if override:
+            if secrets.compare_digest(
+                    token, user_token("admin", override)):
+                return "admin"
+        elif secrets.compare_digest(token, env_admin_token()):
             return "admin"
         conn = self._connect()
         try:
@@ -89,6 +113,10 @@ class UserService:
     def is_admin(self, username: str) -> bool:
         # 旧库 Users 表没有角色列,管理权限只给引导管理员
         return username == "admin"
+
+    def admin_must_change_password(self) -> bool:
+        """引导管理员仍在用初始密码(未改密)时为真,登录后强制改密。"""
+        return not _admin_password_hash()
 
     # ---------- 管理(以用户名为标识) ----------
 
@@ -108,6 +136,8 @@ class UserService:
 
     def create_user(self, username: str, password: str,
                     role: str = "user") -> dict:
+        # 用户拍板:系统只保留一个用户,禁用新建用户(2026-11-28)。
+        raise ServiceError("已禁用新建用户:系统只保留一个用户", 403)
         username = (username or "").strip()
         if not username or len(username) > 64:
             raise ServiceError("用户名必填且不超过 64 字", 400)
@@ -171,13 +201,22 @@ class UserService:
             conn.close()
 
     def change_password(self, username: str, old_password: str,
-                        new_password: str) -> None:
-        if username == "admin":
-            raise ServiceError(
-                "引导管理员的密码在环境变量 OPENORDERS_ADMIN_PASSWORD "
-                "中修改", 400)
+                        new_password: str) -> str:
+        """改密成功返回新会话令牌(调用方据此刷新 cookie)。"""
         if len(new_password or "") < 6:
             raise ServiceError("新密码至少 6 位", 400)
+        if username == "admin":
+            override = _admin_password_hash()
+            if override:
+                ok = ef.verify_identity_hash(old_password, override)
+            else:
+                ok = secrets.compare_digest(
+                    old_password, _env_admin_password())
+            if not ok:
+                raise ServiceError("原密码不正确", 400)
+            new_hash = ef.hash_identity(new_password)
+            sidecar.set_setting(ADMIN_PASSWORD_HASH_KEY, new_hash)
+            return user_token("admin", new_hash)
         conn = self._connect()
         try:
             row = conn.execute(
@@ -186,10 +225,12 @@ class UserService:
             if row is None or not ef.verify_identity_hash(
                     old_password, row["PasswordHash"]):
                 raise ServiceError("原密码不正确", 400)
+            new_hash = ef.hash_identity(new_password)
             conn.execute(
                 "UPDATE Users SET PasswordHash=?, PasswordChangedUtc=?"
                 " WHERE UserName=?",
-                (ef.hash_identity(new_password), ef.utc_text(), username))
+                (new_hash, ef.utc_text(), username))
             conn.commit()
+            return user_token(row["UserName"], new_hash)
         finally:
             conn.close()

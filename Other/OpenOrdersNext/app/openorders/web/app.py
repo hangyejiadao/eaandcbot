@@ -93,6 +93,16 @@ async def auth_middleware(request: Request, call_next):
             request.cookies.get("openorders_session") or "") or ""
         if not username:
             response = JSONResponse({"detail": "未登录"}, status_code=401)
+        elif (username == "admin"
+              and _users.admin_must_change_password()
+              and path not in ("/api/me", "/api/logout",
+                               "/api/users/me/password")):
+            # 引导管理员还在用初始密码:除查状态/改密/退出外一律拦住,
+            # 先改密再用系统(初始密码是安装时生成的随机串)。
+            response = JSONResponse(
+                {"detail": "当前是初始密码,请先修改密码",
+                 "must_change_password": True},
+                status_code=403)
         else:
             request.state.username = username
             if _license_gate_blocks(path):
@@ -131,7 +141,9 @@ async def logout():
 @app.get("/api/me")
 async def me(request: Request):
     username = getattr(request.state, "username", "")
-    return {"username": username, "is_admin": _users.is_admin(username)}
+    return {"username": username, "is_admin": _users.is_admin(username),
+            "must_change_password": username == "admin"
+            and _users.admin_must_change_password()}
 
 
 def _require_admin(request: Request) -> str:
@@ -182,12 +194,17 @@ async def delete_user(request: Request, user_id: str):
 async def change_my_password(request: Request, payload: dict):
     username = getattr(request.state, "username", "")
     try:
-        _users.change_password(username,
-                               str(payload.get("old_password", "")),
-                               str(payload.get("new_password", "")))
+        token = _users.change_password(
+            username,
+            str(payload.get("old_password", "")),
+            str(payload.get("new_password", "")))
     except ServiceError as e:
         raise HTTPException(e.status, e.message)
-    return {"ok": True}
+    # 改密后旧令牌即失效,用新令牌刷新 cookie,免得用户被踢回登录页
+    resp = JSONResponse({"ok": True})
+    resp.set_cookie("openorders_session", token, httponly=True,
+                    max_age=7 * 24 * 3600)
+    return resp
 
 
 @app.get("/api/request-logs")
@@ -1852,6 +1869,24 @@ async def market_factors(symbol: str = "XAUUSD", tf: str = "H4"):
     panel["symbol"] = symbol
     panel["timeframe"] = tf
     return panel
+
+
+# ---------------- 黄金看板 ----------------
+
+from ..application import gold_dashboard as gold_svc
+
+
+@app.get("/api/market/gold-dashboard")
+async def market_gold_dashboard(symbol: str = "XAUUSD"):
+    def load_daily_bars():
+        # 与 .NET 版同口径:D1 先行（约 1700 天窗口）;不足 350 根改拉 H4 聚合
+        gw = gateway(symbol)
+        d1 = gold_svc.bars_to_daily(gw.closed_bars(TF_MAP["D1"], 1800))
+        if len(d1) >= 350:
+            return gold_svc.trim_window(d1)
+        return gold_svc.aggregate_daily(gw.closed_bars(TF_MAP["H4"], 4200))
+
+    return gold_svc.get_dashboard(symbol, load_daily_bars)
 
 
 # ---------------- TradeX 看图(反向代理) ----------------

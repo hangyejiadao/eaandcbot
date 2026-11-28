@@ -14,6 +14,7 @@ MT5 网关 —— 对 MetaTrader5 官方 Python 库的薄封装。
 
 from __future__ import annotations
 
+import os
 import time
 
 # MT5 周期枚举 -> 库常量名(避免在模块顶层就 import 库,Linux 上也能导入本文件)
@@ -48,6 +49,13 @@ class Mt5Gateway:
     # ---------------- 连接 ----------------
 
     def connect(self, **kwargs) -> None:
+        # 服务进程(会话 0)自动发现不到桌面会话里的终端,安装脚本会把
+        # terminal64.exe 的完整路径写进 OPENORDERS_MT5_TERMINAL_PATH,
+        # 这里显式传给 initialize(path=...),不再靠自动发现。
+        if "path" not in kwargs:
+            env_path = os.environ.get("OPENORDERS_MT5_TERMINAL_PATH")
+            if env_path:
+                kwargs["path"] = env_path
         if not self.mt5.initialize(**kwargs):
             raise RuntimeError(f"MT5 初始化失败:{self.mt5.last_error()}")
         if not self.mt5.symbol_select(self.symbol, True):
