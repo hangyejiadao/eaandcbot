@@ -10,6 +10,13 @@ TradeX 源码由流水线 checkout 到仓库根的 tradex-source 目录。
 import glob
 import os
 
+from PyInstaller.utils.hooks import collect_all
+
+# 与主应用同一口径：MetaTrader5 与 numpy 都是原生包，整包收齐，
+# 避免冻结后 import 时缺 _core.pyd 或 numpy.libs 的 DLL。
+_mt5_datas, _mt5_binaries, _mt5_hiddenimports = collect_all("MetaTrader5")
+_np_datas, _np_binaries, _np_hiddenimports = collect_all("numpy")
+
 SPEC_DIR = os.path.abspath(SPECPATH)
 REPO_ROOT = os.path.abspath(os.path.join(SPEC_DIR, "..", "..", "..", ".."))
 HUB = os.path.join(REPO_ROOT, "tradex-source", "hub")
@@ -29,9 +36,9 @@ for path in glob.glob(os.path.join(HUB, "**", "*"), recursive=True):
 a = Analysis(
     [os.path.join(HUB, "server.py")],
     pathex=[HUB],
-    binaries=[],
-    datas=datas,
-    hiddenimports=["MetaTrader5", "websockets"],
+    binaries=_mt5_binaries + _np_binaries,
+    datas=datas + _mt5_datas + _np_datas,
+    hiddenimports=["MetaTrader5", "websockets"] + _mt5_hiddenimports + _np_hiddenimports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
