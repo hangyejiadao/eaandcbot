@@ -4,9 +4,9 @@ AI 配置仓库:直连旧库 AiConfigurations 表(Kind 区分 provider/mcp)。
 
 对外保持应用层一直用的字典形状(provider: id/name/base_url/api_key/
 model/enabled;mcp: id/name/url/token/enabled),凭证按 ef.read_secret
-口径读取:CfDJ8 密文读不到时 api_key/token 为 None 并带
-secret_protected=True,调用方据此提示重录;写回一律明文,.NET 侧
-同样可读。
+口径读取:CfDJ8 密文先按 .NET 密钥环解密(见 dataprotection 模块),
+解不出时 api_key/token 为 None 并带 secret_protected=True,调用方
+据此提示重录;写回一律明文,.NET 侧同样可读。
 """
 
 from __future__ import annotations

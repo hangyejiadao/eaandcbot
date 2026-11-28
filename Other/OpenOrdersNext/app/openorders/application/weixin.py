@@ -5,9 +5,10 @@ WeixinReceiver / WeixinMessageService / WeixinOutboundQueue /
 WeixinDirectDeliveryService 的核心口径),直连旧库 Weixin 系列表:
 
   - 一个网站用户绑定一个 iLink 机器人(扫码登录);bot_token 与
-    会话 context_token 是 .NET 侧 DataProtection 密文列,Python
-    读写不了——新系统扫码得到的令牌存边车库,旧库的密文列原样
-    不动(.NET 绑定的账号在新系统需重新扫码一次);
+    会话 context_token 在旧库里是 .NET 侧 DataProtection 密文列:
+    新系统扫码得到的令牌仍存边车库、密文列原样不动;读取时边车
+    优先,边车没有则经 ef.decrypt_protected 按 .NET 密钥环解密
+    密文列沿用,解不了才视作没有(.NET 绑定的账号一般不必再扫码);
   - 接收循环对启用的账号做 getupdates 长轮询:游标持久化、按
     remote_message_id 去重(WeixinInboxMessages 只做去重台账,
     与 .NET 一样不落消息正文)、只处理白名单用户(扫码人)的消息;
@@ -38,6 +39,12 @@ from .errors import ServiceError
 _LOGIN_TTL_SECONDS = 300
 
 
+# .NET 版微信令牌的 DataProtection 用途链(应用名 + CreateProtector 实参)
+_WEIXIN_TOKEN_PURPOSES = ("OpenOrders", "OpenOrders.WeixinTokens.v1")
+_WEIXIN_CTX_PURPOSES = ("OpenOrders",
+                        "OpenOrders.WeixinContextTokens.v1")
+
+
 def _token_key(owner: str) -> str:
     return f"weixin_token:{owner}"
 
@@ -65,6 +72,10 @@ class WeixinService:
     def _account_dict(self, row, with_token: bool = False) -> dict:
         owner = row["UserName"]
         token = sidecar.get_setting(_token_key(owner))
+        if not token and row["ProtectedToken"]:
+            # 边车没有令牌时,回退解密旧库里 .NET 存的密文令牌
+            token = ef.decrypt_protected(
+                row["ProtectedToken"], _WEIXIN_TOKEN_PURPOSES) or ""
         result = {
             "username": owner, "bot_id": row["BotId"],
             "allowed_user_id": row["AllowedUserId"],
@@ -246,8 +257,30 @@ class WeixinService:
                 sidecar.get_setting(_ctx_key(owner)) or "{}")
         except ValueError:
             mapping = {}
-        return mapping.get(peer_id, "") if isinstance(mapping, dict) \
+        token = mapping.get(peer_id, "") if isinstance(mapping, dict) \
             else ""
+        if token:
+            return token
+        return self._context_token_from_db(owner, peer_id)
+
+    def _context_token_from_db(self, owner: str, peer_id: str) -> str:
+        """边车没有时,回退解密旧库 WeixinConversations 的密文列。"""
+        try:
+            conn = self._connect()
+            try:
+                row = conn.execute(
+                    "SELECT ProtectedContextToken FROM"
+                    " WeixinConversations WHERE UserName=? AND PeerId=?"
+                    " ORDER BY ContextUpdatedUtc DESC LIMIT 1",
+                    (owner, peer_id)).fetchone()
+            finally:
+                conn.close()
+        except Exception:
+            return ""
+        if row is None:
+            return ""
+        return ef.decrypt_protected(
+            row["ProtectedContextToken"], _WEIXIN_CTX_PURPOSES) or ""
 
     def _save_context_token(self, owner: str, peer_id: str,
                             context: str) -> None:
