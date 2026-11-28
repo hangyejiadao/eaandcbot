@@ -196,6 +196,14 @@ class LicenseService:
             row["last_verify_succeeded"] = False
             row["last_verify_message"] = "验证服务返回为空,请稍后重试。"
             return
+        # 博客 ResultData 信封是 PascalCase(Success/Message/Data,
+        # 数据里 ApplicationName/ExpireDate 等),与 .NET 客户端一样
+        # 按大小写不敏感解析,否则成功也会被误读成失败。
+        envelope = {str(k).lower(): v for k, v in envelope.items()}
+        raw_data = envelope.get("data")
+        if isinstance(raw_data, dict):
+            envelope["data"] = {str(k).lower(): v
+                                 for k, v in raw_data.items()}
         if not envelope.get("success"):
             # 服务明确答复无授权:确定结论,清除有效期缓存立即锁定
             row["last_verify_succeeded"] = False
@@ -207,17 +215,17 @@ class LicenseService:
             row["expire_date"] = ""
             return
         data = envelope.get("data") or {}
-        if not data.get("expireDate"):
+        if not data.get("expiredate"):
             row["last_verify_succeeded"] = False
             row["last_verify_message"] = "验证服务返回的数据不完整,请稍后重试。"
             return
         row["last_verify_succeeded"] = True
         row["last_verify_message"] = \
             (envelope.get("message") or "").strip() or "授权有效。"
-        row["application_name"] = data.get("applicationName") or ""
-        row["app_key"] = data.get("appKey") or row.get("app_key", "")
-        row["start_date"] = (data.get("startDate") or "")[:10]
-        row["expire_date"] = (data.get("expireDate") or "")[:10]
+        row["application_name"] = data.get("applicationname") or ""
+        row["app_key"] = data.get("appkey") or row.get("app_key", "")
+        row["start_date"] = (data.get("startdate") or "")[:10]
+        row["expire_date"] = (data.get("expiredate") or "")[:10]
 
     def _verify_core(self, row: dict, payload: dict, url: str) -> None:
         row["last_verified_at"] = now_str()

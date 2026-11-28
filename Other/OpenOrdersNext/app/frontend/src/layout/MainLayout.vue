@@ -81,10 +81,19 @@ async function onLogout() {
 .menu {
   background: transparent;
   border-right: none;
+  --el-menu-bg-color: transparent;
+  --el-menu-hover-bg-color: #263445;
+}
+.menu :deep(.el-menu--inline) {
+  background: #182635;
 }
 .menu :deep(.el-menu-item),
 .menu :deep(.el-sub-menu__title) {
   color: #bfcbd9;
+}
+.menu :deep(.el-menu-item:hover),
+.menu :deep(.el-sub-menu__title:hover) {
+  background: #263445;
 }
 .menu :deep(.el-menu-item.is-active) {
   color: #409eff;
