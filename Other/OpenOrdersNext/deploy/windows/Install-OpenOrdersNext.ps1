@@ -269,7 +269,9 @@ function Install-ManagedService {
     )
 
     Invoke-Nssm -Arguments @("install", $Name, $ExecutablePath)
-    Invoke-Nssm -Arguments @("set", $Name, "AppParameters", $Parameters)
+    if (-not [string]::IsNullOrEmpty($Parameters)) {
+        Invoke-Nssm -Arguments @("set", $Name, "AppParameters", $Parameters)
+    }
     Invoke-Nssm -Arguments @("set", $Name, "AppDirectory", $AppDirectory)
     Invoke-Nssm -Arguments @("set", $Name, "DisplayName", $DisplayName)
     Invoke-Nssm -Arguments @("set", $Name, "Description", $Description)
