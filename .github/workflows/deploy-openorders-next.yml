@@ -84,6 +84,9 @@ jobs:
           $mt5pyd = Get-ChildItem 'pyi-dist\OpenOrdersNext\_internal\MetaTrader5\_core*.pyd' -ErrorAction SilentlyContinue | Select-Object -First 1
           if ($null -eq $mt5pyd) { throw 'MetaTrader5 _core pyd missing from OpenOrdersNext bundle' }
           Write-Host "MetaTrader5 core bundled: $($mt5pyd.FullName)"
+          $npdll = Get-ChildItem 'pyi-dist\OpenOrdersNext\_internal\numpy.libs\*.dll' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($null -eq $npdll) { throw 'numpy.libs DLLs missing from OpenOrdersNext bundle' }
+          Write-Host "numpy libs bundled: $($npdll.FullName)"
           Write-Host 'Both executables built'
 
       - name: Stage deployment package
