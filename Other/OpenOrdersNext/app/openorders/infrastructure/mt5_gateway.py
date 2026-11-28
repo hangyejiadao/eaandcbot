@@ -34,7 +34,7 @@ def _load_mt5():
     except ImportError as e:
         raise RuntimeError(
             "未安装 MetaTrader5 库(仅 Windows 可用):pip install MetaTrader5,"
-            "且本机需有已登录的 MT5 终端") from e
+            f"且本机需有已登录的 MT5 终端(原始错误:{e})") from e
     return mt5
 
 

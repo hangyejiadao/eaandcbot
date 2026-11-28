@@ -7,6 +7,13 @@
 """
 import os
 
+from PyInstaller.utils.hooks import collect_all
+
+# MetaTrader5 是「__init__.py + _core.pyd」的原生包，只写 hiddenimports
+# 时 _core.pyd 可能没被收进产物，导致冻结后 import 失败；
+# collect_all 强制把它的子模块/二进制/数据整包收齐。
+_mt5_datas, _mt5_binaries, _mt5_hiddenimports = collect_all("MetaTrader5")
+
 SPEC_DIR = os.path.abspath(SPECPATH)
 REPO_ROOT = os.path.abspath(os.path.join(SPEC_DIR, "..", "..", "..", ".."))
 APP_ROOT = os.path.join(REPO_ROOT, "Other", "OpenOrdersNext", "app")
@@ -16,14 +23,14 @@ STATIC_DIR = os.path.join(APP_ROOT, "openorders", "web", "static")
 a = Analysis(
     [LAUNCHER],
     pathex=[APP_ROOT],
-    binaries=[],
-    datas=[(STATIC_DIR, os.path.join("openorders", "web", "static"))],
+    binaries=_mt5_binaries,
+    datas=[(STATIC_DIR, os.path.join("openorders", "web", "static"))] + _mt5_datas,
     hiddenimports=[
         "uvicorn.protocols.http.auto",
         "uvicorn.protocols.websockets.auto",
         "uvicorn.loops.auto",
         "MetaTrader5",
-    ],
+    ] + _mt5_hiddenimports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
