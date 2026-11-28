@@ -1,0 +1,24 @@
+# 目标服务器部署目录：${CTRADER_DEPLOY_USER:-ubuntu}@${CTRADER_DEPLOY_HOST}:/home/quant/portainer
+# 独立 Compose 项目名，与 cBot 容器（/home/quant、/home/quant/rsi-macd-cross-bot）完全隔离
+name: portainer
+
+services:
+  portainer:
+    image: portainer/portainer-ce:lts
+    container_name: portainer
+    restart: unless-stopped
+    ports:
+      - "${PORTAINER_PORT:-9443}:9443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M

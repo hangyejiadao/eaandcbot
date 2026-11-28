@@ -1,0 +1,135 @@
+name: Deploy Portainer CE
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "deploy/portainer/**"
+      - ".github/workflows/deploy-portainer.yml"
+  pull_request:
+    paths:
+      - "deploy/portainer/**"
+      - ".github/workflows/deploy-portainer.yml"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "deploy = install/update Portainer; restart = restart Portainer (resets 5-min setup lock)"
+        type: choice
+        default: "deploy"
+        options:
+          - "deploy"
+          - "restart"
+
+permissions:
+  contents: read
+
+env:
+  DEPLOY_DIR: /home/quant/portainer
+
+jobs:
+  validate:
+    name: Validate Portainer Compose
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml
+        run: docker compose -f deploy/portainer/docker-compose.yml config -q
+
+  deploy:
+    name: Deploy Portainer CE to Ubuntu /home/quant/portainer
+    needs: validate
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DEPLOY_HOST: ${{ vars.CTRADER_DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.CTRADER_DEPLOY_USER || 'ubuntu' }}
+      PORTAINER_PORT: ${{ vars.PORTAINER_PORT || '9443' }}
+      DEPLOY_ACTION: ${{ inputs.action || 'deploy' }}
+    steps:
+      - name: Validate deployment variables and secrets
+        shell: bash
+        env:
+          SR_DEPLOY_SSH_KEY: ${{ secrets.SR_DEPLOY_SSH_KEY }}
+          SR_DEPLOY_KNOWN_HOSTS: ${{ secrets.SR_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DEPLOY_HOST" ]; then
+            echo "::error::Missing GitHub Actions repository variable CTRADER_DEPLOY_HOST."
+            exit 1
+          fi
+          for name in SR_DEPLOY_SSH_KEY SR_DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret $name."
+              exit 1
+            fi
+          done
+
+      - name: Checkout deployment files
+        uses: actions/checkout@v4
+
+      - name: Start SSH agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SR_DEPLOY_SSH_KEY }}
+
+      - name: Upload Portainer compose file
+        if: env.DEPLOY_ACTION == 'deploy'
+        shell: bash
+        env:
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.SR_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          ssh -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p $DEPLOY_DIR/data"
+          scp -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o StrictHostKeyChecking=yes \
+            deploy/portainer/docker-compose.yml "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_DIR/docker-compose.yml"
+
+      - name: Start or restart Portainer CE
+        shell: bash
+        env:
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.SR_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          ssh -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o StrictHostKeyChecking=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "DEPLOY_DIR='$DEPLOY_DIR' PORTAINER_PORT='$PORTAINER_PORT' DEPLOY_ACTION='$DEPLOY_ACTION' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd "$DEPLOY_DIR"
+          mkdir -p data
+          printf 'PORTAINER_PORT=%s\n' "$PORTAINER_PORT" > .env
+          chmod 600 .env
+
+          if [ "$DEPLOY_ACTION" = "restart" ]; then
+            docker compose restart portainer
+          else
+            docker compose pull
+            docker compose up -d --remove-orphans
+          fi
+
+          healthy=false
+          for _ in $(seq 1 10); do
+            if curl -skf "https://127.0.0.1:${PORTAINER_PORT}/api/status" > /dev/null; then
+              healthy=true
+              break
+            fi
+            sleep 2
+          done
+
+          docker compose ps
+          if [ "$healthy" != "true" ]; then
+            docker compose logs --no-color --tail=100
+            exit 1
+          fi
+
+          echo "Portainer CE API status:"
+          curl -sk "https://127.0.0.1:${PORTAINER_PORT}/api/status"
+          echo ""
+          echo "All Docker containers on host:"
+          docker ps -a --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+          REMOTE
