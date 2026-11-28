@@ -351,10 +351,25 @@ try {
         }
         Copy-Item -LiteralPath (Join-Path $staging "python") -Destination $bundledRoot -Recurse -Force
         $bundledPython = Join-Path $bundledRoot "python.exe"
+        # 自愈：把 ._pth 写成确定内容，确保 Lib\site-packages 一定在 sys.path 里，
+        # 不依赖流水线那边的就地改写是否生效。
+        $pthFile = Get-ChildItem $bundledRoot -Filter 'python*._pth' | Select-Object -First 1
+        if ($null -ne $pthFile) {
+            Set-Content -Path $pthFile.FullName -Encoding ASCII -Value @(
+                "python312.zip",
+                ".",
+                "Lib\site-packages",
+                "import site"
+            )
+        }
         & $bundledPython -c "import fastapi, uvicorn, numpy, pandas, pyarrow, websockets, MetaTrader5; print('Bundled Python OK')"
         if ($LASTEXITCODE -ne 0) {
             Write-Host "Bundled python sys.path:"
-            & $bundledPython -c "import sys; print(sys.path)"
+            & $bundledPython -c "import sys; [print(p) for p in sys.path]"
+            if ($null -ne $pthFile) {
+                Write-Host "pth file content:"
+                Get-Content $pthFile.FullName | ForEach-Object { Write-Host $_ }
+            }
             Write-Host "site-packages fastapi exists: $(Test-Path (Join-Path $bundledRoot 'Lib\site-packages\fastapi'))"
             Get-ChildItem (Join-Path $bundledRoot "Lib\site-packages") -ErrorAction SilentlyContinue | Select-Object -First 30 | ForEach-Object { Write-Host $_.Name }
             throw "The bundled Python runtime failed its import check; nothing was stopped."
