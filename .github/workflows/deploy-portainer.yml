@@ -47,7 +47,7 @@ jobs:
     env:
       DEPLOY_HOST: ${{ vars.CTRADER_DEPLOY_HOST }}
       DEPLOY_USER: ${{ vars.CTRADER_DEPLOY_USER || 'ubuntu' }}
-      PORTAINER_PORT: ${{ vars.PORTAINER_PORT || '9443' }}
+      PORTAINER_PORT: ${{ vars.PORTAINER_PORT || '19000' }}
       DEPLOY_ACTION: ${{ inputs.action || 'deploy' }}
     steps:
       - name: Validate deployment variables and secrets
@@ -113,8 +113,8 @@ jobs:
           fi
 
           healthy=false
-          for _ in $(seq 1 10); do
-            if curl -skf "https://127.0.0.1:${PORTAINER_PORT}/api/status" > /dev/null; then
+          for _ in $(seq 1 15); do
+            if curl -sf "http://127.0.0.1:${PORTAINER_PORT}/api/status" > /dev/null; then
               healthy=true
               break
             fi
@@ -128,7 +128,7 @@ jobs:
           fi
 
           echo "Portainer CE API status:"
-          curl -sk "https://127.0.0.1:${PORTAINER_PORT}/api/status"
+          curl -s "http://127.0.0.1:${PORTAINER_PORT}/api/status"
           echo ""
           echo "All Docker containers on host:"
           docker ps -a --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
