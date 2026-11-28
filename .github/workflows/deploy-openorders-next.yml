@@ -81,6 +81,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'PyInstaller build failed for TradeXHub' }
           if (-not (Test-Path 'pyi-dist\OpenOrdersNext\OpenOrdersNext.exe')) { throw 'OpenOrdersNext.exe missing after build' }
           if (-not (Test-Path 'pyi-dist\TradeXHub\TradeXHub.exe')) { throw 'TradeXHub.exe missing after build' }
+          $mt5pyd = Get-ChildItem 'pyi-dist\OpenOrdersNext\_internal\MetaTrader5\_core*.pyd' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($null -eq $mt5pyd) { throw 'MetaTrader5 _core pyd missing from OpenOrdersNext bundle' }
+          Write-Host "MetaTrader5 core bundled: $($mt5pyd.FullName)"
           Write-Host 'Both executables built'
 
       - name: Stage deployment package
