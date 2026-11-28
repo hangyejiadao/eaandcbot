@@ -73,8 +73,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'get-pip failed' }
           & "$pyDir\python.exe" -m pip install --no-warn-script-location -r 'Other\OpenOrdersNext\app\requirements.txt' -r 'tradex-source\requirements.txt' MetaTrader5
           if ($LASTEXITCODE -ne 0) { throw 'pip install failed' }
-          & "$pyDir\python.exe" -c "import fastapi, uvicorn, numpy, pandas, pyarrow, websockets, MetaTrader5; print('Bundled Python import check OK')"
+          & "$pyDir\python.exe" -c "import fastapi, uvicorn, numpy, pandas, pyarrow, websockets, MetaTrader5; print(fastapi.__file__)"
           if ($LASTEXITCODE -ne 0) { throw 'bundled python import check failed' }
+          $size = (Get-ChildItem $pyDir -Recurse | Measure-Object Length -Sum).Sum
+          Write-Host "Bundled python size MB: $([math]::Round($size/1MB,1))"
 
       - name: Stage deployment package
         shell: pwsh
@@ -98,6 +100,17 @@ jobs:
         shell: pwsh
         run: |
           Compress-Archive -Path 'artifacts\package\*' -DestinationPath 'artifacts\openorders-next-deploy.zip' -Force
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zipPath = (Resolve-Path 'artifacts\openorders-next-deploy.zip').Path
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+          $names = $zip.Entries | ForEach-Object { $_.FullName }
+          $zip.Dispose()
+          $hit = $names | Where-Object { $_ -like '*site-packages*fastapi*__init__.py' } | Select-Object -First 1
+          if ($null -eq $hit) { throw 'fastapi package missing from deployment zip' }
+          Write-Host "fastapi found in zip: $hit"
+          $mt5 = $names | Where-Object { $_ -like '*site-packages*MetaTrader5*' } | Select-Object -First 1
+          if ($null -eq $mt5) { throw 'MetaTrader5 package missing from deployment zip' }
+          Write-Host "MetaTrader5 found in zip: $mt5"
 
       - name: Upload deployment artifact
         uses: actions/upload-artifact@v4
