@@ -83,7 +83,7 @@ function Test-PythonCandidate {
         }
 
         $version = [Version]$output[0]
-        if ($version -lt [Version]"3.11") {
+        if ($version -lt [Version]"3.10") {
             return $null
         }
 
@@ -102,7 +102,7 @@ function Find-Python {
     if ($null -ne $pyLauncher) {
         try {
             $output = @(& $pyLauncher.Source -3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}'); print(sys.executable)" 2>$null)
-            if ($LASTEXITCODE -eq 0 -and $output.Count -ge 2 -and [Version]$output[0] -ge [Version]"3.11") {
+            if ($LASTEXITCODE -eq 0 -and $output.Count -ge 2 -and [Version]$output[0] -ge [Version]"3.10") {
                 return [PSCustomObject]@{
                     Executable = $output[1]
                     PrefixArguments = @()
@@ -133,6 +133,15 @@ function Find-Python {
         "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe"
     )
 
+    # 所有用户目录下的 Python 安装：MT5 等服务常把 Python 装在某个登录用户的目录里，
+    # SSH 会话用户与桌面登录用户可能不是同一个人，必须全盘扫。
+    $userPythons = Get-ChildItem -Path "C:\Users\*\AppData\Local\Programs\Python\Python3*\python.exe" -ErrorAction SilentlyContinue | Sort-Object FullName -Descending
+    foreach ($item in $userPythons) {
+        $commonPaths += $item.FullName
+    }
+    # MT5 MCP 的虚拟环境解释器：能跑 MCP 就说明机上有可用的基础解释器。
+    $commonPaths += "C:\Apps\Mt5Mcp\.venv\Scripts\python.exe"
+
     foreach ($path in $commonPaths) {
         $candidate = Test-PythonCandidate -Executable $path
         if ($null -ne $candidate) {
@@ -150,10 +159,32 @@ function Install-Python {
     )
 
     $installer = Join-Path $DownloadDirectory "python-3.12.8-amd64.exe"
-    Invoke-WebRequest `
-        -Uri "https://www.python.org/ftp/python/3.12.8/python-3.12.8-amd64.exe" `
-        -OutFile $installer `
-        -UseBasicParsing
+    # 国内服务器直连 python.org 经常慢到连接被重置，先试华为云镜像，再回退官网。
+    $downloadUrls = @(
+        "https://mirrors.huaweicloud.com/python/3.12.8/python-3.12.8-amd64.exe",
+        "https://www.python.org/ftp/python/3.12.8/python-3.12.8-amd64.exe"
+    )
+    $downloaded = $false
+    foreach ($downloadUrl in $downloadUrls) {
+        try {
+            Write-Host "Downloading Python 3.12.8 from $downloadUrl ..."
+            Invoke-WebRequest `
+                -Uri $downloadUrl `
+                -OutFile $installer `
+                -UseBasicParsing `
+                -TimeoutSec 600
+            if ((Test-Path $installer) -and (Get-Item $installer).Length -gt 20MB) {
+                $downloaded = $true
+                break
+            }
+        }
+        catch {
+            Write-Host "Download from $downloadUrl failed: $($_.Exception.Message)"
+        }
+    }
+    if (-not $downloaded) {
+        throw "Failed to download the Python 3.12.8 installer from all mirrors."
+    }
 
     $process = Start-Process `
         -FilePath $installer `
@@ -354,36 +385,55 @@ try {
     Copy-Item -LiteralPath $stagedNssm -Destination (Join-Path $InstallRoot "nssm.exe") -Force
     $script:NssmPath = Join-Path $InstallRoot "nssm.exe"
 
-    $python = Find-Python
-    if ($null -eq $python) {
-        Write-Host "Python 3.11+ was not found; installing Python 3.12."
-        Install-Python -DownloadDirectory $staging
-        $python = Find-Python
-    }
-    if ($null -eq $python) {
-        throw "Python 3.11+ is still unavailable after installation."
-    }
-
-    $runtimeRoot = Join-Path $InstallRoot "runtime"
-    $venvPython = Join-Path $runtimeRoot "Scripts\python.exe"
-    if (-not (Test-Path -LiteralPath $venvPython)) {
-        & $python.Executable @($python.PrefixArguments) -m venv $runtimeRoot
+    # 优先使用部署包自带的嵌入式 Python（流水线在 Windows runner 上预装好全部依赖），
+    # 服务器不需要预装任何 Python 环境；包里没有时才回退到查找/安装系统 Python 的老路。
+    $stagedPython = Join-Path $staging "python\python.exe"
+    $venvPython = $null
+    if (Test-Path -LiteralPath $stagedPython) {
+        Write-Host "Using the bundled Python runtime from the deployment package."
+        $bundledRoot = Join-Path $InstallRoot "runtime\python"
+        if (Test-Path -LiteralPath $bundledRoot) {
+            Remove-Item -LiteralPath $bundledRoot -Recurse -Force
+        }
+        Copy-Item -LiteralPath (Join-Path $staging "python") -Destination $bundledRoot -Recurse -Force
+        $venvPython = Join-Path $bundledRoot "python.exe"
+        & $venvPython -c "import fastapi, uvicorn; print('Bundled Python OK')"
         if ($LASTEXITCODE -ne 0) {
-            throw "Failed to create the Python virtual environment."
+            throw "The bundled Python runtime in the package failed its import check."
         }
     }
+    else {
+        $python = Find-Python
+        if ($null -eq $python) {
+            Write-Host "Python 3.10+ was not found; installing Python 3.12."
+            Install-Python -DownloadDirectory $staging
+            $python = Find-Python
+        }
+        if ($null -eq $python) {
+            throw "Python 3.10+ is still unavailable after installation."
+        }
 
-    & $venvPython -m pip install --upgrade pip
-    if ($LASTEXITCODE -ne 0) {
-        throw "Failed to update pip."
-    }
+        $runtimeRoot = Join-Path $InstallRoot "runtime"
+        $venvPython = Join-Path $runtimeRoot "Scripts\python.exe"
+        if (-not (Test-Path -LiteralPath $venvPython)) {
+            & $python.Executable @($python.PrefixArguments) -m venv $runtimeRoot
+            if ($LASTEXITCODE -ne 0) {
+                throw "Failed to create the Python virtual environment."
+            }
+        }
 
-    & $venvPython -m pip install `
-        -r (Join-Path $appRoot "requirements.txt") `
-        -r (Join-Path $tradexRoot "requirements.txt") `
-        MetaTrader5
-    if ($LASTEXITCODE -ne 0) {
-        throw "Failed to install Python dependencies."
+        & $venvPython -m pip install --upgrade pip
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to update pip."
+        }
+
+        & $venvPython -m pip install `
+            -r (Join-Path $appRoot "requirements.txt") `
+            -r (Join-Path $tradexRoot "requirements.txt") `
+            MetaTrader5
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to install Python dependencies."
+        }
     }
 
     $secretPath = Join-Path $InstallRoot "secrets\admin-password.txt"
