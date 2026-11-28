@@ -5,7 +5,7 @@
     <Nullable>disable</Nullable>
     <AlgoName>VsCodeDebugBot</AlgoName>
     <AlgoPublish>true</AlgoPublish>
-    <IncludeSource>true</IncludeSource>
+    <IncludeSource>false</IncludeSource>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
@@ -16,10 +16,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="cTrader.Automate" Version="1.*-*" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\VsCodeDebugBot.Core\VsCodeDebugBot.Core.csproj" />
+    <PackageReference Include="cTrader.Automate" Version="1.0.21" />
   </ItemGroup>
 </Project>

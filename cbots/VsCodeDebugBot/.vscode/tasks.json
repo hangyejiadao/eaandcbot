@@ -10,7 +10,7 @@
                 "${workspaceFolder}/VsCodeDebugBot/VsCodeDebugBot.csproj",
                 "-c",
                 "Debug",
-                "-p:IncludeSource=true",
+                "-p:IncludeSource=false",
                 "-p:IncludeSymbols=true",
                 "-p:AlgoPublish=true"
             ],
