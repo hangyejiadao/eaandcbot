@@ -79,6 +79,11 @@
             <el-option v-for="p in providers" :key="p.id" :label="p.name" :value="p.id" />
           </el-select>
         </el-form-item>
+        <el-form-item v-if="form.kind === 'ai'" label="Skill">
+          <el-select v-model="form.skill_id" clearable placeholder="不使用 Skill" class="full">
+            <el-option v-for="s in skills" :key="s.id" :label="s.name" :value="s.id" />
+          </el-select>
+        </el-form-item>
         <el-form-item v-if="form.kind === 'mcp'" label="MCP 配置">
           <el-select v-model="form.mcp_configuration_id" clearable placeholder="默认第一个启用的" class="full">
             <el-option v-for="c in mcpConfigs" :key="c.id" :label="c.name" :value="c.id" />
@@ -141,9 +146,11 @@ const tasks = ref([])
 const providers = ref([])
 const conversations = ref([])
 const mcpConfigs = ref([])
+const skills = ref([])
 const dialog = ref(false)
 const form = reactive({
   id: null, name: '', kind: 'ai', prompt: '', provider_id: null,
+  skill_id: null,
   conversation_id: null, mcp_configuration_id: null, mcp_tool: '',
   mcp_arguments: '{}', delivery: 'conversation', weixin_bot_id: '',
   weixin_peer_id: '', schedule: '0 9 * * *', timezone: 'Asia/Shanghai',
@@ -161,14 +168,16 @@ async function load() {
 }
 
 async function loadOptions() {
-  const [p, c, m] = await Promise.all([
+  const [p, c, m, s] = await Promise.all([
     client.get('/api/providers'),
     client.get('/api/assistant/conversations'),
     client.get('/api/mcp-configs'),
+    client.get('/api/skills'),
   ])
   providers.value = p.data
   conversations.value = c.data
   mcpConfigs.value = m.data
+  skills.value = s.data
 }
 
 function openDialog(row) {
@@ -177,7 +186,8 @@ function openDialog(row) {
   } else {
     Object.assign(form, {
       id: null, name: '', kind: props.fixedKind || 'ai', prompt: '',
-      provider_id: null, conversation_id: null, mcp_configuration_id: null,
+      provider_id: null, skill_id: null,
+      conversation_id: null, mcp_configuration_id: null,
       mcp_tool: '', mcp_arguments: '{}', delivery: 'conversation',
       weixin_bot_id: '', weixin_peer_id: '', schedule: '0 9 * * *',
       timezone: 'Asia/Shanghai', enabled: true,

@@ -26,6 +26,24 @@ SIGNAL_SYSTEM_PROMPT = """你是一名严谨的黄金交易信号分析师。你
 - RSI 只作背景参考,不要单独用它定方向;动量因子(ROC)与趋势背景冲突时降低 confidence。"""
 
 
+def list_models(base_url: str, api_key: str,
+                timeout: float = 20.0) -> list[str]:
+    """拉供应方的模型列表:GET {base_url}/models(OpenAI 兼容)。"""
+    url = base_url.rstrip("/") + "/models"
+    headers = {}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    req = urllib.request.Request(url, headers=headers, method="GET")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    ids = []
+    for item in data.get("data", []):
+        mid = item.get("id") if isinstance(item, dict) else None
+        if mid and mid not in ids:
+            ids.append(mid)
+    return sorted(ids)
+
+
 def chat_messages(base_url: str, api_key: str, model: str,
                   messages: list[dict], timeout: float = 120.0,
                   temperature: float = 0.2) -> str:

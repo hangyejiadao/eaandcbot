@@ -57,6 +57,7 @@ def _task_public(row) -> dict:
         "id": row["Id"], "name": row["Name"], "kind": row["Kind"],
         "prompt": row["Prompt"],
         "provider_id": row["ProviderId"] or None,
+        "skill_id": row["SkillId"] or None,
         "conversation_id": row["ConversationId"] or None,
         "mcp_configuration_id": row["McpConfigurationId"],
         "mcp_tool": row["McpTool"],
@@ -140,6 +141,7 @@ class ScheduledTaskService:
             "kind": kind,
             "prompt": str(pick("prompt", "")),
             "provider_id": pick("provider_id", None),
+            "skill_id": pick("skill_id", None),
             "conversation_id": pick("conversation_id", None),
             "mcp_configuration_id": pick("mcp_configuration_id", None),
             "mcp_tool": str(pick("mcp_tool", "")),
@@ -174,13 +176,14 @@ class ScheduledTaskService:
                 " McpConfigurationId, McpTool, McpArguments, Schedule,"
                 " TimeZoneId, NextRunUtc, Enabled, Status,"
                 " DeduplicationKey, CreatedUtc) VALUES (?, '', ?, ?,"
-                " ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?,"
+                " ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
                 " 'scheduled', '', ?)",
                 (task_id, fields["delivery"], fields["weixin_bot_id"]
                  or None, fields["weixin_peer_id"] or None,
                  fields["name"], fields["kind"],
                  fields["conversation_id"] or 0,
-                 fields["provider_id"] or 0, fields["prompt"],
+                 fields["provider_id"] or 0, fields["skill_id"] or None,
+                 fields["prompt"],
                  fields["mcp_configuration_id"], fields["mcp_tool"],
                  fields["mcp_arguments"], fields["schedule"],
                  fields["timezone"],
@@ -201,14 +204,15 @@ class ScheduledTaskService:
             conn.execute(
                 "UPDATE AiScheduledTasks SET Delivery=?,"
                 " WeixinBotId=?, WeixinPeerId=?, Name=?, Kind=?,"
-                " ConversationId=?, ProviderId=?, Prompt=?,"
+                " ConversationId=?, ProviderId=?, SkillId=?, Prompt=?,"
                 " McpConfigurationId=?, McpTool=?, McpArguments=?,"
                 " Schedule=?, TimeZoneId=?, NextRunUtc=?, Enabled=?"
                 " WHERE Id=?",
                 (fields["delivery"], fields["weixin_bot_id"] or None,
                  fields["weixin_peer_id"] or None, fields["name"],
                  fields["kind"], fields["conversation_id"] or 0,
-                 fields["provider_id"] or 0, fields["prompt"],
+                 fields["provider_id"] or 0, fields["skill_id"] or None,
+                 fields["prompt"],
                  fields["mcp_configuration_id"], fields["mcp_tool"],
                  fields["mcp_arguments"], fields["schedule"],
                  fields["timezone"],
@@ -246,12 +250,17 @@ class ScheduledTaskService:
                 return "", "尚未配置 AI 供应方"
             if provider["api_key"] is None:
                 return "", "供应方密钥是 .NET 加密存储,请先重录"
+            messages = []
+            if task.get("skill_id"):
+                skill = ai_configs.get_skill(conn, task["skill_id"])
+                if skill and skill["content"]:
+                    messages.append({"role": "system",
+                                     "content": skill["content"]})
+            messages.append({"role": "user", "content": task["prompt"]})
             try:
                 reply = llm_client.chat_messages(
                     provider["base_url"], provider["api_key"],
-                    provider["model"],
-                    [{"role": "user", "content": task["prompt"]}],
-                    timeout=120)
+                    provider["model"], messages, timeout=120)
                 return reply, ""
             except Exception as e:
                 return "", f"供应方调用失败:{e}"

@@ -78,8 +78,9 @@
             <el-tag v-else type="info">停用</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="140">
+        <el-table-column label="操作" width="200">
           <template #default="{ row }">
+            <el-button text @click="testConfig(row)">测试</el-button>
             <el-button text @click="openConfig(row)">编辑</el-button>
             <el-button text type="danger" @click="removeConfig(row)">删除</el-button>
           </template>
@@ -300,6 +301,21 @@ async function saveConfig() {
     await loadAll()
   } catch (e) {
     ElMessage.error(err(e, '保存失败'))
+  }
+}
+
+async function testConfig(row) {
+  try {
+    const resp = await client.post(`/api/mcp-configs/${row.id}/test`)
+    if (resp.data.ok) {
+      const srv = resp.data.server || {}
+      const label = srv.name ? `${srv.name} ${srv.version || ''}`.trim() : 'MCP 服务'
+      ElMessage.success(`连接正常：${label}，共 ${resp.data.tool_count} 个工具`)
+    } else {
+      ElMessage.error(`连接失败：${resp.data.error || '未知错误'}`)
+    }
+  } catch (e) {
+    ElMessage.error(err(e, '测试失败'))
   }
 }
 
