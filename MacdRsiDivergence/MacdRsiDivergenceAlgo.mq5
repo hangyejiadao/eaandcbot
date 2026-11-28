@@ -22,10 +22,11 @@ input double             InpOverboughtLevel = 70.0;          // 超买阈值
 
 //--- MACD 参数
 input group "MACD 参数"
-input int                InpMacdFastPeriod   = 12;           // MACD 快线周期（根）
-input int                InpMacdSlowPeriod   = 26;           // MACD 慢线周期（根）
-input int                InpMacdSignalPeriod = 9;            // MACD 信号线周期（根）
-input ENUM_APPLIED_PRICE InpMacdAppliedPrice = PRICE_CLOSE;  // MACD 计算价格
+input ENUM_TIMEFRAMES    InpMacdTimeframe    = PERIOD_CURRENT; // MACD 应用时间周期（PERIOD_CURRENT=当前图表周期）
+input int                InpMacdFastPeriod   = 12;             // MACD 快线周期（根）
+input int                InpMacdSlowPeriod   = 26;             // MACD 慢线周期（根）
+input int                InpMacdSignalPeriod = 9;              // MACD 信号线周期（根）
+input ENUM_APPLIED_PRICE InpMacdAppliedPrice = PRICE_CLOSE;    // MACD 计算价格
 
 //--- 交易参数
 input group "交易参数"
@@ -54,15 +55,15 @@ input double InpTrailLock3       = 60.0;      // 第三档锁利金额（每手�
 
 CRsiMacdCrossStrategy g_strategy; // RSI+MACD 交叉交易策略对象
 
-//+------------------------------------------------------------------+
-//| EA 初始化：委托给策略类                                          |
-//+------------------------------------------------------------------+
+/// @brief 响应终端初始化事件，委托策略类校验参数并创建 RSI、MACD、ATR 指标句柄。
+/// @return 初始化成功返回 INIT_SUCCEEDED，参数非法返回 INIT_PARAMETERS_INCORRECT，句柄创建失败返回 INIT_FAILED。
 int OnInit()
 {
   return g_strategy.Init(InpRsiPeriod,
                          InpRsiAppliedPrice,
                          InpOversoldLevel,
                          InpOverboughtLevel,
+                         InpMacdTimeframe,
                          InpMacdFastPeriod,
                          InpMacdSlowPeriod,
                          InpMacdSignalPeriod,
@@ -85,17 +86,14 @@ int OnInit()
                          InpTrailLock3);
 }
 
-//+------------------------------------------------------------------+
-//| EA 卸载：委托给策略类释放指标资源                                |
-//+------------------------------------------------------------------+
-void OnDeinit(const int reason) // reason：EA 卸载原因代码
+/// @brief 响应终端卸载事件，委托策略类成对释放全部指标句柄并清理图表显示。
+/// @param reason 终端传入的 EA 卸载原因代码。
+void OnDeinit(const int reason)
 {
   g_strategy.Deinit();
 }
 
-//+------------------------------------------------------------------+
-//| 每个 tick：处理交易信号并持续管理移动止损                        |
-//+------------------------------------------------------------------+
+/// @brief 响应图表新报价事件，委托策略类处理已收盘信号并持续管理分档移动止损。
 void OnTick()
 {
   g_strategy.ProcessTick();
