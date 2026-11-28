@@ -20,6 +20,7 @@
           <template #title>行情</template>
           <el-menu-item index="/market">行情分析（TradeX）</el-menu-item>
           <el-menu-item index="/factors">多因子看板</el-menu-item>
+          <el-menu-item index="/indicator-analysis">指标分析</el-menu-item>
           <el-menu-item index="/gold">黄金看板</el-menu-item>
         </el-sub-menu>
         <el-sub-menu index="g-ai">

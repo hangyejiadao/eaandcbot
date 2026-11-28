@@ -3080,6 +3080,28 @@ async def market_indicator_matrix(symbols: str = "XAUUSD"):
             "resonance": resonance}
 
 
+_ANALYSIS_TFS = ["M30", "H1", "H4", "D1"]
+
+
+@app.get("/api/market/indicator-analysis")
+async def market_indicator_analysis(symbol: str = "XAUUSD"):
+    """指标分析(完整版):单品种 × 四周期(M30/H1/H4/D1),逐周期
+    8 指标(MACD 零轴/关系、均线关系/排列、RSI、K 线形态、Wilder ADX、
+    经典枢轴点)方向判定 + 每周期共振汇总(见 application/
+    indicator_analysis)。与批次①简化矩阵 indicator-matrix 并存,
+    互不影响。网关不可用时返回带 error 的响应(不抛 500),
+    服务端 30 秒缓存。"""
+    from ..application import indicator_analysis as analysis_svc
+    symbol = symbol.strip().upper() or "XAUUSD"
+
+    def load_bars(tf_name: str):
+        gw = gateway(symbol)
+        return gw.closed_bars(TF_MAP[tf_name],
+                              analysis_svc.BARS_PER_TIMEFRAME)
+
+    return analysis_svc.get_analysis(symbol, load_bars)
+
+
 # ---------------- 黄金看板 ----------------
 
 from ..application import gold_dashboard as gold_svc
