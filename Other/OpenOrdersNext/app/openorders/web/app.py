@@ -1015,6 +1015,28 @@ async def update_mcp_config(config_id: int, payload: dict):
         conn.close()
 
 
+@app.post("/api/mcp-configs/{config_id}/test")
+async def test_mcp_config(config_id: int):
+    """测试某个 MCP 配置是否正常:连上去 initialize + 列工具。"""
+    config = _accounts.get_mcp_config(config_id)
+    if config is None:
+        raise HTTPException(404, "MCP 配置不存在")
+    from ..infrastructure.mcp_client import McpClient
+    client = McpClient(config["url"], config["token"] or "",
+                       timeout=15.0)
+    try:
+        info = client.initialize()
+        tools = client.list_tools()
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+    server = {}
+    if isinstance(info, dict):
+        server = info.get("serverInfo") or {}
+    return {"ok": True, "server": server,
+            "tool_count": len(tools),
+            "tools": [t.get("name", "") for t in tools][:100]}
+
+
 @app.delete("/api/mcp-configs/{config_id}")
 async def delete_mcp_config(config_id: int):
     conn = db.connect()
@@ -1243,6 +1265,35 @@ async def update_provider(provider_id: int, payload: dict):
         conn.close()
 
 
+@app.post("/api/providers/models")
+async def fetch_provider_models(payload: dict):
+    """加载供应方的全部模型,供默认模型下拉选择。
+
+    可传 provider_id(用已存的地址与密钥),也可传 base_url/api_key
+    覆盖(编辑框里改了地址或重填了密钥时以表单为准)。
+    """
+    stored = None
+    pid = payload.get("provider_id")
+    if pid:
+        stored = _provider_by_id(int(pid))
+        if stored is None:
+            raise HTTPException(404, "供应方不存在")
+    base_url = str(payload.get("base_url") or "").strip()
+    if not base_url and stored:
+        base_url = stored["base_url"]
+    api_key = str(payload.get("api_key") or "")
+    if (not api_key or api_key == "***") and stored:
+        api_key = stored["api_key"]
+    if not base_url:
+        raise HTTPException(400, "请先填写 Base URL")
+    from ..infrastructure import llm_client
+    try:
+        models = llm_client.list_models(base_url, api_key)
+    except Exception as e:
+        raise HTTPException(502, f"加载模型失败:{e}")
+    return {"models": models}
+
+
 @app.post("/api/providers/{provider_id}/test")
 async def test_provider(provider_id: int):
     """测试供应方连通性:发一条最小对话,回模型答复摘要。"""
@@ -1258,6 +1309,60 @@ async def test_provider(provider_id: int):
     except Exception as e:
         raise HTTPException(502, f"供应方调用失败:{e}")
     return {"ok": True, "reply": reply[:80]}
+
+
+@app.get("/api/skills")
+async def list_skills():
+    conn = db.connect()
+    try:
+        return ai_configs.list_skills(conn)
+    finally:
+        conn.close()
+
+
+@app.post("/api/skills")
+async def create_skill(payload: dict):
+    name = str(payload.get("name", "")).strip()
+    if not name:
+        raise HTTPException(400, "Skill 名称必填")
+    conn = db.connect()
+    try:
+        new_id = ai_configs.create_skill(
+            conn, name, str(payload.get("content", "")),
+            bool(payload.get("enabled", True)))
+        conn.commit()
+        return {"ok": True, "id": new_id}
+    finally:
+        conn.close()
+
+
+@app.put("/api/skills/{skill_id}")
+async def update_skill(skill_id: int, payload: dict):
+    conn = db.connect()
+    try:
+        row = ai_configs.get_skill(conn, skill_id)
+        if row is None:
+            raise HTTPException(404, "Skill 不存在")
+        ai_configs.update_skill(
+            conn, skill_id,
+            str(payload.get("name", row["name"])),
+            str(payload.get("content", row["content"])),
+            bool(payload.get("enabled", row["enabled"])))
+        conn.commit()
+        return {"ok": True}
+    finally:
+        conn.close()
+
+
+@app.delete("/api/skills/{skill_id}")
+async def delete_skill(skill_id: int):
+    conn = db.connect()
+    try:
+        ai_configs.delete_skill(conn, skill_id)
+        conn.commit()
+        return {"ok": True}
+    finally:
+        conn.close()
 
 
 def _provider_by_id(provider_id: int | None) -> dict | None:

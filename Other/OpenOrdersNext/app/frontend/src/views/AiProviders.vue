@@ -89,7 +89,26 @@
           />
         </el-form-item>
         <el-form-item label="默认模型">
-          <el-input v-model="form.model" placeholder="如 muse-spark" />
+          <div class="model-row">
+            <el-select
+              v-model="form.model"
+              filterable
+              allow-create
+              default-first-option
+              placeholder="点「加载模型」后从列表选，或直接输入"
+              class="model-select"
+            >
+              <el-option
+                v-for="m in modelOptions"
+                :key="m"
+                :label="m"
+                :value="m"
+              />
+            </el-select>
+            <el-button :loading="loadingModels" @click="loadModels">
+              加载模型
+            </el-button>
+          </div>
         </el-form-item>
         <el-form-item label="启用">
           <el-switch v-model="form.enabled" />
@@ -117,6 +136,8 @@ const dialog = ref(false)
 const form = reactive({
   id: null, name: '', base_url: '', api_key: '', model: '', enabled: true,
 })
+const modelOptions = ref([])
+const loadingModels = ref(false)
 
 function err(e, fallback) {
   return (e.response && e.response.data && e.response.data.detail) || fallback
@@ -161,7 +182,29 @@ function openDialog(row) {
       enabled: true,
     })
   }
+  modelOptions.value = form.model ? [form.model] : []
   dialog.value = true
+}
+
+async function loadModels() {
+  loadingModels.value = true
+  try {
+    const resp = await client.post('/api/providers/models', {
+      provider_id: form.id,
+      base_url: form.base_url,
+      api_key: form.api_key,
+    }, { timeout: 40000 })
+    const list = resp.data.models || []
+    if (form.model && !list.includes(form.model)) {
+      list.unshift(form.model)
+    }
+    modelOptions.value = list
+    ElMessage.success(`已加载 ${resp.data.models.length} 个模型`)
+  } catch (e) {
+    ElMessage.error(err(e, '加载模型失败'))
+  } finally {
+    loadingModels.value = false
+  }
 }
 
 async function save() {
@@ -221,5 +264,13 @@ onMounted(load)
   margin-left: 12px;
   color: var(--el-text-color-secondary);
   font-size: 12px;
+}
+.model-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.model-select {
+  flex: 1;
 }
 </style>

@@ -4,8 +4,11 @@
 - 时间:EF 把 DateTime 存为 UTC 文本(yyyy-MM-dd HH:mm:ss.fffffff);
   读写都按 UTC,展示层再转本地。
 - 凭证:AiConfiguration.Secret 若以 CfDJ8 开头是 DataProtection
-  密文(.NET 专用,Python 解不开,读作 None 表示需重录);其余按
-  明文读(与 .NET 的 ReadSecret 同口径,含 Bearer 前缀剥离)。
+  密文,先经 dataprotection 模块按 .NET 密钥环解密(用途链与
+  .NET 的 CreateProtector 一致),解出即沿用;只有密钥环缺失/
+  保护形态不支持/HMAC 不符时才读作 None 表示需重录。其余按
+  明文读(与 .NET 的 ReadSecret 同口径,含 Bearer 前缀剥离;
+  解密路径与 .NET 一样不对解出的明文做剥离/去空白)。
   Python 写回明文,.NET 侧同样能读,双系统并行不互斥。
 - 密码:ASP.NET Core Identity 的 PBKDF2 哈希格式可双向兼容——
   Python 能校验旧库里的哈希,也能按同一格式生成新哈希,
@@ -22,17 +25,36 @@ from datetime import datetime, timezone
 
 _PROTECTED_PREFIX = "CfDJ8"
 
+# AiConfiguration.Secret 的用途链:应用名 + .NET 版
+# CreateProtector("OpenOrders.AiSecrets.v1"),与 .NET 一字不差。
+AI_SECRET_PURPOSES = ("OpenOrders", "OpenOrders.AiSecrets.v1")
+
 
 def is_protected(value) -> bool:
     return isinstance(value, str) and value.startswith(_PROTECTED_PREFIX)
 
 
-def read_secret(value) -> str | None:
-    """按 .NET 口径读凭证:CfDJ8 密文返回 None,其余返回明文。"""
+def decrypt_protected(value, purposes=AI_SECRET_PURPOSES) -> str | None:
+    """CfDJ8 密文按 DataProtection 解密;解不了返回 None(降级,不抛)。"""
+    if not is_protected(value):
+        return None
+    try:
+        from . import dataprotection
+        return dataprotection.decrypt(str(value).strip(), purposes)
+    except Exception:
+        return None
+
+
+def read_secret(value, purposes=AI_SECRET_PURPOSES) -> str | None:
+    """按 .NET 口径读凭证:CfDJ8 先解密,解不了返回 None,其余明文。
+
+    解密成功时与 .NET 的 Unprotect 一样原样返回(不剥 Bearer、
+    不去空白);明文路径才做 Bearer 前缀剥离与去空白。
+    """
     if value is None:
         return ""
     if is_protected(value):
-        return None
+        return decrypt_protected(value, purposes)
     text = str(value)
     if text.lower().startswith("bearer "):
         text = text[7:]
