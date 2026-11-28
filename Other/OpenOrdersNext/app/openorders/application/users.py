@@ -50,13 +50,17 @@ class UserService:
         conn = self._connect()
         try:
             if username:
+                # .NET Identity 按 NormalizedUserName 查人,用户名大小写
+                # 不敏感;SQLite 默认大小写敏感,这里对齐 .NET 行为,
+                # 并以库里存的原始大小写为准生成令牌。
                 row = conn.execute(
-                    "SELECT * FROM Users WHERE UserName=?",
+                    "SELECT * FROM Users WHERE UserName=? COLLATE NOCASE",
                     (username,)).fetchone()
                 if row is not None and ef.verify_identity_hash(
                         password, row["PasswordHash"]):
-                    return username, user_token(username,
-                                                row["PasswordHash"])
+                    stored = row["UserName"]
+                    return stored, user_token(stored,
+                                              row["PasswordHash"])
             if username in ("", "admin") and secrets.compare_digest(
                     password, _env_admin_password()):
                 return "admin", env_admin_token()
