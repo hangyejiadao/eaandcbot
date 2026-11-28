@@ -251,6 +251,7 @@ function Install-ManagedService {
         [string]$ExecutablePath,
 
         [Parameter(Mandatory = $true)]
+        [AllowEmptyString()]
         [string]$Parameters,
 
         [Parameter(Mandatory = $true)]
