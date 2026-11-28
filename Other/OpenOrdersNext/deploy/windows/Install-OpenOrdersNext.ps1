@@ -339,6 +339,29 @@ try {
         }
     }
 
+    # 先把包自带 Python 部署到位并验证核心依赖可导入；验证不过直接中止，
+    # 此时还没有停任何服务，旧系统不受影响。
+    $stagedPython = Join-Path $staging "python\python.exe"
+    $script:UseBundledPython = Test-Path -LiteralPath $stagedPython
+    if ($script:UseBundledPython) {
+        $bundledRoot = Join-Path $InstallRoot "runtime\python"
+        New-Item -ItemType Directory -Force -Path (Join-Path $InstallRoot "runtime") | Out-Null
+        if (Test-Path -LiteralPath $bundledRoot) {
+            Remove-Item -LiteralPath $bundledRoot -Recurse -Force
+        }
+        Copy-Item -LiteralPath (Join-Path $staging "python") -Destination $bundledRoot -Recurse -Force
+        $bundledPython = Join-Path $bundledRoot "python.exe"
+        & $bundledPython -c "import fastapi, uvicorn, numpy, pandas, pyarrow, websockets, MetaTrader5; print('Bundled Python OK')"
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "Bundled python sys.path:"
+            & $bundledPython -c "import sys; print(sys.path)"
+            Write-Host "site-packages fastapi exists: $(Test-Path (Join-Path $bundledRoot 'Lib\site-packages\fastapi'))"
+            Get-ChildItem (Join-Path $bundledRoot "Lib\site-packages") -ErrorAction SilentlyContinue | Select-Object -First 30 | ForEach-Object { Write-Host $_.Name }
+            throw "The bundled Python runtime failed its import check; nothing was stopped."
+        }
+        $script:BundledPythonExe = $bundledPython
+    }
+
     $script:NssmPath = $stagedNssm
     Remove-ManagedService -Name $ServiceName
     Remove-ManagedService -Name $TradeXServiceName
@@ -385,22 +408,11 @@ try {
     Copy-Item -LiteralPath $stagedNssm -Destination (Join-Path $InstallRoot "nssm.exe") -Force
     $script:NssmPath = Join-Path $InstallRoot "nssm.exe"
 
-    # 优先使用部署包自带的嵌入式 Python（流水线在 Windows runner 上预装好全部依赖），
-    # 服务器不需要预装任何 Python 环境；包里没有时才回退到查找/安装系统 Python 的老路。
-    $stagedPython = Join-Path $staging "python\python.exe"
-    $venvPython = $null
-    if (Test-Path -LiteralPath $stagedPython) {
+    # Python 运行时已在停服务之前部署并验证完毕（包自带嵌入式 Python 时）；
+    # 没有自带运行时才回退到查找/安装系统 Python 的老路。
+    if ($script:UseBundledPython) {
         Write-Host "Using the bundled Python runtime from the deployment package."
-        $bundledRoot = Join-Path $InstallRoot "runtime\python"
-        if (Test-Path -LiteralPath $bundledRoot) {
-            Remove-Item -LiteralPath $bundledRoot -Recurse -Force
-        }
-        Copy-Item -LiteralPath (Join-Path $staging "python") -Destination $bundledRoot -Recurse -Force
-        $venvPython = Join-Path $bundledRoot "python.exe"
-        & $venvPython -c "import fastapi, uvicorn; print('Bundled Python OK')"
-        if ($LASTEXITCODE -ne 0) {
-            throw "The bundled Python runtime in the package failed its import check."
-        }
+        $venvPython = $script:BundledPythonExe
     }
     else {
         $python = Find-Python
