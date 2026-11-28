@@ -61,3 +61,5 @@ python -m openorders.runner --config XAUUSDConfig.json --symbol XAUUSD --send --
   示例策略只是演示配置,不是可交易策略。**
 - gateway/runner 真实下单路径未实测(需 Windows 终端),上线前先在模拟账户
   dry-run 验证。
+
+部署说明（2026-11-28）：生产部署走嵌入式 Python 打包，服务器无需预装 Python；安装脚本先验证运行时与服务导入、TradeX 先行启动，失败自动回滚旧系统。
