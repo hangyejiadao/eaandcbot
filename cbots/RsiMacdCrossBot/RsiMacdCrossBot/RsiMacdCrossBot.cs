@@ -47,11 +47,11 @@ namespace cAlgo.Robots
         public double OverboughtLevel { get; set; }
 
         /// <summary>是否使用自定义 MACD 时间周期；关闭时自动跟随当前图表或 CLI PERIOD 周期。</summary>
-        [Parameter("启用自定义MACD周期", DefaultValue = false, Group = "MACD 参数")]
+        [Parameter("启用自定义MACD周期", DefaultValue = true, Group = "MACD 参数")]
         public bool UseCustomMacdTimeFrame { get; set; }
 
-        /// <summary>MACD 应用时间周期，仅当“启用自定义MACD周期”为 true 时生效。</summary>
-        [Parameter("MACD 应用时间周期", DefaultValue = "Hour", Group = "MACD 参数")]
+        /// <summary>MACD 应用时间周期，仅当“启用自定义MACD周期”为 true 时生效（默认半小时周期）。</summary>
+        [Parameter("MACD 应用时间周期", DefaultValue = "Minute30", Group = "MACD 参数")]
         public TimeFrame MacdTimeFrame { get; set; } = null!;
 
         /// <summary>MACD 快线 EMA 周期（单位：根），必须大于 0 且小于慢线周期。</summary>

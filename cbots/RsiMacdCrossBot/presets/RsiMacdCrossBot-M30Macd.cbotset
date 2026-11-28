@@ -1,0 +1,36 @@
+{
+  "Chart": {
+    "Symbol": "XAUUSD",
+    "Period": "h1"
+  },
+  "Parameters": {
+    "RsiPeriod": "14",
+    "RsiAppliedPrice": "Close",
+    "OversoldLevel": "30",
+    "OverboughtLevel": "70",
+    "UseCustomMacdTimeFrame": "True",
+    "MacdTimeFrame": "Minute30",
+    "MacdFastPeriod": "12",
+    "MacdSlowPeriod": "26",
+    "MacdSignalPeriod": "9",
+    "MacdAppliedPrice": "Close",
+    "EnableTrading": "True",
+    "LotSize": "0.1",
+    "MaxSlippagePips": "2",
+    "MaxSpreadPips": "5",
+    "MaxPositions": "1",
+    "BotLabel": "EAHubs.RsiMacdCrossBot.v1",
+    "UseAtrStopLoss": "True",
+    "AtrStopMultiplier": "1.5",
+    "UseAtrTakeProfit": "True",
+    "AtrTakeProfitMultiplier": "3",
+    "AtrPeriod": "14",
+    "UseTrailingStop": "False",
+    "TrailTrigger1": "100",
+    "TrailLock1": "10",
+    "TrailTrigger2": "150",
+    "TrailLock2": "50",
+    "TrailTrigger3": "200",
+    "TrailLock3": "60"
+  }
+}

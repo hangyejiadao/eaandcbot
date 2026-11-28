@@ -1,5 +1,6 @@
 artifacts/
 deploy/.env
+deploy/config/
 deploy/secrets/
 deploy/ctrader-data/
 deploy/artifacts/

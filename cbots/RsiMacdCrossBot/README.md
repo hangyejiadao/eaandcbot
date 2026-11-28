@@ -35,8 +35,8 @@ cbots/RsiMacdCrossBot/
 | RSI 参数 | RSI 计算价格 | `RsiAppliedPrice` | `Close` | RSI 价格口径 |
 | RSI 参数 | RSI 超卖阈值 | `OversoldLevel` | `30.0` | `<=` 该值判为超卖 |
 | RSI 参数 | RSI 超买阈值 | `OverboughtLevel` | `70.0` | `>=` 该值判为超买 |
-| MACD 参数 | 启用自定义MACD周期 | `UseCustomMacdTimeFrame` | `false` | `false` 时自动跟随图表/CLI `PERIOD` |
-| MACD 参数 | MACD 应用时间周期 | `MacdTimeFrame` | `Hour` | 开启自定义周期时生效 |
+| MACD 参数 | 启用自定义MACD周期 | `UseCustomMacdTimeFrame` | `true` | `false` 时自动跟随图表/CLI `PERIOD` |
+| MACD 参数 | MACD 应用时间周期 | `MacdTimeFrame` | `Minute30` | 开启自定义周期时生效（默认半小时周期） |
 | MACD 参数 | MACD 快线周期(根) | `MacdFastPeriod` | `12` | 须小于慢线周期 |
 | MACD 参数 | MACD 慢线周期(根) | `MacdSlowPeriod` | `26` | 须大于快线周期 |
 | MACD 参数 | MACD 信号线周期(根) | `MacdSignalPeriod` | `9` | 信号线周期 |
@@ -62,7 +62,7 @@ cbots/RsiMacdCrossBot/
 
 ## 5. 服务器部署（全局 GitHub Actions 变量）
 
-- **全局 Variables（非敏感）**：`CTRADER_DEPLOY_HOST`、`CTRADER_DEPLOY_USER`（可选，默认 `ubuntu`）。
+- **全局 Variables（非敏感）**：`CTRADER_DEPLOY_HOST`、`CTRADER_DEPLOY_USER`（可选，默认 `ubuntu`）、`RSI_MACD_CROSS_CBOTSET`（标准 `.cbotset` JSON 参数；未配置时回退使用 [RsiMacdCrossBot-M30Macd.cbotset](presets/RsiMacdCrossBot-M30Macd.cbotset)）。
 - **Secrets（敏感凭据）**：`SR_DEPLOY_SSH_KEY`、`SR_DEPLOY_KNOWN_HOSTS`、`CTRADER_CTID`、`CTRADER_ACCOUNT`、`CTRADER_PASSWORD`。
 - **目标路径**：`/home/quant/rsi-macd-cross-bot`（独立 Compose 项目名 `rsi-macd-cross-bot`，与 `/home/quant` 下已有 cBot 完全隔离）。
 - **自动化部署流水线**：`.github/workflows/rsi-macd-cross-ctrader.yml`（默认只构建不部署，需手动 `workflow_dispatch` 且勾选 `deploy=true`）。
