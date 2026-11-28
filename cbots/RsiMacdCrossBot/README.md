@@ -65,7 +65,7 @@ cbots/RsiMacdCrossBot/
 - **全局 Variables（非敏感）**：`CTRADER_DEPLOY_HOST`、`CTRADER_DEPLOY_USER`（可选，默认 `ubuntu`）、`RSI_MACD_CROSS_CBOTSET`（标准 `.cbotset` JSON 参数；未配置时回退使用 [RsiMacdCrossBot-M30Macd.cbotset](presets/RsiMacdCrossBot-M30Macd.cbotset)）。
 - **Secrets（敏感凭据）**：`SR_DEPLOY_SSH_KEY`、`SR_DEPLOY_KNOWN_HOSTS`、`CTRADER_CTID`、`CTRADER_ACCOUNT`、`CTRADER_PASSWORD`。
 - **目标路径**：`/home/quant/rsi-macd-cross-bot`（独立 Compose 项目名 `rsi-macd-cross-bot`，与 `/home/quant` 下已有 cBot 完全隔离）。
-- **自动化部署流水线**：`.github/workflows/rsi-macd-cross-ctrader.yml`（默认只构建不部署，需手动 `workflow_dispatch` 且勾选 `deploy=true`）。
+- **自动化部署流水线**：`.github/workflows/rsi-macd-cross-ctrader.yml`（推送 `master` 或手动 `workflow_dispatch` 构建测试通过后自动部署，PR 与 `develop` 仅构建验证不部署）。
 - 完整手动与自动部署步骤见 [deploy/README.md](deploy/README.md)。
 
 ## 6. 测试与验收门禁

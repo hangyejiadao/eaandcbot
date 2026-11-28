@@ -95,8 +95,9 @@
 
 ### 2.3 触发方式
 
-- **推送 `master` / `develop`**：自动编译、运行单测、校验默认 `.cbotset` JSON 与 `.algo` 元数据，**不自动部署**。
-- **手动触发 `workflow_dispatch`**：只需勾选 `deploy = true` 即可自动按 `RSI_MACD_CROSS_CBOTSET` 打包部署到 `/home/quant/rsi-macd-cross-bot`。
+- **推送 `master`**：自动编译、运行单测、校验 `.cbotset` 与 `.algo` 元数据，通过后**自动部署**到 `/home/quant/rsi-macd-cross-bot`。
+- **推送 `develop` / 发起 PR**：仅执行编译、单测和 `.algo` 校验，不部署。
+- **手动触发 `workflow_dispatch`**：立即按当前 `RSI_MACD_CROSS_CBOTSET`（或默认预设）构建并部署到 `/home/quant/rsi-macd-cross-bot`（适合仅修改 GitHub 变量后重新部署）。
 
 ## 3. 手动部署方式（不经过 Actions）
 

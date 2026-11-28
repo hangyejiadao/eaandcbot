@@ -13,11 +13,6 @@ on:
       - "cbots/RsiMacdCrossBot/**"
       - ".github/workflows/rsi-macd-cross-ctrader.yml"
   workflow_dispatch:
-    inputs:
-      deploy:
-        description: "Deploy to Ubuntu server ($CTRADER_DEPLOY_HOST:/home/quant/rsi-macd-cross-bot)"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -85,7 +80,7 @@ jobs:
   deploy:
     name: Deploy to Ubuntu /home/quant/rsi-macd-cross-bot
     needs: build
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     environment: production
     env:
