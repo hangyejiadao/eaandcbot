@@ -65,7 +65,14 @@
           placeholder="按品种过滤"
           class="w160 filter"
           clearable
-          @change="load"
+          @change="reloadFirst"
+        />
+        <el-input
+          v-model="keyword"
+          placeholder="按品种或操作关键字搜"
+          class="w200 filter"
+          clearable
+          @change="reloadFirst"
         />
         <el-button type="primary" @click="openCreate">新建记录</el-button>
         <el-button @click="load">刷新</el-button>
@@ -99,6 +106,16 @@
           </template>
         </el-table-column>
       </el-table>
+      <el-pagination
+        class="pager"
+        layout="total, sizes, prev, pager, next"
+        :total="total"
+        :page-size="pageSize"
+        :current-page="page"
+        :page-sizes="[10, 20, 50, 100]"
+        @current-change="onPage"
+        @size-change="onPageSize"
+      />
     </el-card>
 
     <el-dialog v-model="createDialog" title="新建订单记录" width="560px">
@@ -151,6 +168,9 @@
           <el-descriptions-item label="止损价">{{ detail.stop_loss_price }}</el-descriptions-item>
           <el-descriptions-item label="止盈价">{{ detail.take_profit_price ?? '—' }}</el-descriptions-item>
           <el-descriptions-item label="挂单价">{{ detail.pending_price ?? '—' }}</el-descriptions-item>
+          <el-descriptions-item label="止盈点数">{{ detail.profit_point ?? '—' }}</el-descriptions-item>
+          <el-descriptions-item label="图表周期">{{ detail.chart_interval || '—' }}</el-descriptions-item>
+          <el-descriptions-item label="指标配置">{{ detail.studies_json || '—' }}</el-descriptions-item>
           <el-descriptions-item label="策略标签">
             {{ detail.strategy_names.join('、') || '—' }}
           </el-descriptions-item>
@@ -159,14 +179,34 @@
           <el-descriptions-item label="EA 请求">{{ detail.ea_request || '—' }}</el-descriptions-item>
           <el-descriptions-item label="EA 应答">{{ detail.ea_response || '—' }}</el-descriptions-item>
           <el-descriptions-item label="截图">
-            <el-link
-              v-if="detail.screenshot_url"
-              :href="detail.screenshot_url"
-              target="_blank"
-            >
-              {{ detail.screenshot_url }}
-            </el-link>
-            <span v-else>—</span>
+            <div v-if="shotItems.length" class="shots">
+              <div v-for="s in shotItems" :key="s.key" class="shot-item">
+                <el-image
+                  v-if="s.src"
+                  :src="s.src"
+                  :preview-src-list="shotSrcs"
+                  fit="cover"
+                  class="shot-img"
+                />
+                <div class="shot-label">
+                  {{ s.key }}：{{ s.label }}
+                </div>
+              </div>
+            </div>
+            <span v-else>暂无截图，可在下方补传</span>
+            <div class="shot-upload">
+              <el-upload
+                :show-file-list="false"
+                :before-upload="beforeShotUpload"
+                :http-request="uploadShot"
+                accept="image/png,image/jpeg,image/gif,image/webp"
+              >
+                <el-button size="small" :loading="shotUploading">
+                  上传/补传截图
+                </el-button>
+              </el-upload>
+              <span class="hint">新架构下单不再自动截图，这里手动补传（≤10MB）</span>
+            </div>
           </el-descriptions-item>
         </el-descriptions>
         <div class="review">
@@ -185,7 +225,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 
@@ -198,6 +238,11 @@ const batchBusy = ref(false)
 const batchResult = ref('')
 const list = ref([])
 const filterSymbol = ref('')
+const keyword = ref('')
+const page = ref(1)
+const pageSize = ref(20)
+const total = ref(0)
+const shotUploading = ref(false)
 const strategies = ref([])
 const createDialog = ref(false)
 const form = reactive({
@@ -249,9 +294,82 @@ async function sendBatch() {
 }
 
 async function load() {
-  const params = filterSymbol.value ? { symbol: filterSymbol.value } : {}
+  const params = { page: page.value, page_size: pageSize.value }
+  if (filterSymbol.value) params.symbol = filterSymbol.value
+  if (keyword.value) params.keyword = keyword.value
   const resp = await client.get('/api/order-records', { params })
-  list.value = resp.data
+  list.value = resp.data.items
+  total.value = resp.data.total
+}
+
+function reloadFirst() {
+  page.value = 1
+  load()
+}
+
+function onPage(p) {
+  page.value = p
+  load()
+}
+
+function onPageSize(size) {
+  pageSize.value = size
+  page.value = 1
+  load()
+}
+
+// 截图画廊:MANUAL* 是本站补传的文件(经后端接口取图),其余优先用
+// 图床地址(screenshot_urls),都没有就只展示 EA 本地路径文本。
+const shotItems = computed(() => {
+  if (!detail.value) return []
+  const paths = detail.value.screenshot_paths || {}
+  const urls = detail.value.screenshot_urls || {}
+  return Object.keys(paths).map((key) => {
+    let src = ''
+    if (key.startsWith('MANUAL')) {
+      src = `/api/order-records/${detail.value.id}/screenshots/${paths[key]}`
+    } else if (urls[key]) {
+      src = urls[key]
+    }
+    return { key, src, label: src ? '' : paths[key] }
+  }).concat(
+    Object.keys(urls)
+      .filter((key) => !(key in paths))
+      .map((key) => ({ key, src: urls[key], label: '' })),
+  )
+})
+const shotSrcs = computed(() =>
+  shotItems.value.map((s) => s.src).filter(Boolean))
+
+function beforeShotUpload(file) {
+  if (file.size > 10 * 1024 * 1024) {
+    ElMessage.error('图片超过 10MB')
+    return false
+  }
+  return true
+}
+
+async function uploadShot(options) {
+  shotUploading.value = true
+  try {
+    const dataBase64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result).split(',')[1])
+      reader.onerror = reject
+      reader.readAsDataURL(options.file)
+    })
+    await client.post(
+      `/api/order-records/${detail.value.id}/screenshots`,
+      { filename: options.file.name, data_base64: dataBase64 },
+    )
+    ElMessage.success('截图已保存')
+    await openDetail(detail.value)
+    await load()
+  } catch (e) {
+    ElMessage.error(detailErr(e, '上传失败'))
+  } finally {
+    shotUploading.value = false
+  }
 }
 
 async function loadStrategies() {
@@ -309,6 +427,41 @@ onMounted(() => {
 }
 .w160 {
   width: 160px;
+}
+.w200 {
+  width: 200px;
+}
+.pager {
+  margin-top: 12px;
+  justify-content: flex-end;
+}
+.shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.shot-item {
+  width: 150px;
+}
+.shot-img {
+  width: 150px;
+  height: 100px;
+  border-radius: 4px;
+}
+.shot-label {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  word-break: break-all;
+}
+.shot-upload {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hint {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
 }
 .w180 {
   width: 180px;

@@ -75,3 +75,70 @@ def factor_panel(bars: list[dict]) -> dict:
     else:
         panel["regime"] = "mixed"
     return panel
+
+
+def indicator_cell(bars: list[dict]) -> dict:
+    """指标矩阵的一个单元格:单品种单周期的多指标方向读数。
+
+    对应老 MarketAnalysis 的 EA 指标矩阵口径(多指标各投一票再汇总):
+    这里用网关 K 线本地计算 MA 排列、MACD、RSI、ROC 四组读数,
+    每组给出 -1/0/1 方向票,汇总 score 与 direction(多/空/中性)。
+    bars 为已收盘 K 线(正序),不足时对应项为 None、票为 0。
+    """
+    closes = [b["close"] for b in bars]
+    last = closes[-1] if closes else 0.0
+    cell: dict = {"close": last, "bars": len(bars)}
+
+    def _last(series):
+        value = series[-1] if series else None
+        return round(value, 4) if value is not None else None
+
+    ema50 = ind.ema(closes, 50)
+    ema200 = ind.ema(closes, 200)
+    cell["ema50"] = _last(ema50)
+    cell["ema200"] = _last(ema200)
+    e50, e200 = ema50[-1] if ema50 else None, ema200[-1] if ema200 else None
+    if e50 is None:
+        ma_bias = 0
+    elif e200 is not None and last > e50 > e200:
+        ma_bias = 1
+    elif e200 is not None and last < e50 < e200:
+        ma_bias = -1
+    else:
+        ma_bias = 1 if last >= e50 else -1
+
+    main, sig = ind.macd(closes, 12, 26, 9)
+    cell["macd_main"] = _last(main)
+    cell["macd_signal"] = _last(sig)
+    m, s = (main[-1] if main else None), (sig[-1] if sig else None)
+    if m is None or s is None:
+        macd_bias = 0
+    elif m > s and m > 0:
+        macd_bias = 1
+    elif m < s and m < 0:
+        macd_bias = -1
+    else:
+        macd_bias = 1 if m >= s else -1
+
+    rsi14 = ind.rsi(closes, 14)[-1] if closes else None
+    cell["rsi14"] = round(rsi14, 1) if rsi14 is not None else None
+    if rsi14 is None:
+        rsi_bias = 0
+    elif rsi14 >= 55:
+        rsi_bias = 1
+    elif rsi14 <= 45:
+        rsi_bias = -1
+    else:
+        rsi_bias = 0
+
+    roc24 = _pct(last, closes[-25]) if len(closes) > 24 else None
+    cell["roc24_pct"] = roc24
+    roc_bias = 0 if not roc24 else (1 if roc24 > 0 else -1)
+
+    cell["biases"] = {"ma": ma_bias, "macd": macd_bias,
+                      "rsi": rsi_bias, "roc": roc_bias}
+    score = ma_bias + macd_bias + rsi_bias + roc_bias
+    cell["score"] = score
+    cell["direction"] = ("long" if score >= 2 else
+                         "short" if score <= -2 else "neutral")
+    return cell

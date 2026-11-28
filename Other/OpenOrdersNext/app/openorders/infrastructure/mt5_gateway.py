@@ -6,8 +6,9 @@ MT5 网关 —— 对 MetaTrader5 官方 Python 库的薄封装。
   - MetaTrader5 库仅支持 Windows,且必须与一个已登录的 MT5 终端同机运行。
   - 一个进程绑定一个终端;多终端要多进程。
 
-本模块只负责:连接、取已收盘 K 线/最新 tick、账户、持仓、
-市价开仓、平仓、改 SL/TP、按品种+方向批量改 SL/TP
+本模块只负责:连接、取已收盘 K 线/最新 tick、账户、持仓、挂单、
+市价开仓、挂单下单、平仓、删挂单、改 SL/TP(持仓与挂单)、
+按品种+方向批量改 SL/TP
 (旧系统里要 EA 侧 /api/SetBatchTpSl 才能做的事,这里直接实现)。
 交易函数都返回结果字典(retcode/comment),由调用方判断成败。
 """
@@ -122,13 +123,114 @@ class Mt5Gateway:
             if magic is not None and p.magic != magic:
                 continue
             out.append({
-                "ticket": p.ticket,
+                "ticket": p.ticket, "symbol": p.symbol,
                 "direction": 1 if p.type == self.mt5.POSITION_TYPE_BUY else -1,
                 "volume": p.volume, "price_open": p.price_open,
                 "price_current": p.price_current, "sl": p.sl, "tp": p.tp,
                 "profit": p.profit, "magic": p.magic, "comment": p.comment,
+                "time": time.strftime(
+                    "%Y-%m-%d %H:%M:%S", time.localtime(p.time)),
             })
         return out
+
+    # ---------------- 品种目录 ----------------
+
+    def all_symbols(self) -> list[dict]:
+        """终端全部品种(名称/分类路径/描述),供品种目录与收藏使用。"""
+        rows = self.mt5.symbols_get() or []
+        return [{"name": s.name, "path": getattr(s, "path", "") or "",
+                 "description": getattr(s, "description", "") or ""}
+                for s in rows]
+
+    # ---------------- 挂单 ----------------
+
+    # MT5 挂单类型枚举值 -> 页面口径名称(同老 TradePendingOrderDto.Type)
+    _ORDER_TYPE_NAMES = {
+        2: "buy_limit", 3: "sell_limit", 4: "buy_stop", 5: "sell_stop",
+        6: "buy_stop_limit", 7: "sell_stop_limit",
+    }
+
+    def pending_orders(self, symbol: str | None = None) -> list[dict]:
+        """当前账户全部挂单(可按品种过滤),字段同老「当前挂单」表。"""
+        if symbol:
+            rows = self.mt5.orders_get(symbol=symbol) or []
+        else:
+            rows = self.mt5.orders_get() or []
+        out = []
+        for o in rows:
+            out.append({
+                "ticket": o.ticket, "symbol": o.symbol,
+                "type": self._ORDER_TYPE_NAMES.get(o.type, str(o.type)),
+                "type_raw": o.type,
+                "volume": o.volume_initial,
+                "price_open": o.price_open,
+                "price_current": o.price_current,
+                "sl": o.sl, "tp": o.tp,
+                "time_setup": time.strftime(
+                    "%Y-%m-%d %H:%M:%S", time.localtime(o.time_setup)),
+                "magic": o.magic, "comment": o.comment,
+            })
+        return out
+
+    def pending_order(self, order_type: str, volume: float, price: float,
+                      sl: float = 0.0, tp: float = 0.0, magic: int = 0,
+                      comment: str = "") -> dict:
+        """挂单下单(TRADE_ACTION_PENDING)。order_type 为
+        buy_limit/sell_limit/buy_stop/sell_stop 之一。"""
+        type_const = {
+            "buy_limit": self.mt5.ORDER_TYPE_BUY_LIMIT,
+            "sell_limit": self.mt5.ORDER_TYPE_SELL_LIMIT,
+            "buy_stop": self.mt5.ORDER_TYPE_BUY_STOP,
+            "sell_stop": self.mt5.ORDER_TYPE_SELL_STOP,
+        }[order_type]
+        request = {
+            "action": self.mt5.TRADE_ACTION_PENDING,
+            "symbol": self.symbol,
+            "volume": volume,
+            "type": type_const,
+            "price": price,
+            "sl": sl,
+            "tp": tp,
+            "magic": magic,
+            "comment": comment,
+            "type_time": self.mt5.ORDER_TIME_GTC,
+            "type_filling": self.mt5.ORDER_FILLING_IOC,
+        }
+        result = self.mt5.order_send(request)
+        if result is None:
+            return {"retcode": None, "comment": "no result", "order": 0,
+                    "price": price}
+        return {"retcode": result.retcode, "comment": result.comment,
+                "order": result.order, "price": price}
+
+    def remove_order(self, ticket: int) -> dict:
+        """删除挂单(TRADE_ACTION_REMOVE)。"""
+        request = {"action": self.mt5.TRADE_ACTION_REMOVE,
+                   "order": ticket}
+        result = self.mt5.order_send(request)
+        if result is None:
+            return {"retcode": None, "comment": "no result"}
+        return {"retcode": result.retcode, "comment": result.comment}
+
+    def modify_order_sltp(self, ticket: int, sl: float, tp: float) -> dict:
+        """改挂单的止损/止盈(TRADE_ACTION_MODIFY,价格保持不变)。"""
+        rows = self.mt5.orders_get(ticket=ticket) or []
+        if not rows:
+            return {"retcode": None, "comment": "order not found"}
+        o = rows[0]
+        request = {
+            "action": self.mt5.TRADE_ACTION_MODIFY,
+            "order": ticket,
+            "symbol": o.symbol,
+            "price": o.price_open,
+            "sl": sl,
+            "tp": tp,
+            "type_time": self.mt5.ORDER_TIME_GTC,
+        }
+        result = self.mt5.order_send(request)
+        if result is None:
+            return {"retcode": None, "comment": "no result"}
+        return {"retcode": result.retcode, "comment": result.comment}
 
     # ---------------- 交易 ----------------
 

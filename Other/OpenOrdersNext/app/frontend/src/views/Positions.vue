@@ -36,8 +36,9 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column v-if="columns.includes('ticket')" label="操作" width="90">
+        <el-table-column v-if="columns.includes('ticket')" label="操作" width="170">
           <template #default="{ row }">
+            <el-button text @click="openModify(row)">改止盈止损</el-button>
             <el-button text type="danger" @click="closePosition(row)">
               平仓
             </el-button>
@@ -45,11 +46,32 @@
         </el-table-column>
       </el-table>
     </el-card>
+
+    <el-dialog v-model="modifyDialog" title="改止盈止损（票号级）" width="440px">
+      <el-form label-width="80px">
+        <el-form-item label="票号">
+          <span>{{ modify.ticket }}（{{ symbol }} 持仓）</span>
+        </el-form-item>
+        <el-form-item label="止损价">
+          <el-input-number v-model="modify.sl" :min="0" :precision="2" clearable />
+        </el-form-item>
+        <el-form-item label="止盈价">
+          <el-input-number v-model="modify.tp" :min="0" :precision="2" clearable />
+        </el-form-item>
+        <div class="hint">留空 = 保持不变；填 0 = 清除；大于 0 = 设为该价。</div>
+      </el-form>
+      <template #footer>
+        <el-button @click="modifyDialog = false">取消</el-button>
+        <el-button type="primary" :loading="modifying" @click="submitModify">
+          保存
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 
@@ -58,6 +80,9 @@ const account = ref(null)
 const positions = ref([])
 const loading = ref(false)
 const error = ref('')
+const modifyDialog = ref(false)
+const modifying = ref(false)
+const modify = reactive({ ticket: null, sl: null, tp: null })
 
 // 持仓字段以网关返回为准（不同终端版本略有差异），按首行键名动态生成列。
 const columns = computed(() =>
@@ -89,6 +114,35 @@ async function load() {
     positions.value = []
   } finally {
     loading.value = false
+  }
+}
+
+function openModify(row) {
+  modify.ticket = row.ticket
+  modify.sl = row.sl || null
+  modify.tp = row.tp || null
+  modifyDialog.value = true
+}
+
+async function submitModify() {
+  modifying.value = true
+  try {
+    await client.post('/api/trade/modify-sltp', {
+      symbol: symbol.value,
+      ticket: modify.ticket,
+      kind: 'position',
+      sl: modify.sl,
+      tp: modify.tp,
+    })
+    ElMessage.success('已修改')
+    modifyDialog.value = false
+    await load()
+  } catch (e) {
+    ElMessage.error(
+      (e.response && e.response.data && e.response.data.detail) || '修改失败',
+    )
+  } finally {
+    modifying.value = false
   }
 }
 
@@ -129,6 +183,10 @@ onMounted(load)
 }
 .block {
   margin-bottom: 16px;
+}
+.hint {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
 }
 .profit-up {
   color: #67c23a;

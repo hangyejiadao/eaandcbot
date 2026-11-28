@@ -7,7 +7,7 @@
     </div>
 
     <el-row :gutter="16">
-      <el-col :span="9">
+      <el-col :span="7">
         <el-card>
           <template #header>已保存配置</template>
           <el-table :data="list" stripe empty-text="暂无配置" @row-click="open">
@@ -23,42 +23,366 @@
           </el-table>
         </el-card>
       </el-col>
-      <el-col :span="15">
+      <el-col :span="17">
         <el-card v-if="current">
           <template #header>
-            {{ current }} 的配置（JSON，保存时后端做结构校验）
+            {{ current }} 的配置
+            <span class="fr">
+              <el-radio-group v-model="mode" size="small" @change="switchMode">
+                <el-radio-button value="structured">结构化编辑</el-radio-button>
+                <el-radio-button value="json">JSON 高级模式</el-radio-button>
+              </el-radio-group>
+              <el-button size="small" @click="exportConfig">导出 JSON</el-button>
+              <el-upload
+                class="import-upload"
+                :show-file-list="false"
+                :before-upload="importConfig"
+                accept="application/json"
+              >
+                <el-button size="small">导入 JSON</el-button>
+              </el-upload>
+              <el-button size="small" type="primary" :loading="saving" @click="save">
+                保存
+              </el-button>
+            </span>
           </template>
-          <el-input v-model="editor" type="textarea" :rows="22" class="editor" />
-          <div class="actions">
-            <el-button type="primary" :loading="saving" @click="save">保存</el-button>
-          </div>
+
+          <template v-if="mode === 'structured'">
+            <el-form label-width="130px" class="global-form">
+              <el-form-item label="止损点数">
+                <el-input-number v-model="payload.StopLossPoint" :min="0" />
+              </el-form-item>
+              <el-form-item label="止盈点数">
+                <el-input-number v-model="payload.ProfitPoint" :min="0" />
+              </el-form-item>
+              <el-form-item label="仓位模式">
+                <el-radio-group v-model="positionMode">
+                  <el-radio-button value="percentage">按余额百分比</el-radio-button>
+                  <el-radio-button value="fixed">固定手数</el-radio-button>
+                </el-radio-group>
+              </el-form-item>
+              <el-form-item v-if="positionMode === 'fixed'" label="固定手数">
+                <el-input-number
+                  v-model="payload.PositionSet.FixedPositionValue"
+                  :min="0"
+                  :step="0.01"
+                />
+              </el-form-item>
+              <el-form-item v-else label="风险百分比(%)">
+                <el-input-number
+                  v-model="payload.PositionSet.PercentageValue"
+                  :min="0"
+                  :max="100"
+                />
+              </el-form-item>
+              <el-form-item label="逆势加仓">
+                <el-switch v-model="payload.AddPositionAgainstTrend.IsActive" />
+                <span class="inline-label">启动点数</span>
+                <el-input-number
+                  v-model="payload.AddPositionAgainstTrend.StartPoint"
+                  :min="0"
+                />
+                <span class="inline-label">间隔点数</span>
+                <el-input-number
+                  v-model="payload.AddPositionAgainstTrend.AddPositionInterval"
+                  :min="0"
+                />
+                <span class="inline-label">最多次数</span>
+                <el-input-number
+                  v-model="payload.AddPositionAgainstTrend.MaxAddPositionCount"
+                  :min="0"
+                />
+              </el-form-item>
+            </el-form>
+
+            <div class="strategies-head">
+              <span>策略（{{ payload.Strategies.length }}）</span>
+              <el-button size="small" type="primary" @click="addStrategy">
+                新增策略
+              </el-button>
+            </div>
+            <el-table :data="payload.Strategies" stripe empty-text="暂无策略">
+              <el-table-column prop="StrategyName" label="名称" />
+              <el-table-column label="方向" width="80">
+                <template #default="{ row }">
+                  {{ row.OrderType === 2 ? 'Sell' : 'Buy' }}
+                </template>
+              </el-table-column>
+              <el-table-column label="启用" width="70">
+                <template #default="{ row }">
+                  <el-tag v-if="row.IsActive" type="success">启用</el-tag>
+                  <el-tag v-else type="info">停用</el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="条件数" width="90">
+                <template #default="{ row }">{{ conditionCount(row) }}</template>
+              </el-table-column>
+              <el-table-column label="操作" width="140">
+                <template #default="{ row, $index }">
+                  <el-button text @click="editStrategy($index)">编辑</el-button>
+                  <el-button text type="danger" @click="removeStrategy($index)">
+                    删除
+                  </el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </template>
+
+          <el-input
+            v-else
+            v-model="editor"
+            type="textarea"
+            :rows="24"
+            class="editor"
+          />
         </el-card>
         <el-empty v-else description="从左侧选择一个配置，或新建" />
       </el-col>
     </el-row>
+
+    <el-dialog v-model="strategyDialog" title="编辑策略" width="760px">
+      <el-form v-if="draft" label-width="110px">
+        <el-form-item label="策略名称">
+          <el-input v-model="draft.StrategyName" />
+        </el-form-item>
+        <el-form-item label="启用">
+          <el-switch v-model="draft.IsActive" />
+        </el-form-item>
+        <el-form-item label="方向">
+          <el-radio-group v-model="draft.OrderType">
+            <el-radio-button :value="1">Buy</el-radio-button>
+            <el-radio-button :value="2">Sell</el-radio-button>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="交易选项">
+          <el-checkbox v-model="draft.CloseReverseOrder">平反向订单</el-checkbox>
+          <el-checkbox v-model="draft.IsCloseBuy">平多单</el-checkbox>
+          <el-checkbox v-model="draft.IsCloseSell">平空单</el-checkbox>
+        </el-form-item>
+        <el-form-item label="交易频率">
+          <el-input-number v-model="draft.TradeFrequency" :min="0" />
+        </el-form-item>
+        <el-form-item label="仓位">
+          <el-radio-group v-model="draftPositionMode">
+            <el-radio-button value="percentage">按余额百分比</el-radio-button>
+            <el-radio-button value="fixed">固定手数</el-radio-button>
+          </el-radio-group>
+          <el-input-number
+            v-if="draftPositionMode === 'fixed'"
+            v-model="draft.PositionSet.FixedPositionValue"
+            :min="0"
+            :step="0.01"
+            class="inline-num"
+          />
+          <el-input-number
+            v-else
+            v-model="draft.PositionSet.PercentageValue"
+            :min="0"
+            :max="100"
+            class="inline-num"
+          />
+        </el-form-item>
+        <el-form-item label="逆势加仓">
+          <el-switch v-model="draft.PositionAgainstTrend.IsActive" />
+          <span class="inline-label">启动</span>
+          <el-input-number
+            v-model="draft.PositionAgainstTrend.StartPoint"
+            :min="0"
+          />
+          <span class="inline-label">间隔</span>
+          <el-input-number
+            v-model="draft.PositionAgainstTrend.AddPositionInterval"
+            :min="0"
+          />
+          <span class="inline-label">次数</span>
+          <el-input-number
+            v-model="draft.PositionAgainstTrend.MaxAddPositionCount"
+            :min="0"
+          />
+        </el-form-item>
+      </el-form>
+
+      <div v-if="draft" v-for="group in CONDITION_GROUPS" :key="group.key" class="cond-group">
+        <div class="cond-head">
+          <span>{{ group.label }}（{{ draft[group.key].length }}）</span>
+          <el-button size="small" @click="addCondition(group.key)">添加条件</el-button>
+        </div>
+        <div
+          v-for="(cond, ci) in draft[group.key]"
+          :key="ci"
+          class="cond-card"
+        >
+          <div class="cond-fields">
+            <span v-for="(value, key) in cond" :key="key" class="cond-field">
+              <span class="cond-key">{{ key }}</span>
+              <el-switch v-if="typeof value === 'boolean'" v-model="cond[key]" />
+              <el-input-number
+                v-else-if="typeof value === 'number'"
+                v-model="cond[key]"
+                size="small"
+                class="cond-num"
+              />
+              <el-input v-else v-model="cond[key]" size="small" class="cond-text" />
+            </span>
+          </div>
+          <el-button text type="danger" @click="removeCondition(group.key, ci)">
+            删除条件
+          </el-button>
+        </div>
+      </div>
+
+      <template #footer>
+        <el-button @click="strategyDialog = false">取消</el-button>
+        <el-button type="primary" @click="confirmStrategy">确定</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 
+const CONDITION_GROUPS = [
+  { key: 'MacdCrossEntities', label: 'MACD 金叉/死叉条件' },
+  { key: 'MacdZeroEntities', label: 'MACD 零轴条件' },
+  { key: 'RsiBreakEntity', label: 'RSI 突破条件' },
+  { key: 'MaCrossEntity', label: '均线交叉条件' },
+  { key: 'MaArrangeEntity', label: '均线排列条件' },
+]
+const CONDITION_TEMPLATES = {
+  MacdCrossEntities: {
+    IsActive: true, Fast_EMA_PERIOD: 12, SLOW_EMA_PERIOD: 26,
+    MACD_SMA: 9, Applied_Price: 1, Time: 16385,
+  },
+  MacdZeroEntities: {
+    IsActive: true, Fast_EMA_PERIOD: 12, SLOW_EMA_PERIOD: 26,
+    MACD_SMA: 9, Applied_Price: 1, Time: 16385,
+  },
+  RsiBreakEntity: {
+    IsActive: true, Period: 14, BreakBuyValue: 0, BreakSellValue: 0,
+    Time: 16385, Applied_Price: 1,
+  },
+  MaCrossEntity: {
+    IsActive: true, ShortMaPeriod: 5, LongMaPeriod: 20, MaShift: 0,
+    Time: 16385, MaMethod: 0, AppliedPrice: 1,
+  },
+  MaArrangeEntity: {
+    IsActive: true, ShortMaPeriod: 5, MiddleMaPeriod: 10,
+    LongMaPeriod: 20, MaShift: 0, Time: 16385, MaMethod: 0,
+    AppliedPrice: 1,
+  },
+}
+
+function defaultPayload() {
+  return {
+    StopLossPoint: 800,
+    ProfitPoint: 1500,
+    PositionSet: {
+      IsFixedPosition: false, IsPercentage: true,
+      FixedPositionValue: 0, PercentageValue: 10,
+    },
+    AddPositionAgainstTrend: {
+      IsActive: false, AddPositionInterval: 600,
+      MaxAddPositionCount: 1, StartPoint: 800,
+    },
+    Strategies: [],
+  }
+}
+
+function defaultStrategy() {
+  return {
+    Id: 0, StrategyName: '', IsActive: false, OrderType: 1,
+    CloseReverseOrder: true, IsCloseBuy: true, IsCloseSell: true,
+    TradeFrequency: 0,
+    PositionSet: {
+      IsFixedPosition: false, IsPercentage: true,
+      FixedPositionValue: 0, PercentageValue: 10,
+    },
+    PositionAgainstTrend: {
+      IsActive: false, AddPositionInterval: 600,
+      MaxAddPositionCount: 1, StartPoint: 800,
+    },
+    MacdCrossEntities: [], MacdZeroEntities: [], RsiBreakEntity: [],
+    MaCrossEntity: [], MaArrangeEntity: [],
+  }
+}
+
+function normalizePayload(data) {
+  const base = defaultPayload()
+  const out = { ...base, ...(data || {}) }
+  out.PositionSet = { ...base.PositionSet, ...(out.PositionSet || {}) }
+  out.AddPositionAgainstTrend = {
+    ...base.AddPositionAgainstTrend, ...(out.AddPositionAgainstTrend || {}),
+  }
+  out.Strategies = (out.Strategies || []).map((s) => {
+    const d = defaultStrategy()
+    const merged = { ...d, ...s }
+    merged.PositionSet = { ...d.PositionSet, ...(s.PositionSet || {}) }
+    merged.PositionAgainstTrend = {
+      ...d.PositionAgainstTrend, ...(s.PositionAgainstTrend || {}),
+    }
+    for (const g of CONDITION_GROUPS) {
+      merged[g.key] = Array.isArray(s[g.key]) ? s[g.key] : []
+    }
+    return merged
+  })
+  return out
+}
+
 const list = ref([])
 const current = ref('')
+const payload = reactive(defaultPayload())
 const editor = ref('')
+const mode = ref('structured')
 const newSymbol = ref('')
 const saving = ref(false)
+const strategyDialog = ref(false)
+const draft = ref(null)
+const draftIndex = ref(-1)
+
+const positionMode = computed({
+  get: () => (payload.PositionSet.IsFixedPosition ? 'fixed' : 'percentage'),
+  set: (v) => {
+    payload.PositionSet.IsFixedPosition = v === 'fixed'
+    payload.PositionSet.IsPercentage = v !== 'fixed'
+  },
+})
+const draftPositionMode = computed({
+  get: () =>
+    draft.value && draft.value.PositionSet.IsFixedPosition
+      ? 'fixed'
+      : 'percentage',
+  set: (v) => {
+    draft.value.PositionSet.IsFixedPosition = v === 'fixed'
+    draft.value.PositionSet.IsPercentage = v !== 'fixed'
+  },
+})
+
+function conditionCount(strategy) {
+  return CONDITION_GROUPS.reduce(
+    (sum, g) => sum + (strategy[g.key] || []).length, 0)
+}
 
 async function loadList() {
   const resp = await client.get('/api/configs')
   list.value = resp.data
 }
 
+function setPayload(data) {
+  const normalized = normalizePayload(data)
+  for (const key of Object.keys(payload)) {
+    delete payload[key]
+  }
+  Object.assign(payload, normalized)
+}
+
 async function open(row) {
   const resp = await client.get(`/api/configs/${row.symbol}`)
   current.value = row.symbol
-  editor.value = JSON.stringify(resp.data.config, null, 2)
+  setPayload(resp.data.config)
+  mode.value = 'structured'
 }
 
 function createNew() {
@@ -68,21 +392,40 @@ function createNew() {
     return
   }
   current.value = s
-  editor.value = '{\n  "strategies": []\n}'
+  setPayload(null)
+  mode.value = 'structured'
+}
+
+function switchMode(next) {
+  if (next === 'json') {
+    editor.value = JSON.stringify(payload, null, 2)
+  } else {
+    try {
+      setPayload(JSON.parse(editor.value))
+    } catch (e) {
+      ElMessage.error('JSON 格式不正确，无法切回结构化模式')
+      mode.value = 'json'
+    }
+  }
 }
 
 async function save() {
-  let payload
-  try {
-    payload = JSON.parse(editor.value)
-  } catch (e) {
-    ElMessage.error('JSON 格式不正确')
-    return
+  let data = payload
+  if (mode.value === 'json') {
+    try {
+      data = JSON.parse(editor.value)
+    } catch (e) {
+      ElMessage.error('JSON 格式不正确')
+      return
+    }
   }
   saving.value = true
   try {
-    const resp = await client.put(`/api/configs/${current.value}`, payload)
+    const resp = await client.put(`/api/configs/${current.value}`, data)
     ElMessage.success(`已保存（${resp.data.strategies} 个策略）`)
+    if (mode.value === 'json') {
+      setPayload(data)
+    }
     await loadList()
   } catch (e) {
     ElMessage.error(
@@ -93,6 +436,79 @@ async function save() {
   }
 }
 
+async function exportConfig() {
+  try {
+    const resp = await client.get(`/api/configs/${current.value}/export`, {
+      responseType: 'blob',
+    })
+    const url = URL.createObjectURL(resp.data)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${current.value}Config.json`
+    a.click()
+    URL.revokeObjectURL(url)
+  } catch (e) {
+    ElMessage.error('导出失败（该品种可能暂无配置）')
+  }
+}
+
+function importConfig(file) {
+  const reader = new FileReader()
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result))
+      setPayload(data)
+      mode.value = 'structured'
+      ElMessage.success('已载入导入的配置，检查后点保存生效')
+    } catch (e) {
+      ElMessage.error('导入文件不是合法 JSON')
+    }
+  }
+  reader.readAsText(file)
+  return false
+}
+
+function addStrategy() {
+  draft.value = defaultStrategy()
+  draftIndex.value = -1
+  strategyDialog.value = true
+}
+
+function editStrategy(index) {
+  draft.value = JSON.parse(JSON.stringify(payload.Strategies[index]))
+  draftIndex.value = index
+  strategyDialog.value = true
+}
+
+function confirmStrategy() {
+  if (!draft.value.StrategyName.trim()) {
+    ElMessage.warning('请填写策略名称')
+    return
+  }
+  if (draftIndex.value >= 0) {
+    payload.Strategies[draftIndex.value] = draft.value
+  } else {
+    draft.value.Id = payload.Strategies.length
+      ? Math.max(...payload.Strategies.map((s) => s.Id || 0)) + 1
+      : 1
+    payload.Strategies.push(draft.value)
+  }
+  strategyDialog.value = false
+}
+
+async function removeStrategy(index) {
+  await ElMessageBox.confirm('删除该策略？', '确认', { type: 'warning' })
+  payload.Strategies.splice(index, 1)
+}
+
+function addCondition(key) {
+  draft.value[key].push({ ...CONDITION_TEMPLATES[key] })
+}
+
+function removeCondition(key, index) {
+  draft.value[key].splice(index, 1)
+}
+
 async function remove(symbol) {
   await ElMessageBox.confirm(`删除 ${symbol} 的配置？`, '确认', {
     type: 'warning',
@@ -100,7 +516,6 @@ async function remove(symbol) {
   await client.delete(`/api/configs/${symbol}`)
   if (current.value === symbol) {
     current.value = ''
-    editor.value = ''
   }
   await loadList()
 }
@@ -117,11 +532,76 @@ onMounted(loadList)
 .symbol {
   width: 200px;
 }
+.fr {
+  float: right;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.import-upload {
+  display: inline-block;
+}
 .editor :deep(textarea) {
   font-family: Consolas, Menlo, monospace;
   font-size: 12.5px;
 }
-.actions {
-  margin-top: 12px;
+.global-form {
+  max-width: 860px;
+}
+.inline-label {
+  margin: 0 6px 0 16px;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+}
+.inline-num {
+  margin-left: 12px;
+}
+.strategies-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 14px 0 8px;
+  font-weight: 600;
+}
+.cond-group {
+  margin-top: 16px;
+}
+.cond-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.cond-card {
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.cond-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.cond-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cond-key {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+.cond-num {
+  width: 110px;
+}
+.cond-text {
+  width: 120px;
 }
 </style>

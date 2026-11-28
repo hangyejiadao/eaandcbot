@@ -20,7 +20,7 @@ import json
 import os
 import threading
 import time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -306,6 +306,23 @@ async def get_config(symbol: str):
         conn.close()
 
 
+@app.get("/api/configs/{symbol}/export")
+async def export_config(symbol: str):
+    """导出该品种配置为 {Symbol}Config.json 下载(同老 export 口径)。"""
+    conn = db.connect()
+    try:
+        payload = configs_repo.get_payload(conn, symbol)
+    finally:
+        conn.close()
+    if payload is None:
+        raise HTTPException(404, "该品种暂无配置")
+    body = json.dumps(payload, ensure_ascii=False, indent=2)
+    return Response(
+        content=body, media_type="application/json",
+        headers={"Content-Disposition":
+                 f'attachment; filename="{symbol}Config.json"'})
+
+
 @app.put("/api/configs/{symbol}")
 async def put_config(symbol: str, payload: dict):
     try:
@@ -314,7 +331,9 @@ async def put_config(symbol: str, payload: dict):
         raise HTTPException(400, f"配置结构不合法:{e}")
     conn = db.connect()
     try:
-        configs_repo.save_payload(conn, symbol, summary.to_dict())
+        # 校验过后存原始载荷:条件列表等结构由仓库原样落 JSON 列,
+        # 避免 from_dict/to_dict 往返把未知字段丢掉。
+        configs_repo.save_payload(conn, symbol, payload)
         conn.commit()
     finally:
         conn.close()
@@ -345,19 +364,281 @@ async def positions(symbol: str = "XAUUSD"):
     return gateway(symbol).positions()
 
 
+def _gate_block_reason() -> str | None:
+    """MT5 账号对账闸门(与 EA 订单通道同一口径):新下单路径先过闸门,
+    终端当前登录与当前档案不一致时不许下单。_accounts 在模块后部组装,
+    函数运行时已存在。"""
+    try:
+        return _accounts.block_reason()
+    except Exception:
+        return None
+
+
+def _check_gate() -> None:
+    reason = _gate_block_reason()
+    if reason:
+        raise HTTPException(409, reason)
+
+
+# 下单方向校验(复刻老 OrderDirectionValidator):市价单按实时报价校验
+# 止损/止盈方向,挂单按挂单价校验止损,漂移单不拦截(由 EA 自行校验);
+# 取不到报价时放行,不让行情抖动堵死全部下单(同老口径)。
+def _validate_market_direction(is_buy: bool, symbol: str, sl: float,
+                               tp: float, bid: float, ask: float):
+    if is_buy:
+        if sl > 0 and sl >= bid:
+            return (f"买单止损方向错误:{symbol} 买单止损 {sl} 必须低于"
+                    f"当前买价 {bid}(卖价 {ask}),已拒绝下单。")
+        if tp > 0 and tp <= ask:
+            return (f"买单止盈方向错误:{symbol} 买单止盈 {tp} 必须高于"
+                    f"当前卖价 {ask}(买价 {bid}),已拒绝下单。")
+        return None
+    if sl > 0 and sl <= ask:
+        return (f"卖单止损方向错误:{symbol} 卖单止损 {sl} 必须高于"
+                f"当前卖价 {ask}(买价 {bid}),已拒绝下单。")
+    if tp > 0 and tp >= bid:
+        return (f"卖单止盈方向错误:{symbol} 卖单止盈 {tp} 必须低于"
+                f"当前买价 {bid}(卖价 {ask}),已拒绝下单。")
+    return None
+
+
+def _validate_pending_direction(is_buy: bool, symbol: str, sl: float,
+                                pending_price: float):
+    if sl <= 0:
+        return None
+    if is_buy and sl >= pending_price:
+        return (f"买入挂单止损方向错误:{symbol} 挂单价 {pending_price},"
+                f"止损 {sl} 必须低于挂单价,已拒绝下单。")
+    if not is_buy and sl <= pending_price:
+        return (f"卖出挂单止损方向错误:{symbol} 挂单价 {pending_price},"
+                f"止损 {sl} 必须高于挂单价,已拒绝下单。")
+    return None
+
+
+_TF_SCREENSHOT_KEYS = {
+    "M1", "M2", "M3", "M4", "M5", "M6", "M10", "M12", "M15", "M20",
+    "M30", "H1", "H2", "H3", "H4", "H6", "H8", "H12", "D1", "W1", "MN1",
+}
+
+
+def _extract_screenshot_paths(response: str) -> dict:
+    """从 EA 应答提取截图路径(复刻老 TradeOrderScreenshots.ExtractPaths):
+    应答为分号分隔的 KEY=value,SCREENSHOTPATH 归 H1,SCREENSHOT<周期>
+    归对应周期。"""
+    paths: dict[str, str] = {}
+    for item in (response or "").split(";"):
+        item = item.strip()
+        sep = item.find("=")
+        if sep <= 0 or sep == len(item) - 1:
+            continue
+        key = item[:sep].strip().upper()
+        if key == "SCREENSHOTPATH":
+            key = "H1"
+        elif key.startswith("SCREENSHOT"):
+            key = key[len("SCREENSHOT"):]
+        if key in _TF_SCREENSHOT_KEYS:
+            paths[key] = item[sep + 1:].strip()
+    return paths
+
+
+def _resolve_strategy_names(conn, payload: dict) -> list[str]:
+    """开仓所选策略快照:优先按 strategy_ids 查名,兼容直接传名字。"""
+    names: list[str] = []
+    for sid in payload.get("strategy_ids") or []:
+        row = conn.execute(
+            "SELECT Name FROM TradingStrategies WHERE Id=?",
+            (int(sid),)).fetchone()
+        if row is None:
+            raise HTTPException(400, f"策略不存在:{sid}")
+        names.append(row["Name"])
+    for name in payload.get("strategy_names") or []:
+        if str(name) not in names:
+            names.append(str(name))
+    return names
+
+
+def _insert_order_record(conn, *, operation: str, symbol: str, lot: float,
+                         sl: float, tp: float, pending_price: float,
+                         profit_point: float, reason: str, news: str,
+                         ea_request: str, ea_response: str,
+                         screenshot_paths: dict,
+                         strategy_names: list[str]) -> int:
+    """下单留档:写 TradeOrderRecords + 策略快照行(同老 PlaceOrder)。"""
+    from ..infrastructure.persistence import ef as _ef
+    cur = conn.execute(
+        "INSERT INTO TradeOrderRecords (UserName, CreatedUtc,"
+        " Operation, Symbol, Lot, StopLossPrice, PendingPrice,"
+        " ProfitPoint, TakeProfitPrice, Reason, News,"
+        " ChartInterval, StudiesJson, EaRequest, EaResponse,"
+        " ScreenshotPath, ScreenshotUrl, ReviewNotes,"
+        " ChartScreenshotPathsJson, ChartScreenshotUrlsJson)"
+        " VALUES ('', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '60', '[]', ?, ?,"
+        " ?, NULL, '', ?, '{}')",
+        (_ef.utc_text(), operation, symbol, lot, sl,
+         pending_price if pending_price > 0 else None,
+         profit_point if profit_point > 0 else None,
+         tp if tp > 0 else None, reason, news, ea_request, ea_response,
+         next(iter(screenshot_paths.values()), None),
+         json.dumps(screenshot_paths, ensure_ascii=False)))
+    record_id = int(cur.lastrowid)
+    for name in strategy_names:
+        found = conn.execute(
+            "SELECT Id FROM TradingStrategies WHERE Name=?",
+            (name,)).fetchone()
+        conn.execute(
+            "INSERT INTO TradeOrderRecordStrategies"
+            " (TradeOrderRecordId, StrategyId, StrategyName)"
+            " VALUES (?, ?, ?)",
+            (record_id, found["Id"] if found else 0, name))
+    return record_id
+
+
+_ORDER_OPERATIONS = {"Buy", "Sell", "DriftBuy", "DriftSell",
+                     "PendingBuy", "PendingSell"}
+
+
 @app.post("/api/trade/order")
 async def trade_order(payload: dict):
+    """统一开仓:市价(Buy/Sell,网关直连)、挂单(PendingBuy/PendingSell,
+    网关 TRADE_ACTION_PENDING)、漂移止损单(DriftBuy/DriftSell,经 EA
+    通道下单、过对账闸门)。带 operation 的请求按老 PlaceOrder 口径校验
+    (理由必填、止损必填、挂单/漂移单禁填止盈价、方向校验、策略必选),
+    执行后一律留档到 TradeOrderRecords。无 operation 的旧载荷保持原
+    市价直通行为,不强制理由/策略。"""
     trade_enabled()
-    symbol = str(payload.get("symbol", "XAUUSD"))
-    direction = 1 if payload.get("direction", "buy") == "buy" else -1
-    gw = gateway(symbol)
-    result = gw.market_order(direction, float(payload["volume"]),
-                             float(payload.get("sl", 0.0)),
-                             float(payload.get("tp", 0.0)),
-                             comment="openorders-web")
-    db.log(f"手动下单 {symbol} {'多' if direction > 0 else '空'} "
-           f"{payload['volume']}手 -> {result}")
-    return result
+    symbol = str(payload.get("symbol", "XAUUSD")).upper()
+    operation = str(payload.get("operation", "") or "")
+    legacy = operation not in _ORDER_OPERATIONS
+    if legacy:
+        operation = "Buy" if payload.get("direction", "buy") == "buy" \
+            else "Sell"
+    is_buy = operation in ("Buy", "DriftBuy", "PendingBuy")
+    is_pending = operation in ("PendingBuy", "PendingSell")
+    is_drift = operation in ("DriftBuy", "DriftSell")
+    volume = float(payload.get("volume", payload.get("lot", 0)) or 0)
+    sl = float(payload.get("sl", payload.get("stop_loss_price", 0)) or 0)
+    tp = float(payload.get("tp", payload.get("take_profit_price", 0)) or 0)
+    pending_price = float(payload.get("pending_price", 0) or 0)
+    profit_point = float(payload.get("profit_point", 0) or 0)
+    reason = str(payload.get("reason", ""))
+    news = str(payload.get("news", ""))
+
+    if not legacy:
+        if not reason.strip():
+            raise HTTPException(400, "请填写开仓理由。")
+        if sl == 0:
+            raise HTTPException(400, "请填写止损价格。")
+        if tp < 0:
+            raise HTTPException(400, "止盈价格不能为负数。")
+        if is_pending and tp > 0:
+            raise HTTPException(
+                400, "挂单暂不支持止盈价格,请将止盈价格留空(0),"
+                     "或改用市价开仓。")
+        if is_drift and tp > 0:
+            raise HTTPException(
+                400, "漂移止损单请使用止盈点数,止盈价格请留空(0)。")
+        if is_pending and pending_price <= 0:
+            raise HTTPException(400, "请填写挂单价格。")
+        if volume <= 0:
+            raise HTTPException(400, "手数必须大于 0。")
+
+    # 新下单路径(挂单/漂移)先过 MT5 账号对账闸门,不绕过。
+    if is_pending or is_drift:
+        _check_gate()
+
+    # 挂单方向校验只看挂单价、不需要终端报价,先于网关连接执行
+    # (同老 ValidatePendingOrder 的无依赖口径)。
+    if is_pending:
+        error = _validate_pending_direction(
+            is_buy, symbol, sl, pending_price)
+        if error:
+            raise HTTPException(400, error)
+
+    conn = db.connect()
+    try:
+        strategy_names = _resolve_strategy_names(conn, payload) \
+            if not legacy else []
+        if not legacy and not strategy_names:
+            raise HTTPException(400, "请至少选择一个策略。")
+
+        gw = gateway(symbol)
+        ea_request = ""
+        ea_response = ""
+        result: dict
+        if is_drift:
+            # 漂移止损是 EA 侧行为(止损随价漂移+止盈点数),网关无法复刻,
+            # 照老口径经 EA 通道下单(EaOrderService 内部再过一次闸门)。
+            query = (f"?Symbol={symbol}&Lot={volume:g}&Sl={sl:g}")
+            if profit_point > 0:
+                query += f"&ProfitPoint={profit_point:g}"
+            path = "/api/BuyWithDriftStopLoss" if is_buy \
+                else "/api/SellWithDriftStopLoss"
+            ea_request = path + query
+            try:
+                ea_response = ea_send(ea_request)
+                result = {"channel": "ea", "request": ea_request,
+                          "response": ea_response, "success": True}
+            except HTTPException as e:
+                ea_response = f"EA request failed: {e.detail}"
+                result = {"channel": "ea", "request": ea_request,
+                          "response": ea_response, "success": False}
+        elif is_pending:
+            pending_type = str(payload.get("pending_type", "auto"))
+            if pending_type == "auto":
+                tick = gw.tick()
+                if is_buy:
+                    pending_type = "buy_limit" \
+                        if pending_price < tick["ask"] else "buy_stop"
+                else:
+                    pending_type = "sell_limit" \
+                        if pending_price > tick["bid"] else "sell_stop"
+            if pending_type not in ("buy_limit", "sell_limit",
+                                    "buy_stop", "sell_stop"):
+                raise HTTPException(400, "挂单类型不正确。")
+            result = gw.pending_order(pending_type, volume, pending_price,
+                                      sl, tp, comment="openorders-web")
+            result["pending_type"] = pending_type
+            ea_request = json.dumps(
+                {"action": "pending", "symbol": symbol,
+                 "type": pending_type, "volume": volume,
+                 "price": pending_price, "sl": sl, "tp": tp},
+                ensure_ascii=False)
+            ea_response = json.dumps(result, ensure_ascii=False)
+        else:
+            if not legacy:
+                try:
+                    tick = gw.tick()
+                    error = _validate_market_direction(
+                        is_buy, symbol, sl, tp, tick["bid"], tick["ask"])
+                    if error:
+                        raise HTTPException(400, error)
+                except HTTPException:
+                    raise
+                except Exception as e:
+                    db.log(f"下单方向校验取报价失败,本次放行:{e}", "warn")
+            result = gw.market_order(1 if is_buy else -1, volume, sl, tp,
+                                     comment="openorders-web")
+            ea_request = json.dumps(
+                {"action": "deal", "symbol": symbol,
+                 "direction": "buy" if is_buy else "sell",
+                 "volume": volume, "sl": sl, "tp": tp},
+                ensure_ascii=False)
+            ea_response = json.dumps(result, ensure_ascii=False)
+
+        screenshot_paths = _extract_screenshot_paths(ea_response)
+        record_id = _insert_order_record(
+            conn, operation=operation, symbol=symbol, lot=volume, sl=sl,
+            tp=tp, pending_price=pending_price,
+            profit_point=profit_point, reason=reason, news=news,
+            ea_request=ea_request, ea_response=ea_response,
+            screenshot_paths=screenshot_paths,
+            strategy_names=strategy_names)
+        conn.commit()
+    finally:
+        conn.close()
+    db.log(f"下单 {operation} {symbol} {volume}手 -> {result} "
+           f"(留档 #{record_id})")
+    return {**result, "record_id": record_id, "operation": operation}
 
 
 @app.post("/api/trade/close")
@@ -366,6 +647,62 @@ async def trade_close(payload: dict):
     symbol = str(payload.get("symbol", "XAUUSD"))
     result = gateway(symbol).close_position(int(payload["ticket"]))
     db.log(f"平仓 {symbol} ticket {payload['ticket']} -> {result}")
+    return result
+
+
+@app.get("/api/pending-orders")
+async def pending_orders(symbol: str | None = None):
+    """当前账户全部挂单(可按品种过滤),字段同老「当前挂单」表。"""
+    gw = gateway(symbol or "XAUUSD")
+    return gw.pending_orders(symbol.upper() if symbol else None)
+
+
+@app.post("/api/trade/delete-order")
+async def trade_delete_order(payload: dict):
+    """删除指定票号的挂单(网关 TRADE_ACTION_REMOVE)。"""
+    trade_enabled()
+    _check_gate()
+    symbol = str(payload.get("symbol", "XAUUSD")).upper()
+    ticket = int(payload["ticket"])
+    result = gateway(symbol).remove_order(ticket)
+    db.log(f"删除挂单 {symbol} ticket {ticket} -> {result}")
+    return result
+
+
+@app.post("/api/trade/modify-sltp")
+async def trade_modify_sltp(payload: dict):
+    """单笔改止盈止损(票号级,复刻老 ModifySlTp 语义):
+    kind=position 改持仓、kind=order 改挂单;sl/tp 不传或 null 表示
+    保持不变,0 表示清除,大于 0 表示设为该价。"""
+    trade_enabled()
+    _check_gate()
+    symbol = str(payload.get("symbol", "XAUUSD")).upper()
+    kind = str(payload.get("kind", "position"))
+    ticket = int(payload["ticket"])
+    gw = gateway(symbol)
+    if kind == "position":
+        current = next((p for p in gw.positions()
+                        if p["ticket"] == ticket), None)
+        if current is None:
+            raise HTTPException(404, "持仓不存在")
+        sl = current["sl"] if payload.get("sl") is None \
+            else float(payload["sl"])
+        tp = current["tp"] if payload.get("tp") is None \
+            else float(payload["tp"])
+        result = gw.modify_sltp(ticket, sl, tp)
+    elif kind == "order":
+        current = next((o for o in gw.pending_orders(symbol)
+                        if o["ticket"] == ticket), None)
+        if current is None:
+            raise HTTPException(404, "挂单不存在")
+        sl = current["sl"] if payload.get("sl") is None \
+            else float(payload["sl"])
+        tp = current["tp"] if payload.get("tp") is None \
+            else float(payload["tp"])
+        result = gw.modify_order_sltp(ticket, sl, tp)
+    else:
+        raise HTTPException(400, "kind 必须是 position 或 order")
+    db.log(f"单笔改止损止盈 {symbol} {kind} ticket {ticket} -> {result}")
     return result
 
 
@@ -830,7 +1167,25 @@ def _record_public(row) -> dict:
         "screenshot_path": row["ScreenshotPath"],
         "screenshot_url": row["ScreenshotUrl"],
         "review_notes": row["ReviewNotes"],
+        "screenshot_paths": _read_screenshot_map(
+            row["ChartScreenshotPathsJson"]),
+        "screenshot_urls": _read_screenshot_map(
+            row["ChartScreenshotUrlsJson"]),
     }
+
+
+def _read_screenshot_map(text) -> dict:
+    """读截图归档 JSON(周期->路径/地址),损坏或非对象一律返回空字典
+    (同老 TradeOrderScreenshots.ReadMap)。"""
+    try:
+        data = json.loads(text or "{}")
+    except ValueError:
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {str(k).strip().upper(): str(v).strip()
+            for k, v in data.items()
+            if isinstance(v, str) and str(v).strip()}
 
 
 def _record_with_strategies(conn, row) -> dict:
@@ -844,19 +1199,33 @@ def _record_with_strategies(conn, row) -> dict:
 
 
 @app.get("/api/order-records")
-async def list_order_records(symbol: str | None = None, limit: int = 100):
+async def list_order_records(symbol: str | None = None,
+                             keyword: str | None = None,
+                             page: int = 1, page_size: int = 20):
+    """订单记录分页查询:keyword 按「品种或操作」关键字模糊搜
+    (同老 TradeOrdersController),返回 items/total/page/page_size。"""
+    page = max(1, page)
+    page_size = max(1, min(page_size, 100))
     conn = db.connect()
     try:
+        where = " WHERE 1=1"
+        args: list = []
         if symbol:
-            rows = conn.execute(
-                "SELECT * FROM TradeOrderRecords WHERE Symbol=?"
-                " ORDER BY Id DESC LIMIT ?",
-                (symbol.upper(), limit)).fetchall()
-        else:
-            rows = conn.execute(
-                "SELECT * FROM TradeOrderRecords ORDER BY Id DESC"
-                " LIMIT ?", (limit,)).fetchall()
-        return [_record_with_strategies(conn, r) for r in rows]
+            where += " AND Symbol=?"
+            args.append(symbol.upper())
+        if keyword:
+            where += " AND (Symbol LIKE ? OR Operation LIKE ?)"
+            args.append(f"%{keyword}%")
+            args.append(f"%{keyword}%")
+        total = conn.execute(
+            f"SELECT COUNT(*) AS c FROM TradeOrderRecords{where}",
+            args).fetchone()["c"]
+        rows = conn.execute(
+            f"SELECT * FROM TradeOrderRecords{where}"
+            " ORDER BY Id DESC LIMIT ? OFFSET ?",
+            (*args, page_size, (page - 1) * page_size)).fetchall()
+        return {"items": [_record_with_strategies(conn, r) for r in rows],
+                "total": total, "page": page, "page_size": page_size}
     finally:
         conn.close()
 
@@ -937,6 +1306,76 @@ async def update_order_record(record_id: int, payload: dict):
         return {"ok": True}
     finally:
         conn.close()
+
+
+# ---------------- 订单截图(手动上传/补传) ----------------
+# 老系统的自动截图靠 EA 回传本地路径 + 图床补传 Worker,新架构下 EA
+# 截图路径在终端机器上、本站拿不到文件,自动截图无法复刻;这里提供
+# 手动上传/补传作为替代:图片以 base64 JSON 上传(避免引入
+# python-multipart 依赖),存主库同目录的 order_screenshots/ 下,
+# 文件名写进 ChartScreenshotPathsJson 的 MANUAL* 键。
+
+_SCREENSHOT_DIR_NAME = "order_screenshots"
+_SCREENSHOT_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
+_SCREENSHOT_MAX_BYTES = 10 * 1024 * 1024
+
+
+def _screenshot_dir() -> Path:
+    directory = Path(db.db_path()).parent / _SCREENSHOT_DIR_NAME
+    directory.mkdir(parents=True, exist_ok=True)
+    return directory
+
+
+@app.post("/api/order-records/{record_id}/screenshots")
+async def upload_order_screenshot(record_id: int, payload: dict):
+    import base64
+    import binascii
+    import secrets as _secrets
+    filename = str(payload.get("filename", "screenshot.png"))
+    ext = Path(filename).suffix.lower()
+    if ext not in _SCREENSHOT_EXTS:
+        raise HTTPException(400, "只支持 png/jpg/gif/webp 图片")
+    try:
+        raw = base64.b64decode(str(payload.get("data_base64", "")),
+                               validate=True)
+    except (binascii.Error, ValueError):
+        raise HTTPException(400, "图片数据不是合法 base64")
+    if not raw or len(raw) > _SCREENSHOT_MAX_BYTES:
+        raise HTTPException(400, "图片为空或超过 10MB")
+    conn = db.connect()
+    try:
+        row = conn.execute(
+            "SELECT * FROM TradeOrderRecords WHERE Id=?",
+            (record_id,)).fetchone()
+        if row is None:
+            raise HTTPException(404, "记录不存在")
+        stored = f"{record_id}_{_secrets.token_hex(6)}{ext}"
+        (_screenshot_dir() / stored).write_bytes(raw)
+        paths = _read_screenshot_map(row["ChartScreenshotPathsJson"])
+        n = 1
+        while f"MANUAL{n}" in paths:
+            n += 1
+        key = f"MANUAL{n}"
+        paths[key] = stored
+        conn.execute(
+            "UPDATE TradeOrderRecords SET ChartScreenshotPathsJson=?,"
+            " ScreenshotPath=COALESCE(ScreenshotPath, ?) WHERE Id=?",
+            (json.dumps(paths, ensure_ascii=False), stored, record_id))
+        conn.commit()
+        return {"ok": True, "key": key, "filename": stored,
+                "screenshot_paths": paths}
+    finally:
+        conn.close()
+
+
+@app.get("/api/order-records/{record_id}/screenshots/{name}")
+async def get_order_screenshot(record_id: int, name: str):
+    if Path(name).name != name:
+        raise HTTPException(404, "截图不存在")
+    target = _screenshot_dir() / name
+    if not target.is_file():
+        raise HTTPException(404, "截图不存在")
+    return FileResponse(target)
 
 
 @app.delete("/api/order-records/{record_id}")
@@ -1992,7 +2431,133 @@ async def market_factors(symbol: str = "XAUUSD", tf: str = "H4"):
     panel = factor_panel(bars)
     panel["symbol"] = symbol
     panel["timeframe"] = tf
+    if _is_gold_symbol(symbol):
+        # 黄金类品种补 FRED 基本面行(同老因子面板):逐序列降级,
+        # 47 直连 FRED 超时是已知事实,拉不到的序列值为 null。
+        panel["fred"] = _fred_summary()
     return panel
+
+
+def _is_gold_symbol(symbol: str) -> bool:
+    s = symbol.upper()
+    return "XAU" in s or s.startswith("GOLD")
+
+
+_fred_summary_cache: dict = {"at": 0.0, "data": None}
+
+
+def _fred_summary() -> dict:
+    """FRED 基本面最新值摘要(实际利率/名义利率/美元/VIX/CPI 同比),
+    复用 gold_dashboard 的拉取与逐序列降级;10 分钟缓存,失败序列为
+    null,整体拉不到时各值均为 null(前端降级显示)。"""
+    now = time.time()
+    if _fred_summary_cache["data"] is not None \
+            and now - _fred_summary_cache["at"] < 600:
+        return _fred_summary_cache["data"]
+    fred = gold_svc.load_fred()
+    cosd = (datetime.now(timezone.utc)
+            - timedelta(days=900)).strftime("%Y-%m-%d")
+    _sid, cpi_points = gold_svc._fetch_fred_series("CPIAUCSL", cosd)
+    if cpi_points:
+        fred["CPIAUCSL"] = cpi_points
+
+    def latest(series_id: str):
+        points = fred.get(series_id) or []
+        if not points:
+            return None
+        d, v = points[-1]
+        return {"value": v, "date": d}
+
+    cpi_yoy = None
+    points = fred.get("CPIAUCSL") or []
+    if len(points) >= 13:
+        latest_v = points[-1][1]
+        year_ago_v = points[-13][1]
+        if year_ago_v:
+            cpi_yoy = {"value": round((latest_v / year_ago_v - 1) * 100, 2),
+                       "date": points[-1][0]}
+    data = {
+        "real_rate": latest("DFII10"),
+        "nominal_rate": latest("DGS10"),
+        "dollar_index": latest("DTWEXBGS"),
+        "vix": latest("VIXCLS"),
+        "cpi_yoy": cpi_yoy,
+    }
+    _fred_summary_cache.update({"at": now, "data": data})
+    return data
+
+
+@app.get("/api/market/symbols")
+async def market_symbols():
+    """品种目录:终端全部品种 + 按分类路径第一段归类的类别列表。"""
+    gw = gateway("XAUUSD")
+    symbols = gw.all_symbols()
+    categories = sorted({(s["path"].split("\\")[0] if s["path"] else "其他")
+                         for s in symbols})
+    return {"symbols": symbols, "categories": categories}
+
+
+@app.get("/api/market/favorites")
+async def list_symbol_favorites():
+    try:
+        data = json.loads(sidecar.get_setting("symbol_favorites", "[]"))
+    except ValueError:
+        data = []
+    return data if isinstance(data, list) else []
+
+
+@app.post("/api/market/favorites")
+async def add_symbol_favorite(payload: dict):
+    symbol = str(payload.get("symbol", "")).strip().upper()
+    if not symbol:
+        raise HTTPException(400, "品种不能为空")
+    favorites = await list_symbol_favorites()
+    if symbol not in favorites:
+        favorites.append(symbol)
+        sidecar.set_setting("symbol_favorites",
+                            json.dumps(favorites, ensure_ascii=False))
+    return favorites
+
+
+@app.delete("/api/market/favorites/{symbol}")
+async def remove_symbol_favorite(symbol: str):
+    favorites = [s for s in await list_symbol_favorites()
+                 if s != symbol.upper()]
+    sidecar.set_setting("symbol_favorites",
+                        json.dumps(favorites, ensure_ascii=False))
+    return favorites
+
+
+_MATRIX_TFS = ["M15", "H1", "H4", "D1"]
+
+
+@app.get("/api/market/indicator-matrix")
+async def market_indicator_matrix(symbols: str = "XAUUSD"):
+    """EA 指标矩阵:多品种 × 四周期(M15/H1/H4/D1)的指标方向读数,
+    每格由 MA/MACD/RSI/ROC 四组读数投票汇总(见 factors.indicator_cell),
+    并给出每个周期的跨品种共振计数。"""
+    from ..application.factors import indicator_cell
+    wanted = [s.strip().upper() for s in symbols.split(",") if s.strip()][:8]
+    rows = []
+    resonance = {tf: {"long": 0, "short": 0, "neutral": 0}
+                 for tf in _MATRIX_TFS}
+    for symbol in wanted:
+        cells: dict = {}
+        try:
+            gw = gateway(symbol)
+        except HTTPException:
+            rows.append({"symbol": symbol, "cells": cells,
+                         "error": "品种不可用"})
+            continue
+        for tf in _MATRIX_TFS:
+            bars = gw.closed_bars(TF_MAP[tf], 260)
+            cell = indicator_cell(bars) if bars else None
+            cells[tf] = cell
+            if cell:
+                resonance[tf][cell["direction"]] += 1
+        rows.append({"symbol": symbol, "cells": cells})
+    return {"timeframes": _MATRIX_TFS, "rows": rows,
+            "resonance": resonance}
 
 
 # ---------------- 黄金看板 ----------------
