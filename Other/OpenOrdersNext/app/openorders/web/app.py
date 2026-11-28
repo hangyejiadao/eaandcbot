@@ -1265,6 +1265,25 @@ async def update_provider(provider_id: int, payload: dict):
         conn.close()
 
 
+@app.put("/api/providers/{provider_id}/models")
+async def set_provider_models(provider_id: int, payload: dict):
+    """保存供应方的可选模型列表(在配置供应方时确定下来)。"""
+    conn = db.connect()
+    try:
+        row = ai_configs.get_provider(conn, provider_id)
+        if row is None:
+            raise HTTPException(404, "供应方不存在")
+        names = payload.get("models") or []
+        ai_configs.set_provider_models(
+            conn, provider_id, [str(n) for n in names])
+        conn.commit()
+        return {"ok": True,
+                "models": ai_configs.get_provider(conn, provider_id)
+                ["models"]}
+    finally:
+        conn.close()
+
+
 @app.post("/api/providers/models")
 async def fetch_provider_models(payload: dict):
     """加载供应方的全部模型,供默认模型下拉选择。

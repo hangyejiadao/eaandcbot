@@ -29,25 +29,56 @@ def _mcp(row) -> dict:
             "secret_protected": secret is None}
 
 
+def _provider_models(conn, provider_id: int) -> list[str]:
+    rows = conn.execute(
+        "SELECT Name FROM AiProviderModels"
+        " WHERE AiConfigurationId=? ORDER BY Id",
+        (provider_id,)).fetchall()
+    return [r["Name"] for r in rows]
+
+
+def _with_models(conn, provider: dict) -> dict:
+    provider["models"] = _provider_models(conn, provider["id"])
+    return provider
+
+
+def set_provider_models(conn, provider_id: int,
+                        names: list[str]) -> None:
+    """整表替换某供应方的可选模型列表(配置时确定,对话里从中切换)。"""
+    conn.execute(
+        "DELETE FROM AiProviderModels WHERE AiConfigurationId=?",
+        (provider_id,))
+    seen = set()
+    for name in names:
+        name = (name or "").strip()
+        if not name or name in seen:
+            continue
+        seen.add(name)
+        conn.execute(
+            "INSERT INTO AiProviderModels (AiConfigurationId, Name,"
+            " Multimodal, MultimodalCheckedUtc) VALUES (?, ?, 0, NULL)",
+            (provider_id, name))
+
+
 def list_providers(conn) -> list[dict]:
     rows = conn.execute(
         "SELECT * FROM AiConfigurations WHERE Kind='provider'"
         " ORDER BY Id").fetchall()
-    return [_provider(r) for r in rows]
+    return [_with_models(conn, _provider(r)) for r in rows]
 
 
 def get_provider(conn, provider_id: int) -> dict | None:
     row = conn.execute(
         "SELECT * FROM AiConfigurations WHERE Kind='provider'"
         " AND Id=?", (provider_id,)).fetchone()
-    return _provider(row) if row else None
+    return _with_models(conn, _provider(row)) if row else None
 
 
 def first_enabled_provider(conn) -> dict | None:
     row = conn.execute(
         "SELECT * FROM AiConfigurations WHERE Kind='provider'"
         " AND Enabled=1 ORDER BY Id LIMIT 1").fetchone()
-    return _provider(row) if row else None
+    return _with_models(conn, _provider(row)) if row else None
 
 
 def create_provider(conn, name: str, base_url: str, api_key: str,

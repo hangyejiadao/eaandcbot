@@ -95,11 +95,11 @@
               filterable
               allow-create
               default-first-option
-              placeholder="点「加载模型」后从列表选，或直接输入"
+              placeholder="从可选模型中选一个作默认"
               class="model-select"
             >
               <el-option
-                v-for="m in modelOptions"
+                v-for="m in defaultOptions"
                 :key="m"
                 :label="m"
                 :value="m"
@@ -109,6 +109,21 @@
               加载模型
             </el-button>
           </div>
+        </el-form-item>
+        <el-form-item label="可选模型">
+          <div v-if="allModels.length" class="model-checks">
+            <el-checkbox-group v-model="checkedModels">
+              <el-checkbox
+                v-for="m in allModels"
+                :key="m"
+                :label="m"
+                :value="m"
+              />
+            </el-checkbox-group>
+          </div>
+          <span v-else class="hint">
+            点「加载模型」拉取该地址的全部模型，再勾选对话里可切换的模型
+          </span>
         </el-form-item>
         <el-form-item label="启用">
           <el-switch v-model="form.enabled" />
@@ -123,7 +138,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 
@@ -136,8 +151,11 @@ const dialog = ref(false)
 const form = reactive({
   id: null, name: '', base_url: '', api_key: '', model: '', enabled: true,
 })
-const modelOptions = ref([])
+const allModels = ref([])
+const checkedModels = ref([])
 const loadingModels = ref(false)
+const defaultOptions = computed(() =>
+  checkedModels.value.length ? checkedModels.value : allModels.value)
 
 function err(e, fallback) {
   return (e.response && e.response.data && e.response.data.detail) || fallback
@@ -176,13 +194,19 @@ function openDialog(row) {
       id: row.id, name: row.name, base_url: row.base_url, api_key: '',
       model: row.model, enabled: row.enabled === 1,
     })
+    checkedModels.value = [...(row.models || [])]
   } else {
     Object.assign(form, {
       id: null, name: '', base_url: '', api_key: '', model: '',
       enabled: true,
     })
+    checkedModels.value = []
   }
-  modelOptions.value = form.model ? [form.model] : []
+  const universe = new Set(checkedModels.value)
+  if (form.model) {
+    universe.add(form.model)
+  }
+  allModels.value = [...universe]
   dialog.value = true
 }
 
@@ -194,12 +218,17 @@ async function loadModels() {
       base_url: form.base_url,
       api_key: form.api_key,
     }, { timeout: 40000 })
-    const list = resp.data.models || []
-    if (form.model && !list.includes(form.model)) {
-      list.unshift(form.model)
+    const fetched = resp.data.models || []
+    const universe = new Set([...fetched, ...checkedModels.value])
+    if (form.model) {
+      universe.add(form.model)
     }
-    modelOptions.value = list
-    ElMessage.success(`已加载 ${resp.data.models.length} 个模型`)
+    allModels.value = [...universe]
+    if (!checkedModels.value.length && form.model
+      && fetched.includes(form.model)) {
+      checkedModels.value = [form.model]
+    }
+    ElMessage.success(`已加载 ${fetched.length} 个模型，勾选要开放切换的`)
   } catch (e) {
     ElMessage.error(err(e, '加载模型失败'))
   } finally {
@@ -209,11 +238,16 @@ async function loadModels() {
 
 async function save() {
   try {
-    if (form.id) {
-      await client.put(`/api/providers/${form.id}`, form)
+    let pid = form.id
+    if (pid) {
+      await client.put(`/api/providers/${pid}`, form)
     } else {
-      await client.post('/api/providers', form)
+      const resp = await client.post('/api/providers', form)
+      pid = resp.data.id
     }
+    await client.put(`/api/providers/${pid}/models`, {
+      models: checkedModels.value,
+    })
     ElMessage.success('已保存')
     dialog.value = false
     await load()
@@ -272,5 +306,13 @@ onMounted(load)
 }
 .model-select {
   flex: 1;
+}
+.model-checks {
+  max-height: 180px;
+  overflow-y: auto;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 6px;
+  padding: 8px 12px;
+  width: 100%;
 }
 </style>

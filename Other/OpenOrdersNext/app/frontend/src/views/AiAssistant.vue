@@ -46,12 +46,20 @@
               :value="p.id"
             />
           </el-select>
-          <el-input
+          <el-select
             v-model="model"
-            placeholder="模型（留空用供应方默认）"
+            placeholder="模型（在 AI 配置里确定可选列表）"
             clearable
-            class="model-input"
-          />
+            filterable
+            class="model-select"
+          >
+            <el-option
+              v-for="m in modelOptions"
+              :key="m"
+              :label="m"
+              :value="m"
+            />
+          </el-select>
         </div>
       </template>
       <div ref="streamEl" class="stream">
@@ -94,7 +102,7 @@
 </template>
 
 <script setup>
-import { nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 
@@ -107,6 +115,19 @@ const model = ref('')
 const draft = ref('')
 const sending = ref(false)
 const streamEl = ref(null)
+
+// 可切换模型在配置供应方时就确定（供应方的 models 列表），对话里只从中选。
+const modelOptions = computed(() => {
+  const provider = providers.value.find((p) => p.id === providerId.value)
+    || providers.value.find((p) => p.enabled)
+  const list = provider && provider.models && provider.models.length
+    ? [...provider.models]
+    : (provider && provider.model ? [provider.model] : [])
+  if (model.value && !list.includes(model.value)) {
+    list.unshift(model.value)
+  }
+  return list
+})
 
 function err(e, fallback) {
   return (e.response && e.response.data && e.response.data.detail) || fallback
@@ -121,6 +142,14 @@ async function loadProviders() {
   const resp = await client.get('/api/providers')
   providers.value = resp.data
 }
+
+watch(providerId, (pid) => {
+  const provider = providers.value.find((p) => p.id === pid)
+    || providers.value.find((p) => p.enabled)
+  if (provider) {
+    model.value = provider.model || ''
+  }
+})
 
 async function scrollDown() {
   await nextTick()
@@ -254,8 +283,8 @@ onMounted(async () => {
 .provider-select {
   width: 260px;
 }
-.model-input {
-  width: 240px;
+.model-select {
+  width: 260px;
 }
 .stream {
   height: 480px;
