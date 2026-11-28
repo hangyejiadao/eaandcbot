@@ -1,0 +1,111 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '../stores/auth'
+import MainLayout from '../layout/MainLayout.vue'
+import Login from '../views/Login.vue'
+import ForceChangePassword from '../views/ForceChangePassword.vue'
+import Positions from '../views/Positions.vue'
+import Configs from '../views/Configs.vue'
+import Trade from '../views/Trade.vue'
+import PriceAlerts from '../views/PriceAlerts.vue'
+import Strategies from '../views/Strategies.vue'
+import AutoTrade from '../views/AutoTrade.vue'
+import EaComm from '../views/EaComm.vue'
+import OrderRecords from '../views/OrderRecords.vue'
+import Mt5Accounts from '../views/Mt5Accounts.vue'
+import AiAssistant from '../views/AiAssistant.vue'
+import AiProviders from '../views/AiProviders.vue'
+import AiTasks from '../views/AiTasks.vue'
+import ScheduledMessages from '../views/ScheduledMessages.vue'
+import Users from '../views/Users.vue'
+import RequestLogs from '../views/RequestLogs.vue'
+import LogMcp from '../views/LogMcp.vue'
+import AppLogs from '../views/AppLogs.vue'
+import ServerInfo from '../views/ServerInfo.vue'
+import License from '../views/License.vue'
+import PortForwards from '../views/PortForwards.vue'
+import Weixin from '../views/Weixin.vue'
+import Market from '../views/Market.vue'
+import Placeholder from '../views/Placeholder.vue'
+
+// 路由与旧 OpenOrders 的页面一一对应（见 MIGRATION_PLAN.md 功能映射）。
+// phase = 迁移期次：一期已接真实接口，其余先占位、按期次逐个替换。
+const pages = [
+  { path: 'positions', title: '持仓', phase: 1, component: Positions },
+  { path: 'configs', title: 'SuperEa 策略配置', phase: 1, component: Configs },
+  { path: 'trade', title: '交易管理', phase: 2, component: Trade },
+  { path: 'strategies', title: '交易策略', phase: 2, component: Strategies },
+  { path: 'autotrade', title: '自动交易', phase: 2, component: AutoTrade },
+  { path: 'mt5-accounts', title: 'MT5 账号', phase: 2, component: Mt5Accounts },
+  { path: 'ea-comm', title: 'EA 通信', phase: 2, component: EaComm },
+  { path: 'price-alerts', title: '价格提醒', phase: 2, component: PriceAlerts },
+  { path: 'order-records', title: '交易订单记录', phase: 2, component: OrderRecords },
+  { path: 'market', title: '行情分析（TradeX）', phase: 6, component: Market },
+  { path: 'gold', title: '黄金看板', phase: 4 },
+  { path: 'ai-chat', title: 'AI 助手', phase: 3, component: AiAssistant },
+  { path: 'ai-config', title: 'AI 配置', phase: 3, component: AiProviders },
+  { path: 'ai-tasks', title: 'AI 定时任务', phase: 3, component: AiTasks },
+  { path: 'scheduled-messages', title: '定时消息', phase: 3, component: ScheduledMessages },
+  { path: 'weixin', title: '微信', phase: 5, component: Weixin },
+  { path: 'license', title: '授权设置', phase: 5, component: License },
+  { path: 'port-forwards', title: '端口转发', phase: 5, component: PortForwards },
+  { path: 'users', title: '账号用户', phase: 4, component: Users },
+  { path: 'log-mcp', title: '日志 MCP 配置', phase: 4, component: LogMcp },
+  { path: 'app-logs', title: '应用日志', phase: 4, component: AppLogs },
+  { path: 'request-logs', title: '请求日志', phase: 4, component: RequestLogs },
+  { path: 'server-info', title: '服务器信息', phase: 4, component: ServerInfo },
+]
+
+const routes = [
+  { path: '/login', name: 'login', component: Login },
+  {
+    path: '/force-change-password',
+    name: 'force-change-password',
+    component: ForceChangePassword,
+  },
+  {
+    path: '/',
+    component: MainLayout,
+    redirect: '/positions',
+    children: pages.map((p) => ({
+      path: p.path,
+      name: p.path,
+      component: p.component || Placeholder,
+      meta: { title: p.title, phase: p.phase },
+    })),
+  },
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+})
+
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+  if (to.path !== '/login' && !auth.loggedIn) {
+    return '/login'
+  }
+  if (auth.loggedIn && !auth.meLoaded) {
+    // 刷新后 store 是空的，先向服务端确认一次登录状态（含强制改密标记）
+    try {
+      await auth.fetchMe()
+    } catch (e) {
+      await auth.logout()
+      return '/login'
+    }
+  }
+  // 初始密码未改：除改密页外一律先送去改密（服务端中间件同样拦截）
+  if (auth.loggedIn && auth.mustChangePassword
+      && to.path !== '/force-change-password') {
+    return '/force-change-password'
+  }
+  if (to.path === '/force-change-password' && !auth.mustChangePassword) {
+    return '/positions'
+  }
+  if (to.path === '/login' && auth.loggedIn) {
+    return auth.mustChangePassword ? '/force-change-password' : '/positions'
+  }
+  return true
+})
+
+export default router
