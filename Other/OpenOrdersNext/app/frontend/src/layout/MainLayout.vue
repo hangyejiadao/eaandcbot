@@ -1,6 +1,6 @@
 <template>
   <el-container class="layout">
-    <el-aside width="216px" class="aside">
+    <el-aside v-show="!sidebarHidden" width="216px" class="aside">
       <div class="brand">OpenOrders</div>
       <el-menu :default-active="$route.path" router class="menu">
         <el-sub-menu index="g-trade">
@@ -59,7 +59,20 @@
     </el-aside>
     <el-container>
       <el-header class="header">
-        <span class="page-title">{{ $route.meta.title || '' }}</span>
+        <span class="header-left">
+          <el-button
+            text
+            class="sidebar-toggle"
+            :title="sidebarHidden ? '显示菜单' : '隐藏菜单'"
+            @click="toggleSidebar"
+          >
+            <el-icon :size="20">
+              <Expand v-if="sidebarHidden" />
+              <Fold v-else />
+            </el-icon>
+          </el-button>
+          <span class="page-title">{{ $route.meta.title || '' }}</span>
+        </span>
         <span class="user-box">
           <span class="username">{{ auth.username || 'admin' }}</span>
           <el-button text @click="pwdDialog = true">修改密码</el-button>
@@ -80,7 +93,7 @@
           <el-button type="primary" @click="changePassword">保存</el-button>
         </template>
       </el-dialog>
-      <el-main>
+      <el-main :class="{ 'main-full': route.meta.fullBleed }">
         <router-view />
       </el-main>
     </el-container>
@@ -91,12 +104,22 @@
 import { onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { Expand, Fold } from '@element-plus/icons-vue'
 import { useAuthStore } from '../stores/auth'
 import client from '../api/client'
 
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
+// 侧栏显隐：完全隐藏（含底部授权状态块），状态存 localStorage 刷新保持
+const SIDEBAR_HIDDEN_KEY = 'openorders_sidebar_hidden'
+const sidebarHidden = ref(localStorage.getItem(SIDEBAR_HIDDEN_KEY) === '1')
+
+function toggleSidebar() {
+  sidebarHidden.value = !sidebarHidden.value
+  localStorage.setItem(SIDEBAR_HIDDEN_KEY, sidebarHidden.value ? '1' : '0')
+}
+
 const pwdDialog = ref(false)
 const pwd = reactive({ old: '', next: '' })
 const license = ref({ has_license: false })
@@ -209,9 +232,20 @@ async function changePassword() {
   justify-content: space-between;
   border-bottom: 1px solid #e4e7ed;
 }
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sidebar-toggle {
+  padding: 6px;
+}
 .page-title {
   font-size: 16px;
   font-weight: 600;
+}
+.el-main.main-full {
+  padding: 0;
 }
 .user-box {
   display: flex;

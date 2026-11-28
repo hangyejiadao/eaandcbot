@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <el-card>
+  <div class="market-page">
+    <el-card class="market-card">
       <template #header>
         TradeX 看图
         <span class="fr">
@@ -51,6 +51,25 @@ onMounted(checkTradex)
 </script>
 
 <style scoped>
+.market-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.market-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border: none;
+  border-radius: 0;
+}
+.market-card :deep(.el-card__body) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  min-height: 0;
+}
 .fr {
   float: right;
   display: flex;
@@ -58,14 +77,14 @@ onMounted(checkTradex)
   align-items: center;
 }
 .tradex-frame {
+  flex: 1;
   width: 100%;
-  height: calc(100vh - 340px);
-  min-height: 520px;
-  border: 1px solid var(--el-border-color);
-  border-radius: 6px;
+  min-height: 0;
+  border: none;
+  display: block;
 }
 .credit {
-  margin-top: 8px;
+  padding: 4px 12px;
   color: var(--el-text-color-secondary);
   font-size: 12px;
   text-align: right;

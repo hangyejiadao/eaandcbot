@@ -45,7 +45,7 @@ const pages = [
   { path: 'ea-comm', title: 'EA 通信', phase: 2, component: EaComm },
   { path: 'price-alerts', title: '价格提醒', phase: 2, component: PriceAlerts },
   { path: 'order-records', title: '交易订单记录', phase: 2, component: OrderRecords },
-  { path: 'market', title: '行情分析（TradeX）', phase: 6, component: Market },
+  { path: 'market', title: '行情分析（TradeX）', phase: 6, component: Market, fullBleed: true },
   { path: 'factors', title: '多因子看板', phase: 6, component: Factors },
   { path: 'gold', title: '黄金看板', phase: 4, component: GoldDashboard },
   { path: 'ai-chat', title: 'AI 助手', phase: 3, component: AiAssistant },
@@ -83,7 +83,7 @@ const routes = [
       path: p.path,
       name: p.path,
       component: p.component || Placeholder,
-      meta: { title: p.title, phase: p.phase },
+      meta: { title: p.title, phase: p.phase, fullBleed: !!p.fullBleed },
     })),
   },
 ]
