@@ -2,16 +2,10 @@
   <div>
     <el-card class="block">
       <template #header>
-        账号用户（仅管理员可见本页操作）
+        账号设置（系统只有一个用户）
       </template>
       <el-table :data="users" stripe empty-text="暂无用户（当前仅环境变量引导管理员 admin）">
         <el-table-column prop="username" label="用户名" width="180" />
-        <el-table-column label="角色" width="110">
-          <template #default="{ row }">
-            <el-tag v-if="row.role === 'admin'" type="warning">管理员</el-tag>
-            <el-tag v-else type="info">普通用户</el-tag>
-          </template>
-        </el-table-column>
         <el-table-column label="启用" width="90">
           <template #default="{ row }">
             <el-tag v-if="row.enabled" type="success">启用</el-tag>
@@ -62,12 +56,6 @@
             show-password
             :placeholder="form.id ? '留空 = 不重置' : '至少 6 位'"
           />
-        </el-form-item>
-        <el-form-item label="角色">
-          <el-radio-group v-model="form.role">
-            <el-radio value="user">普通用户</el-radio>
-            <el-radio value="admin">管理员</el-radio>
-          </el-radio-group>
         </el-form-item>
         <el-form-item v-if="form.id" label="启用">
           <el-switch v-model="form.enabled" />

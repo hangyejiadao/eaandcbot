@@ -26,6 +26,7 @@ import PortForwards from '../views/PortForwards.vue'
 import Weixin from '../views/Weixin.vue'
 import Market from '../views/Market.vue'
 import Factors from '../views/Factors.vue'
+import GoldDashboard from '../views/GoldDashboard.vue'
 import Placeholder from '../views/Placeholder.vue'
 
 // 路由与旧 OpenOrders 的页面一一对应（见 MIGRATION_PLAN.md 功能映射）。
@@ -42,7 +43,7 @@ const pages = [
   { path: 'order-records', title: '交易订单记录', phase: 2, component: OrderRecords },
   { path: 'market', title: '行情分析（TradeX）', phase: 6, component: Market },
   { path: 'factors', title: '多因子看板', phase: 6, component: Factors },
-  { path: 'gold', title: '黄金看板', phase: 4 },
+  { path: 'gold', title: '黄金看板', phase: 4, component: GoldDashboard },
   { path: 'ai-chat', title: 'AI 助手', phase: 3, component: AiAssistant },
   { path: 'ai-config', title: 'AI 配置', phase: 3, component: AiProviders },
   { path: 'ai-tasks', title: 'AI 定时任务', phase: 3, component: AiTasks },

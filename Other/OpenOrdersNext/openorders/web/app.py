@@ -1871,6 +1871,24 @@ async def market_factors(symbol: str = "XAUUSD", tf: str = "H4"):
     return panel
 
 
+# ---------------- 黄金看板 ----------------
+
+from ..application import gold_dashboard as gold_svc
+
+
+@app.get("/api/market/gold-dashboard")
+async def market_gold_dashboard(symbol: str = "XAUUSD"):
+    def load_daily_bars():
+        # 与 .NET 版同口径:D1 先行（约 1700 天窗口）;不足 350 根改拉 H4 聚合
+        gw = gateway(symbol)
+        d1 = gold_svc.bars_to_daily(gw.closed_bars(TF_MAP["D1"], 1800))
+        if len(d1) >= 350:
+            return gold_svc.trim_window(d1)
+        return gold_svc.aggregate_daily(gw.closed_bars(TF_MAP["H4"], 4200))
+
+    return gold_svc.get_dashboard(symbol, load_daily_bars)
+
+
 # ---------------- TradeX 看图(反向代理) ----------------
 # TradeX 是独立服务(本机 127.0.0.1:8770 HTTP / 8765 WS,无自有鉴权),
 # 只能经本节代理对外:登录 + 授权闸门校验后转发,并做三件适配——
