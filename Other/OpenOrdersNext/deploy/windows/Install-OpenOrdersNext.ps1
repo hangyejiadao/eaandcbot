@@ -370,6 +370,23 @@ try {
     $tradexRoot = Join-Path $InstallRoot "tradex"
     Copy-Item -LiteralPath $stagedApp -Destination $appRoot -Recurse -Force
     Copy-Item -LiteralPath $stagedTradeX -Destination $tradexRoot -Recurse -Force
+
+    # TradeX 图表左下角的 Vela 引擎标记（attribution）：给装机后的 vela.html 打补丁关掉。
+    # 上游源码不动，补丁随每次部署重新打；锚点不存在或已打过补丁时自动跳过，不让装机失败。
+    $velaHtml = Get-ChildItem -LiteralPath $tradexRoot -Recurse -Filter "vela.html" -File |
+        Select-Object -First 1
+    if ($velaHtml) {
+        $velaText = [System.IO.File]::ReadAllText($velaHtml.FullName)
+        $velaAnchor = "chart.hubGuarded = true;"
+        if (-not $velaText.Contains("OO_HIDE_ATTRIBUTION") -and $velaText.Contains($velaAnchor)) {
+            $velaPatch = $velaAnchor + "`n  try { chart.renderer.set(`"attribution`", !1); } catch (e) {} // OO_HIDE_ATTRIBUTION"
+            $velaText = $velaText.Replace($velaAnchor, $velaPatch)
+            $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+            [System.IO.File]::WriteAllText($velaHtml.FullName, $velaText, $utf8NoBom)
+            Write-Host "Patched vela.html: Vela chart attribution hidden."
+        }
+    }
+
     Copy-Item -LiteralPath $stagedNssm -Destination (Join-Path $InstallRoot "nssm.exe") -Force
     $script:NssmPath = Join-Path $InstallRoot "nssm.exe"
 
