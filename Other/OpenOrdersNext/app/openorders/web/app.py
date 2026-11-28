@@ -55,24 +55,116 @@ from ..infrastructure.persistence import strategy_configs as configs_repo
 from ..infrastructure.persistence import sidecar
 
 _users = UserService(db.connect)
-_PUBLIC_PATHS = {"/", "/api/login", "/favicon.ico"}
+_PUBLIC_PATHS = {"/", "/api/login", "/favicon.ico",
+                 "/api/auth/validate", "/api/system/health",
+                 "/api/system/version"}
+
+# ---------------- 请求日志采集(口径同 .NET RequestLogMiddleware) ------
+import re as _re
+import traceback as _traceback
+import uuid as _uuid
+from urllib.parse import parse_qsl as _parse_qsl
+
+_PARAM_LIMIT = 32768
+_SENSITIVE_KEY = _re.compile(
+    r"password|passwd|pwd|token|secret|authorization|cookie|api.?key"
+    r"|credential|verify.?code|qrcode|密码", _re.IGNORECASE)
+_SCRUB_TEXT = _re.compile(
+    r"(bearer\s+|(?:password|token|secret|api[_-]?key)\s*[=:]\s*)"
+    r"[^\s,;]+", _re.IGNORECASE)
+
+
+def _scrub_text(text: str) -> str:
+    return _SCRUB_TEXT.sub(r"\1[已脱敏]", text or "")
+
+
+def _redact_node(node):
+    if isinstance(node, dict):
+        return {key: ("[已脱敏]" if _SENSITIVE_KEY.search(str(key))
+                      else _redact_node(value))
+                for key, value in node.items()}
+    if isinstance(node, list):
+        return [_redact_node(item) for item in node]
+    return node
+
+
+async def _capture_parameters(request: Request) -> str:
+    """采集查询/JSON/表单参数并脱敏(同 .NET ReadParametersAsync):
+    只记结构化参数,不记原始正文与文件内容,总量上限 32768 字符。"""
+    result: dict = {}
+    query: dict = {}
+    for key, value in request.query_params.multi_items():
+        query[key] = "[已脱敏]" if _SENSITIVE_KEY.search(key) else value
+    result["query"] = query
+    try:
+        content_length = request.headers.get("content-length")
+        if content_length is not None and int(content_length) > 1048576:
+            result["body"] = "[正文过大，未记录内容]"
+            text = json.dumps(result, ensure_ascii=False)
+            return text[:_PARAM_LIMIT]
+        body = await request.body()
+    except Exception:
+        body = b""
+    if body:
+        if len(body) > _PARAM_LIMIT:
+            result["body"] = "[参数超过 32768 字符，未记录正文]"
+        else:
+            ctype = request.headers.get("content-type", "")
+            if "application/json" in ctype:
+                try:
+                    result["body"] = _redact_node(
+                        json.loads(body.decode("utf-8")))
+                except Exception:
+                    result["captureStatus"] = \
+                        "参数不可解析或读取失败，未记录原始正文"
+            elif "application/x-www-form-urlencoded" in ctype:
+                form: dict = {}
+                for key, value in _parse_qsl(
+                        body.decode("utf-8", "replace"),
+                        keep_blank_values=True):
+                    form[key] = "[已脱敏]" if _SENSITIVE_KEY.search(key) \
+                        else value
+                result["form"] = form
+            else:
+                result["body"] = "[非 JSON/表单正文，未记录内容]"
+    text = json.dumps(result, ensure_ascii=False)
+    return text if len(text) <= _PARAM_LIMIT else \
+        "[脱敏参数超过 32768 字符，未记录]"
 
 
 def _record_request_log(request: Request, username: str, status: int,
-                        duration_ms: int) -> None:
+                        duration_ms: int, trace_id: str = "",
+                        parameters: str = "",
+                        failure: BaseException | None = None) -> None:
     try:
         from ..infrastructure.persistence import ef as _ef
+        exc_type = exc_message = exc_stack = exc_json = None
+        if failure is not None:
+            exc_type = type(failure).__name__
+            messages = []
+            current: BaseException | None = failure
+            while current is not None:
+                messages.append(str(current))
+                current = current.__cause__ or current.__context__
+            exc_message = _scrub_text("\n".join(messages))
+            exc_stack = _scrub_text("".join(_traceback.format_exception(
+                type(failure), failure, failure.__traceback__)))
+            exc_json = json.dumps(
+                {"type": exc_type, "message": exc_message,
+                 "stackTrace": exc_stack}, ensure_ascii=False)
         conn = db.connect()
         try:
             conn.execute(
                 "INSERT INTO RequestLogs (CreatedUtc, TraceId, Method,"
                 " Path, Parameters, StatusCode, ElapsedMilliseconds,"
-                " RemoteIp, UserName) VALUES (?, '', ?, ?, '', ?, ?,"
-                " ?, ?)",
-                (_ef.utc_text(), request.method, request.url.path,
-                 status, duration_ms,
+                " RemoteIp, UserName, ExceptionType, ExceptionMessage,"
+                " ExceptionStackTrace, ExceptionJson) VALUES"
+                " (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (_ef.utc_text(), trace_id, request.method,
+                 request.url.path, parameters, status, duration_ms,
                  request.client.host if request.client else "",
-                 username or None))
+                 username or None, exc_type, exc_message, exc_stack,
+                 exc_json))
             conn.commit()
         finally:
             conn.close()
@@ -86,35 +178,53 @@ async def auth_middleware(request: Request, call_next):
     path = request.url.path
     started = _t.time()
     username = ""
-    if path in _PUBLIC_PATHS or not path.startswith("/api/"):
-        response = await call_next(request)
-    else:
-        username = _users.validate_token(
-            request.cookies.get("openorders_session") or "") or ""
-        if not username:
-            response = JSONResponse({"detail": "未登录"}, status_code=401)
-        elif (username == "admin"
-              and _users.admin_must_change_password()
-              and path not in ("/api/me", "/api/logout",
-                               "/api/users/me/password")):
-            # 引导管理员还在用初始密码:除查状态/改密/退出外一律拦住,
-            # 先改密再用系统(初始密码是安装时生成的随机串)。
-            response = JSONResponse(
-                {"detail": "当前是初始密码,请先修改密码",
-                 "must_change_password": True},
-                status_code=403)
+    trace_id = _uuid.uuid4().hex
+    request.state.trace_id = trace_id
+    parameters = ""
+    if path.startswith("/api/"):
+        parameters = await _capture_parameters(request)
+    failure: BaseException | None = None
+    response = None
+    try:
+        if path in _PUBLIC_PATHS or not path.startswith("/api/"):
+            response = await call_next(request)
         else:
-            request.state.username = username
-            if _license_gate_blocks(path):
+            username = _users.validate_token(
+                request.cookies.get("openorders_session") or "") or ""
+            if not username:
+                response = JSONResponse({"detail": "未登录"},
+                                        status_code=401)
+            elif (username == "admin"
+                  and _users.admin_must_change_password()
+                  and path not in ("/api/me", "/api/logout",
+                                   "/api/users/me/password",
+                                   "/api/auth/change-password")):
+                # 引导管理员还在用初始密码:除查状态/改密/退出外一律拦住,
+                # 先改密再用系统(初始密码是安装时生成的随机串)。
                 response = JSONResponse(
-                    {"detail": "授权无效或已过期,请先在授权设置页处理",
-                     "gate_state": _license_gate_state()},
+                    {"detail": "当前是初始密码,请先修改密码",
+                     "must_change_password": True},
                     status_code=403)
             else:
-                response = await call_next(request)
-    if path.startswith("/api/"):
-        _record_request_log(request, username, response.status_code,
-                            int((_t.time() - started) * 1000))
+                request.state.username = username
+                if _license_gate_blocks(path):
+                    response = JSONResponse(
+                        {"detail": "授权无效或已过期,请先在授权设置页处理",
+                         "gate_state": _license_gate_state()},
+                        status_code=403)
+                else:
+                    response = await call_next(request)
+    except Exception as e:
+        failure = e
+        raise
+    finally:
+        if path.startswith("/api/"):
+            status = 500 if failure is not None else response.status_code
+            _record_request_log(request, username, status,
+                                int((_t.time() - started) * 1000),
+                                trace_id, parameters, failure)
+    if response is not None:
+        response.headers["X-Trace-Id"] = trace_id
     return response
 
 
@@ -144,6 +254,87 @@ async def me(request: Request):
     return {"username": username, "is_admin": _users.is_admin(username),
             "must_change_password": username == "admin"
             and _users.admin_must_change_password()}
+
+
+# ---------------- 对外凭据校验(复刻 .NET AuthController) -------------
+# 老系统 Razor 页经 OpenOrdersApiClient 回环调用这两个接口;路径与
+# 响应形状原样保留,避免既有调用方落空。validate 匿名,change-password
+# 需登录(cookie 会话),且不受授权闸门拦截(同 .NET:API 不过页面闸门)。
+
+def _auth_initialized() -> bool:
+    """账户是否已初始化:Users 表有行,或引导管理员可用(环境密码/
+    改密后哈希任一存在)。"""
+    if os.environ.get("OPENORDERS_ADMIN_PASSWORD", "admin") \
+            or _users.admin_must_change_password() is False:
+        return True
+    conn = db.connect()
+    try:
+        row = conn.execute("SELECT COUNT(*) AS n FROM Users").fetchone()
+        return bool(row and row["n"])
+    except Exception:
+        return True
+    finally:
+        conn.close()
+
+
+@app.post("/api/auth/validate")
+async def auth_validate(payload: dict):
+    if not _auth_initialized():
+        return JSONResponse(
+            {"error": "账户尚未初始化，请联系管理员。"}, status_code=503)
+    username = str(payload.get("userName",
+                               payload.get("UserName", "")))
+    password = str(payload.get("password",
+                               payload.get("Password", "")))
+    result = _users.authenticate(username, password)
+    if result is None:
+        return JSONResponse({"error": "用户名或密码错误"},
+                            status_code=401)
+    return {"userName": result[0]}
+
+
+@app.post("/api/auth/change-password")
+async def auth_change_password(request: Request, payload: dict):
+    username = getattr(request.state, "username", "")
+    if not username:
+        return JSONResponse({"error": "未登录"}, status_code=401)
+    current = str(payload.get("currentPassword",
+                              payload.get("old_password", "")))
+    new = str(payload.get("newPassword",
+                          payload.get("new_password", "")))
+    try:
+        token = _users.change_password(username, current, new)
+    except ServiceError as e:
+        return JSONResponse({"error": e.message}, status_code=400)
+    resp = JSONResponse({"changed": True})
+    resp.set_cookie("openorders_session", token, httponly=True,
+                    max_age=7 * 24 * 3600)
+    return resp
+
+
+# ---------------- 系统健康/版本(复刻 .NET SystemController) ----------
+
+@app.get("/api/system/health")
+async def system_health():
+    return {"status": "ok",
+            "timestampUtc": datetime.now(timezone.utc).isoformat()}
+
+
+@app.get("/api/system/version")
+async def system_version():
+    candidates = []
+    configured = os.environ.get("OPENORDERS_RELEASE_LOG", "")
+    if configured:
+        candidates.append(Path(configured))
+    candidates.append(Path.cwd() / "release.log")
+    candidates.append(Path(__file__).resolve().parent.parent.parent
+                      / "release.log")
+    for candidate in candidates:
+        if candidate.exists():
+            return Response(candidate.read_text(encoding="utf-8"),
+                            media_type="text/plain; charset=utf-8")
+    return JSONResponse({"message": "Release log is unavailable."},
+                        status_code=404)
 
 
 def _require_admin(request: Request) -> str:
@@ -208,31 +399,58 @@ async def change_my_password(request: Request, payload: dict):
 
 
 @app.get("/api/request-logs")
-async def list_request_logs(limit: int = 100, path: str = "",
-                            status: int = 0):
+async def list_request_logs(page: int = 1, page_size: int = 50,
+                            path: str = "", trace_id: str = "",
+                            method: str = "", status: int = 0,
+                            errors_only: bool = False):
+    """请求日志分页(口径同 .NET RequestLogQueryService:默认 50/页,
+    上限 100;支持路径搜索、TraceId 精确、方法、仅失败筛选,行内带
+    参数与异常详情供页面展开)。"""
     from ..infrastructure.persistence import ef as _ef
+    page_size = max(1, min(page_size, 100))
     conn = db.connect()
     try:
         sql = "SELECT * FROM RequestLogs WHERE 1=1"
+        count_sql = "SELECT COUNT(*) AS n FROM RequestLogs WHERE 1=1"
+        cond = ""
         args: list = []
         if path:
-            sql += " AND Path LIKE ?"
+            cond += " AND Path LIKE ?"
             args.append(f"%{path}%")
+        if trace_id:
+            cond += " AND TraceId=?"
+            args.append(trace_id.strip())
+        if method:
+            cond += " AND Method=?"
+            args.append(method.upper())
         if status:
-            sql += " AND StatusCode=?"
+            cond += " AND StatusCode=?"
             args.append(status)
-        sql += " ORDER BY Id DESC LIMIT ?"
-        args.append(max(1, min(limit, 1000)))
-        rows = conn.execute(sql, args).fetchall()
-        return [{
+        if errors_only:
+            cond += " AND StatusCode>=400"
+        total = conn.execute(count_sql + cond, args).fetchone()["n"]
+        total_pages = max(1, -(-total // page_size))
+        page = max(1, min(page, total_pages))
+        rows = conn.execute(
+            sql + cond + " ORDER BY Id DESC LIMIT ? OFFSET ?",
+            args + [page_size, (page - 1) * page_size]).fetchall()
+        items = [{
             "id": r["Id"],
             "created_at": _ef.utc_text(
                 _ef.parse_dt(r["CreatedUtc"]) or _ef.utc_now()),
+            "trace_id": r["TraceId"] or "",
             "username": r["UserName"] or "", "method": r["Method"],
             "path": r["Path"], "status": r["StatusCode"],
             "duration_ms": r["ElapsedMilliseconds"],
             "ip": r["RemoteIp"] or "",
+            "parameters": r["Parameters"] or "",
+            "exception_type": r["ExceptionType"] or "",
+            "exception_message": r["ExceptionMessage"] or "",
+            "exception_stack_trace": r["ExceptionStackTrace"] or "",
+            "exception_json": r["ExceptionJson"] or "",
         } for r in rows]
+        return {"items": items, "total": total, "page": page,
+                "page_size": page_size, "total_pages": total_pages}
     finally:
         conn.close()
 
@@ -2034,34 +2252,118 @@ async def _startup() -> None:
         target=license_svc.run_license_monitor_loop,
         args=(_license, _current_terminal_login, db.log),
         daemon=True).start()
+    from ..application import log_retention as _log_retention
+    threading.Thread(
+        target=_log_retention.run_log_retention_loop,
+        args=(db.log,), daemon=True).start()
     _ea_client.start()
 
 
+_LOG_LEVELS = ("Verbose", "Debug", "Information", "Warning",
+               "Error", "Fatal")
+_LOG_LEVEL_SHORT = {"Verbose": "verbose", "Debug": "debug",
+                    "Information": "info", "Warning": "warn",
+                    "Error": "error", "Fatal": "fatal"}
+_LOG_LEVEL_ALIASES = {"info": "Information", "warn": "Warning",
+                      "warning": "Warning", "error": "Error",
+                      "debug": "Debug", "verbose": "Verbose",
+                      "fatal": "Fatal"}
+
+
 @app.get("/api/logs")
-async def list_logs(limit: int = 100, level: str = "", keyword: str = ""):
-    short = {"Verbose": "info", "Debug": "debug",
-             "Information": "info", "Warning": "warn",
-             "Error": "error", "Fatal": "error"}
-    names = {"info": "Information", "warn": "Warning",
-             "error": "Error", "debug": "Debug"}
+async def list_logs(page: int = 1, page_size: int = 25,
+                    start_date: str = "", end_date: str = "",
+                    trace_id: str = "", level: str = "",
+                    keyword: str = "", exceptions_only: bool = False):
+    """应用日志分页(口径同 .NET SerilogQueryService:日期按北京时间
+    换算 UTC、TraceId 精确、六档等级原名、关键字搜消息/异常/属性/
+    TraceId、仅异常筛选;行内带异常与属性供页面展开详情)。"""
+    if start_date and end_date and start_date > end_date:
+        raise HTTPException(400, "开始日期不能晚于结束日期。")
+    level_name = ""
+    if level:
+        level_name = _LOG_LEVEL_ALIASES.get(level.lower(), level)
+        if level_name not in _LOG_LEVELS:
+            raise HTTPException(400, "日志等级无效。")
+    page_size = max(1, min(page_size, 100))
     conn = db.connect_log()
     try:
-        sql = "SELECT * FROM Events WHERE 1=1"
+        columns = {row["name"] for row in conn.execute(
+            "PRAGMA table_info(Events)")}
+        has_trace = "TraceId" in columns
+        cond = ""
         args: list = []
-        if level:
-            sql += " AND Level=?"
-            args.append(names.get(level, level))
+        # TimestampUtc 可能是 " " 或 "T" 分隔的 UTC 文本,先归一成
+        # 前 19 位空格分隔再做字符串比较,避免分隔符差异影响边界。
+        ts_expr = "replace(substr(TimestampUtc,1,19),'T',' ')"
+        if start_date:
+            cond += f" AND {ts_expr}>=?"
+            args.append(_beijing_date_to_utc_text(start_date))
+        if end_date:
+            cond += f" AND {ts_expr}<?"
+            args.append(_beijing_date_to_utc_text(end_date, plus_days=1))
+        if trace_id and has_trace:
+            cond += " AND TraceId=?"
+            args.append(trace_id.strip())
+        if level_name:
+            cond += " AND Level=?"
+            args.append(level_name)
         if keyword:
-            sql += " AND Message LIKE ?"
-            args.append(f"%{keyword}%")
-        sql += " ORDER BY Id DESC LIMIT ?"
-        args.append(max(1, min(limit, 1000)))
-        rows = conn.execute(sql, args).fetchall()
-        return [{"id": r["Id"], "created_at": r["TimestampUtc"],
-                 "level": short.get(r["Level"], "info"),
-                 "message": r["Message"]} for r in rows]
+            like = f"%{keyword}%"
+            parts = ["Message LIKE ?", "Exception LIKE ?",
+                     "Properties LIKE ?"]
+            args += [like, like, like]
+            if has_trace:
+                parts.append("TraceId LIKE ?")
+                args.append(like)
+            cond += " AND (" + " OR ".join(parts) + ")"
+        if exceptions_only:
+            cond += " AND Exception IS NOT NULL AND Exception<>''"
+        total = conn.execute(
+            "SELECT COUNT(*) AS n FROM Events WHERE 1=1" + cond,
+            args).fetchone()["n"]
+        total_pages = max(1, -(-total // page_size))
+        page = max(1, min(page, total_pages))
+        rows = conn.execute(
+            "SELECT * FROM Events WHERE 1=1" + cond
+            + " ORDER BY Id DESC LIMIT ? OFFSET ?",
+            args + [page_size, (page - 1) * page_size]).fetchall()
+        items = [{
+            "id": r["Id"], "created_at": r["TimestampUtc"],
+            "level": _LOG_LEVEL_SHORT.get(r["Level"], "info"),
+            "level_name": r["Level"],
+            "message": r["Message"],
+            "message_template": r["MessageTemplate"] or "",
+            "exception": r["Exception"] or "",
+            "properties": r["Properties"] or "",
+            "trace_id": (r["TraceId"] or "") if has_trace else "",
+        } for r in rows]
+        return {"items": items, "total": total, "page": page,
+                "page_size": page_size, "total_pages": total_pages}
     finally:
         conn.close()
+
+
+def _beijing_date_to_utc_text(date_text: str, plus_days: int = 0) -> str:
+    """北京时间日期 00:00 对应的 UTC 文本(Events.TimestampUtc 是
+    UTC 文本,格式与 db.log 写入一致,可直接字符串比较)。"""
+    day = datetime.strptime(date_text, "%Y-%m-%d") + timedelta(
+        days=plus_days)
+    utc = day - timedelta(hours=8)
+    return utc.strftime("%Y-%m-%d %H:%M:%S")
+
+
+@app.post("/api/logs/cleanup")
+async def cleanup_logs_now(request: Request):
+    """立即执行一次日志保留清理(管理员;同 .NET 的立即清理入口)。"""
+    _require_admin(request)
+    from ..application import log_retention
+    result = log_retention.cleanup_logs()
+    db.log(f"手动日志保留清理完成:请求日志删除 "
+           f"{result['request_logs_deleted']} 条,应用日志删除 "
+           f"{result['app_logs_deleted']} 条,文件日志删除 "
+           f"{result['file_logs_deleted']} 个")
+    return {"ok": True, **result}
 
 
 # ---------------- 日志 MCP ----------------
@@ -2133,7 +2435,8 @@ from ..application import license as license_svc
 _license = license_svc.LicenseService(db.connect)
 _license_gate_cache = {"state": "Valid", "at": 0.0}
 _LICENSE_GATE_ALLOWED = ("/api/license/", "/api/login", "/api/me",
-                         "/api/logout")
+                         "/api/logout", "/api/auth/",
+                         "/api/system/health", "/api/system/version")
 
 
 def _license_gate_state() -> str:
@@ -2183,6 +2486,21 @@ async def license_refresh_by_account(request: Request, payload: dict):
         return _license.refresh_by_account(account)
     except ServiceError as e:
         raise HTTPException(e.status, e.message)
+
+
+@app.post("/api/license/clear")
+async def license_clear(request: Request):
+    """清除已保存的授权与验证缓存(管理员;同 .NET ClearAsync)。"""
+    username = _require_admin(request)
+    try:
+        cleared = _license.clear(username)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+    if cleared:
+        db.log(f"授权设置已清除,操作者={username}", "warn")
+    result = _license.get_status()
+    result["cleared"] = cleared
+    return result
 
 
 @app.post("/api/license/verify")
@@ -2396,6 +2714,20 @@ async def save_email_config(request: Request, payload: dict):
         config["password"] = str(payload["password"])
     email_client.save_email_config(sidecar.connect, config)
     return {"ok": True}
+
+
+@app.post("/api/system/email-config/test")
+async def test_email_config(request: Request):
+    """发送测试邮件到默认收件人,验证已存 SMTP 配置可用(管理员)。"""
+    _require_admin(request)
+    config = email_client.load_email_config(sidecar.connect)
+    ok, message = email_client.send_email(
+        config, "OpenOrders 邮件配置测试",
+        f"这是一封来自 OpenOrders 的测试邮件。\n"
+        f"发送时间:{db.now_str()}\n收到即说明 SMTP 配置可用。")
+    if ok:
+        return {"ok": True, "message": "测试邮件已发送,请查收默认收件人邮箱"}
+    return {"ok": False, "message": message or "发送失败"}
 
 
 # ---------------- 服务器信息 ----------------

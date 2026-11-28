@@ -35,6 +35,7 @@
         <el-button @click="load">刷新状态</el-button>
         <el-button @click="verify">用已保存授权码重新校验</el-button>
         <el-button @click="refreshByAccount">按当前终端账号校验</el-button>
+        <el-button type="danger" @click="clearLicense">清除授权</el-button>
       </div>
     </el-card>
 
@@ -62,7 +63,7 @@
 
 <script setup>
 import { onMounted, ref } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 
 const status = ref({})
@@ -93,6 +94,19 @@ async function saveKey() {
     ElMessage.error(err(e, '保存失败'))
   } finally {
     saving.value = false
+  }
+}
+
+async function clearLicense() {
+  await ElMessageBox.confirm(
+    '清除已保存的授权码与全部校验缓存？清除后闸门会立即锁定，直到重新保存授权或按账号校验通过。',
+    '确认清除', { type: 'warning' })
+  try {
+    const resp = await client.post('/api/license/clear')
+    status.value = resp.data
+    ElMessage.success(resp.data.cleared ? '授权已清除' : '本来就没有已保存的授权')
+  } catch (e) {
+    ElMessage.error(err(e, '清除失败（需要管理员）'))
   }
 }
 

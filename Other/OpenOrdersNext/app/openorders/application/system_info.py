@@ -29,9 +29,33 @@ _LAST_ALERT_KEY = "disk_last_alert_at"
 _ALERT_ACTIVE_KEY = "disk_alert_active"
 
 
-def _memory_info() -> dict:
-    info = {}
+def _memory_bytes() -> tuple[int, int]:
+    """物理内存 (总量, 可用) 字节:Windows 走 GlobalMemoryStatusEx,
+    Linux 读 /proc/meminfo,再退 psutil(若可用);失败返回 (-1, -1)。
+    口径同 .NET ServerInfoService.GetMemoryBytes。"""
     try:
+        if os.name == "nt":
+            import ctypes
+
+            class _MemoryStatusEx(ctypes.Structure):
+                _fields_ = [
+                    ("dwLength", ctypes.c_ulong),
+                    ("dwMemoryLoad", ctypes.c_ulong),
+                    ("ullTotalPhys", ctypes.c_ulonglong),
+                    ("ullAvailPhys", ctypes.c_ulonglong),
+                    ("ullTotalPageFile", ctypes.c_ulonglong),
+                    ("ullAvailPageFile", ctypes.c_ulonglong),
+                    ("ullTotalVirtual", ctypes.c_ulonglong),
+                    ("ullAvailVirtual", ctypes.c_ulonglong),
+                    ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+                ]
+
+            status = _MemoryStatusEx()
+            status.dwLength = ctypes.sizeof(_MemoryStatusEx)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(
+                    ctypes.byref(status)):
+                return int(status.ullTotalPhys), int(status.ullAvailPhys)
+            return -1, -1
         meminfo = {}
         for line in Path("/proc/meminfo").read_text().splitlines():
             parts = line.split(":")
@@ -39,13 +63,227 @@ def _memory_info() -> dict:
                 meminfo[parts[0].strip()] = parts[1].strip()
         total_kb = int(meminfo.get("MemTotal", "0").split()[0])
         avail_kb = int(meminfo.get("MemAvailable", "0").split()[0])
-        info["total_mb"] = round(total_kb / 1024)
-        info["available_mb"] = round(avail_kb / 1024)
-        info["used_percent"] = round(
-            (1 - avail_kb / total_kb) * 100, 1) if total_kb else None
+        return total_kb * 1024, avail_kb * 1024
     except Exception:
         pass
+    try:
+        import psutil
+        vm = psutil.virtual_memory()
+        return int(vm.total), int(vm.available)
+    except Exception:
+        return -1, -1
+
+
+def _memory_info() -> dict:
+    info = {}
+    total, avail = _memory_bytes()
+    if total > 0:
+        info["total_mb"] = round(total / 1024 / 1024)
+        info["available_mb"] = round(avail / 1024 / 1024)
+        info["used_percent"] = round((1 - avail / total) * 100, 1)
     return info
+
+
+def _cpu_name() -> str:
+    """CPU 型号:Windows 注册表 ProcessorNameString,Linux
+    /proc/cpuinfo 的 model name,其他平台 platform.processor()。"""
+    try:
+        if os.name == "nt":
+            import winreg
+            with winreg.OpenKey(
+                    winreg.HKEY_LOCAL_MACHINE,
+                    r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
+                name, _ = winreg.QueryValueEx(key, "ProcessorNameString")
+            return str(name).strip()
+        for line in Path("/proc/cpuinfo").read_text().splitlines():
+            if line.lower().startswith("model name") and ":" in line:
+                return line.split(":", 1)[1].strip()
+    except Exception:
+        pass
+    return platform.processor() or ""
+
+
+def _cpu_times() -> tuple[int, int] | None:
+    """(空闲, 总计) CPU 时间计数:Windows GetSystemTimes,
+    Linux /proc/stat 首行。"""
+    try:
+        if os.name == "nt":
+            import ctypes
+
+            class _FileTime(ctypes.Structure):
+                _fields_ = [("dwLowDateTime", ctypes.c_ulong),
+                            ("dwHighDateTime", ctypes.c_ulong)]
+
+                def value(self) -> int:
+                    return (self.dwHighDateTime << 32) | self.dwLowDateTime
+
+            idle, kernel, user = _FileTime(), _FileTime(), _FileTime()
+            ok = ctypes.windll.kernel32.GetSystemTimes(
+                ctypes.byref(idle), ctypes.byref(kernel),
+                ctypes.byref(user))
+            if not ok:
+                return None
+            idle_v = idle.value()
+            return idle_v, kernel.value() + user.value()
+        first = Path("/proc/stat").read_text().splitlines()[0]
+        parts = [int(x) for x in first.split()[1:]]
+        idle = parts[3] + (parts[4] if len(parts) > 4 else 0)
+        return idle, sum(parts)
+    except Exception:
+        return None
+
+
+def _cpu_usage_percent(sample_seconds: float = 0.3) -> float | None:
+    """两次采样间隔算整机 CPU 使用率(同 .NET 的 500ms 采样口径,
+    这里用 300ms 折中页面响应)。"""
+    first = _cpu_times()
+    if first is None:
+        return None
+    time.sleep(sample_seconds)
+    second = _cpu_times()
+    if second is None:
+        return None
+    idle_delta = second[0] - first[0]
+    total_delta = second[1] - first[1]
+    if total_delta <= 0:
+        return None
+    usage = (1 - idle_delta / total_delta) * 100
+    return round(max(0.0, min(100.0, usage)), 1)
+
+
+def _system_uptime_seconds() -> int | None:
+    try:
+        if os.name == "nt":
+            import ctypes
+            return int(ctypes.windll.kernel32.GetTickCount64() // 1000)
+        return int(float(
+            Path("/proc/uptime").read_text().split()[0]))
+    except Exception:
+        return None
+
+
+def _process_info() -> dict:
+    """当前进程指标:PID、工作集/私有内存、启动时间。"""
+    info = {"pid": os.getpid(),
+            "started_at": time.strftime(
+                "%Y-%m-%d %H:%M:%S", time.localtime(_STARTED_AT)),
+            "uptime_minutes": round((time.time() - _STARTED_AT) / 60, 1)}
+    working_set = private = None
+    try:
+        if os.name == "nt":
+            import ctypes
+
+            class _Counters(ctypes.Structure):
+                _fields_ = [
+                    ("cb", ctypes.c_ulong),
+                    ("PageFaultCount", ctypes.c_ulong),
+                    ("PeakWorkingSetSize", ctypes.c_size_t),
+                    ("WorkingSetSize", ctypes.c_size_t),
+                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                    ("PagefileUsage", ctypes.c_size_t),
+                    ("PeakPagefileUsage", ctypes.c_size_t),
+                    ("PrivateUsage", ctypes.c_size_t),
+                ]
+
+            counters = _Counters()
+            counters.cb = ctypes.sizeof(_Counters)
+            handle = ctypes.windll.kernel32.GetCurrentProcess()
+            if ctypes.windll.psapi.GetProcessMemoryInfo(
+                    handle, ctypes.byref(counters), counters.cb):
+                working_set = int(counters.WorkingSetSize)
+                private = int(counters.PrivateUsage)
+        else:
+            status = {}
+            for line in Path("/proc/self/status").read_text().splitlines():
+                if ":" in line:
+                    key, value = line.split(":", 1)
+                    status[key.strip()] = value.strip()
+            if "VmRSS" in status:
+                working_set = int(status["VmRSS"].split()[0]) * 1024
+            if "VmSwap" in status and "VmRSS" in status:
+                pass
+            try:
+                import resource
+                private = int(resource.getrusage(
+                    resource.RUSAGE_SELF).ru_maxrss) * 1024
+            except Exception:
+                pass
+    except Exception:
+        pass
+    if working_set is None or private is None:
+        try:
+            import psutil
+            proc = psutil.Process()
+            mem = proc.memory_info()
+            if working_set is None:
+                working_set = int(mem.rss)
+            if private is None:
+                private = int(getattr(mem, "private", mem.rss))
+        except Exception:
+            pass
+    if working_set is not None:
+        info["working_set_mb"] = round(working_set / 1024 / 1024, 1)
+    if private is not None:
+        info["private_mb"] = round(private / 1024 / 1024, 1)
+    return info
+
+
+def _drives_info() -> list[dict]:
+    """全部固定磁盘(同 .NET DriveInfo 口径):Windows 枚举盘符,
+    其他平台退回根分区 + psutil 分区(若可用)。"""
+    drives = []
+
+    def _add(name: str, label: str, path: str) -> None:
+        try:
+            usage = shutil.disk_usage(path)
+        except Exception:
+            return
+        drives.append({
+            "name": name, "label": label,
+            "total_gb": round(usage.total / 1e9, 2),
+            "free_gb": round(usage.free / 1e9, 2),
+            "used_percent": round(usage.used / usage.total * 100, 1)
+            if usage.total else None,
+        })
+
+    if os.name == "nt":
+        import ctypes
+        for letter in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+            root = f"{letter}:\\"
+            try:
+                drive_type = ctypes.windll.kernel32.GetDriveTypeW(root)
+            except Exception:
+                continue
+            if drive_type != 3:  # DRIVE_FIXED
+                continue
+            label_buf = ctypes.create_unicode_buffer(261)
+            try:
+                ctypes.windll.kernel32.GetVolumeInformationW(
+                    root, label_buf, len(label_buf), None, None, None,
+                    None, 0)
+                label = label_buf.value
+            except Exception:
+                label = ""
+            _add(root, label, root)
+        return drives
+    try:
+        import psutil
+        seen = set()
+        for part in psutil.disk_partitions(all=False):
+            if part.mountpoint in seen:
+                continue
+            seen.add(part.mountpoint)
+            _add(part.device or part.mountpoint, part.fstype,
+                 part.mountpoint)
+        if drives:
+            return drives
+    except Exception:
+        pass
+    _add("/", "", "/")
+    return drives
 
 
 class SystemInfoService:
@@ -108,6 +346,11 @@ class SystemInfoService:
             "machine": platform.machine(),
             "python": sys.version.split()[0],
             "cpu_count": os.cpu_count(),
+            "cpu_name": _cpu_name(),
+            "cpu_usage_percent": _cpu_usage_percent(),
+            "system_uptime_seconds": _system_uptime_seconds(),
+            "process": _process_info(),
+            "drives": _drives_info(),
             "memory": _memory_info(),
             "disk": {
                 "path": str(anchor.parent),

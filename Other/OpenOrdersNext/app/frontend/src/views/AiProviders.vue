@@ -64,7 +64,8 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="saveEmail">保存邮件配置</el-button>
-          <span class="hint">供定时任务邮件投递与磁盘告警使用</span>
+          <el-button :loading="testingEmail" @click="testEmail">发送测试邮件</el-button>
+          <span class="hint">供定时任务邮件投递与磁盘告警使用；测试邮件发到默认收件人（先保存再测试）</span>
         </el-form-item>
       </el-form>
     </el-card>
@@ -185,6 +186,24 @@ async function saveEmail() {
     ElMessage.success('邮件配置已保存')
   } catch (e) {
     ElMessage.error(err(e, '保存失败（需要管理员）'))
+  }
+}
+
+const testingEmail = ref(false)
+
+async function testEmail() {
+  testingEmail.value = true
+  try {
+    const resp = await client.post('/api/system/email-config/test')
+    if (resp.data.ok) {
+      ElMessage.success(resp.data.message)
+    } else {
+      ElMessage.error(`发送失败：${resp.data.message}`)
+    }
+  } catch (e) {
+    ElMessage.error(err(e, '测试发送失败（需要管理员）'))
+  } finally {
+    testingEmail.value = false
   }
 }
 

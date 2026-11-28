@@ -41,6 +41,20 @@
           <el-menu-item index="/server-info">服务器信息</el-menu-item>
         </el-sub-menu>
       </el-menu>
+      <div class="license-box" @click="router.push('/license')">
+        <template v-if="!license.has_license">
+          <span class="license-title">未授权 · 去设置</span>
+        </template>
+        <template v-else>
+          <span class="license-title">授权到期：{{ license.expire_date || '—' }}</span>
+          <small v-if="license.gate_state === 'Locked'" class="lic-danger">已停用</small>
+          <small v-else-if="license.remaining_days === null || license.remaining_days === undefined">待验证</small>
+          <small v-else-if="license.remaining_days < 0" class="lic-danger">已过期</small>
+          <small v-else-if="license.remaining_days <= 7" class="lic-danger">剩余 {{ license.remaining_days }} 天</small>
+          <small v-else-if="license.remaining_days <= 30" class="lic-warn">剩余 {{ license.remaining_days }} 天</small>
+          <small v-else class="lic-ok">剩余 {{ license.remaining_days }} 天</small>
+        </template>
+      </div>
     </el-aside>
     <el-container>
       <el-header class="header">
@@ -73,16 +87,36 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '../stores/auth'
 import client from '../api/client'
 
 const router = useRouter()
+const route = useRoute()
 const auth = useAuthStore()
 const pwdDialog = ref(false)
 const pwd = reactive({ old: '', next: '' })
+const license = ref({ has_license: false })
+
+async function loadLicense() {
+  try {
+    const resp = await client.get('/api/license/status')
+    license.value = resp.data
+    // 页面级闸门（同 .NET LicenseGateMiddleware）：锁定且不在授权
+    // 设置页时，送到授权过期说明页
+    if (resp.data.gate_enabled && resp.data.gate_state !== 'Valid'
+      && route.path !== '/license') {
+      router.push('/license-expired')
+    }
+  } catch (e) {
+    // 状态读取失败放行（同 .NET），不影响整站渲染
+  }
+}
+
+onMounted(loadLicense)
+watch(() => route.path, loadLicense)
 
 async function onLogout() {
   await auth.logout()
@@ -112,12 +146,41 @@ async function changePassword() {
 .aside {
   background: #1f2d3d;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 .brand {
   color: #fff;
   font-size: 17px;
   font-weight: 600;
   padding: 16px 20px 10px;
+}
+.license-box {
+  margin: 12px;
+  margin-top: auto;
+  padding: 10px 12px;
+  border: 1px solid #34495e;
+  border-radius: 6px;
+  color: #bfcbd9;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.license-box:hover {
+  background: #263445;
+}
+.license-title {
+  font-size: 13px;
+}
+.lic-danger {
+  color: #f56c6c;
+}
+.lic-warn {
+  color: #e6a23c;
+}
+.lic-ok {
+  color: #67c23a;
 }
 .menu {
   background: transparent;

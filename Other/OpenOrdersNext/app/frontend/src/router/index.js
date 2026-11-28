@@ -23,6 +23,7 @@ import LogMcp from '../views/LogMcp.vue'
 import AppLogs from '../views/AppLogs.vue'
 import ServerInfo from '../views/ServerInfo.vue'
 import License from '../views/License.vue'
+import LicenseExpired from '../views/LicenseExpired.vue'
 import PortForwards from '../views/PortForwards.vue'
 import Weixin from '../views/Weixin.vue'
 import Market from '../views/Market.vue'
@@ -66,6 +67,11 @@ const routes = [
     path: '/force-change-password',
     name: 'force-change-password',
     component: ForceChangePassword,
+  },
+  {
+    path: '/license-expired',
+    name: 'license-expired',
+    component: LicenseExpired,
   },
   {
     path: '/',

@@ -277,6 +277,23 @@ class LicenseService:
             conn.close()
         return self.get_status()
 
+    def clear(self, updated_by: str) -> bool:
+        """清除已保存的授权与全部验证缓存(同 .NET ClearAsync:
+        整行删除 LicenseSettings);原本有设置返回 True。"""
+        if not (updated_by or "").strip():
+            raise ServiceError("清除授权设置时操作者不能为空。", 400)
+        conn = self._connect()
+        try:
+            row = self._row(conn)
+            if row is None:
+                return False
+            conn.execute("DELETE FROM LicenseSettings WHERE Id=?",
+                         (row["_id"],))
+            conn.commit()
+            return True
+        finally:
+            conn.close()
+
     def verify_saved_key(self) -> dict:
         """重新校验:授权码是 .NET 密文读不出,改为按缓存的交易
         账号校验(不需要授权码原文);无账号缓存时保持现状。"""

@@ -52,6 +52,13 @@ def connect_log() -> sqlite3.Connection:
     conn = sqlite3.connect(log_db_path(), timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA busy_timeout = 5000")
+    try:
+        # 同 .NET ApplicationLogConnectionInterceptor:WAL 封顶
+        # 64MB + WAL 推荐同步等级,避免 -wal 长期膨胀
+        conn.execute("PRAGMA journal_size_limit = 67108864")
+        conn.execute("PRAGMA synchronous = NORMAL")
+    except sqlite3.Error:
+        pass
     return conn
 
 

@@ -22,10 +22,11 @@ client.interceptors.response.use(
       error.response.status === 403 &&
       error.response.data &&
       error.response.data.gate_state &&
-      window.location.pathname !== '/license'
+      window.location.pathname !== '/license' &&
+      window.location.pathname !== '/license-expired'
     ) {
-      // 授权闸门锁定：统一跳授权设置页处理
-      window.location.href = '/license'
+      // 授权闸门锁定：统一跳授权过期说明页（同 .NET 的页面闸门）
+      window.location.href = '/license-expired'
     }
     if (
       error.response &&
