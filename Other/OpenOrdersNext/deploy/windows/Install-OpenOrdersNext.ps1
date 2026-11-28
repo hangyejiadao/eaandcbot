@@ -351,14 +351,18 @@ try {
         }
         Copy-Item -LiteralPath (Join-Path $staging "python") -Destination $bundledRoot -Recurse -Force
         $bundledPython = Join-Path $bundledRoot "python.exe"
-        # 自愈：把 ._pth 写成确定内容，确保 Lib\site-packages 一定在 sys.path 里，
-        # 不依赖流水线那边的就地改写是否生效。
+        # 自愈：把 ._pth 写成确定内容。嵌入式 Python 处于路径隔离模式：
+        # 不读 PYTHONPATH、也不自动把脚本所在目录加入 sys.path，
+        # 所以应用目录与 TradeX hub 目录必须显式写进 ._pth。
         $pthFile = Get-ChildItem $bundledRoot -Filter 'python*._pth' | Select-Object -First 1
         if ($null -ne $pthFile) {
             Set-Content -Path $pthFile.FullName -Encoding ASCII -Value @(
                 "python312.zip",
                 ".",
                 "Lib\site-packages",
+                (Join-Path $InstallRoot "app"),
+                (Join-Path $InstallRoot "tradex"),
+                (Join-Path $InstallRoot "tradex\hub"),
                 "import site"
             )
         }
@@ -378,25 +382,9 @@ try {
     }
 
     $script:NssmPath = $stagedNssm
+    $script:LegacyStopped = $false
     Remove-ManagedService -Name $ServiceName
     Remove-ManagedService -Name $TradeXServiceName
-
-    if ($StopLegacy) {
-        foreach ($legacyName in @("OpenOrders", "OpenOrders.Api")) {
-            $legacy = Get-Service -Name $legacyName -ErrorAction SilentlyContinue
-            if ($null -ne $legacy) {
-                if ($legacy.Status -ne "Stopped") {
-                    Stop-Service -Name $legacyName -Force
-                    (Get-Service -Name $legacyName).WaitForStatus(
-                        "Stopped",
-                        [TimeSpan]::FromSeconds(30)
-                    )
-                }
-                Set-Service -Name $legacyName -StartupType Disabled
-                Write-Host "Legacy service '$legacyName' stopped and disabled."
-            }
-        }
-    }
 
     $preserved = @("runtime", "data", "logs", "secrets")
     foreach ($directoryName in $preserved) {
@@ -463,6 +451,13 @@ try {
         }
     }
 
+    # 注册服务前先按服务实际的导入方式验一遍：TradeX 的同级模块与主应用包都能导入，
+    # 避免服务注册后才发现导入失败。
+    & $venvPython -c "import layouts_store, openorders.web.app; print('Service import check OK')"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Service import check failed (layouts_store / openorders.web.app)."
+    }
+
     $secretPath = Join-Path $InstallRoot "secrets\admin-password.txt"
     $adminPassword = ""
     if (Test-Path -LiteralPath $secretPath) {
@@ -524,6 +519,26 @@ try {
         -Uri "http://127.0.0.1:8770/api/status" `
         -TimeoutSeconds 120
 
+    # TradeX 已确认能跑起来之后才停旧系统；停服之后任何一步失败，
+    # catch 里会自动把旧系统重新拉起来回滚。
+    if ($StopLegacy) {
+        foreach ($legacyName in @("OpenOrders", "OpenOrders.Api")) {
+            $legacy = Get-Service -Name $legacyName -ErrorAction SilentlyContinue
+            if ($null -ne $legacy) {
+                if ($legacy.Status -ne "Stopped") {
+                    Stop-Service -Name $legacyName -Force
+                    (Get-Service -Name $legacyName).WaitForStatus(
+                        "Stopped",
+                        [TimeSpan]::FromSeconds(30)
+                    )
+                }
+                Set-Service -Name $legacyName -StartupType Disabled
+                Write-Host "Legacy service '$legacyName' stopped and disabled."
+            }
+        }
+        $script:LegacyStopped = $true
+    }
+
     Install-ManagedService `
         -Name $ServiceName `
         -ExecutablePath $venvPython `
@@ -541,6 +556,26 @@ try {
     Write-Host "OpenOrdersNext deployed successfully."
     Write-Host "Background tasks enabled: $backgroundValue"
     Write-Host "Local URL: http://127.0.0.1:$Port/"
+}
+catch {
+    if ($script:LegacyStopped) {
+        Write-Host "Deployment failed after the legacy service was stopped; rolling back to the legacy service."
+        foreach ($legacyName in @("OpenOrders", "OpenOrders.Api")) {
+            try {
+                $legacy = Get-Service -Name $legacyName -ErrorAction SilentlyContinue
+                if ($null -ne $legacy) {
+                    Set-Service -Name $legacyName -StartupType Automatic
+                    if ($legacy.Status -ne "Running") {
+                        Start-Service -Name $legacyName
+                    }
+                }
+            }
+            catch {
+                Write-Host "Rollback for legacy service '$legacyName' failed: $($_.Exception.Message)"
+            }
+        }
+    }
+    throw
 }
 finally {
     if (Test-Path -LiteralPath $staging) {
