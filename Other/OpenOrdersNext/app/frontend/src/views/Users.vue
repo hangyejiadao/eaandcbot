@@ -3,7 +3,6 @@
     <el-card class="block">
       <template #header>
         账号用户（仅管理员可见本页操作）
-        <el-button class="fr" type="primary" @click="openDialog()">新建用户</el-button>
       </template>
       <el-table :data="users" stripe empty-text="暂无用户（当前仅环境变量引导管理员 admin）">
         <el-table-column prop="username" label="用户名" width="180" />
@@ -32,7 +31,7 @@
         type="info"
         show-icon
         :closable="false"
-        title="引导管理员 admin 的密码由环境变量 OPENORDERS_ADMIN_PASSWORD 管理，不在本页范围内；普通用户改密后旧会话立即失效。"
+        title="系统只保留一个用户，已禁用新建用户。引导管理员用初始密码登录后会被强制改密，改密后初始密码失效；下方「修改我的密码」对当前登录账号可用，改密后旧会话立即失效。"
       />
     </el-card>
 
@@ -47,12 +46,11 @@
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="changePassword">修改密码</el-button>
-          <span class="hint">引导管理员会提示去改环境变量</span>
         </el-form-item>
       </el-form>
     </el-card>
 
-    <el-dialog v-model="dialog" :title="form.id ? '编辑用户' : '新建用户'" width="460px">
+    <el-dialog v-model="dialog" title="编辑用户" width="460px">
       <el-form label-width="80px">
         <el-form-item label="用户名">
           <el-input v-model="form.username" :disabled="!!form.id" />
@@ -120,11 +118,8 @@ function openDialog(row) {
 
 async function save() {
   try {
-    if (form.id) {
-      await client.put(`/api/users/${form.id}`, form)
-    } else {
-      await client.post('/api/users', form)
-    }
+    // 新建用户已禁用：本对话框只用于编辑现有用户
+    await client.put(`/api/users/${form.id}`, form)
     ElMessage.success('已保存')
     dialog.value = false
     await load()
@@ -150,7 +145,7 @@ async function changePassword() {
     await client.post('/api/users/me/password', {
       old_password: pwd.old, new_password: pwd.next,
     })
-    ElMessage.success('密码已修改，请重新登录')
+    ElMessage.success('密码已修改')
     pwd.old = ''
     pwd.next = ''
   } catch (e) {

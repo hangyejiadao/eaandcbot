@@ -27,6 +27,16 @@ client.interceptors.response.use(
       // 授权闸门锁定：统一跳授权设置页处理
       window.location.href = '/license'
     }
+    if (
+      error.response &&
+      error.response.status === 403 &&
+      error.response.data &&
+      error.response.data.must_change_password &&
+      window.location.pathname !== '/force-change-password'
+    ) {
+      // 初始密码未改：统一跳强制改密页
+      window.location.href = '/force-change-password'
+    }
     return Promise.reject(error)
   },
 )

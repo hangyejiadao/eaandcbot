@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import MainLayout from '../layout/MainLayout.vue'
 import Login from '../views/Login.vue'
+import ForceChangePassword from '../views/ForceChangePassword.vue'
 import Positions from '../views/Positions.vue'
 import Configs from '../views/Configs.vue'
 import Trade from '../views/Trade.vue'
@@ -24,6 +25,7 @@ import License from '../views/License.vue'
 import PortForwards from '../views/PortForwards.vue'
 import Weixin from '../views/Weixin.vue'
 import Market from '../views/Market.vue'
+import Factors from '../views/Factors.vue'
 import Placeholder from '../views/Placeholder.vue'
 
 // 路由与旧 OpenOrders 的页面一一对应（见 MIGRATION_PLAN.md 功能映射）。
@@ -39,6 +41,7 @@ const pages = [
   { path: 'price-alerts', title: '价格提醒', phase: 2, component: PriceAlerts },
   { path: 'order-records', title: '交易订单记录', phase: 2, component: OrderRecords },
   { path: 'market', title: '行情分析（TradeX）', phase: 6, component: Market },
+  { path: 'factors', title: '多因子看板', phase: 6, component: Factors },
   { path: 'gold', title: '黄金看板', phase: 4 },
   { path: 'ai-chat', title: 'AI 助手', phase: 3, component: AiAssistant },
   { path: 'ai-config', title: 'AI 配置', phase: 3, component: AiProviders },
@@ -57,6 +60,11 @@ const pages = [
 const routes = [
   { path: '/login', name: 'login', component: Login },
   {
+    path: '/force-change-password',
+    name: 'force-change-password',
+    component: ForceChangePassword,
+  },
+  {
     path: '/',
     component: MainLayout,
     redirect: '/positions',
@@ -74,13 +82,30 @@ const router = createRouter({
   routes,
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const auth = useAuthStore()
   if (to.path !== '/login' && !auth.loggedIn) {
     return '/login'
   }
-  if (to.path === '/login' && auth.loggedIn) {
+  if (auth.loggedIn && !auth.meLoaded) {
+    // 刷新后 store 是空的，先向服务端确认一次登录状态（含强制改密标记）
+    try {
+      await auth.fetchMe()
+    } catch (e) {
+      await auth.logout()
+      return '/login'
+    }
+  }
+  // 初始密码未改：除改密页外一律先送去改密（服务端中间件同样拦截）
+  if (auth.loggedIn && auth.mustChangePassword
+      && to.path !== '/force-change-password') {
+    return '/force-change-password'
+  }
+  if (to.path === '/force-change-password' && !auth.mustChangePassword) {
     return '/positions'
+  }
+  if (to.path === '/login' && auth.loggedIn) {
+    return auth.mustChangePassword ? '/force-change-password' : '/positions'
   }
   return true
 })

@@ -45,7 +45,7 @@ async function onSubmit() {
   loading.value = true
   try {
     await auth.login(username.value, password.value)
-    router.push('/positions')
+    router.push(auth.mustChangePassword ? '/force-change-password' : '/positions')
   } catch (e) {
     error.value =
       (e.response && e.response.data && e.response.data.detail) || '登录失败'
