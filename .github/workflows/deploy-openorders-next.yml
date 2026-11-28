@@ -56,27 +56,32 @@ jobs:
           }
           Write-Host "Installer syntax OK"
 
-      - name: Prepare bundled Python runtime
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies and PyInstaller
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $embedZip = Join-Path $env:RUNNER_TEMP 'python-3.12.8-embed-amd64.zip'
-          Invoke-WebRequest -Uri 'https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip' -OutFile $embedZip
-          $pyDir = Join-Path $PWD 'artifacts\package\python'
-          Expand-Archive -LiteralPath $embedZip -DestinationPath $pyDir -Force
-          $pth = Get-ChildItem $pyDir -Filter 'python*._pth' | Select-Object -First 1
-          if ($null -eq $pth) { throw 'python*._pth not found in embeddable package' }
-          Set-Content -Path $pth.FullName -Encoding ASCII -Value @('python312.zip', '.', 'Lib\site-packages', 'import site')
-          $getPip = Join-Path $env:RUNNER_TEMP 'get-pip.py'
-          Invoke-WebRequest -Uri 'https://bootstrap.pypa.io/get-pip.py' -OutFile $getPip
-          & "$pyDir\python.exe" $getPip --no-warn-script-location
-          if ($LASTEXITCODE -ne 0) { throw 'get-pip failed' }
-          & "$pyDir\python.exe" -m pip install --no-warn-script-location -r 'Other\OpenOrdersNext\app\requirements.txt' -r 'tradex-source\requirements.txt' MetaTrader5
+          python -m pip install --upgrade pip
+          python -m pip install -r 'Other\OpenOrdersNext\app\requirements.txt' -r 'tradex-source\requirements.txt' MetaTrader5 pyinstaller
           if ($LASTEXITCODE -ne 0) { throw 'pip install failed' }
-          & "$pyDir\python.exe" -c "import fastapi, uvicorn, numpy, pandas, pyarrow, websockets, MetaTrader5; print(fastapi.__file__)"
-          if ($LASTEXITCODE -ne 0) { throw 'bundled python import check failed' }
-          $size = (Get-ChildItem $pyDir -Recurse | Measure-Object Length -Sum).Sum
-          Write-Host "Bundled python size MB: $([math]::Round($size/1MB,1))"
+          python -c "import fastapi, uvicorn, numpy, pandas, pyarrow, websockets, MetaTrader5; print('build env imports OK')"
+          if ($LASTEXITCODE -ne 0) { throw 'build env import check failed' }
+
+      - name: Build executables with PyInstaller
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m PyInstaller --noconfirm --distpath 'pyi-dist' --workpath 'pyi-work-app' 'Other\OpenOrdersNext\deploy\pyinstaller\OpenOrdersNext.spec'
+          if ($LASTEXITCODE -ne 0) { throw 'PyInstaller build failed for OpenOrdersNext' }
+          python -m PyInstaller --noconfirm --distpath 'pyi-dist' --workpath 'pyi-work-hub' 'Other\OpenOrdersNext\deploy\pyinstaller\TradeXHub.spec'
+          if ($LASTEXITCODE -ne 0) { throw 'PyInstaller build failed for TradeXHub' }
+          if (-not (Test-Path 'pyi-dist\OpenOrdersNext\OpenOrdersNext.exe')) { throw 'OpenOrdersNext.exe missing after build' }
+          if (-not (Test-Path 'pyi-dist\TradeXHub\TradeXHub.exe')) { throw 'TradeXHub.exe missing after build' }
+          Write-Host 'Both executables built'
 
       - name: Stage deployment package
         shell: pwsh
@@ -84,14 +89,11 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $pkg = 'artifacts\package'
           New-Item -ItemType Directory -Force -Path "$pkg\app" | Out-Null
-          Copy-Item 'Other\OpenOrdersNext\app\openorders' "$pkg\app\openorders" -Recurse -Force
-          Copy-Item 'Other\OpenOrdersNext\app\requirements.txt' "$pkg\app\requirements.txt" -Force
+          Copy-Item 'pyi-dist\OpenOrdersNext\*' "$pkg\app" -Recurse -Force
           New-Item -ItemType Directory -Force -Path "$pkg\app\frontend" | Out-Null
           Copy-Item 'Other\OpenOrdersNext\app\frontend\dist' "$pkg\app\frontend\dist" -Recurse -Force
           New-Item -ItemType Directory -Force -Path "$pkg\tradex" | Out-Null
-          Copy-Item 'tradex-source\*' "$pkg\tradex" -Recurse -Force
-          $gitDir = "$pkg\tradex\.git"
-          if (Test-Path $gitDir) { Remove-Item $gitDir -Recurse -Force }
+          Copy-Item 'pyi-dist\TradeXHub\*' "$pkg\tradex" -Recurse -Force
           Copy-Item 'Other\OpenOrders\OpenOrders\nssm-2.24\nssm-2.24\win64\nssm.exe' "$pkg\nssm.exe" -Force
           New-Item -ItemType Directory -Force -Path 'artifacts\deploy' | Out-Null
           Copy-Item 'Other\OpenOrdersNext\deploy\windows\Install-OpenOrdersNext.ps1' 'artifacts\deploy\Install-OpenOrdersNext.ps1' -Force
@@ -105,12 +107,12 @@ jobs:
           $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
           $names = $zip.Entries | ForEach-Object { $_.FullName }
           $zip.Dispose()
-          $hit = $names | Where-Object { $_ -like '*site-packages*fastapi*__init__.py' } | Select-Object -First 1
-          if ($null -eq $hit) { throw 'fastapi package missing from deployment zip' }
-          Write-Host "fastapi found in zip: $hit"
-          $mt5 = $names | Where-Object { $_ -like '*site-packages*MetaTrader5*' } | Select-Object -First 1
-          if ($null -eq $mt5) { throw 'MetaTrader5 package missing from deployment zip' }
-          Write-Host "MetaTrader5 found in zip: $mt5"
+          $hit = $names | Where-Object { $_ -like '*OpenOrdersNext.exe' } | Select-Object -First 1
+          if ($null -eq $hit) { throw 'OpenOrdersNext.exe missing from deployment zip' }
+          Write-Host "OpenOrdersNext.exe found in zip: $hit"
+          $hub = $names | Where-Object { $_ -like '*TradeXHub.exe' } | Select-Object -First 1
+          if ($null -eq $hub) { throw 'TradeXHub.exe missing from deployment zip' }
+          Write-Host "TradeXHub.exe found in zip: $hub"
 
       - name: Upload deployment artifact
         uses: actions/upload-artifact@v4
