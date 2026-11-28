@@ -25,6 +25,7 @@
           <template #title>AI 与消息</template>
           <el-menu-item index="/ai-chat">AI 助手</el-menu-item>
           <el-menu-item index="/ai-config">AI 配置</el-menu-item>
+          <el-menu-item index="/skills">Skill 管理</el-menu-item>
           <el-menu-item index="/ai-tasks">AI 定时任务</el-menu-item>
           <el-menu-item index="/scheduled-messages">定时消息</el-menu-item>
           <el-menu-item index="/weixin">微信</el-menu-item>

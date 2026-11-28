@@ -36,31 +36,6 @@
     </el-card>
 
     <el-card class="email-card">
-      <template #header>
-        Skill 管理（提示词预设，AI 定时任务可选用）
-        <el-button class="fr" type="primary" @click="openSkillDialog()">添加 Skill</el-button>
-      </template>
-      <el-table :data="skills" stripe empty-text="暂无 Skill">
-        <el-table-column prop="name" label="名称" width="220" />
-        <el-table-column label="提示词预览">
-          <template #default="{ row }">{{ preview(row.content) }}</template>
-        </el-table-column>
-        <el-table-column label="启用" width="80">
-          <template #default="{ row }">
-            <el-tag v-if="row.enabled" type="success">启用</el-tag>
-            <el-tag v-else type="info">停用</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="140">
-          <template #default="{ row }">
-            <el-button text @click="openSkillDialog(row)">编辑</el-button>
-            <el-button text type="danger" @click="removeSkill(row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
-
-    <el-card class="email-card">
       <template #header>邮件投递配置（SMTP，管理员）</template>
       <el-form label-width="90px" class="email-form">
         <el-form-item label="SMTP 主机">
@@ -144,29 +119,6 @@
         <el-button type="primary" @click="save">保存</el-button>
       </template>
     </el-dialog>
-
-    <el-dialog v-model="skillDialog" :title="skillForm.id ? '编辑 Skill' : '添加 Skill'" width="560px">
-      <el-form label-width="90px">
-        <el-form-item label="名称">
-          <el-input v-model="skillForm.name" placeholder="如 黄金分析师" />
-        </el-form-item>
-        <el-form-item label="提示词">
-          <el-input
-            v-model="skillForm.content"
-            type="textarea"
-            :rows="8"
-            placeholder="作为系统提示词注入给模型的内容"
-          />
-        </el-form-item>
-        <el-form-item label="启用">
-          <el-switch v-model="skillForm.enabled" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="skillDialog = false">取消</el-button>
-        <el-button type="primary" @click="saveSkill">保存</el-button>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
@@ -186,11 +138,6 @@ const form = reactive({
 })
 const modelOptions = ref([])
 const loadingModels = ref(false)
-const skills = ref([])
-const skillDialog = ref(false)
-const skillForm = reactive({
-  id: null, name: '', content: '', enabled: true,
-})
 
 function err(e, fallback) {
   return (e.response && e.response.data && e.response.data.detail) || fallback
@@ -199,12 +146,6 @@ function err(e, fallback) {
 async function load() {
   const resp = await client.get('/api/providers')
   providers.value = resp.data
-  try {
-    const sk = await client.get('/api/skills')
-    skills.value = sk.data
-  } catch (e) {
-    // Skill 列表失败不挡供应方页面
-  }
   try {
     const mail = await client.get('/api/system/email-config')
     Object.assign(email, {
@@ -286,48 +227,6 @@ async function remove(row) {
     type: 'warning',
   })
   await client.delete(`/api/providers/${row.id}`)
-  await load()
-}
-
-function preview(content) {
-  const text = (content || '').replace(/\s+/g, ' ')
-  return text.length > 80 ? `${text.slice(0, 80)}…` : text
-}
-
-function openSkillDialog(row) {
-  if (row) {
-    Object.assign(skillForm, {
-      id: row.id, name: row.name, content: row.content,
-      enabled: row.enabled === 1 || row.enabled === true,
-    })
-  } else {
-    Object.assign(skillForm, {
-      id: null, name: '', content: '', enabled: true,
-    })
-  }
-  skillDialog.value = true
-}
-
-async function saveSkill() {
-  try {
-    if (skillForm.id) {
-      await client.put(`/api/skills/${skillForm.id}`, skillForm)
-    } else {
-      await client.post('/api/skills', skillForm)
-    }
-    ElMessage.success('已保存')
-    skillDialog.value = false
-    await load()
-  } catch (e) {
-    ElMessage.error(err(e, '保存失败'))
-  }
-}
-
-async function removeSkill(row) {
-  await ElMessageBox.confirm(`删除 Skill「${row.name}」？`, '确认', {
-    type: 'warning',
-  })
-  await client.delete(`/api/skills/${row.id}`)
   await load()
 }
 
