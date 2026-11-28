@@ -136,6 +136,8 @@ class UserService:
 
     def create_user(self, username: str, password: str,
                     role: str = "user") -> dict:
+        # 用户拍板:系统只保留一个用户,禁用新建用户(2026-11-28)。
+        raise ServiceError("已禁用新建用户:系统只保留一个用户", 403)
         username = (username or "").strip()
         if not username or len(username) > 64:
             raise ServiceError("用户名必填且不超过 64 字", 400)
