@@ -6,6 +6,11 @@
       show-icon
       class="alert"
     />
+    <p class="cross-link">
+      本页是本地策略引擎 runner（按 SuperEa 配置启停）；大模型按周期决策的自动交易在
+      <router-link to="/autotrade-llm">自动交易（大模型）</router-link>
+      页，两者是不同功能。
+    </p>
     <el-table :data="list" stripe empty-text="暂无已保存配置的品种">
       <el-table-column prop="symbol" label="品种" width="130" />
       <el-table-column label="状态" width="110">
@@ -99,5 +104,10 @@ onUnmounted(() => clearInterval(timer))
 <style scoped>
 .alert {
   margin-bottom: 12px;
+}
+.cross-link {
+  color: #909399;
+  font-size: 13px;
+  margin: 0 0 10px;
 }
 </style>

@@ -10,6 +10,7 @@
           <el-menu-item index="/configs">SuperEa 策略配置</el-menu-item>
           <el-menu-item index="/strategies">交易策略</el-menu-item>
           <el-menu-item index="/autotrade">自动交易</el-menu-item>
+          <el-menu-item index="/autotrade-llm">自动交易（大模型）</el-menu-item>
           <el-menu-item index="/mt5-accounts">MT5 账号</el-menu-item>
           <el-menu-item index="/ea-comm">EA 通信</el-menu-item>
           <el-menu-item index="/price-alerts">价格提醒</el-menu-item>

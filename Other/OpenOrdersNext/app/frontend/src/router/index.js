@@ -9,6 +9,7 @@ import Trade from '../views/Trade.vue'
 import PriceAlerts from '../views/PriceAlerts.vue'
 import Strategies from '../views/Strategies.vue'
 import AutoTrade from '../views/AutoTrade.vue'
+import AutoTradeLlm from '../views/AutoTradeLlm.vue'
 import EaComm from '../views/EaComm.vue'
 import OrderRecords from '../views/OrderRecords.vue'
 import Mt5Accounts from '../views/Mt5Accounts.vue'
@@ -39,6 +40,7 @@ const pages = [
   { path: 'trade', title: '交易管理', phase: 2, component: Trade },
   { path: 'strategies', title: '交易策略', phase: 2, component: Strategies },
   { path: 'autotrade', title: '自动交易', phase: 2, component: AutoTrade },
+  { path: 'autotrade-llm', title: '自动交易（大模型）', phase: 6, component: AutoTradeLlm },
   { path: 'mt5-accounts', title: 'MT5 账号', phase: 2, component: Mt5Accounts },
   { path: 'ea-comm', title: 'EA 通信', phase: 2, component: EaComm },
   { path: 'price-alerts', title: '价格提醒', phase: 2, component: PriceAlerts },

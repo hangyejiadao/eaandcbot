@@ -2395,6 +2395,10 @@ def _scheduler_loop() -> None:
             _ai_tasks.tick()  # AI 定时任务到期执行(与信号任务共用调度循环)
         except Exception as e:
             db.log(f"AI 定时任务调度异常:{e}", "error")
+        try:
+            _autotrade_llm.tick()  # 大模型自动交易到期配置(同上共用循环)
+        except Exception as e:
+            db.log(f"自动交易调度异常:{e}", "error")
         time.sleep(60)
 
 
@@ -3255,6 +3259,128 @@ async def tradex_ws_relay(websocket: WebSocket):
             await websocket.close()
         except Exception:
             pass
+
+
+# ---------------- 自动交易（大模型，迁移自 .NET AutoTrade） ----------------
+# 与前面 /api/autotrade 的本地策略 runner 是两个功能:runner 按
+# SuperEa 配置跑本地引擎;这里是老系统的大模型自动交易配置体系——
+# 配置直连旧库 AutoTradeConfigs/AutoTradeRunLogs,按周期把行情交给
+# 绑定 Skill 的大模型决策。默认只发信号(OPENORDERS_TRADE_ENABLED
+# 未开启时决策只入信号台账),实盘经 EA 通道且过对账闸门,口径见
+# application/autotrade_llm.py。调度由 _scheduler_loop 周期 tick。
+
+from ..application.autotrade_llm import AutoTradeLlmService
+
+
+def _ea_send_or_error(request: str) -> str:
+    try:
+        return ea_send(request)
+    except HTTPException as e:
+        raise ServiceError(str(e.detail), e.status_code)
+
+
+def _autotrade_record_writer(conn, *, operation, symbol, lot, sl, tp,
+                             reason, ea_request, ea_response):
+    """自动交易下单留档:复用手动下单同一写档函数(策略快照为空,
+    老 AutoTrade 保存记录时 StrategyIdsJson 恒为 []）。"""
+    return _insert_order_record(
+        conn, operation=operation, symbol=symbol, lot=lot, sl=sl,
+        tp=tp, pending_price=0, profit_point=0, reason=reason, news="",
+        ea_request=ea_request, ea_response=ea_response,
+        screenshot_paths=_extract_screenshot_paths(ea_response),
+        strategy_names=[])
+
+
+def _autotrade_license_ok() -> bool:
+    return not license_svc.gate_enabled() \
+        or _license_gate_state() == "Valid"
+
+
+_autotrade_llm = AutoTradeLlmService(
+    db.connect, _gateway_or_error, _ea_send_or_error,
+    lambda: os.environ.get("OPENORDERS_TRADE_ENABLED") == "1",
+    _autotrade_license_ok, _notify_channels, _autotrade_record_writer,
+    _validate_market_direction, db.log)
+
+
+def _operation_response(success: bool, message: str,
+                        config_id=None, status: int = 200):
+    """老 AutoTradeOperationDto 形状:{success, message, id}。"""
+    return JSONResponse(
+        {"success": success, "message": message, "id": config_id},
+        status_code=status)
+
+
+@app.get("/api/auto-trade")
+async def autotrade_llm_list():
+    return _autotrade_llm.list_configs()
+
+
+@app.get("/api/auto-trade/options")
+async def autotrade_llm_options():
+    return _autotrade_llm.get_options()
+
+
+@app.post("/api/auto-trade")
+async def autotrade_llm_create(request: Request, payload: dict):
+    username = getattr(request.state, "username", "")
+    try:
+        config = _autotrade_llm.create_config(username, payload)
+    except ServiceError as e:
+        return _operation_response(False, e.message, status=e.status)
+    return _operation_response(
+        True, f"自动交易配置「{config['name']}」已创建。", config["id"])
+
+
+@app.put("/api/auto-trade/{config_id}")
+async def autotrade_llm_update(config_id: int, payload: dict):
+    try:
+        config = _autotrade_llm.update_config(config_id, payload)
+    except ServiceError as e:
+        return _operation_response(False, e.message, status=e.status)
+    return _operation_response(
+        True, f"自动交易配置「{config['name']}」已保存。", config["id"])
+
+
+@app.delete("/api/auto-trade/{config_id}")
+async def autotrade_llm_delete(config_id: int):
+    if not _autotrade_llm.delete_config(config_id):
+        return _operation_response(
+            False, "配置不存在或没有访问权限。", status=404)
+    return _operation_response(True, "自动交易配置已删除。", config_id)
+
+
+@app.post("/api/auto-trade/{config_id}/resume")
+async def autotrade_llm_resume(config_id: int):
+    if not _autotrade_llm.resume(config_id):
+        return _operation_response(
+            False, "配置不存在或没有访问权限。", status=404)
+    return _operation_response(
+        True, "已恢复，调度将按原周期继续运行。", config_id)
+
+
+@app.post("/api/auto-trade/{config_id}/run-now")
+async def autotrade_llm_run_now(config_id: int):
+    if not _autotrade_llm.config_exists(config_id):
+        return _operation_response(
+            False, "配置不存在或没有访问权限。", status=404)
+    ran = _autotrade_llm.run_now(config_id)
+    if not ran:
+        return _operation_response(
+            True, "该配置正在运行中，本次手动触发已跳过。", config_id)
+    latest = _autotrade_llm.latest_log(config_id)
+    if latest is None:
+        return _operation_response(True, "本轮已执行。", config_id)
+    detail = latest["error"] or latest["risk_note"] or ""
+    return _operation_response(
+        latest["outcome"] != "failed",
+        f"本轮结果：{latest['outcome']}。{detail}", config_id)
+
+
+@app.get("/api/auto-trade/{config_id}/logs")
+async def autotrade_llm_logs(config_id: int, page: int = 1,
+                             page_size: int = 20):
+    return _autotrade_llm.list_logs(config_id, page, page_size)
 
 
 # ---------------- Vue 前端托管(可选) ----------------
