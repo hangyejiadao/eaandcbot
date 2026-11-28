@@ -401,6 +401,33 @@ try {
         $backgroundValue = "1"
     }
 
+    # 定位 MT5 终端:服务在会话 0 里自动发现不到桌面会话中运行的终端,
+    # 必须把 terminal64.exe 的完整路径显式写进两个服务的环境变量。
+    # 顺序:正在运行的 terminal64 进程 -> Program Files 下两层内搜索。
+    $terminalPath = $null
+    $runningTerminal = Get-Process terminal64 -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($null -ne $runningTerminal -and -not [string]::IsNullOrWhiteSpace($runningTerminal.Path)) {
+        $terminalPath = $runningTerminal.Path
+    }
+    if ([string]::IsNullOrWhiteSpace($terminalPath)) {
+        foreach ($searchRoot in @("C:\Program Files", "C:\Program Files (x86)")) {
+            if (-not [string]::IsNullOrWhiteSpace($terminalPath)) {
+                break
+            }
+            if (Test-Path $searchRoot) {
+                $foundTerminal = Get-ChildItem -Path $searchRoot -Filter "terminal64.exe" -Recurse -Depth 2 -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($null -ne $foundTerminal) {
+                    $terminalPath = $foundTerminal.FullName
+                }
+            }
+        }
+    }
+    if ([string]::IsNullOrWhiteSpace($terminalPath)) {
+        Write-Host "MT5 terminal64.exe not found; MT5 direct features stay unavailable."
+    } else {
+        Write-Host "MT5 terminal detected: $terminalPath"
+    }
+
     $openOrdersEnvironment = @(
         "OPENORDERS_DB=$DatabasePath",
         "OPENORDERS_LOG_DB=$LogDatabasePath",
@@ -418,6 +445,11 @@ try {
         "HUB_WS_PORT=8765",
         "TRADEX_DATA=$(Join-Path $InstallRoot "data\tradex")"
     )
+
+    if (-not [string]::IsNullOrWhiteSpace($terminalPath)) {
+        $openOrdersEnvironment += "OPENORDERS_MT5_TERMINAL_PATH=$terminalPath"
+        $tradeXEnvironment += "MT5_TERMINAL_PATH=$terminalPath"
+    }
 
     Install-ManagedService `
         -Name $TradeXServiceName `
