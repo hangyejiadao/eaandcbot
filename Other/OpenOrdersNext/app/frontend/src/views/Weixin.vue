@@ -31,6 +31,16 @@
           <el-form-item label="模型">
             <el-input v-model="settings.model" placeholder="留空用供应方默认" />
           </el-form-item>
+          <el-form-item label="Skill">
+            <el-select v-model="settings.skill_id" placeholder="不使用 Skill" clearable class="provider-select">
+              <el-option
+                v-for="s in skills"
+                :key="s.id"
+                :label="s.name"
+                :value="s.id"
+              />
+            </el-select>
+          </el-form-item>
           <el-form-item>
             <el-button type="primary" @click="saveSettings">保存设置</el-button>
             <el-button type="danger" @click="unbind">解除绑定</el-button>
@@ -40,7 +50,7 @@
           type="info"
           show-icon
           :closable="false"
-          title="只有白名单用户（扫码人）发来的文本消息会被处理并经 AI 回复；图片/文件等媒体消息本期只登记不处理。"
+          title="只有白名单用户（扫码人）发来的文本消息会被处理并经 AI 回复；在微信里发送 /new 可重置会话、开始新对话。图片/文件等媒体消息本期只登记不处理。"
         />
       </div>
       <div v-else class="login-box">
@@ -59,6 +69,16 @@
           <el-form-item label="模型">
             <el-input v-model="settings.model" placeholder="留空用供应方默认" />
           </el-form-item>
+          <el-form-item label="Skill">
+            <el-select v-model="settings.skill_id" placeholder="不使用 Skill" clearable class="provider-select">
+              <el-option
+                v-for="s in skills"
+                :key="s.id"
+                :label="s.name"
+                :value="s.id"
+              />
+            </el-select>
+          </el-form-item>
           <el-form-item>
             <el-button type="primary" @click="startLogin">获取登录二维码</el-button>
           </el-form-item>
@@ -74,6 +94,24 @@
           />
           <el-button :loading="polling" @click="pollLogin">我已扫码 / 刷新状态</el-button>
         </div>
+      </div>
+    </el-card>
+
+    <el-card class="block" v-if="account.bot_id">
+      <template #header>推送 SuperEa 配置到 EA</template>
+      <el-form inline>
+        <el-form-item label="品种">
+          <el-input v-model="eaForm.symbol" class="provider-select" />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" :loading="eaPushing" @click="pushEaConfig">
+            发送到 EA
+          </el-button>
+        </el-form-item>
+      </el-form>
+      <div v-if="eaResult" class="ea-result">{{ eaResult }}</div>
+      <div class="ea-hint">
+        把该品种已保存的 SuperEa 配置经 EA 通道下发（与策略配置页的「发送到 EA」同一通道）。
       </div>
     </el-card>
 
@@ -131,13 +169,19 @@ import client from '../api/client'
 
 const account = ref({})
 const providers = ref([])
+const skills = ref([])
 const peers = ref([])
 const messages = ref({ inbox: [], outbound: [] })
-const settings = reactive({ provider_id: null, model: '', enabled: true })
+const settings = reactive({
+  provider_id: null, model: '', enabled: true, skill_id: null,
+})
 const login = reactive({ session_id: '', status: '', image: '', message: '' })
 const verifyCode = ref('')
 const polling = ref(false)
 const sendForm = reactive({ peer_id: '', text: '' })
+const eaForm = reactive({ symbol: 'XAUUSD' })
+const eaPushing = ref(false)
+const eaResult = ref('')
 
 const needVerifyCode = computed(
   () => login.status === 'scaned' || login.status === 'scaned_but_redirect')
@@ -153,6 +197,7 @@ async function load() {
     settings.provider_id = resp.data.provider_id || null
     settings.model = resp.data.model || ''
     settings.enabled = resp.data.enabled
+    settings.skill_id = resp.data.skill_id || null
     await loadPeers()
     await loadMessages()
   }
@@ -161,6 +206,11 @@ async function load() {
 async function loadProviders() {
   const resp = await client.get('/api/providers')
   providers.value = resp.data
+}
+
+async function loadSkills() {
+  const resp = await client.get('/api/skills')
+  skills.value = resp.data.filter((s) => s.enabled)
 }
 
 async function loadPeers() {
@@ -182,6 +232,7 @@ async function startLogin() {
       provider_id: settings.provider_id || 0,
       model: settings.model,
       enabled: settings.enabled,
+      skill_id: settings.skill_id,
     })
     login.session_id = resp.data.session_id
     login.status = resp.data.status
@@ -219,6 +270,7 @@ async function saveSettings() {
       provider_id: settings.provider_id || 0,
       model: settings.model,
       enabled: settings.enabled,
+      skill_id: settings.skill_id,
     })
     account.value = resp.data
     ElMessage.success('已保存')
@@ -246,8 +298,29 @@ async function sendTest() {
   }
 }
 
+async function pushEaConfig() {
+  eaPushing.value = true
+  eaResult.value = ''
+  try {
+    const resp = await client.post('/api/weixin/push-ea-config', {
+      symbol: eaForm.symbol || 'XAUUSD',
+    }, { timeout: 60000 })
+    eaResult.value = resp.data.message || (resp.data.ok ? '推送成功' : '推送未确认')
+    if (resp.data.ok) {
+      ElMessage.success('EA 已确认接收配置')
+    } else {
+      ElMessage.warning(eaResult.value)
+    }
+  } catch (e) {
+    ElMessage.error(err(e, '推送失败'))
+  } finally {
+    eaPushing.value = false
+  }
+}
+
 onMounted(async () => {
   await loadProviders()
+  await loadSkills()
   await load()
 })
 </script>
@@ -282,6 +355,15 @@ onMounted(async () => {
 }
 .send-input {
   width: 320px;
+}
+.ea-result {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.ea-hint {
+  margin-top: 6px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
 }
 .fr {
   float: right;

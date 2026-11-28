@@ -17,7 +17,11 @@
             {{ { conversation: '会话', weixin: '微信', email: '邮件' }[row.delivery] }}
           </template>
         </el-table-column>
-        <el-table-column prop="schedule" label="Cron" width="130" />
+        <el-table-column label="Cron / 单次时间" width="150">
+          <template #default="{ row }">
+            {{ row.is_once ? row.run_at : row.schedule }}
+          </template>
+        </el-table-column>
         <el-table-column prop="next_run_at" label="下次运行" width="160">
           <template #default="{ row }">{{ row.next_run_at || '—' }}</template>
         </el-table-column>
@@ -26,7 +30,11 @@
         </el-table-column>
         <el-table-column label="状态" width="150">
           <template #default="{ row }">
-            <el-tag v-if="row.last_error" type="danger">出错</el-tag>
+            <el-tag v-if="row.is_once" type="warning">单次</el-tag>
+            <el-tag v-if="row.running" type="primary">运行中</el-tag>
+            <el-tag v-else-if="row.status === 'cancelled'" type="info">已取消</el-tag>
+            <el-tag v-else-if="row.status === 'completed'" type="success">已完成</el-tag>
+            <el-tag v-else-if="row.last_error" type="danger">出错</el-tag>
             <el-tag v-else type="success">{{ row.status }}</el-tag>
             <div class="result-text">{{ row.last_error || row.last_result }}</div>
           </template>
@@ -39,9 +47,18 @@
             />
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200">
+        <el-table-column label="操作" width="270">
           <template #default="{ row }">
             <el-button text type="primary" @click="runNow(row)">立即执行</el-button>
+            <el-button text @click="showResult(row)">结果</el-button>
+            <el-button
+              v-if="row.running || row.enabled === 1"
+              text
+              type="warning"
+              @click="cancel(row)"
+            >
+              取消
+            </el-button>
             <el-button text @click="openDialog(row)">编辑</el-button>
             <el-button text type="danger" @click="remove(row)">删除</el-button>
           </template>
@@ -115,8 +132,24 @@
         <el-form-item v-if="form.delivery === 'weixin'" label="微信 Peer">
           <el-input v-model="form.weixin_peer_id" placeholder="机器人/联系人标识（五期接入后生效）" />
         </el-form-item>
-        <el-form-item label="Cron">
-          <el-input v-model="form.schedule" placeholder="0 9 * * *（每天 9:00）" />
+        <el-form-item label="执行计划">
+          <el-radio-group v-model="form.scheduleType">
+            <el-radio value="cron">周期执行</el-radio>
+            <el-radio value="once">单次执行</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item v-if="form.scheduleType === 'cron'" label="执行频率">
+          <CronBuilder v-model="form.schedule" />
+        </el-form-item>
+        <el-form-item v-if="form.scheduleType === 'once'" label="执行时间">
+          <el-date-picker
+            v-model="form.run_at"
+            type="datetime"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            placeholder="选择单次执行的时间"
+            class="full"
+          />
+          <div class="cron-hint">单次任务执行一次后自动停用，状态置「已完成」。</div>
         </el-form-item>
         <el-form-item label="时区">
           <el-input v-model="form.timezone" />
@@ -130,6 +163,26 @@
         <el-button type="primary" @click="save">保存</el-button>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="resultDialog" title="执行结果" width="640px">
+      <el-descriptions :column="2" border>
+        <el-descriptions-item label="任务">{{ result.name }}</el-descriptions-item>
+        <el-descriptions-item label="状态">
+          {{ result.running ? '运行中' : result.status }}
+        </el-descriptions-item>
+        <el-descriptions-item label="上次运行">{{ result.last_run_at || '—' }}</el-descriptions-item>
+        <el-descriptions-item label="完成时间">{{ result.last_finished_at || '—' }}</el-descriptions-item>
+      </el-descriptions>
+      <h4>结果</h4>
+      <pre class="result-full">{{ result.result || '（暂无结果）' }}</pre>
+      <template v-if="result.error">
+        <h4>错误</h4>
+        <pre class="result-full error-text">{{ result.error }}</pre>
+      </template>
+      <template #footer>
+        <el-button @click="resultDialog = false">关闭</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -137,6 +190,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
+import CronBuilder from '../components/CronBuilder.vue'
 
 const props = defineProps({
   fixedKind: { type: String, default: '' },
@@ -148,12 +202,18 @@ const conversations = ref([])
 const mcpConfigs = ref([])
 const skills = ref([])
 const dialog = ref(false)
+const resultDialog = ref(false)
+const result = reactive({
+  name: '', status: '', running: 0, last_run_at: '', last_finished_at: '',
+  result: '', error: '',
+})
 const form = reactive({
   id: null, name: '', kind: 'ai', prompt: '', provider_id: null,
   skill_id: null,
   conversation_id: null, mcp_configuration_id: null, mcp_tool: '',
   mcp_arguments: '{}', delivery: 'conversation', weixin_bot_id: '',
-  weixin_peer_id: '', schedule: '0 9 * * *', timezone: 'Asia/Shanghai',
+  weixin_peer_id: '', schedule: '0 9 * * *', scheduleType: 'cron',
+  run_at: '', timezone: 'Asia/Shanghai',
   enabled: true,
 })
 
@@ -182,7 +242,13 @@ async function loadOptions() {
 
 function openDialog(row) {
   if (row) {
-    Object.assign(form, { ...row, enabled: row.enabled === 1 })
+    Object.assign(form, {
+      ...row,
+      enabled: row.enabled === 1,
+      scheduleType: row.is_once ? 'once' : 'cron',
+      run_at: row.run_at || '',
+      schedule: row.schedule || '0 9 * * *',
+    })
   } else {
     Object.assign(form, {
       id: null, name: '', kind: props.fixedKind || 'ai', prompt: '',
@@ -190,6 +256,7 @@ function openDialog(row) {
       conversation_id: null, mcp_configuration_id: null,
       mcp_tool: '', mcp_arguments: '{}', delivery: 'conversation',
       weixin_bot_id: '', weixin_peer_id: '', schedule: '0 9 * * *',
+      scheduleType: 'cron', run_at: '',
       timezone: 'Asia/Shanghai', enabled: true,
     })
   }
@@ -198,16 +265,50 @@ function openDialog(row) {
 
 async function save() {
   try {
-    if (form.id) {
-      await client.put(`/api/ai-tasks/${form.id}`, form)
+    const payload = { ...form }
+    if (form.scheduleType === 'once') {
+      if (!form.run_at) {
+        ElMessage.error('单次任务请选择执行时间')
+        return
+      }
+      payload.schedule = ''
     } else {
-      await client.post('/api/ai-tasks', form)
+      payload.run_at = ''
+    }
+    if (form.id) {
+      await client.put(`/api/ai-tasks/${form.id}`, payload)
+    } else {
+      await client.post('/api/ai-tasks', payload)
     }
     ElMessage.success('已保存')
     dialog.value = false
     await load()
   } catch (e) {
     ElMessage.error(err(e, '保存失败'))
+  }
+}
+
+async function showResult(row) {
+  try {
+    const resp = await client.get(`/api/ai-tasks/${row.id}/result`)
+    Object.assign(result, resp.data)
+    resultDialog.value = true
+  } catch (e) {
+    ElMessage.error(err(e, '读取结果失败'))
+  }
+}
+
+async function cancel(row) {
+  await ElMessageBox.confirm(
+    `取消任务「${row.name}」？取消后不再执行；正在执行的无法强行中断，` +
+    '其结果返回后会被丢弃、不投递。',
+    '确认', { type: 'warning' })
+  try {
+    await client.post(`/api/ai-tasks/${row.id}/cancel`)
+    ElMessage.success('已取消')
+    await load()
+  } catch (e) {
+    ElMessage.error(err(e, '取消失败'))
   }
 }
 
@@ -267,5 +368,24 @@ onMounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.result-full {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--el-fill-color-light);
+  border-radius: 6px;
+  padding: 10px 12px;
+  max-height: 300px;
+  overflow-y: auto;
+  font-family: inherit;
+  margin: 0;
+}
+.error-text {
+  color: var(--el-color-danger);
+}
+.cron-hint {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  margin-top: 4px;
 }
 </style>

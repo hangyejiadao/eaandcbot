@@ -16,6 +16,7 @@ AI 定时任务(应用服务,直连旧库 AiScheduledTasks,Id 为 Guid):
 from __future__ import annotations
 
 import json
+import threading
 import uuid
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -53,6 +54,8 @@ def _local_text_to_utc(local_text):
 
 
 def _task_public(row) -> dict:
+    schedule = row["Schedule"] or ""
+    next_run = _utc_to_local_text(row["NextRunUtc"])
     return {
         "id": row["Id"], "name": row["Name"], "kind": row["Kind"],
         "prompt": row["Prompt"],
@@ -65,12 +68,17 @@ def _task_public(row) -> dict:
         "delivery": row["Delivery"],
         "weixin_bot_id": row["WeixinBotId"] or "",
         "weixin_peer_id": row["WeixinPeerId"] or "",
-        "schedule": row["Schedule"] or "",
+        "schedule": schedule,
+        # 单次任务:Schedule 为空,执行时间存 NextRunUtc,对外以
+        # run_at 暴露(本地时间文本,与 .NET 单次任务同语义)
+        "is_once": 0 if schedule else 1,
+        "run_at": next_run if not schedule else None,
         "timezone": row["TimeZoneId"] or "Asia/Shanghai",
         "enabled": 1 if row["Enabled"] else 0,
         "status": row["Status"] or "scheduled",
         "last_run_at": _utc_to_local_text(row["LastRunUtc"]),
-        "next_run_at": _utc_to_local_text(row["NextRunUtc"]),
+        "last_finished_at": _utc_to_local_text(row["LastFinishedUtc"]),
+        "next_run_at": next_run,
         "last_result": row["LastResult"] or "",
         "last_error": row["LastError"] or "",
         "created_at": _utc_to_local_text(row["CreatedUtc"]) or "",
@@ -83,6 +91,26 @@ class ScheduledTaskService:
         # 投递钩子(宿主注入):fn(task, text) -> (成功, 说明)
         self.weixin_sender = None
         self.email_sender = None
+        # 正在执行的任务登记:{task_id: 取消事件};取消只能标记:
+        # 执行中的上游调用无法强行中断,执行返回后若事件已置位,
+        # 结果被丢弃、不投递,任务置 cancelled(同 .NET 口径:
+        # 「已开始的执行可能仍会完成」)。
+        self._running: dict[str, threading.Event] = {}
+        self._running_lock = threading.Lock()
+
+    def _register_run(self, task_id: str) -> threading.Event:
+        event = threading.Event()
+        with self._running_lock:
+            self._running[str(task_id)] = event
+        return event
+
+    def _unregister_run(self, task_id: str) -> None:
+        with self._running_lock:
+            self._running.pop(str(task_id), None)
+
+    def is_running(self, task_id: str) -> bool:
+        with self._running_lock:
+            return str(task_id) in self._running
 
     # ---------- CRUD ----------
 
@@ -103,7 +131,11 @@ class ScheduledTaskService:
                 rows = conn.execute(
                     "SELECT * FROM AiScheduledTasks"
                     " ORDER BY CreatedUtc").fetchall()
-            return [_task_public(r) for r in rows]
+            tasks = [_task_public(r) for r in rows]
+            for task in tasks:
+                task["running"] = 1 if self.is_running(
+                    task["id"]) else 0
+            return tasks
         finally:
             conn.close()
 
@@ -121,12 +153,25 @@ class ScheduledTaskService:
             raise ServiceError("投递方式只能是 conversation / weixin / email",
                                400)
         schedule = str(pick("schedule", "")).strip()
+        run_at = str(pick("run_at", "") or "").strip()
         if not schedule:
-            raise ServiceError("cron 表达式必填(五段:分 时 日 月 周)", 400)
-        try:
-            validate_cron(schedule)
-        except ValueError as e:
-            raise ServiceError(str(e), 400)
+            # 单次任务(同 .NET:Schedule 为空即一次性执行):必须给
+            # run_at(本地时间 "YYYY-MM-DD HH:MM:SS")
+            if not run_at:
+                raise ServiceError(
+                    "周期任务请填写 cron 表达式(五段:分 时 日 月 周);"
+                    "单次任务请填写执行时间 run_at", 400)
+            try:
+                datetime.strptime(run_at, _TIME_FORMAT)
+            except ValueError:
+                raise ServiceError(
+                    "单次任务执行时间格式应为 YYYY-MM-DD HH:MM:SS",
+                    400)
+        else:
+            try:
+                validate_cron(schedule)
+            except ValueError as e:
+                raise ServiceError(str(e), 400)
         arguments = str(pick("mcp_arguments", "{}")) or "{}"
         try:
             json.loads(arguments)
@@ -150,6 +195,7 @@ class ScheduledTaskService:
             "weixin_bot_id": str(pick("weixin_bot_id", "")),
             "weixin_peer_id": str(pick("weixin_peer_id", "")),
             "schedule": schedule,
+            "run_at": run_at if not schedule else "",
             "timezone": str(pick("timezone", "Asia/Shanghai"))
             or "Asia/Shanghai",
             "enabled": 1 if pick("enabled", 1) else 0,
@@ -158,6 +204,9 @@ class ScheduledTaskService:
     def _next_run(self, fields):
         if not fields["enabled"]:
             return None
+        if not fields["schedule"]:
+            # 单次任务:下一次运行就是 run_at 本身(本地时间文本)
+            return fields.get("run_at") or None
         nxt = next_occurrence(fields["schedule"], datetime.now(
             ZoneInfo(fields["timezone"])), fields["timezone"])
         if nxt is None:
@@ -327,27 +376,134 @@ class ScheduledTaskService:
         return "已通过邮件发送" if ok else f"邮件发送失败:{note}"
 
     def run_now(self, task_id):
+        cancel_event = self._register_run(task_id)
         conn = self._connect()
         try:
             task = self._get(conn, task_id)
             if task is None:
                 raise ServiceError("任务不存在", 404)
-            result, error = self._execute(conn, task)
-            note = self._deliver(conn, task, result, error)
-            fields = {"schedule": task["schedule"],
-                      "timezone": task["timezone"],
-                      "enabled": task["enabled"]}
             conn.execute(
-                "UPDATE AiScheduledTasks SET LastRunUtc=?,"
-                " LastFinishedUtc=?, LastResult=?, LastError=?,"
-                " Status=?, NextRunUtc=? WHERE Id=?",
-                (ef.utc_text(), ef.utc_text(),
-                 (result[:2000] + f"（{note}）") if result else "",
-                 error[:500], "error" if error else "scheduled",
-                 _local_text_to_utc(self._next_run(fields)),
-                 str(task_id)))
+                "UPDATE AiScheduledTasks SET Status='running',"
+                " LastRunUtc=? WHERE Id=?",
+                (ef.utc_text(), str(task_id)))
+            conn.commit()
+            result, error = self._execute(conn, task)
+            if cancel_event.is_set():
+                # 执行期间被取消:结果丢弃、不投递(标记取消语义)
+                conn.execute(
+                    "UPDATE AiScheduledTasks SET LastFinishedUtc=?,"
+                    " LastError=?, Status='cancelled', Enabled=0,"
+                    " NextRunUtc=NULL WHERE Id=?",
+                    (ef.utc_text(),
+                     "任务已取消:执行在取消前已开始,本次结果已丢弃",
+                     str(task_id)))
+                conn.commit()
+                return self._get(conn, task_id)
+            note = self._deliver(conn, task, result, error)
+            if task["is_once"]:
+                # 单次任务执行完即结束:停用并置 completed
+                conn.execute(
+                    "UPDATE AiScheduledTasks SET LastFinishedUtc=?,"
+                    " LastResult=?, LastError=?, Status=?, Enabled=0,"
+                    " NextRunUtc=NULL WHERE Id=?",
+                    (ef.utc_text(),
+                     (result[:2000] + f"（{note}）") if result else "",
+                     error[:500],
+                     "error" if error else "completed",
+                     str(task_id)))
+            else:
+                fields = {"schedule": task["schedule"],
+                          "timezone": task["timezone"],
+                          "enabled": task["enabled"],
+                          "run_at": task["run_at"]}
+                conn.execute(
+                    "UPDATE AiScheduledTasks SET LastFinishedUtc=?,"
+                    " LastResult=?, LastError=?, Status=?,"
+                    " NextRunUtc=? WHERE Id=?",
+                    (ef.utc_text(),
+                     (result[:2000] + f"（{note}）") if result else "",
+                     error[:500], "error" if error else "scheduled",
+                     _local_text_to_utc(self._next_run(fields)),
+                     str(task_id)))
             conn.commit()
             return self._get(conn, task_id)
+        finally:
+            conn.close()
+            self._unregister_run(task_id)
+
+    def cancel_task(self, task_id):
+        """取消任务(同 .NET CancelAsync 口径):停用、状态置
+        cancelled、清除下次运行;正在执行的只能标记——其上游调用
+        无法强行中断,执行返回后结果会被丢弃、不投递。"""
+        with self._running_lock:
+            event = self._running.get(str(task_id))
+        if event is not None:
+            event.set()
+        conn = self._connect()
+        try:
+            task = self._get(conn, task_id)
+            if task is None:
+                raise ServiceError("任务不存在", 404)
+            if task["status"] == "running" and event is not None:
+                # 等 run_now 收尾写回 cancelled 状态,这里先返回现状
+                return task
+            conn.execute(
+                "UPDATE AiScheduledTasks SET Enabled=0,"
+                " Status='cancelled', NextRunUtc=NULL WHERE Id=?",
+                (str(task_id),))
+            conn.commit()
+            return self._get(conn, task_id)
+        finally:
+            conn.close()
+
+    def get_result(self, task_id):
+        """执行结果查看(同 .NET GET {id}/result):最近一次的完整
+        结果/错误与运行状态。"""
+        conn = self._connect()
+        try:
+            task = self._get(conn, task_id)
+            if task is None:
+                raise ServiceError("任务不存在", 404)
+            task["running"] = 1 if self.is_running(task_id) else 0
+            return {"id": task["id"], "name": task["name"],
+                    "status": task["status"],
+                    "running": task["running"],
+                    "last_run_at": task["last_run_at"],
+                    "last_finished_at": task["last_finished_at"],
+                    "next_run_at": task["next_run_at"],
+                    "result": task["last_result"],
+                    "error": task["last_error"]}
+        finally:
+            conn.close()
+
+    def recover_interrupted(self):
+        """启动恢复(同 .NET RecoverInterruptedAsync):上次进程退出
+        时残留 running 的任务复位——周期任务重排下一次,单次任务
+        若时间已过直接置 completed。"""
+        conn = self._connect()
+        try:
+            rows = conn.execute(
+                "SELECT * FROM AiScheduledTasks WHERE Status='running'"
+            ).fetchall()
+            for row in rows:
+                task = _task_public(row)
+                if task["is_once"]:
+                    conn.execute(
+                        "UPDATE AiScheduledTasks SET Status='completed',"
+                        " Enabled=0, NextRunUtc=NULL WHERE Id=?",
+                        (task["id"],))
+                else:
+                    fields = {"schedule": task["schedule"],
+                              "timezone": task["timezone"],
+                              "enabled": task["enabled"],
+                              "run_at": task["run_at"]}
+                    conn.execute(
+                        "UPDATE AiScheduledTasks SET Status='scheduled',"
+                        " NextRunUtc=? WHERE Id=?",
+                        (_local_text_to_utc(self._next_run(fields)),
+                         task["id"]))
+            conn.commit()
+            return len(rows)
         finally:
             conn.close()
 

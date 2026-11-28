@@ -68,6 +68,122 @@ def chat_messages(base_url: str, api_key: str, model: str,
     return data["choices"][0]["message"]["content"]
 
 
+def chat_messages_stream(base_url: str, api_key: str, model: str,
+                         messages: list[dict], timeout: float = 120.0,
+                         temperature: float = 0.2):
+    """流式对话补全:逐段 yield 回复文本增量(OpenAI 兼容 SSE)。
+
+    上游忽略 stream 参数、直接返回整段 JSON 时也能兼容(整段作为
+    一次增量产出)。生成器被提前关闭(前端取消)时关闭上游连接,
+    不再继续读取。
+    """
+    url = base_url.rstrip("/") + "/chat/completions"
+    body = {
+        "model": model,
+        "messages": messages,
+        "temperature": temperature,
+        "stream": True,
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+            "Accept": "text/event-stream",
+        },
+        method="POST",
+    )
+    resp = urllib.request.urlopen(req, timeout=timeout)
+    try:
+        content_type = resp.headers.get_content_type()
+        if content_type != "text/event-stream":
+            data = json.loads(resp.read().decode("utf-8"))
+            yield data["choices"][0]["message"]["content"]
+            return
+        for raw in resp:
+            line = raw.decode("utf-8", "replace").strip()
+            if not line.startswith("data:"):
+                continue
+            payload = line[5:].strip()
+            if payload == "[DONE]":
+                break
+            try:
+                chunk = json.loads(payload)
+            except ValueError:
+                continue
+            choices = chunk.get("choices") or []
+            if not choices:
+                continue
+            delta = choices[0].get("delta") or {}
+            text = delta.get("content")
+            if text:
+                yield text
+    finally:
+        resp.close()
+
+
+# 多模态探针测试图:64×64 不透明纯色 PNG(与 .NET 探针同图,避免
+# 过小或透明图片被部分模型服务以格式理由拒绝)。
+PROBE_IMAGE_BASE64 = (
+    "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAT0lEQVR42u3PQQkA"
+    "AAgEsOtkJ9Maygi+hcEKLNXzWgQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ"
+    "EBAQEBAQEBAQEBAQEBAQEBAQELgsr4FFLLcKZHQAAAABJRU5ErkJggg==")
+
+_IMAGE_KEYWORDS = ("image", "vision", "multimodal", "multi-modal",
+                   "image_url", "visual", "图片", "图像", "视觉",
+                   "多模态")
+_NEGATIONS = ("not supported", "unsupported", "does not support",
+              "doesn't support", "is not supported", "not capable",
+              "cannot", "can't", "text-only", "text only",
+              "不支持", "不具备", "无法处理", "不能处理")
+
+
+def probe_multimodal(base_url: str, api_key: str, model: str,
+                     timeout: float = 30.0) -> dict:
+    """多模态自动检测(同 .NET AiModelMultimodalProbeService 口径):
+    给模型发一张小测试图,按响应分类。返回
+    {"outcome": "supported"|"not_supported"|"failed",
+     "reason": 无法判定/不支持时的说明}。
+    """
+    messages = [{
+        "role": "user",
+        "content": [
+            {"type": "text", "text": "这张图片里有什么?一句话回答。"},
+            {"type": "image_url", "image_url": {
+                "url": f"data:image/png;base64,{PROBE_IMAGE_BASE64}"}},
+        ],
+    }]
+    try:
+        chat_messages(base_url, api_key, model, messages,
+                      timeout=timeout)
+        return {"outcome": "supported", "reason": ""}
+    except Exception as e:
+        detail = str(e)
+        # urllib 的 HTTPError 正文不在 str 里,尽量取出上游错误文本
+        body = ""
+        read = getattr(e, "read", None)
+        if callable(read):
+            try:
+                body = read().decode("utf-8", "replace")
+            except Exception:
+                body = ""
+        text = f"{detail} {body}".lower()
+        if any(k in text for k in _IMAGE_KEYWORDS) and \
+                any(n in text for n in _NEGATIONS):
+            # 再用纯文本确认端点本身可用,避免端点故障误判为不支持
+            try:
+                chat_messages(base_url, api_key, model,
+                              [{"role": "user", "content": "回复:ok"}],
+                              timeout=timeout)
+            except Exception as e2:
+                return {"outcome": "failed",
+                        "reason": f"纯文本复核也失败:{e2}"}
+            return {"outcome": "not_supported",
+                    "reason": (body or detail)[:300]}
+        return {"outcome": "failed", "reason": (body or detail)[:300]}
+
+
 def chat(base_url: str, api_key: str, model: str,
          system: str, user: str, timeout: float = 120.0) -> str:
     """单轮对话(系统提示 + 一条用户消息),信号生成等场景用。"""

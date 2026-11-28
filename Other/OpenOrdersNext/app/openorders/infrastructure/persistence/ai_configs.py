@@ -37,14 +37,66 @@ def _provider_models(conn, provider_id: int) -> list[str]:
     return [r["Name"] for r in rows]
 
 
+def provider_model_details(conn, provider_id: int) -> list[dict]:
+    """可选模型的完整行:名称 + 多模态标记 + 最近检测时间。"""
+    rows = conn.execute(
+        "SELECT Name, Multimodal, MultimodalCheckedUtc"
+        " FROM AiProviderModels WHERE AiConfigurationId=?"
+        " ORDER BY Id", (provider_id,)).fetchall()
+    return [{"name": r["Name"],
+             "multimodal": bool(r["Multimodal"]),
+             "multimodal_checked_utc": ef.utc_text(
+                 ef.parse_dt(r["MultimodalCheckedUtc"]))
+             if r["MultimodalCheckedUtc"] else ""}
+            for r in rows]
+
+
+def get_model_multimodal(conn, provider_id: int,
+                         name: str) -> dict | None:
+    """查某个模型的多模态标记行;模型不在可选列表里时返回 None。"""
+    for detail in provider_model_details(conn, provider_id):
+        if detail["name"] == name:
+            return detail
+    return None
+
+
+def set_model_multimodal(conn, provider_id: int, name: str,
+                         multimodal: bool | None) -> None:
+    """写回多模态检测/勾选结果(行不存在则补建),刷新检测时间;
+    multimodal=None 表示只记录检测时间、标记不动(检测无法判定时)。"""
+    row = conn.execute(
+        "SELECT Id FROM AiProviderModels WHERE AiConfigurationId=?"
+        " AND Name=?", (provider_id, name)).fetchone()
+    stamp = ef.utc_text()
+    if row is None:
+        conn.execute(
+            "INSERT INTO AiProviderModels (AiConfigurationId, Name,"
+            " Multimodal, MultimodalCheckedUtc) VALUES (?, ?, ?, ?)",
+            (provider_id, name, 1 if multimodal else 0, stamp))
+    elif multimodal is None:
+        conn.execute(
+            "UPDATE AiProviderModels SET MultimodalCheckedUtc=?"
+            " WHERE Id=?", (stamp, row["Id"]))
+    else:
+        conn.execute(
+            "UPDATE AiProviderModels SET Multimodal=?,"
+            " MultimodalCheckedUtc=? WHERE Id=?",
+            (1 if multimodal else 0, stamp, row["Id"]))
+
+
 def _with_models(conn, provider: dict) -> dict:
     provider["models"] = _provider_models(conn, provider["id"])
+    provider["model_details"] = provider_model_details(
+        conn, provider["id"])
     return provider
 
 
 def set_provider_models(conn, provider_id: int,
                         names: list[str]) -> None:
-    """整表替换某供应方的可选模型列表(配置时确定,对话里从中切换)。"""
+    """整表替换某供应方的可选模型列表(配置时确定,对话里从中切换);
+    已有多模态标记的模型保留标记与检测时间,不清零。"""
+    existing = {d["name"]: d
+                for d in provider_model_details(conn, provider_id)}
     conn.execute(
         "DELETE FROM AiProviderModels WHERE AiConfigurationId=?",
         (provider_id,))
@@ -54,10 +106,13 @@ def set_provider_models(conn, provider_id: int,
         if not name or name in seen:
             continue
         seen.add(name)
+        old = existing.get(name)
         conn.execute(
             "INSERT INTO AiProviderModels (AiConfigurationId, Name,"
-            " Multimodal, MultimodalCheckedUtc) VALUES (?, ?, 0, NULL)",
-            (provider_id, name))
+            " Multimodal, MultimodalCheckedUtc) VALUES (?, ?, ?, ?)",
+            (provider_id, name,
+             1 if old and old["multimodal"] else 0,
+             old["multimodal_checked_utc"] if old else None))
 
 
 def list_providers(conn) -> list[dict]:

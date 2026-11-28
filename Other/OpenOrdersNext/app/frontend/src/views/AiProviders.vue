@@ -129,6 +129,38 @@
         <el-form-item label="启用">
           <el-switch v-model="form.enabled" />
         </el-form-item>
+        <el-form-item v-if="form.id" label="模型多模态">
+          <div class="mm-list">
+            <div v-for="d in modelDetails" :key="d.name" class="mm-row">
+              <span class="mm-name">{{ d.name }}</span>
+              <el-tag v-if="d.multimodal" type="success" size="small">多模态</el-tag>
+              <el-tag v-else type="info" size="small">文本</el-tag>
+              <span class="mm-time">
+                {{ d.multimodal_checked_utc ? `检测于 ${d.multimodal_checked_utc}` : '未检测' }}
+              </span>
+              <el-button
+                text
+                type="primary"
+                size="small"
+                :loading="probing === d.name"
+                @click="probeModel(d)"
+              >
+                自动检测
+              </el-button>
+              <el-switch
+                :model-value="d.multimodal"
+                size="small"
+                @change="(v) => toggleMultimodal(d, v)"
+              />
+            </div>
+            <span v-if="!modelDetails.length" class="hint">
+              先在上方勾选可选模型并保存，这里会列出每个模型的多模态标记
+            </span>
+            <span v-else class="hint">
+              带图片的对话只能发给多模态模型；自动检测会给模型发一张测试图判定
+            </span>
+          </div>
+        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="dialog = false">取消</el-button>
@@ -155,6 +187,8 @@ const form = reactive({
 const allModels = ref([])
 const checkedModels = ref([])
 const loadingModels = ref(false)
+const modelDetails = ref([])
+const probing = ref('')
 const defaultOptions = computed(() =>
   checkedModels.value.length ? checkedModels.value : allModels.value)
 
@@ -214,12 +248,14 @@ function openDialog(row) {
       model: row.model, enabled: row.enabled === 1,
     })
     checkedModels.value = [...(row.models || [])]
+    modelDetails.value = [...(row.model_details || [])]
   } else {
     Object.assign(form, {
       id: null, name: '', base_url: '', api_key: '', model: '',
       enabled: true,
     })
     checkedModels.value = []
+    modelDetails.value = []
   }
   const universe = new Set(checkedModels.value)
   if (form.model) {
@@ -272,6 +308,47 @@ async function save() {
     await load()
   } catch (e) {
     ElMessage.error(err(e, '保存失败'))
+  }
+}
+
+async function refreshDetails() {
+  const resp = await client.get('/api/providers')
+  providers.value = resp.data
+  const row = resp.data.find((p) => p.id === form.id)
+  if (row) {
+    modelDetails.value = [...(row.model_details || [])]
+  }
+}
+
+async function probeModel(detail) {
+  probing.value = detail.name
+  try {
+    const resp = await client.post(
+      `/api/providers/${form.id}/probe-multimodal`,
+      { model: detail.name }, { timeout: 60000 })
+    if (resp.data.outcome === 'supported') {
+      ElMessage.success(`「${detail.name}」支持多模态，已标记`)
+    } else if (resp.data.outcome === 'not_supported') {
+      ElMessage.warning(`「${detail.name}」不支持图片输入，已标记为文本模型`)
+    } else {
+      ElMessage.error(`检测无法判定：${resp.data.reason || '上游异常'}`)
+    }
+    await refreshDetails()
+  } catch (e) {
+    ElMessage.error(err(e, '自动检测失败'))
+  } finally {
+    probing.value = ''
+  }
+}
+
+async function toggleMultimodal(detail, value) {
+  try {
+    await client.put(`/api/providers/${form.id}/models/multimodal`, {
+      model: detail.name, multimodal: value,
+    })
+    await refreshDetails()
+  } catch (e) {
+    ElMessage.error(err(e, '标记失败'))
   }
 }
 
@@ -333,5 +410,22 @@ onMounted(load)
   border-radius: 6px;
   padding: 8px 12px;
   width: 100%;
+}
+.mm-list {
+  width: 100%;
+}
+.mm-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+.mm-name {
+  min-width: 140px;
+  font-size: 13px;
+}
+.mm-time {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
 }
 </style>

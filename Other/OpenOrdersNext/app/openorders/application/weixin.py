@@ -25,7 +25,7 @@ import threading
 import time
 import uuid
 
-from ..infrastructure.persistence import ef, sidecar
+from ..infrastructure.persistence import ai_configs, ef, sidecar
 from ..infrastructure.persistence.db import now_str
 from ..infrastructure.weixin_client import (
     WeixinProtocolClient,
@@ -81,6 +81,7 @@ class WeixinService:
             "allowed_user_id": row["AllowedUserId"],
             "base_url": row["BaseUrl"], "cursor": row["Cursor"],
             "provider_id": row["ProviderId"], "model": row["Model"],
+            "skill_id": row["SkillId"],
             "enabled": bool(row["Enabled"]), "status": row["Status"],
             "last_error": row["LastError"] or "",
             "last_poll_at": ef.utc_text(
@@ -102,20 +103,25 @@ class WeixinService:
             conn.close()
 
     def update_settings(self, owner: str, provider_id: int, model: str,
-                        enabled: bool) -> dict:
+                        enabled: bool, skill_id=None) -> dict:
         conn = self._connect()
         try:
             row = self._account_row(conn, owner)
             if row is None:
                 raise ServiceError("尚未绑定微信机器人", 404)
+            # Skill 校验同 .NET:必须是存在且已启用的 Skill
+            if skill_id:
+                skill = ai_configs.get_skill(conn, int(skill_id))
+                if skill is None or not skill["enabled"]:
+                    raise ServiceError("所选 Skill 不存在或未启用", 400)
             status = row["Status"]
             if status != "expired":
                 status = "connected" if enabled else "paused"
             conn.execute(
                 "UPDATE WeixinAccounts SET ProviderId=?, Model=?,"
-                " Enabled=?, Status=? WHERE UserName=?",
-                (provider_id, model, 1 if enabled else 0, status,
-                 owner))
+                " SkillId=?, Enabled=?, Status=? WHERE UserName=?",
+                (provider_id, model, int(skill_id) if skill_id else None,
+                 1 if enabled else 0, status, owner))
             conn.commit()
         finally:
             conn.close()
@@ -138,7 +144,7 @@ class WeixinService:
     # ---------- 扫码登录 ----------
 
     def start_login(self, owner: str, provider_id: int, model: str,
-                    enabled: bool) -> dict:
+                    enabled: bool, skill_id=None) -> dict:
         response = self._client.create_qr()
         qr_code = read_string(response, "qrcode")
         image = read_string(response, "qrcode_img_content")
@@ -151,6 +157,7 @@ class WeixinService:
                 "base_url": "https://ilinkai.weixin.qq.com/",
                 "status": "wait", "provider_id": provider_id,
                 "model": model, "enabled": enabled,
+                "skill_id": int(skill_id) if skill_id else None,
                 "expires_at": time.time() + _LOGIN_TTL_SECONDS,
             }
         return {"session_id": session_id, "status": "wait",
@@ -229,19 +236,21 @@ class WeixinService:
                     " AllowedUserId, ProtectedToken, BaseUrl, Cursor,"
                     " ProviderId, Model, SkillId, Enabled, Generation,"
                     " Status, LastError, LastPollUtc) VALUES (?, ?, ?,"
-                    " '', ?, '', ?, ?, NULL, ?, ?, ?, NULL, NULL)",
+                    " '', ?, '', ?, ?, ?, ?, ?, ?, NULL, NULL)",
                     (owner, bot_id, user_id, url,
-                     login["provider_id"], login["model"], enabled,
+                     login["provider_id"], login["model"],
+                     login.get("skill_id"), enabled,
                      str(uuid.uuid4()), status))
             else:
                 conn.execute(
                     "UPDATE WeixinAccounts SET BotId=?,"
                     " AllowedUserId=?, BaseUrl=?, Cursor='',"
-                    " ProviderId=?, Model=?, Enabled=?, Generation=?,"
-                    " Status=?, LastError=NULL WHERE UserName=?",
+                    " ProviderId=?, Model=?, SkillId=?, Enabled=?,"
+                    " Generation=?, Status=?, LastError=NULL"
+                    " WHERE UserName=?",
                     (bot_id, user_id, url, login["provider_id"],
-                     login["model"], enabled, str(uuid.uuid4()), status,
-                     owner))
+                     login["model"], login.get("skill_id"), enabled,
+                     str(uuid.uuid4()), status, owner))
             conn.commit()
         finally:
             conn.close()
@@ -531,19 +540,22 @@ class WeixinService:
         context = read_string(message, "context_token")
         if context:
             self._save_context_token(owner, peer, context)
+        # /new 指令(同 .NET WeixinMessageService):重置该联系人的
+        # 会话映射,开一个新会话并直接回复确认,不调用 AI
+        reset = text.strip().lower() == "/new"
         conn = self._connect()
         try:
             row = conn.execute(
                 "SELECT * FROM WeixinConversations WHERE UserName=?"
                 " AND PeerId=?", (owner, peer)).fetchone()
             conversation_id = row["ConversationId"] if row else 0
-            if conversation_id:
+            if conversation_id and not reset:
                 alive = conn.execute(
                     "SELECT Id FROM AiConversations WHERE Id=?",
                     (conversation_id,)).fetchone()
                 if alive is None:
                     conversation_id = 0
-            if not conversation_id:
+            if not conversation_id or reset:
                 created = self._assistant.create_conversation(
                     f"微信 · {peer[:12]}", account["provider_id"],
                     account["model"])
@@ -564,7 +576,16 @@ class WeixinService:
             conn.commit()
         finally:
             conn.close()
-        result = self._assistant.send(conversation_id, text)
+        if reset:
+            return "已开始新的微信 AI 对话。"
+        try:
+            result = self._assistant.send(
+                conversation_id, text,
+                account["provider_id"] or None, account["model"] or "",
+                skill_id=account.get("skill_id"))
+        except TypeError:
+            # 兼容只接受 (会话, 文本) 的简化助手实现(测试替身)
+            result = self._assistant.send(conversation_id, text)
         if "reply" in result:  # 兼容测试替身的简化返回
             return result["reply"]
         return result["assistant_message"]["content"]

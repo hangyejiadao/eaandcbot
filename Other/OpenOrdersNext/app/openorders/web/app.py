@@ -24,7 +24,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import (FileResponse, JSONResponse, Response,
+                               StreamingResponse)
 
 from ..application import price_alerts as price_alert_svc
 from ..application import signals as signal_svc
@@ -1310,10 +1311,9 @@ async def ea_request(payload: dict):
     return {"response": ea_send(request)}
 
 
-@app.post("/api/ea/push-config")
-async def ea_push_config(payload: dict):
-    """把已保存的品种配置推送到 EA(同 .NET PushAsync 的成帧与口径)。"""
-    symbol = str(payload.get("symbol", "XAUUSD")).upper()
+def _push_config_to_ea(symbol: str) -> dict:
+    """把已保存的品种配置推送到 EA(同 .NET PushAsync 的成帧与口径),
+    配置页与微信页共用。"""
     conn = db.connect()
     try:
         config_json = configs_repo.get_payload_text(conn, symbol)
@@ -1334,6 +1334,12 @@ async def ea_push_config(payload: dict):
     return {"ok": ok,
             "message": "EA 已确认接收配置。" if ok else "EA 未确认成功,见原始应答。",
             "response": response}
+
+
+@app.post("/api/ea/push-config")
+async def ea_push_config(payload: dict):
+    symbol = str(payload.get("symbol", "XAUUSD")).upper()
+    return _push_config_to_ea(symbol)
 
 
 @app.post("/api/ea/command")
@@ -1762,9 +1768,28 @@ async def switch_mt5_account(profile_id: int, payload: dict):
 
 # ---------------- AI 助手 ----------------
 
+from ..application import attachments as attachments_svc
 from ..application.assistant import AssistantService
 
 _assistant = AssistantService(db.connect)
+
+
+def _assistant_context(kind: str) -> str:
+    """对话内只读上下文:从 MT5 网关取账户/持仓快照拼成提示文本
+    (muse2api 不支持 tool_calls 时的降级替代,模型不能主动调
+    工具,只能用随消息注入的只读数据)。"""
+    if kind == "account":
+        info = gateway("XAUUSD").account()
+        return ("【实时只读数据:MT5 账户】\n"
+                + json.dumps(info, ensure_ascii=False, default=str))
+    if kind == "positions":
+        rows = gateway("XAUUSD").positions()
+        return ("【实时只读数据:当前全部持仓】\n"
+                + json.dumps(rows, ensure_ascii=False, default=str))
+    return ""
+
+
+_assistant.context_provider = _assistant_context
 
 
 @app.get("/api/assistant/conversations")
@@ -1804,15 +1829,84 @@ async def list_conversation_messages(conversation_id: int):
         raise HTTPException(e.status, e.message)
 
 
+@app.post("/api/assistant/attachments")
+async def stage_assistant_attachment(payload: dict):
+    """上传附件暂存(JSON + base64):返回 staged_id,发送消息时认领。"""
+    import base64
+    import binascii
+    try:
+        data = base64.b64decode(
+            str(payload.get("content_base64", "")), validate=True)
+    except (binascii.Error, ValueError):
+        raise HTTPException(400, "附件内容不是合法的 base64")
+    try:
+        return attachments_svc.stage(
+            str(payload.get("file_name", "")), data)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+@app.get("/api/assistant/attachments/{attachment_id}")
+async def download_assistant_attachment(attachment_id: int):
+    conn = db.connect()
+    try:
+        found = attachments_svc.get_file(conn, attachment_id)
+    finally:
+        conn.close()
+    if found is None:
+        raise HTTPException(404, "附件不存在")
+    row, path = found
+    return FileResponse(path, media_type=row["ContentType"],
+                        filename=row["FileName"])
+
+
 @app.post("/api/assistant/conversations/{conversation_id}/send")
 async def send_conversation_message(conversation_id: int, payload: dict):
     try:
-        return _assistant.send(conversation_id,
-                               str(payload.get("content", "")),
-                               payload.get("provider_id"),
-                               str(payload.get("model", "")))
+        return _assistant.send(
+            conversation_id,
+            str(payload.get("content", "")),
+            payload.get("provider_id"),
+            str(payload.get("model", "")),
+            skill_id=payload.get("skill_id"),
+            attachment_ids=payload.get("attachment_ids") or [],
+            include_context=payload.get("include_context") or [])
     except ServiceError as e:
         raise HTTPException(e.status, e.message)
+
+
+@app.post("/api/assistant/conversations/{conversation_id}/send-stream")
+async def send_conversation_message_stream(conversation_id: int,
+                                           payload: dict):
+    """流式发送(SSE):data 行依次为 {"type":"delta",...} 增量、
+    {"type":"done",...} 落库结果或 {"type":"error",...}。
+    前端断开(取消)后生成器被关闭,本次消息不落库。"""
+    def events():
+        try:
+            stream = _assistant.send_stream(
+                conversation_id,
+                str(payload.get("content", "")),
+                payload.get("provider_id"),
+                str(payload.get("model", "")),
+                skill_id=payload.get("skill_id"),
+                attachment_ids=payload.get("attachment_ids") or [],
+                include_context=payload.get("include_context") or [])
+            for event in stream:
+                yield ("data: "
+                       + json.dumps(event, ensure_ascii=False) + "\n\n")
+        except ServiceError as e:
+            yield ("data: " + json.dumps(
+                {"type": "error", "detail": e.message},
+                ensure_ascii=False) + "\n\n")
+        except Exception as e:
+            yield ("data: " + json.dumps(
+                {"type": "error", "detail": f"发送失败:{e}"},
+                ensure_ascii=False) + "\n\n")
+
+    return StreamingResponse(
+        events(), media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache",
+                 "X-Accel-Buffering": "no"})
 
 
 # ---------------- AI 定时任务 ----------------
@@ -1853,6 +1947,25 @@ async def delete_ai_task(task_id: str):
 async def run_ai_task(task_id: str):
     try:
         return _ai_tasks.run_now(task_id)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+@app.get("/api/ai-tasks/{task_id}/result")
+async def ai_task_result(task_id: str):
+    """查看任务最近一次执行的完整结果/错误(同 .NET result 端点)。"""
+    try:
+        return _ai_tasks.get_result(task_id)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+@app.post("/api/ai-tasks/{task_id}/cancel")
+async def cancel_ai_task(task_id: str):
+    """取消任务:停止后续执行;正在执行的只能标记取消,其结果
+    返回后会被丢弃、不投递(同 .NET 口径)。"""
+    try:
+        return _ai_tasks.cancel_task(task_id)
     except ServiceError as e:
         raise HTTPException(e.status, e.message)
 
@@ -1968,6 +2081,63 @@ async def fetch_provider_models(payload: dict):
     except Exception as e:
         raise HTTPException(502, f"加载模型失败:{e}")
     return {"models": models}
+
+
+@app.put("/api/providers/{provider_id}/models/multimodal")
+async def set_provider_model_multimodal(provider_id: int, payload: dict):
+    """手动标记某模型是否多模态(写 AiProviderModels.Multimodal 并
+    刷新检测时间);自动检测不可用时的兜底口径。"""
+    provider = _provider_by_id(provider_id)
+    if provider is None:
+        raise HTTPException(404, "供应方不存在")
+    model = str(payload.get("model") or "")
+    if not model:
+        raise HTTPException(400, "请指定模型")
+    conn = db.connect()
+    try:
+        ai_configs.set_model_multimodal(
+            conn, provider_id, model, bool(payload.get("multimodal")))
+        conn.commit()
+        detail = ai_configs.get_model_multimodal(conn, provider_id,
+                                                 model)
+    finally:
+        conn.close()
+    return {"ok": True, "multimodal": detail}
+
+
+@app.post("/api/providers/{provider_id}/probe-multimodal")
+async def probe_provider_multimodal(provider_id: int, payload: dict):
+    """多模态自动检测:给指定模型发一张测试图判定是否支持看图,
+    结果写回 AiProviderModels 的 Multimodal/MultimodalCheckedUtc
+    (同 .NET probe-multimodal 口径)。"""
+    provider = _provider_by_id(provider_id)
+    if provider is None:
+        raise HTTPException(404, "供应方不存在")
+    model = str(payload.get("model") or provider["model"] or "")
+    if not model:
+        raise HTTPException(400, "请先指定要检测的模型")
+    if provider["api_key"] is None:
+        raise HTTPException(
+            400, "该供应方的密钥是 .NET 加密存储,请先重新录入一次密钥")
+    from ..infrastructure import llm_client
+    try:
+        result = llm_client.probe_multimodal(
+            provider["base_url"], provider["api_key"], model)
+    except Exception as e:
+        raise HTTPException(502, f"检测失败:{e}")
+    multimodal = {"supported": True,
+                  "not_supported": False}.get(result["outcome"])
+    conn = db.connect()
+    try:
+        ai_configs.set_model_multimodal(conn, provider_id, model,
+                                        multimodal)
+        conn.commit()
+        detail = ai_configs.get_model_multimodal(conn, provider_id,
+                                                 model)
+    finally:
+        conn.close()
+    return {"outcome": result["outcome"], "reason": result["reason"],
+            "model": model, "multimodal": detail}
 
 
 @app.post("/api/providers/{provider_id}/test")
@@ -2231,6 +2401,10 @@ def _scheduler_loop() -> None:
 @app.on_event("startup")
 async def _startup() -> None:
     db.init()  # 校验 OPENORDERS_DB 指向旧 .NET 库(直连,不建表)
+    try:
+        _ai_tasks.recover_interrupted()
+    except Exception:
+        pass  # 恢复失败不阻断启动,残留 running 由下次 tick 兜底
     if os.environ.get("OPENORDERS_BACKGROUND_ENABLED", "1") == "0":
         db.log("后台任务未启动:OPENORDERS_BACKGROUND_ENABLED=0(预览模式)")
         return
@@ -2596,7 +2770,8 @@ async def weixin_login_start(request: Request, payload: dict):
         return _weixin.start_login(
             _weixin_owner(request), int(payload.get("provider_id", 0)),
             str(payload.get("model", "")),
-            bool(payload.get("enabled", True)))
+            bool(payload.get("enabled", True)),
+            payload.get("skill_id"))
     except ServiceError as e:
         raise HTTPException(e.status, e.message)
 
@@ -2617,9 +2792,18 @@ async def weixin_settings(request: Request, payload: dict):
         return _weixin.update_settings(
             _weixin_owner(request), int(payload.get("provider_id", 0)),
             str(payload.get("model", "")),
-            bool(payload.get("enabled", True)))
+            bool(payload.get("enabled", True)),
+            payload.get("skill_id"))
     except ServiceError as e:
         raise HTTPException(e.status, e.message)
+
+
+@app.post("/api/weixin/push-ea-config")
+async def weixin_push_ea_config(payload: dict):
+    """微信页的 EA 推送入口:把已保存的 SuperEa 品种配置推送到 EA
+    (与配置页「发送到 EA」同一通道与口径)。"""
+    symbol = str(payload.get("symbol", "XAUUSD")).upper()
+    return _push_config_to_ea(symbol)
 
 
 @app.post("/api/weixin/unbind")
