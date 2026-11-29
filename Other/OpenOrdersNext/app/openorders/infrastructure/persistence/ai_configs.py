@@ -146,6 +146,43 @@ def create_provider(conn, name: str, base_url: str, api_key: str,
     return int(cur.lastrowid)
 
 
+# 内置默认供应方:全新部署补一条 muse2api 网关占位行(无密钥、
+# 启用),让 AI 功能开箱就有一条可见配置;密钥留空,由用户在
+# 「AI 配置」页编辑填入。只补种一次:标记存边车库 local_settings
+# (键 default_provider_seeded),用户日后删行也不会复活。
+DEFAULT_PROVIDER_NAME = "muse2api 网关"
+DEFAULT_PROVIDER_URL = "https://muse.hangyejiadao.vip/v1"
+DEFAULT_PROVIDER_MODEL = "muse-spark"
+DEFAULT_PROVIDER_SEEDED_KEY = "default_provider_seeded"
+
+
+def ensure_default_provider(conn, get_flag, set_flag) -> bool:
+    """幂等补种默认供应方,返回本次是否新插入了一行。
+
+    get_flag(key)->str / set_flag(key, value) 是边车库 local_settings
+    的读写回调(由 web 层启动时注入 sidecar 的同名函数,本模块不
+    反向依赖 sidecar)。标记已存在 → 直接返回 False;否则查主库
+    是否已有同 URL 的 provider 行,没有才插入,最后写标记——标记
+    写在插入提交之后,插入失败时标记不落,下次启动仍会重试。
+    新插入的行 Id 最大,first_enabled_provider 的既有选择口径
+    (按 Id 取第一个启用)不受影响。
+    """
+    if get_flag(DEFAULT_PROVIDER_SEEDED_KEY):
+        return False
+    row = conn.execute(
+        "SELECT Id FROM AiConfigurations WHERE Kind='provider'"
+        " AND Url=? LIMIT 1", (DEFAULT_PROVIDER_URL,)).fetchone()
+    inserted = False
+    if row is None:
+        create_provider(conn, DEFAULT_PROVIDER_NAME,
+                        DEFAULT_PROVIDER_URL, "",
+                        DEFAULT_PROVIDER_MODEL, True)
+        conn.commit()
+        inserted = True
+    set_flag(DEFAULT_PROVIDER_SEEDED_KEY, "1")
+    return inserted
+
+
 def update_provider(conn, provider_id: int, name: str, base_url: str,
                     api_key: str | None, model: str,
                     enabled: bool) -> None:

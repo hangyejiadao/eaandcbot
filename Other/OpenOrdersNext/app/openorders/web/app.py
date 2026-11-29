@@ -2586,6 +2586,16 @@ def _scheduler_loop() -> None:
 async def _startup() -> None:
     db.init()  # 校验 OPENORDERS_DB 指向旧 .NET 库(直连,不建表)
     try:
+        conn = db.connect()
+        try:
+            ai_configs.ensure_default_provider(
+                conn, sidecar.get_setting, sidecar.set_setting)
+        finally:
+            conn.close()
+    except Exception as e:
+        # 补种失败不阻断启动:标记未落,下次启动会重试
+        db.log(f"默认 AI 供应方补种失败:{e}", "error")
+    try:
         _ai_tasks.recover_interrupted()
     except Exception:
         pass  # 恢复失败不阻断启动,残留 running 由下次 tick 兜底
