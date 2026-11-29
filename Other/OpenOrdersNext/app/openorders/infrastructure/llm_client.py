@@ -11,6 +11,13 @@ from __future__ import annotations
 import json
 import urllib.request
 
+# 必须带普通浏览器 UA:Cloudflare 会直接 403 掉 Python-urllib 的
+# 默认 UA(实测 aiapi.hangyejiadao.vip 同请求 Python UA 吃 403、
+# 浏览器 UA 正常),博客 MCP 与日志 MCP 客户端踩过同一个坑。
+_USER_AGENT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+              "AppleWebKit/537.36 (KHTML, like Gecko) "
+              "Chrome/131.0.0.0 Safari/537.36")
+
 SIGNAL_SYSTEM_PROMPT = """你是一名严谨的黄金交易信号分析师。你会收到多因子面板和最近K线摘要。
 你必须只输出一个 JSON 对象,不要任何额外文字,结构:
 {"direction": "long" | "short" | "none",
@@ -30,7 +37,7 @@ def list_models(base_url: str, api_key: str,
                 timeout: float = 20.0) -> list[str]:
     """拉供应方的模型列表:GET {base_url}/models(OpenAI 兼容)。"""
     url = base_url.rstrip("/") + "/models"
-    headers = {}
+    headers = {"User-Agent": _USER_AGENT}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
     req = urllib.request.Request(url, headers=headers, method="GET")
@@ -60,6 +67,7 @@ def chat_messages(base_url: str, api_key: str, model: str,
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
+            "User-Agent": _USER_AGENT,
         },
         method="POST",
     )
@@ -91,6 +99,7 @@ def chat_messages_stream(base_url: str, api_key: str, model: str,
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
             "Accept": "text/event-stream",
+            "User-Agent": _USER_AGENT,
         },
         method="POST",
     )
