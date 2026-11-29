@@ -158,7 +158,7 @@
       </template>
     </el-dialog>
 
-    <el-drawer v-model="detailDrawer" title="记录详情" size="min(760px, 94vw)">
+    <el-drawer v-model="detailDrawer" title="记录详情" size="100%">
       <template v-if="detail">
         <div class="summary">
           <el-tag :type="dirTag.type" effect="dark" size="large">
@@ -335,11 +335,11 @@ const form = reactive({
 const detailDrawer = ref(false)
 const detail = ref(null)
 
-// 详情抽屉分组表的列数随窗口宽度降档:宽屏 3 列、中屏 2 列、窄屏 1 列。
+// 详情抽屉分组表的列数随窗口宽度降档:全屏宽屏 4 列、宽屏 3 列、中屏 2 列、窄屏 1 列。
 const descColumn = ref(3)
 function updateDescColumn() {
   const w = window.innerWidth
-  descColumn.value = w >= 1024 ? 3 : w >= 640 ? 2 : 1
+  descColumn.value = w >= 1600 ? 4 : w >= 1024 ? 3 : w >= 640 ? 2 : 1
 }
 
 // 摘要头方向标签:买入类绿色、卖出类红色,其余灰色;标签文字用原始操作名。
@@ -603,11 +603,11 @@ onUnmounted(() => {
   gap: 10px;
 }
 .shot-item {
-  width: 150px;
+  width: 260px;
 }
 .shot-img {
-  width: 150px;
-  height: 100px;
+  width: 260px;
+  height: 173px;
   border-radius: 4px;
 }
 .shot-label {
