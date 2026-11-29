@@ -1770,6 +1770,8 @@ async def switch_mt5_account(profile_id: int, payload: dict):
 
 from ..application import attachments as attachments_svc
 from ..application.assistant import AssistantService
+from ..infrastructure.mcp_client import (McpClient, find_tool,
+                                         parse_json_text)
 
 _assistant = AssistantService(db.connect)
 
@@ -1789,7 +1791,148 @@ def _assistant_context(kind: str) -> str:
     return ""
 
 
+# 已知品种表(识别消息里提到的品种,按出现顺序取,最多 2 个)
+_MCP_SYMBOLS = ("XAUUSD", "XAGUSD", "EURUSD", "GBPUSD", "USDJPY",
+                "USDCHF", "AUDUSD", "USDCAD", "NZDUSD", "EURGBP",
+                "GBPJPY", "EURJPY", "BTCUSD", "ETHUSD", "US30",
+                "NAS100", "SPX500", "USOIL", "UKOIL")
+_MCP_SYMBOL_ALIASES = (("黄金", "XAUUSD"), ("白银", "XAGUSD"))
+_MCP_ACCOUNT_KEYWORDS = ("账户", "余额", "净值", "持仓", "仓位",
+                         "浮盈", "浮亏", "保证金", "爆仓")
+_MCP_CONTEXT_LIMIT = 14000
+
+
+def _assistant_mcp_context(content: str) -> str:
+    """发送前按本条消息从已配置的 MT5 MCP 实时拉只读数据(账户/
+    持仓/行情/最近 K 线),拼成 system 提示注入对话(注入与失败
+    口径见 AssistantService.mcp_context_provider)。无品种且无
+    账户意图、或没有启用的 MCP 配置时返回空串(不注入);
+    list_tools 级失败向上抛,由 assistant 侧转失败注记;单段
+    拉取失败只在该段内注明,不影响其它段。"""
+    text = content or ""
+    upper = text.upper()
+    hits = []
+    for sym in _MCP_SYMBOLS:
+        pos = upper.find(sym)
+        if pos >= 0:
+            hits.append((pos, sym))
+    for alias, sym in _MCP_SYMBOL_ALIASES:
+        pos = text.find(alias)
+        if pos >= 0:
+            hits.append((pos, sym))
+    hits.sort()
+    symbols = []
+    for _, sym in hits:
+        if sym not in symbols:
+            symbols.append(sym)
+    symbols = symbols[:2]
+    want_account = any(kw in text for kw in _MCP_ACCOUNT_KEYWORDS)
+    if not symbols and not want_account:
+        return ""
+    conn = db.connect()
+    try:
+        config = ai_configs.first_enabled_mcp(conn)
+    finally:
+        conn.close()
+    if config is None:
+        return ""
+    if config["token"] is None:
+        raise RuntimeError(
+            "MCP 令牌读不到，请在「MCP 配置」页重新录入一次令牌")
+    client = McpClient(config["url"], config["token"] or "",
+                       timeout=15)
+    tools = client.list_tools()
+
+    def _call(tool, args):
+        """单段调用:返回结果文本;工具缺失返回 None(跳过该段);
+        调用抛错或工具报 is_error 时抛异常,由调用处转段内注记。"""
+        if tool is None:
+            return None
+        body, is_error = client.call_tool(tool["name"], args)
+        if is_error:
+            raise RuntimeError(str(body)[:200])
+        return body
+
+    sections = []
+    if want_account:
+        try:
+            body = _call(find_tool(
+                tools, "get_trading_account_info", "account"), {})
+            if body is not None:
+                parsed = parse_json_text(body)
+                sections.append(
+                    "— 账户\n" + json.dumps(
+                        parsed, ensure_ascii=False,
+                        default=str)[:1500])
+        except Exception as e:
+            sections.append(f"— 账户\n(拉取失败：{str(e)[:200]})")
+        try:
+            body = _call(find_tool(
+                tools, "get_open_positions", "positions",
+                "position"), {})
+            if body is not None:
+                sections.append("— 持仓\n" + str(body)[:2000])
+        except Exception as e:
+            sections.append(f"— 持仓\n(拉取失败：{str(e)[:200]})")
+    now = datetime.now(timezone.utc)
+    for sym in symbols:
+        lines = []
+        try:
+            body = _call(find_tool(
+                tools, "get_marketwatch_symbols", "marketwatch"),
+                {"symbol": sym})
+            if body is not None:
+                lines.append(str(body)[:1000])
+        except Exception as e:
+            lines.append(f"(拉取失败：{str(e)[:200]})")
+        history_tool = find_tool(tools, "get_chart_history",
+                                 "chart_history")
+        for period in ("H1", "M15"):
+            try:
+                body = _call(history_tool, {
+                    "symbol": sym, "period": period,
+                    "datetime_from": (now - timedelta(days=5)
+                                      ).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "datetime_to": (now + timedelta(days=1)
+                                    ).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "limit": 300})
+                if body is None:
+                    continue
+                parsed = parse_json_text(body)
+                bars = (parsed.get("history")
+                        if isinstance(parsed, dict) else None)
+                if not isinstance(bars, list):
+                    lines.append(str(body)[:300])
+                    continue
+                tail = bars[-60:]
+                lines.append(f"{sym} {period} 最近 {len(tail)} 根")
+                for bar in tail:
+                    if not isinstance(bar, dict):
+                        lines.append(str(bar))
+                        continue
+                    lines.append(
+                        f"{bar.get('time', '')}"
+                        f" O={bar.get('open', '')}"
+                        f" H={bar.get('high', '')}"
+                        f" L={bar.get('low', '')}"
+                        f" C={bar.get('close', '')}")
+            except Exception as e:
+                lines.append(f"(拉取失败：{str(e)[:200]})")
+        sections.append(f"— {sym} 行情\n" + "\n".join(lines))
+    header = (
+        f"【实时只读数据：来自已配置的 MT5 MCP「{config['name']}」，"
+        f"拉取时间 {now.strftime('%Y-%m-%d %H:%M:%S')} UTC】"
+        "以下是系统在发送前通过 MCP 实时拉取的数据，请据此回答，"
+        "不要声称未连接 MCP。K 线时间为终端服务器时间，"
+        "最后一根可能尚未收盘。")
+    result = header + "\n" + "\n".join(sections)
+    if len(result) > _MCP_CONTEXT_LIMIT:
+        result = result[:_MCP_CONTEXT_LIMIT] + "\n(数据过长已截断)"
+    return result
+
+
 _assistant.context_provider = _assistant_context
+_assistant.mcp_context_provider = _assistant_mcp_context
 
 
 @app.get("/api/assistant/conversations")

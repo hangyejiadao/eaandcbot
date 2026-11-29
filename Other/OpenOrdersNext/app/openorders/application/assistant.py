@@ -21,7 +21,13 @@ AI 助手(应用服务,对应 .NET 版 AiAssistant 的对话核心):
   - 只读上下文注入:include_context 可带 account/positions,由
     宿主注入 context_provider 从 MT5 网关取实时数据拼成 system
     提示——这是 muse2api 不支持 tool_calls 时的降级替代:模型
-    不能主动调工具,只能用随消息注入的只读快照。
+    不能主动调工具,只能用随消息注入的只读快照;
+  - MCP 实时数据注入:宿主可注入 mcp_context_provider
+    (fn(content) -> 文本),发送前按本条消息内容识别品种/账户
+    意图,从已配置的 MT5 MCP 实时拉取账户/持仓/行情/K 线拼成
+    附加 system 提示。与 include_context 的区别:它不依赖调用
+    方声明意图,且拉取失败不让整条发送失败——只注入失败注记,
+    让模型如实告知用户(不要谎称没有配置 MCP)。
 
 BotSharp 式工具调用仍不在范围(供应方 muse2api 不支持
 tool_calls)。
@@ -71,6 +77,9 @@ class AssistantService:
         self._connect = connect
         # 只读上下文提供者(宿主注入):fn(kind) -> 提示文本,失败抛异常
         self.context_provider = None
+        # MCP 实时数据提供者(宿主注入):fn(content) -> 提示文本,
+        # 可抛异常;_prepare 捕获后转失败注记,不让发送失败
+        self.mcp_context_provider = None
 
     # ---------- 会话 ----------
 
@@ -227,6 +236,19 @@ class AssistantService:
                 raise ServiceError(f"读取实时上下文失败:{e}", 502)
             if text:
                 messages.append({"role": "system", "content": text})
+        if self.mcp_context_provider is not None:
+            # MCP 拉取失败刻意不向上抛(与 context_provider 的口径
+            # 不同):注入失败注记,让模型如实告知用户本次没拉到
+            try:
+                mcp_text = self.mcp_context_provider(content)
+            except Exception as e:
+                mcp_text = (
+                    f"【MCP 实时数据拉取失败：{e}】"
+                    "(MCP 已配置但本次拉取失败，请如实告知用户"
+                    "失败原因，不要说没有配置 MCP。)")
+            if mcp_text:
+                messages.append({"role": "system",
+                                 "content": mcp_text})
         history = conn.execute(
             "SELECT Role, Content FROM AiMessages"
             " WHERE AiConversationId=? ORDER BY Id DESC LIMIT ?",
