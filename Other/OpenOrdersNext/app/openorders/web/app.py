@@ -2140,6 +2140,45 @@ async def probe_provider_multimodal(provider_id: int, payload: dict):
             "model": model, "multimodal": detail}
 
 
+@app.post("/api/providers/test")
+async def test_provider_form(payload: dict):
+    """测试供应方连通性(表单版):用编辑框里的当前值发一条最小对话。
+
+    解析口径同 /api/providers/models:表单值优先,缺项回退已存配置;
+    api_key 为空或 "***" 时回退已存密钥,model 缺失回退已存默认模型。
+    """
+    stored = None
+    pid = payload.get("provider_id")
+    if pid:
+        stored = _provider_by_id(int(pid))
+        if stored is None:
+            raise HTTPException(404, "供应方不存在")
+    base_url = str(payload.get("base_url") or "").strip()
+    if not base_url and stored:
+        base_url = stored["base_url"]
+    api_key = str(payload.get("api_key") or "")
+    if (not api_key or api_key == "***") and stored:
+        api_key = stored["api_key"]
+    model = str(payload.get("model") or "").strip()
+    if not model and stored:
+        model = stored["model"]
+    if not stored and not api_key:
+        raise HTTPException(400, "请先填写 API Key")
+    if not base_url:
+        raise HTTPException(400, "请先填写 Base URL")
+    if not model:
+        raise HTTPException(400, "请先指定模型")
+    from ..infrastructure import llm_client
+    try:
+        reply = llm_client.chat_messages(
+            base_url, api_key, model,
+            [{"role": "user", "content": "请只回复两个字:正常"}],
+            timeout=30)
+    except Exception as e:
+        raise HTTPException(502, f"供应方调用失败:{e}")
+    return {"ok": True, "reply": reply[:80]}
+
+
 @app.post("/api/providers/{provider_id}/test")
 async def test_provider(provider_id: int):
     """测试供应方连通性:发一条最小对话,回模型答复摘要。"""

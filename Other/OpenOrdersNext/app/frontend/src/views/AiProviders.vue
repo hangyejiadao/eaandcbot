@@ -20,7 +20,14 @@
         </el-table-column>
         <el-table-column label="操作" width="220">
           <template #default="{ row }">
-            <el-button text type="primary" @click="test(row)">测试连接</el-button>
+            <el-button
+              text
+              type="primary"
+              title="测试已保存的配置（不含未保存的修改）"
+              @click="test(row)"
+            >
+              测试连接
+            </el-button>
             <el-button text @click="openDialog(row)">编辑</el-button>
             <el-button text type="danger" @click="remove(row)">删除</el-button>
           </template>
@@ -73,6 +80,9 @@
             </el-select>
             <el-button :loading="loadingModels" @click="loadModels">
               加载模型
+            </el-button>
+            <el-button :loading="testingForm" @click="testForm">
+              测试当前配置
             </el-button>
           </div>
         </el-form-item>
@@ -148,6 +158,7 @@ const form = reactive({
 const allModels = ref([])
 const checkedModels = ref([])
 const loadingModels = ref(false)
+const testingForm = ref(false)
 const modelDetails = ref([])
 const probing = ref('')
 const defaultOptions = computed(() =>
@@ -209,6 +220,23 @@ async function loadModels() {
     ElMessage.error(err(e, '加载模型失败'))
   } finally {
     loadingModels.value = false
+  }
+}
+
+async function testForm() {
+  testingForm.value = true
+  try {
+    const resp = await client.post('/api/providers/test', {
+      provider_id: form.id,
+      base_url: form.base_url,
+      api_key: form.api_key,
+      model: form.model,
+    }, { timeout: 40000 })
+    ElMessage.success(`连通正常，模型回复：${resp.data.reply}`)
+  } catch (e) {
+    ElMessage.error(err(e, '测试失败'))
+  } finally {
+    testingForm.value = false
   }
 }
 
