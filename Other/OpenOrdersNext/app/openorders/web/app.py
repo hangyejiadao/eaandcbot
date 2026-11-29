@@ -1976,11 +1976,9 @@ async def cancel_ai_task(task_id: str):
 async def list_providers():
     conn = db.connect()
     try:
-        out = []
-        for d in ai_configs.list_providers(conn):
-            d["api_key"] = "***" if d["api_key"] else ""
-            out.append(d)
-        return out
+        # 单用户自用系统:按用户要求回真实密钥,编辑框以密码框
+        # 形式显示原值(可点眼睛查看),不再打码成 ***。
+        return ai_configs.list_providers(conn)
     finally:
         conn.close()
 

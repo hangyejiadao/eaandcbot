@@ -58,7 +58,6 @@
             v-model="form.api_key"
             type="password"
             show-password
-            :placeholder="form.id ? '留空 = 不修改' : ''"
           />
         </el-form-item>
         <el-form-item label="默认模型">
@@ -176,7 +175,8 @@ async function load() {
 function openDialog(row) {
   if (row) {
     Object.assign(form, {
-      id: row.id, name: row.name, base_url: row.base_url, api_key: '',
+      id: row.id, name: row.name, base_url: row.base_url,
+      api_key: row.api_key || '',
       model: row.model, enabled: row.enabled === 1,
     })
     checkedModels.value = [...(row.models || [])]
