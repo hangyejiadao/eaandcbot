@@ -2852,7 +2852,8 @@ def _notify_channels(text: str) -> None:
     except Exception:
         pass
     try:
-        config = email_client.load_email_config(sidecar.connect)
+        config = email_client.load_email_config(db.connect,
+                                                sidecar.connect)
         if config:
             email_client.send_email(config, "OpenOrders 系统通知", text)
     except Exception:
@@ -2866,7 +2867,8 @@ def _task_weixin_sender(task, text: str):
 
 
 def _task_email_sender(task, text: str):
-    config = email_client.load_email_config(sidecar.connect)
+    config = email_client.load_email_config(db.connect,
+                                            sidecar.connect)
     if not config:
         return False, "未配置邮件(SMTP)"
     return email_client.send_email(
@@ -2880,8 +2882,10 @@ _ai_tasks.email_sender = _task_email_sender
 @app.get("/api/system/email-config")
 async def get_email_config(request: Request):
     _require_admin(request)
-    config = email_client.load_email_config(sidecar.connect)
-    result = dict(config)
+    config = email_client.load_email_config(db.connect,
+                                            sidecar.connect)
+    result = {key: value for key, value in config.items()
+              if not key.startswith("_")}
     if result.get("password"):
         result["password"] = "***"
     return result
@@ -2890,7 +2894,8 @@ async def get_email_config(request: Request):
 @app.put("/api/system/email-config")
 async def save_email_config(request: Request, payload: dict):
     _require_admin(request)
-    config = email_client.load_email_config(sidecar.connect)
+    config = email_client.load_email_config(db.connect,
+                                            sidecar.connect)
     for key in ("host", "username", "from_addr", "to_addr"):
         if key in payload:
             config[key] = str(payload[key])
@@ -2900,7 +2905,7 @@ async def save_email_config(request: Request, payload: dict):
         config["use_ssl"] = bool(payload["use_ssl"])
     if payload.get("password") and payload["password"] != "***":
         config["password"] = str(payload["password"])
-    email_client.save_email_config(sidecar.connect, config)
+    email_client.save_email_config(db.connect, sidecar.connect, config)
     return {"ok": True}
 
 
@@ -2908,7 +2913,8 @@ async def save_email_config(request: Request, payload: dict):
 async def test_email_config(request: Request):
     """发送测试邮件到默认收件人,验证已存 SMTP 配置可用(管理员)。"""
     _require_admin(request)
-    config = email_client.load_email_config(sidecar.connect)
+    config = email_client.load_email_config(db.connect,
+                                            sidecar.connect)
     ok, message = email_client.send_email(
         config, "OpenOrders 邮件配置测试",
         f"这是一封来自 OpenOrders 的测试邮件。\n"
