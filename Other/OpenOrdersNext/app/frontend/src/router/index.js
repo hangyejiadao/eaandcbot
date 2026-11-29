@@ -15,6 +15,7 @@ import OrderRecords from '../views/OrderRecords.vue'
 import Mt5Accounts from '../views/Mt5Accounts.vue'
 import AiAssistant from '../views/AiAssistant.vue'
 import AiProviders from '../views/AiProviders.vue'
+import McpConfigs from '../views/McpConfigs.vue'
 import Skills from '../views/Skills.vue'
 import AiTasks from '../views/AiTasks.vue'
 import ScheduledMessages from '../views/ScheduledMessages.vue'
@@ -53,6 +54,7 @@ const pages = [
   { path: 'gold', title: '黄金看板', phase: 4, component: GoldDashboard },
   { path: 'ai-chat', title: 'AI 助手', phase: 3, component: AiAssistant },
   { path: 'ai-config', title: 'AI 配置', phase: 3, component: AiProviders },
+  { path: 'mcp-configs', title: 'MCP 配置', phase: 3, component: McpConfigs },
   { path: 'skills', title: 'Skill 管理', phase: 3, component: Skills },
   { path: 'ai-tasks', title: 'AI 定时任务', phase: 3, component: AiTasks },
   { path: 'scheduled-messages', title: '定时消息', phase: 3, component: ScheduledMessages },
