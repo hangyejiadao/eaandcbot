@@ -158,26 +158,103 @@
       </template>
     </el-dialog>
 
-    <el-drawer v-model="detailDrawer" title="记录详情" size="520px">
+    <el-drawer v-model="detailDrawer" title="记录详情" size="100%">
       <template v-if="detail">
-        <el-descriptions :column="1" border>
-          <el-descriptions-item label="时间">{{ detail.created_at }}</el-descriptions-item>
-          <el-descriptions-item label="操作">{{ detail.operation }}</el-descriptions-item>
-          <el-descriptions-item label="品种">{{ detail.symbol }}</el-descriptions-item>
-          <el-descriptions-item label="手数">{{ detail.lot }}</el-descriptions-item>
-          <el-descriptions-item label="止损价">{{ detail.stop_loss_price }}</el-descriptions-item>
-          <el-descriptions-item label="止盈价">{{ detail.take_profit_price ?? '—' }}</el-descriptions-item>
-          <el-descriptions-item label="挂单价">{{ detail.pending_price ?? '—' }}</el-descriptions-item>
-          <el-descriptions-item label="止盈点数">{{ detail.profit_point ?? '—' }}</el-descriptions-item>
-          <el-descriptions-item label="图表周期">{{ detail.chart_interval || '—' }}</el-descriptions-item>
-          <el-descriptions-item label="指标配置">{{ detail.studies_json || '—' }}</el-descriptions-item>
-          <el-descriptions-item label="策略标签">
-            {{ detail.strategy_names.join('、') || '—' }}
+        <div class="summary">
+          <el-tag :type="dirTag.type" effect="dark" size="large">
+            {{ dirTag.label }}
+          </el-tag>
+          <span class="summary-symbol">{{ detail.symbol }}</span>
+          <span class="summary-lot num">{{ detail.lot }} 手</span>
+          <span class="summary-time">{{ detail.created_at }}</span>
+        </div>
+
+        <el-descriptions title="价格" :column="descColumn" border class="group">
+          <el-descriptions-item label="止损价">
+            <span class="num">{{ fmtNum(detail.stop_loss_price) }}</span>
           </el-descriptions-item>
-          <el-descriptions-item label="理由">{{ detail.reason || '—' }}</el-descriptions-item>
-          <el-descriptions-item label="新闻">{{ detail.news || '—' }}</el-descriptions-item>
-          <el-descriptions-item label="EA 请求">{{ detail.ea_request || '—' }}</el-descriptions-item>
-          <el-descriptions-item label="EA 应答">{{ detail.ea_response || '—' }}</el-descriptions-item>
+          <el-descriptions-item label="止盈价">
+            <span class="num">{{ fmtNum(detail.take_profit_price) }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="挂单价">
+            <span class="num">{{ fmtNum(detail.pending_price) }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="止盈点数">
+            <span class="num">{{ fmtNum(detail.profit_point) }}</span>
+          </el-descriptions-item>
+        </el-descriptions>
+
+        <el-descriptions title="图表与策略" :column="descColumn" border class="group">
+          <el-descriptions-item label="图表周期">
+            {{ fmtInterval(detail.chart_interval) }}
+          </el-descriptions-item>
+          <el-descriptions-item
+            label="策略标签"
+            :span="descColumn > 1 ? descColumn - 1 : 1"
+          >
+            <template v-if="detail.strategy_names && detail.strategy_names.length">
+              <el-tag
+                v-for="n in detail.strategy_names"
+                :key="n"
+                class="tag"
+                size="small"
+              >
+                {{ n }}
+              </el-tag>
+            </template>
+            <span v-else>—</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="指标配置" :span="descColumn">
+            <template v-if="studiesView.kind === 'none'">无</template>
+            <div v-else-if="studiesView.kind === 'chips'">
+              <el-tag
+                v-for="(s, i) in studiesView.items"
+                :key="i"
+                class="tag"
+                size="small"
+                type="info"
+              >
+                {{ s }}
+              </el-tag>
+            </div>
+            <div v-else-if="studiesView.kind === 'list'">
+              <div v-for="(s, i) in studiesView.items" :key="i" class="study-item">
+                <span class="study-name">{{ s.name }}</span>
+                <span v-if="s.pairs.length" class="study-pairs">
+                  <span v-for="p in s.pairs" :key="p.k" class="study-pair">
+                    {{ p.k }}：{{ p.v }}
+                  </span>
+                </span>
+              </div>
+            </div>
+            <div v-else-if="studiesView.kind === 'object'">
+              <div v-for="p in studiesView.pairs" :key="p.k" class="study-kv">
+                <span class="study-k">{{ p.k }}</span>
+                <span>{{ p.v }}</span>
+              </div>
+            </div>
+            <pre v-else class="raw">{{ studiesView.text }}</pre>
+          </el-descriptions-item>
+          <el-descriptions-item label="理由" :span="descColumn">
+            {{ detail.reason || '—' }}
+          </el-descriptions-item>
+          <el-descriptions-item label="新闻" :span="descColumn">
+            {{ detail.news || '—' }}
+          </el-descriptions-item>
+        </el-descriptions>
+
+        <el-descriptions title="EA 通信" :column="descColumn" border class="group">
+          <el-descriptions-item label="EA 请求" :span="descColumn">
+            <pre v-if="detail.ea_request" class="raw">{{ detail.ea_request }}</pre>
+            <span v-else>—</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="EA 应答" :span="descColumn">
+            <pre v-if="detail.ea_response" class="raw">{{ detail.ea_response }}</pre>
+            <span v-else>—</span>
+          </el-descriptions-item>
+        </el-descriptions>
+
+        <el-descriptions title="截图" :column="1" border class="group">
           <el-descriptions-item label="截图">
             <div v-if="shotItems.length" class="shots">
               <div v-for="s in shotItems" :key="s.key" class="shot-item">
@@ -225,7 +302,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 
@@ -257,6 +334,85 @@ const form = reactive({
 })
 const detailDrawer = ref(false)
 const detail = ref(null)
+
+// 详情抽屉分组表的列数随窗口宽度降档:全屏宽屏 4 列、宽屏 3 列、中屏 2 列、窄屏 1 列。
+const descColumn = ref(3)
+function updateDescColumn() {
+  const w = window.innerWidth
+  descColumn.value = w >= 1600 ? 4 : w >= 1024 ? 3 : w >= 640 ? 2 : 1
+}
+
+// 摘要头方向标签:买入类绿色、卖出类红色,其余灰色;标签文字用原始操作名。
+const dirTag = computed(() => {
+  const op = (detail.value && detail.value.operation) || ''
+  if (/sell|卖|空/i.test(op)) return { type: 'danger', label: op }
+  if (/buy|买|多/i.test(op)) return { type: 'success', label: op }
+  return { type: 'info', label: op || '—' }
+})
+
+function fmtNum(v) {
+  return v === null || v === undefined || v === '' ? '—' : v
+}
+
+// 图表周期存的是分钟数:60 显示 M60,整天以上用 D1/W1/MN1,非数字原样显示。
+function fmtInterval(v) {
+  if (v === null || v === undefined || v === '') return '—'
+  const n = Number(v)
+  if (!Number.isFinite(n)) return String(v)
+  if (n === 1440) return 'D1'
+  if (n === 10080) return 'W1'
+  if (n === 43200) return 'MN1'
+  return `M${n}`
+}
+
+function stringifyVal(v) {
+  if (v === null || v === undefined) return '—'
+  if (typeof v === 'object') return JSON.stringify(v)
+  return String(v)
+}
+
+// 指标配置(studies_json)解析成可读结构:空 → 无;字符串数组 → 标签;
+// 对象数组 → 名称+参数键值;对象 → 键值行;解析不了 → 原始文本代码块。
+const studiesView = computed(() => {
+  const raw = detail.value ? detail.value.studies_json : null
+  if (!raw) return { kind: 'none' }
+  let v = raw
+  if (typeof raw === 'string') {
+    try {
+      v = JSON.parse(raw)
+    } catch {
+      return { kind: 'raw', text: raw }
+    }
+  }
+  if (Array.isArray(v)) {
+    if (!v.length) return { kind: 'none' }
+    if (v.every((x) => typeof x === 'string' || typeof x === 'number')) {
+      return { kind: 'chips', items: v.map(String) }
+    }
+    return {
+      kind: 'list',
+      items: v.map((x) => {
+        if (x && typeof x === 'object') {
+          const name = x.name || x.indicator || x.type || x.title || '指标'
+          const pairs = Object.entries(x)
+            .filter(([k]) => !['name', 'indicator', 'type', 'title'].includes(k))
+            .map(([k, val]) => ({ k, v: stringifyVal(val) }))
+          return { name: String(name), pairs }
+        }
+        return { name: String(x), pairs: [] }
+      }),
+    }
+  }
+  if (v && typeof v === 'object') {
+    const entries = Object.entries(v)
+    if (!entries.length) return { kind: 'none' }
+    return {
+      kind: 'object',
+      pairs: entries.map(([k, val]) => ({ k, v: stringifyVal(val) })),
+    }
+  }
+  return { kind: 'raw', text: String(v) }
+})
 
 function detailErr(e, fallback) {
   return (e.response && e.response.data && e.response.data.detail) || fallback
@@ -412,6 +568,12 @@ async function remove(row) {
 onMounted(() => {
   load()
   loadStrategies()
+  updateDescColumn()
+  window.addEventListener('resize', updateDescColumn)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', updateDescColumn)
 })
 </script>
 
@@ -441,11 +603,11 @@ onMounted(() => {
   gap: 10px;
 }
 .shot-item {
-  width: 150px;
+  width: 260px;
 }
 .shot-img {
-  width: 150px;
-  height: 100px;
+  width: 260px;
+  height: 173px;
   border-radius: 4px;
 }
 .shot-label {
@@ -490,5 +652,57 @@ onMounted(() => {
 }
 .shot {
   margin: 8px 0;
+}
+.summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  background: var(--el-fill-color-light);
+  border-radius: 6px;
+}
+.summary-symbol {
+  font-size: 20px;
+  font-weight: 700;
+}
+.summary-lot {
+  font-size: 15px;
+}
+.summary-time {
+  margin-left: auto;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+}
+.group {
+  margin-bottom: 16px;
+}
+.num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.study-item {
+  padding: 2px 0;
+}
+.study-name {
+  font-weight: 600;
+  margin-right: 10px;
+}
+.study-pairs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: var(--el-text-color-regular);
+  font-size: 12.5px;
+}
+.study-kv {
+  display: flex;
+  gap: 10px;
+  padding: 1px 0;
+}
+.study-k {
+  min-width: 90px;
+  color: var(--el-text-color-secondary);
 }
 </style>

@@ -23,12 +23,14 @@ import RequestLogs from '../views/RequestLogs.vue'
 import LogMcp from '../views/LogMcp.vue'
 import AppLogs from '../views/AppLogs.vue'
 import ServerInfo from '../views/ServerInfo.vue'
+import EmailConfig from '../views/EmailConfig.vue'
 import License from '../views/License.vue'
 import LicenseExpired from '../views/LicenseExpired.vue'
 import PortForwards from '../views/PortForwards.vue'
 import Weixin from '../views/Weixin.vue'
 import Market from '../views/Market.vue'
 import Factors from '../views/Factors.vue'
+import IndicatorAnalysis from '../views/IndicatorAnalysis.vue'
 import GoldDashboard from '../views/GoldDashboard.vue'
 import Placeholder from '../views/Placeholder.vue'
 
@@ -45,8 +47,9 @@ const pages = [
   { path: 'ea-comm', title: 'EA 通信', phase: 2, component: EaComm },
   { path: 'price-alerts', title: '价格提醒', phase: 2, component: PriceAlerts },
   { path: 'order-records', title: '交易订单记录', phase: 2, component: OrderRecords },
-  { path: 'market', title: '行情分析（TradeX）', phase: 6, component: Market },
+  { path: 'market', title: '行情分析（TradeX）', phase: 6, component: Market, fullBleed: true },
   { path: 'factors', title: '多因子看板', phase: 6, component: Factors },
+  { path: 'indicator-analysis', title: '指标分析', phase: 6, component: IndicatorAnalysis },
   { path: 'gold', title: '黄金看板', phase: 4, component: GoldDashboard },
   { path: 'ai-chat', title: 'AI 助手', phase: 3, component: AiAssistant },
   { path: 'ai-config', title: 'AI 配置', phase: 3, component: AiProviders },
@@ -61,6 +64,7 @@ const pages = [
   { path: 'app-logs', title: '应用日志', phase: 4, component: AppLogs },
   { path: 'request-logs', title: '请求日志', phase: 4, component: RequestLogs },
   { path: 'server-info', title: '服务器信息', phase: 4, component: ServerInfo },
+  { path: 'email-config', title: '邮件配置', phase: 4, component: EmailConfig },
 ]
 
 const routes = [
@@ -83,7 +87,7 @@ const routes = [
       path: p.path,
       name: p.path,
       component: p.component || Placeholder,
-      meta: { title: p.title, phase: p.phase },
+      meta: { title: p.title, phase: p.phase, fullBleed: !!p.fullBleed },
     })),
   },
 ]

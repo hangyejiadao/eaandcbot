@@ -35,41 +35,6 @@
       />
     </el-card>
 
-    <el-card class="email-card">
-      <template #header>邮件投递配置（SMTP，管理员）</template>
-      <el-form label-width="90px" class="email-form">
-        <el-form-item label="SMTP 主机">
-          <el-input v-model="email.host" placeholder="如 smtp.qq.com" />
-        </el-form-item>
-        <el-form-item label="端口">
-          <el-input-number v-model="email.port" :min="1" :max="65535" />
-          <el-checkbox v-model="email.use_ssl" class="ssl-box">SSL</el-checkbox>
-        </el-form-item>
-        <el-form-item label="账号">
-          <el-input v-model="email.username" />
-        </el-form-item>
-        <el-form-item label="密码">
-          <el-input
-            v-model="email.password"
-            type="password"
-            show-password
-            placeholder="留空或 *** = 不修改"
-          />
-        </el-form-item>
-        <el-form-item label="发件人">
-          <el-input v-model="email.from_addr" />
-        </el-form-item>
-        <el-form-item label="默认收件人">
-          <el-input v-model="email.to_addr" />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="saveEmail">保存邮件配置</el-button>
-          <el-button :loading="testingEmail" @click="testEmail">发送测试邮件</el-button>
-          <span class="hint">供定时任务邮件投递与磁盘告警使用；测试邮件发到默认收件人（先保存再测试）</span>
-        </el-form-item>
-      </el-form>
-    </el-card>
-
     <el-dialog v-model="dialog" :title="form.id ? '编辑供应方' : '添加供应方'" width="520px">
       <el-form label-width="90px">
         <el-form-item label="名称">
@@ -176,10 +141,6 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 
 const providers = ref([])
-const email = reactive({
-  host: '', port: 465, use_ssl: true, username: '', password: '',
-  from_addr: '', to_addr: '',
-})
 const dialog = ref(false)
 const form = reactive({
   id: null, name: '', base_url: '', api_key: '', model: '', enabled: true,
@@ -199,46 +160,6 @@ function err(e, fallback) {
 async function load() {
   const resp = await client.get('/api/providers')
   providers.value = resp.data
-  try {
-    const mail = await client.get('/api/system/email-config')
-    Object.assign(email, {
-      host: mail.data.host || '', port: mail.data.port || 465,
-      use_ssl: mail.data.use_ssl !== false,
-      username: mail.data.username || '',
-      password: mail.data.password || '',
-      from_addr: mail.data.from_addr || '',
-      to_addr: mail.data.to_addr || '',
-    })
-  } catch (e) {
-    // 非管理员或未配置时静默
-  }
-}
-
-async function saveEmail() {
-  try {
-    await client.put('/api/system/email-config', email)
-    ElMessage.success('邮件配置已保存')
-  } catch (e) {
-    ElMessage.error(err(e, '保存失败（需要管理员）'))
-  }
-}
-
-const testingEmail = ref(false)
-
-async function testEmail() {
-  testingEmail.value = true
-  try {
-    const resp = await client.post('/api/system/email-config/test')
-    if (resp.data.ok) {
-      ElMessage.success(resp.data.message)
-    } else {
-      ElMessage.error(`发送失败：${resp.data.message}`)
-    }
-  } catch (e) {
-    ElMessage.error(err(e, '测试发送失败（需要管理员）'))
-  } finally {
-    testingEmail.value = false
-  }
 }
 
 function openDialog(row) {
@@ -380,15 +301,6 @@ onMounted(load)
 }
 .note {
   margin-top: 16px;
-}
-.email-card {
-  margin-top: 16px;
-}
-.email-form {
-  max-width: 560px;
-}
-.ssl-box {
-  margin-left: 12px;
 }
 .hint {
   margin-left: 12px;
