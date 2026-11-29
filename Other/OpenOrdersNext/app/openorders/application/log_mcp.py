@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import json
 import secrets
 
 from ..infrastructure.persistence import db as _db
@@ -117,6 +118,27 @@ class LogMcpService:
                 "token_masked": mask_token(row["access_token"]),
                 "has_token": bool(row["access_token"]),
                 "updated_at": row["updated_at"]}
+
+    def client_json(self, base_url: str) -> str:
+        """用真实令牌拼完整的客户端配置 JSON(供登录态管理员复制到
+        MCP 客户端,同 .NET 版页面口径);未生成令牌时返回空串。
+        base_url 为站点根地址(如 http://47.93.34.219/),端点路径
+        固定 /mcp/logs。"""
+        row = self.get_settings()
+        if not row or not row["access_token"]:
+            return ""
+        config = {
+            "mcpServers": {
+                "openorders-logs": {
+                    "url": base_url.rstrip("/") + "/mcp/logs",
+                    "headers": {
+                        "Authorization":
+                            f"Bearer {row['access_token']}",
+                    },
+                },
+            },
+        }
+        return json.dumps(config, ensure_ascii=False, indent=2)
 
     def save_settings(self, enabled: bool, token=None) -> dict:
         conn = self._connect()

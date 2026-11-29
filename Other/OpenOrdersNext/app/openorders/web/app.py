@@ -2575,6 +2575,7 @@ async def get_log_mcp_settings(request: Request):
     _require_admin(request)
     result = _log_mcp.get_settings_public()
     result["endpoint"] = "/mcp/logs"
+    result["client_json"] = _log_mcp.client_json(str(request.base_url))
     return result
 
 
@@ -2582,8 +2583,11 @@ async def get_log_mcp_settings(request: Request):
 async def save_log_mcp_settings(request: Request, payload: dict):
     _require_admin(request)
     token = payload.get("token")
-    return _log_mcp.save_settings(bool(payload.get("enabled", False)),
-                                  None if token is None else str(token))
+    result = _log_mcp.save_settings(
+        bool(payload.get("enabled", False)),
+        None if token is None else str(token))
+    result["client_json"] = _log_mcp.client_json(str(request.base_url))
+    return result
 
 
 @app.post("/api/log-mcp/settings/generate-token")
@@ -2592,6 +2596,7 @@ async def generate_log_mcp_token(request: Request):
     token = _log_mcp.generate_and_save()
     result = _log_mcp.get_settings_public()
     result["token"] = token  # 完整令牌仅此次返回,供复制进客户端配置
+    result["client_json"] = _log_mcp.client_json(str(request.base_url))
     return result
 
 

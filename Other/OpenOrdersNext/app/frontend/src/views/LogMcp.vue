@@ -40,7 +40,7 @@
     <el-card>
       <template #header>客户端配置 JSON（复制到 MCP 客户端）</template>
       <pre class="json-box">{{ clientJson }}</pre>
-      <el-button @click="copyJson">复制配置</el-button>
+      <el-button :disabled="!copySource" @click="copyJson">复制配置</el-button>
       <el-alert
         class="note"
         type="info"
@@ -61,16 +61,27 @@ const settings = ref({})
 const enabled = ref(false)
 const fullToken = ref('')
 
-const clientJson = computed(() => JSON.stringify({
-  mcpServers: {
-    'openorders-logs': {
-      url: `${window.location.origin}/mcp/logs`,
-      headers: {
-        Authorization: `Bearer ${fullToken.value || settings.value.token_masked || '<令牌>'}`,
+function buildClientJson(tokenValue) {
+  return JSON.stringify({
+    mcpServers: {
+      'openorders-logs': {
+        url: `${window.location.origin}/mcp/logs`,
+        headers: {
+          Authorization: `Bearer ${tokenValue}`,
+        },
       },
     },
-  },
-}, null, 2))
+  }, null, 2)
+}
+
+// 展示区用掩码令牌防窥屏;复制必须用含真实令牌的完整 JSON
+const clientJson = computed(() => buildClientJson(
+  fullToken.value || settings.value.token_masked || '<令牌>'))
+
+// 复制源:刚生成过令牌时用它现拼,否则用服务端 GET 返回的 client_json
+const copySource = computed(() => (fullToken.value
+  ? buildClientJson(fullToken.value)
+  : settings.value.client_json || ''))
 
 function err(e, fallback) {
   return (e.response && e.response.data && e.response.data.detail) || fallback
@@ -118,9 +129,44 @@ async function test() {
   }
 }
 
+async function copyText(text) {
+  // 站点是 HTTP,非安全上下文里 navigator.clipboard 不可用,
+  // 优先 Clipboard API,失败回退到 textarea + execCommand('copy')
+  if (window.isSecureContext && navigator.clipboard
+      && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      // 安全上下文里也可能被权限拒绝,继续走回退
+    }
+  }
+  const ta = document.createElement('textarea')
+  ta.value = text
+  ta.style.position = 'fixed'
+  ta.style.opacity = '0'
+  document.body.appendChild(ta)
+  ta.select()
+  let ok = false
+  try {
+    ok = document.execCommand('copy')
+  } catch {
+    ok = false
+  }
+  document.body.removeChild(ta)
+  return ok
+}
+
 async function copyJson() {
-  await navigator.clipboard.writeText(clientJson.value)
-  ElMessage.success('已复制')
+  if (!copySource.value) {
+    ElMessage.warning('尚未生成令牌，请先点「生成新令牌」')
+    return
+  }
+  if (await copyText(copySource.value)) {
+    ElMessage.success('已复制')
+  } else {
+    ElMessage.error('复制失败，请手动选中上方配置文本复制')
+  }
 }
 
 onMounted(load)
