@@ -15,6 +15,9 @@ AI 助手(应用服务,对应 .NET 版 AiAssistant 的对话核心):
   - 对话内 Skill 选择:选中 Skill 的 Content 作为附加 system
     提示注入本次发送(.NET 版经 BotSharp 按 skillId 注入,新系统
     无会话级 Skill 列,按「每条消息可选」口径实现,见 BATCH3_NOTES);
+  - 图片生成:所选模型是文生图模型(is_image_model 按模型名
+    判定)时,本条文本作 prompt 走 /images/generations,生成的
+    图片作为助手消息的附件落档,前端内联展示;
   - 只读上下文注入:include_context 可带 account/positions,由
     宿主注入 context_provider 从 MT5 网关取实时数据拼成 system
     提示——这是 muse2api 不支持 tool_calls 时的降级替代:模型
@@ -37,6 +40,20 @@ SYSTEM_PROMPT = (
     "明确标注不确定性与风险,不承诺收益。")
 
 _HISTORY_LIMIT = 40
+
+# 图片生成模型判定:模型名含任一片段即走 /images/generations,
+# 不走对话补全(这类模型多半也不接受 chat 形状的请求)。
+_IMAGE_MODEL_MARKERS = ("image", "dall-e", "dalle", "flux", "imagen",
+                        "seedream", "stable-diffusion", "gpt-image")
+
+_IMAGE_EXTS = {"image/png": ".png", "image/jpeg": ".jpg",
+               "image/gif": ".gif", "image/webp": ".webp"}
+
+
+def is_image_model(model: str) -> bool:
+    """按模型名判断是否为文生图模型(大小写不敏感,子串命中)。"""
+    name = (model or "").lower()
+    return any(marker in name for marker in _IMAGE_MODEL_MARKERS)
 
 
 def _conversation_public(row, message_count=None,
@@ -248,7 +265,35 @@ class AssistantService:
                             f"直接解析 PDF 正文】"})
         return parts
 
-    def _persist(self, conn, prepared: dict, reply: str) -> dict:
+    def _generate_image_reply(self, prepared: dict):
+        """图片模型分支:本条文本作 prompt 调文生图,图片先暂存、
+        落库时随助手消息认领。返回 (助手消息正文, 暂存附件列表)。"""
+        prompt = prepared["content"]
+        if not prompt:
+            raise ServiceError("请先输入图片描述", 400)
+        provider = prepared["provider"]
+        try:
+            raw, mime, revised = llm_client.generate_image(
+                provider["base_url"], provider["api_key"],
+                prepared["model"], prompt, timeout=180)
+        except Exception as e:
+            raise ServiceError(f"供应方调用失败:{e}", 502)
+        try:
+            descriptor = attachments_svc.stage(
+                f"生成图片{_IMAGE_EXTS.get(mime, '.png')}", raw)
+        except ServiceError as e:
+            raise ServiceError(
+                f"上游返回的内容不是可保存的图片:{e.message}", 502)
+        meta = attachments_svc.load_staged(descriptor["staged_id"])
+        if meta is None:
+            raise ServiceError("生成图片暂存失败,请重试", 500)
+        reply = "已按你的描述生成图片。"
+        if revised and revised != prompt:
+            reply += f"\n(上游修订后的提示词:{revised})"
+        return reply, [meta]
+
+    def _persist(self, conn, prepared: dict, reply: str,
+                 assistant_staged=None) -> dict:
         conversation_id = prepared["conversation"]["id"]
         stamp = ef.utc_text()
         cur = conn.execute(
@@ -266,10 +311,14 @@ class AssistantService:
             "INSERT INTO AiMessages (AiConversationId, Role,"
             " Content, CreatedUtc) VALUES (?, 'assistant', ?, ?)",
             (conversation_id, reply, stamp))
-        assistant_message = {"id": cur.lastrowid,
+        assistant_id = cur.lastrowid
+        assistant_claimed = attachments_svc.claim(
+            conn, assistant_id, assistant_staged or [])
+        assistant_message = {"id": assistant_id,
                              "conversation_id": conversation_id,
                              "role": "assistant", "content": reply,
-                             "attachments": [], "created_at": stamp}
+                             "attachments": assistant_claimed,
+                             "created_at": stamp}
         if prepared["conversation"]["title"] == "新对话":
             title = prepared["content"][:24] or "附件消息"
             conn.execute(
@@ -289,6 +338,10 @@ class AssistantService:
             prepared = self._prepare(
                 conn, conversation_id, content, provider_id, model,
                 skill_id, attachment_ids, include_context)
+            if is_image_model(prepared["model"]):
+                reply, staged = self._generate_image_reply(prepared)
+                return self._persist(conn, prepared, reply,
+                                     assistant_staged=staged)
             try:
                 reply = llm_client.chat_messages(
                     prepared["provider"]["base_url"],
@@ -311,6 +364,13 @@ class AssistantService:
             prepared = self._prepare(
                 conn, conversation_id, content, provider_id, model,
                 skill_id, attachment_ids, include_context)
+            if is_image_model(prepared["model"]):
+                # 图片生成没有流式增量:生成完直接产出 done
+                reply, staged = self._generate_image_reply(prepared)
+                result = self._persist(conn, prepared, reply,
+                                       assistant_staged=staged)
+                yield {"type": "done", **result}
+                return
             chunks: list[str] = []
             stream = llm_client.chat_messages_stream(
                 prepared["provider"]["base_url"],

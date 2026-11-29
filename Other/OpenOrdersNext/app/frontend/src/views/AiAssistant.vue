@@ -96,15 +96,31 @@
             <div class="msg-role">{{ m.role === 'user' ? '我' : 'AI' }}</div>
             <pre class="msg-content">{{ m.content }}</pre>
             <div v-if="m.attachments && m.attachments.length" class="att-list">
-              <a
+              <template
                 v-for="a in m.attachments"
                 :key="a.id || a.file_name"
-                class="att-chip"
-                :href="a.id ? `/api/assistant/attachments/${a.id}` : undefined"
-                target="_blank"
               >
-                {{ a.is_image ? '图片' : '附件' }} · {{ a.file_name }}
-              </a>
+                <a
+                  v-if="a.is_image && a.id"
+                  class="att-img-link"
+                  :href="`/api/assistant/attachments/${a.id}`"
+                  target="_blank"
+                >
+                  <img
+                    class="att-img"
+                    :src="`/api/assistant/attachments/${a.id}`"
+                    :alt="a.file_name"
+                  />
+                </a>
+                <a
+                  v-else
+                  class="att-chip"
+                  :href="a.id ? `/api/assistant/attachments/${a.id}` : undefined"
+                  target="_blank"
+                >
+                  {{ a.is_image ? '图片' : '附件' }} · {{ a.file_name }}
+                </a>
+              </template>
             </div>
             <div class="msg-time">{{ m.created_at }}</div>
           </div>
@@ -585,6 +601,16 @@ onMounted(async () => {
   background: var(--el-fill-color);
   color: var(--el-color-primary);
   text-decoration: none;
+}
+.att-img-link {
+  display: block;
+  line-height: 0;
+}
+.att-img {
+  max-width: 320px;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
 }
 .pending-row {
   display: flex;

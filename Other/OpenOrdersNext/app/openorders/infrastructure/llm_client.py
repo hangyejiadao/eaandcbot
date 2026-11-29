@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import urllib.request
 
@@ -130,6 +131,69 @@ def chat_messages_stream(base_url: str, api_key: str, model: str,
                 yield text
     finally:
         resp.close()
+
+
+def _sniff_image_mime(data: bytes) -> str:
+    """按文件头魔数识别图片 mime(与 attachments 的识别口径一致)。"""
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data.startswith((b"GIF87a", b"GIF89a")):
+        return "image/gif"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return ""
+
+
+def generate_image(base_url: str, api_key: str, model: str,
+                   prompt: str, timeout: float = 180.0):
+    """文生图:POST {base_url}/images/generations(OpenAI 兼容)。
+
+    返回 (图片字节, mime, revised_prompt):响应 data[0] 有 b64_json
+    时直接解码;只有 url 时再带 UA 下载图片字节(部分网关的图片
+    地址也在 Cloudflare 后面,UA 同样不能省)。两种形状都没有时
+    抛 RuntimeError 并带上游响应摘要,便于定位。
+    """
+    url = base_url.rstrip("/") + "/images/generations"
+    body = {"model": model, "prompt": prompt, "n": 1}
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+            "User-Agent": _USER_AGENT,
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    items = data.get("data") or []
+    if not items or not isinstance(items[0], dict):
+        raise RuntimeError(
+            "图片生成接口未返回图片数据:"
+            + json.dumps(data, ensure_ascii=False)[:300])
+    item = items[0]
+    revised = item.get("revised_prompt") or ""
+    b64 = item.get("b64_json")
+    if b64:
+        raw = base64.b64decode(b64)
+        return raw, _sniff_image_mime(raw) or "image/png", revised
+    image_url = item.get("url")
+    if image_url:
+        dl = urllib.request.Request(
+            image_url, headers={"User-Agent": _USER_AGENT},
+            method="GET")
+        with urllib.request.urlopen(dl, timeout=timeout) as resp:
+            raw = resp.read()
+            content_type = resp.headers.get_content_type()
+        mime = content_type if (content_type or "").startswith(
+            "image/") else (_sniff_image_mime(raw) or "image/png")
+        return raw, mime, revised
+    raise RuntimeError(
+        "图片生成接口未返回图片数据:"
+        + json.dumps(item, ensure_ascii=False)[:300])
 
 
 # 多模态探针测试图:64×64 不透明纯色 PNG(与 .NET 探针同图,避免
