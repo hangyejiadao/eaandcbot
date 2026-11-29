@@ -85,7 +85,7 @@
           </span>
         </div>
       </template>
-      <div ref="streamEl" class="stream">
+      <div ref="streamEl" class="stream" @click="onStreamClick">
         <div
           v-for="m in messages"
           :key="m.id"
@@ -94,7 +94,12 @@
         >
           <div class="bubble">
             <div class="msg-role">{{ m.role === 'user' ? '我' : 'AI' }}</div>
-            <pre class="msg-content">{{ m.content }}</pre>
+            <div
+              v-if="m.role === 'assistant'"
+              class="md-body"
+              v-html="renderMarkdown(m.content)"
+            />
+            <pre v-else class="msg-content">{{ m.content }}</pre>
             <div v-if="m.attachments && m.attachments.length" class="att-list">
               <template
                 v-for="a in m.attachments"
@@ -122,7 +127,17 @@
                 </a>
               </template>
             </div>
-            <div class="msg-time">{{ m.created_at }}</div>
+            <div class="msg-foot">
+              <button
+                v-if="m.role === 'assistant' && m.content"
+                type="button"
+                class="copy-msg-btn"
+                @click="copyMessage(m)"
+              >
+                复制
+              </button>
+              <span class="msg-time">{{ m.created_at }}</span>
+            </div>
           </div>
         </div>
         <el-empty
@@ -189,6 +204,9 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
+import { copyText } from '../utils/clipboard'
+import { renderMarkdown } from '../utils/markdown'
+import 'highlight.js/styles/github.css'
 
 const conversations = ref([])
 const current = ref(null)
@@ -243,6 +261,33 @@ const multimodalWarning = computed(() => {
 
 function err(e, fallback) {
   return (e.response && e.response.data && e.response.data.detail) || fallback
+}
+
+// 代码块头部「复制」按钮是 v-html 注入的,统一在消息区容器上做事件委托
+async function onStreamClick(event) {
+  const btn = event.target.closest('.code-copy-btn')
+  if (!btn) {
+    return
+  }
+  const block = btn.closest('.code-block')
+  const code = block && block.querySelector('code')
+  if (!code) {
+    return
+  }
+  if (await copyText(code.textContent)) {
+    ElMessage.success('已复制')
+  } else {
+    ElMessage.error('复制失败')
+  }
+}
+
+// 复制整条助手消息的原始文本
+async function copyMessage(m) {
+  if (await copyText(m.content)) {
+    ElMessage.success('已复制')
+  } else {
+    ElMessage.error('复制失败')
+  }
 }
 
 async function loadConversations() {
@@ -582,11 +627,157 @@ onMounted(async () => {
   word-break: break-word;
   font-family: inherit;
 }
+.msg-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  min-height: 16px;
+}
+.copy-msg-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 12px;
+  color: var(--el-color-primary);
+  cursor: pointer;
+}
+.copy-msg-btn:hover {
+  text-decoration: underline;
+}
 .msg-time {
   font-size: 11px;
   color: var(--el-text-color-secondary);
-  margin-top: 4px;
+  margin-left: auto;
   text-align: right;
+}
+/* 助手消息的 Markdown 渲染区(v-html 内容没有 scoped 属性,必须 :deep) */
+.md-body {
+  word-break: break-word;
+  line-height: 1.6;
+}
+.md-body :deep(> :first-child) {
+  margin-top: 0;
+}
+.md-body :deep(> :last-child) {
+  margin-bottom: 0;
+}
+.md-body :deep(p) {
+  margin: 6px 0;
+}
+.md-body :deep(h1),
+.md-body :deep(h2),
+.md-body :deep(h3),
+.md-body :deep(h4),
+.md-body :deep(h5),
+.md-body :deep(h6) {
+  margin: 12px 0 6px;
+  line-height: 1.35;
+}
+.md-body :deep(h1) {
+  font-size: 1.35em;
+}
+.md-body :deep(h2) {
+  font-size: 1.22em;
+}
+.md-body :deep(h3) {
+  font-size: 1.12em;
+}
+.md-body :deep(h4),
+.md-body :deep(h5),
+.md-body :deep(h6) {
+  font-size: 1em;
+}
+.md-body :deep(ul),
+.md-body :deep(ol) {
+  margin: 6px 0;
+  padding-left: 22px;
+}
+.md-body :deep(li) {
+  margin: 2px 0;
+}
+.md-body :deep(a) {
+  color: var(--el-color-primary);
+  text-decoration: none;
+}
+.md-body :deep(a:hover) {
+  text-decoration: underline;
+}
+.md-body :deep(blockquote) {
+  margin: 8px 0;
+  padding: 2px 12px;
+  border-left: 3px solid var(--el-border-color);
+  color: var(--el-text-color-secondary);
+}
+.md-body :deep(hr) {
+  border: none;
+  border-top: 1px solid var(--el-border-color);
+  margin: 12px 0;
+}
+.md-body :deep(img) {
+  max-width: 100%;
+}
+.md-body :deep(code) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--el-fill-color);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.md-body :deep(table) {
+  border-collapse: collapse;
+  margin: 8px 0;
+  display: block;
+  overflow-x: auto;
+}
+.md-body :deep(th),
+.md-body :deep(td) {
+  border: 1px solid var(--el-border-color);
+  padding: 4px 10px;
+  text-align: left;
+}
+.md-body :deep(th) {
+  background: var(--el-fill-color-light);
+}
+.md-body :deep(.code-block) {
+  margin: 8px 0;
+  border: 1px solid var(--el-border-color);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.md-body :deep(.code-block-head) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  background: var(--el-fill-color);
+  border-bottom: 1px solid var(--el-border-color);
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+.md-body :deep(.code-copy-btn) {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 12px;
+  color: var(--el-color-primary);
+  cursor: pointer;
+}
+.md-body :deep(.code-copy-btn:hover) {
+  text-decoration: underline;
+}
+.md-body :deep(.code-block pre) {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  background: #f6f8fa;
+}
+.md-body :deep(.code-block pre code) {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  font-size: 13px;
+  line-height: 1.55;
 }
 .att-list {
   margin-top: 6px;
