@@ -6,7 +6,12 @@
         <el-button class="fr" type="primary" @click="openDialog()">添加供应方</el-button>
       </template>
       <el-table :data="providers" stripe empty-text="暂无供应方">
-        <el-table-column prop="name" label="名称" width="180" />
+        <el-table-column prop="name" label="名称" width="180">
+          <template #default="{ row }">
+            {{ row.name }}
+            <el-tag v-if="row.is_default" type="warning" size="small">默认</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="base_url" label="Base URL" />
         <el-table-column prop="model" label="默认模型" width="200" />
         <el-table-column label="密钥" width="90">
@@ -18,7 +23,7 @@
             <el-tag v-else type="info">停用</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="220">
+        <el-table-column label="操作" width="290">
           <template #default="{ row }">
             <el-button
               text
@@ -27,6 +32,15 @@
               @click="test(row)"
             >
               测试连接
+            </el-button>
+            <el-button
+              v-if="!row.is_default"
+              text
+              type="primary"
+              title="聊天未指定供应方时优先用这个"
+              @click="setDefault(row)"
+            >
+              设为默认
             </el-button>
             <el-button text @click="openDialog(row)">编辑</el-button>
             <el-button text type="danger" @click="remove(row)">删除</el-button>
@@ -38,7 +52,7 @@
         type="info"
         show-icon
         :closable="false"
-        title="AI 助手、AI 信号生成都用这里启用的供应方（未指定时取第一个启用的）。注意 muse2api 网关不支持 tool_calls，助手为纯对话模式。"
+        title="AI 助手、AI 信号生成都用这里启用的供应方（未指定时优先用默认供应方，没有默认时取第一个启用的）。注意 muse2api 网关不支持 tool_calls，助手为纯对话模式。"
       />
     </el-card>
 
@@ -298,6 +312,16 @@ async function toggleMultimodal(detail, value) {
     await refreshDetails()
   } catch (e) {
     ElMessage.error(err(e, '标记失败'))
+  }
+}
+
+async function setDefault(row) {
+  try {
+    await client.post(`/api/providers/${row.id}/set-default`)
+    ElMessage.success(`已将「${row.name}」设为默认供应方`)
+    await load()
+  } catch (e) {
+    ElMessage.error(err(e, '设为默认失败'))
   }
 }
 

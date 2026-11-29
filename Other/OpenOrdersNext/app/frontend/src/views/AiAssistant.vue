@@ -224,10 +224,22 @@ const fileInput = ref(null)
 const pendingFiles = ref([])
 let aborter = null
 
+// 预选口径与后端解析一致：显式选择 > 默认供应方（is_default 且
+// 启用）> 第一个启用的，进页面就预选好，聊天时不用每次手动选。
+function preferredProvider() {
+  return providers.value.find((p) => p.is_default && p.enabled)
+    || providers.value.find((p) => p.enabled)
+    || null
+}
+
+function activeProvider() {
+  return providers.value.find((p) => p.id === providerId.value)
+    || preferredProvider()
+}
+
 // 可切换模型在配置供应方时就确定（供应方的 models 列表），对话里只从中选。
 const modelOptions = computed(() => {
-  const provider = providers.value.find((p) => p.id === providerId.value)
-    || providers.value.find((p) => p.enabled)
+  const provider = activeProvider()
   const list = provider && provider.models && provider.models.length
     ? [...provider.models]
     : (provider && provider.model ? [provider.model] : [])
@@ -238,8 +250,7 @@ const modelOptions = computed(() => {
 })
 
 const currentModelDetail = computed(() => {
-  const provider = providers.value.find((p) => p.id === providerId.value)
-    || providers.value.find((p) => p.enabled)
+  const provider = activeProvider()
   if (!provider || !provider.model_details) {
     return null
   }
@@ -298,6 +309,12 @@ async function loadConversations() {
 async function loadProviders() {
   const resp = await client.get('/api/providers')
   providers.value = resp.data
+  if (!providerId.value) {
+    const provider = preferredProvider()
+    if (provider) {
+      providerId.value = provider.id
+    }
+  }
 }
 
 async function loadSkills() {
@@ -307,8 +324,16 @@ async function loadSkills() {
 
 watch(providerId, (pid) => {
   const provider = providers.value.find((p) => p.id === pid)
-    || providers.value.find((p) => p.enabled)
-  if (provider) {
+    || preferredProvider()
+  if (!provider) {
+    return
+  }
+  // 当前模型仍在新供应方的可选列表里就保留（如打开带模型的
+  // 会话），否则切到该供应方的默认模型。
+  const options = provider.models && provider.models.length
+    ? provider.models
+    : (provider.model ? [provider.model] : [])
+  if (!options.includes(model.value)) {
     model.value = provider.model || ''
   }
 })
@@ -328,8 +353,10 @@ async function createConversation() {
 
 async function openConversation(c) {
   current.value = c
-  providerId.value = c.provider_id || null
-  model.value = c.model || ''
+  const provider = providers.value.find((p) => p.id === c.provider_id)
+    || preferredProvider()
+  providerId.value = provider ? provider.id : null
+  model.value = c.model || (provider ? provider.model || '' : '')
   const resp = await client.get(
     `/api/assistant/conversations/${c.id}/messages`)
   messages.value = resp.data

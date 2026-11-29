@@ -80,6 +80,10 @@ class AssistantService:
         # MCP 实时数据提供者(宿主注入):fn(content) -> 提示文本,
         # 可抛异常;_prepare 捕获后转失败注记,不让发送失败
         self.mcp_context_provider = None
+        # 默认供应方查询(宿主注入):fn() -> int|None,返回用户在
+        # 「AI 配置」里指定的默认供应方 id;未指定时返回 None,
+        # _resolve_provider 据此在显式指定之后、第一个启用之前取用
+        self.default_provider_lookup = None
 
     # ---------- 会话 ----------
 
@@ -170,6 +174,12 @@ class AssistantService:
                           provider_id=None) -> dict:
         provider = (ai_configs.get_provider(conn, provider_id)
                     if provider_id else None)
+        if provider is None and self.default_provider_lookup is not None:
+            default_id = self.default_provider_lookup()
+            if default_id:
+                candidate = ai_configs.get_provider(conn, default_id)
+                if candidate is not None and candidate["enabled"]:
+                    provider = candidate
         if provider is None:
             provider = ai_configs.first_enabled_provider(conn)
         if provider is None:

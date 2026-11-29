@@ -1935,6 +1935,19 @@ _assistant.context_provider = _assistant_context
 _assistant.mcp_context_provider = _assistant_mcp_context
 
 
+def _default_provider_id() -> int | None:
+    """读边车库 local_settings 里的默认供应方 id(在「AI 配置」页
+    设为默认时写入);未设置或内容非法时返回 None,供应方解析口径
+    由 AssistantService 落回第一个启用的供应方。"""
+    try:
+        return int(sidecar.get_setting("default_provider_id"))
+    except (TypeError, ValueError):
+        return None
+
+
+_assistant.default_provider_lookup = _default_provider_id
+
+
 @app.get("/api/assistant/conversations")
 async def list_conversations():
     return _assistant.list_conversations()
@@ -2121,9 +2134,26 @@ async def list_providers():
     try:
         # 单用户自用系统:按用户要求回真实密钥,编辑框以密码框
         # 形式显示原值(可点眼睛查看),不再打码成 ***。
-        return ai_configs.list_providers(conn)
+        rows = ai_configs.list_providers(conn)
+        default_id = _default_provider_id()
+        for row in rows:
+            row["is_default"] = row["id"] == default_id
+        return rows
     finally:
         conn.close()
+
+
+@app.post("/api/providers/{provider_id}/set-default")
+async def set_default_provider(provider_id: int):
+    conn = db.connect()
+    try:
+        row = ai_configs.get_provider(conn, provider_id)
+        if row is None:
+            raise HTTPException(404, "供应方不存在")
+    finally:
+        conn.close()
+    sidecar.set_setting("default_provider_id", str(provider_id))
+    return {"ok": True, "default_provider_id": provider_id}
 
 
 @app.post("/api/providers")
@@ -2588,13 +2618,13 @@ async def _startup() -> None:
     try:
         conn = db.connect()
         try:
-            ai_configs.ensure_default_provider(
+            ai_configs.cleanup_seeded_default_provider(
                 conn, sidecar.get_setting, sidecar.set_setting)
         finally:
             conn.close()
     except Exception as e:
-        # 补种失败不阻断启动:标记未落,下次启动会重试
-        db.log(f"默认 AI 供应方补种失败:{e}", "error")
+        # 清理失败不阻断启动:标记还在,下次启动会重试
+        db.log(f"误补种默认供应方清理失败:{e}", "error")
     try:
         _ai_tasks.recover_interrupted()
     except Exception:
