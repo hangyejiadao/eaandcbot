@@ -46,6 +46,12 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 app = FastAPI(title="openorders 管理端")
 
+# 全站 gzip:此前 1.5MB 的 JS 包以原文下发,手机端冷加载要数秒;
+# 文本类应答(JS/CSS/HTML/JSON)统一压缩后再发,WS 与已编码应答不受影响。
+from starlette.middleware.gzip import GZipMiddleware
+
+app.add_middleware(GZipMiddleware, minimum_size=1024)
+
 # ---------------- 登录与用户 ----------------
 # 多用户(users 表,PBKDF2 哈希)+ 环境变量引导管理员(用户名 admin,
 # 令牌与旧版单密码模式同值)。中间件同时记录请求日志(/api/*)。
@@ -3409,12 +3415,33 @@ async def tradex_status():
         return {"online": False, "upstream": _TRADEX_HTTP}
 
 
+# TradeX 静态资源进程内缓存:整页加载要拉若干 JS/CSS,此前每次都经
+# httpx 回源 hub 并重做路径改写;改写后的字节缓存 1 小时,回源只剩首次。
+# 条目上限防止异常路径把内存撑大;hub 发新版后最迟 1 小时自动换新。
+_TRADEX_STATIC_EXTS = (".js", ".css", ".png", ".jpg", ".jpeg", ".gif",
+                       ".svg", ".ico", ".webp", ".map", ".woff", ".woff2",
+                       ".ttf")
+_TRADEX_CACHE: dict = {}
+_TRADEX_CACHE_TTL = 3600.0
+_TRADEX_CACHE_MAX = 128
+
+
 @app.api_route("/tradex", methods=["GET", "POST", "PUT", "DELETE",
                                    "PATCH"])
 @app.api_route("/tradex/{path:path}", methods=["GET", "POST", "PUT",
                                                "DELETE", "PATCH"])
 async def tradex_proxy(request: Request, path: str = ""):
     _tradex_check(request)
+    cache_key = None
+    if request.method == "GET" and \
+            path.lower().endswith(_TRADEX_STATIC_EXTS):
+        cache_key = path + "?" + (request.url.query or "")
+        hit = _TRADEX_CACHE.get(cache_key)
+        if hit and time.time() - hit[0] < _TRADEX_CACHE_TTL:
+            return Response(content=hit[1], status_code=200,
+                            headers={"Cache-Control":
+                                     "public, max-age=3600"},
+                            media_type=hit[2])
     upstream = f"{_TRADEX_HTTP}/{path}"
     if request.url.query:
         upstream += f"?{request.url.query}"
@@ -3454,14 +3481,15 @@ async def tradex_proxy(request: Request, path: str = ""):
                                         "content-encoding",
                                         "transfer-encoding",
                                         "connection")}
-    # 静态资源走浏览器缓存(TradeX 每次整页重载时不再重复下载 JS/CSS);
+    # 静态资源两层缓存:浏览器缓存 1h(#50)+ 本进程缓存(见函数头);
     # hub.html 入口不缓存,上游发新版时仍能第一时间拿到新入口。
-    if request.method == "GET" and resp.status_code == 200:
-        if path.lower().endswith((".js", ".css", ".png", ".jpg", ".jpeg",
-                                  ".gif", ".svg", ".ico", ".webp", ".map",
-                                  ".woff", ".woff2", ".ttf")):
-            if not any(k.lower() == "cache-control" for k in out_headers):
-                out_headers["Cache-Control"] = "public, max-age=3600"
+    if cache_key is not None and resp.status_code == 200:
+        if not any(k.lower() == "cache-control" for k in out_headers):
+            out_headers["Cache-Control"] = "public, max-age=3600"
+        if len(_TRADEX_CACHE) >= _TRADEX_CACHE_MAX:
+            _TRADEX_CACHE.clear()
+        _TRADEX_CACHE[cache_key] = (
+            time.time(), content, resp.headers.get("content-type"))
     return Response(content=content, status_code=resp.status_code,
                     headers=out_headers,
                     media_type=resp.headers.get("content-type"))
