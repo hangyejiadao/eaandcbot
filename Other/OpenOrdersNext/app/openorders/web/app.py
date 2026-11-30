@@ -71,6 +71,7 @@ import re as _re
 import traceback as _traceback
 import uuid as _uuid
 from urllib.parse import parse_qsl as _parse_qsl
+from urllib.parse import urlencode as _urlencode
 
 _PARAM_LIMIT = 32768
 _SENSITIVE_KEY = _re.compile(
@@ -3434,6 +3435,7 @@ _TRADEX_CACHE_MAX = 128
 # 带 to 的回滚历史基本不变,缓存 10 分钟;hub 故障时用 10 分钟内的
 # 旧数据兜底而不是报错。
 _BARS_CACHE: dict = {}
+_BARS_LIMIT = 300
 _BARS_TTL = 45.0
 _BARS_TTL_SCROLL = 600.0
 _BARS_STALE_MAX = 600.0
@@ -3456,8 +3458,25 @@ async def tradex_proxy(request: Request, path: str = ""):
     _tradex_check(request)
     bars_key = None
     bars_stale = None
+    effective_query = request.url.query or ""
     if request.method == "GET" and path.rstrip("/") == "api/bars":
-        query = request.url.query or ""
+        # K 线根数封顶 300(原口径 1000):终端现拉的量降到约三成,
+        # 首屏与回滚分页都够用;缓存键与回源都用封顶后的查询串。
+        pairs = _parse_qsl(effective_query, keep_blank_values=True)
+        seen_limit = False
+        clamped = []
+        for k, v in pairs:
+            if k == "limit":
+                seen_limit = True
+                try:
+                    v = str(min(int(v), _BARS_LIMIT))
+                except ValueError:
+                    v = str(_BARS_LIMIT)
+            clamped.append((k, v))
+        if not seen_limit:
+            clamped.append(("limit", str(_BARS_LIMIT)))
+        effective_query = _urlencode(clamped)
+        query = effective_query
         bars_key = _bars_cache_key(query)
         hit = _BARS_CACHE.get(bars_key)
         if hit:
@@ -3479,8 +3498,8 @@ async def tradex_proxy(request: Request, path: str = ""):
                                      "public, max-age=3600"},
                             media_type=hit[2])
     upstream = f"{_TRADEX_HTTP}/{path}"
-    if request.url.query:
-        upstream += f"?{request.url.query}"
+    if effective_query:
+        upstream += f"?{effective_query}"
     headers = {k: v for k, v in request.headers.items()
                if k.lower() not in ("host", "cookie", "origin",
                                     "referer", "connection",
@@ -3585,10 +3604,10 @@ async def _tradex_warm_once() -> bool:
 
 
 def _tradex_bars_refresh_once() -> None:
-    # 经 hub HTTP 把五个周期的最新 1000 根 K 线刷进 _BARS_CACHE,
-    # 与图表的请求口径完全一致(symbol/tf/limit/source)。
+    # 经 hub HTTP 把五个周期的最新 300 根 K 线刷进 _BARS_CACHE,
+    # 与图表经代理封顶后的请求口径完全一致(symbol/tf/limit/source)。
     for symbol, tf in _TRADEX_WARM_PAIRS:
-        query = f"symbol={symbol}&tf={tf}&limit=1000&source=mt5"
+        query = f"symbol={symbol}&tf={tf}&limit={_BARS_LIMIT}&source=mt5"
         try:
             with httpx.Client(timeout=30, trust_env=False) as client:
                 resp = client.get(f"{_TRADEX_HTTP}/api/bars?{query}",
