@@ -2660,6 +2660,7 @@ async def _startup() -> None:
     threading.Thread(
         target=_log_retention.run_log_retention_loop,
         args=(db.log,), daemon=True).start()
+    threading.Thread(target=_tradex_warmup_loop, daemon=True).start()
     _ea_client.start()
 
 
@@ -3367,6 +3368,7 @@ async def market_gold_dashboard(symbol: str = "XAUUSD"):
 #      本站根路径的 WS 中继(@app.websocket("/")),再转发到 8765。
 # TradeX 为 AGPL-3.0,界面自带的 "Based on TradeX" 署名不得去除。
 
+import asyncio
 import httpx
 import websockets as _ws_client
 from fastapi import WebSocket
@@ -3505,6 +3507,46 @@ def _request_public_port(request: Request) -> int:
         except ValueError:
             pass
     return 443 if request.url.scheme == "https" else 80
+
+
+# ---------------- TradeX 历史预热 ----------------
+# 图表每次连接都由 hub 现拉 1000 根 K 线;终端没缓存过的品种/周期要先向
+# 经纪商同步历史,是冷开图时最主要的等待。这里在后台先把主力品种/周期
+# 订一遍,逼终端把历史下好并缓存,用户开图时直接命中缓存。
+_TRADEX_WARM_PAIRS = (("XAUUSD", "M15"), ("XAUUSD", "M30"),
+                      ("XAUUSD", "H1"), ("XAUUSD", "H4"),
+                      ("XAUUSD", "D1"))
+
+
+async def _tradex_warm_once() -> bool:
+    ok = True
+    for symbol, tf in _TRADEX_WARM_PAIRS:
+        try:
+            async with _ws_client.connect(
+                    _TRADEX_WS, origin=_TRADEX_ORIGIN,
+                    max_size=16 * 1024 * 1024) as ws:
+                await ws.send(json.dumps(
+                    {"source": "mt5", "symbol": symbol, "tf": tf}))
+                msg = await asyncio.wait_for(ws.recv(), timeout=45)
+                if json.loads(msg).get("type") != "history":
+                    ok = False
+        except Exception:
+            ok = False
+    return ok
+
+
+def _tradex_warmup_loop() -> None:
+    # hub 随发版一同重启,启动初期可能还没就绪:失败每分钟重试;
+    # 全部预热成功后转入 12 小时一轮(终端重启/换号后能自动再热)。
+    while True:
+        try:
+            if asyncio.run(_tradex_warm_once()):
+                db.log("TradeX 预热完成:XAUUSD M15/M30/H1/H4/D1 历史已就绪")
+                time.sleep(12 * 3600)
+            else:
+                time.sleep(60)
+        except Exception:
+            time.sleep(60)
 
 
 @app.websocket("/")
