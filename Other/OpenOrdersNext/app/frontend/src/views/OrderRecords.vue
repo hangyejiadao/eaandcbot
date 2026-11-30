@@ -1,35 +1,7 @@
 <template>
   <div>
     <el-row :gutter="16">
-      <el-col :span="12" :xs="24">
-        <el-card class="block">
-          <template #header>EA 手动命令（白名单）</template>
-          <el-form inline>
-            <el-form-item label="命令">
-              <el-select v-model="cmd.command" class="w180">
-                <el-option label="买入" value="buy" />
-                <el-option label="卖出" value="sell" />
-                <el-option label="平多单（全部）" value="closeAllBuy" />
-                <el-option label="平空单（全部）" value="closeAllSell" />
-                <el-option label="全部平仓" value="closeAll" />
-                <el-option label="挂单买入（数值=价格）" value="guaBuy" />
-                <el-option label="挂单卖出（数值=价格）" value="guaSell" />
-                <el-option label="统一止盈（数值=点数）" value="setAllTp" />
-              </el-select>
-            </el-form-item>
-            <el-form-item v-if="numericCommands.includes(cmd.command)" label="数值">
-              <el-input v-model="cmd.argument" class="w140" />
-            </el-form-item>
-            <el-form-item>
-              <el-button type="primary" :loading="cmdBusy" @click="sendCommand">
-                发送到 EA
-              </el-button>
-            </el-form-item>
-          </el-form>
-          <pre v-if="cmdResult" class="raw">{{ cmdResult }}</pre>
-        </el-card>
-      </el-col>
-      <el-col :span="12" :xs="24">
+      <el-col :span="24" :xs="24">
         <el-card class="block">
           <template #header>经 EA 批量止盈止损</template>
           <el-form inline>
@@ -306,10 +278,6 @@ import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 
-const numericCommands = ['guaBuy', 'guaSell', 'setAllTp']
-const cmd = reactive({ command: 'buy', argument: '' })
-const cmdBusy = ref(false)
-const cmdResult = ref('')
 const batch = reactive({ symbol: 'XAUUSD', direction: 'buy', sl: null, tp: null })
 const batchBusy = ref(false)
 const batchResult = ref('')
@@ -416,19 +384,6 @@ const studiesView = computed(() => {
 
 function detailErr(e, fallback) {
   return (e.response && e.response.data && e.response.data.detail) || fallback
-}
-
-async function sendCommand() {
-  cmdBusy.value = true
-  cmdResult.value = ''
-  try {
-    const resp = await client.post('/api/ea/command', { ...cmd })
-    cmdResult.value = `${resp.data.request}\n→ ${resp.data.response}`
-  } catch (e) {
-    cmdResult.value = detailErr(e, '发送失败')
-  } finally {
-    cmdBusy.value = false
-  }
 }
 
 async function sendBatch() {
