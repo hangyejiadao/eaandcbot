@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="trade-page">
     <el-alert
       title="交易接口需要在服务端开启（环境变量打开交易开关）后才能真正下单；未开启时提交会返回服务端的明确报错。下单成功后会自动留档到订单记录。"
       type="info"
@@ -76,7 +76,12 @@
               <el-input v-model="order.news" type="textarea" :rows="2" />
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" :loading="busy" @click="submitOrder">
+              <el-button
+                type="primary"
+                class="fill-btn"
+                :loading="busy"
+                @click="submitOrder"
+              >
                 下单
               </el-button>
             </el-form-item>
@@ -103,7 +108,12 @@
               <el-input-number v-model="batch.tp" :min="0" :precision="2" />
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" :loading="busy" @click="submitBatch">
+              <el-button
+                type="primary"
+                class="fill-btn"
+                :loading="busy"
+                @click="submitBatch"
+              >
                 批量修改
               </el-button>
             </el-form-item>
@@ -378,5 +388,23 @@ onMounted(() => {
 }
 .w200 {
   width: 200px;
+}
+/* 手机端:标签左对齐、控件右对齐,卡片与表单尽量铺满屏宽 */
+@media (max-width: 768px) {
+  .trade-page :deep(.el-card__body) {
+    padding: 12px 10px;
+  }
+  .trade-page :deep(.el-form-item__label) {
+    width: 72px !important;
+    justify-content: flex-start;
+    text-align: left;
+    padding-right: 6px;
+  }
+  .trade-page :deep(.el-form-item__content) {
+    justify-content: flex-end;
+  }
+  .trade-page .fill-btn {
+    width: 100%;
+  }
 }
 </style>
