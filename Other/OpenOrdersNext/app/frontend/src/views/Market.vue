@@ -29,8 +29,11 @@
 </template>
 
 <script setup>
-import { onMounted, reactive } from 'vue'
+import { onActivated, onMounted, reactive } from 'vue'
 import client from '../api/client'
+
+// 供 MainLayout 的 keep-alive 按名保活(见 MainLayout 注释)
+defineOptions({ name: 'Market' })
 
 const tradex = reactive({ online: false })
 
@@ -48,6 +51,8 @@ function openFull() {
 }
 
 onMounted(checkTradex)
+// 保活后切回来不再走 onMounted,补一次状态复检(hub 后启动时能自动挂上 iframe)
+onActivated(checkTradex)
 </script>
 
 <style scoped>

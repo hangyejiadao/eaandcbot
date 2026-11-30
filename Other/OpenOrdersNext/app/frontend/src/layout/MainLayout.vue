@@ -107,7 +107,13 @@
         </template>
       </el-dialog>
       <el-main :class="{ 'main-full': route.meta.fullBleed }">
-        <router-view />
+        <!-- TradeX 看图页保活:iframe 与其行情长连接不随切页销毁,
+             再次进入直接显示,不再每次重载整页 + 重连 -->
+        <router-view v-slot="{ Component }">
+          <keep-alive :include="['Market']">
+            <component :is="Component" />
+          </keep-alive>
+        </router-view>
       </el-main>
     </el-container>
   </el-container>

@@ -3454,6 +3454,14 @@ async def tradex_proxy(request: Request, path: str = ""):
                                         "content-encoding",
                                         "transfer-encoding",
                                         "connection")}
+    # 静态资源走浏览器缓存(TradeX 每次整页重载时不再重复下载 JS/CSS);
+    # hub.html 入口不缓存,上游发新版时仍能第一时间拿到新入口。
+    if request.method == "GET" and resp.status_code == 200:
+        if path.lower().endswith((".js", ".css", ".png", ".jpg", ".jpeg",
+                                  ".gif", ".svg", ".ico", ".webp", ".map",
+                                  ".woff", ".woff2", ".ttf")):
+            if not any(k.lower() == "cache-control" for k in out_headers):
+                out_headers["Cache-Control"] = "public, max-age=3600"
     return Response(content=content, status_code=resp.status_code,
                     headers=out_headers,
                     media_type=resp.headers.get("content-type"))
