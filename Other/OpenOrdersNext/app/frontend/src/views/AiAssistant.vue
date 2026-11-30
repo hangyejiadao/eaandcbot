@@ -851,21 +851,46 @@ onMounted(async () => {
 @media (max-width: 768px) {
   .chat-layout {
     flex-direction: column;
+    height: 100%;
+    gap: 12px;
   }
-  .side {
-    width: 100%;
-  }
+  /* 聊天区提到最前并占满内容区高度:一进页面输入框就在眼前、直接能发;
+     会话列表排到下方,下滑才出现 */
   .main {
+    order: 1;
     width: 100%;
     min-width: 0;
+    flex: 1 1 auto;
+    min-height: 0;
   }
-  .provider-select,
-  .model-select,
-  .skill-select {
+  .side {
+    order: 2;
     width: 100%;
+    flex-shrink: 0;
+    max-height: 38vh;
+    overflow-y: auto;
+  }
+  /* 主卡内部:消息流弹性伸缩,输入框恒定落在卡片底部 */
+  .main :deep(.el-card__body) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
   }
   .stream {
-    height: 52vh;
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  /* 工具栏收紧:供应方/模型并排,Skill 独占一行 */
+  .provider-select,
+  .model-select {
+    flex: 1 1 40%;
+    width: auto;
+  }
+  .skill-select {
+    flex: 1 1 100%;
+    width: auto;
   }
   .bubble {
     max-width: 90%;
