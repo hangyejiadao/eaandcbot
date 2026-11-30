@@ -3427,6 +3427,26 @@ _TRADEX_CACHE: dict = {}
 _TRADEX_CACHE_TTL = 3600.0
 _TRADEX_CACHE_MAX = 128
 
+# TradeX K 线(/api/bars)进程内缓存:切周期时图表只发这一个请求,而
+# hub 每次都现调终端 copy_rates 拉 1000 根,终端侧要数秒。改为后台
+# 预热线程每 10 秒把 XAUUSD 五个周期的最新数据刷进这里(见预热段),
+# 用户请求命中 45 秒内的缓存直接返回,等待留给后台、不留给用户;
+# 带 to 的回滚历史基本不变,缓存 10 分钟;hub 故障时用 10 分钟内的
+# 旧数据兜底而不是报错。
+_BARS_CACHE: dict = {}
+_BARS_TTL = 45.0
+_BARS_TTL_SCROLL = 600.0
+_BARS_STALE_MAX = 600.0
+
+
+def _bars_cache_key(query: str) -> str:
+    pairs = sorted(_parse_qsl(query, keep_blank_values=True))
+    return "api/bars?" + "&".join(f"{k}={v}" for k, v in pairs)
+
+
+def _bars_has_to(query: str) -> bool:
+    return any(k == "to" for k, _ in _parse_qsl(query))
+
 
 @app.api_route("/tradex", methods=["GET", "POST", "PUT", "DELETE",
                                    "PATCH"])
@@ -3434,6 +3454,20 @@ _TRADEX_CACHE_MAX = 128
                                                "DELETE", "PATCH"])
 async def tradex_proxy(request: Request, path: str = ""):
     _tradex_check(request)
+    bars_key = None
+    bars_stale = None
+    if request.method == "GET" and path.rstrip("/") == "api/bars":
+        query = request.url.query or ""
+        bars_key = _bars_cache_key(query)
+        hit = _BARS_CACHE.get(bars_key)
+        if hit:
+            age = time.time() - hit[0]
+            ttl = _BARS_TTL_SCROLL if _bars_has_to(query) else _BARS_TTL
+            if age < ttl:
+                return Response(content=hit[1], status_code=200,
+                                media_type=hit[2])
+            if age < _BARS_STALE_MAX:
+                bars_stale = hit
     cache_key = None
     if request.method == "GET" and \
             path.lower().endswith(_TRADEX_STATIC_EXTS):
@@ -3461,10 +3495,16 @@ async def tradex_proxy(request: Request, path: str = ""):
                 request.method, upstream, headers=headers,
                 content=body or None)
     except httpx.ConnectError:
+        if bars_stale is not None:
+            return Response(content=bars_stale[1], status_code=200,
+                            media_type=bars_stale[2])
         raise HTTPException(
             502, "TradeX 服务未启动(127.0.0.1:8770 无响应),"
                  "请先按 deploy/tradex/README 启动它")
     except Exception as e:
+        if bars_stale is not None:
+            return Response(content=bars_stale[1], status_code=200,
+                            media_type=bars_stale[2])
         raise HTTPException(502, f"TradeX 代理失败:{e}")
     content = resp.content
     content_type = resp.headers.get("content-type", "")
@@ -3492,6 +3532,15 @@ async def tradex_proxy(request: Request, path: str = ""):
             _TRADEX_CACHE.clear()
         _TRADEX_CACHE[cache_key] = (
             time.time(), content, resp.headers.get("content-type"))
+    if bars_key is not None and resp.status_code == 200 and \
+            "json" in content_type:
+        if len(_BARS_CACHE) >= 256:
+            _BARS_CACHE.clear()
+        _BARS_CACHE[bars_key] = (
+            time.time(), content, resp.headers.get("content-type"))
+    if bars_stale is not None and resp.status_code != 200:
+        return Response(content=bars_stale[1], status_code=200,
+                        media_type=bars_stale[2])
     return Response(content=content, status_code=resp.status_code,
                     headers=out_headers,
                     media_type=resp.headers.get("content-type"))
@@ -3535,18 +3584,45 @@ async def _tradex_warm_once() -> bool:
     return ok
 
 
+def _tradex_bars_refresh_once() -> None:
+    # 经 hub HTTP 把五个周期的最新 1000 根 K 线刷进 _BARS_CACHE,
+    # 与图表的请求口径完全一致(symbol/tf/limit/source)。
+    for symbol, tf in _TRADEX_WARM_PAIRS:
+        query = f"symbol={symbol}&tf={tf}&limit=1000&source=mt5"
+        try:
+            with httpx.Client(timeout=30, trust_env=False) as client:
+                resp = client.get(f"{_TRADEX_HTTP}/api/bars?{query}",
+                                  headers={"Origin": _TRADEX_ORIGIN})
+            if resp.status_code == 200 and \
+                    "json" in resp.headers.get("content-type", ""):
+                if len(_BARS_CACHE) >= 256:
+                    _BARS_CACHE.clear()
+                _BARS_CACHE[_bars_cache_key(query)] = (
+                    time.time(), resp.content,
+                    resp.headers.get("content-type"))
+        except Exception:
+            pass
+
+
 def _tradex_warmup_loop() -> None:
-    # hub 随发版一同重启,启动初期可能还没就绪:失败每分钟重试;
-    # 全部预热成功后转入 12 小时一轮(终端重启/换号后能自动再热)。
+    # 先经 WS 订阅把终端历史订出来(逼终端向经纪商同步并缓存):
+    # hub 随发版一同重启,启动初期可能还没就绪,失败每分钟重试。
+    # 成功后转入每 10 秒一轮的 bars 缓存刷新:切周期请求永远命中
+    # 45 秒内的新鲜缓存,终端现拉的数秒等待只发生在后台刷新里。
     while True:
         try:
             if asyncio.run(_tradex_warm_once()):
                 db.log("TradeX 预热完成:XAUUSD M15/M30/H1/H4/D1 历史已就绪")
-                time.sleep(12 * 3600)
-            else:
-                time.sleep(60)
+                break
+            time.sleep(60)
         except Exception:
             time.sleep(60)
+    while True:
+        try:
+            _tradex_bars_refresh_once()
+        except Exception:
+            pass
+        time.sleep(10)
 
 
 @app.websocket("/")
