@@ -9,7 +9,7 @@
 
     <el-card v-if="account" class="block">
       <template #header>账户</template>
-      <el-descriptions :column="4" border>
+      <el-descriptions :column="descColumn" border>
         <el-descriptions-item
           v-for="(value, key) in account"
           :key="key"
@@ -71,7 +71,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 
@@ -83,6 +83,14 @@ const error = ref('')
 const modifyDialog = ref(false)
 const modifying = ref(false)
 const modify = reactive({ ticket: null, sl: null, tp: null })
+
+// 账户描述表列数随窗口宽度降档（同订单记录详情的口径）：宽屏 4 列、
+// 中屏 2 列、手机 1 列，避免窄屏把每格挤成竖条。
+const descColumn = ref(4)
+function updateDescColumn() {
+  const w = window.innerWidth
+  descColumn.value = w >= 1024 ? 4 : w >= 640 ? 2 : 1
+}
 
 // 持仓字段以网关返回为准（不同终端版本略有差异），按首行键名动态生成列。
 const columns = computed(() =>
@@ -166,7 +174,12 @@ async function closePosition(row) {
   }
 }
 
-onMounted(load)
+onMounted(() => {
+  updateDescColumn()
+  window.addEventListener('resize', updateDescColumn)
+  load()
+})
+onUnmounted(() => window.removeEventListener('resize', updateDescColumn))
 </script>
 
 <style scoped>
@@ -174,9 +187,11 @@ onMounted(load)
   display: flex;
   gap: 8px;
   margin-bottom: 12px;
+  flex-wrap: wrap;
 }
 .symbol {
   width: 220px;
+  max-width: calc(100vw - 140px);
 }
 .alert {
   margin-bottom: 12px;

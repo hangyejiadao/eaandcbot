@@ -7,7 +7,7 @@
       class="alert"
     />
     <el-row :gutter="16">
-      <el-col :span="12">
+      <el-col :span="12" :xs="24">
         <el-card>
           <template #header>开仓</template>
           <el-form label-width="90px">
@@ -83,7 +83,7 @@
           </el-form>
         </el-card>
       </el-col>
-      <el-col :span="12">
+      <el-col :span="12" :xs="24">
         <el-card>
           <template #header>批量改止损止盈（按方向）</template>
           <el-form label-width="90px">

@@ -1,8 +1,18 @@
 <template>
   <el-container class="layout">
-    <el-aside v-show="!sidebarHidden" width="216px" class="aside">
+    <div
+      v-if="isMobile && mobileOpen"
+      class="aside-mask"
+      @click="mobileOpen = false"
+    />
+    <el-aside
+      v-show="asideShown"
+      width="216px"
+      class="aside"
+      :class="{ 'aside-open': isMobile && mobileOpen }"
+    >
       <div class="brand">OpenOrders</div>
-      <el-menu :default-active="$route.path" router class="menu">
+      <el-menu :default-active="$route.path" router class="menu" @select="onMenuSelect">
         <el-sub-menu index="g-trade">
           <template #title>交易</template>
           <el-menu-item index="/positions">持仓</el-menu-item>
@@ -66,11 +76,11 @@
           <el-button
             text
             class="sidebar-toggle"
-            :title="sidebarHidden ? '显示菜单' : '隐藏菜单'"
+            :title="toggleShowsExpand ? '显示菜单' : '隐藏菜单'"
             @click="toggleSidebar"
           >
             <el-icon :size="20">
-              <Expand v-if="sidebarHidden" />
+              <Expand v-if="toggleShowsExpand" />
               <Fold v-else />
             </el-icon>
           </el-button>
@@ -104,7 +114,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Expand, Fold } from '@element-plus/icons-vue'
@@ -118,9 +128,33 @@ const auth = useAuthStore()
 const SIDEBAR_HIDDEN_KEY = 'openorders_sidebar_hidden'
 const sidebarHidden = ref(localStorage.getItem(SIDEBAR_HIDDEN_KEY) === '1')
 
+// 移动端（≤768px）：侧栏改抽屉——常驻 DOM 但离画布，汉堡按钮滑出/收起，
+// 不受桌面端的 sidebarHidden 影响；桌面端行为保持原样
+const MOBILE_QUERY = '(max-width: 768px)'
+const isMobile = ref(window.matchMedia(MOBILE_QUERY).matches)
+const mobileOpen = ref(false)
+let mobileMql = null
+
+function onMobileChange(e) {
+  isMobile.value = e.matches
+  if (!e.matches) mobileOpen.value = false
+}
+
+const asideShown = computed(() => isMobile.value || !sidebarHidden.value)
+const toggleShowsExpand = computed(() =>
+  isMobile.value ? !mobileOpen.value : sidebarHidden.value)
+
 function toggleSidebar() {
+  if (isMobile.value) {
+    mobileOpen.value = !mobileOpen.value
+    return
+  }
   sidebarHidden.value = !sidebarHidden.value
   localStorage.setItem(SIDEBAR_HIDDEN_KEY, sidebarHidden.value ? '1' : '0')
+}
+
+function onMenuSelect() {
+  if (isMobile.value) mobileOpen.value = false
 }
 
 const pwdDialog = ref(false)
@@ -142,8 +176,19 @@ async function loadLicense() {
   }
 }
 
-onMounted(loadLicense)
-watch(() => route.path, loadLicense)
+onMounted(() => {
+  mobileMql = window.matchMedia(MOBILE_QUERY)
+  isMobile.value = mobileMql.matches
+  mobileMql.addEventListener('change', onMobileChange)
+  loadLicense()
+})
+onBeforeUnmount(() => {
+  if (mobileMql) mobileMql.removeEventListener('change', onMobileChange)
+})
+watch(() => route.path, () => {
+  mobileOpen.value = false
+  loadLicense()
+})
 
 async function onLogout() {
   await auth.logout()
@@ -249,6 +294,56 @@ async function changePassword() {
 }
 .el-main.main-full {
   padding: 0;
+}
+.aside-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1989;
+}
+@media (max-width: 768px) {
+  .aside {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100dvh;
+    z-index: 1990;
+    transform: translateX(-105%);
+    transition: transform 0.28s ease;
+  }
+  .aside.aside-open {
+    transform: translateX(0);
+    box-shadow: 2px 0 16px rgba(0, 0, 0, 0.35);
+  }
+  .header {
+    padding: 0 8px;
+  }
+  .header-left {
+    flex: 1;
+    min-width: 0;
+  }
+  .page-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .user-box {
+    flex-shrink: 0;
+    gap: 0;
+  }
+  .username {
+    margin-right: 2px;
+    font-size: 13px;
+  }
+  .user-box :deep(.el-button) {
+    padding: 6px 5px;
+    margin-left: 0;
+    font-size: 13px;
+  }
+  .el-main {
+    padding: 12px;
+  }
 }
 .user-box {
   display: flex;

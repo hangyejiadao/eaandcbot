@@ -848,4 +848,30 @@ onMounted(async () => {
 .hidden-input {
   display: none;
 }
+@media (max-width: 768px) {
+  .chat-layout {
+    flex-direction: column;
+  }
+  .side {
+    width: 100%;
+  }
+  .main {
+    width: 100%;
+    min-width: 0;
+  }
+  .provider-select,
+  .model-select,
+  .skill-select {
+    width: 100%;
+  }
+  .stream {
+    height: 52vh;
+  }
+  .bubble {
+    max-width: 90%;
+  }
+  .composer {
+    gap: 8px;
+  }
+}
 </style>

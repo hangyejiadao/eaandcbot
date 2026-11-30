@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-row :gutter="16">
-      <el-col :span="12">
+      <el-col :span="12" :xs="24">
         <el-card class="block">
           <template #header>连接状态</template>
           <el-descriptions :column="1" border>
@@ -63,7 +63,7 @@
         </el-card>
       </el-col>
 
-      <el-col :span="12">
+      <el-col :span="12" :xs="24">
         <el-card class="block">
           <template #header>通信设置（保存即时生效，无需重启）</template>
           <el-form label-width="110px">

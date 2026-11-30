@@ -7,7 +7,7 @@
     </div>
 
     <el-row :gutter="16">
-      <el-col :span="7">
+      <el-col :span="7" :xs="24">
         <el-card>
           <template #header>已保存配置</template>
           <el-table :data="list" stripe empty-text="暂无配置" @row-click="open">
@@ -23,7 +23,7 @@
           </el-table>
         </el-card>
       </el-col>
-      <el-col :span="17">
+      <el-col :span="17" :xs="24">
         <el-card v-if="current">
           <template #header>
             {{ current }} 的配置

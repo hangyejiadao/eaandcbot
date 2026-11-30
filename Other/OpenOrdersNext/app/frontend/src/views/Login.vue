@@ -65,6 +65,7 @@ async function onSubmit() {
 }
 .login-card {
   width: 360px;
+  max-width: calc(100vw - 32px);
 }
 .err {
   margin-bottom: 12px;

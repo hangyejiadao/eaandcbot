@@ -180,7 +180,7 @@
               </el-table-column>
             </el-table>
             <el-row :gutter="10" class="layer-row">
-              <el-col :span="12">
+              <el-col :span="12" :xs="24">
                 <div class="layer">
                   <b>L1 宏观四象限</b>
                   <div class="quad">
@@ -195,7 +195,7 @@
                   <div class="hint">{{ data.regime.quadrant_detail || '宏观序列不可用' }}</div>
                 </div>
               </el-col>
-              <el-col :span="12">
+              <el-col :span="12" :xs="24">
                 <div class="layer">
                   <b>L2 体制切换预测（马尔可夫）</b>
                   <div

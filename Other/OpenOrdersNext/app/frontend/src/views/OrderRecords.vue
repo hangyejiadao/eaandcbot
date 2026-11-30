@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-row :gutter="16">
-      <el-col :span="12">
+      <el-col :span="12" :xs="24">
         <el-card class="block">
           <template #header>EA 手动命令（白名单）</template>
           <el-form inline>
@@ -29,7 +29,7 @@
           <pre v-if="cmdResult" class="raw">{{ cmdResult }}</pre>
         </el-card>
       </el-col>
-      <el-col :span="12">
+      <el-col :span="12" :xs="24">
         <el-card class="block">
           <template #header>经 EA 批量止盈止损</template>
           <el-form inline>
