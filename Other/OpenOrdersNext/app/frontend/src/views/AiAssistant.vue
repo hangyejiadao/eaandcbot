@@ -912,9 +912,21 @@ onMounted(async () => {
   .chat-layout {
     flex-direction: column;
     gap: 12px;
+    /* 铺满屏宽:负边距抵消 el-main 手机端 12px 内边距,顶部留 8px */
+    margin: -4px -12px -12px;
+  }
+  /* 卡片贴边:去圆角与左右边框,卡身内边距收窄,把屏宽让给内容与输入区 */
+  .main,
+  .side {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+  .side :deep(.el-card__body) {
+    padding: 12px 10px;
   }
   /* 聊天区提到最前并占满一屏:百分比高度在该嵌套下解析不到确定值
-     会塌成内容高,故直接按视口定高(顶栏 60px + 内容上下边距 24px
+     会塌成内容高,故直接按视口定高(顶栏 60px + 顶部留白 8px
      + 余量 4px);一进页面输入框就在眼前、直接能发;
      会话列表排到下方,下滑才出现 */
   .main {
@@ -922,7 +934,7 @@ onMounted(async () => {
     width: 100%;
     min-width: 0;
     flex: none;
-    height: calc(100dvh - 88px);
+    height: calc(100dvh - 72px);
   }
   .toolbar {
     gap: 8px;
@@ -947,6 +959,7 @@ onMounted(async () => {
     flex-direction: column;
     flex: 1;
     min-height: 0;
+    padding: 12px 10px;
   }
   .stream {
     flex: 1;
