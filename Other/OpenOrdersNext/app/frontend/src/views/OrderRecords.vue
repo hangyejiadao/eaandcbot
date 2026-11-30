@@ -1,34 +1,5 @@
 <template>
   <div>
-    <el-row :gutter="16">
-      <el-col :span="24" :xs="24">
-        <el-card class="block">
-          <template #header>经 EA 批量止盈止损</template>
-          <el-form inline>
-            <el-form-item label="品种">
-              <el-input v-model="batch.symbol" class="w140" />
-            </el-form-item>
-            <el-form-item label="方向">
-              <el-select v-model="batch.direction" class="w120">
-                <el-option label="多单" value="buy" />
-                <el-option label="空单" value="sell" />
-              </el-select>
-            </el-form-item>
-            <el-form-item label="止损价">
-              <el-input-number v-model="batch.sl" :min="0" :precision="2" />
-            </el-form-item>
-            <el-form-item label="止盈价">
-              <el-input-number v-model="batch.tp" :min="0" :precision="2" />
-            </el-form-item>
-            <el-form-item>
-              <el-button :loading="batchBusy" @click="sendBatch">发送</el-button>
-            </el-form-item>
-          </el-form>
-          <pre v-if="batchResult" class="raw">{{ batchResult }}</pre>
-        </el-card>
-      </el-col>
-    </el-row>
-
     <el-card>
       <template #header>
         订单记录
@@ -278,9 +249,7 @@ import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 
-const batch = reactive({ symbol: 'XAUUSD', direction: 'buy', sl: null, tp: null })
-const batchBusy = ref(false)
-const batchResult = ref('')
+
 const list = ref([])
 const filterSymbol = ref('')
 const keyword = ref('')
@@ -384,24 +353,6 @@ const studiesView = computed(() => {
 
 function detailErr(e, fallback) {
   return (e.response && e.response.data && e.response.data.detail) || fallback
-}
-
-async function sendBatch() {
-  batchBusy.value = true
-  batchResult.value = ''
-  try {
-    const resp = await client.post('/api/ea/batch-tpsl', {
-      symbol: batch.symbol,
-      direction: batch.direction,
-      stop_loss_price: batch.sl,
-      take_profit_price: batch.tp,
-    })
-    batchResult.value = `${resp.data.request}\n→ ${resp.data.response}`
-  } catch (e) {
-    batchResult.value = detailErr(e, '发送失败')
-  } finally {
-    batchBusy.value = false
-  }
 }
 
 async function load() {

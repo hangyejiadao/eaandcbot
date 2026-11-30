@@ -895,6 +895,15 @@ onMounted(async () => {
   gap: 12px;
   align-items: flex-end;
   margin-top: 12px;
+  width: 100%;
+}
+/* 输入区铺满整行:附件靠左、发送靠右,中间输入框弹性占满剩余宽度 */
+.composer :deep(.el-textarea) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.composer :deep(.el-button) {
+  flex: 0 0 auto;
 }
 .hidden-input {
   display: none;
@@ -959,6 +968,11 @@ onMounted(async () => {
   }
   .composer {
     gap: 8px;
+  }
+  /* 手机端按钮收窄,把宽度尽量让给中间输入框 */
+  .composer :deep(.el-button) {
+    padding-left: 10px;
+    padding-right: 10px;
   }
 }
 </style>
