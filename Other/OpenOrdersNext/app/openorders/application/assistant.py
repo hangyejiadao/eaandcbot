@@ -409,9 +409,13 @@ class AssistantService:
                 prepared["provider"]["api_key"], prepared["model"],
                 prepared["messages"], timeout=120)
             try:
-                for delta in stream:
-                    chunks.append(delta)
-                    yield {"type": "delta", "text": delta}
+                for event in stream:
+                    if event["type"] == "reasoning":
+                        # 思考过程只透传展示,不落库、不计入正文
+                        yield {"type": "reasoning", "text": event["text"]}
+                    else:
+                        chunks.append(event["text"])
+                        yield {"type": "delta", "text": event["text"]}
             except GeneratorExit:
                 stream.close()
                 raise

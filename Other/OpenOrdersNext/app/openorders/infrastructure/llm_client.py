@@ -80,7 +80,9 @@ def chat_messages(base_url: str, api_key: str, model: str,
 def chat_messages_stream(base_url: str, api_key: str, model: str,
                          messages: list[dict], timeout: float = 120.0,
                          temperature: float = 0.2):
-    """流式对话补全:逐段 yield 回复文本增量(OpenAI 兼容 SSE)。
+    """流式对话补全:逐段 yield {"type": "content"|"reasoning",
+    "text": ...}(OpenAI 兼容 SSE;reasoning 为模型思考过程增量,
+    网关透传 reasoning_content / reasoning 字段时才有)。
 
     上游忽略 stream 参数、直接返回整段 JSON 时也能兼容(整段作为
     一次增量产出)。生成器被提前关闭(前端取消)时关闭上游连接,
@@ -109,7 +111,13 @@ def chat_messages_stream(base_url: str, api_key: str, model: str,
         content_type = resp.headers.get_content_type()
         if content_type != "text/event-stream":
             data = json.loads(resp.read().decode("utf-8"))
-            yield data["choices"][0]["message"]["content"]
+            message = data["choices"][0].get("message") or {}
+            reasoning = message.get("reasoning_content") or \
+                message.get("reasoning")
+            if reasoning:
+                yield {"type": "reasoning", "text": reasoning}
+            yield {"type": "content",
+                   "text": message.get("content") or ""}
             return
         for raw in resp:
             line = raw.decode("utf-8", "replace").strip()
@@ -126,9 +134,15 @@ def chat_messages_stream(base_url: str, api_key: str, model: str,
             if not choices:
                 continue
             delta = choices[0].get("delta") or {}
+            # 思考过程:不同网关字段名不一(reasoning_content / reasoning),
+            # 有就单独成段产出,由上层决定展示;正文仍走 content。
+            reasoning = delta.get("reasoning_content") or \
+                delta.get("reasoning")
+            if reasoning:
+                yield {"type": "reasoning", "text": reasoning}
             text = delta.get("content")
             if text:
-                yield text
+                yield {"type": "content", "text": text}
     finally:
         resp.close()
 

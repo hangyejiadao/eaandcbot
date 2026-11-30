@@ -94,6 +94,15 @@
         >
           <div class="bubble">
             <div class="msg-role">{{ m.role === 'user' ? '我' : 'AI' }}</div>
+            <div v-if="m.reasoning" class="reasoning">
+              <button
+                class="reasoning-toggle"
+                @click="m._rOpen = !m._rOpen"
+              >
+                思考过程 {{ m._rOpen ? '▾' : '▸' }}
+              </button>
+              <pre v-show="m._rOpen" class="reasoning-body">{{ m.reasoning }}</pre>
+            </div>
             <div
               v-if="m.role === 'assistant'"
               class="md-body"
@@ -448,8 +457,10 @@ async function send() {
     }
     const aiMsg = {
       id: `tmp-a-${Date.now()}`, role: 'assistant', content: '',
+      reasoning: '', _rOpen: false,
       attachments: [], created_at: '',
     }
+    let reasoningText = ''
     messages.value.push(userMsg, aiMsg)
     await scrollDown()
     aborter = new AbortController()
@@ -501,7 +512,17 @@ async function send() {
             continue
           }
           const event = JSON.parse(raw.slice(5))
-          if (event.type === 'delta') {
+          if (event.type === 'reasoning') {
+            reasoningText += event.text
+            aiMsg.reasoning = reasoningText
+            if (!aiMsg.content) {
+              aiMsg._rOpen = true
+            }
+            await scrollDown()
+          } else if (event.type === 'delta') {
+            if (aiMsg._rOpen) {
+              aiMsg._rOpen = false
+            }
             aiMsg.content += event.text
             await scrollDown()
           } else if (event.type === 'done') {
@@ -517,6 +538,12 @@ async function send() {
       if (doneEvent) {
         const at = messages.value.indexOf(userMsg)
         if (at >= 0) {
+          // 思考过程不落库:把本地累积的思考挂到落库消息上,
+          // 本页内可折叠回看,刷新页面后消失
+          if (reasoningText) {
+            doneEvent.assistant_message.reasoning = reasoningText
+            doneEvent.assistant_message._rOpen = false
+          }
           messages.value.splice(
             at, 2, doneEvent.user_message, doneEvent.assistant_message)
         }
@@ -626,6 +653,30 @@ onMounted(async () => {
   height: 480px;
   overflow-y: auto;
   padding: 8px 4px;
+}
+.reasoning {
+  margin-bottom: 6px;
+  border-left: 3px solid #c0c4cc;
+  background: rgba(144, 147, 153, 0.08);
+  border-radius: 0 6px 6px 0;
+  padding: 4px 8px;
+}
+.reasoning-toggle {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 12px;
+  color: #909399;
+  cursor: pointer;
+}
+.reasoning-body {
+  margin: 4px 0 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #909399;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
 }
 .msg-row {
   display: flex;
@@ -851,17 +902,28 @@ onMounted(async () => {
 @media (max-width: 768px) {
   .chat-layout {
     flex-direction: column;
-    height: 100%;
     gap: 12px;
   }
-  /* 聊天区提到最前并占满内容区高度:一进页面输入框就在眼前、直接能发;
+  /* 聊天区提到最前并占满一屏:百分比高度在该嵌套下解析不到确定值
+     会塌成内容高,故直接按视口定高(顶栏 60px + 内容上下边距 24px
+     + 余量 4px);一进页面输入框就在眼前、直接能发;
      会话列表排到下方,下滑才出现 */
   .main {
     order: 1;
     width: 100%;
     min-width: 0;
-    flex: 1 1 auto;
-    min-height: 0;
+    flex: none;
+    height: calc(100dvh - 88px);
+  }
+  .toolbar {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .context-row {
+    margin-top: 0;
+  }
+  .context-hint {
+    display: none;
   }
   .side {
     order: 2;
