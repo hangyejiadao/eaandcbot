@@ -3383,7 +3383,10 @@ async def market_gold_dashboard(symbol: str = "XAUUSD"):
 #   2. 文本应答里的绝对路径 /api/ 等改写到 /tradex/ 前缀下,避免与
 #      本站 /api 冲突;
 #   3. /api/symbols 应答的 ws_port 改写为本站端口,浏览器据此连到
-#      本站根路径的 WS 中继(@app.websocket("/")),再转发到 8765。
+#      本站根路径的 WS 中继(@app.websocket("/")),再转发到 8765;
+#   4. lab.js 的 K 线 history 改走本站 /ws/bars WebSocket 通道
+#      (服务端取数口径与 /api/bars 一致),WS 不可用时页面自动
+#      回退原来的 HTTP fetch。
 # TradeX 为 AGPL-3.0,界面自带的 "Based on TradeX" 署名不得去除。
 
 import asyncio
@@ -3400,7 +3403,67 @@ _REWRITE_TYPES = ("text/html", "application/javascript",
                   "text/javascript")
 
 
-def _tradex_rewrite(content: bytes) -> bytes:
+# lab.js 的 LabFeed.history 原走 HTTP fetch /api/bars;经本站代理
+# 时改走 /ws/bars WebSocket 通道(见 bars_ws)。锚点是 history 里
+# 的两行原文,上游改版对不上时补丁自动跳过、退回原 HTTP 行为。
+_LABJS_BARS_ANCHOR = ("const r = await fetch(u);\n"
+                      "      const j = await r.json();")
+_LABJS_BARS_PATCH = "const j = await window.__txBars(u);"
+_TRADEX_BARS_WS_JS = """// OpenOrders: LabFeed.history 改走本站 WebSocket /ws/bars 取 K 线,
+// 协议与口径见服务端 web/app.py 的 bars_ws/_serve_bars;WS 连不上、
+// 超时或服务端报错时自动回退原来的 HTTP fetch,行为不差于改前。
+window.__txBars = (function () {
+  var ws = null, seq = 0, pending = {};
+  function take(id) { var p = pending[id]; if (p) { delete pending[id]; clearTimeout(p.timer); } return p; }
+  function open() {
+    if (ws && (ws.readyState === 0 || ws.readyState === 1)) return ws;
+    var proto = location.protocol === "https:" ? "wss:" : "ws:";
+    ws = new WebSocket(proto + "//" + location.host + "/ws/bars");
+    ws.onmessage = function (ev) {
+      var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      var p = take(m.id); if (!p) return;
+      if (m.error) p.fallback(); else p.res(m.bars);
+    };
+    ws.onclose = function () {
+      ws = null;
+      var all = pending; pending = {};
+      for (var k in all) { clearTimeout(all[k].timer); all[k].fallback(); }
+    };
+    ws.onerror = function () { try { ws.close(); } catch (e) {} };
+    return ws;
+  }
+  return function (u) {
+    return new Promise(function (res, rej) {
+      var fallback = function () { fetch(u).then(function (r) { return r.json(); }).then(res, rej); };
+      var sock; try { sock = open(); } catch (e) { fallback(); return; }
+      var id = ++seq;
+      var p = { res: res, fallback: fallback, timer: setTimeout(function () { if (take(id)) fallback(); }, 30000) };
+      pending[id] = p;
+      var send = function () {
+        try {
+          var q = {};
+          new URLSearchParams(u.split("?")[1] || "").forEach(function (v, k) { q[k] = v; });
+          q.id = id;
+          sock.send(JSON.stringify(q));
+        } catch (e) { if (take(id)) fallback(); }
+      };
+      if (sock.readyState === 1) send();
+      else sock.addEventListener("open", send, { once: true });
+    });
+  };
+})();
+
+"""
+
+
+def _tradex_patch_labjs(text: str) -> str:
+    if _LABJS_BARS_ANCHOR not in text:
+        return text
+    return _TRADEX_BARS_WS_JS + text.replace(
+        _LABJS_BARS_ANCHOR, _LABJS_BARS_PATCH, 1)
+
+
+def _tradex_rewrite(content: bytes, path: str = "") -> bytes:
     text = content.decode("utf-8", errors="ignore")
     for quote in ('"', "'", "`"):
         text = text.replace(f"{quote}/api/", f"{quote}/tradex/api/")
@@ -3410,6 +3473,8 @@ def _tradex_rewrite(content: bytes) -> bytes:
     text = text.replace("src='/", "src='/tradex/")
     text = text.replace('href="/', 'href="/tradex/')
     text = text.replace("href='/", "href='/tradex/")
+    if path.rstrip("/").lower().endswith("lab.js"):
+        text = _tradex_patch_labjs(text)
     return text.encode("utf-8")
 
 
@@ -3465,6 +3530,58 @@ def _bars_cache_key(query: str) -> str:
 
 def _bars_has_to(query: str) -> bool:
     return any(k == "to" for k, _ in _parse_qsl(query))
+
+
+async def _serve_bars(raw_query: str):
+    """K 线取数(WebSocket 通道用):与 HTTP 代理的 /api/bars 同
+    口径——limit 封顶 _BARS_LIMIT、进程内缓存(45 秒,带 to 的
+    10 分钟)、hub 故障或非 200 时用 10 分钟内的旧数据兜底。
+    返回 (status, content, content_type);无兜底可用时抛
+    HTTPException(502)。"""
+    pairs = _parse_qsl(raw_query, keep_blank_values=True)
+    seen_limit = False
+    clamped = []
+    for k, v in pairs:
+        if k == "limit":
+            seen_limit = True
+            try:
+                v = str(min(int(v), _BARS_LIMIT))
+            except ValueError:
+                v = str(_BARS_LIMIT)
+        clamped.append((k, v))
+    if not seen_limit:
+        clamped.append(("limit", str(_BARS_LIMIT)))
+    query = _urlencode(clamped)
+    key = _bars_cache_key(query)
+    hit = _BARS_CACHE.get(key)
+    stale = None
+    if hit:
+        age = time.time() - hit[0]
+        ttl = _BARS_TTL_SCROLL if _bars_has_to(query) else _BARS_TTL
+        if age < ttl:
+            return 200, hit[1], hit[2]
+        if age < _BARS_STALE_MAX:
+            stale = hit
+    try:
+        async with httpx.AsyncClient(timeout=30,
+                                     trust_env=False) as client:
+            resp = await client.get(
+                f"{_TRADEX_HTTP}/api/bars?{query}",
+                headers={"Origin": _TRADEX_ORIGIN})
+    except Exception:
+        if stale is not None:
+            return 200, stale[1], stale[2]
+        raise HTTPException(
+            502, "TradeX 服务未启动(127.0.0.1:8770 无响应)")
+    content = resp.content
+    content_type = resp.headers.get("content-type", "")
+    if resp.status_code == 200 and "json" in content_type:
+        if len(_BARS_CACHE) >= 256:
+            _BARS_CACHE.clear()
+        _BARS_CACHE[key] = (time.time(), content, content_type)
+    if stale is not None and resp.status_code != 200:
+        return 200, stale[1], stale[2]
+    return resp.status_code, content, content_type
 
 
 @app.api_route("/tradex", methods=["GET", "POST", "PUT", "DELETE",
@@ -3553,7 +3670,7 @@ async def tradex_proxy(request: Request, path: str = ""):
         except ValueError:
             pass
     elif any(t in content_type for t in _REWRITE_TYPES):
-        content = _tradex_rewrite(content)
+        content = _tradex_rewrite(content, path)
     out_headers = {k: v for k, v in resp.headers.items()
                    if k.lower() not in ("content-length",
                                         "content-encoding",
@@ -3659,6 +3776,56 @@ def _tradex_warmup_loop() -> None:
         except Exception:
             pass
         time.sleep(10)
+
+
+@app.websocket("/ws/bars")
+async def bars_ws(websocket: WebSocket):
+    """图表 K 线 WebSocket 通道:页面经 lab.js 补丁把 history
+    请求发到这里——{"id", "symbol", "tf", "limit", "to",
+    "source"};服务端按 /tradex/api/bars 同口径取数(见
+    _serve_bars),回 {"id", "bars": [...]} 或 {"id", "error"}。
+    鉴权同 /ws/positions:会话 cookie 无效或授权闸门拦截时
+    直接关闭。同一连接内串行处理,页面侧可多连接并行。"""
+    token = websocket.cookies.get("openorders" "_session") or ""
+    if not _users.validate_token(token) or _license_gate_blocks("/api/"):
+        await websocket.close(code=4403)
+        return
+    await websocket.accept()
+    try:
+        while True:
+            raw = await websocket.receive_text()
+            try:
+                req = json.loads(raw)
+            except ValueError:
+                continue
+            if not isinstance(req, dict):
+                continue
+            rid = req.get("id")
+            pairs = []
+            for k in ("symbol", "tf", "limit", "source", "to"):
+                v = req.get(k)
+                if v is not None and str(v) != "":
+                    pairs.append((k, str(v)))
+            try:
+                status, content, _ct = await _serve_bars(
+                    _urlencode(pairs))
+                data = json.loads(content)
+                if status == 200 and isinstance(data, list):
+                    out = {"id": rid, "bars": data}
+                elif isinstance(data, dict) and data.get("error"):
+                    out = {"id": rid, "error": str(data["error"])}
+                else:
+                    out = {"id": rid,
+                           "error": f"K 线上游返回 {status}"}
+            except HTTPException as e:
+                out = {"id": rid, "error": str(e.detail)}
+            except Exception as e:
+                out = {"id": rid,
+                       "error": str(e) or e.__class__.__name__}
+            await websocket.send_text(
+                json.dumps(out, ensure_ascii=False))
+    except Exception:
+        return
 
 
 @app.websocket("/")
