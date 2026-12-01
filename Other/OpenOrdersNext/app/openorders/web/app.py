@@ -814,6 +814,14 @@ async def trade_order(payload: dict):
         if not legacy and not strategy_names:
             raise HTTPException(400, "请至少选择一个策略。")
 
+        # 魔术码:按系统约定 881000 + 策略Id(同 runner.MAGIC_BASE 与
+        # README 口径),让网关直连的单子能被按魔术码识别/管理;选了
+        # 多个策略时取第一个;未选策略(旧载荷)保持 0(手动单)。
+        magic = 0
+        _strategy_ids = payload.get("strategy_ids") or []
+        if _strategy_ids:
+            magic = 881000 + int(_strategy_ids[0])
+
         gw = gateway(symbol)
         ea_request = ""
         ea_response = ""
@@ -849,12 +857,14 @@ async def trade_order(payload: dict):
                                     "buy_stop", "sell_stop"):
                 raise HTTPException(400, "挂单类型不正确。")
             result = gw.pending_order(pending_type, volume, pending_price,
-                                      sl, tp, comment="openorders-web")
+                                      sl, tp, magic=magic,
+                                      comment="openorders-web")
             result["pending_type"] = pending_type
             ea_request = json.dumps(
                 {"action": "pending", "symbol": symbol,
                  "type": pending_type, "volume": volume,
-                 "price": pending_price, "sl": sl, "tp": tp},
+                 "price": pending_price, "sl": sl, "tp": tp,
+                 "magic": magic},
                 ensure_ascii=False)
             ea_response = json.dumps(result, ensure_ascii=False)
         else:
@@ -870,11 +880,11 @@ async def trade_order(payload: dict):
                 except Exception as e:
                     db.log(f"下单方向校验取报价失败,本次放行:{e}", "warn")
             result = gw.market_order(1 if is_buy else -1, volume, sl, tp,
-                                     comment="openorders-web")
+                                     magic=magic, comment="openorders-web")
             ea_request = json.dumps(
                 {"action": "deal", "symbol": symbol,
                  "direction": "buy" if is_buy else "sell",
-                 "volume": volume, "sl": sl, "tp": tp},
+                 "volume": volume, "sl": sl, "tp": tp, "magic": magic},
                 ensure_ascii=False)
             ea_response = json.dumps(result, ensure_ascii=False)
 
