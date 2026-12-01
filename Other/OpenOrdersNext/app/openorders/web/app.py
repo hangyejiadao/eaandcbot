@@ -1413,11 +1413,20 @@ def _record_public(row) -> dict:
         "screenshot_path": row["ScreenshotPath"],
         "screenshot_url": row["ScreenshotUrl"],
         "review_notes": row["ReviewNotes"],
-        "screenshot_paths": _read_screenshot_map(
-            row["ChartScreenshotPathsJson"]),
+        "screenshot_paths": _record_screenshot_paths(row),
         "screenshot_urls": _read_screenshot_map(
             row["ChartScreenshotUrlsJson"]),
     }
+
+
+def _record_screenshot_paths(row) -> dict:
+    """记录的周期->本地截图路径:优先 ChartScreenshotPathsJson;
+    老记录只有单张 ScreenshotPath 时按 H1 兜底(同老
+    TradeOrderScreenshots.GetPaths 兼容旧字段的口径)。"""
+    paths = _read_screenshot_map(row["ChartScreenshotPathsJson"])
+    if not paths and row["ScreenshotPath"]:
+        paths = {"H1": row["ScreenshotPath"]}
+    return paths
 
 
 def _read_screenshot_map(text) -> dict:
@@ -1621,6 +1630,35 @@ async def get_order_screenshot(record_id: int, name: str):
     target = _screenshot_dir() / name
     if not target.is_file():
         raise HTTPException(404, "截图不存在")
+    return FileResponse(target)
+
+
+@app.get("/api/order-records/{record_id}/screenshots/ea/{tf}")
+async def get_order_ea_screenshot(record_id: int, tf: str):
+    """EA 自动截图查看:EA 把图存在 MT5 终端本地(MQL5/Files/
+    OpenOrdersCharts),本站与终端同机,直接按记录存档的路径读
+    文件返回。老系统靠后台服务把图补传图床(GitHub/Gitee)再存
+    外链展示,新系统未迁该服务、记录里只有本地路径,页面便只剩
+    路径文本看不到图;这里改走同机直读,不再依赖图床。路径只取
+    该记录自己的存档、只认图片扩展名,不接受请求方给的路径。"""
+    conn = db.connect()
+    try:
+        row = conn.execute(
+            "SELECT ChartScreenshotPathsJson, ScreenshotPath"
+            " FROM TradeOrderRecords WHERE Id=?",
+            (record_id,)).fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        raise HTTPException(404, "记录不存在")
+    raw = _record_screenshot_paths(row).get(tf.strip().upper())
+    if not raw:
+        raise HTTPException(404, "截图不存在")
+    target = Path(raw)
+    if target.suffix.lower() not in _SCREENSHOT_EXTS:
+        raise HTTPException(404, "截图不存在")
+    if not target.is_file():
+        raise HTTPException(404, "截图文件不存在")
     return FileResponse(target)
 
 
