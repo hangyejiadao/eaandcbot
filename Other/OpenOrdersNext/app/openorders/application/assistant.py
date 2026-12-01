@@ -404,6 +404,7 @@ class AssistantService:
                 yield {"type": "done", **result}
                 return
             chunks: list[str] = []
+            staged_images: list[dict] = []
             stream = llm_client.chat_messages_stream(
                 prepared["provider"]["base_url"],
                 prepared["provider"]["api_key"], prepared["model"],
@@ -413,6 +414,20 @@ class AssistantService:
                     if event["type"] == "reasoning":
                         # 思考过程只透传展示,不落库、不计入正文
                         yield {"type": "reasoning", "text": event["text"]}
+                    elif event["type"] == "image":
+                        # 多模态模型在对话里直接返回的图片:暂存后
+                        # 随助手消息落库展示(同图片生成分支口径);
+                        # 单张存不下不影响正文回复
+                        try:
+                            descriptor = attachments_svc.stage(
+                                f"生成图片{_IMAGE_EXTS.get(event['mime'], '.png')}",
+                                event["data"])
+                            meta = attachments_svc.load_staged(
+                                descriptor["staged_id"])
+                            if meta is not None:
+                                staged_images.append(meta)
+                        except ServiceError:
+                            pass
                     else:
                         chunks.append(event["text"])
                         yield {"type": "delta", "text": event["text"]}
@@ -421,7 +436,8 @@ class AssistantService:
                 raise
             except Exception as e:
                 raise ServiceError(f"供应方调用失败:{e}", 502)
-            result = self._persist(conn, prepared, "".join(chunks))
+            result = self._persist(conn, prepared, "".join(chunks),
+                                   assistant_staged=staged_images or None)
             yield {"type": "done", **result}
         finally:
             conn.close()

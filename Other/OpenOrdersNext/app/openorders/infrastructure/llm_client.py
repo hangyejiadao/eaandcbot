@@ -77,12 +77,67 @@ def chat_messages(base_url: str, api_key: str, model: str,
     return data["choices"][0]["message"]["content"]
 
 
+def _reasoning_text(value):
+    """思考过程字段归一:字符串直接用;个别网关给的是
+    {"text": ...} / {"content": ...} 对象,取其中的文本。"""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        return value.get("text") or value.get("content") or ""
+    return ""
+
+
+def _image_event(entry):
+    """把聊天响应里的一条图片条目解析成图片事件
+    {"type": "image", "data": bytes, "mime": ...};认不出或
+    下载失败返回 None(不影响正文)。常见形状:
+    {"image_url": {"url": ...}} / {"url": ...} / {"b64_json": ...},
+    url 可以是 data: URL 或 http(s) 地址(带 UA 下载)。"""
+    if not isinstance(entry, dict):
+        return None
+    url = ""
+    image_url = entry.get("image_url")
+    if isinstance(image_url, dict):
+        url = image_url.get("url") or ""
+    elif isinstance(image_url, str):
+        url = image_url
+    if not url:
+        url = entry.get("url") or ""
+    data = None
+    if entry.get("b64_json"):
+        try:
+            data = base64.b64decode(entry["b64_json"])
+        except Exception:
+            return None
+    elif url.startswith("data:"):
+        try:
+            data = base64.b64decode(url.split(",", 1)[1])
+        except Exception:
+            return None
+    elif url.startswith(("http://", "https://")):
+        try:
+            req = urllib.request.Request(
+                url, headers={"User-Agent": _USER_AGENT})
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = resp.read()
+        except Exception:
+            return None
+    if not data:
+        return None
+    mime = _sniff_image_mime(data)
+    if not mime:
+        return None
+    return {"type": "image", "data": data, "mime": mime}
+
+
 def chat_messages_stream(base_url: str, api_key: str, model: str,
                          messages: list[dict], timeout: float = 120.0,
                          temperature: float = 0.2):
     """流式对话补全:逐段 yield {"type": "content"|"reasoning",
-    "text": ...}(OpenAI 兼容 SSE;reasoning 为模型思考过程增量,
-    网关透传 reasoning_content / reasoning 字段时才有)。
+    "text": ...} 或 {"type": "image", "data": bytes, "mime": ...}
+    (OpenAI 兼容 SSE;reasoning 为模型思考过程增量,网关透传
+    reasoning_content / reasoning / thinking 字段时才有;image 为
+    多模态模型在对话回复里直接返回的图片)。
 
     上游忽略 stream 参数、直接返回整段 JSON 时也能兼容(整段作为
     一次增量产出)。生成器被提前关闭(前端取消)时关闭上游连接,
@@ -112,12 +167,31 @@ def chat_messages_stream(base_url: str, api_key: str, model: str,
         if content_type != "text/event-stream":
             data = json.loads(resp.read().decode("utf-8"))
             message = data["choices"][0].get("message") or {}
-            reasoning = message.get("reasoning_content") or \
-                message.get("reasoning")
+            reasoning = _reasoning_text(
+                message.get("reasoning_content")
+                or message.get("reasoning")
+                or message.get("thinking"))
             if reasoning:
                 yield {"type": "reasoning", "text": reasoning}
-            yield {"type": "content",
-                   "text": message.get("content") or ""}
+            content = message.get("content")
+            if isinstance(content, list):
+                # 多部分内容:文本部分拼正文,图片部分单独成图
+                texts = []
+                for part in content:
+                    if not isinstance(part, dict):
+                        continue
+                    if part.get("type") == "text":
+                        texts.append(part.get("text") or "")
+                    else:
+                        event = _image_event(part)
+                        if event:
+                            yield event
+                content = "".join(texts)
+            for entry in message.get("images") or []:
+                event = _image_event(entry)
+                if event:
+                    yield event
+            yield {"type": "content", "text": content or ""}
             return
         for raw in resp:
             line = raw.decode("utf-8", "replace").strip()
@@ -134,12 +208,20 @@ def chat_messages_stream(base_url: str, api_key: str, model: str,
             if not choices:
                 continue
             delta = choices[0].get("delta") or {}
-            # 思考过程:不同网关字段名不一(reasoning_content / reasoning),
-            # 有就单独成段产出,由上层决定展示;正文仍走 content。
-            reasoning = delta.get("reasoning_content") or \
-                delta.get("reasoning")
+            # 思考过程:不同网关字段名不一(reasoning_content /
+            # reasoning / thinking),有就单独成段产出,由上层决定
+            # 展示;正文仍走 content。多模态模型直接返回的图片
+            # (delta.images)单独成图,不混进正文。
+            reasoning = _reasoning_text(
+                delta.get("reasoning_content")
+                or delta.get("reasoning")
+                or delta.get("thinking"))
             if reasoning:
                 yield {"type": "reasoning", "text": reasoning}
+            for entry in delta.get("images") or []:
+                event = _image_event(entry)
+                if event:
+                    yield event
             text = delta.get("content")
             if text:
                 yield {"type": "content", "text": text}
