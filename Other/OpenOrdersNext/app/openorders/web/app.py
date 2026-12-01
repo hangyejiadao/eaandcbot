@@ -1564,9 +1564,9 @@ async def update_order_record(record_id: int, payload: dict):
 
 
 # ---------------- 订单截图(手动上传/补传) ----------------
-# 老系统的自动截图靠 EA 回传本地路径 + 图床补传 Worker,新架构下 EA
-# 截图路径在终端机器上、本站拿不到文件,自动截图无法复刻;这里提供
-# 手动上传/补传作为替代:图片以 base64 JSON 上传(避免引入
+# EA 自动截图由图床补传 Worker 处理(见
+# application/screenshot_upload.py:上传图床存 URL 后删本地);
+# 这里是本站手动上传/补传:图片以 base64 JSON 上传(避免引入
 # python-multipart 依赖),存主库同目录的 order_screenshots/ 下,
 # 文件名写进 ChartScreenshotPathsJson 的 MANUAL* 键。
 
@@ -1635,12 +1635,10 @@ async def get_order_screenshot(record_id: int, name: str):
 
 @app.get("/api/order-records/{record_id}/screenshots/ea/{tf}")
 async def get_order_ea_screenshot(record_id: int, tf: str):
-    """EA 自动截图查看:EA 把图存在 MT5 终端本地(MQL5/Files/
-    OpenOrdersCharts),本站与终端同机,直接按记录存档的路径读
-    文件返回。老系统靠后台服务把图补传图床(GitHub/Gitee)再存
-    外链展示,新系统未迁该服务、记录里只有本地路径,页面便只剩
-    路径文本看不到图;这里改走同机直读,不再依赖图床。路径只取
-    该记录自己的存档、只认图片扩展名,不接受请求方给的路径。"""
+    """EA 自动截图查看(兜底):图床补传 Worker 上传成功后本地
+    文件会删除、页面走图床外链;上传完成前或图床未配置时,经
+    这里按记录存档的路径同机直读本地文件,让图先能看见。路径
+    只取该记录自己的存档、只认图片扩展名,不接受请求方路径。"""
     conn = db.connect()
     try:
         row = conn.execute(
@@ -2717,6 +2715,10 @@ async def _startup() -> None:
         target=_log_retention.run_log_retention_loop,
         args=(db.log,), daemon=True).start()
     threading.Thread(target=_tradex_warmup_loop, daemon=True).start()
+    from ..application import screenshot_upload as _screenshot_upload
+    threading.Thread(
+        target=_screenshot_upload.run_loop,
+        args=(db.connect, db.log), daemon=True).start()
     _ea_client.start()
 
 
@@ -3210,6 +3212,62 @@ async def test_email_config(request: Request):
     if ok:
         return {"ok": True, "message": "测试邮件已发送,请查收默认收件人邮箱"}
     return {"ok": False, "message": message or "发送失败"}
+
+
+# ---------------- 图床配置(订单截图上传) ----------------
+# 配置存 sidecar(image_bed_*);sidecar 没配时后端自动回退老系统
+# appsettings 的图床段(见 application/screenshot_upload.py)。
+
+from ..application import screenshot_upload as _screenshot_upload_svc
+
+
+@app.get("/api/system/image-bed-config")
+async def get_image_bed_config(request: Request):
+    _require_admin(request)
+    config = _screenshot_upload_svc.load_config()
+    return {"provider": config["provider"],
+            "repository": config["repository"],
+            "branch": config["branch"],
+            "token": "***" if config["token"] else "",
+            "configured": _screenshot_upload_svc.is_configured(
+                config),
+            "source": config["source"]}
+
+
+@app.put("/api/system/image-bed-config")
+async def save_image_bed_config(request: Request, payload: dict):
+    _require_admin(request)
+    provider = str(payload.get("provider") or "GitHub")
+    if provider not in ("GitHub", "Gitee"):
+        raise HTTPException(400, "图床只支持 GitHub 或 Gitee")
+    token = payload.get("token")
+    _screenshot_upload_svc.save_config(
+        provider,
+        str(payload.get("repository") or "").strip(),
+        str(payload.get("branch") or "").strip(),
+        str(token) if token and token != "***" else None)
+    return {"ok": True}
+
+
+@app.post("/api/system/image-bed-config/test")
+async def test_image_bed_config(request: Request):
+    """上传一张 1x1 测试图,验证图床令牌与仓库可用(管理员)。"""
+    _require_admin(request)
+    import base64 as _b64
+    config = _screenshot_upload_svc.load_config()
+    if not _screenshot_upload_svc.is_configured(config):
+        return {"ok": False, "message": "未配置图床(令牌或仓库为空)"}
+    tiny = _b64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4"
+        "2mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=")
+    try:
+        url = _screenshot_upload_svc.upload_bytes(
+            config, tiny,
+            f"trade-charts/_test/{_uuid.uuid4().hex}.png")
+    except Exception as e:
+        return {"ok": False, "message": str(e)}
+    return {"ok": True, "message": f"图床可用,测试图已上传:{url}",
+            "url": url}
 
 
 # ---------------- 服务器信息 ----------------

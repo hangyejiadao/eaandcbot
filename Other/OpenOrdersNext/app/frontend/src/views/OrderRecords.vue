@@ -225,7 +225,7 @@
                   上传/补传截图
                 </el-button>
               </el-upload>
-              <span class="hint">EA 截图自动读取服务器本地文件，这里可补传额外截图（≤10MB）</span>
+              <span class="hint">EA 截图自动上传图床后展示，这里可补传额外截图（≤10MB）</span>
             </div>
           </el-descriptions-item>
         </el-descriptions>
