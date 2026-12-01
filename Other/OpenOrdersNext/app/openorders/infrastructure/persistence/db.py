@@ -84,6 +84,20 @@ def init() -> list[int]:
         if missing:
             raise RuntimeError(
                 f"{path} 不像旧 OpenOrders 数据库,缺少表:{missing}")
+        # 主库切 WAL:每个 API 请求都要写一条请求日志,回滚日志
+        # 模式下写事务会把读挡在外面排队(busy_timeout 5 秒,列表
+        # 接口能被拖到约 5 秒);WAL 下读写互不阻塞。journal_mode
+        # 是数据库文件属性、不是表结构,设置一次即持久生效;
+        # -wal 封顶 64MB 与日志库/保留清理的口径一致。设置失败
+        # (如文件系统不支持)不拦启动,下次启动会再试。
+        conn = connect()
+        try:
+            conn.execute("PRAGMA journal_mode = WAL")
+            conn.execute("PRAGMA journal_size_limit = 67108864")
+        except sqlite3.Error:
+            pass
+        finally:
+            conn.close()
         _initialized = True
         return []
 
