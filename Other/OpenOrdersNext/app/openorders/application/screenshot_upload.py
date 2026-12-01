@@ -1,25 +1,29 @@
 # -*- coding: utf-8 -*-
 """
-订单截图图床补传(应用服务,复刻老 TradeOrderScreenshotWorker /
+订单截图图床上传(应用服务,复刻老 TradeOrderScreenshotWorker /
 TradeOrderScreenshotService / GitHubImageUploader /
-GiteeImageUploader):
+GiteeImageUploader,并按用户 2026-12-01 要求前置):
 
-后台每 30 秒分页扫描 TradeOrderRecords,把 EA 存在 MT5 终端本地
-的截图逐张上传图床(GitHub / Gitee 的 Contents API),公开地址
-存回 ChartScreenshotUrlsJson / ScreenshotUrl,**存好后删除本地
-文件**(用户 2026-12-01 明确要求:不删会把服务器磁盘堆满)。
+主路径是**下单时同步上传**:EA 回传截图路径后、订单记录落库
+之前,先把截图压缩并上传图床(GitHub / Gitee 的 Contents
+API),记录直接带着公开地址保存,**上传成功即删除本地文件**
+(不删会把服务器磁盘堆满)。同步上传在 EA 已执行完交易之后,
+不拖慢成交,只让下单接口的返回多等几秒(三张图并发上传)。
+后台每 30 秒分页扫描是兜底:同步时失败、未配置后补配、以及
+历史存量记录,都由它补传,口径与同步路径一致。
 单张失败只记日志(同一文件一小时内不重复刷日志),下一轮重试;
-图床未配置(令牌或仓库为空)时整轮跳过,不动本地文件。
+图床未配置(令牌或仓库为空)时跳过,不动本地文件。
 
 配置存 sidecar(image_bed_* 键,页面在「系统 → 图床配置」);
 sidecar 没配时回退读老系统留在 C:/Apps/OpenOrders/ 的
 appsettings.json / appsettings.Production.json 里的
 ImageBed / GitHubImage / GiteeImage 段,免得重录令牌。
 
-与老系统的差异:老系统用 Magick.NET 做无损压缩,这里只对超过
-900KB 的 PNG 用标准库重压 IDAT(zlib 9 级),其余原样上传;
-GitHub Contents API 单文件上限 1MB,重压后仍超限的会上传失败
-并在日志里留下记录、下一轮继续重试。
+与老系统的差异:老系统用 Magick.NET 做无损压缩,这里用标准
+库重压 PNG 的 IDAT(zlib 9 级、只取更小的结果,像素不变):
+同步路径张张都压,兜底扫描只压超过 900KB 的;JPEG/GIF/WebP
+原样上传。GitHub Contents API 单文件上限 1MB,重压后仍超限
+的会上传失败并在日志里留下记录、下一轮继续重试。
 """
 
 from __future__ import annotations
@@ -150,11 +154,14 @@ def _chunk(ctype: bytes, body: bytes) -> bytes:
                           zlib.crc32(ctype + body) & 0xFFFFFFFF))
 
 
-def _png_recompress(data: bytes) -> bytes:
+def _png_recompress(data: bytes, force: bool = False) -> bytes:
     """PNG 无损重压(标准库):合并 IDAT、zlib 9 级重压;只在
-    结果更小时返回,任何异常返回原图。"""
+    结果更小时返回,任何异常返回原图。force 时不限大小都试
+    (下单同步路径张张都压缩),否则只处理超过 900KB 的。"""
     try:
-        if len(data) <= 900_000 or _detect_format(data) != "png":
+        if _detect_format(data) != "png":
+            return data
+        if not force and len(data) <= 900_000:
             return data
         idat = bytearray()
         pos = 8
@@ -192,11 +199,12 @@ def _escape_path(path: str) -> str:
     return "/".join(quote(seg, safe="") for seg in path.split("/"))
 
 
-def upload_bytes(config: dict, data: bytes, filename: str) -> str:
+def upload_bytes(config: dict, data: bytes, filename: str,
+                 force_compress: bool = False) -> str:
     """上传一张图,返回公开地址;失败抛 RuntimeError(不含令牌)。"""
     if _detect_format(data) is None:
         raise RuntimeError("图片内容损坏或格式不受支持")
-    payload = _png_recompress(data)
+    payload = _png_recompress(data, force=force_compress)
     provider = (config.get("provider") or "GitHub").strip().lower()
     repository = config["repository"].strip()
     branch = config.get("branch") or _default_branch(provider)
@@ -237,6 +245,57 @@ def upload_bytes(config: dict, data: bytes, filename: str) -> str:
             "请检查仓库、分支及令牌的 Contents 写入权限")
     return (f"https://raw.githubusercontent.com/{repository}/"
             f"{quote(branch, safe='')}/{escaped}")
+
+
+def upload_paths_now(log, paths: dict) -> dict:
+    """下单同步路径:记录落库前把截图压缩上传,返回 {周期: 地址}。
+    三张并发传;单张失败不带地址返回(本地文件保留,兜底扫描会
+    补传);图床未配置或整体异常返回空字典,绝不拖垮下单留档。"""
+    if not paths:
+        return {}
+    try:
+        config = load_config()
+        if not is_configured(config):
+            return {}
+        date_part = time.strftime("%Y%m%d")
+
+        def _one(item):
+            tf, path = item
+            target = Path(path)
+            if not target.is_file():
+                return tf, None
+            filename = (f"trade-charts/{date_part}/"
+                        f"{uuid.uuid4().hex}"
+                        f"{target.suffix.lower() or '.png'}")
+            url = upload_bytes(config, target.read_bytes(),
+                               filename, force_compress=True)
+            _delete_local(log, path)
+            return tf, url
+
+        urls: dict = {}
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            for tf, url in pool.map(
+                    lambda item: _guarded(log, item, _one),
+                    paths.items()):
+                if url:
+                    urls[tf] = url
+        return urls
+    except Exception as e:
+        log(f"订单截图同步上传失败(记录将先落库,后台补传):{e}",
+            "error")
+        return {}
+
+
+def _guarded(log, item, fn):
+    tf, path = item
+    try:
+        return fn(item)
+    except Exception as e:
+        _log_throttled(
+            log, f"fail-now:{tf}:{path}",
+            f"订单截图同步上传失败,周期={tf}:{e}", "error")
+        return tf, None
 
 
 # ---------------- 记录处理 ----------------

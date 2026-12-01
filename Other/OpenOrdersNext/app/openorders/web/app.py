@@ -689,9 +689,21 @@ def _insert_order_record(conn, *, operation: str, symbol: str, lot: float,
                          profit_point: float, reason: str, news: str,
                          ea_request: str, ea_response: str,
                          screenshot_paths: dict,
-                         strategy_names: list[str]) -> int:
-    """下单留档:写 TradeOrderRecords + 策略快照行(同老 PlaceOrder)。"""
+                         strategy_names: list[str],
+                         screenshot_urls: dict | None = None) -> int:
+    """下单留档:写 TradeOrderRecords + 策略快照行(同老 PlaceOrder)。
+    落库前先把 EA 截图压缩同步上传图床(用户 2026-12-01 要求),
+    记录直接带图床地址保存、本地文件在上传时已删;未配置或上传
+    失败的部分留空,后台补传 Worker 兜底。截图的事绝不让下单
+    留档失败,同步上传整体异常时按无地址落库。"""
     from ..infrastructure.persistence import ef as _ef
+    if screenshot_urls is None:
+        try:
+            screenshot_urls = _screenshot_upload_svc.upload_paths_now(
+                db.log, screenshot_paths)
+        except Exception:
+            screenshot_urls = {}
+    first_key = next(iter(screenshot_paths), None)
     cur = conn.execute(
         "INSERT INTO TradeOrderRecords (UserName, CreatedUtc,"
         " Operation, Symbol, Lot, StopLossPrice, PendingPrice,"
@@ -700,13 +712,15 @@ def _insert_order_record(conn, *, operation: str, symbol: str, lot: float,
         " ScreenshotPath, ScreenshotUrl, ReviewNotes,"
         " ChartScreenshotPathsJson, ChartScreenshotUrlsJson)"
         " VALUES ('', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '60', '[]', ?, ?,"
-        " ?, NULL, '', ?, '{}')",
+        " ?, ?, '', ?, ?)",
         (_ef.utc_text(), operation, symbol, lot, sl,
          pending_price if pending_price > 0 else None,
          profit_point if profit_point > 0 else None,
          tp if tp > 0 else None, reason, news, ea_request, ea_response,
          next(iter(screenshot_paths.values()), None),
-         json.dumps(screenshot_paths, ensure_ascii=False)))
+         screenshot_urls.get(first_key) if first_key else None,
+         json.dumps(screenshot_paths, ensure_ascii=False),
+         json.dumps(screenshot_urls, ensure_ascii=False)))
     record_id = int(cur.lastrowid)
     for name in strategy_names:
         found = conn.execute(
