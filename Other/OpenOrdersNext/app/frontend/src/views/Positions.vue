@@ -2,7 +2,9 @@
   <div>
     <div class="toolbar">
       <el-input v-model="symbol" placeholder="品种，如 XAUUSD" class="symbol" />
-      <el-button type="primary" :loading="loading" @click="load">刷新</el-button>
+      <el-button type="primary" :loading="loading" @click="refresh">刷新</el-button>
+      <el-tag v-if="live" type="success" size="small">实时推送中</el-tag>
+      <el-tag v-else type="info" size="small">实时连接断开，重连中</el-tag>
     </div>
 
     <el-alert v-if="error" :title="error" type="warning" show-icon class="alert" />
@@ -74,6 +76,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
+import { useLivePositions } from '../composables/useLivePositions'
 
 const symbol = ref('XAUUSD')
 const account = ref(null)
@@ -101,6 +104,23 @@ function profitClass(v) {
   const n = Number(v)
   if (Number.isNaN(n)) return ''
   return n >= 0 ? 'profit-up' : 'profit-down'
+}
+
+// 实时推送（WebSocket，2 秒一推）：快照到达即替换账户与持仓；
+// 终端异常时后端推 error，显示出来但不清掉已有数据。
+const { live, connect, reconnect } = useLivePositions((snap) => {
+  if (snap.error) {
+    error.value = snap.error
+    return
+  }
+  error.value = ''
+  account.value = snap.account
+  positions.value = Array.isArray(snap.positions) ? snap.positions : []
+})
+
+function refresh() {
+  load()
+  reconnect(symbol.value)
 }
 
 async function load() {
@@ -178,6 +198,7 @@ onMounted(() => {
   updateDescColumn()
   window.addEventListener('resize', updateDescColumn)
   load()
+  connect(symbol.value)
 })
 onUnmounted(() => window.removeEventListener('resize', updateDescColumn))
 </script>

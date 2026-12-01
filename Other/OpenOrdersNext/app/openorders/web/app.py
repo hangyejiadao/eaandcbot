@@ -3702,6 +3702,49 @@ async def tradex_ws_relay(websocket: WebSocket):
             pass
 
 
+@app.websocket("/ws/positions")
+async def positions_ws(websocket: WebSocket):
+    """持仓实时推送:每 2 秒把账户+持仓+全部挂单快照推给页面(老订单
+    管理页 2 秒自动刷新的等价物,改为 WebSocket 服务端推送;快照
+    未变化时不重复发送,终端异常时推 error 并持续重试)。鉴权同
+    TradeX 中继:会话 cookie 无效或授权闸门拦截时直接关闭。"""
+    token = websocket.cookies.get("openorders_session") or ""
+    if not _users.validate_token(token) or _license_gate_blocks("/api/"):
+        await websocket.close(code=4403)
+        return
+    await websocket.accept()
+    import asyncio
+
+    symbol = (websocket.query_params.get("symbol") or "XAUUSD").upper()
+    last_sent = ""
+    last_error = ""
+    try:
+        while True:
+            try:
+                gw = gateway(symbol)
+                snapshot = {
+                    "account": gw.account(),
+                    "positions": gw.positions(),
+                    "pending_orders": gw.pending_orders(),
+                }
+                text = json.dumps(snapshot, ensure_ascii=False,
+                                  default=str)
+                if text != last_sent:
+                    await websocket.send_text(text)
+                    last_sent = text
+                last_error = ""
+            except Exception as e:
+                message = str(e) or e.__class__.__name__
+                if message != last_error:
+                    await websocket.send_text(json.dumps(
+                        {"error": message}, ensure_ascii=False))
+                    last_error = message
+            await asyncio.sleep(2)
+    except Exception:
+        return
+
+
+
 # ---------------- 自动交易（大模型，迁移自 .NET AutoTrade） ----------------
 # 与前面 /api/autotrade 的本地策略 runner 是两个功能:runner 按
 # SuperEa 配置跑本地引擎;这里是老系统的大模型自动交易配置体系——

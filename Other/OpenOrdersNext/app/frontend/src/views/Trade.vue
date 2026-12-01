@@ -187,6 +187,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
+import { useLivePositions } from '../composables/useLivePositions'
 
 const order = reactive({
   mode: 'market',
@@ -364,10 +365,20 @@ async function loadDefaultLots() {
   }
 }
 
+// 当前挂单随持仓实时推送一起更新（快照里的 pending_orders 为
+// 全部挂单，与 loadPending 的口径一致）。
+const { connect: connectLive } = useLivePositions((snap) => {
+  if (!snap.error && Array.isArray(snap.pending_orders)) {
+    pending.value = snap.pending_orders
+    pendingError.value = ''
+  }
+})
+
 onMounted(() => {
   loadStrategies()
   loadPending()
   loadDefaultLots()
+  connectLive(order.symbol)
 })
 </script>
 

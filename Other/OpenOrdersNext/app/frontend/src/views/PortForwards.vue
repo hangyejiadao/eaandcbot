@@ -63,7 +63,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 
@@ -122,7 +122,13 @@ async function remove(row) {
   }
 }
 
-onMounted(load)
+// 同老 port-forwards.js：每 10 秒自动刷新一次状态。
+let refreshTimer = null
+onMounted(() => {
+  load()
+  refreshTimer = setInterval(() => { load() }, 10000)
+})
+onUnmounted(() => { if (refreshTimer) clearInterval(refreshTimer) })
 </script>
 
 <style scoped>

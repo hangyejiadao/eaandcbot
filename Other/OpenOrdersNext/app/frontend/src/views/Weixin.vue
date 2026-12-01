@@ -163,7 +163,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 
@@ -318,11 +318,19 @@ async function pushEaConfig() {
   }
 }
 
+// 同老 weixin.js：页面可见时每 10 秒自动刷新账号与消息状态。
+let refreshTimer = null
 onMounted(async () => {
   await loadProviders()
   await loadSkills()
   await load()
+  refreshTimer = setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      load().catch(() => {})
+    }
+  }, 10000)
 })
+onUnmounted(() => { if (refreshTimer) clearInterval(refreshTimer) })
 </script>
 
 <style scoped>

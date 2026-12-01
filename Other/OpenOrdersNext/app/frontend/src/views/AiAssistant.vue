@@ -210,7 +210,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 import { copyText } from '../utils/clipboard'
@@ -370,6 +370,15 @@ async function openConversation(c) {
     `/api/assistant/conversations/${c.id}/messages`)
   messages.value = resp.data
   await scrollDown()
+}
+
+// 同老 ai-assistant.js：静默刷新当前会话的消息（不重置供应方/模型
+// 选择、不强制滚动），接住定时任务等其他来源写入的新消息。
+async function refreshCurrentMessages() {
+  if (!current.value) return
+  const resp = await client.get(
+    `/api/assistant/conversations/${current.value.id}/messages`)
+  messages.value = resp.data
 }
 
 async function renameConversation(c) {
@@ -569,6 +578,7 @@ async function send() {
   }
 }
 
+let refreshTimer = null
 onMounted(async () => {
   await loadProviders()
   await loadSkills()
@@ -576,7 +586,15 @@ onMounted(async () => {
   if (conversations.value.length) {
     await openConversation(conversations.value[0])
   }
+  // 页面可见、未在发送且有打开的会话时，每 10 秒静默刷新消息。
+  refreshTimer = setInterval(() => {
+    if (document.visibilityState === 'visible' && !sending.value
+        && current.value) {
+      refreshCurrentMessages().catch(() => {})
+    }
+  }, 10000)
 })
+onUnmounted(() => { if (refreshTimer) clearInterval(refreshTimer) })
 </script>
 
 <style scoped>
