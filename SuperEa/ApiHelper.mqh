@@ -1177,8 +1177,9 @@ IndicatorData ApiHelper::getMacdZero(string symbol) {
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-/// @brief 执行外部 API 请求并分发到对应交易或查询逻辑。
+/// @brief 执行外部 API 请求并分发到对应交易或查询逻辑（含按票号平仓、改止盈止损、删挂单、改挂单）。
 /// @param txt API 路径和查询参数文本。
+/// @return 处理结果文本；交易类请求成功时含“成功”，失败时含“失败”及原因，未识别的请求返回空字符串。
 string ApiHelper::Execute(string txt) {
    if(txt == StringConsts::ACCOUNTBALANCE()) {
       double a = AccountInfoDouble(ACCOUNT_BALANCE);
@@ -1748,8 +1749,207 @@ string ApiHelper::Execute(string txt) {
       if(!mJiaoyi.getLastSendOk())
          return OrderFailureText("挂空单", mJiaoyi.getLastRetcode());
       return AppendOrderChartScreenshots("挂空单成功", mSymbol);
-   }
+   } else if(StringConsts::StartWith(txt,"/api/ClosePosition?")) {
+      // 按票号平仓：全平指定 ticket 的持仓，平仓请求沿用持仓自身的魔术号。
+      int pos = StringFind(txt,"?");
+      if(pos < 0)
+         return "";
 
+      string query = StringSubstr(txt,pos+1);
+
+      string params[];
+      int count = StringSplit(query,'&',params);
+
+      ulong ticket = 0;
+
+      for(int i=0;i<count;i++) {
+         string kv[];
+         int n = StringSplit(params[i],'=',kv);
+         if(n!=2) continue;
+
+         if(kv[0]=="Ticket")
+            ticket = (ulong)StringToInteger(kv[1]);
+      }
+
+      if(ticket == 0)
+         return "平仓失败：票号不合法";
+      if(!PositionSelectByTicket(ticket))
+         return "平仓失败：持仓不存在";
+
+      string mSymbol = PositionGetString(POSITION_SYMBOL);
+      long posType = PositionGetInteger(POSITION_TYPE);
+      double volume = PositionGetDouble(POSITION_VOLUME);
+      long posMagic = PositionGetInteger(POSITION_MAGIC);
+
+      MqlTradeRequest request = {};
+      MqlTradeResult result = {};
+      ZeroMemory(request);
+      ZeroMemory(result);
+      request.action = TRADE_ACTION_DEAL;
+      request.symbol = mSymbol;
+      request.volume = volume;
+      request.type = (posType == POSITION_TYPE_BUY) ? ORDER_TYPE_SELL : ORDER_TYPE_BUY;
+      request.price = (posType == POSITION_TYPE_BUY) ? SymbolInfoDouble(mSymbol, SYMBOL_BID) : SymbolInfoDouble(mSymbol, SYMBOL_ASK);
+      request.deviation = 100;
+      request.type_filling = mUtil.GetFILLINGMODE(mSymbol);
+      request.position = ticket;
+      request.magic = posMagic;
+
+      if(!OrderSend(request, result))
+         return OrderFailureText("平仓", result.retcode);
+      if(result.retcode != TRADE_RETCODE_DONE && result.retcode != TRADE_RETCODE_DONE_PARTIAL)
+         return OrderFailureText("平仓", result.retcode);
+      return "平仓成功";
+   } else if(StringConsts::StartWith(txt,"/api/ModifyPosition?")) {
+      // 按票号修改持仓止盈止损：Sl、Tp 为绝对价格，0 表示清除。
+      int pos = StringFind(txt,"?");
+      if(pos < 0)
+         return "";
+
+      string query = StringSubstr(txt,pos+1);
+
+      string params[];
+      int count = StringSplit(query,'&',params);
+
+      ulong ticket = 0;
+      double slPrice = 0;
+      double tpPrice = 0;
+
+      for(int i=0;i<count;i++) {
+         string kv[];
+         int n = StringSplit(params[i],'=',kv);
+         if(n!=2) continue;
+
+         if(kv[0]=="Ticket")
+            ticket = (ulong)StringToInteger(kv[1]);
+
+         if(kv[0]=="Sl")
+            slPrice = StringToDouble(kv[1]);
+
+         if(kv[0]=="Tp")
+            tpPrice = StringToDouble(kv[1]);
+      }
+
+      if(ticket == 0)
+         return "修改止盈止损失败：票号不合法";
+      if(!PositionSelectByTicket(ticket))
+         return "修改止盈止损失败：持仓不存在";
+
+      string mSymbol = PositionGetString(POSITION_SYMBOL);
+      int digits = (int)SymbolInfoInteger(mSymbol, SYMBOL_DIGITS);
+
+      MqlTradeRequest request = {};
+      MqlTradeResult result = {};
+      ZeroMemory(request);
+      ZeroMemory(result);
+      request.action = TRADE_ACTION_SLTP;
+      request.symbol = mSymbol;
+      request.position = ticket;
+      request.sl = NormalizeDouble(slPrice, digits);
+      request.tp = NormalizeDouble(tpPrice, digits);
+
+      if(!OrderSend(request, result))
+         return OrderFailureText("修改止盈止损", result.retcode);
+      if(result.retcode != TRADE_RETCODE_DONE)
+         return OrderFailureText("修改止盈止损", result.retcode);
+      return "修改止盈止损成功";
+   } else if(StringConsts::StartWith(txt,"/api/DeleteOrder?")) {
+      // 按票号删除挂单：删除指定 ticket 的未成交挂单。
+      int pos = StringFind(txt,"?");
+      if(pos < 0)
+         return "";
+
+      string query = StringSubstr(txt,pos+1);
+
+      string params[];
+      int count = StringSplit(query,'&',params);
+
+      ulong ticket = 0;
+
+      for(int i=0;i<count;i++) {
+         string kv[];
+         int n = StringSplit(params[i],'=',kv);
+         if(n!=2) continue;
+
+         if(kv[0]=="Ticket")
+            ticket = (ulong)StringToInteger(kv[1]);
+      }
+
+      if(ticket == 0)
+         return "删除挂单失败：票号不合法";
+      if(!OrderSelect(ticket))
+         return "删除挂单失败：挂单不存在";
+
+      MqlTradeRequest request = {};
+      MqlTradeResult result = {};
+      ZeroMemory(request);
+      ZeroMemory(result);
+      request.action = TRADE_ACTION_REMOVE;
+      request.order = ticket;
+
+      if(!OrderSend(request, result))
+         return OrderFailureText("删除挂单", result.retcode);
+      if(result.retcode != TRADE_RETCODE_DONE)
+         return OrderFailureText("删除挂单", result.retcode);
+      return "删除挂单成功";
+   } else if(StringConsts::StartWith(txt,"/api/ModifyOrder?")) {
+      // 按票号修改挂单：挂单价格与有效期保持不变，Sl、Tp 为绝对价格，0 表示清除。
+      int pos = StringFind(txt,"?");
+      if(pos < 0)
+         return "";
+
+      string query = StringSubstr(txt,pos+1);
+
+      string params[];
+      int count = StringSplit(query,'&',params);
+
+      ulong ticket = 0;
+      double slPrice = 0;
+      double tpPrice = 0;
+
+      for(int i=0;i<count;i++) {
+         string kv[];
+         int n = StringSplit(params[i],'=',kv);
+         if(n!=2) continue;
+
+         if(kv[0]=="Ticket")
+            ticket = (ulong)StringToInteger(kv[1]);
+
+         if(kv[0]=="Sl")
+            slPrice = StringToDouble(kv[1]);
+
+         if(kv[0]=="Tp")
+            tpPrice = StringToDouble(kv[1]);
+      }
+
+      if(ticket == 0)
+         return "修改挂单失败：票号不合法";
+      if(!OrderSelect(ticket))
+         return "修改挂单失败：挂单不存在";
+
+      string mSymbol = OrderGetString(ORDER_SYMBOL);
+      int digits = (int)SymbolInfoInteger(mSymbol, SYMBOL_DIGITS);
+
+      MqlTradeRequest request = {};
+      MqlTradeResult result = {};
+      ZeroMemory(request);
+      ZeroMemory(result);
+      request.action = TRADE_ACTION_MODIFY;
+      request.order = ticket;
+      request.symbol = mSymbol;
+      request.type = (ENUM_ORDER_TYPE)OrderGetInteger(ORDER_TYPE);
+      request.price = NormalizeDouble(OrderGetDouble(ORDER_PRICE_OPEN), digits);
+      request.sl = NormalizeDouble(slPrice, digits);
+      request.tp = NormalizeDouble(tpPrice, digits);
+      request.type_time = (ENUM_ORDER_TIME)OrderGetInteger(ORDER_TYPE_TIME);
+      request.expiration = (datetime)OrderGetInteger(ORDER_TIME_EXPIRATION);
+
+      if(!OrderSend(request, result))
+         return OrderFailureText("修改挂单", result.retcode);
+      if(result.retcode != TRADE_RETCODE_DONE)
+         return OrderFailureText("修改挂单", result.retcode);
+      return "修改挂单成功";
+   }
 
 
    return "";
