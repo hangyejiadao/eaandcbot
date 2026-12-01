@@ -21,6 +21,48 @@ SPEC_DIR = os.path.abspath(SPECPATH)
 REPO_ROOT = os.path.abspath(os.path.join(SPEC_DIR, "..", "..", "..", ".."))
 HUB = os.path.join(REPO_ROOT, "tradex-source", "hub")
 
+
+# Pine 引擎升级(2026-12-01 拍板,随发版生效):上游 TradeX 的
+# build/package.json 锁着 @luxalgo/vela-pinets 0.2.18 / pinets
+# 0.12.1,落后于最新版(0.3.5 / 0.13.1,新版含转译与性能修复)。
+# 打包前在 checkout 的 build 目录里升版本重打 hub/vela.bundle.js;
+# node/npm 缺失或构建失败只打告警、回退上游自带包,绝不让这个
+# 可选升级拖垮发版。以后再升版本改下面两个常量即可。
+_PINE_UPGRADE = {"@luxalgo/vela-pinets": "0.3.5", "pinets": "0.13.1"}
+
+
+def _upgrade_pine_bundle() -> None:
+    import json
+    import shutil
+    import subprocess
+
+    build_dir = os.path.join(REPO_ROOT, "tradex-source", "build")
+    pkg_path = os.path.join(build_dir, "package.json")
+    if not shutil.which("node") or not shutil.which("npm"):
+        print("[pine-upgrade] node/npm 不可用,跳过 Pine 引擎升级")
+        return
+    if not os.path.isfile(pkg_path):
+        print("[pine-upgrade] tradex-source/build 缺失,跳过 Pine 引擎升级")
+        return
+    try:
+        with open(pkg_path, encoding="utf-8") as fh:
+            pkg = json.load(fh)
+        pkg.setdefault("dependencies", {}).update(_PINE_UPGRADE)
+        with open(pkg_path, "w", encoding="utf-8") as fh:
+            json.dump(pkg, fh, indent=2)
+        subprocess.run("npm install --no-audit --no-fund",
+                       cwd=build_dir, shell=True, check=True,
+                       timeout=900)
+        subprocess.run("npm run build", cwd=build_dir, shell=True,
+                       check=True, timeout=600)
+        print("[pine-upgrade] vela.bundle.js 已按 %s 重打"
+              % _PINE_UPGRADE)
+    except Exception as exc:  # 升级是可选的:失败回退上游包
+        print("[pine-upgrade] 升级失败,回退上游自带包: %r" % exc)
+
+
+_upgrade_pine_bundle()
+
 datas = []
 for path in glob.glob(os.path.join(HUB, "**", "*"), recursive=True):
     if not os.path.isfile(path):
