@@ -9,7 +9,7 @@ FastAPI 管理端 —— OpenOrders 的 Python 对应物。
   定时信号任务 + 信号台账 + 胜率统计       <-> 旧系统缺失的部分(设计稿落地)
   日志                                    <-> app_logs 表
 
-安全默认:交易类接口需环境变量 OPENORDERS_TRADE_ENABLED=1 才真正执行;
+交易类接口一直开启(OPENORDERS_TRADE_ENABLED 开关已于 2026-12-01 去掉);
 管理密码 OPENORDERS_ADMIN_PASSWORD(默认 admin,部署必须改)。
 """
 
@@ -488,8 +488,9 @@ def gateway(symbol: str) -> Mt5Gateway:
 
 
 def trade_enabled() -> None:
-    if os.environ.get("OPENORDERS_TRADE_ENABLED") != "1":
-        raise HTTPException(403, "交易接口未启用(设置 OPENORDERS_TRADE_ENABLED=1)")
+    # 2026-12-01 用户拍板:去掉 OPENORDERS_TRADE_ENABLED 交易开关,
+    # 下单类接口一直开启;本函数保留为放行占位(各下单接口仍在调用)。
+    return None
 
 
 def bars_for(symbol: str, timeframe: str, source: str,
@@ -3717,8 +3718,8 @@ async def tradex_ws_relay(websocket: WebSocket):
 # 与前面 /api/autotrade 的本地策略 runner 是两个功能:runner 按
 # SuperEa 配置跑本地引擎;这里是老系统的大模型自动交易配置体系——
 # 配置直连旧库 AutoTradeConfigs/AutoTradeRunLogs,按周期把行情交给
-# 绑定 Skill 的大模型决策。默认只发信号(OPENORDERS_TRADE_ENABLED
-# 未开启时决策只入信号台账),实盘经 EA 通道且过对账闸门,口径见
+# 绑定 Skill 的大模型决策。交易开关已去掉(一直开启),决策可经
+# EA 通道实盘执行且过对账闸门,口径见
 # application/autotrade_llm.py。调度由 _scheduler_loop 周期 tick。
 
 from ..application.autotrade_llm import AutoTradeLlmService
@@ -3750,7 +3751,7 @@ def _autotrade_license_ok() -> bool:
 
 _autotrade_llm = AutoTradeLlmService(
     db.connect, _gateway_or_error, _ea_send_or_error,
-    lambda: os.environ.get("OPENORDERS_TRADE_ENABLED") == "1",
+    lambda: True,  # 交易开关已去掉:一直开启(2026-12-01)
     _autotrade_license_ok, _notify_channels, _autotrade_record_writer,
     _validate_market_direction, db.log)
 
