@@ -3,5 +3,6 @@ fastapi
 uvicorn[standard]
 websockets  # EA WebSocket 客户端与 TradeX WS 中继
 httpx  # TradeX 反向代理
+segno  # 微信扫码登录二维码生成（服务端把 qrcode_img_content 编成 PNG）
 # 实盘 runner 与交易接口还需要(仅 Windows,且需同机已登录的 MT5 终端):
 # MetaTrader5

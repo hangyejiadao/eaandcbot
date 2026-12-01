@@ -53,6 +53,24 @@ def _ctx_key(owner: str) -> str:
     return f"weixin_ctx:{owner}"
 
 
+def _qr_png_data_url(content: str) -> str:
+    """把微信返回的二维码内容在服务端生成 PNG 图片 data URL。
+
+    同老系统口径:qrcode_img_content 是待编码的文本(扫码后打开的
+    链接),不是图片地址,直接当 <img src> 会裂图;老 .NET 侧用
+    PngByteQRCodeHelper 按 ECC M、模块 6px 生成 PNG 再以 base64
+    data URL 下发,这里用 segno 等价实现。"""
+    import base64
+    import io
+
+    import segno
+
+    buffer = io.BytesIO()
+    segno.make(content, error="m").save(buffer, kind="png", scale=6)
+    return ("data:image/png;base64,"
+            + base64.b64encode(buffer.getvalue()).decode("ascii"))
+
+
 class WeixinService:
     def __init__(self, connect, assistant, log, client=None):
         self._connect = connect
@@ -147,9 +165,11 @@ class WeixinService:
                     enabled: bool, skill_id=None) -> dict:
         response = self._client.create_qr()
         qr_code = read_string(response, "qrcode")
-        image = read_string(response, "qrcode_img_content")
-        if not qr_code:
-            raise ServiceError("微信未返回二维码,请稍后重试", 502)
+        content = read_string(response, "qrcode_img_content")
+        if not qr_code or len(qr_code) > 4096 or not content \
+                or len(content.encode("utf-8")) > 2000:
+            raise ServiceError("微信服务未返回有效二维码,请稍后重试", 502)
+        image = _qr_png_data_url(content)
         session_id = uuid.uuid4().hex
         with self._lock:
             self._logins[owner] = {
