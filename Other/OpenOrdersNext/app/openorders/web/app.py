@@ -750,14 +750,23 @@ async def put_trade_config(payload: dict):
     return {"ok": True, "default_lots": lots}
 
 
+def _fmt_num(value: float) -> str:
+    """EA 请求参数的数字格式:去尾零的定点文本(同老 .NET
+    InvariantCulture 短格式口径),避免 :g 的 6 位有效数字截断价格。"""
+    text = f"{float(value):.10f}".rstrip("0").rstrip(".")
+    return text or "0"
+
+
 @app.post("/api/trade/order")
 async def trade_order(payload: dict):
-    """统一开仓:市价(Buy/Sell,网关直连)、挂单(PendingBuy/PendingSell,
-    网关 TRADE_ACTION_PENDING)、漂移止损单(DriftBuy/DriftSell,经 EA
-    通道下单、过对账闸门)。带 operation 的请求按老 PlaceOrder 口径校验
-    (理由必填、止损必填、挂单/漂移单禁填止盈价、方向校验、策略必选),
-    执行后一律留档到 TradeOrderRecords。无 operation 的旧载荷保持原
-    市价直通行为,不强制理由/策略。"""
+    """统一开仓:全部操作经 EA 通道下单(同老 PlaceOrder 口径——
+    Buy/Sell 市价、GuaBuy/GuaSell 挂单、BuyWithDriftStopLoss/
+    SellWithDriftStopLoss 漂移单;路径与查询串按老 ResolveEaPath/
+    BuildOrderQuery 构造,魔术码由 EA 按其自身配置盖,网页不指定)。
+    带 operation 的请求按老口径校验(理由必填、止损必填、挂单/漂移单
+    禁填止盈价、方向校验、策略必选),执行后一律留档到
+    TradeOrderRecords。无 operation 的旧载荷保持原行为,不强制
+    理由/策略。"""
     trade_enabled()
     symbol = str(payload.get("symbol", "XAUUSD")).upper()
     operation = str(payload.get("operation", "") or "")
@@ -795,10 +804,6 @@ async def trade_order(payload: dict):
         if volume <= 0:
             raise HTTPException(400, "手数必须大于 0。")
 
-    # 新下单路径(挂单/漂移)先过 MT5 账号对账闸门,不绕过。
-    if is_pending or is_drift:
-        _check_gate()
-
     # 挂单方向校验只看挂单价、不需要终端报价,先于网关连接执行
     # (同老 ValidatePendingOrder 的无依赖口径)。
     if is_pending:
@@ -814,79 +819,52 @@ async def trade_order(payload: dict):
         if not legacy and not strategy_names:
             raise HTTPException(400, "请至少选择一个策略。")
 
-        # 魔术码:按系统约定 881000 + 策略Id(同 runner.MAGIC_BASE 与
-        # README 口径),让网关直连的单子能被按魔术码识别/管理;选了
-        # 多个策略时取第一个;未选策略(旧载荷)保持 0(手动单)。
-        magic = 0
-        _strategy_ids = payload.get("strategy_ids") or []
-        if _strategy_ids:
-            magic = 881000 + int(_strategy_ids[0])
-
         gw = gateway(symbol)
-        ea_request = ""
-        ea_response = ""
-        result: dict
+
+        # 市价单方向校验(经网关只读取报价,同老口径:取不到报价放行)。
+        if not legacy and not is_pending and not is_drift:
+            try:
+                tick = gw.tick()
+                error = _validate_market_direction(
+                    is_buy, symbol, sl, tp, tick["bid"], tick["ask"])
+                if error:
+                    raise HTTPException(400, error)
+            except HTTPException:
+                raise
+            except Exception as e:
+                db.log(f"下单方向校验取报价失败,本次放行:{e}", "warn")
+
+        # 开仓全部经 EA 通道(同老 PlaceOrder):路径按老 ResolveEaPath
+        # 映射,查询串按老 BuildOrderQuery 构造(Symbol/Lot/Sl 必带;
+        # 挂单加 Price、漂移加 ProfitPoint、市价加 Tp,均仅在 >0 时)。
+        # 魔术码由 EA 按其自身配置(InputModel.Magic)盖,网页不指定;
+        # 发送经 EaOrderService,内含 MT5 账号对账闸门。
         if is_drift:
-            # 漂移止损是 EA 侧行为(止损随价漂移+止盈点数),网关无法复刻,
-            # 照老口径经 EA 通道下单(EaOrderService 内部再过一次闸门)。
-            query = (f"?Symbol={symbol}&Lot={volume:g}&Sl={sl:g}")
-            if profit_point > 0:
-                query += f"&ProfitPoint={profit_point:g}"
             path = "/api/BuyWithDriftStopLoss" if is_buy \
                 else "/api/SellWithDriftStopLoss"
-            ea_request = path + query
-            try:
-                ea_response = ea_send(ea_request)
-                result = {"channel": "ea", "request": ea_request,
-                          "response": ea_response, "success": True}
-            except HTTPException as e:
-                ea_response = f"EA request failed: {e.detail}"
-                result = {"channel": "ea", "request": ea_request,
-                          "response": ea_response, "success": False}
         elif is_pending:
-            pending_type = str(payload.get("pending_type", "auto"))
-            if pending_type == "auto":
-                tick = gw.tick()
-                if is_buy:
-                    pending_type = "buy_limit" \
-                        if pending_price < tick["ask"] else "buy_stop"
-                else:
-                    pending_type = "sell_limit" \
-                        if pending_price > tick["bid"] else "sell_stop"
-            if pending_type not in ("buy_limit", "sell_limit",
-                                    "buy_stop", "sell_stop"):
-                raise HTTPException(400, "挂单类型不正确。")
-            result = gw.pending_order(pending_type, volume, pending_price,
-                                      sl, tp, magic=magic,
-                                      comment="openorders-web")
-            result["pending_type"] = pending_type
-            ea_request = json.dumps(
-                {"action": "pending", "symbol": symbol,
-                 "type": pending_type, "volume": volume,
-                 "price": pending_price, "sl": sl, "tp": tp,
-                 "magic": magic},
-                ensure_ascii=False)
-            ea_response = json.dumps(result, ensure_ascii=False)
+            path = "/api/GuaBuy" if is_buy else "/api/GuaSell"
         else:
-            if not legacy:
-                try:
-                    tick = gw.tick()
-                    error = _validate_market_direction(
-                        is_buy, symbol, sl, tp, tick["bid"], tick["ask"])
-                    if error:
-                        raise HTTPException(400, error)
-                except HTTPException:
-                    raise
-                except Exception as e:
-                    db.log(f"下单方向校验取报价失败,本次放行:{e}", "warn")
-            result = gw.market_order(1 if is_buy else -1, volume, sl, tp,
-                                     magic=magic, comment="openorders-web")
-            ea_request = json.dumps(
-                {"action": "deal", "symbol": symbol,
-                 "direction": "buy" if is_buy else "sell",
-                 "volume": volume, "sl": sl, "tp": tp, "magic": magic},
-                ensure_ascii=False)
-            ea_response = json.dumps(result, ensure_ascii=False)
+            path = "/api/Buy" if is_buy else "/api/Sell"
+        ea_request = (f"{path}?Symbol={symbol}"
+                      f"&Lot={_fmt_num(volume)}&Sl={_fmt_num(sl)}")
+        if is_pending:
+            ea_request += f"&Price={_fmt_num(pending_price)}"
+        elif is_drift:
+            if profit_point > 0:
+                ea_request += f"&ProfitPoint={_fmt_num(profit_point)}"
+        elif tp > 0:
+            ea_request += f"&Tp={_fmt_num(tp)}"
+        try:
+            ea_response = ea_send(ea_request)
+            result = {"channel": "ea", "request": ea_request,
+                      "response": ea_response,
+                      "success": "成功" in ea_response
+                                 and "失败" not in ea_response}
+        except HTTPException as e:
+            ea_response = f"EA request failed: {e.detail}"
+            result = {"channel": "ea", "request": ea_request,
+                      "response": ea_response, "success": False}
 
         screenshot_paths = _extract_screenshot_paths(ea_response)
         record_id = _insert_order_record(
