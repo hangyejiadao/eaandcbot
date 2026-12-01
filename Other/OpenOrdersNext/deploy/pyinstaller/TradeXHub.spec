@@ -31,6 +31,18 @@ HUB = os.path.join(REPO_ROOT, "tradex-source", "hub")
 _PINE_UPGRADE = {"@luxalgo/vela-pinets": "0.3.5", "pinets": "0.13.1"}
 
 
+def _pine_log(msg: str) -> None:
+    """打包日志只许 ASCII:Windows runner 控制台多为 cp1252,print
+    中文会抛 UnicodeEncodeError 并连锁打断整个构建(2026-12-01
+    #74 实测:升级本身成功,成功提示打印时崩了、回退提示跟着崩,
+    PyInstaller 直接退出)。这里强制转 ASCII 且吞掉打印异常。"""
+    try:
+        print(msg.encode("ascii", "backslashreplace").decode("ascii"),
+              flush=True)
+    except Exception:
+        pass
+
+
 def _upgrade_pine_bundle() -> None:
     import json
     import shutil
@@ -39,10 +51,10 @@ def _upgrade_pine_bundle() -> None:
     build_dir = os.path.join(REPO_ROOT, "tradex-source", "build")
     pkg_path = os.path.join(build_dir, "package.json")
     if not shutil.which("node") or not shutil.which("npm"):
-        print("[pine-upgrade] node/npm 不可用,跳过 Pine 引擎升级")
+        _pine_log("[pine-upgrade] node/npm unavailable, skipped")
         return
     if not os.path.isfile(pkg_path):
-        print("[pine-upgrade] tradex-source/build 缺失,跳过 Pine 引擎升级")
+        _pine_log("[pine-upgrade] tradex-source/build missing, skipped")
         return
     try:
         with open(pkg_path, encoding="utf-8") as fh:
@@ -55,10 +67,11 @@ def _upgrade_pine_bundle() -> None:
                        timeout=900)
         subprocess.run("npm run build", cwd=build_dir, shell=True,
                        check=True, timeout=600)
-        print("[pine-upgrade] vela.bundle.js 已按 %s 重打"
-              % _PINE_UPGRADE)
-    except Exception as exc:  # 升级是可选的:失败回退上游包
-        print("[pine-upgrade] 升级失败,回退上游自带包: %r" % exc)
+        _pine_log("[pine-upgrade] vela.bundle.js rebuilt with %s"
+                  % _PINE_UPGRADE)
+    except Exception as exc:  # upgrade is optional: keep upstream bundle
+        _pine_log("[pine-upgrade] upgrade failed, keeping upstream "
+                  "bundle: %r" % exc)
 
 
 _upgrade_pine_bundle()
