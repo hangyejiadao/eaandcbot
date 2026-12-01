@@ -1,6 +1,6 @@
 using System;
 
-namespace RsiMacdCrossBot.Core
+namespace MacdRsiCrossBot.Core
 {
     /// <summary>
     /// ATR 初始止损止盈距离（pip）计算结果。

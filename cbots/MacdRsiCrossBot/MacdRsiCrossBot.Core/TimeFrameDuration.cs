@@ -1,6 +1,6 @@
 using System;
 
-namespace RsiMacdCrossBot.Core
+namespace MacdRsiCrossBot.Core
 {
     /// <summary>
     /// 按 cTrader 标准时间周期名称计算 K 线理论收盘时间，用于跨周期比较事件先后顺序。

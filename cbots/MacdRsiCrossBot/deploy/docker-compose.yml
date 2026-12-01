@@ -1,6 +1,6 @@
-# 目标服务器部署目录：${CTRADER_DEPLOY_USER:-ubuntu}@${CTRADER_DEPLOY_HOST}:/home/quant/rsi-macd-cross-bot
+# 目标服务器部署目录：${CTRADER_DEPLOY_USER:-ubuntu}@${CTRADER_DEPLOY_HOST}:/home/quant/macd-rsi-cross-bot
 # 独立 Compose 项目名，与 /home/quant 下现有 SupportResistancePendingBot 完全隔离
-name: rsi-macd-cross-bot
+name: macd-rsi-cross-bot
 
 services:
   cbot:
@@ -8,14 +8,14 @@ services:
     restart: unless-stopped
     stop_grace_period: 30s
     command: >
-      run "/mnt/ctrader/algos/RsiMacdCrossBot.algo"
-      "/mnt/ctrader/config/RsiMacdCrossBot.cbotset"
+      run "/mnt/ctrader/algos/MacdRsiCrossBot.algo"
+      "/mnt/ctrader/config/MacdRsiCrossBot.cbotset"
       --environment-variables --exit-on-stop
     environment:
-      CTID: ${CTRADER_CTID:?Set CTRADER_CTID in /home/quant/rsi-macd-cross-bot/.env}
+      CTID: ${CTRADER_CTID:?Set CTRADER_CTID in /home/quant/macd-rsi-cross-bot/.env}
       PWD_FILE: /run/secrets/ctrader_password
-      ACCOUNT: ${CTRADER_ACCOUNT:?Set CTRADER_ACCOUNT in /home/quant/rsi-macd-cross-bot/.env}
-      SYMBOL: ${CTRADER_SYMBOL:?Set CTRADER_SYMBOL in /home/quant/rsi-macd-cross-bot/.env}
+      ACCOUNT: ${CTRADER_ACCOUNT:?Set CTRADER_ACCOUNT in /home/quant/macd-rsi-cross-bot/.env}
+      SYMBOL: ${CTRADER_SYMBOL:?Set CTRADER_SYMBOL in /home/quant/macd-rsi-cross-bot/.env}
       PERIOD: ${CTRADER_PERIOD:-h1}
     secrets:
       - ctrader_password

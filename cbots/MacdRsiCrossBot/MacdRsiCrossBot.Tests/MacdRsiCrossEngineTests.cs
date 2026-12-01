@@ -1,10 +1,10 @@
 using System;
-using RsiMacdCrossBot.Core;
+using MacdRsiCrossBot.Core;
 using Xunit;
 
-namespace RsiMacdCrossBot.Tests
+namespace MacdRsiCrossBot.Tests
 {
-    public sealed class RsiMacdCrossEngineTests
+    public sealed class MacdRsiCrossEngineTests
     {
         private static ClosedRsiBarSnapshot RsiBar(DateTime openUtc, string tf, double rsi)
         {
@@ -36,7 +36,7 @@ namespace RsiMacdCrossBot.Tests
         [Fact]
         public void SameTimeFrame_OversoldThenGoldenCross_TriggersBuyAndResetsPending()
         {
-            var engine = new RsiMacdCrossEngine(30.0, 70.0);
+            var engine = new MacdRsiCrossEngine(30.0, 70.0);
             var t0 = new DateTime(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc);
             var t1 = new DateTime(2026, 11, 20, 11, 0, 0, DateTimeKind.Utc);
 
@@ -68,7 +68,7 @@ namespace RsiMacdCrossBot.Tests
         [Fact]
         public void SameTimeFrame_OverboughtThenDeathCross_TriggersSell()
         {
-            var engine = new RsiMacdCrossEngine(30.0, 70.0);
+            var engine = new MacdRsiCrossEngine(30.0, 70.0);
             var t0 = new DateTime(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc);
             var t1 = new DateTime(2026, 11, 20, 11, 0, 0, DateTimeKind.Utc);
 
@@ -87,7 +87,7 @@ namespace RsiMacdCrossBot.Tests
         [Fact]
         public void SameTimeFrame_OversoldArmedThenFlipsOverboughtOnGoldenCross_BlocksBuyAndArmsShort()
         {
-            var engine = new RsiMacdCrossEngine(30.0, 70.0);
+            var engine = new MacdRsiCrossEngine(30.0, 70.0);
             var t0 = new DateTime(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc);
             var t1 = new DateTime(2026, 11, 20, 11, 0, 0, DateTimeKind.Utc);
 
@@ -106,7 +106,7 @@ namespace RsiMacdCrossBot.Tests
         [Fact]
         public void SmallerMacdTimeFrame_ChartH1MacdM15_TriggersOnM15CloseBeforeNextH1Close()
         {
-            var engine = new RsiMacdCrossEngine(30.0, 70.0);
+            var engine = new MacdRsiCrossEngine(30.0, 70.0);
             var h1Open = new DateTime(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc);     // 收盘 11:00
             var m15Before = new DateTime(2026, 11, 20, 10, 45, 0, DateTimeKind.Utc); // 收盘 11:00
             var m15Next = new DateTime(2026, 11, 20, 11, 0, 0, DateTimeKind.Utc);    // 收盘 11:15
@@ -130,7 +130,7 @@ namespace RsiMacdCrossBot.Tests
         [Fact]
         public void LargerMacdTimeFrame_ChartM15MacdH1_IgnoresStaleCrossAndTriggersOnNextH1Cross()
         {
-            var engine = new RsiMacdCrossEngine(30.0, 70.0);
+            var engine = new MacdRsiCrossEngine(30.0, 70.0);
             var h1Stale = new DateTime(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc); // 收盘 11:00
             var m15Arm = new DateTime(2026, 11, 20, 11, 0, 0, DateTimeKind.Utc);  // 收盘 11:15
             var h1Next = new DateTime(2026, 11, 20, 11, 0, 0, DateTimeKind.Utc);  // 收盘 12:00

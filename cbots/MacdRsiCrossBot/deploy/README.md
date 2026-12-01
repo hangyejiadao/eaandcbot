@@ -1,29 +1,29 @@
 # Ubuntu 服务器部署说明（`.cbotset` 环境变量配置版）
 
-本目录使用 Spotware 官方无头 Linux 镜像 `ghcr.io/spotware/ctrader-console:5.9.11` 运行编译产物 `RsiMacdCrossBot.algo`，并通过标准 cBot 参数文件 `config/RsiMacdCrossBot.cbotset` 传入全部策略参数（含品种、图表周期、MACD 半小时周期等）。
+本目录使用 Spotware 官方无头 Linux 镜像 `ghcr.io/spotware/ctrader-console:5.9.11` 运行编译产物 `MacdRsiCrossBot.algo`，并通过标准 cBot 参数文件 `config/MacdRsiCrossBot.cbotset` 传入全部策略参数（含品种、图表周期、MACD 半小时周期等）。
 
 ## 1. 目标服务器与目录隔离
 
 - **服务器地址**：仓库级全局 GitHub Actions 变量 `CTRADER_DEPLOY_HOST`（例如 `49.51.199.210`）
 - **SSH 用户**：可选全局变量 `CTRADER_DEPLOY_USER`（未设置时默认 `ubuntu`）
-- **部署目录**：`/home/quant/rsi-macd-cross-bot`
-- **Compose 项目名**：`rsi-macd-cross-bot`（与 `/home/quant` 下的 `SupportResistancePendingBot` 完全隔离，互不影响）
+- **部署目录**：`/home/quant/macd-rsi-cross-bot`
+- **Compose 项目名**：`macd-rsi-cross-bot`（与 `/home/quant` 下的 `SupportResistancePendingBot` 完全隔离，互不影响）
 
 最终服务器目录结构：
 
 ```text
-/home/quant/rsi-macd-cross-bot/
+/home/quant/macd-rsi-cross-bot/
   docker-compose.yml
   .env
-  config/RsiMacdCrossBot.cbotset
-  artifacts/RsiMacdCrossBot.algo
+  config/MacdRsiCrossBot.cbotset
+  artifacts/MacdRsiCrossBot.algo
   secrets/ctrader-cli.pwd
   ctrader-data/
 ```
 
 ## 2. GitHub Actions 一键构建与部署（推荐）
 
-工作流文件：`.github/workflows/rsi-macd-cross-ctrader.yml`
+工作流文件：`.github/workflows/macd-rsi-cross-ctrader.yml`
 
 ### 2.1 在 GitHub 配置 Repository Variables（非敏感）
 
@@ -33,9 +33,9 @@
 | --- | --- | --- |
 | `CTRADER_DEPLOY_HOST` | 必填 | 部署目标服务器 IP（例如 `49.51.199.210`） |
 | `CTRADER_DEPLOY_USER` | 可选 | SSH 用户名，默认 `ubuntu` |
-| `RSI_MACD_CROSS_CBOTSET` | 推荐配置 | 标准 cBot `.cbotset` JSON 参数内容（未设置时自动回退使用仓库默认预设 `presets/RsiMacdCrossBot-M30Macd.cbotset`） |
+| `MACD_RSI_CROSS_CBOTSET` | 推荐配置 | 标准 cBot `.cbotset` JSON 参数内容（兼容旧变量名 `RSI_MACD_CROSS_CBOTSET`；均未设置时自动回退使用仓库默认预设 `presets/MacdRsiCrossBot-M30Macd.cbotset`） |
 
-`RSI_MACD_CROSS_CBOTSET` 标准 `.cbotset` JSON（MACD 半小时周期 `Minute30`，其余对齐 MT5 默认参数）：
+`MACD_RSI_CROSS_CBOTSET` 标准 `.cbotset` JSON（MACD 半小时周期 `Minute30`，其余对齐 MT5 默认参数）：
 
 ```json
 {
@@ -59,7 +59,7 @@
     "MaxSlippagePips": "2",
     "MaxSpreadPips": "5",
     "MaxPositions": "1",
-    "BotLabel": "EAHubs.RsiMacdCrossBot.v1",
+    "BotLabel": "EAHubs.MacdRsiCrossBot.v1",
     "UseAtrStopLoss": "True",
     "AtrStopMultiplier": "1.5",
     "UseAtrTakeProfit": "True",
@@ -77,8 +77,8 @@
 ```
 
 > 说明：
-> - 工作流会自动校验 JSON 合法性，将 `Chart.Symbol` 和 `Chart.Period` 写入 `.env`，并将整份 JSON 写入服务器 `config/RsiMacdCrossBot.cbotset`。
-> - 你也可以在 cTrader Desktop 中调整参数后点击 **Save Parameters** 导出 `.cbotset`，直接复制内容粘贴到 `RSI_MACD_CROSS_CBOTSET`。
+> - 工作流会自动校验 JSON 合法性，将 `Chart.Symbol` 和 `Chart.Period` 写入 `.env`，并将整份 JSON 写入服务器 `config/MacdRsiCrossBot.cbotset`。
+> - 你也可以在 cTrader Desktop 中调整参数后点击 **Save Parameters** 导出 `.cbotset`，直接复制内容粘贴到 `MACD_RSI_CROSS_CBOTSET`。
 > - 首次联调如需只观察日志不下单，将 `"EnableTrading"` 改为 `"False"` 即可。
 
 ### 2.2 在 GitHub 配置 Repository Secrets（敏感凭据）
@@ -95,18 +95,18 @@
 
 ### 2.3 触发方式
 
-- **推送 `master`**：自动编译、运行单测、校验 `.cbotset` 与 `.algo` 元数据，通过后**自动部署**到 `/home/quant/rsi-macd-cross-bot`。
+- **推送 `master`**：自动编译、运行单测、校验 `.cbotset` 与 `.algo` 元数据，通过后**自动部署**到 `/home/quant/macd-rsi-cross-bot`。
 - **推送 `develop` / 发起 PR**：仅执行编译、单测和 `.algo` 校验，不部署。
-- **手动触发 `workflow_dispatch`**：立即按当前 `RSI_MACD_CROSS_CBOTSET`（或默认预设）构建并部署到 `/home/quant/rsi-macd-cross-bot`（适合仅修改 GitHub 变量后重新部署）。
+- **手动触发 `workflow_dispatch`**：立即按当前 `MACD_RSI_CROSS_CBOTSET`（或旧变量 `RSI_MACD_CROSS_CBOTSET` / 默认预设）构建并部署到 `/home/quant/macd-rsi-cross-bot`（适合仅修改 GitHub 变量后重新部署）。
 
 ## 3. 手动部署方式（不经过 Actions）
 
 ```bash
-mkdir -p /home/quant/rsi-macd-cross-bot/{artifacts,config,secrets,ctrader-data}
-cd /home/quant/rsi-macd-cross-bot
+mkdir -p /home/quant/macd-rsi-cross-bot/{artifacts,config,secrets,ctrader-data}
+cd /home/quant/macd-rsi-cross-bot
 cp .env.example .env
-# 将 presets/RsiMacdCrossBot-M30Macd.cbotset 复制到 config/RsiMacdCrossBot.cbotset
-# 将编译产物复制到 artifacts/RsiMacdCrossBot.algo
+# 将 presets/MacdRsiCrossBot-M30Macd.cbotset 复制到 config/MacdRsiCrossBot.cbotset
+# 将编译产物复制到 artifacts/MacdRsiCrossBot.algo
 printf '%s' 'YOUR_CTID_PASSWORD' > secrets/ctrader-cli.pwd
 chmod 700 secrets
 chmod 600 .env secrets/ctrader-cli.pwd
@@ -117,7 +117,7 @@ docker compose up -d
 ## 4. 运维查看日志与停止
 
 ```bash
-cd /home/quant/rsi-macd-cross-bot
+cd /home/quant/macd-rsi-cross-bot
 docker compose ps
 docker compose logs -f --tail=200
 docker compose down

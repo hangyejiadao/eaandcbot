@@ -2,11 +2,11 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RsiMacdCrossBot.Core", "RsiMacdCrossBot.Core\RsiMacdCrossBot.Core.csproj", "{B7E2D940-8C4F-4E91-9A31-1E56C4A7F101}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MacdRsiCrossBot.Core", "MacdRsiCrossBot.Core\MacdRsiCrossBot.Core.csproj", "{B7E2D940-8C4F-4E91-9A31-1E56C4A7F101}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RsiMacdCrossBot", "RsiMacdCrossBot\RsiMacdCrossBot.csproj", "{B7E2D940-8C4F-4E91-9A31-1E56C4A7F102}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MacdRsiCrossBot", "MacdRsiCrossBot\MacdRsiCrossBot.csproj", "{B7E2D940-8C4F-4E91-9A31-1E56C4A7F102}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RsiMacdCrossBot.Tests", "RsiMacdCrossBot.Tests\RsiMacdCrossBot.Tests.csproj", "{B7E2D940-8C4F-4E91-9A31-1E56C4A7F103}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MacdRsiCrossBot.Tests", "MacdRsiCrossBot.Tests\MacdRsiCrossBot.Tests.csproj", "{B7E2D940-8C4F-4E91-9A31-1E56C4A7F103}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

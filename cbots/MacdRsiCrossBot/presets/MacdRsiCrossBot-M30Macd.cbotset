@@ -19,7 +19,7 @@
     "MaxSlippagePips": "2",
     "MaxSpreadPips": "5",
     "MaxPositions": "1",
-    "BotLabel": "EAHubs.RsiMacdCrossBot.v1",
+    "BotLabel": "EAHubs.MacdRsiCrossBot.v1",
     "UseAtrStopLoss": "True",
     "AtrStopMultiplier": "1.5",
     "UseAtrTakeProfit": "True",

@@ -1,6 +1,6 @@
 using System;
 
-namespace RsiMacdCrossBot.Core
+namespace MacdRsiCrossBot.Core
 {
     /// <summary>
     /// 指标计算价格口径，对应 MQL5 的 ENUM_APPLIED_PRICE。
@@ -80,7 +80,7 @@ namespace RsiMacdCrossBot.Core
     /// <summary>
     /// RSI + 跨周期 MACD 交叉策略的核心配置快照，在运行前需调用 <see cref="Validate"/>。
     /// </summary>
-    public sealed class RsiMacdCrossSettings
+    public sealed class MacdRsiCrossSettings
     {
         /// <summary>RSI 计算周期（单位：根 K 线）。</summary>
         public int RsiPeriod { get; init; } = 14;
@@ -152,7 +152,7 @@ namespace RsiMacdCrossBot.Core
         public double TrailLock3 { get; init; } = 60.0;
 
         /// <summary>策略持仓识别标签（不能为空）。</summary>
-        public string Label { get; init; } = "EAHubs.RsiMacdCrossBot.v1";
+        public string Label { get; init; } = "EAHubs.MacdRsiCrossBot.v1";
 
         /// <summary>
         /// 校验全部策略与风控参数是否在合法边界内。

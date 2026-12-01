@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using cAlgo.API;
 using cAlgo.API.Indicators;
-using RsiMacdCrossBot.Core;
+using MacdRsiCrossBot.Core;
 
 namespace cAlgo.Robots
 {
@@ -11,16 +11,16 @@ namespace cAlgo.Robots
     /// 支持在 cTrader Desktop、cTrader Cloud 及无头 Linux Docker（ghcr.io/spotware/ctrader-console）中运行。
     /// </summary>
     [Robot(TimeZone = TimeZones.UTC, AccessRights = AccessRights.None)]
-    public sealed class RsiMacdCrossBot : Robot
+    public sealed class MacdRsiCrossBot : Robot
     {
         /// <summary>连续下单失败触发新开仓锁定的次数上限（单位：次）。</summary>
         private const int MaxConsecutiveExecutionFailures = 3;
 
         /// <summary>默认策略持仓隔离标签。</summary>
-        private const string DefaultBotLabel = "EAHubs.RsiMacdCrossBot.v1";
+        private const string DefaultBotLabel = "EAHubs.MacdRsiCrossBot.v1";
 
-        private RsiMacdCrossSettings _settings = null!;
-        private RsiMacdCrossEngine _engine = null!;
+        private MacdRsiCrossSettings _settings = null!;
+        private MacdRsiCrossEngine _engine = null!;
         private TimeFrame _resolvedMacdTimeFrame = null!;
         private Bars _macdBars = null!;
         private RelativeStrengthIndex _rsi = null!;
@@ -180,7 +180,7 @@ namespace cAlgo.Robots
                 ? Indicators.AverageTrueRange(Bars, _settings.AtrPeriod, MovingAverageType.Simple)
                 : null;
 
-            _engine = new RsiMacdCrossEngine(_settings.OversoldLevel, _settings.OverboughtLevel);
+            _engine = new MacdRsiCrossEngine(_settings.OversoldLevel, _settings.OverboughtLevel);
             _executionLocked = false;
             _consecutiveFailures = 0;
             _isInitialized = true;
@@ -274,10 +274,10 @@ namespace cAlgo.Robots
         /// <summary>
         /// 将当前 cBot 参数属性组装为不可变核心配置对象。
         /// </summary>
-        /// <returns>用于校验与运行的 <see cref="RsiMacdCrossSettings"/> 实例。</returns>
-        private RsiMacdCrossSettings BuildSettings()
+        /// <returns>用于校验与运行的 <see cref="MacdRsiCrossSettings"/> 实例。</returns>
+        private MacdRsiCrossSettings BuildSettings()
         {
-            return new RsiMacdCrossSettings
+            return new MacdRsiCrossSettings
             {
                 RsiPeriod = RsiPeriod,
                 OversoldLevel = OversoldLevel,

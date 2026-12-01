@@ -15,6 +15,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\RsiMacdCrossBot.Core\RsiMacdCrossBot.Core.csproj" />
+    <ProjectReference Include="..\MacdRsiCrossBot.Core\MacdRsiCrossBot.Core.csproj" />
   </ItemGroup>
 </Project>

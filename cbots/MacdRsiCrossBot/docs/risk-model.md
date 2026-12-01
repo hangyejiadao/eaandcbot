@@ -1,8 +1,8 @@
-# RsiMacdCrossBot 风控模型说明
+# MacdRsiCrossBot 风控模型说明
 
 ## 1. 目标与适用范围
 
-本文档定义 `RsiMacdCrossBot` 在本地、cTrader Cloud 及 Docker 容器无人值守环境中的硬性风控约束。
+本文档定义 `MacdRsiCrossBot` 在本地、cTrader Cloud 及 Docker 容器无人值守环境中的硬性风控约束。
 
 ## 2. 边界与硬性风控项
 
@@ -21,7 +21,7 @@
 
 ## 3. 参数校验清单
 
-启动阶段 `RsiMacdCrossSettings.Validate()` 自动拦截以下非法配置并调用 `Stop()`：
+启动阶段 `MacdRsiCrossSettings.Validate()` 自动拦截以下非法配置并调用 `Stop()`：
 
 - `RsiPeriod <= 0` 或不满足 `0 < OversoldLevel < OverboughtLevel < 100`。
 - 不满足 `0 < MacdFastPeriod < MacdSlowPeriod` 或 `MacdSignalPeriod <= 0`。

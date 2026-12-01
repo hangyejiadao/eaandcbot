@@ -1,4 +1,4 @@
-name: Build and Deploy RsiMacdCrossBot
+name: Build and Deploy MacdRsiCrossBot
 
 on:
   push:
@@ -6,12 +6,12 @@ on:
       - develop
       - master
     paths:
-      - "cbots/RsiMacdCrossBot/**"
-      - ".github/workflows/rsi-macd-cross-ctrader.yml"
+      - "cbots/MacdRsiCrossBot/**"
+      - ".github/workflows/macd-rsi-cross-ctrader.yml"
   pull_request:
     paths:
-      - "cbots/RsiMacdCrossBot/**"
-      - ".github/workflows/rsi-macd-cross-ctrader.yml"
+      - "cbots/MacdRsiCrossBot/**"
+      - ".github/workflows/macd-rsi-cross-ctrader.yml"
   workflow_dispatch:
 
 permissions:
@@ -19,11 +19,11 @@ permissions:
   packages: read
 
 env:
-  PROJECT_ROOT: cbots/RsiMacdCrossBot
-  ALGO_NAME: RsiMacdCrossBot.algo
-  DEFAULT_CBOTSET: cbots/RsiMacdCrossBot/presets/RsiMacdCrossBot-M30Macd.cbotset
+  PROJECT_ROOT: cbots/MacdRsiCrossBot
+  ALGO_NAME: MacdRsiCrossBot.algo
+  DEFAULT_CBOTSET: cbots/MacdRsiCrossBot/presets/MacdRsiCrossBot-M30Macd.cbotset
   CTRADER_IMAGE: ghcr.io/spotware/ctrader-console:5.9.11
-  DEPLOY_DIR: /home/quant/rsi-macd-cross-bot
+  DEPLOY_DIR: /home/quant/macd-rsi-cross-bot
 
 jobs:
   build:
@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: cbots/RsiMacdCrossBot
+        working-directory: cbots/MacdRsiCrossBot
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,43 +42,43 @@ jobs:
           dotnet-version: "8.0.x"
 
       - name: Restore
-        run: dotnet restore RsiMacdCrossBot.sln
+        run: dotnet restore MacdRsiCrossBot.sln
 
       - name: Build
-        run: dotnet build RsiMacdCrossBot.sln -c Release --no-restore -p:AlgoPublish=false
+        run: dotnet build MacdRsiCrossBot.sln -c Release --no-restore -p:AlgoPublish=false
 
       - name: Test
-        run: dotnet test RsiMacdCrossBot.Tests/RsiMacdCrossBot.Tests.csproj -c Release --no-build --nologo
+        run: dotnet test MacdRsiCrossBot.Tests/MacdRsiCrossBot.Tests.csproj -c Release --no-build --nologo
 
       - name: Validate default cbotset JSON
         shell: bash
         run: |
           set -euo pipefail
           jq -e '(.Chart.Symbol | type == "string" and length > 0) and (.Chart.Period | type == "string" and length > 0) and (.Parameters | type == "object")' \
-            presets/RsiMacdCrossBot-M30Macd.cbotset > /dev/null
+            presets/MacdRsiCrossBot-M30Macd.cbotset > /dev/null
 
       - name: Stage artifact
         run: |
           mkdir -p artifacts
-          cp RsiMacdCrossBot/bin/Release/net6.0/RsiMacdCrossBot.algo artifacts/RsiMacdCrossBot.algo
+          cp MacdRsiCrossBot/bin/Release/net6.0/MacdRsiCrossBot.algo artifacts/MacdRsiCrossBot.algo
 
       - name: Validate artifact with official cTrader image
         run: |
           docker run --rm \
             -v "$PWD/artifacts:/mnt/ctrader/algos:ro" \
             "$CTRADER_IMAGE" \
-            metadata /mnt/ctrader/algos/RsiMacdCrossBot.algo
+            metadata /mnt/ctrader/algos/MacdRsiCrossBot.algo
 
       - name: Upload cBot artifact
         uses: actions/upload-artifact@v4
         with:
-          name: rsi-macd-cross-algo-${{ github.sha }}
-          path: cbots/RsiMacdCrossBot/artifacts/RsiMacdCrossBot.algo
+          name: macd-rsi-cross-algo-${{ github.sha }}
+          path: cbots/MacdRsiCrossBot/artifacts/MacdRsiCrossBot.algo
           if-no-files-found: error
           retention-days: 14
 
   deploy:
-    name: Deploy to Ubuntu /home/quant/rsi-macd-cross-bot
+    name: Deploy to Ubuntu /home/quant/macd-rsi-cross-bot
     needs: build
     if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -114,7 +114,7 @@ jobs:
       - name: Download artifact
         uses: actions/download-artifact@v4
         with:
-          name: rsi-macd-cross-algo-${{ github.sha }}
+          name: macd-rsi-cross-algo-${{ github.sha }}
           path: deploy-package/artifacts
 
       - name: Stage deployment package from .cbotset variable
@@ -123,28 +123,28 @@ jobs:
           CTRADER_CTID: ${{ secrets.CTRADER_CTID }}
           CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
           CTRADER_PASSWORD: ${{ secrets.CTRADER_PASSWORD }}
-          RSI_MACD_CROSS_CBOTSET: ${{ vars.RSI_MACD_CROSS_CBOTSET }}
+          MACD_RSI_CROSS_CBOTSET: ${{ vars.MACD_RSI_CROSS_CBOTSET || vars.RSI_MACD_CROSS_CBOTSET }}
         run: |
           set -euo pipefail
           mkdir -p deploy-package/config deploy-package/secrets
-          cp cbots/RsiMacdCrossBot/deploy/docker-compose.yml deploy-package/docker-compose.yml
+          cp cbots/MacdRsiCrossBot/deploy/docker-compose.yml deploy-package/docker-compose.yml
 
-          if [ -n "$RSI_MACD_CROSS_CBOTSET" ]; then
-            printf '%s\n' "$RSI_MACD_CROSS_CBOTSET" > deploy-package/config/RsiMacdCrossBot.cbotset
-            echo "Using .cbotset from GitHub Actions variable RSI_MACD_CROSS_CBOTSET."
+          if [ -n "$MACD_RSI_CROSS_CBOTSET" ]; then
+            printf '%s\n' "$MACD_RSI_CROSS_CBOTSET" > deploy-package/config/MacdRsiCrossBot.cbotset
+            echo "Using .cbotset from GitHub Actions variable MACD_RSI_CROSS_CBOTSET (or legacy RSI_MACD_CROSS_CBOTSET)."
           else
-            cp "$DEFAULT_CBOTSET" deploy-package/config/RsiMacdCrossBot.cbotset
-            echo "RSI_MACD_CROSS_CBOTSET is not set; falling back to $DEFAULT_CBOTSET."
+            cp "$DEFAULT_CBOTSET" deploy-package/config/MacdRsiCrossBot.cbotset
+            echo "MACD_RSI_CROSS_CBOTSET is not set; falling back to $DEFAULT_CBOTSET."
           fi
 
           if ! jq -e '(.Chart.Symbol | type == "string" and length > 0) and (.Chart.Period | type == "string" and length > 0) and (.Parameters | type == "object")' \
-            deploy-package/config/RsiMacdCrossBot.cbotset > /dev/null; then
+            deploy-package/config/MacdRsiCrossBot.cbotset > /dev/null; then
             echo "::error::Invalid .cbotset JSON. Must contain non-empty Chart.Symbol, Chart.Period, and Parameters object."
             exit 1
           fi
 
-          CTRADER_SYMBOL="$(jq -r '.Chart.Symbol' deploy-package/config/RsiMacdCrossBot.cbotset)"
-          CTRADER_PERIOD="$(jq -r '.Chart.Period' deploy-package/config/RsiMacdCrossBot.cbotset)"
+          CTRADER_SYMBOL="$(jq -r '.Chart.Symbol' deploy-package/config/MacdRsiCrossBot.cbotset)"
+          CTRADER_PERIOD="$(jq -r '.Chart.Period' deploy-package/config/MacdRsiCrossBot.cbotset)"
 
           {
             printf 'CTRADER_CTID=%s\n' "$CTRADER_CTID"
@@ -154,7 +154,7 @@ jobs:
           } > deploy-package/.env
           printf '%s' "$CTRADER_PASSWORD" > deploy-package/secrets/ctrader-cli.pwd
           chmod 600 deploy-package/.env deploy-package/secrets/ctrader-cli.pwd
-          tar -czf rsi-macd-cross-deploy.tar.gz -C deploy-package .
+          tar -czf macd-rsi-cross-deploy.tar.gz -C deploy-package .
 
       - name: Start SSH agent
         uses: webfactory/ssh-agent@v0.9.0
@@ -172,7 +172,7 @@ jobs:
           ssh -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o StrictHostKeyChecking=yes \
             "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p $DEPLOY_DIR"
           scp -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o StrictHostKeyChecking=yes \
-            rsi-macd-cross-deploy.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_DIR/rsi-macd-cross-deploy.tar.gz"
+            macd-rsi-cross-deploy.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_DIR/macd-rsi-cross-deploy.tar.gz"
 
       - name: Deploy with Docker Compose
         shell: bash
@@ -185,8 +185,8 @@ jobs:
             "$DEPLOY_USER@$DEPLOY_HOST" "DEPLOY_DIR='$DEPLOY_DIR' bash -s" <<'REMOTE'
           set -euo pipefail
           cd "$DEPLOY_DIR"
-          tar -xzf rsi-macd-cross-deploy.tar.gz
-          rm -f rsi-macd-cross-deploy.tar.gz
+          tar -xzf macd-rsi-cross-deploy.tar.gz
+          rm -f macd-rsi-cross-deploy.tar.gz
           mkdir -p ctrader-data
           chmod 700 secrets
           chmod 600 .env secrets/ctrader-cli.pwd
@@ -203,4 +203,4 @@ jobs:
       - name: Cleanup local secrets
         if: always()
         shell: bash
-        run: rm -rf deploy-package rsi-macd-cross-deploy.tar.gz
+        run: rm -rf deploy-package macd-rsi-cross-deploy.tar.gz

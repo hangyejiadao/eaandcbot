@@ -1,14 +1,14 @@
-using RsiMacdCrossBot.Core;
+using MacdRsiCrossBot.Core;
 using Xunit;
 
-namespace RsiMacdCrossBot.Tests
+namespace MacdRsiCrossBot.Tests
 {
     public sealed class ProtectionAndTrailingTests
     {
         [Fact]
         public void SettingsValidation_DefaultConfigIsValid()
         {
-            var settings = new RsiMacdCrossSettings();
+            var settings = new MacdRsiCrossSettings();
             Assert.True(settings.Validate(out var error));
             Assert.Equal(string.Empty, error);
         }
@@ -16,7 +16,7 @@ namespace RsiMacdCrossBot.Tests
         [Fact]
         public void SettingsValidation_RejectsLiveTradingWithoutStopLoss()
         {
-            var settings = new RsiMacdCrossSettings
+            var settings = new MacdRsiCrossSettings
             {
                 EnableTrading = true,
                 UseAtrStopLoss = false
@@ -29,10 +29,10 @@ namespace RsiMacdCrossBot.Tests
         [Fact]
         public void SettingsValidation_RejectsInvalidMacdOrTrailingParameters()
         {
-            var badMacd = new RsiMacdCrossSettings { MacdFastPeriod = 26, MacdSlowPeriod = 12 };
+            var badMacd = new MacdRsiCrossSettings { MacdFastPeriod = 26, MacdSlowPeriod = 12 };
             Assert.False(badMacd.Validate(out _));
 
-            var badTrail = new RsiMacdCrossSettings
+            var badTrail = new MacdRsiCrossSettings
             {
                 UseTrailingStop = true,
                 TrailTrigger1 = 100,

@@ -1,12 +1,12 @@
 using System;
 
-namespace RsiMacdCrossBot.Core
+namespace MacdRsiCrossBot.Core
 {
     /// <summary>
     /// RSI 超卖/超买 + 指定周期 MACD 金叉/死叉核心状态机（与 MQL5 CRsiMacdCrossStrategy 保持一致口径）。
     /// 本类只做纯状态推进与信号计算，不包含任何交易执行代码。
     /// </summary>
-    public sealed class RsiMacdCrossEngine
+    public sealed class MacdRsiCrossEngine
     {
         private readonly double _oversoldLevel;
         private readonly double _overboughtLevel;
@@ -27,7 +27,7 @@ namespace RsiMacdCrossBot.Core
         /// </summary>
         /// <param name="oversoldLevel">RSI 超卖阈值（RSI &lt;= 该值判为超卖）。</param>
         /// <param name="overboughtLevel">RSI 超买阈值（RSI &gt;= 该值判为超买）。</param>
-        public RsiMacdCrossEngine(double oversoldLevel, double overboughtLevel)
+        public MacdRsiCrossEngine(double oversoldLevel, double overboughtLevel)
         {
             if (oversoldLevel <= 0.0 || overboughtLevel >= 100.0 || oversoldLevel >= overboughtLevel)
                 throw new ArgumentOutOfRangeException(nameof(oversoldLevel), "RSI 阈值必须满足 0 < 超卖阈值 < 超买阈值 < 100。");

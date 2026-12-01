@@ -1,8 +1,8 @@
-# RsiMacdCrossBot 策略规则说明
+# MacdRsiCrossBot 策略规则说明
 
 ## 1. 目标与来源
 
-- **策略名称与版本**：`RsiMacdCrossBot v1.0`（对应 MQL5 `MacdRsiDivergenceAlgo.mq5` v1.31 + 自定义 MACD 周期扩展）。
+- **策略名称与版本**：`MacdRsiCrossBot v1.0`（对应 MQL5 `MacdRsiDivergenceAlgo.mq5` v1.31 + 自定义 MACD 周期扩展）。
 - **交易市场与周期**：任意 cTrader 支持品种与时间周期，默认在 `H1` 图表周期运行 RSI 与 ATR，MACD 默认跟随图表周期，可独立指定自定义周期（如 `Minute15`、`Hour`、`Hour4`）。
 
 ## 2. 数据与已收盘语义

@@ -1,4 +1,4 @@
-# RsiMacdCrossBot（cTrader cBot + Docker 部署版）
+# MacdRsiCrossBot（cTrader cBot + Docker 部署版）
 
 ## 1. 目标
 
@@ -7,11 +7,11 @@
 ## 2. 适用范围与目录结构
 
 ```text
-cbots/RsiMacdCrossBot/
-  RsiMacdCrossBot.sln                  # 解决方案（兼容 .NET 8 Docker 与本地 .NET SDK）
-  RsiMacdCrossBot.Core/                # 纯 C# 策略状态机、跨周期收盘计算、ATR 与分档移动止损
-  RsiMacdCrossBot/                     # cTrader Robot 执行层，编译生成 RsiMacdCrossBot.algo
-  RsiMacdCrossBot.Tests/               # xUnit 核心逻辑与风控单元测试
+cbots/MacdRsiCrossBot/
+  MacdRsiCrossBot.sln                  # 解决方案（兼容 .NET 8 Docker 与本地 .NET SDK）
+  MacdRsiCrossBot.Core/                # 纯 C# 策略状态机、跨周期收盘计算、ATR 与分档移动止损
+  MacdRsiCrossBot/                     # cTrader Robot 执行层，编译生成 MacdRsiCrossBot.algo
+  MacdRsiCrossBot.Tests/               # xUnit 核心逻辑与风控单元测试
   Dockerfile                           # 多阶段 Docker 构建与单测验证
   compose.yaml                         # 本地一键构建并导出 .algo 产物
   deploy/                              # ctrader-console Docker 运行配置与 .env.example
@@ -46,7 +46,7 @@ cbots/RsiMacdCrossBot/
 | 交易与风控 | 最大允许滑点(pip) | `MaxSlippagePips` | `2.0` | `> 0` 使用市价范围单，`0` 为普通市价单 |
 | 交易与风控 | 最大允许点差(pip) | `MaxSpreadPips` | `5.0` | `0` 关闭点差过滤 |
 | 交易与风控 | 最大同时持仓数(笔) | `MaxPositions` | `1` | 同品种同标签最大持仓数 |
-| 交易与风控 | 策略持仓标签 | `BotLabel` | `EAHubs.RsiMacdCrossBot.v1` | 仓位隔离标签 |
+| 交易与风控 | 策略持仓标签 | `BotLabel` | `EAHubs.MacdRsiCrossBot.v1` | 仓位隔离标签 |
 | ATR 止盈止损 | 启用ATR止损 | `UseAtrStopLoss` | `true` | 开启实际下单时必须为 `true` |
 | ATR 止盈止损 | 止损距离(ATR倍数) | `AtrStopMultiplier` | `1.5` | 基于上一根已收盘图表 ATR |
 | ATR 止盈止损 | 启用ATR止盈 | `UseAtrTakeProfit` | `true` | 是否附带 ATR 止盈 |
@@ -62,16 +62,16 @@ cbots/RsiMacdCrossBot/
 
 ## 5. 服务器部署（全局 GitHub Actions 变量）
 
-- **全局 Variables（非敏感）**：`CTRADER_DEPLOY_HOST`、`CTRADER_DEPLOY_USER`（可选，默认 `ubuntu`）、`RSI_MACD_CROSS_CBOTSET`（标准 `.cbotset` JSON 参数；未配置时回退使用 [RsiMacdCrossBot-M30Macd.cbotset](presets/RsiMacdCrossBot-M30Macd.cbotset)）。
+- **全局 Variables（非敏感）**：`CTRADER_DEPLOY_HOST`、`CTRADER_DEPLOY_USER`（可选，默认 `ubuntu`）、`MACD_RSI_CROSS_CBOTSET`（标准 `.cbotset` JSON 参数；兼容旧变量 `RSI_MACD_CROSS_CBOTSET`，均未配置时回退使用 [MacdRsiCrossBot-M30Macd.cbotset](presets/MacdRsiCrossBot-M30Macd.cbotset)）。
 - **Secrets（敏感凭据）**：`SR_DEPLOY_SSH_KEY`、`SR_DEPLOY_KNOWN_HOSTS`、`CTRADER_CTID`、`CTRADER_ACCOUNT`、`CTRADER_PASSWORD`。
-- **目标路径**：`/home/quant/rsi-macd-cross-bot`（独立 Compose 项目名 `rsi-macd-cross-bot`，与 `/home/quant` 下已有 cBot 完全隔离）。
-- **自动化部署流水线**：`.github/workflows/rsi-macd-cross-ctrader.yml`（推送 `master` 或手动 `workflow_dispatch` 构建测试通过后自动部署，PR 与 `develop` 仅构建验证不部署）。
+- **目标路径**：`/home/quant/macd-rsi-cross-bot`（独立 Compose 项目名 `macd-rsi-cross-bot`，与 `/home/quant` 下已有 cBot 完全隔离）。
+- **自动化部署流水线**：`.github/workflows/macd-rsi-cross-ctrader.yml`（推送 `master` 或手动 `workflow_dispatch` 构建测试通过后自动部署，PR 与 `develop` 仅构建验证不部署）。
 - 完整手动与自动部署步骤见 [deploy/README.md](deploy/README.md)。
 
 ## 6. 测试与验收门禁
 
-1. `dotnet build RsiMacdCrossBot.sln -c Release`：通过 C# 编译、cTrader `.algo` 打包及 `Validate-CBotStandards.ps1` 注释/中文参数校验。
-2. `dotnet test RsiMacdCrossBot.Tests/RsiMacdCrossBot.Tests.csproj -c Release`：全部核心状态机、跨周期排序、ATR 保护与分档移动止损单测通过。
+1. `dotnet build MacdRsiCrossBot.sln -c Release`：通过 C# 编译、cTrader `.algo` 打包及 `Validate-CBotStandards.ps1` 注释/中文参数校验。
+2. `dotnet test MacdRsiCrossBot.Tests/MacdRsiCrossBot.Tests.csproj -c Release`：全部核心状态机、跨周期排序、ATR 保护与分档移动止损单测通过。
 3. 上线前必须在 cTrader 模拟账户或回测中完成样本内/样本外测试，并用 `ctrader-console metadata` 验证 `.algo`。
 
 ## 7. 已知限制

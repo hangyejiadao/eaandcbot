@@ -5,7 +5,7 @@
 ## 1. 架构与隔离
 
 - **部署目录**：`/home/quant/portainer`
-- **Compose 项目名**：`portainer`（与 `/home/quant` 和 `/home/quant/rsi-macd-cross-bot` 互相独立，不会影响运行中的交易容器）
+- **Compose 项目名**：`portainer`（与 `/home/quant` 和 `/home/quant/macd-rsi-cross-bot` 互相独立，不会影响运行中的交易容器）
 - **本地监听**：仅绑定 `127.0.0.1:19000 -> 9000`（不直接对外暴露任何管理端口）
 - **外部访问**：Nginx `/etc/nginx/conf.d/docker-hangyejiadao.conf` 提供 `https://docker.hangyejiadao.vip` 反向代理与 WebSocket 升级（用于实时滚动日志和终端）
 - **持久化数据**：`/home/quant/portainer/data`
