@@ -723,6 +723,32 @@ _ORDER_OPERATIONS = {"Buy", "Sell", "DriftBuy", "DriftSell",
                      "PendingBuy", "PendingSell"}
 
 
+# ---------------- 交易配置 ----------------
+
+@app.get("/api/trade-config")
+async def get_trade_config():
+    """交易配置(存 sidecar 设置表):目前只有默认手数,开仓页据此
+    初始化手数输入框;未配置时 default_lots 为 null,前端用内置值。"""
+    raw = sidecar.get_setting("default_lots", "")
+    try:
+        lots = float(raw) if raw else None
+    except ValueError:
+        lots = None
+    return {"default_lots": lots}
+
+
+@app.put("/api/trade-config")
+async def put_trade_config(payload: dict):
+    lots = payload.get("default_lots")
+    if isinstance(lots, bool) or not isinstance(lots, (int, float)):
+        raise HTTPException(400, "默认手数必须是数字")
+    lots = float(lots)
+    if not (0 < lots <= 10000):
+        raise HTTPException(400, "默认手数须大于 0 且不超过 10000")
+    sidecar.set_setting("default_lots", str(lots))
+    return {"ok": True, "default_lots": lots}
+
+
 @app.post("/api/trade/order")
 async def trade_order(payload: dict):
     """统一开仓:市价(Buy/Sell,网关直连)、挂单(PendingBuy/PendingSell,

@@ -354,9 +354,20 @@ async function loadStrategies() {
   }
 }
 
+async function loadDefaultLots() {
+  try {
+    const resp = await client.get('/api/trade-config')
+    const lots = resp.data && resp.data.default_lots
+    if (typeof lots === 'number' && lots > 0) order.volume = lots
+  } catch (e) {
+    /* 未配置默认手数时保持内置 0.01 */
+  }
+}
+
 onMounted(() => {
   loadStrategies()
   loadPending()
+  loadDefaultLots()
 })
 </script>
 

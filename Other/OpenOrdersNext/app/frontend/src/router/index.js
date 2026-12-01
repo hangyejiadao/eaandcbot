@@ -6,6 +6,7 @@ import ForceChangePassword from '../views/ForceChangePassword.vue'
 import Positions from '../views/Positions.vue'
 import Configs from '../views/Configs.vue'
 import Trade from '../views/Trade.vue'
+import TradeConfig from '../views/TradeConfig.vue'
 import PriceAlerts from '../views/PriceAlerts.vue'
 import Strategies from '../views/Strategies.vue'
 import AutoTrade from '../views/AutoTrade.vue'
@@ -40,7 +41,8 @@ import Placeholder from '../views/Placeholder.vue'
 const pages = [
   { path: 'positions', title: '持仓', phase: 1, component: Positions },
   { path: 'configs', title: 'SuperEa 策略配置', phase: 1, component: Configs },
-  { path: 'trade', title: '交易管理', phase: 2, component: Trade },
+  { path: 'trade', title: '开仓', phase: 2, component: Trade },
+  { path: 'trade-config', title: '交易配置', phase: 2, component: TradeConfig },
   { path: 'strategies', title: '交易策略', phase: 2, component: Strategies },
   { path: 'autotrade', title: '自动交易', phase: 2, component: AutoTrade },
   { path: 'autotrade-llm', title: '自动交易（大模型）', phase: 6, component: AutoTradeLlm },

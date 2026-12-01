@@ -16,7 +16,8 @@
         <el-sub-menu index="g-trade">
           <template #title>交易</template>
           <el-menu-item index="/positions">持仓</el-menu-item>
-          <el-menu-item index="/trade">交易管理</el-menu-item>
+          <el-menu-item index="/trade">开仓</el-menu-item>
+          <el-menu-item index="/trade-config">交易配置</el-menu-item>
           <el-menu-item index="/configs">SuperEa 策略配置</el-menu-item>
           <el-menu-item index="/strategies">交易策略</el-menu-item>
           <el-menu-item index="/autotrade">自动交易</el-menu-item>
