@@ -2092,6 +2092,8 @@ async def send_conversation_message_stream(conversation_id: int,
 from ..application.scheduled_tasks import ScheduledTaskService
 
 _ai_tasks = ScheduledTaskService(db.connect)
+# 助手聊天里的定时任务管理指令与调度器共用同一任务服务实例
+_assistant.bind_tasks(_ai_tasks)
 
 
 @app.get("/api/ai-tasks")

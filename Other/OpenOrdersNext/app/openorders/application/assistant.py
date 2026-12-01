@@ -29,11 +29,18 @@ AI 助手(应用服务,对应 .NET 版 AiAssistant 的对话核心):
     方声明意图,且拉取失败不让整条发送失败——只注入失败注记,
     让模型如实告知用户(不要谎称没有配置 MCP)。
 
+  - 定时任务管理指令:确定性指令层(不经大模型)——消息命中
+    「动作词 + 定时任务名」时直接调 ScheduledTaskService 执行
+    停用/启用/删除/列出/立即运行并如实回报,网页与微信共用;
+    匹配不到任务名不拦截,照常走大模型对话。
+
 BotSharp 式工具调用仍不在范围(供应方 muse2api 不支持
 tool_calls)。
 """
 
 from __future__ import annotations
+
+import threading
 
 from ..infrastructure import llm_client
 from ..infrastructure.persistence import ai_configs, ef
@@ -56,6 +63,58 @@ _IMAGE_EXTS = {"image/png": ".png", "image/jpeg": ".jpg",
                "image/gif": ".gif", "image/webp": ".webp"}
 
 
+# ---------- 定时任务管理指令 ----------
+# 助手聊天里的确定性指令层:用户说「停用/启用/删除/列出/立即运行
+# + 定时任务名」时直接调任务服务执行并回报,不经大模型(不依赖
+# 模型 tool_calls)。只认短句 + 明确动作词;匹配不到任务名时不
+# 拦截、照常走大模型对话;有多个候选时只列出、不动手。
+_TASK_CMD_NOISE = ("定时任务", "AI任务", "ai任务", "任务", "请",
+                   "帮我", "把", "这个", "那个", "一下", "下",
+                   " ", "　", "「", "」", "“", "”", "\"", "'",
+                   "：", ":", "，", ",", "。", "！", "!", "？", "?")
+_TASK_CMD_ACTIONS = (
+    ("delete", ("删除", "删掉", "移除")),
+    ("disable", ("停用", "禁用", "暂停", "关掉", "关闭", "取消",
+                 "停掉")),
+    ("enable", ("启用", "开启", "恢复", "打开")),
+    ("run", ("立即运行", "马上运行", "现在运行", "立刻运行",
+             "运行一次", "执行一次", "跑一次")),
+    ("list", ("列出", "查看", "有哪些", "列表", "显示", "看看")),
+)
+
+
+def _parse_task_command(text: str):
+    """解析定时任务管理指令,返回 (动作, 名称引用) 或 None。
+    动作 in {list, disable, enable, delete, run};list 时引用为空。"""
+    t = (text or "").strip()
+    if not t or len(t) > 80:
+        return None
+    for action, verbs in _TASK_CMD_ACTIONS:
+        for verb in verbs:
+            if verb not in t:
+                continue
+            if action == "list":
+                if "任务" in t:
+                    return ("list", "")
+                continue
+            ref = t.replace(verb, "")
+            for noise in _TASK_CMD_NOISE:
+                ref = ref.replace(noise, "")
+            return (action, ref.strip())
+    return None
+
+
+def _match_task_by_name(ref: str, tasks: list):
+    """按名称引用找任务:全名相等优先,其次名称互含。"""
+    if not ref:
+        return []
+    exact = [t for t in tasks if t.get("name") == ref]
+    if exact:
+        return exact
+    return [t for t in tasks
+            if t.get("name") and (t["name"] in ref or ref in t["name"])]
+
+
 def is_image_model(model: str) -> bool:
     """按模型名判断是否为文生图模型(大小写不敏感,子串命中)。"""
     name = (model or "").lower()
@@ -75,6 +134,12 @@ def _conversation_public(row, message_count=None,
 class AssistantService:
     def __init__(self, connect):
         self._connect = connect
+        # 定时任务服务(与调度器/API 共用同一实例,由 app 装配时
+        # 绑定;未绑定时任务管理指令不拦截、照常走大模型)
+        self._tasks = None
+
+    def bind_tasks(self, tasks) -> None:
+        self._tasks = tasks
         # 只读上下文提供者(宿主注入):fn(kind) -> 提示文本,失败抛异常
         self.context_provider = None
         # MCP 实时数据提供者(宿主注入):fn(content) -> 提示文本,
@@ -362,6 +427,69 @@ class AssistantService:
                 "provider": prepared["provider"]["name"],
                 "model": prepared["model"]}
 
+    def _task_command_reply(self, content: str):
+        """命中定时任务管理指令时执行并返回回复文本;未命中返回
+        None(走正常大模型对话)。多个同名候选时不执行、只列出
+        请用户说完整;执行结果如实回报,不假装成功。"""
+        parsed = _parse_task_command(content)
+        if parsed is None or self._tasks is None:
+            return None
+        action, ref = parsed
+        try:
+            tasks = self._tasks.list_tasks()
+        except Exception:
+            return None
+        if action == "list":
+            if not tasks:
+                return "当前没有任何定时任务。"
+            lines = ["当前定时任务："]
+            for t in tasks:
+                state = "启用" if t["enabled"] else "已停用"
+                nxt = t.get("next_run_at") or "无"
+                lines.append(
+                    f"- 「{t['name']}」（{state}，下次运行：{nxt}）")
+            return "\n".join(lines)
+        matches = _match_task_by_name(ref, tasks)
+        if not matches:
+            return None
+        if len(matches) > 1:
+            names = "、".join(f"「{t['name']}」" for t in matches)
+            return (f"有多个任务和「{ref}」对得上：{names}。"
+                    "请把任务名说完整一点，我再操作。")
+        task = matches[0]
+        name = task["name"]
+        try:
+            if action == "disable":
+                if not task["enabled"]:
+                    return f"定时任务「{name}」已经是停用状态，不用再停。"
+                self._tasks.update_task(task["id"], {"enabled": 0})
+                return (f"已停用定时任务「{name}」，它不会再按计划运行。"
+                        f"想恢复时说「启用{name}」即可。")
+            if action == "enable":
+                if task["enabled"]:
+                    return f"定时任务「{name}」已经在启用状态。"
+                self._tasks.update_task(task["id"], {"enabled": 1})
+                fresh = [t for t in self._tasks.list_tasks()
+                         if t["id"] == task["id"]]
+                nxt = fresh[0].get("next_run_at") if fresh else ""
+                return (f"已启用定时任务「{name}」"
+                        f"（下次运行：{nxt or '待定'}）。")
+            if action == "delete":
+                self._tasks.delete_task(task["id"])
+                return (f"已删除定时任务「{name}」。"
+                        "删除后不能恢复，需要的话请重新创建。")
+            if action == "run":
+                if self._tasks.is_running(task["id"]):
+                    return f"定时任务「{name}」正在运行中，不用重复触发。"
+                threading.Thread(target=self._tasks.run_now,
+                                 args=(task["id"],),
+                                 daemon=True).start()
+                return (f"已触发定时任务「{name}」立即运行，"
+                        "执行结果会按任务的投递设置发送。")
+        except ServiceError as e:
+            return f"操作没有成功：{e.message}"
+        return None
+
     def send(self, conversation_id: int, content: str,
              provider_id=None, model: str = "", skill_id=None,
              attachment_ids=None, include_context=None) -> dict:
@@ -370,6 +498,9 @@ class AssistantService:
             prepared = self._prepare(
                 conn, conversation_id, content, provider_id, model,
                 skill_id, attachment_ids, include_context)
+            command_reply = self._task_command_reply(prepared["content"])
+            if command_reply is not None:
+                return self._persist(conn, prepared, command_reply)
             if is_image_model(prepared["model"]):
                 reply, staged = self._generate_image_reply(prepared)
                 return self._persist(conn, prepared, reply,
@@ -396,6 +527,12 @@ class AssistantService:
             prepared = self._prepare(
                 conn, conversation_id, content, provider_id, model,
                 skill_id, attachment_ids, include_context)
+            command_reply = self._task_command_reply(prepared["content"])
+            if command_reply is not None:
+                # 任务管理指令没有流式增量:执行完直接产出 done
+                result = self._persist(conn, prepared, command_reply)
+                yield {"type": "done", **result}
+                return
             if is_image_model(prepared["model"]):
                 # 图片生成没有流式增量:生成完直接产出 done
                 reply, staged = self._generate_image_reply(prepared)
