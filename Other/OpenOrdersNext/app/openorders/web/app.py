@@ -3510,6 +3510,16 @@ _TRADEX_CACHE: dict = {}
 _TRADEX_CACHE_TTL = 3600.0
 _TRADEX_CACHE_MAX = 128
 
+
+def _tradex_browser_cache(path: str) -> str:
+    """浏览器侧缓存口径:一般静态资源缓存 1 小时;lab.js 是本站
+    K 线 WebSocket 补丁的载体(见 _tradex_patch_labjs),必须每次
+    重新验证,否则补丁上线后最长一小时不生效(2026-12-01 实测
+    踩到:部署完图表仍走 HTTP 请求 bars)。"""
+    if path.rstrip("/").lower().endswith("lab.js"):
+        return "no-cache"
+    return "public, max-age=3600"
+
 # TradeX K 线(/api/bars)进程内缓存:切周期时图表只发这一个请求,而
 # hub 每次都现调终端 copy_rates 拉 1000 根,终端侧要数秒。改为后台
 # 预热线程每 10 秒把 XAUUSD 五个周期的最新数据刷进这里(见预热段),
@@ -3629,7 +3639,7 @@ async def tradex_proxy(request: Request, path: str = ""):
         if hit and time.time() - hit[0] < _TRADEX_CACHE_TTL:
             return Response(content=hit[1], status_code=200,
                             headers={"Cache-Control":
-                                     "public, max-age=3600"},
+                                     _tradex_browser_cache(path)},
                             media_type=hit[2])
     upstream = f"{_TRADEX_HTTP}/{path}"
     if effective_query:
@@ -3679,7 +3689,9 @@ async def tradex_proxy(request: Request, path: str = ""):
     # 静态资源两层缓存:浏览器缓存 1h(#50)+ 本进程缓存(见函数头);
     # hub.html 入口不缓存,上游发新版时仍能第一时间拿到新入口。
     if cache_key is not None and resp.status_code == 200:
-        if not any(k.lower() == "cache-control" for k in out_headers):
+        if path.rstrip("/").lower().endswith("lab.js"):
+            out_headers["Cache-Control"] = "no-cache"
+        elif not any(k.lower() == "cache-control" for k in out_headers):
             out_headers["Cache-Control"] = "public, max-age=3600"
         if len(_TRADEX_CACHE) >= _TRADEX_CACHE_MAX:
             _TRADEX_CACHE.clear()
