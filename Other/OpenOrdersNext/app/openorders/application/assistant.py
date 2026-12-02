@@ -41,9 +41,11 @@ tool_calls)。
 
 from __future__ import annotations
 
+import json
 import threading
 
 from ..infrastructure import llm_client
+from ..infrastructure.mcp_client import McpToolset
 from ..infrastructure.persistence import ai_configs, ef, sidecar
 from . import attachments as attachments_svc
 from .errors import ServiceError
@@ -54,6 +56,8 @@ SYSTEM_PROMPT = (
     "明确标注不确定性与风险,不承诺收益。")
 
 _HISTORY_LIMIT = 40
+_MAX_TOOL_ROUNDS = 8
+_TOOL_RESULT_PERSIST_LIMIT = 4000
 
 # 图片生成模型判定:模型名含任一片段即走 /images/generations,
 # 不走对话补全(这类模型多半也不接受 chat 形状的请求)。
@@ -140,9 +144,12 @@ class AssistantService:
         self._tasks = None
         # 只读上下文提供者(宿主注入):fn(kind) -> 提示文本,失败抛异常
         self.context_provider = None
-        # MCP 实时数据提供者(宿主注入):fn(content, recent_user_texts) -> 提示文本,
+        # MCP 实时数据提供者(宿主注入,降级兜底):fn(content, recent_user_texts) -> 提示文本,
         # 可抛异常;_prepare 捕获后转失败注记,不让发送失败
         self.mcp_context_provider = None
+        # 已启用 MCP 配置列表提供者(宿主注入):fn() -> list[dict],
+        # 用于 Agent 多轮 SSE Tool Calling 发现并自主调用全部已启用 MCP 工具
+        self.mcp_configs_provider = None
         # 默认供应方查询(宿主注入):fn() -> int|None,返回用户在
         # 「AI 配置」里指定的默认供应方 id;未指定时返回 None,
         # _resolve_provider 据此在显式指定之后、第一个启用之前取用
@@ -219,6 +226,7 @@ class AssistantService:
             if msg_ids:
                 try:
                     sidecar.delete_message_reasonings(msg_ids)
+                    sidecar.delete_message_tool_calls(msg_ids)
                 except Exception:
                     pass
         finally:
@@ -238,9 +246,14 @@ class AssistantService:
                 reasonings = sidecar.load_message_reasonings(msg_ids)
             except Exception:
                 reasonings = {}
+            try:
+                tool_calls_map = sidecar.load_message_tool_calls(msg_ids)
+            except Exception:
+                tool_calls_map = {}
             return [{"id": r["Id"], "conversation_id": conversation_id,
                      "role": r["Role"], "content": r["Content"],
                      "reasoning": reasonings.get(r["Id"], ""),
+                     "tool_calls": tool_calls_map.get(r["Id"], []),
                      "attachments": by_message.get(r["Id"], []),
                      "created_at": ef.utc_text(
                          ef.parse_dt(r["CreatedUtc"]) or ef.utc_now())}
@@ -273,7 +286,8 @@ class AssistantService:
 
     def _prepare(self, conn, conversation_id: int, content: str,
                  provider_id=None, model: str = "", skill_id=None,
-                 attachment_ids=None, include_context=None):
+                 attachment_ids=None, include_context=None,
+                 inject_mcp_context: bool = True):
         """校验并组装一次发送所需的全部材料(不落库、不调上游)。"""
         content = (content or "").strip()
         staged = []
@@ -330,49 +344,107 @@ class AssistantService:
             "SELECT Role, Content FROM AiMessages"
             " WHERE AiConversationId=? ORDER BY Id DESC LIMIT ?",
             (conversation_id, _HISTORY_LIMIT)).fetchall()
-        mcp_text = ""
-        if self.mcp_context_provider is not None:
-            # MCP 拉取失败刻意不向上抛(与 context_provider 的口径
-            # 不同):注入失败注记,让模型如实告知用户本次没拉到。
-            # 除本条消息外把最近几条用户消息一并给提供者:追问
-            # (「下降空间多不多」「结合 SMC」)往往不再重复品种名,
-            # 提供者靠历史回补品种/周期,不然会误判「没接 MCP」。
-            recent_user_texts = [
-                row["Content"] for row in history
-                if str(row["Role"]).lower() == "user"
-                and row["Content"]]
-            try:
-                mcp_text = self.mcp_context_provider(
-                    content, recent_user_texts)
-            except Exception as e:
-                mcp_text = (
-                    f"【MCP 实时数据拉取失败：{e}】"
-                    "(MCP 已配置但本次拉取失败，请如实告知用户"
-                    "失败原因，不要说没有配置 MCP。)")
-            if mcp_text:
-                # 并入第一条 system(主提示)而不是另加一条:
-                # 部分 OpenAI 兼容网关只认第一条 system 消息,
-                # 多出的会被静默丢弃,分开加会让注入到不了模型。
-                messages[0]["content"] += "\n\n" + mcp_text
+        recent_user_texts = [
+            row["Content"] for row in history
+            if str(row["Role"]).lower() == "user" and row["Content"]]
         for row in reversed(history):
             messages.append({"role": row["Role"],
                              "content": row["Content"]})
         user_content = self._user_content(content, staged)
-        if mcp_text:
-            # 同一份数据/注记再贴进本条用户消息一起发:system
-            # 通道经某些网关会被丢弃、或被模型当背景忽略,
-            # 用户消息是必达通道。落库仍用原始 content
-            # (prepared["content"]),不污染会话记录。
-            if isinstance(user_content, str):
-                user_content = (mcp_text + "\n\n【用户消息】\n"
-                                + user_content)
-            else:
-                user_content = ([{"type": "text", "text": mcp_text}]
-                                + list(user_content))
         messages.append({"role": "user", "content": user_content})
-        return {"conversation": conversation, "provider": provider,
-                "model": use_model, "messages": messages,
-                "staged": staged, "content": content}
+        prepared = {"conversation": conversation, "provider": provider,
+                    "model": use_model, "messages": messages,
+                    "staged": staged, "content": content,
+                    "recent_user_texts": recent_user_texts}
+        if inject_mcp_context:
+            self._inject_legacy_mcp_context(prepared)
+        return prepared
+
+    @staticmethod
+    def _inject_note_into_messages(messages: list[dict], note: str) -> None:
+        """把 MCP 提示/实时快照并入第一条 system 与最后一条 user 消息。"""
+        if not note or not messages:
+            return
+        messages[0]["content"] += "\n\n" + note
+        last = messages[-1]
+        if last.get("role") == "user":
+            uc = last.get("content")
+            if isinstance(uc, str):
+                last["content"] = note + "\n\n【用户消息】\n" + uc
+            elif isinstance(uc, list):
+                last["content"] = [{"type": "text", "text": note}] + list(uc)
+
+    def _inject_legacy_mcp_context(self, prepared: dict) -> None:
+        """降级路径:不支持 tool_calls 时通过 mcp_context_provider 发前预拉取注入。"""
+        if self.mcp_context_provider is None:
+            return
+        try:
+            mcp_text = self.mcp_context_provider(
+                prepared["content"], prepared.get("recent_user_texts") or [])
+        except Exception as e:
+            mcp_text = (
+                f"【MCP 实时数据拉取失败：{e}】"
+                "(MCP 已配置但本次拉取失败，请如实告知用户"
+                "失败原因，不要说没有配置 MCP。)")
+        if mcp_text:
+            self._inject_note_into_messages(prepared["messages"], mcp_text)
+
+    def _discover_mcp_toolset(self) -> McpToolset | None:
+        """发现全部已启用 MCP 的工具集合;无启用配置时返回 None。"""
+        if self.mcp_configs_provider is None:
+            return None
+        try:
+            configs = self.mcp_configs_provider() or []
+        except Exception:
+            return None
+        enabled = [c for c in configs if c.get("enabled")]
+        if not enabled:
+            return None
+        toolset = McpToolset(enabled)
+        toolset.discover()
+        return toolset
+
+    @staticmethod
+    def _build_mcp_tools_system_note(toolset: McpToolset) -> str:
+        """生成告知模型可用 MCP 工具能力的系统说明。"""
+        servers = "、".join(
+            f"「{s['name']}」({s['tool_count']} 个工具)"
+            for s in toolset.connected_servers)
+        note = (
+            f"【MCP 工具已就绪：已连接 {servers}】"
+            "当用户询问实时行情、K 线、账户、持仓、订单、日志或其他外部数据时，"
+            "请直接调用对应的 MCP 工具获取真实数据，不要编造数据，也不要声称未接入 MCP。"
+            "若涉及真实下单、平仓、修改止损止盈等资金操作，请先向用户明确确认参数后再执行。"
+        )
+        if toolset.errors:
+            note += "\n【部分 MCP 连接异常】" + "；".join(toolset.errors[:3])
+        return note
+
+    @staticmethod
+    def _parse_tool_arguments(raw_args) -> tuple[dict, str]:
+        """解析模型输出的 tool_calls arguments JSON 字符串。"""
+        if isinstance(raw_args, dict):
+            return raw_args, ""
+        text = str(raw_args or "").strip()
+        if not text:
+            return {}, ""
+        try:
+            parsed = json.loads(text)
+        except ValueError as e:
+            return {}, f"工具参数 JSON 解析失败({e})，请修正参数后重试"
+        if not isinstance(parsed, dict):
+            return {}, "工具参数必须是 JSON 对象，请修正后重试"
+        return parsed, ""
+
+    @staticmethod
+    def _clone_messages(messages: list[dict]) -> list[dict]:
+        cloned = []
+        for m in messages:
+            item = dict(m)
+            if isinstance(item.get("content"), list):
+                item["content"] = list(item["content"])
+            cloned.append(item)
+        return cloned
 
     @staticmethod
     def _user_content(content: str, staged: list[dict]):
@@ -427,7 +499,8 @@ class AssistantService:
         return reply, [meta]
 
     def _persist(self, conn, prepared: dict, reply: str,
-                 assistant_staged=None, reasoning: str = "") -> dict:
+                 assistant_staged=None, reasoning: str = "",
+                 tool_calls: list[dict] | None = None) -> dict:
         conversation_id = prepared["conversation"]["id"]
         stamp = ef.utc_text()
         cur = conn.execute(
@@ -440,7 +513,7 @@ class AssistantService:
         user_message = {"id": user_id,
                         "conversation_id": conversation_id,
                         "role": "user", "content": prepared["content"],
-                        "reasoning": "",
+                        "reasoning": "", "tool_calls": [],
                         "attachments": claimed, "created_at": stamp}
         cur = conn.execute(
             "INSERT INTO AiMessages (AiConversationId, Role,"
@@ -450,10 +523,12 @@ class AssistantService:
         assistant_claimed = attachments_svc.claim(
             conn, assistant_id, assistant_staged or [])
         reasoning_text = (reasoning or "").strip()
+        saved_tools = list(tool_calls or [])
         assistant_message = {"id": assistant_id,
                              "conversation_id": conversation_id,
                              "role": "assistant", "content": reply,
                              "reasoning": reasoning_text,
+                             "tool_calls": saved_tools,
                              "attachments": assistant_claimed,
                              "created_at": stamp}
         if prepared["conversation"]["title"] == "新对话":
@@ -465,6 +540,11 @@ class AssistantService:
         if reasoning_text:
             try:
                 sidecar.save_message_reasoning(assistant_id, reasoning_text)
+            except Exception:
+                pass
+        if saved_tools:
+            try:
+                sidecar.save_message_tool_calls(assistant_id, saved_tools)
             except Exception:
                 pass
         return {"user_message": user_message,
@@ -540,9 +620,11 @@ class AssistantService:
              attachment_ids=None, include_context=None) -> dict:
         conn = self._connect()
         try:
+            use_agent_tools = self.mcp_configs_provider is not None
             prepared = self._prepare(
                 conn, conversation_id, content, provider_id, model,
-                skill_id, attachment_ids, include_context)
+                skill_id, attachment_ids, include_context,
+                inject_mcp_context=not use_agent_tools)
             command_reply = self._task_command_reply(prepared["content"])
             if command_reply is not None:
                 return self._persist(conn, prepared, command_reply)
@@ -550,6 +632,88 @@ class AssistantService:
                 reply, staged = self._generate_image_reply(prepared)
                 return self._persist(conn, prepared, reply,
                                      assistant_staged=staged)
+            toolset = self._discover_mcp_toolset() if use_agent_tools else None
+            if toolset is not None and toolset.openai_tools:
+                loop_messages = self._clone_messages(prepared["messages"])
+                loop_messages[0]["content"] += (
+                    "\n\n" + self._build_mcp_tools_system_note(toolset))
+                content_parts: list[str] = []
+                reasoning_parts: list[str] = []
+                tool_records: list[dict] = []
+                fallback_to_legacy = False
+                for round_idx in range(1, _MAX_TOOL_ROUNDS + 2):
+                    round_tools = (toolset.openai_tools
+                                   if round_idx <= _MAX_TOOL_ROUNDS else None)
+                    try:
+                        turn = llm_client.chat_messages_turn(
+                            prepared["provider"]["base_url"],
+                            prepared["provider"]["api_key"],
+                            prepared["model"],
+                            loop_messages,
+                            timeout=120,
+                            tools=round_tools)
+                    except Exception as e:
+                        if (round_idx == 1 and not content_parts
+                                and llm_client.is_tools_unsupported_error(e)):
+                            fallback_to_legacy = True
+                            break
+                        raise ServiceError(f"供应方调用失败:{e}", 502)
+                    if turn["reasoning"]:
+                        reasoning_parts.append(turn["reasoning"])
+                    if turn["content"]:
+                        content_parts.append(turn["content"])
+                    round_calls = turn["tool_calls"]
+                    if not round_calls or round_tools is None:
+                        break
+                    assistant_turn: dict = {
+                        "role": "assistant",
+                        "content": turn["content"] or "",
+                        "tool_calls": round_calls,
+                    }
+                    if turn["has_reasoning_content_field"] and turn["reasoning"]:
+                        assistant_turn["reasoning_content"] = turn["reasoning"]
+                    loop_messages.append(assistant_turn)
+                    for tc in round_calls:
+                        call_id = tc["id"]
+                        exposed_name = tc["function"]["name"]
+                        server_name, raw_name = toolset.resolve_meta(exposed_name)
+                        args_dict, parse_err = self._parse_tool_arguments(
+                            tc["function"].get("arguments", ""))
+                        if parse_err:
+                            result_text, is_error = parse_err, True
+                        else:
+                            result_text, is_error, server_name, raw_name = (
+                                toolset.call(exposed_name, args_dict))
+                        tool_records.append({
+                            "id": call_id,
+                            "server": server_name,
+                            "name": raw_name,
+                            "arguments": args_dict,
+                            "ok": not is_error,
+                            "result": result_text[:_TOOL_RESULT_PERSIST_LIMIT],
+                        })
+                        loop_messages.append({
+                            "role": "tool",
+                            "tool_call_id": call_id,
+                            "name": exposed_name,
+                            "content": result_text,
+                        })
+                if not fallback_to_legacy:
+                    return self._persist(
+                        conn, prepared,
+                        "\n\n".join(p for p in content_parts if p),
+                        reasoning="\n\n".join(p for p in reasoning_parts if p),
+                        tool_calls=tool_records)
+            if use_agent_tools:
+                if toolset is not None and not toolset.openai_tools and toolset.errors:
+                    self._inject_note_into_messages(
+                        prepared["messages"],
+                        "【MCP 实时工具加载失败："
+                        + "；".join(toolset.errors[:3])
+                        + "】（MCP 已配置但本次连接失败，请如实告知用户原因，"
+                        "不要说没有配置 MCP。）")
+                else:
+                    self._inject_legacy_mcp_context(prepared)
             try:
                 reply, reasoning = llm_client.chat_messages_detailed(
                     prepared["provider"]["base_url"],
@@ -565,14 +729,17 @@ class AssistantService:
     def send_stream(self, conversation_id: int, content: str,
                     provider_id=None, model: str = "", skill_id=None,
                     attachment_ids=None, include_context=None):
-        """流式发送:逐个 yield {"type":"delta","text":...},结束时
-        yield {"type":"done", ...}(与 send 同形状的落库结果)。
+        """流式 SSE 发送(支持 Agent 多轮 MCP Tool Calling + 思考过程展示):
+        依次产出 status / reasoning / tool_call / tool_result / delta / done。
+        若上游供应方不支持 tools/tool_calls,自动降级到预拉取注入模式;
         生成器被关闭(前端取消/断开)时不落库、直接结束。"""
         conn = self._connect()
         try:
+            use_agent_tools = self.mcp_configs_provider is not None
             prepared = self._prepare(
                 conn, conversation_id, content, provider_id, model,
-                skill_id, attachment_ids, include_context)
+                skill_id, attachment_ids, include_context,
+                inject_mcp_context=not use_agent_tools)
             command_reply = self._task_command_reply(prepared["content"])
             if command_reply is not None:
                 # 任务管理指令没有流式增量:执行完直接产出 done
@@ -586,23 +753,186 @@ class AssistantService:
                                        assistant_staged=staged)
                 yield {"type": "done", **result}
                 return
+
             chunks: list[str] = []
             reasoning_chunks: list[str] = []
             staged_images: list[dict] = []
-            stream = llm_client.chat_messages_stream(
-                prepared["provider"]["base_url"],
-                prepared["provider"]["api_key"], prepared["model"],
-                prepared["messages"], timeout=120)
+            tool_records: list[dict] = []
+            toolset = None
+
+            if use_agent_tools:
+                yield {"type": "status", "text": "正在连接 MCP 并加载可用工具…"}
+                toolset = self._discover_mcp_toolset()
+
+            if toolset is not None and toolset.openai_tools:
+                loop_messages = self._clone_messages(prepared["messages"])
+                loop_messages[0]["content"] += (
+                    "\n\n" + self._build_mcp_tools_system_note(toolset))
+                fallback_to_legacy = False
+
+                for round_idx in range(1, _MAX_TOOL_ROUNDS + 2):
+                    round_tools = (toolset.openai_tools
+                                   if round_idx <= _MAX_TOOL_ROUNDS else None)
+                    round_content: list[str] = []
+                    round_reasoning: list[str] = []
+                    round_has_rc = False
+                    round_calls: list[dict] = []
+
+                    try:
+                        stream = llm_client.chat_messages_stream(
+                            prepared["provider"]["base_url"],
+                            prepared["provider"]["api_key"],
+                            prepared["model"],
+                            loop_messages,
+                            timeout=120,
+                            tools=round_tools)
+                    except Exception as e:
+                        if (round_idx == 1 and not chunks
+                                and not reasoning_chunks
+                                and llm_client.is_tools_unsupported_error(e)):
+                            fallback_to_legacy = True
+                            break
+                        raise ServiceError(f"供应方调用失败:{e}", 502)
+
+                    try:
+                        for event in stream:
+                            etype = event["type"]
+                            if etype == "reasoning":
+                                if event.get("raw_field"):
+                                    round_has_rc = True
+                                if not round_reasoning and reasoning_chunks:
+                                    reasoning_chunks.append("\n\n")
+                                    yield {"type": "reasoning", "text": "\n\n"}
+                                round_reasoning.append(event["text"])
+                                reasoning_chunks.append(event["text"])
+                                yield {"type": "reasoning",
+                                       "text": event["text"]}
+                            elif etype == "image":
+                                try:
+                                    descriptor = attachments_svc.stage(
+                                        f"生成图片{_IMAGE_EXTS.get(event['mime'], '.png')}",
+                                        event["data"])
+                                    meta = attachments_svc.load_staged(
+                                        descriptor["staged_id"])
+                                    if meta is not None:
+                                        staged_images.append(meta)
+                                except ServiceError:
+                                    pass
+                            elif etype == "tool_calls":
+                                round_calls = event["tool_calls"]
+                            else:
+                                if not round_content and chunks:
+                                    chunks.append("\n\n")
+                                    yield {"type": "delta", "text": "\n\n"}
+                                round_content.append(event["text"])
+                                chunks.append(event["text"])
+                                yield {"type": "delta", "text": event["text"]}
+                    except GeneratorExit:
+                        stream.close()
+                        raise
+                    except Exception as e:
+                        if (round_idx == 1 and not chunks
+                                and not reasoning_chunks
+                                and llm_client.is_tools_unsupported_error(e)):
+                            fallback_to_legacy = True
+                            break
+                        raise ServiceError(f"供应方调用失败:{e}", 502)
+
+                    if not round_calls or round_tools is None:
+                        break
+
+                    assistant_turn: dict = {
+                        "role": "assistant",
+                        "content": "".join(round_content),
+                        "tool_calls": round_calls,
+                    }
+                    if round_has_rc and round_reasoning:
+                        assistant_turn["reasoning_content"] = "".join(
+                            round_reasoning)
+                    loop_messages.append(assistant_turn)
+
+                    for tc in round_calls:
+                        call_id = tc["id"]
+                        exposed_name = tc["function"]["name"]
+                        server_name, raw_name = toolset.resolve_meta(
+                            exposed_name)
+                        args_dict, parse_err = self._parse_tool_arguments(
+                            tc["function"].get("arguments", ""))
+                        yield {
+                            "type": "tool_call",
+                            "id": call_id,
+                            "server": server_name,
+                            "name": raw_name,
+                            "arguments": args_dict,
+                        }
+                        if parse_err:
+                            result_text, is_error = parse_err, True
+                        else:
+                            result_text, is_error, server_name, raw_name = (
+                                toolset.call(exposed_name, args_dict))
+                        preview = result_text[:_TOOL_RESULT_PERSIST_LIMIT]
+                        tool_records.append({
+                            "id": call_id,
+                            "server": server_name,
+                            "name": raw_name,
+                            "arguments": args_dict,
+                            "ok": not is_error,
+                            "result": preview,
+                        })
+                        yield {
+                            "type": "tool_result",
+                            "id": call_id,
+                            "server": server_name,
+                            "name": raw_name,
+                            "ok": not is_error,
+                            "result": preview,
+                        }
+                        loop_messages.append({
+                            "role": "tool",
+                            "tool_call_id": call_id,
+                            "name": exposed_name,
+                            "content": result_text,
+                        })
+
+                if not fallback_to_legacy:
+                    result = self._persist(
+                        conn, prepared, "".join(chunks),
+                        assistant_staged=staged_images or None,
+                        reasoning="".join(reasoning_chunks),
+                        tool_calls=tool_records)
+                    yield {"type": "done", **result}
+                    return
+                yield {
+                    "type": "status",
+                    "text": "当前模型不支持工具调用，自动切换为预拉取模式…",
+                }
+
+            # 降级路径:无可用工具或上游拒绝 tools 时,使用预拉取注入 + 普通流式补全
+            if use_agent_tools:
+                if (toolset is not None and not toolset.openai_tools
+                        and toolset.errors):
+                    self._inject_note_into_messages(
+                        prepared["messages"],
+                        "【MCP 实时工具加载失败："
+                        + "；".join(toolset.errors[:3])
+                        + "】（MCP 已配置但本次连接失败，请如实告知用户原因，"
+                        "不要说没有配置 MCP。）")
+                else:
+                    self._inject_legacy_mcp_context(prepared)
+
+            try:
+                stream = llm_client.chat_messages_stream(
+                    prepared["provider"]["base_url"],
+                    prepared["provider"]["api_key"], prepared["model"],
+                    prepared["messages"], timeout=120)
+            except Exception as e:
+                raise ServiceError(f"供应方调用失败:{e}", 502)
             try:
                 for event in stream:
                     if event["type"] == "reasoning":
-                        # 思考过程流式透传展示,同时累积落入边车库供回看
                         reasoning_chunks.append(event["text"])
                         yield {"type": "reasoning", "text": event["text"]}
                     elif event["type"] == "image":
-                        # 多模态模型在对话里直接返回的图片:暂存后
-                        # 随助手消息落库展示(同图片生成分支口径);
-                        # 单张存不下不影响正文回复
                         try:
                             descriptor = attachments_svc.stage(
                                 f"生成图片{_IMAGE_EXTS.get(event['mime'], '.png')}",
@@ -613,7 +943,7 @@ class AssistantService:
                                 staged_images.append(meta)
                         except ServiceError:
                             pass
-                    else:
+                    elif event["type"] == "content":
                         chunks.append(event["text"])
                         yield {"type": "delta", "text": event["text"]}
             except GeneratorExit:

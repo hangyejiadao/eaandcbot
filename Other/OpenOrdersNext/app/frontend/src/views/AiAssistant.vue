@@ -81,7 +81,7 @@
             <el-checkbox label="当前持仓" value="positions" />
           </el-checkbox-group>
           <span class="context-hint">
-            网关不支持工具调用，改为把 MT5 实时快照随消息注入给模型
+            对话已启用 SSE 实时流式与 MCP 工具自主调用；如需附带本机 MT5 快照可勾选左侧
           </span>
         </div>
       </template>
@@ -94,6 +94,12 @@
         >
           <div class="bubble">
             <div class="msg-role">{{ m.role === 'user' ? '我' : 'AI' }}</div>
+            <div
+              v-if="m._streaming && m._status"
+              class="stream-status"
+            >
+              {{ m._status }}
+            </div>
             <div v-if="m.reasoning" class="reasoning">
               <button
                 type="button"
@@ -109,7 +115,43 @@
               <pre v-show="m._rOpen" class="reasoning-body">{{ m.reasoning }}</pre>
             </div>
             <div
-              v-else-if="m._streaming && !m.content"
+              v-if="m.tool_calls && m.tool_calls.length"
+              class="tool-calls"
+            >
+              <div
+                v-for="(tc, idx) in m.tool_calls"
+                :key="tc.id || idx"
+                class="tool-card"
+              >
+                <button
+                  type="button"
+                  class="tool-head"
+                  @click="tc._open = !tc._open"
+                >
+                  <span
+                    class="tool-badge"
+                    :class="tc.status === 'running' ? 'running' : (tc.ok ? 'ok' : 'fail')"
+                  >
+                    {{ tc.status === 'running' ? '调用中' : (tc.ok ? '已获取' : '失败') }}
+                  </span>
+                  <span class="tool-title">
+                    <span v-if="tc.server" class="tool-server">[{{ tc.server }}]</span>
+                    {{ tc.name }}
+                  </span>
+                  <span class="tool-arrow">{{ tc._open ? '▾' : '▸' }}</span>
+                </button>
+                <div v-show="tc._open" class="tool-detail">
+                  <div class="tool-sec-label">调用参数</div>
+                  <pre class="tool-pre">{{ formatToolArgs(tc.arguments) }}</pre>
+                  <template v-if="tc.status !== 'running'">
+                    <div class="tool-sec-label">返回结果</div>
+                    <pre class="tool-pre">{{ tc.result || '(空)' }}</pre>
+                  </template>
+                </div>
+              </div>
+            </div>
+            <div
+              v-if="m._streaming && !m.content && !m.reasoning && !(m.tool_calls && m.tool_calls.length) && !m._status"
               class="thinking-placeholder"
             >
               正在读取数据 / 思考中…
@@ -376,6 +418,28 @@ function toggleReasoning(m) {
   m._rUserToggled = true
 }
 
+function formatToolArgs(args) {
+  if (!args || (typeof args === 'object' && !Object.keys(args).length)) {
+    return '{}'
+  }
+  try {
+    return JSON.stringify(args, null, 2)
+  } catch (e) {
+    return String(args)
+  }
+}
+
+function normalizeToolCalls(list, prevList = []) {
+  const prevOpen = new Map((prevList || []).map((t) => [t.id, !!t._open]))
+  return (list || []).map((t, i) => ({
+    ...t,
+    id: t.id || `tc-${i}`,
+    status: t.status || 'done',
+    ok: t.ok !== false,
+    _open: prevOpen.get(t.id) || false,
+  }))
+}
+
 async function openConversation(c) {
   current.value = c
   const provider = providers.value.find((p) => p.id === c.provider_id)
@@ -387,6 +451,7 @@ async function openConversation(c) {
   const list = resp.data.map((m) => ({
     ...m,
     reasoning: m.reasoning || '',
+    tool_calls: normalizeToolCalls(m.tool_calls),
     _rOpen: false,
     _rUserToggled: false,
   }))
@@ -403,7 +468,7 @@ async function openConversation(c) {
 
 // 同老 ai-assistant.js：静默刷新当前会话的消息（不重置供应方/模型
 // 选择、不强制滚动），接住定时任务等其他来源写入的新消息，同时保留
-// 已有消息的思考过程展开/折叠状态。
+// 已有消息的思考过程与工具调用展开/折叠状态。
 async function refreshCurrentMessages() {
   if (!current.value) return
   const prevMap = new Map(messages.value.map((m) => [m.id, m]))
@@ -411,9 +476,13 @@ async function refreshCurrentMessages() {
     `/api/assistant/conversations/${current.value.id}/messages`)
   messages.value = resp.data.map((m) => {
     const prev = prevMap.get(m.id)
+    const rawTools = (m.tool_calls && m.tool_calls.length)
+      ? m.tool_calls
+      : (prev && prev.tool_calls) || []
     return {
       ...m,
       reasoning: m.reasoning || (prev && prev.reasoning) || '',
+      tool_calls: normalizeToolCalls(rawTools, prev && prev.tool_calls),
       _rOpen: prev ? !!prev._rOpen : false,
       _rUserToggled: prev ? !!prev._rUserToggled : false,
     }
@@ -505,7 +574,8 @@ async function send() {
     })
     const aiMsg = reactive({
       id: `tmp-a-${Date.now()}`, role: 'assistant', content: '',
-      reasoning: '', _rOpen: true, _rUserToggled: false, _streaming: true,
+      reasoning: '', tool_calls: [], _status: '正在建立连接…',
+      _rOpen: true, _rUserToggled: false, _streaming: true,
       attachments: [], created_at: '',
     })
     let reasoningText = ''
@@ -560,14 +630,54 @@ async function send() {
             continue
           }
           const event = JSON.parse(raw.slice(5))
-          if (event.type === 'reasoning') {
+          if (event.type === 'status') {
+            aiMsg._status = event.text || ''
+            await scrollDown()
+          } else if (event.type === 'reasoning') {
+            aiMsg._status = ''
             reasoningText += event.text
             aiMsg.reasoning = reasoningText
             if (!aiMsg._rUserToggled) {
               aiMsg._rOpen = true
             }
             await scrollDown()
+          } else if (event.type === 'tool_call') {
+            aiMsg._status = `正在调用 MCP 工具 ${event.name}…`
+            aiMsg.tool_calls.push(reactive({
+              id: event.id || `tc-${aiMsg.tool_calls.length}`,
+              server: event.server || '',
+              name: event.name || '',
+              arguments: event.arguments || {},
+              status: 'running',
+              ok: null,
+              result: '',
+              _open: false,
+            }))
+            await scrollDown()
+          } else if (event.type === 'tool_result') {
+            aiMsg._status = 'MCP 数据已返回，模型继续分析…'
+            const hit = aiMsg.tool_calls.find((t) => t.id === event.id)
+            if (hit) {
+              hit.status = 'done'
+              hit.ok = !!event.ok
+              hit.result = event.result || ''
+              if (event.server) hit.server = event.server
+              if (event.name) hit.name = event.name
+            } else {
+              aiMsg.tool_calls.push(reactive({
+                id: event.id || `tc-${aiMsg.tool_calls.length}`,
+                server: event.server || '',
+                name: event.name || '',
+                arguments: {},
+                status: 'done',
+                ok: !!event.ok,
+                result: event.result || '',
+                _open: false,
+              }))
+            }
+            await scrollDown()
           } else if (event.type === 'delta') {
+            aiMsg._status = ''
             aiMsg.content += event.text
             await scrollDown()
           } else if (event.type === 'done') {
@@ -584,9 +694,15 @@ async function send() {
         const at = messages.value.indexOf(userMsg)
         if (at >= 0) {
           const finalReasoning = doneEvent.assistant_message.reasoning || reasoningText
+          const finalTools = (doneEvent.assistant_message.tool_calls
+            && doneEvent.assistant_message.tool_calls.length)
+            ? doneEvent.assistant_message.tool_calls
+            : aiMsg.tool_calls
           const finalAssistant = {
             ...doneEvent.assistant_message,
             reasoning: finalReasoning,
+            tool_calls: normalizeToolCalls(finalTools, aiMsg.tool_calls),
+            _status: '',
             _rOpen: finalReasoning ? (aiMsg._rUserToggled ? aiMsg._rOpen : true) : false,
             _rUserToggled: aiMsg._rUserToggled,
             _streaming: false,
@@ -748,10 +864,100 @@ onUnmounted(() => { if (refreshTimer) clearInterval(refreshTimer) })
   word-break: break-word;
   font-family: inherit;
 }
-.thinking-placeholder {
+.thinking-placeholder,
+.stream-status {
   font-size: 12px;
   color: var(--el-text-color-secondary);
-  margin-bottom: 4px;
+  margin-bottom: 6px;
+}
+.tool-calls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.tool-card {
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 6px;
+  background: var(--el-bg-color);
+  overflow: hidden;
+}
+.tool-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  padding: 5px 8px;
+  font-size: 12px;
+  color: var(--el-text-color-regular);
+  cursor: pointer;
+  text-align: left;
+}
+.tool-head:hover {
+  background: var(--el-fill-color-light);
+}
+.tool-badge {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.tool-badge.running {
+  background: var(--el-color-warning-light-9);
+  color: var(--el-color-warning-dark-2);
+}
+.tool-badge.ok {
+  background: var(--el-color-success-light-9);
+  color: var(--el-color-success-dark-2);
+}
+.tool-badge.fail {
+  background: var(--el-color-danger-light-9);
+  color: var(--el-color-danger-dark-2);
+}
+.tool-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.tool-server {
+  color: var(--el-text-color-secondary);
+  margin-right: 4px;
+  font-family: inherit;
+}
+.tool-arrow {
+  color: var(--el-text-color-secondary);
+  flex-shrink: 0;
+}
+.tool-detail {
+  border-top: 1px solid var(--el-border-color-lighter);
+  padding: 6px 8px;
+  background: var(--el-fill-color-blank);
+}
+.tool-sec-label {
+  font-size: 11px;
+  color: var(--el-text-color-secondary);
+  margin: 4px 0 2px;
+}
+.tool-sec-label:first-child {
+  margin-top: 0;
+}
+.tool-pre {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: var(--el-fill-color-light);
+  font-size: 11px;
+  line-height: 1.45;
+  max-height: 200px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 .msg-row {
   display: flex;

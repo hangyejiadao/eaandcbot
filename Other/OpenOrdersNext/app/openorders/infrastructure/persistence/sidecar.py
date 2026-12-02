@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 import threading
@@ -62,6 +63,9 @@ _DDL = [
     """CREATE TABLE IF NOT EXISTS assistant_message_reasoning (
         message_id INTEGER PRIMARY KEY,
         reasoning TEXT NOT NULL DEFAULT '')""",
+    """CREATE TABLE IF NOT EXISTS assistant_message_tool_calls (
+        message_id INTEGER PRIMARY KEY,
+        tool_calls_json TEXT NOT NULL DEFAULT '[]')""",
 ]
 
 _lock = threading.Lock()
@@ -156,6 +160,67 @@ def delete_message_reasonings(message_ids: list[int]) -> None:
         placeholders = ",".join("?" for _ in ids)
         conn.execute(
             f"DELETE FROM assistant_message_reasoning"
+            f" WHERE message_id IN ({placeholders})",
+            ids)
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def save_message_tool_calls(message_id: int, tool_calls: list[dict]) -> None:
+    """持久化单条助手消息的 MCP 工具调用记录(存于边车库,不改动旧库)。"""
+    if not message_id or not tool_calls:
+        return
+    payload = json.dumps(tool_calls, ensure_ascii=False)
+    conn = connect()
+    try:
+        conn.execute(
+            "INSERT INTO assistant_message_tool_calls"
+            " (message_id, tool_calls_json) VALUES (?, ?)"
+            " ON CONFLICT(message_id) DO UPDATE"
+            " SET tool_calls_json=excluded.tool_calls_json",
+            (int(message_id), payload))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def load_message_tool_calls(message_ids: list[int]) -> dict[int, list[dict]]:
+    """按消息编号批量读取边车库中保存的 MCP 工具调用记录。"""
+    ids = [int(mid) for mid in message_ids if mid]
+    if not ids:
+        return {}
+    conn = connect()
+    try:
+        placeholders = ",".join("?" for _ in ids)
+        rows = conn.execute(
+            f"SELECT message_id, tool_calls_json"
+            f" FROM assistant_message_tool_calls"
+            f" WHERE message_id IN ({placeholders})",
+            ids).fetchall()
+        out: dict[int, list[dict]] = {}
+        for r in rows:
+            try:
+                parsed = json.loads(r["tool_calls_json"] or "[]")
+                if isinstance(parsed, list):
+                    out[int(r["message_id"])] = parsed
+            except (ValueError, TypeError):
+                pass
+        return out
+    finally:
+        conn.close()
+
+
+def delete_message_tool_calls(message_ids: list[int]) -> None:
+    """删除指定消息在边车库中对应的 MCP 工具调用记录。"""
+    ids = [int(mid) for mid in message_ids if mid]
+    if not ids:
+        return
+    conn = connect()
+    try:
+        placeholders = ",".join("?" for _ in ids)
+        conn.execute(
+            f"DELETE FROM assistant_message_tool_calls"
             f" WHERE message_id IN ({placeholders})",
             ids)
         conn.commit()

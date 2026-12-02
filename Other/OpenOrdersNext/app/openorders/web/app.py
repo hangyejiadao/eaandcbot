@@ -2172,8 +2172,31 @@ def _assistant_mcp_context(content: str,
     return result
 
 
+def _assistant_mcp_configs() -> list[dict]:
+    """返回 AI 助手可用的全部已启用 MCP 配置列表:
+    优先把当前激活 MT5 账号档案绑定的已启用 MCP 排在首位,随后按 Id 附带其余已启用 MCP。"""
+    conn = db.connect()
+    try:
+        all_enabled = [c for c in ai_configs.list_mcp_configs(conn)
+                       if c.get("enabled")]
+    finally:
+        conn.close()
+    if len(all_enabled) <= 1:
+        return all_enabled
+    active = _accounts.active_profile()
+    active_mcp_id = (int(active["mcp_configuration_id"])
+                     if active and active.get("mcp_configuration_id")
+                     else None)
+    if active_mcp_id is None:
+        return all_enabled
+    primary = [c for c in all_enabled if c.get("id") == active_mcp_id]
+    others = [c for c in all_enabled if c.get("id") != active_mcp_id]
+    return primary + others
+
+
 _assistant.context_provider = _assistant_context
 _assistant.mcp_context_provider = _assistant_mcp_context
+_assistant.mcp_configs_provider = _assistant_mcp_configs
 
 
 def _default_provider_id() -> int | None:

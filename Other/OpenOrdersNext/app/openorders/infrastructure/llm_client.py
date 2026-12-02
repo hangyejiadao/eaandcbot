@@ -10,7 +10,52 @@ from __future__ import annotations
 
 import base64
 import json
+import urllib.error
 import urllib.request
+
+
+class LlmHttpError(RuntimeError):
+    """上游大模型接口返回非 2xx HTTP 状态码时的结构化异常。"""
+
+    def __init__(self, status_code: int, body: str, message: str = ""):
+        self.status_code = int(status_code)
+        self.body = body or ""
+        super().__init__(
+            message or f"HTTP {self.status_code}: {self.body[:300]}")
+
+
+_TOOLS_UNSUPPORTED_MARKERS = (
+    "tool", "function", "tool_choice", "not supported", "unsupported",
+    "unrecognized", "unknown field", "extra_forbidden", "extra inputs",
+    "不支持",
+)
+
+
+def is_tools_unsupported_error(exc: Exception) -> bool:
+    """判断异常是否因上游网关/模型不支持 OpenAI tools/tool_calls 导致。"""
+    if not isinstance(exc, LlmHttpError):
+        return False
+    if exc.status_code in (400, 422):
+        return True
+    if exc.status_code in (404, 500, 501):
+        text = f"{exc} {exc.body}".lower()
+        return any(m in text for m in _TOOLS_UNSUPPORTED_MARKERS)
+    return False
+
+
+def _urlopen(req: urllib.request.Request, timeout: float):
+    try:
+        return urllib.request.urlopen(req, timeout=timeout)
+    except urllib.error.HTTPError as e:
+        detail = ""
+        if e.fp is not None:
+            try:
+                detail = e.read().decode("utf-8", "replace")
+            except Exception:
+                detail = ""
+        raise LlmHttpError(
+            e.code, detail,
+            f"HTTP {e.code}: {(detail or str(e))[:300]}") from e
 
 # 必须带普通浏览器 UA:Cloudflare 会直接 403 掉 Python-urllib 的
 # 默认 UA(实测 aiapi.hangyejiadao.vip 同请求 Python UA 吃 403、
@@ -52,18 +97,58 @@ def list_models(base_url: str, api_key: str,
     return sorted(ids)
 
 
-def chat_messages_detailed(base_url: str, api_key: str, model: str,
-                           messages: list[dict], timeout: float = 120.0,
-                           temperature: float = 0.2) -> tuple[str, str]:
-    """多轮对话补全:返回 (正文文本, 思考过程文本)。
-    兼容结构化字段(reasoning_content/reasoning/thinking/reasoning_details)
-    以及正文内联的 <think>/<thinking>/<thought> 标签。"""
+def _normalize_message_tool_calls(message: dict) -> list[dict]:
+    """从非流式响应 message 中提取规范化的 OpenAI tool_calls 列表。"""
+    raw_calls = message.get("tool_calls") or []
+    out: list[dict] = []
+    if isinstance(raw_calls, list):
+        for idx, tc in enumerate(raw_calls):
+            if not isinstance(tc, dict):
+                continue
+            fn = tc.get("function") or {}
+            name = str(fn.get("name") or "").strip()
+            if not name:
+                continue
+            args = fn.get("arguments")
+            if isinstance(args, dict):
+                args_str = json.dumps(args, ensure_ascii=False)
+            else:
+                args_str = str(args or "")
+            out.append({
+                "id": str(tc.get("id") or f"call_{idx}"),
+                "type": "function",
+                "function": {"name": name, "arguments": args_str},
+            })
+    if not out and isinstance(message.get("function_call"), dict):
+        fc = message["function_call"]
+        name = str(fc.get("name") or "").strip()
+        if name:
+            args = fc.get("arguments")
+            args_str = (json.dumps(args, ensure_ascii=False)
+                        if isinstance(args, dict) else str(args or ""))
+            out.append({
+                "id": "call_0",
+                "type": "function",
+                "function": {"name": name, "arguments": args_str},
+            })
+    return out
+
+
+def chat_messages_turn(base_url: str, api_key: str, model: str,
+                       messages: list[dict], timeout: float = 120.0,
+                       temperature: float = 0.2,
+                       tools: list[dict] | None = None) -> dict:
+    """单轮非流式对话补全,返回结构化结果:
+    {"content", "reasoning", "tool_calls", "has_reasoning_content_field"}。"""
     url = base_url.rstrip("/") + "/chat/completions"
-    body = {
+    body: dict = {
         "model": model,
         "messages": messages,
         "temperature": temperature,
     }
+    if tools:
+        body["tools"] = tools
+        body["tool_choice"] = "auto"
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
@@ -74,11 +159,12 @@ def chat_messages_detailed(base_url: str, api_key: str, model: str,
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with _urlopen(req, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     message = (data.get("choices") or [{}])[0].get("message") or {}
     reasoning_parts: list[str] = []
     content_parts: list[str] = []
+    has_rc_field = bool(message.get("reasoning_content"))
     structured_reasoning = _extract_reasoning(message)
     if structured_reasoning:
         reasoning_parts.append(structured_reasoning)
@@ -93,7 +179,24 @@ def chat_messages_detailed(base_url: str, api_key: str, model: str,
             reasoning_parts.append(text)
         else:
             content_parts.append(text)
-    return "".join(content_parts), "".join(reasoning_parts)
+    return {
+        "content": "".join(content_parts),
+        "reasoning": "".join(reasoning_parts),
+        "tool_calls": _normalize_message_tool_calls(message),
+        "has_reasoning_content_field": has_rc_field,
+    }
+
+
+def chat_messages_detailed(base_url: str, api_key: str, model: str,
+                           messages: list[dict], timeout: float = 120.0,
+                           temperature: float = 0.2) -> tuple[str, str]:
+    """多轮对话补全:返回 (正文文本, 思考过程文本)。
+    兼容结构化字段(reasoning_content/reasoning/thinking/reasoning_details)
+    以及正文内联的 <think>/<thinking>/<thought> 标签。"""
+    turn = chat_messages_turn(
+        base_url, api_key, model, messages,
+        timeout=timeout, temperature=temperature)
+    return turn["content"], turn["reasoning"]
 
 
 def chat_messages(base_url: str, api_key: str, model: str,
@@ -316,24 +419,29 @@ def _image_event(entry):
 
 def chat_messages_stream(base_url: str, api_key: str, model: str,
                          messages: list[dict], timeout: float = 120.0,
-                         temperature: float = 0.2):
+                         temperature: float = 0.2,
+                         tools: list[dict] | None = None):
     """流式对话补全:逐段 yield {"type": "content"|"reasoning",
-    "text": ...} 或 {"type": "image", "data": bytes, "mime": ...}
-    (OpenAI 兼容 SSE;reasoning 为模型思考过程增量,网关透传
-    reasoning_content / reasoning / thinking 字段时才有;image 为
-    多模态模型在对话回复里直接返回的图片)。
+    "text": ...}、{"type": "image", "data": bytes, "mime": ...} 或
+    流结束时的 {"type": "tool_calls", "tool_calls": [...]}
+    (OpenAI 兼容 SSE;reasoning 为模型思考过程增量,兼容
+    reasoning_content / reasoning / thinking / reasoning_details 及
+    正文内联 <think> 标签;tool_calls 为本轮模型发起的完整工具调用列表)。
 
     上游忽略 stream 参数、直接返回整段 JSON 时也能兼容(整段作为
     一次增量产出)。生成器被提前关闭(前端取消)时关闭上游连接,
     不再继续读取。
     """
     url = base_url.rstrip("/") + "/chat/completions"
-    body = {
+    body: dict = {
         "model": model,
         "messages": messages,
         "temperature": temperature,
         "stream": True,
     }
+    if tools:
+        body["tools"] = tools
+        body["tool_choice"] = "auto"
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
@@ -345,16 +453,18 @@ def chat_messages_stream(base_url: str, api_key: str, model: str,
         },
         method="POST",
     )
-    resp = urllib.request.urlopen(req, timeout=timeout)
+    resp = _urlopen(req, timeout=timeout)
     try:
         splitter = _ThinkTagSplitter()
         content_type = resp.headers.get_content_type()
         if content_type != "text/event-stream":
             data = json.loads(resp.read().decode("utf-8"))
-            message = data["choices"][0].get("message") or {}
+            message = (data.get("choices") or [{}])[0].get("message") or {}
+            has_rc = bool(message.get("reasoning_content"))
             reasoning = _extract_reasoning(message)
             if reasoning:
-                yield {"type": "reasoning", "text": reasoning}
+                yield {"type": "reasoning", "text": reasoning,
+                       "raw_field": has_rc}
             for event in _iter_content_events(message.get("content"), splitter):
                 yield event
             for kind, seg in splitter.flush():
@@ -363,7 +473,11 @@ def chat_messages_stream(base_url: str, api_key: str, model: str,
                 event = _image_event(entry)
                 if event:
                     yield event
+            tool_calls = _normalize_message_tool_calls(message)
+            if tool_calls:
+                yield {"type": "tool_calls", "tool_calls": tool_calls}
             return
+        pending_tools: dict[int, dict] = {}
         for raw in resp:
             line = raw.decode("utf-8", "replace").strip()
             if not line.startswith("data:"):
@@ -383,9 +497,11 @@ def chat_messages_stream(base_url: str, api_key: str, model: str,
             # thinking / reasoning_details / thought)以及 content 里的
             # 内联 <think> 标签。多模态模型直接返回的图片(delta.images)
             # 单独成图,不混进正文。
+            has_rc = bool(delta.get("reasoning_content"))
             reasoning = _extract_reasoning(delta)
             if reasoning:
-                yield {"type": "reasoning", "text": reasoning}
+                yield {"type": "reasoning", "text": reasoning,
+                       "raw_field": has_rc}
             for entry in delta.get("images") or []:
                 event = _image_event(entry)
                 if event:
@@ -393,8 +509,60 @@ def chat_messages_stream(base_url: str, api_key: str, model: str,
             if "content" in delta and delta["content"] is not None:
                 for event in _iter_content_events(delta["content"], splitter):
                     yield event
+            # 流式 tool_calls 增量拼接(兼容标准 index 增量与老式 function_call)
+            delta_tools = delta.get("tool_calls")
+            if isinstance(delta_tools, list):
+                for pos, tc in enumerate(delta_tools):
+                    if not isinstance(tc, dict):
+                        continue
+                    idx = tc.get("index")
+                    if not isinstance(idx, int):
+                        idx = pos
+                    slot = pending_tools.setdefault(idx, {
+                        "id": "", "type": "function",
+                        "function": {"name": "", "arguments": ""},
+                    })
+                    if tc.get("id"):
+                        slot["id"] = str(tc["id"])
+                    fn = tc.get("function") or {}
+                    if isinstance(fn, dict):
+                        fn_name = fn.get("name")
+                        if fn_name:
+                            fn_name = str(fn_name)
+                            if slot["function"]["name"] != fn_name:
+                                slot["function"]["name"] += fn_name
+                        fn_args = fn.get("arguments")
+                        if fn_args is not None:
+                            if isinstance(fn_args, dict):
+                                slot["function"]["arguments"] += json.dumps(
+                                    fn_args, ensure_ascii=False)
+                            else:
+                                slot["function"]["arguments"] += str(fn_args)
+            elif isinstance(delta.get("function_call"), dict):
+                fc = delta["function_call"]
+                slot = pending_tools.setdefault(0, {
+                    "id": "call_0", "type": "function",
+                    "function": {"name": "", "arguments": ""},
+                })
+                if fc.get("name"):
+                    fn_name = str(fc["name"])
+                    if slot["function"]["name"] != fn_name:
+                        slot["function"]["name"] += fn_name
+                if fc.get("arguments") is not None:
+                    slot["function"]["arguments"] += str(fc["arguments"])
         for kind, seg in splitter.flush():
             yield {"type": kind, "text": seg}
+        if pending_tools:
+            assembled = []
+            for idx in sorted(pending_tools):
+                item = pending_tools[idx]
+                if not item["function"]["name"]:
+                    continue
+                if not item["id"]:
+                    item["id"] = f"call_{idx}"
+                assembled.append(item)
+            if assembled:
+                yield {"type": "tool_calls", "tool_calls": assembled}
     finally:
         resp.close()
 

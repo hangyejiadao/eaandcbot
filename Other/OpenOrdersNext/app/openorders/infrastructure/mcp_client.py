@@ -11,6 +11,7 @@ text 段,isError 透传给调用方判定。
 from __future__ import annotations
 
 import json
+import re
 import urllib.request
 
 _UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -150,3 +151,135 @@ def parse_json_text(text: str):
         return json.loads(text)
     except (ValueError, TypeError):
         return text
+
+
+_VALID_TOOL_NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_SAFE_NAME_CHARS_RE = re.compile(r"[^A-Za-z0-9_-]+")
+
+
+def _normalize_tool_schema(schema) -> dict:
+    """将 MCP 工具的 inputSchema 规范化为 OpenAI 兼容的 JSON Schema。"""
+    if not isinstance(schema, dict):
+        return {"type": "object", "properties": {}}
+    normalized = dict(schema)
+    if not normalized.get("type"):
+        normalized["type"] = "object"
+    if normalized.get("type") == "object" and not isinstance(
+            normalized.get("properties"), dict):
+        normalized["properties"] = {}
+    return normalized
+
+
+def _sanitize_tool_name(raw_name: str, prefix: str = "") -> str:
+    """清洗为符合 OpenAI tools 约束(^[A-Za-z0-9_-]{1,64}$)的工具名。"""
+    clean = _SAFE_NAME_CHARS_RE.sub("_", str(raw_name or "")).strip("_")
+    if not clean:
+        clean = "tool"
+    if prefix:
+        clean_prefix = _SAFE_NAME_CHARS_RE.sub("_", prefix).strip("_")
+        combined = f"{clean_prefix}__{clean}" if clean_prefix else clean
+    else:
+        combined = clean
+    return combined[:64]
+
+
+class McpToolset:
+    """面向 Agent 多轮 Tool Calling 的多 MCP 工具聚合器。
+
+    负责发现所有已启用 MCP 服务的工具列表,将其转换为 OpenAI 兼容的
+    tools 协议定义(自动处理命名清洗与跨服务重名),并在多轮调用期间
+    复用底层 McpClient 会话执行工具调用。
+    """
+
+    def __init__(self, configs: list[dict], connect_timeout: float = 10.0,
+                 call_timeout: float = 25.0):
+        self._configs = [c for c in (configs or []) if c.get("enabled")]
+        self._connect_timeout = connect_timeout
+        self._call_timeout = call_timeout
+        self.openai_tools: list[dict] = []
+        self.connected_servers: list[dict] = []
+        self.errors: list[str] = []
+        self._dispatch: dict[str, tuple[McpClient, str, str]] = {}
+
+    def discover(self) -> None:
+        """连接各已启用 MCP 并拉取工具定义;单个服务失败不阻塞其他服务。"""
+        for cfg in self._configs:
+            server_name = str(cfg.get("name") or f"mcp-{cfg.get('id', '')}").strip()
+            if cfg.get("token") is None:
+                self.errors.append(
+                    f"{server_name}: MCP 令牌无法解密，请在「MCP 配置」页重新录入")
+                continue
+            url = str(cfg.get("url") or "").strip()
+            if not url:
+                continue
+            client = McpClient(url, cfg.get("token") or "",
+                               timeout=self._connect_timeout)
+            try:
+                tools = client.list_tools()
+            except Exception as e:
+                self.errors.append(f"{server_name}: {e}")
+                continue
+            client.timeout = self._call_timeout
+            added = 0
+            for tool in tools:
+                if not isinstance(tool, dict):
+                    continue
+                raw_name = str(tool.get("name") or "").strip()
+                if not raw_name:
+                    continue
+                if (_VALID_TOOL_NAME_RE.match(raw_name)
+                        and raw_name not in self._dispatch):
+                    exposed = raw_name
+                else:
+                    base = _sanitize_tool_name(
+                        raw_name, prefix=f"mcp{cfg.get('id', '')}")
+                    exposed = base
+                    seq = 2
+                    while exposed in self._dispatch:
+                        suffix = f"_{seq}"
+                        exposed = base[:64 - len(suffix)] + suffix
+                        seq += 1
+                desc = str(tool.get("description") or "").strip()
+                full_desc = (f"[{server_name}] {desc}" if desc
+                             else f"[{server_name}] MCP 工具 {raw_name}")
+                self.openai_tools.append({
+                    "type": "function",
+                    "function": {
+                        "name": exposed,
+                        "description": full_desc[:1024],
+                        "parameters": _normalize_tool_schema(
+                            tool.get("inputSchema")),
+                    },
+                })
+                self._dispatch[exposed] = (client, server_name, raw_name)
+                added += 1
+            self.connected_servers.append({
+                "id": cfg.get("id"),
+                "name": server_name,
+                "tool_count": added,
+            })
+
+    def resolve_meta(self, exposed_name: str) -> tuple[str, str]:
+        """根据暴露给模型的工具名反查 (MCP 服务名, 原始工具名)。"""
+        entry = self._dispatch.get(exposed_name)
+        if entry is None:
+            return "", exposed_name
+        _, server_name, raw_name = entry
+        return server_name, raw_name
+
+    def call(self, exposed_name: str, arguments: dict | None = None,
+             max_chars: int = 16000) -> tuple[str, bool, str, str]:
+        """执行指定工具,返回 (文本结果, 是否错误, 服务名, 原始工具名)。"""
+        entry = self._dispatch.get(exposed_name)
+        if entry is None:
+            return (f"未找到名为「{exposed_name}」的 MCP 工具",
+                    True, "", exposed_name)
+        client, server_name, raw_name = entry
+        try:
+            text, is_error = client.call_tool(raw_name, arguments or {})
+        except Exception as e:
+            return f"MCP 工具调用失败：{e}", True, server_name, raw_name
+        text = str(text or "")
+        if len(text) > max_chars:
+            text = text[:max_chars] + "\n...(返回结果过长已截断)"
+        return text, bool(is_error), server_name, raw_name
