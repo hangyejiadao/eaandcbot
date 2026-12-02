@@ -1872,16 +1872,29 @@ _MCP_SYMBOL_ALIASES = (("黄金", "XAUUSD"), ("白银", "XAGUSD"))
 _MCP_ACCOUNT_KEYWORDS = ("账户", "余额", "净值", "持仓", "仓位",
                          "浮盈", "浮亏", "保证金", "爆仓")
 _MCP_CONTEXT_LIMIT = 14000
+# 周期识别:消息里写明的周期优先(用户点名 1h/4h/1D 就按点名拉),
+# 没写明时默认 H1+M15。每周期:(单根秒数, 注入的最近根数)。
+_MCP_PERIOD_SPECS = {
+    "M1": (60, 60), "M5": (300, 60), "M15": (900, 60),
+    "M30": (1800, 60), "H1": (3600, 60), "H4": (14400, 60),
+    "D1": (86400, 60), "W1": (604800, 40),
+}
+_MCP_PERIOD_ALIASES = (
+    (("M1", "1M", "1分钟", "1分"), "M1"),
+    (("M5", "5M", "5分钟", "5分"), "M5"),
+    (("M15", "15M", "15分钟"), "M15"),
+    (("M30", "30M", "30分钟", "半小时"), "M30"),
+    (("H1", "1H", "1小时", "小时线", "1时"), "H1"),
+    (("H4", "4H", "4小时", "4时"), "H4"),
+    (("D1", "1D", "日线", "天线", "日K", "每日"), "D1"),
+    (("W1", "1W", "周线", "周K"), "W1"),
+)
+_MCP_DEFAULT_PERIODS = ("H1", "M15")
 
 
-def _assistant_mcp_context(content: str) -> str:
-    """发送前按本条消息从已配置的 MT5 MCP 实时拉只读数据(账户/
-    持仓/行情/最近 K 线),拼成 system 提示注入对话(注入与失败
-    口径见 AssistantService.mcp_context_provider)。无品种且无
-    账户意图、或没有启用的 MCP 配置时返回空串(不注入);
-    list_tools 级失败向上抛,由 assistant 侧转失败注记;单段
-    拉取失败只在该段内注明,不影响其它段。"""
-    text = content or ""
+def _mcp_detect_symbols(text: str) -> list:
+    """从一段文本里按出现顺序识别品种(代码或中文别名),去重。"""
+    text = text or ""
     upper = text.upper()
     hits = []
     for sym in _MCP_SYMBOLS:
@@ -1897,17 +1910,87 @@ def _assistant_mcp_context(content: str) -> str:
     for _, sym in hits:
         if sym not in symbols:
             symbols.append(sym)
+    return symbols
+
+
+def _mcp_detect_periods(text: str) -> list:
+    """从一段文本里按出现顺序识别周期(M15/1h/4小时/日线…),去重。
+    按跨度贪心取不重叠命中(同位置取更长的别名),避免「M15」里
+    再误检出「M1」、「15M」里误检出「5M」。"""
+    text = text or ""
+    upper = text.upper()
+    spans = []
+    for aliases, period in _MCP_PERIOD_ALIASES:
+        for alias in aliases:
+            haystack = (text if any("一" <= ch <= "鿿" for ch in alias)
+                        else upper)
+            start = 0
+            while True:
+                pos = haystack.find(alias, start)
+                if pos < 0:
+                    break
+                spans.append((pos, pos + len(alias), period))
+                start = pos + 1
+    spans.sort(key=lambda s: (s[0], -(s[1] - s[0])))
+    periods = []
+    taken_until = -1
+    for start, end, period in spans:
+        if start < taken_until:
+            continue
+        taken_until = end
+        if period not in periods:
+            periods.append(period)
+    return periods
+
+
+def _assistant_mcp_context(content: str,
+                           history_texts=()) -> str:
+    """发送前从已配置的 MT5 MCP 实时拉只读数据(账户/持仓/行情/
+    K 线),拼成 system 提示注入对话(注入与失败口径见
+    AssistantService.mcp_context_provider)。品种/周期先认本条
+    消息;本条没写品种时从最近的用户消息回补(追问场景),周期
+    没写明时用默认 H1+M15、写明了(如 1h/4h/1D)按写明的拉。
+    无品种且无账户意图时返回空串(不注入);有意图但 MCP 配置
+    存在却未启用时抛错转失败注记,让模型如实说明,不要误报
+    「没有配置 MCP」;list_tools 级失败同样向上抛;单段拉取
+    失败只在该段内注明,不影响其它段。"""
+    text = content or ""
+    symbols = _mcp_detect_symbols(text)
+    symbol_source = text if symbols else ""
+    if not symbols:
+        for past in history_texts or ():
+            found = _mcp_detect_symbols(past)
+            if found:
+                symbols = found
+                symbol_source = past
+                break
     symbols = symbols[:2]
     want_account = any(kw in text for kw in _MCP_ACCOUNT_KEYWORDS)
     if not symbols and not want_account:
         return ""
+    periods = _mcp_detect_periods(text)
+    if not periods and symbol_source and symbol_source != text:
+        periods = _mcp_detect_periods(symbol_source)
+    if not periods:
+        periods = list(_MCP_DEFAULT_PERIODS)
+    periods = periods[:3] if len(symbols) <= 1 else periods[:2]
     conn = db.connect()
     try:
         config = ai_configs.first_enabled_mcp(conn)
+        any_config = (config is None
+                      and bool(ai_configs.list_mcp_configs(conn)))
     finally:
         conn.close()
     if config is None:
-        return ""
+        if any_config:
+            raise RuntimeError(
+                "MCP 配置存在但没有一条处于启用状态,"
+                "请到「AI 配置」的 MCP 配置里启用它")
+        return (
+            "【系统注记:本次未注入实时数据——系统里尚未配置"
+            " MCP 数据源。若用户询问实时行情/账户,请说明需要在"
+            "「AI 配置」里添加并启用 MT5 MCP 后才能拉取实时"
+            "数据,不要编造价格。】")
     if config["token"] is None:
         raise RuntimeError(
             "MCP 令牌读不到，请在「MCP 配置」页重新录入一次令牌")
@@ -1959,12 +2042,15 @@ def _assistant_mcp_context(content: str) -> str:
             lines.append(f"(拉取失败：{str(e)[:200]})")
         history_tool = find_tool(tools, "get_chart_history",
                                  "chart_history")
-        for period in ("H1", "M15"):
+        for period in periods:
+            bar_seconds, tail_count = _MCP_PERIOD_SPECS[period]
             try:
                 body = _call(history_tool, {
                     "symbol": sym, "period": period,
-                    "datetime_from": (now - timedelta(days=5)
-                                      ).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "datetime_from": (
+                        now - timedelta(
+                            seconds=bar_seconds * 330)
+                    ).strftime("%Y-%m-%dT%H:%M:%SZ"),
                     "datetime_to": (now + timedelta(days=1)
                                     ).strftime("%Y-%m-%dT%H:%M:%SZ"),
                     "limit": 300})
@@ -1976,7 +2062,7 @@ def _assistant_mcp_context(content: str) -> str:
                 if not isinstance(bars, list):
                     lines.append(str(body)[:300])
                     continue
-                tail = bars[-60:]
+                tail = bars[-tail_count:]
                 lines.append(f"{sym} {period} 最近 {len(tail)} 根")
                 for bar in tail:
                     if not isinstance(bar, dict):
