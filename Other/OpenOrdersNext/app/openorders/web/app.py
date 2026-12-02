@@ -3573,6 +3573,21 @@ window.__txBars = (function () {
 """
 
 
+# vela.html 建工作区时不传 layoutMode,引擎按宽度自动判定:
+# 窄屏(手机)切 mobile 布局,而 mobile 下画线工具栏被整条
+# 隐藏——手机端看不到工具的根源。补上 layoutMode: "desktop"
+# 强制桌面布局;锚点对不上时自动跳过、保持原行为。
+_VELAHTML_LAYOUT_ANCHOR = '    layout: layout || "1", symbol: "lab:" + LabDefaultSymbol, timeframe: VELA_TF[LabDefaultTF], live: true,'
+_VELAHTML_LAYOUT_PATCH = '    layout: layout || "1", symbol: "lab:" + LabDefaultSymbol, timeframe: VELA_TF[LabDefaultTF], live: true,\n    // OpenOrders: 强制桌面布局。上游按宽度自动切布局(窄于 640、\n    // 或触屏窄于 920 即 mobile),而 mobile 布局下 Vela 把画线\n    // 工具栏整条隐藏,手机上永远用不了画线工具;桌面布局在窄屏\n    // 只是左侧多一条窄工具栏,可以接受。\n    layoutMode: "desktop",'
+
+
+def _tradex_patch_velahtml(text: str) -> str:
+    if _VELAHTML_LAYOUT_ANCHOR in text:
+        text = text.replace(_VELAHTML_LAYOUT_ANCHOR,
+                            _VELAHTML_LAYOUT_PATCH, 1)
+    return text
+
+
 def _tradex_patch_labjs(text: str) -> str:
     if _LABJS_BARS_ANCHOR in text:
         text = _TRADEX_BARS_WS_JS + text.replace(
@@ -3594,6 +3609,8 @@ def _tradex_rewrite(content: bytes, path: str = "") -> bytes:
     text = text.replace("href='/", "href='/tradex/")
     if path.rstrip("/").lower().endswith("lab.js"):
         text = _tradex_patch_labjs(text)
+    if path.rstrip("/").lower().endswith("vela.html"):
+        text = _tradex_patch_velahtml(text)
     return text.encode("utf-8")
 
 
