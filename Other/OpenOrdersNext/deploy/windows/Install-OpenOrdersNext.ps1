@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 
 [CmdletBinding()]
 param(
@@ -322,27 +322,26 @@ New-Item -ItemType Directory -Force -Path $InstallRoot | Out-Null
 $staging = Join-Path $parent ("OpenOrdersNext-staging-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force -Path $staging | Out-Null
 
+$appRoot = Join-Path $InstallRoot "app"
+$tradexRoot = Join-Path $InstallRoot "tradex"
+$appBackup = $null
+$tradexBackup = $null
+$openOrdersEnvironment = $null
+
 try {
     Expand-Archive -LiteralPath $PackageZip -DestinationPath $staging -Force
 
     $stagedApp = Join-Path $staging "app"
     $stagedTradeX = Join-Path $staging "tradex"
     $stagedNssm = Join-Path $staging "nssm.exe"
-    $requiredFiles = @(
-        (Join-Path $stagedApp "OpenOrdersNext.exe"),
-        (Join-Path $stagedTradeX "TradeXHub.exe"),
-        $stagedNssm
-    )
+    $hasStagedTradeX = Test-Path -LiteralPath (Join-Path $stagedTradeX "TradeXHub.exe")
 
-    foreach ($file in $requiredFiles) {
-        if (-not (Test-Path -LiteralPath $file)) {
-            throw "Deployment package is missing required file: $file"
-        }
+    if (-not (Test-Path -LiteralPath (Join-Path $stagedApp "OpenOrdersNext.exe"))) {
+        throw "Deployment package is missing required file: $(Join-Path $stagedApp 'OpenOrdersNext.exe')"
     }
 
     # 前后端 CI/CD 拆分后，后端包不再带前端 dist：包里没有时保留
-    # 已安装的前端（下面清目录前先复制保全、装完再放回）；包里有
-    # 就照旧装包里的。两边都没有说明是首次安装，缺前端直接报错。
+    # 已安装的前端；包里有就照旧装包里的。两边都没有说明是首次安装，缺前端直接报错。
     $stagedFrontendIndex = Join-Path $stagedApp "frontend\dist\index.html"
     $installedFrontendIndex = Join-Path $InstallRoot "app\frontend\dist\index.html"
     $keepInstalledFrontend = $false
@@ -355,65 +354,47 @@ try {
     }
 
     # 部署包是 PyInstaller 打好的 exe（自带运行时），服务器不需要 Python。
-
-    $script:NssmPath = $stagedNssm
+    # 共享 nssm.exe：当后端与 TradeXHub 拆分部署时，另一服务可能正在运行并占用
+    # InstallRoot\nssm.exe，因此已有 nssm.exe 时直接复用而不覆盖。
+    $installedNssm = Join-Path $InstallRoot "nssm.exe"
+    if (-not (Test-Path -LiteralPath $installedNssm)) {
+        if (-not (Test-Path -LiteralPath $stagedNssm)) {
+            throw "nssm.exe is missing from both InstallRoot and deployment package."
+        }
+        Copy-Item -LiteralPath $stagedNssm -Destination $installedNssm -Force
+    }
+    $script:NssmPath = $installedNssm
     $script:LegacyStopped = $false
-    Remove-ManagedService -Name $ServiceName
-    Remove-ManagedService -Name $TradeXServiceName
 
     $preserved = @("data", "logs", "secrets")
     foreach ($directoryName in $preserved) {
         New-Item -ItemType Directory -Force -Path (Join-Path $InstallRoot $directoryName) | Out-Null
     }
 
-    $preservedFrontend = $null
+    # 若沿用已安装的前端，先在停服前复制到 staging，把停服时间压到最短。
     if ($keepInstalledFrontend) {
-        $preservedFrontend = Join-Path $staging "preserved-frontend"
-        Copy-Item -LiteralPath (Join-Path $InstallRoot "app\frontend") `
-            -Destination $preservedFrontend -Recurse -Force
+        Copy-Item -LiteralPath (Join-Path $appRoot "frontend") `
+            -Destination (Join-Path $stagedApp "frontend") -Recurse -Force
+        Write-Host "Prepared preserved frontend inside staged app directory."
     }
 
-    foreach ($item in (Get-ChildItem -LiteralPath $InstallRoot -Force)) {
-        if ($item.Name -in $preserved) {
-            continue
+    if ($hasStagedTradeX) {
+        # 兼容包含 TradeXHub 的全量包：先在 staging 内打好 Vela 署名隐藏补丁。
+        $velaHtml = Get-ChildItem -LiteralPath $stagedTradeX -Recurse -Filter "vela.html" -File |
+            Select-Object -First 1
+        if ($velaHtml) {
+            $velaText = [System.IO.File]::ReadAllText($velaHtml.FullName)
+            if (-not $velaText.Contains("OO_HIDE_ATTRIBUTION") -and $velaText.Contains("</head>")) {
+                $velaStyle = "<style id=`"oo-hide-attribution`">.vela-attribution,.vela-attribution-custom{display:none!important}</style> <!-- OO_HIDE_ATTRIBUTION -->`n</head>"
+                $velaText = $velaText.Replace("</head>", $velaStyle)
+                $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+                [System.IO.File]::WriteAllText($velaHtml.FullName, $velaText, $utf8NoBom)
+                Write-Host "Patched vela.html: Vela chart attribution hidden (CSS)."
+            }
         }
-        if (-not $item.FullName.StartsWith(
-            $InstallRoot + '\',
-            [StringComparison]::OrdinalIgnoreCase
-        )) {
-            throw "Refusing to remove a path outside InstallRoot."
-        }
-        Remove-Item -LiteralPath $item.FullName -Recurse -Force
+    } else {
+        Write-Host "Package has no TradeXHub; leaving TradeXHub service and tradex directory untouched."
     }
-
-    $appRoot = Join-Path $InstallRoot "app"
-    $tradexRoot = Join-Path $InstallRoot "tradex"
-    Copy-Item -LiteralPath $stagedApp -Destination $appRoot -Recurse -Force
-    if ($null -ne $preservedFrontend) {
-        Copy-Item -LiteralPath $preservedFrontend `
-            -Destination (Join-Path $appRoot "frontend") -Recurse -Force
-        Write-Host "Installed frontend restored from the preserved copy."
-    }
-    Copy-Item -LiteralPath $stagedTradeX -Destination $tradexRoot -Recurse -Force
-
-    # TradeX 图表左下角的 Vela 引擎标记（attribution）：给装机后的 vela.html 注入一段 CSS 隐藏。
-    # 图表级与工作区级两个标记元素（.vela-attribution / .vela-attribution-custom）一并盖住；
-    # 上游源码不动，补丁随每次部署重新打；锚点不存在或已打过补丁时自动跳过，不让装机失败。
-    $velaHtml = Get-ChildItem -LiteralPath $tradexRoot -Recurse -Filter "vela.html" -File |
-        Select-Object -First 1
-    if ($velaHtml) {
-        $velaText = [System.IO.File]::ReadAllText($velaHtml.FullName)
-        if (-not $velaText.Contains("OO_HIDE_ATTRIBUTION") -and $velaText.Contains("</head>")) {
-            $velaStyle = "<style id=`"oo-hide-attribution`">.vela-attribution,.vela-attribution-custom{display:none!important}</style> <!-- OO_HIDE_ATTRIBUTION -->`n</head>"
-            $velaText = $velaText.Replace("</head>", $velaStyle)
-            $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-            [System.IO.File]::WriteAllText($velaHtml.FullName, $velaText, $utf8NoBom)
-            Write-Host "Patched vela.html: Vela chart attribution hidden (CSS)."
-        }
-    }
-
-    Copy-Item -LiteralPath $stagedNssm -Destination (Join-Path $InstallRoot "nssm.exe") -Force
-    $script:NssmPath = Join-Path $InstallRoot "nssm.exe"
 
     $secretPath = Join-Path $InstallRoot "secrets\admin-password.txt"
     $adminPassword = ""
@@ -444,7 +425,7 @@ try {
     }
 
     # 定位 MT5 终端:服务在会话 0 里自动发现不到桌面会话中运行的终端,
-    # 必须把 terminal64.exe 的完整路径显式写进两个服务的环境变量。
+    # 必须把 terminal64.exe 的完整路径显式写进服务的环境变量。
     # 顺序:正在运行的 terminal64 进程 -> Program Files 下两层内搜索。
     $terminalPath = $null
     $runningTerminal = Get-Process terminal64 -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -480,35 +461,44 @@ try {
         "OPENORDERS_ADMIN_PASSWORD=$adminPassword",
         "OPENORDERS_BACKGROUND_ENABLED=$backgroundValue"
     )
-
-    $tradeXEnvironment = @(
-        "LOCAL_MT5=1",
-        "HUB_HTTP_PORT=8770",
-        "HUB_WS_PORT=8765",
-        "TRADEX_DATA=$(Join-Path $InstallRoot "data\tradex")"
-    )
-
     if (-not [string]::IsNullOrWhiteSpace($terminalPath)) {
         $openOrdersEnvironment += "OPENORDERS_MT5_TERMINAL_PATH=$terminalPath"
-        $tradeXEnvironment += "MT5_TERMINAL_PATH=$terminalPath"
     }
 
-    Install-ManagedService `
-        -Name $TradeXServiceName `
-        -ExecutablePath (Join-Path $tradexRoot "TradeXHub.exe") `
-        -Parameters "" `
-        -AppDirectory $tradexRoot `
-        -DisplayName "TradeX Hub" `
-        -Description "TradeX chart hub; loopback only, accessed through OpenOrdersNext" `
-        -Environment $tradeXEnvironment
+    if ($hasStagedTradeX) {
+        $tradeXEnvironment = @(
+            "LOCAL_MT5=1",
+            "HUB_HTTP_PORT=8770",
+            "HUB_WS_PORT=8765",
+            "TRADEX_DATA=$(Join-Path $InstallRoot "data\tradex")"
+        )
+        if (-not [string]::IsNullOrWhiteSpace($terminalPath)) {
+            $tradeXEnvironment += "MT5_TERMINAL_PATH=$terminalPath"
+        }
 
-    Wait-HttpReady `
-        -Name $TradeXServiceName `
-        -Uri "http://127.0.0.1:8770/api/status" `
-        -TimeoutSeconds 300
+        Remove-ManagedService -Name $TradeXServiceName
+        if (Test-Path -LiteralPath $tradexRoot) {
+            $tradexBackup = Join-Path $InstallRoot ("tradex.bak-" + (Get-Date -Format "yyyyMMddHHmmss"))
+            Move-Item -LiteralPath $tradexRoot -Destination $tradexBackup
+        }
+        Move-Item -LiteralPath $stagedTradeX -Destination $tradexRoot
 
-    # TradeX 已确认能跑起来之后才停旧系统；停服之后任何一步失败，
-    # catch 里会自动把旧系统重新拉起来回滚。
+        Install-ManagedService `
+            -Name $TradeXServiceName `
+            -ExecutablePath (Join-Path $tradexRoot "TradeXHub.exe") `
+            -Parameters "" `
+            -AppDirectory $tradexRoot `
+            -DisplayName "TradeX Hub" `
+            -Description "TradeX chart hub; loopback only, accessed through OpenOrdersNext" `
+            -Environment $tradeXEnvironment
+
+        Wait-HttpReady `
+            -Name $TradeXServiceName `
+            -Uri "http://127.0.0.1:8770/api/status" `
+            -TimeoutSeconds 300
+    }
+
+    # 若旧版 .NET 服务仍在运行，先停服再拉起 OpenOrdersNext（失败自动回滚）。
     if ($StopLegacy) {
         foreach ($legacyName in @("OpenOrders", "OpenOrders.Api")) {
             $legacy = Get-Service -Name $legacyName -ErrorAction SilentlyContinue
@@ -522,10 +512,18 @@ try {
                 }
                 Set-Service -Name $legacyName -StartupType Disabled
                 Write-Host "Legacy service '$legacyName' stopped and disabled."
+                $script:LegacyStopped = $true
             }
         }
-        $script:LegacyStopped = $true
     }
+
+    Remove-ManagedService -Name $ServiceName
+
+    if (Test-Path -LiteralPath $appRoot) {
+        $appBackup = Join-Path $InstallRoot ("app.bak-" + (Get-Date -Format "yyyyMMddHHmmss"))
+        Move-Item -LiteralPath $appRoot -Destination $appBackup
+    }
+    Move-Item -LiteralPath $stagedApp -Destination $appRoot
 
     Install-ManagedService `
         -Name $ServiceName `
@@ -541,12 +539,46 @@ try {
         -Uri "http://127.0.0.1:$Port/" `
         -TimeoutSeconds 300
 
+    if ($null -ne $appBackup -and (Test-Path -LiteralPath $appBackup)) {
+        Remove-Item -LiteralPath $appBackup -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    if ($null -ne $tradexBackup -and (Test-Path -LiteralPath $tradexBackup)) {
+        Remove-Item -LiteralPath $tradexBackup -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
     Write-Host "OpenOrdersNext deployed successfully."
     Write-Host "Background tasks enabled: $backgroundValue"
     Write-Host "Local URL: http://127.0.0.1:$Port/"
 }
 catch {
-    if ($script:LegacyStopped) {
+    if ($null -ne $appBackup -and (Test-Path -LiteralPath $appBackup)) {
+        Write-Host "OpenOrdersNext deployment failed; rolling back app directory..."
+        try {
+            Remove-ManagedService -Name $ServiceName
+        }
+        catch {
+        }
+        try {
+            if (Test-Path -LiteralPath $appRoot) {
+                Remove-Item -LiteralPath $appRoot -Recurse -Force
+            }
+            Move-Item -LiteralPath $appBackup -Destination $appRoot
+            if ($null -ne $openOrdersEnvironment -and (Test-Path -LiteralPath (Join-Path $appRoot "OpenOrdersNext.exe"))) {
+                Install-ManagedService `
+                    -Name $ServiceName `
+                    -ExecutablePath (Join-Path $appRoot "OpenOrdersNext.exe") `
+                    -Parameters "" `
+                    -AppDirectory $appRoot `
+                    -DisplayName "OpenOrdersNext" `
+                    -Description "OpenOrders Python and Vue migration preview" `
+                    -Environment $openOrdersEnvironment
+            }
+        }
+        catch {
+            Write-Host "OpenOrdersNext app rollback warning: $($_.Exception.Message)"
+        }
+    }
+    if ($script:LegacyStopped -and $null -eq $appBackup) {
         Write-Host "Deployment failed after the legacy service was stopped; rolling back to the legacy service."
         foreach ($legacyName in @("OpenOrders", "OpenOrders.Api")) {
             try {

@@ -67,7 +67,7 @@ function Wait-HttpReady {
         [Parameter(Mandatory = $true)]
         [uri]$Uri,
 
-        [int]$TimeoutSeconds = 120
+        [int]$TimeoutSeconds = 300
     )
 
     $timer = [System.Diagnostics.Stopwatch]::StartNew()
@@ -273,7 +273,7 @@ try {
     Wait-HttpReady `
         -Name $ServiceName `
         -Uri "http://127.0.0.1:$HttpPort/api/status" `
-        -TimeoutSeconds 120
+        -TimeoutSeconds 300
 
     if ($null -ne $tradexBackup -and (Test-Path -LiteralPath $tradexBackup)) {
         Remove-Item -LiteralPath $tradexBackup -Recurse -Force -ErrorAction SilentlyContinue
