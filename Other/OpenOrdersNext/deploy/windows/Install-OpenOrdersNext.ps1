@@ -330,7 +330,6 @@ try {
     $stagedNssm = Join-Path $staging "nssm.exe"
     $requiredFiles = @(
         (Join-Path $stagedApp "OpenOrdersNext.exe"),
-        (Join-Path $stagedApp "frontend\dist\index.html"),
         (Join-Path $stagedTradeX "TradeXHub.exe"),
         $stagedNssm
     )
@@ -339,6 +338,20 @@ try {
         if (-not (Test-Path -LiteralPath $file)) {
             throw "Deployment package is missing required file: $file"
         }
+    }
+
+    # 前后端 CI/CD 拆分后，后端包不再带前端 dist：包里没有时保留
+    # 已安装的前端（下面清目录前先复制保全、装完再放回）；包里有
+    # 就照旧装包里的。两边都没有说明是首次安装，缺前端直接报错。
+    $stagedFrontendIndex = Join-Path $stagedApp "frontend\dist\index.html"
+    $installedFrontendIndex = Join-Path $InstallRoot "app\frontend\dist\index.html"
+    $keepInstalledFrontend = $false
+    if (-not (Test-Path -LiteralPath $stagedFrontendIndex)) {
+        if (-not (Test-Path -LiteralPath $installedFrontendIndex)) {
+            throw "Deployment package has no frontend dist and none is installed yet; deploy the frontend first."
+        }
+        $keepInstalledFrontend = $true
+        Write-Host "Package has no frontend dist; keeping the installed frontend."
     }
 
     # 部署包是 PyInstaller 打好的 exe（自带运行时），服务器不需要 Python。
@@ -351,6 +364,13 @@ try {
     $preserved = @("data", "logs", "secrets")
     foreach ($directoryName in $preserved) {
         New-Item -ItemType Directory -Force -Path (Join-Path $InstallRoot $directoryName) | Out-Null
+    }
+
+    $preservedFrontend = $null
+    if ($keepInstalledFrontend) {
+        $preservedFrontend = Join-Path $staging "preserved-frontend"
+        Copy-Item -LiteralPath (Join-Path $InstallRoot "app\frontend") `
+            -Destination $preservedFrontend -Recurse -Force
     }
 
     foreach ($item in (Get-ChildItem -LiteralPath $InstallRoot -Force)) {
@@ -369,6 +389,11 @@ try {
     $appRoot = Join-Path $InstallRoot "app"
     $tradexRoot = Join-Path $InstallRoot "tradex"
     Copy-Item -LiteralPath $stagedApp -Destination $appRoot -Recurse -Force
+    if ($null -ne $preservedFrontend) {
+        Copy-Item -LiteralPath $preservedFrontend `
+            -Destination (Join-Path $appRoot "frontend") -Recurse -Force
+        Write-Host "Installed frontend restored from the preserved copy."
+    }
     Copy-Item -LiteralPath $stagedTradeX -Destination $tradexRoot -Recurse -Force
 
     # TradeX 图表左下角的 Vela 引擎标记（attribution）：给装机后的 vela.html 注入一段 CSS 隐藏。
