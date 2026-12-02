@@ -689,9 +689,21 @@ def _insert_order_record(conn, *, operation: str, symbol: str, lot: float,
                          profit_point: float, reason: str, news: str,
                          ea_request: str, ea_response: str,
                          screenshot_paths: dict,
-                         strategy_names: list[str]) -> int:
-    """下单留档:写 TradeOrderRecords + 策略快照行(同老 PlaceOrder)。"""
+                         strategy_names: list[str],
+                         screenshot_urls: dict | None = None) -> int:
+    """下单留档:写 TradeOrderRecords + 策略快照行(同老 PlaceOrder)。
+    落库前先把 EA 截图压缩同步上传图床(用户 2026-12-01 要求),
+    记录直接带图床地址保存、本地文件在上传时已删;未配置或上传
+    失败的部分留空,后台补传 Worker 兜底。截图的事绝不让下单
+    留档失败,同步上传整体异常时按无地址落库。"""
     from ..infrastructure.persistence import ef as _ef
+    if screenshot_urls is None:
+        try:
+            screenshot_urls = _screenshot_upload_svc.upload_paths_now(
+                db.log, screenshot_paths)
+        except Exception:
+            screenshot_urls = {}
+    first_key = next(iter(screenshot_paths), None)
     cur = conn.execute(
         "INSERT INTO TradeOrderRecords (UserName, CreatedUtc,"
         " Operation, Symbol, Lot, StopLossPrice, PendingPrice,"
@@ -700,13 +712,15 @@ def _insert_order_record(conn, *, operation: str, symbol: str, lot: float,
         " ScreenshotPath, ScreenshotUrl, ReviewNotes,"
         " ChartScreenshotPathsJson, ChartScreenshotUrlsJson)"
         " VALUES ('', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '60', '[]', ?, ?,"
-        " ?, NULL, '', ?, '{}')",
+        " ?, ?, '', ?, ?)",
         (_ef.utc_text(), operation, symbol, lot, sl,
          pending_price if pending_price > 0 else None,
          profit_point if profit_point > 0 else None,
          tp if tp > 0 else None, reason, news, ea_request, ea_response,
          next(iter(screenshot_paths.values()), None),
-         json.dumps(screenshot_paths, ensure_ascii=False)))
+         screenshot_urls.get(first_key) if first_key else None,
+         json.dumps(screenshot_paths, ensure_ascii=False),
+         json.dumps(screenshot_urls, ensure_ascii=False)))
     record_id = int(cur.lastrowid)
     for name in strategy_names:
         found = conn.execute(
@@ -1413,11 +1427,20 @@ def _record_public(row) -> dict:
         "screenshot_path": row["ScreenshotPath"],
         "screenshot_url": row["ScreenshotUrl"],
         "review_notes": row["ReviewNotes"],
-        "screenshot_paths": _read_screenshot_map(
-            row["ChartScreenshotPathsJson"]),
+        "screenshot_paths": _record_screenshot_paths(row),
         "screenshot_urls": _read_screenshot_map(
             row["ChartScreenshotUrlsJson"]),
     }
+
+
+def _record_screenshot_paths(row) -> dict:
+    """记录的周期->本地截图路径:优先 ChartScreenshotPathsJson;
+    老记录只有单张 ScreenshotPath 时按 H1 兜底(同老
+    TradeOrderScreenshots.GetPaths 兼容旧字段的口径)。"""
+    paths = _read_screenshot_map(row["ChartScreenshotPathsJson"])
+    if not paths and row["ScreenshotPath"]:
+        paths = {"H1": row["ScreenshotPath"]}
+    return paths
 
 
 def _read_screenshot_map(text) -> dict:
@@ -1555,9 +1578,9 @@ async def update_order_record(record_id: int, payload: dict):
 
 
 # ---------------- 订单截图(手动上传/补传) ----------------
-# 老系统的自动截图靠 EA 回传本地路径 + 图床补传 Worker,新架构下 EA
-# 截图路径在终端机器上、本站拿不到文件,自动截图无法复刻;这里提供
-# 手动上传/补传作为替代:图片以 base64 JSON 上传(避免引入
+# EA 自动截图由图床补传 Worker 处理(见
+# application/screenshot_upload.py:上传图床存 URL 后删本地);
+# 这里是本站手动上传/补传:图片以 base64 JSON 上传(避免引入
 # python-multipart 依赖),存主库同目录的 order_screenshots/ 下,
 # 文件名写进 ChartScreenshotPathsJson 的 MANUAL* 键。
 
@@ -1624,6 +1647,33 @@ async def get_order_screenshot(record_id: int, name: str):
     return FileResponse(target)
 
 
+@app.get("/api/order-records/{record_id}/screenshots/ea/{tf}")
+async def get_order_ea_screenshot(record_id: int, tf: str):
+    """EA 自动截图查看(兜底):图床补传 Worker 上传成功后本地
+    文件会删除、页面走图床外链;上传完成前或图床未配置时,经
+    这里按记录存档的路径同机直读本地文件,让图先能看见。路径
+    只取该记录自己的存档、只认图片扩展名,不接受请求方路径。"""
+    conn = db.connect()
+    try:
+        row = conn.execute(
+            "SELECT ChartScreenshotPathsJson, ScreenshotPath"
+            " FROM TradeOrderRecords WHERE Id=?",
+            (record_id,)).fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        raise HTTPException(404, "记录不存在")
+    raw = _record_screenshot_paths(row).get(tf.strip().upper())
+    if not raw:
+        raise HTTPException(404, "截图不存在")
+    target = Path(raw)
+    if target.suffix.lower() not in _SCREENSHOT_EXTS:
+        raise HTTPException(404, "截图不存在")
+    if not target.is_file():
+        raise HTTPException(404, "截图文件不存在")
+    return FileResponse(target)
+
+
 @app.delete("/api/order-records/{record_id}")
 async def delete_order_record(record_id: int):
     conn = db.connect()
@@ -1649,6 +1699,9 @@ def _mcp_config_public(item: dict) -> dict:
     token = item.pop("token", None)
     item["token_masked"] = ea_proto.mask_token(token or "")
     item["has_token"] = token is not None
+    # 编辑表单回显已存令牌(密码形式展示、可切换明文查看),
+    # 按用户明确要求一并返回明文;页面均为登录后可见。
+    item["token"] = token or ""
     return item
 
 
@@ -1821,17 +1874,37 @@ _MCP_SYMBOLS = ("XAUUSD", "XAGUSD", "EURUSD", "GBPUSD", "USDJPY",
 _MCP_SYMBOL_ALIASES = (("黄金", "XAUUSD"), ("白银", "XAGUSD"))
 _MCP_ACCOUNT_KEYWORDS = ("账户", "余额", "净值", "持仓", "仓位",
                          "浮盈", "浮亏", "保证金", "爆仓")
+_MCP_MARKET_KEYWORDS = ("行情", "盘面", "走势", "趋势", "K线", "k线",
+                        "做多", "做空", "多头", "空头", "入场",
+                        "点位", "支撑", "阻力", "下降", "上涨",
+                        "下跌", "反弹", "回调", "SMC", "Smc", "smc",
+                        "ICT", "Ict", "ict", "Pinbar", "pinbar")
+_MCP_CAPABILITY_KEYWORDS = ("MCP", "mcp", "MT5", "mt5", "工具",
+                            "接入")
 _MCP_CONTEXT_LIMIT = 14000
+# 周期识别:消息里写明的周期优先(用户点名 1h/4h/1D 就按点名拉),
+# 没写明时默认 H1+M15。每周期:(单根秒数, 注入的最近根数)。
+_MCP_PERIOD_SPECS = {
+    "M1": (60, 60), "M5": (300, 60), "M15": (900, 60),
+    "M30": (1800, 60), "H1": (3600, 60), "H4": (14400, 60),
+    "D1": (86400, 60), "W1": (604800, 40),
+}
+_MCP_PERIOD_ALIASES = (
+    (("M1", "1M", "1分钟", "1分"), "M1"),
+    (("M5", "5M", "5分钟", "5分"), "M5"),
+    (("M15", "15M", "15分钟"), "M15"),
+    (("M30", "30M", "30分钟", "半小时"), "M30"),
+    (("H1", "1H", "1小时", "小时线", "1时"), "H1"),
+    (("H4", "4H", "4小时", "4时"), "H4"),
+    (("D1", "1D", "日线", "天线", "日K", "每日"), "D1"),
+    (("W1", "1W", "周线", "周K"), "W1"),
+)
+_MCP_DEFAULT_PERIODS = ("H1", "M15")
 
 
-def _assistant_mcp_context(content: str) -> str:
-    """发送前按本条消息从已配置的 MT5 MCP 实时拉只读数据(账户/
-    持仓/行情/最近 K 线),拼成 system 提示注入对话(注入与失败
-    口径见 AssistantService.mcp_context_provider)。无品种且无
-    账户意图、或没有启用的 MCP 配置时返回空串(不注入);
-    list_tools 级失败向上抛,由 assistant 侧转失败注记;单段
-    拉取失败只在该段内注明,不影响其它段。"""
-    text = content or ""
+def _mcp_detect_symbols(text: str) -> list:
+    """从一段文本里按出现顺序识别品种(代码或中文别名),去重。"""
+    text = text or ""
     upper = text.upper()
     hits = []
     for sym in _MCP_SYMBOLS:
@@ -1847,17 +1920,135 @@ def _assistant_mcp_context(content: str) -> str:
     for _, sym in hits:
         if sym not in symbols:
             symbols.append(sym)
-    symbols = symbols[:2]
-    want_account = any(kw in text for kw in _MCP_ACCOUNT_KEYWORDS)
-    if not symbols and not want_account:
-        return ""
+    return symbols
+
+
+def _mcp_detect_periods(text: str) -> list:
+    """从一段文本里按出现顺序识别周期(M15/1h/4小时/日线…),去重。
+    按跨度贪心取不重叠命中(同位置取更长的别名),避免「M15」里
+    再误检出「M1」、「15M」里误检出「5M」。"""
+    text = text or ""
+    upper = text.upper()
+    spans = []
+    for aliases, period in _MCP_PERIOD_ALIASES:
+        for alias in aliases:
+            haystack = (text if any("一" <= ch <= "鿿" for ch in alias)
+                        else upper)
+            start = 0
+            while True:
+                pos = haystack.find(alias, start)
+                if pos < 0:
+                    break
+                spans.append((pos, pos + len(alias), period))
+                start = pos + 1
+    spans.sort(key=lambda s: (s[0], -(s[1] - s[0])))
+    periods = []
+    taken_until = -1
+    for start, end, period in spans:
+        if start < taken_until:
+            continue
+        taken_until = end
+        if period not in periods:
+            periods.append(period)
+    return periods
+
+
+def _mcp_status_note() -> str:
+    """MCP 接入状态注记(只查配置库,不连 MCP):用户问起
+    MCP/工具能不能用时让模型如实回答,而不是按通用口径
+    误报「本会话没有 MCP 工具、需要先在客户端接入」。"""
     conn = db.connect()
     try:
         config = ai_configs.first_enabled_mcp(conn)
+        any_config = bool(ai_configs.list_mcp_configs(conn))
+    finally:
+        conn.close()
+    if config is not None:
+        return (
+            "【重要系统说明:本会话已接入 MT5 MCP(配置名「"
+            + str(config.get("name") or "mt5")
+            + "」,已启用),这是确定事实。你没有工具调用列表,"
+            "但不需要:当用户询问行情、盘面、账户或持仓时,"
+            "系统会在你回答前把 MCP 的实时数据直接提供到"
+            "对话里,你用那些数据回答。当用户问你能否调用"
+            " MCP 时,必须回答:可以,本会话已接入 MT5 MCP,"
+            "你问行情我就能给你实时数据。禁止声称没有接入"
+            " MCP,禁止让用户去客户端接入或开放工具。"
+            "本条消息没有触发数据拉取。】")
+    if any_config:
+        return (
+            "【系统注记:系统里有 MCP 配置,但没有一条处于启用"
+            "状态,所以暂时拉不到实时数据。若用户问起,请提醒"
+            "他到「AI 配置」的 MCP 配置里把配置启用。】")
+    return (
+        "【系统注记:系统里尚未配置 MCP 数据源。若用户问起,"
+        "请说明需要在「AI 配置」里添加并启用 MT5 MCP 后,"
+        "才能在对话里用上实时行情数据。】")
+
+
+def _assistant_mcp_context(content: str,
+                           history_texts=()) -> str:
+    """发送前从已配置的 MT5 MCP 实时拉只读数据(账户/持仓/行情/
+    K 线),拼成 system 提示注入对话(注入与失败口径见
+    AssistantService.mcp_context_provider)。品种/周期先认本条
+    消息;本条没写品种时从最近的用户消息回补(追问场景),周期
+    没写明时用默认 H1+M15、写明了(如 1h/4h/1D)按写明的拉。
+    无品种且无账户意图时返回空串(不注入),但问起 MCP 本身
+    能不能用时返回接入状态注记(见 _mcp_status_note);有意图但 MCP 配置
+    存在却未启用时抛错转失败注记,让模型如实说明,不要误报
+    「没有配置 MCP」;list_tools 级失败同样向上抛;单段拉取
+    失败只在该段内注明,不影响其它段。"""
+    text = content or ""
+    symbols = _mcp_detect_symbols(text)
+    symbol_source = text if symbols else ""
+    if not symbols:
+        for past in history_texts or ():
+            found = _mcp_detect_symbols(past)
+            if found:
+                symbols = found
+                symbol_source = past
+                break
+    if not symbols:
+        # 整段对话都没点名品种、但明显在聊行情时,默认按黄金
+        # (本系统的主品种)拉数据——用户常默认「就是看黄金」,
+        # 不点名时若直接不注入,模型会误报没有 MCP。
+        market_talk = any(
+            kw in t for t in [text, *(history_texts or ())]
+            for kw in _MCP_MARKET_KEYWORDS)
+        if market_talk:
+            symbols = ["XAUUSD"]
+    symbols = symbols[:2]
+    want_account = any(kw in text for kw in _MCP_ACCOUNT_KEYWORDS)
+    if not symbols and not want_account:
+        # 没有行情意图时不拉数据;但用户问起 MCP 本身能不能用
+        # 时给一条状态注记(只查库、不发网络请求),不然模型
+        # 会按通用口径误报「本会话没有 MCP 工具」。
+        if any(kw in text for kw in _MCP_CAPABILITY_KEYWORDS):
+            return _mcp_status_note()
+        return ""
+    periods = _mcp_detect_periods(text)
+    if not periods and symbol_source and symbol_source != text:
+        periods = _mcp_detect_periods(symbol_source)
+    if not periods:
+        periods = list(_MCP_DEFAULT_PERIODS)
+    periods = periods[:3] if len(symbols) <= 1 else periods[:2]
+    conn = db.connect()
+    try:
+        config = ai_configs.first_enabled_mcp(conn)
+        any_config = (config is None
+                      and bool(ai_configs.list_mcp_configs(conn)))
     finally:
         conn.close()
     if config is None:
-        return ""
+        if any_config:
+            raise RuntimeError(
+                "MCP 配置存在但没有一条处于启用状态,"
+                "请到「AI 配置」的 MCP 配置里启用它")
+        return (
+            "【系统注记:本次未注入实时数据——系统里尚未配置"
+            " MCP 数据源。若用户询问实时行情/账户,请说明需要在"
+            "「AI 配置」里添加并启用 MT5 MCP 后才能拉取实时"
+            "数据,不要编造价格。】")
     if config["token"] is None:
         raise RuntimeError(
             "MCP 令牌读不到，请在「MCP 配置」页重新录入一次令牌")
@@ -1909,12 +2100,15 @@ def _assistant_mcp_context(content: str) -> str:
             lines.append(f"(拉取失败：{str(e)[:200]})")
         history_tool = find_tool(tools, "get_chart_history",
                                  "chart_history")
-        for period in ("H1", "M15"):
+        for period in periods:
+            bar_seconds, tail_count = _MCP_PERIOD_SPECS[period]
             try:
                 body = _call(history_tool, {
                     "symbol": sym, "period": period,
-                    "datetime_from": (now - timedelta(days=5)
-                                      ).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "datetime_from": (
+                        now - timedelta(
+                            seconds=bar_seconds * 330)
+                    ).strftime("%Y-%m-%dT%H:%M:%SZ"),
                     "datetime_to": (now + timedelta(days=1)
                                     ).strftime("%Y-%m-%dT%H:%M:%SZ"),
                     "limit": 300})
@@ -1926,7 +2120,7 @@ def _assistant_mcp_context(content: str) -> str:
                 if not isinstance(bars, list):
                     lines.append(str(body)[:300])
                     continue
-                tail = bars[-60:]
+                tail = bars[-tail_count:]
                 lines.append(f"{sym} {period} 最近 {len(tail)} 根")
                 for bar in tail:
                     if not isinstance(bar, dict):
@@ -2679,6 +2873,10 @@ async def _startup() -> None:
         target=_log_retention.run_log_retention_loop,
         args=(db.log,), daemon=True).start()
     threading.Thread(target=_tradex_warmup_loop, daemon=True).start()
+    from ..application import screenshot_upload as _screenshot_upload
+    threading.Thread(
+        target=_screenshot_upload.run_loop,
+        args=(db.connect, db.log), daemon=True).start()
     _ea_client.start()
 
 
@@ -3174,6 +3372,62 @@ async def test_email_config(request: Request):
     return {"ok": False, "message": message or "发送失败"}
 
 
+# ---------------- 图床配置(订单截图上传) ----------------
+# 配置存 sidecar(image_bed_*);sidecar 没配时后端自动回退老系统
+# appsettings 的图床段(见 application/screenshot_upload.py)。
+
+from ..application import screenshot_upload as _screenshot_upload_svc
+
+
+@app.get("/api/system/image-bed-config")
+async def get_image_bed_config(request: Request):
+    _require_admin(request)
+    config = _screenshot_upload_svc.load_config()
+    return {"provider": config["provider"],
+            "repository": config["repository"],
+            "branch": config["branch"],
+            "token": "***" if config["token"] else "",
+            "configured": _screenshot_upload_svc.is_configured(
+                config),
+            "source": config["source"]}
+
+
+@app.put("/api/system/image-bed-config")
+async def save_image_bed_config(request: Request, payload: dict):
+    _require_admin(request)
+    provider = str(payload.get("provider") or "GitHub")
+    if provider not in ("GitHub", "Gitee"):
+        raise HTTPException(400, "图床只支持 GitHub 或 Gitee")
+    token = payload.get("token")
+    _screenshot_upload_svc.save_config(
+        provider,
+        str(payload.get("repository") or "").strip(),
+        str(payload.get("branch") or "").strip(),
+        str(token) if token and token != "***" else None)
+    return {"ok": True}
+
+
+@app.post("/api/system/image-bed-config/test")
+async def test_image_bed_config(request: Request):
+    """上传一张 1x1 测试图,验证图床令牌与仓库可用(管理员)。"""
+    _require_admin(request)
+    import base64 as _b64
+    config = _screenshot_upload_svc.load_config()
+    if not _screenshot_upload_svc.is_configured(config):
+        return {"ok": False, "message": "未配置图床(令牌或仓库为空)"}
+    tiny = _b64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4"
+        "2mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=")
+    try:
+        url = _screenshot_upload_svc.upload_bytes(
+            config, tiny,
+            f"trade-charts/_test/{_uuid.uuid4().hex}.png")
+    except Exception as e:
+        return {"ok": False, "message": str(e)}
+    return {"ok": True, "message": f"图床可用,测试图已上传:{url}",
+            "url": url}
+
+
 # ---------------- 服务器信息 ----------------
 
 from ..application import system_info as system_info_svc
@@ -3383,7 +3637,10 @@ async def market_gold_dashboard(symbol: str = "XAUUSD"):
 #   2. 文本应答里的绝对路径 /api/ 等改写到 /tradex/ 前缀下,避免与
 #      本站 /api 冲突;
 #   3. /api/symbols 应答的 ws_port 改写为本站端口,浏览器据此连到
-#      本站根路径的 WS 中继(@app.websocket("/")),再转发到 8765。
+#      本站根路径的 WS 中继(@app.websocket("/")),再转发到 8765;
+#   4. lab.js 的 K 线 history 改走本站 /ws/bars WebSocket 通道
+#      (服务端取数口径与 /api/bars 一致),WS 不可用时页面自动
+#      回退原来的 HTTP fetch。
 # TradeX 为 AGPL-3.0,界面自带的 "Based on TradeX" 署名不得去除。
 
 import asyncio
@@ -3400,7 +3657,91 @@ _REWRITE_TYPES = ("text/html", "application/javascript",
                   "text/javascript")
 
 
-def _tradex_rewrite(content: bytes) -> bytes:
+# lab.js 的 LabFeed.history 原走 HTTP fetch /api/bars;经本站代理
+# 时改走 /ws/bars WebSocket 通道(见 bars_ws)。锚点是 history 里
+# 的两行原文,上游改版对不上时补丁自动跳过、退回原 HTTP 行为。
+_LABJS_BARS_ANCHOR = ("const r = await fetch(u);\n"
+                      "      const j = await r.json();")
+_LABJS_BARS_PATCH = "const j = await window.__txBars(u);"
+
+# lab.js 的 LabFeed.live 上游实现断线不重连(手机端切后台/锁屏
+# 后 WS 被掐断,回前台价格永远不动):整段替换为带自动重连、
+# 回前台唤醒与断线补喂的实现。锚点是上游 live 函数全文,
+# 上游改版对不上时自动跳过、保持原行为。
+_LABJS_LIVE_ANCHOR = '  // Live candle updates. onBar(bar) gets {time(sec),open,high,low,close,volume}.\n  function live(symbol, tf, onBar, source) {\n    source = source || window.srcOf(symbol);\n    const ws = new WebSocket(wsUrl());\n    ws.onopen = () => ws.send(JSON.stringify({ source, symbol, tf }));\n    ws.onmessage = (e) => {\n      const m = JSON.parse(e.data);\n      if (m.type === "error") { stats.errors.push(m.msg); hud(`Feed error: ${m.msg}`); return; }\n      if (m.type === "status") { stats.status = m.msg; return; }\n      if (m.lag_ms != null) { stats.srcLag.push(m.lag_ms); if (stats.srcLag.length > 500) stats.srcLag.shift(); }\n      if (m.type !== "bar") return;\n      stats.status = "";  // data flows again: drop any old reconnect message\n      const now = Date.now();\n      stats.updates++; stats.lastAt = now;\n      if (!stats.firstBarAt) stats.firstBarAt = now;\n      stats.delays.push(now - m.sent);\n      if (m.trade_ms) stats.exch.push(now - m.trade_ms);\n      if (stats.delays.length > 500) { stats.delays.shift(); stats.exch.shift(); }\n      onBar(m.bar);\n    };\n    ws.onerror = () => hud("Feed offline: start server.py");\n    return () => { try { ws.close(); } catch (_) {} };\n  }'
+_LABJS_LIVE_PATCH = '  // Live candle updates. onBar(bar) gets {time(sec),open,high,low,close,volume}.\n  // OpenOrders: 上游实现断线不重连——手机端切后台/锁屏久了浏览器\n  // 掐断 WebSocket,回前台后价格永远不动。这里补:断线自动重连\n  // (退避 1s 起、封顶 30s)、回到前台/网络恢复立即重连、连接假死\n  // (页面可见时 60 秒无任何消息)强制重连;重连后 hub 会重发\n  // history,把断线期间错过、且比最后见过的更新的 K 线按时间\n  // 顺序补喂 onBar,避免图上留洞。首次连接的 history 仍按上游\n  // 口径忽略(图表引擎自己会先拉 history)。\n  function live(symbol, tf, onBar, source) {\n    source = source || window.srcOf(symbol);\n    let ws = null, closed = false, attempt = 0, timer = null;\n    let lastMsgAt = 0, lastBarTime = 0, connectedOnce = false;\n    function feedBar(bar) {\n      if (bar && bar.time) lastBarTime = Math.max(lastBarTime, bar.time);\n      onBar(bar);\n    }\n    function connect() {\n      if (closed) return;\n      try { ws = new WebSocket(wsUrl()); } catch (e) { schedule(); return; }\n      ws.onopen = () => {\n        attempt = 0; lastMsgAt = Date.now();\n        try { ws.send(JSON.stringify({ source, symbol, tf })); } catch (e) {}\n      };\n      ws.onmessage = (e) => {\n        lastMsgAt = Date.now();\n        const m = JSON.parse(e.data);\n        if (m.type === "history") {\n          if (connectedOnce && Array.isArray(m.bars)) {\n            const missed = m.bars\n              .filter((b) => b && b.time > lastBarTime)\n              .sort((a, b) => a.time - b.time);\n            for (const b of missed) feedBar(b);\n          }\n          connectedOnce = true;\n          return;\n        }\n        if (m.type === "error") { stats.errors.push(m.msg); hud(`Feed error: ${m.msg}`); return; }\n        if (m.type === "status") { stats.status = m.msg; return; }\n        if (m.lag_ms != null) { stats.srcLag.push(m.lag_ms); if (stats.srcLag.length > 500) stats.srcLag.shift(); }\n        if (m.type !== "bar") return;\n        stats.status = "";  // data flows again: drop any old reconnect message\n        const now = Date.now();\n        stats.updates++; stats.lastAt = now;\n        if (!stats.firstBarAt) stats.firstBarAt = now;\n        stats.delays.push(now - m.sent);\n        if (m.trade_ms) stats.exch.push(now - m.trade_ms);\n        if (stats.delays.length > 500) { stats.delays.shift(); stats.exch.shift(); }\n        feedBar(m.bar);\n      };\n      ws.onerror = () => { try { ws.close(); } catch (_) {} };\n      ws.onclose = () => { ws = null; schedule(); };\n    }\n    function schedule() {\n      if (closed || timer) return;\n      const delay = Math.min(1000 * Math.pow(2, attempt++), 30000);\n      timer = setTimeout(() => { timer = null; connect(); }, delay);\n    }\n    function wake() {\n      if (closed) return;\n      if (!ws || ws.readyState > 1) {\n        if (timer) { clearTimeout(timer); timer = null; }\n        attempt = 0; connect();\n      } else if (lastMsgAt && Date.now() - lastMsgAt > 15000) {\n        try { ws.close(); } catch (_) {}  // 假死连接:关掉,onclose 里重连\n      }\n    }\n    const onVis = () => { if (!document.hidden) wake(); };\n    document.addEventListener("visibilitychange", onVis);\n    window.addEventListener("online", wake);\n    window.addEventListener("pageshow", wake);\n    const watchdog = setInterval(() => {\n      if (closed || document.hidden) return;\n      if (ws && ws.readyState === 1 && lastMsgAt\n          && Date.now() - lastMsgAt > 60000) {\n        try { ws.close(); } catch (_) {}\n      }\n    }, 10000);\n    connect();\n    return () => {\n      closed = true;\n      if (timer) clearTimeout(timer);\n      clearInterval(watchdog);\n      document.removeEventListener("visibilitychange", onVis);\n      window.removeEventListener("online", wake);\n      window.removeEventListener("pageshow", wake);\n      try { if (ws) ws.close(); } catch (_) {}\n    };\n  }'
+_TRADEX_BARS_WS_JS = """// OpenOrders: LabFeed.history 改走本站 WebSocket /ws/bars 取 K 线,
+// 协议与口径见服务端 web/app.py 的 bars_ws/_serve_bars;WS 连不上、
+// 超时或服务端报错时自动回退原来的 HTTP fetch,行为不差于改前。
+window.__txBars = (function () {
+  var ws = null, seq = 0, pending = {};
+  function take(id) { var p = pending[id]; if (p) { delete pending[id]; clearTimeout(p.timer); } return p; }
+  function open() {
+    if (ws && (ws.readyState === 0 || ws.readyState === 1)) return ws;
+    var proto = location.protocol === "https:" ? "wss:" : "ws:";
+    ws = new WebSocket(proto + "//" + location.host + "/ws/bars");
+    ws.onmessage = function (ev) {
+      var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      var p = take(m.id); if (!p) return;
+      if (m.error) p.fallback(); else p.res(m.bars);
+    };
+    ws.onclose = function () {
+      ws = null;
+      var all = pending; pending = {};
+      for (var k in all) { clearTimeout(all[k].timer); all[k].fallback(); }
+    };
+    ws.onerror = function () { try { ws.close(); } catch (e) {} };
+    return ws;
+  }
+  return function (u) {
+    return new Promise(function (res, rej) {
+      var fallback = function () { fetch(u).then(function (r) { return r.json(); }).then(res, rej); };
+      var sock; try { sock = open(); } catch (e) { fallback(); return; }
+      var id = ++seq;
+      var p = { res: res, fallback: fallback, timer: setTimeout(function () { if (take(id)) fallback(); }, 30000) };
+      pending[id] = p;
+      var send = function () {
+        try {
+          var q = {};
+          new URLSearchParams(u.split("?")[1] || "").forEach(function (v, k) { q[k] = v; });
+          q.id = id;
+          sock.send(JSON.stringify(q));
+        } catch (e) { if (take(id)) fallback(); }
+      };
+      if (sock.readyState === 1) send();
+      else sock.addEventListener("open", send, { once: true });
+    });
+  };
+})();
+
+"""
+
+
+# vela.html 建工作区时不传 layoutMode,引擎按宽度自动判定:
+# 窄屏(手机)切 mobile 布局,而 mobile 下画线工具栏被整条
+# 隐藏——手机端看不到工具的根源。补上 layoutMode: "desktop"
+# 强制桌面布局;锚点对不上时自动跳过、保持原行为。
+_VELAHTML_LAYOUT_ANCHOR = '    layout: layout || "1", symbol: "lab:" + LabDefaultSymbol, timeframe: VELA_TF[LabDefaultTF], live: true,'
+_VELAHTML_LAYOUT_PATCH = '    layout: layout || "1", symbol: "lab:" + LabDefaultSymbol, timeframe: VELA_TF[LabDefaultTF], live: true,\n    // OpenOrders: 强制桌面布局。上游按宽度自动切布局(窄于 640、\n    // 或触屏窄于 920 即 mobile),而 mobile 布局下 Vela 把画线\n    // 工具栏整条隐藏,手机上永远用不了画线工具;桌面布局在窄屏\n    // 只是左侧多一条窄工具栏,可以接受。\n    layoutMode: "desktop",'
+
+
+def _tradex_patch_velahtml(text: str) -> str:
+    if _VELAHTML_LAYOUT_ANCHOR in text:
+        text = text.replace(_VELAHTML_LAYOUT_ANCHOR,
+                            _VELAHTML_LAYOUT_PATCH, 1)
+    return text
+
+
+def _tradex_patch_labjs(text: str) -> str:
+    if _LABJS_BARS_ANCHOR in text:
+        text = _TRADEX_BARS_WS_JS + text.replace(
+            _LABJS_BARS_ANCHOR, _LABJS_BARS_PATCH, 1)
+    if _LABJS_LIVE_ANCHOR in text:
+        text = text.replace(_LABJS_LIVE_ANCHOR, _LABJS_LIVE_PATCH, 1)
+    return text
+
+
+def _tradex_rewrite(content: bytes, path: str = "") -> bytes:
     text = content.decode("utf-8", errors="ignore")
     for quote in ('"', "'", "`"):
         text = text.replace(f"{quote}/api/", f"{quote}/tradex/api/")
@@ -3410,6 +3751,10 @@ def _tradex_rewrite(content: bytes) -> bytes:
     text = text.replace("src='/", "src='/tradex/")
     text = text.replace('href="/', 'href="/tradex/')
     text = text.replace("href='/", "href='/tradex/")
+    if path.rstrip("/").lower().endswith("lab.js"):
+        text = _tradex_patch_labjs(text)
+    if path.rstrip("/").lower().endswith("vela.html"):
+        text = _tradex_patch_velahtml(text)
     return text.encode("utf-8")
 
 
@@ -3445,6 +3790,16 @@ _TRADEX_CACHE: dict = {}
 _TRADEX_CACHE_TTL = 3600.0
 _TRADEX_CACHE_MAX = 128
 
+
+def _tradex_browser_cache(path: str) -> str:
+    """浏览器侧缓存口径:一般静态资源缓存 1 小时;lab.js 是本站
+    K 线 WebSocket 补丁的载体(见 _tradex_patch_labjs),必须每次
+    重新验证,否则补丁上线后最长一小时不生效(2026-12-01 实测
+    踩到:部署完图表仍走 HTTP 请求 bars)。"""
+    if path.rstrip("/").lower().endswith("lab.js"):
+        return "no-cache"
+    return "public, max-age=3600"
+
 # TradeX K 线(/api/bars)进程内缓存:切周期时图表只发这一个请求,而
 # hub 每次都现调终端 copy_rates 拉 1000 根,终端侧要数秒。改为后台
 # 预热线程每 10 秒把 XAUUSD 五个周期的最新数据刷进这里(见预热段),
@@ -3465,6 +3820,58 @@ def _bars_cache_key(query: str) -> str:
 
 def _bars_has_to(query: str) -> bool:
     return any(k == "to" for k, _ in _parse_qsl(query))
+
+
+async def _serve_bars(raw_query: str):
+    """K 线取数(WebSocket 通道用):与 HTTP 代理的 /api/bars 同
+    口径——limit 封顶 _BARS_LIMIT、进程内缓存(45 秒,带 to 的
+    10 分钟)、hub 故障或非 200 时用 10 分钟内的旧数据兜底。
+    返回 (status, content, content_type);无兜底可用时抛
+    HTTPException(502)。"""
+    pairs = _parse_qsl(raw_query, keep_blank_values=True)
+    seen_limit = False
+    clamped = []
+    for k, v in pairs:
+        if k == "limit":
+            seen_limit = True
+            try:
+                v = str(min(int(v), _BARS_LIMIT))
+            except ValueError:
+                v = str(_BARS_LIMIT)
+        clamped.append((k, v))
+    if not seen_limit:
+        clamped.append(("limit", str(_BARS_LIMIT)))
+    query = _urlencode(clamped)
+    key = _bars_cache_key(query)
+    hit = _BARS_CACHE.get(key)
+    stale = None
+    if hit:
+        age = time.time() - hit[0]
+        ttl = _BARS_TTL_SCROLL if _bars_has_to(query) else _BARS_TTL
+        if age < ttl:
+            return 200, hit[1], hit[2]
+        if age < _BARS_STALE_MAX:
+            stale = hit
+    try:
+        async with httpx.AsyncClient(timeout=30,
+                                     trust_env=False) as client:
+            resp = await client.get(
+                f"{_TRADEX_HTTP}/api/bars?{query}",
+                headers={"Origin": _TRADEX_ORIGIN})
+    except Exception:
+        if stale is not None:
+            return 200, stale[1], stale[2]
+        raise HTTPException(
+            502, "TradeX 服务未启动(127.0.0.1:8770 无响应)")
+    content = resp.content
+    content_type = resp.headers.get("content-type", "")
+    if resp.status_code == 200 and "json" in content_type:
+        if len(_BARS_CACHE) >= 256:
+            _BARS_CACHE.clear()
+        _BARS_CACHE[key] = (time.time(), content, content_type)
+    if stale is not None and resp.status_code != 200:
+        return 200, stale[1], stale[2]
+    return resp.status_code, content, content_type
 
 
 @app.api_route("/tradex", methods=["GET", "POST", "PUT", "DELETE",
@@ -3512,7 +3919,7 @@ async def tradex_proxy(request: Request, path: str = ""):
         if hit and time.time() - hit[0] < _TRADEX_CACHE_TTL:
             return Response(content=hit[1], status_code=200,
                             headers={"Cache-Control":
-                                     "public, max-age=3600"},
+                                     _tradex_browser_cache(path)},
                             media_type=hit[2])
     upstream = f"{_TRADEX_HTTP}/{path}"
     if effective_query:
@@ -3553,7 +3960,7 @@ async def tradex_proxy(request: Request, path: str = ""):
         except ValueError:
             pass
     elif any(t in content_type for t in _REWRITE_TYPES):
-        content = _tradex_rewrite(content)
+        content = _tradex_rewrite(content, path)
     out_headers = {k: v for k, v in resp.headers.items()
                    if k.lower() not in ("content-length",
                                         "content-encoding",
@@ -3562,7 +3969,9 @@ async def tradex_proxy(request: Request, path: str = ""):
     # 静态资源两层缓存:浏览器缓存 1h(#50)+ 本进程缓存(见函数头);
     # hub.html 入口不缓存,上游发新版时仍能第一时间拿到新入口。
     if cache_key is not None and resp.status_code == 200:
-        if not any(k.lower() == "cache-control" for k in out_headers):
+        if path.rstrip("/").lower().endswith("lab.js"):
+            out_headers["Cache-Control"] = "no-cache"
+        elif not any(k.lower() == "cache-control" for k in out_headers):
             out_headers["Cache-Control"] = "public, max-age=3600"
         if len(_TRADEX_CACHE) >= _TRADEX_CACHE_MAX:
             _TRADEX_CACHE.clear()
@@ -3659,6 +4068,56 @@ def _tradex_warmup_loop() -> None:
         except Exception:
             pass
         time.sleep(10)
+
+
+@app.websocket("/ws/bars")
+async def bars_ws(websocket: WebSocket):
+    """图表 K 线 WebSocket 通道:页面经 lab.js 补丁把 history
+    请求发到这里——{"id", "symbol", "tf", "limit", "to",
+    "source"};服务端按 /tradex/api/bars 同口径取数(见
+    _serve_bars),回 {"id", "bars": [...]} 或 {"id", "error"}。
+    鉴权同 /ws/positions:会话 cookie 无效或授权闸门拦截时
+    直接关闭。同一连接内串行处理,页面侧可多连接并行。"""
+    token = websocket.cookies.get("openorders" "_session") or ""
+    if not _users.validate_token(token) or _license_gate_blocks("/api/"):
+        await websocket.close(code=4403)
+        return
+    await websocket.accept()
+    try:
+        while True:
+            raw = await websocket.receive_text()
+            try:
+                req = json.loads(raw)
+            except ValueError:
+                continue
+            if not isinstance(req, dict):
+                continue
+            rid = req.get("id")
+            pairs = []
+            for k in ("symbol", "tf", "limit", "source", "to"):
+                v = req.get(k)
+                if v is not None and str(v) != "":
+                    pairs.append((k, str(v)))
+            try:
+                status, content, _ct = await _serve_bars(
+                    _urlencode(pairs))
+                data = json.loads(content)
+                if status == 200 and isinstance(data, list):
+                    out = {"id": rid, "bars": data}
+                elif isinstance(data, dict) and data.get("error"):
+                    out = {"id": rid, "error": str(data["error"])}
+                else:
+                    out = {"id": rid,
+                           "error": f"K 线上游返回 {status}"}
+            except HTTPException as e:
+                out = {"id": rid, "error": str(e.detail)}
+            except Exception as e:
+                out = {"id": rid,
+                       "error": str(e) or e.__class__.__name__}
+            await websocket.send_text(
+                json.dumps(out, ensure_ascii=False))
+    except Exception:
+        return
 
 
 @app.websocket("/")

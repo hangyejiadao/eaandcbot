@@ -191,7 +191,7 @@ function openDialog(row) {
     Object.assign(form, {
       id: row.id, name: row.name, base_url: row.base_url,
       api_key: row.api_key || '',
-      model: row.model, enabled: row.enabled === 1,
+      model: row.model, enabled: !!row.enabled,
     })
     checkedModels.value = [...(row.models || [])]
     modelDetails.value = [...(row.model_details || [])]

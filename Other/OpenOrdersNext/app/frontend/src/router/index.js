@@ -26,6 +26,7 @@ import LogMcp from '../views/LogMcp.vue'
 import AppLogs from '../views/AppLogs.vue'
 import ServerInfo from '../views/ServerInfo.vue'
 import EmailConfig from '../views/EmailConfig.vue'
+import ImageBedConfig from '../views/ImageBedConfig.vue'
 import License from '../views/License.vue'
 import LicenseExpired from '../views/LicenseExpired.vue'
 import PortForwards from '../views/PortForwards.vue'
@@ -69,6 +70,7 @@ const pages = [
   { path: 'request-logs', title: '请求日志', phase: 4, component: RequestLogs },
   { path: 'server-info', title: '服务器信息', phase: 4, component: ServerInfo },
   { path: 'email-config', title: '邮件配置', phase: 4, component: EmailConfig },
+  { path: 'image-bed-config', title: '图床配置', phase: 4, component: ImageBedConfig },
 ]
 
 const routes = [

@@ -48,13 +48,14 @@
           <template #title>系统</template>
           <el-menu-item index="/users">账号设置</el-menu-item>
           <el-menu-item index="/license">授权设置</el-menu-item>
-          <el-menu-item index="/email-config">邮件配置</el-menu-item>
           <el-menu-item index="/log-mcp">日志 MCP 配置</el-menu-item>
+          <el-menu-item index="/image-bed-config">图床配置</el-menu-item>
           <el-menu-item index="/app-logs">应用日志</el-menu-item>
           <el-menu-item index="/request-logs">请求日志</el-menu-item>
           <el-menu-item index="/port-forwards">端口转发</el-menu-item>
           <el-menu-item index="/server-info">服务器信息</el-menu-item>
         </el-sub-menu>
+        <el-menu-item index="/email-config">邮件配置</el-menu-item>
       </el-menu>
       <div class="license-box" @click="router.push('/license')">
         <template v-if="!license.has_license">

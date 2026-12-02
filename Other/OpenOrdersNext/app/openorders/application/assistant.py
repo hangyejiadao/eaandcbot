@@ -23,8 +23,9 @@ AI 助手(应用服务,对应 .NET 版 AiAssistant 的对话核心):
     提示——这是 muse2api 不支持 tool_calls 时的降级替代:模型
     不能主动调工具,只能用随消息注入的只读快照;
   - MCP 实时数据注入:宿主可注入 mcp_context_provider
-    (fn(content) -> 文本),发送前按本条消息内容识别品种/账户
-    意图,从已配置的 MT5 MCP 实时拉取账户/持仓/行情/K 线拼成
+    (fn(content, recent_user_texts) -> 文本),发送前按本条消息
+    内容识别品种/账户意图(追问未重复品种时从最近用户消息
+    回补),从已配置的 MT5 MCP 实时拉取账户/持仓/行情/K 线拼成
     附加 system 提示。与 include_context 的区别:它不依赖调用
     方声明意图,且拉取失败不让整条发送失败——只注入失败注记,
     让模型如实告知用户(不要谎称没有配置 MCP)。
@@ -311,28 +312,50 @@ class AssistantService:
                 raise ServiceError(f"读取实时上下文失败:{e}", 502)
             if text:
                 messages.append({"role": "system", "content": text})
+        history = conn.execute(
+            "SELECT Role, Content FROM AiMessages"
+            " WHERE AiConversationId=? ORDER BY Id DESC LIMIT ?",
+            (conversation_id, _HISTORY_LIMIT)).fetchall()
+        mcp_text = ""
         if self.mcp_context_provider is not None:
             # MCP 拉取失败刻意不向上抛(与 context_provider 的口径
-            # 不同):注入失败注记,让模型如实告知用户本次没拉到
+            # 不同):注入失败注记,让模型如实告知用户本次没拉到。
+            # 除本条消息外把最近几条用户消息一并给提供者:追问
+            # (「下降空间多不多」「结合 SMC」)往往不再重复品种名,
+            # 提供者靠历史回补品种/周期,不然会误判「没接 MCP」。
+            recent_user_texts = [
+                row["Content"] for row in history
+                if str(row["Role"]).lower() == "user"
+                and row["Content"]]
             try:
-                mcp_text = self.mcp_context_provider(content)
+                mcp_text = self.mcp_context_provider(
+                    content, recent_user_texts)
             except Exception as e:
                 mcp_text = (
                     f"【MCP 实时数据拉取失败：{e}】"
                     "(MCP 已配置但本次拉取失败，请如实告知用户"
                     "失败原因，不要说没有配置 MCP。)")
             if mcp_text:
-                messages.append({"role": "system",
-                                 "content": mcp_text})
-        history = conn.execute(
-            "SELECT Role, Content FROM AiMessages"
-            " WHERE AiConversationId=? ORDER BY Id DESC LIMIT ?",
-            (conversation_id, _HISTORY_LIMIT)).fetchall()
+                # 并入第一条 system(主提示)而不是另加一条:
+                # 部分 OpenAI 兼容网关只认第一条 system 消息,
+                # 多出的会被静默丢弃,分开加会让注入到不了模型。
+                messages[0]["content"] += "\n\n" + mcp_text
         for row in reversed(history):
             messages.append({"role": row["Role"],
                              "content": row["Content"]})
-        messages.append({"role": "user",
-                         "content": self._user_content(content, staged)})
+        user_content = self._user_content(content, staged)
+        if mcp_text:
+            # 同一份数据/注记再贴进本条用户消息一起发:system
+            # 通道经某些网关会被丢弃、或被模型当背景忽略,
+            # 用户消息是必达通道。落库仍用原始 content
+            # (prepared["content"]),不污染会话记录。
+            if isinstance(user_content, str):
+                user_content = (mcp_text + "\n\n【用户消息】\n"
+                                + user_content)
+            else:
+                user_content = ([{"type": "text", "text": mcp_text}]
+                                + list(user_content))
+        messages.append({"role": "user", "content": user_content})
         return {"conversation": conversation, "provider": provider,
                 "model": use_model, "messages": messages,
                 "staged": staged, "content": content}

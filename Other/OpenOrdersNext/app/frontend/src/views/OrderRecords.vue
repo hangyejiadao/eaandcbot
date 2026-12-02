@@ -225,7 +225,7 @@
                   上传/补传截图
                 </el-button>
               </el-upload>
-              <span class="hint">新架构下单不再自动截图，这里手动补传（≤10MB）</span>
+              <span class="hint">EA 截图自动上传图床后展示，这里可补传额外截图（≤10MB）</span>
             </div>
           </el-descriptions-item>
         </el-descriptions>
@@ -380,20 +380,25 @@ function onPageSize(size) {
   load()
 }
 
-// 截图画廊:MANUAL* 是本站补传的文件(经后端接口取图),其余优先用
-// 图床地址(screenshot_urls),都没有就只展示 EA 本地路径文本。
+// 截图画廊:MANUAL* 是本站补传的文件(经后端接口取图);EA 自动
+// 截图优先用图床地址(screenshot_urls,老系统补传留下的),没有
+// 就经后端按记录存档路径直读服务器本地的截图文件。
 const shotItems = computed(() => {
   if (!detail.value) return []
   const paths = detail.value.screenshot_paths || {}
   const urls = detail.value.screenshot_urls || {}
   return Object.keys(paths).map((key) => {
     let src = ''
+    let label = ''
     if (key.startsWith('MANUAL')) {
       src = `/api/order-records/${detail.value.id}/screenshots/${paths[key]}`
     } else if (urls[key]) {
       src = urls[key]
+    } else {
+      src = `/api/order-records/${detail.value.id}/screenshots/ea/${key}`
+      label = paths[key]
     }
-    return { key, src, label: src ? '' : paths[key] }
+    return { key, src, label }
   }).concat(
     Object.keys(urls)
       .filter((key) => !(key in paths))

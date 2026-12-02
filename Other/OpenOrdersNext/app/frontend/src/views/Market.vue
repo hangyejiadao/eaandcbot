@@ -37,7 +37,13 @@ defineOptions({ name: 'Market' })
 
 const tradex = reactive({ online: false })
 
+// 保活首次挂载时 onMounted 与 onActivated 会紧挨着各触发一次,
+// 3 秒内重复触发直接跳过,避免同一状态查两遍。
+let lastCheckAt = 0
 async function checkTradex() {
+  const now = Date.now()
+  if (now - lastCheckAt < 3000) return
+  lastCheckAt = now
   try {
     const resp = await client.get('/api/tradex/status')
     tradex.online = resp.data.online
