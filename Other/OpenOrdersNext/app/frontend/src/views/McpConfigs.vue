@@ -84,7 +84,7 @@ function openConfig(row) {
   if (row) {
     Object.assign(configForm, {
       id: row.id, name: row.name, url: row.url, token: row.token || '',
-      enabled: row.enabled === 1,
+      enabled: !!row.enabled,
     })
   } else {
     Object.assign(configForm, {
