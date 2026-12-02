@@ -378,15 +378,11 @@ try {
     }
 
     $preserved = @("data", "logs", "secrets")
+    if ($keepInstalledTradeX) {
+        $preserved += "tradex"
+    }
     foreach ($directoryName in $preserved) {
         New-Item -ItemType Directory -Force -Path (Join-Path $InstallRoot $directoryName) | Out-Null
-    }
-
-    $preservedTradeX = $null
-    if ($keepInstalledTradeX) {
-        $preservedTradeX = Join-Path $staging "preserved-tradex"
-        Copy-Item -LiteralPath (Join-Path $InstallRoot "tradex") `
-            -Destination $preservedTradeX -Recurse -Force
     }
 
     $preservedFrontend = $null
@@ -417,9 +413,8 @@ try {
             -Destination (Join-Path $appRoot "frontend") -Recurse -Force
         Write-Host "Installed frontend restored from the preserved copy."
     }
-    if ($null -ne $preservedTradeX) {
-        Copy-Item -LiteralPath $preservedTradeX -Destination $tradexRoot -Recurse -Force
-        Write-Host "Installed TradeX hub restored from the preserved copy."
+    if ($keepInstalledTradeX) {
+        Write-Host "TradeX directory left untouched."
     }
     else {
         Copy-Item -LiteralPath $stagedTradeX -Destination $tradexRoot -Recurse -Force
