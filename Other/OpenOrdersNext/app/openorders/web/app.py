@@ -3519,6 +3519,13 @@ _REWRITE_TYPES = ("text/html", "application/javascript",
 _LABJS_BARS_ANCHOR = ("const r = await fetch(u);\n"
                       "      const j = await r.json();")
 _LABJS_BARS_PATCH = "const j = await window.__txBars(u);"
+
+# lab.js 的 LabFeed.live 上游实现断线不重连(手机端切后台/锁屏
+# 后 WS 被掐断,回前台价格永远不动):整段替换为带自动重连、
+# 回前台唤醒与断线补喂的实现。锚点是上游 live 函数全文,
+# 上游改版对不上时自动跳过、保持原行为。
+_LABJS_LIVE_ANCHOR = '  // Live candle updates. onBar(bar) gets {time(sec),open,high,low,close,volume}.\n  function live(symbol, tf, onBar, source) {\n    source = source || window.srcOf(symbol);\n    const ws = new WebSocket(wsUrl());\n    ws.onopen = () => ws.send(JSON.stringify({ source, symbol, tf }));\n    ws.onmessage = (e) => {\n      const m = JSON.parse(e.data);\n      if (m.type === "error") { stats.errors.push(m.msg); hud(`Feed error: ${m.msg}`); return; }\n      if (m.type === "status") { stats.status = m.msg; return; }\n      if (m.lag_ms != null) { stats.srcLag.push(m.lag_ms); if (stats.srcLag.length > 500) stats.srcLag.shift(); }\n      if (m.type !== "bar") return;\n      stats.status = "";  // data flows again: drop any old reconnect message\n      const now = Date.now();\n      stats.updates++; stats.lastAt = now;\n      if (!stats.firstBarAt) stats.firstBarAt = now;\n      stats.delays.push(now - m.sent);\n      if (m.trade_ms) stats.exch.push(now - m.trade_ms);\n      if (stats.delays.length > 500) { stats.delays.shift(); stats.exch.shift(); }\n      onBar(m.bar);\n    };\n    ws.onerror = () => hud("Feed offline: start server.py");\n    return () => { try { ws.close(); } catch (_) {} };\n  }'
+_LABJS_LIVE_PATCH = '  // Live candle updates. onBar(bar) gets {time(sec),open,high,low,close,volume}.\n  // OpenOrders: 上游实现断线不重连——手机端切后台/锁屏久了浏览器\n  // 掐断 WebSocket,回前台后价格永远不动。这里补:断线自动重连\n  // (退避 1s 起、封顶 30s)、回到前台/网络恢复立即重连、连接假死\n  // (页面可见时 60 秒无任何消息)强制重连;重连后 hub 会重发\n  // history,把断线期间错过、且比最后见过的更新的 K 线按时间\n  // 顺序补喂 onBar,避免图上留洞。首次连接的 history 仍按上游\n  // 口径忽略(图表引擎自己会先拉 history)。\n  function live(symbol, tf, onBar, source) {\n    source = source || window.srcOf(symbol);\n    let ws = null, closed = false, attempt = 0, timer = null;\n    let lastMsgAt = 0, lastBarTime = 0, connectedOnce = false;\n    function feedBar(bar) {\n      if (bar && bar.time) lastBarTime = Math.max(lastBarTime, bar.time);\n      onBar(bar);\n    }\n    function connect() {\n      if (closed) return;\n      try { ws = new WebSocket(wsUrl()); } catch (e) { schedule(); return; }\n      ws.onopen = () => {\n        attempt = 0; lastMsgAt = Date.now();\n        try { ws.send(JSON.stringify({ source, symbol, tf })); } catch (e) {}\n      };\n      ws.onmessage = (e) => {\n        lastMsgAt = Date.now();\n        const m = JSON.parse(e.data);\n        if (m.type === "history") {\n          if (connectedOnce && Array.isArray(m.bars)) {\n            const missed = m.bars\n              .filter((b) => b && b.time > lastBarTime)\n              .sort((a, b) => a.time - b.time);\n            for (const b of missed) feedBar(b);\n          }\n          connectedOnce = true;\n          return;\n        }\n        if (m.type === "error") { stats.errors.push(m.msg); hud(`Feed error: ${m.msg}`); return; }\n        if (m.type === "status") { stats.status = m.msg; return; }\n        if (m.lag_ms != null) { stats.srcLag.push(m.lag_ms); if (stats.srcLag.length > 500) stats.srcLag.shift(); }\n        if (m.type !== "bar") return;\n        stats.status = "";  // data flows again: drop any old reconnect message\n        const now = Date.now();\n        stats.updates++; stats.lastAt = now;\n        if (!stats.firstBarAt) stats.firstBarAt = now;\n        stats.delays.push(now - m.sent);\n        if (m.trade_ms) stats.exch.push(now - m.trade_ms);\n        if (stats.delays.length > 500) { stats.delays.shift(); stats.exch.shift(); }\n        feedBar(m.bar);\n      };\n      ws.onerror = () => { try { ws.close(); } catch (_) {} };\n      ws.onclose = () => { ws = null; schedule(); };\n    }\n    function schedule() {\n      if (closed || timer) return;\n      const delay = Math.min(1000 * Math.pow(2, attempt++), 30000);\n      timer = setTimeout(() => { timer = null; connect(); }, delay);\n    }\n    function wake() {\n      if (closed) return;\n      if (!ws || ws.readyState > 1) {\n        if (timer) { clearTimeout(timer); timer = null; }\n        attempt = 0; connect();\n      } else if (lastMsgAt && Date.now() - lastMsgAt > 15000) {\n        try { ws.close(); } catch (_) {}  // 假死连接:关掉,onclose 里重连\n      }\n    }\n    const onVis = () => { if (!document.hidden) wake(); };\n    document.addEventListener("visibilitychange", onVis);\n    window.addEventListener("online", wake);\n    window.addEventListener("pageshow", wake);\n    const watchdog = setInterval(() => {\n      if (closed || document.hidden) return;\n      if (ws && ws.readyState === 1 && lastMsgAt\n          && Date.now() - lastMsgAt > 60000) {\n        try { ws.close(); } catch (_) {}\n      }\n    }, 10000);\n    connect();\n    return () => {\n      closed = true;\n      if (timer) clearTimeout(timer);\n      clearInterval(watchdog);\n      document.removeEventListener("visibilitychange", onVis);\n      window.removeEventListener("online", wake);\n      window.removeEventListener("pageshow", wake);\n      try { if (ws) ws.close(); } catch (_) {}\n    };\n  }'
 _TRADEX_BARS_WS_JS = """// OpenOrders: LabFeed.history 改走本站 WebSocket /ws/bars 取 K 线,
 // 协议与口径见服务端 web/app.py 的 bars_ws/_serve_bars;WS 连不上、
 // 超时或服务端报错时自动回退原来的 HTTP fetch,行为不差于改前。
@@ -3567,10 +3574,12 @@ window.__txBars = (function () {
 
 
 def _tradex_patch_labjs(text: str) -> str:
-    if _LABJS_BARS_ANCHOR not in text:
-        return text
-    return _TRADEX_BARS_WS_JS + text.replace(
-        _LABJS_BARS_ANCHOR, _LABJS_BARS_PATCH, 1)
+    if _LABJS_BARS_ANCHOR in text:
+        text = _TRADEX_BARS_WS_JS + text.replace(
+            _LABJS_BARS_ANCHOR, _LABJS_BARS_PATCH, 1)
+    if _LABJS_LIVE_ANCHOR in text:
+        text = text.replace(_LABJS_LIVE_ANCHOR, _LABJS_LIVE_PATCH, 1)
+    return text
 
 
 def _tradex_rewrite(content: bytes, path: str = "") -> bytes:
