@@ -1,0 +1,233 @@
+name: Deploy TradeXHub to Windows Server
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "Other/OpenOrdersNext/deploy/pyinstaller/TradeXHub.spec"
+      - "Other/OpenOrdersNext/deploy/windows/Install-TradeXHub.ps1"
+      - ".github/workflows/deploy-tradex.yml"
+  workflow_dispatch:
+    inputs:
+      tradex_ref:
+        description: "TradeX 上游提交/分支/标签（留空使用默认锁定版本）"
+        required: false
+        default: ""
+
+concurrency:
+  group: openorders-tradex-deploy
+  cancel-in-progress: false
+
+env:
+  SERVER_HOST: "47.93.34.219"
+  SERVER_PORT: "22"
+  REMOTE_DROP: "C:/Deploy/OpenOrdersNext/"
+  INSTALL_ROOT: "C:\\Apps\\OpenOrdersNext"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Checkout TradeX
+        uses: actions/checkout@v4
+        with:
+          repository: saifullahshafin/open-source-tradingview
+          ref: ${{ inputs.tradex_ref || 'f8532c31af5060ee4dbafcce11fef0ea8f984aeb' }}
+          path: tradex-source
+
+      - name: Cache TradeXHub build
+        id: hubcache
+        uses: actions/cache@v4
+        with:
+          path: pyi-dist/TradeXHub
+          key: tradexhub-v2-${{ hashFiles('Other/OpenOrdersNext/deploy/pyinstaller/TradeXHub.spec', 'tradex-source/requirements.txt', 'tradex-source/build/package-lock.json', 'tradex-source/hub/**') }}
+
+      - name: Validate installer syntax
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path "Other/OpenOrdersNext/deploy/windows/Install-TradeXHub.ps1"),
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          Write-Host "Installer syntax OK"
+
+      - name: Setup Python
+        if: steps.hubcache.outputs.cache-hit != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: tradex-source/requirements.txt
+
+      - name: Install Python dependencies and PyInstaller
+        if: steps.hubcache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pip install --upgrade pip
+          python -m pip install -r 'tradex-source\requirements.txt' websockets MetaTrader5 pyinstaller
+          if ($LASTEXITCODE -ne 0) { throw 'pip install failed' }
+          python -c "import numpy, pandas, pyarrow, websockets, MetaTrader5; print('TradeXHub build env imports OK')"
+          if ($LASTEXITCODE -ne 0) { throw 'TradeXHub build env import check failed' }
+
+      - name: Build TradeXHub executable with PyInstaller
+        if: steps.hubcache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m PyInstaller --noconfirm --distpath 'pyi-dist' --workpath 'pyi-work-hub' 'Other\OpenOrdersNext\deploy\pyinstaller\TradeXHub.spec'
+          if ($LASTEXITCODE -ne 0) { throw 'PyInstaller build failed for TradeXHub' }
+          Write-Host 'TradeXHub executable built'
+
+      - name: Verify TradeXHub executable
+        shell: pwsh
+        run: |
+          if (-not (Test-Path 'pyi-dist\TradeXHub\TradeXHub.exe')) { throw 'TradeXHub.exe missing after build or cache restore' }
+          $mt5pyd = Get-ChildItem 'pyi-dist\TradeXHub\_internal\MetaTrader5\_core*.pyd' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($null -eq $mt5pyd) { throw 'MetaTrader5 _core pyd missing from TradeXHub bundle' }
+          Write-Host "MetaTrader5 core bundled: $($mt5pyd.FullName)"
+          $npdll = Get-ChildItem 'pyi-dist\TradeXHub\_internal\numpy.libs\*.dll' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($null -eq $npdll) { throw 'numpy.libs DLLs missing from TradeXHub bundle' }
+          Write-Host "numpy libs bundled: $($npdll.FullName)"
+          Write-Host 'TradeXHub executable verified'
+
+      - name: Stage deployment package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pkg = 'artifacts\package'
+          New-Item -ItemType Directory -Force -Path "$pkg\tradex" | Out-Null
+          Copy-Item 'pyi-dist\TradeXHub\*' "$pkg\tradex" -Recurse -Force
+          Copy-Item 'Other\OpenOrders\OpenOrders\nssm-2.24\nssm-2.24\win64\nssm.exe' "$pkg\nssm.exe" -Force
+          New-Item -ItemType Directory -Force -Path 'artifacts\deploy' | Out-Null
+          Copy-Item 'Other\OpenOrdersNext\deploy\windows\Install-TradeXHub.ps1' 'artifacts\deploy\Install-TradeXHub.ps1' -Force
+
+      - name: Create deployment package
+        shell: pwsh
+        run: |
+          Compress-Archive -Path 'artifacts\package\*' -DestinationPath 'artifacts\tradex-hub-deploy.zip' -Force
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zipPath = (Resolve-Path 'artifacts\tradex-hub-deploy.zip').Path
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+          $names = $zip.Entries | ForEach-Object { $_.FullName }
+          $zip.Dispose()
+          $hub = $names | Where-Object { $_ -like '*TradeXHub.exe' } | Select-Object -First 1
+          if ($null -eq $hub) { throw 'TradeXHub.exe missing from deployment zip' }
+          Write-Host "TradeXHub.exe found in zip: $hub"
+
+      - name: Upload deployment artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tradex-hub-deploy
+          path: |
+            artifacts/tradex-hub-deploy.zip
+            artifacts/deploy/Install-TradeXHub.ps1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download deployment artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tradex-hub-deploy
+          path: artifacts
+
+      - name: Upload package with OpenSSH password
+        shell: bash
+        env:
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y sshpass
+          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o ServerAliveInterval=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no)
+          SSHPASS="$SERVER_PASSWORD" sshpass -e scp "${SSH_OPTS[@]}" -P "$SERVER_PORT" artifacts/tradex-hub-deploy.zip artifacts/deploy/Install-TradeXHub.ps1 "$SERVER_USERNAME@$SERVER_HOST:$REMOTE_DROP"
+
+      - name: Install or update TradeXHub service
+        shell: bash
+        env:
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+        run: |
+          set -euo pipefail
+          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no)
+          SSHPASS="$SERVER_PASSWORD" sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Deploy\OpenOrdersNext\Install-TradeXHub.ps1 -PackageZip C:\Deploy\OpenOrdersNext\tradex-hub-deploy.zip -InstallRoot C:\Apps\OpenOrdersNext"
+
+      - name: Deployment summary
+        shell: bash
+        run: |
+          {
+            echo "### TradeXHub deployment"
+            echo "- Server: $SERVER_HOST"
+            echo "- Install root: $INSTALL_ROOT\\tradex"
+            echo "- OpenOrdersNext: untouched"
+            echo "- Chart URL: http://$SERVER_HOST/tradex/"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Send release success email
+        if: success()
+        env:
+          RELEASE_EMAIL_TO: ${{ vars.RELEASE_EMAIL_TO }}
+          RELEASE_EMAIL_AUTH_CODE: ${{ vars.RELEASE_EMAIL_AUTH_CODE }}
+          RELEASE_SMTP_SERVER: ${{ vars.RELEASE_SMTP_SERVER }}
+          RELEASE_SMTP_PORT: ${{ vars.RELEASE_SMTP_PORT }}
+          RELEASE_SMTP_USE_SSL: ${{ vars.RELEASE_SMTP_USE_SSL }}
+          DEPLOY_SERVER: ${{ env.SERVER_HOST }}
+          DEPLOY_SERVICE: TradeXHub
+        run: |
+          python - <<'PY'
+          import os
+          import smtplib
+          import ssl
+          from datetime import datetime
+          from email.message import EmailMessage
+          from zoneinfo import ZoneInfo
+
+          recipient = os.environ["RELEASE_EMAIL_TO"]
+          auth_code = os.environ["RELEASE_EMAIL_AUTH_CODE"]
+          smtp_server = os.environ["RELEASE_SMTP_SERVER"]
+          smtp_port = int(os.environ["RELEASE_SMTP_PORT"])
+          use_ssl = os.environ["RELEASE_SMTP_USE_SSL"].lower() == "true"
+          repository = os.environ["GITHUB_REPOSITORY"]
+          commit = os.environ["GITHUB_SHA"]
+          run_id = os.environ["GITHUB_RUN_ID"]
+          deployed_at = datetime.now(ZoneInfo("Asia/Shanghai")).strftime("%Y-%m-%d %H:%M:%S")
+
+          message = EmailMessage()
+          message["From"] = recipient
+          message["To"] = recipient
+          message["Subject"] = f"TradeXHub 发版成功 - {commit[:7]}"
+          message.set_content(
+              "TradeXHub 看图服务已成功发版（仅更新 TradeXHub，OpenOrdersNext 主服务与前端未重启）。\n\n"
+              f"仓库：{repository}\n"
+              f"提交：{commit}\n"
+              f"服务器：{os.environ['DEPLOY_SERVER']}\n"
+              f"服务：{os.environ['DEPLOY_SERVICE']}\n"
+              f"看图地址：http://{os.environ['DEPLOY_SERVER']}/tradex/\n"
+              f"Actions：https://github.com/{repository}/actions/runs/{run_id}\n"
+              f"北京时间：{deployed_at}\n"
+          )
+
+          context = ssl.create_default_context()
+          if use_ssl:
+              client = smtplib.SMTP_SSL(smtp_server, smtp_port, timeout=30, context=context)
+          else:
+              client = smtplib.SMTP(smtp_server, smtp_port, timeout=30)
+              client.starttls(context=context)
+          with client:
+              client.login(recipient, auth_code)
+              client.send_message(message)
+          PY

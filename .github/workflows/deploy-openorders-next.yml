@@ -1,4 +1,4 @@
-name: Deploy OpenOrdersNext to Windows Server
+name: Deploy OpenOrdersNext Backend to Windows Server
 
 on:
   push:
@@ -7,7 +7,9 @@ on:
     paths:
       - "Other/OpenOrdersNext/app/openorders/**"
       - "Other/OpenOrdersNext/app/requirements.txt"
-      - "Other/OpenOrdersNext/deploy/**"
+      - "Other/OpenOrdersNext/deploy/pyinstaller/launcher_app.py"
+      - "Other/OpenOrdersNext/deploy/pyinstaller/OpenOrdersNext.spec"
+      - "Other/OpenOrdersNext/deploy/windows/Install-OpenOrdersNext.ps1"
       - ".github/workflows/deploy-openorders-next.yml"
   workflow_dispatch:
 
@@ -27,20 +29,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Checkout TradeX
-        uses: actions/checkout@v4
-        with:
-          repository: saifullahshafin/open-source-tradingview
-          ref: f8532c31af5060ee4dbafcce11fef0ea8f984aeb
-          path: tradex-source
-
-      - name: Cache TradeXHub build
-        id: hubcache
-        uses: actions/cache@v4
-        with:
-          path: pyi-dist/TradeXHub
-          key: tradexhub-v1-${{ hashFiles('Other/OpenOrdersNext/deploy/pyinstaller/TradeXHub.spec', 'Other/OpenOrdersNext/app/requirements.txt', 'tradex-source/requirements.txt', 'tradex-source/build/package-lock.json', 'tradex-source/hub/**') }}
 
       - name: Validate installer syntax
         shell: pwsh
@@ -63,18 +51,16 @@ jobs:
         with:
           python-version: "3.12"
           cache: "pip"
-          cache-dependency-path: |
-            Other/OpenOrdersNext/app/requirements.txt
-            tradex-source/requirements.txt
+          cache-dependency-path: Other/OpenOrdersNext/app/requirements.txt
 
       - name: Install Python dependencies and PyInstaller
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           python -m pip install --upgrade pip
-          python -m pip install -r 'Other\OpenOrdersNext\app\requirements.txt' -r 'tradex-source\requirements.txt' MetaTrader5 pyinstaller
+          python -m pip install -r 'Other\OpenOrdersNext\app\requirements.txt' MetaTrader5 pyinstaller
           if ($LASTEXITCODE -ne 0) { throw 'pip install failed' }
-          python -c "import fastapi, uvicorn, numpy, pandas, pyarrow, websockets, MetaTrader5; print('build env imports OK')"
+          python -c "import fastapi, uvicorn, httpx, segno, numpy, websockets, MetaTrader5; print('build env imports OK')"
           if ($LASTEXITCODE -ne 0) { throw 'build env import check failed' }
 
       - name: Build OpenOrdersNext executable with PyInstaller
@@ -92,21 +78,6 @@ jobs:
           Write-Host "numpy libs bundled: $($npdll.FullName)"
           Write-Host 'OpenOrdersNext executable built'
 
-      - name: Build TradeXHub executable with PyInstaller
-        if: steps.hubcache.outputs.cache-hit != 'true'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          python -m PyInstaller --noconfirm --distpath 'pyi-dist' --workpath 'pyi-work-hub' 'Other\OpenOrdersNext\deploy\pyinstaller\TradeXHub.spec'
-          if ($LASTEXITCODE -ne 0) { throw 'PyInstaller build failed for TradeXHub' }
-          Write-Host 'TradeXHub executable built'
-
-      - name: Verify TradeXHub executable
-        shell: pwsh
-        run: |
-          if (-not (Test-Path 'pyi-dist\TradeXHub\TradeXHub.exe')) { throw 'TradeXHub.exe missing after build or cache restore' }
-          Write-Host 'TradeXHub executable present'
-
       - name: Stage deployment package
         shell: pwsh
         run: |
@@ -114,8 +85,6 @@ jobs:
           $pkg = 'artifacts\package'
           New-Item -ItemType Directory -Force -Path "$pkg\app" | Out-Null
           Copy-Item 'pyi-dist\OpenOrdersNext\*' "$pkg\app" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "$pkg\tradex" | Out-Null
-          Copy-Item 'pyi-dist\TradeXHub\*' "$pkg\tradex" -Recurse -Force
           Copy-Item 'Other\OpenOrders\OpenOrders\nssm-2.24\nssm-2.24\win64\nssm.exe' "$pkg\nssm.exe" -Force
           New-Item -ItemType Directory -Force -Path 'artifacts\deploy' | Out-Null
           Copy-Item 'Other\OpenOrdersNext\deploy\windows\Install-OpenOrdersNext.ps1' 'artifacts\deploy\Install-OpenOrdersNext.ps1' -Force
@@ -132,9 +101,6 @@ jobs:
           $hit = $names | Where-Object { $_ -like '*OpenOrdersNext.exe' } | Select-Object -First 1
           if ($null -eq $hit) { throw 'OpenOrdersNext.exe missing from deployment zip' }
           Write-Host "OpenOrdersNext.exe found in zip: $hit"
-          $hub = $names | Where-Object { $_ -like '*TradeXHub.exe' } | Select-Object -First 1
-          if ($null -eq $hub) { throw 'TradeXHub.exe missing from deployment zip' }
-          Write-Host "TradeXHub.exe found in zip: $hub"
 
       - name: Upload deployment artifact
         uses: actions/upload-artifact@v4
@@ -166,7 +132,7 @@ jobs:
           SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o ServerAliveInterval=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no)
           SSHPASS="$SERVER_PASSWORD" sshpass -e scp "${SSH_OPTS[@]}" -P "$SERVER_PORT" artifacts/openorders-next-deploy.zip artifacts/deploy/Install-OpenOrdersNext.ps1 "$SERVER_USERNAME@$SERVER_HOST:$REMOTE_DROP"
 
-      - name: Install or update OpenOrdersNext service
+      - name: Install or update OpenOrdersNext backend service
         shell: bash
         env:
           SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
@@ -180,9 +146,10 @@ jobs:
         shell: bash
         run: |
           {
-            echo "### OpenOrdersNext deployment"
+            echo "### OpenOrdersNext backend deployment"
             echo "- Server: $SERVER_HOST"
             echo "- Install root: $INSTALL_ROOT"
+            echo "- TradeXHub: untouched"
             echo "- URL: http://$SERVER_HOST/"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -195,7 +162,7 @@ jobs:
           RELEASE_SMTP_PORT: ${{ vars.RELEASE_SMTP_PORT }}
           RELEASE_SMTP_USE_SSL: ${{ vars.RELEASE_SMTP_USE_SSL }}
           DEPLOY_SERVER: ${{ env.SERVER_HOST }}
-          DEPLOY_SERVICE: OpenOrdersNext
+          DEPLOY_SERVICE: OpenOrdersNext Backend
         run: |
           python - <<'PY'
           import os
@@ -218,9 +185,9 @@ jobs:
           message = EmailMessage()
           message["From"] = recipient
           message["To"] = recipient
-          message["Subject"] = f"OpenOrdersNext 发版成功 - {commit[:7]}"
+          message["Subject"] = f"OpenOrdersNext 后端发版成功 - {commit[:7]}"
           message.set_content(
-              "OpenOrdersNext 已成功发版。\n\n"
+              "OpenOrdersNext 后端已成功发版（仅更新主服务，TradeXHub 与前端保持运行未变动）。\n\n"
               f"仓库：{repository}\n"
               f"提交：{commit}\n"
               f"服务器：{os.environ['DEPLOY_SERVER']}\n"

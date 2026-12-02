@@ -6,6 +6,7 @@ on:
       - master
     paths:
       - "Other/OpenOrdersNext/app/frontend/**"
+      - "Other/OpenOrdersNext/deploy/windows/Update-Frontend.ps1"
       - ".github/workflows/deploy-frontend.yml"
   workflow_dispatch:
 
