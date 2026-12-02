@@ -52,10 +52,12 @@ def list_models(base_url: str, api_key: str,
     return sorted(ids)
 
 
-def chat_messages(base_url: str, api_key: str, model: str,
-                  messages: list[dict], timeout: float = 120.0,
-                  temperature: float = 0.2) -> str:
-    """多轮对话补全:messages 为 [{role, content}, ...],返回回复文本。"""
+def chat_messages_detailed(base_url: str, api_key: str, model: str,
+                           messages: list[dict], timeout: float = 120.0,
+                           temperature: float = 0.2) -> tuple[str, str]:
+    """多轮对话补全:返回 (正文文本, 思考过程文本)。
+    兼容结构化字段(reasoning_content/reasoning/thinking/reasoning_details)
+    以及正文内联的 <think>/<thinking>/<thought> 标签。"""
     url = base_url.rstrip("/") + "/chat/completions"
     body = {
         "model": model,
@@ -74,17 +76,199 @@ def chat_messages(base_url: str, api_key: str, model: str,
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
-    return data["choices"][0]["message"]["content"]
+    message = (data.get("choices") or [{}])[0].get("message") or {}
+    reasoning_parts: list[str] = []
+    content_parts: list[str] = []
+    structured_reasoning = _extract_reasoning(message)
+    if structured_reasoning:
+        reasoning_parts.append(structured_reasoning)
+    splitter = _ThinkTagSplitter()
+    for event in _iter_content_events(message.get("content"), splitter):
+        if event["type"] == "reasoning":
+            reasoning_parts.append(event["text"])
+        elif event["type"] == "content":
+            content_parts.append(event["text"])
+    for kind, text in splitter.flush():
+        if kind == "reasoning":
+            reasoning_parts.append(text)
+        else:
+            content_parts.append(text)
+    return "".join(content_parts), "".join(reasoning_parts)
 
 
-def _reasoning_text(value):
-    """思考过程字段归一:字符串直接用;个别网关给的是
-    {"text": ...} / {"content": ...} 对象,取其中的文本。"""
+def chat_messages(base_url: str, api_key: str, model: str,
+                  messages: list[dict], timeout: float = 120.0,
+                  temperature: float = 0.2) -> str:
+    """多轮对话补全:messages 为 [{role, content}, ...],返回回复文本。"""
+    content, _ = chat_messages_detailed(
+        base_url, api_key, model, messages,
+        timeout=timeout, temperature=temperature)
+    return content
+
+
+_REASONING_KEYS = ("reasoning_content", "reasoning", "thinking",
+                   "reasoning_details", "thought")
+_THINK_OPEN_TAGS = ("<think>", "<thinking>", "<thought>")
+_THINK_MAX_OPEN_LEN = max(len(t) for t in _THINK_OPEN_TAGS)
+
+
+def _reasoning_text(value) -> str:
+    """思考过程字段归一:兼容字符串、字典对象与数组(如 reasoning_details)。"""
     if isinstance(value, str):
         return value
     if isinstance(value, dict):
-        return value.get("text") or value.get("content") or ""
+        for key in ("text", "content", "thinking", "summary",
+                    "reasoning", "reasoning_content"):
+            val = value.get(key)
+            if val:
+                extracted = _reasoning_text(val)
+                if extracted:
+                    return extracted
+        return ""
+    if isinstance(value, (list, tuple)):
+        parts = [_reasoning_text(item) for item in value]
+        return "".join(p for p in parts if p)
     return ""
+
+
+def _extract_reasoning(obj: dict) -> str:
+    """从 message 或 delta 字典中提取思考过程文本(按优先级取首个非空字段)。"""
+    if not isinstance(obj, dict):
+        return ""
+    for key in _REASONING_KEYS:
+        val = obj.get(key)
+        if val:
+            text = _reasoning_text(val)
+            if text:
+                return text
+    return ""
+
+
+class _ThinkTagSplitter:
+    """流式/整段共用的内联思考标签拆分器。
+
+    把部分模型/网关写在 content 里的 <think>...</think>、
+    <thinking>...</thinking>、<thought>...</thought> 无缝拆分为
+    reasoning 与 content 两路增量,正确处理跨 chunk 截断的标签。
+    """
+
+    def __init__(self) -> None:
+        self._in_think = False
+        self._close_tag = ""
+        self._buf = ""
+        self._trim_leading_nl = False
+
+    def _emit_content(self, text: str, out: list[tuple[str, str]]) -> None:
+        if not text:
+            return
+        if self._trim_leading_nl:
+            text = text.lstrip("\r\n")
+            if not text:
+                return
+            self._trim_leading_nl = False
+        out.append(("content", text))
+
+    def feed(self, chunk: str) -> list[tuple[str, str]]:
+        if not chunk:
+            return []
+        self._buf += chunk
+        out: list[tuple[str, str]] = []
+        while self._buf:
+            lower = self._buf.lower()
+            if not self._in_think:
+                best_pos = -1
+                best_tag = ""
+                for tag in _THINK_OPEN_TAGS:
+                    pos = lower.find(tag)
+                    if pos >= 0 and (best_pos < 0 or pos < best_pos):
+                        best_pos = pos
+                        best_tag = tag
+                if best_pos >= 0:
+                    if best_pos > 0:
+                        self._emit_content(self._buf[:best_pos], out)
+                    self._buf = self._buf[best_pos + len(best_tag):]
+                    self._in_think = True
+                    self._close_tag = "</" + best_tag[1:]
+                    continue
+                # 保留末尾可能构成未闭合开标签的片段,其余立即放出
+                tail_start = max(0, len(self._buf) - (_THINK_MAX_OPEN_LEN - 1))
+                lt = self._buf.rfind("<", tail_start)
+                if lt >= 0:
+                    tail_lower = lower[lt:]
+                    if any(t.startswith(tail_lower) for t in _THINK_OPEN_TAGS):
+                        if lt > 0:
+                            self._emit_content(self._buf[:lt], out)
+                        self._buf = self._buf[lt:]
+                        break
+                self._emit_content(self._buf, out)
+                self._buf = ""
+                break
+            else:
+                pos = lower.find(self._close_tag)
+                if pos >= 0:
+                    if pos > 0:
+                        out.append(("reasoning", self._buf[:pos]))
+                    self._buf = self._buf[pos + len(self._close_tag):]
+                    self._in_think = False
+                    self._close_tag = ""
+                    self._trim_leading_nl = True
+                    continue
+                tail_start = max(0, len(self._buf) - (len(self._close_tag) - 1))
+                lt = self._buf.rfind("<", tail_start)
+                if lt >= 0:
+                    tail_lower = lower[lt:]
+                    if self._close_tag.startswith(tail_lower):
+                        if lt > 0:
+                            out.append(("reasoning", self._buf[:lt]))
+                        self._buf = self._buf[lt:]
+                        break
+                out.append(("reasoning", self._buf))
+                self._buf = ""
+                break
+        return out
+
+    def flush(self) -> list[tuple[str, str]]:
+        if not self._buf:
+            return []
+        out: list[tuple[str, str]] = []
+        if self._in_think:
+            out.append(("reasoning", self._buf))
+        else:
+            self._emit_content(self._buf, out)
+        self._buf = ""
+        return out
+
+
+def _iter_content_events(content, splitter: _ThinkTagSplitter):
+    """把字符串或多段列表形态的 content 拆成 reasoning / content / image 事件。"""
+    if isinstance(content, str):
+        for kind, text in splitter.feed(content):
+            yield {"type": kind, "text": text}
+        return
+    if not isinstance(content, list):
+        return
+    for part in content:
+        if isinstance(part, str):
+            for kind, text in splitter.feed(part):
+                yield {"type": kind, "text": text}
+            continue
+        if not isinstance(part, dict):
+            continue
+        ptype = str(part.get("type") or "").lower()
+        if ptype in ("thinking", "reasoning", "thought", "reasoning_content"):
+            text = _reasoning_text(part)
+            if text:
+                yield {"type": "reasoning", "text": text}
+            continue
+        if ptype in ("text", "output_text"):
+            text = part.get("text") or ""
+            if text:
+                for kind, seg in splitter.feed(str(text)):
+                    yield {"type": kind, "text": seg}
+            continue
+        event = _image_event(part)
+        if event:
+            yield event
 
 
 def _image_event(entry):
@@ -163,35 +347,22 @@ def chat_messages_stream(base_url: str, api_key: str, model: str,
     )
     resp = urllib.request.urlopen(req, timeout=timeout)
     try:
+        splitter = _ThinkTagSplitter()
         content_type = resp.headers.get_content_type()
         if content_type != "text/event-stream":
             data = json.loads(resp.read().decode("utf-8"))
             message = data["choices"][0].get("message") or {}
-            reasoning = _reasoning_text(
-                message.get("reasoning_content")
-                or message.get("reasoning")
-                or message.get("thinking"))
+            reasoning = _extract_reasoning(message)
             if reasoning:
                 yield {"type": "reasoning", "text": reasoning}
-            content = message.get("content")
-            if isinstance(content, list):
-                # 多部分内容:文本部分拼正文,图片部分单独成图
-                texts = []
-                for part in content:
-                    if not isinstance(part, dict):
-                        continue
-                    if part.get("type") == "text":
-                        texts.append(part.get("text") or "")
-                    else:
-                        event = _image_event(part)
-                        if event:
-                            yield event
-                content = "".join(texts)
+            for event in _iter_content_events(message.get("content"), splitter):
+                yield event
+            for kind, seg in splitter.flush():
+                yield {"type": kind, "text": seg}
             for entry in message.get("images") or []:
                 event = _image_event(entry)
                 if event:
                     yield event
-            yield {"type": "content", "text": content or ""}
             return
         for raw in resp:
             line = raw.decode("utf-8", "replace").strip()
@@ -208,23 +379,22 @@ def chat_messages_stream(base_url: str, api_key: str, model: str,
             if not choices:
                 continue
             delta = choices[0].get("delta") or {}
-            # 思考过程:不同网关字段名不一(reasoning_content /
-            # reasoning / thinking),有就单独成段产出,由上层决定
-            # 展示;正文仍走 content。多模态模型直接返回的图片
-            # (delta.images)单独成图,不混进正文。
-            reasoning = _reasoning_text(
-                delta.get("reasoning_content")
-                or delta.get("reasoning")
-                or delta.get("thinking"))
+            # 思考过程:兼容不同网关字段名(reasoning_content / reasoning /
+            # thinking / reasoning_details / thought)以及 content 里的
+            # 内联 <think> 标签。多模态模型直接返回的图片(delta.images)
+            # 单独成图,不混进正文。
+            reasoning = _extract_reasoning(delta)
             if reasoning:
                 yield {"type": "reasoning", "text": reasoning}
             for entry in delta.get("images") or []:
                 event = _image_event(entry)
                 if event:
                     yield event
-            text = delta.get("content")
-            if text:
-                yield {"type": "content", "text": text}
+            if "content" in delta and delta["content"] is not None:
+                for event in _iter_content_events(delta["content"], splitter):
+                    yield event
+        for kind, seg in splitter.flush():
+            yield {"type": kind, "text": seg}
     finally:
         resp.close()
 

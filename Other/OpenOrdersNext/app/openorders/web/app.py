@@ -1871,14 +1871,25 @@ _MCP_SYMBOLS = ("XAUUSD", "XAGUSD", "EURUSD", "GBPUSD", "USDJPY",
                 "USDCHF", "AUDUSD", "USDCAD", "NZDUSD", "EURGBP",
                 "GBPJPY", "EURJPY", "BTCUSD", "ETHUSD", "US30",
                 "NAS100", "SPX500", "USOIL", "UKOIL")
-_MCP_SYMBOL_ALIASES = (("黄金", "XAUUSD"), ("白银", "XAGUSD"))
-_MCP_ACCOUNT_KEYWORDS = ("账户", "余额", "净值", "持仓", "仓位",
-                         "浮盈", "浮亏", "保证金", "爆仓")
+_MCP_SYMBOL_ALIASES = (
+    ("黄金", "XAUUSD"), ("金价", "XAUUSD"), ("现货黄金", "XAUUSD"),
+    ("伦敦金", "XAUUSD"), ("白银", "XAGUSD"), ("银价", "XAGUSD"),
+    ("原油", "USOIL"), ("美油", "USOIL"), ("布油", "UKOIL"),
+    ("比特币", "BTCUSD"), ("以太坊", "ETHUSD"), ("纳指", "NAS100"),
+    ("道指", "US30"), ("标普", "SPX500"), ("欧美", "EURUSD"),
+    ("镑美", "GBPUSD"), ("美日", "USDJPY"),
+)
+_MCP_ACCOUNT_KEYWORDS = ("账户", "账号", "余额", "净值", "持仓", "仓位",
+                         "浮盈", "浮亏", "盈亏", "保证金", "爆仓",
+                         "订单", "挂单", "平仓", "多单", "空单",
+                         "手数", "止损", "止盈")
 _MCP_MARKET_KEYWORDS = ("行情", "盘面", "走势", "趋势", "K线", "k线",
-                        "做多", "做空", "多头", "空头", "入场",
-                        "点位", "支撑", "阻力", "下降", "上涨",
-                        "下跌", "反弹", "回调", "SMC", "Smc", "smc",
-                        "ICT", "Ict", "ict", "Pinbar", "pinbar")
+                        "价格", "报价", "现价", "价位", "点差", "最新价",
+                        "做多", "做空", "多头", "空头", "多空", "入场",
+                        "点位", "支撑", "阻力", "突破", "结构", "形态",
+                        "下降", "上涨", "下跌", "反弹", "回调",
+                        "SMC", "Smc", "smc", "ICT", "Ict", "ict",
+                        "Pinbar", "pinbar")
 _MCP_CAPABILITY_KEYWORDS = ("MCP", "mcp", "MT5", "mt5", "工具",
                             "接入")
 _MCP_CONTEXT_LIMIT = 14000
@@ -1953,14 +1964,30 @@ def _mcp_detect_periods(text: str) -> list:
     return periods
 
 
+def _resolve_assistant_mcp_config(conn):
+    """解析 AI 助手应使用的启用态 MCP 配置:
+    优先当前激活 MT5 账号档案绑定的已启用 MCP,其次取第一条已启用 MCP;
+    同时返回库中是否存在任意 MCP 配置(用于区分未配置 vs 已配置但停用)。"""
+    active = _accounts.active_profile()
+    config = None
+    if active and active.get("mcp_configuration_id"):
+        candidate = ai_configs.get_mcp_config(
+            conn, int(active["mcp_configuration_id"]))
+        if candidate is not None and candidate.get("enabled"):
+            config = candidate
+    if config is None:
+        config = ai_configs.first_enabled_mcp(conn)
+    any_config = bool(ai_configs.list_mcp_configs(conn)) if config is None else True
+    return config, any_config
+
+
 def _mcp_status_note() -> str:
     """MCP 接入状态注记(只查配置库,不连 MCP):用户问起
     MCP/工具能不能用时让模型如实回答,而不是按通用口径
     误报「本会话没有 MCP 工具、需要先在客户端接入」。"""
     conn = db.connect()
     try:
-        config = ai_configs.first_enabled_mcp(conn)
-        any_config = bool(ai_configs.list_mcp_configs(conn))
+        config, any_config = _resolve_assistant_mcp_config(conn)
     finally:
         conn.close()
     if config is not None:
@@ -2034,9 +2061,7 @@ def _assistant_mcp_context(content: str,
     periods = periods[:3] if len(symbols) <= 1 else periods[:2]
     conn = db.connect()
     try:
-        config = ai_configs.first_enabled_mcp(conn)
-        any_config = (config is None
-                      and bool(ai_configs.list_mcp_configs(conn)))
+        config, any_config = _resolve_assistant_mcp_config(conn)
     finally:
         conn.close()
     if config is None:

@@ -44,7 +44,7 @@ from __future__ import annotations
 import threading
 
 from ..infrastructure import llm_client
-from ..infrastructure.persistence import ai_configs, ef
+from ..infrastructure.persistence import ai_configs, ef, sidecar
 from . import attachments as attachments_svc
 from .errors import ServiceError
 
@@ -138,18 +138,18 @@ class AssistantService:
         # 定时任务服务(与调度器/API 共用同一实例,由 app 装配时
         # 绑定;未绑定时任务管理指令不拦截、照常走大模型)
         self._tasks = None
-
-    def bind_tasks(self, tasks) -> None:
-        self._tasks = tasks
         # 只读上下文提供者(宿主注入):fn(kind) -> 提示文本,失败抛异常
         self.context_provider = None
-        # MCP 实时数据提供者(宿主注入):fn(content) -> 提示文本,
+        # MCP 实时数据提供者(宿主注入):fn(content, recent_user_texts) -> 提示文本,
         # 可抛异常;_prepare 捕获后转失败注记,不让发送失败
         self.mcp_context_provider = None
         # 默认供应方查询(宿主注入):fn() -> int|None,返回用户在
         # 「AI 配置」里指定的默认供应方 id;未指定时返回 None,
         # _resolve_provider 据此在显式指定之后、第一个启用之前取用
         self.default_provider_lookup = None
+
+    def bind_tasks(self, tasks) -> None:
+        self._tasks = tasks
 
     # ---------- 会话 ----------
 
@@ -204,6 +204,10 @@ class AssistantService:
     def delete_conversation(self, conversation_id: int) -> None:
         conn = self._connect()
         try:
+            msg_rows = conn.execute(
+                "SELECT Id FROM AiMessages WHERE AiConversationId=?",
+                (conversation_id,)).fetchall()
+            msg_ids = [int(r["Id"]) for r in msg_rows]
             attachments_svc.delete_for_conversation(conn, conversation_id)
             conn.execute(
                 "DELETE FROM AiMessages WHERE AiConversationId=?",
@@ -212,6 +216,11 @@ class AssistantService:
                 "DELETE FROM AiConversations WHERE Id=?",
                 (conversation_id,))
             conn.commit()
+            if msg_ids:
+                try:
+                    sidecar.delete_message_reasonings(msg_ids)
+                except Exception:
+                    pass
         finally:
             conn.close()
 
@@ -223,10 +232,15 @@ class AssistantService:
             rows = conn.execute(
                 "SELECT * FROM AiMessages WHERE AiConversationId=?"
                 " ORDER BY Id", (conversation_id,)).fetchall()
-            by_message = attachments_svc.list_for_messages(
-                conn, [r["Id"] for r in rows])
+            msg_ids = [r["Id"] for r in rows]
+            by_message = attachments_svc.list_for_messages(conn, msg_ids)
+            try:
+                reasonings = sidecar.load_message_reasonings(msg_ids)
+            except Exception:
+                reasonings = {}
             return [{"id": r["Id"], "conversation_id": conversation_id,
                      "role": r["Role"], "content": r["Content"],
+                     "reasoning": reasonings.get(r["Id"], ""),
                      "attachments": by_message.get(r["Id"], []),
                      "created_at": ef.utc_text(
                          ef.parse_dt(r["CreatedUtc"]) or ef.utc_now())}
@@ -413,7 +427,7 @@ class AssistantService:
         return reply, [meta]
 
     def _persist(self, conn, prepared: dict, reply: str,
-                 assistant_staged=None) -> dict:
+                 assistant_staged=None, reasoning: str = "") -> dict:
         conversation_id = prepared["conversation"]["id"]
         stamp = ef.utc_text()
         cur = conn.execute(
@@ -426,6 +440,7 @@ class AssistantService:
         user_message = {"id": user_id,
                         "conversation_id": conversation_id,
                         "role": "user", "content": prepared["content"],
+                        "reasoning": "",
                         "attachments": claimed, "created_at": stamp}
         cur = conn.execute(
             "INSERT INTO AiMessages (AiConversationId, Role,"
@@ -434,9 +449,11 @@ class AssistantService:
         assistant_id = cur.lastrowid
         assistant_claimed = attachments_svc.claim(
             conn, assistant_id, assistant_staged or [])
+        reasoning_text = (reasoning or "").strip()
         assistant_message = {"id": assistant_id,
                              "conversation_id": conversation_id,
                              "role": "assistant", "content": reply,
+                             "reasoning": reasoning_text,
                              "attachments": assistant_claimed,
                              "created_at": stamp}
         if prepared["conversation"]["title"] == "新对话":
@@ -445,6 +462,11 @@ class AssistantService:
                 "UPDATE AiConversations SET Title=? WHERE Id=?",
                 (title, conversation_id))
         conn.commit()
+        if reasoning_text:
+            try:
+                sidecar.save_message_reasoning(assistant_id, reasoning_text)
+            except Exception:
+                pass
         return {"user_message": user_message,
                 "assistant_message": assistant_message,
                 "provider": prepared["provider"]["name"],
@@ -529,13 +551,14 @@ class AssistantService:
                 return self._persist(conn, prepared, reply,
                                      assistant_staged=staged)
             try:
-                reply = llm_client.chat_messages(
+                reply, reasoning = llm_client.chat_messages_detailed(
                     prepared["provider"]["base_url"],
                     prepared["provider"]["api_key"], prepared["model"],
                     prepared["messages"], timeout=120)
             except Exception as e:
                 raise ServiceError(f"供应方调用失败:{e}", 502)
-            return self._persist(conn, prepared, reply)
+            return self._persist(conn, prepared, reply,
+                                 reasoning=reasoning)
         finally:
             conn.close()
 
@@ -564,6 +587,7 @@ class AssistantService:
                 yield {"type": "done", **result}
                 return
             chunks: list[str] = []
+            reasoning_chunks: list[str] = []
             staged_images: list[dict] = []
             stream = llm_client.chat_messages_stream(
                 prepared["provider"]["base_url"],
@@ -572,7 +596,8 @@ class AssistantService:
             try:
                 for event in stream:
                     if event["type"] == "reasoning":
-                        # 思考过程只透传展示,不落库、不计入正文
+                        # 思考过程流式透传展示,同时累积落入边车库供回看
+                        reasoning_chunks.append(event["text"])
                         yield {"type": "reasoning", "text": event["text"]}
                     elif event["type"] == "image":
                         # 多模态模型在对话里直接返回的图片:暂存后
@@ -597,7 +622,8 @@ class AssistantService:
             except Exception as e:
                 raise ServiceError(f"供应方调用失败:{e}", 502)
             result = self._persist(conn, prepared, "".join(chunks),
-                                   assistant_staged=staged_images or None)
+                                   assistant_staged=staged_images or None,
+                                   reasoning="".join(reasoning_chunks))
             yield {"type": "done", **result}
         finally:
             conn.close()

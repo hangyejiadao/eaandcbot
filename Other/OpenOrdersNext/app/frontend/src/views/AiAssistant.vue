@@ -96,12 +96,23 @@
             <div class="msg-role">{{ m.role === 'user' ? '我' : 'AI' }}</div>
             <div v-if="m.reasoning" class="reasoning">
               <button
+                type="button"
                 class="reasoning-toggle"
-                @click="m._rOpen = !m._rOpen"
+                @click="toggleReasoning(m)"
               >
-                思考过程 {{ m._rOpen ? '▾' : '▸' }}
+                <span>
+                  {{ m._streaming && !m.content ? '正在思考中…' : '思考过程' }}
+                  （{{ m.reasoning.length }} 字）
+                </span>
+                <span class="reasoning-arrow">{{ m._rOpen ? '▾' : '▸' }}</span>
               </button>
               <pre v-show="m._rOpen" class="reasoning-body">{{ m.reasoning }}</pre>
+            </div>
+            <div
+              v-else-if="m._streaming && !m.content"
+              class="thinking-placeholder"
+            >
+              正在读取数据 / 思考中…
             </div>
             <div
               v-if="m.role === 'assistant'"
@@ -210,7 +221,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 import { copyText } from '../utils/clipboard'
@@ -360,6 +371,11 @@ async function createConversation() {
   await openConversation(resp.data)
 }
 
+function toggleReasoning(m) {
+  m._rOpen = !m._rOpen
+  m._rUserToggled = true
+}
+
 async function openConversation(c) {
   current.value = c
   const provider = providers.value.find((p) => p.id === c.provider_id)
@@ -368,17 +384,40 @@ async function openConversation(c) {
   model.value = c.model || (provider ? provider.model || '' : '')
   const resp = await client.get(
     `/api/assistant/conversations/${c.id}/messages`)
-  messages.value = resp.data
+  const list = resp.data.map((m) => ({
+    ...m,
+    reasoning: m.reasoning || '',
+    _rOpen: false,
+    _rUserToggled: false,
+  }))
+  // 默认展开当前会话最新一条带思考过程的助手回复，历史更早消息折叠可点开
+  for (let i = list.length - 1; i >= 0; i -= 1) {
+    if (list[i].role === 'assistant' && list[i].reasoning) {
+      list[i]._rOpen = true
+      break
+    }
+  }
+  messages.value = list
   await scrollDown()
 }
 
 // 同老 ai-assistant.js：静默刷新当前会话的消息（不重置供应方/模型
-// 选择、不强制滚动），接住定时任务等其他来源写入的新消息。
+// 选择、不强制滚动），接住定时任务等其他来源写入的新消息，同时保留
+// 已有消息的思考过程展开/折叠状态。
 async function refreshCurrentMessages() {
   if (!current.value) return
+  const prevMap = new Map(messages.value.map((m) => [m.id, m]))
   const resp = await client.get(
     `/api/assistant/conversations/${current.value.id}/messages`)
-  messages.value = resp.data
+  messages.value = resp.data.map((m) => {
+    const prev = prevMap.get(m.id)
+    return {
+      ...m,
+      reasoning: m.reasoning || (prev && prev.reasoning) || '',
+      _rOpen: prev ? !!prev._rOpen : false,
+      _rUserToggled: prev ? !!prev._rUserToggled : false,
+    }
+  })
 }
 
 async function renameConversation(c) {
@@ -456,19 +495,19 @@ async function send() {
     pendingFiles.value = []
     draft.value = ''
     sending.value = true
-    const userMsg = {
+    const userMsg = reactive({
       id: `tmp-u-${Date.now()}`, role: 'user', content,
       attachments: files.map((f) => ({
         file_name: f.name, size: f.size,
         is_image: !!(f.type && f.type.startsWith('image/')),
       })),
       created_at: '',
-    }
-    const aiMsg = {
+    })
+    const aiMsg = reactive({
       id: `tmp-a-${Date.now()}`, role: 'assistant', content: '',
-      reasoning: '', _rOpen: false,
+      reasoning: '', _rOpen: true, _rUserToggled: false, _streaming: true,
       attachments: [], created_at: '',
-    }
+    })
     let reasoningText = ''
     messages.value.push(userMsg, aiMsg)
     await scrollDown()
@@ -524,14 +563,11 @@ async function send() {
           if (event.type === 'reasoning') {
             reasoningText += event.text
             aiMsg.reasoning = reasoningText
-            if (!aiMsg.content) {
+            if (!aiMsg._rUserToggled) {
               aiMsg._rOpen = true
             }
             await scrollDown()
           } else if (event.type === 'delta') {
-            if (aiMsg._rOpen) {
-              aiMsg._rOpen = false
-            }
             aiMsg.content += event.text
             await scrollDown()
           } else if (event.type === 'done') {
@@ -547,20 +583,23 @@ async function send() {
       if (doneEvent) {
         const at = messages.value.indexOf(userMsg)
         if (at >= 0) {
-          // 思考过程不落库:把本地累积的思考挂到落库消息上,
-          // 本页内可折叠回看,刷新页面后消失
-          if (reasoningText) {
-            doneEvent.assistant_message.reasoning = reasoningText
-            doneEvent.assistant_message._rOpen = false
+          const finalReasoning = doneEvent.assistant_message.reasoning || reasoningText
+          const finalAssistant = {
+            ...doneEvent.assistant_message,
+            reasoning: finalReasoning,
+            _rOpen: finalReasoning ? (aiMsg._rUserToggled ? aiMsg._rOpen : true) : false,
+            _rUserToggled: aiMsg._rUserToggled,
+            _streaming: false,
           }
           messages.value.splice(
-            at, 2, doneEvent.user_message, doneEvent.assistant_message)
+            at, 2, doneEvent.user_message, finalAssistant)
         }
       }
       await loadConversations()
     } catch (e) {
       if (e.name === 'AbortError') {
         // 已停止：本次在服务端不会落库，本地保留半截内容并标注
+        aiMsg._streaming = false
         aiMsg.content += '\n[已停止生成，本条未保存]'
       } else {
         messages.value = messages.value.filter(
@@ -569,6 +608,7 @@ async function send() {
         ElMessage.error(e.message || '发送失败')
       }
     } finally {
+      aiMsg._streaming = false
       sending.value = false
       aborter = null
       await scrollDown()
@@ -673,28 +713,45 @@ onUnmounted(() => { if (refreshTimer) clearInterval(refreshTimer) })
   padding: 8px 4px;
 }
 .reasoning {
-  margin-bottom: 6px;
-  border-left: 3px solid #c0c4cc;
+  margin-bottom: 8px;
+  border-left: 3px solid var(--el-color-primary-light-5);
   background: rgba(144, 147, 153, 0.08);
   border-radius: 0 6px 6px 0;
-  padding: 4px 8px;
+  padding: 6px 10px;
 }
 .reasoning-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border: none;
   background: none;
   padding: 0;
   font-size: 12px;
-  color: #909399;
+  font-weight: 500;
+  color: #606266;
   cursor: pointer;
 }
-.reasoning-body {
-  margin: 4px 0 2px;
+.reasoning-toggle:hover {
+  color: var(--el-color-primary);
+}
+.reasoning-arrow {
   font-size: 12px;
-  line-height: 1.5;
-  color: #909399;
+}
+.reasoning-body {
+  margin: 6px 0 2px;
+  max-height: 280px;
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #606266;
   white-space: pre-wrap;
   word-break: break-word;
   font-family: inherit;
+}
+.thinking-placeholder {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  margin-bottom: 4px;
 }
 .msg-row {
   display: flex;

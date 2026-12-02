@@ -59,6 +59,9 @@ _DDL = [
         sent_at TEXT NOT NULL DEFAULT '')""",
     """CREATE TABLE IF NOT EXISTS local_settings (
         key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT '')""",
+    """CREATE TABLE IF NOT EXISTS assistant_message_reasoning (
+        message_id INTEGER PRIMARY KEY,
+        reasoning TEXT NOT NULL DEFAULT '')""",
 ]
 
 _lock = threading.Lock()
@@ -104,6 +107,57 @@ def set_setting(key: str, value: str) -> None:
             "INSERT INTO local_settings (key, value) VALUES (?, ?)"
             " ON CONFLICT(key) DO UPDATE SET value=excluded.value",
             (key, value))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def save_message_reasoning(message_id: int, reasoning: str) -> None:
+    """持久化单条助手消息的思考过程(存于边车库,不改动旧库 AiMessages 表)。"""
+    text = (reasoning or "").strip()
+    if not message_id or not text:
+        return
+    conn = connect()
+    try:
+        conn.execute(
+            "INSERT INTO assistant_message_reasoning (message_id, reasoning)"
+            " VALUES (?, ?)"
+            " ON CONFLICT(message_id) DO UPDATE SET reasoning=excluded.reasoning",
+            (int(message_id), text))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def load_message_reasonings(message_ids: list[int]) -> dict[int, str]:
+    """按消息编号批量读取边车库中保存的思考过程。"""
+    ids = [int(mid) for mid in message_ids if mid]
+    if not ids:
+        return {}
+    conn = connect()
+    try:
+        placeholders = ",".join("?" for _ in ids)
+        rows = conn.execute(
+            f"SELECT message_id, reasoning FROM assistant_message_reasoning"
+            f" WHERE message_id IN ({placeholders})",
+            ids).fetchall()
+        return {int(r["message_id"]): r["reasoning"] or "" for r in rows}
+    finally:
+        conn.close()
+
+
+def delete_message_reasonings(message_ids: list[int]) -> None:
+    """删除指定消息在边车库中对应的思考过程记录。"""
+    ids = [int(mid) for mid in message_ids if mid]
+    if not ids:
+        return
+    conn = connect()
+    try:
+        placeholders = ",".join("?" for _ in ids)
+        conn.execute(
+            f"DELETE FROM assistant_message_reasoning"
+            f" WHERE message_id IN ({placeholders})",
+            ids)
         conn.commit()
     finally:
         conn.close()
