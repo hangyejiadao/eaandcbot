@@ -55,9 +55,22 @@
           >
             <el-option
               v-for="m in modelOptions"
-              :key="m"
-              :label="m"
-              :value="m"
+              :key="m.name"
+              :label="m.label"
+              :value="m.name"
+            />
+          </el-select>
+          <el-select
+            v-model="reasoningEffort"
+            placeholder="推理等级（自动）"
+            clearable
+            class="effort-select"
+          >
+            <el-option
+              v-for="e in effortOptions"
+              :key="e.value"
+              :label="e.label"
+              :value="e.value"
             />
           </el-select>
           <el-select
@@ -118,6 +131,9 @@
               v-if="m.tool_calls && m.tool_calls.length"
               class="tool-calls"
             >
+              <div class="tool-calls-head">
+                MCP 调用过程（共 {{ m.tool_calls.length }} 次）
+              </div>
               <div
                 v-for="(tc, idx) in m.tool_calls"
                 :key="tc.id || idx"
@@ -136,7 +152,13 @@
                   </span>
                   <span class="tool-title">
                     <span v-if="tc.server" class="tool-server">[{{ tc.server }}]</span>
-                    {{ tc.name }}
+                    {{ tc.name }}<span v-if="formatToolArgsBrief(tc.arguments)" class="tool-args-brief">({{ formatToolArgsBrief(tc.arguments) }})</span>
+                  </span>
+                  <span v-if="tc.mode" class="tool-mode">
+                    {{ tc.mode === 'prefetch' ? '自动预拉取' : 'Agent' }}
+                  </span>
+                  <span v-if="tc.duration_ms" class="tool-ms">
+                    {{ tc.duration_ms }}ms
                   </span>
                   <span class="tool-arrow">{{ tc._open ? '▾' : '▸' }}</span>
                 </button>
@@ -270,6 +292,17 @@ import { copyText } from '../utils/clipboard'
 import { renderMarkdown } from '../utils/markdown'
 import 'highlight.js/styles/github.css'
 
+const ALL_EFFORT_OPTIONS = [
+  { value: 'none', label: 'none（关闭思考）' },
+  { value: 'minimal', label: 'minimal（极低）' },
+  { value: 'low', label: 'low（低）' },
+  { value: 'medium', label: 'medium（中）' },
+  { value: 'high', label: 'high（高）' },
+  { value: 'xhigh', label: 'xhigh（超高）' },
+  { value: 'max', label: 'max（最大）' },
+  { value: 'ultra', label: 'ultra（极致）' },
+]
+
 const conversations = ref([])
 const current = ref(null)
 const messages = ref([])
@@ -277,6 +310,7 @@ const providers = ref([])
 const skills = ref([])
 const providerId = ref(null)
 const model = ref('')
+const reasoningEffort = ref('')
 const skillId = ref(null)
 const contextKinds = ref([])
 const draft = ref('')
@@ -299,16 +333,34 @@ function activeProvider() {
     || preferredProvider()
 }
 
-// 可切换模型在配置供应方时就确定（供应方的 models 列表），对话里只从中选。
+function formatContextBadge(ctx) {
+  const n = Number(ctx || 0)
+  if (!n || n <= 0) return ''
+  if (n >= 1000000) return `${Math.round(n / 100000) / 10}M`
+  if (n >= 1000) return `${Math.round(n / 1000)}K`
+  return String(n)
+}
+
+// 可切换模型在配置供应方时就确定（供应方的 models/model_details 列表），对话里只从中选。
 const modelOptions = computed(() => {
   const provider = activeProvider()
+  const detailsByName = new Map(
+    ((provider && provider.model_details) || []).map((d) => [d.name, d]))
   const list = provider && provider.models && provider.models.length
     ? [...provider.models]
     : (provider && provider.model ? [provider.model] : [])
   if (model.value && !list.includes(model.value)) {
     list.unshift(model.value)
   }
-  return list
+  return list.map((name) => {
+    const d = detailsByName.get(name)
+    const display = (d && d.display_name) ? d.display_name : name
+    const ctxTag = d && d.context_window ? ` [${formatContextBadge(d.context_window)}]` : ''
+    const label = display !== name
+      ? `${display} (${name})${ctxTag}`
+      : `${name}${ctxTag}`
+    return { name, label }
+  })
 })
 
 const currentModelDetail = computed(() => {
@@ -318,6 +370,21 @@ const currentModelDetail = computed(() => {
   }
   return provider.model_details.find(
     (d) => d.name === (model.value || provider.model)) || null
+})
+
+const effortOptions = computed(() => {
+  const detail = currentModelDetail.value
+  const configured = (detail && Array.isArray(detail.reasoning_efforts)
+    && detail.reasoning_efforts.length)
+    ? detail.reasoning_efforts
+    : null
+  const items = configured
+    ? ALL_EFFORT_OPTIONS.filter((o) => configured.includes(o.value))
+    : ALL_EFFORT_OPTIONS
+  const defaultNote = (detail && detail.default_reasoning_effort)
+    ? `自动（默认 ${detail.default_reasoning_effort}）`
+    : '自动（不指定）'
+  return [{ value: '', label: defaultNote }, ...items]
 })
 
 const multimodalWarning = computed(() => {
@@ -400,6 +467,23 @@ watch(providerId, (pid) => {
   }
 })
 
+watch(currentModelDetail, (detail) => {
+  if (!detail) {
+    reasoningEffort.value = ''
+    return
+  }
+  const allowed = Array.isArray(detail.reasoning_efforts)
+    ? detail.reasoning_efforts
+    : []
+  const def = detail.default_reasoning_effort || ''
+  if (def) {
+    reasoningEffort.value = def
+  } else if (reasoningEffort.value && allowed.length
+    && !allowed.includes(reasoningEffort.value)) {
+    reasoningEffort.value = ''
+  }
+}, { immediate: true })
+
 async function scrollDown() {
   await nextTick()
   if (streamEl.value) {
@@ -427,6 +511,17 @@ function formatToolArgs(args) {
   } catch (e) {
     return String(args)
   }
+}
+
+function formatToolArgsBrief(args) {
+  if (!args || typeof args !== 'object') {
+    return ''
+  }
+  const entries = Object.entries(args)
+    .filter(([k]) => !k.startsWith('datetime_'))
+    .slice(0, 3)
+    .map(([k, v]) => `${k}=${typeof v === 'string' ? v : JSON.stringify(v)}`)
+  return entries.join(', ')
 }
 
 function normalizeToolCalls(list, prevList = []) {
@@ -592,6 +687,7 @@ async function send() {
             content,
             provider_id: providerId.value,
             model: model.value,
+            reasoning_effort: reasoningEffort.value,
             skill_id: skillId.value,
             attachment_ids: attachmentIds,
             include_context: contextKinds.value,
@@ -648,6 +744,8 @@ async function send() {
               server: event.server || '',
               name: event.name || '',
               arguments: event.arguments || {},
+              mode: event.mode || 'agent',
+              duration_ms: 0,
               status: 'running',
               ok: null,
               result: '',
@@ -661,6 +759,8 @@ async function send() {
               hit.status = 'done'
               hit.ok = !!event.ok
               hit.result = event.result || ''
+              if (event.duration_ms) hit.duration_ms = event.duration_ms
+              if (event.mode) hit.mode = event.mode
               if (event.server) hit.server = event.server
               if (event.name) hit.name = event.name
             } else {
@@ -669,6 +769,8 @@ async function send() {
                 server: event.server || '',
                 name: event.name || '',
                 arguments: {},
+                mode: event.mode || 'agent',
+                duration_ms: event.duration_ms || 0,
                 status: 'done',
                 ok: !!event.ok,
                 result: event.result || '',
@@ -803,13 +905,16 @@ onUnmounted(() => { if (refreshTimer) clearInterval(refreshTimer) })
   flex-wrap: wrap;
 }
 .provider-select {
-  width: 240px;
+  width: 200px;
 }
 .model-select {
   width: 240px;
 }
+.effort-select {
+  width: 170px;
+}
 .skill-select {
-  width: 220px;
+  width: 200px;
 }
 .context-row {
   margin-top: 8px;
@@ -876,6 +981,11 @@ onUnmounted(() => { if (refreshTimer) clearInterval(refreshTimer) })
   gap: 6px;
   margin-bottom: 8px;
 }
+.tool-calls-head {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--el-text-color-secondary);
+}
 .tool-card {
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 6px;
@@ -928,6 +1038,24 @@ onUnmounted(() => { if (refreshTimer) clearInterval(refreshTimer) })
   color: var(--el-text-color-secondary);
   margin-right: 4px;
   font-family: inherit;
+}
+.tool-args-brief {
+  color: var(--el-text-color-secondary);
+  font-weight: 400;
+  margin-left: 2px;
+}
+.tool-mode {
+  font-size: 11px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--el-fill-color);
+  color: var(--el-text-color-secondary);
+  flex-shrink: 0;
+}
+.tool-ms {
+  font-size: 11px;
+  color: var(--el-text-color-secondary);
+  flex-shrink: 0;
 }
 .tool-arrow {
   color: var(--el-text-color-secondary);
@@ -1247,14 +1375,12 @@ onUnmounted(() => { if (refreshTimer) clearInterval(refreshTimer) })
     height: auto;
     min-height: 0;
   }
-  /* 工具栏收紧:供应方/模型并排,Skill 独占一行 */
+  /* 工具栏收紧:供应方/模型并排,推理等级/Skill 并排 */
   .provider-select,
-  .model-select {
-    flex: 1 1 40%;
-    width: auto;
-  }
+  .model-select,
+  .effort-select,
   .skill-select {
-    flex: 1 1 100%;
+    flex: 1 1 44%;
     width: auto;
   }
   .bubble {

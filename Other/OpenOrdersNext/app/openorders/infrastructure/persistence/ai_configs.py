@@ -11,7 +11,7 @@ model/enabled;mcp: id/name/url/token/enabled),凭证按 ef.read_secret
 
 from __future__ import annotations
 
-from . import ef
+from . import ef, sidecar
 
 
 def _provider(row) -> dict:
@@ -38,17 +38,31 @@ def _provider_models(conn, provider_id: int) -> list[str]:
 
 
 def provider_model_details(conn, provider_id: int) -> list[dict]:
-    """可选模型的完整行:名称 + 多模态标记 + 最近检测时间。"""
+    """可选模型的完整行:名称 + 多模态标记 + 边车库扩展设置(显示名/上下文窗口/思考等级)。"""
     rows = conn.execute(
         "SELECT Name, Multimodal, MultimodalCheckedUtc"
         " FROM AiProviderModels WHERE AiConfigurationId=?"
         " ORDER BY Id", (provider_id,)).fetchall()
-    return [{"name": r["Name"],
-             "multimodal": bool(r["Multimodal"]),
-             "multimodal_checked_utc": ef.utc_text(
-                 ef.parse_dt(r["MultimodalCheckedUtc"]))
-             if r["MultimodalCheckedUtc"] else ""}
-            for r in rows]
+    try:
+        extras = sidecar.load_provider_model_settings(provider_id)
+    except Exception:
+        extras = {}
+    details = []
+    for r in rows:
+        name = r["Name"]
+        ext = extras.get(name) or {}
+        details.append({
+            "name": name,
+            "display_name": ext.get("display_name") or name,
+            "context_window": int(ext.get("context_window") or 0),
+            "reasoning_efforts": list(ext.get("reasoning_efforts") or []),
+            "default_reasoning_effort": ext.get("default_reasoning_effort") or "",
+            "multimodal": bool(r["Multimodal"]),
+            "multimodal_checked_utc": ef.utc_text(
+                ef.parse_dt(r["MultimodalCheckedUtc"]))
+            if r["MultimodalCheckedUtc"] else "",
+        })
+    return details
 
 
 def get_model_multimodal(conn, provider_id: int,

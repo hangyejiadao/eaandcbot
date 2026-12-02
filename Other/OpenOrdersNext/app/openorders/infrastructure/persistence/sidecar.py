@@ -66,6 +66,14 @@ _DDL = [
     """CREATE TABLE IF NOT EXISTS assistant_message_tool_calls (
         message_id INTEGER PRIMARY KEY,
         tool_calls_json TEXT NOT NULL DEFAULT '[]')""",
+    """CREATE TABLE IF NOT EXISTS provider_model_settings (
+        provider_id INTEGER NOT NULL,
+        model_name TEXT NOT NULL,
+        display_name TEXT NOT NULL DEFAULT '',
+        context_window INTEGER NOT NULL DEFAULT 0,
+        reasoning_efforts_json TEXT NOT NULL DEFAULT '[]',
+        default_reasoning_effort TEXT NOT NULL DEFAULT '',
+        PRIMARY KEY (provider_id, model_name))""",
 ]
 
 _lock = threading.Lock()
@@ -223,6 +231,111 @@ def delete_message_tool_calls(message_ids: list[int]) -> None:
             f"DELETE FROM assistant_message_tool_calls"
             f" WHERE message_id IN ({placeholders})",
             ids)
+        conn.commit()
+    finally:
+        conn.close()
+
+
+VALID_REASONING_EFFORTS = (
+    "none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra",
+)
+
+
+def normalize_reasoning_efforts(efforts) -> list[str]:
+    """清洗并按标准顺序保留有效的思考等级列表。"""
+    if not isinstance(efforts, (list, tuple)):
+        return []
+    seen = set()
+    cleaned = []
+    for item in efforts:
+        val = str(item or "").strip().lower()
+        if val in VALID_REASONING_EFFORTS and val not in seen:
+            seen.add(val)
+            cleaned.append(val)
+    return cleaned
+
+
+def load_provider_model_settings(provider_id: int) -> dict[str, dict]:
+    """读取某供应方全部模型的扩展设置(显示名、上下文窗口、思考等级)。"""
+    if not provider_id:
+        return {}
+    conn = connect()
+    try:
+        rows = conn.execute(
+            "SELECT model_name, display_name, context_window,"
+            " reasoning_efforts_json, default_reasoning_effort"
+            " FROM provider_model_settings WHERE provider_id=?",
+            (int(provider_id),)).fetchall()
+        out: dict[str, dict] = {}
+        for r in rows:
+            try:
+                efforts = normalize_reasoning_efforts(
+                    json.loads(r["reasoning_efforts_json"] or "[]"))
+            except (ValueError, TypeError):
+                efforts = []
+            default_eff = str(r["default_reasoning_effort"] or "").strip().lower()
+            if default_eff not in VALID_REASONING_EFFORTS:
+                default_eff = ""
+            out[r["model_name"]] = {
+                "display_name": r["display_name"] or "",
+                "context_window": int(r["context_window"] or 0),
+                "reasoning_efforts": efforts,
+                "default_reasoning_effort": default_eff,
+            }
+        return out
+    finally:
+        conn.close()
+
+
+def save_provider_model_settings(provider_id: int, items: list[dict]) -> None:
+    """整表替换某供应方的模型扩展设置(显示名、上下文窗口、思考等级与默认等级)。"""
+    if not provider_id:
+        return
+    conn = connect()
+    try:
+        conn.execute(
+            "DELETE FROM provider_model_settings WHERE provider_id=?",
+            (int(provider_id),))
+        seen = set()
+        for item in items or []:
+            if not isinstance(item, dict):
+                continue
+            name = str(item.get("name") or "").strip()
+            if not name or name in seen:
+                continue
+            seen.add(name)
+            display_name = str(item.get("display_name") or "").strip()
+            try:
+                ctx = max(0, int(item.get("context_window") or 0))
+            except (TypeError, ValueError):
+                ctx = 0
+            efforts = normalize_reasoning_efforts(
+                item.get("reasoning_efforts") or [])
+            default_eff = str(
+                item.get("default_reasoning_effort") or "").strip().lower()
+            if default_eff not in VALID_REASONING_EFFORTS:
+                default_eff = ""
+            conn.execute(
+                "INSERT INTO provider_model_settings"
+                " (provider_id, model_name, display_name, context_window,"
+                "  reasoning_efforts_json, default_reasoning_effort)"
+                " VALUES (?, ?, ?, ?, ?, ?)",
+                (int(provider_id), name, display_name, ctx,
+                 json.dumps(efforts, ensure_ascii=False), default_eff))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def delete_provider_model_settings(provider_id: int) -> None:
+    """删除供应方时同步清理边车库中的模型扩展设置。"""
+    if not provider_id:
+        return
+    conn = connect()
+    try:
+        conn.execute(
+            "DELETE FROM provider_model_settings WHERE provider_id=?",
+            (int(provider_id),))
         conn.commit()
     finally:
         conn.close()

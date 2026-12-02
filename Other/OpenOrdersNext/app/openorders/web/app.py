@@ -465,9 +465,10 @@ async def list_request_logs(page: int = 1, page_size: int = 50,
 
 @app.get("/")
 async def index():
+    headers = {"Cache-Control": "no-cache, no-store, must-revalidate"}
     if _FRONTEND_DIR is not None:
-        return FileResponse(_FRONTEND_DIR / "index.html")
-    return FileResponse(STATIC_DIR / "index.html")
+        return FileResponse(_FRONTEND_DIR / "index.html", headers=headers)
+    return FileResponse(STATIC_DIR / "index.html", headers=headers)
 
 
 # ---------------- MT5 网关(懒连接,按品种缓存) ----------------
@@ -2013,18 +2014,11 @@ def _mcp_status_note() -> str:
         "才能在对话里用上实时行情数据。】")
 
 
-def _assistant_mcp_context(content: str,
-                           history_texts=()) -> str:
-    """发送前从已配置的 MT5 MCP 实时拉只读数据(账户/持仓/行情/
-    K 线),拼成 system 提示注入对话(注入与失败口径见
-    AssistantService.mcp_context_provider)。品种/周期先认本条
-    消息;本条没写品种时从最近的用户消息回补(追问场景),周期
-    没写明时用默认 H1+M15、写明了(如 1h/4h/1D)按写明的拉。
-    无品种且无账户意图时返回空串(不注入),但问起 MCP 本身
-    能不能用时返回接入状态注记(见 _mcp_status_note);有意图但 MCP 配置
-    存在却未启用时抛错转失败注记,让模型如实说明,不要误报
-    「没有配置 MCP」;list_tools 级失败同样向上抛;单段拉取
-    失败只在该段内注明,不影响其它段。"""
+def _assistant_mcp_context_stream(content: str, history_texts=()):
+    """发送前从已配置的 MT5 MCP 实时拉只读数据(账户/持仓/行情/K 线),
+    以生成器形式逐个产出 tool_call / tool_result 过程事件,最后产出
+    {"type": "context", "text": ...} 供模型注入(降级模式与原生模式同样
+    在聊天界面可见每一步调用的 MCP 方法、参数、耗时与结果)。"""
     text = content or ""
     symbols = _mcp_detect_symbols(text)
     symbol_source = text if symbols else ""
@@ -2051,8 +2045,10 @@ def _assistant_mcp_context(content: str,
         # 时给一条状态注记(只查库、不发网络请求),不然模型
         # 会按通用口径误报「本会话没有 MCP 工具」。
         if any(kw in text for kw in _MCP_CAPABILITY_KEYWORDS):
-            return _mcp_status_note()
-        return ""
+            yield {"type": "context", "text": _mcp_status_note()}
+            return
+        yield {"type": "context", "text": ""}
+        return
     periods = _mcp_detect_periods(text)
     if not periods and symbol_source and symbol_source != text:
         periods = _mcp_detect_periods(symbol_source)
@@ -2069,99 +2065,152 @@ def _assistant_mcp_context(content: str,
             raise RuntimeError(
                 "MCP 配置存在但没有一条处于启用状态,"
                 "请到「AI 配置」的 MCP 配置里启用它")
-        return (
-            "【系统注记:本次未注入实时数据——系统里尚未配置"
-            " MCP 数据源。若用户询问实时行情/账户,请说明需要在"
-            "「AI 配置」里添加并启用 MT5 MCP 后才能拉取实时"
-            "数据,不要编造价格。】")
+        yield {
+            "type": "context",
+            "text": (
+                "【系统注记:本次未注入实时数据——系统里尚未配置"
+                " MCP 数据源。若用户询问实时行情/账户,请说明需要在"
+                "「AI 配置」里添加并启用 MT5 MCP 后才能拉取实时"
+                "数据,不要编造价格。】"),
+        }
+        return
     if config["token"] is None:
         raise RuntimeError(
             "MCP 令牌读不到，请在「MCP 配置」页重新录入一次令牌")
+    server_name = str(config.get("name") or "MT5 MCP")
     client = McpClient(config["url"], config["token"] or "",
                        timeout=15)
     tools = client.list_tools()
+    seq = 0
 
-    def _call(tool, args):
-        """单段调用:返回结果文本;工具缺失返回 None(跳过该段);
-        调用抛错或工具报 is_error 时抛异常,由调用处转段内注记。"""
+    def _run_tool(tool, args):
+        nonlocal seq
         if tool is None:
-            return None
-        body, is_error = client.call_tool(tool["name"], args)
-        if is_error:
-            raise RuntimeError(str(body)[:200])
-        return body
+            return None, None, []
+        seq += 1
+        call_id = f"prefetch_{seq}"
+        tname = tool["name"]
+        events = [{
+            "type": "tool_call",
+            "id": call_id,
+            "server": server_name,
+            "name": tname,
+            "arguments": args,
+            "mode": "prefetch",
+        }]
+        started = time.monotonic()
+        try:
+            body, is_error = client.call_tool(tname, args)
+            elapsed_ms = int((time.monotonic() - started) * 1000)
+            body_text = str(body or "")
+            events.append({
+                "type": "tool_result",
+                "id": call_id,
+                "server": server_name,
+                "name": tname,
+                "ok": not is_error,
+                "duration_ms": elapsed_ms,
+                "mode": "prefetch",
+                "result": body_text[:4000],
+            })
+            if is_error:
+                return None, RuntimeError(body_text[:200]), events
+            return body_text, None, events
+        except Exception as e:
+            elapsed_ms = int((time.monotonic() - started) * 1000)
+            events.append({
+                "type": "tool_result",
+                "id": call_id,
+                "server": server_name,
+                "name": tname,
+                "ok": False,
+                "duration_ms": elapsed_ms,
+                "mode": "prefetch",
+                "result": str(e)[:400],
+            })
+            return None, e, events
 
     sections = []
     if want_account:
-        try:
-            body = _call(find_tool(
-                tools, "get_trading_account_info", "account"), {})
-            if body is not None:
+        acct_tool = find_tool(tools, "get_trading_account_info", "account")
+        if acct_tool is not None:
+            body, err, evs = _run_tool(acct_tool, {})
+            for ev in evs:
+                yield ev
+            if err is not None:
+                sections.append(f"— 账户\n(拉取失败：{str(err)[:200]})")
+            elif body is not None:
                 parsed = parse_json_text(body)
                 sections.append(
                     "— 账户\n" + json.dumps(
                         parsed, ensure_ascii=False,
                         default=str)[:1500])
-        except Exception as e:
-            sections.append(f"— 账户\n(拉取失败：{str(e)[:200]})")
-        try:
-            body = _call(find_tool(
-                tools, "get_open_positions", "positions",
-                "position"), {})
-            if body is not None:
+        pos_tool = find_tool(
+            tools, "get_open_positions", "positions", "position")
+        if pos_tool is not None:
+            body, err, evs = _run_tool(pos_tool, {})
+            for ev in evs:
+                yield ev
+            if err is not None:
+                sections.append(f"— 持仓\n(拉取失败：{str(err)[:200]})")
+            elif body is not None:
                 sections.append("— 持仓\n" + str(body)[:2000])
-        except Exception as e:
-            sections.append(f"— 持仓\n(拉取失败：{str(e)[:200]})")
     now = datetime.now(timezone.utc)
+    mw_tool = find_tool(tools, "get_marketwatch_symbols", "marketwatch")
+    history_tool = find_tool(tools, "get_chart_history", "chart_history")
     for sym in symbols:
         lines = []
-        try:
-            body = _call(find_tool(
-                tools, "get_marketwatch_symbols", "marketwatch"),
-                {"symbol": sym})
-            if body is not None:
+        if mw_tool is not None:
+            body, err, evs = _run_tool(mw_tool, {"symbol": sym})
+            for ev in evs:
+                yield ev
+            if err is not None:
+                lines.append(f"(拉取失败：{str(err)[:200]})")
+            elif body is not None:
                 lines.append(str(body)[:1000])
-        except Exception as e:
-            lines.append(f"(拉取失败：{str(e)[:200]})")
-        history_tool = find_tool(tools, "get_chart_history",
-                                 "chart_history")
         for period in periods:
+            if history_tool is None:
+                break
             bar_seconds, tail_count = _MCP_PERIOD_SPECS[period]
-            try:
-                body = _call(history_tool, {
-                    "symbol": sym, "period": period,
-                    "datetime_from": (
-                        now - timedelta(
-                            seconds=bar_seconds * 330)
-                    ).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "datetime_to": (now + timedelta(days=1)
-                                    ).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "limit": 300})
-                if body is None:
+            args = {
+                "symbol": sym, "period": period,
+                "datetime_from": (
+                    now - timedelta(seconds=bar_seconds * 330)
+                ).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "datetime_to": (
+                    now + timedelta(days=1)
+                ).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "limit": 300,
+            }
+            body, err, evs = _run_tool(history_tool, args)
+            for ev in evs:
+                yield ev
+            if err is not None:
+                lines.append(f"(拉取失败：{str(err)[:200]})")
+                continue
+            if body is None:
+                continue
+            parsed = parse_json_text(body)
+            bars = (parsed.get("history")
+                    if isinstance(parsed, dict) else None)
+            if not isinstance(bars, list):
+                lines.append(str(body)[:300])
+                continue
+            tail = bars[-tail_count:]
+            lines.append(f"{sym} {period} 最近 {len(tail)} 根")
+            for bar in tail:
+                if not isinstance(bar, dict):
+                    lines.append(str(bar))
                     continue
-                parsed = parse_json_text(body)
-                bars = (parsed.get("history")
-                        if isinstance(parsed, dict) else None)
-                if not isinstance(bars, list):
-                    lines.append(str(body)[:300])
-                    continue
-                tail = bars[-tail_count:]
-                lines.append(f"{sym} {period} 最近 {len(tail)} 根")
-                for bar in tail:
-                    if not isinstance(bar, dict):
-                        lines.append(str(bar))
-                        continue
-                    lines.append(
-                        f"{bar.get('time', '')}"
-                        f" O={bar.get('open', '')}"
-                        f" H={bar.get('high', '')}"
-                        f" L={bar.get('low', '')}"
-                        f" C={bar.get('close', '')}")
-            except Exception as e:
-                lines.append(f"(拉取失败：{str(e)[:200]})")
+                lines.append(
+                    f"{bar.get('time', '')}"
+                    f" O={bar.get('open', '')}"
+                    f" H={bar.get('high', '')}"
+                    f" L={bar.get('low', '')}"
+                    f" C={bar.get('close', '')}")
         sections.append(f"— {sym} 行情\n" + "\n".join(lines))
     header = (
-        f"【实时只读数据：来自已配置的 MT5 MCP「{config['name']}」，"
+        f"【实时只读数据：来自已配置的 MT5 MCP「{server_name}」，"
         f"拉取时间 {now.strftime('%Y-%m-%d %H:%M:%S')} UTC】"
         "以下是系统在发送前通过 MCP 实时拉取的数据，请据此回答，"
         "不要声称未连接 MCP。K 线时间为终端服务器时间，"
@@ -2169,7 +2218,17 @@ def _assistant_mcp_context(content: str,
     result = header + "\n" + "\n".join(sections)
     if len(result) > _MCP_CONTEXT_LIMIT:
         result = result[:_MCP_CONTEXT_LIMIT] + "\n(数据过长已截断)"
-    return result
+    yield {"type": "context", "text": result}
+
+
+def _assistant_mcp_context(content: str,
+                           history_texts=()) -> str:
+    """同步包装:执行 _assistant_mcp_context_stream 并返回最终拼好的上下文文本。"""
+    text = ""
+    for ev in _assistant_mcp_context_stream(content, history_texts):
+        if ev.get("type") == "context":
+            text = ev.get("text") or ""
+    return text
 
 
 def _assistant_mcp_configs() -> list[dict]:
@@ -2196,6 +2255,7 @@ def _assistant_mcp_configs() -> list[dict]:
 
 _assistant.context_provider = _assistant_context
 _assistant.mcp_context_provider = _assistant_mcp_context
+_assistant.mcp_context_stream_provider = _assistant_mcp_context_stream
 _assistant.mcp_configs_provider = _assistant_mcp_configs
 
 
@@ -2290,7 +2350,8 @@ async def send_conversation_message(conversation_id: int, payload: dict):
             str(payload.get("model", "")),
             skill_id=payload.get("skill_id"),
             attachment_ids=payload.get("attachment_ids") or [],
-            include_context=payload.get("include_context") or [])
+            include_context=payload.get("include_context") or [],
+            reasoning_effort=str(payload.get("reasoning_effort") or ""))
     except ServiceError as e:
         raise HTTPException(e.status, e.message)
 
@@ -2310,7 +2371,8 @@ async def send_conversation_message_stream(conversation_id: int,
                 str(payload.get("model", "")),
                 skill_id=payload.get("skill_id"),
                 attachment_ids=payload.get("attachment_ids") or [],
-                include_context=payload.get("include_context") or [])
+                include_context=payload.get("include_context") or [],
+                reasoning_effort=str(payload.get("reasoning_effort") or ""))
             for event in stream:
                 yield ("data: "
                        + json.dumps(event, ensure_ascii=False) + "\n\n")
@@ -2444,6 +2506,10 @@ async def delete_provider(provider_id: int):
         conn.commit()
     finally:
         conn.close()
+    try:
+        sidecar.delete_provider_model_settings(provider_id)
+    except Exception:
+        pass
     return {"ok": True}
 
 
@@ -2474,26 +2540,39 @@ async def update_provider(provider_id: int, payload: dict):
 
 @app.put("/api/providers/{provider_id}/models")
 async def set_provider_models(provider_id: int, payload: dict):
-    """保存供应方的可选模型列表(在配置供应方时确定下来)。"""
+    """保存供应方的可选模型列表及其扩展设置(显示名、上下文窗口、推理/思考等级)。"""
     conn = db.connect()
     try:
         row = ai_configs.get_provider(conn, provider_id)
         if row is None:
             raise HTTPException(404, "供应方不存在")
-        names = payload.get("models") or []
-        ai_configs.set_provider_models(
-            conn, provider_id, [str(n) for n in names])
+        model_configs = payload.get("model_configs")
+        names: list[str] = []
+        if isinstance(model_configs, list):
+            for item in model_configs:
+                if isinstance(item, dict):
+                    name = str(item.get("name") or "").strip()
+                    if name and name not in names:
+                        names.append(name)
+        for n in (payload.get("models") or []):
+            s = str(n or "").strip()
+            if s and s not in names:
+                names.append(s)
+        ai_configs.set_provider_models(conn, provider_id, names)
         conn.commit()
+        if isinstance(model_configs, list):
+            sidecar.save_provider_model_settings(provider_id, model_configs)
+        fresh = ai_configs.get_provider(conn, provider_id)
         return {"ok": True,
-                "models": ai_configs.get_provider(conn, provider_id)
-                ["models"]}
+                "models": fresh["models"],
+                "model_details": fresh["model_details"]}
     finally:
         conn.close()
 
 
 @app.post("/api/providers/models")
 async def fetch_provider_models(payload: dict):
-    """加载供应方的全部模型,供默认模型下拉选择。
+    """加载供应方的全部模型与元数据(上下文窗口/思考等级等),供配置页使用。
 
     可传 provider_id(用已存的地址与密钥),也可传 base_url/api_key
     覆盖(编辑框里改了地址或重填了密钥时以表单为准)。
@@ -2514,10 +2593,11 @@ async def fetch_provider_models(payload: dict):
         raise HTTPException(400, "请先填写 Base URL")
     from ..infrastructure import llm_client
     try:
-        models = llm_client.list_models(base_url, api_key)
+        detailed = llm_client.list_models_detailed(base_url, api_key)
     except Exception as e:
         raise HTTPException(502, f"加载模型失败:{e}")
-    return {"models": models}
+    return {"models": [m["name"] for m in detailed],
+            "model_metas": detailed}
 
 
 @app.put("/api/providers/{provider_id}/models/multimodal")
@@ -4391,7 +4471,9 @@ async def spa_fallback(full_path: str):
     candidate = _FRONTEND_DIR / full_path
     if full_path and candidate.is_file():
         return FileResponse(candidate)
-    return FileResponse(_FRONTEND_DIR / "index.html")
+    return FileResponse(
+        _FRONTEND_DIR / "index.html",
+        headers={"Cache-Control": "no-cache, no-store, must-revalidate"})
 
 
 def main() -> None:

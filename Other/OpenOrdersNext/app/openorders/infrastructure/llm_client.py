@@ -29,6 +29,11 @@ _TOOLS_UNSUPPORTED_MARKERS = (
     "unrecognized", "unknown field", "extra_forbidden", "extra inputs",
     "不支持",
 )
+_REASONING_EFFORT_UNSUPPORTED_MARKERS = (
+    "reasoning_effort", "reasoning effort", "unknown field",
+    "extra_forbidden", "extra inputs", "unrecognized", "not supported",
+    "unsupported", "invalid", "不支持",
+)
 
 
 def is_tools_unsupported_error(exc: Exception) -> bool:
@@ -40,6 +45,21 @@ def is_tools_unsupported_error(exc: Exception) -> bool:
     if exc.status_code in (404, 500, 501):
         text = f"{exc} {exc.body}".lower()
         return any(m in text for m in _TOOLS_UNSUPPORTED_MARKERS)
+    return False
+
+
+def is_reasoning_effort_unsupported_error(exc: Exception) -> bool:
+    """判断异常是否因上游网关/模型不接受 reasoning_effort 字段导致。"""
+    if not isinstance(exc, LlmHttpError):
+        return False
+    if exc.status_code not in (400, 422):
+        return False
+    text = f"{exc} {exc.body}".lower()
+    if "reasoning_effort" in text or "reasoning effort" in text:
+        return True
+    if ("reasoning" in text or "effort" in text) and any(
+            m in text for m in _REASONING_EFFORT_UNSUPPORTED_MARKERS):
+        return True
     return False
 
 
@@ -79,22 +99,59 @@ SIGNAL_SYSTEM_PROMPT = """你是一名严谨的黄金交易信号分析师。你
 - RSI 只作背景参考,不要单独用它定方向;动量因子(ROC)与趋势背景冲突时降低 confidence。"""
 
 
-def list_models(base_url: str, api_key: str,
-                timeout: float = 20.0) -> list[str]:
-    """拉供应方的模型列表:GET {base_url}/models(OpenAI 兼容)。"""
+def list_models_detailed(base_url: str, api_key: str,
+                         timeout: float = 20.0) -> list[dict]:
+    """拉供应方的模型列表与元数据(context_window/reasoning_efforts 等):
+    GET {base_url}/models(OpenAI 兼容)。"""
     url = base_url.rstrip("/") + "/models"
     headers = {"User-Agent": _USER_AGENT}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
     req = urllib.request.Request(url, headers=headers, method="GET")
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with _urlopen(req, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
-    ids = []
+    by_id: dict[str, dict] = {}
     for item in data.get("data", []):
-        mid = item.get("id") if isinstance(item, dict) else None
-        if mid and mid not in ids:
-            ids.append(mid)
-    return sorted(ids)
+        if not isinstance(item, dict):
+            continue
+        mid = str(item.get("id") or "").strip()
+        if not mid or mid in by_id:
+            continue
+        ctx = 0
+        for key in ("context_length", "context_window",
+                    "max_context_length", "input_token_limit",
+                    "max_model_len"):
+            val = item.get(key)
+            if val:
+                try:
+                    ctx = int(val)
+                    break
+                except (TypeError, ValueError):
+                    pass
+        raw_efforts = (item.get("supported_reasoning_efforts")
+                       or item.get("reasoning_efforts") or [])
+        efforts = []
+        if isinstance(raw_efforts, list):
+            for e in raw_efforts:
+                if isinstance(e, str) and e.strip():
+                    efforts.append(e.strip().lower())
+                elif isinstance(e, dict) and e.get("effort"):
+                    efforts.append(str(e["effort"]).strip().lower())
+        by_id[mid] = {
+            "name": mid,
+            "display_name": str(item.get("display_name")
+                                or item.get("name") or mid).strip() or mid,
+            "context_window": max(0, ctx),
+            "reasoning_efforts": efforts,
+        }
+    return [by_id[k] for k in sorted(by_id)]
+
+
+def list_models(base_url: str, api_key: str,
+                timeout: float = 20.0) -> list[str]:
+    """拉供应方的模型列表:GET {base_url}/models(OpenAI 兼容)。"""
+    return [m["name"] for m in list_models_detailed(
+        base_url, api_key, timeout=timeout)]
 
 
 def _normalize_message_tool_calls(message: dict) -> list[dict]:
@@ -137,7 +194,8 @@ def _normalize_message_tool_calls(message: dict) -> list[dict]:
 def chat_messages_turn(base_url: str, api_key: str, model: str,
                        messages: list[dict], timeout: float = 120.0,
                        temperature: float = 0.2,
-                       tools: list[dict] | None = None) -> dict:
+                       tools: list[dict] | None = None,
+                       reasoning_effort: str = "") -> dict:
     """单轮非流式对话补全,返回结构化结果:
     {"content", "reasoning", "tool_calls", "has_reasoning_content_field"}。"""
     url = base_url.rstrip("/") + "/chat/completions"
@@ -149,6 +207,9 @@ def chat_messages_turn(base_url: str, api_key: str, model: str,
     if tools:
         body["tools"] = tools
         body["tool_choice"] = "auto"
+    effort = str(reasoning_effort or "").strip().lower()
+    if effort and effort != "auto":
+        body["reasoning_effort"] = effort
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
@@ -189,13 +250,15 @@ def chat_messages_turn(base_url: str, api_key: str, model: str,
 
 def chat_messages_detailed(base_url: str, api_key: str, model: str,
                            messages: list[dict], timeout: float = 120.0,
-                           temperature: float = 0.2) -> tuple[str, str]:
+                           temperature: float = 0.2,
+                           reasoning_effort: str = "") -> tuple[str, str]:
     """多轮对话补全:返回 (正文文本, 思考过程文本)。
     兼容结构化字段(reasoning_content/reasoning/thinking/reasoning_details)
     以及正文内联的 <think>/<thinking>/<thought> 标签。"""
     turn = chat_messages_turn(
         base_url, api_key, model, messages,
-        timeout=timeout, temperature=temperature)
+        timeout=timeout, temperature=temperature,
+        reasoning_effort=reasoning_effort)
     return turn["content"], turn["reasoning"]
 
 
@@ -211,7 +274,7 @@ def chat_messages(base_url: str, api_key: str, model: str,
 
 _REASONING_KEYS = ("reasoning_content", "reasoning", "thinking",
                    "reasoning_details", "thought")
-_THINK_OPEN_TAGS = ("<think>", "<thinking>", "<thought>")
+_THINK_OPEN_TAGS = ("<think>", "<thinking>", "<thought>", "<analysis>")
 _THINK_MAX_OPEN_LEN = max(len(t) for t in _THINK_OPEN_TAGS)
 
 
@@ -358,7 +421,8 @@ def _iter_content_events(content, splitter: _ThinkTagSplitter):
         if not isinstance(part, dict):
             continue
         ptype = str(part.get("type") or "").lower()
-        if ptype in ("thinking", "reasoning", "thought", "reasoning_content"):
+        if (ptype in ("thinking", "reasoning", "thought", "reasoning_content")
+                or part.get("thought") is True):
             text = _reasoning_text(part)
             if text:
                 yield {"type": "reasoning", "text": text}
@@ -420,7 +484,8 @@ def _image_event(entry):
 def chat_messages_stream(base_url: str, api_key: str, model: str,
                          messages: list[dict], timeout: float = 120.0,
                          temperature: float = 0.2,
-                         tools: list[dict] | None = None):
+                         tools: list[dict] | None = None,
+                         reasoning_effort: str = ""):
     """流式对话补全:逐段 yield {"type": "content"|"reasoning",
     "text": ...}、{"type": "image", "data": bytes, "mime": ...} 或
     流结束时的 {"type": "tool_calls", "tool_calls": [...]}
@@ -442,6 +507,9 @@ def chat_messages_stream(base_url: str, api_key: str, model: str,
     if tools:
         body["tools"] = tools
         body["tool_choice"] = "auto"
+    effort = str(reasoning_effort or "").strip().lower()
+    if effort and effort != "auto":
+        body["reasoning_effort"] = effort
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
@@ -497,8 +565,9 @@ def chat_messages_stream(base_url: str, api_key: str, model: str,
             # thinking / reasoning_details / thought)以及 content 里的
             # 内联 <think> 标签。多模态模型直接返回的图片(delta.images)
             # 单独成图,不混进正文。
-            has_rc = bool(delta.get("reasoning_content"))
-            reasoning = _extract_reasoning(delta)
+            has_rc = bool(delta.get("reasoning_content")
+                          or choices[0].get("reasoning_content"))
+            reasoning = _extract_reasoning(delta) or _extract_reasoning(choices[0])
             if reasoning:
                 yield {"type": "reasoning", "text": reasoning,
                        "raw_field": has_rc}
