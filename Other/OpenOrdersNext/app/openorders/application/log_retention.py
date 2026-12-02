@@ -3,7 +3,7 @@
 日志保留清理(应用服务,对应 .NET 版 LogRetentionService +
 LogRetentionJob,提交 e1a42f6 的治理口径):
 
-  - 请求日志(主库 RequestLogs)与应用日志(日志库 Events)各自
+  - 请求日志(主库 RequestLogs)与应用日志(日志库 SerilogEvents)各自
     只保留最新 10,000 条,超出的最旧记录删除;
   - 清理后对两个库执行 wal_checkpoint(TRUNCATE),并给连接设置
     journal_size_limit=64MB,避免 -wal 文件长期膨胀;
@@ -88,7 +88,7 @@ def cleanup_logs(keep_latest: int = KEEP_LATEST) -> dict:
     try:
         try:
             result["app_logs_deleted"] = _trim_table(
-                log_conn, "Events", keep_latest)
+                log_conn, "SerilogEvents", keep_latest)
             log_conn.commit()
         except Exception:
             log_conn.rollback()

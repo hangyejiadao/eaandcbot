@@ -5,7 +5,7 @@
 OPENORDERS_DB 指定(47 上为 App_Data/OpenOrders.db);本模块只建
 连接并校验它确实是旧库,表结构一概不动——架构演进仍归 .NET 的
 EF Migrations,Python 侧按 EF 实体读写(见 ef.py 的口径)。
-日志库是同目录/日志目录下的 serilog-log.db(Events 表),与 .NET
+日志库是同目录/日志目录下的 serilog-log.db(SerilogEvents 表),与 .NET
 共用:db.log 写进去的行,旧系统的日志页与日志 MCP 同样能查。
 """
 
@@ -112,14 +112,14 @@ _LEVEL_NAMES = {"info": "Information", "warn": "Warning",
 
 
 def log(message: str, level: str = "info") -> None:
-    """写一行应用日志到共享日志库(serilog-log.db 的 Events 表)。"""
+    """写一行应用日志到共享日志库(serilog-log.db 的 SerilogEvents 表)。"""
     try:
         conn = connect_log()
         try:
             stamp = datetime.now(timezone.utc).strftime(
                 "%Y-%m-%d %H:%M:%S.%f")
             conn.execute(
-                "INSERT INTO Events (TimestampUtc, Level,"
+                "INSERT INTO SerilogEvents (Timestamp, Level,"
                 " MessageTemplate, Message, Exception, Properties)"
                 " VALUES (?, ?, ?, ?, NULL, '{}')",
                 (stamp, _LEVEL_NAMES.get(level, "Information"),

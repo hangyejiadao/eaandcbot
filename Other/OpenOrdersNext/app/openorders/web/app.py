@@ -3038,13 +3038,18 @@ async def list_logs(page: int = 1, page_size: int = 25,
     conn = db.connect_log()
     try:
         columns = {row["name"] for row in conn.execute(
-            "PRAGMA table_info(Events)")}
+            "PRAGMA table_info(SerilogEvents)")}
         has_trace = "TraceId" in columns
+        if not columns:
+            # 日志库里还没有 SerilogEvents 表时返回空页,不抛 500
+            # (建表归 .NET 的 EnsureCreated,Python 侧不建表)。
+            return {"items": [], "total": 0, "page": 1,
+                    "page_size": page_size, "total_pages": 1}
         cond = ""
         args: list = []
-        # TimestampUtc 可能是 " " 或 "T" 分隔的 UTC 文本,先归一成
+        # Timestamp 可能是 " " 或 "T" 分隔的 UTC 文本,先归一成
         # 前 19 位空格分隔再做字符串比较,避免分隔符差异影响边界。
-        ts_expr = "replace(substr(TimestampUtc,1,19),'T',' ')"
+        ts_expr = "replace(substr(Timestamp,1,19),'T',' ')"
         if start_date:
             cond += f" AND {ts_expr}>=?"
             args.append(_beijing_date_to_utc_text(start_date))
@@ -3069,16 +3074,16 @@ async def list_logs(page: int = 1, page_size: int = 25,
         if exceptions_only:
             cond += " AND Exception IS NOT NULL AND Exception<>''"
         total = conn.execute(
-            "SELECT COUNT(*) AS n FROM Events WHERE 1=1" + cond,
+            "SELECT COUNT(*) AS n FROM SerilogEvents WHERE 1=1" + cond,
             args).fetchone()["n"]
         total_pages = max(1, -(-total // page_size))
         page = max(1, min(page, total_pages))
         rows = conn.execute(
-            "SELECT * FROM Events WHERE 1=1" + cond
+            "SELECT * FROM SerilogEvents WHERE 1=1" + cond
             + " ORDER BY Id DESC LIMIT ? OFFSET ?",
             args + [page_size, (page - 1) * page_size]).fetchall()
         items = [{
-            "id": r["Id"], "created_at": r["TimestampUtc"],
+            "id": r["Id"], "created_at": r["Timestamp"],
             "level": _LOG_LEVEL_SHORT.get(r["Level"], "info"),
             "level_name": r["Level"],
             "message": r["Message"],
@@ -3094,7 +3099,7 @@ async def list_logs(page: int = 1, page_size: int = 25,
 
 
 def _beijing_date_to_utc_text(date_text: str, plus_days: int = 0) -> str:
-    """北京时间日期 00:00 对应的 UTC 文本(Events.TimestampUtc 是
+    """北京时间日期 00:00 对应的 UTC 文本(SerilogEvents.Timestamp 是
     UTC 文本,格式与 db.log 写入一致,可直接字符串比较)。"""
     day = datetime.strptime(date_text, "%Y-%m-%d") + timedelta(
         days=plus_days)

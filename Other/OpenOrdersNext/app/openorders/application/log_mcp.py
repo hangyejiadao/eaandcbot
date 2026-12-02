@@ -18,7 +18,7 @@ from ..infrastructure.persistence import db as _db
 from ..infrastructure.persistence import ef
 from .errors import ServiceError
 
-# 入参等级 -> 日志库 Events 的 Serilog 等级名
+# 入参等级 -> 日志库 SerilogEvents 的 Serilog 等级名
 _LEVEL_MAP = {
     "verbose": "Verbose", "debug": "Debug",
     "information": "Information", "info": "Information",
@@ -26,7 +26,7 @@ _LEVEL_MAP = {
     "error": "Error", "fatal": "Fatal",
 }
 
-# Events 等级名 -> 对外短名(与页面/旧口径一致)
+# SerilogEvents 等级名 -> 对外短名(与页面/旧口径一致)
 _LEVEL_SHORT = {
     "Verbose": "info", "Debug": "debug", "Information": "info",
     "Warning": "warn", "Error": "error", "Fatal": "error",
@@ -240,14 +240,14 @@ class LogMcpService:
     def search_logs(self, args: dict) -> dict:
         page = max(1, int(args.get("pageNumber") or 1))
         size = max(1, min(100, int(args.get("pageSize") or 20)))
-        sql = "SELECT * FROM Events WHERE 1=1"
+        sql = "SELECT * FROM SerilogEvents WHERE 1=1"
         where: list = []
         start = str(args.get("startDate") or "")
         end = str(args.get("endDate") or "")
         if start:
-            where.append(("TimestampUtc >= ?", f"{start} 00:00:00"))
+            where.append(("Timestamp >= ?", f"{start} 00:00:00"))
         if end:
-            where.append(("TimestampUtc <= ?", f"{end} 23:59:59"))
+            where.append(("Timestamp <= ?", f"{end} 23:59:59"))
         level = str(args.get("level") or "").lower()
         if args.get("exceptionsOnly"):
             where.append(("Exception IS NOT NULL", None))
@@ -268,7 +268,7 @@ class LogMcpService:
                 sql + " ORDER BY Id DESC LIMIT ? OFFSET ?",
                 params + [size, (page - 1) * size]).fetchall()
             items = [{
-                "id": r["Id"], "time": r["TimestampUtc"],
+                "id": r["Id"], "time": r["Timestamp"],
                 "level": _LEVEL_SHORT.get(r["Level"], "info"),
                 "message": (r["Message"][:200] + "…")
                 if len(r["Message"]) > 200 else r["Message"],
@@ -287,10 +287,10 @@ class LogMcpService:
         conn = self._log_connect()
         try:
             row = conn.execute(
-                "SELECT * FROM Events WHERE Id=?", (log_id,)).fetchone()
+                "SELECT * FROM SerilogEvents WHERE Id=?", (log_id,)).fetchone()
             if row is None:
                 raise ServiceError("日志不存在", 404)
-            return {"id": row["Id"], "time": row["TimestampUtc"],
+            return {"id": row["Id"], "time": row["Timestamp"],
                     "level": _LEVEL_SHORT.get(row["Level"], "info"),
                     "message": row["Message"],
                     "exception": row["Exception"]}
