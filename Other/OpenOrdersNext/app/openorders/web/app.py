@@ -1879,6 +1879,8 @@ _MCP_MARKET_KEYWORDS = ("行情", "盘面", "走势", "趋势", "K线", "k线",
                         "点位", "支撑", "阻力", "下降", "上涨",
                         "下跌", "反弹", "回调", "SMC", "Smc", "smc",
                         "ICT", "Ict", "ict", "Pinbar", "pinbar")
+_MCP_CAPABILITY_KEYWORDS = ("MCP", "mcp", "MT5", "mt5", "工具",
+                            "接入")
 _MCP_CONTEXT_LIMIT = 14000
 # 周期识别:消息里写明的周期优先(用户点名 1h/4h/1D 就按点名拉),
 # 没写明时默认 H1+M15。每周期:(单根秒数, 注入的最近根数)。
@@ -1951,6 +1953,37 @@ def _mcp_detect_periods(text: str) -> list:
     return periods
 
 
+def _mcp_status_note() -> str:
+    """MCP 接入状态注记(只查配置库,不连 MCP):用户问起
+    MCP/工具能不能用时让模型如实回答,而不是按通用口径
+    误报「本会话没有 MCP 工具、需要先在客户端接入」。"""
+    conn = db.connect()
+    try:
+        config = ai_configs.first_enabled_mcp(conn)
+        any_config = bool(ai_configs.list_mcp_configs(conn))
+    finally:
+        conn.close()
+    if config is not None:
+        return (
+            "【系统注记:本系统已接入 MT5 MCP(配置名「"
+            + str(config.get("name") or "mt5")
+            + "」,已启用)。你的对话没有可直接调用的工具列表,"
+            "但当用户询问行情、盘面、账户或持仓时,系统会在"
+            "发送前自动把 MCP 的实时数据注入到对话里,你直接"
+            "使用注入的数据回答即可。本条消息没有触发数据"
+            "拉取。不要声称没有接入 MCP,也不要让用户去客户"
+            "端接入或开放工具。】")
+    if any_config:
+        return (
+            "【系统注记:系统里有 MCP 配置,但没有一条处于启用"
+            "状态,所以暂时拉不到实时数据。若用户问起,请提醒"
+            "他到「AI 配置」的 MCP 配置里把配置启用。】")
+    return (
+        "【系统注记:系统里尚未配置 MCP 数据源。若用户问起,"
+        "请说明需要在「AI 配置」里添加并启用 MT5 MCP 后,"
+        "才能在对话里用上实时行情数据。】")
+
+
 def _assistant_mcp_context(content: str,
                            history_texts=()) -> str:
     """发送前从已配置的 MT5 MCP 实时拉只读数据(账户/持仓/行情/
@@ -1958,7 +1991,8 @@ def _assistant_mcp_context(content: str,
     AssistantService.mcp_context_provider)。品种/周期先认本条
     消息;本条没写品种时从最近的用户消息回补(追问场景),周期
     没写明时用默认 H1+M15、写明了(如 1h/4h/1D)按写明的拉。
-    无品种且无账户意图时返回空串(不注入);有意图但 MCP 配置
+    无品种且无账户意图时返回空串(不注入),但问起 MCP 本身
+    能不能用时返回接入状态注记(见 _mcp_status_note);有意图但 MCP 配置
     存在却未启用时抛错转失败注记,让模型如实说明,不要误报
     「没有配置 MCP」;list_tools 级失败同样向上抛;单段拉取
     失败只在该段内注明,不影响其它段。"""
@@ -1984,6 +2018,11 @@ def _assistant_mcp_context(content: str,
     symbols = symbols[:2]
     want_account = any(kw in text for kw in _MCP_ACCOUNT_KEYWORDS)
     if not symbols and not want_account:
+        # 没有行情意图时不拉数据;但用户问起 MCP 本身能不能用
+        # 时给一条状态注记(只查库、不发网络请求),不然模型
+        # 会按通用口径误报「本会话没有 MCP 工具」。
+        if any(kw in text for kw in _MCP_CAPABILITY_KEYWORDS):
+            return _mcp_status_note()
         return ""
     periods = _mcp_detect_periods(text)
     if not periods and symbol_source and symbol_source != text:
