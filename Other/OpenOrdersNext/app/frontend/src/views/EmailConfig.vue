@@ -26,7 +26,7 @@
             v-model="email.password"
             type="password"
             show-password
-            placeholder="留空或 *** = 不修改"
+            placeholder="留空 = 不修改"
           />
         </el-form-item>
         <el-form-item label="发件人">

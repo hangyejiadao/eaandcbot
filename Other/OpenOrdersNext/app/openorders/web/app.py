@@ -3467,8 +3467,9 @@ async def get_email_config(request: Request):
                                             sidecar.connect)
     result = {key: value for key, value in config.items()
               if not key.startswith("_")}
-    if result.get("password"):
-        result["password"] = "***"
+    # 密码回真实值（同 MCP 配置口径）：页面是密码框 + 小眼睛，
+    # 打码成 *** 只会让人误以为密码就是三个星号。Secret 是解不开
+    # 的密文时 load 已按空返回，secret_unreadable 标记另行带出。
     return result
 
 

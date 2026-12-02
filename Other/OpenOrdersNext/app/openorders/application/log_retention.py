@@ -21,12 +21,13 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from ..domain.tz import get_tz
 from ..infrastructure.persistence import db
 
 KEEP_LATEST = 10000
 FILE_LOG_KEEP_DAYS = 3
 JOURNAL_SIZE_LIMIT = 67108864  # 64MB,同 .NET 拦截器
-_BEIJING = ZoneInfo("Asia/Shanghai")
+_BEIJING = get_tz("Asia/Shanghai")
 
 
 def _trim_table(conn, table: str, keep_latest: int) -> int:

@@ -18,9 +18,9 @@ _mt5_datas, _mt5_binaries, _mt5_hiddenimports = collect_all("MetaTrader5")
 # OpenBLAS DLL，漏收会报「numpy._core.multiarray failed to import」。
 _np_datas, _np_binaries, _np_hiddenimports = collect_all("numpy")
 
-# tzdata：Windows 没有系统 zoneinfo 库，log_retention/cron/scheduled_tasks
-# 使用 ZoneInfo("Asia/Shanghai") 通过 importlib.resources 动态读取 tzdata；
-# 脱离 pandas 后必须显式整包收集，否则冻结启动即报 ZoneInfoNotFoundError。
+# tzdata 同理:Windows 没有系统时区库,zoneinfo 全靠这个包;
+# 漏收会让 log_retention 模块级的 ZoneInfo("Asia/Shanghai")
+# 在启动时抛 ZoneInfoNotFoundError,整个应用起不来。
 _tz_datas, _tz_binaries, _tz_hiddenimports = collect_all("tzdata")
 
 SPEC_DIR = os.path.abspath(SPECPATH)
@@ -39,7 +39,6 @@ a = Analysis(
         "uvicorn.protocols.websockets.auto",
         "uvicorn.loops.auto",
         "MetaTrader5",
-        "tzdata",
     ] + _mt5_hiddenimports + _np_hiddenimports + _tz_hiddenimports,
     hookspath=[],
     hooksconfig={},

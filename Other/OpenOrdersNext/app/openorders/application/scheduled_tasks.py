@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 from ..domain.cron import next_occurrence, validate_cron
+from ..domain.tz import get_tz
 from ..infrastructure import llm_client
 from ..infrastructure.mcp_client import McpClient, McpError
 from ..infrastructure.persistence import ai_configs, ef
@@ -208,7 +209,7 @@ class ScheduledTaskService:
             # 单次任务:下一次运行就是 run_at 本身(本地时间文本)
             return fields.get("run_at") or None
         nxt = next_occurrence(fields["schedule"], datetime.now(
-            ZoneInfo(fields["timezone"])), fields["timezone"])
+            get_tz(fields["timezone"])), fields["timezone"])
         if nxt is None:
             return None
         return _fmt(nxt.astimezone().replace(tzinfo=None))

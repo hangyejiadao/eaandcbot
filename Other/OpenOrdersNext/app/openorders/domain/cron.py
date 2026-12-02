@@ -15,6 +15,8 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+from .tz import get_tz
+
 _FIELDS = (
     ("分钟", 0, 59),
     ("小时", 0, 23),
@@ -82,7 +84,7 @@ def next_occurrence(expression: str, after: datetime,
     minutes, hours, doms, months, dows = fields
     dom_restricted = doms != set(range(1, 32))
     dow_restricted = dows != set(range(0, 7))
-    tz = ZoneInfo(tz_name)
+    tz = get_tz(tz_name)
     candidate = after.astimezone(tz).replace(second=0, microsecond=0)
     candidate += timedelta(minutes=1)
     limit = candidate + timedelta(days=366)
@@ -106,7 +108,7 @@ def next_occurrence(expression: str, after: datetime,
 
 
 if __name__ == "__main__":
-    tz = ZoneInfo("Asia/Shanghai")
+    tz = get_tz("Asia/Shanghai")
     base = datetime(2026, 11, 27, 22, 55, tzinfo=tz)  # 周五
     assert next_occurrence("0 9 * * *", base) == datetime(2026, 11, 28, 9, 0, tzinfo=tz)
     assert next_occurrence("*/15 * * * *", base) == datetime(2026, 11, 27, 23, 0, tzinfo=tz)
