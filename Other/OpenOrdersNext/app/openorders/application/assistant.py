@@ -316,6 +316,7 @@ class AssistantService:
             "SELECT Role, Content FROM AiMessages"
             " WHERE AiConversationId=? ORDER BY Id DESC LIMIT ?",
             (conversation_id, _HISTORY_LIMIT)).fetchall()
+        mcp_text = ""
         if self.mcp_context_provider is not None:
             # MCP 拉取失败刻意不向上抛(与 context_provider 的口径
             # 不同):注入失败注记,让模型如实告知用户本次没拉到。
@@ -342,8 +343,19 @@ class AssistantService:
         for row in reversed(history):
             messages.append({"role": row["Role"],
                              "content": row["Content"]})
-        messages.append({"role": "user",
-                         "content": self._user_content(content, staged)})
+        user_content = self._user_content(content, staged)
+        if mcp_text:
+            # 同一份数据/注记再贴进本条用户消息一起发:system
+            # 通道经某些网关会被丢弃、或被模型当背景忽略,
+            # 用户消息是必达通道。落库仍用原始 content
+            # (prepared["content"]),不污染会话记录。
+            if isinstance(user_content, str):
+                user_content = (mcp_text + "\n\n【用户消息】\n"
+                                + user_content)
+            else:
+                user_content = ([{"type": "text", "text": mcp_text}]
+                                + list(user_content))
+        messages.append({"role": "user", "content": user_content})
         return {"conversation": conversation, "provider": provider,
                 "model": use_model, "messages": messages,
                 "staged": staged, "content": content}
