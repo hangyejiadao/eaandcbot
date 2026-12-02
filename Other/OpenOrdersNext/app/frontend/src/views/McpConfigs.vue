@@ -45,7 +45,7 @@
             v-model="configForm.token"
             type="password"
             show-password
-            :placeholder="configForm.id ? '留空 = 不修改' : 'Bearer 令牌'"
+            placeholder="Bearer 令牌"
           />
         </el-form-item>
         <el-form-item label="启用">
@@ -83,7 +83,7 @@ async function loadConfigs() {
 function openConfig(row) {
   if (row) {
     Object.assign(configForm, {
-      id: row.id, name: row.name, url: row.url, token: '',
+      id: row.id, name: row.name, url: row.url, token: row.token || '',
       enabled: row.enabled === 1,
     })
   } else {

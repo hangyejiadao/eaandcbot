@@ -1699,6 +1699,9 @@ def _mcp_config_public(item: dict) -> dict:
     token = item.pop("token", None)
     item["token_masked"] = ea_proto.mask_token(token or "")
     item["has_token"] = token is not None
+    # 编辑表单回显已存令牌(密码形式展示、可切换明文查看),
+    # 按用户明确要求一并返回明文;页面均为登录后可见。
+    item["token"] = token or ""
     return item
 
 
