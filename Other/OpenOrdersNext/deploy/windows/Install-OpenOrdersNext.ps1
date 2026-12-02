@@ -390,7 +390,11 @@ try {
 
     $preserved = @("data", "logs", "secrets")
     if ($keepInstalledTradeX) {
+        # tradex 整目录与根目录的 nssm.exe 都被运行中的 hub 服务
+        # 占用（hub 的宿主进程就是 InstallRoot 下的 nssm.exe 在跑），
+        # 清理时一律跳过，否则 Remove-Item 必然被拒绝。
         $preserved += "tradex"
+        $preserved += "nssm.exe"
     }
     foreach ($directoryName in $preserved) {
         New-Item -ItemType Directory -Force -Path (Join-Path $InstallRoot $directoryName) | Out-Null
@@ -447,7 +451,9 @@ try {
         }
     }
 
-    Copy-Item -LiteralPath $stagedNssm -Destination (Join-Path $InstallRoot "nssm.exe") -Force
+    if (-not $keepInstalledTradeX) {
+        Copy-Item -LiteralPath $stagedNssm -Destination (Join-Path $InstallRoot "nssm.exe") -Force
+    }
     $script:NssmPath = Join-Path $InstallRoot "nssm.exe"
 
     $secretPath = Join-Path $InstallRoot "secrets\admin-password.txt"
