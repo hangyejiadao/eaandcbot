@@ -361,11 +361,22 @@ try {
     $installedTradeXExe = Join-Path $InstallRoot "tradex\TradeXHub.exe"
     $keepInstalledTradeX = $false
     if (-not (Test-Path -LiteralPath $stagedTradeXExe)) {
-        if (-not (Test-Path -LiteralPath $installedTradeXExe)) {
-            throw "Deployment package has no TradeXHub and none is installed yet; deploy the full package first."
+        if (Test-Path -LiteralPath $installedTradeXExe) {
+            $keepInstalledTradeX = $true
+            Write-Host "Package has no TradeXHub; keeping the installed TradeX hub untouched."
         }
-        $keepInstalledTradeX = $true
-        Write-Host "Package has no TradeXHub; keeping the installed TradeX hub untouched."
+        else {
+            $hubService = Get-Service -Name $TradeXServiceName `
+                -ErrorAction SilentlyContinue
+            if ($null -ne $hubService `
+                -and $hubService.Status -eq "Running") {
+                $keepInstalledTradeX = $true
+                Write-Warning "TradeXHub.exe is missing from disk but the TradeXHub service is running; keeping it untouched. Deploy a full package later to restore the hub files."
+            }
+            else {
+                throw "Deployment package has no TradeXHub and none is installed yet; deploy the full package first."
+            }
+        }
     }
 
     # 部署包是 PyInstaller 打好的 exe（自带运行时），服务器不需要 Python。
