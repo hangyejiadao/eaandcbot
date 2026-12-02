@@ -325,7 +325,7 @@ class AssistantService:
             recent_user_texts = [
                 row["Content"] for row in history
                 if str(row["Role"]).lower() == "user"
-                and row["Content"]][:6]
+                and row["Content"]]
             try:
                 mcp_text = self.mcp_context_provider(
                     content, recent_user_texts)

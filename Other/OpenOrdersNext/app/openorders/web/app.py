@@ -1871,6 +1871,11 @@ _MCP_SYMBOLS = ("XAUUSD", "XAGUSD", "EURUSD", "GBPUSD", "USDJPY",
 _MCP_SYMBOL_ALIASES = (("黄金", "XAUUSD"), ("白银", "XAGUSD"))
 _MCP_ACCOUNT_KEYWORDS = ("账户", "余额", "净值", "持仓", "仓位",
                          "浮盈", "浮亏", "保证金", "爆仓")
+_MCP_MARKET_KEYWORDS = ("行情", "盘面", "走势", "趋势", "K线", "k线",
+                        "做多", "做空", "多头", "空头", "入场",
+                        "点位", "支撑", "阻力", "下降", "上涨",
+                        "下跌", "反弹", "回调", "SMC", "Smc", "smc",
+                        "ICT", "Ict", "ict", "Pinbar", "pinbar")
 _MCP_CONTEXT_LIMIT = 14000
 # 周期识别:消息里写明的周期优先(用户点名 1h/4h/1D 就按点名拉),
 # 没写明时默认 H1+M15。每周期:(单根秒数, 注入的最近根数)。
@@ -1964,6 +1969,15 @@ def _assistant_mcp_context(content: str,
                 symbols = found
                 symbol_source = past
                 break
+    if not symbols:
+        # 整段对话都没点名品种、但明显在聊行情时,默认按黄金
+        # (本系统的主品种)拉数据——用户常默认「就是看黄金」,
+        # 不点名时若直接不注入,模型会误报没有 MCP。
+        market_talk = any(
+            kw in t for t in [text, *(history_texts or ())]
+            for kw in _MCP_MARKET_KEYWORDS)
+        if market_talk:
+            symbols = ["XAUUSD"]
     symbols = symbols[:2]
     want_account = any(kw in text for kw in _MCP_ACCOUNT_KEYWORDS)
     if not symbols and not want_account:
