@@ -335,8 +335,10 @@ class AssistantService:
                     "(MCP 已配置但本次拉取失败，请如实告知用户"
                     "失败原因，不要说没有配置 MCP。)")
             if mcp_text:
-                messages.append({"role": "system",
-                                 "content": mcp_text})
+                # 并入第一条 system(主提示)而不是另加一条:
+                # 部分 OpenAI 兼容网关只认第一条 system 消息,
+                # 多出的会被静默丢弃,分开加会让注入到不了模型。
+                messages[0]["content"] += "\n\n" + mcp_text
         for row in reversed(history):
             messages.append({"role": row["Role"],
                              "content": row["Content"]})
