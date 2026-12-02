@@ -1,0 +1,133 @@
+name: Deploy OpenOrdersNext Frontend
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "Other/OpenOrdersNext/app/frontend/**"
+      - ".github/workflows/deploy-frontend.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: openorders-frontend-deploy
+  cancel-in-progress: false
+
+env:
+  SERVER_HOST: "47.93.34.219"
+  SERVER_PORT: "22"
+  REMOTE_DROP: "C:/Deploy/OpenOrdersNext/"
+  INSTALL_ROOT: "C:\\Apps\\OpenOrdersNext"
+
+jobs:
+  deploy-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "Other/OpenOrdersNext/app/frontend/package-lock.json"
+
+      - name: Build Vue frontend
+        working-directory: Other/OpenOrdersNext/app/frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Create frontend package
+        run: |
+          cd Other/OpenOrdersNext/app/frontend
+          zip -r "$GITHUB_WORKSPACE/frontend-dist.zip" dist
+          unzip -l "$GITHUB_WORKSPACE/frontend-dist.zip" | grep -q "dist/index.html"
+
+      - name: Upload package with OpenSSH password
+        shell: bash
+        env:
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y sshpass
+          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o ServerAliveInterval=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no)
+          SSHPASS="$SERVER_PASSWORD" sshpass -e scp "${SSH_OPTS[@]}" -P "$SERVER_PORT" frontend-dist.zip Other/OpenOrdersNext/deploy/windows/Update-Frontend.ps1 "$SERVER_USERNAME@$SERVER_HOST:$REMOTE_DROP"
+
+      - name: Deploy frontend (swap dist, no service restart)
+        shell: bash
+        env:
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+        run: |
+          set -euo pipefail
+          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no)
+          SSHPASS="$SERVER_PASSWORD" sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Deploy\OpenOrdersNext\Update-Frontend.ps1 -PackageZip C:\Deploy\OpenOrdersNext\frontend-dist.zip -InstallRoot C:\Apps\OpenOrdersNext"
+
+      - name: Deployment summary
+        shell: bash
+        run: |
+          {
+            echo "### OpenOrdersNext frontend deployment"
+            echo "- Server: $SERVER_HOST"
+            echo "- Install root: $INSTALL_ROOT"
+            echo "- URL: http://$SERVER_HOST/"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Send release success email
+        if: success()
+        env:
+          RELEASE_EMAIL_TO: ${{ vars.RELEASE_EMAIL_TO }}
+          RELEASE_EMAIL_AUTH_CODE: ${{ vars.RELEASE_EMAIL_AUTH_CODE }}
+          RELEASE_SMTP_SERVER: ${{ vars.RELEASE_SMTP_SERVER }}
+          RELEASE_SMTP_PORT: ${{ vars.RELEASE_SMTP_PORT }}
+          RELEASE_SMTP_USE_SSL: ${{ vars.RELEASE_SMTP_USE_SSL }}
+          DEPLOY_SERVER: ${{ env.SERVER_HOST }}
+          DEPLOY_SERVICE: OpenOrdersNext Frontend
+        run: |
+          python - <<'PY'
+          import os
+          import smtplib
+          import ssl
+          from datetime import datetime
+          from email.message import EmailMessage
+          from zoneinfo import ZoneInfo
+
+          recipient = os.environ["RELEASE_EMAIL_TO"]
+          auth_code = os.environ["RELEASE_EMAIL_AUTH_CODE"]
+          smtp_server = os.environ["RELEASE_SMTP_SERVER"]
+          smtp_port = int(os.environ["RELEASE_SMTP_PORT"])
+          use_ssl = os.environ["RELEASE_SMTP_USE_SSL"].lower() == "true"
+          repository = os.environ["GITHUB_REPOSITORY"]
+          commit = os.environ["GITHUB_SHA"]
+          run_id = os.environ["GITHUB_RUN_ID"]
+          deployed_at = datetime.now(ZoneInfo("Asia/Shanghai")).strftime("%Y-%m-%d %H:%M:%S")
+
+          message = EmailMessage()
+          message["From"] = recipient
+          message["To"] = recipient
+          message["Subject"] = f"OpenOrdersNext 前端发版成功 - {commit[:7]}"
+          message.set_content(
+              "OpenOrdersNext 前端已成功发版（仅页面，未重启服务）。\n\n"
+              f"仓库：{repository}\n"
+              f"提交：{commit}\n"
+              f"服务器：{os.environ['DEPLOY_SERVER']}\n"
+              f"服务：{os.environ['DEPLOY_SERVICE']}\n"
+              f"访问地址：http://{os.environ['DEPLOY_SERVER']}/\n"
+              f"Actions：https://github.com/{repository}/actions/runs/{run_id}\n"
+              f"北京时间：{deployed_at}\n"
+          )
+
+          context = ssl.create_default_context()
+          if use_ssl:
+              client = smtplib.SMTP_SSL(smtp_server, smtp_port, timeout=30, context=context)
+          else:
+              client = smtplib.SMTP(smtp_server, smtp_port, timeout=30)
+              client.starttls(context=context)
+          with client:
+              client.login(recipient, auth_code)
+              client.send_message(message)
+          PY
