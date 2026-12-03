@@ -4,6 +4,8 @@
 供应方在 ai_providers 表里配置(base_url / api_key / model),
 可接 muse2api 网关、OpenAI、DeepSeek 等任意兼容端点。
 注意:走 muse2api 时它不支持 tool_calls,这里只用普通对话补全,不受影响。
+思考等级(reasoning_effort)按上游实际支持的列表自适应:见
+parse_supported_reasoning_efforts / clamp_reasoning_effort。
 """
 
 from __future__ import annotations
