@@ -4,8 +4,8 @@
       <div class="tradex-tools">
         <el-tag v-if="tradex.online" type="success">服务在线</el-tag>
         <el-tag v-else type="danger">服务未启动</el-tag>
-        <el-button @click="checkTradex">重新检测</el-button>
-        <el-button @click="openFull">新窗口打开</el-button>
+        <el-button size="small" @click="checkTradex">重新检测</el-button>
+        <el-button size="small" @click="openFull">新窗口打开</el-button>
       </div>
       <el-alert
         v-if="!tradex.online"
