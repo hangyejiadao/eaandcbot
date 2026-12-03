@@ -3859,10 +3859,25 @@ _VELAHTML_LAYOUT_ANCHOR = '    layout: layout || "1", symbol: "lab:" + LabDefaul
 _VELAHTML_LAYOUT_PATCH = '    layout: layout || "1", symbol: "lab:" + LabDefaultSymbol, timeframe: VELA_TF[LabDefaultTF], live: true,\n    // OpenOrders: 强制桌面布局。上游按宽度自动切布局(窄于 640、\n    // 或触屏窄于 920 即 mobile),而 mobile 布局下 Vela 把画线\n    // 工具栏整条隐藏,手机上永远用不了画线工具;桌面布局在窄屏\n    // 只是左侧多一条窄工具栏,可以接受。\n    layoutMode: "desktop",'
 
 
+# 左侧画线工具栏(.vela-dtb)的图标默认色是主题的 fg-muted
+# (#868a96,偏暗的灰),用户要求加亮:提到 fg-bright(#f0f3fa,
+# 近白,即悬停时的亮度)。工具栏根节点的 color 是 JS 写的内联
+# 样式,样式表规则必须带 !important 才压得过;--vela-fg-bright
+# 变量由引擎 applyChromeTokens 写在同一根节点上,可直接引用。
+_VELAHTML_BRIGHTEN_CSS = (
+    '<style id="oo-dtb-brighten">'
+    '.vela-dtb{color:var(--vela-fg-bright)!important}'
+    '</style>'
+)
+
+
 def _tradex_patch_velahtml(text: str) -> str:
     if _VELAHTML_LAYOUT_ANCHOR in text:
         text = text.replace(_VELAHTML_LAYOUT_ANCHOR,
                             _VELAHTML_LAYOUT_PATCH, 1)
+    if "oo-dtb-brighten" not in text and "</head>" in text:
+        text = text.replace("</head>",
+                            _VELAHTML_BRIGHTEN_CSS + "</head>", 1)
     return text
 
 
