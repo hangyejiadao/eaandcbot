@@ -1,6 +1,6 @@
 # Portainer CE（Docker 容器与日志管理平台）
 
-本目录用于在 Ubuntu 服务器 `49.51.199.210` 上通过 Docker Compose 部署官方长期支持版 **Portainer CE LTS**（`portainer/portainer-ce:lts`），并通过宿主机 Nginx + Let's Encrypt HTTPS 以 `https://docker.hangyejiadao.vip` 对外提供安全访问。
+本目录用于在 Ubuntu 服务器 `38.247.136.245` 上通过 Docker Compose 部署官方长期支持版 **Portainer CE LTS**（`portainer/portainer-ce:lts`），并通过宿主机 Nginx + Let's Encrypt HTTPS 以 `https://docker.hangyejiadao.vip` 对外提供安全访问。
 
 ## 1. 架构与隔离
 
@@ -14,15 +14,13 @@
 
 工作流文件：`.github/workflows/deploy-portainer.yml`
 
-复用已配置好的仓库变量与密钥，无需新增任何 Secret：
+复用仓库级 **Repository variables**，无需额外配置 Secret：
 
-- **Repository variables**：
-  - `CTRADER_DEPLOY_HOST`（必填，目标服务器 IP）
-  - `CTRADER_DEPLOY_USER`（可选，默认 `ubuntu`）
-  - `PORTAINER_PORT`（可选，默认 `19000`，仅绑定 `127.0.0.1`）
-- **Repository / Environment Secrets**：
-  - `SR_DEPLOY_SSH_KEY`
-  - `SR_DEPLOY_KNOWN_HOSTS`
+- `CTRADER_DEPLOY_HOST`（可选，默认 `38.247.136.245`，目标服务器 IP）
+- `CTRADER_DEPLOY_USER`（可选，默认 `administrator`）
+- `CTRADER_DEPLOY_PORT`（可选，默认 `22`）
+- `CTRADER_DEPLOY_PASSWORD`（必填，Ubuntu SSH 登录密码，运行时日志自动脱敏）
+- `PORTAINER_PORT`（可选，默认 `19000`，仅绑定 `127.0.0.1`）
 
 触发方式：
 

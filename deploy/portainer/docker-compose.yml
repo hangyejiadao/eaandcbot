@@ -1,4 +1,4 @@
-# 目标服务器部署目录：${CTRADER_DEPLOY_USER:-ubuntu}@${CTRADER_DEPLOY_HOST}:/home/quant/portainer
+# 目标服务器部署目录：${CTRADER_DEPLOY_USER:-administrator}@${CTRADER_DEPLOY_HOST:-38.247.136.245}:/home/quant/portainer
 # 仅绑定本地回环 127.0.0.1:19000，外部统一通过 Nginx HTTPS（https://docker.hangyejiadao.vip）反代访问
 name: portainer
 

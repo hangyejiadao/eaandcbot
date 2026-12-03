@@ -84,26 +84,40 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     env:
-      DEPLOY_HOST: ${{ vars.CTRADER_DEPLOY_HOST }}
-      DEPLOY_USER: ${{ vars.CTRADER_DEPLOY_USER || 'ubuntu' }}
+      DEPLOY_HOST: ${{ vars.CTRADER_DEPLOY_HOST || '38.247.136.245' }}
+      DEPLOY_PORT: ${{ vars.CTRADER_DEPLOY_PORT || '22' }}
+      DEPLOY_USER: ${{ vars.CTRADER_DEPLOY_USER || 'administrator' }}
     steps:
-      - name: Validate deployment variables and secrets
+      - name: Validate deployment variables
         shell: bash
         env:
-          SR_DEPLOY_SSH_KEY: ${{ secrets.SR_DEPLOY_SSH_KEY }}
-          SR_DEPLOY_KNOWN_HOSTS: ${{ secrets.SR_DEPLOY_KNOWN_HOSTS }}
-          CTRADER_CTID: ${{ secrets.CTRADER_CTID }}
-          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
-          CTRADER_PASSWORD: ${{ secrets.CTRADER_PASSWORD }}
+          DEPLOY_PASSWORD: ${{ vars.CTRADER_DEPLOY_PASSWORD }}
+          CTRADER_CTID: ${{ vars.CTRADER_CTID }}
+          CTRADER_ACCOUNT: ${{ vars.CTRADER_ACCOUNT }}
+          CTRADER_PASSWORD: ${{ vars.CTRADER_PASSWORD }}
         run: |
           set -euo pipefail
+          if [ -n "$DEPLOY_PASSWORD" ]; then echo "::add-mask::$DEPLOY_PASSWORD"; fi
+          if [ -n "$CTRADER_PASSWORD" ]; then echo "::add-mask::$CTRADER_PASSWORD"; fi
           if [ -z "$DEPLOY_HOST" ]; then
             echo "::error::Missing GitHub Actions repository variable CTRADER_DEPLOY_HOST."
             exit 1
           fi
-          for name in SR_DEPLOY_SSH_KEY SR_DEPLOY_KNOWN_HOSTS CTRADER_CTID CTRADER_ACCOUNT CTRADER_PASSWORD; do
+          if [ -z "$DEPLOY_USER" ]; then
+            echo "::error::Missing GitHub Actions repository variable CTRADER_DEPLOY_USER."
+            exit 1
+          fi
+          if ! [[ "$DEPLOY_PORT" =~ ^[0-9]{1,5}$ ]] || [ "$DEPLOY_PORT" -lt 1 ] || [ "$DEPLOY_PORT" -gt 65535 ]; then
+            echo "::error::Invalid DEPLOY_PORT: $DEPLOY_PORT"
+            exit 1
+          fi
+          if [ -z "$DEPLOY_PASSWORD" ]; then
+            echo "::error::Missing GitHub Actions repository variable CTRADER_DEPLOY_PASSWORD."
+            exit 1
+          fi
+          for name in CTRADER_CTID CTRADER_ACCOUNT CTRADER_PASSWORD; do
             if [ -z "${!name}" ]; then
-              echo "::error::Missing GitHub Actions secret $name."
+              echo "::error::Missing GitHub Actions repository variable $name."
               exit 1
             fi
           done
@@ -120,9 +134,9 @@ jobs:
       - name: Stage deployment package from .cbotset variable
         shell: bash
         env:
-          CTRADER_CTID: ${{ secrets.CTRADER_CTID }}
-          CTRADER_ACCOUNT: ${{ secrets.CTRADER_ACCOUNT }}
-          CTRADER_PASSWORD: ${{ secrets.CTRADER_PASSWORD }}
+          CTRADER_CTID: ${{ vars.CTRADER_CTID }}
+          CTRADER_ACCOUNT: ${{ vars.CTRADER_ACCOUNT }}
+          CTRADER_PASSWORD: ${{ vars.CTRADER_PASSWORD }}
           MACD_RSI_CROSS_CBOTSET: ${{ vars.MACD_RSI_CROSS_CBOTSET || vars.RSI_MACD_CROSS_CBOTSET }}
         run: |
           set -euo pipefail
@@ -156,49 +170,165 @@ jobs:
           chmod 600 deploy-package/.env deploy-package/secrets/ctrader-cli.pwd
           tar -czf macd-rsi-cross-deploy.tar.gz -C deploy-package .
 
-      - name: Start SSH agent
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.SR_DEPLOY_SSH_KEY }}
+      - name: Install SSH password support
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y sshpass
 
       - name: Upload deployment package
         shell: bash
         env:
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.SR_DEPLOY_KNOWN_HOSTS }}
+          SSHPASS: ${{ vars.CTRADER_DEPLOY_PASSWORD }}
         run: |
           set -euo pipefail
-          test -n "$DEPLOY_KNOWN_HOSTS"
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
-          ssh -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o StrictHostKeyChecking=yes \
-            "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p $DEPLOY_DIR"
-          scp -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o StrictHostKeyChecking=yes \
-            macd-rsi-cross-deploy.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_DIR/macd-rsi-cross-deploy.tar.gz"
+          SSH_OPTS=(
+            -o StrictHostKeyChecking=no
+            -o UserKnownHostsFile=/dev/null
+            -o ConnectTimeout=30
+            -o ServerAliveInterval=30
+            -o ServerAliveCountMax=10
+            -o PreferredAuthentications=password
+            -o PubkeyAuthentication=no
+            -o KbdInteractiveAuthentication=no
+            -o NumberOfPasswordPrompts=1
+          )
+
+          run_remote_prepare() {
+            {
+              printf 'DEPLOY_DIR=%q\n' "$DEPLOY_DIR"
+              printf 'SUDO_PASS=%q\n' "$SSHPASS"
+              cat <<'REMOTE'
+          set -euo pipefail
+          run_sudo() {
+            if ! sudo -n true 2>/dev/null; then
+              sudo -S -p '' -v <<< "$SUDO_PASS" 2>/dev/null || true
+            fi
+            if sudo -n true 2>/dev/null; then
+              sudo -n "$@"
+            else
+              sudo -S -p '' "$@" <<< "$SUDO_PASS"
+            fi
+          }
+          if ! mkdir -p "$DEPLOY_DIR" 2>/dev/null || [ ! -w "$DEPLOY_DIR" ]; then
+            run_sudo mkdir -p "$DEPLOY_DIR"
+            run_sudo chown "$(id -un):$(id -gn)" "$DEPLOY_DIR"
+          fi
+          REMOTE
+            } | sshpass -e ssh "${SSH_OPTS[@]}" -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "bash -s"
+          }
+
+          for attempt in 1 2 3; do
+            rc=0
+            run_remote_prepare || rc=$?
+            if [ "$rc" -eq 0 ]; then
+              break
+            fi
+            if [ "$rc" -ne 255 ] || [ "$attempt" -eq 3 ]; then
+              exit "$rc"
+            fi
+            echo "SSH prepare attempt $attempt/3 failed with exit code $rc; retrying in 5s..."
+            sleep 5
+          done
+
+          for attempt in 1 2 3; do
+            rc=0
+            sshpass -e scp "${SSH_OPTS[@]}" -P "$DEPLOY_PORT" \
+              macd-rsi-cross-deploy.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_DIR/macd-rsi-cross-deploy.tar.gz" || rc=$?
+            if [ "$rc" -eq 0 ]; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit "$rc"
+            fi
+            echo "SCP upload attempt $attempt/3 failed with exit code $rc; retrying in 5s..."
+            sleep 5
+          done
 
       - name: Deploy with Docker Compose
         shell: bash
         env:
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.SR_DEPLOY_KNOWN_HOSTS }}
+          SSHPASS: ${{ vars.CTRADER_DEPLOY_PASSWORD }}
         run: |
           set -euo pipefail
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
-          ssh -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" -o StrictHostKeyChecking=yes \
-            "$DEPLOY_USER@$DEPLOY_HOST" "DEPLOY_DIR='$DEPLOY_DIR' bash -s" <<'REMOTE'
+          SSH_OPTS=(
+            -o StrictHostKeyChecking=no
+            -o UserKnownHostsFile=/dev/null
+            -o ConnectTimeout=30
+            -o ServerAliveInterval=30
+            -o ServerAliveCountMax=10
+            -o PreferredAuthentications=password
+            -o PubkeyAuthentication=no
+            -o KbdInteractiveAuthentication=no
+            -o NumberOfPasswordPrompts=1
+          )
+
+          run_remote_deploy() {
+            {
+              printf 'DEPLOY_DIR=%q\n' "$DEPLOY_DIR"
+              printf 'SUDO_PASS=%q\n' "$SSHPASS"
+              cat <<'REMOTE'
           set -euo pipefail
+          run_sudo() {
+            if ! sudo -n true 2>/dev/null; then
+              sudo -S -p '' -v <<< "$SUDO_PASS" 2>/dev/null || true
+            fi
+            if sudo -n true 2>/dev/null; then
+              sudo -n "$@"
+            else
+              sudo -S -p '' "$@" <<< "$SUDO_PASS"
+            fi
+          }
+          if ! command -v docker >/dev/null 2>&1; then
+            echo "::error::Docker is not installed on target server."
+            exit 1
+          fi
+          USE_SUDO_DOCKER=false
+          if ! docker info >/dev/null 2>&1; then
+            USE_SUDO_DOCKER=true
+          fi
+          run_docker() {
+            if [ "$USE_SUDO_DOCKER" = "true" ]; then
+              run_sudo docker "$@"
+            else
+              docker "$@"
+            fi
+          }
+          if ! run_docker compose version >/dev/null 2>&1; then
+            echo "::error::Docker Compose plugin is not available on target server."
+            exit 1
+          fi
           cd "$DEPLOY_DIR"
           tar -xzf macd-rsi-cross-deploy.tar.gz
           rm -f macd-rsi-cross-deploy.tar.gz
           mkdir -p ctrader-data
           chmod 700 secrets
           chmod 600 .env secrets/ctrader-cli.pwd
-          docker compose pull
-          docker compose up -d --remove-orphans
+          run_docker compose pull
+          run_docker compose up -d --remove-orphans
           sleep 15
-          docker compose ps
-          if ! docker compose ps --status running --services | grep -qx cbot; then
-            docker compose logs --no-color --tail=200
+          run_docker compose ps
+          if ! run_docker compose ps --status running --services | grep -qx cbot; then
+            run_docker compose logs --no-color --tail=200
             exit 1
           fi
           REMOTE
+            } | sshpass -e ssh "${SSH_OPTS[@]}" -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "bash -s"
+          }
+
+          for attempt in 1 2 3; do
+            rc=0
+            run_remote_deploy || rc=$?
+            if [ "$rc" -eq 0 ]; then
+              break
+            fi
+            if [ "$rc" -ne 255 ] || [ "$attempt" -eq 3 ]; then
+              exit "$rc"
+            fi
+            echo "SSH deploy attempt $attempt/3 failed with exit code $rc; retrying in 5s..."
+            sleep 5
+          done
 
       - name: Cleanup local secrets
         if: always()

@@ -4,8 +4,8 @@
 
 ## 1. 目标服务器与目录隔离
 
-- **服务器地址**：仓库级全局 GitHub Actions 变量 `CTRADER_DEPLOY_HOST`（例如 `49.51.199.210`）
-- **SSH 用户**：可选全局变量 `CTRADER_DEPLOY_USER`（未设置时默认 `ubuntu`）
+- **服务器地址**：仓库级全局 GitHub Actions 变量 `CTRADER_DEPLOY_HOST`（默认 `38.247.136.245`）
+- **SSH 用户与端口**：可选全局变量 `CTRADER_DEPLOY_USER`（默认 `administrator`）与 `CTRADER_DEPLOY_PORT`（默认 `22`）
 - **部署目录**：`/home/quant/macd-rsi-cross-bot`
 - **Compose 项目名**：`macd-rsi-cross-bot`（与 `/home/quant` 下的 `SupportResistancePendingBot` 完全隔离，互不影响）
 
@@ -25,15 +25,20 @@
 
 工作流文件：`.github/workflows/macd-rsi-cross-ctrader.yml`
 
-### 2.1 在 GitHub 配置 Repository Variables（非敏感）
+### 2.1 在 GitHub 配置 Repository Variables
 
 打开仓库 **Settings → Secrets and variables → Actions → Variables → Repository variables**：
 
 | Variable 名称 | 是否必填 | 说明 |
 | --- | --- | --- |
-| `CTRADER_DEPLOY_HOST` | 必填 | 部署目标服务器 IP（例如 `49.51.199.210`） |
-| `CTRADER_DEPLOY_USER` | 可选 | SSH 用户名，默认 `ubuntu` |
-| `MACD_RSI_CROSS_CBOTSET` | 推荐配置 | 标准 cBot `.cbotset` JSON 参数内容（兼容旧变量名 `RSI_MACD_CROSS_CBOTSET`；均未设置时自动回退使用仓库默认预设 `presets/MacdRsiCrossBot-M30Macd.cbotset`） |
+| `CTRADER_DEPLOY_HOST` | 可选（默认 `38.247.136.245`） | 部署目标服务器 IP（例如 `38.247.136.245`） |
+| `CTRADER_DEPLOY_USER` | 可选（默认 `administrator`） | SSH 用户名 |
+| `CTRADER_DEPLOY_PORT` | 可选（默认 `22`） | SSH 端口号 |
+| `CTRADER_DEPLOY_PASSWORD` | 必填 | 目标 Ubuntu 服务器 SSH 登录密码（工作流运行时自动 `::add-mask::` 脱敏） |
+| `CTRADER_CTID` | 必填 | cTrader ID（登录 cTrader 的邮箱地址或 cTID 用户名，非交易账户号） |
+| `CTRADER_ACCOUNT` | 必填 | 该 cTID 名下要运行 cBot 的数字交易账户号 |
+| `CTRADER_PASSWORD` | 必填 | 该 cTrader ID（cTID）的登录密码（工作流运行时自动 `::add-mask::` 脱敏） |
+| `MACD_RSI_CROSS_CBOTSET` | 可选 | 标准 cBot `.cbotset` JSON 参数内容（未设置时自动使用仓库默认预设 `presets/MacdRsiCrossBot-M30Macd.cbotset`） |
 
 `MACD_RSI_CROSS_CBOTSET` 标准 `.cbotset` JSON（MACD 半小时周期 `Minute30`，其余对齐 MT5 默认参数）：
 
@@ -81,23 +86,11 @@
 > - 你也可以在 cTrader Desktop 中调整参数后点击 **Save Parameters** 导出 `.cbotset`，直接复制内容粘贴到 `MACD_RSI_CROSS_CBOTSET`。
 > - 首次联调如需只观察日志不下单，将 `"EnableTrading"` 改为 `"False"` 即可。
 
-### 2.2 在 GitHub 配置 Repository Secrets（敏感凭据）
-
-打开仓库 **Settings → Secrets and variables → Actions → Secrets → Repository secrets**：
-
-| Secret 名称 | 说明 |
-| --- | --- |
-| `SR_DEPLOY_SSH_KEY` | 服务器 SSH 私钥完整内容 |
-| `SR_DEPLOY_KNOWN_HOSTS` | 目标服务器 SSH `known_hosts` 记录 |
-| `CTRADER_CTID` | cTrader ID（登录 cTrader 的邮箱地址或 cTID 用户名，非交易账户号） |
-| `CTRADER_ACCOUNT` | 该 cTID 名下要运行 cBot 的数字交易账户号 |
-| `CTRADER_PASSWORD` | 该 cTrader ID（cTID）的登录密码 |
-
-### 2.3 触发方式
+### 2.2 触发方式
 
 - **推送 `master`**：自动编译、运行单测、校验 `.cbotset` 与 `.algo` 元数据，通过后**自动部署**到 `/home/quant/macd-rsi-cross-bot`。
 - **推送 `develop` / 发起 PR**：仅执行编译、单测和 `.algo` 校验，不部署。
-- **手动触发 `workflow_dispatch`**：立即按当前 `MACD_RSI_CROSS_CBOTSET`（或旧变量 `RSI_MACD_CROSS_CBOTSET` / 默认预设）构建并部署到 `/home/quant/macd-rsi-cross-bot`（适合仅修改 GitHub 变量后重新部署）。
+- **手动触发 `workflow_dispatch`**：立即按当前 `MACD_RSI_CROSS_CBOTSET`（未配置时使用默认预设 `presets/MacdRsiCrossBot-M30Macd.cbotset`）构建并部署到 `/home/quant/macd-rsi-cross-bot`。
 
 ## 3. 手动部署方式（不经过 Actions）
 

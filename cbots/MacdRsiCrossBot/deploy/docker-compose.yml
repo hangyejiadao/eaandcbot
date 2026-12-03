@@ -1,4 +1,4 @@
-# 目标服务器部署目录：${CTRADER_DEPLOY_USER:-ubuntu}@${CTRADER_DEPLOY_HOST}:/home/quant/macd-rsi-cross-bot
+# 目标服务器部署目录：${CTRADER_DEPLOY_USER:-administrator}@${CTRADER_DEPLOY_HOST:-38.247.136.245}:/home/quant/macd-rsi-cross-bot
 # 独立 Compose 项目名，与 /home/quant 下现有 SupportResistancePendingBot 完全隔离
 name: macd-rsi-cross-bot
 

@@ -40,7 +40,7 @@ ghcr.io/spotware/ctrader-console:5.9.11
 
 - push / pull request：只构建、测试并验证 `.algo`
 - 手动 `workflow_dispatch` 且勾选 `deploy=true`：部署到
-  `ubuntu@49.51.199.210:/home/quant`
+  `administrator@38.247.136.245:/home/quant`
 
 服务器最终目录：
 
@@ -53,10 +53,11 @@ ghcr.io/spotware/ctrader-console:5.9.11
   ctrader-data/
 ```
 
-GitHub 仓库需要配置以下 Secrets：
+GitHub 仓库需要配置以下 Repository Variables：
 
-- `SR_DEPLOY_SSH_KEY`：`ddd.pem` 的完整私钥内容
-- `SR_DEPLOY_KNOWN_HOSTS`：服务器 SSH known_hosts 内容
+- `CTRADER_DEPLOY_HOST`：部署目标服务器 IP（默认 `38.247.136.245`）
+- `CTRADER_DEPLOY_USER`：SSH 用户名（默认 `administrator`）
+- `CTRADER_DEPLOY_PASSWORD`：目标 Ubuntu 服务器 SSH 登录密码
 - `CTRADER_CTID`
 - `CTRADER_ACCOUNT`
 - `CTRADER_PASSWORD`
