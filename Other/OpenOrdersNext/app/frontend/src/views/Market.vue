@@ -1,12 +1,6 @@
 <template>
   <div class="market-page">
     <el-card class="market-card">
-      <div class="tradex-tools">
-        <el-tag v-if="tradex.online" type="success">服务在线</el-tag>
-        <el-tag v-else type="danger">服务未启动</el-tag>
-        <el-button size="small" @click="checkTradex">重新检测</el-button>
-        <el-button size="small" @click="openFull">新窗口打开</el-button>
-      </div>
       <el-alert
         v-if="!tradex.online"
         type="warning"
@@ -14,6 +8,9 @@
         :closable="false"
         title="TradeX 尚未启动：在服务器上按 deploy/tradex/README 启动 hub（LOCAL_MT5=1，只监听本机），再刷新本页。图表数据经本站鉴权代理转发，TradeX 端口不直接对外。"
       />
+      <div v-if="!tradex.online" class="offline-actions">
+        <el-button size="small" @click="checkTradex">重新检测</el-button>
+      </div>
       <iframe
         v-else
         src="/tradex/hub.html"
@@ -49,10 +46,6 @@ async function checkTradex() {
   }
 }
 
-function openFull() {
-  window.open('/tradex/hub.html', '_blank')
-}
-
 onMounted(checkTradex)
 // 保活后切回来不再走 onMounted,补一次状态复检(hub 后启动时能自动挂上 iframe)
 onActivated(checkTradex)
@@ -79,14 +72,8 @@ onActivated(checkTradex)
   min-height: 0;
   position: relative;
 }
-.tradex-tools {
-  position: absolute;
-  top: 6px;
-  right: 12px;
-  z-index: 5;
-  display: flex;
-  gap: 8px;
-  align-items: center;
+.offline-actions {
+  padding: 8px 12px;
 }
 .tradex-frame {
   flex: 1;

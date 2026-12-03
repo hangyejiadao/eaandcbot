@@ -3881,6 +3881,59 @@ def _tradex_patch_velahtml(text: str) -> str:
     return text
 
 
+# hub 顶栏(#bar)本身就是 overflow-x:auto 的可滑动横条。把主站的
+# 「服务在线 / 重新检测 / 新窗口打开」三个控件以脚本形式追加到顶栏
+# 末尾(引擎切换 seg 之后),随顶栏一起滑动,不再悬浮遮挡顶栏;
+# 主站 Market.vue 侧只保留离线时的重新检测。状态走主站
+# /api/tradex/status(同源,cookie 自动带),与主站口径一致。
+# 本补丁在 _tradex_rewrite 的通用改写之后执行,注入文本里的
+# "/api/..." 不会被二次改写成 /tradex/api/...。
+_TRADEX_HUB_TOOLS = (
+    '<style id="oo-bar-tools-style">'
+    '#ooBarTools{display:flex;align-items:center;gap:8px;flex:none}'
+    '#ooBarTools .oo-pill{border:1px solid var(--line);border-radius:3px;'
+    'padding:4px 8px;font-size:12px;color:var(--bad)}'
+    '#ooBarTools .oo-pill.ok{color:var(--ok)}'
+    '#ooBarTools button{background:transparent;color:var(--dim);'
+    'border:1px solid var(--line);border-radius:3px;padding:4px 8px;'
+    'font:inherit;font-size:12px;cursor:pointer}'
+    '#ooBarTools button:hover{background:var(--raised);color:var(--text)}'
+    '</style>'
+    '<script id="oo-bar-tools">(function(){'
+    'var bar=document.getElementById("bar");'
+    'if(!bar||document.getElementById("ooBarTools"))return;'
+    'var wrap=document.createElement("span");wrap.id="ooBarTools";'
+    "wrap.innerHTML='<span class=\"oo-pill\" id=\"ooPill\">检测中</span>'"
+    "+'<button type=\"button\" id=\"ooRecheck\">重新检测</button>'"
+    "+'<button type=\"button\" id=\"ooOpen\">新窗口打开</button>';"
+    'bar.appendChild(wrap);'
+    'var pill=document.getElementById("ooPill");'
+    'function check(){'
+    'return fetch("/api/tradex/status")'
+    '.then(function(r){return r.json();})'
+    '.then(function(d){var on=!!d.online;'
+    'pill.textContent=on?"服务在线":"服务未启动";'
+    'pill.className="oo-pill"+(on?" ok":"");return on;})'
+    '.catch(function(){pill.textContent="服务未启动";'
+    'pill.className="oo-pill";return false;});}'
+    'document.getElementById("ooRecheck")'
+    '.addEventListener("click",function(){'
+    'check().then(function(on){if(on)location.reload();});});'
+    'document.getElementById("ooOpen")'
+    '.addEventListener("click",function(){'
+    'window.open(location.href,"_blank");});'
+    'check();setInterval(check,20000);'
+    '})();</script>'
+)
+
+
+def _tradex_patch_hubhtml(text: str) -> str:
+    if "oo-bar-tools" not in text and "</body>" in text:
+        text = text.replace("</body>",
+                            _TRADEX_HUB_TOOLS + "</body>", 1)
+    return text
+
+
 def _tradex_patch_labjs(text: str) -> str:
     if _LABJS_BARS_ANCHOR in text:
         text = _TRADEX_BARS_WS_JS + text.replace(
@@ -3904,6 +3957,8 @@ def _tradex_rewrite(content: bytes, path: str = "") -> bytes:
         text = _tradex_patch_labjs(text)
     if path.rstrip("/").lower().endswith("vela.html"):
         text = _tradex_patch_velahtml(text)
+    if path.rstrip("/").lower().endswith("hub.html"):
+        text = _tradex_patch_hubhtml(text)
     return text.encode("utf-8")
 
 
