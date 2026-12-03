@@ -1,15 +1,12 @@
 <template>
   <div class="market-page">
     <el-card class="market-card">
-      <template #header>
-        TradeX 看图
-        <span class="fr">
-          <el-tag v-if="tradex.online" type="success">服务在线</el-tag>
-          <el-tag v-else type="danger">服务未启动</el-tag>
-          <el-button @click="checkTradex">重新检测</el-button>
-          <el-button @click="openFull">新窗口打开</el-button>
-        </span>
-      </template>
+      <div class="tradex-tools">
+        <el-tag v-if="tradex.online" type="success">服务在线</el-tag>
+        <el-tag v-else type="danger">服务未启动</el-tag>
+        <el-button @click="checkTradex">重新检测</el-button>
+        <el-button @click="openFull">新窗口打开</el-button>
+      </div>
       <el-alert
         v-if="!tradex.online"
         type="warning"
@@ -80,9 +77,13 @@ onActivated(checkTradex)
   flex-direction: column;
   padding: 0;
   min-height: 0;
+  position: relative;
 }
-.fr {
-  float: right;
+.tradex-tools {
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  z-index: 5;
   display: flex;
   gap: 8px;
   align-items: center;
