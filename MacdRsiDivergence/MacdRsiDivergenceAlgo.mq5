@@ -22,7 +22,7 @@ input double             InpOverboughtLevel = 70.0;          // 超买阈值
 
 //--- MACD 参数
 input group "MACD 参数"
-input ENUM_TIMEFRAMES    InpMacdTimeframe    = PERIOD_CURRENT; // MACD 应用时间周期（PERIOD_CURRENT=当前图表周期）
+input ENUM_TIMEFRAMES    InpMacdTimeframe    = PERIOD_M30; // MACD 应用时间周期（PERIOD_CURRENT=当前图表周期）
 input int                InpMacdFastPeriod   = 12;             // MACD 快线周期（根）
 input int                InpMacdSlowPeriod   = 26;             // MACD 慢线周期（根）
 input int                InpMacdSignalPeriod = 9;              // MACD 信号线周期（根）
