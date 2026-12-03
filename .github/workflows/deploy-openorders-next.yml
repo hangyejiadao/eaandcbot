@@ -115,6 +115,8 @@ jobs:
       - name: Upload package and install OpenOrdersNext backend service
         shell: pwsh
         env:
+          PYTHONIOENCODING: "utf-8:replace"
+          PYTHONUTF8: "1"
           SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
           SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
         run: |
@@ -124,6 +126,9 @@ jobs:
           import sys
           import time
           import paramiko
+
+          sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+          sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
           host = os.environ["SERVER_HOST"]
           port = int(os.environ["SERVER_PORT"])
@@ -256,6 +261,8 @@ jobs:
         if: success()
         shell: pwsh
         env:
+          PYTHONIOENCODING: "utf-8:replace"
+          PYTHONUTF8: "1"
           RELEASE_EMAIL_TO: ${{ vars.RELEASE_EMAIL_TO }}
           RELEASE_EMAIL_AUTH_CODE: ${{ vars.RELEASE_EMAIL_AUTH_CODE }}
           RELEASE_SMTP_SERVER: ${{ vars.RELEASE_SMTP_SERVER }}
