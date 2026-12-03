@@ -372,6 +372,14 @@ class AssistantService:
                     break
         if eff not in sidecar.VALID_REASONING_EFFORTS:
             eff = ""
+        if eff:
+            for detail in (provider.get("model_details") or []):
+                if detail.get("name") == use_model:
+                    configured = detail.get("reasoning_efforts") or []
+                    if configured and eff not in configured:
+                        eff = llm_client.clamp_reasoning_effort(
+                            eff, configured)
+                    break
         prepared = {"conversation": conversation, "provider": provider,
                     "model": use_model, "messages": messages,
                     "staged": staged, "content": content,
@@ -380,6 +388,58 @@ class AssistantService:
         if inject_mcp_context:
             self._inject_legacy_mcp_context(prepared)
         return prepared
+
+    def _learn_and_clamp_effort(self, prepared: dict, current_effort: str,
+                                exc: Exception) -> str:
+        """上游回绝思考等级时,解析它声明的支持列表并落库为该模型的
+        支持等级(此后供应方设置与助手页下拉只给支持的等级),同时返回
+        本次重试应改用的等级;学不到或已是支持值仍被拒时返回空串
+        (按不指定等级重试)。学习失败绝不影响对话本身。"""
+        try:
+            supported = llm_client.parse_supported_reasoning_efforts(exc)
+            if not supported:
+                return ""
+            current = str(current_effort or "").strip().lower()
+            if current in supported:
+                return ""
+            provider = prepared.get("provider") or {}
+            provider_id = provider.get("id")
+            model = prepared.get("model") or ""
+            if provider_id and model:
+                try:
+                    existing = sidecar.load_provider_model_settings(
+                        provider_id)
+                    items = []
+                    found = False
+                    for name, s in existing.items():
+                        item = {
+                            "name": name,
+                            "display_name": s.get("display_name") or "",
+                            "context_window": s.get("context_window") or 0,
+                            "reasoning_efforts":
+                                s.get("reasoning_efforts") or [],
+                            "default_reasoning_effort":
+                                s.get("default_reasoning_effort") or "",
+                        }
+                        if name == model:
+                            found = True
+                            item["reasoning_efforts"] = supported
+                            if (item["default_reasoning_effort"]
+                                    not in supported):
+                                item["default_reasoning_effort"] = ""
+                        items.append(item)
+                    if not found:
+                        items.append({
+                            "name": model, "display_name": "",
+                            "context_window": 0,
+                            "reasoning_efforts": supported,
+                            "default_reasoning_effort": ""})
+                    sidecar.save_provider_model_settings(provider_id, items)
+                except Exception:
+                    pass
+            return llm_client.clamp_reasoning_effort(current, supported)
+        except Exception:
+            return ""
 
     @staticmethod
     def _inject_note_into_messages(messages: list[dict], note: str) -> None:
@@ -765,7 +825,8 @@ class AssistantService:
                     except Exception as e:
                         if (active_effort and not content_parts
                                 and llm_client.is_reasoning_effort_unsupported_error(e)):
-                            active_effort = ""
+                            active_effort = self._learn_and_clamp_effort(
+                                prepared, active_effort, e)
                             try:
                                 turn = llm_client.chat_messages_turn(
                                     prepared["provider"]["base_url"],
@@ -774,7 +835,7 @@ class AssistantService:
                                     loop_messages,
                                     timeout=120,
                                     tools=round_tools,
-                                    reasoning_effort="")
+                                    reasoning_effort=active_effort)
                             except Exception as e2:
                                 if (round_idx == 1 and not content_parts
                                         and llm_client.is_tools_unsupported_error(e2)):
@@ -857,12 +918,14 @@ class AssistantService:
             except Exception as e:
                 if (active_effort
                         and llm_client.is_reasoning_effort_unsupported_error(e)):
+                    active_effort = self._learn_and_clamp_effort(
+                        prepared, active_effort, e)
                     try:
                         reply, reasoning = llm_client.chat_messages_detailed(
                             prepared["provider"]["base_url"],
                             prepared["provider"]["api_key"], prepared["model"],
                             prepared["messages"], timeout=120,
-                            reasoning_effort="")
+                            reasoning_effort=active_effort)
                     except Exception as e2:
                         raise ServiceError(f"供应方调用失败:{e2}", 502)
                 else:
@@ -980,7 +1043,8 @@ class AssistantService:
                             if (active_effort and not chunks
                                     and not reasoning_chunks
                                     and llm_client.is_reasoning_effort_unsupported_error(e)):
-                                active_effort = ""
+                                active_effort = self._learn_and_clamp_effort(
+                                    prepared, active_effort, e)
                                 continue
                             if (round_idx == 1 and not chunks
                                     and not reasoning_chunks
@@ -1114,7 +1178,8 @@ class AssistantService:
                 except Exception as e:
                     if (active_effort and not chunks and not reasoning_chunks
                             and llm_client.is_reasoning_effort_unsupported_error(e)):
-                        active_effort = ""
+                        active_effort = self._learn_and_clamp_effort(
+                            prepared, active_effort, e)
                         continue
                     raise ServiceError(f"供应方调用失败:{e}", 502)
             result = self._persist(conn, prepared, "".join(chunks),

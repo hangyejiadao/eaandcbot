@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import urllib.error
 import urllib.request
 
@@ -36,6 +37,49 @@ _REASONING_EFFORT_UNSUPPORTED_MARKERS = (
 )
 
 
+_EFFORT_ORDER = (
+    "none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra",
+)
+_SUPPORTED_VALUES_RE = re.compile(
+    r"supported values are:\s*([^\"\n]+)", re.IGNORECASE)
+
+
+def parse_supported_reasoning_efforts(exc: Exception) -> list[str]:
+    """从上游错误里解析它声明支持的思考等级列表。
+
+    形如:Invalid value: 'ultra'. Supported values are: 'none', 'minimal',
+    'low', 'medium', 'high', 'xhigh', and 'max'.
+    解析不到、或解析出的词不全是已知等级时返回空列表。
+    """
+    if not isinstance(exc, LlmHttpError):
+        return []
+    m = _SUPPORTED_VALUES_RE.search(f"{exc} {exc.body}")
+    if not m:
+        return []
+    tokens = [t.strip().lower()
+              for t in re.findall(r"'([^']+)'", m.group(1))]
+    known = [t for t in tokens if t in _EFFORT_ORDER]
+    if len(known) < 2 or len(known) != len(tokens):
+        return []
+    return [v for v in _EFFORT_ORDER if v in known]
+
+
+def clamp_reasoning_effort(effort: str, supported) -> str:
+    """把请求的思考等级收敛到支持列表内最接近的一档(不高于请求值优先)。"""
+    eff = str(effort or "").strip().lower()
+    sup = [v for v in _EFFORT_ORDER
+           if v in {str(x or "").strip().lower()
+                    for x in (supported or [])}]
+    if not eff or not sup:
+        return ""
+    if eff in sup:
+        return eff
+    rank = (_EFFORT_ORDER.index(eff) if eff in _EFFORT_ORDER
+            else len(_EFFORT_ORDER))
+    lower = [v for v in sup if _EFFORT_ORDER.index(v) < rank]
+    return lower[-1] if lower else sup[0]
+
+
 def is_tools_unsupported_error(exc: Exception) -> bool:
     """判断异常是否因上游网关/模型不支持 OpenAI tools/tool_calls 导致。"""
     if not isinstance(exc, LlmHttpError):
@@ -59,6 +103,8 @@ def is_reasoning_effort_unsupported_error(exc: Exception) -> bool:
         return True
     if ("reasoning" in text or "effort" in text) and any(
             m in text for m in _REASONING_EFFORT_UNSUPPORTED_MARKERS):
+        return True
+    if parse_supported_reasoning_efforts(exc):
         return True
     return False
 
