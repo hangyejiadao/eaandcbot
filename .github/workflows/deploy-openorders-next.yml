@@ -155,6 +155,12 @@ jobs:
                       continue
               return candidates[0]
 
+          def decode_chunk(data):
+              try:
+                  return data.decode("utf-8")
+              except UnicodeDecodeError:
+                  return data.decode("gb18030", errors="replace")
+
           def stream_command(client, command):
               transport = client.get_transport()
               channel = transport.open_session()
@@ -164,13 +170,13 @@ jobs:
                   while channel.recv_ready():
                       chunk = channel.recv(4096)
                       if chunk:
-                          sys.stdout.write(chunk.decode("utf-8", errors="replace"))
+                          sys.stdout.write(decode_chunk(chunk))
                           sys.stdout.flush()
                           did_read = True
                   while channel.recv_stderr_ready():
                       chunk = channel.recv_stderr(4096)
                       if chunk:
-                          sys.stderr.write(chunk.decode("utf-8", errors="replace"))
+                          sys.stderr.write(decode_chunk(chunk))
                           sys.stderr.flush()
                           did_read = True
                   if channel.exit_status_ready() and not channel.recv_ready() and not channel.recv_stderr_ready():
@@ -199,7 +205,7 @@ jobs:
 
               mkdir_code = stream_command(
                   client,
-                  r"powershell.exe -NoProfile -Command New-Item -ItemType Directory -Force -Path 'C:\Deploy\OpenOrdersNext' | Out-Null",
+                  r"powershell.exe -NoProfile -Command New-Item -ItemType Directory -Force -Path C:\Deploy\OpenOrdersNext",
               )
               if mkdir_code != 0:
                   raise RuntimeError(f"Failed to prepare remote drop directory (exit={mkdir_code})")
