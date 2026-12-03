@@ -65,10 +65,22 @@ class Mt5Gateway:
     def shutdown(self) -> None:
         self.mt5.shutdown()
 
+    def _reconnect(self) -> None:
+        """终端重启/断线重连后,进程里缓存的连接会失效(account_info 等
+        返回 None 且不会自愈),关掉旧连接重新 initialize 一次。"""
+        try:
+            self.mt5.shutdown()
+        except Exception:
+            pass
+        self.connect()
+
     # ---------------- 行情 ----------------
 
     def symbol_info(self) -> dict:
         info = self.mt5.symbol_info(self.symbol)
+        if info is None:
+            self._reconnect()
+            info = self.mt5.symbol_info(self.symbol)
         if info is None:
             raise RuntimeError(f"取不到品种信息:{self.symbol}")
         return {
@@ -83,6 +95,9 @@ class Mt5Gateway:
 
     def tick(self) -> dict:
         t = self.mt5.symbol_info_tick(self.symbol)
+        if t is None:
+            self._reconnect()
+            t = self.mt5.symbol_info_tick(self.symbol)
         if t is None:
             raise RuntimeError(f"取不到 tick:{self.symbol}")
         return {"bid": t.bid, "ask": t.ask, "time": t.time}
@@ -112,12 +127,19 @@ class Mt5Gateway:
     def account(self) -> dict:
         a = self.mt5.account_info()
         if a is None:
+            self._reconnect()
+            a = self.mt5.account_info()
+        if a is None:
             raise RuntimeError("取不到账户信息")
         return {"login": a.login, "balance": a.balance, "equity": a.equity,
                 "margin_free": a.margin_free, "server": a.server}
 
     def positions(self, magic: int | None = None) -> list[dict]:
-        rows = self.mt5.positions_get(symbol=self.symbol) or []
+        rows = self.mt5.positions_get(symbol=self.symbol)
+        if rows is None:
+            self._reconnect()
+            rows = self.mt5.positions_get(symbol=self.symbol)
+        rows = rows or []
         out = []
         for p in rows:
             if magic is not None and p.magic != magic:
