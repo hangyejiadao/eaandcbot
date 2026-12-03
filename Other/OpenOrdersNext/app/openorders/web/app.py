@@ -3996,13 +3996,12 @@ _TRADEX_CACHE_MAX = 128
 
 
 def _tradex_browser_cache(path: str) -> str:
-    """浏览器侧缓存口径:一般静态资源缓存 1 小时;lab.js 是本站
-    K 线 WebSocket 补丁的载体(见 _tradex_patch_labjs),必须每次
-    重新验证,否则补丁上线后最长一小时不生效(2026-12-01 实测
-    踩到:部署完图表仍走 HTTP 请求 bars)。"""
-    if path.rstrip("/").lower().endswith("lab.js"):
-        return "no-cache"
-    return "public, max-age=3600"
+    """浏览器侧缓存口径:2026-12-03 用户拍板 TradeX 前端一律不缓存。
+    旧口径静态资源缓存 1 小时、hub.html 靠上游/浏览器启发式缓存,
+    补丁上线后用户浏览器长时间拿着旧 hub.html(顶栏新控件看不到,
+    无痕窗口却正常)。进程内缓存仍保留(见 _TRADEX_CACHE),浏览器
+    每次请求都回本进程拿当前内容。"""
+    return "no-cache, no-store, must-revalidate"
 
 # TradeX K 线(/api/bars)进程内缓存:切周期时图表只发这一个请求,而
 # hub 每次都现调终端 copy_rates 拉 1000 根,终端侧要数秒。改为后台
@@ -4170,13 +4169,14 @@ async def tradex_proxy(request: Request, path: str = ""):
                                         "content-encoding",
                                         "transfer-encoding",
                                         "connection")}
-    # 静态资源两层缓存:浏览器缓存 1h(#50)+ 本进程缓存(见函数头);
-    # hub.html 入口不缓存,上游发新版时仍能第一时间拿到新入口。
+    # 浏览器侧一律不缓存(2026-12-03 用户拍板,见 _tradex_browser_cache):
+    # 覆盖上游自带的缓存头,GET 200 的页面与静态资源每次都回源到本
+    # 进程;进程内缓存仍保留,回源成本由它兜住。
+    if request.method == "GET" and resp.status_code == 200:
+        out_headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        out_headers["Pragma"] = "no-cache"
+        out_headers["Expires"] = "0"
     if cache_key is not None and resp.status_code == 200:
-        if path.rstrip("/").lower().endswith("lab.js"):
-            out_headers["Cache-Control"] = "no-cache"
-        elif not any(k.lower() == "cache-control" for k in out_headers):
-            out_headers["Cache-Control"] = "public, max-age=3600"
         if len(_TRADEX_CACHE) >= _TRADEX_CACHE_MAX:
             _TRADEX_CACHE.clear()
         _TRADEX_CACHE[cache_key] = (
