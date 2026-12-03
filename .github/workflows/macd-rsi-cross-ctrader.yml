@@ -26,12 +26,13 @@ env:
   DEPLOY_DIR: /home/quant/macd-rsi-cross-bot
 
 jobs:
-  build:
-    name: Build and validate cBot
+  build-and-deploy:
+    name: Build, validate, and deploy MacdRsiCrossBot
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: cbots/MacdRsiCrossBot
+    env:
+      DEPLOY_HOST: ${{ vars.CTRADER_DEPLOY_HOST || '38.247.136.245' }}
+      DEPLOY_PORT: ${{ vars.CTRADER_DEPLOY_PORT || '22' }}
+      DEPLOY_USER: ${{ vars.CTRADER_DEPLOY_USER || 'administrator' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,15 +43,19 @@ jobs:
           dotnet-version: "8.0.x"
 
       - name: Restore
+        working-directory: cbots/MacdRsiCrossBot
         run: dotnet restore MacdRsiCrossBot.sln
 
       - name: Build
+        working-directory: cbots/MacdRsiCrossBot
         run: dotnet build MacdRsiCrossBot.sln -c Release --no-restore -p:AlgoPublish=false
 
       - name: Test
+        working-directory: cbots/MacdRsiCrossBot
         run: dotnet test MacdRsiCrossBot.Tests/MacdRsiCrossBot.Tests.csproj -c Release --no-build --nologo
 
       - name: Validate default cbotset JSON
+        working-directory: cbots/MacdRsiCrossBot
         shell: bash
         run: |
           set -euo pipefail
@@ -58,37 +63,21 @@ jobs:
             presets/MacdRsiCrossBot-M30Macd.cbotset > /dev/null
 
       - name: Stage artifact
+        working-directory: cbots/MacdRsiCrossBot
         run: |
           mkdir -p artifacts
           cp MacdRsiCrossBot/bin/Release/net6.0/MacdRsiCrossBot.algo artifacts/MacdRsiCrossBot.algo
 
       - name: Validate artifact with official cTrader image
+        working-directory: cbots/MacdRsiCrossBot
         run: |
           docker run --rm \
             -v "$PWD/artifacts:/mnt/ctrader/algos:ro" \
             "$CTRADER_IMAGE" \
             metadata /mnt/ctrader/algos/MacdRsiCrossBot.algo
 
-      - name: Upload cBot artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: macd-rsi-cross-algo-${{ github.sha }}
-          path: cbots/MacdRsiCrossBot/artifacts/MacdRsiCrossBot.algo
-          if-no-files-found: error
-          retention-days: 14
-
-  deploy:
-    name: Deploy to Ubuntu /home/quant/macd-rsi-cross-bot
-    needs: build
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    environment: production
-    env:
-      DEPLOY_HOST: ${{ vars.CTRADER_DEPLOY_HOST || '38.247.136.245' }}
-      DEPLOY_PORT: ${{ vars.CTRADER_DEPLOY_PORT || '22' }}
-      DEPLOY_USER: ${{ vars.CTRADER_DEPLOY_USER || 'administrator' }}
-    steps:
       - name: Validate deployment variables
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'workflow_dispatch'
         shell: bash
         env:
           DEPLOY_PASSWORD: ${{ vars.CTRADER_DEPLOY_PASSWORD }}
@@ -122,16 +111,8 @@ jobs:
             fi
           done
 
-      - name: Checkout deployment files
-        uses: actions/checkout@v4
-
-      - name: Download artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: macd-rsi-cross-algo-${{ github.sha }}
-          path: deploy-package/artifacts
-
       - name: Stage deployment package from .cbotset variable
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'workflow_dispatch'
         shell: bash
         env:
           CTRADER_CTID: ${{ vars.CTRADER_CTID }}
@@ -140,7 +121,8 @@ jobs:
           MACD_RSI_CROSS_CBOTSET: ${{ vars.MACD_RSI_CROSS_CBOTSET || vars.RSI_MACD_CROSS_CBOTSET }}
         run: |
           set -euo pipefail
-          mkdir -p deploy-package/config deploy-package/secrets
+          mkdir -p deploy-package/artifacts deploy-package/config deploy-package/secrets
+          cp cbots/MacdRsiCrossBot/artifacts/MacdRsiCrossBot.algo deploy-package/artifacts/MacdRsiCrossBot.algo
           cp cbots/MacdRsiCrossBot/deploy/docker-compose.yml deploy-package/docker-compose.yml
 
           if [ -n "$MACD_RSI_CROSS_CBOTSET" ]; then
@@ -171,6 +153,7 @@ jobs:
           tar -czf macd-rsi-cross-deploy.tar.gz -C deploy-package .
 
       - name: Install SSH password support
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
@@ -178,6 +161,7 @@ jobs:
           sudo apt-get install -y sshpass
 
       - name: Upload deployment package
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'workflow_dispatch'
         shell: bash
         env:
           SSHPASS: ${{ vars.CTRADER_DEPLOY_PASSWORD }}
@@ -247,6 +231,7 @@ jobs:
           done
 
       - name: Deploy with Docker Compose
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'workflow_dispatch'
         shell: bash
         env:
           SSHPASS: ${{ vars.CTRADER_DEPLOY_PASSWORD }}

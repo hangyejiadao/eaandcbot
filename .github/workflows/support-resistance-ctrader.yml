@@ -49,12 +49,14 @@ env:
   CTRADER_IMAGE: ghcr.io/spotware/ctrader-console:5.9.11
 
 jobs:
-  build:
-    name: Build and validate cBot
+  build-and-deploy:
+    name: Build, validate, and deploy SupportResistancePendingEA
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: SupportResistancePendingEA
+    env:
+      DEPLOY_HOST: ${{ vars.CTRADER_DEPLOY_HOST || '38.247.136.245' }}
+      DEPLOY_PORT: ${{ vars.CTRADER_DEPLOY_PORT || '22' }}
+      DEPLOY_USER: ${{ vars.CTRADER_DEPLOY_USER || 'administrator' }}
+      DEPLOY_DIR: /home/quant
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -65,47 +67,33 @@ jobs:
           dotnet-version: "8.0.x"
 
       - name: Restore
+        working-directory: SupportResistancePendingEA
         run: dotnet restore SupportResistancePendingEA.sln
 
       - name: Build
+        working-directory: SupportResistancePendingEA
         run: dotnet build SupportResistancePendingEA.sln -c Release --no-restore -p:AlgoPublish=false
 
       - name: Test
+        working-directory: SupportResistancePendingEA
         run: dotnet test tests/SupportResistance.Core.Tests/SupportResistance.Core.Tests.csproj -c Release --no-build --nologo
 
       - name: Stage artifact
+        working-directory: SupportResistancePendingEA
         run: |
           mkdir -p artifacts
           cp src/SupportResistancePendingBot/SupportResistancePendingBot/bin/Release/net6.0/SupportResistancePendingBot.algo artifacts/SupportResistancePendingBot.algo
 
       - name: Validate artifact with official cTrader image
+        working-directory: SupportResistancePendingEA
         run: |
           docker run --rm \
             -v "$PWD/artifacts:/mnt/ctrader/algos:ro" \
             "$CTRADER_IMAGE" \
             metadata /mnt/ctrader/algos/SupportResistancePendingBot.algo
 
-      - name: Upload cBot artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: support-resistance-algo-${{ github.sha }}
-          path: SupportResistancePendingEA/artifacts/SupportResistancePendingBot.algo
-          if-no-files-found: error
-          retention-days: 14
-
-  deploy:
-    name: Deploy to Ubuntu /home/quant
-    needs: build
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy
-    runs-on: ubuntu-latest
-    environment: production
-    env:
-      DEPLOY_HOST: ${{ vars.CTRADER_DEPLOY_HOST || '38.247.136.245' }}
-      DEPLOY_PORT: ${{ vars.CTRADER_DEPLOY_PORT || '22' }}
-      DEPLOY_USER: ${{ vars.CTRADER_DEPLOY_USER || 'administrator' }}
-      DEPLOY_DIR: /home/quant
-    steps:
       - name: Validate deployment variables
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy
         shell: bash
         env:
           DEPLOY_PASSWORD: ${{ vars.CTRADER_DEPLOY_PASSWORD }}
@@ -139,16 +127,8 @@ jobs:
             fi
           done
 
-      - name: Checkout deployment files
-        uses: actions/checkout@v4
-
-      - name: Download artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: support-resistance-algo-${{ github.sha }}
-          path: deploy-package/artifacts
-
       - name: Stage deployment package
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy
         shell: bash
         env:
           CTRADER_CTID: ${{ vars.CTRADER_CTID }}
@@ -161,7 +141,8 @@ jobs:
           CTRADER_USE_PATTERN_FILTER: ${{ inputs.use_pattern_filter }}
         run: |
           set -euo pipefail
-          mkdir -p deploy-package/secrets
+          mkdir -p deploy-package/artifacts deploy-package/secrets
+          cp SupportResistancePendingEA/artifacts/SupportResistancePendingBot.algo deploy-package/artifacts/SupportResistancePendingBot.algo
           cp SupportResistancePendingEA/deploy/docker-compose.yml deploy-package/docker-compose.yml
           {
             printf 'CTRADER_CTID=%s\n' "$CTRADER_CTID"
@@ -177,6 +158,7 @@ jobs:
           tar -czf support-resistance-deploy.tar.gz -C deploy-package .
 
       - name: Install SSH password support
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy
         shell: bash
         run: |
           set -euo pipefail
@@ -184,6 +166,7 @@ jobs:
           sudo apt-get install -y sshpass
 
       - name: Upload deployment package
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy
         shell: bash
         env:
           SSHPASS: ${{ vars.CTRADER_DEPLOY_PASSWORD }}
@@ -253,6 +236,7 @@ jobs:
           done
 
       - name: Deploy with Docker Compose
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy
         shell: bash
         env:
           SSHPASS: ${{ vars.CTRADER_DEPLOY_PASSWORD }}
