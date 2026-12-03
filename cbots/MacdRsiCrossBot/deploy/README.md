@@ -45,7 +45,7 @@
 ```json
 {
   "Chart": {
-    "Symbol": "XAUUSD",
+    "Symbol": "GOLD",
     "Period": "h1"
   },
   "Parameters": {
