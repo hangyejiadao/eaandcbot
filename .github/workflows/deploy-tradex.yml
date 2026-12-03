@@ -126,60 +126,164 @@ jobs:
           if ($null -eq $hub) { throw 'TradeXHub.exe missing from deployment zip' }
           Write-Host "TradeXHub.exe found in zip: $hub"
 
-      - name: Upload deployment artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: tradex-hub-deploy
-          path: |
-            artifacts/tradex-hub-deploy.zip
-            artifacts/deploy/Install-TradeXHub.ps1
+      - name: Install deployment SSH client
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pip install --quiet paramiko tzdata
+          if ($LASTEXITCODE -ne 0) { throw 'paramiko/tzdata install failed' }
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download deployment artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: tradex-hub-deploy
-          path: artifacts
-
-      - name: Upload package with OpenSSH password
-        shell: bash
+      - name: Upload package and install TradeXHub service
+        shell: pwsh
         env:
+          PYTHONIOENCODING: "utf-8:replace"
+          PYTHONUTF8: "1"
           SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
           SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
         run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y sshpass
-          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o ServerAliveInterval=30 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no)
-          SSHPASS="$SERVER_PASSWORD" sshpass -e scp "${SSH_OPTS[@]}" -P "$SERVER_PORT" artifacts/tradex-hub-deploy.zip artifacts/deploy/Install-TradeXHub.ps1 "$SERVER_USERNAME@$SERVER_HOST:$REMOTE_DROP"
+          $ErrorActionPreference = 'Stop'
+          @'
+          import os
+          import sys
+          import time
+          import paramiko
 
-      - name: Install or update TradeXHub service
-        shell: bash
-        env:
-          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
-          SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
-        run: |
-          set -euo pipefail
-          SSH_OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o PreferredAuthentications=password -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no)
-          SSHPASS="$SERVER_PASSWORD" sshpass -e ssh "${SSH_OPTS[@]}" -p "$SERVER_PORT" "$SERVER_USERNAME@$SERVER_HOST" "powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Deploy\OpenOrdersNext\Install-TradeXHub.ps1 -PackageZip C:\Deploy\OpenOrdersNext\tradex-hub-deploy.zip -InstallRoot C:\Apps\OpenOrdersNext"
+          sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+          sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+          host = os.environ["SERVER_HOST"]
+          port = int(os.environ["SERVER_PORT"])
+          username = os.environ["SERVER_USERNAME"]
+          password = os.environ["SERVER_PASSWORD"]
+          remote_drop = os.environ["REMOTE_DROP"].rstrip("/")
+
+          files_to_upload = [
+              ("artifacts/tradex-hub-deploy.zip", "tradex-hub-deploy.zip"),
+              ("artifacts/deploy/Install-TradeXHub.ps1", "Install-TradeXHub.ps1"),
+          ]
+
+          remote_cmd = (
+              r"powershell.exe -NoProfile -ExecutionPolicy Bypass "
+              r"-File C:\Deploy\OpenOrdersNext\Install-TradeXHub.ps1 "
+              r"-PackageZip C:\Deploy\OpenOrdersNext\tradex-hub-deploy.zip "
+              r"-InstallRoot C:\Apps\OpenOrdersNext"
+          )
+
+          def resolve_sftp_dir(sftp, path):
+              candidates = [path]
+              if not path.startswith("/"):
+                  candidates.append("/" + path)
+              for cand in candidates:
+                  try:
+                      sftp.stat(cand)
+                      return cand
+                  except OSError:
+                      continue
+              return candidates[0]
+
+          def decode_chunk(data):
+              try:
+                  return data.decode("utf-8")
+              except UnicodeDecodeError:
+                  return data.decode("gb18030", errors="replace")
+
+          def stream_command(client, command):
+              transport = client.get_transport()
+              channel = transport.open_session()
+              channel.exec_command(command)
+              while True:
+                  did_read = False
+                  while channel.recv_ready():
+                      chunk = channel.recv(4096)
+                      if chunk:
+                          sys.stdout.write(decode_chunk(chunk))
+                          sys.stdout.flush()
+                          did_read = True
+                  while channel.recv_stderr_ready():
+                      chunk = channel.recv_stderr(4096)
+                      if chunk:
+                          sys.stderr.write(decode_chunk(chunk))
+                          sys.stderr.flush()
+                          did_read = True
+                  if channel.exit_status_ready() and not channel.recv_ready() and not channel.recv_stderr_ready():
+                      break
+                  if not did_read:
+                      time.sleep(0.1)
+              exit_code = channel.recv_exit_status()
+              channel.close()
+              return exit_code
+
+          client = paramiko.SSHClient()
+          client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+          client.connect(
+              hostname=host,
+              port=port,
+              username=username,
+              password=password,
+              timeout=30,
+              banner_timeout=30,
+              auth_timeout=30,
+              look_for_keys=False,
+              allow_agent=False,
+          )
+          try:
+              client.get_transport().set_keepalive(30)
+
+              mkdir_code = stream_command(
+                  client,
+                  r"powershell.exe -NoProfile -Command New-Item -ItemType Directory -Force -Path C:\Deploy\OpenOrdersNext",
+              )
+              if mkdir_code != 0:
+                  raise RuntimeError(f"Failed to prepare remote drop directory (exit={mkdir_code})")
+
+              sftp = client.open_sftp()
+              try:
+                  sftp_dir = resolve_sftp_dir(sftp, remote_drop)
+                  for local_path, remote_name in files_to_upload:
+                      remote_path = f"{sftp_dir}/{remote_name}"
+                      size_mb = os.path.getsize(local_path) / (1024 * 1024)
+                      print(f"Uploading {local_path} ({size_mb:.2f} MB) -> {remote_path}", flush=True)
+                      last_reported = {"pct": -20}
+
+                      def on_progress(transferred, total):
+                          if total > 0:
+                              pct = int(transferred * 100 / total)
+                              if pct >= last_reported["pct"] + 20 or transferred == total:
+                                  last_reported["pct"] = pct
+                                  print(f"  {remote_name}: {pct}% ({transferred}/{total} bytes)", flush=True)
+
+                      sftp.put(local_path, remote_path, callback=on_progress, confirm=True)
+                      print(f"Uploaded {remote_name} OK", flush=True)
+              finally:
+                  sftp.close()
+
+              print(f"Running remote installer: {remote_cmd}", flush=True)
+              install_code = stream_command(client, remote_cmd)
+              if install_code != 0:
+                  raise RuntimeError(f"Remote installer failed with exit code {install_code}")
+              print("Remote install completed OK", flush=True)
+          finally:
+              client.close()
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Deployment summary
-        shell: bash
+        shell: pwsh
         run: |
-          {
-            echo "### TradeXHub deployment"
-            echo "- Server: $SERVER_HOST"
-            echo "- Install root: $INSTALL_ROOT\\tradex"
-            echo "- OpenOrdersNext: untouched"
-            echo "- Chart URL: http://$SERVER_HOST/tradex/"
-          } >> "$GITHUB_STEP_SUMMARY"
+          @"
+          ### TradeXHub deployment
+          - Server: $env:SERVER_HOST
+          - Install root: $env:INSTALL_ROOT\tradex
+          - OpenOrdersNext: untouched
+          - Chart URL: http://$env:SERVER_HOST/tradex/
+          "@ | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
 
       - name: Send release success email
         if: success()
+        shell: pwsh
         env:
+          PYTHONIOENCODING: "utf-8:replace"
+          PYTHONUTF8: "1"
           RELEASE_EMAIL_TO: ${{ vars.RELEASE_EMAIL_TO }}
           RELEASE_EMAIL_AUTH_CODE: ${{ vars.RELEASE_EMAIL_AUTH_CODE }}
           RELEASE_SMTP_SERVER: ${{ vars.RELEASE_SMTP_SERVER }}
@@ -188,7 +292,8 @@ jobs:
           DEPLOY_SERVER: ${{ env.SERVER_HOST }}
           DEPLOY_SERVICE: TradeXHub
         run: |
-          python - <<'PY'
+          $ErrorActionPreference = 'Stop'
+          @'
           import os
           import smtplib
           import ssl
@@ -230,4 +335,5 @@ jobs:
           with client:
               client.login(recipient, auth_code)
               client.send_message(message)
-          PY
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
