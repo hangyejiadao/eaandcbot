@@ -3871,10 +3871,29 @@ _VELAHTML_BRIGHTEN_CSS = (
 )
 
 
+# 成交量柱太暗的根源是两层透明度相乘:vela.html 的 colorChart 给
+# 成交量定的默认不透明度只有 42%(十六进制 "6b"),引擎 paintVolume
+# 绘制时又叠加 VOLUME_FILL_ALPHA=0.5 的 globalAlpha,实际只剩约
+# 21%。补丁把 vela.html 侧的透明度下限提到约 92%("eb"):用户自己
+# 在指标设置里调得更亮时保留其值,调得更暗时按 92% 兜底。
+_VELAHTML_VOL_ANCHOR = (
+    'const own = (c) => (c && !/^#(089981|f23645)$/i.test(c) '
+    '? volAlpha(c) : "6b");'
+)
+_VELAHTML_VOL_PATCH = (
+    'const own = (c) => { const a = (c && '
+    '!/^#(089981|f23645)$/i.test(c) ? volAlpha(c) : "6b"); '
+    'return parseInt(a, 16) >= 235 ? a : "eb"; }; /* oo-vol-brighten */'
+)
+
+
 def _tradex_patch_velahtml(text: str) -> str:
     if _VELAHTML_LAYOUT_ANCHOR in text:
         text = text.replace(_VELAHTML_LAYOUT_ANCHOR,
                             _VELAHTML_LAYOUT_PATCH, 1)
+    if "oo-vol-brighten" not in text and _VELAHTML_VOL_ANCHOR in text:
+        text = text.replace(_VELAHTML_VOL_ANCHOR,
+                            _VELAHTML_VOL_PATCH, 1)
     if "oo-dtb-brighten" not in text and "</head>" in text:
         text = text.replace("</head>",
                             _VELAHTML_BRIGHTEN_CSS + "</head>", 1)
@@ -3959,6 +3978,18 @@ def _tradex_rewrite(content: bytes, path: str = "") -> bytes:
         text = _tradex_patch_velahtml(text)
     if path.rstrip("/").lower().endswith("hub.html"):
         text = _tradex_patch_hubhtml(text)
+    # 引擎 bundle 里成交量绘制的第二层透明度(见 _VELAHTML_VOL_ANCHOR
+    # 注释):0.5 -> 0.85。锚点只在 vela.bundle.js 里出现,其他文件
+    # 不含该串、自动跳过;上游若改了数值,补丁失效但无副作用。
+    if "VOLUME_FILL_ALPHA = 0.5" in text:
+        text = text.replace("VOLUME_FILL_ALPHA = 0.5",
+                            "VOLUME_FILL_ALPHA = 0.85")
+    # 其他引擎(Lightweight/KLineChart)的成交量色在 theme.js 里写死
+    # 42% 不透明度,同样提到 80%,与 Vela 口径对齐。
+    if path.rstrip("/").lower().endswith("theme.js"):
+        text = text.replace(
+            "t.upVol = hexA(t.up, 0.42); t.downVol = hexA(t.down, 0.42);",
+            "t.upVol = hexA(t.up, 0.8); t.downVol = hexA(t.down, 0.8);")
     return text.encode("utf-8")
 
 
