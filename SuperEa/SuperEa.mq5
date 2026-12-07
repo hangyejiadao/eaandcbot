@@ -193,6 +193,18 @@ void Init() {
    mInputModel.MaxCount=MaxCount;
 
    mInputModel.SetOtherInfo();
+   PrintFormat("SuperEa 点值换算初始化：symbol=%s point=%.5f profitPerPoint=%.6f rate=%.6f MoveStopOpen=%s PriceStartPoint=%d PositionMovePoint=%d PriceProfitAddPoint=%d PositionMoveStep=%d AutoSlPoint=%I64d AutoTpPoint=%I64d",
+               symbol,
+               SymbolInfoDouble(symbol, SYMBOL_POINT),
+               CalculateProfitPerPoint(symbol),
+               mInputModel.Rate,
+               MoveStopOpen ? "true" : "false",
+               PriceStartPoint,
+               PositionMovePoint,
+               PriceProfitAddPoint,
+               PositionMoveStep,
+               AutoSlPoint,
+               AutoTpPoint);
 
 
    mIndicatorInput.rsiPeriod = IndicatorRsiPeriod;

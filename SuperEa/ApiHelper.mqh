@@ -1,4 +1,4 @@
-﻿//+------------------------------------------------------------------+
+//+------------------------------------------------------------------+
 //|                                                          SuperEa |
 //|                                  Copyright 2022, MetaQuotes Ltd. |
 //|                                             https://www.mql5.com |
@@ -212,11 +212,11 @@ public:
    CCandlePattern    mCCandlePattern;
    /// @brief 按当前图表品种及模型参数提交自定义买入挂单。
    /// @param m 挂单模型，包含价格、手数和止损止盈换算点数。
-   /// @note 换算后的止损止盈点数沿用向零截断到 int 的规则；提交结果由交易帮助器处理。
+   /// @note 止损止盈点数按当前品种 ResolveRate 四舍五入换算到 int；提交结果由交易帮助器处理。
    void              BuyGua(GuaModelEntity &m);
    /// @brief 按当前图表品种及模型参数提交自定义卖出挂单。
    /// @param m 挂单模型，包含价格、手数和止损止盈换算点数。
-   /// @note 换算后的止损止盈点数沿用向零截断到 int 的规则；提交结果由交易帮助器处理。
+   /// @note 止损止盈点数按当前品种 ResolveRate 四舍五入换算到 int；提交结果由交易帮助器处理。
    void              SellGua(GuaModelEntity &m);
 
    string            jsonbool(string t);
@@ -297,7 +297,11 @@ private:
    /// @param symbol 原始交易品种。
    /// @return 可用于截图文件名的品种文本。
    string            SanitizeChartFilePart(string symbol);
+   /// @brief 按面板配置的手数与止损止盈点数对当前图表品种执行市价买入开仓。
+   /// @note 止损止盈点数结合当前品种 ResolveRate 换算为价格偏移，可能产生市价成交副作用。
    void              Buy();
+   /// @brief 按面板配置的手数与止损止盈点数对当前图表品种执行市价卖出开仓。
+   /// @note 止损止盈点数结合当前品种 ResolveRate 换算为价格偏移，可能产生市价成交副作用。
    void              Sell();
 };
 
@@ -1858,6 +1862,7 @@ string ApiHelper::OrderFailureText(string actionText, uint retcode) {
 }
 
 //+------------------------------------------------------------------+
+/// @brief 按面板配置对当前图表品种执行市价买入开仓，使用当前品种 ResolveRate 换算止损止盈点数。
 void ApiHelper::Buy() {
    string st = InteractionHelper::GetData();
    CJAVal js(NULL, jtUNDEF);
@@ -1887,7 +1892,8 @@ void ApiHelper::Buy() {
 
 
 
-   mJiaoyi.buy(Symbol(), lot, sl, tp, mInputModel.Rate, "Buy Order", mMagic);
+   double symbolRate = mInputModel.ResolveRate(Symbol());
+   mJiaoyi.buy(Symbol(), lot, sl, tp, symbolRate, "Buy Order", mMagic);
 
 }
 //+------------------------------------------------------------------+
@@ -1917,6 +1923,7 @@ ApiHelper::~ApiHelper() {
    ReleaseMaHandles();
 }
 //+------------------------------------------------------------------+
+/// @brief 按面板配置对当前图表品种执行市价卖出开仓，使用当前品种 ResolveRate 换算止损止盈点数。
 void ApiHelper::Sell() {
    string st = InteractionHelper::GetData();
    CJAVal js(NULL, jtUNDEF);
@@ -1947,7 +1954,8 @@ void ApiHelper::Sell() {
    isFind=true;
 #endif
 //if(isFind&&mInputModel.CanOpenOrderMinutes!="") {
-   mJiaoyi.sell(Symbol(), lot, sl, tp, mInputModel.Rate, "Sell Order", mMagic);
+   double symbolRate = mInputModel.ResolveRate(Symbol());
+   mJiaoyi.sell(Symbol(), lot, sl, tp, symbolRate, "Sell Order", mMagic);
 //} else {
 // MessageBox("没有收线 不能开仓");
 //}
@@ -2128,13 +2136,14 @@ string  ApiHelper::jsonbool(string t) {
 //+------------------------------------------------------------------+
 /// @brief 按当前图表品种及模型参数提交自定义买入挂单。
 /// @param m 挂单模型，包含价格、手数和止损止盈换算点数。
-/// @note 换算后的止损止盈点数沿用向零截断到 int 的规则；提交结果由交易帮助器处理。
+/// @note 止损止盈点数按当前品种 ResolveRate 四舍五入换算到 int；提交结果由交易帮助器处理。
 void ApiHelper::BuyGua(GuaModelEntity & m) {
    double slPrice = 0;
    double tpPrice = 0;
    string symbol = Symbol();
    double price =  m.GuaStartPrice;
-   ulong result = mJiaoyi.buygua(price, symbol, m.GuaLot, (int)(m.GuaSl * mInputModel.Rate), (int)(m.GuaTp * mInputModel.Rate), "自定义挂单", mInputModel.Magic);
+   double symbolRate = mInputModel.ResolveRate(symbol);
+   ulong result = mJiaoyi.buygua(price, symbol, m.GuaLot, (int)MathRound(m.GuaSl * symbolRate), (int)MathRound(m.GuaTp * symbolRate), "自定义挂单", mInputModel.Magic);
    bool isSuccess = OrderSelect(result);
    if(isSuccess) {
       slPrice = OrderGetDouble(ORDER_SL);
@@ -2149,15 +2158,16 @@ void ApiHelper::BuyGua(GuaModelEntity & m) {
 //+-----------------------------------
 /// @brief 按当前图表品种及模型参数提交自定义卖出挂单。
 /// @param m 挂单模型，包含价格、手数和止损止盈换算点数。
-/// @note 换算后的止损止盈点数沿用向零截断到 int 的规则；提交结果由交易帮助器处理。
+/// @note 止损止盈点数按当前品种 ResolveRate 四舍五入换算到 int；提交结果由交易帮助器处理。
 void ApiHelper::SellGua(GuaModelEntity & m) {
    double slPrice = 0;
    double tpPrice = 0;
    string symbol = Symbol();
 
    double price =  m.GuaStartPrice ;
+   double symbolRate = mInputModel.ResolveRate(symbol);
 
-   ulong result = mJiaoyi.sellgua(price, symbol, m.GuaLot, (int)(m.GuaSl * mInputModel.Rate), (int)(m.GuaTp * mInputModel.Rate), "自定义挂单", mInputModel.Magic);
+   ulong result = mJiaoyi.sellgua(price, symbol, m.GuaLot, (int)MathRound(m.GuaSl * symbolRate), (int)MathRound(m.GuaTp * symbolRate), "自定义挂单", mInputModel.Magic);
    bool isSuccess = OrderSelect(result);
    if(isSuccess) {
       slPrice = OrderGetDouble(ORDER_SL);
@@ -2422,7 +2432,8 @@ string ApiHelper::BuyWithDriftStopLoss(string mSymbol, double Lot, double Sl, do
    if(stopLossPoint <= 0)
       return "止损点数必须大于0";
 
-   double pricePoint = SymbolInfoDouble(mSymbol, SYMBOL_POINT) * mInputModel.Rate;
+   double symbolRate = mInputModel.ResolveRate(mSymbol);
+   double pricePoint = SymbolInfoDouble(mSymbol, SYMBOL_POINT) * symbolRate;
    if(pricePoint <= 0)
       return "点值无效";
 
@@ -2472,7 +2483,8 @@ string ApiHelper::SellWithDriftStopLoss(string mSymbol, double Lot, double Sl, d
    if(stopLossPoint <= 0)
       return "止损点数必须大于0";
 
-   double pricePoint = SymbolInfoDouble(mSymbol, SYMBOL_POINT) * mInputModel.Rate;
+   double symbolRate = mInputModel.ResolveRate(mSymbol);
+   double pricePoint = SymbolInfoDouble(mSymbol, SYMBOL_POINT) * symbolRate;
    if(pricePoint <= 0)
       return "点值无效";
 

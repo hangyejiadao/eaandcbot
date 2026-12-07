@@ -51,6 +51,36 @@ int OnInit() {
    Check(model.OtherMap.TryGetValue("USDJPY", rate) && rate == 0.75, "异常项后继续解析");
    Check(!model.OtherMap.ContainsKey("broken"), "跳过缺少比例的项目");
    Check(!model.OtherMap.ContainsKey("GBPUSD"), "跳过字段过多的项目");
+   Check(MathAbs(model.ResolveRate("EURUSD") - 2.5) < 1e-9, "ResolveRate 优先返回 OtherMap 手动比例");
+   Check(MathAbs(model.ResolveRate("USDJPY") - 0.75) < 1e-9, "ResolveRate 返回多品种 OtherMap 比例");
+
+   model.MoveStopOpen = true;
+   model.PriceStartPoint = 1000;
+   model.PositionMovePoint = 100;
+   model.PriceProfitAddPoint = 300;
+   model.PositionMoveStep = 300;
+   model.IsAutoSetTp = true;
+   model.AutoTpPoint = 1800;
+
+   InputModel assigned;
+   assigned = model;
+   Check(assigned.MoveStopOpen && assigned.PriceStartPoint == 1000 && assigned.PositionMovePoint == 100 &&
+         assigned.PriceProfitAddPoint == 300 && assigned.PositionMoveStep == 300,
+         "赋值运算符完整复制移动止损参数");
+   Check(assigned.IsAutoSetTp && assigned.AutoTpPoint == 1800, "赋值运算符完整复制自动止盈参数");
+   Check(MathAbs(assigned.ResolveRate("EURUSD") - 2.5) < 1e-9, "赋值运算符深拷贝 OtherMap");
+
+   InputModel copyConstructed(model);
+   Check(copyConstructed.MoveStopOpen && copyConstructed.PriceStartPoint == 1000 &&
+         copyConstructed.AutoTpPoint == 1800,
+         "拷贝构造函数完整保留移动止损与自动止盈参数");
+   Check(MathAbs(copyConstructed.ResolveRate("EURUSD") - 2.5) < 1e-9, "拷贝构造函数保留 OtherMap 换算比例");
+
+   double chartProfitPerPoint = CalculateProfitPerPoint(_Symbol);
+   Check(MathIsValidNumber(chartProfitPerPoint) && chartProfitPerPoint > 0.0, "当前测试品种点值大于 0");
+   double chartRate = model.ResolveRate(_Symbol);
+   Check(MathIsValidNumber(chartRate) && chartRate > 0.0, "当前测试品种换算比例大于 0");
+
    model.OtherRate = "";
    model.SetOtherInfo();
    Check(model.OtherMap.TryGetValue("EURUSD", rate) && rate == 2.5, "空配置保持已有缓存");

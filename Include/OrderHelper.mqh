@@ -1,4 +1,4 @@
-﻿//+------------------------------------------------------------------+
+//+------------------------------------------------------------------+
 //|                                                  OrderHelper.mqh |
 //|                                  Copyright 2022, MetaQuotes Ltd. |
 //|                                             https://www.mql5.com |
@@ -70,12 +70,12 @@ public:
    void              SetInputModel(InputModel& iInputModel);
    /// @brief 按 JSON 配置检查持仓来源、仓位上限和自动止损止盈。
    /// @param jsonData 包含 PositionSet 等风险参数的 JSON 配置。
-   /// @note 解析失败或分组方向无法识别时跳过相应处理；点数换算向零截断，可能修改或关闭持仓。
+   /// @note 解析失败或分组方向无法识别时跳过相应处理；点数按持仓品种 ResolveRate 四舍五入换算，可能修改或关闭持仓。
    void              CheckOrders(string jsonData);
    void              ListenOrders(const MqlTradeTransaction& mqltran);
    /// @brief 为当前已选中且缺少止盈的持仓设置配置止盈点数。
    /// @param index 待修改持仓在终端持仓列表中的索引。
-   /// @note 调用者须已选中对应持仓；换算点数向零截断，委托交易帮助器提交止盈修改。
+   /// @note 调用者须已选中对应持仓；按持仓品种 ResolveRate 四舍五入换算点数，委托交易帮助器提交止盈修改。
    void              ListenAutoSetTp(int index);
    void              NotifyOrdersInfo();
    void              NotifyOrderProfit();
@@ -356,7 +356,7 @@ void OrderHelper::ListenOrders(const MqlTradeTransaction &mqltran) {
 //+------------------------------------------------------------------+
 /// @brief 按 JSON 配置检查持仓来源、仓位上限和自动止损止盈。
 /// @param jsonData 包含 PositionSet 等风险参数的 JSON 配置。
-/// @note 解析失败或分组方向无法识别时跳过相应处理；自动补止损与自动补止盈分别受 IsAutoAddSl、IsAutoSetTp 独立控制；点数换算向零截断，可能修改或关闭持仓。
+/// @note 解析失败或分组方向无法识别时跳过相应处理；自动补止损与自动补止盈分别受 IsAutoAddSl、IsAutoSetTp 独立控制，按持仓品种 ResolveRate 四舍五入换算点数，可能修改或关闭持仓。
 void OrderHelper::CheckOrders(string jsonData) {
 //检查是否重仓
 //检查订单是否来自ea机器人
@@ -494,48 +494,28 @@ void OrderHelper::CheckOrders(string jsonData) {
                double _priceOpen=PositionGetDouble(POSITION_PRICE_OPEN);
                ENUM_POSITION_TYPE   _positionType   = (ENUM_POSITION_TYPE)PositionGetInteger(POSITION_TYPE);
 
-               if(mSymbol == _Symbol) {
-                  if(mInputModel.IsAutoSetTp && tp == 0) {
-                     mjiaoyi.modifysltppointbyid(_orderId, 0, (long)(mInputModel.AutoTpPoint * mInputModel.Rate));
+               double symbolRate = mInputModel.ResolveRate(mSymbol);
+               if(mInputModel.IsAutoSetTp && tp == 0) {
+                  long tpPoints = (long)MathRound((double)mInputModel.AutoTpPoint * symbolRate);
+                  if(tpPoints > 0) {
+                     mjiaoyi.modifysltppointbyid(_orderId, 0, tpPoints);
                      PositionSelectByTicket(_orderId);
                      tp = PositionGetDouble(POSITION_TP);
-                     TpCache.TrySetValue(_orderId,   tp);
-
-                  } else {
-                     TpCache.TrySetValue(_orderId,   tp);
                   }
-                  if(mInputModel.IsAutoAddSl && sl == 0) {
-                     mjiaoyi.modifysltppointbyid(_orderId,  (long)(mInputModel.AutoSlPoint * mInputModel.Rate), 0);
-                     PositionSelectByTicket(_orderId);
-                     sl = PositionGetDouble(POSITION_SL);
-                     SlCache.TrySetValue(_orderId,   sl);
-                  } else {
-                     SlCache.TrySetValue(_orderId,   sl);
-                  }
-
-
-
-
-
+                  TpCache.TrySetValue(_orderId, tp);
                } else {
-                  double _otherRate=1/ CalculateProfitPerPoint(mSymbol);
-                  if(mInputModel.IsAutoSetTp && tp == 0) {
-                     mjiaoyi.modifysltppointbyid(_orderId, 0, (long)(mInputModel.AutoTpPoint * _otherRate));
-                     PositionSelectByTicket(_orderId);
-                     tp = PositionGetDouble(POSITION_TP);
-                     TpCache.TrySetValue(_orderId,   tp);
-
-                  } else {
-                     TpCache.TrySetValue(_orderId,   tp);
-                  }
-                  if(mInputModel.IsAutoAddSl && sl == 0) {
-                     mjiaoyi.modifysltppointbyid(_orderId,  (long)(mInputModel.AutoSlPoint * _otherRate), 0);
+                  TpCache.TrySetValue(_orderId, tp);
+               }
+               if(mInputModel.IsAutoAddSl && sl == 0) {
+                  long slPoints = (long)MathRound((double)mInputModel.AutoSlPoint * symbolRate);
+                  if(slPoints > 0) {
+                     mjiaoyi.modifysltppointbyid(_orderId, slPoints, 0);
                      PositionSelectByTicket(_orderId);
                      sl = PositionGetDouble(POSITION_SL);
-                     SlCache.TrySetValue(_orderId,   sl);
-                  } else {
-                     SlCache.TrySetValue(_orderId,   sl);
                   }
+                  SlCache.TrySetValue(_orderId, sl);
+               } else {
+                  SlCache.TrySetValue(_orderId, sl);
                }
 
 
@@ -553,7 +533,10 @@ void OrderHelper::CheckOrders(string jsonData) {
                      }
                      string _sym= PositionGetString(POSITION_SYMBOL);
                      double _point= SymbolInfoDouble(_sym,SYMBOL_POINT);
-                     double _otherRate=1/ CalculateProfitPerPoint(mSymbol);
+                     double _otherRate = mInputModel.ResolveRate(mSymbol);
+                     if(_point <= 0.0 || _otherRate <= 0.0) {
+                        continue;
+                     }
                      double _itemopenPrice=   PositionGetDouble(POSITION_PRICE_OPEN);
 
                      ENUM_POSITION_TYPE _item_type=(ENUM_POSITION_TYPE)PositionGetInteger(POSITION_TYPE);
@@ -789,14 +772,18 @@ void OrderHelper::SetInputModel(InputModel & iInputModel) {
 //+------------------------------------------------------------------+
 /// @brief 为当前已选中且缺少止盈的持仓设置配置止盈点数。
 /// @param index 待修改持仓在终端持仓列表中的索引。
-/// @note 调用者须已选中对应持仓；换算点数向零截断，委托交易帮助器提交止盈修改。
+/// @note 调用者须已选中对应持仓；按持仓品种 ResolveRate 四舍五入换算点数，委托交易帮助器提交止盈修改。
 void OrderHelper::ListenAutoSetTp(int index) {
    double tpoint = PositionGetDouble(POSITION_TP);
    if(tpoint == NULL || tpoint == 0) {
       //修改止盈
-      double autoTpPoint = mInputModel.Rate * mInputModel.AutoTpPoint;
-      printf("修改止盈止损");
-      mjiaoyi.modifysltp(index, 0, (long)autoTpPoint);
+      string posSymbol = PositionGetString(POSITION_SYMBOL);
+      double symbolRate = mInputModel.ResolveRate(posSymbol);
+      long autoTpPoint = (long)MathRound((double)mInputModel.AutoTpPoint * symbolRate);
+      if(autoTpPoint > 0) {
+         printf("修改止盈止损");
+         mjiaoyi.modifysltp(index, 0, autoTpPoint);
+      }
    }
 }
 //+------------------------------------------------------------------+
