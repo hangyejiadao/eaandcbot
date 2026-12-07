@@ -388,6 +388,7 @@ $tradexRoot = Join-Path $InstallRoot "tradex"
 $appBackup = $null
 $tradexBackup = $null
 $openOrdersEnvironment = $null
+$serviceRemoved = $false
 
 try {
     Expand-Archive -LiteralPath $PackageZip -DestinationPath $staging -Force
@@ -590,6 +591,7 @@ try {
     }
 
     Remove-ManagedService -Name $ServiceName
+    $serviceRemoved = $true
 
     if (Test-Path -LiteralPath $appRoot) {
         $appBackup = Join-Path $InstallRoot ("app.bak-" + (Get-Date -Format "yyyyMMddHHmmss"))
@@ -597,11 +599,14 @@ try {
     }
     Move-DirectoryWithRetry -Source $stagedApp -Destination $appRoot
 
+    # AppDirectory uses $InstallRoot instead of $appRoot so detached child processes
+    # (e.g. Session 0 MT5 terminal64.exe spawned by MetaTrader5.initialize) do not hold
+    # a CWD handle on $appRoot and block Move-Item during subsequent deployments.
     Install-ManagedService `
         -Name $ServiceName `
         -ExecutablePath (Join-Path $appRoot "OpenOrdersNext.exe") `
         -Parameters "" `
-        -AppDirectory $appRoot `
+        -AppDirectory $InstallRoot `
         -DisplayName "OpenOrdersNext" `
         -Description "OpenOrders Python and Vue migration preview" `
         -Environment $openOrdersEnvironment
@@ -623,7 +628,8 @@ try {
     Write-Host "Local URL: http://127.0.0.1:$Port/"
 }
 catch {
-    if ($null -ne $appBackup -and (Test-Path -LiteralPath $appBackup)) {
+    $hasAppBackup = ($null -ne $appBackup -and (Test-Path -LiteralPath $appBackup))
+    if ($hasAppBackup) {
         Write-Host "OpenOrdersNext deployment failed; rolling back app directory..."
         try {
             Remove-ManagedService -Name $ServiceName
@@ -634,13 +640,13 @@ catch {
             if (Test-Path -LiteralPath $appRoot) {
                 Remove-Item -LiteralPath $appRoot -Recurse -Force
             }
-            Move-Item -LiteralPath $appBackup -Destination $appRoot
+            Move-DirectoryWithRetry -Source $appBackup -Destination $appRoot
             if ($null -ne $openOrdersEnvironment -and (Test-Path -LiteralPath (Join-Path $appRoot "OpenOrdersNext.exe"))) {
                 Install-ManagedService `
                     -Name $ServiceName `
                     -ExecutablePath (Join-Path $appRoot "OpenOrdersNext.exe") `
                     -Parameters "" `
-                    -AppDirectory $appRoot `
+                    -AppDirectory $InstallRoot `
                     -DisplayName "OpenOrdersNext" `
                     -Description "OpenOrders Python and Vue migration preview" `
                     -Environment $openOrdersEnvironment
@@ -650,7 +656,28 @@ catch {
             Write-Host "OpenOrdersNext app rollback warning: $($_.Exception.Message)"
         }
     }
-    if ($script:LegacyStopped -and $null -eq $appBackup) {
+    elseif ($serviceRemoved -and $null -ne $openOrdersEnvironment -and (Test-Path -LiteralPath (Join-Path $appRoot "OpenOrdersNext.exe"))) {
+        Write-Host "OpenOrdersNext deployment failed before app swap completed; restoring previous service..."
+        try {
+            Remove-ManagedService -Name $ServiceName
+        }
+        catch {
+        }
+        try {
+            Install-ManagedService `
+                -Name $ServiceName `
+                -ExecutablePath (Join-Path $appRoot "OpenOrdersNext.exe") `
+                -Parameters "" `
+                -AppDirectory $InstallRoot `
+                -DisplayName "OpenOrdersNext" `
+                -Description "OpenOrders Python and Vue migration preview" `
+                -Environment $openOrdersEnvironment
+        }
+        catch {
+            Write-Host "OpenOrdersNext service restore warning: $($_.Exception.Message)"
+        }
+    }
+    if ($script:LegacyStopped -and -not $hasAppBackup -and -not (Get-Service -Name $ServiceName -ErrorAction SilentlyContinue)) {
         Write-Host "Deployment failed after the legacy service was stopped; rolling back to the legacy service."
         foreach ($legacyName in @("OpenOrders", "OpenOrders.Api")) {
             try {

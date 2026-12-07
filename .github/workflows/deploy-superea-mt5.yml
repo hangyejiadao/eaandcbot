@@ -205,10 +205,16 @@ jobs:
 
               # ---- Install the freshly compiled EA and restart the terminal ----
               $terminalName = [System.IO.Path]::GetFileName($terminalPath)
-              # 重启前清理远端所有会话中的 MT5 终端、编辑器及测试器，使用固定 PID 快照逐个强杀。
+              # 重启前清理桌面会话及 /portable 模式的 MT5 终端、编辑器及测试器；
+              # 忽略 Session 0 非 /portable 的 terminal64.exe（由 OpenOrdersNext/TradeXHub 托管且会被自动拉起，不加载桌面 portable 目录的 EA）。
               $mt5ProcessNames = @($terminalName, 'terminal64.exe', 'metaeditor64.exe', 'metatester64.exe') | Select-Object -Unique
               $mt5ProcessFilter = ($mt5ProcessNames | ForEach-Object { "Name='" + $_.Replace("'", "\'") + "'" }) -join ' OR '
-              $mt5Processes = @(Get-CimInstance Win32_Process -Filter $mt5ProcessFilter -ErrorAction Stop)
+              $getTargetMt5Processes = {
+                  @(Get-CimInstance Win32_Process -Filter $mt5ProcessFilter -ErrorAction Stop | Where-Object {
+                      ($_.Name -notin @($terminalName, 'terminal64.exe')) -or $_.SessionId -gt 0 -or ($_.CommandLine -match '(?i)/portable')
+                  })
+              }
+              $mt5Processes = & $getTargetMt5Processes
               foreach ($mt5Process in $mt5Processes) {
                   Write-Output "正在强制结束 MT5 相关进程：$($mt5Process.Name)，PID $($mt5Process.ProcessId)，会话 $($mt5Process.SessionId)。"
                   try {
@@ -225,15 +231,15 @@ jobs:
               }
               $stopDeadline = [DateTime]::UtcNow.AddSeconds(30)
               do {
-                  $remainingProcesses = @(Get-CimInstance Win32_Process -Filter $mt5ProcessFilter -ErrorAction Stop)
+                  $remainingProcesses = & $getTargetMt5Processes
                   if ($remainingProcesses.Count -eq 0) { break }
                   if ([DateTime]::UtcNow -ge $stopDeadline) {
-                      $remainingDetails = ($remainingProcesses | ForEach-Object { "$($_.Name) (PID $($_.ProcessId))" }) -join ', '
+                      $remainingDetails = ($remainingProcesses | ForEach-Object { "$($_.Name) (PID $($_.ProcessId), 会话 $($_.SessionId))" }) -join ', '
                       throw "MT5 相关进程在 30 秒内未全部退出，停止部署：$remainingDetails"
                   }
                   Start-Sleep -Milliseconds 250
               } while ($true)
-              Write-Output 'MT5 相关进程已全部退出，继续安装并重新启动。'
+              Write-Output '桌面/portable MT5 相关进程已全部退出，继续安装并重新启动。'
 
               $targetDirectory = Join-Path $dataRoot 'MQL5\Experts\eaandcbot\SuperEa'
               New-Item -ItemType Directory -Force -Path $targetDirectory | Out-Null
