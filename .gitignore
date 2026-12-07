@@ -87,3 +87,7 @@ SupportResistancePendingEA/**/ctrader-cli.pwd
 # MQL Clangd 临时调试产物与自动前向声明目录
 *.mql_dbg_build.*
 .mql-auto-forwards/
+
+# OpenOrdersNext 前端构建产物与依赖目录（非源码）
+Other/OpenOrdersNext/**/node_modules/
+Other/OpenOrdersNext/**/dist/
