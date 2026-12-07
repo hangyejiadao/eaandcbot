@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Python 独有数据的边车库(与共享的旧库严格分开)。
+"""OpenOrdersNext 扩展数据存储(默认与主库共用同一个 openorders-next.db)。
 
-旧 .NET 库里没有对应实体的 Python 独有功能——AI 信号台账、
-信号定时任务、微信待发队列、磁盘阈值等本机设置——存放在应用
-目录下的 openorders-next.db(可用 OPENORDERS_SIDECAR_DB 指定)。
-共享库(OPENORDERS_DB)只按 EF 架构读写,永不在其中建表。
+AI 信号台账、信号定时任务、微信待发队列、管理员密码哈希、模型参数与
+思考/工具调用记录默认直接存于 OPENORDERS_DB 指向的单库中；如显式设置
+OPENORDERS_SIDECAR_DB 仍支持拆库。升级已有旧服时若检测到
+OPENORDERS_LEGACY_SIDECAR_DB 指向独立旧边车库，首次启动自动无损合并数据。
 """
 
 from __future__ import annotations
@@ -15,9 +15,9 @@ import sqlite3
 import threading
 from pathlib import Path
 
-DEFAULT_SIDECAR = str(
-    Path(__file__).resolve().parent.parent.parent.parent
-    / "data" / "openorders-next.db")
+from . import db as _main_db
+
+DEFAULT_SIDECAR = _main_db.DEFAULT_DB
 
 _DDL = [
     """CREATE TABLE IF NOT EXISTS signals (
@@ -77,27 +77,94 @@ _DDL = [
 ]
 
 _lock = threading.Lock()
-_ready = False
+_ready_path: str | None = None
+
+_SIDECAR_TABLES = (
+    "signals",
+    "scheduled_tasks",
+    "weixin_outbound",
+    "local_settings",
+    "assistant_message_reasoning",
+    "assistant_message_tool_calls",
+    "provider_model_settings",
+)
 
 
 def sidecar_path() -> str:
-    return os.environ.get("OPENORDERS_SIDECAR_DB", DEFAULT_SIDECAR)
+    configured = os.environ.get("OPENORDERS_SIDECAR_DB", "").strip()
+    if configured:
+        return configured
+    return _main_db.db_path()
+
+
+def _migrate_legacy_sidecar_if_needed(conn: sqlite3.Connection, target_path: str) -> None:
+    """升级旧服时自动把独立旧边车库的数据一次性无损合入统一单库。"""
+    legacy = os.environ.get("OPENORDERS_LEGACY_SIDECAR_DB", "").strip()
+    if not legacy or not Path(legacy).is_file():
+        return
+    if os.path.abspath(legacy) == os.path.abspath(target_path):
+        return
+    marker_key = f"_legacy_sidecar_migrated:{os.path.abspath(legacy).lower()}"
+    row = conn.execute(
+        "SELECT value FROM local_settings WHERE key=?", (marker_key,)
+    ).fetchone()
+    if row is not None and row["value"] == "1":
+        return
+    src = sqlite3.connect(legacy, timeout=10)
+    src.row_factory = sqlite3.Row
+    try:
+        src_tables = {
+            r[0] for r in src.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()
+        }
+        for table in _SIDECAR_TABLES:
+            if table not in src_tables:
+                continue
+            dst_cols = [
+                r[1] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()
+            ]
+            src_cols = {
+                r[1] for r in src.execute(f"PRAGMA table_info({table})").fetchall()
+            }
+            common = [c for c in dst_cols if c in src_cols]
+            if not common:
+                continue
+            col_list = ", ".join(f'"{c}"' for c in common)
+            placeholders = ", ".join("?" for _ in common)
+            rows = src.execute(f"SELECT {col_list} FROM {table}").fetchall()
+            if rows:
+                conn.executemany(
+                    f"INSERT OR IGNORE INTO {table} ({col_list}) VALUES ({placeholders})",
+                    [tuple(r[c] for c in common) for r in rows],
+                )
+        conn.execute(
+            "INSERT INTO local_settings (key, value) VALUES (?, '1')"
+            " ON CONFLICT(key) DO UPDATE SET value='1'",
+            (marker_key,),
+        )
+        conn.commit()
+    except sqlite3.Error:
+        pass
+    finally:
+        src.close()
 
 
 def connect() -> sqlite3.Connection:
-    global _ready
+    global _ready_path
     path = sidecar_path()
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path, timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA busy_timeout = 5000")
-    if not _ready:
+    if _ready_path != path:
         with _lock:
-            if not _ready:
+            if _ready_path != path:
                 for statement in _DDL:
                     conn.execute(statement)
                 conn.commit()
-                _ready = True
+                _migrate_legacy_sidecar_if_needed(conn, path)
+                _ready_path = path
     return conn
 
 

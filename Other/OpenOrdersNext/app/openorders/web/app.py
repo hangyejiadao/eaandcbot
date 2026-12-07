@@ -3195,6 +3195,7 @@ _license = license_svc.LicenseService(db.connect)
 _license_gate_cache = {"state": "Valid", "at": 0.0}
 _LICENSE_GATE_ALLOWED = ("/api/license/", "/api/login", "/api/me",
                          "/api/logout", "/api/auth/",
+                         "/api/users/me/password",
                          "/api/system/health", "/api/system/version")
 
 

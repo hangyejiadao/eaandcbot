@@ -74,6 +74,7 @@ def cleanup_logs(keep_latest: int = KEEP_LATEST) -> dict:
         raise ValueError("keep_latest 不能为负数")
     result = {"request_logs_deleted": 0, "app_logs_deleted": 0,
               "file_logs_deleted": 0, "keep_latest": keep_latest}
+    same_db = Path(db.log_db_path()).resolve() == Path(db.db_path()).resolve()
     conn = db.connect()
     try:
         try:
@@ -82,20 +83,28 @@ def cleanup_logs(keep_latest: int = KEEP_LATEST) -> dict:
             conn.commit()
         except Exception:
             conn.rollback()
+        if same_db:
+            try:
+                result["app_logs_deleted"] = _trim_table(
+                    conn, "SerilogEvents", keep_latest)
+                conn.commit()
+            except Exception:
+                conn.rollback()
         _truncate_wal(conn)
     finally:
         conn.close()
-    log_conn = db.connect_log()
-    try:
+    if not same_db:
+        log_conn = db.connect_log()
         try:
-            result["app_logs_deleted"] = _trim_table(
-                log_conn, "SerilogEvents", keep_latest)
-            log_conn.commit()
-        except Exception:
-            log_conn.rollback()
-        _truncate_wal(log_conn)
-    finally:
-        log_conn.close()
+            try:
+                result["app_logs_deleted"] = _trim_table(
+                    log_conn, "SerilogEvents", keep_latest)
+                log_conn.commit()
+            except Exception:
+                log_conn.rollback()
+            _truncate_wal(log_conn)
+        finally:
+            log_conn.close()
     log_dir = Path(db.log_db_path()).parent
     result["file_logs_deleted"] = cleanup_file_logs(log_dir)
     return result

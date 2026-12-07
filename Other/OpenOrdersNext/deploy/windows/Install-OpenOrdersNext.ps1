@@ -1,4 +1,4 @@
-﻿#requires -Version 5.1
+#requires -Version 5.1
 
 [CmdletBinding()]
 param(
@@ -12,9 +12,9 @@ param(
 
     [string]$TradeXServiceName = "TradeXHub",
 
-    [string]$DatabasePath = "C:\Apps\OpenOrders\App_Data\OpenOrders.db",
+    [string]$DatabasePath = "",
 
-    [string]$LogDatabasePath = "C:\Apps\OpenOrders\logs\serilog-log.db",
+    [string]$LogDatabasePath = "",
 
     [ValidateRange(1, 65535)]
     [int]$Port = 8899,
@@ -355,13 +355,25 @@ if (-not (Test-Path -LiteralPath $PackageZip)) {
     throw "Deployment package was not found: $PackageZip"
 }
 
-if (-not (Test-Path -LiteralPath $DatabasePath)) {
-    throw "Existing OpenOrders database was not found: $DatabasePath"
-}
-
 $InstallRoot = [System.IO.Path]::GetFullPath($InstallRoot).TrimEnd('\', '/')
 if ($InstallRoot -eq [System.IO.Path]::GetPathRoot($InstallRoot).TrimEnd('\', '/')) {
     throw "InstallRoot must not be a drive root."
+}
+
+# 统一单库策略：
+# - 显式传入 -DatabasePath 时直接使用；
+# - 否则若本机存在旧版 C:\Apps\OpenOrders\App_Data\OpenOrders.db（老服升级）则继续沿用；
+# - 全新服务器默认使用 $InstallRoot\data\openorders-next.db（首次启动自动建表，无需拆多个库）。
+if ([string]::IsNullOrWhiteSpace($DatabasePath)) {
+    $legacyMainDb = "C:\Apps\OpenOrders\App_Data\OpenOrders.db"
+    if (Test-Path -LiteralPath $legacyMainDb -PathType Leaf) {
+        $DatabasePath = $legacyMainDb
+        Write-Host "Using existing legacy database: $DatabasePath"
+    }
+    else {
+        $DatabasePath = Join-Path $InstallRoot "data\openorders-next.db"
+        Write-Host "Using unified single database: $DatabasePath"
+    }
 }
 
 $parent = Split-Path -Parent $InstallRoot
@@ -506,14 +518,21 @@ try {
 
     $openOrdersEnvironment = @(
         "OPENORDERS_DB=$DatabasePath",
-        "OPENORDERS_LOG_DB=$LogDatabasePath",
-        "OPENORDERS_SIDECAR_DB=$(Join-Path $InstallRoot "data\openorders-next.db")",
         "OPENORDERS_FRONTEND_DIR=$(Join-Path $appRoot "frontend\dist")",
         "OPENORDERS_HOST=0.0.0.0",
         "OPENORDERS_PORT=$Port",
         "OPENORDERS_ADMIN_PASSWORD=$adminPassword",
         "OPENORDERS_BACKGROUND_ENABLED=$backgroundValue"
     )
+    if (-not [string]::IsNullOrWhiteSpace($LogDatabasePath)) {
+        $openOrdersEnvironment += "OPENORDERS_LOG_DB=$LogDatabasePath"
+    }
+    # 老服从拆库升级到单库时，若存在独立旧边车库，传入环境变量供首次启动自动无损合并数据
+    $legacySidecarDb = Join-Path $InstallRoot "data\openorders-next.db"
+    if ((Test-Path -LiteralPath $legacySidecarDb -PathType Leaf) -and
+        -not [string]::Equals([System.IO.Path]::GetFullPath($legacySidecarDb), [System.IO.Path]::GetFullPath($DatabasePath), [System.StringComparison]::OrdinalIgnoreCase)) {
+        $openOrdersEnvironment += "OPENORDERS_LEGACY_SIDECAR_DB=$legacySidecarDb"
+    }
     if (-not [string]::IsNullOrWhiteSpace($terminalPath)) {
         $openOrdersEnvironment += "OPENORDERS_MT5_TERMINAL_PATH=$terminalPath"
     }

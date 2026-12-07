@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
-"""数据层:直连旧 OpenOrders(.NET)的现有数据库,不建新库、不搬数据。
+"""数据层:统一单库 SQLite(默认 data/openorders-next.db)。
 
-主库是 .NET 版一直在用的 OpenOrders.db(EF Core 架构),路径经
-OPENORDERS_DB 指定(47 上为 App_Data/OpenOrders.db);本模块只建
-连接并校验它确实是旧库,表结构一概不动——架构演进仍归 .NET 的
-EF Migrations,Python 侧按 EF 实体读写(见 ef.py 的口径)。
-日志库是同目录/日志目录下的 serilog-log.db(SerilogEvents 表),与 .NET
-共用:db.log 写进去的行,旧系统的日志页与日志 MCP 同样能查。
+业务主表(与原 .NET EF Core 架构逐列兼容)、应用日志表(SerilogEvents)与
+OpenOrdersNext 自有表(见 sidecar.py)默认全部保存在同一个 SQLite 文件中，
+路径经 OPENORDERS_DB 指定(默认 data/openorders-next.db)。
+
+- 全新服务器首次启动时自动创建数据库文件并建齐全部表与索引(IF NOT EXISTS)；
+- 已有旧服升级时(例如 OPENORDERS_DB 指向旧库 OpenOrders.db)保留全部原有数据，
+  仅无损补齐缺失表(如 SerilogEvents、Mt5AccountProfiles、LogMcpSettings)。
+- 如显式设置环境变量 OPENORDERS_LOG_DB，仍支持将应用日志单独存放。
 """
 
 from __future__ import annotations
@@ -17,39 +19,44 @@ import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
-DEFAULT_DB = str(Path(__file__).resolve().parent.parent.parent.parent
-                 / "data" / "OpenOrders.db")
+from .schema import SCHEMA_DDL
 
-# 旧库的标志性表:启动校验用,缺了说明 OPENORDERS_DB 指错了地方
-_EF_TABLES = ("Users", "AiConfigurations", "SuperEaStrategyConfigs",
-              "SuperEaStrategyEntries", "EaCommunicationSettings",
-              "LicenseSettings", "Mt5AccountProfiles")
+DEFAULT_DB = str(Path(__file__).resolve().parent.parent.parent.parent
+                 / "data" / "openorders-next.db")
 
 _init_lock = threading.Lock()
-_initialized = False
+_initialized_path: str | None = None
 
 
 def db_path() -> str:
-    return os.environ.get("OPENORDERS_DB", DEFAULT_DB)
+    return os.environ.get("OPENORDERS_DB") or DEFAULT_DB
 
 
 def log_db_path() -> str:
-    configured = os.environ.get("OPENORDERS_LOG_DB", "")
+    configured = os.environ.get("OPENORDERS_LOG_DB", "").strip()
     if configured:
         return configured
-    return str(Path(db_path()).parent / "serilog-log.db")
+    return db_path()
 
 
 def connect() -> sqlite3.Connection:
     path = db_path()
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path, timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA busy_timeout = 5000")
+    try:
+        conn.execute("PRAGMA journal_size_limit = 67108864")
+        conn.execute("PRAGMA synchronous = NORMAL")
+    except sqlite3.Error:
+        pass
     return conn
 
 
 def connect_log() -> sqlite3.Connection:
-    conn = sqlite3.connect(log_db_path(), timeout=10)
+    path = log_db_path()
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path, timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA busy_timeout = 5000")
     try:
@@ -63,42 +70,36 @@ def connect_log() -> sqlite3.Connection:
 
 
 def init() -> list[int]:
-    """启动校验:确认 OPENORDERS_DB 指向旧 .NET 库(不做任何建表)。"""
-    global _initialized
+    """初始化单库(自动建表/无损补表并启用 WAL 模式)。"""
+    global _initialized_path
     with _init_lock:
-        if _initialized:
-            return []
         path = db_path()
-        if not Path(path).exists():
-            raise RuntimeError(
-                f"数据库不存在:{path}。新系统直连旧 OpenOrders 的"
-                "现有数据库,请把 OPENORDERS_DB 指向旧库的"
-                " OpenOrders.db(47 上在 App_Data 目录)")
+        if _initialized_path == path and Path(path).exists():
+            return []
         conn = connect()
         try:
-            tables = {row["name"] for row in conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'")}
+            for statement in SCHEMA_DDL:
+                conn.execute(statement)
+            conn.commit()
+            try:
+                conn.execute("PRAGMA journal_mode = WAL")
+                conn.execute("PRAGMA journal_size_limit = 67108864")
+            except sqlite3.Error:
+                pass
         finally:
             conn.close()
-        missing = [t for t in _EF_TABLES if t not in tables]
-        if missing:
-            raise RuntimeError(
-                f"{path} 不像旧 OpenOrders 数据库,缺少表:{missing}")
-        # 主库切 WAL:每个 API 请求都要写一条请求日志,回滚日志
-        # 模式下写事务会把读挡在外面排队(busy_timeout 5 秒,列表
-        # 接口能被拖到约 5 秒);WAL 下读写互不阻塞。journal_mode
-        # 是数据库文件属性、不是表结构,设置一次即持久生效;
-        # -wal 封顶 64MB 与日志库/保留清理的口径一致。设置失败
-        # (如文件系统不支持)不拦启动,下次启动会再试。
-        conn = connect()
-        try:
-            conn.execute("PRAGMA journal_mode = WAL")
-            conn.execute("PRAGMA journal_size_limit = 67108864")
-        except sqlite3.Error:
-            pass
-        finally:
-            conn.close()
-        _initialized = True
+        # 如显式配置了独立日志库，确保其中也有 SerilogEvents 表
+        log_path = log_db_path()
+        if os.path.abspath(log_path) != os.path.abspath(path):
+            lconn = connect_log()
+            try:
+                for statement in SCHEMA_DDL:
+                    if "SerilogEvents" in statement:
+                        lconn.execute(statement)
+                lconn.commit()
+            finally:
+                lconn.close()
+        _initialized_path = path
         return []
 
 
