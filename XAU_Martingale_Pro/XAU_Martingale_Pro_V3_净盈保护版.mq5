@@ -105,6 +105,17 @@ input string              InpEAName                  = "XAU Martingale Pro V3"; 
 // 运行状态
 //====================================================================
 
+/// @brief 试用期总天数常量（单位：天），在源码中固定，防止通过输入参数篡改。
+const int      TRIAL_PERIOD_DAYS     = 50;
+/// @brief 每日秒数常量（单位：秒）。
+const long     TRIAL_SECONDS_PER_DAY = 86400;
+/// @brief 实盘/模拟盘试用期定时检查间隔（单位：秒）。
+const int      TRIAL_TIMER_SECONDS   = 60;
+/// @brief 试用期起始时间，固定为编译时刻（单位：秒级时间戳）。
+const datetime TRIAL_START_TIME      = __DATETIME__;
+/// @brief 试用期截止时间，由编译时刻顺延 50 天得到（单位：秒级时间戳）。
+const datetime TRIAL_EXPIRE_TIME     = __DATETIME__ + (datetime)((long)TRIAL_PERIOD_DAYS * TRIAL_SECONDS_PER_DAY);
+
 int      g_adxHandle       = INVALID_HANDLE;
 int      g_fastEmaHandle   = INVALID_HANDLE;
 int      g_slowEmaHandle   = INVALID_HANDLE;
@@ -113,6 +124,10 @@ bool     g_dailyLocked     = false;
 int      g_dailyLockKey    = -1;
 datetime g_lastCycleClose  = 0;
 datetime g_lastPanelUpdate = 0;
+/// @brief 试用期到期停用标记（由 OnInit 重置、HandleTrialExpired 置为 true，防止卸载前重复弹窗与交易）。
+bool     g_trialExpired     = true;
+/// @brief 试用期检查定时器启用标记（由 OnInit 置位、OnDeinit 释放并清零）。
+bool     g_trialTimerActive = true;
 
 struct BasketInfo
   {
@@ -267,6 +282,126 @@ double CurrentAccountDrawdown()
       return 0.0;
 
    return MathMax(0.0, (bal - eq) / bal * 100.0);
+  }
+
+//====================================================================
+// 试用期控制（编译时间起算 50 天，到期强制立即停用并自动卸载）
+//====================================================================
+
+/// @brief 获取试用期校验基准时间，综合经纪商服务器时间与本地时间防止回拨本机时钟绕过。
+/// @return 校验用当前时间戳（单位：秒级时间戳）；若所有时钟均不可用则返回 0。
+/// @note 实盘/模拟盘取 TimeCurrent、TimeTradeServer 与 TimeLocal 中的最大值；
+///       策略测试器中三者均为模拟行情时间，历史日期回测不受本地时间干扰。
+datetime TrialCheckClock()
+  {
+   datetime now = TimeCurrent();
+
+   datetime serverNow = TimeTradeServer();
+   if(serverNow > now)
+      now = serverNow;
+
+   datetime localNow = TimeLocal();
+   if(localNow > now)
+      now = localNow;
+
+   return now;
+  }
+
+/// @brief 判断当前是否已超过 50 天试用期截止时间。
+/// @return 基准时钟无效或已达到/超过 TRIAL_EXPIRE_TIME 时返回 true，否则返回 false。
+bool IsTrialExpired()
+  {
+   datetime now = TrialCheckClock();
+   if(now <= 0)
+      return true;
+
+   return (now >= TRIAL_EXPIRE_TIME);
+  }
+
+/// @brief 计算当前距离试用期截止的剩余天数（向上取整）。
+/// @return 剩余试用天数（单位：天）；已到期或时钟无效时返回 0。
+int TrialRemainingDays()
+  {
+   datetime now = TrialCheckClock();
+   if(now <= 0 || now >= TRIAL_EXPIRE_TIME)
+      return 0;
+
+   long remainSec = (long)(TRIAL_EXPIRE_TIME - now);
+   return (int)((remainSec + TRIAL_SECONDS_PER_DAY - 1) / TRIAL_SECONDS_PER_DAY);
+  }
+
+/// @brief 格式化试用期截止日期文本，供面板和日志展示。
+/// @return 形如 YYYY.MM.DD 的截止日期字符串。
+string TrialExpireDateText()
+  {
+   return TimeToString(TRIAL_EXPIRE_TIME, TIME_DATE);
+  }
+
+/// @brief 生成试用期剩余时间状态文本，供面板展示。
+/// @return 已到期返回“已到期”，未到期返回“剩余天数 + 天”。
+string TrialRemainingText()
+  {
+   if(g_trialExpired || IsTrialExpired())
+      return "已到期";
+
+   return IntegerToString(TrialRemainingDays()) + " 天";
+  }
+
+/// @brief 根据试用期剩余天数返回面板高亮颜色。
+/// @return 已到期返回红色，剩余不足等于 7 天返回琥珀色，其余返回绿色。
+color TrialRemainingColor()
+  {
+   if(g_trialExpired || IsTrialExpired())
+      return C'239,68,68';
+
+   if(TrialRemainingDays() <= 7)
+      return C'245,158,11';
+
+   return C'34,197,94';
+  }
+
+/// @brief 统计当前品种与魔术号下未平仓持仓数量。
+/// @return 属于本 EA 的当前持仓笔数（单位：笔）。
+int CountOurOpenPositions()
+  {
+   int count = 0;
+
+   for(int i = PositionsTotal() - 1; i >= 0; --i)
+     {
+      ulong ticket = PositionGetTicket(i);
+      if(IsOurPosition(ticket))
+         count++;
+     }
+
+   return count;
+  }
+
+/// @brief 执行试用期到期强制停用流程：记录日志、弹出提示并在需要时自动卸载 EA。
+/// @param removeExpert 为 true 时调用 ExpertRemove 自动卸载 EA；在 OnInit 阶段传 false 由 INIT_FAILED 退载。
+/// @note 本方法会置位 g_trialExpired，确保卸载生效前不会继续开仓、补仓、改止盈或重复弹窗。
+void HandleTrialExpired(const bool removeExpert)
+  {
+   g_trialExpired = true;
+
+   int openCount = CountOurOpenPositions();
+   string msg = InpEAName + " " + IntegerToString(TRIAL_PERIOD_DAYS) +
+                "天试用期已到期（截止：" +
+                TimeToString(TRIAL_EXPIRE_TIME, TIME_DATE | TIME_MINUTES) +
+                "），EA已强制停止交易与管理并自动卸载。";
+
+   if(openCount > 0)
+      msg += " 当前品种尚有 " + IntegerToString(openCount) + " 笔未平持仓，请立即人工接管处理。";
+
+   Print("试用期到期强制停用 | symbol=", _Symbol,
+         " | magic=", (long)InpMagicNumber,
+         " | start=", TimeToString(TRIAL_START_TIME, TIME_DATE | TIME_MINUTES),
+         " | expire=", TimeToString(TRIAL_EXPIRE_TIME, TIME_DATE | TIME_MINUTES),
+         " | clock=", TimeToString(TrialCheckClock(), TIME_DATE | TIME_MINUTES),
+         " | open_positions=", openCount);
+   Alert(msg);
+
+   if(removeExpert)
+      ExpertRemove();
   }
 
 //====================================================================
@@ -1010,8 +1145,13 @@ void ManageBasket(BasketInfo &b)
 // 新一轮开仓
 //====================================================================
 
+/// @brief 检查当前是否满足开启新一轮交易周期的全部前置条件。
+/// @return 试用期有效、未触发风控锁定且满足时间、ADX、点差与冷却间隔（单位：秒）时返回 true，否则返回 false。
 bool CanStartNewCycle()
   {
+   if(g_trialExpired || IsTrialExpired())
+      return false;
+
    if(g_drawdownLocked || g_dailyLocked)
       return false;
 
@@ -1056,8 +1196,12 @@ string DirectionText(const BasketInfo &b)
    return (b.type == POSITION_TYPE_BUY ? "BUY 多单" : "SELL 空单");
   }
 
+/// @brief 生成面板顶部状态徽章文案。
+/// @return 反映当前试用期、风控锁定与过滤状态的简短中文描述。
 string LockText()
   {
+   if(g_trialExpired || IsTrialExpired())
+      return "试用已到期";
    if(g_drawdownLocked)
       return "回撤锁定";
    if(g_dailyLocked)
@@ -1180,9 +1324,11 @@ void PanelLabel(const string id,
    ObjectSetString(0,name,OBJPROP_TEXT,value);
   }
 
+/// @brief 返回面板顶部状态徽章背景颜色。
+/// @return 试用到期或风控锁定返回红色，交易过滤暂停返回琥珀色，正常运行返回绿色。
 color DashboardStatusColor()
   {
-   if(g_drawdownLocked || g_dailyLocked)
+   if(g_trialExpired || IsTrialExpired() || g_drawdownLocked || g_dailyLocked)
       return C'239,68,68';
    if(!TimeAllowsNewCycle() || !ADXAllowsNewCycle() || !SpreadAllowsTrading())
       return C'245,158,11';
@@ -1213,6 +1359,9 @@ void DashboardRow(const string id,
    PanelLabel(id+"_V",value,valueX,y,fValue,valueColor,"Arial");
   }
 
+/// @brief 刷新图表状态面板，展示市场时间、试用期截止与剩余天数、持仓及止盈信息。
+/// @param b 当前持仓篮子快照，用于渲染持仓手数、层数、浮盈与动态止盈价格。
+/// @note 同秒内仅重绘一次，仅更新图表对象，不触发任何交易行为。
 void UpdateDashboard(const BasketInfo &b)
   {
    if(!InpShowDashboard)
@@ -1303,6 +1452,12 @@ void UpdateDashboard(const BasketInfo &b)
    DashboardRow("MKT_STATE","交易状态",timeState,
                 labelX,marketY+90,valueX,muted,timeColor,fText,fText);
 
+   PanelLabel("MKT_TRIAL_EXP_L","试用截止",cardX+300,marketY+64,fText,muted);
+   PanelLabel("MKT_TRIAL_EXP_V",TrialExpireDateText(),cardX+410,marketY+64,fText,white,"Arial");
+
+   PanelLabel("MKT_TRIAL_REM_L","试用剩余",cardX+300,marketY+90,fText,muted);
+   PanelLabel("MKT_TRIAL_REM_V",TrialRemainingText(),cardX+410,marketY+90,fText,TrialRemainingColor(),"Microsoft YaHei UI");
+
    // 持仓状态
    int posY=Y+200;
    PanelRect("CARD_POS",cardX,posY,cardW,132,card2,border,1);
@@ -1361,12 +1516,47 @@ void UpdateDashboard(const BasketInfo &b)
 // 初始化
 //====================================================================
 
+/// @brief 释放所有已创建的指标句柄并将其重置为 INVALID_HANDLE。
+/// @note 由 OnInit 失败路径与 OnDeinit 成对调用，避免句柄泄漏。
+void ReleaseIndicatorHandles()
+  {
+   if(g_adxHandle != INVALID_HANDLE)
+     {
+      IndicatorRelease(g_adxHandle);
+      g_adxHandle = INVALID_HANDLE;
+     }
+
+   if(g_fastEmaHandle != INVALID_HANDLE)
+     {
+      IndicatorRelease(g_fastEmaHandle);
+      g_fastEmaHandle = INVALID_HANDLE;
+     }
+
+   if(g_slowEmaHandle != INVALID_HANDLE)
+     {
+      IndicatorRelease(g_slowEmaHandle);
+      g_slowEmaHandle = INVALID_HANDLE;
+     }
+  }
+
+/// @brief EA 初始化回调：校验 50 天试用期、输入参数，创建指标句柄并启动非回测定时器。
+/// @return 试用期有效且初始化成功返回 INIT_SUCCEEDED；参数错误返回 INIT_PARAMETERS_INCORRECT；试用到期或指标初始化失败返回 INIT_FAILED。
+/// @note 由 MT5 在加载 EA、切换周期或修改参数时触发；试用到期会立即弹窗并拒绝加载。
 int OnInit()
   {
    // 先彻底清理旧版面板残留对象。
    // 这是解决“旧文字和新文字叠加”的关键，不影响任何交易逻辑。
    DeleteProPanel();
    ChartRedraw(0);
+
+   g_trialExpired     = false;
+   g_trialTimerActive = false;
+
+   if(IsTrialExpired())
+     {
+      HandleTrialExpired(false);
+      return INIT_FAILED;
+     }
 
    if(InpInitialLot <= 0.0 ||
       InpMultiplier <= 0.0 ||
@@ -1395,6 +1585,7 @@ int OnInit()
    if(InpUseADXFilter && g_adxHandle == INVALID_HANDLE)
      {
       Print("ADX初始化失败。");
+      ReleaseIndicatorHandles();
       return INIT_FAILED;
      }
 
@@ -1402,13 +1593,25 @@ int OnInit()
       (g_fastEmaHandle == INVALID_HANDLE || g_slowEmaHandle == INVALID_HANDLE))
      {
       Print("EMA初始化失败。");
+      ReleaseIndicatorHandles();
       return INIT_FAILED;
+     }
+
+   if(!MQLInfoInteger(MQL_TESTER))
+     {
+      ResetLastError();
+      g_trialTimerActive = EventSetTimer(TRIAL_TIMER_SECONDS);
+      if(!g_trialTimerActive)
+         Print("试用期定时检查启动失败，将仅依赖 OnTick 校验 | err=", GetLastError());
      }
 
    g_dailyLockKey = CurrentDateKey();
    RefreshDailyLock();
 
    Print(InpEAName, " 初始化完成");
+   Print("试用期状态: 起算=", TimeToString(TRIAL_START_TIME, TIME_DATE | TIME_MINUTES),
+         " | 截止=", TimeToString(TRIAL_EXPIRE_TIME, TIME_DATE | TIME_MINUTES),
+         " | 剩余=", TrialRemainingDays(), "天");
    Print("账户模式: ", (IsHedgingAccount() ? "Hedging 对冲" : "Netting 净持仓"));
    Print("MT5 _Point=", DoubleToString(_Point, _Digits),
          " | 策略点=", DoubleToString(StrategyPoint(), _Digits));
@@ -1416,27 +1619,50 @@ int OnInit()
    return INIT_SUCCEEDED;
   }
 
+/// @brief EA 反初始化回调：关闭试用期定时器、释放指标句柄并清理图表面板对象。
+/// @param reason MT5 传入的卸载原因代码（ENUM_DEINIT_REASON）。
+/// @note 由 MT5 在卸载 EA、关闭图表、切换周期或参数变更时触发。
 void OnDeinit(const int reason)
   {
-   if(g_adxHandle != INVALID_HANDLE)
-      IndicatorRelease(g_adxHandle);
+   if(g_trialTimerActive)
+     {
+      EventKillTimer();
+      g_trialTimerActive = false;
+     }
 
-   if(g_fastEmaHandle != INVALID_HANDLE)
-      IndicatorRelease(g_fastEmaHandle);
-
-   if(g_slowEmaHandle != INVALID_HANDLE)
-      IndicatorRelease(g_slowEmaHandle);
+   ReleaseIndicatorHandles();
 
    DeleteProPanel();
    Comment("");
+  }
+
+/// @brief 定时器回调：在无行情报价或休市期间定期复核 50 天试用期是否到期。
+/// @note 仅在非策略测试器环境按 TRIAL_TIMER_SECONDS（单位：秒）周期触发；到期后立即弹窗并卸载 EA。
+void OnTimer()
+  {
+   if(g_trialExpired || IsTrialExpired())
+     {
+      if(!g_trialExpired)
+         HandleTrialExpired(true);
+      return;
+     }
   }
 
 //====================================================================
 // 主循环
 //====================================================================
 
+/// @brief 行情报价回调：优先校验 50 天试用期，随后执行日内风控、面板刷新、篮子管理与新一轮开仓。
+/// @note 由当前品种每次新报价触发；若试用期已到期，将立即强制停止全部交易与管理并卸载 EA。
 void OnTick()
   {
+   if(g_trialExpired || IsTrialExpired())
+     {
+      if(!g_trialExpired)
+         HandleTrialExpired(true);
+      return;
+     }
+
    RefreshDailyLock();
 
    BasketInfo b = GetBasket();
