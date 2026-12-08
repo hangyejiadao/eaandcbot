@@ -15,49 +15,49 @@
       <el-menu :default-active="$route.path" router class="menu" @select="onMenuSelect">
         <el-sub-menu index="g-trade">
           <template #title>交易</template>
-          <el-menu-item index="/positions">持仓</el-menu-item>
-          <el-menu-item index="/trade">开仓</el-menu-item>
-          <el-menu-item index="/trade-config">交易配置</el-menu-item>
-          <el-menu-item index="/configs">SuperEa 策略配置</el-menu-item>
-          <el-menu-item index="/strategies">交易策略</el-menu-item>
-          <el-menu-item index="/autotrade">自动交易</el-menu-item>
-          <el-menu-item index="/autotrade-llm">自动交易（大模型）</el-menu-item>
-          <el-menu-item index="/mt5-accounts">MT5 账号</el-menu-item>
-          <el-menu-item index="/ea-comm">EA 通信</el-menu-item>
-          <el-menu-item index="/price-alerts">价格提醒</el-menu-item>
-          <el-menu-item index="/order-records">交易订单记录</el-menu-item>
+          <el-menu-item index="/positions"><a class="menu-link" href="/positions" @click="onMenuLinkClick">持仓</a></el-menu-item>
+          <el-menu-item index="/trade"><a class="menu-link" href="/trade" @click="onMenuLinkClick">开仓</a></el-menu-item>
+          <el-menu-item index="/trade-config"><a class="menu-link" href="/trade-config" @click="onMenuLinkClick">交易配置</a></el-menu-item>
+          <el-menu-item index="/configs"><a class="menu-link" href="/configs" @click="onMenuLinkClick">SuperEa 策略配置</a></el-menu-item>
+          <el-menu-item index="/strategies"><a class="menu-link" href="/strategies" @click="onMenuLinkClick">交易策略</a></el-menu-item>
+          <el-menu-item index="/autotrade"><a class="menu-link" href="/autotrade" @click="onMenuLinkClick">自动交易</a></el-menu-item>
+          <el-menu-item index="/autotrade-llm"><a class="menu-link" href="/autotrade-llm" @click="onMenuLinkClick">自动交易（大模型）</a></el-menu-item>
+          <el-menu-item index="/mt5-accounts"><a class="menu-link" href="/mt5-accounts" @click="onMenuLinkClick">MT5 账号</a></el-menu-item>
+          <el-menu-item index="/ea-comm"><a class="menu-link" href="/ea-comm" @click="onMenuLinkClick">EA 通信</a></el-menu-item>
+          <el-menu-item index="/price-alerts"><a class="menu-link" href="/price-alerts" @click="onMenuLinkClick">价格提醒</a></el-menu-item>
+          <el-menu-item index="/order-records"><a class="menu-link" href="/order-records" @click="onMenuLinkClick">交易订单记录</a></el-menu-item>
         </el-sub-menu>
         <el-sub-menu index="g-market">
           <template #title>行情</template>
-          <el-menu-item index="/market">行情分析（TradeX）</el-menu-item>
-          <el-menu-item index="/factors">多因子看板</el-menu-item>
-          <el-menu-item index="/indicator-analysis">指标分析</el-menu-item>
-          <el-menu-item index="/gold">黄金看板</el-menu-item>
+          <el-menu-item index="/market"><a class="menu-link" href="/market" @click="onMenuLinkClick">行情分析（TradeX）</a></el-menu-item>
+          <el-menu-item index="/factors"><a class="menu-link" href="/factors" @click="onMenuLinkClick">多因子看板</a></el-menu-item>
+          <el-menu-item index="/indicator-analysis"><a class="menu-link" href="/indicator-analysis" @click="onMenuLinkClick">指标分析</a></el-menu-item>
+          <el-menu-item index="/gold"><a class="menu-link" href="/gold" @click="onMenuLinkClick">黄金看板</a></el-menu-item>
         </el-sub-menu>
         <el-sub-menu index="g-ai">
           <template #title>AI 与消息</template>
-          <el-menu-item index="/ai-chat">AI 助手</el-menu-item>
-          <el-menu-item index="/ai-config">AI 配置</el-menu-item>
-          <el-menu-item index="/mcp-configs">MCP 配置</el-menu-item>
-          <el-menu-item index="/skills">Skill 管理</el-menu-item>
-          <el-menu-item index="/ai-tasks">AI 定时任务</el-menu-item>
-          <el-menu-item index="/scheduled-messages">定时消息</el-menu-item>
-          <el-menu-item index="/weixin">微信</el-menu-item>
+          <el-menu-item index="/ai-chat"><a class="menu-link" href="/ai-chat" @click="onMenuLinkClick">AI 助手</a></el-menu-item>
+          <el-menu-item index="/ai-config"><a class="menu-link" href="/ai-config" @click="onMenuLinkClick">AI 配置</a></el-menu-item>
+          <el-menu-item index="/mcp-configs"><a class="menu-link" href="/mcp-configs" @click="onMenuLinkClick">MCP 配置</a></el-menu-item>
+          <el-menu-item index="/skills"><a class="menu-link" href="/skills" @click="onMenuLinkClick">Skill 管理</a></el-menu-item>
+          <el-menu-item index="/ai-tasks"><a class="menu-link" href="/ai-tasks" @click="onMenuLinkClick">AI 定时任务</a></el-menu-item>
+          <el-menu-item index="/scheduled-messages"><a class="menu-link" href="/scheduled-messages" @click="onMenuLinkClick">定时消息</a></el-menu-item>
+          <el-menu-item index="/weixin"><a class="menu-link" href="/weixin" @click="onMenuLinkClick">微信</a></el-menu-item>
         </el-sub-menu>
         <el-sub-menu index="g-system">
           <template #title>系统</template>
-          <el-menu-item index="/users">账号设置</el-menu-item>
-          <el-menu-item index="/license">授权设置</el-menu-item>
-          <el-menu-item index="/log-mcp">日志 MCP 配置</el-menu-item>
-          <el-menu-item index="/image-bed-config">图床配置</el-menu-item>
-          <el-menu-item index="/app-logs">应用日志</el-menu-item>
-          <el-menu-item index="/request-logs">请求日志</el-menu-item>
-          <el-menu-item index="/port-forwards">端口转发</el-menu-item>
-          <el-menu-item index="/server-info">服务器信息</el-menu-item>
+          <el-menu-item index="/users"><a class="menu-link" href="/users" @click="onMenuLinkClick">账号设置</a></el-menu-item>
+          <el-menu-item index="/license"><a class="menu-link" href="/license" @click="onMenuLinkClick">授权设置</a></el-menu-item>
+          <el-menu-item index="/log-mcp"><a class="menu-link" href="/log-mcp" @click="onMenuLinkClick">日志 MCP 配置</a></el-menu-item>
+          <el-menu-item index="/image-bed-config"><a class="menu-link" href="/image-bed-config" @click="onMenuLinkClick">图床配置</a></el-menu-item>
+          <el-menu-item index="/app-logs"><a class="menu-link" href="/app-logs" @click="onMenuLinkClick">应用日志</a></el-menu-item>
+          <el-menu-item index="/request-logs"><a class="menu-link" href="/request-logs" @click="onMenuLinkClick">请求日志</a></el-menu-item>
+          <el-menu-item index="/port-forwards"><a class="menu-link" href="/port-forwards" @click="onMenuLinkClick">端口转发</a></el-menu-item>
+          <el-menu-item index="/server-info"><a class="menu-link" href="/server-info" @click="onMenuLinkClick">服务器信息</a></el-menu-item>
         </el-sub-menu>
-        <el-menu-item index="/email-config">邮件配置</el-menu-item>
+        <el-menu-item index="/email-config"><a class="menu-link" href="/email-config" @click="onMenuLinkClick">邮件配置</a></el-menu-item>
       </el-menu>
-      <div class="license-box" @click="router.push('/license')">
+      <a class="license-box" href="/license" @click="onLicenseClick">
         <template v-if="!license.has_license">
           <span class="license-title">未授权 · 去设置</span>
         </template>
@@ -70,7 +70,7 @@
           <small v-else-if="license.remaining_days <= 30" class="lic-warn">剩余 {{ license.remaining_days }} 天</small>
           <small v-else class="lic-ok">剩余 {{ license.remaining_days }} 天</small>
         </template>
-      </div>
+      </a>
     </el-aside>
     <el-container>
       <el-header class="header">
@@ -159,6 +159,26 @@ function toggleSidebar() {
   }
   sidebarHidden.value = !sidebarHidden.value
   localStorage.setItem(SIDEBAR_HIDDEN_KEY, sidebarHidden.value ? '1' : '0')
+}
+
+// 菜单项内是真 <a> 链接：普通左键 preventDefault 后冒泡给 el-menu 走 SPA 导航；
+// Ctrl/Cmd/Shift+点击、中键点击、右键「在新标签页打开」走浏览器原生行为
+function onMenuLinkClick(e) {
+  if (e.button && e.button !== 0) {
+    e.stopPropagation()
+    return
+  }
+  if (e.ctrlKey || e.metaKey || e.shiftKey) {
+    e.stopPropagation()
+    return
+  }
+  e.preventDefault()
+}
+
+function onLicenseClick(e) {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return
+  e.preventDefault()
+  router.push('/license')
 }
 
 function onMenuSelect() {
@@ -281,6 +301,18 @@ async function changePassword() {
 }
 .menu :deep(.el-menu-item.is-active) {
   color: #409eff;
+}
+
+.menu-link {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  flex: 1;
+  color: inherit;
+  text-decoration: none;
+}
+.license-box {
+  text-decoration: none;
 }
 .header {
   display: flex;
