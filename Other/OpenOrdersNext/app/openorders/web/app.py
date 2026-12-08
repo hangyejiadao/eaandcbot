@@ -3945,7 +3945,68 @@ _TRADEX_HUB_TOOLS = (
 )
 
 
+# Pine 脚本服务器同步补丁(配合 /api/tradex/pine-storage):必须赶在
+# hub.html 的 pine_convert.js / ind_core.js / pine_editor.js 之前执行,
+# 所以锚定在 pine_convert.js 的 script 标签前注入。本补丁在通用改写
+# 之后执行,注入文本里的 "/api/..." 不会被二次改写(同顶栏工具条)。
+_TRADEX_PINE_SYNC = (
+    '<script id="oo-pine-sync">(function(){'
+    '"use strict";'
+    'var API="/api/tradex/pine-storage";'
+    'function parse(s,d){try{var v=JSON.parse(s||"");'
+    'return v==null?d:v;}catch(_){return d;}}'
+    'function payload(){return JSON.stringify({'
+    'scripts:parse(localStorage.getItem("chartHubScripts"),[]),'
+    'draft:parse(localStorage.getItem("chartHubDraft"),null),'
+    'draftTs:+(localStorage.getItem("ooPineDraftTs")||0)});}'
+    'function pushNow(){try{fetch(API,{method:"PUT",'
+    'headers:{"Content-Type":"application/json"},body:payload()});}'
+    'catch(_){}}'
+    'var timer=null;'
+    'function schedule(){if(timer)clearTimeout(timer);'
+    'timer=setTimeout(pushNow,700);}'
+    'var rawSet=Storage.prototype.setItem;'
+    'Storage.prototype.setItem=function(k,v){'
+    'rawSet.call(this,k,v);'
+    'if(this!==localStorage)return;'
+    'if(k==="chartHubDraft"){'
+    'rawSet.call(this,"ooPineDraftTs",String(Date.now()));schedule();}'
+    'else if(k==="chartHubScripts"){schedule();}};'
+    'try{'
+    'var xhr=new XMLHttpRequest();xhr.open("GET",API,false);'
+    'xhr.send(null);'
+    'if(xhr.status===200){'
+    'var srv=parse(xhr.responseText,null);'
+    'if(srv){'
+    'var lScripts=parse(localStorage.getItem("chartHubScripts"),[]);'
+    'var sScripts=Array.isArray(srv.scripts)?srv.scripts:[];'
+    'var byId={},order=[];'
+    'function put(m){if(!m||!m.id)return;var old=byId[m.id];'
+    'if(!old){byId[m.id]=m;order.push(m.id);}'
+    'else if((+m.updated||0)>=(+old.updated||0)){byId[m.id]=m;}}'
+    'lScripts.forEach(put);sScripts.forEach(put);'
+    'var merged=order.map(function(id){return byId[id];});'
+    'rawSet.call(localStorage,"chartHubScripts",'
+    'JSON.stringify(merged));'
+    'var lTs=+(localStorage.getItem("ooPineDraftTs")||0),'
+    'sTs=+srv.draftTs||0;'
+    'if(srv.draft&&sTs>=lTs){'
+    'rawSet.call(localStorage,"chartHubDraft",'
+    'JSON.stringify(srv.draft));'
+    'rawSet.call(localStorage,"ooPineDraftTs",String(sTs));}'
+    'if(JSON.stringify(merged)!==JSON.stringify(sScripts)'
+    '||lTs>sTs)pushNow();'
+    '}}}catch(_){}'
+    '})();</script>'
+)
+
+
 def _tradex_patch_hubhtml(text: str) -> str:
+    if "oo-pine-sync" not in text and \
+            '<script src="pine_convert.js">' in text:
+        text = text.replace('<script src="pine_convert.js">',
+                            _TRADEX_PINE_SYNC
+                            + '<script src="pine_convert.js">', 1)
     if "oo-bar-tools" not in text and "</body>" in text:
         text = text.replace("</body>",
                             _TRADEX_HUB_TOOLS + "</body>", 1)
@@ -4013,6 +4074,55 @@ async def tradex_status():
                 "upstream": _TRADEX_HTTP}
     except Exception:
         return {"online": False, "upstream": _TRADEX_HTTP}
+
+
+# TradeX Pine 脚本服务器存档(2026-12-08 用户要求「改成存服务器」):
+# Pine Editor 的 My scripts 与编辑草稿原本只存浏览器 localStorage
+# (chartHubScripts / chartHubDraft),换浏览器或清缓存就丢。改为在
+# sidecar 设置表存一份全量 JSON;hub.html 的 oo-pine-sync 补丁脚本
+# 在编辑器脚本加载前同步拉取并与本地合并(按脚本 updated 取新),
+# 保存/编辑时防抖回存。本地 localStorage 退为缓存,接口不可用时
+# 编辑器行为与原来一致。
+_PINE_STORAGE_KEY = "tradex_pine_storage"
+_PINE_STORAGE_MAX = 4_000_000
+
+
+@app.get("/api/tradex/pine-storage")
+async def tradex_pine_storage_get(request: Request):
+    _tradex_check(request)
+    raw = sidecar.get_setting(_PINE_STORAGE_KEY, "")
+    data = None
+    if raw:
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            data = None
+    if not isinstance(data, dict):
+        return {"scripts": [], "draft": None, "draftTs": 0}
+    return {"scripts": data.get("scripts") or [],
+            "draft": data.get("draft"),
+            "draftTs": data.get("draftTs") or 0}
+
+
+@app.put("/api/tradex/pine-storage")
+async def tradex_pine_storage_put(request: Request, payload: dict):
+    _tradex_check(request)
+    scripts = payload.get("scripts")
+    if not isinstance(scripts, list):
+        raise HTTPException(400, "scripts 必须是数组")
+    draft = payload.get("draft")
+    if draft is not None and not isinstance(draft, dict):
+        raise HTTPException(400, "draft 必须是对象或 null")
+    try:
+        draft_ts = int(payload.get("draftTs") or 0)
+    except (TypeError, ValueError):
+        draft_ts = 0
+    raw = json.dumps({"scripts": scripts, "draft": draft,
+                      "draftTs": draft_ts}, ensure_ascii=False)
+    if len(raw) > _PINE_STORAGE_MAX:
+        raise HTTPException(400, "脚本总大小超限")
+    sidecar.set_setting(_PINE_STORAGE_KEY, raw)
+    return {"ok": True, "count": len(scripts)}
 
 
 # TradeX 静态资源进程内缓存:整页加载要拉若干 JS/CSS,此前每次都经
