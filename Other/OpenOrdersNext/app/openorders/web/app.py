@@ -2965,6 +2965,11 @@ def _scheduler_loop() -> None:
 async def _startup() -> None:
     db.init()  # 校验 OPENORDERS_DB 指向旧 .NET 库(直连,不建表)
     try:
+        # 提前建齐扩展表(含 pine_scripts / pine_script_drafts)并完成一次性迁移
+        sidecar.connect().close()
+    except Exception as e:
+        db.log(f"扩展表初始化失败:{e}", "error")
+    try:
         conn = db.connect()
         try:
             ai_configs.cleanup_seeded_default_provider(
@@ -3975,60 +3980,177 @@ _TRADEX_HUB_TOOLS = (
 )
 
 
-# Pine 脚本服务器同步补丁(配合 /api/tradex/pine-storage):必须赶在
-# hub.html 的 pine_convert.js / ind_core.js / pine_editor.js 之前执行,
-# 所以锚定在 pine_convert.js 的 script 标签前注入。本补丁在通用改写
-# 之后执行,注入文本里的 "/api/..." 不会被二次改写(同顶栏工具条)。
+# Pine 脚本数据库同步补丁(配合 /api/tradex/pine-scripts* 数据库表):
+# 必须赶在 hub.html 的 pine_convert.js / ind_core.js / pine_editor.js
+# 之前执行,所以锚定在 pine_convert.js 的 script 标签前注入。
+# 工作流:
+#   1. 首次升级若浏览器 localStorage 里还存着旧脚本,一次性调用
+#      POST /api/tradex/pine-scripts/import 无损导入 pine_scripts 表;
+#   2. 随后每次打开直接从 GET /api/tradex/pine-scripts 拉取数据库权威列表,
+#      覆盖 localStorage 缓存(删掉的脚本不会再被旧缓存复活);
+#   3. 暴露 window.__ooPineDb 给 pine_editor.js 补丁直接做保存/删除/草稿入库
+#      (大脚本不走 64KB keepalive 限制,1000+ 行 Pine 脚本也能可靠落库)。
 _TRADEX_PINE_SYNC = (
     '<script id="oo-pine-sync">(function(){'
     '"use strict";'
-    'var API="/api/tradex/pine-storage";'
+    'var API_SCRIPTS="/api/tradex/pine-scripts";'
+    'var API_IMPORT="/api/tradex/pine-scripts/import";'
+    'var API_DRAFT="/api/tradex/pine-draft";'
+    'var MIG_KEY="ooPineDbMigratedV1";'
     'function parse(s,d){try{var v=JSON.parse(s||"");'
     'return v==null?d:v;}catch(_){return d;}}'
-    'function payload(){return JSON.stringify({'
-    'scripts:parse(localStorage.getItem("chartHubScripts"),[]),'
-    'draft:parse(localStorage.getItem("chartHubDraft"),null),'
-    'draftTs:+(localStorage.getItem("ooPineDraftTs")||0)});}'
-    'function pushNow(){try{fetch(API,{method:"PUT",'
-    'headers:{"Content-Type":"application/json"},body:payload()});}'
-    'catch(_){}}'
-    'var timer=null;'
-    'function schedule(){if(timer)clearTimeout(timer);'
-    'timer=setTimeout(pushNow,700);}'
-    'var rawSet=Storage.prototype.setItem;'
-    'Storage.prototype.setItem=function(k,v){'
-    'rawSet.call(this,k,v);'
-    'if(this!==localStorage)return;'
-    'if(k==="chartHubDraft"){'
-    'rawSet.call(this,"ooPineDraftTs",String(Date.now()));schedule();}'
-    'else if(k==="chartHubScripts"){schedule();}};'
-    'try{'
-    'var xhr=new XMLHttpRequest();xhr.open("GET",API,false);'
-    'xhr.send(null);'
-    'if(xhr.status===200){'
-    'var srv=parse(xhr.responseText,null);'
-    'if(srv){'
-    'var lScripts=parse(localStorage.getItem("chartHubScripts"),[]);'
-    'var sScripts=Array.isArray(srv.scripts)?srv.scripts:[];'
-    'var byId={},order=[];'
-    'function put(m){if(!m||!m.id)return;var old=byId[m.id];'
-    'if(!old){byId[m.id]=m;order.push(m.id);}'
-    'else if((+m.updated||0)>=(+old.updated||0)){byId[m.id]=m;}}'
-    'lScripts.forEach(put);sScripts.forEach(put);'
-    'var merged=order.map(function(id){return byId[id];});'
-    'rawSet.call(localStorage,"chartHubScripts",'
-    'JSON.stringify(merged));'
-    'var lTs=+(localStorage.getItem("ooPineDraftTs")||0),'
-    'sTs=+srv.draftTs||0;'
-    'if(srv.draft&&sTs>=lTs){'
-    'rawSet.call(localStorage,"chartHubDraft",'
-    'JSON.stringify(srv.draft));'
-    'rawSet.call(localStorage,"ooPineDraftTs",String(sTs));}'
-    'if(JSON.stringify(merged)!==JSON.stringify(sScripts)'
-    '||lTs>sTs)pushNow();'
-    '}}}catch(_){}'
+    'function syncXhr(method,url,body){'
+    'try{var x=new XMLHttpRequest();x.open(method,url,false);'
+    'if(body!=null)x.setRequestHeader("Content-Type","application/json");'
+    'x.send(body==null?null:body);'
+    'return{status:x.status,text:x.responseText};}'
+    'catch(_){return{status:0,text:""};}}'
+    'if(!localStorage.getItem(MIG_KEY)){'
+    'var locScripts=parse(localStorage.getItem("chartHubScripts"),[]);'
+    'var locDraft=parse(localStorage.getItem("chartHubDraft"),null);'
+    'var locTs=+(localStorage.getItem("ooPineDraftTs")||0);'
+    'var hasLoc=(Array.isArray(locScripts)&&locScripts.length>0)||!!locDraft;'
+    'if(hasLoc){'
+    'var imp=syncXhr("POST",API_IMPORT,JSON.stringify({'
+    'scripts:Array.isArray(locScripts)?locScripts:[],'
+    'draft:locDraft,draftTs:locTs}));'
+    'if(imp.status===200){try{localStorage.setItem(MIG_KEY,"1");}catch(_){}}'
+    '}else{try{localStorage.setItem(MIG_KEY,"1");}catch(_){}}}'
+    'var initRes=syncXhr("GET",API_SCRIPTS,null);'
+    'if(initRes.status===200){'
+    'var srv=parse(initRes.text,null);'
+    'if(srv&&Array.isArray(srv.scripts)){'
+    'try{localStorage.setItem("chartHubScripts",JSON.stringify(srv.scripts));}catch(_){}'
+    'if(srv.draft){try{localStorage.setItem("chartHubDraft",JSON.stringify(srv.draft));}catch(_){}}}}'
+    'var draftTimer=null,pendingDraft=null;'
+    'function flushDraft(useKeepalive){'
+    'if(draftTimer){clearTimeout(draftTimer);draftTimer=null;}'
+    'if(!pendingDraft)return;'
+    'var body=JSON.stringify({draft:pendingDraft,draftTs:Date.now()});'
+    'pendingDraft=null;'
+    'var opts={method:"PUT",headers:{"Content-Type":"application/json"},body:body};'
+    'if(useKeepalive&&body.length<=50000)opts.keepalive=true;'
+    'try{fetch(API_DRAFT,opts);}catch(_){}}'
+    'window.addEventListener("pagehide",function(){flushDraft(true);});'
+    'window.addEventListener("beforeunload",function(){flushDraft(true);});'
+    'window.__ooPineDb={'
+    'saveScript:function(m){'
+    'var body=JSON.stringify({id:m.id,name:m.name,source:m.source,'
+    'pine:m.pine,updated:m.updated});'
+    'return fetch(API_SCRIPTS+"/"+encodeURIComponent(m.id),{'
+    'method:"PUT",headers:{"Content-Type":"application/json"},body:body})'
+    '.then(function(r){if(!r.ok)return r.text().then(function(t){'
+    'throw new Error(t||("HTTP "+r.status));});return r.json();});},'
+    'deleteScript:function(id){'
+    'return fetch(API_SCRIPTS+"/"+encodeURIComponent(id),{method:"DELETE"})'
+    '.then(function(r){if(!r.ok)return r.text().then(function(t){'
+    'throw new Error(t||("HTTP "+r.status));});return r.json();});},'
+    'saveDraft:function(draft){'
+    'pendingDraft=draft;'
+    'if(draftTimer)clearTimeout(draftTimer);'
+    'draftTimer=setTimeout(function(){flushDraft(false);},400);}'
+    '};'
     '})();</script>'
 )
+
+
+# pine_editor.js 数据库直连补丁:
+#   1. saveDraft 同步落库到 pine_script_drafts 表;
+#   2. 工具栏增加 Delete 按钮,可直接从 pine_scripts 表删除脚本;
+#   3. edSave 立即调用 PUT /api/tradex/pine-scripts/{id} 落库并在控制台回显结果。
+_PINE_ED_DRAFT_ANCHOR = (
+    'const saveDraft = () => keep("chartHubDraft", '
+    '{ id: ED.id, name: ED.name, source: ED.source });'
+)
+_PINE_ED_DRAFT_PATCH = (
+    'const saveDraft = () => { const _d = { id: ED.id, name: ED.name, '
+    'source: ED.source }; keep("chartHubDraft", _d); '
+    'if (window.__ooPineDb) window.__ooPineDb.saveDraft(_d); };'
+)
+_PINE_ED_BAR_ANCHOR = (
+    '<button class="btn" data-a="save">Save</button>'
+    '<button class="btn primary" data-a="add">Add to chart</button>'
+)
+_PINE_ED_BAR_PATCH = (
+    '<button class="btn" data-a="save">Save</button>'
+    '<button class="btn" data-a="del" title="Delete from database">Delete</button>'
+    '<button class="btn primary" data-a="add">Add to chart</button>'
+)
+_PINE_ED_WIRE_ANCHOR = (
+    '  d.querySelector(\'[data-a="save"]\').onclick = edSave;\n'
+    '  d.querySelector(\'[data-a="add"]\').onclick = edAdd;'
+)
+_PINE_ED_WIRE_PATCH = (
+    '  d.querySelector(\'[data-a="save"]\').onclick = edSave;\n'
+    '  const delBtn = d.querySelector(\'[data-a="del"]\');\n'
+    '  if (delBtn) {\n'
+    '    delBtn.disabled = !ED.id;\n'
+    '    delBtn.onclick = edDelete;\n'
+    '  }\n'
+    '  d.querySelector(\'[data-a="add"]\').onclick = edAdd;'
+)
+_PINE_ED_SAVE_ANCHOR = (
+    'function edSave() {\n'
+    '  const name = (ED.name || "").trim() || "Untitled script", v = +((ED.source.match(/@version\\s*=\\s*(\\d+)/) || [])[1] || 1);\n'
+    '  let m = ED.id && MINE.find((x) => x.id === ED.id);\n'
+    '  if (!m) { m = { id: Date.now().toString(36) }; MINE.push(m); ED.id = m.id; }\n'
+    '  Object.assign(m, { name, source: ED.source, pine: v, updated: Date.now() }); keep("chartHubScripts", MINE); saveDraft();\n'
+    '  edLog(`Saved "${name}" in My scripts.`); if (openPanel === "pine") renderPine();\n'
+    '}'
+)
+_PINE_ED_SAVE_PATCH = (
+    'function edSave() {\n'
+    '  const name = (ED.name || "").trim() || "Untitled script", v = +((ED.source.match(/@version\\s*=\\s*(\\d+)/) || [])[1] || 1);\n'
+    '  let m = ED.id && MINE.find((x) => x.id === ED.id);\n'
+    '  if (!m) { m = { id: Date.now().toString(36) }; MINE.push(m); ED.id = m.id; }\n'
+    '  Object.assign(m, { name, source: ED.source, pine: v, updated: Date.now() }); keep("chartHubScripts", MINE); saveDraft();\n'
+    '  if (typeof indChanged === "function") indChanged();\n'
+    '  if (window.__ooPineDb) {\n'
+    '    edLog(`Saving "${name}" to database...`);\n'
+    '    window.__ooPineDb.saveScript(m)\n'
+    '      .then(() => { edLog(`Saved "${name}" to database.`); })\n'
+    '      .catch((err) => { edLog(`Database save failed: ${err && err.message || err}`, true); });\n'
+    '  } else {\n'
+    '    edLog(`Saved "${name}" in My scripts.`);\n'
+    '  }\n'
+    '  if (openPanel === "pine") renderPine();\n'
+    '}\n'
+    'function edDelete() {\n'
+    '  if (!ED.id) return;\n'
+    '  const m = MINE.find((x) => x.id === ED.id);\n'
+    '  const label = (m && m.name) || ED.name || ED.id;\n'
+    '  if (!confirm(`确定从数据库删除脚本 "${label}" 吗？`)) return;\n'
+    '  const delId = ED.id;\n'
+    '  const finish = () => {\n'
+    '    MINE = MINE.filter((x) => x.id !== delId);\n'
+    '    keep("chartHubScripts", MINE);\n'
+    '    Object.assign(ED, { id: null, name: "Untitled script", source: "//@version=6\\nindicator(\\"My script\\")\\nplot(close)\\n", key: null });\n'
+    '    saveDraft();\n'
+    '    if (typeof indChanged === "function") indChanged();\n'
+    '    edLog(`Deleted "${label}" from database.`);\n'
+    '    if (openPanel === "pine") renderPine();\n'
+    '  };\n'
+    '  if (window.__ooPineDb) {\n'
+    '    window.__ooPineDb.deleteScript(delId)\n'
+    '      .then(finish)\n'
+    '      .catch((err) => { edLog(`Database delete failed: ${err && err.message || err}`, true); });\n'
+    '  } else {\n'
+    '    finish();\n'
+    '  }\n'
+    '}'
+)
+
+
+def _tradex_patch_pine_editorjs(text: str) -> str:
+    if _PINE_ED_DRAFT_ANCHOR in text:
+        text = text.replace(_PINE_ED_DRAFT_ANCHOR, _PINE_ED_DRAFT_PATCH, 1)
+    if _PINE_ED_BAR_ANCHOR in text:
+        text = text.replace(_PINE_ED_BAR_ANCHOR, _PINE_ED_BAR_PATCH, 1)
+    if _PINE_ED_WIRE_ANCHOR in text:
+        text = text.replace(_PINE_ED_WIRE_ANCHOR, _PINE_ED_WIRE_PATCH, 1)
+    if _PINE_ED_SAVE_ANCHOR in text:
+        text = text.replace(_PINE_ED_SAVE_ANCHOR, _PINE_ED_SAVE_PATCH, 1)
+    return text
 
 
 def _tradex_patch_hubhtml(text: str) -> str:
@@ -4066,6 +4188,8 @@ def _tradex_rewrite(content: bytes, path: str = "") -> bytes:
     text = text.replace("href='/", "href='/tradex/")
     if path.rstrip("/").lower().endswith("lab.js"):
         text = _tradex_patch_labjs(text)
+    if path.rstrip("/").lower().endswith("pine_editor.js"):
+        text = _tradex_patch_pine_editorjs(text)
     if path.rstrip("/").lower().endswith("vela.html"):
         text = _tradex_patch_velahtml(text)
     if path.rstrip("/").lower().endswith("hub.html"):
@@ -4113,53 +4237,169 @@ async def tradex_status():
     return {"online": False, "embedded": True, "error": _tradex.error}
 
 
-# TradeX Pine 脚本服务器存档(2026-12-08 用户要求「改成存服务器」):
-# Pine Editor 的 My scripts 与编辑草稿原本只存浏览器 localStorage
-# (chartHubScripts / chartHubDraft),换浏览器或清缓存就丢。改为在
-# sidecar 设置表存一份全量 JSON;hub.html 的 oo-pine-sync 补丁脚本
-# 在编辑器脚本加载前同步拉取并与本地合并(按脚本 updated 取新),
-# 保存/编辑时防抖回存。本地 localStorage 退为缓存,接口不可用时
-# 编辑器行为与原来一致。
-_PINE_STORAGE_KEY = "tradex_pine_storage"
-_PINE_STORAGE_MAX = 4_000_000
+# TradeX Pine Script 数据库存储（pine_scripts / pine_script_drafts 表）:
+# 每个 Pine 脚本独立落库一行（支持增/改/查/删），编辑草稿按用户存入
+# pine_script_drafts 表；旧 local_settings['tradex_pine_storage'] 数据
+# 会在 sidecar.connect() 首次建表时自动无损迁移。
+# 同时保留 /api/tradex/pine-storage 兼容旧前端缓存。
+_PINE_SCRIPT_MAX_BYTES = 2_000_000
+_PINE_IMPORT_MAX_BYTES = 10_000_000
 
 
-@app.get("/api/tradex/pine-storage")
-async def tradex_pine_storage_get(request: Request):
-    _tradex_check(request)
-    raw = sidecar.get_setting(_PINE_STORAGE_KEY, "")
-    data = None
-    if raw:
+def _validate_pine_script_payload(payload: dict, default_id: str = "") -> dict:
+    sid = str(payload.get("id") or default_id or "").strip()
+    if not sid:
+        sid = _uuid.uuid4().hex[:12]
+    if len(sid) > 80:
+        raise HTTPException(400, "脚本 id 过长")
+    name = str(payload.get("name") or "").strip() or "Untitled script"
+    if len(name) > 200:
+        name = name[:200]
+    source = payload.get("source")
+    if source is None:
+        source = ""
+    if not isinstance(source, str):
+        raise HTTPException(400, "source 必须是字符串")
+    if len(source.encode("utf-8")) > _PINE_SCRIPT_MAX_BYTES:
+        raise HTTPException(400, "单个脚本大小超过 2 MB 上限")
+    pine_ver = None
+    if payload.get("pine") is not None:
         try:
-            data = json.loads(raw)
-        except ValueError:
-            data = None
-    if not isinstance(data, dict):
-        return {"scripts": [], "draft": None, "draftTs": 0}
-    return {"scripts": data.get("scripts") or [],
-            "draft": data.get("draft"),
-            "draftTs": data.get("draftTs") or 0}
+            pine_ver = int(payload["pine"])
+        except (TypeError, ValueError):
+            pine_ver = None
+    updated_at = None
+    if payload.get("updated") is not None:
+        try:
+            updated_at = int(payload["updated"])
+        except (TypeError, ValueError):
+            updated_at = None
+    return {
+        "id": sid,
+        "name": name,
+        "source": source,
+        "pine": pine_ver,
+        "updated": updated_at,
+    }
 
 
-@app.put("/api/tradex/pine-storage")
-async def tradex_pine_storage_put(request: Request, payload: dict):
-    _tradex_check(request)
+@app.get("/api/tradex/pine-scripts")
+async def tradex_pine_scripts_list(request: Request):
+    username = _tradex_check(request)
+    scripts = sidecar.list_pine_scripts()
+    draft, draft_ts = sidecar.get_pine_draft(username)
+    return {"scripts": scripts, "draft": draft, "draftTs": draft_ts}
+
+
+@app.post("/api/tradex/pine-scripts/import")
+async def tradex_pine_scripts_import(request: Request, payload: dict):
+    username = _tradex_check(request)
     scripts = payload.get("scripts")
     if not isinstance(scripts, list):
         raise HTTPException(400, "scripts 必须是数组")
     draft = payload.get("draft")
     if draft is not None and not isinstance(draft, dict):
         raise HTTPException(400, "draft 必须是对象或 null")
+    raw_size = len(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+    if raw_size > _PINE_IMPORT_MAX_BYTES:
+        raise HTTPException(400, "导入脚本总大小超限")
+    imported = sidecar.import_pine_scripts(scripts)
+    if draft is not None:
+        cur_draft, cur_ts = sidecar.get_pine_draft(username)
+        try:
+            in_ts = int(payload.get("draftTs") or 0)
+        except (TypeError, ValueError):
+            in_ts = 0
+        if cur_draft is None or in_ts > cur_ts:
+            sidecar.save_pine_draft(username, draft, in_ts or None)
+    all_scripts = sidecar.list_pine_scripts()
+    final_draft, final_ts = sidecar.get_pine_draft(username)
+    return {
+        "ok": True,
+        "imported": imported,
+        "count": len(all_scripts),
+        "scripts": all_scripts,
+        "draft": final_draft,
+        "draftTs": final_ts,
+    }
+
+
+@app.post("/api/tradex/pine-scripts")
+async def tradex_pine_script_create(request: Request, payload: dict):
+    _tradex_check(request)
+    parsed = _validate_pine_script_payload(payload)
+    saved = sidecar.upsert_pine_script(
+        parsed["id"], parsed["name"], parsed["source"],
+        pine_version=parsed["pine"], updated_at=parsed["updated"],
+    )
+    return {"ok": True, "script": saved}
+
+
+@app.put("/api/tradex/pine-scripts/{script_id}")
+async def tradex_pine_script_upsert(
+    request: Request, script_id: str, payload: dict
+):
+    _tradex_check(request)
+    parsed = _validate_pine_script_payload(payload, default_id=script_id)
+    saved = sidecar.upsert_pine_script(
+        script_id, parsed["name"], parsed["source"],
+        pine_version=parsed["pine"], updated_at=parsed["updated"],
+    )
+    return {"ok": True, "script": saved}
+
+
+@app.delete("/api/tradex/pine-scripts/{script_id}")
+async def tradex_pine_script_delete(request: Request, script_id: str):
+    _tradex_check(request)
+    deleted = sidecar.delete_pine_script(script_id)
+    return {"ok": True, "id": script_id, "deleted": deleted}
+
+
+@app.put("/api/tradex/pine-draft")
+async def tradex_pine_draft_put(request: Request, payload: dict):
+    username = _tradex_check(request)
+    draft = payload.get("draft")
+    if draft is not None and not isinstance(draft, dict):
+        raise HTTPException(400, "draft 必须是对象或 null")
+    if isinstance(draft, dict):
+        src = str(draft.get("source") or "")
+        if len(src.encode("utf-8")) > _PINE_SCRIPT_MAX_BYTES:
+            raise HTTPException(400, "草稿大小超过 2 MB 上限")
     try:
-        draft_ts = int(payload.get("draftTs") or 0)
+        draft_ts = int(payload.get("draftTs") or 0) or None
     except (TypeError, ValueError):
-        draft_ts = 0
-    raw = json.dumps({"scripts": scripts, "draft": draft,
-                      "draftTs": draft_ts}, ensure_ascii=False)
-    if len(raw) > _PINE_STORAGE_MAX:
+        draft_ts = None
+    saved_ts = sidecar.save_pine_draft(username, draft, draft_ts)
+    return {"ok": True, "draftTs": saved_ts}
+
+
+@app.get("/api/tradex/pine-storage")
+async def tradex_pine_storage_get(request: Request):
+    username = _tradex_check(request)
+    scripts = sidecar.list_pine_scripts()
+    draft, draft_ts = sidecar.get_pine_draft(username)
+    return {"scripts": scripts, "draft": draft, "draftTs": draft_ts}
+
+
+@app.put("/api/tradex/pine-storage")
+async def tradex_pine_storage_put(request: Request, payload: dict):
+    username = _tradex_check(request)
+    scripts = payload.get("scripts")
+    if not isinstance(scripts, list):
+        raise HTTPException(400, "scripts 必须是数组")
+    draft = payload.get("draft")
+    if draft is not None and not isinstance(draft, dict):
+        raise HTTPException(400, "draft 必须是对象或 null")
+    raw_size = len(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+    if raw_size > _PINE_IMPORT_MAX_BYTES:
         raise HTTPException(400, "脚本总大小超限")
-    sidecar.set_setting(_PINE_STORAGE_KEY, raw)
-    return {"ok": True, "count": len(scripts)}
+    try:
+        draft_ts = int(payload.get("draftTs") or 0) or None
+    except (TypeError, ValueError):
+        draft_ts = None
+    count = sidecar.replace_all_pine_scripts(scripts)
+    sidecar.save_pine_draft(username, draft, draft_ts)
+    return {"ok": True, "count": count}
 
 
 # TradeX 静态资源进程内缓存:整页加载要拉若干 JS/CSS,此前每次都经

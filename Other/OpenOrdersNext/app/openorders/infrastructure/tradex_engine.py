@@ -32,6 +32,7 @@ import websockets
 from fastapi import WebSocket, WebSocketDisconnect
 
 from .mt5_gateway import MT5_LOCK, default_terminal_path
+from .persistence import sidecar
 
 _MIME_OVERRIDES = {
     ".html": "text/html; charset=utf-8",
@@ -210,7 +211,17 @@ class EmbeddedTradeX:
             mod.logbus.LOG_DIR = str(log_dir)
             mod.logbus.HUB_LOG = str(log_dir / "hub.log")
             mod.logbus.OFFSETS = str(log_dir / "offsets.json")
-            mod.layouts_store.PATH = str(data_dir / "layouts.json")
+            legacy_layouts_file = data_dir / "layouts.json"
+            mod.layouts_store.PATH = str(legacy_layouts_file)
+            # K 线图布局与指标模板改为存数据库 tradex_chart_layouts 表；
+            # 首次启动无损迁移原有磁盘 layouts.json（若存在）。
+            try:
+                sidecar.migrate_legacy_tradex_layouts(legacy_layouts_file)
+            except Exception:
+                pass
+            mod.layouts_store.listing = sidecar.list_tradex_layouts
+            mod.layouts_store.get = sidecar.get_tradex_layout
+            mod.layouts_store.handle_post = sidecar.handle_tradex_layouts_post
             mod.feeds.DATA = str(data_dir)
             mod.feeds.CFG = str(data_dir / "sources.json")
             mod.ARM_SYMBOLS_FILE = str(data_dir / "arm_symbols_cache.json")
@@ -495,18 +506,16 @@ class EmbeddedTradeX:
     def get_layouts(
         self, kind: str = "layouts", layout_id: str | None = None,
     ) -> tuple[int, dict]:
-        mod = self._require()
+        self._require()
         if layout_id:
-            doc = mod.layouts_store.get(kind or "layouts", layout_id)
+            doc = sidecar.get_tradex_layout(kind or "layouts", layout_id)
             return (200, doc) if doc else (404, {"error": "not found"})
-        return 200, mod.layouts_store.listing()
+        return 200, sidecar.list_tradex_layouts()
 
     def post_layouts(self, subpath: str, body: bytes) -> tuple[int, dict]:
-        mod = self._require()
-        if len(body) > 2_100_000:
-            return 413, {"error": "too large"}
+        self._require()
         api_path = "/api/layouts/" + subpath.lstrip("/")
-        return mod.layouts_store.handle_post(api_path, body)
+        return sidecar.handle_tradex_layouts_post(api_path, body)
 
     def get_restart(self) -> dict:
         mod = self._require()
