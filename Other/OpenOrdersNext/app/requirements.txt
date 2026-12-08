@@ -1,9 +1,13 @@
 # Web 管理端(引擎/模拟只用标准库,无此依赖也能跑)
 fastapi
 uvicorn[standard]
-websockets  # EA WebSocket 客户端与 TradeX WS 中继
-httpx  # TradeX 反向代理
+websockets  # EA WebSocket 客户端与内嵌 TradeX 实时行情流
+httpx  # 截图图床上传与可选外部 TradeX 代理回退
 segno  # 微信扫码登录二维码生成（服务端把 qrcode_img_content 编成 PNG）
 tzdata  # Windows 无系统时区库,zoneinfo 依赖它(缺了启动即崩)
-# 实盘 runner 与交易接口还需要(仅 Windows,且需同机已登录的 MT5 终端):
+# 内嵌 TradeX 订单流(delta/footprint/profile)还需要(CI 合并安装 tradex-source/requirements.txt):
+# numpy>=1.26
+# pandas>=2.1
+# pyarrow>=15
+# 实盘 runner、交易接口与本地 MT5 行情还需要(仅 Windows,且需同机已登录的 MT5 终端):
 # MetaTrader5

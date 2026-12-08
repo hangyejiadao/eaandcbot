@@ -6,7 +6,7 @@
         type="warning"
         show-icon
         :closable="false"
-        title="TradeX 尚未启动：在服务器上按 deploy/tradex/README 启动 hub（LOCAL_MT5=1，只监听本机），再刷新本页。图表数据经本站鉴权代理转发，TradeX 端口不直接对外。"
+        title="TradeX 看图引擎尚未就绪：请确认 OpenOrdersNext 服务已内嵌 TradeX 资源（或本地已设置 OPENORDERS_TRADEX_HUB_DIR），再点击重新检测。"
       />
       <div v-if="!tradex.online" class="offline-actions">
         <el-button size="small" @click="checkTradex">重新检测</el-button>

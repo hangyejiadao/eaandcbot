@@ -24,8 +24,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import (FileResponse, JSONResponse, Response,
-                               StreamingResponse)
+from fastapi.responses import (FileResponse, JSONResponse, RedirectResponse,
+                               Response, StreamingResponse)
 
 from ..application import price_alerts as price_alert_svc
 from ..application import signals as signal_svc
@@ -37,6 +37,7 @@ from ..domain import ea_protocol as ea_proto
 from ..domain.models import StrategySummary
 from ..infrastructure.ea_ws_client import EaWsClient
 from ..infrastructure.mt5_gateway import Mt5Gateway
+from ..infrastructure.tradex_engine import EmbeddedTradeX
 from ..infrastructure.persistence import db
 from ..simulator import load_csv
 
@@ -62,6 +63,7 @@ from ..infrastructure.persistence import strategy_configs as configs_repo
 from ..infrastructure.persistence import sidecar
 
 _users = UserService(db.connect)
+_tradex = EmbeddedTradeX()
 _PUBLIC_PATHS = {"/", "/api/login", "/favicon.ico",
                  "/api/auth/validate", "/api/system/health",
                  "/api/system/version"}
@@ -325,6 +327,7 @@ async def auth_change_password(request: Request, payload: dict):
 @app.get("/api/system/health")
 async def system_health():
     return {"status": "ok",
+            "tradex": _tradex.is_ready,
             "timestampUtc": datetime.now(timezone.utc).isoformat()}
 
 
@@ -2975,6 +2978,8 @@ async def _startup() -> None:
         _ai_tasks.recover_interrupted()
     except Exception:
         pass  # 恢复失败不阻断启动,残留 running 由下次 tick 兜底
+    # TradeX 已与 OpenOrdersNext 合并为同一进程服务,预览模式也拉起看图引擎。
+    _tradex.start(db.log)
     if os.environ.get("OPENORDERS_BACKGROUND_ENABLED", "1") == "0":
         db.log("后台任务未启动:OPENORDERS_BACKGROUND_ENABLED=0(预览模式)")
         return
@@ -3765,17 +3770,20 @@ async def market_gold_dashboard(symbol: str = "XAUUSD"):
     return gold_svc.get_dashboard(symbol, load_daily_bars)
 
 
-# ---------------- TradeX 看图(反向代理) ----------------
-# TradeX 是独立服务(本机 127.0.0.1:8770 HTTP / 8765 WS,无自有鉴权),
-# 只能经本节代理对外:登录 + 授权闸门校验后转发,并做三件适配——
-#   1. Origin/Referer 改写为 http://localhost:8770(过它的来源校验);
-#   2. 文本应答里的绝对路径 /api/ 等改写到 /tradex/ 前缀下,避免与
-#      本站 /api 冲突;
-#   3. /api/symbols 应答的 ws_port 改写为本站端口,浏览器据此连到
-#      本站根路径的 WS 中继(@app.websocket("/")),再转发到 8765;
-#   4. lab.js 的 K 线 history 改走本站 /ws/bars WebSocket 通道
-#      (服务端取数口径与 /api/bars 一致),WS 不可用时页面自动
-#      回退原来的 HTTP fetch。
+# ---------------- TradeX 看图(进程内合并) ----------------
+# TradeX 已与 OpenOrdersNext 合并为同一个单进程服务(无独立 TradeXHub
+# 服务、无 8770/8765 回环端口):所有 /tradex/* 与根路径 WebSocket 都在
+# 本 FastAPI 进程内直接鉴权、过授权闸门并调用内嵌 TradeX 引擎,共享同
+# 一个 MT5 锁与终端连接。仅当本地未打包内嵌资源且显式配置了
+# OPENORDERS_TRADEX_HTTP/WS 时才回退到外部代理模式(供本地联调)。
+# 保留的四项前端适配不变:
+#   1. 文本应答里的绝对路径 /api/ 等改写到 /tradex/ 前缀下;
+#   2. /api/symbols 应答的 ws_port 直接写为本站端口,浏览器连到
+#      本站根路径 WS(@app.websocket("/"))直接驱动 TradeX 流;
+#   3. lab.js 的 K 线 history 改走本站 /ws/bars WebSocket 通道,
+#      WS 不可用时页面自动回退原来的 HTTP fetch;
+#   4. vela.html 桌面布局、画线工具栏加亮、成交量 95% 不透明度与
+#      Pine 脚本服务器同步补丁全部保留。
 # TradeX 为 AGPL-3.0,界面自带的 "Based on TradeX" 署名不得去除。
 
 import asyncio
@@ -3783,13 +3791,25 @@ import httpx
 import websockets as _ws_client
 from fastapi import WebSocket
 
-_TRADEX_HTTP = os.environ.get("OPENORDERS_TRADEX_HTTP",
-                              "http://127.0.0.1:8770")
-_TRADEX_WS = os.environ.get("OPENORDERS_TRADEX_WS",
-                            "ws://127.0.0.1:8765")
+_TRADEX_HTTP_ENV = (os.environ.get("OPENORDERS_TRADEX_HTTP") or "").strip()
+_TRADEX_WS_ENV = (os.environ.get("OPENORDERS_TRADEX_WS") or "").strip()
 _TRADEX_ORIGIN = "http://localhost:8770"
 _REWRITE_TYPES = ("text/html", "application/javascript",
                   "text/javascript")
+_NO_CACHE_HEADERS = {
+    "Cache-Control": "no-cache, no-store, must-revalidate",
+    "Pragma": "no-cache",
+    "Expires": "0",
+}
+
+_LABJS_WSURL_ANCHOR = (
+    'const wsUrl = () => `ws://${location.hostname || "localhost"}'
+    ':${window.LabWSPort || 8765}`;'
+)
+_LABJS_WSURL_PATCH = (
+    'const wsUrl = () => `${location.protocol === "https:" ? "wss:" : "ws:"}'
+    '//${location.hostname || "localhost"}:${window.LabWSPort || 8765}`;'
+)
 
 
 # lab.js 的 LabFeed.history 原走 HTTP fetch /api/bars;经本站代理
@@ -3886,6 +3906,13 @@ _VELAHTML_VOL_PATCH = (
 )
 
 
+_VELAHTML_HIDE_ATTR_CSS = (
+    '<style id="oo-hide-attribution">'
+    '.vela-attribution,.vela-attribution-custom{display:none!important}'
+    '</style> <!-- OO_HIDE_ATTRIBUTION -->'
+)
+
+
 def _tradex_patch_velahtml(text: str) -> str:
     if _VELAHTML_LAYOUT_ANCHOR in text:
         text = text.replace(_VELAHTML_LAYOUT_ANCHOR,
@@ -3893,6 +3920,9 @@ def _tradex_patch_velahtml(text: str) -> str:
     if "oo-vol-brighten" not in text and _VELAHTML_VOL_ANCHOR in text:
         text = text.replace(_VELAHTML_VOL_ANCHOR,
                             _VELAHTML_VOL_PATCH, 1)
+    if "OO_HIDE_ATTRIBUTION" not in text and "</head>" in text:
+        text = text.replace("</head>",
+                            _VELAHTML_HIDE_ATTR_CSS + "</head>", 1)
     if "oo-dtb-brighten" not in text and "</head>" in text:
         text = text.replace("</head>",
                             _VELAHTML_BRIGHTEN_CSS + "</head>", 1)
@@ -4014,6 +4044,8 @@ def _tradex_patch_hubhtml(text: str) -> str:
 
 
 def _tradex_patch_labjs(text: str) -> str:
+    if _LABJS_WSURL_ANCHOR in text:
+        text = text.replace(_LABJS_WSURL_ANCHOR, _LABJS_WSURL_PATCH, 1)
     if _LABJS_BARS_ANCHOR in text:
         text = _TRADEX_BARS_WS_JS + text.replace(
             _LABJS_BARS_ANCHOR, _LABJS_BARS_PATCH, 1)
@@ -4066,14 +4098,19 @@ def _tradex_check(request: Request) -> str:
 
 @app.get("/api/tradex/status")
 async def tradex_status():
-    try:
-        async with httpx.AsyncClient(timeout=3,
-                                     trust_env=False) as client:
-            resp = await client.get(f"{_TRADEX_HTTP}/api/status")
-        return {"online": resp.status_code == 200,
-                "upstream": _TRADEX_HTTP}
-    except Exception:
-        return {"online": False, "upstream": _TRADEX_HTTP}
+    if _tradex.is_ready:
+        return {"online": True, "embedded": True}
+    if _TRADEX_HTTP_ENV:
+        try:
+            async with httpx.AsyncClient(timeout=3,
+                                         trust_env=False) as client:
+                resp = await client.get(f"{_TRADEX_HTTP_ENV}/api/status")
+            return {"online": resp.status_code == 200,
+                    "embedded": False, "upstream": _TRADEX_HTTP_ENV}
+        except Exception:
+            return {"online": False, "embedded": False,
+                    "upstream": _TRADEX_HTTP_ENV}
+    return {"online": False, "embedded": True, "error": _tradex.error}
 
 
 # TradeX Pine 脚本服务器存档(2026-12-08 用户要求「改成存服务器」):
@@ -4167,11 +4204,10 @@ def _bars_has_to(query: str) -> bool:
 
 
 async def _serve_bars(raw_query: str):
-    """K 线取数(WebSocket 通道用):与 HTTP 代理的 /api/bars 同
-    口径——limit 封顶 _BARS_LIMIT、进程内缓存(45 秒,带 to 的
-    10 分钟)、hub 故障或非 200 时用 10 分钟内的旧数据兜底。
-    返回 (status, content, content_type);无兜底可用时抛
-    HTTPException(502)。"""
+    """K 线取数(HTTP /tradex/api/bars 与 WebSocket /ws/bars 共用):
+    limit 封顶 _BARS_LIMIT、进程内缓存(45 秒,带 to 的 10 分钟)、
+    异常或非 200 时用 10 分钟内的旧数据兜底。返回
+    (status, content, content_type);无兜底可用时抛 HTTPException。"""
     pairs = _parse_qsl(raw_query, keep_blank_values=True)
     seen_limit = False
     clamped = []
@@ -4196,76 +4232,196 @@ async def _serve_bars(raw_query: str):
             return 200, hit[1], hit[2]
         if age < _BARS_STALE_MAX:
             stale = hit
-    try:
-        async with httpx.AsyncClient(timeout=30,
-                                     trust_env=False) as client:
-            resp = await client.get(
-                f"{_TRADEX_HTTP}/api/bars?{query}",
-                headers={"Origin": _TRADEX_ORIGIN})
-    except Exception:
+    if _tradex.is_ready:
+        q = dict(clamped)
+        try:
+            status, content, content_type = await asyncio.to_thread(
+                _tradex.get_bars,
+                q.get("source"),
+                q.get("symbol", "BTCUSD"),
+                q.get("tf", "M1"),
+                q.get("limit", _BARS_LIMIT),
+                q.get("to"),
+            )
+        except Exception as exc:
+            if stale is not None:
+                return 200, stale[1], stale[2]
+            raise HTTPException(502, f"TradeX 拉取 K 线失败:{exc}")
+    elif _TRADEX_HTTP_ENV:
+        try:
+            async with httpx.AsyncClient(timeout=30,
+                                         trust_env=False) as client:
+                resp = await client.get(
+                    f"{_TRADEX_HTTP_ENV}/api/bars?{query}",
+                    headers={"Origin": _TRADEX_ORIGIN})
+            status = resp.status_code
+            content = resp.content
+            content_type = resp.headers.get("content-type", "")
+        except Exception:
+            if stale is not None:
+                return 200, stale[1], stale[2]
+            raise HTTPException(
+                502, f"TradeX 外部服务无响应({_TRADEX_HTTP_ENV})")
+    else:
         if stale is not None:
             return 200, stale[1], stale[2]
         raise HTTPException(
-            502, "TradeX 服务未启动(127.0.0.1:8770 无响应)")
-    content = resp.content
-    content_type = resp.headers.get("content-type", "")
-    if resp.status_code == 200 and "json" in content_type:
+            503, _tradex.error or "内嵌 TradeX 引擎未就绪")
+    if status == 200 and "json" in content_type:
         if len(_BARS_CACHE) >= 256:
             _BARS_CACHE.clear()
         _BARS_CACHE[key] = (time.time(), content, content_type)
-    if stale is not None and resp.status_code != 200:
+    if stale is not None and status != 200:
         return 200, stale[1], stale[2]
-    return resp.status_code, content, content_type
+    return status, content, content_type
 
 
-@app.api_route("/tradex", methods=["GET", "POST", "PUT", "DELETE",
-                                   "PATCH"])
-@app.api_route("/tradex/{path:path}", methods=["GET", "POST", "PUT",
-                                               "DELETE", "PATCH"])
-async def tradex_proxy(request: Request, path: str = ""):
-    _tradex_check(request)
-    bars_key = None
-    bars_stale = None
-    effective_query = request.url.query or ""
-    if request.method == "GET" and path.rstrip("/") == "api/bars":
-        # K 线根数封顶 300(原口径 1000):终端现拉的量降到约三成,
-        # 首屏与回滚分页都够用;缓存键与回源都用封顶后的查询串。
-        pairs = _parse_qsl(effective_query, keep_blank_values=True)
-        seen_limit = False
-        clamped = []
-        for k, v in pairs:
-            if k == "limit":
-                seen_limit = True
-                try:
-                    v = str(min(int(v), _BARS_LIMIT))
-                except ValueError:
-                    v = str(_BARS_LIMIT)
-            clamped.append((k, v))
-        if not seen_limit:
-            clamped.append(("limit", str(_BARS_LIMIT)))
-        effective_query = _urlencode(clamped)
-        query = effective_query
-        bars_key = _bars_cache_key(query)
-        hit = _BARS_CACHE.get(bars_key)
-        if hit:
-            age = time.time() - hit[0]
-            ttl = _BARS_TTL_SCROLL if _bars_has_to(query) else _BARS_TTL
-            if age < ttl:
-                return Response(content=hit[1], status_code=200,
-                                media_type=hit[2])
-            if age < _BARS_STALE_MAX:
-                bars_stale = hit
+async def _tradex_embedded_dispatch(request: Request, path: str):
+    """进程内直接分发 TradeX 的 /tradex/api/* 与静态资源请求。"""
+    clean = path.lstrip("/")
+    trimmed = clean.rstrip("/")
+    method = request.method.upper()
+    query = request.url.query or ""
+
+    if trimmed.startswith("api/") or trimmed == "api":
+        q = dict(_parse_qsl(query, keep_blank_values=True))
+        if method == "GET":
+            if trimmed == "api/bars":
+                status, content, ctype = await _serve_bars(query)
+                headers = dict(_NO_CACHE_HEADERS) if status == 200 else {}
+                return Response(content=content, status_code=status,
+                                headers=headers, media_type=ctype)
+            if trimmed == "api/symbols":
+                data = await asyncio.to_thread(
+                    _tradex.get_symbols, _request_public_port(request))
+                return JSONResponse(data, headers=dict(_NO_CACHE_HEADERS))
+            if trimmed == "api/status":
+                data = await asyncio.to_thread(_tradex.get_status)
+                return JSONResponse(data, headers=dict(_NO_CACHE_HEADERS))
+            if trimmed == "api/sources":
+                return JSONResponse(_tradex.get_sources(),
+                                    headers=dict(_NO_CACHE_HEADERS))
+            if trimmed == "api/instruments/search":
+                code, data = await asyncio.to_thread(
+                    _tradex.search_instruments,
+                    q.get("q", ""), q.get("cat", ""), q.get("broker", ""),
+                    q.get("offset", "0"), q.get("limit", "50"),
+                )
+                headers = dict(_NO_CACHE_HEADERS) if code == 200 else {}
+                return JSONResponse(data, status_code=code, headers=headers)
+            if trimmed == "api/instruments":
+                data = await asyncio.to_thread(_tradex.get_instruments)
+                return JSONResponse(data, headers=dict(_NO_CACHE_HEADERS))
+            if trimmed == "api/health":
+                return JSONResponse(_tradex.get_health(),
+                                    headers=dict(_NO_CACHE_HEADERS))
+            if trimmed == "api/logs":
+                data = _tradex.get_logs(q.get("since", "0"),
+                                        brief="brief" in q)
+                return JSONResponse(data, headers=dict(_NO_CACHE_HEADERS))
+            if trimmed == "api/layouts":
+                code, data = _tradex.get_layouts(
+                    q.get("kind", "layouts"), q.get("id"))
+                headers = dict(_NO_CACHE_HEADERS) if code == 200 else {}
+                return JSONResponse(data, status_code=code, headers=headers)
+            if trimmed == "api/restart":
+                return JSONResponse(_tradex.get_restart(),
+                                    headers=dict(_NO_CACHE_HEADERS))
+            if trimmed == "api/orderflow/delta":
+                code, data = await asyncio.to_thread(
+                    _tradex.get_orderflow_delta, q)
+                headers = dict(_NO_CACHE_HEADERS) if code == 200 else {}
+                return JSONResponse(data, status_code=code, headers=headers)
+            if trimmed == "api/orderflow/footprint":
+                code, data = await asyncio.to_thread(
+                    _tradex.get_orderflow_footprint, q)
+                headers = dict(_NO_CACHE_HEADERS) if code == 200 else {}
+                return JSONResponse(data, status_code=code, headers=headers)
+            if trimmed == "api/orderflow/profile":
+                code, data = await asyncio.to_thread(
+                    _tradex.get_orderflow_profile, q)
+                headers = dict(_NO_CACHE_HEADERS) if code == 200 else {}
+                return JSONResponse(data, status_code=code, headers=headers)
+            return JSONResponse({"error": "not found"}, status_code=404)
+
+        if method == "POST":
+            body = await request.body()
+            if trimmed.startswith("api/layouts/"):
+                sub = trimmed[len("api/layouts/"):]
+                code, data = _tradex.post_layouts(sub, body)
+                return JSONResponse(data, status_code=code,
+                                    headers={"Cache-Control": "no-store"})
+            if trimmed == "api/restart":
+                return JSONResponse(_tradex.post_restart(),
+                                    headers={"Cache-Control": "no-store"})
+            return JSONResponse({"error": "not found"}, status_code=404)
+
+        return JSONResponse({"error": "not found"}, status_code=404)
+
+    # 静态文件（html / js / css / vendor 等）
+    if method not in ("GET", "HEAD"):
+        return JSONResponse({"error": "method not allowed"}, status_code=405)
+
     cache_key = None
-    if request.method == "GET" and \
-            path.lower().endswith(_TRADEX_STATIC_EXTS):
-        cache_key = path + "?" + (request.url.query or "")
+    if method == "GET" and clean.lower().endswith(_TRADEX_STATIC_EXTS):
+        cache_key = clean + "?" + query
         hit = _TRADEX_CACHE.get(cache_key)
         if hit and time.time() - hit[0] < _TRADEX_CACHE_TTL:
             return Response(content=hit[1], status_code=200,
-                            headers={"Cache-Control":
-                                     _tradex_browser_cache(path)},
+                            headers=dict(_NO_CACHE_HEADERS),
                             media_type=hit[2])
-    upstream = f"{_TRADEX_HTTP}/{path}"
+
+    resolved = _tradex.static_file(clean)
+    if resolved is None:
+        return JSONResponse({"error": "not found"}, status_code=404)
+    file_path, content_type = resolved
+    if method == "HEAD":
+        return Response(content=b"", status_code=200,
+                        headers=dict(_NO_CACHE_HEADERS),
+                        media_type=content_type)
+    content = file_path.read_bytes()
+    if any(t in content_type for t in _REWRITE_TYPES):
+        content = _tradex_rewrite(content, clean or file_path.name)
+    if cache_key is not None:
+        if len(_TRADEX_CACHE) >= _TRADEX_CACHE_MAX:
+            _TRADEX_CACHE.clear()
+        _TRADEX_CACHE[cache_key] = (time.time(), content, content_type)
+    return Response(content=content, status_code=200,
+                    headers=dict(_NO_CACHE_HEADERS),
+                    media_type=content_type)
+
+
+@app.api_route("/tradex", methods=["GET", "HEAD", "POST", "PUT", "DELETE",
+                                   "PATCH"])
+@app.api_route("/tradex/{path:path}", methods=["GET", "HEAD", "POST", "PUT",
+                                               "DELETE", "PATCH"])
+async def tradex_proxy(request: Request, path: str = ""):
+    _tradex_check(request)
+    if request.url.path == "/tradex" and request.method in ("GET", "HEAD"):
+        return RedirectResponse("/tradex/", status_code=307)
+    if _tradex.is_ready:
+        return await _tradex_embedded_dispatch(request, path)
+    if not _TRADEX_HTTP_ENV:
+        raise HTTPException(
+            503, _tradex.error or "内嵌 TradeX 引擎未就绪")
+
+    # 仅在显式设置 OPENORDERS_TRADEX_HTTP 且本地无内嵌资源时走外部代理回退。
+    effective_query = request.url.query or ""
+    if request.method == "GET" and path.rstrip("/") == "api/bars":
+        status, content, ctype = await _serve_bars(effective_query)
+        headers = dict(_NO_CACHE_HEADERS) if status == 200 else {}
+        return Response(content=content, status_code=status,
+                        headers=headers, media_type=ctype)
+    cache_key = None
+    if request.method == "GET" and \
+            path.lower().endswith(_TRADEX_STATIC_EXTS):
+        cache_key = path + "?" + effective_query
+        hit = _TRADEX_CACHE.get(cache_key)
+        if hit and time.time() - hit[0] < _TRADEX_CACHE_TTL:
+            return Response(content=hit[1], status_code=200,
+                            headers=dict(_NO_CACHE_HEADERS),
+                            media_type=hit[2])
+    upstream = f"{_TRADEX_HTTP_ENV}/{path}"
     if effective_query:
         upstream += f"?{effective_query}"
     headers = {k: v for k, v in request.headers.items()
@@ -4282,16 +4438,9 @@ async def tradex_proxy(request: Request, path: str = ""):
                 request.method, upstream, headers=headers,
                 content=body or None)
     except httpx.ConnectError:
-        if bars_stale is not None:
-            return Response(content=bars_stale[1], status_code=200,
-                            media_type=bars_stale[2])
         raise HTTPException(
-            502, "TradeX 服务未启动(127.0.0.1:8770 无响应),"
-                 "请先按 deploy/tradex/README 启动它")
+            502, f"TradeX 外部服务未启动({_TRADEX_HTTP_ENV} 无响应)")
     except Exception as e:
-        if bars_stale is not None:
-            return Response(content=bars_stale[1], status_code=200,
-                            media_type=bars_stale[2])
         raise HTTPException(502, f"TradeX 代理失败:{e}")
     content = resp.content
     content_type = resp.headers.get("content-type", "")
@@ -4310,27 +4459,13 @@ async def tradex_proxy(request: Request, path: str = ""):
                                         "content-encoding",
                                         "transfer-encoding",
                                         "connection")}
-    # 浏览器侧一律不缓存(2026-12-03 用户拍板,见 _tradex_browser_cache):
-    # 覆盖上游自带的缓存头,GET 200 的页面与静态资源每次都回源到本
-    # 进程;进程内缓存仍保留,回源成本由它兜住。
     if request.method == "GET" and resp.status_code == 200:
-        out_headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-        out_headers["Pragma"] = "no-cache"
-        out_headers["Expires"] = "0"
+        out_headers.update(_NO_CACHE_HEADERS)
     if cache_key is not None and resp.status_code == 200:
         if len(_TRADEX_CACHE) >= _TRADEX_CACHE_MAX:
             _TRADEX_CACHE.clear()
         _TRADEX_CACHE[cache_key] = (
             time.time(), content, resp.headers.get("content-type"))
-    if bars_key is not None and resp.status_code == 200 and \
-            "json" in content_type:
-        if len(_BARS_CACHE) >= 256:
-            _BARS_CACHE.clear()
-        _BARS_CACHE[bars_key] = (
-            time.time(), content, resp.headers.get("content-type"))
-    if bars_stale is not None and resp.status_code != 200:
-        return Response(content=bars_stale[1], status_code=200,
-                        media_type=bars_stale[2])
     return Response(content=content, status_code=resp.status_code,
                     headers=out_headers,
                     media_type=resp.headers.get("content-type"))
@@ -4349,20 +4484,28 @@ def _request_public_port(request: Request) -> int:
 
 
 # ---------------- TradeX 历史预热 ----------------
-# 图表每次连接都由 hub 现拉 1000 根 K 线;终端没缓存过的品种/周期要先向
-# 经纪商同步历史,是冷开图时最主要的等待。这里在后台先把主力品种/周期
-# 订一遍,逼终端把历史下好并缓存,用户开图时直接命中缓存。
+# 终端没缓存过的品种/周期要先向经纪商同步历史,是冷开图时最主要的等待。
+# 合并为单进程后直接在进程内调 MT5 预热并刷新 _BARS_CACHE,不再走本机
+# 8765/8770 回环网络。
 _TRADEX_WARM_PAIRS = (("XAUUSD", "M15"), ("XAUUSD", "M30"),
                       ("XAUUSD", "H1"), ("XAUUSD", "H4"),
                       ("XAUUSD", "D1"))
 
 
 async def _tradex_warm_once() -> bool:
+    if _tradex.is_ready:
+        ok = True
+        for symbol, tf in _TRADEX_WARM_PAIRS:
+            if not _tradex.warm_mt5_pair(symbol, tf, 1000):
+                ok = False
+        return ok
+    if not _TRADEX_WS_ENV:
+        return False
     ok = True
     for symbol, tf in _TRADEX_WARM_PAIRS:
         try:
             async with _ws_client.connect(
-                    _TRADEX_WS, origin=_TRADEX_ORIGIN,
+                    _TRADEX_WS_ENV, origin=_TRADEX_ORIGIN,
                     max_size=16 * 1024 * 1024) as ws:
                 await ws.send(json.dumps(
                     {"source": "mt5", "symbol": symbol, "tf": tf}))
@@ -4375,30 +4518,40 @@ async def _tradex_warm_once() -> bool:
 
 
 def _tradex_bars_refresh_once() -> None:
-    # 经 hub HTTP 把五个周期的最新 300 根 K 线刷进 _BARS_CACHE,
-    # 与图表经代理封顶后的请求口径完全一致(symbol/tf/limit/source)。
+    # 把五个主力周期的最新 300 根 K 线刷进 _BARS_CACHE,
+    # 与图表经 /tradex/api/bars、/ws/bars 封顶后的请求口径完全一致。
     for symbol, tf in _TRADEX_WARM_PAIRS:
         query = f"symbol={symbol}&tf={tf}&limit={_BARS_LIMIT}&source=mt5"
         try:
-            with httpx.Client(timeout=30, trust_env=False) as client:
-                resp = client.get(f"{_TRADEX_HTTP}/api/bars?{query}",
-                                  headers={"Origin": _TRADEX_ORIGIN})
-            if resp.status_code == 200 and \
-                    "json" in resp.headers.get("content-type", ""):
-                if len(_BARS_CACHE) >= 256:
-                    _BARS_CACHE.clear()
-                _BARS_CACHE[_bars_cache_key(query)] = (
-                    time.time(), resp.content,
-                    resp.headers.get("content-type"))
+            if _tradex.is_ready:
+                code, content, ctype = _tradex.get_bars(
+                    "mt5", symbol, tf, _BARS_LIMIT)
+                if code == 200 and "json" in ctype:
+                    if len(_BARS_CACHE) >= 256:
+                        _BARS_CACHE.clear()
+                    _BARS_CACHE[_bars_cache_key(query)] = (
+                        time.time(), content, ctype)
+            elif _TRADEX_HTTP_ENV:
+                with httpx.Client(timeout=30, trust_env=False) as client:
+                    resp = client.get(f"{_TRADEX_HTTP_ENV}/api/bars?{query}",
+                                      headers={"Origin": _TRADEX_ORIGIN})
+                if resp.status_code == 200 and \
+                        "json" in resp.headers.get("content-type", ""):
+                    if len(_BARS_CACHE) >= 256:
+                        _BARS_CACHE.clear()
+                    _BARS_CACHE[_bars_cache_key(query)] = (
+                        time.time(), resp.content,
+                        resp.headers.get("content-type"))
         except Exception:
             pass
 
 
 def _tradex_warmup_loop() -> None:
-    # 先经 WS 订阅把终端历史订出来(逼终端向经纪商同步并缓存):
-    # hub 随发版一同重启,启动初期可能还没就绪,失败每分钟重试。
-    # 成功后转入每 10 秒一轮的 bars 缓存刷新:切周期请求永远命中
-    # 45 秒内的新鲜缓存,终端现拉的数秒等待只发生在后台刷新里。
+    if not _tradex.is_ready and not _TRADEX_HTTP_ENV:
+        return
+    # 先把终端历史预热出来(逼终端向经纪商同步并缓存),失败每分钟重试;
+    # 成功后转入每 10 秒一轮的 bars 缓存刷新:切周期请求直接命中
+    # 45 秒内的新鲜缓存,终端现拉的等待留在后台。
     while True:
         try:
             if asyncio.run(_tradex_warm_once()):
@@ -4423,7 +4576,7 @@ async def bars_ws(websocket: WebSocket):
     _serve_bars),回 {"id", "bars": [...]} 或 {"id", "error"}。
     鉴权同 /ws/positions:会话 cookie 无效或授权闸门拦截时
     直接关闭。同一连接内串行处理,页面侧可多连接并行。"""
-    token = websocket.cookies.get("openorders" "_session") or ""
+    token = websocket.cookies.get("openorders_session") or ""
     if not _users.validate_token(token) or _license_gate_blocks("/api/"):
         await websocket.close(code=4403)
         return
@@ -4472,12 +4625,22 @@ async def tradex_ws_relay(websocket: WebSocket):
         await websocket.close(code=4403)
         return
     await websocket.accept()
+    if _tradex.is_ready:
+        try:
+            await _tradex.handle_websocket(websocket)
+        except Exception:
+            try:
+                await websocket.close()
+            except Exception:
+                pass
+        return
+    if not _TRADEX_WS_ENV:
+        await websocket.close(code=1011)
+        return
     try:
         async with _ws_client.connect(
-                _TRADEX_WS, origin=_TRADEX_ORIGIN,
+                _TRADEX_WS_ENV, origin=_TRADEX_ORIGIN,
                 max_size=16 * 1024 * 1024) as upstream:
-            import asyncio
-
             async def to_upstream():
                 while True:
                     message = await websocket.receive()

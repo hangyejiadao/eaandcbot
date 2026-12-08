@@ -206,7 +206,7 @@ jobs:
               # ---- Install the freshly compiled EA and restart the terminal ----
               $terminalName = [System.IO.Path]::GetFileName($terminalPath)
               # 重启前清理桌面会话及 /portable 模式的 MT5 终端、编辑器及测试器；
-              # 忽略 Session 0 非 /portable 的 terminal64.exe（由 OpenOrdersNext/TradeXHub 托管且会被自动拉起，不加载桌面 portable 目录的 EA）。
+              # 忽略 Session 0 非 /portable 的 terminal64.exe（由 OpenOrdersNext 单服务托管且会被自动拉起，不加载桌面 portable 目录的 EA）。
               $mt5ProcessNames = @($terminalName, 'terminal64.exe', 'metaeditor64.exe', 'metatester64.exe') | Select-Object -Unique
               $mt5ProcessFilter = ($mt5ProcessNames | ForEach-Object { "Name='" + $_.Replace("'", "\'") + "'" }) -join ' OR '
               $getTargetMt5Processes = {

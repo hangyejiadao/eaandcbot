@@ -259,7 +259,9 @@ function Wait-HttpReady {
         [Parameter(Mandatory = $true)]
         [uri]$Uri,
 
-        [int]$TimeoutSeconds = 300
+        [int]$TimeoutSeconds = 300,
+
+        [switch]$RequireTradeX
     )
 
     $timer = [System.Diagnostics.Stopwatch]::StartNew()
@@ -278,6 +280,12 @@ function Wait-HttpReady {
                 -ErrorAction Stop
             if ([int]$response.StatusCode -eq 200 -and
                 $service.Status -eq "Running") {
+                if ($RequireTradeX) {
+                    $health = $response.Content | ConvertFrom-Json
+                    if ($health.tradex -ne $true) {
+                        throw "Embedded TradeX engine is not ready yet (tradex=$($health.tradex))."
+                    }
+                }
                 Write-Host "Service '$Name' is HTTP ready at $Uri."
                 return
             }
@@ -386,17 +394,16 @@ New-Item -ItemType Directory -Force -Path $staging | Out-Null
 $appRoot = Join-Path $InstallRoot "app"
 $tradexRoot = Join-Path $InstallRoot "tradex"
 $appBackup = $null
-$tradexBackup = $null
 $openOrdersEnvironment = $null
+$legacyTradeXEnvironment = $null
+$legacyTradeXRemoved = $false
 $serviceRemoved = $false
 
 try {
     Expand-Archive -LiteralPath $PackageZip -DestinationPath $staging -Force
 
     $stagedApp = Join-Path $staging "app"
-    $stagedTradeX = Join-Path $staging "tradex"
     $stagedNssm = Join-Path $staging "nssm.exe"
-    $hasStagedTradeX = Test-Path -LiteralPath (Join-Path $stagedTradeX "TradeXHub.exe")
 
     if (-not (Test-Path -LiteralPath (Join-Path $stagedApp "OpenOrdersNext.exe"))) {
         throw "Deployment package is missing required file: $(Join-Path $stagedApp 'OpenOrdersNext.exe')"
@@ -415,10 +422,7 @@ try {
         Write-Host "Package has no frontend dist; keeping the installed frontend."
     }
 
-    # 部署包是 PyInstaller 打好的 exe（自带运行时），服务器不需要 Python。
-    # 共享 nssm.exe：当后端与 TradeXHub 拆分部署时，另一服务可能正在运行并占用
-    # InstallRoot\nssm.exe，因此已有 nssm.exe 文件时直接复用而不覆盖；
-    # 若误建了同名目录则先清理再补齐文件。
+    # 部署包是 PyInstaller 打好的单 exe（已内嵌 TradeX 引擎，自带运行时），服务器不需要 Python。
     $installedNssm = Join-Path $InstallRoot "nssm.exe"
     if (Test-Path -LiteralPath $installedNssm -PathType Container) {
         Remove-Item -LiteralPath $installedNssm -Recurse -Force
@@ -432,7 +436,7 @@ try {
     $script:NssmPath = $installedNssm
     $script:LegacyStopped = $false
 
-    $preserved = @("data", "logs", "secrets")
+    $preserved = @("data", "data\tradex", "logs", "secrets")
     foreach ($directoryName in $preserved) {
         New-Item -ItemType Directory -Force -Path (Join-Path $InstallRoot $directoryName) | Out-Null
     }
@@ -442,24 +446,6 @@ try {
         Copy-Item -LiteralPath (Join-Path $appRoot "frontend") `
             -Destination (Join-Path $stagedApp "frontend") -Recurse -Force
         Write-Host "Prepared preserved frontend inside staged app directory."
-    }
-
-    if ($hasStagedTradeX) {
-        # 兼容包含 TradeXHub 的全量包：先在 staging 内打好 Vela 署名隐藏补丁。
-        $velaHtml = Get-ChildItem -LiteralPath $stagedTradeX -Recurse -Filter "vela.html" -File |
-            Select-Object -First 1
-        if ($velaHtml) {
-            $velaText = [System.IO.File]::ReadAllText($velaHtml.FullName)
-            if (-not $velaText.Contains("OO_HIDE_ATTRIBUTION") -and $velaText.Contains("</head>")) {
-                $velaStyle = "<style id=`"oo-hide-attribution`">.vela-attribution,.vela-attribution-custom{display:none!important}</style> <!-- OO_HIDE_ATTRIBUTION -->`n</head>"
-                $velaText = $velaText.Replace("</head>", $velaStyle)
-                $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-                [System.IO.File]::WriteAllText($velaHtml.FullName, $velaText, $utf8NoBom)
-                Write-Host "Patched vela.html: Vela chart attribution hidden (CSS)."
-            }
-        }
-    } else {
-        Write-Host "Package has no TradeXHub; leaving TradeXHub service and tradex directory untouched."
     }
 
     $secretPath = Join-Path $InstallRoot "secrets\admin-password.txt"
@@ -523,7 +509,9 @@ try {
         "OPENORDERS_HOST=0.0.0.0",
         "OPENORDERS_PORT=$Port",
         "OPENORDERS_ADMIN_PASSWORD=$adminPassword",
-        "OPENORDERS_BACKGROUND_ENABLED=$backgroundValue"
+        "OPENORDERS_BACKGROUND_ENABLED=$backgroundValue",
+        "LOCAL_MT5=1",
+        "TRADEX_DATA=$(Join-Path $InstallRoot "data\tradex")"
     )
     if (-not [string]::IsNullOrWhiteSpace($LogDatabasePath)) {
         $openOrdersEnvironment += "OPENORDERS_LOG_DB=$LogDatabasePath"
@@ -536,39 +524,25 @@ try {
     }
     if (-not [string]::IsNullOrWhiteSpace($terminalPath)) {
         $openOrdersEnvironment += "OPENORDERS_MT5_TERMINAL_PATH=$terminalPath"
+        $openOrdersEnvironment += "MT5_TERMINAL_PATH=$terminalPath"
     }
 
-    if ($hasStagedTradeX) {
-        $tradeXEnvironment = @(
+    # TradeX 已合并进 OpenOrdersNext 单进程：若服务器上仍存在旧版独立 TradeXHub 服务，
+    # 先停服并移除服务（保留原 tradex 目录待新服务就绪后再清理，失败时可无损回滚）。
+    $legacyTradeXService = Get-Service -Name $TradeXServiceName -ErrorAction SilentlyContinue
+    if ($null -ne $legacyTradeXService) {
+        $legacyTradeXEnvironment = @(
             "LOCAL_MT5=1",
             "HUB_HTTP_PORT=8770",
             "HUB_WS_PORT=8765",
             "TRADEX_DATA=$(Join-Path $InstallRoot "data\tradex")"
         )
         if (-not [string]::IsNullOrWhiteSpace($terminalPath)) {
-            $tradeXEnvironment += "MT5_TERMINAL_PATH=$terminalPath"
+            $legacyTradeXEnvironment += "MT5_TERMINAL_PATH=$terminalPath"
         }
-
         Remove-ManagedService -Name $TradeXServiceName
-        if (Test-Path -LiteralPath $tradexRoot) {
-            $tradexBackup = Join-Path $InstallRoot ("tradex.bak-" + (Get-Date -Format "yyyyMMddHHmmss"))
-            Move-Item -LiteralPath $tradexRoot -Destination $tradexBackup
-        }
-        Move-Item -LiteralPath $stagedTradeX -Destination $tradexRoot
-
-        Install-ManagedService `
-            -Name $TradeXServiceName `
-            -ExecutablePath (Join-Path $tradexRoot "TradeXHub.exe") `
-            -Parameters "" `
-            -AppDirectory $tradexRoot `
-            -DisplayName "TradeX Hub" `
-            -Description "TradeX chart hub; loopback only, accessed through OpenOrdersNext" `
-            -Environment $tradeXEnvironment
-
-        Wait-HttpReady `
-            -Name $TradeXServiceName `
-            -Uri "http://127.0.0.1:8770/api/status" `
-            -TimeoutSeconds 300
+        $legacyTradeXRemoved = $true
+        Write-Host "Legacy standalone service '$TradeXServiceName' stopped and removed (now merged into '$ServiceName')."
     }
 
     # 若旧版 .NET 服务仍在运行，先停服再拉起 OpenOrdersNext（失败自动回滚）。
@@ -608,7 +582,7 @@ try {
         -Parameters "" `
         -AppDirectory $InstallRoot `
         -DisplayName "OpenOrdersNext" `
-        -Description "OpenOrders Python and Vue migration preview" `
+        -Description "OpenOrdersNext unified service (web, trading, and embedded TradeX)" `
         -Environment $openOrdersEnvironment
 
     Wait-HttpReady `
@@ -616,16 +590,25 @@ try {
         -Uri "http://127.0.0.1:$Port/" `
         -TimeoutSeconds 300
 
+    Wait-HttpReady `
+        -Name $ServiceName `
+        -Uri "http://127.0.0.1:$Port/api/system/health" `
+        -TimeoutSeconds 60 `
+        -RequireTradeX
+
     if ($null -ne $appBackup -and (Test-Path -LiteralPath $appBackup)) {
         Remove-Item -LiteralPath $appBackup -Recurse -Force -ErrorAction SilentlyContinue
     }
-    if ($null -ne $tradexBackup -and (Test-Path -LiteralPath $tradexBackup)) {
-        Remove-Item -LiteralPath $tradexBackup -Recurse -Force -ErrorAction SilentlyContinue
+    # 新单服务验证通过后，再清理已淘汰的旧版独立 tradex 程序目录（data\tradex 保留不动）。
+    if (Test-Path -LiteralPath $tradexRoot) {
+        Remove-Item -LiteralPath $tradexRoot -Recurse -Force -ErrorAction SilentlyContinue
+        Write-Host "Removed legacy standalone TradeX directory: $tradexRoot (preserved data\tradex)."
     }
 
-    Write-Host "OpenOrdersNext deployed successfully."
+    Write-Host "OpenOrdersNext (with embedded TradeX) deployed successfully."
     Write-Host "Background tasks enabled: $backgroundValue"
     Write-Host "Local URL: http://127.0.0.1:$Port/"
+    Write-Host "Chart URL: http://127.0.0.1:$Port/tradex/"
 }
 catch {
     $hasAppBackup = ($null -ne $appBackup -and (Test-Path -LiteralPath $appBackup))
@@ -648,7 +631,7 @@ catch {
                     -Parameters "" `
                     -AppDirectory $InstallRoot `
                     -DisplayName "OpenOrdersNext" `
-                    -Description "OpenOrders Python and Vue migration preview" `
+                    -Description "OpenOrdersNext unified service (web, trading, and embedded TradeX)" `
                     -Environment $openOrdersEnvironment
             }
         }
@@ -670,11 +653,27 @@ catch {
                 -Parameters "" `
                 -AppDirectory $InstallRoot `
                 -DisplayName "OpenOrdersNext" `
-                -Description "OpenOrders Python and Vue migration preview" `
+                -Description "OpenOrdersNext unified service (web, trading, and embedded TradeX)" `
                 -Environment $openOrdersEnvironment
         }
         catch {
             Write-Host "OpenOrdersNext service restore warning: $($_.Exception.Message)"
+        }
+    }
+    if ($legacyTradeXRemoved -and $null -ne $legacyTradeXEnvironment -and (Test-Path -LiteralPath (Join-Path $tradexRoot "TradeXHub.exe"))) {
+        Write-Host "Restoring legacy standalone '$TradeXServiceName' service after failed cutover..."
+        try {
+            Install-ManagedService `
+                -Name $TradeXServiceName `
+                -ExecutablePath (Join-Path $tradexRoot "TradeXHub.exe") `
+                -Parameters "" `
+                -AppDirectory $tradexRoot `
+                -DisplayName "TradeX Hub" `
+                -Description "TradeX chart hub; loopback only, accessed through OpenOrdersNext" `
+                -Environment $legacyTradeXEnvironment
+        }
+        catch {
+            Write-Host "Legacy TradeXHub rollback warning: $($_.Exception.Message)"
         }
     }
     if ($script:LegacyStopped -and -not $hasAppBackup -and -not (Get-Service -Name $ServiceName -ErrorAction SilentlyContinue)) {

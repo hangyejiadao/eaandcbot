@@ -1,4 +1,4 @@
-name: Deploy OpenOrdersNext Backend to Windows Server
+name: Deploy OpenOrdersNext (with TradeX) to Windows Server
 
 on:
   push:
@@ -12,6 +12,11 @@ on:
       - "Other/OpenOrdersNext/deploy/windows/Install-OpenOrdersNext.ps1"
       - ".github/workflows/deploy-openorders-next.yml"
   workflow_dispatch:
+    inputs:
+      tradex_ref:
+        description: "TradeX 上游提交/分支/标签（留空使用默认锁定版本）"
+        required: false
+        default: ""
 
 concurrency:
   group: openorders-backend-deploy
@@ -29,6 +34,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Checkout TradeX
+        uses: actions/checkout@v4
+        with:
+          repository: saifullahshafin/open-source-tradingview
+          ref: ${{ inputs.tradex_ref || 'f8532c31af5060ee4dbafcce11fef0ea8f984aeb' }}
+          path: tradex-source
+
+      - name: Cache upgraded TradeX Pine bundle
+        id: pinecache
+        uses: actions/cache@v4
+        with:
+          path: tradex-pine-cache/vela.bundle.js
+          key: tradex-pine-bundle-v1-${{ hashFiles('Other/OpenOrdersNext/deploy/pyinstaller/OpenOrdersNext.spec', 'tradex-source/build/package-lock.json', 'tradex-source/build/entry.js') }}
 
       - name: Validate installer syntax
         shell: pwsh
@@ -51,20 +70,24 @@ jobs:
         with:
           python-version: "3.12"
           cache: "pip"
-          cache-dependency-path: Other/OpenOrdersNext/app/requirements.txt
+          cache-dependency-path: |
+            Other/OpenOrdersNext/app/requirements.txt
+            tradex-source/requirements.txt
 
       - name: Install Python dependencies and PyInstaller
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           python -m pip install --upgrade pip
-          python -m pip install -r 'Other\OpenOrdersNext\app\requirements.txt' MetaTrader5 pyinstaller
+          python -m pip install -r 'Other\OpenOrdersNext\app\requirements.txt' -r 'tradex-source\requirements.txt' MetaTrader5 pyinstaller
           if ($LASTEXITCODE -ne 0) { throw 'pip install failed' }
-          python -c "import fastapi, uvicorn, httpx, segno, numpy, websockets, MetaTrader5, tzdata; from zoneinfo import ZoneInfo; ZoneInfo('Asia/Shanghai'); print('build env imports OK')"
+          python -c "import fastapi, uvicorn, httpx, segno, numpy, pandas, pyarrow, websockets, MetaTrader5, tzdata; from zoneinfo import ZoneInfo; ZoneInfo('Asia/Shanghai'); print('unified build env imports OK')"
           if ($LASTEXITCODE -ne 0) { throw 'build env import check failed' }
 
-      - name: Build OpenOrdersNext executable with PyInstaller
+      - name: Build unified OpenOrdersNext executable with PyInstaller
         shell: pwsh
+        env:
+          TRADEX_PINE_CACHE_FILE: tradex-pine-cache/vela.bundle.js
         run: |
           $ErrorActionPreference = 'Stop'
           python -m PyInstaller --noconfirm --distpath 'pyi-dist' --workpath 'pyi-work-app' 'Other\OpenOrdersNext\deploy\pyinstaller\OpenOrdersNext.spec'
@@ -76,10 +99,23 @@ jobs:
           $npdll = Get-ChildItem 'pyi-dist\OpenOrdersNext\_internal\numpy.libs\*.dll' -ErrorAction SilentlyContinue | Select-Object -First 1
           if ($null -eq $npdll) { throw 'numpy.libs DLLs missing from OpenOrdersNext bundle' }
           Write-Host "numpy libs bundled: $($npdll.FullName)"
+          $papyd = Get-ChildItem 'pyi-dist\OpenOrdersNext\_internal\pyarrow\_parquet*.pyd' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($null -eq $papyd) { throw 'pyarrow _parquet pyd missing from OpenOrdersNext bundle' }
+          Write-Host "pyarrow bundled: $($papyd.FullName)"
           $tzfile = 'pyi-dist\OpenOrdersNext\_internal\tzdata\zoneinfo\Asia\Shanghai'
           if (-not (Test-Path $tzfile)) { throw 'tzdata Asia/Shanghai missing from OpenOrdersNext bundle' }
           Write-Host "tzdata bundled: $tzfile"
-          Write-Host 'OpenOrdersNext executable built'
+          foreach ($reqFile in @(
+            'pyi-dist\OpenOrdersNext\_internal\tradex_hub\server.py',
+            'pyi-dist\OpenOrdersNext\_internal\tradex_hub\hub.html',
+            'pyi-dist\OpenOrdersNext\_internal\tradex_hub\vela.html',
+            'pyi-dist\OpenOrdersNext\_internal\tradex_hub\vela.bundle.js',
+            'pyi-dist\OpenOrdersNext\_internal\tradex_hub\lab.js',
+            'pyi-dist\OpenOrdersNext\_internal\tradex_hub\feeds\okx.py'
+          )) {
+            if (-not (Test-Path $reqFile)) { throw "Embedded TradeX file missing from bundle: $reqFile" }
+          }
+          Write-Host 'Unified OpenOrdersNext + TradeX executable built and verified'
 
       - name: Stage deployment package
         shell: pwsh
@@ -103,7 +139,10 @@ jobs:
           $zip.Dispose()
           $hit = $names | Where-Object { $_ -like '*OpenOrdersNext.exe' } | Select-Object -First 1
           if ($null -eq $hit) { throw 'OpenOrdersNext.exe missing from deployment zip' }
+          $tx = $names | Where-Object { $_ -like '*tradex_hub/server.py' -or $_ -like '*tradex_hub\server.py' } | Select-Object -First 1
+          if ($null -eq $tx) { throw 'tradex_hub/server.py missing from deployment zip' }
           Write-Host "OpenOrdersNext.exe found in zip: $hit"
+          Write-Host "Embedded TradeX found in zip: $tx"
 
       - name: Install deployment SSH client
         shell: pwsh
@@ -112,7 +151,7 @@ jobs:
           python -m pip install --quiet paramiko
           if ($LASTEXITCODE -ne 0) { throw 'paramiko install failed' }
 
-      - name: Upload package and install OpenOrdersNext backend service
+      - name: Upload package and install unified OpenOrdersNext service
         shell: pwsh
         env:
           PYTHONIOENCODING: "utf-8:replace"
@@ -194,17 +233,34 @@ jobs:
 
           client = paramiko.SSHClient()
           client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-          client.connect(
-              hostname=host,
-              port=port,
-              username=username,
-              password=password,
-              timeout=30,
-              banner_timeout=30,
-              auth_timeout=30,
-              look_for_keys=False,
-              allow_agent=False,
-          )
+          last_err = None
+          for attempt in range(1, 4):
+              try:
+                  print(f"Connecting to {host}:{port} (attempt {attempt}/3)...", flush=True)
+                  client.connect(
+                      hostname=host,
+                      port=port,
+                      username=username,
+                      password=password,
+                      timeout=30,
+                      banner_timeout=60,
+                      auth_timeout=60,
+                      look_for_keys=False,
+                      allow_agent=False,
+                  )
+                  last_err = None
+                  break
+              except (OSError, paramiko.SSHException) as exc:
+                  last_err = exc
+                  print(f"SSH connect attempt {attempt}/3 failed: {exc}", flush=True)
+                  try:
+                      client.close()
+                  except Exception:
+                      pass
+                  if attempt < 3:
+                      time.sleep(5)
+          if last_err is not None:
+              raise last_err
           try:
               client.get_transport().set_keepalive(30)
 
@@ -250,11 +306,12 @@ jobs:
         shell: pwsh
         run: |
           @"
-          ### OpenOrdersNext backend deployment
+          ### OpenOrdersNext (with embedded TradeX) deployment
           - Server: $env:SERVER_HOST
           - Install root: $env:INSTALL_ROOT
-          - TradeXHub: untouched
+          - Service: OpenOrdersNext (single unified service; legacy TradeXHub retired)
           - URL: http://$env:SERVER_HOST/
+          - Chart URL: http://$env:SERVER_HOST/tradex/
           "@ | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
 
       - name: Send release success email
@@ -269,7 +326,7 @@ jobs:
           RELEASE_SMTP_PORT: ${{ vars.RELEASE_SMTP_PORT }}
           RELEASE_SMTP_USE_SSL: ${{ vars.RELEASE_SMTP_USE_SSL }}
           DEPLOY_SERVER: ${{ env.SERVER_HOST }}
-          DEPLOY_SERVICE: OpenOrdersNext Backend
+          DEPLOY_SERVICE: OpenOrdersNext (含内嵌 TradeX)
         run: |
           $ErrorActionPreference = 'Stop'
           @'
@@ -293,14 +350,15 @@ jobs:
           message = EmailMessage()
           message["From"] = recipient
           message["To"] = recipient
-          message["Subject"] = f"OpenOrdersNext 后端发版成功 - {commit[:7]}"
+          message["Subject"] = f"OpenOrdersNext 单服务（含 TradeX）发版成功 - {commit[:7]}"
           message.set_content(
-              "OpenOrdersNext 后端已成功发版（仅更新主服务，TradeXHub 与前端保持运行未变动）。\n\n"
+              "OpenOrdersNext（已合并内嵌 TradeX 看图引擎）已成功发版，前端静态资源保持未变动。\n\n"
               f"仓库：{repository}\n"
               f"提交：{commit}\n"
               f"服务器：{os.environ['DEPLOY_SERVER']}\n"
               f"服务：{os.environ['DEPLOY_SERVICE']}\n"
               f"访问地址：http://{os.environ['DEPLOY_SERVER']}/\n"
+              f"看图地址：http://{os.environ['DEPLOY_SERVER']}/tradex/\n"
               f"Actions：https://github.com/{repository}/actions/runs/{run_id}\n"
               f"北京时间：{deployed_at}\n"
           )

@@ -16,7 +16,19 @@ MT5 网关 —— 对 MetaTrader5 官方 Python 库的薄封装。
 from __future__ import annotations
 
 import os
+import threading
 import time
+
+# 进程级可重入锁：OpenOrdersNext 网关与内嵌 TradeX 共用同一个
+# MetaTrader5 原生扩展连接，所有 mt5.* 调用与重连都经此锁串行化，
+# 避免并发调用或重连时 shutdown/initialize 相互打断。
+MT5_LOCK = threading.RLock()
+
+
+def default_terminal_path() -> str:
+    return (os.environ.get("OPENORDERS_MT5_TERMINAL_PATH")
+            or os.environ.get("MT5_TERMINAL_PATH")
+            or "")
 
 # MT5 周期枚举 -> 库常量名(避免在模块顶层就 import 库,Linux 上也能导入本文件)
 _TF_NAMES = {
@@ -53,70 +65,82 @@ class Mt5Gateway:
         # 服务进程(会话 0)自动发现不到桌面会话里的终端,安装脚本会把
         # terminal64.exe 的完整路径写进 OPENORDERS_MT5_TERMINAL_PATH,
         # 这里显式传给 initialize(path=...),不再靠自动发现。
-        if "path" not in kwargs:
-            env_path = os.environ.get("OPENORDERS_MT5_TERMINAL_PATH")
-            if env_path:
-                kwargs["path"] = env_path
-        if not self.mt5.initialize(**kwargs):
-            raise RuntimeError(f"MT5 初始化失败:{self.mt5.last_error()}")
-        if not self.mt5.symbol_select(self.symbol, True):
-            raise RuntimeError(f"品种 {self.symbol} 无法加入 Market Watch")
+        with MT5_LOCK:
+            if "path" not in kwargs:
+                env_path = default_terminal_path()
+                if env_path:
+                    kwargs["path"] = env_path
+            already_ok = (
+                set(kwargs.keys()) <= {"path"}
+                and self.mt5.terminal_info() is not None
+                and self.mt5.account_info() is not None
+            )
+            if not already_ok:
+                if not self.mt5.initialize(**kwargs):
+                    raise RuntimeError(f"MT5 初始化失败:{self.mt5.last_error()}")
+            if not self.mt5.symbol_select(self.symbol, True):
+                raise RuntimeError(f"品种 {self.symbol} 无法加入 Market Watch")
 
     def shutdown(self) -> None:
-        self.mt5.shutdown()
+        with MT5_LOCK:
+            self.mt5.shutdown()
 
     def _reconnect(self) -> None:
         """终端重启/断线重连后,进程里缓存的连接会失效(account_info 等
         返回 None 且不会自愈),关掉旧连接重新 initialize 一次。"""
-        try:
-            self.mt5.shutdown()
-        except Exception:
-            pass
-        self.connect()
+        with MT5_LOCK:
+            try:
+                self.mt5.shutdown()
+            except Exception:
+                pass
+            self.connect()
 
     # ---------------- 行情 ----------------
 
     def symbol_info(self) -> dict:
-        info = self.mt5.symbol_info(self.symbol)
-        if info is None:
-            self._reconnect()
+        with MT5_LOCK:
             info = self.mt5.symbol_info(self.symbol)
-        if info is None:
-            raise RuntimeError(f"取不到品种信息:{self.symbol}")
-        return {
-            "point": info.point,
-            "digits": info.digits,
-            "contract_size": info.trade_contract_size,
-            "volume_min": info.volume_min,
-            "volume_max": info.volume_max,
-            "volume_step": info.volume_step,
-            "stops_level": info.trade_stops_level,
-        }
+            if info is None:
+                self._reconnect()
+                info = self.mt5.symbol_info(self.symbol)
+            if info is None:
+                raise RuntimeError(f"取不到品种信息:{self.symbol}")
+            return {
+                "point": info.point,
+                "digits": info.digits,
+                "contract_size": info.trade_contract_size,
+                "volume_min": info.volume_min,
+                "volume_max": info.volume_max,
+                "volume_step": info.volume_step,
+                "stops_level": info.trade_stops_level,
+            }
 
     def tick(self) -> dict:
-        t = self.mt5.symbol_info_tick(self.symbol)
-        if t is None:
-            self._reconnect()
+        with MT5_LOCK:
             t = self.mt5.symbol_info_tick(self.symbol)
-        if t is None:
-            raise RuntimeError(f"取不到 tick:{self.symbol}")
-        return {"bid": t.bid, "ask": t.ask, "time": t.time}
+            if t is None:
+                self._reconnect()
+                t = self.mt5.symbol_info_tick(self.symbol)
+            if t is None:
+                raise RuntimeError(f"取不到 tick:{self.symbol}")
+            return {"bid": t.bid, "ask": t.ask, "time": t.time}
 
     def closed_bars(self, timeframe: int, count: int) -> list[dict]:
         """
         取最近 count 根【已收盘】K 线(正序,最旧在前)。
         copy_rates_from_pos 的 start_pos=1 表示从上一根已收盘 K 线开始。
         """
-        tf_const = getattr(self.mt5, _TF_NAMES[timeframe])
-        rates = self.mt5.copy_rates_from_pos(self.symbol, tf_const, 1, count)
-        if rates is None:
-            return []
-        return [
-            {"time": int(r["time"]), "open": float(r["open"]),
-             "high": float(r["high"]), "low": float(r["low"]),
-             "close": float(r["close"]), "tick_volume": int(r["tick_volume"])}
-            for r in rates
-        ]
+        with MT5_LOCK:
+            tf_const = getattr(self.mt5, _TF_NAMES[timeframe])
+            rates = self.mt5.copy_rates_from_pos(self.symbol, tf_const, 1, count)
+            if rates is None:
+                return []
+            return [
+                {"time": int(r["time"]), "open": float(r["open"]),
+                 "high": float(r["high"]), "low": float(r["low"]),
+                 "close": float(r["close"]), "tick_volume": int(r["tick_volume"])}
+                for r in rates
+            ]
 
     def last_bar_time(self, timeframe: int) -> int | None:
         bars = self.closed_bars(timeframe, 1)
@@ -125,44 +149,47 @@ class Mt5Gateway:
     # ---------------- 账户与持仓 ----------------
 
     def account(self) -> dict:
-        a = self.mt5.account_info()
-        if a is None:
-            self._reconnect()
+        with MT5_LOCK:
             a = self.mt5.account_info()
-        if a is None:
-            raise RuntimeError("取不到账户信息")
-        return {"login": a.login, "balance": a.balance, "equity": a.equity,
-                "margin_free": a.margin_free, "server": a.server}
+            if a is None:
+                self._reconnect()
+                a = self.mt5.account_info()
+            if a is None:
+                raise RuntimeError("取不到账户信息")
+            return {"login": a.login, "balance": a.balance, "equity": a.equity,
+                    "margin_free": a.margin_free, "server": a.server}
 
     def positions(self, magic: int | None = None) -> list[dict]:
-        rows = self.mt5.positions_get(symbol=self.symbol)
-        if rows is None:
-            self._reconnect()
+        with MT5_LOCK:
             rows = self.mt5.positions_get(symbol=self.symbol)
-        rows = rows or []
-        out = []
-        for p in rows:
-            if magic is not None and p.magic != magic:
-                continue
-            out.append({
-                "ticket": p.ticket, "symbol": p.symbol,
-                "direction": 1 if p.type == self.mt5.POSITION_TYPE_BUY else -1,
-                "volume": p.volume, "price_open": p.price_open,
-                "price_current": p.price_current, "sl": p.sl, "tp": p.tp,
-                "profit": p.profit, "magic": p.magic, "comment": p.comment,
-                "time": time.strftime(
-                    "%Y-%m-%d %H:%M:%S", time.localtime(p.time)),
-            })
-        return out
+            if rows is None:
+                self._reconnect()
+                rows = self.mt5.positions_get(symbol=self.symbol)
+            rows = rows or []
+            out = []
+            for p in rows:
+                if magic is not None and p.magic != magic:
+                    continue
+                out.append({
+                    "ticket": p.ticket, "symbol": p.symbol,
+                    "direction": 1 if p.type == self.mt5.POSITION_TYPE_BUY else -1,
+                    "volume": p.volume, "price_open": p.price_open,
+                    "price_current": p.price_current, "sl": p.sl, "tp": p.tp,
+                    "profit": p.profit, "magic": p.magic, "comment": p.comment,
+                    "time": time.strftime(
+                        "%Y-%m-%d %H:%M:%S", time.localtime(p.time)),
+                })
+            return out
 
     # ---------------- 品种目录 ----------------
 
     def all_symbols(self) -> list[dict]:
         """终端全部品种(名称/分类路径/描述),供品种目录与收藏使用。"""
-        rows = self.mt5.symbols_get() or []
-        return [{"name": s.name, "path": getattr(s, "path", "") or "",
-                 "description": getattr(s, "description", "") or ""}
-                for s in rows]
+        with MT5_LOCK:
+            rows = self.mt5.symbols_get() or []
+            return [{"name": s.name, "path": getattr(s, "path", "") or "",
+                     "description": getattr(s, "description", "") or ""}
+                    for s in rows]
 
     # ---------------- 挂单 ----------------
 
@@ -174,151 +201,158 @@ class Mt5Gateway:
 
     def pending_orders(self, symbol: str | None = None) -> list[dict]:
         """当前账户全部挂单(可按品种过滤),字段同老「当前挂单」表。"""
-        if symbol:
-            rows = self.mt5.orders_get(symbol=symbol) or []
-        else:
-            rows = self.mt5.orders_get() or []
-        out = []
-        for o in rows:
-            out.append({
-                "ticket": o.ticket, "symbol": o.symbol,
-                "type": self._ORDER_TYPE_NAMES.get(o.type, str(o.type)),
-                "type_raw": o.type,
-                "volume": o.volume_initial,
-                "price_open": o.price_open,
-                "price_current": o.price_current,
-                "sl": o.sl, "tp": o.tp,
-                "time_setup": time.strftime(
-                    "%Y-%m-%d %H:%M:%S", time.localtime(o.time_setup)),
-                "magic": o.magic, "comment": o.comment,
-            })
-        return out
+        with MT5_LOCK:
+            if symbol:
+                rows = self.mt5.orders_get(symbol=symbol) or []
+            else:
+                rows = self.mt5.orders_get() or []
+            out = []
+            for o in rows:
+                out.append({
+                    "ticket": o.ticket, "symbol": o.symbol,
+                    "type": self._ORDER_TYPE_NAMES.get(o.type, str(o.type)),
+                    "type_raw": o.type,
+                    "volume": o.volume_initial,
+                    "price_open": o.price_open,
+                    "price_current": o.price_current,
+                    "sl": o.sl, "tp": o.tp,
+                    "time_setup": time.strftime(
+                        "%Y-%m-%d %H:%M:%S", time.localtime(o.time_setup)),
+                    "magic": o.magic, "comment": o.comment,
+                })
+            return out
 
     def pending_order(self, order_type: str, volume: float, price: float,
                       sl: float = 0.0, tp: float = 0.0, magic: int = 0,
                       comment: str = "") -> dict:
         """挂单下单(TRADE_ACTION_PENDING)。order_type 为
         buy_limit/sell_limit/buy_stop/sell_stop 之一。"""
-        type_const = {
-            "buy_limit": self.mt5.ORDER_TYPE_BUY_LIMIT,
-            "sell_limit": self.mt5.ORDER_TYPE_SELL_LIMIT,
-            "buy_stop": self.mt5.ORDER_TYPE_BUY_STOP,
-            "sell_stop": self.mt5.ORDER_TYPE_SELL_STOP,
-        }[order_type]
-        request = {
-            "action": self.mt5.TRADE_ACTION_PENDING,
-            "symbol": self.symbol,
-            "volume": volume,
-            "type": type_const,
-            "price": price,
-            "sl": sl,
-            "tp": tp,
-            "magic": magic,
-            "comment": comment,
-            "type_time": self.mt5.ORDER_TIME_GTC,
-            "type_filling": self.mt5.ORDER_FILLING_IOC,
-        }
-        result = self.mt5.order_send(request)
-        if result is None:
-            return {"retcode": None, "comment": "no result", "order": 0,
-                    "price": price}
-        return {"retcode": result.retcode, "comment": result.comment,
-                "order": result.order, "price": price}
+        with MT5_LOCK:
+            type_const = {
+                "buy_limit": self.mt5.ORDER_TYPE_BUY_LIMIT,
+                "sell_limit": self.mt5.ORDER_TYPE_SELL_LIMIT,
+                "buy_stop": self.mt5.ORDER_TYPE_BUY_STOP,
+                "sell_stop": self.mt5.ORDER_TYPE_SELL_STOP,
+            }[order_type]
+            request = {
+                "action": self.mt5.TRADE_ACTION_PENDING,
+                "symbol": self.symbol,
+                "volume": volume,
+                "type": type_const,
+                "price": price,
+                "sl": sl,
+                "tp": tp,
+                "magic": magic,
+                "comment": comment,
+                "type_time": self.mt5.ORDER_TIME_GTC,
+                "type_filling": self.mt5.ORDER_FILLING_IOC,
+            }
+            result = self.mt5.order_send(request)
+            if result is None:
+                return {"retcode": None, "comment": "no result", "order": 0,
+                        "price": price}
+            return {"retcode": result.retcode, "comment": result.comment,
+                    "order": result.order, "price": price}
 
     def remove_order(self, ticket: int) -> dict:
         """删除挂单(TRADE_ACTION_REMOVE)。"""
-        request = {"action": self.mt5.TRADE_ACTION_REMOVE,
-                   "order": ticket}
-        result = self.mt5.order_send(request)
-        if result is None:
-            return {"retcode": None, "comment": "no result"}
-        return {"retcode": result.retcode, "comment": result.comment}
+        with MT5_LOCK:
+            request = {"action": self.mt5.TRADE_ACTION_REMOVE,
+                       "order": ticket}
+            result = self.mt5.order_send(request)
+            if result is None:
+                return {"retcode": None, "comment": "no result"}
+            return {"retcode": result.retcode, "comment": result.comment}
 
     def modify_order_sltp(self, ticket: int, sl: float, tp: float) -> dict:
         """改挂单的止损/止盈(TRADE_ACTION_MODIFY,价格保持不变)。"""
-        rows = self.mt5.orders_get(ticket=ticket) or []
-        if not rows:
-            return {"retcode": None, "comment": "order not found"}
-        o = rows[0]
-        request = {
-            "action": self.mt5.TRADE_ACTION_MODIFY,
-            "order": ticket,
-            "symbol": o.symbol,
-            "price": o.price_open,
-            "sl": sl,
-            "tp": tp,
-            "type_time": self.mt5.ORDER_TIME_GTC,
-        }
-        result = self.mt5.order_send(request)
-        if result is None:
-            return {"retcode": None, "comment": "no result"}
-        return {"retcode": result.retcode, "comment": result.comment}
+        with MT5_LOCK:
+            rows = self.mt5.orders_get(ticket=ticket) or []
+            if not rows:
+                return {"retcode": None, "comment": "order not found"}
+            o = rows[0]
+            request = {
+                "action": self.mt5.TRADE_ACTION_MODIFY,
+                "order": ticket,
+                "symbol": o.symbol,
+                "price": o.price_open,
+                "sl": sl,
+                "tp": tp,
+                "type_time": self.mt5.ORDER_TIME_GTC,
+            }
+            result = self.mt5.order_send(request)
+            if result is None:
+                return {"retcode": None, "comment": "no result"}
+            return {"retcode": result.retcode, "comment": result.comment}
 
     # ---------------- 交易 ----------------
 
     def market_order(self, direction: int, volume: float, sl: float = 0.0,
                      tp: float = 0.0, magic: int = 0,
                      comment: str = "") -> dict:
-        tick = self.tick()
-        price = tick["ask"] if direction > 0 else tick["bid"]
-        request = {
-            "action": self.mt5.TRADE_ACTION_DEAL,
-            "symbol": self.symbol,
-            "volume": volume,
-            "type": (self.mt5.ORDER_TYPE_BUY if direction > 0
-                     else self.mt5.ORDER_TYPE_SELL),
-            "price": price,
-            "sl": sl,
-            "tp": tp,
-            "magic": magic,
-            "comment": comment,
-            "type_time": self.mt5.ORDER_TIME_GTC,
-            "type_filling": self.mt5.ORDER_FILLING_IOC,
-        }
-        result = self.mt5.order_send(request)
-        if result is None:
-            return {"retcode": None, "comment": "no result", "order": 0,
-                    "price": price}
-        return {"retcode": result.retcode, "comment": result.comment,
-                "order": result.order, "price": price}
+        with MT5_LOCK:
+            tick = self.tick()
+            price = tick["ask"] if direction > 0 else tick["bid"]
+            request = {
+                "action": self.mt5.TRADE_ACTION_DEAL,
+                "symbol": self.symbol,
+                "volume": volume,
+                "type": (self.mt5.ORDER_TYPE_BUY if direction > 0
+                         else self.mt5.ORDER_TYPE_SELL),
+                "price": price,
+                "sl": sl,
+                "tp": tp,
+                "magic": magic,
+                "comment": comment,
+                "type_time": self.mt5.ORDER_TIME_GTC,
+                "type_filling": self.mt5.ORDER_FILLING_IOC,
+            }
+            result = self.mt5.order_send(request)
+            if result is None:
+                return {"retcode": None, "comment": "no result", "order": 0,
+                        "price": price}
+            return {"retcode": result.retcode, "comment": result.comment,
+                    "order": result.order, "price": price}
 
     def close_position(self, ticket: int) -> dict:
-        rows = self.mt5.positions_get(ticket=ticket) or []
-        if not rows:
-            return {"retcode": None, "comment": "position not found"}
-        p = rows[0]
-        tick = self.tick()
-        is_buy = p.type == self.mt5.POSITION_TYPE_BUY
-        request = {
-            "action": self.mt5.TRADE_ACTION_DEAL,
-            "symbol": self.symbol,
-            "volume": p.volume,
-            "type": (self.mt5.ORDER_TYPE_SELL if is_buy
-                     else self.mt5.ORDER_TYPE_BUY),
-            "position": ticket,
-            "price": tick["bid"] if is_buy else tick["ask"],
-            "magic": p.magic,
-            "comment": "openorders close",
-            "type_time": self.mt5.ORDER_TIME_GTC,
-            "type_filling": self.mt5.ORDER_FILLING_IOC,
-        }
-        result = self.mt5.order_send(request)
-        if result is None:
-            return {"retcode": None, "comment": "no result"}
-        return {"retcode": result.retcode, "comment": result.comment}
+        with MT5_LOCK:
+            rows = self.mt5.positions_get(ticket=ticket) or []
+            if not rows:
+                return {"retcode": None, "comment": "position not found"}
+            p = rows[0]
+            tick = self.tick()
+            is_buy = p.type == self.mt5.POSITION_TYPE_BUY
+            request = {
+                "action": self.mt5.TRADE_ACTION_DEAL,
+                "symbol": self.symbol,
+                "volume": p.volume,
+                "type": (self.mt5.ORDER_TYPE_SELL if is_buy
+                         else self.mt5.ORDER_TYPE_BUY),
+                "position": ticket,
+                "price": tick["bid"] if is_buy else tick["ask"],
+                "magic": p.magic,
+                "comment": "openorders close",
+                "type_time": self.mt5.ORDER_TIME_GTC,
+                "type_filling": self.mt5.ORDER_FILLING_IOC,
+            }
+            result = self.mt5.order_send(request)
+            if result is None:
+                return {"retcode": None, "comment": "no result"}
+            return {"retcode": result.retcode, "comment": result.comment}
 
     def modify_sltp(self, ticket: int, sl: float, tp: float) -> dict:
-        request = {
-            "action": self.mt5.TRADE_ACTION_SLTP,
-            "symbol": self.symbol,
-            "position": ticket,
-            "sl": sl,
-            "tp": tp,
-        }
-        result = self.mt5.order_send(request)
-        if result is None:
-            return {"retcode": None, "comment": "no result"}
-        return {"retcode": result.retcode, "comment": result.comment}
+        with MT5_LOCK:
+            request = {
+                "action": self.mt5.TRADE_ACTION_SLTP,
+                "symbol": self.symbol,
+                "position": ticket,
+                "sl": sl,
+                "tp": tp,
+            }
+            result = self.mt5.order_send(request)
+            if result is None:
+                return {"retcode": None, "comment": "no result"}
+            return {"retcode": result.retcode, "comment": result.comment}
 
     def batch_set_sltp(self, direction: int, sl: float | None = None,
                        tp: float | None = None) -> dict:
