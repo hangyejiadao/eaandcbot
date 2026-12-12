@@ -9,9 +9,15 @@
 ```text
 cbots/MacdRsiCrossBot/
   MacdRsiCrossBot.sln                  # 解决方案（兼容 .NET 8 Docker 与本地 .NET SDK）
-  MacdRsiCrossBot.Core/                # 纯 C# 策略状态机、跨周期收盘计算、ATR 与分档移动止损
-  MacdRsiCrossBot/                     # cTrader Robot 执行层，编译生成 MacdRsiCrossBot.algo
-  MacdRsiCrossBot.Tests/               # xUnit 核心逻辑与风控单元测试
+  MacdRsiCrossBot.Core/                # 纯 C# 策略状态机、跨周期收盘计算、ATR/移动止损、执行保护与日志格式化
+  MacdRsiCrossBot/                     # cTrader Robot 分层运行层，编译生成 MacdRsiCrossBot.algo
+    MacdRsiCrossBot.cs                 # Robot 宿主入口（生命周期回调与模块组装）
+    MacdRsiCrossBot.Parameters.cs      # cTrader 可视化/CLI 参数声明分部类
+    Application/                       # 应用编排层（TradingSessionCoordinator）
+    MarketData/                        # 行情与指标数据层（IndicatorMarketDataFeed）
+    Execution/                         # 风控门禁、下单执行与分档移动止损服务
+    Logging/                           # 结构化中文日志层（StrategyLogger）
+  MacdRsiCrossBot.Tests/               # xUnit 核心逻辑、执行保护与风控单元测试
   Dockerfile                           # 多阶段 Docker 构建与单测验证
   compose.yaml                         # 本地一键构建并导出 .algo 产物
   deploy/                              # ctrader-console Docker 运行配置与 .env.example
