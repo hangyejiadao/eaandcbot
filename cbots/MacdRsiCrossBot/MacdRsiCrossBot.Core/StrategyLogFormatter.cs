@@ -82,6 +82,30 @@ namespace MacdRsiCrossBot.Core
         }
 
         /// <summary>
+        /// 将已收盘 MACD 的金叉/死叉/延续状态枚举转换为中文日志文案。
+        /// </summary>
+        /// <param name="state">MACD 状态枚举。</param>
+        /// <returns>对应的中文状态描述。</returns>
+        public static string FormatMacdState(MacdRelationState state)
+        {
+            switch (state)
+            {
+                case MacdRelationState.GoldenCross:
+                    return "金叉(新交叉)";
+                case MacdRelationState.DeathCross:
+                    return "死叉(新交叉)";
+                case MacdRelationState.BullishContinuation:
+                    return "金叉延续(主线>信号线)";
+                case MacdRelationState.BearishContinuation:
+                    return "死叉延续(主线<信号线)";
+                case MacdRelationState.Neutral:
+                    return "粘合(主线=信号线)";
+                default:
+                    return "未知";
+            }
+        }
+
+        /// <summary>
         /// 将 MACD 交叉未触发开仓的原因枚举转换为便于排查的中文说明。
         /// </summary>
         /// <param name="reason">未触发开仓的原因枚举。</param>

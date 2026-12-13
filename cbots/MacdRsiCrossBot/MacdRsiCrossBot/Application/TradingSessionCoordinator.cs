@@ -134,6 +134,19 @@ namespace cAlgo.Robots.MacdRsiCross.Application
                     outcome.RsiBarOpenTimeUtc);
             }
 
+            if (outcome.HasMacdBarUpdate)
+            {
+                _logger.LogMacdBarStatus(
+                    _marketDataFeed.MacdTimeFrameName,
+                    outcome.MacdState,
+                    outcome.MacdMainPrevious,
+                    outcome.MacdSignalPrevious,
+                    outcome.MacdMainCurrent,
+                    outcome.MacdSignalCurrent,
+                    outcome.SignalBarOpenTimeUtc,
+                    outcome.PendingSignalAtCross);
+            }
+
             if (outcome.Signal == EntrySignalType.None &&
                 outcome.ObservedMacdCross != MacdCrossDirection.None &&
                 outcome.CrossSkipReason != MacdCrossSkipReason.None)

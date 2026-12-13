@@ -266,5 +266,31 @@ namespace MacdRsiCrossBot.Tests
             Assert.Equal(MacdCrossDirection.GoldenCross, oppositeZone.ObservedMacdCross);
             Assert.Equal(MacdCrossSkipReason.OppositeRsiZone, oppositeZone.CrossSkipReason);
         }
+
+        [Fact]
+        public void Evaluate_ReportsMacdCrossAndContinuationStates()
+        {
+            var engine = new MacdRsiCrossEngine(30.0, 70.0);
+            var t0 = new DateTime(2026, 11, 20, 10, 0, 0, DateTimeKind.Utc);
+            var t1 = new DateTime(2026, 11, 20, 11, 0, 0, DateTimeKind.Utc);
+            var t2 = new DateTime(2026, 11, 20, 12, 0, 0, DateTimeKind.Utc);
+            var t3 = new DateTime(2026, 11, 20, 13, 0, 0, DateTimeKind.Utc);
+
+            var golden = engine.Evaluate(RsiBar(t0, "Hour", 50.0), MacdBar(t0, "Hour", -0.1, 0.0, 0.2, 0.0));
+            Assert.True(golden.HasMacdBarUpdate);
+            Assert.Equal(MacdRelationState.GoldenCross, golden.MacdState);
+
+            var bullish = engine.Evaluate(RsiBar(t1, "Hour", 55.0), MacdBar(t1, "Hour", 0.2, 0.0, 0.3, 0.1));
+            Assert.True(bullish.HasMacdBarUpdate);
+            Assert.Equal(MacdRelationState.BullishContinuation, bullish.MacdState);
+
+            var death = engine.Evaluate(RsiBar(t2, "Hour", 55.0), MacdBar(t2, "Hour", 0.3, 0.1, -0.05, 0.05));
+            Assert.True(death.HasMacdBarUpdate);
+            Assert.Equal(MacdRelationState.DeathCross, death.MacdState);
+
+            var bearish = engine.Evaluate(RsiBar(t3, "Hour", 45.0), MacdBar(t3, "Hour", -0.05, 0.05, -0.2, 0.0));
+            Assert.True(bearish.HasMacdBarUpdate);
+            Assert.Equal(MacdRelationState.BearishContinuation, bearish.MacdState);
+        }
     }
 }

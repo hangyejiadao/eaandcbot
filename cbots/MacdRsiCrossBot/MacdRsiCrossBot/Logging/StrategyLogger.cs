@@ -154,6 +154,39 @@ namespace cAlgo.Robots.MacdRsiCross.Logging
         }
 
         /// <summary>
+        /// 输出每根已收盘 MACD K 线的金叉/死叉/延续状态及主线与信号线数值，便于与图表指标核对。
+        /// </summary>
+        /// <param name="macdTimeFrameName">MACD 应用时间周期名称。</param>
+        /// <param name="macdState">当前已收盘 MACD 状态（新金叉、新死叉、金叉延续、死叉延续或粘合）。</param>
+        /// <param name="mainPrevious">前一根已收盘 MACD 主线数值。</param>
+        /// <param name="signalPrevious">前一根已收盘 MACD 信号线数值。</param>
+        /// <param name="mainCurrent">当前已收盘 MACD 主线数值。</param>
+        /// <param name="signalCurrent">当前已收盘 MACD 信号线数值。</param>
+        /// <param name="macdBarOpenTimeUtc">当前已收盘 MACD K 线开盘时间。</param>
+        /// <param name="pendingDirection">此时状态机中的等待方向。</param>
+        public void LogMacdBarStatus(
+            string macdTimeFrameName,
+            MacdRelationState macdState,
+            double mainPrevious,
+            double signalPrevious,
+            double mainCurrent,
+            double signalCurrent,
+            DateTime macdBarOpenTimeUtc,
+            PendingSignalDirection pendingDirection)
+        {
+            WriteFormatted(
+                "MACD({0}) 状态：{1}，前柱(Main={2:F5}, Signal={3:F5}) -> 当前柱(Main={4:F5}, Signal={5:F5})，K线={6}，当前等待={7}。",
+                macdTimeFrameName,
+                StrategyLogFormatter.FormatMacdState(macdState),
+                mainPrevious,
+                signalPrevious,
+                mainCurrent,
+                signalCurrent,
+                StrategyLogFormatter.FormatUtcTime(macdBarOpenTimeUtc),
+                pendingDirection);
+        }
+
+        /// <summary>
         /// 输出已收盘 MACD 发生金叉/死叉但未满足状态机条件而跳过开仓的诊断日志。
         /// </summary>
         /// <param name="macdTimeFrameName">MACD 应用时间周期名称。</param>

@@ -83,6 +83,11 @@ namespace MacdRsiCrossBot.Tests
             Assert.Equal("金叉", StrategyLogFormatter.FormatCrossDirection(MacdCrossDirection.GoldenCross));
             Assert.Equal("死叉", StrategyLogFormatter.FormatCrossDirection(MacdCrossDirection.DeathCross));
             Assert.Equal("无", StrategyLogFormatter.FormatCrossDirection(MacdCrossDirection.None));
+            Assert.Equal("金叉(新交叉)", StrategyLogFormatter.FormatMacdState(MacdRelationState.GoldenCross));
+            Assert.Equal("死叉(新交叉)", StrategyLogFormatter.FormatMacdState(MacdRelationState.DeathCross));
+            Assert.Equal("金叉延续(主线>信号线)", StrategyLogFormatter.FormatMacdState(MacdRelationState.BullishContinuation));
+            Assert.Equal("死叉延续(主线<信号线)", StrategyLogFormatter.FormatMacdState(MacdRelationState.BearishContinuation));
+            Assert.Equal("粘合(主线=信号线)", StrategyLogFormatter.FormatMacdState(MacdRelationState.Neutral));
             Assert.Contains("无等待", StrategyLogFormatter.FormatCrossSkipReason(MacdCrossSkipReason.NoPendingSignal));
             Assert.Contains("相反", StrategyLogFormatter.FormatCrossSkipReason(MacdCrossSkipReason.PendingDirectionMismatch));
             Assert.Contains("不早于", StrategyLogFormatter.FormatCrossSkipReason(MacdCrossSkipReason.ArmedNotBeforeMacdBar));

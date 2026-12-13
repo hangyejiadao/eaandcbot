@@ -188,11 +188,20 @@ namespace MacdRsiCrossBot.Core
             var crossSkipReason = MacdCrossSkipReason.None;
             var pendingAtCross = _pendingSignal;
             var observedMacdBarOpenUtc = DateTime.MinValue;
+            var macdState = MacdRelationState.Unknown;
+            var macdMainPrevious = 0.0;
+            var macdSignalPrevious = 0.0;
+            var macdMainCurrent = 0.0;
+            var macdSignalCurrent = 0.0;
 
             if (hasNewMacdBar)
             {
                 _lastProcessedMacdBarUtc = macdSnapshot.BarOpenTimeUtc;
                 observedMacdBarOpenUtc = macdSnapshot.BarOpenTimeUtc;
+                macdMainPrevious = macdSnapshot.MainPrevious;
+                macdSignalPrevious = macdSnapshot.SignalPrevious;
+                macdMainCurrent = macdSnapshot.MainCurrent;
+                macdSignalCurrent = macdSnapshot.SignalCurrent;
 
                 var goldenCross = macdSnapshot.MainPrevious <= macdSnapshot.SignalPrevious &&
                                   macdSnapshot.MainCurrent > macdSnapshot.SignalCurrent;
@@ -202,9 +211,27 @@ namespace MacdRsiCrossBot.Core
                                             _signalArmedCloseUtc < macdSnapshot.BarCloseTimeUtc;
 
                 if (goldenCross)
+                {
                     observedCross = MacdCrossDirection.GoldenCross;
+                    macdState = MacdRelationState.GoldenCross;
+                }
                 else if (deathCross)
+                {
                     observedCross = MacdCrossDirection.DeathCross;
+                    macdState = MacdRelationState.DeathCross;
+                }
+                else if (macdSnapshot.MainCurrent > macdSnapshot.SignalCurrent)
+                {
+                    macdState = MacdRelationState.BullishContinuation;
+                }
+                else if (macdSnapshot.MainCurrent < macdSnapshot.SignalCurrent)
+                {
+                    macdState = MacdRelationState.BearishContinuation;
+                }
+                else
+                {
+                    macdState = MacdRelationState.Neutral;
+                }
 
                 var longSignal = armedBeforeCurrentBar &&
                                  _pendingSignal == PendingSignalDirection.Long &&
@@ -229,7 +256,13 @@ namespace MacdRsiCrossBot.Core
                         PendingSignalDirection.None,
                         observedCross,
                         MacdCrossSkipReason.None,
-                        pendingAtCross);
+                        pendingAtCross,
+                        true,
+                        macdState,
+                        macdMainPrevious,
+                        macdSignalPrevious,
+                        macdMainCurrent,
+                        macdSignalCurrent);
                 }
 
                 if (shortSignal)
@@ -246,7 +279,13 @@ namespace MacdRsiCrossBot.Core
                         PendingSignalDirection.None,
                         observedCross,
                         MacdCrossSkipReason.None,
-                        pendingAtCross);
+                        pendingAtCross,
+                        true,
+                        macdState,
+                        macdMainPrevious,
+                        macdSignalPrevious,
+                        macdMainCurrent,
+                        macdSignalCurrent);
                 }
 
                 if (observedCross != MacdCrossDirection.None)
@@ -272,7 +311,13 @@ namespace MacdRsiCrossBot.Core
                     PendingSignalDirection.None,
                     observedCross,
                     crossSkipReason,
-                    pendingAtCross);
+                    pendingAtCross,
+                    hasNewMacdBar,
+                    macdState,
+                    macdMainPrevious,
+                    macdSignalPrevious,
+                    macdMainCurrent,
+                    macdSignalCurrent);
             }
 
             var newlyArmed = PendingSignalDirection.None;
@@ -302,7 +347,13 @@ namespace MacdRsiCrossBot.Core
                 newlyArmed,
                 observedCross,
                 crossSkipReason,
-                pendingAtCross);
+                pendingAtCross,
+                hasNewMacdBar,
+                macdState,
+                macdMainPrevious,
+                macdSignalPrevious,
+                macdMainCurrent,
+                macdSignalCurrent);
         }
 
         /// <summary>
