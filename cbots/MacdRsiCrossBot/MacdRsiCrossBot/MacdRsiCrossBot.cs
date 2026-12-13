@@ -11,7 +11,7 @@ namespace cAlgo.Robots
     /// RSI 超卖/超买 + 自定义周期 MACD 金叉/死叉交易 cBot（移植自 MQL5 MacdRsiDivergenceAlgo.mq5）。
     /// 本文件仅作为 cTrader Robot 宿主入口，负责生命周期回调与各分层模块的组装。
     /// </summary>
-    [Robot(TimeZone = TimeZones.UTC, AccessRights = AccessRights.None)]
+    [Robot(TimeZone = TimeZones.ChinaStandardTime, AccessRights = AccessRights.FullAccess)]
     public sealed partial class MacdRsiCrossBot : Robot
     {
         private StrategyLogger? _logger;

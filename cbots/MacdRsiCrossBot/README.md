@@ -49,8 +49,6 @@ cbots/MacdRsiCrossBot/
 | MACD 参数 | MACD 计算价格 | `MacdAppliedPrice` | `Close` | MACD 价格口径 |
 | 交易与风控 | 启用实际下单 | `EnableTrading` | `false` | `false` 时只打日志不下单 |
 | 交易与风控 | 每次交易手数(手) | `LotSize` | `0.10` | 下单前按品种规则标准化 |
-| 交易与风控 | 最大允许滑点(pip) | `MaxSlippagePips` | `2.0` | `> 0` 使用市价范围单，`0` 为普通市价单 |
-| 交易与风控 | 最大允许点差(pip) | `MaxSpreadPips` | `5.0` | `0` 关闭点差过滤 |
 | 交易与风控 | 最大同时持仓数(笔) | `MaxPositions` | `1` | 同品种同标签最大持仓数 |
 | 交易与风控 | 策略持仓标签 | `BotLabel` | `EAHubs.MacdRsiCrossBot.v1` | 仓位隔离标签 |
 | ATR 止盈止损 | 启用ATR止损 | `UseAtrStopLoss` | `true` | 开启实际下单时必须为 `true` |
@@ -86,7 +84,7 @@ cbots/MacdRsiCrossBot/
 
 - cBot 重启后内存中的“已超卖/超买等待状态”会重新从当前已收盘 K 线开始观测，不持久化未触发的等待标记。
 - cTrader 中 `Symbol.TickValue` 在实例启动时采样，极端汇率波动品种的每手金额折算可能存在轻微偏差。
-- 与 MT5 相比，不同经纪商的报价源、K 线切分时间及 `PipSize` 定义可能存在差异，上线前须按具体品种校准 `MaxSpreadPips` 与 `MaxSlippagePips`。
+- 与 MT5 相比，不同经纪商的报价源、K 线切分时间及 `PipSize` 定义可能存在差异，上线前须按具体品种完成模拟核验。
 
 ## 8. 风险声明
 

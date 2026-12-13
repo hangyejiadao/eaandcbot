@@ -103,12 +103,6 @@ namespace MacdRsiCrossBot.Core
         /// <summary>每次交易手数（单位：手，须大于 0）。</summary>
         public double LotSize { get; init; } = 0.10;
 
-        /// <summary>允许的最大滑点（单位：pip，不能为负；0 表示不限制滑点范围）。</summary>
-        public double MaxSlippagePips { get; init; } = 2.0;
-
-        /// <summary>允许开仓的最大点差（单位：pip，不能为负；0 表示关闭点差过滤）。</summary>
-        public double MaxSpreadPips { get; init; } = 5.0;
-
         /// <summary>本策略在当前品种上的最大同时持仓笔数（单位：笔，须大于等于 1）。</summary>
         public int MaxPositions { get; init; } = 1;
 
@@ -182,18 +176,6 @@ namespace MacdRsiCrossBot.Core
             if (LotSize <= 0.0 || double.IsNaN(LotSize) || double.IsInfinity(LotSize))
             {
                 errorMessage = "参数错误：每次交易手数必须大于 0。";
-                return false;
-            }
-
-            if (MaxSlippagePips < 0.0 || double.IsNaN(MaxSlippagePips) || double.IsInfinity(MaxSlippagePips))
-            {
-                errorMessage = "参数错误：最大允许滑点不能小于 0。";
-                return false;
-            }
-
-            if (MaxSpreadPips < 0.0 || double.IsNaN(MaxSpreadPips) || double.IsInfinity(MaxSpreadPips))
-            {
-                errorMessage = "参数错误：最大允许点差不能小于 0。";
                 return false;
             }
 

@@ -7,7 +7,7 @@ using MacdRsiCrossBot.Core;
 namespace cAlgo.Robots.MacdRsiCross.Execution
 {
     /// <summary>
-    /// 订单执行层，负责在风控门禁放行后发送市价单/市价范围单，并维护连续失败与严重错误的执行锁定。
+    /// 订单执行层，负责在风控门禁放行后发送市价单，并维护连续失败与严重错误的执行锁定。
     /// </summary>
     internal sealed class OrderExecutionService
     {
@@ -54,8 +54,7 @@ namespace cAlgo.Robots.MacdRsiCross.Execution
             if (!_riskGate.TryPrepareOrder(tradeType, signalBarOpenTimeUtc, rsiValue, out var preparation))
                 return;
 
-            var basePrice = tradeType == TradeType.Buy ? _robot.Symbol.Ask : _robot.Symbol.Bid;
-            var result = SubmitMarketOrder(tradeType, preparation, basePrice);
+            var result = SubmitMarketOrder(tradeType, preparation);
 
             if (result.IsSuccessful && result.Position != null)
             {
@@ -99,30 +98,15 @@ namespace cAlgo.Robots.MacdRsiCross.Execution
         }
 
         /// <summary>
-        /// 按滑点参数配置选择市价范围单或普通市价单并发送至交易平台。
+        /// 发送市价单至交易平台并附带 ATR 止盈止损。
         /// </summary>
         /// <param name="tradeType">开仓方向。</param>
         /// <param name="preparation">通过风控校验的合规下单参数包。</param>
-        /// <param name="basePrice">市价范围单参考基准价格。</param>
         /// <returns>cTrader 返回的交易执行结果。</returns>
         private TradeResult SubmitMarketOrder(
             TradeType tradeType,
-            OrderPreparationResult preparation,
-            double basePrice)
+            OrderPreparationResult preparation)
         {
-            if (_settings.MaxSlippagePips > 0.0)
-            {
-                return _robot.ExecuteMarketRangeOrder(
-                    tradeType,
-                    _robot.SymbolName,
-                    preparation.VolumeInUnits,
-                    _settings.MaxSlippagePips,
-                    basePrice,
-                    _settings.Label,
-                    preparation.StopLossPips,
-                    preparation.TakeProfitPips);
-            }
-
             return _robot.ExecuteMarketOrder(
                 tradeType,
                 _robot.SymbolName,

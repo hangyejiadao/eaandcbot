@@ -48,7 +48,7 @@ namespace cAlgo.Robots.MacdRsiCross.Logging
             AppliedPriceMode macdAppliedPrice)
         {
             WriteFormatted(
-                "RSI+MACD cBot 启动完成：Label={0}，品种={1}，RSI({2},{3},{4})，MACD({5},{6},{7},{8},{9})，手数={10:F2}，滑点={11:F1}pip，最大点差={12:F1}pip，最大持仓={13}，实际下单={14}，ATR止损={15}({16:F2}x)，ATR止盈={17}({18:F2}x)，移动止损={19}。",
+                "RSI+MACD cBot 启动完成：Label={0}，品种={1}，RSI({2},{3},{4})，MACD({5},{6},{7},{8},{9})，手数={10:F2}，最大持仓={11}，实际下单={12}，ATR止损={13}({14:F2}x)，ATR止盈={15}({16:F2}x)，移动止损={17}。",
                 settings.Label,
                 symbolName,
                 chartTimeFrameName,
@@ -60,8 +60,6 @@ namespace cAlgo.Robots.MacdRsiCross.Logging
                 settings.MacdSignalPeriod,
                 macdAppliedPrice,
                 settings.LotSize,
-                settings.MaxSlippagePips,
-                settings.MaxSpreadPips,
                 settings.MaxPositions,
                 settings.EnableTrading ? "开启" : "关闭(仅日志)",
                 settings.UseAtrStopLoss ? "开启" : "关闭",
@@ -219,24 +217,6 @@ namespace cAlgo.Robots.MacdRsiCross.Logging
                 macdTimeFrameName,
                 StrategyLogFormatter.FormatUtcTime(signalBarOpenTimeUtc),
                 rsiValue);
-        }
-
-        /// <summary>
-        /// 输出因点差超过风控上限而跳过下单的日志。
-        /// </summary>
-        /// <param name="tradeType">信号方向。</param>
-        /// <param name="currentSpreadPips">当前实时点差（单位：pip）。</param>
-        /// <param name="maxSpreadPips">允许的最大点差上限（单位：pip）。</param>
-        public void LogSignalBlockedSpread(
-            TradeType tradeType,
-            double currentSpreadPips,
-            double maxSpreadPips)
-        {
-            WriteFormatted(
-                "出现{0}信号，但当前点差 {1:F2} pip 超过上限 {2:F2} pip，跳过下单。",
-                FormatDirectionText(tradeType),
-                currentSpreadPips,
-                maxSpreadPips);
         }
 
         /// <summary>

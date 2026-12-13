@@ -41,7 +41,7 @@ namespace cAlgo.Robots.MacdRsiCross.Execution
     }
 
     /// <summary>
-    /// 开仓前置风控门禁层，按固定顺序执行下单开关、执行锁、持仓上限、点差过滤、手数规范化与 ATR 保护校验。
+    /// 开仓前置风控门禁层，按固定顺序执行下单开关、执行锁、持仓上限、手数规范化与 ATR 保护校验。
     /// </summary>
     internal sealed class OrderRiskGate
     {
@@ -121,12 +121,6 @@ namespace cAlgo.Robots.MacdRsiCross.Execution
                 return false;
             }
 
-            if (!IsSpreadAllowed(out var currentSpreadPips))
-            {
-                _logger.LogSignalBlockedSpread(tradeType, currentSpreadPips, _settings.MaxSpreadPips);
-                return false;
-            }
-
             if (!TryNormalizeOrderVolume(out var volumeInUnits))
             {
                 _logger.LogOrderCancelledInvalidVolume(
@@ -157,23 +151,6 @@ namespace cAlgo.Robots.MacdRsiCross.Execution
                 protection.StopLossPips,
                 protection.TakeProfitPips);
             return true;
-        }
-
-        /// <summary>
-        /// 检查当前品种点差是否满足最大点差风控上限。
-        /// </summary>
-        /// <param name="currentSpreadPips">输出当前实时点差（单位：pip）。</param>
-        /// <returns>未启用点差过滤或当前点差不超过上限时返回 true。</returns>
-        private bool IsSpreadAllowed(out double currentSpreadPips)
-        {
-            currentSpreadPips = _robot.Symbol.PipSize > 0.0
-                ? (_robot.Symbol.Ask - _robot.Symbol.Bid) / _robot.Symbol.PipSize
-                : double.PositiveInfinity;
-
-            if (_settings.MaxSpreadPips <= 0.0)
-                return true;
-
-            return currentSpreadPips <= _settings.MaxSpreadPips;
         }
 
         /// <summary>

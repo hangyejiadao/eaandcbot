@@ -59,14 +59,6 @@ namespace cAlgo.Robots
         [Parameter("每次交易手数(手)", DefaultValue = 0.10, MinValue = 0.01, Step = 0.01, Group = "交易与风控")]
         public double LotSize { get; set; }
 
-        /// <summary>市价单允许的最大滑点范围（单位：pip）；设为 0 时使用不限滑点的普通市价单。</summary>
-        [Parameter("最大允许滑点(pip)", DefaultValue = 2.0, MinValue = 0.0, Step = 0.1, Group = "交易与风控")]
-        public double MaxSlippagePips { get; set; }
-
-        /// <summary>开仓前允许的最大点差上限（单位：pip）；设为 0 时关闭点差过滤。</summary>
-        [Parameter("最大允许点差(pip)", DefaultValue = 5.0, MinValue = 0.0, Step = 0.1, Group = "交易与风控")]
-        public double MaxSpreadPips { get; set; }
-
         /// <summary>本策略在同一品种上允许同时持有的最大持仓笔数（单位：笔）。</summary>
         [Parameter("最大同时持仓数(笔)", DefaultValue = 1, MinValue = 1, MaxValue = 10, Group = "交易与风控")]
         public int MaxPositions { get; set; }
@@ -138,8 +130,6 @@ namespace cAlgo.Robots
                 MacdSlowPeriod = MacdSlowPeriod,
                 MacdSignalPeriod = MacdSignalPeriod,
                 LotSize = LotSize,
-                MaxSlippagePips = MaxSlippagePips,
-                MaxSpreadPips = MaxSpreadPips,
                 MaxPositions = MaxPositions,
                 EnableTrading = EnableTrading,
                 UseAtrStopLoss = UseAtrStopLoss,

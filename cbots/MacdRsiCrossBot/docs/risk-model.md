@@ -9,13 +9,11 @@
 1. **强制止损**：当 `EnableTrading = true` 时，参数校验强制要求 `UseAtrStopLoss = true` 且 `AtrStopMultiplier > 0`；开仓前若 ATR 无效则取消下单，禁止无止损裸单。
 2. **标签与品种双重隔离**：所有持仓查询和移动止损修改均通过 `Positions.FindAll(BotLabel, SymbolName)` 过滤，绝不操作人工或其他策略仓位。
 3. **最大持仓上限**：默认 `MaxPositions = 1`，持仓数达到上限时跳过新信号。
-4. **点差过滤**：默认 `MaxSpreadPips = 5.0`，下单前实时检查 `(Ask - Bid) / PipSize <= MaxSpreadPips`。
-5. **滑点控制**：`MaxSlippagePips > 0` 时调用 `ExecuteMarketRangeOrder` 限制成交滑点。
-6. **手数合规化**：通过 `Symbol.QuantityToVolumeInUnits` 与 `Symbol.NormalizeVolumeInUnits(..., RoundingMode.Down)` 规范化并校验最小/最大交易量边界。
-7. **连续失败与严重错误熔断**：
-   - 连续下单失败达到 3 次时自动锁定新开仓（`_executionLocked = true`）。
+4. **手数合规化**：通过 `Symbol.QuantityToVolumeInUnits` 与 `Symbol.NormalizeVolumeInUnits(..., RoundingMode.Down)` 规范化并校验最小/最大交易量边界。
+5. **连续失败与严重错误熔断**：
+   - 连续下单失败达到 3 次时自动锁定新开仓（`ExecutionGuard.IsLocked = true`）。
    - `OnError` 捕获 `NoMoney`、`BadVolume`、`TechnicalError` 时立即锁定新开仓并输出告警日志，避免 Docker 容器在异常状态下循环发单。
-8. **容器运行安全边界**：
+6. **容器运行安全边界**：
    - 默认 `EnableTrading = false`、`AccessRights.None`。
    - 账号密码通过只读 Docker Secret 挂载，不进入代码、镜像或日志。
 
@@ -25,7 +23,7 @@
 
 - `RsiPeriod <= 0` 或不满足 `0 < OversoldLevel < OverboughtLevel < 100`。
 - 不满足 `0 < MacdFastPeriod < MacdSlowPeriod` 或 `MacdSignalPeriod <= 0`。
-- `LotSize <= 0`、`MaxSlippagePips < 0`、`MaxSpreadPips < 0`、`MaxPositions < 1`、`BotLabel` 为空。
+- `LotSize <= 0`、`MaxPositions < 1`、`BotLabel` 为空。
 - `EnableTrading && !UseAtrStopLoss`。
 - 启用移动止损时三档触发金额未严格递增、锁利金额为负/未递增或锁利金额大于等于对应触发金额。
 

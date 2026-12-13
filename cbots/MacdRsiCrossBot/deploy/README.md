@@ -61,8 +61,6 @@
     "MacdAppliedPrice": "Close",
     "EnableTrading": "True",
     "LotSize": "0.1",
-    "MaxSlippagePips": "2",
-    "MaxSpreadPips": "5",
     "MaxPositions": "1",
     "BotLabel": "EAHubs.MacdRsiCrossBot.v1",
     "UseAtrStopLoss": "True",
