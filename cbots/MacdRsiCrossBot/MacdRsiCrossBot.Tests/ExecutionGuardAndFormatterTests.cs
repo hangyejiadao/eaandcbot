@@ -79,6 +79,14 @@ namespace MacdRsiCrossBot.Tests
             Assert.Equal("2345.67", StrategyLogFormatter.FormatPrice(2345.671, 2));
             Assert.Equal("1.08450", StrategyLogFormatter.FormatOptionalPrice(1.0845, 5));
             Assert.Equal("无", StrategyLogFormatter.FormatOptionalPrice(null, 2));
+
+            Assert.Equal("金叉", StrategyLogFormatter.FormatCrossDirection(MacdCrossDirection.GoldenCross));
+            Assert.Equal("死叉", StrategyLogFormatter.FormatCrossDirection(MacdCrossDirection.DeathCross));
+            Assert.Equal("无", StrategyLogFormatter.FormatCrossDirection(MacdCrossDirection.None));
+            Assert.Contains("无等待", StrategyLogFormatter.FormatCrossSkipReason(MacdCrossSkipReason.NoPendingSignal));
+            Assert.Contains("相反", StrategyLogFormatter.FormatCrossSkipReason(MacdCrossSkipReason.PendingDirectionMismatch));
+            Assert.Contains("不早于", StrategyLogFormatter.FormatCrossSkipReason(MacdCrossSkipReason.ArmedNotBeforeMacdBar));
+            Assert.Contains("对侧", StrategyLogFormatter.FormatCrossSkipReason(MacdCrossSkipReason.OppositeRsiZone));
         }
     }
 }

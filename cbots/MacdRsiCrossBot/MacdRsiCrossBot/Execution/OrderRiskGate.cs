@@ -160,7 +160,10 @@ namespace cAlgo.Robots.MacdRsiCross.Execution
         /// <returns>标准化后处于品种允许区间内时返回 true，否则返回 false。</returns>
         private bool TryNormalizeOrderVolume(out double volumeInUnits)
         {
-            var requestedUnits = _robot.Symbol.QuantityToVolumeInUnits(_settings.LotSize);
+            var requestedUnits = Math.Round(
+                _robot.Symbol.QuantityToVolumeInUnits(_settings.LotSize),
+                8,
+                MidpointRounding.AwayFromZero);
             volumeInUnits = _robot.Symbol.NormalizeVolumeInUnits(requestedUnits, RoundingMode.Down);
             return volumeInUnits >= _robot.Symbol.VolumeInUnitsMin &&
                    volumeInUnits <= _robot.Symbol.VolumeInUnitsMax &&

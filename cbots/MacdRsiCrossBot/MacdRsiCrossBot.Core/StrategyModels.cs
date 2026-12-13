@@ -78,6 +78,42 @@ namespace MacdRsiCrossBot.Core
     }
 
     /// <summary>
+    /// 已收盘 MACD K 线上观测到的交叉方向。
+    /// </summary>
+    public enum MacdCrossDirection
+    {
+        /// <summary>本根已收盘 MACD 未发生金叉或死叉。</summary>
+        None = 0,
+
+        /// <summary>MACD 主线上穿信号线（金叉）。</summary>
+        GoldenCross = 1,
+
+        /// <summary>MACD 主线下穿信号线（死叉）。</summary>
+        DeathCross = 2
+    }
+
+    /// <summary>
+    /// 已收盘 MACD 发生金叉/死叉但未触发入场信号的具体原因。
+    /// </summary>
+    public enum MacdCrossSkipReason
+    {
+        /// <summary>无跳过原因（未发生交叉，或已正常触发开仓信号）。</summary>
+        None = 0,
+
+        /// <summary>当前没有等待中的 RSI 超卖/超买状态。</summary>
+        NoPendingSignal = 1,
+
+        /// <summary>当前等待方向与 MACD 交叉方向相反。</summary>
+        PendingDirectionMismatch = 2,
+
+        /// <summary>RSI 登记生效的收盘时间不早于本根 MACD K 线的收盘时间。</summary>
+        ArmedNotBeforeMacdBar = 3,
+
+        /// <summary>交叉触发时最新已收盘 RSI 已反转至对侧极值区。</summary>
+        OppositeRsiZone = 4
+    }
+
+    /// <summary>
     /// RSI + 跨周期 MACD 交叉策略的核心配置快照，在运行前需调用 <see cref="Validate"/>。
     /// </summary>
     public sealed class MacdRsiCrossSettings
@@ -107,7 +143,7 @@ namespace MacdRsiCrossBot.Core
         public int MaxPositions { get; init; } = 1;
 
         /// <summary>是否允许发送实际交易请求。</summary>
-        public bool EnableTrading { get; init; }
+        public bool EnableTrading { get; init; } = true;
 
         /// <summary>是否启用 ATR 止损。</summary>
         public bool UseAtrStopLoss { get; init; } = true;
@@ -358,6 +394,9 @@ namespace MacdRsiCrossBot.Core
         /// <param name="currentRsiZone">当前已收盘 RSI 区域。</param>
         /// <param name="rsiZoneChanged">本轮是否发生了 RSI 区域切换。</param>
         /// <param name="newlyArmedDirection">本轮是否新登记了等待方向（无新登记时为 None）。</param>
+        /// <param name="observedMacdCross">本轮已收盘 MACD 观测到的交叉方向。</param>
+        /// <param name="crossSkipReason">若发生 MACD 交叉但未触发开仓信号，记录具体跳过原因。</param>
+        /// <param name="pendingSignalAtCross">发生 MACD 交叉检查时状态机所处的等待方向。</param>
         public EvaluationOutcome(
             EntrySignalType signal,
             DateTime signalBarOpenTimeUtc,
@@ -366,7 +405,10 @@ namespace MacdRsiCrossBot.Core
             RsiZone previousRsiZone,
             RsiZone currentRsiZone,
             bool rsiZoneChanged,
-            PendingSignalDirection newlyArmedDirection)
+            PendingSignalDirection newlyArmedDirection,
+            MacdCrossDirection observedMacdCross = MacdCrossDirection.None,
+            MacdCrossSkipReason crossSkipReason = MacdCrossSkipReason.None,
+            PendingSignalDirection pendingSignalAtCross = PendingSignalDirection.None)
         {
             Signal = signal;
             SignalBarOpenTimeUtc = signalBarOpenTimeUtc;
@@ -376,6 +418,9 @@ namespace MacdRsiCrossBot.Core
             CurrentRsiZone = currentRsiZone;
             RsiZoneChanged = rsiZoneChanged;
             NewlyArmedDirection = newlyArmedDirection;
+            ObservedMacdCross = observedMacdCross;
+            CrossSkipReason = crossSkipReason;
+            PendingSignalAtCross = pendingSignalAtCross;
         }
 
         /// <summary>本次触发的入场信号类型。</summary>
@@ -401,6 +446,22 @@ namespace MacdRsiCrossBot.Core
 
         /// <summary>本轮新登记的等待信号方向；未新登记时为 None。</summary>
         public PendingSignalDirection NewlyArmedDirection { get; }
+
+        /// <summary>本轮已收盘 MACD 观测到的交叉方向。</summary>
+        public MacdCrossDirection ObservedMacdCross { get; }
+
+        /// <summary>已收盘 MACD 发生交叉但未触发开仓的具体原因。</summary>
+        public MacdCrossSkipReason CrossSkipReason { get; }
+
+        /// <summary>检查 MACD 交叉时状态机当前的等待方向。</summary>
+        public PendingSignalDirection PendingSignalAtCross { get; }
+
+        /// <summary>本轮评估是否包含任意可观测事件（信号、区域切换、新登记等待或交叉跳过诊断）。</summary>
+        public bool HasActivity =>
+            Signal != EntrySignalType.None ||
+            RsiZoneChanged ||
+            NewlyArmedDirection != PendingSignalDirection.None ||
+            ObservedMacdCross != MacdCrossDirection.None;
 
         /// <summary>无任何状态变化或信号的默认结果。</summary>
         public static EvaluationOutcome Empty => new EvaluationOutcome(

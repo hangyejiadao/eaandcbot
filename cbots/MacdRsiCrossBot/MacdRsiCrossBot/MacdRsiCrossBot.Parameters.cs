@@ -51,8 +51,8 @@ namespace cAlgo.Robots
         [Parameter("MACD 计算价格", DefaultValue = AppliedPriceMode.Close, Group = "MACD 参数")]
         public AppliedPriceMode MacdAppliedPrice { get; set; }
 
-        /// <summary>是否允许发送实际市价单；默认关闭以便先在模拟或容器日志中核验信号。</summary>
-        [Parameter("启用实际下单", DefaultValue = false, Group = "交易与风控")]
+        /// <summary>是否允许发送实际市价单；默认开启（与 MT5 原策略及默认预设一致），关闭时仅输出信号日志。</summary>
+        [Parameter("启用实际下单", DefaultValue = true, Group = "交易与风控")]
         public bool EnableTrading { get; set; }
 
         /// <summary>每次开仓交易手数（单位：手），下单前会按品种规则标准化。</summary>

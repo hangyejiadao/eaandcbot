@@ -64,7 +64,7 @@ namespace cAlgo.Robots
                 trailingStopService,
                 _logger);
 
-            _coordinator.LogStarted();
+            _coordinator.Start();
         }
 
         /// <summary>
@@ -109,7 +109,7 @@ namespace cAlgo.Robots
                 return;
             }
 
-            _coordinator.LogStopped();
+            _coordinator.Stop();
         }
 
         /// <summary>

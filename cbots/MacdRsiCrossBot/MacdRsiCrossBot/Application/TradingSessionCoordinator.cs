@@ -53,10 +53,11 @@ namespace cAlgo.Robots.MacdRsiCross.Application
         }
 
         /// <summary>
-        /// 输出启动完成后的运行配置摘要日志。
+        /// 启动交易会话：订阅独立周期 MACD K 线收盘事件并输出启动配置摘要日志。
         /// </summary>
-        public void LogStarted()
+        public void Start()
         {
+            _marketDataFeed.SubscribeMacdBarClosed(ProcessClosedBars);
             _logger.LogStartupSummary(
                 _settings,
                 _robot.SymbolName,
@@ -67,16 +68,20 @@ namespace cAlgo.Robots.MacdRsiCross.Application
         }
 
         /// <summary>
-        /// 在图表周期收盘时读取最新已收盘快照并推进信号状态机与开仓流程。
+        /// 读取最新已收盘图表 RSI 与全部尚未处理的已收盘 MACD K 线，按收盘时间先后顺序推进状态机并执行开仓。
         /// </summary>
         public void ProcessClosedBars()
         {
             var rsiSnapshot = _marketDataFeed.ReadClosedRsiSnapshot();
-            var macdSnapshot = _marketDataFeed.ReadClosedMacdSnapshot();
-            var outcome = _engine.Evaluate(rsiSnapshot, macdSnapshot);
+            var pendingMacdSnapshots = _marketDataFeed.ReadPendingClosedMacdSnapshots(_engine.LastProcessedMacdBarUtc);
+            var outcomes = _engine.EvaluateBatch(rsiSnapshot, pendingMacdSnapshots);
 
-            LogEvaluationOutcome(outcome);
-            DispatchEntrySignal(outcome);
+            for (var i = 0; i < outcomes.Count; i++)
+            {
+                var outcome = outcomes[i];
+                LogEvaluationOutcome(outcome);
+                DispatchEntrySignal(outcome);
+            }
         }
 
         /// <summary>
@@ -100,10 +105,11 @@ namespace cAlgo.Robots.MacdRsiCross.Application
         }
 
         /// <summary>
-        /// 输出策略停止时的持仓与状态机收尾摘要日志。
+        /// 停止交易会话：取消事件订阅并输出持仓与状态机收尾摘要日志。
         /// </summary>
-        public void LogStopped()
+        public void Stop()
         {
+            _marketDataFeed.UnsubscribeMacdBarClosed();
             var openCount = _robot.Positions.FindAll(_settings.Label, _robot.SymbolName).Length;
             _logger.LogStopSummary(
                 _settings.Label,
@@ -114,7 +120,7 @@ namespace cAlgo.Robots.MacdRsiCross.Application
         }
 
         /// <summary>
-        /// 记录状态机输出的 RSI 区域切换与等待交叉状态日志。
+        /// 记录状态机输出的 RSI 区域切换、MACD 交叉诊断与等待交叉状态日志。
         /// </summary>
         /// <param name="outcome">本次已收盘评估结果。</param>
         private void LogEvaluationOutcome(EvaluationOutcome outcome)
@@ -126,6 +132,20 @@ namespace cAlgo.Robots.MacdRsiCross.Application
                     outcome.CurrentRsiZone,
                     outcome.RsiValue,
                     outcome.RsiBarOpenTimeUtc);
+            }
+
+            if (outcome.Signal == EntrySignalType.None &&
+                outcome.ObservedMacdCross != MacdCrossDirection.None &&
+                outcome.CrossSkipReason != MacdCrossSkipReason.None)
+            {
+                _logger.LogMacdCrossSkipped(
+                    _marketDataFeed.MacdTimeFrameName,
+                    outcome.ObservedMacdCross,
+                    outcome.CrossSkipReason,
+                    outcome.PendingSignalAtCross,
+                    outcome.RsiValue,
+                    outcome.CurrentRsiZone,
+                    outcome.SignalBarOpenTimeUtc);
             }
 
             if (outcome.NewlyArmedDirection != PendingSignalDirection.None)

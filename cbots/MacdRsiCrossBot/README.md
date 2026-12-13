@@ -31,7 +31,7 @@ cbots/MacdRsiCrossBot/
 - 权限固定为 `AccessRights.None`，时区固定为 `TimeZones.UTC`。
 - 不包含马丁、网格、无止损或无限加仓逻辑。
 - 仅管理与 `BotLabel` 和当前 `SymbolName` 同时匹配的持仓，绝不触碰人工或其他策略仓位。
-- 默认 `EnableTrading = false`（仅记录信号日志），需人工在模拟盘核验后显式启用。
+- 默认 `EnableTrading = true`（与 MT5 原策略及默认预设一致，仍强制要求开启 ATR 止损）；如需只观察信号日志不下单可手动关闭。
 
 ## 4. 参数说明
 
@@ -47,7 +47,7 @@ cbots/MacdRsiCrossBot/
 | MACD 参数 | MACD 慢线周期(根) | `MacdSlowPeriod` | `26` | 须大于快线周期 |
 | MACD 参数 | MACD 信号线周期(根) | `MacdSignalPeriod` | `9` | 信号线周期 |
 | MACD 参数 | MACD 计算价格 | `MacdAppliedPrice` | `Close` | MACD 价格口径 |
-| 交易与风控 | 启用实际下单 | `EnableTrading` | `false` | `false` 时只打日志不下单 |
+| 交易与风控 | 启用实际下单 | `EnableTrading` | `true` | `false` 时只打日志不下单 |
 | 交易与风控 | 每次交易手数(手) | `LotSize` | `0.10` | 下单前按品种规则标准化 |
 | 交易与风控 | 最大同时持仓数(笔) | `MaxPositions` | `1` | 同品种同标签最大持仓数 |
 | 交易与风控 | 策略持仓标签 | `BotLabel` | `EAHubs.MacdRsiCrossBot.v1` | 仓位隔离标签 |

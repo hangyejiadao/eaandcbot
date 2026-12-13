@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using cAlgo.API;
 using cAlgo.API.Indicators;
@@ -11,6 +12,8 @@ namespace cAlgo.Robots.MacdRsiCross.MarketData
     /// </summary>
     internal sealed class IndicatorMarketDataFeed
     {
+        private const int MaxBackfillMacdBars = 128;
+
         private readonly Robot _robot;
         private readonly MacdRsiCrossSettings _settings;
         private readonly TimeFrame _resolvedMacdTimeFrame;
@@ -18,6 +21,7 @@ namespace cAlgo.Robots.MacdRsiCross.MarketData
         private readonly RelativeStrengthIndex _rsi;
         private readonly MacdCrossOver _macd;
         private readonly AverageTrueRange? _atr;
+        private Action? _onMacdBarClosed;
 
         /// <summary>
         /// 使用已完成初始化的 K 线序列与技术指标构建行情数据提供器。
@@ -137,21 +141,91 @@ namespace cAlgo.Robots.MacdRsiCross.MarketData
         }
 
         /// <summary>
+        /// 订阅独立 MACD 周期 K 线收盘事件；当 MACD 与图表同周期时复用 Robot.OnBarClosed，无需重复订阅。
+        /// </summary>
+        /// <param name="onMacdBarClosed">MACD 周期新 K 线收盘时触发的回调委托。</param>
+        public void SubscribeMacdBarClosed(Action onMacdBarClosed)
+        {
+            if (onMacdBarClosed == null)
+                throw new ArgumentNullException(nameof(onMacdBarClosed));
+
+            UnsubscribeMacdBarClosed();
+            if (_macdBars == _robot.Bars)
+                return;
+
+            _onMacdBarClosed = onMacdBarClosed;
+            _macdBars.BarClosed += HandleMacdBarClosed;
+        }
+
+        /// <summary>
+        /// 取消订阅独立 MACD 周期 K 线收盘事件，防止实例停止后残留事件引用。
+        /// </summary>
+        public void UnsubscribeMacdBarClosed()
+        {
+            if (_onMacdBarClosed == null)
+                return;
+
+            _macdBars.BarClosed -= HandleMacdBarClosed;
+            _onMacdBarClosed = null;
+        }
+
+        /// <summary>
         /// 读取图表周期最近一根已收盘 K 线（Last(1)）的 RSI 快照。
         /// </summary>
         /// <returns>数据完整时返回有效快照，否则返回不可用快照。</returns>
         public ClosedRsiBarSnapshot ReadClosedRsiSnapshot()
         {
-            if (_robot.Bars.Count < 2 || _rsi.Result.Count < 2)
+            var lastClosedIndex = Math.Min(_robot.Bars.Count, _rsi.Result.Count) - 2;
+            if (lastClosedIndex < 0)
                 return ClosedRsiBarSnapshot.Unavailable;
 
-            var barOpenUtc = _robot.Bars.OpenTimes.Last(1);
-            var rsiValue = _rsi.Result.Last(1);
+            var barOpenUtc = _robot.Bars.OpenTimes[lastClosedIndex];
+            var rsiValue = _rsi.Result[lastClosedIndex];
             if (barOpenUtc == DateTime.MinValue || double.IsNaN(rsiValue) || double.IsInfinity(rsiValue))
                 return ClosedRsiBarSnapshot.Unavailable;
 
-            var barCloseUtc = TimeFrameDuration.CalculateBarCloseTimeUtc(barOpenUtc, _robot.TimeFrame.Name);
+            var barCloseUtc = CalculateBarCloseTime(_robot.Bars, lastClosedIndex, _robot.TimeFrame.Name);
             return new ClosedRsiBarSnapshot(true, barOpenUtc, barCloseUtc, rsiValue);
+        }
+
+        /// <summary>
+        /// 按开盘时间升序读取自上次已处理时间之后新收盘的全部 MACD K 线快照。
+        /// 首次运行时仅读取最近一根已收盘柱（不回放启动前历史）；后续回调可补扫回测开盘价模式下跨周期跳过的中间已收盘柱。
+        /// </summary>
+        /// <param name="lastProcessedMacdBarOpenTimeUtc">状态机已处理的最近一根 MACD 已收盘 K 线开盘时间。</param>
+        /// <returns>按时间从旧到新排列的未处理 MACD 快照数组；无新柱时返回空数组。</returns>
+        public ClosedMacdBarSnapshot[] ReadPendingClosedMacdSnapshots(DateTime lastProcessedMacdBarOpenTimeUtc)
+        {
+            var lastClosedIndex = GetLastClosedMacdIndex();
+            if (lastClosedIndex < 1)
+                return Array.Empty<ClosedMacdBarSnapshot>();
+
+            if (lastProcessedMacdBarOpenTimeUtc == DateTime.MinValue)
+            {
+                var latest = ReadClosedMacdSnapshotAt(lastClosedIndex);
+                return latest.IsAvailable
+                    ? new[] { latest }
+                    : Array.Empty<ClosedMacdBarSnapshot>();
+            }
+
+            var collected = new List<ClosedMacdBarSnapshot>();
+            var minIndex = Math.Max(1, lastClosedIndex - MaxBackfillMacdBars + 1);
+            for (var index = lastClosedIndex; index >= minIndex; index--)
+            {
+                var barOpenUtc = _macdBars.OpenTimes[index];
+                if (barOpenUtc <= lastProcessedMacdBarOpenTimeUtc)
+                    break;
+
+                var snapshot = ReadClosedMacdSnapshotAt(index);
+                if (snapshot.IsAvailable)
+                    collected.Add(snapshot);
+            }
+
+            if (collected.Count == 0)
+                return Array.Empty<ClosedMacdBarSnapshot>();
+
+            collected.Reverse();
+            return collected.ToArray();
         }
 
         /// <summary>
@@ -160,33 +234,8 @@ namespace cAlgo.Robots.MacdRsiCross.MarketData
         /// <returns>数据完整时返回有效快照，否则返回不可用快照。</returns>
         public ClosedMacdBarSnapshot ReadClosedMacdSnapshot()
         {
-            if (_macdBars.Count < 3 || _macd.MACD.Count < 3 || _macd.Signal.Count < 3)
-                return ClosedMacdBarSnapshot.Unavailable;
-
-            var barOpenUtc = _macdBars.OpenTimes.Last(1);
-            var mainCurrent = _macd.MACD.Last(1);
-            var mainPrevious = _macd.MACD.Last(2);
-            var signalCurrent = _macd.Signal.Last(1);
-            var signalPrevious = _macd.Signal.Last(2);
-
-            if (barOpenUtc == DateTime.MinValue ||
-                double.IsNaN(mainCurrent) || double.IsInfinity(mainCurrent) ||
-                double.IsNaN(mainPrevious) || double.IsInfinity(mainPrevious) ||
-                double.IsNaN(signalCurrent) || double.IsInfinity(signalCurrent) ||
-                double.IsNaN(signalPrevious) || double.IsInfinity(signalPrevious))
-            {
-                return ClosedMacdBarSnapshot.Unavailable;
-            }
-
-            var barCloseUtc = TimeFrameDuration.CalculateBarCloseTimeUtc(barOpenUtc, _resolvedMacdTimeFrame.Name);
-            return new ClosedMacdBarSnapshot(
-                true,
-                barOpenUtc,
-                barCloseUtc,
-                mainCurrent,
-                mainPrevious,
-                signalCurrent,
-                signalPrevious);
+            var lastClosedIndex = GetLastClosedMacdIndex();
+            return ReadClosedMacdSnapshotAt(lastClosedIndex);
         }
 
         /// <summary>
@@ -244,6 +293,90 @@ namespace cAlgo.Robots.MacdRsiCross.MarketData
         }
 
         /// <summary>
+        /// 响应独立 MACD 周期 K 线收盘事件并转发给策略编排器。
+        /// </summary>
+        /// <param name="args">cTrader 传入的 K 线收盘事件参数。</param>
+        private void HandleMacdBarClosed(BarClosedEventArgs args)
+        {
+            _onMacdBarClosed?.Invoke();
+        }
+
+        /// <summary>
+        /// 计算当前已同步就绪的最近一根已收盘 MACD K 线索引（对应 Last(1)）。
+        /// </summary>
+        /// <returns>有效索引；数据不足 3 根时返回 -1。</returns>
+        private int GetLastClosedMacdIndex()
+        {
+            var synchronizedCount = Math.Min(_macdBars.Count, Math.Min(_macd.MACD.Count, _macd.Signal.Count));
+            return synchronizedCount < 3 ? -1 : synchronizedCount - 2;
+        }
+
+        /// <summary>
+        /// 读取指定索引位置已收盘 MACD K 线（及其前一根 K 线）的主线与信号线快照。
+        /// </summary>
+        /// <param name="barIndex">已收盘 MACD K 线索引（必须大于等于 1）。</param>
+        /// <returns>数据完整时返回有效快照，否则返回不可用快照。</returns>
+        private ClosedMacdBarSnapshot ReadClosedMacdSnapshotAt(int barIndex)
+        {
+            if (barIndex < 1 ||
+                barIndex >= _macdBars.Count ||
+                barIndex >= _macd.MACD.Count ||
+                barIndex >= _macd.Signal.Count)
+            {
+                return ClosedMacdBarSnapshot.Unavailable;
+            }
+
+            var barOpenUtc = _macdBars.OpenTimes[barIndex];
+            var mainCurrent = _macd.MACD[barIndex];
+            var mainPrevious = _macd.MACD[barIndex - 1];
+            var signalCurrent = _macd.Signal[barIndex];
+            var signalPrevious = _macd.Signal[barIndex - 1];
+
+            if (barOpenUtc == DateTime.MinValue ||
+                double.IsNaN(mainCurrent) || double.IsInfinity(mainCurrent) ||
+                double.IsNaN(mainPrevious) || double.IsInfinity(mainPrevious) ||
+                double.IsNaN(signalCurrent) || double.IsInfinity(signalCurrent) ||
+                double.IsNaN(signalPrevious) || double.IsInfinity(signalPrevious))
+            {
+                return ClosedMacdBarSnapshot.Unavailable;
+            }
+
+            var barCloseUtc = CalculateBarCloseTime(_macdBars, barIndex, _resolvedMacdTimeFrame.Name);
+            return new ClosedMacdBarSnapshot(
+                true,
+                barOpenUtc,
+                barCloseUtc,
+                mainCurrent,
+                mainPrevious,
+                signalCurrent,
+                signalPrevious);
+        }
+
+        /// <summary>
+        /// 计算指定已收盘 K 线的收盘时间：优先使用标准周期时长，非时间型周期（Tick/Renko/Range）回退至下一根 K 线开盘时间。
+        /// </summary>
+        /// <param name="bars">目标 K 线序列。</param>
+        /// <param name="barIndex">已收盘 K 线索引。</param>
+        /// <param name="timeFrameName">时间周期名称。</param>
+        /// <returns>该根 K 线的收盘时间。</returns>
+        private static DateTime CalculateBarCloseTime(Bars bars, int barIndex, string timeFrameName)
+        {
+            var barOpenUtc = bars.OpenTimes[barIndex];
+            var calculatedClose = TimeFrameDuration.CalculateBarCloseTimeUtc(barOpenUtc, timeFrameName);
+            if (calculatedClose > barOpenUtc)
+                return calculatedClose;
+
+            if (barIndex + 1 < bars.Count)
+            {
+                var nextBarOpen = bars.OpenTimes[barIndex + 1];
+                if (nextBarOpen > barOpenUtc)
+                    return nextBarOpen;
+            }
+
+            return calculatedClose;
+        }
+
+        /// <summary>
         /// 当 MACD 使用独立时间周期且历史 K 线数量不足时，执行有上限的历史补拉以加速冷启动就绪。
         /// </summary>
         /// <param name="chartBars">当前图表 K 线序列。</param>
@@ -254,8 +387,8 @@ namespace cAlgo.Robots.MacdRsiCross.MarketData
             if (macdBars == chartBars)
                 return;
 
-            var minimumBars = settings.MacdSlowPeriod + settings.MacdSignalPeriod + 5;
-            for (var attempt = 0; attempt < 2 && macdBars.Count < minimumBars; attempt++)
+            var minimumBars = Math.Max(60, settings.MacdSlowPeriod + settings.MacdSignalPeriod + 20);
+            for (var attempt = 0; attempt < 5 && macdBars.Count < minimumBars; attempt++)
             {
                 var loaded = macdBars.LoadMoreHistory();
                 if (loaded <= 0)

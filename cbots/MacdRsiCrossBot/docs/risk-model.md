@@ -14,7 +14,7 @@
    - 连续下单失败达到 3 次时自动锁定新开仓（`ExecutionGuard.IsLocked = true`）。
    - `OnError` 捕获 `NoMoney`、`BadVolume`、`TechnicalError` 时立即锁定新开仓并输出告警日志，避免 Docker 容器在异常状态下循环发单。
 6. **容器运行安全边界**：
-   - 默认 `EnableTrading = false`、`AccessRights.None`。
+   - 默认 `EnableTrading = true` 且强制开启 `UseAtrStopLoss = true`，如需只记录日志不下单可将 `EnableTrading` 设为 `false`。
    - 账号密码通过只读 Docker Secret 挂载，不进入代码、镜像或日志。
 
 ## 3. 参数校验清单

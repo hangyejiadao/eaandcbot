@@ -19,7 +19,10 @@ namespace MacdRsiCrossBot.Core
                 return DateTime.MinValue;
 
             var normalized = (timeFrameName ?? string.Empty).Trim().ToLowerInvariant();
-            if (normalized is "monthly" or "mn1")
+            if (normalized.StartsWith("heikin", StringComparison.Ordinal))
+                normalized = normalized.Substring("heikin".Length);
+
+            if (normalized is "monthly" or "mn1" or "month1" or "hmonth1")
             {
                 var monthStart = new DateTime(barOpenTimeUtc.Year, barOpenTimeUtc.Month, 1, 0, 0, 0, barOpenTimeUtc.Kind);
                 return monthStart.AddMonths(1);

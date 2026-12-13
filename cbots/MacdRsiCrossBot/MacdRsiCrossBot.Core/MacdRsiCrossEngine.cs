@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace MacdRsiCrossBot.Core
 {
@@ -54,6 +55,12 @@ namespace MacdRsiCrossBot.Core
         /// <summary>当前最近已处理图表 K 线的开盘 UTC 时间。</summary>
         public DateTime CurrentRsiBarOpenUtc => _currentRsiBarOpenUtc;
 
+        /// <summary>最近一次已处理的图表 RSI 已收盘 K 线开盘 UTC 时间。</summary>
+        public DateTime LastProcessedRsiBarUtc => _lastProcessedRsiBarUtc;
+
+        /// <summary>最近一次已处理的 MACD 已收盘 K 线开盘 UTC 时间。</summary>
+        public DateTime LastProcessedMacdBarUtc => _lastProcessedMacdBarUtc;
+
         /// <summary>
         /// 根据已收盘 RSI 数值判断所属区域（&lt;= 超卖为超卖，&gt;= 超买为超买，其余为中性）。
         /// </summary>
@@ -79,12 +86,68 @@ namespace MacdRsiCrossBot.Core
         }
 
         /// <summary>
+        /// 按收盘时间先后顺序合并评估最新已收盘图表 RSI 快照与一批未处理的已收盘 MACD 快照。
+        /// 先评估早于 RSI 收盘的 MACD K 线（避免未来函数与跨周期漏柱），再合并评估同一时刻或更晚收盘的 MACD K 线。
+        /// </summary>
+        /// <param name="rsiSnapshot">图表周期最近已收盘 K 线的 RSI 快照。</param>
+        /// <param name="macdSnapshots">按开盘时间升序排列的未处理已收盘 MACD 快照集合。</param>
+        /// <returns>按时间顺序产生的有效评估结果列表。</returns>
+        public IReadOnlyList<EvaluationOutcome> EvaluateBatch(
+            ClosedRsiBarSnapshot rsiSnapshot,
+            IReadOnlyList<ClosedMacdBarSnapshot> macdSnapshots)
+        {
+            var outcomes = new List<EvaluationOutcome>();
+            var hasUnprocessedRsi = rsiSnapshot.IsAvailable &&
+                                    rsiSnapshot.BarOpenTimeUtc > DateTime.MinValue &&
+                                    rsiSnapshot.BarOpenTimeUtc != _lastProcessedRsiBarUtc &&
+                                    IsValidNumber(rsiSnapshot.RsiValue);
+
+            if (macdSnapshots == null || macdSnapshots.Count == 0)
+            {
+                var singleOutcome = Evaluate(rsiSnapshot, ClosedMacdBarSnapshot.Unavailable);
+                if (singleOutcome.HasActivity)
+                    outcomes.Add(singleOutcome);
+                return outcomes;
+            }
+
+            var rsiConsumed = !hasUnprocessedRsi;
+            for (var i = 0; i < macdSnapshots.Count; i++)
+            {
+                var macdSnapshot = macdSnapshots[i];
+                if (!macdSnapshot.IsAvailable)
+                    continue;
+
+                if (!rsiConsumed && macdSnapshot.BarCloseTimeUtc >= rsiSnapshot.BarCloseTimeUtc)
+                {
+                    var mergedOutcome = Evaluate(rsiSnapshot, macdSnapshot);
+                    rsiConsumed = true;
+                    if (mergedOutcome.HasActivity)
+                        outcomes.Add(mergedOutcome);
+                    continue;
+                }
+
+                var macdOnlyOutcome = Evaluate(ClosedRsiBarSnapshot.Unavailable, macdSnapshot);
+                if (macdOnlyOutcome.HasActivity)
+                    outcomes.Add(macdOnlyOutcome);
+            }
+
+            if (!rsiConsumed)
+            {
+                var trailingRsiOutcome = Evaluate(rsiSnapshot, ClosedMacdBarSnapshot.Unavailable);
+                if (trailingRsiOutcome.HasActivity)
+                    outcomes.Add(trailingRsiOutcome);
+            }
+
+            return outcomes;
+        }
+
+        /// <summary>
         /// 使用最新已收盘的图表 RSI 快照与指定周期 MACD 快照推进策略状态机。
         /// 支持 MACD 周期小于、等于或大于图表周期；严格要求 RSI 确认收盘时间早于 MACD 交叉收盘时间。
         /// </summary>
         /// <param name="rsiSnapshot">图表周期最近已收盘 K 线（shift=1）的 RSI 快照。</param>
         /// <param name="macdSnapshot">MACD 应用周期最近两根已收盘 K 线（shift=1 与 shift=2）的快照。</param>
-        /// <returns>本轮状态推进结果，包含是否触发入场信号、RSI 区域变化及新登记等待方向。</returns>
+        /// <returns>本轮状态推进结果，包含是否触发入场信号、RSI 区域变化、新登记等待方向及交叉诊断信息。</returns>
         public EvaluationOutcome Evaluate(ClosedRsiBarSnapshot rsiSnapshot, ClosedMacdBarSnapshot macdSnapshot)
         {
             var hasNewRsiBar = false;
@@ -121,9 +184,15 @@ namespace MacdRsiCrossBot.Core
             if (!hasNewRsiBar && !hasNewMacdBar)
                 return EvaluationOutcome.Empty;
 
+            var observedCross = MacdCrossDirection.None;
+            var crossSkipReason = MacdCrossSkipReason.None;
+            var pendingAtCross = _pendingSignal;
+            var observedMacdBarOpenUtc = DateTime.MinValue;
+
             if (hasNewMacdBar)
             {
                 _lastProcessedMacdBarUtc = macdSnapshot.BarOpenTimeUtc;
+                observedMacdBarOpenUtc = macdSnapshot.BarOpenTimeUtc;
 
                 var goldenCross = macdSnapshot.MainPrevious <= macdSnapshot.SignalPrevious &&
                                   macdSnapshot.MainCurrent > macdSnapshot.SignalCurrent;
@@ -131,6 +200,11 @@ namespace MacdRsiCrossBot.Core
                                  macdSnapshot.MainCurrent < macdSnapshot.SignalCurrent;
                 var armedBeforeCurrentBar = _signalArmedCloseUtc > DateTime.MinValue &&
                                             _signalArmedCloseUtc < macdSnapshot.BarCloseTimeUtc;
+
+                if (goldenCross)
+                    observedCross = MacdCrossDirection.GoldenCross;
+                else if (deathCross)
+                    observedCross = MacdCrossDirection.DeathCross;
 
                 var longSignal = armedBeforeCurrentBar &&
                                  _pendingSignal == PendingSignalDirection.Long &&
@@ -152,7 +226,10 @@ namespace MacdRsiCrossBot.Core
                         previousZone,
                         _currentRsiZone,
                         rsiZoneChanged,
-                        PendingSignalDirection.None);
+                        PendingSignalDirection.None,
+                        observedCross,
+                        MacdCrossSkipReason.None,
+                        pendingAtCross);
                 }
 
                 if (shortSignal)
@@ -166,7 +243,19 @@ namespace MacdRsiCrossBot.Core
                         previousZone,
                         _currentRsiZone,
                         rsiZoneChanged,
-                        PendingSignalDirection.None);
+                        PendingSignalDirection.None,
+                        observedCross,
+                        MacdCrossSkipReason.None,
+                        pendingAtCross);
+                }
+
+                if (observedCross != MacdCrossDirection.None)
+                {
+                    crossSkipReason = ClassifyCrossSkipReason(
+                        observedCross,
+                        _pendingSignal,
+                        armedBeforeCurrentBar,
+                        _currentRsiZone);
                 }
             }
 
@@ -174,13 +263,16 @@ namespace MacdRsiCrossBot.Core
             {
                 return new EvaluationOutcome(
                     EntrySignalType.None,
-                    macdSnapshot.BarOpenTimeUtc,
+                    observedMacdBarOpenUtc,
                     _currentRsiBarOpenUtc,
                     _currentRsiValue,
                     previousZone,
                     _currentRsiZone,
                     rsiZoneChanged,
-                    PendingSignalDirection.None);
+                    PendingSignalDirection.None,
+                    observedCross,
+                    crossSkipReason,
+                    pendingAtCross);
             }
 
             var newlyArmed = PendingSignalDirection.None;
@@ -201,13 +293,51 @@ namespace MacdRsiCrossBot.Core
 
             return new EvaluationOutcome(
                 EntrySignalType.None,
-                DateTime.MinValue,
+                observedMacdBarOpenUtc,
                 _currentRsiBarOpenUtc,
                 _currentRsiValue,
                 previousZone,
                 _currentRsiZone,
                 rsiZoneChanged,
-                newlyArmed);
+                newlyArmed,
+                observedCross,
+                crossSkipReason,
+                pendingAtCross);
+        }
+
+        /// <summary>
+        /// 当已收盘 MACD 出现金叉/死叉却未触发开仓时，归类具体的状态机拦截原因以便日志诊断。
+        /// </summary>
+        /// <param name="observedCross">观测到的 MACD 交叉方向。</param>
+        /// <param name="pendingSignal">交叉检查时状态机中的等待方向。</param>
+        /// <param name="armedBeforeCurrentBar">RSI 登记收盘时间是否严格早于当前 MACD K 线收盘时间。</param>
+        /// <param name="currentRsiZone">当前最新已收盘图表 K 线的 RSI 区域。</param>
+        /// <returns>对应的 <see cref="MacdCrossSkipReason"/> 原因枚举。</returns>
+        private static MacdCrossSkipReason ClassifyCrossSkipReason(
+            MacdCrossDirection observedCross,
+            PendingSignalDirection pendingSignal,
+            bool armedBeforeCurrentBar,
+            RsiZone currentRsiZone)
+        {
+            if (pendingSignal == PendingSignalDirection.None)
+                return MacdCrossSkipReason.NoPendingSignal;
+
+            var expectedPending = observedCross == MacdCrossDirection.GoldenCross
+                ? PendingSignalDirection.Long
+                : PendingSignalDirection.Short;
+            if (pendingSignal != expectedPending)
+                return MacdCrossSkipReason.PendingDirectionMismatch;
+
+            if (!armedBeforeCurrentBar)
+                return MacdCrossSkipReason.ArmedNotBeforeMacdBar;
+
+            if ((observedCross == MacdCrossDirection.GoldenCross && currentRsiZone == RsiZone.Overbought) ||
+                (observedCross == MacdCrossDirection.DeathCross && currentRsiZone == RsiZone.Oversold))
+            {
+                return MacdCrossSkipReason.OppositeRsiZone;
+            }
+
+            return MacdCrossSkipReason.None;
         }
 
         /// <summary>

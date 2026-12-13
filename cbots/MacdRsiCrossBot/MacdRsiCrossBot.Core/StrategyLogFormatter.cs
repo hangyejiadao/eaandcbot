@@ -62,5 +62,45 @@ namespace MacdRsiCrossBot.Core
         {
             return price.HasValue ? FormatPrice(price.Value, digits) : "无";
         }
+
+        /// <summary>
+        /// 将 MACD 交叉方向枚举转换为中文描述。
+        /// </summary>
+        /// <param name="direction">MACD 交叉方向枚举。</param>
+        /// <returns>“金叉”、“死叉”或“无”。</returns>
+        public static string FormatCrossDirection(MacdCrossDirection direction)
+        {
+            switch (direction)
+            {
+                case MacdCrossDirection.GoldenCross:
+                    return "金叉";
+                case MacdCrossDirection.DeathCross:
+                    return "死叉";
+                default:
+                    return "无";
+            }
+        }
+
+        /// <summary>
+        /// 将 MACD 交叉未触发开仓的原因枚举转换为便于排查的中文说明。
+        /// </summary>
+        /// <param name="reason">未触发开仓的原因枚举。</param>
+        /// <returns>对应的中文原因描述。</returns>
+        public static string FormatCrossSkipReason(MacdCrossSkipReason reason)
+        {
+            switch (reason)
+            {
+                case MacdCrossSkipReason.NoPendingSignal:
+                    return "当前无等待中的RSI超卖/超买状态";
+                case MacdCrossSkipReason.PendingDirectionMismatch:
+                    return "等待方向与当前MACD交叉方向相反";
+                case MacdCrossSkipReason.ArmedNotBeforeMacdBar:
+                    return "RSI登记收盘时间不早于本根MACD收盘时间";
+                case MacdCrossSkipReason.OppositeRsiZone:
+                    return "最新已收盘RSI已反转至对侧极值区";
+                default:
+                    return "未知";
+            }
+        }
     }
 }

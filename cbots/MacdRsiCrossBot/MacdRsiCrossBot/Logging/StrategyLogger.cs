@@ -154,6 +154,36 @@ namespace cAlgo.Robots.MacdRsiCross.Logging
         }
 
         /// <summary>
+        /// 输出已收盘 MACD 发生金叉/死叉但未满足状态机条件而跳过开仓的诊断日志。
+        /// </summary>
+        /// <param name="macdTimeFrameName">MACD 应用时间周期名称。</param>
+        /// <param name="crossDirection">观测到的 MACD 交叉方向。</param>
+        /// <param name="skipReason">未触发开仓的具体原因。</param>
+        /// <param name="pendingDirection">交叉检查时状态机中的等待方向。</param>
+        /// <param name="rsiValue">当前最新已收盘图表 K 线的 RSI 数值。</param>
+        /// <param name="rsiZone">当前最新已收盘图表 K 线的 RSI 区域。</param>
+        /// <param name="macdBarOpenTimeUtc">发生交叉的 MACD K 线开盘时间。</param>
+        public void LogMacdCrossSkipped(
+            string macdTimeFrameName,
+            MacdCrossDirection crossDirection,
+            MacdCrossSkipReason skipReason,
+            PendingSignalDirection pendingDirection,
+            double rsiValue,
+            RsiZone rsiZone,
+            DateTime macdBarOpenTimeUtc)
+        {
+            WriteFormatted(
+                "检测到 MACD({0}) {1}，未触发开仓：原因={2}，当前等待={3}，RSI={4:F2}({5})，MACD K线={6}。",
+                macdTimeFrameName,
+                StrategyLogFormatter.FormatCrossDirection(crossDirection),
+                StrategyLogFormatter.FormatCrossSkipReason(skipReason),
+                pendingDirection,
+                rsiValue,
+                StrategyLogFormatter.FormatZoneName(rsiZone),
+                StrategyLogFormatter.FormatUtcTime(macdBarOpenTimeUtc));
+        }
+
+        /// <summary>
         /// 输出信号触发但实际下单开关关闭的日志。
         /// </summary>
         /// <param name="tradeType">信号方向。</param>
