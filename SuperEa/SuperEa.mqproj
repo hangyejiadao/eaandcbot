@@ -328,6 +328,11 @@
       "path":"DailyLossGuard.mqh",
       "compile":false,
       "relative_to_project":true
+    },
+    {
+      "path":"SingleLossGuard.mqh",
+      "compile":false,
+      "relative_to_project":true
     }
   ]
 }

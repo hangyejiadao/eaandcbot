@@ -23,6 +23,7 @@
 #include "../Include/Jiaoyi.mqh"
 #include  "./StopMoveLoss.mqh"
 #include  "./DailyLossGuard.mqh"
+#include  "./SingleLossGuard.mqh"
 input int Magic = 10; //魔术码
 input bool WsEnabled = false; //启用 WebSocket 通信（EA 做服务端监听，网站主动连入）
 input string WsHost = "127.0.0.1"; //监听地址（与网站同机时填 127.0.0.1，只接受本机连入）
@@ -61,8 +62,12 @@ input int  PositionMovePoint=100;//开始移动止损位置
 
 
 input int MaxCount=3;//每天做多订单
+input bool IsEnableSingleMaxLoss = false; //是否启用单笔最大止损金额控制
+input double SingleMaxLossAmount = 50.0; //单笔最大止损金额（账户货币，必须大于 0）
 input bool IsEnableDailyMaxLoss = false; //是否启用每日最大亏损控制
 input double DailyMaxLossAmount = 100.0; //每日最大亏损金额（账户货币，必须大于 0）
+input bool IsEnableDailyMaxProfit = false; //是否启用当日最大盈利控制
+input double DailyMaxProfitAmount = 100.0; //当日最大盈利金额（账户货币，必须大于 0）
 
 input string IndicatorSettings="********指标统计********";
 input int IndicatorRsiPeriod=14;//RSI周期
@@ -100,8 +105,10 @@ Strategy mStrategy(Magic);
 HandleEvent mEvent(Magic);
 OrderHelper mOrderHelper;
 StopMoveLoss mStopMoveLoss;
-/// @brief 每日最大亏损风控守护实例，负责监控账户当日亏损并在触达上限后全平全部持仓与挂单。
+/// @brief 每日盈亏风控守护实例，负责监控账户当日亏损与当日盈利并在触达上限后全平全部持仓与挂单。
 DailyLossGuard mDailyLossGuard;
+/// @brief 单笔最大止损金额风控守护实例，负责监控单笔持仓浮亏并在触达上限后强平超限持仓。
+SingleLossGuard mSingleLossGuard;
 Notify  mNotify;
 bool isListenOrder = true;
 
@@ -124,13 +131,20 @@ bool IsBacktest() {
 //+------------------------------------------------------------------+
 
 
-/// @brief 初始化 EA、校验每日最大亏损配置、创建四周期均线句柄、同步回测状态并启动 250 毫秒轮询定时器。
+/// @brief 初始化 EA、校验单笔与每日盈亏风控配置、创建四周期均线句柄、同步回测状态并启动 250 毫秒轮询定时器。
 /// @return 配置、均线句柄和定时器均初始化成功时返回 INIT_SUCCEEDED，否则返回 INIT_FAILED。
 int OnInit() {
    Init();
-   if(!mDailyLossGuard.Configure(IsEnableDailyMaxLoss, DailyMaxLossAmount)) {
-      PrintFormat("初始化每日最大亏损风控失败，IsEnableDailyMaxLoss=%s DailyMaxLossAmount=%.4f",
-                  IsEnableDailyMaxLoss ? "true" : "false", DailyMaxLossAmount);
+   if(!mDailyLossGuard.Configure(IsEnableDailyMaxLoss, DailyMaxLossAmount,
+                                 IsEnableDailyMaxProfit, DailyMaxProfitAmount)) {
+      PrintFormat("初始化每日盈亏风控失败，IsEnableDailyMaxLoss=%s DailyMaxLossAmount=%.4f IsEnableDailyMaxProfit=%s DailyMaxProfitAmount=%.4f",
+                  IsEnableDailyMaxLoss ? "true" : "false", DailyMaxLossAmount,
+                  IsEnableDailyMaxProfit ? "true" : "false", DailyMaxProfitAmount);
+      return INIT_FAILED;
+   }
+   if(!mSingleLossGuard.Configure(IsEnableSingleMaxLoss, SingleMaxLossAmount)) {
+      PrintFormat("初始化单笔最大止损风控失败，IsEnableSingleMaxLoss=%s SingleMaxLossAmount=%.4f",
+                  IsEnableSingleMaxLoss ? "true" : "false", SingleMaxLossAmount);
       return INIT_FAILED;
    }
    mWsServer.Configure(WsEnabled, WsHost, WsPort, "/ws/ea", WsToken);
@@ -273,8 +287,8 @@ void ListenPanel() {
    }
 }
 
-/// @brief 执行每日最大亏损检查，并在触发熔断或全平事件时转发外部通知。
-/// @return 当日已触发每日最大亏损熔断时返回 true，否则返回 false。
+/// @brief 执行每日盈亏风控检查（每日最大亏损与当日最大盈利），并在触发熔断或全平事件时转发外部通知。
+/// @return 当日已触发每日风控熔断时返回 true，否则返回 false。
 /// @note 可能产生撤单、平仓及外部通知副作用；未启用时直接返回 false。
 bool EnforceDailyMaxLoss() {
    string noticeMessage = "";
@@ -284,10 +298,23 @@ bool EnforceDailyMaxLoss() {
    return breached;
 }
 
-/// @brief 定时器事件处理器，每 250 毫秒执行一次每日最大亏损兜底监控。
-/// @note 即使当前图表品种暂无新报价，也能及时监测其他品种浮亏或手工下单并执行全平。
+/// @brief 执行单笔最大止损金额检查，并在触发单笔强平或平仓失败时转发外部通知。
+/// @return 检测到至少 1 笔持仓单笔亏损达到或超过上限时返回 true，否则返回 false。
+/// @note 可能产生单笔平仓与外部通知副作用；未启用时直接返回 false。
+bool EnforceSingleMaxLoss() {
+   string noticeMessage = "";
+   bool breached = mSingleLossGuard.Enforce(noticeMessage);
+   if(noticeMessage != "")
+      mNotify.Info(noticeMessage);
+   return breached;
+}
+
+/// @brief 定时器事件处理器，每 250 毫秒执行一次每日盈亏与单笔最大止损兜底监控。
+/// @note 即使当前图表品种暂无新报价，也能及时监测其他品种浮亏/浮盈或手工下单并执行平仓。
 void OnTimer() {
-   EnforceDailyMaxLoss();
+   bool dailyBreached = EnforceDailyMaxLoss();
+   if(!dailyBreached)
+      EnforceSingleMaxLoss();
 }
 
 
@@ -332,10 +359,12 @@ void OnDeinit(const int reason) {
    EventKillTimer();
    mApiHelper.ReleaseMaHandles();
 }
-/// @brief EA 报价事件处理器：先执行每日最大亏损风控，再按需执行策略、交互监听、移动止损及复核。
-/// @note 当日触发每日最大亏损熔断后，跳过策略开仓与移动止损，但保留只读接口响应，并在末尾复核确保无漏网订单。
+/// @brief EA 报价事件处理器：先执行每日盈亏与单笔止损风控，再按需执行策略、交互监听、移动止损及复核。
+/// @note 当日触发每日风控熔断后，跳过策略开仓与移动止损，但保留只读接口响应，并在末尾复核确保无漏网订单。
 void OnTick() {
    bool dailyLossBreached = EnforceDailyMaxLoss();
+   if(!dailyLossBreached)
+      EnforceSingleMaxLoss();
 
    string Jdata = InteractionHelper::GetData();
    if(!dailyLossBreached)
@@ -347,6 +376,8 @@ void OnTick() {
    ListenWs();
    ListenPanel();
 
+   if(mSingleLossGuard.IsEnabled() && !mDailyLossGuard.IsBreachedOnDay(TimeCurrent()))
+      EnforceSingleMaxLoss();
    if(mDailyLossGuard.IsEnabled())
       EnforceDailyMaxLoss();
 }
@@ -366,11 +397,11 @@ void OnTrade() {
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-/// @brief 交易事务事件处理器：转发订单监听，并在新增成交或挂单时立即复核每日最大亏损风控。
+/// @brief 交易事务事件处理器：转发订单监听，并在新增成交、挂单或持仓变更时立即复核每日盈亏与单笔止损风控。
 /// @param trans 终端回调的交易事务信息。
 /// @param request 关联的交易请求结构。
 /// @param result 关联的交易结果结构。
-/// @note 仅在成交新增或挂单新增事件时触发风控复核，若已超过每日最大亏损将立即全平撤单。
+/// @note 触发每日盈亏熔断后立即全平撤单；未触发每日熔断时同步复核单笔最大止损上限。
 void  OnTradeTransaction(
    const MqlTradeTransaction&    trans,        // 交易结构
    const MqlTradeRequest&        request,      // 请求结构
@@ -380,9 +411,16 @@ void  OnTradeTransaction(
    mOrderHelper.ListenOrders(trans);
    isListenOrder = true;
 
+   bool dailyBreached = false;
    if(mDailyLossGuard.IsEnabled() &&
       (trans.type == TRADE_TRANSACTION_DEAL_ADD || trans.type == TRADE_TRANSACTION_ORDER_ADD)) {
-      EnforceDailyMaxLoss();
+      dailyBreached = EnforceDailyMaxLoss();
+   }
+   if(!dailyBreached &&
+      mSingleLossGuard.IsEnabled() &&
+      !mDailyLossGuard.IsBreachedOnDay(TimeCurrent()) &&
+      (trans.type == TRADE_TRANSACTION_DEAL_ADD || trans.type == TRADE_TRANSACTION_POSITION)) {
+      EnforceSingleMaxLoss();
    }
 }
 
