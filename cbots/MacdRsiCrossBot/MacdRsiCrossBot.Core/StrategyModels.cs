@@ -78,6 +78,66 @@ namespace MacdRsiCrossBot.Core
     }
 
     /// <summary>
+    /// 已收盘 MACD K 线上观测到的交叉方向。
+    /// </summary>
+    public enum MacdCrossDirection
+    {
+        /// <summary>本根已收盘 MACD 未发生金叉或死叉。</summary>
+        None = 0,
+
+        /// <summary>MACD 主线上穿信号线（金叉）。</summary>
+        GoldenCross = 1,
+
+        /// <summary>MACD 主线下穿信号线（死叉）。</summary>
+        DeathCross = 2
+    }
+
+    /// <summary>
+    /// 已收盘 MACD K 线的主线与信号线相对状态（区分新交叉与交叉延续）。
+    /// </summary>
+    public enum MacdRelationState
+    {
+        /// <summary>尚未计算或数据不可用。</summary>
+        Unknown = 0,
+
+        /// <summary>本根已收盘柱新形成金叉（主线上穿信号线）。</summary>
+        GoldenCross = 1,
+
+        /// <summary>本根已收盘柱新形成死叉（主线下穿信号线）。</summary>
+        DeathCross = 2,
+
+        /// <summary>金叉延续状态（主线持续高于信号线，未新交叉）。</summary>
+        BullishContinuation = 3,
+
+        /// <summary>死叉延续状态（主线持续低于信号线，未新交叉）。</summary>
+        BearishContinuation = 4,
+
+        /// <summary>粘合状态（主线等于信号线）。</summary>
+        Neutral = 5
+    }
+
+    /// <summary>
+    /// 已收盘 MACD 发生金叉/死叉但未触发入场信号的具体原因。
+    /// </summary>
+    public enum MacdCrossSkipReason
+    {
+        /// <summary>无跳过原因（未发生交叉，或已正常触发开仓信号）。</summary>
+        None = 0,
+
+        /// <summary>当前没有等待中的 RSI 超卖/超买状态。</summary>
+        NoPendingSignal = 1,
+
+        /// <summary>当前等待方向与 MACD 交叉方向相反。</summary>
+        PendingDirectionMismatch = 2,
+
+        /// <summary>RSI 登记生效的收盘时间不早于本根 MACD K 线的收盘时间。</summary>
+        ArmedNotBeforeMacdBar = 3,
+
+        /// <summary>交叉触发时最新已收盘 RSI 已反转至对侧极值区。</summary>
+        OppositeRsiZone = 4
+    }
+
+    /// <summary>
     /// RSI + 跨周期 MACD 交叉策略的核心配置快照，在运行前需调用 <see cref="Validate"/>。
     /// </summary>
     public sealed class MacdRsiCrossSettings
@@ -103,17 +163,11 @@ namespace MacdRsiCrossBot.Core
         /// <summary>每次交易手数（单位：手，须大于 0）。</summary>
         public double LotSize { get; init; } = 0.10;
 
-        /// <summary>允许的最大滑点（单位：pip，不能为负；0 表示不限制滑点范围）。</summary>
-        public double MaxSlippagePips { get; init; } = 2.0;
-
-        /// <summary>允许开仓的最大点差（单位：pip，不能为负；0 表示关闭点差过滤）。</summary>
-        public double MaxSpreadPips { get; init; } = 5.0;
-
         /// <summary>本策略在当前品种上的最大同时持仓笔数（单位：笔，须大于等于 1）。</summary>
         public int MaxPositions { get; init; } = 1;
 
         /// <summary>是否允许发送实际交易请求。</summary>
-        public bool EnableTrading { get; init; }
+        public bool EnableTrading { get; init; } = true;
 
         /// <summary>是否启用 ATR 止损。</summary>
         public bool UseAtrStopLoss { get; init; } = true;
@@ -182,18 +236,6 @@ namespace MacdRsiCrossBot.Core
             if (LotSize <= 0.0 || double.IsNaN(LotSize) || double.IsInfinity(LotSize))
             {
                 errorMessage = "参数错误：每次交易手数必须大于 0。";
-                return false;
-            }
-
-            if (MaxSlippagePips < 0.0 || double.IsNaN(MaxSlippagePips) || double.IsInfinity(MaxSlippagePips))
-            {
-                errorMessage = "参数错误：最大允许滑点不能小于 0。";
-                return false;
-            }
-
-            if (MaxSpreadPips < 0.0 || double.IsNaN(MaxSpreadPips) || double.IsInfinity(MaxSpreadPips))
-            {
-                errorMessage = "参数错误：最大允许点差不能小于 0。";
                 return false;
             }
 
@@ -376,6 +418,15 @@ namespace MacdRsiCrossBot.Core
         /// <param name="currentRsiZone">当前已收盘 RSI 区域。</param>
         /// <param name="rsiZoneChanged">本轮是否发生了 RSI 区域切换。</param>
         /// <param name="newlyArmedDirection">本轮是否新登记了等待方向（无新登记时为 None）。</param>
+        /// <param name="observedMacdCross">本轮已收盘 MACD 观测到的交叉方向。</param>
+        /// <param name="crossSkipReason">若发生 MACD 交叉但未触发开仓信号，记录具体跳过原因。</param>
+        /// <param name="pendingSignalAtCross">发生 MACD 交叉检查时状态机所处的等待方向。</param>
+        /// <param name="hasMacdBarUpdate">本轮是否处理了新的已收盘 MACD K 线。</param>
+        /// <param name="macdState">本根已收盘 MACD K 线的金叉/死叉/延续状态。</param>
+        /// <param name="macdMainPrevious">前一根已收盘 MACD 主线数值。</param>
+        /// <param name="macdSignalPrevious">前一根已收盘 MACD 信号线数值。</param>
+        /// <param name="macdMainCurrent">当前已收盘 MACD 主线数值。</param>
+        /// <param name="macdSignalCurrent">当前已收盘 MACD 信号线数值。</param>
         public EvaluationOutcome(
             EntrySignalType signal,
             DateTime signalBarOpenTimeUtc,
@@ -384,7 +435,16 @@ namespace MacdRsiCrossBot.Core
             RsiZone previousRsiZone,
             RsiZone currentRsiZone,
             bool rsiZoneChanged,
-            PendingSignalDirection newlyArmedDirection)
+            PendingSignalDirection newlyArmedDirection,
+            MacdCrossDirection observedMacdCross = MacdCrossDirection.None,
+            MacdCrossSkipReason crossSkipReason = MacdCrossSkipReason.None,
+            PendingSignalDirection pendingSignalAtCross = PendingSignalDirection.None,
+            bool hasMacdBarUpdate = false,
+            MacdRelationState macdState = MacdRelationState.Unknown,
+            double macdMainPrevious = 0.0,
+            double macdSignalPrevious = 0.0,
+            double macdMainCurrent = 0.0,
+            double macdSignalCurrent = 0.0)
         {
             Signal = signal;
             SignalBarOpenTimeUtc = signalBarOpenTimeUtc;
@@ -394,6 +454,15 @@ namespace MacdRsiCrossBot.Core
             CurrentRsiZone = currentRsiZone;
             RsiZoneChanged = rsiZoneChanged;
             NewlyArmedDirection = newlyArmedDirection;
+            ObservedMacdCross = observedMacdCross;
+            CrossSkipReason = crossSkipReason;
+            PendingSignalAtCross = pendingSignalAtCross;
+            HasMacdBarUpdate = hasMacdBarUpdate;
+            MacdState = macdState;
+            MacdMainPrevious = macdMainPrevious;
+            MacdSignalPrevious = macdSignalPrevious;
+            MacdMainCurrent = macdMainCurrent;
+            MacdSignalCurrent = macdSignalCurrent;
         }
 
         /// <summary>本次触发的入场信号类型。</summary>
@@ -419,6 +488,41 @@ namespace MacdRsiCrossBot.Core
 
         /// <summary>本轮新登记的等待信号方向；未新登记时为 None。</summary>
         public PendingSignalDirection NewlyArmedDirection { get; }
+
+        /// <summary>本轮已收盘 MACD 观测到的交叉方向。</summary>
+        public MacdCrossDirection ObservedMacdCross { get; }
+
+        /// <summary>已收盘 MACD 发生交叉但未触发开仓的具体原因。</summary>
+        public MacdCrossSkipReason CrossSkipReason { get; }
+
+        /// <summary>检查 MACD 交叉时状态机当前的等待方向。</summary>
+        public PendingSignalDirection PendingSignalAtCross { get; }
+
+        /// <summary>本轮是否处理了新的已收盘 MACD K 线。</summary>
+        public bool HasMacdBarUpdate { get; }
+
+        /// <summary>本根已收盘 MACD K 线的金叉/死叉/延续状态。</summary>
+        public MacdRelationState MacdState { get; }
+
+        /// <summary>前一根已收盘 MACD 主线数值。</summary>
+        public double MacdMainPrevious { get; }
+
+        /// <summary>前一根已收盘 MACD 信号线数值。</summary>
+        public double MacdSignalPrevious { get; }
+
+        /// <summary>当前已收盘 MACD 主线数值。</summary>
+        public double MacdMainCurrent { get; }
+
+        /// <summary>当前已收盘 MACD 信号线数值。</summary>
+        public double MacdSignalCurrent { get; }
+
+        /// <summary>本轮评估是否包含任意可观测事件（信号、区域切换、新登记等待或新的已收盘 MACD 状态）。</summary>
+        public bool HasActivity =>
+            Signal != EntrySignalType.None ||
+            RsiZoneChanged ||
+            NewlyArmedDirection != PendingSignalDirection.None ||
+            ObservedMacdCross != MacdCrossDirection.None ||
+            HasMacdBarUpdate;
 
         /// <summary>无任何状态变化或信号的默认结果。</summary>
         public static EvaluationOutcome Empty => new EvaluationOutcome(
