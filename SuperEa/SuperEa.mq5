@@ -25,6 +25,7 @@
 #include  "./DailyLossGuard.mqh"
 #include  "./SingleLossGuard.mqh"
 #include  "./FollowServer.mqh"
+#include  "./SingleInstanceGuard.mqh"
 input int Magic = 10; //魔术码
 input bool WsEnabled = true; //启用 WebSocket 通信（EA 做服务端监听，网站主动连入）
 input string WsHost = "127.0.0.1"; //监听地址（与网站同机时填 127.0.0.1，只接受本机连入）
@@ -132,6 +133,8 @@ bool isListenOrder = true;
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
+/// @brief 判断当前运行环境是否处于策略回测或优化测试器中。
+/// @return 处于回测器中时返回 true，否则返回 false。
 bool IsBacktest() {
    return (bool)MQLInfoInteger(MQL_TESTER);
 }
@@ -142,27 +145,27 @@ bool IsBacktest() {
 //+------------------------------------------------------------------+
 
 
-/// @brief 初始化 EA、校验风控与跟单配置、启动通信与四周期均线句柄、同步回测状态并启动 250 毫秒轮询定时器。
-/// @return 配置、均线句柄、跟单服务端和定时器均初始化成功时返回 INIT_SUCCEEDED，否则释放已建资源并返回 INIT_FAILED。
-int OnInit() {
+/// @brief 执行风控、通信服务、四周期均线句柄与 250 毫秒轮询定时器的核心初始化流程。
+/// @return 全部组件与定时器均初始化成功时返回 true，否则释放已建资源并返回 false。
+bool InitializeSuperEaRuntime() {
    Init();
    if(!mDailyLossGuard.Configure(IsEnableDailyMaxLoss, DailyMaxLossAmount,
                                  IsEnableDailyMaxProfit, DailyMaxProfitAmount)) {
       PrintFormat("初始化每日盈亏风控失败，IsEnableDailyMaxLoss=%s DailyMaxLossAmount=%.4f IsEnableDailyMaxProfit=%s DailyMaxProfitAmount=%.4f",
                   IsEnableDailyMaxLoss ? "true" : "false", DailyMaxLossAmount,
                   IsEnableDailyMaxProfit ? "true" : "false", DailyMaxProfitAmount);
-      return INIT_FAILED;
+      return false;
    }
    if(!mSingleLossGuard.Configure(IsEnableSingleMaxLoss, SingleMaxLossAmount)) {
       PrintFormat("初始化单笔最大止损风控失败，IsEnableSingleMaxLoss=%s SingleMaxLossAmount=%.4f",
                   IsEnableSingleMaxLoss ? "true" : "false", SingleMaxLossAmount);
-      return INIT_FAILED;
+      return false;
    }
    mWsServer.Configure(WsEnabled, WsHost, WsPort, "/ws/ea", WsToken);
    if(!mApiHelper.InitializeMaHandles(Symbol())) {
       PrintFormat("初始化均线句柄失败，品种=%s", Symbol());
       mWsServer.Close();
-      return INIT_FAILED;
+      return false;
    }
    FollowServerConfig followConfig;
    followConfig.Reset();
@@ -177,9 +180,9 @@ int OnInit() {
                   FollowEnabled ? "true" : "false", FollowPort, FollowProfitPollMs, FollowReplyTimeoutMs);
       mApiHelper.ReleaseMaHandles();
       mWsServer.Close();
-      return INIT_FAILED;
+      return false;
    }
-   bool isBack= IsBacktest();
+   bool isBack = IsBacktest();
    InteractionHelper::SetIsBackTest(isBack);
    ResetLastError();
    if(!EventSetMillisecondTimer(250)) {
@@ -187,9 +190,21 @@ int OnInit() {
       mFollowServer.Stop();
       mApiHelper.ReleaseMaHandles();
       mWsServer.Close();
-      return INIT_FAILED;
+      return false;
    }
-   return INIT_SUCCEEDED;
+   return true;
+}
+
+/// @brief 初始化 EA：先停掉终端内已运行的旧 SuperEa 实例以保证单实例运行，再完成风控、通信、均线与定时器初始化。
+/// @return 单实例接管与全部组件初始化均成功时返回 INIT_SUCCEEDED，否则释放锁与已建资源并返回 INIT_FAILED。
+int OnInit() {
+   double takeoverLockToken = 0.0;
+   if(!AcquireAndStopOtherSuperEaInstances(takeoverLockToken))
+      return INIT_FAILED;
+
+   bool initialized = InitializeSuperEaRuntime();
+   ReleaseSuperEaTakeoverLock(takeoverLockToken);
+   return initialized ? INIT_SUCCEEDED : INIT_FAILED;
 }
 
 

@@ -209,6 +209,17 @@ jobs:
 
               # ---- Install the freshly compiled EA and restart the terminal ----
               $terminalName = [System.IO.Path]::GetFileName($terminalPath)
+              $pathBytes = [Text.Encoding]::Unicode.GetBytes($terminalPath.ToLowerInvariant())
+              $pathHash = [Security.Cryptography.SHA256]::Create()
+              try {
+                  $taskSuffix = ([BitConverter]::ToString($pathHash.ComputeHash($pathBytes))).Replace('-', '').Substring(0, 12)
+              }
+              finally { $pathHash.Dispose() }
+              $taskName = "SuperEa-MT5-$taskSuffix"
+              if (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) {
+                  Stop-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+              }
+
               # 重启前清理桌面会话及 /portable 模式的 MT5 终端、编辑器及测试器；
               # 忽略 Session 0 非 /portable 的 terminal64.exe（由 OpenOrdersNext 单服务托管且会被自动拉起，不加载桌面 portable 目录的 EA）。
               $mt5ProcessNames = @($terminalName, 'terminal64.exe', 'metaeditor64.exe', 'metatester64.exe') | Select-Object -Unique
@@ -217,6 +228,29 @@ jobs:
                   @(Get-CimInstance Win32_Process -Filter $mt5ProcessFilter -ErrorAction Stop | Where-Object {
                       ($_.Name -notin @($terminalName, 'terminal64.exe')) -or $_.SessionId -gt 0 -or ($_.CommandLine -match '(?i)/portable')
                   })
+              }
+              $mt5Processes = & $getTargetMt5Processes
+              $requestedGracefulClose = $false
+              foreach ($mt5Process in $mt5Processes) {
+                  if ($mt5Process.Name -in @($terminalName, 'terminal64.exe')) {
+                      try {
+                          $proc = Get-Process -Id $mt5Process.ProcessId -ErrorAction SilentlyContinue
+                          if ($null -ne $proc -and $proc.MainWindowHandle -ne [IntPtr]::Zero) {
+                              if ($proc.CloseMainWindow()) {
+                                  Write-Output "已向 MT5 终端发送优雅关闭信号：$($mt5Process.Name)，PID $($mt5Process.ProcessId)，会话 $($mt5Process.SessionId)。"
+                                  $requestedGracefulClose = $true
+                              }
+                          }
+                      }
+                      catch { }
+                  }
+              }
+              if ($requestedGracefulClose) {
+                  $graceDeadline = [DateTime]::UtcNow.AddSeconds(5)
+                  while ([DateTime]::UtcNow -lt $graceDeadline) {
+                      if ((& $getTargetMt5Processes).Count -eq 0) { break }
+                      Start-Sleep -Milliseconds 250
+                  }
               }
               $mt5Processes = & $getTargetMt5Processes
               foreach ($mt5Process in $mt5Processes) {
@@ -243,7 +277,67 @@ jobs:
                   }
                   Start-Sleep -Milliseconds 250
               } while ($true)
-              Write-Output '桌面/portable MT5 相关进程已全部退出，继续安装并重新启动。'
+              Write-Output '桌面/portable MT5 相关进程已全部退出，继续清理旧 EA 图表并重新安装。'
+
+              # 清理已有图表配置中挂载的老 EA 图表及游离图表文件，防止重启后老 EA 与 startup 配置中的新 SuperEa 并存运行。
+              $chartProfileRoots = @((Join-Path $dataRoot 'MQL5\Profiles\Charts'), (Join-Path $dataRoot 'Profiles\Charts'))
+              foreach ($profileRoot in $chartProfileRoots) {
+                  if (-not (Test-Path -LiteralPath $profileRoot -PathType Container)) { continue }
+                  $profileDirs = @(Get-ChildItem -LiteralPath $profileRoot -Directory -ErrorAction SilentlyContinue)
+                  foreach ($profileDir in $profileDirs) {
+                      $removedChartNames = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+                      $orderWndPath = Join-Path $profileDir.FullName 'order.wnd'
+                      $listedCharts = $null
+                      if (Test-Path -LiteralPath $orderWndPath -PathType Leaf) {
+                          $listedCharts = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+                          foreach ($entry in @(Get-Content -LiteralPath $orderWndPath -ErrorAction Stop)) {
+                              $trimmed = $entry.Trim()
+                              if (-not [string]::IsNullOrWhiteSpace($trimmed)) {
+                                  [void]$listedCharts.Add($trimmed)
+                              }
+                          }
+                      }
+
+                      foreach ($chrFile in @(Get-ChildItem -LiteralPath $profileDir.FullName -Filter '*.chr' -File -ErrorAction Stop)) {
+                          $chrText = Get-Content -LiteralPath $chrFile.FullName -Raw -ErrorAction Stop
+                          $hasExpert = ($null -ne $chrText) -and ($chrText -match '(?is)<expert\b.*?</expert>')
+                          $isOrphan = ($null -ne $listedCharts) -and (-not $listedCharts.Contains($chrFile.Name))
+                          if ($hasExpert -or $isOrphan) {
+                              Remove-Item -LiteralPath $chrFile.FullName -Force -ErrorAction Stop
+                              [void]$removedChartNames.Add($chrFile.Name)
+                              $reason = if ($hasExpert) { '含老 EA 挂载记录' } else { '未在 order.wnd 中的残留图表' }
+                              Write-Output "已清理旧图表文件（$reason）：$($chrFile.FullName)"
+                          }
+                      }
+
+                      if ($removedChartNames.Count -gt 0 -and (Test-Path -LiteralPath $orderWndPath -PathType Leaf)) {
+                          $updatedEntries = @(Get-Content -LiteralPath $orderWndPath -ErrorAction Stop | Where-Object {
+                              $name = $_.Trim()
+                              -not [string]::IsNullOrWhiteSpace($name) -and (-not $removedChartNames.Contains($name))
+                          })
+                          $orderContent = if ($updatedEntries.Count -gt 0) { ($updatedEntries -join "`r`n") + "`r`n" } else { '' }
+                          [System.IO.File]::WriteAllText($orderWndPath, $orderContent, [System.Text.Encoding]::Unicode)
+                          Write-Output "已更新图表顺序文件 $orderWndPath（剩余 $($updatedEntries.Count) 个非 EA 图表）。"
+                      }
+                  }
+              }
+
+              # 清理默认模板中可能残留的 EA 挂载段，防止新开图表自动附带老 EA。
+              $templateDirs = @((Join-Path $dataRoot 'MQL5\Profiles\Templates'), (Join-Path $dataRoot 'Profiles\Templates'))
+              foreach ($templateDir in $templateDirs) {
+                  if (-not (Test-Path -LiteralPath $templateDir -PathType Container)) { continue }
+                  foreach ($tplName in @('Default.tpl', 'default.tpl')) {
+                      $tplPath = Join-Path $templateDir $tplName
+                      if (Test-Path -LiteralPath $tplPath -PathType Leaf) {
+                          $tplText = Get-Content -LiteralPath $tplPath -Raw -ErrorAction Stop
+                          if ($null -ne $tplText -and $tplText -match '(?is)<expert\b.*?</expert>') {
+                              $cleanedTpl = [regex]::Replace($tplText, '(?is)<expert\b.*?</expert>\r?\n?', '')
+                              [System.IO.File]::WriteAllText($tplPath, $cleanedTpl, [System.Text.Encoding]::Unicode)
+                              Write-Output "已从默认模板移除旧 EA 挂载段：$tplPath"
+                          }
+                      }
+                  }
+              }
 
               $targetDirectory = Join-Path $dataRoot 'MQL5\Experts\eaandcbot\SuperEa'
               New-Item -ItemType Directory -Force -Path $targetDirectory | Out-Null
@@ -268,17 +362,11 @@ jobs:
               [System.IO.File]::WriteAllText($configPath, $startupConfig, [System.Text.Encoding]::Unicode)
               $startArguments = '/portable /config:"' + $configPath + '"'
               $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
-              $pathBytes = [Text.Encoding]::Unicode.GetBytes($terminalPath.ToLowerInvariant())
-              $pathHash = [Security.Cryptography.SHA256]::Create()
-              try {
-                  $taskSuffix = ([BitConverter]::ToString($pathHash.ComputeHash($pathBytes))).Replace('-', '').Substring(0, 12)
-              }
-              finally { $pathHash.Dispose() }
-              $taskName = "SuperEa-MT5-$taskSuffix"
               $action = New-ScheduledTaskAction -Execute $terminalPath -Argument $startArguments -WorkingDirectory $dataRoot
               $principal = New-ScheduledTaskPrincipal -UserId $identity.Name -LogonType Interactive -RunLevel Highest
               $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
               Register-ScheduledTask -TaskName $taskName -Action $action -Principal $principal -Settings $settings -Force | Out-Null
+              $deployStartLocal = Get-Date
               Write-Output "Starting MT5 via scheduled task $taskName as $($identity.Name). This user must have a logged-in Windows desktop session."
               Start-ScheduledTask -TaskName $taskName
               $started = @()
@@ -295,9 +383,40 @@ jobs:
                   $taskInfo = Get-ScheduledTaskInfo -TaskName $taskName
                   throw "MT5 did not start in a desktop session. Task result: $($taskInfo.LastTaskResult). Log into Windows as $($identity.Name) using Remote Desktop, keep that session logged in, and retry. Also check portable-mode permissions and MT5 logs."
               }
-              Start-Sleep -Seconds 5
+              if ($started.Count -gt 1) {
+                  $pids = ($started | ForEach-Object { $_.ProcessId }) -join ', '
+                  throw "检测到多个桌面 MT5 终端进程同时运行（PIDs: $pids），无法保证 SuperEa 单实例运行。"
+              }
+              Start-Sleep -Seconds 8
               Get-Process -Id $started[0].ProcessId -ErrorAction Stop | Out-Null
-              Write-Output "EA compiled on server and deployed; MT5 process verified (PID $($started[0].ProcessId), session $($started[0].SessionId), SHA256 $installedHash). Check the MT5 Experts log to confirm EA initialization."
+
+              $logDateStr = (Get-Date).ToString('yyyyMMdd')
+              $terminalLogPath = Join-Path $dataRoot ("Logs\" + $logDateStr + '.log')
+              if (Test-Path -LiteralPath $terminalLogPath -PathType Leaf) {
+                  $recentLines = @(Get-Content -LiteralPath $terminalLogPath -Tail 200 -ErrorAction SilentlyContinue)
+                  $cutoffTime = if ($logDateStr -eq $deployStartLocal.ToString('yyyyMMdd')) { $deployStartLocal.AddSeconds(-2).TimeOfDay } else { [TimeSpan]::Zero }
+                  $postStartLoads = @()
+                  foreach ($line in $recentLines) {
+                      if ($line -match '^[^\t]+\t\d+\t(\d{2}:\d{2}:\d{2}\.\d{3})\t(Startup|Experts|MQL5)\t(.*)$') {
+                          $ts = [TimeSpan]::Zero
+                          if ([TimeSpan]::TryParse($Matches[1], [ref]$ts) -and $ts -ge $cutoffTime) {
+                              $src = $Matches[2]
+                              $msg = $Matches[3]
+                              if ($src -eq 'Experts' -and $msg -match 'expert\s+SuperEa\b.*loaded successfully') {
+                                  $postStartLoads += $line
+                              }
+                              if ($msg -match 'SuperEa|superea-startup|xauusd\.set') {
+                                  Write-Output "MT5 启动日志：$line"
+                              }
+                          }
+                      }
+                  }
+                  if ($postStartLoads.Count -gt 1) {
+                      throw "检测到本次重启加载了 $($postStartLoads.Count) 个 SuperEa 实例，违反单实例约束。"
+                  }
+              }
+
+              Write-Output "EA compiled on server and deployed; single MT5 process verified (PID $($started[0].ProcessId), session $($started[0].SessionId), SHA256 $installedHash)."
           }
           catch {
               Write-Output ("MT5 deployment failed: " + $_.Exception.Message)

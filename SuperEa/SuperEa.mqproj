@@ -345,6 +345,11 @@
       "relative_to_project":true
     },
     {
+      "path":"SingleInstanceGuard.mqh",
+      "compile":false,
+      "relative_to_project":true
+    },
+    {
       "path":"..\\zmq\\Include\\Zmq\\Zmq.mqh",
       "compile":false,
       "relative_to_project":true
