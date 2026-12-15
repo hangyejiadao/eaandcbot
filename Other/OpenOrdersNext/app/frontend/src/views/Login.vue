@@ -30,10 +30,11 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 
 const router = useRouter()
+const route = useRoute()
 const auth = useAuthStore()
 const username = ref('')
 const password = ref('')
@@ -45,7 +46,15 @@ async function onSubmit() {
   loading.value = true
   try {
     await auth.login(username.value, password.value)
-    router.push(auth.mustChangePassword ? '/force-change-password' : '/positions')
+    if (auth.mustChangePassword) {
+      router.push('/force-change-password')
+    } else {
+      const rawRedirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+      const target = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+        ? rawRedirect
+        : '/positions'
+      router.push(target)
+    }
   } catch (e) {
     error.value =
       (e.response && e.response.data && e.response.data.detail) || '登录失败'

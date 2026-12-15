@@ -17,6 +17,7 @@
           <template #title>交易</template>
           <el-menu-item index="/positions"><a class="menu-link" href="/positions" @click="onMenuLinkClick">持仓</a></el-menu-item>
           <el-menu-item index="/trade"><a class="menu-link" href="/trade" @click="onMenuLinkClick">开仓</a></el-menu-item>
+          <el-menu-item index="/approvals"><a class="menu-link" href="/approvals" @click="onMenuLinkClick">开仓审批</a></el-menu-item>
           <el-menu-item index="/trade-config"><a class="menu-link" href="/trade-config" @click="onMenuLinkClick">交易配置</a></el-menu-item>
           <el-menu-item index="/configs"><a class="menu-link" href="/configs" @click="onMenuLinkClick">SuperEa 策略配置</a></el-menu-item>
           <el-menu-item index="/strategies"><a class="menu-link" href="/strategies" @click="onMenuLinkClick">交易策略</a></el-menu-item>

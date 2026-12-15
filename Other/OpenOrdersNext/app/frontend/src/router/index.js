@@ -6,6 +6,7 @@ import ForceChangePassword from '../views/ForceChangePassword.vue'
 import Positions from '../views/Positions.vue'
 import Configs from '../views/Configs.vue'
 import Trade from '../views/Trade.vue'
+import TradeApprovals from '../views/TradeApprovals.vue'
 import TradeConfig from '../views/TradeConfig.vue'
 import PriceAlerts from '../views/PriceAlerts.vue'
 import Strategies from '../views/Strategies.vue'
@@ -43,6 +44,7 @@ const pages = [
   { path: 'positions', title: '持仓', phase: 1, component: Positions },
   { path: 'configs', title: 'SuperEa 策略配置', phase: 1, component: Configs },
   { path: 'trade', title: '开仓', phase: 2, component: Trade },
+  { path: 'approvals', title: '开仓审批', phase: 2, component: TradeApprovals },
   { path: 'trade-config', title: '交易配置', phase: 2, component: TradeConfig },
   { path: 'strategies', title: '交易策略', phase: 2, component: Strategies },
   { path: 'autotrade', title: '自动交易', phase: 2, component: AutoTrade },
@@ -106,7 +108,8 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
   if (to.path !== '/login' && !auth.loggedIn) {
-    return '/login'
+    const redirect = to.fullPath && to.fullPath !== '/' ? to.fullPath : ''
+    return redirect ? { path: '/login', query: { redirect } } : '/login'
   }
   if (auth.loggedIn && !auth.meLoaded) {
     // 刷新后 store 是空的，先向服务端确认一次登录状态（含强制改密标记）
@@ -114,7 +117,8 @@ router.beforeEach(async (to) => {
       await auth.fetchMe()
     } catch (e) {
       await auth.logout()
-      return '/login'
+      const redirect = to.fullPath && to.fullPath !== '/' ? to.fullPath : ''
+      return redirect ? { path: '/login', query: { redirect } } : '/login'
     }
   }
   // 初始密码未改：除改密页外一律先送去改密（服务端中间件同样拦截）
@@ -126,7 +130,12 @@ router.beforeEach(async (to) => {
     return '/positions'
   }
   if (to.path === '/login' && auth.loggedIn) {
-    return auth.mustChangePassword ? '/force-change-password' : '/positions'
+    if (auth.mustChangePassword) return '/force-change-password'
+    const rawRedirect = typeof to.query.redirect === 'string' ? to.query.redirect : ''
+    if (rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')) {
+      return rawRedirect
+    }
+    return '/positions'
   }
   return true
 })

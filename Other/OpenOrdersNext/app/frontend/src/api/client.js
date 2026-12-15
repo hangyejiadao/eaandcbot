@@ -14,7 +14,9 @@ client.interceptors.response.use(
     if (error.response && error.response.status === 401) {
       sessionStorage.removeItem('oo_logged_in')
       if (window.location.pathname !== '/login') {
-        window.location.href = '/login'
+        const current = window.location.pathname + window.location.search
+        const q = current && current !== '/' ? `?redirect=${encodeURIComponent(current)}` : ''
+        window.location.href = `/login${q}`
       }
     }
     if (

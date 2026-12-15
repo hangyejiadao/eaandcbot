@@ -3015,6 +3015,7 @@ async def _startup() -> None:
     threading.Thread(
         target=_screenshot_upload.run_loop,
         args=(db.connect, db.log), daemon=True).start()
+    threading.Thread(target=_trade_approval_loop, daemon=True).start()
     _ea_client.start()
 
 
@@ -5074,6 +5075,152 @@ async def autotrade_llm_run_now(config_id: int):
 async def autotrade_llm_logs(config_id: int, page: int = 1,
                              page_size: int = 20):
     return _autotrade_llm.list_logs(config_id, page, page_size)
+
+
+# ---------------- 条件触发推送与人工审批开仓 ----------------
+
+from ..application.trade_approvals import TradeApprovalService
+
+
+def _approval_weixin_sender(text: str) -> tuple[bool, str]:
+    conn = db.connect()
+    try:
+        row = conn.execute(
+            "SELECT UserName, AllowedUserId FROM WeixinAccounts"
+            " WHERE Enabled=1 ORDER BY UserName LIMIT 1").fetchone()
+    finally:
+        conn.close()
+    if row is None or not row["AllowedUserId"]:
+        return False, "未绑定启用的微信机器人"
+    return _weixin.send_direct(row["UserName"], row["AllowedUserId"], text)
+
+
+def _approval_email_sender(subject: str, text: str) -> tuple[bool, str]:
+    config = email_client.load_email_config(db.connect, sidecar.connect)
+    if not config or not config.get("host"):
+        return False, "未配置邮件(SMTP)"
+    return email_client.send_email(config, subject, text)
+
+
+_trade_approvals = TradeApprovalService(
+    sidecar_connect=sidecar.connect,
+    main_connect=db.connect,
+    gateway_factory=_gateway_or_error,
+    ea_send=_ea_send_or_error,
+    record_writer=_autotrade_record_writer,
+    direction_validator=_validate_market_direction,
+    weixin_sender=_approval_weixin_sender,
+    email_sender=_approval_email_sender,
+    log=db.log,
+)
+
+
+def _trade_approval_loop() -> None:
+    while True:
+        try:
+            _trade_approvals.scan_once()
+        except Exception as e:
+            db.log(f"开仓条件监控异常:{e}", "error")
+        time.sleep(20)
+
+
+def _approval_http(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except ServiceError as e:
+        raise HTTPException(e.status, e.message)
+
+
+@app.get("/api/trade-approvals/settings")
+async def trade_approval_settings():
+    return _trade_approvals.get_settings()
+
+
+@app.put("/api/trade-approvals/settings")
+async def trade_approval_save_settings(payload: dict):
+    return _approval_http(
+        _trade_approvals.save_settings,
+        str(payload.get("public_base_url", "")),
+    )
+
+
+@app.get("/api/trade-approvals/rules")
+async def trade_approval_list_rules():
+    return _trade_approvals.list_rules()
+
+
+@app.post("/api/trade-approvals/rules")
+async def trade_approval_create_rule(payload: dict):
+    return _approval_http(_trade_approvals.create_rule, payload)
+
+
+@app.put("/api/trade-approvals/rules/{rule_id}")
+async def trade_approval_update_rule(rule_id: int, payload: dict):
+    return _approval_http(_trade_approvals.update_rule, rule_id, payload)
+
+
+@app.delete("/api/trade-approvals/rules/{rule_id}")
+async def trade_approval_delete_rule(rule_id: int):
+    _approval_http(_trade_approvals.delete_rule, rule_id)
+    return {"ok": True}
+
+
+@app.post("/api/trade-approvals/rules/{rule_id}/scan")
+async def trade_approval_scan_rule(rule_id: int, request: Request):
+    return _approval_http(
+        _trade_approvals.scan_rule,
+        rule_id,
+        manual=True,
+        fallback_base_url=str(request.base_url).rstrip("/"),
+    )
+
+
+@app.post("/api/trade-approvals/simulate")
+async def trade_approval_simulate(request: Request, payload: dict):
+    return _approval_http(
+        _trade_approvals.simulate_trigger,
+        rule_id=payload.get("rule_id"),
+        symbol=str(payload.get("symbol", "XAUUSD")),
+        timeframe=str(payload.get("timeframe", "H1")),
+        pattern=str(payload.get("pattern", "pinbar")),
+        direction=str(payload.get("direction", "buy")),
+        lot=float(payload.get("lot", 0.01) or 0.01),
+        expire_minutes=int(payload.get("expire_minutes", 60) or 60),
+        notify_weixin=bool(payload.get("notify_weixin", True)),
+        notify_email=bool(payload.get("notify_email", True)),
+        fallback_base_url=str(request.base_url).rstrip("/"),
+    )
+
+
+@app.get("/api/trade-approvals")
+async def trade_approval_list(status: str = "", limit: int = 100):
+    return _trade_approvals.list_approvals(status=status, limit=limit)
+
+
+@app.get("/api/trade-approvals/{approval_id}")
+async def trade_approval_detail(approval_id: int, uid: str = ""):
+    return _approval_http(_trade_approvals.get_approval, approval_id, uid)
+
+
+@app.post("/api/trade-approvals/{approval_id}/approve")
+async def trade_approval_approve(
+    approval_id: int, request: Request, payload: dict
+):
+    operator = getattr(request.state, "username", "") or ""
+    return _approval_http(
+        _trade_approvals.approve, approval_id, operator, payload
+    )
+
+
+@app.post("/api/trade-approvals/{approval_id}/reject")
+async def trade_approval_reject(
+    approval_id: int, request: Request, payload: dict
+):
+    operator = getattr(request.state, "username", "") or ""
+    note = str((payload or {}).get("note", ""))
+    return _approval_http(
+        _trade_approvals.reject, approval_id, operator, note
+    )
 
 
 # ---------------- Vue 前端托管(可选) ----------------
