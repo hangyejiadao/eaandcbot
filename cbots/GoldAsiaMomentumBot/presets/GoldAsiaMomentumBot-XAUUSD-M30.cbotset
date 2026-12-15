@@ -1,0 +1,32 @@
+{
+  "Chart": {
+    "Symbol": "XAUUSD",
+    "Period": "m30"
+  },
+  "Parameters": {
+    "AsiaStartHourUtc": "0",
+    "AsiaEndHourUtc": "6",
+    "EntrySignalHourUtc": "7",
+    "MinAsiaReturnBps": "25",
+    "M30AtrPeriod": "14",
+    "EnableH1VolGate": "True",
+    "H1AtrPeriod": "14",
+    "MinH1AtrBps": "28",
+    "EnableH1TrendFilter": "False",
+    "H1FastEmaPeriod": "20",
+    "H1SlowEmaPeriod": "50",
+    "StopLossAtrMult": "2",
+    "TakeProfitAtrMult": "2.5",
+    "EodExitHourUtc": "16",
+    "MaxHoldBars": "24",
+    "EnableTrading": "True",
+    "RiskPerTradePercent": "0.5",
+    "MaxPositions": "1",
+    "MaxSpreadPips": "6.5",
+    "DailyMaxLossPercent": "2.5",
+    "MaxConsecutiveLosses": "4",
+    "MinMarginLevelPercent": "200",
+    "MaxConsecutiveTradeErrors": "3",
+    "BotLabel": "EAHubs.GoldAsiaMomentum.v1"
+  }
+}
