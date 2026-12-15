@@ -1,0 +1,31 @@
+{
+  "Chart": {
+    "Symbol": "XAUUSD",
+    "Period": "m15"
+  },
+  "Parameters": {
+    "BoxStartHourUtc": "0",
+    "BoxEndHourUtc": "5",
+    "EntryStartHourUtc": "6",
+    "EntryEndHourUtc": "15",
+    "EnableEodClose": "True",
+    "EodCloseHourUtc": "16",
+    "MinBoxRangeBps": "18",
+    "MaxBoxRangeBps": "220",
+    "EnableH1VolGate": "True",
+    "H1AtrPeriod": "14",
+    "MinH1AtrBps": "28",
+    "StopLossBoxRatio": "0.65",
+    "TakeProfitBoxRatio": "1.15",
+    "MaxTradesPerDay": "1",
+    "EnableTrading": "True",
+    "RiskPerTradePercent": "0.5",
+    "MaxPositions": "1",
+    "MaxSpreadPips": "6.5",
+    "DailyMaxLossPercent": "2",
+    "MaxConsecutiveLosses": "4",
+    "MinMarginLevelPercent": "200",
+    "MaxConsecutiveTradeErrors": "3",
+    "BotLabel": "EAHubs.GoldAsianBreakout.v1"
+  }
+}
