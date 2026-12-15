@@ -50,6 +50,12 @@ int OnInit() {
    CheckSingle(NextTakeoverLockToken(1234.0, 1234) == 1235.0, "同毫秒抢占时令牌自动避让递增");
    CheckSingle(NextTakeoverLockToken(1000.0, 2000) == 2000.0, "新毫秒抢占时直接采用当前计时");
 
+   // 4. 活动实例序号取代判定测试
+   CheckSingle(!IsInstanceSeqSuperseded(5.0, 0), "回测/未认领序号 0 不判定为被取代");
+   CheckSingle(!IsInstanceSeqSuperseded(0.0, 1), "活动序号无效时不判定为被取代");
+   CheckSingle(!IsInstanceSeqSuperseded(2.0, 2), "与活动序号相等时不判定为被取代");
+   CheckSingle(IsInstanceSeqSuperseded(3.0, 2), "存在更大活动序号时判定为被取代");
+
    if(g_singleFailures > 0) {
       PrintFormat("SingleInstanceGuardSmoke 失败，共计 %d 项未通过", g_singleFailures);
       return INIT_FAILED;

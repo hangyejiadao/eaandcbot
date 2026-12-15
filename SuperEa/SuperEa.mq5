@@ -133,10 +133,36 @@ bool isListenOrder = true;
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
+/// @brief 当前 EA 实例认领到的单调递增序号（实时模式 >= 1，回测模式为 0）。
+ulong g_superEaInstanceSeq = 0;
+/// @brief 标记当前实例是否已被更新实例接管并触发退出，防止重复执行释放与卸载调用。
+bool g_superEaSuperseded = false;
+
 /// @brief 判断当前运行环境是否处于策略回测或优化测试器中。
 /// @return 处于回测器中时返回 true，否则返回 false。
 bool IsBacktest() {
    return (bool)MQLInfoInteger(MQL_TESTER);
+}
+
+/// @brief 检查当前实例是否已被更新的 SuperEa 实例取代；若已被取代则立即释放资源并从当前图表停止卸载。
+/// @return 当前实例已被更新实例取代（含此前已触发退出）时返回 true，否则返回 false。
+/// @note 仅释放本实例持有的通信服务、定时器和指标句柄，并调用 ExpertRemove 与 ChartClose 主动停机。
+bool StopIfSupersededSuperEa() {
+   if(g_superEaSuperseded)
+      return true;
+   if(!IsSuperEaInstanceSuperseded(g_superEaInstanceSeq))
+      return false;
+
+   g_superEaSuperseded = true;
+   PrintFormat("检测到更新的 SuperEa 实例已接管（本实例序号=%I64u），立即停止并卸载旧实例：chartId=%I64d symbol=%s",
+               g_superEaInstanceSeq, ChartID(), Symbol());
+   mFollowServer.Stop();
+   mWsServer.Close();
+   EventKillTimer();
+   mApiHelper.ReleaseMaHandles();
+   ExpertRemove();
+   ChartClose(ChartID());
+   return true;
 }
 
 
@@ -195,14 +221,24 @@ bool InitializeSuperEaRuntime() {
    return true;
 }
 
-/// @brief 初始化 EA：先停掉终端内已运行的旧 SuperEa 实例以保证单实例运行，再完成风控、通信、均线与定时器初始化。
+/// @brief 初始化 EA：先认领最新实例序号并停掉终端内已运行的旧 SuperEa 实例以保证单实例运行，再完成风控、通信、均线与定时器初始化。
 /// @return 单实例接管与全部组件初始化均成功时返回 INIT_SUCCEEDED，否则释放锁与已建资源并返回 INIT_FAILED。
 int OnInit() {
+   g_superEaSuperseded = false;
+   g_superEaInstanceSeq = 0;
+
    double takeoverLockToken = 0.0;
-   if(!AcquireAndStopOtherSuperEaInstances(takeoverLockToken))
+   if(!AcquireAndStopOtherSuperEaInstances(takeoverLockToken, g_superEaInstanceSeq))
       return INIT_FAILED;
 
    bool initialized = InitializeSuperEaRuntime();
+   if(initialized && (IsStopped() || IsSuperEaInstanceSuperseded(g_superEaInstanceSeq))) {
+      mFollowServer.Stop();
+      mWsServer.Close();
+      EventKillTimer();
+      mApiHelper.ReleaseMaHandles();
+      initialized = false;
+   }
    ReleaseSuperEaTakeoverLock(takeoverLockToken);
    return initialized ? INIT_SUCCEEDED : INIT_FAILED;
 }
@@ -353,9 +389,11 @@ bool EnforceSingleMaxLoss() {
    return breached;
 }
 
-/// @brief 定时器事件处理器，每 250 毫秒执行每日盈亏、单笔最大止损兜底监控以及跟单服务端非阻塞轮询。
+/// @brief 定时器事件处理器，每 250 毫秒先检查是否已被新实例接管，再执行每日盈亏、单笔最大止损兜底监控以及跟单服务端非阻塞轮询。
 /// @note 即使当前图表品种暂无新报价，也能及时监测其他品种浮亏/浮盈、响应跟单面板按钮并处理从端通信。
 void OnTimer() {
+   if(StopIfSupersededSuperEa())
+      return;
    bool dailyBreached = EnforceDailyMaxLoss();
    if(!dailyBreached)
       EnforceSingleMaxLoss();
@@ -406,9 +444,11 @@ void OnDeinit(const int reason) {
    EventKillTimer();
    mApiHelper.ReleaseMaHandles();
 }
-/// @brief EA 报价事件处理器：先执行每日盈亏与单笔止损风控，再按需执行策略、交互监听、移动止损及复核。
+/// @brief EA 报价事件处理器：先检查是否已被新实例接管，再执行每日盈亏与单笔止损风控，并按需执行策略、交互监听、移动止损及复核。
 /// @note 当日触发每日风控熔断后，跳过策略开仓与移动止损，但保留只读接口响应，并在末尾复核确保无漏网订单。
 void OnTick() {
+   if(StopIfSupersededSuperEa())
+      return;
    bool dailyLossBreached = EnforceDailyMaxLoss();
    if(!dailyLossBreached)
       EnforceSingleMaxLoss();
