@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GoldTrendRsiScalperBot.Core", "GoldTrendRsiScalperBot.Core\GoldTrendRsiScalperBot.Core.csproj", "{B4E5D230-8F92-4C96-9D23-9F0023B00001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GoldTrendRsiScalperBot", "GoldTrendRsiScalperBot\GoldTrendRsiScalperBot.csproj", "{B4E5D230-8F92-4C96-9D23-9F0023B00002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GoldTrendRsiScalperBot.Tests", "GoldTrendRsiScalperBot.Tests\GoldTrendRsiScalperBot.Tests.csproj", "{B4E5D230-8F92-4C96-9D23-9F0023B00003}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B4E5D230-8F92-4C96-9D23-9F0023B00001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B4E5D230-8F92-4C96-9D23-9F0023B00001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B4E5D230-8F92-4C96-9D23-9F0023B00001}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B4E5D230-8F92-4C96-9D23-9F0023B00001}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B4E5D230-8F92-4C96-9D23-9F0023B00002}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B4E5D230-8F92-4C96-9D23-9F0023B00002}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B4E5D230-8F92-4C96-9D23-9F0023B00002}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B4E5D230-8F92-4C96-9D23-9F0023B00002}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B4E5D230-8F92-4C96-9D23-9F0023B00003}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B4E5D230-8F92-4C96-9D23-9F0023B00003}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B4E5D230-8F92-4C96-9D23-9F0023B00003}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B4E5D230-8F92-4C96-9D23-9F0023B00003}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

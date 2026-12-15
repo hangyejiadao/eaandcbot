@@ -1,0 +1,34 @@
+{
+  "Chart": {
+    "Symbol": "XAUUSD",
+    "Period": "m5"
+  },
+  "Parameters": {
+    "RsiPeriod": "5",
+    "OversoldLevel": "17",
+    "OverboughtLevel": "83",
+    "M5AtrPeriod": "14",
+    "H1FastEmaPeriod": "20",
+    "H1SlowEmaPeriod": "50",
+    "EnableH1VolGate": "True",
+    "H1AtrPeriod": "14",
+    "MinH1AtrBps": "25",
+    "Session1StartHourUtc": "9",
+    "Session1EndHourUtc": "11",
+    "Session2StartHourUtc": "14",
+    "Session2EndHourUtc": "16",
+    "StopLossAtrMult": "2.5",
+    "TakeProfitAtrMult": "1.5",
+    "MaxHoldBars": "6",
+    "CooldownBars": "1",
+    "EnableTrading": "True",
+    "RiskPerTradePercent": "0.5",
+    "MaxPositions": "1",
+    "MaxSpreadPips": "6.5",
+    "DailyMaxLossPercent": "2",
+    "MaxConsecutiveLosses": "4",
+    "MinMarginLevelPercent": "200",
+    "MaxConsecutiveTradeErrors": "3",
+    "BotLabel": "EAHubs.GoldTrendRsiScalper.v1"
+  }
+}
