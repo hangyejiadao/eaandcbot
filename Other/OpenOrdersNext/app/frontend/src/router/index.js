@@ -7,6 +7,9 @@ import Positions from '../views/Positions.vue'
 import Configs from '../views/Configs.vue'
 import Trade from '../views/Trade.vue'
 import TradeApprovals from '../views/TradeApprovals.vue'
+import ApprovalRecords from '../views/ApprovalRecords.vue'
+import ApprovalRules from '../views/ApprovalRules.vue'
+import ApprovalPushConfig from '../views/ApprovalPushConfig.vue'
 import TradeConfig from '../views/TradeConfig.vue'
 import PriceAlerts from '../views/PriceAlerts.vue'
 import Strategies from '../views/Strategies.vue'
@@ -45,6 +48,9 @@ const pages = [
   { path: 'configs', title: 'SuperEa 策略配置', phase: 1, component: Configs },
   { path: 'trade', title: '开仓', phase: 2, component: Trade },
   { path: 'approvals', title: '开仓审批', phase: 2, component: TradeApprovals },
+  { path: 'approval-records', title: '推送记录', phase: 2, component: ApprovalRecords },
+  { path: 'approval-rules', title: '策略参数配置', phase: 2, component: ApprovalRules },
+  { path: 'approval-push-config', title: '推送配置', phase: 2, component: ApprovalPushConfig },
   { path: 'trade-config', title: '交易配置', phase: 2, component: TradeConfig },
   { path: 'strategies', title: '交易策略', phase: 2, component: Strategies },
   { path: 'autotrade', title: '自动交易', phase: 2, component: AutoTrade },

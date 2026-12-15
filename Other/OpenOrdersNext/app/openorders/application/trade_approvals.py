@@ -37,6 +37,9 @@ from .errors import ServiceError
 
 _TIME_FORMAT = "%Y-%m-%d %H:%M:%S"
 _PUBLIC_URL_KEY = "approval_public_base_url"
+_DEFAULT_NOTIFY_WX_KEY = "approval_default_notify_weixin"
+_DEFAULT_NOTIFY_EMAIL_KEY = "approval_default_notify_email"
+_DEFAULT_EXPIRE_MIN_KEY = "approval_default_expire_minutes"
 
 _TF_CONST = {
     "M1": 1,
@@ -209,20 +212,54 @@ class TradeApprovalService:
         conn = self._sidecar_connect()
         try:
             configured = self._get_setting(conn, _PUBLIC_URL_KEY, "").strip()
+            def_wx = self._get_setting(conn, _DEFAULT_NOTIFY_WX_KEY, "1") != "0"
+            def_email = self._get_setting(conn, _DEFAULT_NOTIFY_EMAIL_KEY, "1") != "0"
+            raw_exp = self._get_setting(conn, _DEFAULT_EXPIRE_MIN_KEY, "60")
         finally:
             conn.close()
+        try:
+            def_exp = max(1, min(1440, int(raw_exp or 60)))
+        except ValueError:
+            def_exp = 60
         return {
             "public_base_url": configured,
             "effective_base_url": configured or _default_base_url(),
+            "default_notify_weixin": def_wx,
+            "default_notify_email": def_email,
+            "default_expire_minutes": def_exp,
         }
 
-    def save_settings(self, public_base_url: str) -> dict:
+    def save_settings(
+        self,
+        public_base_url: str,
+        *,
+        default_notify_weixin: bool | None = None,
+        default_notify_email: bool | None = None,
+        default_expire_minutes: int | None = None,
+    ) -> dict:
         url = (public_base_url or "").strip().rstrip("/")
         if url and not (url.startswith("http://") or url.startswith("https://")):
             raise ServiceError("站点访问地址须以 http:// 或 https:// 开头", 400)
+        if default_expire_minutes is not None:
+            try:
+                exp_val = int(default_expire_minutes)
+            except (TypeError, ValueError):
+                raise ServiceError("默认有效期必须是整数分钟", 400)
+            if exp_val < 1 or exp_val > 1440:
+                raise ServiceError("默认有效期须在 1 到 1440 分钟之间", 400)
         conn = self._sidecar_connect()
         try:
             self._set_setting(conn, _PUBLIC_URL_KEY, url)
+            if default_notify_weixin is not None:
+                self._set_setting(
+                    conn, _DEFAULT_NOTIFY_WX_KEY, "1" if default_notify_weixin else "0"
+                )
+            if default_notify_email is not None:
+                self._set_setting(
+                    conn, _DEFAULT_NOTIFY_EMAIL_KEY, "1" if default_notify_email else "0"
+                )
+            if default_expire_minutes is not None:
+                self._set_setting(conn, _DEFAULT_EXPIRE_MIN_KEY, str(int(default_expire_minutes)))
         finally:
             conn.close()
         return self.get_settings()

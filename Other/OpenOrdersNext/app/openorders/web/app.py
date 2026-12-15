@@ -5131,17 +5131,60 @@ def _approval_http(fn, *args, **kwargs):
         raise HTTPException(e.status, e.message)
 
 
+def _approval_channel_status() -> dict:
+    wx_ready = False
+    wx_detail = "未绑定或未启用微信机器人"
+    try:
+        conn = db.connect()
+        try:
+            row = conn.execute(
+                "SELECT BotId, AllowedUserId, Status FROM WeixinAccounts"
+                " WHERE Enabled=1 ORDER BY UserName LIMIT 1"
+            ).fetchone()
+        finally:
+            conn.close()
+        if row is not None and row["AllowedUserId"]:
+            wx_ready = row["Status"] == "connected"
+            wx_detail = (
+                f"机器人 {row['BotId']}（{row['Status']}），接收人 {row['AllowedUserId']}"
+            )
+    except Exception as e:
+        wx_detail = f"检查异常：{e}"
+
+    email_ready = False
+    email_detail = "未配置邮件（SMTP）"
+    try:
+        cfg = email_client.load_email_config(db.connect, sidecar.connect)
+        if cfg and cfg.get("host") and cfg.get("from_addr") and cfg.get("to_addr"):
+            email_ready = True
+            email_detail = f"{cfg['host']}:{cfg.get('port', 465)} -> {cfg['to_addr']}"
+    except Exception as e:
+        email_detail = f"检查异常：{e}"
+
+    return {
+        "weixin": {"ready": wx_ready, "detail": wx_detail},
+        "email": {"ready": email_ready, "detail": email_detail},
+    }
+
+
 @app.get("/api/trade-approvals/settings")
 async def trade_approval_settings():
-    return _trade_approvals.get_settings()
+    data = _trade_approvals.get_settings()
+    data["channels"] = _approval_channel_status()
+    return data
 
 
 @app.put("/api/trade-approvals/settings")
 async def trade_approval_save_settings(payload: dict):
-    return _approval_http(
+    data = _approval_http(
         _trade_approvals.save_settings,
         str(payload.get("public_base_url", "")),
+        default_notify_weixin=payload.get("default_notify_weixin"),
+        default_notify_email=payload.get("default_notify_email"),
+        default_expire_minutes=payload.get("default_expire_minutes"),
     )
+    data["channels"] = _approval_channel_status()
+    return data
 
 
 @app.get("/api/trade-approvals/rules")

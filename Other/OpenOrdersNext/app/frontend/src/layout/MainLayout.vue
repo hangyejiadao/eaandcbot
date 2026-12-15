@@ -17,7 +17,6 @@
           <template #title>交易</template>
           <el-menu-item index="/positions"><a class="menu-link" href="/positions" @click="onMenuLinkClick">持仓</a></el-menu-item>
           <el-menu-item index="/trade"><a class="menu-link" href="/trade" @click="onMenuLinkClick">开仓</a></el-menu-item>
-          <el-menu-item index="/approvals"><a class="menu-link" href="/approvals" @click="onMenuLinkClick">开仓审批</a></el-menu-item>
           <el-menu-item index="/trade-config"><a class="menu-link" href="/trade-config" @click="onMenuLinkClick">交易配置</a></el-menu-item>
           <el-menu-item index="/configs"><a class="menu-link" href="/configs" @click="onMenuLinkClick">SuperEa 策略配置</a></el-menu-item>
           <el-menu-item index="/strategies"><a class="menu-link" href="/strategies" @click="onMenuLinkClick">交易策略</a></el-menu-item>
@@ -27,6 +26,13 @@
           <el-menu-item index="/ea-comm"><a class="menu-link" href="/ea-comm" @click="onMenuLinkClick">EA 通信</a></el-menu-item>
           <el-menu-item index="/price-alerts"><a class="menu-link" href="/price-alerts" @click="onMenuLinkClick">价格提醒</a></el-menu-item>
           <el-menu-item index="/order-records"><a class="menu-link" href="/order-records" @click="onMenuLinkClick">交易订单记录</a></el-menu-item>
+        </el-sub-menu>
+        <el-sub-menu index="g-approvals">
+          <template #title>条件推送审批</template>
+          <el-menu-item index="/approvals"><a class="menu-link" href="/approvals" @click="onMenuLinkClick">开仓审批</a></el-menu-item>
+          <el-menu-item index="/approval-records"><a class="menu-link" href="/approval-records" @click="onMenuLinkClick">推送记录</a></el-menu-item>
+          <el-menu-item index="/approval-rules"><a class="menu-link" href="/approval-rules" @click="onMenuLinkClick">策略参数配置</a></el-menu-item>
+          <el-menu-item index="/approval-push-config"><a class="menu-link" href="/approval-push-config" @click="onMenuLinkClick">推送配置</a></el-menu-item>
         </el-sub-menu>
         <el-sub-menu index="g-market">
           <template #title>行情</template>
