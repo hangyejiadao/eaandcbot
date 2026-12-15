@@ -88,31 +88,31 @@ namespace cAlgo.Robots
         public int AtrPeriod { get; set; }
 
         /// <summary>是否启用三档每手金额分档移动止损（仅向盈利方向推进，不回退）。</summary>
-        [Parameter("启用分档移动止损", DefaultValue = false, Group = "分档移动止损")]
+        [Parameter("启用分档移动止损", DefaultValue = true, Group = "分档移动止损")]
         public bool UseTrailingStop { get; set; }
 
         /// <summary>第一档移动止损触发盈利金额（单位：账户货币/手）。</summary>
-        [Parameter("第一档触发金额(每手账户货币)", DefaultValue = 100.0, MinValue = 0.0, Step = 10.0, Group = "分档移动止损")]
+        [Parameter("第一档触发金额(每手账户货币)", DefaultValue = 1000.0, MinValue = 0.0, Step = 10.0, Group = "分档移动止损")]
         public double TrailTrigger1 { get; set; }
 
         /// <summary>第一档移动止损锁定利润金额（单位：账户货币/手）。</summary>
-        [Parameter("第一档锁利金额(每手账户货币)", DefaultValue = 10.0, MinValue = 0.0, Step = 5.0, Group = "分档移动止损")]
+        [Parameter("第一档锁利金额(每手账户货币)", DefaultValue = 100.0, MinValue = 0.0, Step = 5.0, Group = "分档移动止损")]
         public double TrailLock1 { get; set; }
 
         /// <summary>第二档移动止损触发盈利金额（单位：账户货币/手）。</summary>
-        [Parameter("第二档触发金额(每手账户货币)", DefaultValue = 150.0, MinValue = 0.0, Step = 10.0, Group = "分档移动止损")]
+        [Parameter("第二档触发金额(每手账户货币)", DefaultValue = 1500.0, MinValue = 0.0, Step = 10.0, Group = "分档移动止损")]
         public double TrailTrigger2 { get; set; }
 
         /// <summary>第二档移动止损锁定利润金额（单位：账户货币/手）。</summary>
-        [Parameter("第二档锁利金额(每手账户货币)", DefaultValue = 50.0, MinValue = 0.0, Step = 5.0, Group = "分档移动止损")]
+        [Parameter("第二档锁利金额(每手账户货币)", DefaultValue = 500.0, MinValue = 0.0, Step = 5.0, Group = "分档移动止损")]
         public double TrailLock2 { get; set; }
 
         /// <summary>第三档移动止损触发盈利金额（单位：账户货币/手）。</summary>
-        [Parameter("第三档触发金额(每手账户货币)", DefaultValue = 200.0, MinValue = 0.0, Step = 10.0, Group = "分档移动止损")]
+        [Parameter("第三档触发金额(每手账户货币)", DefaultValue = 2000.0, MinValue = 0.0, Step = 10.0, Group = "分档移动止损")]
         public double TrailTrigger3 { get; set; }
 
         /// <summary>第三档移动止损锁定利润金额（单位：账户货币/手）。</summary>
-        [Parameter("第三档锁利金额(每手账户货币)", DefaultValue = 60.0, MinValue = 0.0, Step = 5.0, Group = "分档移动止损")]
+        [Parameter("第三档锁利金额(每手账户货币)", DefaultValue = 600.0, MinValue = 0.0, Step = 5.0, Group = "分档移动止损")]
         public double TrailLock3 { get; set; }
 
         /// <summary>
