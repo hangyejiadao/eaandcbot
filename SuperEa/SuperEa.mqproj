@@ -333,6 +333,26 @@
       "path":"SingleLossGuard.mqh",
       "compile":false,
       "relative_to_project":true
+    },
+    {
+      "path":"FollowProtocol.mqh",
+      "compile":false,
+      "relative_to_project":true
+    },
+    {
+      "path":"FollowServer.mqh",
+      "compile":false,
+      "relative_to_project":true
+    },
+    {
+      "path":"..\\zmq\\Include\\Zmq\\Zmq.mqh",
+      "compile":false,
+      "relative_to_project":true
+    },
+    {
+      "path":"..\\zmq\\Include\\Zmq\\Errno.mqh",
+      "compile":false,
+      "relative_to_project":true
     }
   ]
 }

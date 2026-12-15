@@ -40,6 +40,8 @@ int OnInit() {
    Check(!IsDailyLossThresholdReached(-99.99, 100.0), "亏损小于上限时不触发每日最大亏损");
    Check(IsDailyLossThresholdReached(-100.0, 100.0), "亏损恰好等于上限时触发每日最大亏损");
    Check(IsDailyLossThresholdReached(-100.01, 100.0), "亏损超过上限时触发每日最大亏损");
+   Check(!IsDailyLossThresholdReached(-449.99, 450.0), "默认上限 450.0 下未达上限不触发每日最大亏损");
+   Check(IsDailyLossThresholdReached(-450.0, 450.0), "默认上限 450.0 相等边界触发每日最大亏损");
    Check(!IsDailyLossThresholdReached(-200.0, 0.0), "上限为 0 时拒绝触发");
    Check(!IsDailyLossThresholdReached(-200.0, -50.0), "上限为负数时拒绝触发");
 

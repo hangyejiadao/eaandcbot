@@ -7,6 +7,7 @@ on:
     paths:
       - "SuperEa/**"
       - "Include/**"
+      - "zmq/Include/**"
       - ".github/workflows/deploy-superea-mt5.yml"
   workflow_dispatch:
 
@@ -77,6 +78,9 @@ jobs:
           New-Item -ItemType Directory -Force -Path $stageRoot | Out-Null
           Copy-Item (Join-Path $env:GITHUB_WORKSPACE "SuperEa") (Join-Path $stageRoot "SuperEa") -Recurse -Force
           Copy-Item (Join-Path $env:GITHUB_WORKSPACE "Include") (Join-Path $stageRoot "Include") -Recurse -Force
+          $zmqStageDir = Join-Path $stageRoot "zmq"
+          New-Item -ItemType Directory -Force -Path $zmqStageDir | Out-Null
+          Copy-Item (Join-Path $env:GITHUB_WORKSPACE "zmq/Include") (Join-Path $zmqStageDir "Include") -Recurse -Force
           # The compiled artifact must come from the server-side compile, never from the checkout.
           Get-ChildItem $stageRoot -Recurse -Filter *.ex5 | Remove-Item -Force
           $zip = Join-Path $env:GITHUB_WORKSPACE "artifacts/superea-sources.zip"

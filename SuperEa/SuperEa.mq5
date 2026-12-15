@@ -24,11 +24,12 @@
 #include  "./StopMoveLoss.mqh"
 #include  "./DailyLossGuard.mqh"
 #include  "./SingleLossGuard.mqh"
+#include  "./FollowServer.mqh"
 input int Magic = 10; //魔术码
-input bool WsEnabled = false; //启用 WebSocket 通信（EA 做服务端监听，网站主动连入）
+input bool WsEnabled = true; //启用 WebSocket 通信（EA 做服务端监听，网站主动连入）
 input string WsHost = "127.0.0.1"; //监听地址（与网站同机时填 127.0.0.1，只接受本机连入）
 input int WsPort = 5556; //EA WebSocket 服务监听端口
-input string WsToken = ""; //WebSocket 令牌（须与网站 EA 通信设置中的令牌一致）
+input string WsToken = ""; //WebSocket 令牌（须与网站 EA 通信设置中的令牌一致，由预设或实盘参数注入）
 input string CanOpenOrderMinutes = "0,1,2,3,4,5,6,7,8,9,10"; //可以开仓的分钟数
 input bool IsCheckOrder = true; //检查订单是否重仓
 input bool isLimitPositionSum=true;//是否限制总仓位之和
@@ -45,13 +46,13 @@ input int profitPoints=800;  //盈利超过多少点开始通知
 input int stoplossPoints=800;//浮亏超过多少点开始通知
 
 input bool IsAutoAddSl = true; //如果没有止损止盈自动加上止损止盈
-input long AutoSlPoint = 1500; //自动设置止损点数
+input long AutoSlPoint = 1200; //自动设置止损点数（单位：点）
 input bool IsAutoSetTp = true; //没有设置止盈是否自动设置止盈
-input long AutoTpPoint = 3000; //止盈点数
-input int   Distance=750;
-input int   DriftPoint=400;//漂移点数
-input int   StopLossPoint=1500;//止损点数
-input string Remind="不要频繁交易,不要重仓交易,不要止损后立即交易,不要侥幸关掉Ea";
+input long AutoTpPoint = 1800; //止盈点数（单位：点）
+input int   Distance=800; //距离点数（单位：点）
+input int   DriftPoint=400;//漂移点数（单位：点）
+input int   StopLossPoint=1500;//止损点数（单位：点）
+input string Remind="不要手工加仓,不要扩大止损参数,不要害怕止损,买定离手,富贵在天"; //交易纪律提醒文本
 
 input string label="********移动止损*****************";
 input bool MoveStopOpen=true;//开关
@@ -61,11 +62,11 @@ input int  PositionMoveStep=300;//移动止损步长
 input int  PositionMovePoint=100;//开始移动止损位置
 
 
-input int MaxCount=3;//每天做多订单
+input int MaxCount=10;//每日最大交易次数（单位：笔）
 input bool IsEnableSingleMaxLoss = false; //是否启用单笔最大止损金额控制
 input double SingleMaxLossAmount = 50.0; //单笔最大止损金额（账户货币，必须大于 0）
-input bool IsEnableDailyMaxLoss = false; //是否启用每日最大亏损控制
-input double DailyMaxLossAmount = 100.0; //每日最大亏损金额（账户货币，必须大于 0）
+input bool IsEnableDailyMaxLoss = true; //是否启用每日最大亏损控制
+input double DailyMaxLossAmount = 450.0; //每日最大亏损金额（账户货币，必须大于 0）
 input bool IsEnableDailyMaxProfit = false; //是否启用当日最大盈利控制
 input double DailyMaxProfitAmount = 100.0; //当日最大盈利金额（账户货币，必须大于 0）
 
@@ -88,6 +89,14 @@ input int IndicatorMaCrossShift=0;//均线交叉偏移
 input ENUM_MA_METHOD IndicatorMaCrossMethod=MODE_SMA;//均线交叉算法
 input ENUM_APPLIED_PRICE IndicatorMaCrossAppliedPrice=PRICE_CLOSE;//均线交叉应用价格
 
+input string FollowSettings="********跟单服务端********"; //跟单服务端参数分组标题
+input bool   FollowEnabled=false; //是否启用 ZeroMQ 单向跟单服务端（兼容 FollowEaClient）
+input int    FollowPort=9977; //跟单服务端 ZeroMQ 监听端口（有效范围 1~65535）
+input string FollowRelations=""; //允许跟单的主端品种列表（留空转发全部品种；支持“主:从”或逗号分隔主品种）
+input bool   FollowShowPanel=true; //启用跟单时是否在图表显示跟单面板（订单数、一键平仓、测试通信、主从盈亏）
+input int    FollowProfitPollMs=1000; //向从端轮询浮动盈亏的间隔（单位：毫秒，必须大于 0）
+input int    FollowReplyTimeoutMs=5000; //等待从端响应的超时时长（单位：毫秒，必须大于 0）
+
 
 //+------------------------------------------------------------------+
 //|                                                                  |
@@ -109,6 +118,8 @@ StopMoveLoss mStopMoveLoss;
 DailyLossGuard mDailyLossGuard;
 /// @brief 单笔最大止损金额风控守护实例，负责监控单笔持仓浮亏并在触达上限后强平超限持仓。
 SingleLossGuard mSingleLossGuard;
+/// @brief ZeroMQ 单向跟单服务端实例，负责将主端交易推送给 FollowEaClient 并提供主从盈亏展示与图表控制按钮。
+FollowServer mFollowServer;
 Notify  mNotify;
 bool isListenOrder = true;
 
@@ -131,8 +142,8 @@ bool IsBacktest() {
 //+------------------------------------------------------------------+
 
 
-/// @brief 初始化 EA、校验单笔与每日盈亏风控配置、创建四周期均线句柄、同步回测状态并启动 250 毫秒轮询定时器。
-/// @return 配置、均线句柄和定时器均初始化成功时返回 INIT_SUCCEEDED，否则返回 INIT_FAILED。
+/// @brief 初始化 EA、校验风控与跟单配置、启动通信与四周期均线句柄、同步回测状态并启动 250 毫秒轮询定时器。
+/// @return 配置、均线句柄、跟单服务端和定时器均初始化成功时返回 INIT_SUCCEEDED，否则释放已建资源并返回 INIT_FAILED。
 int OnInit() {
    Init();
    if(!mDailyLossGuard.Configure(IsEnableDailyMaxLoss, DailyMaxLossAmount,
@@ -150,6 +161,22 @@ int OnInit() {
    mWsServer.Configure(WsEnabled, WsHost, WsPort, "/ws/ea", WsToken);
    if(!mApiHelper.InitializeMaHandles(Symbol())) {
       PrintFormat("初始化均线句柄失败，品种=%s", Symbol());
+      mWsServer.Close();
+      return INIT_FAILED;
+   }
+   FollowServerConfig followConfig;
+   followConfig.Reset();
+   followConfig.enabled = FollowEnabled;
+   followConfig.port = FollowPort;
+   followConfig.relations = FollowRelations;
+   followConfig.showPanel = FollowShowPanel;
+   followConfig.profitPollMs = FollowProfitPollMs;
+   followConfig.replyTimeoutMs = FollowReplyTimeoutMs;
+   if(!mFollowServer.Start(followConfig)) {
+      PrintFormat("初始化跟单服务端失败，FollowEnabled=%s FollowPort=%d FollowProfitPollMs=%d FollowReplyTimeoutMs=%d",
+                  FollowEnabled ? "true" : "false", FollowPort, FollowProfitPollMs, FollowReplyTimeoutMs);
+      mApiHelper.ReleaseMaHandles();
+      mWsServer.Close();
       return INIT_FAILED;
    }
    bool isBack= IsBacktest();
@@ -157,7 +184,9 @@ int OnInit() {
    ResetLastError();
    if(!EventSetMillisecondTimer(250)) {
       PrintFormat("启动 250 毫秒 API 轮询定时器失败，错误码: %d", GetLastError());
+      mFollowServer.Stop();
       mApiHelper.ReleaseMaHandles();
+      mWsServer.Close();
       return INIT_FAILED;
    }
    return INIT_SUCCEEDED;
@@ -309,17 +338,18 @@ bool EnforceSingleMaxLoss() {
    return breached;
 }
 
-/// @brief 定时器事件处理器，每 250 毫秒执行一次每日盈亏与单笔最大止损兜底监控。
-/// @note 即使当前图表品种暂无新报价，也能及时监测其他品种浮亏/浮盈或手工下单并执行平仓。
+/// @brief 定时器事件处理器，每 250 毫秒执行每日盈亏、单笔最大止损兜底监控以及跟单服务端非阻塞轮询。
+/// @note 即使当前图表品种暂无新报价，也能及时监测其他品种浮亏/浮盈、响应跟单面板按钮并处理从端通信。
 void OnTimer() {
    bool dailyBreached = EnforceDailyMaxLoss();
    if(!dailyBreached)
       EnforceSingleMaxLoss();
+   mFollowServer.Poll();
 }
 
 
-/// @brief 处理一次报价事件中的 UI、API、事件队列、报价和订单监听工作。
-/// @note API 接收为非阻塞操作；事件队列和订单监听可能产生交易副作用。
+/// @brief 处理一次报价事件中的 UI、API、跟单轮询、事件队列、报价和订单监听工作。
+/// @note API 与跟单通信均为非阻塞操作；事件队列、跟单按钮和订单监听可能产生交易副作用。
 void Listen() {
    int error= GetLastError();
 
@@ -328,6 +358,7 @@ void Listen() {
    mUi.ClickEvent();
    ListenWs();
    ListenPanel();
+   mFollowServer.Poll();
    mEvent.ExecuteEventQueue();
    double ask = SymbolInfoDouble(Symbol(), SYMBOL_ASK);
    double bid = SymbolInfoDouble(Symbol(), SYMBOL_BID);
@@ -351,10 +382,11 @@ void Listen() {
 }
 
 
-/// @brief EA 卸载事件处理器，停止 API 轮询定时器并释放全部均线指标句柄。
+/// @brief EA 卸载事件处理器，停止跟单服务端、WebSocket 服务、轮询定时器并释放全部均线指标句柄。
 /// @param reason 终端提供的卸载原因代码。
 void OnDeinit(const int reason) {
    Init();
+   mFollowServer.Stop();
    mWsServer.Close();
    EventKillTimer();
    mApiHelper.ReleaseMaHandles();
@@ -397,11 +429,11 @@ void OnTrade() {
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
-/// @brief 交易事务事件处理器：转发订单监听，并在新增成交、挂单或持仓变更时立即复核每日盈亏与单笔止损风控。
+/// @brief 交易事务事件处理器：转发订单监听与单向跟单广播，并在新增成交、挂单或持仓变更时立即复核每日盈亏与单笔止损风控。
 /// @param trans 终端回调的交易事务信息。
 /// @param request 关联的交易请求结构。
 /// @param result 关联的交易结果结构。
-/// @note 触发每日盈亏熔断后立即全平撤单；未触发每日熔断时同步复核单笔最大止损上限。
+/// @note 跟单广播采用非阻塞 ZeroMQ 发送；触发每日盈亏熔断后立即全平撤单，未触发每日熔断时同步复核单笔最大止损上限。
 void  OnTradeTransaction(
    const MqlTradeTransaction&    trans,        // 交易结构
    const MqlTradeRequest&        request,      // 请求结构
@@ -410,6 +442,7 @@ void  OnTradeTransaction(
 
    mOrderHelper.ListenOrders(trans);
    isListenOrder = true;
+   mFollowServer.OnTradeTransaction(trans, request, result);
 
    bool dailyBreached = false;
    if(mDailyLossGuard.IsEnabled() &&
