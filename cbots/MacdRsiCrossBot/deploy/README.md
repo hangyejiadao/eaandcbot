@@ -36,7 +36,8 @@
 | `CTRADER_DEPLOY_PORT` | 可选（默认 `22`） | SSH 端口号 |
 | `CTRADER_DEPLOY_PASSWORD` | 必填 | 目标 Ubuntu 服务器 SSH 登录密码（工作流运行时自动 `::add-mask::` 脱敏） |
 | `CTRADER_CTID` | 必填 | cTrader ID（登录 cTrader 的邮箱地址或 cTID 用户名，非交易账户号） |
-| `CTRADER_ACCOUNT` | 必填 | 该 cTID 名下要运行 cBot 的数字交易账户号 |
+| `CTRADER_ACCOUNT` | 必填 | 默认 cTrader 数字交易账户号（若未配置 `MACD_RSI_CROSS_ACCOUNT` 则使用此账户） |
+| `MACD_RSI_CROSS_ACCOUNT` | 可选 | `MacdRsiCrossBot` 专用 cTrader 数字交易账户号（如激石 `5387929`），优先于 `CTRADER_ACCOUNT` |
 | `CTRADER_PASSWORD` | 必填 | 该 cTrader ID（cTID）的登录密码（工作流运行时自动 `::add-mask::` 脱敏） |
 | `MACD_RSI_CROSS_CBOTSET` | 可选 | 标准 cBot `.cbotset` JSON 参数内容（未设置时自动使用仓库默认预设 `presets/MacdRsiCrossBot-M30Macd.cbotset`） |
 
@@ -45,7 +46,7 @@
 ```json
 {
   "Chart": {
-    "Symbol": "GOLD",
+    "Symbol": "XAUUSD",
     "Period": "h1"
   },
   "Parameters": {

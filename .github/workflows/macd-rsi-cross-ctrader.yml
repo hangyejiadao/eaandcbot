@@ -82,7 +82,7 @@ jobs:
         env:
           DEPLOY_PASSWORD: ${{ vars.CTRADER_DEPLOY_PASSWORD }}
           CTRADER_CTID: ${{ vars.CTRADER_CTID }}
-          CTRADER_ACCOUNT: ${{ vars.CTRADER_ACCOUNT }}
+          CTRADER_ACCOUNT: ${{ vars.MACD_RSI_CROSS_ACCOUNT || vars.CTRADER_ACCOUNT }}
           CTRADER_PASSWORD: ${{ vars.CTRADER_PASSWORD }}
         run: |
           set -euo pipefail
@@ -116,7 +116,7 @@ jobs:
         shell: bash
         env:
           CTRADER_CTID: ${{ vars.CTRADER_CTID }}
-          CTRADER_ACCOUNT: ${{ vars.CTRADER_ACCOUNT }}
+          CTRADER_ACCOUNT: ${{ vars.MACD_RSI_CROSS_ACCOUNT || vars.CTRADER_ACCOUNT }}
           CTRADER_PASSWORD: ${{ vars.CTRADER_PASSWORD }}
           MACD_RSI_CROSS_CBOTSET: ${{ vars.MACD_RSI_CROSS_CBOTSET || vars.RSI_MACD_CROSS_CBOTSET }}
         run: |
@@ -291,7 +291,7 @@ jobs:
           chmod 700 secrets
           chmod 600 .env secrets/ctrader-cli.pwd
           run_docker compose pull
-          run_docker compose up -d --remove-orphans
+          run_docker compose up -d --force-recreate --remove-orphans
           sleep 15
           run_docker compose ps
           if ! run_docker compose ps --status running --services | grep -qx cbot; then
