@@ -479,15 +479,20 @@ async def index():
 _gateways: dict[str, Mt5Gateway] = {}
 
 
-def gateway(symbol: str) -> Mt5Gateway:
+def gateway(symbol: str, *, require_symbol: bool = True) -> Mt5Gateway:
     gw = _gateways.get(symbol)
     if gw is None:
         try:
             gw = Mt5Gateway(symbol)
-            gw.connect()
+            gw.connect(require_symbol=require_symbol)
         except Exception as e:
             raise HTTPException(503, f"MT5 不可用:{e}")
         _gateways[symbol] = gw
+    elif require_symbol:
+        try:
+            gw.connect(require_symbol=True)
+        except Exception as e:
+            raise HTTPException(503, f"MT5 不可用:{e}")
     return gw
 
 
@@ -587,7 +592,7 @@ async def delete_config(symbol: str):
 
 @app.get("/api/account")
 async def account(symbol: str = "XAUUSD"):
-    return gateway(symbol).account()
+    return gateway(symbol, require_symbol=False).account()
 
 
 @app.get("/api/positions")
@@ -1860,7 +1865,7 @@ def _assistant_context(kind: str) -> str:
     (muse2api 不支持 tool_calls 时的降级替代,模型不能主动调
     工具,只能用随消息注入的只读数据)。"""
     if kind == "account":
-        info = gateway("XAUUSD").account()
+        info = gateway("XAUUSD", require_symbol=False).account()
         return ("【实时只读数据:MT5 账户】\n"
                 + json.dumps(info, ensure_ascii=False, default=str))
     if kind == "positions":
@@ -3281,15 +3286,22 @@ async def license_verify(request: Request):
 
 
 def _current_terminal_login() -> str:
-    """经当前 MT5 档案绑定的 MCP 读终端登录号(授权监控/按账号校验用)。"""
+    """优先经当前 MT5 档案绑定的 MCP 读终端登录号;失败时回退到本地 MT5 网关。"""
     try:
         config = _accounts.resolve_mcp_config()
-        if config is None:
-            return ""
-        info, _error = _accounts.fetch_terminal_account(config)
-        return str(info.get("login", "")) if info else ""
+        if config is not None:
+            info, _error = _accounts.fetch_terminal_account(config)
+            if info and info.get("login"):
+                return str(info["login"])
     except Exception:
-        return ""
+        pass
+    try:
+        info = gateway("XAUUSD", require_symbol=False).account()
+        if info and info.get("login"):
+            return str(info["login"])
+    except Exception:
+        pass
+    return ""
 
 
 # ---------------- 端口转发 ----------------

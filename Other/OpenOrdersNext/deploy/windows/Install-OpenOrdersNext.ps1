@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 
 [CmdletBinding()]
 param(
@@ -21,7 +21,15 @@ param(
 
     [switch]$EnableBackground,
 
-    [switch]$StopLegacy
+    [switch]$StopLegacy,
+
+    [switch]$PortableMt5,
+
+    [switch]$DesktopSession,
+
+    [string]$DesktopUser = "Administrator",
+
+    [string]$DesktopTaskName = "OpenOrdersNextDesktop"
 )
 
 $ErrorActionPreference = "Stop"
@@ -261,15 +269,19 @@ function Wait-HttpReady {
 
         [int]$TimeoutSeconds = 300,
 
-        [switch]$RequireTradeX
+        [switch]$RequireTradeX,
+
+        [switch]$SkipServiceCheck
     )
 
     $timer = [System.Diagnostics.Stopwatch]::StartNew()
     while ($timer.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
-        $service = Get-Service -Name $Name -ErrorAction Stop
-        if ($service.Status -eq "Stopped") {
-            Show-ServiceLogTail -Name $Name
-            throw "Service '$Name' stopped before HTTP readiness was confirmed."
+        if (-not $SkipServiceCheck) {
+            $service = Get-Service -Name $Name -ErrorAction Stop
+            if ($service.Status -eq "Stopped") {
+                Show-ServiceLogTail -Name $Name
+                throw "Service '$Name' stopped before HTTP readiness was confirmed."
+            }
         }
 
         try {
@@ -279,7 +291,7 @@ function Wait-HttpReady {
                 -TimeoutSec 5 `
                 -ErrorAction Stop
             if ([int]$response.StatusCode -eq 200 -and
-                $service.Status -eq "Running") {
+                ($SkipServiceCheck -or $service.Status -eq "Running")) {
                 if ($RequireTradeX) {
                     $health = $response.Content | ConvertFrom-Json
                     if ($health.tradex -ne $true) {
@@ -298,6 +310,168 @@ function Wait-HttpReady {
 
     Show-ServiceLogTail -Name $Name
     throw "Service '$Name' did not become HTTP ready within $TimeoutSeconds seconds."
+}
+
+function Start-ConfiguredRuntime {
+    if ($DesktopSession) {
+        Install-DesktopRunner `
+            -TaskName $DesktopTaskName `
+            -UserName $DesktopUser `
+            -InstallRoot $InstallRoot `
+            -ExecutablePath (Join-Path $appRoot "OpenOrdersNext.exe") `
+            -LogName $ServiceName `
+            -Environment $openOrdersEnvironment
+        return
+    }
+    # AppDirectory uses $InstallRoot instead of $appRoot so detached child processes
+    # (e.g. Session 0 MT5 terminal64.exe spawned by MetaTrader5.initialize) do not hold
+    # a CWD handle on $appRoot and block Move-Item during subsequent deployments.
+    Install-ManagedService `
+        -Name $ServiceName `
+        -ExecutablePath (Join-Path $appRoot "OpenOrdersNext.exe") `
+        -Parameters "" `
+        -AppDirectory $InstallRoot `
+        -DisplayName "OpenOrdersNext" `
+        -Description "OpenOrdersNext unified service (web, trading, and embedded TradeX)" `
+        -Environment $openOrdersEnvironment
+}
+
+function Stop-DesktopRunner {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$TaskName,
+
+        [Parameter(Mandatory = $true)]
+        [string]$AppDirectory
+    )
+
+    $task = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+    if ($null -ne $task) {
+        try { Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue } catch {}
+    }
+    $procs = Get-CimInstance Win32_Process -Filter "Name='OpenOrdersNext.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($AppDirectory, [System.StringComparison]::OrdinalIgnoreCase) }
+    foreach ($p in $procs) {
+        Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
+    }
+    $wrappers = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -and $_.CommandLine -like "*Start-OpenOrdersNextDesktop.ps1*" }
+    foreach ($w in $wrappers) {
+        Stop-Process -Id $w.ProcessId -Force -ErrorAction SilentlyContinue
+    }
+    Start-Sleep -Seconds 1
+}
+
+function Install-DesktopRunner {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$TaskName,
+
+        [Parameter(Mandatory = $true)]
+        [string]$UserName,
+
+        [Parameter(Mandatory = $true)]
+        [string]$InstallRoot,
+
+        [Parameter(Mandatory = $true)]
+        [string]$ExecutablePath,
+
+        [Parameter(Mandatory = $true)]
+        [string]$LogName,
+
+        [Parameter(Mandatory = $true)]
+        [string[]]$Environment
+    )
+
+    $envFile = Join-Path $InstallRoot "secrets\desktop-env.json"
+    $envMap = @{}
+    foreach ($entry in $Environment) {
+        if ($entry -match "^([^=]+)=(.*)$") {
+            $envMap[$matches[1]] = $matches[2]
+        }
+    }
+    $envJson = $envMap | ConvertTo-Json -Depth 2
+    [System.IO.File]::WriteAllText($envFile, $envJson, (New-Object System.Text.UTF8Encoding($false)))
+
+    $runnerPath = Join-Path $InstallRoot "Start-OpenOrdersNextDesktop.ps1"
+    $runnerScript = @"
+#requires -Version 5.1
+`$ErrorActionPreference = "Stop"
+`$installRoot = "$InstallRoot"
+`$appExe = "$ExecutablePath"
+`$envFile = "$envFile"
+`$logDir = Join-Path `$installRoot "logs"
+`$outLog = Join-Path `$logDir "$LogName-out.log"
+`$errLog = Join-Path `$logDir "$LogName-err.log"
+New-Item -ItemType Directory -Path `$logDir -Force | Out-Null
+
+`$createdNew = `$false
+`$mutex = New-Object System.Threading.Mutex(`$true, "Local\OpenOrdersNextDesktopRunner", [ref]`$createdNew)
+if (-not `$createdNew) { exit 0 }
+
+function Rotate-Log([string]`$path) {
+    if (Test-Path -LiteralPath `$path) {
+        `$bak = "`$path.prev"
+        if (Test-Path -LiteralPath `$bak) { Remove-Item -LiteralPath `$bak -Force -ErrorAction SilentlyContinue }
+        Move-Item -LiteralPath `$path -Destination `$bak -Force -ErrorAction SilentlyContinue
+    }
+}
+
+try {
+    if (Test-Path -LiteralPath `$envFile) {
+        `$loaded = Get-Content -LiteralPath `$envFile -Raw | ConvertFrom-Json
+        foreach (`$prop in `$loaded.PSObject.Properties) {
+            [Environment]::SetEnvironmentVariable(`$prop.Name, [string]`$prop.Value, "Process")
+        }
+    }
+    `$terminalPath = [Environment]::GetEnvironmentVariable("OPENORDERS_MT5_TERMINAL_PATH", "Process")
+    if ([string]::IsNullOrWhiteSpace(`$terminalPath)) { `$terminalPath = "C:\Program Files\MetaTrader 5\terminal64.exe" }
+    `$portable = [Environment]::GetEnvironmentVariable("MT5_PORTABLE", "Process") -eq "1"
+    `$currentSessionId = [System.Diagnostics.Process]::GetCurrentProcess().SessionId
+    Set-Location -LiteralPath `$installRoot
+
+    while (`$true) {
+        `$desktopMt5 = Get-CimInstance Win32_Process -Filter "Name='terminal64.exe'" -ErrorAction SilentlyContinue |
+            Where-Object { `$_.SessionId -eq `$currentSessionId } | Select-Object -First 1
+        if (`$null -eq `$desktopMt5 -and (Test-Path -LiteralPath `$terminalPath)) {
+            if (`$portable) {
+                Start-Process -FilePath `$terminalPath -ArgumentList "/portable" -WorkingDirectory (Split-Path -Parent `$terminalPath) | Out-Null
+            } else {
+                Start-Process -FilePath `$terminalPath -WorkingDirectory (Split-Path -Parent `$terminalPath) | Out-Null
+            }
+            Start-Sleep -Seconds 8
+        }
+        Rotate-Log `$outLog
+        Rotate-Log `$errLog
+        `$proc = Start-Process -FilePath `$appExe -WorkingDirectory `$installRoot -RedirectStandardOutput `$outLog -RedirectStandardError `$errLog -WindowStyle Hidden -PassThru
+        `$proc.WaitForExit()
+        Start-Sleep -Seconds 5
+    }
+}
+finally {
+    try { `$mutex.ReleaseMutex() } catch {}
+    `$mutex.Dispose()
+}
+"@
+    [System.IO.File]::WriteAllText($runnerPath, $runnerScript, (New-Object System.Text.UTF8Encoding($false)))
+
+    $existingTask = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+    if ($null -ne $existingTask) {
+        try { Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue } catch {}
+        Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
+    }
+    $action = New-ScheduledTaskAction -Execute "powershell.exe" `
+        -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$runnerPath`"" `
+        -WorkingDirectory $InstallRoot
+    $trigger = New-ScheduledTaskTrigger -AtLogOn -User $UserName
+    $principal = New-ScheduledTaskPrincipal -UserId $UserName -LogonType Interactive -RunLevel Highest
+    $settings = New-ScheduledTaskSettingsSet `
+        -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+        -ExecutionTimeLimit ([TimeSpan]::Zero) `
+        -MultipleInstances IgnoreNew `
+        -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
+    Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal -Settings $settings | Out-Null
+    Start-ScheduledTask -TaskName $TaskName
 }
 
 function Install-ManagedService {
@@ -526,6 +700,9 @@ try {
         $openOrdersEnvironment += "OPENORDERS_MT5_TERMINAL_PATH=$terminalPath"
         $openOrdersEnvironment += "MT5_TERMINAL_PATH=$terminalPath"
     }
+    if ($PortableMt5 -or $DesktopSession) {
+        $openOrdersEnvironment += "MT5_PORTABLE=1"
+    }
 
     # TradeX 已合并进 OpenOrdersNext 单进程：若服务器上仍存在旧版独立 TradeXHub 服务，
     # 先停服并移除服务（保留原 tradex 目录待新服务就绪后再清理，失败时可无损回滚）。
@@ -566,6 +743,14 @@ try {
 
     Remove-ManagedService -Name $ServiceName
     $serviceRemoved = $true
+    if ($DesktopSession) {
+        Stop-DesktopRunner -TaskName $DesktopTaskName -AppDirectory $appRoot
+        $s0Mt5 = Get-CimInstance Win32_Process -Filter "Name='terminal64.exe'" -ErrorAction SilentlyContinue |
+            Where-Object { $_.SessionId -eq 0 }
+        foreach ($p in $s0Mt5) {
+            Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
+        }
+    }
 
     if (Test-Path -LiteralPath $appRoot) {
         $appBackup = Join-Path $InstallRoot ("app.bak-" + (Get-Date -Format "yyyyMMddHHmmss"))
@@ -573,28 +758,20 @@ try {
     }
     Move-DirectoryWithRetry -Source $stagedApp -Destination $appRoot
 
-    # AppDirectory uses $InstallRoot instead of $appRoot so detached child processes
-    # (e.g. Session 0 MT5 terminal64.exe spawned by MetaTrader5.initialize) do not hold
-    # a CWD handle on $appRoot and block Move-Item during subsequent deployments.
-    Install-ManagedService `
-        -Name $ServiceName `
-        -ExecutablePath (Join-Path $appRoot "OpenOrdersNext.exe") `
-        -Parameters "" `
-        -AppDirectory $InstallRoot `
-        -DisplayName "OpenOrdersNext" `
-        -Description "OpenOrdersNext unified service (web, trading, and embedded TradeX)" `
-        -Environment $openOrdersEnvironment
+    Start-ConfiguredRuntime
 
     Wait-HttpReady `
         -Name $ServiceName `
         -Uri "http://127.0.0.1:$Port/" `
-        -TimeoutSeconds 300
+        -TimeoutSeconds 300 `
+        -SkipServiceCheck:$DesktopSession
 
     Wait-HttpReady `
         -Name $ServiceName `
         -Uri "http://127.0.0.1:$Port/api/system/health" `
         -TimeoutSeconds 60 `
-        -RequireTradeX
+        -RequireTradeX `
+        -SkipServiceCheck:$DesktopSession
 
     if ($null -ne $appBackup -and (Test-Path -LiteralPath $appBackup)) {
         Remove-Item -LiteralPath $appBackup -Recurse -Force -ErrorAction SilentlyContinue
@@ -616,6 +793,9 @@ catch {
         Write-Host "OpenOrdersNext deployment failed; rolling back app directory..."
         try {
             Remove-ManagedService -Name $ServiceName
+            if ($DesktopSession) {
+                Stop-DesktopRunner -TaskName $DesktopTaskName -AppDirectory $appRoot
+            }
         }
         catch {
         }
@@ -625,14 +805,7 @@ catch {
             }
             Move-DirectoryWithRetry -Source $appBackup -Destination $appRoot
             if ($null -ne $openOrdersEnvironment -and (Test-Path -LiteralPath (Join-Path $appRoot "OpenOrdersNext.exe"))) {
-                Install-ManagedService `
-                    -Name $ServiceName `
-                    -ExecutablePath (Join-Path $appRoot "OpenOrdersNext.exe") `
-                    -Parameters "" `
-                    -AppDirectory $InstallRoot `
-                    -DisplayName "OpenOrdersNext" `
-                    -Description "OpenOrdersNext unified service (web, trading, and embedded TradeX)" `
-                    -Environment $openOrdersEnvironment
+                Start-ConfiguredRuntime
             }
         }
         catch {
@@ -643,18 +816,14 @@ catch {
         Write-Host "OpenOrdersNext deployment failed before app swap completed; restoring previous service..."
         try {
             Remove-ManagedService -Name $ServiceName
+            if ($DesktopSession) {
+                Stop-DesktopRunner -TaskName $DesktopTaskName -AppDirectory $appRoot
+            }
         }
         catch {
         }
         try {
-            Install-ManagedService `
-                -Name $ServiceName `
-                -ExecutablePath (Join-Path $appRoot "OpenOrdersNext.exe") `
-                -Parameters "" `
-                -AppDirectory $InstallRoot `
-                -DisplayName "OpenOrdersNext" `
-                -Description "OpenOrdersNext unified service (web, trading, and embedded TradeX)" `
-                -Environment $openOrdersEnvironment
+            Start-ConfiguredRuntime
         }
         catch {
             Write-Host "OpenOrdersNext service restore warning: $($_.Exception.Message)"

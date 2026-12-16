@@ -163,11 +163,18 @@ class Mt5AccountService:
                 return None, f"账户信息工具返回错误:{text[:120]}"
             data = parse_json_text(text)
             if isinstance(data, dict):
-                login = (data.get("login") or data.get("account_login")
-                         or data.get("Login"))
-                server = data.get("server") or data.get("Server") or ""
-                if login is not None:
-                    return {"login": str(login), "server": str(server)}, ""
+                # MT5 build 6308+ MCP returns {"account": {"login": ..., "server": ...}, "terminal": ...}
+                candidates = ([data["account"], data]
+                              if isinstance(data.get("account"), dict)
+                              else [data])
+                for src in candidates:
+                    login = (src.get("login") or src.get("account_login")
+                             or src.get("Login"))
+                    server = (src.get("server") or src.get("Server")
+                              or data.get("server") or data.get("Server") or "")
+                    if login is not None and str(login).strip():
+                        return {"login": str(login).strip(),
+                                "server": str(server)}, ""
             return None, "账户信息格式无法识别"
         except McpError as e:
             return None, str(e)

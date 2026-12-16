@@ -306,23 +306,47 @@ class LicenseService:
 
 
 def run_license_monitor_loop(service: LicenseService,
-                             account_provider, log) -> None:
+                             account_provider, log,
+                             poll_seconds: float = 30.0) -> None:
     """监控循环(口径同 .NET LicenseMonitorService):30 秒首查,
-    按账号校验,成功每小时、失败 5 分钟重试。"""
-    time.sleep(30)
+    成功每小时、失败 5 分钟复查;期间按 poll_seconds 轻量探测终端当前
+    登录号,检测到账号切换即提前触发按账号校验。"""
+    time.sleep(poll_seconds)
+    next_verify_at = 0.0
+    last_checked_account = ""
     while True:
-        succeeded = False
+        now = time.monotonic()
+        account = ""
         try:
-            account = account_provider()
-            if account:
-                status = service.refresh_by_account(account)
-                succeeded = bool(status["last_verify_succeeded"])
-                if not succeeded:
-                    log(f"授权按账号校验未通过:{status['last_verify_message']}",
-                        "warn")
-            else:
-                status = service.verify_saved_key()
-                succeeded = bool(status["last_verify_succeeded"])
+            account = (account_provider() or "").strip()
         except Exception as e:
-            log(f"授权监控异常:{e}", "warn")
-        time.sleep(3600 if succeeded else 300)
+            log(f"授权读取终端账号异常:{e}", "warn")
+        cached_account = ""
+        has_license = False
+        try:
+            current_status = service.get_status()
+            cached_account = (current_status.get("trading_account") or "").strip()
+            has_license = bool(current_status.get("has_license"))
+        except Exception:
+            pass
+        account_changed = bool(account) and (
+            (account != cached_account and (has_license or account != last_checked_account))
+            or (bool(last_checked_account) and account != last_checked_account)
+        )
+        if account_changed or now >= next_verify_at:
+            succeeded = False
+            try:
+                if account:
+                    status = service.refresh_by_account(account)
+                    last_checked_account = account
+                    succeeded = bool(status["last_verify_succeeded"])
+                    if not succeeded:
+                        log(f"授权按账号校验未通过:{status['last_verify_message']}",
+                            "warn")
+                else:
+                    status = service.verify_saved_key()
+                    succeeded = bool(status["last_verify_succeeded"])
+            except Exception as e:
+                log(f"授权监控异常:{e}", "warn")
+            next_verify_at = time.monotonic() + (3600 if succeeded else 300)
+        time.sleep(poll_seconds)

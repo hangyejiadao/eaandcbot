@@ -30,6 +30,10 @@ def default_terminal_path() -> str:
             or os.environ.get("MT5_TERMINAL_PATH")
             or "")
 
+
+def portable_enabled() -> bool:
+    return os.environ.get("MT5_PORTABLE", "0") == "1"
+
 # MT5 周期枚举 -> 库常量名(避免在模块顶层就 import 库,Linux 上也能导入本文件)
 _TF_NAMES = {
     1: "TIMEFRAME_M1", 2: "TIMEFRAME_M2", 3: "TIMEFRAME_M3", 4: "TIMEFRAME_M4",
@@ -57,11 +61,47 @@ class Mt5Gateway:
 
     def __init__(self, symbol: str):
         self.mt5 = _load_mt5()
+        self.requested_symbol = symbol
         self.symbol = symbol
 
     # ---------------- 连接 ----------------
 
-    def connect(self, **kwargs) -> None:
+    @staticmethod
+    def _matches_broker_suffix(requested: str, candidate: str) -> bool:
+        req_u = requested.upper()
+        cand_u = candidate.upper()
+        if not cand_u.startswith(req_u) or len(cand_u) <= len(req_u):
+            return False
+        suffix = candidate[len(requested):]
+        return suffix[0] in "._-#" or (len(suffix) == 1 and suffix.isalpha())
+
+    def _resolve_symbol(self) -> str:
+        """解析实际交易品种:优先精确匹配,缺失时回退到经纪商后缀品种(如 XAUUSD.c)。"""
+        target = self.requested_symbol
+        if self.mt5.symbol_select(target, True):
+            self.symbol = target
+            return target
+        matches = [
+            s for s in (self.mt5.symbols_get() or [])
+            if getattr(s, "name", None)
+            and self._matches_broker_suffix(target, s.name)
+        ]
+        matches.sort(
+            key=lambda s: (0 if getattr(s, "select", False) else 1, len(s.name), s.name)
+        )
+        for item in matches:
+            if self.mt5.symbol_select(item.name, True):
+                self.symbol = item.name
+                return item.name
+        raise RuntimeError(f"品种 {target} 无法加入 Market Watch")
+
+    def _ensure_symbol(self) -> None:
+        if self.mt5.account_info() is None:
+            self._reconnect(require_symbol=True)
+        elif self.mt5.symbol_info(self.symbol) is None:
+            self._resolve_symbol()
+
+    def connect(self, require_symbol: bool = True, **kwargs) -> None:
         # 服务进程(会话 0)自动发现不到桌面会话里的终端,安装脚本会把
         # terminal64.exe 的完整路径写进 OPENORDERS_MT5_TERMINAL_PATH,
         # 这里显式传给 initialize(path=...),不再靠自动发现。
@@ -70,22 +110,24 @@ class Mt5Gateway:
                 env_path = default_terminal_path()
                 if env_path:
                     kwargs["path"] = env_path
+            if "portable" not in kwargs and portable_enabled():
+                kwargs["portable"] = True
             already_ok = (
-                set(kwargs.keys()) <= {"path"}
+                set(kwargs.keys()) <= {"path", "portable"}
                 and self.mt5.terminal_info() is not None
                 and self.mt5.account_info() is not None
             )
             if not already_ok:
                 if not self.mt5.initialize(**kwargs):
                     raise RuntimeError(f"MT5 初始化失败:{self.mt5.last_error()}")
-            if not self.mt5.symbol_select(self.symbol, True):
-                raise RuntimeError(f"品种 {self.symbol} 无法加入 Market Watch")
+            if require_symbol:
+                self._resolve_symbol()
 
     def shutdown(self) -> None:
         with MT5_LOCK:
             self.mt5.shutdown()
 
-    def _reconnect(self) -> None:
+    def _reconnect(self, require_symbol: bool = True) -> None:
         """终端重启/断线重连后,进程里缓存的连接会失效(account_info 等
         返回 None 且不会自愈),关掉旧连接重新 initialize 一次。"""
         with MT5_LOCK:
@@ -93,12 +135,13 @@ class Mt5Gateway:
                 self.mt5.shutdown()
             except Exception:
                 pass
-            self.connect()
+            self.connect(require_symbol=require_symbol)
 
     # ---------------- 行情 ----------------
 
     def symbol_info(self) -> dict:
         with MT5_LOCK:
+            self._ensure_symbol()
             info = self.mt5.symbol_info(self.symbol)
             if info is None:
                 self._reconnect()
@@ -117,6 +160,7 @@ class Mt5Gateway:
 
     def tick(self) -> dict:
         with MT5_LOCK:
+            self._ensure_symbol()
             t = self.mt5.symbol_info_tick(self.symbol)
             if t is None:
                 self._reconnect()
@@ -131,8 +175,13 @@ class Mt5Gateway:
         copy_rates_from_pos 的 start_pos=1 表示从上一根已收盘 K 线开始。
         """
         with MT5_LOCK:
+            self._ensure_symbol()
             tf_const = getattr(self.mt5, _TF_NAMES[timeframe])
             rates = self.mt5.copy_rates_from_pos(self.symbol, tf_const, 1, count)
+            if rates is None:
+                self._reconnect()
+                tf_const = getattr(self.mt5, _TF_NAMES[timeframe])
+                rates = self.mt5.copy_rates_from_pos(self.symbol, tf_const, 1, count)
             if rates is None:
                 return []
             return [
@@ -152,7 +201,7 @@ class Mt5Gateway:
         with MT5_LOCK:
             a = self.mt5.account_info()
             if a is None:
-                self._reconnect()
+                self._reconnect(require_symbol=False)
                 a = self.mt5.account_info()
             if a is None:
                 raise RuntimeError("取不到账户信息")
@@ -161,9 +210,10 @@ class Mt5Gateway:
 
     def positions(self, magic: int | None = None) -> list[dict]:
         with MT5_LOCK:
+            self._ensure_symbol()
             rows = self.mt5.positions_get(symbol=self.symbol)
             if rows is None:
-                self._reconnect()
+                self._reconnect(require_symbol=True)
                 rows = self.mt5.positions_get(symbol=self.symbol)
             rows = rows or []
             out = []
@@ -202,6 +252,8 @@ class Mt5Gateway:
     def pending_orders(self, symbol: str | None = None) -> list[dict]:
         """当前账户全部挂单(可按品种过滤),字段同老「当前挂单」表。"""
         with MT5_LOCK:
+            if self.mt5.account_info() is None:
+                self._reconnect(require_symbol=False)
             if symbol:
                 rows = self.mt5.orders_get(symbol=symbol) or []
             else:
