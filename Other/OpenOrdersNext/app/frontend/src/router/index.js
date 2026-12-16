@@ -38,6 +38,7 @@ import Weixin from '../views/Weixin.vue'
 import Market from '../views/Market.vue'
 import Factors from '../views/Factors.vue'
 import IndicatorAnalysis from '../views/IndicatorAnalysis.vue'
+import CrossAlerts from '../views/CrossAlerts.vue'
 import GoldDashboard from '../views/GoldDashboard.vue'
 import Placeholder from '../views/Placeholder.vue'
 
@@ -62,6 +63,7 @@ const pages = [
   { path: 'market', title: '行情分析（TradeX）', phase: 6, component: Market, fullBleed: true },
   { path: 'factors', title: '多因子看板', phase: 6, component: Factors },
   { path: 'indicator-analysis', title: '指标分析', phase: 6, component: IndicatorAnalysis },
+  { path: 'cross-alerts', title: '金叉死叉提醒', phase: 6, component: CrossAlerts },
   { path: 'gold', title: '黄金看板', phase: 4, component: GoldDashboard },
   { path: 'ai-chat', title: 'AI 助手', phase: 3, component: AiAssistant },
   { path: 'ai-config', title: 'AI 配置', phase: 3, component: AiProviders },

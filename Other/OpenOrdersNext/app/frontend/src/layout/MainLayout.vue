@@ -39,6 +39,7 @@
           <el-menu-item index="/market"><a class="menu-link" href="/market" @click="onMenuLinkClick">行情分析（TradeX）</a></el-menu-item>
           <el-menu-item index="/factors"><a class="menu-link" href="/factors" @click="onMenuLinkClick">多因子看板</a></el-menu-item>
           <el-menu-item index="/indicator-analysis"><a class="menu-link" href="/indicator-analysis" @click="onMenuLinkClick">指标分析</a></el-menu-item>
+          <el-menu-item index="/cross-alerts"><a class="menu-link" href="/cross-alerts" @click="onMenuLinkClick">金叉死叉提醒</a></el-menu-item>
           <el-menu-item index="/gold"><a class="menu-link" href="/gold" @click="onMenuLinkClick">黄金看板</a></el-menu-item>
         </el-sub-menu>
         <el-sub-menu index="g-ai">

@@ -28,6 +28,7 @@ from fastapi.responses import (FileResponse, JSONResponse, RedirectResponse,
                                Response, StreamingResponse)
 
 from ..application import price_alerts as price_alert_svc
+from ..application import cross_alerts as cross_alert_svc
 from ..application import signals as signal_svc
 from ..application.accounts import Mt5AccountService
 from ..application.autotrade import AutoTradeManager
@@ -2999,6 +3000,11 @@ async def _startup() -> None:
         args=(db.connect, gateway, db.log, db.now_str),
         daemon=True).start()
     threading.Thread(
+        target=cross_alert_svc.run_loop,
+        args=(_cross_alert_load_bars, _cross_alert_weixin,
+              db.log, db.now_str),
+        daemon=True).start()
+    threading.Thread(
         target=system_info_svc.run_disk_monitor_loop,
         args=(_system_info, db.log),
         daemon=True).start()
@@ -3768,6 +3774,61 @@ async def market_indicator_analysis(symbol: str = "XAUUSD"):
                               analysis_svc.BARS_PER_TIMEFRAME)
 
     return analysis_svc.get_analysis(symbol, load_bars)
+
+
+# ---------------- 均线/MACD 金叉死叉提醒 ----------------
+
+def _cross_alert_load_bars(symbol: str, timeframe: str):
+    return gateway(symbol).closed_bars(
+        TF_MAP[timeframe], cross_alert_svc.BARS_COUNT)
+
+
+def _cross_alert_weixin(text: str) -> tuple[bool, str]:
+    """金叉死叉提醒的微信通道:第一个已绑定账号的白名单用户
+    (同 _notify_channels 的微信半边,不带邮件)。"""
+    try:
+        conn = db.connect()
+        try:
+            row = conn.execute(
+                "SELECT UserName, AllowedUserId FROM WeixinAccounts"
+                " WHERE Enabled=1 ORDER BY UserName LIMIT 1").fetchone()
+        finally:
+            conn.close()
+        if row is None or not row["AllowedUserId"]:
+            return False, "尚未绑定微信机器人或无白名单用户"
+        return _weixin.send_direct(row["UserName"],
+                                   row["AllowedUserId"], text)
+    except Exception as e:
+        return False, str(e)
+
+
+@app.get("/api/market/cross-alerts")
+async def market_cross_alerts():
+    """金叉死叉提醒:当前配置 + 最近提醒记录 + 扫描状态。
+    配置存 sidecar,保存后扫描线程下一轮即生效,无需重启。"""
+    state = cross_alert_svc.load_state()
+    return {
+        "config": cross_alert_svc.load_config(),
+        "records": cross_alert_svc.load_records(),
+        "last_scan_at": state.get("last_scan_at", ""),
+        "last_error": state.get("last_error", ""),
+    }
+
+
+@app.put("/api/market/cross-alerts/config")
+async def market_cross_alerts_save_config(payload: dict):
+    return {"config": cross_alert_svc.save_config(payload)}
+
+
+@app.post("/api/market/cross-alerts/test")
+async def market_cross_alerts_test():
+    """发一条测试消息验证微信通道(不产生提醒记录)。"""
+    ok, note = _cross_alert_weixin(
+        "【金叉死叉提醒】测试消息:微信通道正常,"
+        "均线/MACD 金叉死叉触发时会这样推送。")
+    if not ok:
+        raise HTTPException(502, f"微信发送失败:{note}")
+    return {"ok": True}
 
 
 # ---------------- 黄金看板 ----------------
