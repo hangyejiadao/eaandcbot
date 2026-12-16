@@ -7,6 +7,9 @@
           <el-button :loading="testing" @click="sendTest">
             微信测试推送
           </el-button>
+          <el-button :loading="testingEmail" @click="sendTestEmail">
+            邮件测试推送
+          </el-button>
           <el-button type="primary" :loading="saving" @click="saveConfig">
             保存配置
           </el-button>
@@ -100,6 +103,23 @@
           <el-switch v-model="form.notify_site" />
           <span class="inline-label channel-gap">微信推送</span>
           <el-switch v-model="form.notify_weixin" />
+          <span class="inline-label channel-gap">邮件推送</span>
+          <el-switch v-model="form.notify_email" />
+        </el-form-item>
+        <el-form-item v-if="form.notify_email" label="收件邮箱">
+          <el-input
+            v-model="form.email_to"
+            class="email-input"
+            :placeholder="
+              emailDefaultTo
+                ? `留空用系统邮件配置收件人（${emailDefaultTo}）`
+                : '留空用系统邮件配置的默认收件人'
+            "
+            clearable
+          />
+          <span class="form-note">
+            发送走「系统 → 邮件配置」的 SMTP
+          </span>
         </el-form-item>
       </el-form>
     </el-card>
@@ -129,6 +149,11 @@
         <el-table-column prop="bar_time_text" label="K线时间" min-width="150" />
         <el-table-column prop="close" label="收盘价" min-width="90" />
         <el-table-column prop="weixin_status" label="微信" min-width="110" />
+        <el-table-column label="邮件" min-width="110">
+          <template #default="{ row }">
+            {{ row.email_status || '—' }}
+          </template>
+        </el-table-column>
       </el-table>
     </el-card>
   </div>
@@ -150,6 +175,8 @@ const DEFAULT_FORM = {
   macd_signal: 9,
   notify_site: true,
   notify_weixin: true,
+  notify_email: true,
+  email_to: '',
 }
 
 const form = ref({ ...DEFAULT_FORM })
@@ -159,6 +186,8 @@ const lastError = ref('')
 const loading = ref(false)
 const saving = ref(false)
 const testing = ref(false)
+const testingEmail = ref(false)
+const emailDefaultTo = ref('')
 const catalog = ref([])
 const favorites = ref([])
 
@@ -186,6 +215,7 @@ async function loadAll() {
     records.value = data.records || []
     lastScanAt.value = data.last_scan_at || ''
     lastError.value = data.last_error || ''
+    emailDefaultTo.value = data.email_default_to || ''
   } catch (e) {
     ElMessage.error(errText(e, '加载金叉死叉提醒配置失败'))
   } finally {
@@ -250,6 +280,18 @@ async function sendTest() {
   }
 }
 
+async function sendTestEmail() {
+  testingEmail.value = true
+  try {
+    await client.post('/api/market/cross-alerts/test-email')
+    ElMessage.success('测试邮件已发送，请查收邮箱')
+  } catch (e) {
+    ElMessage.error(errText(e, '邮件测试推送失败'))
+  } finally {
+    testingEmail.value = false
+  }
+}
+
 onMounted(async () => {
   await loadCatalog()
   await loadAll()
@@ -274,6 +316,10 @@ onMounted(async () => {
 }
 .symbol-select {
   width: 200px;
+  max-width: 100%;
+}
+.email-input {
+  width: 340px;
   max-width: 100%;
 }
 .num-input {

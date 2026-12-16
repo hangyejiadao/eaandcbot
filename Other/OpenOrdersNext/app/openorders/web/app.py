@@ -3003,6 +3003,7 @@ async def _startup() -> None:
         target=cross_alert_svc.run_loop,
         args=(_cross_alert_load_bars, _cross_alert_weixin,
               db.log, db.now_str),
+        kwargs={"notify_email": _cross_alert_email},
         daemon=True).start()
     threading.Thread(
         target=system_info_svc.run_disk_monitor_loop,
@@ -3802,16 +3803,40 @@ def _cross_alert_weixin(text: str) -> tuple[bool, str]:
         return False, str(e)
 
 
+def _cross_alert_email(subject: str, text: str,
+                       to_addr: str = "") -> tuple[bool, str]:
+    """金叉死叉提醒的邮件通道:复用站内现有邮件配置(SMTP)。
+    to_addr 为空时用系统邮件配置的默认收件人。"""
+    try:
+        config = email_client.load_email_config(db.connect,
+                                                sidecar.connect)
+        if not config:
+            return False, "未配置邮件(SMTP)"
+        return email_client.send_email(config, subject, text,
+                                       to_addr or "")
+    except Exception as e:
+        return False, str(e)
+
+
 @app.get("/api/market/cross-alerts")
 async def market_cross_alerts():
     """金叉死叉提醒:当前配置 + 最近提醒记录 + 扫描状态。
-    配置存 sidecar,保存后扫描线程下一轮即生效,无需重启。"""
+    配置存 sidecar,保存后扫描线程下一轮即生效,无需重启。
+    email_default_to 只回系统邮件配置的默认收件人(页面占位提示),
+    不带任何凭据。"""
     state = cross_alert_svc.load_state()
+    try:
+        email_cfg = email_client.load_email_config(db.connect,
+                                                   sidecar.connect)
+        email_default_to = str(email_cfg.get("to_addr", "") or "")
+    except Exception:
+        email_default_to = ""
     return {
         "config": cross_alert_svc.load_config(),
         "records": cross_alert_svc.load_records(),
         "last_scan_at": state.get("last_scan_at", ""),
         "last_error": state.get("last_error", ""),
+        "email_default_to": email_default_to,
     }
 
 
@@ -3828,6 +3853,22 @@ async def market_cross_alerts_test():
         "均线/MACD 金叉死叉触发时会这样推送。")
     if not ok:
         raise HTTPException(502, f"微信发送失败:{note}")
+    return {"ok": True}
+
+
+@app.post("/api/market/cross-alerts/test-email")
+async def market_cross_alerts_test_email():
+    """发一封测试邮件验证邮件通道(不产生提醒记录)。
+    收件地址取提醒配置的 email_to,留空用系统邮件配置默认收件人。"""
+    config = cross_alert_svc.load_config()
+    ok, note = _cross_alert_email(
+        "【金叉死叉提醒】测试邮件",
+        "【金叉死叉提醒】测试邮件:邮件通道正常,"
+        "均线/MACD 金叉死叉触发时会这样推送。\n"
+        f"发送时间:{db.now_str()}",
+        config.get("email_to", ""))
+    if not ok:
+        raise HTTPException(502, f"邮件发送失败:{note}")
     return {"ok": True}
 
 

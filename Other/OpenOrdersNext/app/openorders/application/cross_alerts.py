@@ -11,8 +11,10 @@
   - 只用已收盘 K 线判定(网关 closed_bars),盘中未收盘信号不触发;
   - 同一信号(品种+周期+类型+方向+触发 K 线时间)只提醒一次,
     已触发集合存 sidecar,重启不重复推送;
-  - 渠道:站内记录(提醒页可查)+ 微信(走现有 iLink 机器人通道,
-    由宿主注入发送回调);两个渠道可分别开关。
+  - 渠道:站内记录(提醒页可查)+ 微信(走现有 iLink 机器人通道)
+    + 邮件(走站内现有邮件配置/SMTP,收件地址可单独配,留空用
+    系统邮件配置的默认收件人);三个渠道可分别开关,发送回调
+    由宿主注入。
 
 配置/状态/记录全部存 sidecar local_settings(JSON),不改主库表结构。
 保存配置后扫描线程下一轮即按新参数判定,无需重启。
@@ -48,6 +50,8 @@ DEFAULT_CONFIG = {
     "macd_signal": 9,
     "notify_site": True,
     "notify_weixin": True,
+    "notify_email": True,
+    "email_to": "",       # 留空 = 用系统邮件配置的默认收件人
 }
 
 _lock = threading.Lock()
@@ -71,6 +75,8 @@ def normalize_config(raw) -> dict:
     cfg["enabled"] = bool(cfg["enabled"])
     cfg["notify_site"] = bool(cfg["notify_site"])
     cfg["notify_weixin"] = bool(cfg["notify_weixin"])
+    cfg["notify_email"] = bool(cfg["notify_email"])
+    cfg["email_to"] = str(cfg["email_to"] or "").strip()[:254]
     symbol = str(cfg["symbol"] or "").strip().upper()
     cfg["symbol"] = symbol or DEFAULT_CONFIG["symbol"]
     timeframes = []
@@ -262,14 +268,23 @@ def format_message(symbol: str, timeframe: str, config: dict,
             f"{detail}")
 
 
+def format_subject(symbol: str, timeframe: str, config: dict,
+                   signal: dict) -> str:
+    return (f"【金叉死叉提醒】{symbol} {timeframe} "
+            f"{signal_label(config, signal)}")
+
+
 # ---------------- 扫描 ----------------
 
-def check_once(load_bars, notify_weixin, log, now_str) -> list[dict]:
+def check_once(load_bars, notify_weixin, log, now_str,
+               notify_email=None) -> list[dict]:
     """扫一轮:按当前配置逐周期取已收盘 K 线判定,新信号才提醒。
 
     load_bars(symbol, timeframe) -> 已收盘 K 线列表(正序),抛异常
     视为该周期取数失败(静默跳过、记 last_error,不刷日志)。
     notify_weixin(text) -> (成功, 说明),可为 None。
+    notify_email(subject, text, to_addr) -> (成功, 说明),可为 None;
+    to_addr 为空表示用系统邮件配置的默认收件人。
     返回本轮新触发的记录列表。
     """
     config = load_config()
@@ -307,6 +322,16 @@ def check_once(load_bars, notify_weixin, log, now_str) -> list[dict]:
                     weixin_status = "已发送" if ok else f"发送失败:{note}"
                 except Exception as e:
                     weixin_status = f"发送失败:{e}"
+            email_status = "未开启"
+            if config["notify_email"] and notify_email is not None:
+                try:
+                    ok, note = notify_email(
+                        format_subject(symbol, timeframe, config,
+                                       signal),
+                        message, config["email_to"])
+                    email_status = "已发送" if ok else f"发送失败:{note}"
+                except Exception as e:
+                    email_status = f"发送失败:{e}"
             record = {
                 "time": now_str(),
                 "symbol": symbol,
@@ -318,13 +343,15 @@ def check_once(load_bars, notify_weixin, log, now_str) -> list[dict]:
                 "close": round(signal["close"], 2),
                 "message": message,
                 "weixin_status": weixin_status,
+                "email_status": email_status,
             }
             if config["notify_site"]:
                 with _lock:
                     _append_record(record)
             log(f"金叉死叉提醒:{symbol} {timeframe} {record['label']}"
                 f" 收盘 {record['close']}"
-                f"(K线 {signal['bar_time_text']},微信{weixin_status})",
+                f"(K线 {signal['bar_time_text']},微信{weixin_status},"
+                f"邮件{email_status})",
                 "warn")
             fired_records.append(record)
     with _lock:
@@ -336,10 +363,11 @@ def check_once(load_bars, notify_weixin, log, now_str) -> list[dict]:
 
 
 def run_loop(load_bars, notify_weixin, log, now_str,
-             interval: float = 60.0) -> None:
+             interval: float = 60.0, notify_email=None) -> None:
     while True:
         try:
-            check_once(load_bars, notify_weixin, log, now_str)
+            check_once(load_bars, notify_weixin, log, now_str,
+                       notify_email=notify_email)
         except Exception:
             pass  # 单轮异常不退出循环(同 price_alerts 口径)
         time.sleep(interval)
