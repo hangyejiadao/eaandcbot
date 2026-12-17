@@ -31,21 +31,7 @@
           <span class="form-note">关掉后后台停止扫描判定</span>
         </el-form-item>
         <el-form-item label="品种">
-          <el-select
-            v-model="form.symbol"
-            filterable
-            allow-create
-            default-first-option
-            class="symbol-select"
-            placeholder="选择或输入品种"
-          >
-            <el-option
-              v-for="s in symbolOptions"
-              :key="s"
-              :label="s"
-              :value="s"
-            />
-          </el-select>
+          <SymbolSelect v-model="form.symbol" class="symbol-select" />
         </el-form-item>
         <el-form-item label="周期">
           <el-checkbox-group v-model="form.timeframes">
@@ -163,6 +149,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import client from '../api/client'
+import SymbolSelect from '../components/SymbolSelect.vue'
 
 const DEFAULT_FORM = {
   enabled: true,
@@ -188,17 +175,6 @@ const saving = ref(false)
 const testing = ref(false)
 const testingEmail = ref(false)
 const emailDefaultTo = ref('')
-const catalog = ref([])
-const favorites = ref([])
-
-const symbolOptions = computed(() => {
-  const names = catalog.value.map((s) => s.name)
-  const merged = [...new Set(['XAUUSD', ...favorites.value, ...names])]
-  if (form.value.symbol && !merged.includes(form.value.symbol)) {
-    merged.unshift(form.value.symbol)
-  }
-  return merged
-})
 
 function errText(e, fallback) {
   return (
@@ -220,19 +196,6 @@ async function loadAll() {
     ElMessage.error(errText(e, '加载金叉死叉提醒配置失败'))
   } finally {
     loading.value = false
-  }
-}
-
-async function loadCatalog() {
-  try {
-    const [cat, fav] = await Promise.all([
-      client.get('/api/market/symbols'),
-      client.get('/api/market/favorites'),
-    ])
-    catalog.value = cat.data.symbols || []
-    favorites.value = fav.data || []
-  } catch (e) {
-    // 品种目录拉不到不阻塞配置（可手动输入品种名）
   }
 }
 
@@ -293,7 +256,6 @@ async function sendTestEmail() {
 }
 
 onMounted(async () => {
-  await loadCatalog()
   await loadAll()
 })
 </script>

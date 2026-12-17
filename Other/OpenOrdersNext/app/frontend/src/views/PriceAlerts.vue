@@ -4,7 +4,7 @@
       <template #header>新建提醒（触发一次后自动停用，触发记录写进应用日志）</template>
       <el-form inline>
         <el-form-item label="品种">
-          <el-input v-model="form.symbol" class="w140" />
+          <SymbolSelect v-model="form.symbol" class="w140" />
         </el-form-item>
         <el-form-item label="方向">
           <el-select v-model="form.direction" class="w120">
@@ -64,6 +64,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
+import SymbolSelect from '../components/SymbolSelect.vue'
 
 const form = reactive({ symbol: 'XAUUSD', direction: 'above', price: 0, note: '' })
 const list = ref([])

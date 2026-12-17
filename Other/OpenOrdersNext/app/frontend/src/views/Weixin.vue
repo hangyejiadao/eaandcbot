@@ -101,7 +101,7 @@
       <template #header>推送 SuperEa 配置到 EA</template>
       <el-form inline>
         <el-form-item label="品种">
-          <el-input v-model="eaForm.symbol" class="provider-select" />
+          <SymbolSelect v-model="eaForm.symbol" class="provider-select" />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" :loading="eaPushing" @click="pushEaConfig">
@@ -166,6 +166,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
+import SymbolSelect from '../components/SymbolSelect.vue'
 
 const account = ref({})
 const providers = ref([])

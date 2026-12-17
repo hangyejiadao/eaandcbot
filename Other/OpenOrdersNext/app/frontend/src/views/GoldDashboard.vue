@@ -4,7 +4,7 @@
       <template #header>
         黄金看板（MT5 日线 + FRED 宏观）
         <span class="fr">
-          <el-input v-model="symbol" class="symbol-input" @change="load" />
+          <SymbolSelect v-model="symbol" class="symbol-input" @change="load" />
           <el-button :loading="loading" @click="load">刷新</el-button>
         </span>
       </template>
@@ -337,6 +337,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import client from '../api/client'
+import SymbolSelect from '../components/SymbolSelect.vue'
 
 const symbol = ref('XAUUSD')
 const data = ref({})

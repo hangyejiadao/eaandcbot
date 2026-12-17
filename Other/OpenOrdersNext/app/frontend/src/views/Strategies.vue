@@ -11,7 +11,20 @@
 
     <el-table :data="list" stripe empty-text="暂无策略">
       <el-table-column prop="name" label="名称" min-width="160" />
-      <el-table-column prop="description" label="说明" />
+      <el-table-column prop="description" label="说明" min-width="180" show-overflow-tooltip />
+      <el-table-column label="注意事项" min-width="180">
+        <template #default="{ row }">
+          <el-tooltip
+            v-if="row.notes"
+            :content="row.notes"
+            placement="top"
+            :show-after="300"
+          >
+            <span class="notes-cell">{{ row.notes }}</span>
+          </el-tooltip>
+          <span v-else>—</span>
+        </template>
+      </el-table-column>
       <el-table-column label="启用" width="90">
         <template #default="{ row }">
           <el-tag :type="row.enabled === 1 ? 'success' : 'info'">
@@ -43,6 +56,16 @@
             placeholder="入场条件、适用品种、风险要点"
           />
         </el-form-item>
+        <el-form-item label="注意事项">
+          <el-input
+            v-model="form.notes"
+            type="textarea"
+            :rows="4"
+            maxlength="2000"
+            show-word-limit
+            placeholder="下单前必看：失效条件、仓位上限、避开的时段等"
+          />
+        </el-form-item>
         <el-form-item label="启用">
           <el-switch v-model="form.enabled" />
         </el-form-item>
@@ -63,7 +86,13 @@ import client from '../api/client'
 const list = ref([])
 const dialog = ref(false)
 const saving = ref(false)
-const form = reactive({ id: null, name: '', description: '', enabled: true })
+const form = reactive({
+  id: null,
+  name: '',
+  description: '',
+  notes: '',
+  enabled: true,
+})
 
 async function load() {
   const resp = await client.get('/api/trading-strategies')
@@ -71,7 +100,13 @@ async function load() {
 }
 
 function openCreate() {
-  Object.assign(form, { id: null, name: '', description: '', enabled: true })
+  Object.assign(form, {
+    id: null,
+    name: '',
+    description: '',
+    notes: '',
+    enabled: true,
+  })
   dialog.value = true
 }
 
@@ -80,6 +115,7 @@ function openEdit(row) {
     id: row.id,
     name: row.name,
     description: row.description,
+    notes: row.notes || '',
     enabled: row.enabled === 1,
   })
   dialog.value = true
@@ -93,6 +129,7 @@ async function save() {
   const payload = {
     name: form.name.trim(),
     description: form.description,
+    notes: form.notes,
     enabled: form.enabled ? 1 : 0,
   }
   saving.value = true
@@ -135,5 +172,18 @@ onMounted(load)
 .hint {
   color: #909399;
   font-size: 12.5px;
+}
+.notes-cell {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+@media (max-width: 768px) {
+  .toolbar {
+    flex-wrap: wrap;
+  }
 }
 </style>

@@ -4,7 +4,7 @@
       <template #header>
         多因子看板（MT5 实时）
         <span class="fr">
-          <el-input v-model="symbol" class="symbol-input" @change="loadFactors" />
+          <SymbolSelect v-model="symbol" class="symbol-input" @change="loadFactors" />
           <el-select v-model="tf" class="tf-select" @change="loadFactors">
             <el-option label="H1" value="H1" />
             <el-option label="H4" value="H4" />
@@ -213,6 +213,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import client from '../api/client'
+import SymbolSelect from '../components/SymbolSelect.vue'
 
 const symbol = ref('XAUUSD')
 const tf = ref('H4')

@@ -4,22 +4,11 @@
       <template #header>
         指标分析（单品种 × 四周期）
         <span class="fr">
-          <el-select
+          <SymbolSelect
             v-model="symbol"
-            filterable
-            allow-create
-            default-first-option
             class="symbol-select"
-            placeholder="选择或输入品种"
             @change="loadAnalysis"
-          >
-            <el-option
-              v-for="s in symbolOptions"
-              :key="s"
-              :label="s"
-              :value="s"
-            />
-          </el-select>
+          />
           <span class="auto-label">自动刷新</span>
           <el-switch v-model="autoRefresh" />
           <el-button :loading="loading" @click="loadAnalysis">刷新</el-button>
@@ -115,6 +104,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import client from '../api/client'
+import SymbolSelect from '../components/SymbolSelect.vue'
 
 // 行序与后端 indicators 数组一致（后端按此顺序返回，这里按 key 对齐取格）
 const INDICATOR_ROWS = [
@@ -143,15 +133,6 @@ const timeframes = computed(
 const matrixRows = computed(() => INDICATOR_ROWS)
 
 const errorText = computed(() => loadError.value || data.value.error || '')
-
-const symbolOptions = computed(() => {
-  const names = catalog.value.map((s) => s.name)
-  const merged = [...new Set([...favorites.value, ...names])]
-  if (symbol.value && !merged.includes(symbol.value)) {
-    merged.unshift(symbol.value)
-  }
-  return merged
-})
 
 function dirText(d) {
   return { bullish: '多', bearish: '空', neutral: '中性' }[d] || '—'

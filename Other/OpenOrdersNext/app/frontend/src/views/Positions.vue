@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="toolbar">
-      <el-input v-model="symbol" placeholder="品种，如 XAUUSD" class="symbol" />
+      <SymbolSelect v-model="symbol" placeholder="品种，如 XAUUSD" class="symbol" @change="refresh" />
       <el-button type="primary" :loading="loading" @click="refresh">刷新</el-button>
       <el-tag v-if="live" type="success" size="small">实时推送中</el-tag>
       <el-tag v-else type="info" size="small">实时连接断开，重连中</el-tag>
@@ -76,6 +76,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
+import SymbolSelect from '../components/SymbolSelect.vue'
 import { useLivePositions } from '../composables/useLivePositions'
 
 const symbol = ref('XAUUSD')

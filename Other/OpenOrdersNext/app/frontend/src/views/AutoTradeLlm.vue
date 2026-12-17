@@ -142,7 +142,7 @@
           <el-input v-model="form.name" maxlength="100" placeholder="例如：黄金 H1 趋势" />
         </el-form-item>
         <el-form-item label="交易品种" required>
-          <el-input v-model="form.symbol" maxlength="32" />
+          <SymbolSelect v-model="form.symbol" class="w100" />
         </el-form-item>
         <el-form-item label="大模型配置" required>
           <el-select v-model="form.provider_id" class="w100" @change="onProviderChange">
@@ -224,6 +224,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
+import SymbolSelect from '../components/SymbolSelect.vue'
 
 const CYCLES = [
   { value: 5, label: '每 5 分钟' },

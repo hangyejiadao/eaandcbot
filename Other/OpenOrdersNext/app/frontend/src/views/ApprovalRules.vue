@@ -77,7 +77,7 @@
           <el-input v-model="form.name" placeholder="留空自动生成，如 XAUUSD H1" />
         </el-form-item>
         <el-form-item label="品种">
-          <el-input v-model="form.symbol" class="w200" />
+          <SymbolSelect v-model="form.symbol" class="w200" />
         </el-form-item>
         <el-form-item label="K 线周期">
           <el-select v-model="form.timeframe" class="w200">
@@ -225,6 +225,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
+import SymbolSelect from '../components/SymbolSelect.vue'
 import {
   DEFAULT_PATTERN_PARAMS,
   TIMEFRAMES,

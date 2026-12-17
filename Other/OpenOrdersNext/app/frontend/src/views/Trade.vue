@@ -44,22 +44,7 @@
               </el-radio-group>
             </el-form-item>
             <el-form-item label="品种">
-              <el-select
-                v-model="order.symbol"
-                filterable
-                allow-create
-                default-first-option
-                class="full"
-                placeholder="选择或输入品种"
-                @change="onOrderSymbolChange"
-              >
-                <el-option
-                  v-for="s in symbolOptions"
-                  :key="s"
-                  :label="s"
-                  :value="s"
-                />
-              </el-select>
+              <SymbolSelect v-model="order.symbol" class="full" />
             </el-form-item>
             <el-form-item label="实时价格">
               <span class="quote-line">
@@ -125,6 +110,19 @@
                 />
               </el-select>
             </el-form-item>
+            <el-form-item v-if="selectedNotes.length" label="注意事项">
+              <el-alert
+                v-for="n in selectedNotes"
+                :key="n.id"
+                :title="n.name"
+                type="warning"
+                show-icon
+                :closable="false"
+                class="strategy-note"
+              >
+                <div class="strategy-note-text">{{ n.notes }}</div>
+              </el-alert>
+            </el-form-item>
             <el-form-item label="开仓理由">
               <el-input v-model="order.reason" type="textarea" :rows="2" />
             </el-form-item>
@@ -149,22 +147,7 @@
           <template #header>批量改止损止盈（按方向）</template>
           <el-form label-width="90px">
             <el-form-item label="品种">
-              <el-select
-                v-model="batch.symbol"
-                filterable
-                allow-create
-                default-first-option
-                class="full"
-                placeholder="选择或输入品种"
-                @change="onBatchSymbolChange"
-              >
-                <el-option
-                  v-for="s in symbolOptions"
-                  :key="s"
-                  :label="s"
-                  :value="s"
-                />
-              </el-select>
+              <SymbolSelect v-model="batch.symbol" class="full" />
             </el-form-item>
             <el-form-item label="方向">
               <el-radio-group v-model="batch.direction">
@@ -258,6 +241,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
+import SymbolSelect from '../components/SymbolSelect.vue'
 import { useLivePositions } from '../composables/useLivePositions'
 
 const order = reactive({
@@ -417,6 +401,12 @@ async function submitModify() {
   }
 }
 
+const selectedNotes = computed(() =>
+  strategies.value.filter(
+    (s) => order.strategy_ids.includes(s.id) && s.notes,
+  ),
+)
+
 async function loadStrategies() {
   try {
     const resp = await client.get('/api/trading-strategies')
@@ -436,60 +426,15 @@ async function loadDefaultLots() {
   }
 }
 
-// 品种下拉：常用默认品种置顶（终端目录拉到时只保留终端实际
-// 存在的，查不到的不硬塞；XAUUSD 恒置顶，后缀品种由网关解析），
-// 其次收藏品种，最后终端全部品种。filterable+allow-create 保留
-// 手输任意品种的能力。目录拉不到时用默认列表兜底。
-const DEFAULT_SYMBOLS = [
-  'XAUUSD', 'XAGUSD', 'EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF',
-  'AUDUSD', 'USDCAD', 'NZDUSD', 'EURGBP', 'GBPJPY', 'EURJPY',
-  'US30', 'NAS100', 'SPX500', 'USOIL', 'UKOIL', 'BTCUSD', 'ETHUSD',
-]
-const catalog = ref([])
-const favorites = ref([])
-
-const symbolOptions = computed(() => {
-  const names = catalog.value.map((s) => s.name)
-  const defaults = names.length
-    ? DEFAULT_SYMBOLS.filter((s) => s === 'XAUUSD' || names.includes(s))
-    : DEFAULT_SYMBOLS
-  const merged = [...new Set([...defaults, ...favorites.value, ...names])]
-  for (const cur of [order.symbol, batch.symbol]) {
-    if (cur && !merged.includes(cur)) merged.unshift(cur)
-  }
-  return merged
-})
-
-async function loadCatalog() {
-  try {
-    const [cat, fav] = await Promise.all([
-      client.get('/api/market/symbols'),
-      client.get('/api/market/favorites'),
-    ])
-    catalog.value = cat.data.symbols || []
-    favorites.value = fav.data || []
-  } catch (e) {
-    /* 品种目录拉不到不阻塞开仓（默认列表+手输仍可用） */
-  }
-}
-
-function normalizeSymbol(v) {
-  return (v || '').trim().toUpperCase() || 'XAUUSD'
-}
-
-function onOrderSymbolChange(v) {
-  order.symbol = normalizeSymbol(v)
-}
-
-function onBatchSymbolChange(v) {
-  batch.symbol = normalizeSymbol(v)
-}
-
 // 实时价格：随开仓品种显示买价/卖价/点差，每 1.5 秒轮询
 // /api/market/quote；切换品种立即清旧价并拉新价。取价失败
 // 显示 -- 占位不刷屏；迟到响应（已切品种）直接丢弃。
 const quote = ref(null)
 let quoteTimer = null
+
+function normalizeSymbol(v) {
+  return (v || '').trim().toUpperCase() || 'XAUUSD'
+}
 
 function fmtPrice(v) {
   if (v === null || v === undefined || Number.isNaN(v)) return '--'
@@ -599,7 +544,6 @@ onMounted(() => {
   loadPending()
   loadDefaultLots()
   loadDailyPnl()
-  loadCatalog()
   loadQuote()
   pnlTimer = setInterval(loadDailyPnl, 30000)
   quoteTimer = setInterval(loadQuote, 1500)
@@ -681,6 +625,14 @@ onUnmounted(() => {
 }
 .full {
   width: 100%;
+}
+.strategy-note {
+  width: 100%;
+  margin-bottom: 6px;
+}
+.strategy-note-text {
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 .quote-line {
   display: flex;

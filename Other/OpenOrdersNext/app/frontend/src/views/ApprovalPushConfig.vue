@@ -63,7 +63,7 @@
       <template #header>模拟触发测试推送</template>
       <el-form label-width="110px" class="sim-form">
         <el-form-item label="品种">
-          <el-input v-model="simForm.symbol" class="w180" />
+          <SymbolSelect v-model="simForm.symbol" class="w180" />
         </el-form-item>
         <el-form-item label="K 线周期">
           <el-select v-model="simForm.timeframe" class="w180">
@@ -123,6 +123,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import client from '../api/client'
+import SymbolSelect from '../components/SymbolSelect.vue'
 import { copyText } from '../utils/clipboard'
 import { TIMEFRAMES, buildApprovalUrl, errText } from '../utils/approvals'
 

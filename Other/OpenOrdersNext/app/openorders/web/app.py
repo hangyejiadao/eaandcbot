@@ -1092,10 +1092,32 @@ async def delete_price_alert(alert_id: int):
 # 开仓时可多选、随订单记录保存供复盘。名称全局唯一(名称 ≤100 字、
 # 说明 ≤1000 字)。
 
-def _strategy_public(row) -> dict:
+def _strategy_notes() -> dict:
+    """策略注意事项:主库 TradingStrategies 不改表,存 sidecar
+    设置 strategy_notes(JSON,键为策略 id 字符串)。"""
+    try:
+        data = json.loads(sidecar.get_setting("strategy_notes", "{}"))
+    except ValueError:
+        data = {}
+    return data if isinstance(data, dict) else {}
+
+
+def _save_strategy_note(strategy_id: int, notes: str) -> None:
+    data = _strategy_notes()
+    text = str(notes or "")[:2000]
+    if text.strip():
+        data[str(strategy_id)] = text
+    else:
+        data.pop(str(strategy_id), None)
+    sidecar.set_setting("strategy_notes",
+                        json.dumps(data, ensure_ascii=False))
+
+
+def _strategy_public(row, notes_map: dict | None = None) -> dict:
     from ..infrastructure.persistence import ef as _ef
     return {"id": row["Id"], "name": row["Name"],
             "description": row["Description"],
+            "notes": (notes_map or {}).get(str(row["Id"]), ""),
             "enabled": 1 if row["Enabled"] else 0,
             "created_at": _ef.utc_text(
                 _ef.parse_dt(row["CreatedUtc"]) or _ef.utc_now()),
@@ -1109,7 +1131,8 @@ async def list_trading_strategies():
     try:
         rows = conn.execute(
             "SELECT * FROM TradingStrategies ORDER BY Id").fetchall()
-        return [_strategy_public(r) for r in rows]
+        notes_map = _strategy_notes()
+        return [_strategy_public(r, notes_map) for r in rows]
     finally:
         conn.close()
 
@@ -1134,7 +1157,10 @@ async def create_trading_strategy(payload: dict):
             (name, description, int(payload.get("enabled", 1)),
              stamp, stamp))
         conn.commit()
-        return {"ok": True, "id": cur.lastrowid}
+        new_id = cur.lastrowid
+        if "notes" in payload:
+            _save_strategy_note(new_id, payload.get("notes", ""))
+        return {"ok": True, "id": new_id}
     finally:
         conn.close()
 
@@ -1163,6 +1189,8 @@ async def update_trading_strategy(strategy_id: int, payload: dict):
              int(payload.get("enabled", row["Enabled"])),
              _ef.utc_text(), strategy_id))
         conn.commit()
+        if "notes" in payload:
+            _save_strategy_note(strategy_id, payload.get("notes", ""))
         return {"ok": True}
     finally:
         conn.close()
@@ -1175,6 +1203,7 @@ async def delete_trading_strategy(strategy_id: int):
         conn.execute("DELETE FROM TradingStrategies WHERE Id=?",
                      (strategy_id,))
         conn.commit()
+        _save_strategy_note(strategy_id, "")
         return {"ok": True}
     finally:
         conn.close()

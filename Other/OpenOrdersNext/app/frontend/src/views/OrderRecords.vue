@@ -67,7 +67,7 @@
           <el-input v-model="form.operation" placeholder="如 买入 / 挂单买入" />
         </el-form-item>
         <el-form-item label="品种">
-          <el-input v-model="form.symbol" />
+          <SymbolSelect v-model="form.symbol" class="full" />
         </el-form-item>
         <el-form-item label="手数">
           <el-input-number v-model="form.lot" :min="0" :step="0.01" />
@@ -248,6 +248,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
+import SymbolSelect from '../components/SymbolSelect.vue'
 
 
 const list = ref([])

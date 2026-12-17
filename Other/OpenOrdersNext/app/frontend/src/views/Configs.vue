@@ -2,7 +2,7 @@
   <div>
     <div class="toolbar">
       <el-button type="primary" @click="loadList">刷新列表</el-button>
-      <el-input v-model="newSymbol" placeholder="新品种，如 XAUUSD" class="symbol" />
+      <SymbolSelect v-model="newSymbol" placeholder="新品种，如 XAUUSD" class="symbol" />
       <el-button @click="createNew">新建配置</el-button>
     </div>
 
@@ -243,6 +243,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
+import SymbolSelect from '../components/SymbolSelect.vue'
 
 const CONDITION_GROUPS = [
   { key: 'MacdCrossEntities', label: 'MACD 金叉/死叉条件' },
