@@ -602,6 +602,16 @@ async def daily_pnl(symbol: str = "XAUUSD"):
     return gateway(symbol).daily_pnl()
 
 
+@app.get("/api/market/quote")
+async def market_quote(symbol: str = "XAUUSD"):
+    """单品种实时报价(Bid/Ask/点差/digits),供开仓页随品种显示。
+
+    前端约 1.5 秒轮询一次;品种不存在/终端未连接时 gateway 抛
+    503,前端显示 -- 占位不刷屏。
+    """
+    return gateway(symbol.strip().upper() or "XAUUSD").quote()
+
+
 @app.get("/api/positions")
 async def positions(symbol: str = "XAUUSD"):
     return gateway(symbol).positions()

@@ -90,6 +90,29 @@ def summarize_daily_pnl(deals: list[dict], positions: list[dict],
     }
 
 
+def summarize_quote(symbol: str, bid: float, ask: float, digits: int,
+                    point: float, tick_time: int) -> dict:
+    """实时报价纯计算(可独立测试,不碰 MT5 库)。
+
+    点差同时给价格差(spread)与点数(spread_points,按品种 point
+    换算;point<=0 时点数为 None)。bid/ask 原样透传,小数位由
+    前端按 digits 显示。
+    """
+    spread = round(float(ask) - float(bid), 10)
+    spread_points = (round(spread / point) if point and point > 0
+                     else None)
+    return {
+        "symbol": symbol,
+        "bid": float(bid),
+        "ask": float(ask),
+        "spread": spread,
+        "spread_points": spread_points,
+        "digits": int(digits),
+        "point": float(point or 0),
+        "time": int(tick_time or 0),
+    }
+
+
 class Mt5Gateway:
     """单个品种的 MT5 连接封装。"""
 
@@ -202,6 +225,25 @@ class Mt5Gateway:
             if t is None:
                 raise RuntimeError(f"取不到 tick:{self.symbol}")
             return {"bid": t.bid, "ask": t.ask, "time": t.time}
+
+    def quote(self) -> dict:
+        """开仓页实时报价:Bid/Ask/点差(价格差+点数)/digits。
+
+        一次锁内取 tick 与品种信息,避免前端为 digits 再多打一枪。
+        symbol 回实际解析到的品种名(经纪商后缀品种时与请求名不同)。
+        """
+        with MT5_LOCK:
+            self._ensure_symbol()
+            t = self.mt5.symbol_info_tick(self.symbol)
+            info = self.mt5.symbol_info(self.symbol)
+            if t is None or info is None:
+                self._reconnect()
+                t = self.mt5.symbol_info_tick(self.symbol)
+                info = self.mt5.symbol_info(self.symbol)
+            if t is None or info is None:
+                raise RuntimeError(f"取不到报价:{self.symbol}")
+            return summarize_quote(self.symbol, t.bid, t.ask,
+                                   info.digits, info.point, t.time)
 
     def closed_bars(self, timeframe: int, count: int) -> list[dict]:
         """

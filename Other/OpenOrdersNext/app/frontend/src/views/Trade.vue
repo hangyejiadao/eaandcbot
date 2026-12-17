@@ -44,7 +44,38 @@
               </el-radio-group>
             </el-form-item>
             <el-form-item label="品种">
-              <el-input v-model="order.symbol" />
+              <el-select
+                v-model="order.symbol"
+                filterable
+                allow-create
+                default-first-option
+                class="full"
+                placeholder="选择或输入品种"
+                @change="onOrderSymbolChange"
+              >
+                <el-option
+                  v-for="s in symbolOptions"
+                  :key="s"
+                  :label="s"
+                  :value="s"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="实时价格">
+              <span class="quote-line">
+                <span class="quote-item">
+                  <span class="quote-label">买价</span>
+                  <span class="quote-value profit-down">{{ fmtPrice(quote?.bid) }}</span>
+                </span>
+                <span class="quote-item">
+                  <span class="quote-label">卖价</span>
+                  <span class="quote-value profit-up">{{ fmtPrice(quote?.ask) }}</span>
+                </span>
+                <span class="quote-item">
+                  <span class="quote-label">点差</span>
+                  <span class="quote-value">{{ fmtSpread() }}</span>
+                </span>
+              </span>
             </el-form-item>
             <el-form-item label="方向">
               <el-radio-group v-model="order.direction">
@@ -118,7 +149,22 @@
           <template #header>批量改止损止盈（按方向）</template>
           <el-form label-width="90px">
             <el-form-item label="品种">
-              <el-input v-model="batch.symbol" />
+              <el-select
+                v-model="batch.symbol"
+                filterable
+                allow-create
+                default-first-option
+                class="full"
+                placeholder="选择或输入品种"
+                @change="onBatchSymbolChange"
+              >
+                <el-option
+                  v-for="s in symbolOptions"
+                  :key="s"
+                  :label="s"
+                  :value="s"
+                />
+              </el-select>
             </el-form-item>
             <el-form-item label="方向">
               <el-radio-group v-model="batch.direction">
@@ -209,7 +255,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 import { useLivePositions } from '../composables/useLivePositions'
@@ -390,6 +436,98 @@ async function loadDefaultLots() {
   }
 }
 
+// 品种下拉：常用默认品种置顶（终端目录拉到时只保留终端实际
+// 存在的，查不到的不硬塞；XAUUSD 恒置顶，后缀品种由网关解析），
+// 其次收藏品种，最后终端全部品种。filterable+allow-create 保留
+// 手输任意品种的能力。目录拉不到时用默认列表兜底。
+const DEFAULT_SYMBOLS = [
+  'XAUUSD', 'XAGUSD', 'EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF',
+  'AUDUSD', 'USDCAD', 'NZDUSD', 'EURGBP', 'GBPJPY', 'EURJPY',
+  'US30', 'NAS100', 'SPX500', 'USOIL', 'UKOIL', 'BTCUSD', 'ETHUSD',
+]
+const catalog = ref([])
+const favorites = ref([])
+
+const symbolOptions = computed(() => {
+  const names = catalog.value.map((s) => s.name)
+  const defaults = names.length
+    ? DEFAULT_SYMBOLS.filter((s) => s === 'XAUUSD' || names.includes(s))
+    : DEFAULT_SYMBOLS
+  const merged = [...new Set([...defaults, ...favorites.value, ...names])]
+  for (const cur of [order.symbol, batch.symbol]) {
+    if (cur && !merged.includes(cur)) merged.unshift(cur)
+  }
+  return merged
+})
+
+async function loadCatalog() {
+  try {
+    const [cat, fav] = await Promise.all([
+      client.get('/api/market/symbols'),
+      client.get('/api/market/favorites'),
+    ])
+    catalog.value = cat.data.symbols || []
+    favorites.value = fav.data || []
+  } catch (e) {
+    /* 品种目录拉不到不阻塞开仓（默认列表+手输仍可用） */
+  }
+}
+
+function normalizeSymbol(v) {
+  return (v || '').trim().toUpperCase() || 'XAUUSD'
+}
+
+function onOrderSymbolChange(v) {
+  order.symbol = normalizeSymbol(v)
+}
+
+function onBatchSymbolChange(v) {
+  batch.symbol = normalizeSymbol(v)
+}
+
+// 实时价格：随开仓品种显示买价/卖价/点差，每 1.5 秒轮询
+// /api/market/quote；切换品种立即清旧价并拉新价。取价失败
+// 显示 -- 占位不刷屏；迟到响应（已切品种）直接丢弃。
+const quote = ref(null)
+let quoteTimer = null
+
+function fmtPrice(v) {
+  if (v === null || v === undefined || Number.isNaN(v)) return '--'
+  const digits =
+    quote.value && typeof quote.value.digits === 'number'
+      ? quote.value.digits
+      : 2
+  return Number(v).toFixed(digits)
+}
+
+function fmtSpread() {
+  const q = quote.value
+  if (!q || typeof q.spread !== 'number') return '--'
+  if (typeof q.spread_points === 'number') return `${q.spread_points} 点`
+  return fmtPrice(q.spread)
+}
+
+async function loadQuote() {
+  const symbol = normalizeSymbol(order.symbol)
+  try {
+    const resp = await client.get('/api/market/quote', {
+      params: { symbol },
+    })
+    if (normalizeSymbol(order.symbol) !== symbol) return
+    quote.value = resp.data || null
+  } catch (e) {
+    if (normalizeSymbol(order.symbol) === symbol) quote.value = null
+  }
+}
+
+watch(
+  () => order.symbol,
+  () => {
+    quote.value = null
+    loadQuote()
+  },
+)
+
 // 当日盈亏：已平仓部分进页面拉取并每 30 秒刷新，浮动部分随
 // 持仓 WebSocket 快照的净值-余额实时更新（全部持仓口径，与后端
 // /api/market/daily-pnl 的浮动一致）。取数失败显示 --，不报错刷屏。
@@ -461,12 +599,16 @@ onMounted(() => {
   loadPending()
   loadDefaultLots()
   loadDailyPnl()
+  loadCatalog()
+  loadQuote()
   pnlTimer = setInterval(loadDailyPnl, 30000)
+  quoteTimer = setInterval(loadQuote, 1500)
   connectLive(order.symbol)
 })
 
 onUnmounted(() => {
   if (pnlTimer) clearInterval(pnlTimer)
+  if (quoteTimer) clearInterval(quoteTimer)
 })
 </script>
 
@@ -539,6 +681,22 @@ onUnmounted(() => {
 }
 .full {
   width: 100%;
+}
+.quote-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: baseline;
+}
+.quote-label {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  margin-right: 6px;
+}
+.quote-value {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .w200 {
   width: 200px;
