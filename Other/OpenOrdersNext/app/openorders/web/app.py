@@ -596,6 +596,12 @@ async def account(symbol: str = "XAUUSD"):
     return gateway(symbol, require_symbol=False).account()
 
 
+@app.get("/api/market/daily-pnl")
+async def daily_pnl(symbol: str = "XAUUSD"):
+    """当日盈亏(服务器交易日口径):已平仓+浮动,供开仓页显示。"""
+    return gateway(symbol).daily_pnl()
+
+
 @app.get("/api/positions")
 async def positions(symbol: str = "XAUUSD"):
     return gateway(symbol).positions()

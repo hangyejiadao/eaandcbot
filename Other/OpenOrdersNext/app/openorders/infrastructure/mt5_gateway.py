@@ -56,6 +56,40 @@ def _load_mt5():
     return mt5
 
 
+def summarize_daily_pnl(deals: list[dict], positions: list[dict],
+                        day_start: int) -> dict:
+    """当日盈亏纯计算(可独立测试,不碰 MT5 库)。
+
+    deals: 历史成交 dict 列表,字段 time/entry/profit/swap/commission/fee;
+    只统计服务器当日 [day_start, day_start+86400) 内 entry 为
+    OUT(1)/INOUT(2)/OUT_BY(3) 的平仓成交,已平仓盈亏 =
+    profit+swap+commission+fee 之和(出入金等 balance 成交 entry 不符
+    自动排除)。positions: 当前全部持仓 dict,浮动盈亏 =
+    profit+swap 之和。无成交/无持仓时对应项为 0。
+    """
+    closed = 0.0
+    closed_count = 0
+    for d in deals or []:
+        t = int(d.get("time") or 0)
+        if not (day_start <= t < day_start + 86400):
+            continue
+        if int(d.get("entry", -1)) not in (1, 2, 3):
+            continue
+        closed += (float(d.get("profit") or 0) + float(d.get("swap") or 0)
+                   + float(d.get("commission") or 0)
+                   + float(d.get("fee") or 0))
+        closed_count += 1
+    floating = sum(float(p.get("profit") or 0) + float(p.get("swap") or 0)
+                   for p in (positions or []))
+    return {
+        "closed_profit": round(closed, 2),
+        "floating_profit": round(floating, 2),
+        "total_profit": round(closed + floating, 2),
+        "closed_deals": closed_count,
+        "open_positions": len(positions or []),
+    }
+
+
 class Mt5Gateway:
     """单个品种的 MT5 连接封装。"""
 
@@ -230,6 +264,62 @@ class Mt5Gateway:
                         "%Y-%m-%d %H:%M:%S", time.localtime(p.time)),
                 })
             return out
+
+    def daily_pnl(self) -> dict:
+        """当日盈亏(服务器交易日口径,只读)。
+
+        以品种 tick 时间为服务器当前时间,day_start 为服务器当日
+        00:00(epoch 口径与成交 time 一致)。历史成交取宽范围后
+        按 deal.time 精确过滤(避开 history_deals_get 的时区转换
+        差异);浮动盈亏为当前账户全部持仓(不限品种)。
+        """
+        from datetime import datetime, timezone
+
+        with MT5_LOCK:
+            self._ensure_symbol()
+            a = self.mt5.account_info()
+            if a is None:
+                self._reconnect(require_symbol=False)
+                a = self.mt5.account_info()
+            if a is None:
+                raise RuntimeError("取不到账户信息")
+            tick = self.mt5.symbol_info_tick(self.symbol)
+            if tick is None:
+                raise RuntimeError(f"取不到 tick:{self.symbol}")
+            server_now = int(tick.time)
+            day_start = server_now - (server_now % 86400)
+            date_from = datetime.fromtimestamp(
+                day_start - 2 * 86400, tz=timezone.utc)
+            date_to = datetime.fromtimestamp(
+                server_now + 2 * 86400, tz=timezone.utc)
+            deal_rows = self.mt5.history_deals_get(date_from, date_to)
+            if deal_rows is None:
+                self._reconnect(require_symbol=True)
+                deal_rows = self.mt5.history_deals_get(date_from, date_to)
+            deals = [{
+                "time": int(d.time), "entry": int(d.entry),
+                "profit": float(d.profit), "swap": float(d.swap),
+                "commission": float(d.commission),
+                "fee": float(getattr(d, "fee", 0) or 0),
+            } for d in (deal_rows or [])]
+            pos_rows = self.mt5.positions_get() or []
+            positions = [{
+                "profit": float(p.profit),
+                "swap": float(getattr(p, "swap", 0) or 0),
+            } for p in pos_rows]
+            result = summarize_daily_pnl(deals, positions, day_start)
+            result.update({
+                "login": a.login,
+                "server": a.server,
+                "currency": getattr(a, "currency", "") or "",
+                "balance": a.balance,
+                "equity": a.equity,
+                "server_time": time.strftime(
+                    "%Y-%m-%d %H:%M:%S", time.gmtime(server_now)),
+                "day_start": time.strftime(
+                    "%Y-%m-%d %H:%M:%S", time.gmtime(day_start)),
+            })
+            return result
 
     # ---------------- 品种目录 ----------------
 

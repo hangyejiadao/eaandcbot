@@ -6,6 +6,31 @@
       show-icon
       class="alert"
     />
+    <el-card class="pnl-card">
+      <div class="pnl-head">
+        <span class="pnl-title">当日盈亏</span>
+        <span v-if="pnlLogin" class="hint">
+          账号 …{{ String(pnlLogin).slice(-4) }}<span v-if="pnlServer"> · {{ pnlServer }}</span>
+        </span>
+        <el-button class="fr" text :loading="pnlLoading" @click="loadDailyPnl">
+          刷新
+        </el-button>
+      </div>
+      <div class="pnl-row">
+        <div class="pnl-item pnl-total">
+          <div class="pnl-label">总盈亏</div>
+          <div class="pnl-value" :class="pnlClass(pnlTotal)">{{ fmtPnl(pnlTotal) }}</div>
+        </div>
+        <div class="pnl-item">
+          <div class="pnl-label">已平仓</div>
+          <div class="pnl-value" :class="pnlClass(pnlClosed)">{{ fmtPnl(pnlClosed) }}</div>
+        </div>
+        <div class="pnl-item">
+          <div class="pnl-label">浮动</div>
+          <div class="pnl-value" :class="pnlClass(pnlFloating)">{{ fmtPnl(pnlFloating) }}</div>
+        </div>
+      </div>
+    </el-card>
     <el-row :gutter="16">
       <el-col :span="12" :xs="24">
         <el-card>
@@ -184,7 +209,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 import { useLivePositions } from '../composables/useLivePositions'
@@ -365,12 +390,69 @@ async function loadDefaultLots() {
   }
 }
 
+// 当日盈亏：已平仓部分进页面拉取并每 30 秒刷新，浮动部分随
+// 持仓 WebSocket 快照的净值-余额实时更新（全部持仓口径，与后端
+// /api/market/daily-pnl 的浮动一致）。取数失败显示 --，不报错刷屏。
+const pnlClosed = ref(null)
+const pnlFloating = ref(null)
+const pnlLogin = ref(null)
+const pnlServer = ref('')
+const pnlLoading = ref(false)
+let pnlTimer = null
+
+const pnlTotal = computed(() =>
+  pnlClosed.value === null || pnlFloating.value === null
+    ? null
+    : pnlClosed.value + pnlFloating.value,
+)
+
+function fmtPnl(v) {
+  if (v === null || v === undefined || Number.isNaN(v)) return '--'
+  const sign = v > 0 ? '+' : ''
+  return `${sign}${v.toFixed(2)}`
+}
+
+function pnlClass(v) {
+  if (v === null || v === undefined || v === 0) return ''
+  return v > 0 ? 'profit-up' : 'profit-down'
+}
+
+async function loadDailyPnl() {
+  pnlLoading.value = true
+  try {
+    const resp = await client.get('/api/market/daily-pnl', {
+      params: { symbol: order.symbol },
+    })
+    const d = resp.data || {}
+    if (typeof d.closed_profit === 'number') pnlClosed.value = d.closed_profit
+    if (typeof d.floating_profit === 'number') {
+      pnlFloating.value = d.floating_profit
+    }
+    if (d.login) pnlLogin.value = d.login
+    if (d.server) pnlServer.value = d.server
+  } catch (e) {
+    /* 终端未连接等：保留上次数值，首次失败保持 -- 占位 */
+  } finally {
+    pnlLoading.value = false
+  }
+}
+
 // 当前挂单随持仓实时推送一起更新（快照里的 pending_orders 为
-// 全部挂单，与 loadPending 的口径一致）。
+// 全部挂单，与 loadPending 的口径一致）；当日盈亏浮动与账号
+// 也随快照更新，账号切换后尾号立即跟随，避免看错户。
 const { connect: connectLive } = useLivePositions((snap) => {
-  if (!snap.error && Array.isArray(snap.pending_orders)) {
+  if (snap.error) return
+  if (Array.isArray(snap.pending_orders)) {
     pending.value = snap.pending_orders
     pendingError.value = ''
+  }
+  const acc = snap.account
+  if (acc) {
+    if (acc.login) pnlLogin.value = acc.login
+    if (acc.server) pnlServer.value = acc.server
+    if (typeof acc.equity === 'number' && typeof acc.balance === 'number') {
+      pnlFloating.value = acc.equity - acc.balance
+    }
   }
 })
 
@@ -378,13 +460,63 @@ onMounted(() => {
   loadStrategies()
   loadPending()
   loadDefaultLots()
+  loadDailyPnl()
+  pnlTimer = setInterval(loadDailyPnl, 30000)
   connectLive(order.symbol)
+})
+
+onUnmounted(() => {
+  if (pnlTimer) clearInterval(pnlTimer)
 })
 </script>
 
 <style scoped>
 .alert {
   margin-bottom: 12px;
+}
+.pnl-card {
+  margin-bottom: 16px;
+}
+.pnl-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pnl-title {
+  font-weight: 600;
+}
+.pnl-head .fr {
+  margin-left: auto;
+}
+.pnl-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+.pnl-item {
+  flex: 1;
+  text-align: right;
+}
+.pnl-item:first-child {
+  text-align: left;
+}
+.pnl-label {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+.pnl-value {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pnl-total .pnl-value {
+  font-size: 26px;
+}
+.profit-up {
+  color: #67c23a;
+}
+.profit-down {
+  color: #f56c6c;
 }
 .result {
   margin-top: 16px;
