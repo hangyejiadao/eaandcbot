@@ -38,7 +38,7 @@ from decimal import Decimal
 
 from ..domain.cron import next_occurrence
 from ..infrastructure import llm_client
-from ..infrastructure.persistence import ai_configs, ef
+from ..infrastructure.persistence import ai_configs, ef, sidecar
 from . import factors as factors_svc
 from . import signals as signals_svc
 from .errors import ServiceError
@@ -59,6 +59,35 @@ _MIN_PANEL_BARS = 60            # 因子面板最低根数(同老 AutoTradeFacto
 
 _TIME_FORMAT = "%Y-%m-%d %H:%M:%S"
 _LOCAL_TZ = datetime.now().astimezone().tzinfo
+
+# 执行方式:direct=直接交易(默认,现有行为)/approval=发审批。
+# 主库 AutoTradeConfigs 不改表,存 sidecar 设置
+# autotrade_execution_modes(JSON,键为配置 id 字符串);
+# 无记录的老配置一律 direct,语义不变。
+EXECUTION_MODES = ("direct", "approval")
+_MODES_KEY = "autotrade_execution_modes"
+
+
+def _execution_modes() -> dict:
+    try:
+        data = json.loads(sidecar.get_setting(_MODES_KEY, "{}"))
+    except ValueError:
+        data = {}
+    return data if isinstance(data, dict) else {}
+
+
+def execution_mode_of(config_id) -> str:
+    mode = _execution_modes().get(str(config_id), "direct")
+    return mode if mode in EXECUTION_MODES else "direct"
+
+
+def _save_execution_mode(config_id, mode: str) -> None:
+    data = _execution_modes()
+    if mode == "approval":
+        data[str(config_id)] = "approval"
+    else:
+        data.pop(str(config_id), None)
+    sidecar.set_setting(_MODES_KEY, json.dumps(data, ensure_ascii=False))
 
 
 # ---------------- 纯计算(移植老 AutoTradeMath) ----------------
@@ -326,7 +355,8 @@ class AutoTradeLlmService:
 
     def __init__(self, connect, gateway_factory, ea_send,
                  trade_enabled_fn, license_ok_fn, notify_fn,
-                 record_writer, direction_validator, log):
+                 record_writer, direction_validator, log,
+                 approval_creator=None):
         self._connect = connect
         self._gateway_factory = gateway_factory
         self._ea_send = ea_send
@@ -336,6 +366,10 @@ class AutoTradeLlmService:
         self._record_writer = record_writer
         self._direction_validator = direction_validator
         self._log = log
+        # approval_creator(**kwargs)->dict|None:发审批模式生成
+        # 待审批单(复用 TradeApprovalService.create_from_autotrade);
+        # 未注入时发审批配置按失败记录,绝不退化为直接下单。
+        self._approval_creator = approval_creator
 
     # ---------- DTO ----------
 
@@ -372,6 +406,7 @@ class AutoTradeLlmService:
             "take_profit_distance": _dec_value(
                 row["TakeProfitDistance"]),
             "confidence_threshold": row["ConfidenceThreshold"],
+            "execution_mode": execution_mode_of(row["Id"]),
             "status": row["Status"] or "idle",
             "auto_paused": 1 if row["AutoPaused"] else 0,
             "consecutive_failures": row["ConsecutiveFailures"],
@@ -493,6 +528,12 @@ class AutoTradeLlmService:
         take_profit = float(pick("take_profit_distance", 0) or 0)
         if take_profit < 0 or take_profit > 100000:
             raise ServiceError("止盈距离不能小于 0（价格单位）；0 表示不设置止盈。", 400)
+        execution_mode = str(pick("execution_mode", "direct")
+                             or "direct").strip().lower()
+        if execution_mode not in EXECUTION_MODES:
+            raise ServiceError(
+                "执行方式只能是 direct（直接交易）或 approval（发审批）。",
+                400)
         threshold = float(pick("confidence_threshold", 0.6))
         if math.isnan(threshold) or threshold < 0 or threshold > 1:
             raise ServiceError("置信度阈值需要在 0 到 1 之间。", 400)
@@ -504,6 +545,7 @@ class AutoTradeLlmService:
             "lot": lot, "stop_loss_distance": stop_loss,
             "take_profit_distance": take_profit,
             "confidence_threshold": threshold,
+            "execution_mode": execution_mode,
         }
 
     def create_config(self, owner: str, payload: dict) -> dict:
@@ -532,6 +574,7 @@ class AutoTradeLlmService:
                  fields["confidence_threshold"], str(uuid.uuid4()),
                  now, now))
             conn.commit()
+            _save_execution_mode(cur.lastrowid, fields["execution_mode"])
             row = conn.execute(
                 "SELECT * FROM AutoTradeConfigs WHERE Id=?",
                 (cur.lastrowid,)).fetchone()
@@ -565,6 +608,7 @@ class AutoTradeLlmService:
                  fields["confidence_threshold"], ef.utc_text(),
                  config_id))
             conn.commit()
+            _save_execution_mode(config_id, fields["execution_mode"])
             row = conn.execute(
                 "SELECT * FROM AutoTradeConfigs WHERE Id=?",
                 (config_id,)).fetchone()
@@ -580,6 +624,8 @@ class AutoTradeLlmService:
                 "DELETE FROM AutoTradeConfigs WHERE Id=?",
                 (config_id,))
             conn.commit()
+            if cur.rowcount > 0:
+                _save_execution_mode(config_id, "direct")
             return cur.rowcount > 0
         finally:
             conn.close()
@@ -917,6 +963,54 @@ class AutoTradeLlmService:
             except Exception as e:
                 self._log(f"自动交易信号入台账失败，配置={config['Id']}：{e}",
                           "warn")
+
+        if execution_mode_of(config["Id"]) == "approval":
+            # 发审批:不直接下单,生成待审批单走微信/邮件通知,
+            # 人工通过后才经审批链路下单(过对账闸门,止损止盈
+            # 按通过时市价+配置距离重算);拒绝/过期不下单。
+            if self._approval_creator is None:
+                log["Error"] = ("执行方式为发审批,但审批服务未注入,"
+                                "本轮未下单。")
+                return
+            try:
+                digits = 2
+                try:
+                    digits = int(gw.symbol_info().get("digits", 2))
+                except Exception:
+                    pass
+                approval = self._approval_creator(
+                    config_id=int(config["Id"]),
+                    config_name=config["Name"],
+                    symbol=symbol,
+                    timeframe=timeframes[0],
+                    direction="buy" if is_buy else "sell",
+                    lot=lot, entry=entry, stop_loss=stop_loss,
+                    take_profit=take_profit,
+                    sl_distance=_dec_value(config["StopLossDistance"]),
+                    tp_distance=_dec_value(
+                        config["TakeProfitDistance"]),
+                    confidence=decision["confidence"],
+                    reason=decision["reason"],
+                    expire_minutes=30, digits=digits, tick=tick)
+            except Exception as e:
+                log["Error"] = f"生成审批单失败,本轮未下单:{e}"
+                return
+            log["Outcome"] = "approval"
+            if approval is None:
+                log["RiskNote"] = (
+                    "执行方式为发审批;该配置已有待审批单未裁决,"
+                    "本轮不重复生成、未下单。")
+            else:
+                log["RiskNote"] = (
+                    f"执行方式为发审批;已生成审批单 #{approval['id']}"
+                    f"(有效期至 {approval['expires_at']}),"
+                    "已推送通知,人工通过后才下单,未直接下单。"
+                    f"入场参考价 {_fmt_price(entry)}、止损 "
+                    f"{_fmt_price(stop_loss)}"
+                    + (f"、止盈 {_fmt_price(take_profit)}"
+                       if take_profit > 0 else "、未设止盈")
+                    + "。")
+            return
 
         if not self._trade_enabled_fn():
             log["Outcome"] = "signal"

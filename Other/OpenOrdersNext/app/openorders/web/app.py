@@ -5149,11 +5149,17 @@ def _autotrade_license_ok() -> bool:
         or _license_gate_state() == "Valid"
 
 
+def _autotrade_approval_creator(**kwargs):
+    # _trade_approvals 在本模块后部组装,运行时晚绑定。
+    return _trade_approvals.create_from_autotrade(**kwargs)
+
+
 _autotrade_llm = AutoTradeLlmService(
     db.connect, _gateway_or_error, _ea_send_or_error,
     lambda: True,  # 交易开关已去掉:一直开启(2026-12-01)
     _autotrade_license_ok, _notify_channels, _autotrade_record_writer,
-    _validate_market_direction, db.log)
+    _validate_market_direction, db.log,
+    approval_creator=_autotrade_approval_creator)
 
 
 def _operation_response(success: bool, message: str,
@@ -5270,6 +5276,7 @@ _trade_approvals = TradeApprovalService(
     direction_validator=_validate_market_direction,
     weixin_sender=_approval_weixin_sender,
     email_sender=_approval_email_sender,
+    gate_checker=_gate_block_reason,
     log=db.log,
 )
 

@@ -43,6 +43,13 @@
           </template>
         </el-table-column>
         <el-table-column prop="confidence_threshold" label="阈值" width="70" />
+        <el-table-column label="执行方式" width="100">
+          <template #default="{ row }">
+            <el-tag :type="row.execution_mode === 'approval' ? 'warning' : 'success'">
+              {{ row.execution_mode === 'approval' ? '发审批' : '直接交易' }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column label="调度状态" width="150">
           <template #default="{ row }">
             <el-tag v-if="row.status === 'running'" type="primary">运行中</el-tag>
@@ -207,6 +214,17 @@
           />
           <div class="hint">模型置信度低于该值时按拒绝处理（0–1）。</div>
         </el-form-item>
+        <el-form-item label="执行方式">
+          <el-radio-group v-model="form.execution_mode">
+            <el-radio-button value="direct">直接交易</el-radio-button>
+            <el-radio-button value="approval">发审批</el-radio-button>
+          </el-radio-group>
+          <div class="hint">
+            直接交易：决策达标后直接下单；发审批：不直接下单，推送审批通知，
+            人工通过后才按当时市价下单（止损止盈按配置距离重算），拒绝或
+            30 分钟内未审批不下单。
+          </div>
+        </el-form-item>
         <el-form-item label="启用调度">
           <el-switch v-model="form.enabled" />
           <div class="hint">启用后按运行周期自动执行；不启用时可先用「立即运行」验证。</div>
@@ -244,6 +262,7 @@ const OUTCOMES = {
   rejected: ['风控拒绝', 'warning'],
   failed: ['失败', 'danger'],
   signal: ['已发信号', 'primary'],
+  approval: ['已发审批', 'warning'],
 }
 
 const list = ref([])
@@ -254,7 +273,7 @@ const form = reactive({
   id: null, name: '', symbol: 'XAUUSD', provider_id: null, model_name: '',
   skill_id: null, cycle_minutes: 60, timeframes: ['H1'], lot: 0.01,
   stop_loss_distance: 5, take_profit_distance: 0,
-  confidence_threshold: 0.6, enabled: false,
+  confidence_threshold: 0.6, enabled: false, execution_mode: 'direct',
 })
 const logsFor = ref(null)
 const logs = ref([])
@@ -316,6 +335,7 @@ function openDialog(row) {
       take_profit_distance: row.take_profit_distance,
       confidence_threshold: row.confidence_threshold,
       enabled: row.enabled === 1,
+      execution_mode: row.execution_mode || 'direct',
     })
   } else {
     Object.assign(form, {
@@ -326,6 +346,7 @@ function openDialog(row) {
       cycle_minutes: 60, timeframes: ['H1'], lot: 0.01,
       stop_loss_distance: 5, take_profit_distance: 0,
       confidence_threshold: 0.6, enabled: false,
+      execution_mode: 'direct',
     })
   }
   dialogVisible.value = true
@@ -343,6 +364,7 @@ async function save() {
       take_profit_distance: form.take_profit_distance,
       confidence_threshold: form.confidence_threshold,
       enabled: form.enabled ? 1 : 0,
+      execution_mode: form.execution_mode,
     }
     const resp = form.id
       ? await client.put(`/api/auto-trade/${form.id}`, payload)

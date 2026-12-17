@@ -171,6 +171,7 @@ class TradeApprovalService:
         direction_validator=None,
         weixin_sender=None,
         email_sender=None,
+        gate_checker=None,
         log=None,
         now_fn=None,
     ):
@@ -182,6 +183,10 @@ class TradeApprovalService:
         self._direction_validator = direction_validator
         self._weixin_sender = weixin_sender
         self._email_sender = email_sender
+        # gate_checker():返回 MT5 账号对账闸门拦截原因或 None;
+        # 审批通过下单前先查,被拦时审批单保持 pending 可稍后重试
+        # (EA 通道内部还会再过一遍闸门,双保险)。
+        self._gate_checker = gate_checker
         self._log = log or (lambda msg, level="info": None)
         self._now_fn = now_fn or datetime.now
         self._scan_lock = threading.Lock()
@@ -941,6 +946,167 @@ class TradeApprovalService:
         )
         return status_text
 
+    # ---------------- 大模型自动交易发审批 ----------------
+
+    def create_from_autotrade(
+        self,
+        *,
+        config_id: int,
+        config_name: str,
+        symbol: str,
+        timeframe: str,
+        direction: str,
+        lot: float,
+        entry: float,
+        stop_loss: float,
+        take_profit: float,
+        sl_distance: float,
+        tp_distance: float,
+        confidence: float,
+        reason: str,
+        expire_minutes: int = 30,
+        digits: int = 2,
+        tick: dict | None = None,
+    ) -> dict | None:
+        """自动交易决策达标后生成待审批单(不下单),复用同一张
+        trade_approvals 表与审批界面/通知通道。同一配置已有
+        pending 审批单时返回 None(不重复生成,等人工裁决或过期)。
+        止损/止盈距离存 context,审批通过时按当时市价重算。"""
+        self.expire_stale()
+        conn = self._sidecar_connect()
+        try:
+            rows = conn.execute(
+                "SELECT context_json FROM trade_approvals"
+                " WHERE status='pending' AND pattern='autotrade'"
+            ).fetchall()
+            for r in rows:
+                ctx = _parse_json(r["context_json"], {})
+                if isinstance(ctx, dict) and \
+                        ctx.get("autotrade_config_id") == int(config_id):
+                    return None
+        finally:
+            conn.close()
+
+        now_dt = self._now()
+        created_at = now_dt.strftime(_TIME_FORMAT)
+        expires_at = (
+            now_dt + timedelta(minutes=max(1, int(expire_minutes)))
+        ).strftime(_TIME_FORMAT)
+        uid = uuid.uuid4().hex[:16]
+        context = {
+            "source": "autotrade",
+            "autotrade_config_id": int(config_id),
+            "autotrade_config_name": config_name,
+            "confidence": float(confidence),
+            "sl_distance": float(sl_distance),
+            "tp_distance": float(tp_distance),
+            "digits": int(digits),
+            "tick": {
+                "bid": float((tick or {}).get("bid") or 0),
+                "ask": float((tick or {}).get("ask") or 0),
+            },
+        }
+        conn = self._sidecar_connect()
+        try:
+            cur = conn.execute(
+                "INSERT INTO trade_approvals ("
+                " approval_uid, rule_id, rule_name, symbol, timeframe,"
+                " bar_time, pattern, pattern_label, direction, lot,"
+                " suggested_entry, stop_loss, take_profit, reason,"
+                " context_json, status, created_at, expires_at"
+                ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (
+                    uid, 0, f"自动交易「{config_name}」", symbol,
+                    timeframe, "", "autotrade", "大模型自动交易",
+                    direction, float(lot), round(float(entry), digits),
+                    round(float(stop_loss), digits),
+                    round(float(take_profit), digits) if take_profit else 0,
+                    str(reason or "")[:500],
+                    json.dumps(context, ensure_ascii=False),
+                    "pending", created_at, expires_at,
+                ),
+            )
+            conn.commit()
+            approval_id = int(cur.lastrowid)
+        finally:
+            conn.close()
+
+        jump_url = self.build_approval_url(approval_id, uid)
+        notify_status = self._dispatch_autotrade_notification(
+            config_name=config_name, symbol=symbol,
+            timeframe=timeframe, direction=direction, lot=float(lot),
+            entry=round(float(entry), digits),
+            sl=round(float(stop_loss), digits),
+            tp=round(float(take_profit), digits) if take_profit else 0,
+            confidence=float(confidence), reason=str(reason or ""),
+            expires_at=expires_at, jump_url=jump_url,
+            approval_id=approval_id)
+        conn = self._sidecar_connect()
+        try:
+            conn.execute(
+                "UPDATE trade_approvals SET notify_status=? WHERE id=?",
+                (notify_status[:500], approval_id),
+            )
+            conn.commit()
+            row = conn.execute(
+                "SELECT * FROM trade_approvals WHERE id=?", (approval_id,)
+            ).fetchone()
+            item = _approval_public(row)
+            item["approval_url"] = jump_url
+            return item
+        finally:
+            conn.close()
+
+    def _dispatch_autotrade_notification(
+        self, *, config_name, symbol, timeframe, direction, lot,
+        entry, sl, tp, confidence, reason, expires_at, jump_url,
+        approval_id,
+    ) -> str:
+        settings = self.get_settings()
+        dir_cn = "买入（Buy）" if direction == "buy" else "卖出（Sell）"
+        tp_text = _fmt_num(tp) if tp > 0 else "不设"
+        text = (
+            "【自动交易审批通知】\n"
+            f"配置：{config_name}\n"
+            f"品种：{symbol}（{timeframe}）\n"
+            f"建议方向：{dir_cn}\n"
+            f"参考现价：{_fmt_num(entry)}\n"
+            f"建议手数：{_fmt_num(lot)} 手\n"
+            f"建议止损：{_fmt_num(sl)}\n"
+            f"建议止盈：{tp_text}\n"
+            f"置信度：{confidence:.2f}\n"
+            f"决策理由：{reason[:300]}\n"
+            f"有效期至：{expires_at}\n\n"
+            "审批通过后按当时市价下单（止损止盈按配置距离重算），"
+            f"拒绝或过期不下单。请打开审批界面裁决：\n{jump_url}"
+        )
+        results: list[str] = []
+        if settings["default_notify_weixin"] \
+                and self._weixin_sender is not None:
+            try:
+                ok, note = self._weixin_sender(text)
+                results.append("微信:已发送" if ok else f"微信:失败({note})")
+            except Exception as e:
+                results.append(f"微信:异常({e})")
+        if settings["default_notify_email"] \
+                and self._email_sender is not None:
+            subject = (
+                f"OpenOrders 自动交易审批: {symbol} "
+                f"{'买入' if direction == 'buy' else '卖出'}"
+                f"（{config_name}）"
+            )
+            try:
+                ok, note = self._email_sender(subject, text)
+                results.append("邮件:已发送" if ok else f"邮件:失败({note})")
+            except Exception as e:
+                results.append(f"邮件:异常({e})")
+        status_text = "；".join(results) if results else "未启用外部推送（仅站点待审批）"
+        self._log(
+            f"自动交易审批 #{approval_id} {config_name} {symbol} "
+            f"{direction} -> {status_text} | {jump_url}"
+        )
+        return status_text
+
     # ---------------- 审批列表与裁决 ----------------
 
     def list_approvals(self, status: str = "", limit: int = 100) -> list[dict]:
@@ -1031,6 +1197,38 @@ class TradeApprovalService:
 
         symbol = item["symbol"]
         is_buy = item["direction"] == "buy"
+
+        # MT5 账号对账闸门:被拦时不下单且审批单保持 pending,
+        # 账号切对后可重新审批(EA 通道内部还会再过一遍闸门)。
+        if self._gate_checker is not None:
+            gate_reason = self._gate_checker()
+            if gate_reason:
+                raise ServiceError(
+                    f"MT5 账号对账闸门拦截，未下单：{gate_reason}", 409)
+
+        # 自动交易审批单:审批人未手动改止损/止盈时,按审批通过
+        # 时市价 + 配置距离重算(价格以通过时为准,不用过期建议价)。
+        ctx = item.get("context") or {}
+        if ctx.get("source") == "autotrade" \
+                and payload.get("stop_loss") is None \
+                and payload.get("take_profit") is None \
+                and self._gateway_factory is not None:
+            try:
+                tick = self._gateway_factory(symbol).tick()
+                entry_now = float(tick["ask"] if is_buy else tick["bid"])
+                digits = int(ctx.get("digits") or 2)
+                sl_dist = float(ctx.get("sl_distance") or 0)
+                tp_dist = float(ctx.get("tp_distance") or 0)
+                if entry_now > 0 and sl_dist > 0:
+                    sl = round(entry_now - sl_dist if is_buy
+                               else entry_now + sl_dist, digits)
+                    tp = round(entry_now + tp_dist if is_buy
+                               else entry_now - tp_dist, digits) \
+                        if tp_dist > 0 else 0.0
+            except Exception as e:
+                self._log(
+                    f"审批 #{approval_id} 按市价重算止损止盈失败,"
+                    f"沿用建议价: {e}", "warn")
 
         # 下单前用实时报价校验止盈止损方向（若取不到报价则不强拦，同全站下单口径）
         if self._gateway_factory is not None and self._direction_validator is not None:
