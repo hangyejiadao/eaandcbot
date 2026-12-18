@@ -163,6 +163,9 @@ class AssistantService:
         # 「AI 配置」里指定的默认供应方 id;未指定时返回 None,
         # _resolve_provider 据此在显式指定之后、第一个启用之前取用
         self.default_provider_lookup = None
+        # TradeX 内置 MCP 服务(宿主注入,无需用户配置):站内 Agent
+        # 自动挂载其工具(tool_calls)并支持确定性指令直调
+        self.tradex_mcp = None
 
     def bind_tasks(self, tasks) -> None:
         self._tasks = tasks
@@ -556,19 +559,46 @@ class AssistantService:
             self._inject_note_into_messages(prepared["messages"], mcp_text)
 
     def _discover_mcp_toolset(self) -> McpToolset | None:
-        """发现全部已启用 MCP 的工具集合;无启用配置时返回 None。"""
-        if self.mcp_configs_provider is None:
-            return None
-        try:
-            configs = self.mcp_configs_provider() or []
-        except Exception:
-            return None
-        enabled = [c for c in configs if c.get("enabled")]
-        if not enabled:
+        """发现全部已启用 MCP 的工具集合,并自动挂载 TradeX
+        内置 MCP(无需配置);两者皆无时返回 None。"""
+        enabled = []
+        if self.mcp_configs_provider is not None:
+            try:
+                configs = self.mcp_configs_provider() or []
+            except Exception:
+                configs = []
+            enabled = [c for c in configs if c.get("enabled")]
+        if not enabled and self.tradex_mcp is None:
             return None
         toolset = McpToolset(enabled)
-        toolset.discover()
+        if enabled:
+            toolset.discover()
+        if self.tradex_mcp is not None:
+            try:
+                from .tradex_mcp import TOOLS as _TX_TOOLS
+                toolset.add_local_tools(
+                    "TradeX 内置 MCP", _TX_TOOLS,
+                    self.tradex_mcp.call_tool)
+            except Exception as e:
+                toolset.errors.append(f"TradeX 内置 MCP:{e}")
         return toolset
+
+    def _tradex_command_reply(self, content: str):
+        """TradeX 确定性指令:「Tradex 切换 XAUUSD H1」
+        「Tradex 加 RSI」等直调内置 MCP 并回报;未命中返回 None。"""
+        if self.tradex_mcp is None:
+            return None
+        from .tradex_mcp import format_command_result, parse_tradex_command
+        parsed = parse_tradex_command(content)
+        if parsed is None:
+            return None
+        tool, args = parsed
+        try:
+            data = self.tradex_mcp.call_tool(tool, args)
+        except Exception as e:
+            msg = getattr(e, "message", str(e))
+            return f"TradeX 指令没有执行成功:{msg}"
+        return format_command_result(tool, data)
 
     @staticmethod
     def _build_mcp_tools_system_note(toolset: McpToolset) -> str:
@@ -793,7 +823,9 @@ class AssistantService:
                 skill_id, attachment_ids, include_context,
                 inject_mcp_context=not use_agent_tools,
                 reasoning_effort=reasoning_effort)
-            command_reply = self._task_command_reply(prepared["content"])
+            command_reply = (self._tradex_command_reply(
+                prepared["content"])
+                or self._task_command_reply(prepared["content"]))
             if command_reply is not None:
                 return self._persist(conn, prepared, command_reply)
             if is_image_model(prepared["model"]):
@@ -952,7 +984,9 @@ class AssistantService:
                 skill_id, attachment_ids, include_context,
                 inject_mcp_context=not use_agent_tools,
                 reasoning_effort=reasoning_effort)
-            command_reply = self._task_command_reply(prepared["content"])
+            command_reply = (self._tradex_command_reply(
+                prepared["content"])
+                or self._task_command_reply(prepared["content"]))
             if command_reply is not None:
                 # 任务管理指令没有流式增量:执行完直接产出 done
                 result = self._persist(conn, prepared, command_reply)

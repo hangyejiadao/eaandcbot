@@ -259,6 +259,34 @@ class McpToolset:
                 "tool_count": added,
             })
 
+    def add_local_tools(self, server_name: str, tools: list[dict],
+                        caller) -> int:
+        """挂载进程内本地工具(内置 MCP,无需配置/网络):
+        caller(name, arguments) -> 数据 dict,异常抛错。
+        与远程 MCP 工具同列进 openai_tools,重名时本地让行。"""
+        added = 0
+        for tool in tools or []:
+            raw_name = str(tool.get("name") or "").strip()
+            if not raw_name or raw_name in self._dispatch:
+                continue
+            desc = str(tool.get("description") or "").strip()
+            self.openai_tools.append({
+                "type": "function",
+                "function": {
+                    "name": raw_name,
+                    "description": (f"[{server_name}] {desc}")[:1024],
+                    "parameters": _normalize_tool_schema(
+                        tool.get("inputSchema")),
+                },
+            })
+            self._dispatch[raw_name] = (caller, server_name, raw_name)
+            added += 1
+        if added:
+            self.connected_servers.append({
+                "id": "builtin", "name": server_name,
+                "tool_count": added})
+        return added
+
     def resolve_meta(self, exposed_name: str) -> tuple[str, str]:
         """根据暴露给模型的工具名反查 (MCP 服务名, 原始工具名)。"""
         entry = self._dispatch.get(exposed_name)
@@ -276,7 +304,15 @@ class McpToolset:
                     True, "", exposed_name)
         client, server_name, raw_name = entry
         try:
-            text, is_error = client.call_tool(raw_name, arguments or {})
+            if callable(client):
+                data = client(raw_name, arguments or {})
+                text = (data if isinstance(data, str) else
+                        json.dumps(data, ensure_ascii=False,
+                                   default=str))
+                is_error = False
+            else:
+                text, is_error = client.call_tool(
+                    raw_name, arguments or {})
         except Exception as e:
             return f"MCP 工具调用失败：{e}", True, server_name, raw_name
         text = str(text or "")

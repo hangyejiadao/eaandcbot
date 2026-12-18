@@ -126,6 +126,7 @@
         </router-view>
       </el-main>
     </el-container>
+    <AgentFloat />
   </el-container>
 </template>
 
@@ -136,6 +137,7 @@ import { ElMessage } from 'element-plus'
 import { Expand, Fold } from '@element-plus/icons-vue'
 import { useAuthStore } from '../stores/auth'
 import client from '../api/client'
+import AgentFloat from '../components/AgentFloat.vue'
 
 const router = useRouter()
 const route = useRoute()

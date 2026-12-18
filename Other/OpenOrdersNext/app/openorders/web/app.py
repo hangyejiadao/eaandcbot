@@ -1905,6 +1905,12 @@ from ..infrastructure.mcp_client import (McpClient, find_tool,
 
 _assistant = AssistantService(db.connect)
 
+# TradeX 内置 MCP:无需配置,站内 Agent 自动挂载;报价走 MT5 网关
+from ..application.tradex_mcp import TradeXMcpService
+_tradex_mcp = TradeXMcpService(
+    _tradex, quote_fn=lambda sym: gateway(sym).quote())
+_assistant.tradex_mcp = _tradex_mcp
+
 
 def _assistant_context(kind: str) -> str:
     """对话内只读上下文:从 MT5 网关取账户/持仓快照拼成提示文本
@@ -4313,6 +4319,65 @@ def _tradex_patch_pine_editorjs(text: str) -> str:
     return text
 
 
+# Agent 命令通道注入:轮询本站 /api/tradex/agent-commands,
+# 把 Agent 经内置 MCP 下发的切换品种/周期、加指标、画线、打开
+# Pine 脚本等命令落到页面:状态存 localStorage 并广播
+# CustomEvent('oo-tradex-command'),页面/引擎若暴露
+# window.__ooTradexApply 则直调应用,同时弹提示让用户可见。
+_TRADEX_AGENT_JS = """<script id="oo-agent-commands">
+(function(){
+  var since=+(localStorage.getItem('ooTradexCmdSeq')||0);
+  function toast(msg){
+    var d=document.createElement('div');
+    d.textContent=msg;
+    d.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99999;'
+      +'background:#1f2d3d;color:#fff;padding:10px 14px;border-radius:8px;'
+      +'font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.35);max-width:80vw';
+    document.body.appendChild(d);
+    setTimeout(function(){d.remove();},5000);
+  }
+  function describe(c){
+    var p=c.payload||{};
+    if(c.type==='switch')return 'Agent 已切换图表:'+p.symbol+' '+p.timeframe;
+    if(c.type==='add_indicator')return 'Agent 已加指标:'+p.name;
+    if(c.type==='remove_indicator')return 'Agent 已移除指标:'+p.name;
+    if(c.type==='add_drawing')return 'Agent 已添加画线:'+p.type
+      +(p.price!=null?' @ '+p.price:'')+(p.text?' '+p.text:'');
+    if(c.type==='clear_drawings')return 'Agent 已清空画线';
+    if(c.type==='pine_run')return 'Agent 已打开 Pine 脚本:'+(p.name||p.id);
+    return 'Agent 命令:'+c.type;
+  }
+  function apply(c,state){
+    try{localStorage.setItem('ooTradexAgentState',JSON.stringify(state));}catch(_){}
+    try{window.dispatchEvent(new CustomEvent('oo-tradex-command',
+      {detail:{command:c,state:state}}));}catch(_){}
+    if(typeof window.__ooTradexApply==='function'){
+      try{window.__ooTradexApply(c,state);}catch(_){}
+    }
+    toast(describe(c));
+  }
+  function poll(){
+    fetch('/api/tradex/agent-commands?since='+since,
+      {credentials:'same-origin'})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(j){
+        if(!j)return;
+        (j.commands||[]).forEach(function(c){apply(c,j.state);});
+        if(j.seq&&j.seq>since){
+          since=j.seq;
+          try{localStorage.setItem('ooTradexCmdSeq',String(since));}catch(_){}
+          fetch('/api/tradex/agent-commands/ack',{method:'POST',
+            credentials:'same-origin',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({seq:since})}).catch(function(){});
+        }
+      }).catch(function(){});
+  }
+  poll(); setInterval(poll,3000);
+})();
+</script>"""
+
+
 def _tradex_patch_hubhtml(text: str) -> str:
     if "oo-pine-sync" not in text and \
             '<script src="pine_convert.js">' in text:
@@ -4322,6 +4387,9 @@ def _tradex_patch_hubhtml(text: str) -> str:
     if "oo-bar-tools" not in text and "</body>" in text:
         text = text.replace("</body>",
                             _TRADEX_HUB_TOOLS + "</body>", 1)
+    if "oo-agent-commands" not in text and "</body>" in text:
+        text = text.replace("</body>",
+                            _TRADEX_AGENT_JS + "</body>", 1)
     return text
 
 
@@ -4560,6 +4628,67 @@ async def tradex_pine_storage_put(request: Request, payload: dict):
     count = sidecar.replace_all_pine_scripts(scripts)
     sidecar.save_pine_draft(username, draft, draft_ts)
     return {"ok": True, "count": count}
+
+
+# TradeX 内置 MCP 端点与 Agent 命令通道:端点鉴权=登录 cookie
+# 或回环或日志 MCP 令牌(已启用时),公网裸奔不允许;命令通道
+# 走 /api/ 登录态,供注入 TradeX 页面的脚本轮询应用。
+@app.post("/mcp/tradex")
+async def mcp_tradex_endpoint(request: Request):
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse(
+            {"jsonrpc": "2.0", "id": None,
+             "error": {"code": -32700,
+                       "message": "请求体不是合法 JSON"}},
+            status_code=400)
+    client_host = request.client.host if request.client else ""
+    is_loopback = client_host in ("127.0.0.1", "::1", "localhost")
+    username = _users.validate_token(
+        request.cookies.get("openorders" "_session") or "") or ""
+    auth = request.headers.get("Authorization", "")
+    bearer = auth[7:] if auth.lower().startswith("bearer ") else ""
+    authorized = bool(username) or is_loopback
+    if not authorized and bearer:
+        try:
+            authorized = _log_mcp.authorize(False, bearer)
+        except Exception:
+            authorized = False
+    if not authorized:
+        return JSONResponse(
+            {"jsonrpc": "2.0", "id": payload.get("id"),
+             "error": {"code": -32001,
+                       "message": "未授权:请带登录 cookie 或 Bearer 令牌"}},
+            status_code=401)
+    if _license_gate_blocks("/api/"):
+        return JSONResponse(
+            {"jsonrpc": "2.0", "id": payload.get("id"),
+             "error": {"code": -32003, "message": "授权无效或已过期"}},
+            status_code=403)
+    import asyncio as _aio
+    status, body = await _aio.to_thread(_tradex_mcp.handle_rpc, payload)
+    if body is None:
+        return JSONResponse(None, status_code=status)
+    return JSONResponse(body, status_code=status)
+
+
+@app.get("/api/tradex/agent-state")
+async def tradex_agent_state(request: Request):
+    _tradex_check(request)
+    return _tradex_mcp.chart_state()
+
+
+@app.get("/api/tradex/agent-commands")
+async def tradex_agent_commands(request: Request, since: int = 0):
+    _tradex_check(request)
+    return _tradex_mcp.commands_since(since)
+
+
+@app.post("/api/tradex/agent-commands/ack")
+async def tradex_agent_commands_ack(request: Request, payload: dict):
+    _tradex_check(request)
+    return _tradex_mcp.ack_commands(int(payload.get("seq") or 0))
 
 
 # TradeX 静态资源进程内缓存:整页加载要拉若干 JS/CSS,此前每次都经
