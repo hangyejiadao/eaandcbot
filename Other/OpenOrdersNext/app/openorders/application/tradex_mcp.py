@@ -81,7 +81,13 @@ TOOLS = [
           {"type": _S, "price": _N, "price2": _N, "time": _I,
            "time2": _I, "text": _S}, ["type"]),
     _tool("tradex_list_drawings", "列出 Agent 画线/标记"),
-    _tool("tradex_clear_drawings", "清空 Agent 画线/标记"),
+    _tool("tradex_clear_drawings",
+          "清空 Agent 画线/标记(kind=sr 只清支撑阻力线)",
+          {"kind": _S}),
+    _tool("tradex_draw_support_resistance",
+          "按近期 K 线摆动高低点聚类算支撑/阻力关键位并画到 "
+          "TradeX 图表(水平线+标注,支撑绿/阻力红;重复调用先清旧线)",
+          {"symbol": _S, "timeframe": _S}),
     _tool("tradex_pine_list", "列出 Pine 脚本(不含源码全文)"),
     _tool("tradex_pine_get", "读取 Pine 脚本源码(按 id 或名称)",
           {"id": _S, "name": _S}),
@@ -376,32 +382,175 @@ class TradeXMcpService:
                 "command_seq": cmd["seq"],
                 "indicators": s["indicators"]}
 
+    _DRAWING_ALIASES = {
+        "horizontal_line": "hline", "horizontalline": "hline",
+        "horizontal": "hline", "hline": "hline",
+        "trend_line": "trendline", "trendline": "trendline",
+        "horizontal_ray": "hray", "hray": "hray",
+        "text": "text", "label": "text",
+    }
+
     def _t_add_drawing(self, a):
         dtype = str(a.get("type") or "").strip()
         if not dtype:
             raise ServiceError("type 必填", 400)
+        dtype = self._DRAWING_ALIASES.get(dtype.lower(), dtype.lower())
+        text = str(a.get("text") or "")
+        kind = str(a.get("kind") or "")
+        if not kind:
+            if "支撑" in text:
+                kind = "support"
+            elif "阻力" in text or "压力" in text:
+                kind = "resistance"
         with _lock:
             s = self._load_state()
             item = {"id": uuid.uuid4().hex[:8], "type": dtype,
-                    "symbol": s["symbol"], "timeframe": s["timeframe"],
+                    "kind": kind,
+                    "symbol": str(a.get("symbol") or s["symbol"]).upper(),
+                    "timeframe": s["timeframe"],
                     "price": a.get("price"), "price2": a.get("price2"),
                     "time": a.get("time"), "time2": a.get("time2"),
-                    "text": str(a.get("text") or "")}
+                    "text": text}
             s["drawings"].append(item)
             cmd = self._enqueue(s, "add_drawing", item)
             self._save_state(s)
-        return {"ok": True, "drawing": item, "command_seq": cmd["seq"]}
+        return {"ok": True, "drawing": item, "command_seq": cmd["seq"],
+                "note": "画线已写入状态;已打开的 TradeX 图表页约 3 秒内"
+                        "自动画出,未打开时打开图表即显示"}
 
     def _t_list_drawings(self, a):
         return {"drawings": self.chart_state()["drawings"]}
 
     def _t_clear_drawings(self, a):
+        kind = str(a.get("kind") or "")
         with _lock:
             s = self._load_state()
-            n = len(s["drawings"]); s["drawings"] = []
-            cmd = self._enqueue(s, "clear_drawings", {})
+            before = len(s["drawings"])
+            if kind == "sr":
+                s["drawings"] = [d for d in s["drawings"]
+                                 if d.get("kind") not in
+                                 ("support", "resistance", "sr")]
+            elif kind:
+                s["drawings"] = [d for d in s["drawings"]
+                                 if d.get("kind") != kind]
+            else:
+                s["drawings"] = []
+            cmd = self._enqueue(s, "clear_drawings", {"kind": kind})
             self._save_state(s)
-        return {"ok": True, "cleared": n, "command_seq": cmd["seq"]}
+        return {"ok": True, "cleared": before - len(s["drawings"]),
+                "command_seq": cmd["seq"]}
+
+    @staticmethod
+    def _support_resistance_levels(bars):
+        """摆动高低点(5 根分形)按 0.35*ATR 聚类,按触碰次数与
+        新近程度排序,取现价上方最近 3 个阻力、下方最近 3 个支撑。
+        不足时用近 50/200 根区间高低点补位。"""
+        closes = [float(b["close"]) for b in bars]
+        highs = [float(b["high"]) for b in bars]
+        lows = [float(b["low"]) for b in bars]
+        last = closes[-1]
+        trs = [max(highs[i] - lows[i], abs(highs[i] - closes[i - 1]),
+                   abs(lows[i] - closes[i - 1]))
+               for i in range(1, len(bars))]
+        atr = sum(trs[-14:]) / max(1, len(trs[-14:])) or last * 0.001
+        tol = max(atr * 0.35, last * 0.0002)
+        swings = []  # (price, index, is_high)
+        start = max(2, len(bars) - 220)
+        for i in range(start, len(bars) - 2):
+            if highs[i] == max(highs[i - 2:i + 3]):
+                swings.append((highs[i], i, True))
+            if lows[i] == min(lows[i - 2:i + 3]):
+                swings.append((lows[i], i, False))
+        clusters = []
+        for price, idx, is_high in swings:
+            hit = None
+            for c in clusters:
+                if abs(c["price"] - price) <= tol:
+                    hit = c
+                    break
+            if hit is None:
+                clusters.append({"price": price, "touches": 1,
+                                 "last_idx": idx, "highs": int(is_high),
+                                 "lows": int(not is_high)})
+            else:
+                n = hit["touches"]
+                hit["price"] = (hit["price"] * n + price) / (n + 1)
+                hit["touches"] = n + 1
+                hit["last_idx"] = max(hit["last_idx"], idx)
+                hit["highs"] += int(is_high)
+                hit["lows"] += int(not is_high)
+        for n in (50, 200):
+            seg_h = max(highs[-n:]); seg_l = min(lows[-n:])
+            for price, is_high in ((seg_h, True), (seg_l, False)):
+                if all(abs(c["price"] - price) > tol for c in clusters):
+                    clusters.append({"price": price, "touches": 1,
+                                     "last_idx": len(bars) - 1,
+                                     "highs": int(is_high),
+                                     "lows": int(not is_high),
+                                     "range": n})
+        decimals = 2 if last >= 100 else 3 if last >= 10 else 5
+        gap = atr * 0.08
+
+        def pick(cands, reverse):
+            # 先按距离取最近 6 个,再按触碰次数保留更强的 3 个,最后按价排序
+            near = sorted(cands, key=lambda c: abs(c["price"] - last))[:6]
+            strong = sorted(near, key=lambda c: (-c["touches"],
+                                                 -c["last_idx"]))[:3]
+            return sorted(strong, key=lambda c: c["price"],
+                          reverse=reverse)
+
+        def fmt(c):
+            return {"price": round(c["price"], decimals),
+                    "touches": c["touches"]}
+
+        resistance = [fmt(c) for c in pick(
+            [c for c in clusters if c["price"] > last + gap], False)]
+        support = [fmt(c) for c in pick(
+            [c for c in clusters if c["price"] < last - gap], True)]
+        return {"last": round(last, decimals), "atr": round(atr, decimals),
+                "decimals": decimals, "support": support,
+                "resistance": resistance}
+
+    def _t_draw_support_resistance(self, a):
+        with _lock:
+            s0 = self._load_state()
+        symbol = str(a.get("symbol") or s0["symbol"]).upper()
+        tf = str(a.get("timeframe") or s0["timeframe"] or "H4").upper()
+        bars = self._bars(symbol, tf, 300)
+        if len(bars) < 30:
+            raise ServiceError(f"{symbol} {tf} K 线不足,算不了关键位", 502)
+        lv = self._support_resistance_levels(bars)
+        dec = lv["decimals"]
+        with _lock:
+            s = self._load_state()
+            s["symbol"] = symbol
+            s["timeframe"] = tf
+            s["drawings"] = [d for d in s["drawings"]
+                             if not (d.get("kind") in
+                                     ("support", "resistance", "sr")
+                                     and d.get("symbol") == symbol)]
+            items = []
+            for kind, label in (("support", "支撑"),
+                                ("resistance", "阻力")):
+                for c in lv[kind]:
+                    item = {"id": uuid.uuid4().hex[:8], "type": "hline",
+                            "kind": kind, "symbol": symbol,
+                            "timeframe": tf, "price": c["price"],
+                            "price2": None, "time": None, "time2": None,
+                            "text": f"{label} {c['price']:.{dec}f}"}
+                    s["drawings"].append(item)
+                    items.append(item)
+            cmd = self._enqueue(s, "draw_support_resistance", {
+                "symbol": symbol, "timeframe": tf,
+                "support": lv["support"], "resistance": lv["resistance"]})
+            self._save_state(s)
+        return {"ok": True, "symbol": symbol, "timeframe": tf,
+                "last": lv["last"], "atr": lv["atr"],
+                "support": lv["support"], "resistance": lv["resistance"],
+                "drawings": items, "command_seq": cmd["seq"],
+                "note": "支撑/阻力线已写入状态;已打开的 TradeX 图表页"
+                        "约 3 秒内自动画出(支撑绿/阻力红),未打开时"
+                        "打开图表即显示"}
 
     def _pine_find(self, a):
         scripts = sidecar.list_pine_scripts()
@@ -588,6 +737,32 @@ def parse_tradex_command(text):
     if not t or len(t) > 120:
         return None
     low = t.lower()
+    # 画支撑阻力/清画线不要求 tradex 前缀:「画支撑阻力」必命中,
+    # 这是用户实测原话;要求动词+对象,避免误伤行情分析提问。
+    if re.search(r"(清除|清空|去掉|删除|移除|擦掉).{0,6}"
+                 r"(支撑|阻力|压力|关键位)", t):
+        return ("tradex_clear_drawings", {"kind": "sr"})
+    if re.search(r"(清除|清空|去掉|删除|移除|擦掉).{0,6}"
+                 r"(画线|线条|标记)", t):
+        return ("tradex_clear_drawings", {})
+    if re.search(r"(画|标|标注|显示|加上|添加).{0,16}"
+                 r"(支撑|阻力|压力位|关键位)", t) or \
+            re.search(r"(支撑|阻力).{0,4}(画|标).{0,4}(上|出来|一下)", t):
+        args = {}
+        sm = re.search(r"\b([A-Za-z]{6})\b", t)
+        if sm and sm.group(1).upper() not in ("TRADEX",):
+            args["symbol"] = sm.group(1).upper()
+        tm = re.search(_TF_RE, t, re.I)
+        if tm:
+            args["timeframe"] = tm.group(1).upper()
+        return ("tradex_draw_support_resistance", args)
+    m = re.search(r"(?:在|于)?\s*(\d+(?:\.\d+)?)\s*"
+                  r"(?:画|标).{0,4}(?:水平)?线", t)
+    if m:
+        price = float(m.group(1))
+        return ("tradex_add_drawing",
+                {"type": "hline", "price": price,
+                 "text": f"{price:g}"})
     if "tradex" not in low and "图表" not in t:
         return None
     if re.search(r"(状态|在线|健康)", t):
@@ -654,6 +829,23 @@ def format_command_result(tool, data):
     if tool == "tradex_pine_list":
         names = [s.get("name") for s in data.get("scripts", [])]
         return f"Pine 脚本共 {data.get('count')} 个:{'、'.join(names) or '无'}"
+    if tool == "tradex_draw_support_resistance":
+        sup = "、".join(f"{c['price']:g}(触碰{c['touches']}次)"
+                        for c in data.get("support", [])) or "无"
+        res = "、".join(f"{c['price']:g}(触碰{c['touches']}次)"
+                        for c in data.get("resistance", [])) or "无"
+        return (f"已按 {data.get('symbol')} {data.get('timeframe')} "
+                f"近期摆动高低点算出关键位并画到 TradeX 图表"
+                f"(现价约 {data.get('last')}):\n"
+                f"支撑(绿线):{sup}\n阻力(红线):{res}\n"
+                f"{data.get('note', '')}")
+    if tool == "tradex_clear_drawings":
+        return f"已清除 {data.get('cleared', 0)} 条画线,图表页约 3 秒内同步消失。"
+    if tool == "tradex_add_drawing":
+        d = data.get("drawing") or {}
+        return (f"已画线:{d.get('text') or d.get('type')}"
+                f"{' @ ' + format(d['price'], 'g') if d.get('price') is not None else ''}。"
+                f"{data.get('note', '')}")
     if tool == "tradex_quote":
         return (f"{data.get('symbol', '')} 买价 {data.get('bid')} / "
                 f"卖价 {data.get('ask')} / 点差 {data.get('spread_points')}")

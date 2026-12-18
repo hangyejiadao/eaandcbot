@@ -4084,10 +4084,32 @@ _VELAHTML_HIDE_ATTR_CSS = (
 )
 
 
+# Agent 画线桥:vela.html 的 labChart 只暴露了 drawingCount/
+# drawingsNow,ws 在闭包里够不着——补 addDrawing/removeDrawing
+# 直调 Vela 原生 drawings.add/remove(hline 带 style/text 标注),
+# 注入脚本(_TRADEX_AGENT_JS)靠它把 MCP 画线真画到图表上。
+# 上一轮画线没效果的根源:命令脚本只注入了 hub.html,真正的
+# 图表页 vela.html 里根本没有轮询与渲染,hub 侧只弹了提示。
+_VELAHTML_DRAW_BRIDGE_ANCHOR = "  drawingCount: () => {"
+_VELAHTML_DRAW_BRIDGE_PATCH = (
+    "  // OpenOrders Agent 画线桥(内置 MCP 画线落到原生 drawings)\n"
+    "  addDrawing: (type, opts) => { try { const d = ws.chart.drawings.add(type, opts); return d ? { ok: true, id: d.id || d } : { ok: false }; } catch (e) { return { ok: false, error: String(e && e.message || e) }; } },\n"
+    "  removeDrawing: (id) => { try { ws.chart.drawings.remove(id); return true; } catch (_) { return false; } },\n"
+    "  drawingCount: () => {"
+)
+
+
 def _tradex_patch_velahtml(text: str) -> str:
     if _VELAHTML_LAYOUT_ANCHOR in text:
         text = text.replace(_VELAHTML_LAYOUT_ANCHOR,
                             _VELAHTML_LAYOUT_PATCH, 1)
+    if "addDrawing:" not in text and \
+            _VELAHTML_DRAW_BRIDGE_ANCHOR in text:
+        text = text.replace(_VELAHTML_DRAW_BRIDGE_ANCHOR,
+                            _VELAHTML_DRAW_BRIDGE_PATCH, 1)
+    if "oo-agent-commands" not in text and "</body>" in text:
+        text = text.replace("</body>",
+                            _TRADEX_AGENT_JS + "</body>", 1)
     if "oo-vol-brighten" not in text and _VELAHTML_VOL_ANCHOR in text:
         text = text.replace(_VELAHTML_VOL_ANCHOR,
                             _VELAHTML_VOL_PATCH, 1)
@@ -4319,15 +4341,22 @@ def _tradex_patch_pine_editorjs(text: str) -> str:
     return text
 
 
-# Agent 命令通道注入:轮询本站 /api/tradex/agent-commands,
-# 把 Agent 经内置 MCP 下发的切换品种/周期、加指标、画线、打开
-# Pine 脚本等命令落到页面:状态存 localStorage 并广播
-# CustomEvent('oo-tradex-command'),页面/引擎若暴露
-# window.__ooTradexApply 则直调应用,同时弹提示让用户可见。
+# Agent 命令通道注入(hub.html 与 vela.html 都注入):轮询本站
+# /api/tradex/agent-commands,把 Agent 经内置 MCP 下发的命令真落到
+# 图表——切换品种/周期走 labChart.setMarket/setTF,加指标走
+# labChart.addNative,画线走 Vela 原生 drawings.add(hline 等,
+# 带颜色与文字标注),不再只是弹提示。画线以服务端 state.drawings
+# 为准每轮对账(幂等):页面刷新/切品种回来/命令被另一页面先 ack
+# 都能补画;只删自己画的线,不碰用户手动画线。vela.html 侧另有
+# labChart.addDrawing/removeDrawing 桥补丁(见 _tradex_patch_velahtml)。
 _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
 (function(){
-  var since=+(localStorage.getItem('ooTradexCmdSeq')||0);
+  var seqKey='ooTradexCmdSeq:'+location.pathname;
+  var since=+(localStorage.getItem(seqKey)||0);
+  var embedded=false;
+  try{embedded=window.self!==window.top;}catch(_){embedded=true;}
   function toast(msg){
+    if(embedded)return;  // hub 外壳会弹,iframe 里不重复
     var d=document.createElement('div');
     d.textContent=msg;
     d.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99999;'
@@ -4341,14 +4370,148 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
     if(c.type==='switch')return 'Agent 已切换图表:'+p.symbol+' '+p.timeframe;
     if(c.type==='add_indicator')return 'Agent 已加指标:'+p.name;
     if(c.type==='remove_indicator')return 'Agent 已移除指标:'+p.name;
-    if(c.type==='add_drawing')return 'Agent 已添加画线:'+p.type
-      +(p.price!=null?' @ '+p.price:'')+(p.text?' '+p.text:'');
+    if(c.type==='add_drawing')return 'Agent 已添加画线:'
+      +(p.text||p.type)+(p.price!=null?' @ '+p.price:'');
+    if(c.type==='draw_support_resistance')
+      return 'Agent 已画支撑/阻力:'+p.symbol+' '+p.timeframe
+        +' 支撑'+(p.support||[]).map(function(x){return x.price;}).join('/')
+        +' 阻力'+(p.resistance||[]).map(function(x){return x.price;}).join('/');
     if(c.type==='clear_drawings')return 'Agent 已清空画线';
     if(c.type==='pine_run')return 'Agent 已打开 Pine 脚本:'+(p.name||p.id);
     return 'Agent 命令:'+c.type;
   }
+  function chart(){return window.labChart||null;}
+  function curSymbol(){
+    return String(window.LabDefaultSymbol||'').replace(/^lab:/,'').toUpperCase();
+  }
+  // ---- 画线对账:state.drawings -> Vela 原生 drawings ----
+  function loadMap(){
+    try{return JSON.parse(localStorage.getItem('ooAgentDrawn')||'{}');}
+    catch(_){return {};}
+  }
+  function saveMap(m){
+    try{localStorage.setItem('ooAgentDrawn',JSON.stringify(m));}catch(_){}
+  }
+  function colorOf(d){
+    if(d.kind==='support')return '#26a69a';
+    if(d.kind==='resistance')return '#ef5350';
+    if(d.text&&d.text.indexOf('支撑')>=0)return '#26a69a';
+    if(d.text&&(d.text.indexOf('阻力')>=0||d.text.indexOf('压力')>=0))
+      return '#ef5350';
+    return '#f5a623';
+  }
+  function anchorsOf(d){
+    function t(v){return v==null?Date.now():(v<1e12?v*1000:v);}
+    if(d.type==='trendline'||d.type==='hray')
+      return [{time:t(d.time),price:d.price},
+              {time:t(d.time2),price:d.price2!=null?d.price2:d.price}];
+    return [{time:t(d.time),price:d.price}];
+  }
+  function reconcileDrawings(state){
+    var lc=chart();
+    if(!lc||!lc.addDrawing||!state)return;
+    var sym=curSymbol();
+    var desired=(state.drawings||[]).filter(function(d){
+      return d.price!=null&&(!d.symbol||!sym
+        ||String(d.symbol).toUpperCase()===sym);
+    });
+    var want={};
+    desired.forEach(function(d){want[d.id]=d;});
+    var existing={};
+    try{(lc.drawingsNow?lc.drawingsNow():[]).forEach(function(x){
+      existing[x.id]=1;});}catch(_){}
+    var map=loadMap(),changed=false;
+    Object.keys(map).forEach(function(agentId){
+      if(!want[agentId]){
+        // 状态里没了:若线还在当前图表上就删掉(切品种被 drawBook
+        // 收走的线不在当前图表,等切回来对账时再删)
+        if(existing[map[agentId].velaId]&&lc.removeDrawing)
+          lc.removeDrawing(map[agentId].velaId);
+        if(!existing[map[agentId].velaId]
+            &&map[agentId].symbol===sym){
+          delete map[agentId];changed=true;
+        }else if(existing[map[agentId].velaId]){
+          delete map[agentId];changed=true;
+        }
+      }
+    });
+    desired.forEach(function(d){
+      var rec=map[d.id];
+      if(rec&&existing[rec.velaId])return;
+      var color=colorOf(d);
+      var opts={paneId:'price',anchors:anchorsOf(d),
+        style:{lineColor:color,lineWidth:2,
+               lineStyle:(d.kind==='support'||d.kind==='resistance')
+                 ?'dashed':'solid'}};
+      if(d.text)opts.text={value:d.text,color:color,size:12};
+      var r=null;
+      try{r=lc.addDrawing(d.type||'hline',opts);}catch(_){}
+      var vid=r&&(r.id||(typeof r==='string'?r:null));
+      if(vid){map[d.id]={velaId:vid,symbol:sym};changed=true;}
+    });
+    if(changed)saveMap(map);
+  }
+  // ---- 指标:名字 -> Vela native type ----
+  var nativeCache=null;
+  function addIndicator(name,params){
+    var lc=chart();
+    if(!lc||!lc.addNative)return;
+    var want=String(name||'').toUpperCase();
+    var aliases={MA:['ma','sma','movingaverage'],EMA:['ema'],
+      RSI:['rsi'],MACD:['macd'],BOLL:['boll','bb','bollinger'],
+      ATR:['atr']};
+    function go(list){
+      var hit=null;
+      (list||[]).forEach(function(n){
+        var ty=String(n.type||'').toLowerCase();
+        var title=String(n.title||'').toUpperCase();
+        if(!hit&&((aliases[want]||[want.toLowerCase()]).indexOf(ty)>=0
+            ||title===want))hit=n;
+      });
+      if(hit)lc.addNative(hit.type,params&&params.period
+        ?{length:params.period}:undefined);
+      else toast('TradeX 没有可加的 '+want+' 指标');
+    }
+    if(nativeCache){go(nativeCache);return;}
+    if(lc.natives)lc.natives().then(function(list){
+      nativeCache=list;go(list);}).catch(function(){go([]);});
+  }
+  function removeIndicator(name){
+    var lc=chart();
+    if(!lc||!lc.onChart)return;
+    var want=String(name||'').toUpperCase();
+    (lc.onChart()||[]).forEach(function(h){
+      if(String(h.title||'').toUpperCase().indexOf(want)>=0
+          ||String(h.native||'').toUpperCase()===want){
+        if(lc.removePine)lc.removePine(h.id);
+      }
+    });
+  }
+  function runPine(p){
+    var lc=chart();
+    if(!lc||!lc.addPine)return;
+    fetch('/api/tradex/pine-scripts',{credentials:'same-origin'})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(j){
+        if(!j)return;
+        var sc=(j.scripts||[]).filter(function(x){
+          return x.id===p.id||x.name===p.name;})[0];
+        if(sc&&sc.source)lc.addPine(sc.source);
+      }).catch(function(){});
+  }
   function apply(c,state){
-    try{localStorage.setItem('ooTradexAgentState',JSON.stringify(state));}catch(_){}
+    var p=c.payload||{},lc=chart();
+    try{
+      if(c.type==='switch'&&lc&&lc.setMarket&&p.symbol
+          &&p.symbol.toUpperCase()!==curSymbol())
+        lc.setMarket(p.symbol,p.timeframe);
+      else if(c.type==='switch'&&lc&&lc.setTF&&p.timeframe)
+        lc.setTF(p.timeframe);
+      else if(c.type==='add_indicator')addIndicator(p.name,p.params);
+      else if(c.type==='remove_indicator')removeIndicator(p.name);
+      else if(c.type==='pine_run')runPine(p);
+    }catch(_){}
+    reconcileDrawings(state);
     try{window.dispatchEvent(new CustomEvent('oo-tradex-command',
       {detail:{command:c,state:state}}));}catch(_){}
     if(typeof window.__ooTradexApply==='function'){
@@ -4362,10 +4525,13 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
       .then(function(r){return r.ok?r.json():null;})
       .then(function(j){
         if(!j)return;
+        try{localStorage.setItem('ooTradexAgentState',
+          JSON.stringify(j.state));}catch(_){}
         (j.commands||[]).forEach(function(c){apply(c,j.state);});
+        reconcileDrawings(j.state);
         if(j.seq&&j.seq>since){
           since=j.seq;
-          try{localStorage.setItem('ooTradexCmdSeq',String(since));}catch(_){}
+          try{localStorage.setItem(seqKey,String(since));}catch(_){}
           fetch('/api/tradex/agent-commands/ack',{method:'POST',
             credentials:'same-origin',
             headers:{'Content-Type':'application/json'},
