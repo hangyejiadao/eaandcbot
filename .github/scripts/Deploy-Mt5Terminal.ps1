@@ -1,10 +1,17 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true)]
     [string]$ManifestPath
 )
 
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+
+function Write-DeployLog {
+    param([AllowEmptyString()][string]$Message = '')
+
+    # 使用 Console.WriteLine 输出日志，避免 Write-Output 污染函数返回值管道。
+    [Console]::WriteLine($Message)
+}
 
 function Read-TextAutoEncoding {
     param([Parameter(Mandatory = $true)][string]$Path)
@@ -125,7 +132,7 @@ function Compile-Mt5Expert {
         Remove-Item -LiteralPath $CompileLog -Force
     }
 
-    Write-Output "Compiling $MainSource with MetaEditor (/portable)..."
+    Write-DeployLog "Compiling $MainSource with MetaEditor (/portable)..."
     $compileProcess = Start-Process -FilePath $MetaEditorPath -ArgumentList '/portable', "/compile:`"$MainSource`"", "/log:`"$CompileLog`"" -PassThru -Wait
     Start-Sleep -Seconds 2
     if (-not (Test-Path -LiteralPath $CompileLog -PathType Leaf)) {
@@ -133,9 +140,9 @@ function Compile-Mt5Expert {
     }
 
     $compileLogText = Read-TextAutoEncoding -Path $CompileLog
-    Write-Output "---- compile log: $([System.IO.Path]::GetFileName($MainSource)) (last 15 lines) ----"
-    ($compileLogText -split "`r?`n" | Select-Object -Last 15) | ForEach-Object { Write-Output $_ }
-    Write-Output '---- end of compile log ----'
+    Write-DeployLog "---- compile log: $([System.IO.Path]::GetFileName($MainSource)) (last 15 lines) ----"
+    ($compileLogText -split "`r?`n" | Select-Object -Last 15) | ForEach-Object { Write-DeployLog $_ }
+    Write-DeployLog '---- end of compile log ----'
 
     if ($compileLogText -notmatch 'Result:\s*0 errors') {
         throw "Server-side compilation failed for $MainSource; see compile log above."
@@ -150,8 +157,8 @@ function Compile-Mt5Expert {
     }
     Copy-Item -LiteralPath $BuiltEx5 -Destination $StageEx5 -Force
     $hash = (Get-FileHash -LiteralPath $StageEx5 -Algorithm SHA256).Hash
-    Write-Output "Compiled $([System.IO.Path]::GetFileName($StageEx5)) -> SHA256 $hash"
-    return $hash
+    Write-DeployLog "Compiled $([System.IO.Path]::GetFileName($StageEx5)) -> SHA256 $hash"
+    return [string]$hash
 }
 
 function Get-TargetMt5Processes {
@@ -185,7 +192,7 @@ function Stop-TargetMt5Processes {
     )
 
     if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) {
-        Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+        Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue | Out-Null
     }
 
     $terminalName = [System.IO.Path]::GetFileName($TerminalPath)
@@ -197,7 +204,7 @@ function Stop-TargetMt5Processes {
                 $proc = Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue
                 if ($null -ne $proc -and $proc.MainWindowHandle -ne [IntPtr]::Zero) {
                     if ($proc.CloseMainWindow()) {
-                        Write-Output "已向目标 MT5 发送优雅关闭信号：$($p.Name)，PID $($p.ProcessId)，会话 $($p.SessionId)。"
+                        Write-DeployLog "已向目标 MT5 发送优雅关闭信号：$($p.Name)，PID $($p.ProcessId)，会话 $($p.SessionId)。"
                         $requestedGracefulClose = $true
                     }
                 }
@@ -216,7 +223,7 @@ function Stop-TargetMt5Processes {
 
     $processes = Get-TargetMt5Processes -TerminalPath $TerminalPath -DataRoot $DataRoot
     foreach ($p in $processes) {
-        Write-Output "正在强制结束目标 MT5 进程：$($p.Name)，PID $($p.ProcessId)，会话 $($p.SessionId)。"
+        Write-DeployLog "正在强制结束目标 MT5 进程：$($p.Name)，PID $($p.ProcessId)，会话 $($p.SessionId)。"
         try {
             Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop
         }
@@ -240,7 +247,7 @@ function Stop-TargetMt5Processes {
         Start-Sleep -Milliseconds 250
     } while ($true)
 
-    Write-Output "目标终端进程已全部退出：$TerminalPath"
+    Write-DeployLog "目标终端进程已全部退出：$TerminalPath"
 }
 
 function Install-ZmqLibraries {
@@ -268,7 +275,7 @@ function Install-ZmqLibraries {
         }
         if ($needCopy) {
             Copy-Item -LiteralPath $dll.FullName -Destination $targetDll -Force
-            Write-Output "已同步 ZeroMQ 运行库：$targetDll (SHA256 $srcHash)"
+            Write-DeployLog "已同步 ZeroMQ 运行库：$targetDll (SHA256 $srcHash)"
         }
     }
 }
@@ -326,7 +333,7 @@ function Sync-Mt5ChartsAndTemplates {
                     Remove-Item -LiteralPath $chrFile.FullName -Force -ErrorAction Stop
                     [void]$removedChartNames.Add($chrFile.Name)
                     $reason = if ($isOrphan) { '未在 order.wnd 中的残留图表' } elseif ($isDuplicatePreserved) { "重复的 $($matchedPreserved.name) 图表" } else { '含非保留 EA 挂载记录' }
-                    Write-Output "已清理旧图表文件（$reason）：$($chrFile.FullName)"
+                    Write-DeployLog "已清理旧图表文件（$reason）：$($chrFile.FullName)"
                     continue
                 }
 
@@ -340,7 +347,7 @@ function Sync-Mt5ChartsAndTemplates {
                     $evaluator = [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $newExpertBlock }
                     $updatedChrText = $expertRegex.Replace($chrText, $evaluator, 1)
                     [System.IO.File]::WriteAllText($chrFile.FullName, $updatedChrText, [System.Text.Encoding]::Unicode)
-                    Write-Output "已保留并同步图表 EA 参数 [$($matchedPreserved.name)]：$($chrFile.FullName)"
+                    Write-DeployLog "已保留并同步图表 EA 参数 [$($matchedPreserved.name)]：$($chrFile.FullName)"
                 }
             }
 
@@ -351,7 +358,7 @@ function Sync-Mt5ChartsAndTemplates {
                 })
                 $orderContent = if ($updatedEntries.Count -gt 0) { ($updatedEntries -join "`r`n") + "`r`n" } else { '' }
                 [System.IO.File]::WriteAllText($orderWndPath, $orderContent, [System.Text.Encoding]::Unicode)
-                Write-Output "已更新图表顺序文件 $orderWndPath（剩余 $($updatedEntries.Count) 个图表）。"
+                Write-DeployLog "已更新图表顺序文件 $orderWndPath（剩余 $($updatedEntries.Count) 个图表）。"
             }
         }
     }
@@ -400,7 +407,7 @@ function Sync-Mt5ChartsAndTemplates {
             $existingOrder += $chosenName
         }
         [System.IO.File]::WriteAllText($defaultOrderWnd, (($existingOrder -join "`r`n") + "`r`n"), [System.Text.Encoding]::Unicode)
-        Write-Output "已为 $($ce.name) 自动补建图表 $chrTargetPath 并加入 order.wnd。"
+        Write-DeployLog "已为 $($ce.name) 自动补建图表 $chrTargetPath 并加入 order.wnd。"
     }
 
     $templateDirs = @((Join-Path $DataRoot 'MQL5\Profiles\Templates'), (Join-Path $DataRoot 'Profiles\Templates'))
@@ -413,7 +420,7 @@ function Sync-Mt5ChartsAndTemplates {
                 if ($null -ne $tplText -and $tplText -match '(?is)<expert\b.*?</expert>') {
                     $cleanedTpl = [regex]::Replace($tplText, '(?is)<expert\b.*?</expert>\r?\n?', '')
                     [System.IO.File]::WriteAllText($tplPath, $cleanedTpl, [System.Text.Encoding]::Unicode)
-                    Write-Output "已从默认模板移除旧 EA 挂载段：$tplPath"
+                    Write-DeployLog "已从默认模板移除旧 EA 挂载段：$tplPath"
                 }
             }
         }
@@ -453,7 +460,7 @@ function Install-Mt5Artifacts {
             throw "Installed preset hash mismatch for $($expert.presetFileName)."
         }
 
-        Write-Output "已安装 $($expert.name): $targetEx5 (SHA256 $installedEx5Hash), Preset=$targetPreset"
+        Write-DeployLog "已安装 $($expert.name): $targetEx5 (SHA256 $installedEx5Hash), Preset=$targetPreset"
     }
 }
 
@@ -492,8 +499,8 @@ function Start-And-VerifyMt5Terminal {
 
     $deployStartLocal = Get-Date
     $deployStartDateStr = $deployStartLocal.ToString('yyyyMMdd')
-    Write-Output "Starting MT5 via scheduled task $TaskName as $($identity.Name) ($TerminalPath $startArguments)..."
-    Start-ScheduledTask -TaskName $TaskName
+    Write-DeployLog "Starting MT5 via scheduled task $TaskName as $($identity.Name) ($TerminalPath $startArguments)..."
+    Start-ScheduledTask -TaskName $TaskName | Out-Null
 
     $started = @()
     for ($attempt = 0; $attempt -lt 15; $attempt++) {
@@ -554,7 +561,7 @@ function Start-And-VerifyMt5Terminal {
                     $cfgPattern = [regex]::Escape($Manifest.startupConfigName)
                     if ($msg -match "$expertPattern|$presetPattern|$cfgPattern") {
                         if ($printedLogLines.Add($line)) {
-                            Write-Output "MT5 启动日志：$line"
+                            Write-DeployLog "MT5 启动日志：$line"
                         }
                     }
                 }
@@ -582,12 +589,12 @@ function Start-And-VerifyMt5Terminal {
     try {
         $tcp = @(Get-NetTCPConnection -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -eq 9977 -or $_.RemotePort -eq 9977 })
         foreach ($conn in $tcp) {
-            Write-Output "TCP 9977 状态：$($conn.LocalAddress):$($conn.LocalPort) -> $($conn.RemoteAddress):$($conn.RemotePort) State=$($conn.State) PID=$($conn.OwningProcess)"
+            Write-DeployLog "TCP 9977 状态：$($conn.LocalAddress):$($conn.LocalPort) -> $($conn.RemoteAddress):$($conn.RemotePort) State=$($conn.State) PID=$($conn.OwningProcess)"
         }
     }
     catch { }
 
-    Write-Output "Deployment verified: PID $targetPid (session $($started[0].SessionId)) loaded [$($expectedNames -join ', ')] cleanly."
+    Write-DeployLog "Deployment verified: PID $targetPid (session $($started[0].SessionId)) loaded [$($expectedNames -join ', ')] cleanly."
 }
 
 # ---- 主入口 ----
@@ -659,8 +666,8 @@ try {
     Start-And-VerifyMt5Terminal -Manifest $manifest -TerminalPath $terminalPath -DataRoot $dataRoot -TaskName $taskName
 }
 catch {
-    Write-Output ("MT5 deployment failed: " + $_.Exception.Message)
-    Write-Output $_.ScriptStackTrace
+    Write-DeployLog ("MT5 deployment failed: " + $_.Exception.Message)
+    Write-DeployLog $_.ScriptStackTrace
     Write-Error $_ -ErrorAction Continue
     exit 1
 }
