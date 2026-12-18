@@ -29,6 +29,7 @@ from fastapi.responses import (FileResponse, JSONResponse, RedirectResponse,
 
 from ..application import price_alerts as price_alert_svc
 from ..application import cross_alerts as cross_alert_svc
+from ..application import order_record_pnl as record_pnl_svc
 from ..application import signals as signal_svc
 from ..application.accounts import Mt5AccountService
 from ..application.autotrade import AutoTradeManager
@@ -710,6 +711,174 @@ def _resolve_strategy_names(conn, payload: dict) -> list[str]:
     return names
 
 
+# ---------------- 订单记录开仓价/盈亏匹配 ----------------
+# 主库 TradeOrderRecords 无开仓价/ticket 列且不改表,EA 应答也不带
+# 成交价:靠 MT5 历史成交按品种+方向+手数+时间窗批量匹配,结果落
+# sidecar order_record_links 缓存(见 application/order_record_pnl.py)。
+
+_snapshot_cache: dict = {}
+
+
+def _server_offset(snapshot: dict) -> int:
+    """服务器时钟相对 UTC 的偏移秒数:tick 时间新鲜时实测并存
+    sidecar;周末 tick 停在周五收盘时实测值失真,改用上次存的。"""
+    server_time = int(snapshot.get("server_time") or 0)
+    if server_time > 0:
+        raw = server_time - int(time.time())
+        if abs(raw) <= 14 * 3600 and abs(raw % 900) <= 600:
+            offset = int(round(raw / 900.0)) * 900
+            try:
+                sidecar.set_setting("mt5_server_offset", str(offset))
+            except Exception:
+                pass
+            return offset
+    try:
+        saved = sidecar.get_setting("mt5_server_offset", "")
+        if saved:
+            return int(float(saved))
+    except Exception:
+        pass
+    if server_time > 0:
+        raw = server_time - int(time.time())
+        return max(-12 * 3600, min(14 * 3600,
+                                   int(round(raw / 3600.0)) * 3600))
+    return 0
+
+
+def _trade_snapshot(from_epoch: int, to_epoch: int) -> dict:
+    """带 8 秒缓存的 MT5 快照,分页/刷新不反复打终端。"""
+    key = (from_epoch // 86400, to_epoch // 86400)
+    cached = _snapshot_cache.get(key)
+    if cached and time.time() - cached[0] < 8:
+        return cached[1]
+    snapshot = gateway("XAUUSD", require_symbol=False).trade_snapshot(
+        from_epoch, to_epoch)
+    _snapshot_cache.clear()
+    _snapshot_cache[key] = (time.time(), snapshot)
+    return snapshot
+
+
+def _match_input(row) -> dict:
+    from ..infrastructure.persistence import ef as _ef
+    created = _ef.parse_dt(row["CreatedUtc"])
+    return {
+        "id": int(row["Id"]),
+        "created_epoch": int(created.timestamp()) if created else 0,
+        "operation": row["Operation"], "symbol": row["Symbol"],
+        "lot": float(row["Lot"] or 0),
+        "pending_price": row["PendingPrice"],
+        "ea_response": row["EaResponse"] or "",
+    }
+
+
+def _enrich_record_items(conn, rows, items) -> dict:
+    """给订单记录列表/详情补 open_price/close_price/pnl/trade_status。
+
+    匹配时把本页时间范围前后一天的记录一并纳入全局分配,避免同
+    品种同手数连开时本页记录抢走邻页记录的成交。MT5 不可达时
+    页面照常返回,字段走 sidecar 缓存(无缓存为 unknown/—)。
+    返回 mt5 元信息 dict 供前端提示。
+    """
+    if not rows:
+        return {"mt5_available": True}
+    inputs = [_match_input(r) for r in rows]
+    ids = [i["id"] for i in inputs]
+    links = {}
+    try:
+        links = record_pnl_svc.load_links(sidecar, ids)
+    except Exception:
+        links = {}
+    epochs = [i["created_epoch"] for i in inputs if i["created_epoch"]]
+    now_epoch = int(time.time())
+    from_epoch = (min(epochs) if epochs else now_epoch) - 3 * 86400
+    to_epoch = now_epoch + 86400
+    if to_epoch - from_epoch > 400 * 86400:
+        from_epoch = to_epoch - 400 * 86400
+    try:
+        snapshot = _trade_snapshot(from_epoch, to_epoch)
+    except Exception as e:
+        for item in items:
+            res = record_pnl_svc.cached_result(links.get(item["id"]))
+            _attach_record_pnl(item, res)
+        return {"mt5_available": False,
+                "mt5_error": str(getattr(e, "detail", e))[:200]}
+    offset = _server_offset(snapshot)
+    # 邻居记录一并匹配(上限 500 条),匹配结果同样落缓存。
+    match_inputs = list(inputs)
+    try:
+        from ..infrastructure.persistence import ef as _ef
+        lo = _ef.utc_text(datetime.fromtimestamp(
+            (min(epochs) if epochs else now_epoch) - 86400,
+            tz=timezone.utc))
+        hi = _ef.utc_text(datetime.fromtimestamp(
+            (max(epochs) if epochs else now_epoch) + 86400,
+            tz=timezone.utc))
+        neighbor_rows = conn.execute(
+            "SELECT * FROM TradeOrderRecords"
+            " WHERE CreatedUtc >= ? AND CreatedUtc <= ?"
+            " ORDER BY Id DESC LIMIT 500", (lo, hi)).fetchall()
+        seen = set(ids)
+        extra = [_match_input(r) for r in neighbor_rows
+                 if int(r["Id"]) not in seen]
+        if extra:
+            match_inputs.extend(extra)
+            links.update(record_pnl_svc.load_links(
+                sidecar, [i["id"] for i in extra]))
+    except Exception:
+        pass
+    results = record_pnl_svc.match_records(
+        match_inputs, snapshot["deals"], snapshot["positions"],
+        snapshot["orders"], offset, links)
+    try:
+        record_pnl_svc.save_links(sidecar, results, snapshot["login"])
+    except Exception:
+        pass
+    for item in items:
+        _attach_record_pnl(item, results.get(item["id"])
+                           or record_pnl_svc.cached_result(
+                               links.get(item["id"])))
+    return {"mt5_available": True,
+            "account_login": snapshot["login"],
+            "account_server": snapshot["server"],
+            "currency": snapshot.get("currency", "")}
+
+
+def _attach_record_pnl(item: dict, res: dict) -> None:
+    item["open_price"] = res.get("open_price")
+    item["close_price"] = res.get("close_price")
+    item["pnl"] = res.get("pnl")
+    item["floating_pnl"] = res.get("floating_pnl")
+    item["realized_pnl"] = res.get("realized_pnl")
+    item["trade_status"] = res.get("status") or "unknown"
+    item["position_id"] = res.get("position_id")
+    item["order_ticket"] = res.get("order_ticket")
+
+
+def _link_new_record_best_effort(record_id: int, *, operation: str,
+                                 symbol: str, lot: float,
+                                 pending_price: float,
+                                 ea_response: str) -> None:
+    """新单落档后立即尝试关联 MT5 持仓并缓存开仓价/ticket;
+    失败绝不影响下单,列表页打开时还会再匹配。"""
+    if record_pnl_svc.record_failed(ea_response):
+        return
+    try:
+        now_epoch = int(time.time())
+        snapshot = _trade_snapshot(now_epoch - 2 * 86400,
+                                   now_epoch + 86400)
+        offset = _server_offset(snapshot)
+        rec = {"id": int(record_id), "created_epoch": now_epoch,
+               "operation": operation, "symbol": symbol, "lot": lot,
+               "pending_price": pending_price or None,
+               "ea_response": ea_response}
+        results = record_pnl_svc.match_records(
+            [rec], snapshot["deals"], snapshot["positions"],
+            snapshot["orders"], offset, {})
+        record_pnl_svc.save_links(sidecar, results, snapshot["login"])
+    except Exception:
+        pass
+
+
 def _insert_order_record(conn, *, operation: str, symbol: str, lot: float,
                          sl: float, tp: float, pending_price: float,
                          profit_point: float, reason: str, news: str,
@@ -757,6 +926,9 @@ def _insert_order_record(conn, *, operation: str, symbol: str, lot: float,
             " (TradeOrderRecordId, StrategyId, StrategyName)"
             " VALUES (?, ?, ?)",
             (record_id, found["Id"] if found else 0, name))
+    _link_new_record_best_effort(
+        record_id, operation=operation, symbol=symbol, lot=lot,
+        pending_price=pending_price, ea_response=ea_response)
     return record_id
 
 
@@ -1548,8 +1720,10 @@ async def list_order_records(symbol: str | None = None,
             f"SELECT * FROM TradeOrderRecords{where}"
             " ORDER BY Id DESC LIMIT ? OFFSET ?",
             (*args, page_size, (page - 1) * page_size)).fetchall()
-        return {"items": [_record_with_strategies(conn, r) for r in rows],
-                "total": total, "page": page, "page_size": page_size}
+        items = [_record_with_strategies(conn, r) for r in rows]
+        meta = _enrich_record_items(conn, rows, items)
+        return {"items": items, "total": total, "page": page,
+                "page_size": page_size, **meta}
     finally:
         conn.close()
 
@@ -1563,7 +1737,10 @@ async def get_order_record(record_id: int):
             (record_id,)).fetchone()
         if row is None:
             raise HTTPException(404, "记录不存在")
-        return _record_with_strategies(conn, row)
+        item = _record_with_strategies(conn, row)
+        meta = _enrich_record_items(conn, [row], [item])
+        item.update(meta)
+        return item
     finally:
         conn.close()
 
@@ -1739,6 +1916,10 @@ async def delete_order_record(record_id: int):
             "DELETE FROM TradeOrderRecordStrategies"
             " WHERE TradeOrderRecordId=?", (record_id,))
         conn.commit()
+        try:
+            record_pnl_svc.delete_link(sidecar, record_id)
+        except Exception:
+            pass
         return {"ok": True}
     finally:
         conn.close()

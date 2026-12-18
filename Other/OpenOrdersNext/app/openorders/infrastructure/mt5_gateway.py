@@ -363,6 +363,75 @@ class Mt5Gateway:
             })
             return result
 
+    def trade_snapshot(self, date_from_epoch: int,
+                       date_to_epoch: int) -> dict:
+        """订单记录匹配用的一次性快照(只读):账户、服务器时间、
+        区间内历史成交、当前全部持仓与挂单,一次锁内取完,列表页
+        批量匹配不再逐条打终端。时间均为服务器时钟 epoch 口径;
+        date_from/to 按 UTC 传给 history_deals_get 并放宽余量,
+        调用方按成交 time 精确过滤(同 daily_pnl 口径)。
+        """
+        from datetime import datetime, timezone
+
+        with MT5_LOCK:
+            a = self.mt5.account_info()
+            if a is None:
+                self._reconnect(require_symbol=False)
+                a = self.mt5.account_info()
+            if a is None:
+                raise RuntimeError("取不到账户信息")
+            self.mt5.symbol_select(self.symbol, True)
+            tick = self.mt5.symbol_info_tick(self.symbol)
+            server_time = int(tick.time) if tick is not None else 0
+            date_from = datetime.fromtimestamp(
+                int(date_from_epoch) - 2 * 86400, tz=timezone.utc)
+            date_to = datetime.fromtimestamp(
+                int(date_to_epoch) + 2 * 86400, tz=timezone.utc)
+            deal_rows = self.mt5.history_deals_get(date_from, date_to)
+            if deal_rows is None:
+                self._reconnect(require_symbol=False)
+                deal_rows = self.mt5.history_deals_get(date_from, date_to)
+            deals = [{
+                "ticket": int(d.ticket), "order": int(d.order),
+                "position_id": int(d.position_id),
+                "symbol": d.symbol, "type": int(d.type),
+                "entry": int(d.entry), "volume": float(d.volume),
+                "price": float(d.price), "profit": float(d.profit),
+                "swap": float(d.swap),
+                "commission": float(d.commission),
+                "fee": float(getattr(d, "fee", 0) or 0),
+                "time": int(d.time), "magic": int(d.magic),
+                "comment": d.comment,
+            } for d in (deal_rows or [])]
+            positions = [{
+                "ticket": int(p.ticket), "symbol": p.symbol,
+                "type": int(p.type), "volume": float(p.volume),
+                "price_open": float(p.price_open),
+                "price_current": float(p.price_current),
+                "sl": float(p.sl), "tp": float(p.tp),
+                "profit": float(p.profit),
+                "swap": float(getattr(p, "swap", 0) or 0),
+                "time": int(p.time), "magic": int(p.magic),
+                "comment": p.comment,
+            } for p in (self.mt5.positions_get() or [])]
+            orders = [{
+                "ticket": int(o.ticket), "symbol": o.symbol,
+                "type": int(o.type),
+                "volume_initial": float(o.volume_initial),
+                "volume_current": float(o.volume_current),
+                "price_open": float(o.price_open),
+                "sl": float(o.sl), "tp": float(o.tp),
+                "time_setup": int(o.time_setup),
+                "magic": int(o.magic), "comment": o.comment,
+            } for o in (self.mt5.orders_get() or [])]
+            return {
+                "login": int(a.login), "server": a.server,
+                "currency": getattr(a, "currency", "") or "",
+                "server_time": server_time,
+                "deals": deals, "positions": positions,
+                "orders": orders,
+            }
+
     # ---------------- 品种目录 ----------------
 
     def all_symbols(self) -> list[dict]:

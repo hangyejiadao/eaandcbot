@@ -19,12 +19,45 @@
         />
         <el-button type="primary" @click="openCreate">新建记录</el-button>
         <el-button @click="load">刷新</el-button>
+        <el-alert
+          v-if="mt5Available === false"
+          title="MT5 当前不可达，开仓价/盈亏为缓存数据（无缓存显示 —），终端恢复后刷新即更新"
+          type="warning"
+          :closable="false"
+          show-icon
+          class="mt5-hint"
+        />
       </template>
       <el-table :data="list" stripe empty-text="暂无记录">
         <el-table-column prop="created_at" label="时间" width="165" />
         <el-table-column prop="operation" label="操作" width="110" />
         <el-table-column prop="symbol" label="品种" width="100" />
-        <el-table-column prop="lot" label="手数" width="80" />
+        <el-table-column prop="lot" label="手数" width="70" />
+        <el-table-column label="开仓价" width="100">
+          <template #default="{ row }">
+            <span class="num">{{ fmtPrice(row.open_price) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="平仓价" width="100">
+          <template #default="{ row }">
+            <span class="num">{{ fmtPrice(row.close_price) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="盈亏" width="110">
+          <template #default="{ row }">
+            <span v-if="row.pnl === null || row.pnl === undefined">—</span>
+            <span v-else class="num" :class="pnlClass(row.pnl)">
+              {{ fmtPnl(row.pnl) }}
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="90">
+          <template #default="{ row }">
+            <el-tag :type="statusTag(row.trade_status).type" size="small">
+              {{ statusTag(row.trade_status).label }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="stop_loss_price" label="止损价" width="100" />
         <el-table-column prop="take_profit_price" label="止盈价" width="100">
           <template #default="{ row }">{{ row.take_profit_price ?? '—' }}</template>
@@ -111,6 +144,36 @@
           <span class="summary-lot num">{{ detail.lot }} 手</span>
           <span class="summary-time">{{ detail.created_at }}</span>
         </div>
+
+        <el-descriptions title="成交与盈亏" :column="descColumn" border class="group">
+          <el-descriptions-item label="状态">
+            <el-tag :type="statusTag(detail.trade_status).type" size="small">
+              {{ statusTag(detail.trade_status).label }}
+            </el-tag>
+          </el-descriptions-item>
+          <el-descriptions-item label="开仓价">
+            <span class="num">{{ fmtPrice(detail.open_price) }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="平仓价">
+            <span class="num">{{ fmtPrice(detail.close_price) }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="盈亏">
+            <span
+              v-if="detail.pnl !== null && detail.pnl !== undefined"
+              class="num"
+              :class="pnlClass(detail.pnl)"
+            >
+              {{ fmtPnl(detail.pnl) }}
+            </span>
+            <span v-else>—</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="持仓号">
+            <span class="num">{{ fmtNum(detail.position_id) }}</span>
+          </el-descriptions-item>
+          <el-descriptions-item label="挂单号">
+            <span class="num">{{ fmtNum(detail.order_ticket) }}</span>
+          </el-descriptions-item>
+        </el-descriptions>
 
         <el-descriptions title="价格" :column="descColumn" border class="group">
           <el-descriptions-item label="止损价">
@@ -272,6 +335,7 @@ const form = reactive({
 })
 const detailDrawer = ref(false)
 const detail = ref(null)
+const mt5Available = ref(true)
 
 // 详情抽屉分组表的列数随窗口宽度降档:全屏宽屏 4 列、宽屏 3 列、中屏 2 列、窄屏 1 列。
 const descColumn = ref(3)
@@ -290,6 +354,37 @@ const dirTag = computed(() => {
 
 function fmtNum(v) {
   return v === null || v === undefined || v === '' ? '—' : v
+}
+
+// 开仓价/平仓价:去掉尾零的定点显示,无数据 —。
+function fmtPrice(v) {
+  if (v === null || v === undefined || v === '') return '—'
+  const n = Number(v)
+  if (!Number.isFinite(n)) return '—'
+  return n.toFixed(5).replace(/\.?0+$/, '')
+}
+
+// 盈亏金额:带正负号两位小数;持仓中为浮动盈亏。
+function fmtPnl(v) {
+  const n = Number(v)
+  if (!Number.isFinite(n)) return '—'
+  return `${n > 0 ? '+' : ''}${n.toFixed(2)}`
+}
+
+function pnlClass(v) {
+  const n = Number(v)
+  if (!Number.isFinite(n) || n === 0) return ''
+  return n > 0 ? 'pnl-up' : 'pnl-down'
+}
+
+function statusTag(status) {
+  const map = {
+    closed: { type: 'info', label: '已平仓' },
+    open: { type: 'success', label: '持仓中' },
+    pending: { type: 'warning', label: '挂单中' },
+    failed: { type: 'danger', label: '下单失败' },
+  }
+  return map[status] || { type: 'info', label: '—' }
 }
 
 // 图表周期存的是分钟数:60 显示 M60,整天以上用 D1/W1/MN1,非数字原样显示。
@@ -363,6 +458,7 @@ async function load() {
   const resp = await client.get('/api/order-records', { params })
   list.value = resp.data.items
   total.value = resp.data.total
+  mt5Available.value = resp.data.mt5_available !== false
 }
 
 function reloadFirst() {
@@ -593,6 +689,17 @@ onUnmounted(() => {
 .num {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-variant-numeric: tabular-nums;
+}
+.pnl-up {
+  color: var(--el-color-success);
+  font-weight: 600;
+}
+.pnl-down {
+  color: var(--el-color-danger);
+  font-weight: 600;
+}
+.mt5-hint {
+  margin-top: 10px;
 }
 .study-item {
   padding: 2px 0;

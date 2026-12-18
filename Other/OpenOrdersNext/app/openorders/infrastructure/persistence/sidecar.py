@@ -157,6 +157,20 @@ _DDL = [
     """CREATE UNIQUE INDEX IF NOT EXISTS uq_trade_approvals_rule_bar_pat_dir
         ON trade_approvals (rule_id, symbol, timeframe, bar_time, pattern, direction)
         WHERE rule_id > 0 AND bar_time <> ''""",
+    # 订单记录与 MT5 持仓的关联缓存:主库 TradeOrderRecords 不改表,
+    # 开仓价/平仓价/盈亏/状态按记录 id 存这里(见
+    # application/order_record_pnl.py)。
+    """CREATE TABLE IF NOT EXISTS order_record_links (
+        record_id INTEGER PRIMARY KEY,
+        position_id INTEGER,
+        order_ticket INTEGER,
+        open_price REAL,
+        close_price REAL,
+        pnl REAL,
+        status TEXT NOT NULL DEFAULT 'unknown',
+        account_login INTEGER,
+        matched_by TEXT NOT NULL DEFAULT '',
+        updated_at INTEGER NOT NULL DEFAULT 0)""",
 ]
 
 _lock = threading.Lock()
@@ -175,6 +189,7 @@ _SIDECAR_TABLES = (
     "tradex_chart_layouts",
     "trade_approval_rules",
     "trade_approvals",
+    "order_record_links",
 )
 
 
