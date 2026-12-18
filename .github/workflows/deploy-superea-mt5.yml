@@ -220,13 +220,20 @@ jobs:
                   Stop-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
               }
 
-              # 重启前清理桌面会话及 /portable 模式的 MT5 终端、编辑器及测试器；
-              # 忽略 Session 0 非 /portable 的 terminal64.exe（由 OpenOrdersNext 单服务托管且会被自动拉起，不加载桌面 portable 目录的 EA）。
+              # 仅清理当前部署目标目录（$dataRoot / $terminalPath）下的桌面会话及 /portable 模式 MT5 进程；
+              # 忽略 Session 0 非 /portable 的 terminal64.exe（由 OpenOrdersNext 单服务托管）及其他目录（如 C:\mt5_2）的独立便携终端。
+              $normalizedDataRoot = [System.IO.Path]::GetFullPath($dataRoot).TrimEnd('\', '/') + '\'
               $mt5ProcessNames = @($terminalName, 'terminal64.exe', 'metaeditor64.exe', 'metatester64.exe') | Select-Object -Unique
               $mt5ProcessFilter = ($mt5ProcessNames | ForEach-Object { "Name='" + $_.Replace("'", "\'") + "'" }) -join ' OR '
               $getTargetMt5Processes = {
                   @(Get-CimInstance Win32_Process -Filter $mt5ProcessFilter -ErrorAction Stop | Where-Object {
-                      ($_.Name -notin @($terminalName, 'terminal64.exe')) -or $_.SessionId -gt 0 -or ($_.CommandLine -match '(?i)/portable')
+                      if ([string]::IsNullOrWhiteSpace($_.ExecutablePath)) { return $false }
+                      $exeFullPath = [System.IO.Path]::GetFullPath($_.ExecutablePath)
+                      if ($_.Name -in @($terminalName, 'terminal64.exe')) {
+                          return [string]::Equals($exeFullPath, $terminalPath, [System.StringComparison]::OrdinalIgnoreCase) -and
+                                 ($_.SessionId -gt 0 -or ($_.CommandLine -match '(?i)/portable'))
+                      }
+                      return $exeFullPath.StartsWith($normalizedDataRoot, [System.StringComparison]::OrdinalIgnoreCase)
                   })
               }
               $mt5Processes = & $getTargetMt5Processes
