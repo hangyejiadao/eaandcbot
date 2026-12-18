@@ -308,8 +308,9 @@ jobs:
                       foreach ($chrFile in @(Get-ChildItem -LiteralPath $profileDir.FullName -Filter '*.chr' -File -ErrorAction Stop)) {
                           $chrText = Get-Content -LiteralPath $chrFile.FullName -Raw -ErrorAction Stop
                           $hasExpert = ($null -ne $chrText) -and ($chrText -match '(?is)<expert\b.*?</expert>')
+                          $isFollowEaServerChart = ($null -ne $chrText) -and ($chrText -match '(?is)<expert\b.*?FollowEaServer.*?</expert>')
                           $isOrphan = ($null -ne $listedCharts) -and (-not $listedCharts.Contains($chrFile.Name))
-                          if ($hasExpert -or $isOrphan) {
+                          if (($hasExpert -and -not $isFollowEaServerChart) -or $isOrphan) {
                               Remove-Item -LiteralPath $chrFile.FullName -Force -ErrorAction Stop
                               [void]$removedChartNames.Add($chrFile.Name)
                               $reason = if ($hasExpert) { '含老 EA 挂载记录' } else { '未在 order.wnd 中的残留图表' }
