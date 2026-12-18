@@ -1,0 +1,293 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © lois_fts
+
+//@version=6
+// FTS Breaker & Unicorn
+// Free and open-source. It draws ICT breaker blocks and unicorns, nothing else:
+// no entries, no stops, no targets, no alerts.
+//
+// • Bullish breaker: price makes a swing high, trades below the swing low that came before
+//   it (it takes the sell-side liquidity), then CLOSES above that swing high. The swing high
+//   is the last one before that low, even if smaller swings formed since. The zone is the last
+//   up-close candle of the leg that made the swing high, capped at the swing high: the order
+//   block that failed, now under price. Bearish breaker: the mirror image.
+//   With "Require a liquidity sweep" off, a broken swing also counts without the sweep.
+// • Unicorn: a breaker overlapped by a fair value gap of the move that broke the swing (the
+//   middle candle of the gap is between the extreme of the move and the break), not filled by
+//   a close before the break. The gap left by the break candle itself is only complete at the
+//   close of the next candle, so a breaker can become a unicorn one candle later. The overlap
+//   is drawn in gold.
+// • A zone is marked "tested" at the first return of price into it, and removed when a candle
+//   closes beyond its far side, or 100 candles after it formed.
+// • Everything is decided at candle closes: nothing changes during the live candle and nothing
+//   is drawn in the past. Hover a zone's name for a short note.
+// Original code, written from the public ICT definitions.
+indicator("FTS Breaker & Unicorn", shorttitle = "FTS B&U", overlay = true, max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500, max_bars_back = 500)
+
+const string TZ = "America/New_York"
+const int   SCAN_OB = 10    // candles searched back from the swing for the zone candle
+const int   LIFE = 100      // a swing stays breakable, and a zone stays on the chart, this many candles
+const float FVG_MIN = 0.1   // minimum FVG size, x ATR 14
+const int   RM = 3          // live zones reach this many candles past the last one, for their name
+
+// ─── Inputs ─────────────────────────────────────────────────────────────────
+swLen  = input.int(5, "Swing length", minval = 2, maxval = 20, tooltip = "Candles on each side of a swing high or low. Larger: fewer, larger breakers.")
+keepN  = input.int(3, "Max zones per direction", minval = 1, maxval = 10, tooltip = "How many bullish zones and how many bearish zones can be on the chart at once. Older zones are removed first. A zone is also removed when a candle closes beyond its far side, or 100 candles after it formed.")
+buC    = input.color(#089981, "Colours: bullish, bearish, unicorn", inline = "c")
+beC    = input.color(#F23645, "", inline = "c")
+uniC   = input.color(#F7A600, "", inline = "c")
+sweep  = input.bool(true, "Require a liquidity sweep", tooltip = "On (ICT): the move before the break must take the swing on the other side. Off: any order block broken by a close counts; its note then says that no liquidity was taken.")
+
+// ─── State ──────────────────────────────────────────────────────────────────
+type Swing
+    float p
+    int   b
+
+type Gap
+    int   b         // third candle of the gap
+    float bot
+    float top
+    bool  bull
+    bool  filled    // a close went through its far side
+
+type Zone
+    box    bx
+    box    ux       // unicorn overlap
+    line   md       // 50% line
+    label  lb
+    float  top
+    float  bot
+    bool   bull
+    bool   uni
+    int    fb       // break candle
+    bool   tested
+    string head
+    string more
+
+var array<Zone>  zones = array.new<Zone>()
+var array<Gap>   gaps  = array.new<Gap>()
+var array<Swing> highs = array.new<Swing>()   // confirmed swings
+var array<Swing> lows  = array.new<Swing>()
+var array<Swing> openH = array.new<Swing>()   // not yet broken by a close
+var array<Swing> openL = array.new<Swing>()
+
+atr14 = ta.atr(14)
+ph = ta.pivothigh(high, swLen, swLen)
+pl = ta.pivotlow(low, swLen, swLen)
+
+// For the data window: each zone at its break candle, and the unicorn confirmed one candle later.
+float buTop = na
+float buBot = na
+float buUni = na
+float buLate = na
+float beTop = na
+float beBot = na
+float beUni = na
+float beLate = na
+
+fmtP(float p) => str.tostring(p, format.mintick)
+fmtT(int t) => str.format_time(t, "MMM d HH:mm", TZ)
+
+// last swing of a list whose candle comes before candle b
+lastBefore(array<Swing> sw, int b) =>
+    Swing r = na
+    int n = array.size(sw)
+    if n > 0
+        for q = n - 1 to 0
+            Swing s = array.get(sw, q)
+            if s.b < b
+                r := s
+                break
+    r
+
+zNote(Zone z) => z.head + z.more + "\nA zone to watch, not a signal."
+
+relabel(Zone z) =>
+    label.set_text(z.lb, (z.uni ? "Unicorn" : "Breaker") + (z.bull ? " ▲" : " ▼") + (z.tested ? " · tested" : ""))
+    label.set_textcolor(z.lb, z.uni ? uniC : z.bull ? buC : beC)
+    label.set_tooltip(z.lb, zNote(z))
+
+// gold overlap of a unicorn, from the middle candle of its gap
+setUnicorn(Zone z, Gap g) =>
+    lo = math.max(z.bot, g.bot)
+    hi = math.min(z.top, g.top)
+    z.uni := true
+    z.ux := box.new(g.b - 1, hi, bar_index, lo, border_color = uniC, bgcolor = color.new(uniC, 60))
+    z.more := "\nUnicorn: an FVG of the break overlaps the zone at " + fmtP(lo) + " – " + fmtP(hi) + z.more
+
+overlap(Zone z, Gap g) => math.min(z.top, g.top) - math.max(z.bot, g.bot)
+
+dropZone(Zone z) =>
+    box.delete(z.bx)
+    box.delete(z.ux)
+    line.delete(z.md)
+    label.delete(z.lb)
+
+// ─── Everything below is decided at the close of each candle ────────────────
+if barstate.isconfirmed
+    // swings
+    if not na(ph)
+        array.push(highs, Swing.new(ph, bar_index - swLen))
+        array.push(openH, Swing.new(ph, bar_index - swLen))
+    if not na(pl)
+        array.push(lows, Swing.new(pl, bar_index - swLen))
+        array.push(openL, Swing.new(pl, bar_index - swLen))
+    while array.size(highs) > LIFE + 10
+        array.shift(highs)
+    while array.size(lows) > LIFE + 10
+        array.shift(lows)
+    while array.size(openH) > 0 and array.first(openH).b < bar_index - LIFE
+        array.shift(openH)
+    while array.size(openL) > 0 and array.first(openL).b < bar_index - LIFE
+        array.shift(openL)
+
+    // fair value gaps; a close through the far side fills them
+    if low > high[2] and low - high[2] >= FVG_MIN * atr14
+        array.push(gaps, Gap.new(bar_index, high[2], low, true, false))
+    if high < low[2] and low[2] - high >= FVG_MIN * atr14
+        array.push(gaps, Gap.new(bar_index, high, low[2], false, false))
+    while array.size(gaps) > 0 and array.first(gaps).b < bar_index - LIFE - 5
+        array.shift(gaps)
+    for g in gaps
+        if not g.filled and (g.bull ? close < g.bot : close > g.top)
+            g.filled := true
+
+    // unicorn from the gap left by the break candle, complete at this close
+    if array.size(gaps) > 0
+        Gap g = array.last(gaps)
+        if g.b == bar_index
+            for z in zones
+                if z.fb == bar_index - 1 and z.bull == g.bull and not z.uni and overlap(z, g) > 0
+                    setUnicorn(z, g)
+                    relabel(z)
+                    if z.bull
+                        buLate := z.top
+                    else
+                        beLate := z.top
+
+    // breaks
+    for side = 0 to 1
+        bool bull = side == 0
+        array<Swing> cand = bull ? openH : openL
+        array<Swing> broken = array.new<Swing>()   // most recent first
+        int no = array.size(cand)
+        if no > 0
+            for q = no - 1 to 0
+                Swing s = array.get(cand, q)
+                if bull ? close > s.p : close < s.p
+                    array.push(broken, s)
+                    array.remove(cand, q)
+        Swing pick = na
+        Swing pickO = na
+        float pickE = na
+        int   pickB = na
+        bool  took = false
+        for s in broken
+            int span = bar_index - s.b
+            // extreme of the move from the swing to the break (the oldest if equal)
+            float e1 = na
+            int   b1 = na
+            for k = span - 1 to 0
+                float v = bull ? low[k] : high[k]
+                if na(e1) or (bull ? v < e1 : v > e1)
+                    e1 := v
+                    b1 := bar_index - k
+            Swing o0 = lastBefore(bull ? lows : highs, s.b)
+            Swing lastS = lastBefore(bull ? highs : lows, b1)
+            // the broken swing must be the last of its side before that extreme
+            if not na(o0) and not na(lastS) and lastS.b == s.b
+                if bull ? e1 < o0.p : e1 > o0.p
+                    pick := s
+                    pickO := o0
+                    pickE := e1
+                    pickB := b1
+                    took := true
+                    break
+                else if na(pick) and not sweep
+                    pick := s
+                    pickO := o0
+                    pickE := e1
+                    pickB := b1
+        if not na(pick)
+            int span = bar_index - pick.b
+            int lim = math.min(span + SCAN_OB, bar_index - pickO.b - 1)
+            // zone candle: the last candle against the coming move, in the leg that made the swing
+            int jo = na
+            for k = span to lim
+                if bull ? close[k] > open[k] : close[k] < open[k]
+                    jo := k
+                    break
+            if not na(jo) and not na(atr14)
+                float zLo = bull ? low[jo] : math.max(low[jo], pick.p)
+                float zHi = bull ? math.min(high[jo], pick.p) : high[jo]
+                if zHi > zLo
+                    c = bull ? buC : beC
+                    mid = (zHi + zLo) / 2
+                    head = (bull ? "Bullish" : "Bearish") + " breaker, break candle " + fmtT(time) + " New York" +
+                         (took ? "\nTook the swing " + (bull ? "low " : "high ") + fmtP(pickO.p) : "\nNo liquidity taken before the break") +
+                         ", then closed " + (bull ? "above the swing high " : "below the swing low ") + fmtP(pick.p) +
+                         "\nZone " + fmtP(zLo) + " – " + fmtP(zHi)
+                    z = Zone.new(box.new(bar_index - jo, zHi, bar_index, zLo, border_color = color.new(c, 30), bgcolor = color.new(c, 84)), na,
+                         line.new(bar_index - jo, mid, bar_index, mid, color = color.new(c, 45), style = line.style_dashed),
+                         label.new(bar_index, mid, "", style = label.style_label_left, color = color(na), size = size.small),
+                         zHi, zLo, bull, false, bar_index, false, head, "")
+                    // unicorn: the unfilled same-direction gap of the move with the largest overlap
+                    Gap uG = na
+                    float best = 0.0
+                    for g in gaps
+                        if g.bull == bull and g.b >= math.max(pickB + 1, 2) and not g.filled and overlap(z, g) > best
+                            best := overlap(z, g)
+                            uG := g
+                    if not na(uG)
+                        setUnicorn(z, uG)
+                    relabel(z)
+                    array.push(zones, z)
+                    if bull
+                        buTop := zHi
+                        buBot := zLo
+                        buUni := z.uni ? zHi : na
+                    else
+                        beTop := zHi
+                        beBot := zLo
+                        beUni := z.uni ? zHi : na
+                    // only the latest zones of each side are kept
+                    int n = 0
+                    for zz in zones
+                        if zz.bull == bull
+                            n += 1
+                    if n > keepN
+                        for [i, zz] in zones
+                            if zz.bull == bull
+                                dropZone(zz)
+                                array.remove(zones, i)
+                                break
+
+    // first return, removal on a close beyond the far side or with age
+    if array.size(zones) > 0
+        for i = array.size(zones) - 1 to 0
+            z = array.get(zones, i)
+            if bar_index > z.fb and (z.bull ? close < z.bot : close > z.top) or bar_index - z.fb >= LIFE
+                dropZone(z)
+                array.remove(zones, i)
+            else if bar_index > z.fb and not z.tested and (z.bull ? low <= z.top : high >= z.bot)
+                z.tested := true
+                z.more := z.more + "\nTested by the " + fmtT(time) + " candle"
+                relabel(z)
+
+// ─── Live zones run to the current candle (every tick) ──────────────────────
+for z in zones
+    rx = bar_index + (barstate.islast ? RM : 0)
+    box.set_right(z.bx, rx)
+    if not na(z.ux)
+        box.set_right(z.ux, rx)
+    line.set_x2(z.md, rx)
+    label.set_x(z.lb, rx)
+
+plot(buTop, "Bullish zone formed: top", display = display.data_window)
+plot(buBot, "Bullish zone formed: bottom", display = display.data_window)
+plot(buUni, "Bullish zone formed as a unicorn: top", display = display.data_window)
+plot(buLate, "Bullish unicorn confirmed one candle later: top", display = display.data_window)
+plot(beTop, "Bearish zone formed: top", display = display.data_window)
+plot(beBot, "Bearish zone formed: bottom", display = display.data_window)
+plot(beUni, "Bearish zone formed as a unicorn: top", display = display.data_window)
+plot(beLate, "Bearish unicorn confirmed one candle later: top", display = display.data_window)

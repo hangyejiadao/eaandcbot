@@ -1,0 +1,497 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © lois_fts
+
+//@version=6
+// FTS ICT Concepts
+// Free and open-source. It draws ICT concepts on the chart and does nothing else:
+// killzones, session and daily liquidity, opening prices, fair value gaps and their
+// inversions, market structure (BOS / CHoCH), premium / discount, and a daily bias panel.
+// No entries, no stops, no targets, no alerts. The panel describes the context of the
+// day; it does not predict the next move.
+//
+// Original code, written from public ICT definitions. Killzones and opening prices are
+// always computed in New York time, so daylight saving changes are handled on their own.
+indicator("FTS ICT Concepts", shorttitle = "FTS ICT", overlay = true, max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500, max_bars_back = 500)
+
+const string TZ = "America/New_York"
+
+// ─── Inputs ─────────────────────────────────────────────────────────────────
+gK = "Killzones (New York time)"
+showKz  = input.bool(true, "Show killzones", group = gK)
+kzAsOn  = input.bool(true, "Asia", inline = "as", group = gK)
+kzAsS   = input.session("2000-0000", "", inline = "as", group = gK)
+kzAsC   = input.color(color.new(#9C27B0, 90), "", inline = "as", group = gK)
+kzLoOn  = input.bool(true, "London", inline = "lo", group = gK)
+kzLoS   = input.session("0300-0500", "", inline = "lo", group = gK)
+kzLoC   = input.color(color.new(#2962FF, 90), "", inline = "lo", group = gK)
+kzNyOn  = input.bool(true, "New York", inline = "ny", group = gK)
+kzNyS   = input.session("0830-1100", "", inline = "ny", group = gK)
+kzNyC   = input.color(color.new(#089981, 90), "", inline = "ny", group = gK)
+kzLcOn  = input.bool(true, "London close", inline = "lc", group = gK)
+kzLcS   = input.session("1100-1200", "", inline = "lc", group = gK)
+kzLcC   = input.color(color.new(#F7A600, 90), "", inline = "lc", group = gK)
+sbOn    = input.bool(false, "Silver Bullet windows (10:00-11:00 and 14:00-15:00)", group = gK)
+kzDays  = input.int(3, "Days of killzones kept", minval = 1, maxval = 15, group = gK)
+kzLiq   = input.bool(true, "Keep each killzone's high and low as liquidity", group = gK, tooltip = "When a killzone ends, its high and low stay on the chart until price trades through them.")
+
+gL = "Liquidity levels"
+pdOn    = input.bool(true, "Previous day high / low (PDH / PDL)", group = gL)
+pwOn    = input.bool(true, "Previous week high / low (PWH / PWL)", group = gL)
+liqC    = input.color(#787B86, "Level colour", group = gL)
+takenSt = input.string("Dotted", "Once price has traded through", options = ["Dotted", "Hide"], group = gL, tooltip = "A level is taken as soon as a wick trades beyond it. It then stops extending.")
+maxLiq  = input.int(30, "Levels kept", minval = 5, maxval = 100, group = gL)
+liqFar  = input.float(3.0, "Hide untaken levels farther than (x daily ATR, 0 = never)", minval = 0, step = 0.5, group = gL, tooltip = "A level far from price would stretch the price scale and flatten the candles. It reappears as soon as price comes back within this distance.")
+
+gO = "Opening prices (New York time)"
+moOn    = input.bool(true, "Midnight open (00:00)", group = gO)
+o830On  = input.bool(true, "08:30 open", group = gO)
+o930On  = input.bool(true, "09:30 open (US cash open)", group = gO)
+openC   = input.color(#2962FF, "Colour", group = gO)
+openDays = input.int(2, "Days kept", minval = 1, maxval = 10, group = gO)
+
+gF = "Fair value gaps"
+fvgOn   = input.bool(true, "Show FVGs", group = gF)
+ifvgOn  = input.bool(true, "Show inversions (IFVG)", group = gF, tooltip = "An FVG becomes an inversion when a candle CLOSES beyond its far edge. The inversion ends when a candle closes back beyond the other edge.")
+fvgMin  = input.float(0.1, "Minimum size (x ATR 14)", minval = 0, step = 0.05, group = gF)
+fvgMax  = input.int(8, "FVGs kept per side", minval = 1, maxval = 50, group = gF)
+fvgBuC  = input.color(color.new(#089981, 82), "Colours: bullish, bearish, inverted", inline = "fc", group = gF)
+fvgBeC  = input.color(color.new(#F23645, 82), "", inline = "fc", group = gF)
+fvgInC  = input.color(color.new(#787B86, 78), "", inline = "fc", group = gF)
+
+gS = "Market structure"
+msOn    = input.bool(true, "Show BOS / CHoCH", group = gS, tooltip = "A break needs a CLOSE beyond the swing, not a wick. CHoCH = the first break against the current structure; BOS = a break in its direction.")
+swLen   = input.int(5, "Swing length (bars on each side)", minval = 2, maxval = 20, group = gS)
+swLbl   = input.bool(true, "Label swings (HH, HL, LH, LL)", group = gS)
+msBuC   = input.color(#089981, "Colours: bullish, bearish", inline = "mc", group = gS)
+msBeC   = input.color(#F23645, "", inline = "mc", group = gS)
+msKeep  = input.int(20, "Breaks and swing labels kept", minval = 5, maxval = 100, group = gS)
+pdzOn   = input.bool(true, "Premium / discount of the last leg", group = gS, tooltip = "The leg that made the last BOS or CHoCH: from the swing it started at to the extreme reached since. Above its 50% (equilibrium) is premium, below is discount. Drawn as a narrow gauge right of price.")
+
+gB = "Daily bias panel"
+panelOn  = input.bool(true, "Show panel", group = gB)
+panelPos = input.string("Top right", "Position", options = ["Top right", "Bottom right", "Top left", "Bottom left"], group = gB)
+panelSz  = input.string("Small", "Text size", options = ["Tiny", "Small", "Normal"], group = gB)
+dLen     = input.int(2, "Daily swing length", minval = 1, maxval = 5, group = gB, tooltip = "The daily bias is the direction of the last daily close beyond a daily swing (swings of this many days on each side), read at yesterday's close: it does not move during the day.")
+
+// ─── Shared state ───────────────────────────────────────────────────────────
+tfSec = timeframe.in_seconds()
+intra = timeframe.isintraday and tfSec <= 3600
+intra30 = timeframe.isintraday and tfSec <= 1800
+
+nyH    = hour(time, TZ)
+nyM    = minute(time, TZ)
+nyMins = nyH * 60 + nyM
+nyDate = year(time, TZ) * 10000 + month(time, TZ) * 100 + dayofmonth(time, TZ)
+newNyDay = nyDate != nyDate[1]
+
+type Liq
+    float  price
+    bool   isHigh
+    string name
+    bool   taken
+    line   ln
+    label  lb
+
+type Fvg
+    box   bx
+    float top
+    float bot
+    bool  isBull
+    int   state   // 0 open, 1 inverted, 2 finished
+
+var array<Liq>   liqs    = array.new<Liq>()
+var array<box>   kzBoxes = array.new<box>()
+var array<Fvg>   fvgs    = array.new<Fvg>()
+var array<line>  openLns = array.new<line>()
+var array<label> openLbs = array.new<label>()
+var array<line>  msLns   = array.new<line>()
+var array<label> msLbs   = array.new<label>()
+var array<label> swLbs   = array.new<label>()
+
+fmtP(float p) => str.tostring(p, format.mintick)
+
+// ─── Liquidity levels ───────────────────────────────────────────────────────
+addLiq(float p, bool isH, string nm) =>
+    if not na(p)
+        ln = line.new(bar_index, p, bar_index + 1, p, extend = extend.right, color = color.new(liqC, 20), width = 1)
+        lb = label.new(bar_index, p, nm, style = label.style_none, textcolor = liqC, size = size.small)
+        array.push(liqs, Liq.new(p, isH, nm, false, ln, lb))
+        while array.size(liqs) > maxLiq
+            old = array.shift(liqs)
+            line.delete(old.ln)
+            label.delete(old.lb)
+
+// ─── Killzones ──────────────────────────────────────────────────────────────
+kzTrack(bool on, string sess, color c, string nm) =>
+    var box   bx = na
+    var float hi = na
+    var float lo = na
+    inS = on and intra and not na(time(timeframe.period, sess, TZ))
+    started = inS and not inS[1]
+    ended   = not inS and inS[1]
+    if started
+        hi := high
+        lo := low
+        if showKz
+            bx := box.new(bar_index, high, bar_index, low, border_color = color.new(c, 55), bgcolor = c, text = nm, text_size = size.small, text_color = color.new(c, 10), text_halign = text.align_left, text_valign = text.align_top)
+            array.push(kzBoxes, bx)
+    else if inS
+        hi := math.max(hi, high)
+        lo := math.min(lo, low)
+        if showKz and not na(bx)
+            box.set_right(bx, bar_index)
+            box.set_top(bx, hi)
+            box.set_bottom(bx, lo)
+    [ended, hi, lo]
+
+[asEnd, asHi, asLo] = kzTrack(kzAsOn, kzAsS, kzAsC, "Asia")
+[loEnd, loHi, loLo] = kzTrack(kzLoOn, kzLoS, kzLoC, "London")
+[nyEnd, nyHi, nyLo] = kzTrack(kzNyOn, kzNyS, kzNyC, "New York")
+[lcEnd, lcHi, lcLo] = kzTrack(kzLcOn, kzLcS, kzLcC, "London close")
+[sb1End, sb1Hi, sb1Lo] = kzTrack(sbOn, "1000-1100", color.new(#787B86, 92), "Silver Bullet")
+[sb2End, sb2Hi, sb2Lo] = kzTrack(sbOn, "1400-1500", color.new(#787B86, 92), "Silver Bullet")
+
+while array.size(kzBoxes) > kzDays * 6
+    box.delete(array.shift(kzBoxes))
+
+if kzLiq
+    if asEnd
+        addLiq(asHi, true, "Asia H")
+        addLiq(asLo, false, "Asia L")
+    if loEnd
+        addLiq(loHi, true, "London H")
+        addLiq(loLo, false, "London L")
+    if nyEnd
+        addLiq(nyHi, true, "NY H")
+        addLiq(nyLo, false, "NY L")
+    if lcEnd
+        addLiq(lcHi, true, "LC H")
+        addLiq(lcLo, false, "LC L")
+
+// ─── Previous day and week ──────────────────────────────────────────────────
+dStruct(int len) =>
+    var int   tr = 0
+    var float sh = na
+    var float sl = na
+    ph_ = ta.pivothigh(high, len, len)
+    pl_ = ta.pivotlow(low, len, len)
+    if not na(ph_)
+        sh := ph_
+    if not na(pl_)
+        sl := pl_
+    if not na(sh) and close > sh
+        tr := 1
+        sh := na
+    if not na(sl) and close < sl
+        tr := -1
+        sl := na
+    tr
+
+dStructPrev(int len) =>
+    t = dStruct(len)
+    t[1]
+
+// Values of yesterday's daily candle (and the day before), fixed for the whole day.
+[dTr, yH, yL, yC, ppH, ppL, dAtr] = request.security(syminfo.tickerid, "D", [dStructPrev(dLen), high[1], low[1], close[1], high[2], low[2], ta.atr(14)[1]], lookahead = barmerge.lookahead_on)
+[pwH, pwL] = request.security(syminfo.tickerid, "W", [high[1], low[1]], lookahead = barmerge.lookahead_on)
+
+newD = timeframe.change("D")
+newW = timeframe.change("W")
+
+if pdOn and intra and newD
+    addLiq(yH, true, "PDH")
+    addLiq(yL, false, "PDL")
+if pwOn and timeframe.isintraday and tfSec <= 14400 and newW
+    addLiq(pwH, true, "PWH")
+    addLiq(pwL, false, "PWL")
+
+// A level is taken as soon as a wick trades beyond it.
+if array.size(liqs) > 0
+    for l in liqs
+        if not l.taken and (l.isHigh ? high > l.price : low < l.price)
+            l.taken := true
+            if takenSt == "Hide"
+                line.delete(l.ln)
+                label.delete(l.lb)
+            else
+                line.set_extend(l.ln, extend.none)
+                line.set_x2(l.ln, bar_index)
+                line.set_style(l.ln, line.style_dotted)
+                line.set_color(l.ln, color.new(liqC, 55))
+                label.set_textcolor(l.lb, color.new(liqC, 55))
+
+// ─── Opening prices ─────────────────────────────────────────────────────────
+var line moLn  = na
+var line o830Ln = na
+var line o930Ln = na
+var float moP  = na
+var bool got830 = false
+var bool got930 = false
+
+openLine(float p, string nm) =>
+    ln = line.new(bar_index, p, bar_index, p, color = openC, style = line.style_dashed, width = 1)
+    lb = label.new(bar_index, p, nm, style = label.style_none, textcolor = openC, size = size.small)
+    array.push(openLns, ln)
+    array.push(openLbs, lb)
+    while array.size(openLns) > openDays * 3
+        line.delete(array.shift(openLns))
+        label.delete(array.shift(openLbs))
+    ln
+
+if newNyDay
+    got830 := false
+    got930 := false
+    moP := na
+    if moOn and intra and nyH == 0
+        moP := open
+        moLn := openLine(open, "Midnight open")
+if o830On and intra30 and not got830 and nyMins == 510
+    got830 := true
+    o830Ln := openLine(open, "08:30")
+if o930On and intra30 and not got930 and nyMins == 570
+    got930 := true
+    o930Ln := openLine(open, "09:30")
+
+// The day's opening lines run until 17:00 New York, the futures daily close.
+if nyMins < 1020
+    if not na(moLn) and not na(moP)
+        line.set_x2(moLn, bar_index)
+    if not na(o830Ln) and got830
+        line.set_x2(o830Ln, bar_index)
+    if not na(o930Ln) and got930
+        line.set_x2(o930Ln, bar_index)
+
+// ─── Fair value gaps ────────────────────────────────────────────────────────
+atr14 = ta.atr(14)
+bullGap = low > high[2] and (low - high[2]) >= fvgMin * atr14
+bearGap = high < low[2] and (low[2] - high) >= fvgMin * atr14
+
+countSide(bool bull) =>
+    n = 0
+    for f in fvgs
+        if f.isBull == bull
+            n += 1
+    n
+
+dropOldest(bool bull) =>
+    for [i, f] in fvgs
+        if f.isBull == bull
+            box.delete(f.bx)
+            array.remove(fvgs, i)
+            break
+
+if fvgOn and bullGap
+    array.push(fvgs, Fvg.new(box.new(bar_index - 2, low, bar_index, high[2], border_color = color(na), bgcolor = fvgBuC, extend = extend.right, text = "FVG", text_size = size.tiny, text_color = color.new(fvgBuC, 0), text_halign = text.align_right), low, high[2], true, 0))
+    if countSide(true) > fvgMax
+        dropOldest(true)
+if fvgOn and bearGap
+    array.push(fvgs, Fvg.new(box.new(bar_index - 2, low[2], bar_index, high, border_color = color(na), bgcolor = fvgBeC, extend = extend.right, text = "FVG", text_size = size.tiny, text_color = color.new(fvgBeC, 0), text_halign = text.align_right), low[2], high, false, 0))
+    if countSide(false) > fvgMax
+        dropOldest(false)
+
+if array.size(fvgs) > 0
+    for f in fvgs
+        if f.state == 0
+            inv    = f.isBull ? close < f.bot : close > f.top
+            filled = f.isBull ? low <= f.bot : high >= f.top
+            if inv and ifvgOn
+                f.state := 1
+                box.set_bgcolor(f.bx, fvgInC)
+                box.set_text(f.bx, "IFVG")
+                box.set_text_color(f.bx, color.new(fvgInC, 0))
+            else if filled
+                f.state := 2
+                box.set_extend(f.bx, extend.none)
+                box.set_right(f.bx, bar_index)
+        else if f.state == 1
+            back = f.isBull ? close > f.top : close < f.bot
+            if back
+                f.state := 2
+                box.set_extend(f.bx, extend.none)
+                box.set_right(f.bx, bar_index)
+
+// ─── Market structure ───────────────────────────────────────────────────────
+ph = ta.pivothigh(high, swLen, swLen)
+pl = ta.pivotlow(low, swLen, swLen)
+
+var float lastSh  = na
+var int   lastShB = na
+var bool  shOpen  = false
+var float lastSl  = na
+var int   lastSlB = na
+var bool  slOpen  = false
+var int   trend   = 0
+// The leg that made the last break: it starts at the swing on the other side and runs to the
+// extreme reached since (it keeps extending until the next break).
+var float legHi   = na
+var float legLo   = na
+var int   legB    = na
+var int   legDir  = 0
+// Lowest low since the last swing low, highest high since the last swing high: where the
+// leg that breaks structure starts (ICT: the swing the move came from).
+var float runLo   = na
+var int   runLoB  = na
+var float runHi   = na
+var int   runHiB  = na
+if na(runLo) or low < runLo
+    runLo  := low
+    runLoB := bar_index
+if na(runHi) or high > runHi
+    runHi  := high
+    runHiB := bar_index
+
+if not na(ph)
+    if msOn and swLbl and not na(lastSh)
+        array.push(swLbs, label.new(bar_index - swLen, ph, ph > lastSh ? "HH" : "LH", style = label.style_label_down, color = color(na), textcolor = color.new(#787B86, 0), size = size.tiny))
+    lastSh  := ph
+    lastShB := bar_index - swLen
+    shOpen  := true
+    runHi   := ph
+    runHiB  := bar_index - swLen
+if not na(pl)
+    if msOn and swLbl and not na(lastSl)
+        array.push(swLbs, label.new(bar_index - swLen, pl, pl > lastSl ? "HL" : "LL", style = label.style_label_up, color = color(na), textcolor = color.new(#787B86, 0), size = size.tiny))
+    lastSl  := pl
+    lastSlB := bar_index - swLen
+    slOpen  := true
+    runLo   := pl
+    runLoB  := bar_index - swLen
+
+if legDir == 1
+    legHi := math.max(legHi, high)
+if legDir == -1
+    legLo := math.min(legLo, low)
+
+if shOpen and close > lastSh
+    tag = trend == -1 ? "CHoCH" : "BOS"
+    trend  := 1
+    shOpen := false
+    legDir := 1
+    legLo  := runLo
+    legHi  := high
+    legB   := runLoB
+    if msOn
+        array.push(msLns, line.new(lastShB, lastSh, bar_index, lastSh, color = msBuC, style = line.style_dashed, width = 1))
+        array.push(msLbs, label.new(int(math.round((lastShB + bar_index) / 2)), lastSh, tag, style = label.style_label_down, color = color(na), textcolor = msBuC, size = size.small))
+if slOpen and close < lastSl
+    tag = trend == 1 ? "CHoCH" : "BOS"
+    trend  := -1
+    slOpen := false
+    legDir := -1
+    legHi  := runHi
+    legLo  := low
+    legB   := runHiB
+    if msOn
+        array.push(msLns, line.new(lastSlB, lastSl, bar_index, lastSl, color = msBeC, style = line.style_dashed, width = 1))
+        array.push(msLbs, label.new(int(math.round((lastSlB + bar_index) / 2)), lastSl, tag, style = label.style_label_up, color = color(na), textcolor = msBeC, size = size.small))
+
+// Only the latest breaks and swing labels stay: older ones would crowd the chart and use up
+// TradingView's 500 drawings, which would then delete the liquidity levels first.
+while array.size(msLns) > msKeep
+    line.delete(array.shift(msLns))
+while array.size(msLbs) > msKeep
+    label.delete(array.shift(msLbs))
+while array.size(swLbs) > msKeep * 2
+    label.delete(array.shift(swLbs))
+
+// ─── Premium / discount ─────────────────────────────────────────────────────
+var box  premBx = na
+var box  discBx = na
+var line eqLn   = na
+var label eqLb  = na
+
+if barstate.islast and pdzOn and legDir != 0 and legHi > legLo
+    eq = (legHi + legLo) / 2
+    gaL = bar_index + 2
+    gaR = bar_index + 8
+    if na(premBx)
+        premBx := box.new(gaL, legHi, gaR, eq, border_color = color.new(#F23645, 60), bgcolor = color.new(#F23645, 85), text = "P", text_size = size.tiny, text_color = color.new(#F23645, 0))
+        discBx := box.new(gaL, eq, gaR, legLo, border_color = color.new(#089981, 60), bgcolor = color.new(#089981, 85), text = "D", text_size = size.tiny, text_color = color.new(#089981, 0))
+        eqLn := line.new(legB, eq, gaR, eq, color = color.new(#787B86, 40), style = line.style_dotted)
+        eqLb := label.new(gaR, eq, "EQ " + fmtP(eq), style = label.style_label_left, color = color(na), textcolor = color.new(#787B86, 0), size = size.tiny)
+    else
+        box.set_lefttop(premBx, gaL, legHi)
+        box.set_rightbottom(premBx, gaR, eq)
+        box.set_lefttop(discBx, gaL, eq)
+        box.set_rightbottom(discBx, gaR, legLo)
+        line.set_xy1(eqLn, legB, eq)
+        line.set_xy2(eqLn, gaR, eq)
+        label.set_xy(eqLb, gaR, eq)
+        label.set_text(eqLb, "EQ " + fmtP(eq))
+
+// Untaken levels carry their label at the right edge, where price is.
+// A level farther than liqFar daily ATR is folded back to its own bar, off screen: an extended
+// line or a label at the right edge would make TradingView's auto scale include it.
+if barstate.islast and array.size(liqs) > 0
+    for l in liqs
+        if not l.taken
+            far = liqFar > 0 and not na(dAtr) and math.abs(l.price - close) > liqFar * dAtr
+            if far
+                line.set_extend(l.ln, extend.none)
+                line.set_x2(l.ln, line.get_x1(l.ln))
+                label.set_xy(l.lb, line.get_x1(l.ln), l.price)
+                label.set_text(l.lb, "")
+            else
+                line.set_extend(l.ln, extend.right)
+                label.set_xy(l.lb, bar_index + 3, l.price)
+                label.set_style(l.lb, label.style_label_left)
+                label.set_color(l.lb, color(na))
+                label.set_text(l.lb, l.name + " " + fmtP(l.price))
+
+// ─── Daily bias panel ───────────────────────────────────────────────────────
+tPos = switch panelPos
+    "Top right"    => position.top_right
+    "Bottom right" => position.bottom_right
+    "Top left"     => position.top_left
+    => position.bottom_left
+tSz = switch panelSz
+    "Tiny"   => size.tiny
+    "Normal" => size.normal
+    => size.small
+
+var table tb = table.new(tPos, 2, 9, bgcolor = color.new(#131722, 12), border_color = color.new(#787B86, 60), border_width = 1, frame_color = color.new(#787B86, 40), frame_width = 1)
+
+row(int r, string k, string v, color vc) =>
+    table.cell(tb, 0, r, k, text_color = color.new(#D1D4DC, 0), text_size = tSz, text_halign = text.align_left)
+    table.cell(tb, 1, r, v, text_color = vc, text_size = tSz, text_halign = text.align_left)
+
+if barstate.islast and panelOn and timeframe.isintraday
+    white = color.new(#FFFFFF, 0)
+    grey  = color.new(#9598A1, 0)
+    up    = color.new(#22AB94, 0)
+    dn    = color.new(#F7525F, 0)
+    table.cell(tb, 0, 0, "FTS · Daily bias", text_color = white, text_size = tSz, text_halign = text.align_left)
+    table.cell(tb, 1, 0, dTr == 1 ? "Bullish" : dTr == -1 ? "Bearish" : "Not set", text_color = dTr == 1 ? up : dTr == -1 ? dn : grey, text_size = tSz, text_halign = text.align_left)
+    row(1, "Daily structure", dTr == 1 ? "Last break: up" : dTr == -1 ? "Last break: down" : "No break yet", grey)
+    yday = yH > ppH and yL < ppL ? "Took both sides (outside day)" : yH > ppH ? "Took the prior day's high" : yL < ppL ? "Took the prior day's low" : "Inside the prior day"
+    row(2, "Yesterday", na(ppH) ? "—" : yday, grey)
+    yMid = (yH + yL) / 2
+    row(3, "Yesterday's close", na(yC) ? "—" : yC > yMid ? "Upper half (premium)" : "Lower half (discount)", yC > yMid ? dn : up)
+    row(4, "Price vs midnight open", na(moP) ? "—" : close > moP ? "Above" : close < moP ? "Below" : "At", na(moP) ? grey : close > moP ? up : dn)
+    inYday = close > yH ? "Above yesterday's high" : close < yL ? "Below yesterday's low" : close > yMid ? "Premium of yesterday's range" : "Discount of yesterday's range"
+    row(5, "Price now", na(yH) ? "—" : inYday, grey)
+    float above = na
+    string aboveN = ""
+    float below = na
+    string belowN = ""
+    if array.size(liqs) > 0
+        for l in liqs
+            if not l.taken
+                if l.price > close and (na(above) or l.price < above)
+                    above := l.price
+                    aboveN := l.name
+                if l.price < close and (na(below) or l.price > below)
+                    below := l.price
+                    belowN := l.name
+    row(6, "Nearest liquidity above", na(above) ? "—" : aboveN + "  " + fmtP(above), up)
+    row(7, "Nearest liquidity below", na(below) ? "—" : belowN + "  " + fmtP(below), dn)
+    table.cell(tb, 0, 8, "Context only, not a signal.", text_color = grey, text_size = size.tiny, text_halign = text.align_left)
+    table.merge_cells(tb, 0, 8, 1, 8)
+
+// Values in the data window, to check every level against the candles.
+plot(yH,  "PDH", display = display.data_window)
+plot(yL,  "PDL", display = display.data_window)
+plot(pwH, "PWH", display = display.data_window)
+plot(pwL, "PWL", display = display.data_window)
+plot(moP, "Midnight open", display = display.data_window)
+plot(dTr, "Daily bias (1 up, -1 down)", display = display.data_window)
