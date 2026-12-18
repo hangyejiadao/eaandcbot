@@ -1,0 +1,108 @@
+name: Deploy Client MT5 (FollowEaClient)
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "FollowEaClient/**"
+      - "Include/**"
+      - "zmq/Include/**"
+      - "zmq/Library/MT5/**"
+      - ".github/scripts/Deploy-Mt5Terminal.ps1"
+      - ".github/scripts/Invoke-RemoteMt5Deploy.ps1"
+      - ".github/workflows/deploy-follow-client-mt5.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-client-mt5
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Compile & Deploy FollowEaClient to Client MT5
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_HOST: "47.93.34.219"
+      DEPLOY_USER: ${{ secrets.SERVER_USERNAME }}
+      DEPLOY_PORT: "22"
+      FOLLOW_CLIENT_MT5_TERMINAL_EXE: ${{ vars.FOLLOW_CLIENT_MT5_TERMINAL_EXE }}
+      DEFAULT_FOLLOW_CLIENT_MT5_TERMINAL_EXE: 'C:\mt5_2\terminal64.exe'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install SSH password support
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sshpass
+
+      - name: Validate deployment scripts
+        shell: pwsh
+        run: |
+          foreach ($script in @('.github/scripts/Deploy-Mt5Terminal.ps1', '.github/scripts/Invoke-RemoteMt5Deploy.ps1')) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $script), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error "$script : $($_.Message)" }
+              exit 1
+            }
+          }
+          Write-Host "Deployment scripts syntax OK"
+
+      - name: Compile and deploy FollowEaClient to Client MT5
+        shell: pwsh
+        env:
+          SSHPASS: ${{ secrets.SERVER_PASSWORD }}
+        run: |
+          $terminalExe = if ([string]::IsNullOrWhiteSpace($env:FOLLOW_CLIENT_MT5_TERMINAL_EXE)) {
+            $env:DEFAULT_FOLLOW_CLIENT_MT5_TERMINAL_EXE
+          }
+          else {
+            $env:FOLLOW_CLIENT_MT5_TERMINAL_EXE
+          }
+
+          $experts = @(
+            @{
+              name             = 'FollowEaClient'
+              role             = 'startup'
+              sourceRel        = 'FollowEaClient/FollowEaClient.mq5'
+              targetRelDir     = 'eaandcbot/FollowEaClient'
+              ex5Name          = 'FollowEaClient.ex5'
+              presetRepoRel    = 'FollowEaClient/followclient.set'
+              expectSingleLoad = $true
+            }
+          )
+          $expertsJson = ConvertTo-Json -InputObject $experts -Depth 4 -Compress
+
+          & (Join-Path $env:GITHUB_WORKSPACE '.github/scripts/Invoke-RemoteMt5Deploy.ps1') `
+            -Workspace $env:GITHUB_WORKSPACE `
+            -RunnerTemp $env:RUNNER_TEMP `
+            -DeployHost $env:DEPLOY_HOST `
+            -DeployPort $env:DEPLOY_PORT `
+            -DeployUser $env:DEPLOY_USER `
+            -TerminalExe $terminalExe `
+            -RemoteStagingRoot 'C:/Deploy/eaandcbot/follow-client-mt5' `
+            -TaskNamePrefix 'FollowClient-MT5' `
+            -StartupConfigName 'followclient-startup.ini' `
+            -StartupSymbol 'XAUUSDm' `
+            -StartupPeriod 'M15' `
+            -PackageDirsCsv 'FollowEaClient,Include,zmq/Include,zmq/Library/MT5' `
+            -ExpertsJson $expertsJson
+
+      - name: Deployment summary
+        shell: pwsh
+        run: |
+          @'
+          ## Client MT5 deployment complete (server-side compile)
+
+          - EA deployed: `eaandcbot\FollowEaClient\FollowEaClient` (`followclient.set`, startup `XAUUSDm M15`)
+          - Target terminal: client portable MT5 (`C:\mt5_2\terminal64.exe` unless overridden by `FOLLOW_CLIENT_MT5_TERMINAL_EXE`); Primary MT5 left untouched.
+          '@ | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
