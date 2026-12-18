@@ -526,9 +526,11 @@ function Start-And-VerifyMt5Terminal {
     $printedLogLines = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
     $loadCounts = @{}
     $allLoaded = $false
+    # 双端 MT5 在低内存主机并发冷启动可能耗时 60~130 秒，放宽至 180 秒截止时间且就绪即提前退出。
+    $verifyDeadline = [DateTime]::UtcNow.AddSeconds(180)
 
-    for ($poll = 0; $poll -lt 14; $poll++) {
-        Start-Sleep -Seconds 2
+    while ([DateTime]::UtcNow -lt $verifyDeadline) {
+        Start-Sleep -Seconds 3
         Get-Process -Id $targetPid -ErrorAction Stop | Out-Null
 
         $logDateStr = (Get-Date).ToString('yyyyMMdd')
