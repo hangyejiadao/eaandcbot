@@ -4700,6 +4700,13 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
         lc.removeDrawing(x.id);delete existing[x.id];
       }
     });
+    // 删除上报兜底:已判定删除但服务端状态里还在(上报失败/被覆盖),
+    // 每 3 轮重报一次,直到状态里消失——否则刷新后又从状态画回来。
+    desired.forEach(function(d){
+      if(!suppressed[d.id])return;
+      suppressed[d.id]++;
+      if(suppressed[d.id]%3===0)removedIds.push(d.id);
+    });
     var anyPresent=desired.some(function(d){
       var r=map[d.id];return r&&existing[r.velaId];});
     desired.forEach(function(d){
