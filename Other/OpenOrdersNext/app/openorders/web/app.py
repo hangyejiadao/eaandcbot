@@ -4276,6 +4276,10 @@ _VELAHTML_DRAW_BRIDGE_PATCH = (
     "  // OpenOrders Agent 画线桥(内置 MCP 画线落到原生 drawings)\n"
     "  addDrawing: (type, opts) => { try { const d = ws.chart.drawings.add(type, opts); return d ? { ok: true, id: d.id || d } : { ok: false }; } catch (e) { return { ok: false, error: String(e && e.message || e) }; } },\n"
     "  removeDrawing: (id) => { try { ws.chart.drawings.remove(id); return true; } catch (_) { return false; } },\n"
+    # 手动画线持久化桥:drawBook(品种->画线文档)只在页面内存,
+    # 刷新即丢——暴露整表读写,注入脚本存服务端/打开时恢复。
+    "  drawBookNow: () => { try { const b = { ...drawBook }; cellsList().forEach((c) => { try { if (c && c.chart) b[cellSym.get(c.chart) || cellSymbol(c.chart)] = c.chart.drawings.toJSON(); } catch (_) {} }); return b; } catch (_) { return {}; } },\n"
+    "  restoreDrawBook: (book) => { try { for (const k in drawBook) delete drawBook[k]; Object.assign(drawBook, book || {}); cellsList().forEach((c) => { if (c && c.chart) { const sym = cellSymbol(c.chart); cellSym.set(c.chart, sym); try { c.chart.drawings.fromJSON(drawBook[sym] || EMPTY_DRAWINGS); } catch (_) {} } }); return true; } catch (_) { return false; } },\n"
     "  drawingCount: () => {"
 )
 
@@ -4736,6 +4740,72 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
     }
     toast(describe(c));
   }
+  // ---- 手动画线持久化(与 AI 线独立存储,互不干扰) ----
+  // drawBook 只在页面内存,刷新即丢:把手动线(剔除 AI 线)整表
+  // 存服务端,打开时先恢复再开始 AI 对账。恢复成功前不保存,
+  // 避免空表覆盖服务端;恢复超时则本页不保存,防误删。
+  var manualReady=false,lastManualJson='',manualSaveTimer=null;
+  function aiVelaIdsBySymbol(){
+    var m=loadMap(),out={};
+    Object.keys(m).forEach(function(id){
+      var s=m[id].symbol||'';(out[s]=out[s]||{})[m[id].velaId]=1;});
+    return out;
+  }
+  function manualSnapshot(){
+    var lc=chart();
+    if(!lc||!lc.drawBookNow)return null;
+    var book=lc.drawBookNow()||{},ai=aiVelaIdsBySymbol(),clean={};
+    Object.keys(book).forEach(function(sym){
+      var doc=book[sym]||{};
+      var ds=(doc.drawings||[]).filter(function(d){
+        return !(ai[sym]&&ai[sym][d.id]);});
+      if(ds.length)clean[sym]={version:doc.version||1,drawings:ds};
+    });
+    return clean;
+  }
+  function saveManual(){
+    if(!manualReady)return;
+    var snap=manualSnapshot();if(!snap)return;
+    var j=JSON.stringify(snap);
+    if(j===lastManualJson)return;
+    lastManualJson=j;
+    clearTimeout(manualSaveTimer);
+    manualSaveTimer=setTimeout(function(){
+      fetch('/api/tradex/manual-drawings',{method:'POST',
+        credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({book:JSON.parse(j)})}).catch(function(){});
+    },800);
+  }
+  function restoreManual(done){
+    var lc=chart();
+    if(!lc||!lc.restoreDrawBook){done();return;}
+    var finished=false;
+    function fin(){if(!finished){finished=true;done();}}
+    setTimeout(fin,3000);
+    fetch('/api/tradex/manual-drawings',{credentials:'same-origin'})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(j){
+        if(finished)return;  // 已超时:不恢复不保存,防覆盖
+        if(j&&j.book){
+          var cur=manualSnapshot()||{},merged={};
+          Object.keys(j.book).forEach(function(s){merged[s]=j.book[s];});
+          Object.keys(cur).forEach(function(s){
+            var ids={};
+            ((merged[s]||{}).drawings||[]).forEach(function(d){
+              ids[d.id]=1;});
+            var extra=cur[s].drawings.filter(function(d){
+              return !ids[d.id];});
+            merged[s]={version:1,drawings:
+              ((merged[s]||{}).drawings||[]).concat(extra)};
+          });
+          lc.restoreDrawBook(merged);
+          manualReady=true;
+          lastManualJson=JSON.stringify(manualSnapshot()||{});
+        }
+        fin();
+      }).catch(fin);
+  }
   function poll(){
     fetch('/api/tradex/agent-commands?since='+since,
       {credentials:'same-origin'})
@@ -4746,6 +4816,7 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
           JSON.stringify(j.state));}catch(_){}
         (j.commands||[]).forEach(function(c){apply(c,j.state);});
         reconcileDrawings(j.state);
+        saveManual();
         if(j.seq&&j.seq>since){
           since=j.seq;
           try{localStorage.setItem(seqKey,String(since));}catch(_){}
@@ -4756,7 +4827,7 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
         }
       }).catch(function(){});
   }
-  poll(); setInterval(poll,3000);
+  restoreManual(function(){poll();setInterval(poll,3000);});
 })();
 </script>"""
 
@@ -5080,6 +5151,19 @@ async def tradex_agent_drawings_remove(request: Request, payload: dict):
     # 对账不再补画,手动删除被尊重。
     _tradex_check(request)
     return _tradex_mcp.remove_drawings(payload.get("ids") or [])
+
+
+@app.get("/api/tradex/manual-drawings")
+async def tradex_manual_drawings(request: Request):
+    # 用户手动画线(drawBook 文档,按品种)持久化:刷新/重开恢复。
+    _tradex_check(request)
+    return _tradex_mcp.manual_drawings()
+
+
+@app.post("/api/tradex/manual-drawings")
+async def tradex_manual_drawings_save(request: Request, payload: dict):
+    _tradex_check(request)
+    return _tradex_mcp.save_manual_drawings(payload.get("book"))
 
 
 # TradeX 静态资源进程内缓存:整页加载要拉若干 JS/CSS,此前每次都经

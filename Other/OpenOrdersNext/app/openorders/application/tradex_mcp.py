@@ -35,6 +35,7 @@ from ..infrastructure.persistence import sidecar
 from .errors import ServiceError
 
 _STATE_KEY = "tradex_agent_state"
+_MANUAL_DRAWINGS_KEY = "tradex_manual_drawings"
 _TFS = ("M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1", "MN1")
 _lock = threading.Lock()
 
@@ -196,6 +197,41 @@ class TradeXMcpService:
                 self._save_state(s)
         return {"ok": True, "removed": removed,
                 "drawings": s["drawings"]}
+
+    # ---------- 手动画线持久化(与 AI 线 state.drawings 独立) ----------
+    # 存 Vela drawBook 文档:{品种: {version, drawings:[...]}}。
+    # 注入脚本保存前已剔除 AI 线,恢复时整表回灌 drawBook;
+    # 「清除支撑阻力」只清 AI 线,不动这里。
+    def manual_drawings(self):
+        try:
+            raw = sidecar.get_setting(_MANUAL_DRAWINGS_KEY, "")
+            data = json.loads(raw) if raw else {}
+        except Exception:
+            data = {}
+        return {"book": data if isinstance(data, dict) else {}}
+
+    def save_manual_drawings(self, book):
+        if not isinstance(book, dict):
+            raise ServiceError("book 必须是对象", 400)
+        clean = {}
+        for sym, doc in book.items():
+            if not isinstance(doc, dict):
+                continue
+            drawings = doc.get("drawings")
+            if not isinstance(drawings, list):
+                continue
+            clean[str(sym).upper()] = {
+                "version": doc.get("version") or 1,
+                "drawings": [d for d in drawings
+                             if isinstance(d, dict)][:500]}
+        raw = json.dumps(clean, ensure_ascii=False)
+        if len(raw) > 2_000_000:
+            raise ServiceError("手动画线数据过大", 413)
+        with _lock:
+            sidecar.set_setting(_MANUAL_DRAWINGS_KEY, raw)
+        return {"ok": True, "symbols": len(clean),
+                "drawings": sum(len(d["drawings"])
+                                for d in clean.values())}
 
     # ---------- 工具实现 ----------
     def _require_engine(self):
