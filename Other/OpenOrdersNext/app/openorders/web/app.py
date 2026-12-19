@@ -4528,7 +4528,9 @@ def _tradex_patch_pine_editorjs(text: str) -> str:
 # labChart.addNative,画线走 Vela 原生 drawings.add(hline 等,
 # 带颜色与文字标注),不再只是弹提示。画线以服务端 state.drawings
 # 为准每轮对账(幂等):页面刷新/切品种回来/命令被另一页面先 ack
-# 都能补画;只删自己画的线,不碰用户手动画线。vela.html 侧另有
+# 都能补画;只删自己画的线,不碰用户手动画线。用户手动删除 AI 线
+# 会被判定(本页见过+连续两轮缺失)并上报服务端移除状态,不再复现
+# (2026-12-19 用户实测删了又浮现后修复)。vela.html 侧另有
 # labChart.addDrawing/removeDrawing 桥补丁(见 _tradex_patch_velahtml)。
 _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
 (function(){
@@ -4588,6 +4590,19 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
               {time:t(d.time2),price:d.price2!=null?d.price2:d.price}];
     return [{time:t(d.time),price:d.price}];
   }
+  // 手动删除判定:本页面确认画出过(seenAlive)的当前品种 AI 线
+  // 连续两轮对账都缺失 -> 判定用户手动删除,上报服务端移除状态,
+  // 且本页 suppressed 不再补画。页面刚打开还没画完/切品种过滤
+  // 不算删除:seenAlive 只在本页亲眼见过线在图上时才置位,
+  // 切走品种的线不在 desired 里、不会进入判定。
+  var seenAlive={},missingStreak={},suppressed={};
+  function reportRemoved(ids){
+    if(!ids.length)return;
+    fetch('/api/tradex/agent-drawings/remove',{method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ids:ids})}).catch(function(){});
+  }
   function reconcileDrawings(state){
     var lc=chart();
     if(!lc||!lc.addDrawing||!state)return;
@@ -4601,7 +4616,7 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
     var existing={};
     try{(lc.drawingsNow?lc.drawingsNow():[]).forEach(function(x){
       existing[x.id]=1;});}catch(_){}
-    var map=loadMap(),changed=false;
+    var map=loadMap(),changed=false,removedIds=[];
     Object.keys(map).forEach(function(agentId){
       if(!want[agentId]){
         // 状态里没了:若线还在当前图表上就删掉(切品种被 drawBook
@@ -4614,11 +4629,31 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
         }else if(existing[map[agentId].velaId]){
           delete map[agentId];changed=true;
         }
+        delete seenAlive[agentId];delete missingStreak[agentId];
       }
     });
+    // 图表重载瞬间 drawingsNow 可能整表为空:多条线同时全缺失
+    // 按未就绪处理,不计删除判定,避免误判把状态清掉。
+    var anyPresent=desired.some(function(d){
+      var r=map[d.id];return r&&existing[r.velaId];});
+    var chartReady=anyPresent||desired.length<2;
     desired.forEach(function(d){
+      if(suppressed[d.id])return;  // 已判定手动删除,等服务端状态更新
       var rec=map[d.id];
-      if(rec&&existing[rec.velaId])return;
+      if(rec&&existing[rec.velaId]){
+        seenAlive[d.id]=1;missingStreak[d.id]=0;return;
+      }
+      if(rec&&seenAlive[d.id]&&rec.symbol===sym&&chartReady){
+        // 本页画出过、当前品种、现在不见了:防抖两轮后判定手动删除
+        missingStreak[d.id]=(missingStreak[d.id]||0)+1;
+        if(missingStreak[d.id]>=2){
+          suppressed[d.id]=1;removedIds.push(d.id);
+          delete map[d.id];changed=true;
+          delete seenAlive[d.id];delete missingStreak[d.id];
+        }
+        return;  // 判定期间不补画,避免删了又闪回来
+      }
+      if(rec&&seenAlive[d.id]&&rec.symbol===sym)return;  // 图表未就绪
       var color=colorOf(d);
       var opts={paneId:'price',anchors:anchorsOf(d),
         style:{lineColor:color,lineWidth:2,
@@ -4631,6 +4666,7 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
       if(vid){map[d.id]={velaId:vid,symbol:sym};changed=true;}
     });
     if(changed)saveMap(map);
+    reportRemoved(removedIds);
   }
   // ---- 指标:名字 -> Vela native type ----
   var nativeCache=null;
@@ -5036,6 +5072,14 @@ async def tradex_agent_commands(request: Request, since: int = 0):
 async def tradex_agent_commands_ack(request: Request, payload: dict):
     _tradex_check(request)
     return _tradex_mcp.ack_commands(int(payload.get("seq") or 0))
+
+
+@app.post("/api/tradex/agent-drawings/remove")
+async def tradex_agent_drawings_remove(request: Request, payload: dict):
+    # 用户手动删除 AI 画线后由注入脚本上报:服务端状态同步移除,
+    # 对账不再补画,手动删除被尊重。
+    _tradex_check(request)
+    return _tradex_mcp.remove_drawings(payload.get("ids") or [])
 
 
 # TradeX 静态资源进程内缓存:整页加载要拉若干 JS/CSS,此前每次都经

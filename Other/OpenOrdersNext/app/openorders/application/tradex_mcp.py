@@ -181,6 +181,22 @@ class TradeXMcpService:
             self._save_state(s)
         return {"ok": True, "seq": s.get("seq", 0)}
 
+    def remove_drawings(self, ids):
+        """用户在图表上手动删除 AI 画线后同步回服务端:把对应条目
+        从 state.drawings 移除,注入脚本对账不再补画(尊重手动删除)。
+        ids 为画线 id 列表;不存在的 id 忽略,幂等。"""
+        want = {str(i) for i in (ids or []) if i}
+        with _lock:
+            s = self._load_state()
+            before = len(s["drawings"])
+            s["drawings"] = [d for d in s["drawings"]
+                             if str(d.get("id")) not in want]
+            removed = before - len(s["drawings"])
+            if removed:
+                self._save_state(s)
+        return {"ok": True, "removed": removed,
+                "drawings": s["drawings"]}
+
     # ---------- 工具实现 ----------
     def _require_engine(self):
         if not getattr(self._tradex, "is_ready", False):
