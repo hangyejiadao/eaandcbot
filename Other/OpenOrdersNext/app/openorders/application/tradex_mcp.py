@@ -36,6 +36,47 @@ from .errors import ServiceError
 
 _STATE_KEY = "tradex_agent_state"
 _MANUAL_DRAWINGS_KEY = "tradex_manual_drawings"
+
+_SR_TEXT_RE = re.compile(r"^(支撑|阻力|压力)\s*-?\d")
+_SR_COLORS = {"#26a69a", "#ef5350"}
+
+
+def _is_sr_signature(drawing) -> bool:
+    """AI 支撑/阻力线签名:hline+虚线+支撑绿/阻力红+文字
+    「支撑 3657.40」。布局 autosave/手动存储混入的 AI 线副本靠
+    签名识别(与注入脚本 isSrLine 同口径),手动存储一律不收。"""
+    if not isinstance(drawing, dict) or drawing.get("type") != "hline":
+        return False
+    style = drawing.get("style") or {}
+    text = (drawing.get("text") or {}).get("value") or ""
+    return (style.get("lineStyle") == "dashed"
+            and str(style.get("lineColor") or "").lower() in _SR_COLORS
+            and bool(_SR_TEXT_RE.match(str(text))))
+
+
+def _cleanse_manual_book(book):
+    """剔除手动存储里的 AI 签名线副本,返回 (清洗后 book, 是否改动)。"""
+    if not isinstance(book, dict):
+        return {}, False
+    clean, changed = {}, False
+    for sym, doc in book.items():
+        if not isinstance(doc, dict):
+            changed = True
+            continue
+        drawings = doc.get("drawings")
+        if not isinstance(drawings, list):
+            changed = True
+            continue
+        kept = [d for d in drawings
+                if isinstance(d, dict) and not _is_sr_signature(d)]
+        if len(kept) != len(drawings):
+            changed = True
+        if kept:
+            clean[str(sym).upper()] = {
+                "version": doc.get("version") or 1, "drawings": kept}
+        elif drawings:
+            changed = True
+    return clean, changed
 _TFS = ("M1", "M5", "M15", "M30", "H1", "H4", "D1", "W1", "MN1")
 _lock = threading.Lock()
 
@@ -208,7 +249,15 @@ class TradeXMcpService:
             data = json.loads(raw) if raw else {}
         except Exception:
             data = {}
-        return {"book": data if isinstance(data, dict) else {}}
+        book, changed = _cleanse_manual_book(
+            data if isinstance(data, dict) else {})
+        if changed:
+            # 存量副本自愈:读到混入的 AI 线就清洗回写,不再恢复出来
+            with _lock:
+                sidecar.set_setting(
+                    _MANUAL_DRAWINGS_KEY,
+                    json.dumps(book, ensure_ascii=False))
+        return {"book": book}
 
     def save_manual_drawings(self, book):
         if not isinstance(book, dict):
@@ -223,7 +272,8 @@ class TradeXMcpService:
             clean[str(sym).upper()] = {
                 "version": doc.get("version") or 1,
                 "drawings": [d for d in drawings
-                             if isinstance(d, dict)][:500]}
+                             if isinstance(d, dict)
+                             and not _is_sr_signature(d)][:500]}
         raw = json.dumps(clean, ensure_ascii=False)
         if len(raw) > 2_000_000:
             raise ServiceError("手动画线数据过大", 413)

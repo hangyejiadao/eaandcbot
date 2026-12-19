@@ -4280,6 +4280,12 @@ _VELAHTML_DRAW_BRIDGE_PATCH = (
     # 刷新即丢——暴露整表读写,注入脚本存服务端/打开时恢复。
     "  drawBookNow: () => { try { const b = { ...drawBook }; cellsList().forEach((c) => { try { if (c && c.chart) b[cellSym.get(c.chart) || cellSymbol(c.chart)] = c.chart.drawings.toJSON(); } catch (_) {} }); return b; } catch (_) { return {}; } },\n"
     "  restoreDrawBook: (book) => { try { for (const k in drawBook) delete drawBook[k]; Object.assign(drawBook, book || {}); cellsList().forEach((c) => { if (c && c.chart) { const sym = cellSymbol(c.chart); cellSym.set(c.chart, sym); try { c.chart.drawings.fromJSON(drawBook[sym] || EMPTY_DRAWINGS); } catch (_) {} } }); return true; } catch (_) { return false; } },\n"
+    # 残留线清理桥:drawingsNow 上游只回 id/type/anchors,认不出
+    # AI 支撑/阻力线副本(布局文档/手动存储里混入的);drawingsFull
+    # 回完整文档(style/text),symbolNow 回图表 cell 的真实品种
+    # (LabDefaultSymbol 在图表内切品种时可能滞后)。
+    "  drawingsFull: () => { try { return ws.chart.drawings.toJSON().drawings; } catch (_) { return []; } },\n"
+    "  symbolNow: () => { try { return cellSymbol(ws.chart); } catch (_) { return ''; } },\n"
     "  drawingCount: () => {"
 )
 
@@ -4569,7 +4575,27 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
   }
   function chart(){return window.labChart||null;}
   function curSymbol(){
-    return String(window.LabDefaultSymbol||'').replace(/^lab:/,'').toUpperCase();
+    var lc=chart(),real='';
+    try{real=lc&&lc.symbolNow?lc.symbolNow():'';}catch(_){}
+    return String(real||window.LabDefaultSymbol||'')
+      .replace(/^lab:/,'').toUpperCase();
+  }
+  // AI 支撑/阻力线签名:hline+虚线+支撑绿/阻力红+文字「支撑 3657.40」。
+  // 布局文档 autosave 与手动存储都可能混入 AI 线副本(第三/第二存储),
+  // 只靠 localStorage 的 id 映射认不全——签名是副本的统一身份:
+  // 对账认领同价位副本不重复画、清掉状态里已没有的孤儿副本,
+  // 手动存储保存/恢复时一律剔除签名线,存量副本自愈。
+  function isSrLine(d){
+    if(!d||d.type!=='hline')return false;
+    var st=d.style||{},tx=(d.text&&d.text.value)||'';
+    var col=String(st.lineColor||'').toLowerCase();
+    return st.lineStyle==='dashed'
+      &&(col==='#26a69a'||col==='#ef5350')
+      &&/^(支撑|阻力|压力)\\s*-?\\d/.test(tx);
+  }
+  function priceOf(d){
+    var a=(d&&d.anchors&&d.anchors[0])||{};
+    return a.price!=null?+a.price:null;
   }
   // ---- 画线对账:state.drawings -> Vela 原生 drawings ----
   function loadMap(){
@@ -4607,19 +4633,26 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({ids:ids})}).catch(function(){});
   }
+  var lastSym='';
   function reconcileDrawings(state){
     var lc=chart();
     if(!lc||!lc.addDrawing||!state)return;
     var sym=curSymbol();
+    if(sym!==lastSym){
+      // 切品种:旧判定作废,线在本品种亲眼见过才重新计删除判定,
+      // 避免切品种加载瞬间把新品种的线误判成手动删除。
+      lastSym=sym;seenAlive={};missingStreak={};
+    }
     var desired=(state.drawings||[]).filter(function(d){
       return d.price!=null&&(!d.symbol||!sym
         ||String(d.symbol).toUpperCase()===sym);
     });
     var want={};
     desired.forEach(function(d){want[d.id]=d;});
-    var existing={};
-    try{(lc.drawingsNow?lc.drawingsNow():[]).forEach(function(x){
-      existing[x.id]=1;});}catch(_){}
+    var existing={},existingList=[];
+    try{existingList=(lc.drawingsFull?lc.drawingsFull()
+      :(lc.drawingsNow?lc.drawingsNow():[]))||[];}catch(_){}
+    existingList.forEach(function(x){existing[x.id]=x;});
     var map=loadMap(),changed=false,removedIds=[];
     Object.keys(map).forEach(function(agentId){
       if(!want[agentId]){
@@ -4636,28 +4669,56 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
         delete seenAlive[agentId];delete missingStreak[agentId];
       }
     });
-    // 图表重载瞬间 drawingsNow 可能整表为空:多条线同时全缺失
-    // 按未就绪处理,不计删除判定,避免误判把状态清掉。
+    // 认领副本:状态里要的线若图上已有同签名同价位的线(布局/手动
+    // 存储恢复的副本,或别的浏览器画的),直接认领不重复画——重叠
+    // 双线正是「删了还有一条」的来源。每个副本只认领给一条。
+    var claimed={};
+    desired.forEach(function(d){
+      var rec=map[d.id];
+      if(rec&&existing[rec.velaId])claimed[rec.velaId]=d.id;
+    });
+    desired.forEach(function(d){
+      if(suppressed[d.id])return;
+      var rec=map[d.id];
+      if(rec&&existing[rec.velaId])return;
+      if(d.kind!=='support'&&d.kind!=='resistance')return;
+      for(var i=0;i<existingList.length;i++){
+        var x=existingList[i];
+        if(claimed[x.id]||!isSrLine(x))continue;
+        var xp=priceOf(x);
+        if(xp!=null&&Math.abs(xp-(+d.price))<0.011){
+          map[d.id]={velaId:x.id,symbol:sym};changed=true;
+          claimed[x.id]=d.id;break;
+        }
+      }
+    });
+    // 孤儿清理:图上有签名线但状态里没有对应条目(已手动删除/已
+    // 清除,副本却被布局或手动存储恢复回来)——直接删掉,不等用户
+    // 再删一次。用户手画的同签名线无法与 AI 线区分,同等对待。
+    existingList.forEach(function(x){
+      if(isSrLine(x)&&!claimed[x.id]&&lc.removeDrawing){
+        lc.removeDrawing(x.id);delete existing[x.id];
+      }
+    });
     var anyPresent=desired.some(function(d){
       var r=map[d.id];return r&&existing[r.velaId];});
-    var chartReady=anyPresent||desired.length<2;
     desired.forEach(function(d){
       if(suppressed[d.id])return;  // 已判定手动删除,等服务端状态更新
       var rec=map[d.id];
       if(rec&&existing[rec.velaId]){
         seenAlive[d.id]=1;missingStreak[d.id]=0;return;
       }
-      if(rec&&seenAlive[d.id]&&rec.symbol===sym&&chartReady){
-        // 本页画出过、当前品种、现在不见了:防抖两轮后判定手动删除
+      if(rec&&seenAlive[d.id]&&rec.symbol===sym){
+        // 本页画出过、当前品种、现在不见了:防抖后判定手动删除。
+        // 全部线同时缺失可能是图表重载未恢复,多等一轮(3 轮)。
         missingStreak[d.id]=(missingStreak[d.id]||0)+1;
-        if(missingStreak[d.id]>=2){
+        if(missingStreak[d.id]>=(anyPresent?2:3)){
           suppressed[d.id]=1;removedIds.push(d.id);
           delete map[d.id];changed=true;
           delete seenAlive[d.id];delete missingStreak[d.id];
         }
         return;  // 判定期间不补画,避免删了又闪回来
       }
-      if(rec&&seenAlive[d.id]&&rec.symbol===sym)return;  // 图表未就绪
       var color=colorOf(d);
       var opts={paneId:'price',anchors:anchorsOf(d),
         style:{lineColor:color,lineWidth:2,
@@ -4667,7 +4728,8 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
       var r=null;
       try{r=lc.addDrawing(d.type||'hline',opts);}catch(_){}
       var vid=r&&(r.id||(typeof r==='string'?r:null));
-      if(vid){map[d.id]={velaId:vid,symbol:sym};changed=true;}
+      if(vid){map[d.id]={velaId:vid,symbol:sym};changed=true;
+        claimed[vid]=d.id;}
     });
     if(changed)saveMap(map);
     reportRemoved(removedIds);
@@ -4758,7 +4820,7 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
     Object.keys(book).forEach(function(sym){
       var doc=book[sym]||{};
       var ds=(doc.drawings||[]).filter(function(d){
-        return !(ai[sym]&&ai[sym][d.id]);});
+        return !isSrLine(d)&&!(ai[sym]&&ai[sym][d.id]);});
       if(ds.length)clean[sym]={version:doc.version||1,drawings:ds};
     });
     return clean;
@@ -4768,11 +4830,11 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
     var snap=manualSnapshot();if(!snap)return;
     var j=JSON.stringify(snap);
     if(j===lastManualJson)return;
-    lastManualJson=j;
     clearTimeout(manualSaveTimer);
     manualSaveTimer=setTimeout(function(){
+      lastManualJson=j;
       fetch('/api/tradex/manual-drawings',{method:'POST',
-        credentials:'same-origin',
+        credentials:'same-origin',keepalive:true,
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({book:JSON.parse(j)})}).catch(function(){});
     },800);
@@ -4788,8 +4850,13 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
       .then(function(j){
         if(finished)return;  // 已超时:不恢复不保存,防覆盖
         if(j&&j.book){
-          var cur=manualSnapshot()||{},merged={};
-          Object.keys(j.book).forEach(function(s){merged[s]=j.book[s];});
+          var cur=manualSnapshot()||{},merged={},stripped=false;
+          Object.keys(j.book).forEach(function(s){
+            var doc=j.book[s]||{};
+            var ds=(doc.drawings||[]).filter(function(d){
+              if(isSrLine(d)){stripped=true;return false;}
+              return true;});
+            merged[s]={version:doc.version||1,drawings:ds};});
           Object.keys(cur).forEach(function(s){
             var ids={};
             ((merged[s]||{}).drawings||[]).forEach(function(d){
@@ -4802,6 +4869,7 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
           lc.restoreDrawBook(merged);
           manualReady=true;
           lastManualJson=JSON.stringify(manualSnapshot()||{});
+          if(stripped){lastManualJson='';saveManual();}
         }
         fin();
       }).catch(fin);
