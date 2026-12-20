@@ -103,9 +103,9 @@
             </div>
             <el-table :data="payload.Strategies" stripe empty-text="暂无策略">
               <el-table-column prop="StrategyName" label="名称" />
-              <el-table-column label="方向" width="80">
+              <el-table-column label="方向" width="100">
                 <template #default="{ row }">
-                  {{ row.OrderType === 2 ? 'Sell' : 'Buy' }}
+                  {{ row.OrderType === 2 ? '做空 (Sell)' : '做多 (Buy)' }}
                 </template>
               </el-table-column>
               <el-table-column label="启用" width="70">
@@ -140,7 +140,7 @@
       </el-col>
     </el-row>
 
-    <el-dialog v-model="strategyDialog" title="编辑策略" width="760px">
+    <el-dialog v-model="strategyDialog" title="编辑策略" width="820px">
       <el-form v-if="draft" label-width="110px">
         <el-form-item label="策略名称">
           <el-input v-model="draft.StrategyName" />
@@ -150,8 +150,8 @@
         </el-form-item>
         <el-form-item label="方向">
           <el-radio-group v-model="draft.OrderType">
-            <el-radio-button :value="1">Buy</el-radio-button>
-            <el-radio-button :value="2">Sell</el-radio-button>
+            <el-radio-button :value="1">做多 (Buy)</el-radio-button>
+            <el-radio-button :value="2">做空 (Sell)</el-radio-button>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="交易选项">
@@ -160,7 +160,14 @@
           <el-checkbox v-model="draft.IsCloseSell">平空单</el-checkbox>
         </el-form-item>
         <el-form-item label="交易频率">
-          <el-input-number v-model="draft.TradeFrequency" :min="0" />
+          <el-select v-model="draft.TradeFrequency" class="freq-select">
+            <el-option
+              v-for="opt in TRADE_FREQUENCY_OPTIONS"
+              :key="opt.value"
+              :label="opt.label"
+              :value="opt.value"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="仓位">
           <el-radio-group v-model="draftPositionMode">
@@ -214,8 +221,21 @@
         >
           <div class="cond-fields">
             <span v-for="(value, key) in cond" :key="key" class="cond-field">
-              <span class="cond-key">{{ key }}</span>
+              <span class="cond-key">{{ conditionFieldLabel(key) }}</span>
               <el-switch v-if="typeof value === 'boolean'" v-model="cond[key]" />
+              <el-select
+                v-else-if="conditionFieldOptions(key)"
+                v-model="cond[key]"
+                size="small"
+                class="cond-select"
+              >
+                <el-option
+                  v-for="opt in conditionFieldOptions(key)"
+                  :key="opt.value"
+                  :label="opt.label"
+                  :value="opt.value"
+                />
+              </el-select>
               <el-input-number
                 v-else-if="typeof value === 'number'"
                 v-model="cond[key]"
@@ -252,6 +272,90 @@ const CONDITION_GROUPS = [
   { key: 'MaCrossEntity', label: '均线交叉条件' },
   { key: 'MaArrangeEntity', label: '均线排列条件' },
 ]
+
+// 条件字段中文显示名（底层 JSON 字段名保持 PascalCase 不变，兼容 SuperEa 与后端 models.py）
+const CONDITION_FIELD_LABELS = {
+  IsActive: '启用',
+  Fast_EMA_PERIOD: '快线周期',
+  SLOW_EMA_PERIOD: '慢线周期',
+  MACD_SMA: '信号线周期',
+  Applied_Price: '应用价格',
+  AppliedPrice: '应用价格',
+  Time: '周期',
+  Period: 'RSI 周期',
+  BreakBuyValue: '做多突破值',
+  BreakSellValue: '做空突破值',
+  ShortMaPeriod: '短期均线',
+  MiddleMaPeriod: '中期均线',
+  LongMaPeriod: '长期均线',
+  MaShift: '均线偏移',
+  MaMethod: '均线算法',
+}
+
+// MT5 ENUM_APPLIED_PRICE 枚举（与 indicators.py / MQL5 对齐）
+const APPLIED_PRICE_OPTIONS = [
+  { value: 1, label: '收盘价 (CLOSE)' },
+  { value: 2, label: '开盘价 (OPEN)' },
+  { value: 3, label: '最高价 (HIGH)' },
+  { value: 4, label: '最低价 (LOW)' },
+  { value: 5, label: '中位价 (H+L)/2' },
+  { value: 6, label: '典型价 (H+L+C)/3' },
+  { value: 7, label: '加权收盘价 (H+L+2C)/4' },
+]
+
+// MT5 ENUM_TIMEFRAMES 周期枚举（与 models.py TIMEFRAMES 对齐）
+const TIMEFRAME_OPTIONS = [
+  { value: 1, label: '1分钟 (M1)' },
+  { value: 2, label: '2分钟 (M2)' },
+  { value: 3, label: '3分钟 (M3)' },
+  { value: 4, label: '4分钟 (M4)' },
+  { value: 5, label: '5分钟 (M5)' },
+  { value: 6, label: '6分钟 (M6)' },
+  { value: 10, label: '10分钟 (M10)' },
+  { value: 12, label: '12分钟 (M12)' },
+  { value: 15, label: '15分钟 (M15)' },
+  { value: 20, label: '20分钟 (M20)' },
+  { value: 30, label: '30分钟 (M30)' },
+  { value: 16385, label: '1小时 (H1)' },
+  { value: 16386, label: '2小时 (H2)' },
+  { value: 16387, label: '3小时 (H3)' },
+  { value: 16388, label: '4小时 (H4)' },
+  { value: 16390, label: '6小时 (H6)' },
+  { value: 16392, label: '8小时 (H8)' },
+  { value: 16396, label: '12小时 (H12)' },
+  { value: 16408, label: '日线 (D1)' },
+  { value: 32769, label: '周线 (W1)' },
+  { value: 49153, label: '月线 (MN1)' },
+]
+
+// MT5 ENUM_MA_METHOD 均线算法枚举
+const MA_METHOD_OPTIONS = [
+  { value: 0, label: '简单移动平均 (SMA)' },
+  { value: 1, label: '指数移动平均 (EMA)' },
+  { value: 2, label: '平滑移动平均 (SMMA)' },
+  { value: 3, label: '线性加权平均 (LWMA)' },
+]
+
+// SuperEa TradeFrequencyEnum 交易频率枚举
+const TRADE_FREQUENCY_OPTIONS = [
+  { value: 0, label: '一次性' },
+  { value: 1, label: '循环' },
+]
+
+const CONDITION_FIELD_OPTIONS = {
+  Applied_Price: APPLIED_PRICE_OPTIONS,
+  AppliedPrice: APPLIED_PRICE_OPTIONS,
+  Time: TIMEFRAME_OPTIONS,
+  MaMethod: MA_METHOD_OPTIONS,
+}
+
+function conditionFieldLabel(key) {
+  return CONDITION_FIELD_LABELS[key] || key
+}
+
+function conditionFieldOptions(key) {
+  return CONDITION_FIELD_OPTIONS[key] || null
+}
 const CONDITION_TEMPLATES = {
   MacdCrossEntities: {
     IsActive: true, Fast_EMA_PERIOD: 12, SLOW_EMA_PERIOD: 26,
@@ -599,8 +703,14 @@ onMounted(loadList)
   font-size: 12px;
   color: var(--el-text-color-secondary);
 }
+.freq-select {
+  width: 160px;
+}
 .cond-num {
   width: 110px;
+}
+.cond-select {
+  width: 155px;
 }
 .cond-text {
   width: 120px;
