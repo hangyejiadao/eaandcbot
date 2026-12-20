@@ -6,76 +6,109 @@
       <el-button @click="createNew">新建配置</el-button>
     </div>
 
-    <el-row :gutter="16">
-      <el-col :span="7" :xs="24">
-        <el-card>
-          <template #header>已保存配置</template>
-          <el-table :data="list" stripe empty-text="暂无配置" @row-click="open">
-            <el-table-column prop="symbol" label="品种" />
-            <el-table-column prop="updated_at" label="更新时间" />
-            <el-table-column label="操作" width="90">
-              <template #default="{ row }">
-                <el-button text type="danger" @click.stop="remove(row.symbol)">
-                  删除
-                </el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-card>
-      </el-col>
-      <el-col :span="17" :xs="24">
-        <el-card v-if="current">
-          <template #header>
-            {{ current }} 的配置
-            <span class="fr">
-              <el-radio-group v-model="mode" size="small" @change="switchMode">
-                <el-radio-button value="structured">结构化编辑</el-radio-button>
-                <el-radio-button value="json">JSON 高级模式</el-radio-button>
-              </el-radio-group>
-              <el-button size="small" @click="exportConfig">导出 JSON</el-button>
-              <el-upload
-                class="import-upload"
-                :show-file-list="false"
-                :before-upload="importConfig"
-                accept="application/json"
+    <el-card>
+      <template #header>已保存配置</template>
+      <el-table :data="list" stripe empty-text="暂无配置" @row-click="open">
+        <el-table-column prop="symbol" label="品种" width="140" />
+        <el-table-column label="策略名称" min-width="260">
+          <template #default="{ row }">
+            <div v-if="row.strategies && row.strategies.length" class="strategy-tags">
+              <el-tag
+                v-for="(s, idx) in row.strategies"
+                :key="idx"
+                :type="s.is_active ? 'success' : 'info'"
+                size="small"
               >
-                <el-button size="small">导入 JSON</el-button>
-              </el-upload>
-              <el-button size="small" type="primary" :loading="saving" @click="save">
-                保存
-              </el-button>
-            </span>
+                {{ s.name }}
+              </el-tag>
+            </div>
+            <div v-else-if="row.strategy_names && row.strategy_names.length" class="strategy-tags">
+              <el-tag
+                v-for="(name, idx) in row.strategy_names"
+                :key="idx"
+                size="small"
+              >
+                {{ name }}
+              </el-tag>
+            </div>
+            <span v-else class="empty-text">暂无策略</span>
           </template>
+        </el-table-column>
+        <el-table-column prop="updated_at" label="更新时间" width="220" />
+        <el-table-column label="操作" width="220">
+          <template #default="{ row }">
+            <el-button text type="primary" @click.stop="open(row)">
+              编辑
+            </el-button>
+            <el-button text @click.stop="exportConfig(row.symbol)">
+              导出 JSON
+            </el-button>
+            <el-button text type="danger" @click.stop="remove(row.symbol)">
+              删除
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-card>
 
-          <template v-if="mode === 'structured'">
-            <el-form label-width="130px" class="global-form">
-              <el-form-item label="止损点数">
-                <el-input-number v-model="payload.StopLossPoint" :min="0" />
-              </el-form-item>
-              <el-form-item label="止盈点数">
-                <el-input-number v-model="payload.ProfitPoint" :min="0" />
-              </el-form-item>
-              <el-form-item label="仓位模式">
-                <el-radio-group v-model="positionMode">
-                  <el-radio-button value="percentage">按余额百分比</el-radio-button>
-                  <el-radio-button value="fixed">固定手数</el-radio-button>
-                </el-radio-group>
-              </el-form-item>
-              <el-form-item v-if="positionMode === 'fixed'" label="固定手数">
-                <el-input-number
-                  v-model="payload.PositionSet.FixedPositionValue"
-                  :min="0"
-                  :step="0.01"
-                />
-              </el-form-item>
-              <el-form-item v-else label="风险百分比(%)">
-                <el-input-number
-                  v-model="payload.PositionSet.PercentageValue"
-                  :min="0"
-                  :max="100"
-                />
-              </el-form-item>
-              <el-form-item label="逆势加仓">
+    <el-dialog
+      v-model="configDialog"
+      width="940px"
+      top="5vh"
+      :close-on-click-modal="false"
+    >
+      <template #header>
+        <div class="config-dialog-header">
+          <span class="config-dialog-title">{{ current }} 的配置</span>
+          <div class="config-dialog-actions">
+            <el-radio-group v-model="mode" size="small" @change="switchMode">
+              <el-radio-button value="structured">结构化编辑</el-radio-button>
+              <el-radio-button value="json">JSON 高级模式</el-radio-button>
+            </el-radio-group>
+            <el-button size="small" @click="exportConfig()">导出 JSON</el-button>
+            <el-upload
+              class="import-upload"
+              :show-file-list="false"
+              :before-upload="importConfig"
+              accept="application/json"
+            >
+              <el-button size="small">导入 JSON</el-button>
+            </el-upload>
+          </div>
+        </div>
+      </template>
+
+      <div class="config-dialog-body">
+        <template v-if="mode === 'structured'">
+          <el-form label-width="120px" class="global-form">
+            <el-form-item label="止损点数">
+              <el-input-number v-model="payload.StopLossPoint" :min="0" />
+            </el-form-item>
+            <el-form-item label="止盈点数">
+              <el-input-number v-model="payload.ProfitPoint" :min="0" />
+            </el-form-item>
+            <el-form-item label="仓位模式">
+              <el-radio-group v-model="positionMode">
+                <el-radio-button value="percentage">按余额百分比</el-radio-button>
+                <el-radio-button value="fixed">固定手数</el-radio-button>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item v-if="positionMode === 'fixed'" label="固定手数">
+              <el-input-number
+                v-model="payload.PositionSet.FixedPositionValue"
+                :min="0"
+                :step="0.01"
+              />
+            </el-form-item>
+            <el-form-item v-else label="风险百分比(%)">
+              <el-input-number
+                v-model="payload.PositionSet.PercentageValue"
+                :min="0"
+                :max="100"
+              />
+            </el-form-item>
+            <el-form-item label="逆势加仓">
+              <div class="martingale-row">
                 <el-switch v-model="payload.AddPositionAgainstTrend.IsActive" />
                 <span class="inline-label">启动点数</span>
                 <el-input-number
@@ -92,55 +125,69 @@
                   v-model="payload.AddPositionAgainstTrend.MaxAddPositionCount"
                   :min="0"
                 />
-              </el-form-item>
-            </el-form>
+              </div>
+            </el-form-item>
+          </el-form>
 
-            <div class="strategies-head">
-              <span>策略（{{ payload.Strategies.length }}）</span>
-              <el-button size="small" type="primary" @click="addStrategy">
-                新增策略
-              </el-button>
-            </div>
-            <el-table :data="payload.Strategies" stripe empty-text="暂无策略">
-              <el-table-column prop="StrategyName" label="名称" />
-              <el-table-column label="方向" width="100">
-                <template #default="{ row }">
-                  {{ row.OrderType === 2 ? '做空 (Sell)' : '做多 (Buy)' }}
-                </template>
-              </el-table-column>
-              <el-table-column label="启用" width="70">
-                <template #default="{ row }">
-                  <el-tag v-if="row.IsActive" type="success">启用</el-tag>
-                  <el-tag v-else type="info">停用</el-tag>
-                </template>
-              </el-table-column>
-              <el-table-column label="条件数" width="90">
-                <template #default="{ row }">{{ conditionCount(row) }}</template>
-              </el-table-column>
-              <el-table-column label="操作" width="140">
-                <template #default="{ row, $index }">
-                  <el-button text @click="editStrategy($index)">编辑</el-button>
-                  <el-button text type="danger" @click="removeStrategy($index)">
-                    删除
-                  </el-button>
-                </template>
-              </el-table-column>
-            </el-table>
-          </template>
+          <div class="strategies-head">
+            <span>策略（{{ payload.Strategies.length }}）</span>
+            <el-button size="small" type="primary" @click="addStrategy">
+              新增策略
+            </el-button>
+          </div>
+          <el-table :data="payload.Strategies" stripe empty-text="暂无策略">
+            <el-table-column prop="StrategyName" label="名称" min-width="160" />
+            <el-table-column label="方向" width="110">
+              <template #default="{ row }">
+                {{ row.OrderType === 2 ? '做空 (Sell)' : '做多 (Buy)' }}
+              </template>
+            </el-table-column>
+            <el-table-column label="启用" width="80">
+              <template #default="{ row }">
+                <el-tag v-if="row.IsActive" type="success">启用</el-tag>
+                <el-tag v-else type="info">停用</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="条件数" width="90">
+              <template #default="{ row }">{{ conditionCount(row) }}</template>
+            </el-table-column>
+            <el-table-column label="操作" width="140">
+              <template #default="{ row, $index }">
+                <el-button text type="primary" @click="editStrategy($index)">编辑</el-button>
+                <el-button text type="danger" @click="removeStrategy($index)">
+                  删除
+                </el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </template>
 
-          <el-input
-            v-else
-            v-model="editor"
-            type="textarea"
-            :rows="24"
-            class="editor"
-          />
-        </el-card>
-        <el-empty v-else description="从左侧选择一个配置，或新建" />
-      </el-col>
-    </el-row>
+        <el-input
+          v-else
+          v-model="editor"
+          type="textarea"
+          :rows="22"
+          class="editor"
+        />
+      </div>
 
-    <el-dialog v-model="strategyDialog" title="编辑策略" width="820px">
+      <template #footer>
+        <el-button @click="configDialog = false">取消</el-button>
+        <el-button type="primary" :loading="saving" @click="save">
+          保存
+        </el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog
+      v-model="strategyDialog"
+      title="编辑策略"
+      width="820px"
+      top="6vh"
+      append-to-body
+      :close-on-click-modal="false"
+    >
+      <div class="strategy-dialog-body">
       <el-form v-if="draft" label-width="110px">
         <el-form-item label="策略名称">
           <el-input v-model="draft.StrategyName" />
@@ -249,6 +296,8 @@
             删除条件
           </el-button>
         </div>
+      </div>
+
       </div>
 
       <template #footer>
@@ -443,6 +492,7 @@ const editor = ref('')
 const mode = ref('structured')
 const newSymbol = ref('')
 const saving = ref(false)
+const configDialog = ref(false)
 const strategyDialog = ref(false)
 const draft = ref(null)
 const draftIndex = ref(-1)
@@ -488,17 +538,25 @@ async function open(row) {
   current.value = row.symbol
   setPayload(resp.data.config)
   mode.value = 'structured'
+  configDialog.value = true
 }
 
-function createNew() {
+async function createNew() {
   const s = newSymbol.value.trim().toUpperCase()
   if (!s) {
     ElMessage.warning('先填品种名')
     return
   }
+  const existing = list.value.find((item) => item.symbol.toUpperCase() === s)
+  if (existing) {
+    await open(existing)
+    ElMessage.info(`${existing.symbol} 已有配置，已打开编辑`)
+    return
+  }
   current.value = s
   setPayload(null)
   mode.value = 'structured'
+  configDialog.value = true
 }
 
 function switchMode(next) {
@@ -531,6 +589,7 @@ async function save() {
     if (mode.value === 'json') {
       setPayload(data)
     }
+    configDialog.value = false
     await loadList()
   } catch (e) {
     ElMessage.error(
@@ -541,15 +600,19 @@ async function save() {
   }
 }
 
-async function exportConfig() {
+async function exportConfig(symbolArg) {
+  const target = symbolArg || current.value
+  if (!target) {
+    return
+  }
   try {
-    const resp = await client.get(`/api/configs/${current.value}/export`, {
+    const resp = await client.get(`/api/configs/${target}/export`, {
       responseType: 'blob',
     })
     const url = URL.createObjectURL(resp.data)
     const a = document.createElement('a')
     a.href = url
-    a.download = `${current.value}Config.json`
+    a.download = `${target}Config.json`
     a.click()
     URL.revokeObjectURL(url)
   } catch (e) {
@@ -621,6 +684,7 @@ async function remove(symbol) {
   await client.delete(`/api/configs/${symbol}`)
   if (current.value === symbol) {
     current.value = ''
+    configDialog.value = false
   }
   await loadList()
 }
@@ -637,11 +701,48 @@ onMounted(loadList)
 .symbol {
   width: 200px;
 }
-.fr {
-  float: right;
+.strategy-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.empty-text {
+  color: var(--el-text-color-placeholder);
+  font-size: 13px;
+}
+.config-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-right: 28px;
+  flex-wrap: wrap;
+}
+.config-dialog-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+.config-dialog-actions {
   display: flex;
   gap: 8px;
   align-items: center;
+  flex-wrap: wrap;
+}
+.config-dialog-body {
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.strategy-dialog-body {
+  max-height: 68vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.martingale-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 4px;
 }
 .import-upload {
   display: inline-block;
@@ -651,7 +752,7 @@ onMounted(loadList)
   font-size: 12.5px;
 }
 .global-form {
-  max-width: 860px;
+  max-width: 880px;
 }
 .inline-label {
   margin: 0 6px 0 16px;

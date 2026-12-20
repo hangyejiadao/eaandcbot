@@ -88,13 +88,46 @@ def _config_row(conn, symbol: str, username: str = ""):
 
 def list_symbols(conn) -> list[dict]:
     rows = conn.execute(
-        "SELECT Symbol, MAX(UpdatedUtc) AS UpdatedUtc"
-        " FROM SuperEaStrategyConfigs GROUP BY Symbol"
-        " ORDER BY Symbol").fetchall()
-    return [{"symbol": r["Symbol"],
-             "updated_at": ef.utc_text(
-                 ef.parse_dt(r["UpdatedUtc"]) or ef.utc_now())}
-            for r in rows]
+        "SELECT Id, Symbol, UpdatedUtc FROM SuperEaStrategyConfigs"
+        " ORDER BY Symbol, UpdatedUtc DESC, Id DESC").fetchall()
+    latest_by_symbol: list[tuple[str, int, str]] = []
+    seen: set[str] = set()
+    for r in rows:
+        sym = r["Symbol"]
+        if sym in seen:
+            continue
+        seen.add(sym)
+        latest_by_symbol.append((sym, int(r["Id"]), r["UpdatedUtc"]))
+
+    entries_by_cfg: dict[int, list[dict]] = {}
+    if latest_by_symbol:
+        cfg_ids = [cfg_id for _, cfg_id, _ in latest_by_symbol]
+        placeholders = ",".join("?" for _ in cfg_ids)
+        entry_rows = conn.execute(
+            "SELECT ConfigId, StrategyName, IsActive, OrderType"
+            " FROM SuperEaStrategyEntries"
+            f" WHERE ConfigId IN ({placeholders})"
+            " ORDER BY SortOrder, Id",
+            cfg_ids,
+        ).fetchall()
+        for e in entry_rows:
+            entries_by_cfg.setdefault(int(e["ConfigId"]), []).append({
+                "name": (e["StrategyName"] or "").strip() or "未命名策略",
+                "is_active": bool(e["IsActive"]),
+                "order_type": e["OrderType"],
+            })
+
+    out: list[dict] = []
+    for sym, cfg_id, updated_utc in latest_by_symbol:
+        strategies = entries_by_cfg.get(cfg_id, [])
+        out.append({
+            "symbol": sym,
+            "updated_at": ef.utc_text(
+                ef.parse_dt(updated_utc) or ef.utc_now()),
+            "strategy_names": [s["name"] for s in strategies],
+            "strategies": strategies,
+        })
+    return out
 
 
 def get_payload(conn, symbol: str, username: str = "") -> dict | None:
