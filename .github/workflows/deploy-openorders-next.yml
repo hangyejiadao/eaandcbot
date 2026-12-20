@@ -124,7 +124,7 @@ jobs:
           $pkg = 'artifacts\package'
           New-Item -ItemType Directory -Force -Path "$pkg\app" | Out-Null
           Copy-Item 'pyi-dist\OpenOrdersNext\*' "$pkg\app" -Recurse -Force
-          Copy-Item 'Other\OpenOrders\OpenOrders\nssm-2.24\nssm-2.24\win64\nssm.exe' "$pkg\nssm.exe" -Force
+          Copy-Item 'Other\OpenOrdersNext\deploy\windows\nssm.exe' "$pkg\nssm.exe" -Force
           New-Item -ItemType Directory -Force -Path 'artifacts\deploy' | Out-Null
           Copy-Item 'Other\OpenOrdersNext\deploy\windows\Install-OpenOrdersNext.ps1' 'artifacts\deploy\Install-OpenOrdersNext.ps1' -Force
 
