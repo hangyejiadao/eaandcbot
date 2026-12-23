@@ -10,13 +10,13 @@
       <template #header>已保存配置</template>
       <el-table :data="list" stripe empty-text="暂无配置" @row-click="open">
         <el-table-column prop="symbol" label="品种" width="140" />
-        <el-table-column label="策略名称" min-width="260">
+        <el-table-column label="策略名称" min-width="240">
           <template #default="{ row }">
             <div v-if="row.strategies && row.strategies.length" class="strategy-tags">
               <el-tag
                 v-for="(s, idx) in row.strategies"
                 :key="idx"
-                :type="s.is_active ? 'success' : 'info'"
+                :type="isRowActive(row) ? 'success' : 'info'"
                 size="small"
               >
                 {{ s.name }}
@@ -34,26 +34,45 @@
             <span v-else class="empty-text">暂无策略</span>
           </template>
         </el-table-column>
-        <el-table-column prop="updated_at" label="更新时间" width="220" />
-        <el-table-column label="操作" width="290">
+        <el-table-column label="是否启动" width="160">
           <template #default="{ row }">
-            <el-button text type="primary" @click.stop="open(row)">
-              编辑
-            </el-button>
-            <el-button
-              text
-              type="success"
-              :loading="pushingSymbol === row.symbol"
-              @click.stop="pushToEa(row.symbol)"
-            >
-              推送到 EA
-            </el-button>
-            <el-button text @click.stop="exportConfig(row.symbol)">
-              导出 JSON
-            </el-button>
-            <el-button text type="danger" @click.stop="remove(row.symbol)">
-              删除
-            </el-button>
+            <div class="switch-cell" @click.stop>
+              <el-switch
+                :model-value="isRowActive(row)"
+                :loading="togglingSymbol === row.symbol"
+                :disabled="!hasStrategies(row)"
+                inline-prompt
+                active-text="启动"
+                inactive-text="停止"
+                @change="(val) => toggleEnabled(row, val)"
+              />
+              <el-button
+                v-if="pushFailedSymbols[row.symbol]"
+                link
+                type="warning"
+                size="small"
+                :loading="pushingSymbol === row.symbol"
+                @click.stop="pushToEa(row.symbol)"
+              >
+                重试推送
+              </el-button>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="updated_at" label="更新时间" width="220" />
+        <el-table-column label="操作" width="210">
+          <template #default="{ row }">
+            <div class="row-actions" @click.stop>
+              <el-button link type="primary" @click="open(row)">
+                编辑
+              </el-button>
+              <el-button link @click="exportConfig(row.symbol)">
+                导出 JSON
+              </el-button>
+              <el-button link type="danger" @click="remove(row.symbol)">
+                删除
+              </el-button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -150,12 +169,6 @@
                 {{ row.OrderType === 2 ? '做空 (Sell)' : '做多 (Buy)' }}
               </template>
             </el-table-column>
-            <el-table-column label="启用" width="80">
-              <template #default="{ row }">
-                <el-tag v-if="row.IsActive" type="success">启用</el-tag>
-                <el-tag v-else type="info">停用</el-tag>
-              </template>
-            </el-table-column>
             <el-table-column label="条件数" width="90">
               <template #default="{ row }">{{ conditionCount(row) }}</template>
             </el-table-column>
@@ -199,9 +212,6 @@
       <el-form v-if="draft" label-width="110px">
         <el-form-item label="策略名称">
           <el-input v-model="draft.StrategyName" />
-        </el-form-item>
-        <el-form-item label="启用">
-          <el-switch v-model="draft.IsActive" />
         </el-form-item>
         <el-form-item label="方向">
           <el-radio-group v-model="draft.OrderType">
@@ -270,7 +280,7 @@
         :closable="false"
         show-icon
         class="resonance-tip"
-        title="多周期多指标共振规则：同一策略下所有已启用的条件（可跨周期、跨指标自由添加多项）全部同时满足时才会触发 SuperEa 开仓；保存并启用后会自动推送到 SuperEa。"
+        title="多周期多指标共振规则：同一策略下所有已启用的条件（可跨周期、跨指标自由添加多项）全部同时满足时才会触发 SuperEa 开仓；策略启停统一由列表页「是否启动」开关控制，启动或修改保存会自动同步到 SuperEa。"
       />
 
       <div v-if="draft" v-for="group in CONDITION_GROUPS" :key="group.key" class="cond-group">
@@ -504,12 +514,15 @@ function normalizePayload(data) {
 
 const list = ref([])
 const current = ref('')
+const currentActive = ref(false)
 const payload = reactive(defaultPayload())
 const editor = ref('')
 const mode = ref('structured')
 const newSymbol = ref('')
 const saving = ref(false)
+const togglingSymbol = ref('')
 const pushingSymbol = ref('')
+const pushFailedSymbols = reactive({})
 const configDialog = ref(false)
 const strategyDialog = ref(false)
 const draft = ref(null)
@@ -533,6 +546,20 @@ const draftPositionMode = computed({
   },
 })
 
+function hasStrategies(row) {
+  return Boolean(
+    (row.strategies && row.strategies.length)
+      || (row.strategy_names && row.strategy_names.length),
+  )
+}
+
+function isRowActive(row) {
+  if (typeof row.is_active === 'boolean') {
+    return row.is_active
+  }
+  return Boolean(row.strategies && row.strategies.some((s) => s.is_active))
+}
+
 function conditionCount(strategy) {
   return CONDITION_GROUPS.reduce(
     (sum, g) => sum + (strategy[g.key] || []).length, 0)
@@ -555,6 +582,7 @@ async function open(row) {
   const resp = await client.get(`/api/configs/${row.symbol}`)
   current.value = row.symbol
   setPayload(resp.data.config)
+  currentActive.value = payload.Strategies.some((s) => Boolean(s.IsActive))
   mode.value = 'structured'
   configDialog.value = true
 }
@@ -572,6 +600,7 @@ async function createNew() {
     return
   }
   current.value = s
+  currentActive.value = false
   setPayload(null)
   mode.value = 'structured'
   configDialog.value = true
@@ -583,6 +612,7 @@ function switchMode(next) {
   } else {
     try {
       setPayload(JSON.parse(editor.value))
+      currentActive.value = payload.Strategies.some((s) => Boolean(s.IsActive))
     } catch (e) {
       ElMessage.error('JSON 格式不正确，无法切回结构化模式')
       mode.value = 'json'
@@ -599,6 +629,10 @@ async function save() {
       ElMessage.error('JSON 格式不正确')
       return
     }
+  } else {
+    for (const s of payload.Strategies) {
+      s.IsActive = currentActive.value
+    }
   }
   saving.value = true
   try {
@@ -606,20 +640,24 @@ async function save() {
     const eaPush = resp.data && resp.data.ea_push
     if (eaPush && eaPush.attempted) {
       if (eaPush.ok) {
+        delete pushFailedSymbols[current.value]
         if (resp.data.active_strategies > 0) {
           ElMessage.success(
-            `已保存并推送到 SuperEa（启用 ${resp.data.active_strategies} 个策略）`,
+            `已保存并同步推送到 SuperEa（${resp.data.active_strategies} 个策略）`,
           )
         } else {
-          ElMessage.success('已保存并已同步停用到 SuperEa')
+          ElMessage.success('已保存并已同步停止到 SuperEa')
         }
       } else {
+        pushFailedSymbols[current.value] = true
         ElMessage.warning(
           `配置已保存，但推送到 SuperEa 失败：${eaPush.message || '未知错误'}`,
         )
       }
     } else {
-      ElMessage.success(`已保存（${resp.data.strategies} 个策略）`)
+      ElMessage.success(
+        `已保存（${resp.data.strategies} 个策略），可在列表中开启「是否启动」`,
+      )
     }
     if (mode.value === 'json') {
       setPayload(data)
@@ -635,11 +673,48 @@ async function save() {
   }
 }
 
+async function toggleEnabled(row, nextVal) {
+  const enabled = Boolean(nextVal)
+  togglingSymbol.value = row.symbol
+  try {
+    const resp = await client.post(`/api/configs/${row.symbol}/toggle`, {
+      enabled,
+    })
+    const eaPush = resp.data && resp.data.ea_push
+    if (eaPush && eaPush.attempted) {
+      if (eaPush.ok) {
+        delete pushFailedSymbols[row.symbol]
+        ElMessage.success(
+          enabled
+            ? `${row.symbol} 已启动并推送到 SuperEa`
+            : `${row.symbol} 已停止并同步到 SuperEa`,
+        )
+      } else {
+        pushFailedSymbols[row.symbol] = true
+        ElMessage.warning(
+          `${row.symbol} 已设为${enabled ? '启动' : '停止'}，但推送到 SuperEa 失败：${eaPush.message || '未知错误'}`,
+        )
+      }
+    } else {
+      ElMessage.success(`${row.symbol} 已${enabled ? '启动' : '停止'}`)
+    }
+    await loadList()
+  } catch (e) {
+    ElMessage.error(
+      (e.response && e.response.data && e.response.data.detail)
+        || `${enabled ? '启动' : '停止'}失败`,
+    )
+  } finally {
+    togglingSymbol.value = ''
+  }
+}
+
 async function pushToEa(symbol) {
   pushingSymbol.value = symbol
   try {
     const resp = await client.post('/api/ea/push-config', { symbol })
     if (resp.data && resp.data.ok) {
+      delete pushFailedSymbols[symbol]
       ElMessage.success(`${symbol} 已推送到 SuperEa`)
     } else {
       ElMessage.warning(
@@ -741,6 +816,7 @@ async function remove(symbol) {
   if (eaPush && eaPush.attempted && !eaPush.ok) {
     ElMessage.warning(`已删除配置，但通知 SuperEa 清理失败：${eaPush.message}`)
   }
+  delete pushFailedSymbols[symbol]
   if (current.value === symbol) {
     current.value = ''
     configDialog.value = false
@@ -764,6 +840,17 @@ onMounted(loadList)
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+.switch-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
 }
 .empty-text {
   color: var(--el-text-color-placeholder);

@@ -124,6 +124,7 @@ def list_symbols(conn) -> list[dict]:
             "symbol": sym,
             "updated_at": ef.utc_text(
                 ef.parse_dt(updated_utc) or ef.utc_now()),
+            "is_active": any(s["is_active"] for s in strategies),
             "strategy_names": [s["name"] for s in strategies],
             "strategies": strategies,
         })

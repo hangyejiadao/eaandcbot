@@ -209,6 +209,68 @@ class TestConfigEaAutoPush(unittest.TestCase):
                 self.assertEqual(len(loaded["config"]["Strategies"]), 1)
                 self.assertTrue(loaded["config"]["Strategies"][0]["IsActive"])
 
+    def test_toggle_config_active_enables_disables_and_syncs_ea(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            connect = _create_temp_db(os.path.join(tmpdir, "test.db"))
+            sent_requests: list[str] = []
+
+            def fake_ea_send(req: str) -> str:
+                sent_requests.append(req)
+                return '{"Success":true,"Symbol":"XAUUSD"}'
+
+            payload = _make_config_payload(False)
+            # 放两个策略，验证总开关一次控制品种下所有策略
+            second = json.loads(json.dumps(payload["Strategies"][0]))
+            second["Id"] = 2
+            second["StrategyName"] = "macd做空"
+            second["OrderType"] = 2
+            payload["Strategies"].append(second)
+
+            with mock.patch.object(web_app.db, "connect", side_effect=connect), \
+                 mock.patch.object(web_app.db, "log", lambda *a, **kw: None), \
+                 mock.patch.object(web_app, "ea_send", side_effect=fake_ea_send):
+                asyncio.run(web_app.put_config("XAUUSD", payload))
+                listed0 = asyncio.run(web_app.list_configs())
+                self.assertEqual(len(listed0), 1)
+                self.assertFalse(listed0[0]["is_active"])
+                self.assertEqual(len(sent_requests), 0)
+
+                # 外层表格开关开启 -> 全部策略 IsActive=True 并推送给 SuperEa
+                on_res = asyncio.run(web_app.toggle_config_active("xauusd", {"enabled": True}))
+                self.assertTrue(on_res["ok"])
+                self.assertTrue(on_res["is_active"])
+                self.assertEqual(on_res["active_strategies"], 2)
+                self.assertTrue(on_res["ea_push"]["attempted"])
+                self.assertTrue(on_res["ea_push"]["ok"])
+                self.assertEqual(len(sent_requests), 1)
+                pushed_on = json.loads(sent_requests[0].split("\n", 1)[1])
+                self.assertTrue(all(s["IsActive"] for s in pushed_on["Strategies"]))
+
+                listed1 = asyncio.run(web_app.list_configs())
+                self.assertTrue(listed1[0]["is_active"])
+
+                # 外层表格开关关闭 -> 全部策略 IsActive=False 并同步给 SuperEa
+                off_res = asyncio.run(web_app.toggle_config_active("XAUUSD", {"enabled": False}))
+                self.assertTrue(off_res["ok"])
+                self.assertFalse(off_res["is_active"])
+                self.assertEqual(off_res["active_strategies"], 0)
+                self.assertTrue(off_res["ea_push"]["attempted"])
+                self.assertTrue(off_res["ea_push"]["ok"])
+                self.assertEqual(len(sent_requests), 2)
+                pushed_off = json.loads(sent_requests[1].split("\n", 1)[1])
+                self.assertTrue(all(not s["IsActive"] for s in pushed_off["Strategies"]))
+
+                listed2 = asyncio.run(web_app.list_configs())
+                self.assertFalse(listed2[0]["is_active"])
+
+                # 空策略品种不允许直接启动
+                empty_payload = _make_config_payload(False)
+                empty_payload["Strategies"] = []
+                asyncio.run(web_app.put_config("EURUSD", empty_payload))
+                with self.assertRaises(HTTPException) as ctx:
+                    asyncio.run(web_app.toggle_config_active("EURUSD", {"enabled": True}))
+                self.assertEqual(ctx.exception.status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

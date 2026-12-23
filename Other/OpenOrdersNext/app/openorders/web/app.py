@@ -637,6 +637,43 @@ async def put_config(symbol: str, payload: dict):
     }
 
 
+@app.post("/api/configs/{symbol}/toggle")
+async def toggle_config_active(symbol: str, body: dict):
+    """一键启停品种下所有 SuperEa 策略，并自动同步推送到 SuperEa。"""
+    symbol = symbol.strip().upper()
+    enabled = bool(body.get("enabled"))
+    conn = db.connect()
+    try:
+        payload = configs_repo.get_payload(conn, symbol)
+        if payload is None:
+            raise HTTPException(404, "该品种暂无配置")
+        strategies = payload.get("Strategies")
+        if not isinstance(strategies, list) or not strategies:
+            if enabled:
+                raise HTTPException(400, "该品种暂无策略，请先编辑添加策略")
+            strategies = []
+        for s in strategies:
+            if isinstance(s, dict):
+                s["IsActive"] = enabled
+        payload["Strategies"] = strategies
+        configs_repo.save_payload(conn, symbol, payload)
+        conn.commit()
+    finally:
+        conn.close()
+    active_count = len(strategies) if enabled else 0
+    db.log(f"{'启动' if enabled else '停止'} SuperEa 策略配置 {symbol}"
+           f"({len(strategies)} 个策略)")
+    ea_push = _try_push_config_to_ea(symbol)
+    return {
+        "ok": True,
+        "symbol": symbol,
+        "is_active": enabled,
+        "strategies": len(strategies),
+        "active_strategies": active_count,
+        "ea_push": ea_push,
+    }
+
+
 @app.delete("/api/configs/{symbol}")
 async def delete_config(symbol: str):
     symbol = symbol.strip().upper()
