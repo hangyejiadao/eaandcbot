@@ -59,6 +59,12 @@ public:
       return WsServerHelper::WsTryReceive(message);
      }
 
+   /// <summary>当前是否有网站连接在线。</summary>
+   bool              IsConnected() const
+     {
+      return m_configured && WsServerHelper::WsServerIsConnected();
+     }
+
    /// <summary>发送一条文本消息。</summary>
    /// <param name="text">消息正文。</param>
    /// <returns>发送成功时为 true。</returns>

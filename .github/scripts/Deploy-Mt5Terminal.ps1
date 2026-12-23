@@ -464,6 +464,264 @@ function Install-Mt5Artifacts {
     }
 }
 
+function Start-Mt5InActiveDesktopSession {
+    param(
+        [Parameter(Mandatory = $true)][string]$TerminalPath,
+        [Parameter(Mandatory = $true)][string]$StartArguments,
+        [Parameter(Mandatory = $true)][string]$WorkingDirectory,
+        [Parameter(Mandatory = $true)][string]$TaskName
+    )
+
+    $explorer = Get-Process -Name explorer -ErrorAction SilentlyContinue |
+        Where-Object { $_.SessionId -gt 0 } |
+        Sort-Object SessionId -Descending |
+        Select-Object -First 1
+    if ($null -eq $explorer) {
+        return $false
+    }
+
+    $targetSession = [int]$explorer.SessionId
+    $helperTaskName = "$TaskName-SessionLauncher"
+    $tempRoot = Join-Path $env:SystemRoot 'Temp'
+    $helperPath = Join-Path $tempRoot "$helperTaskName.ps1"
+    $logPath = Join-Path $tempRoot "$helperTaskName.log"
+    $argsB64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($StartArguments))
+
+    $helperScript = @'
+param(
+    [int]$SessionId,
+    [string]$ExePath,
+    [string]$ArgumentsB64,
+    [string]$WorkingDir,
+    [string]$LogPath
+)
+
+$Arguments = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($ArgumentsB64))
+$code = @"
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+
+public static class Mt5SessionLauncher
+{
+    private const uint MAXIMUM_ALLOWED = 0x02000000;
+    private const uint CREATE_UNICODE_ENVIRONMENT = 0x00000400;
+    private const uint NORMAL_PRIORITY_CLASS = 0x00000020;
+    private const int TokenElevationType = 18;
+    private const int TokenLinkedToken = 19;
+    private const int TokenElevationTypeLimited = 3;
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct STARTUPINFO
+    {
+        public int cb;
+        public string lpReserved;
+        public string lpDesktop;
+        public string lpTitle;
+        public int dwX;
+        public int dwY;
+        public int dwXSize;
+        public int dwYSize;
+        public int dwXCountChars;
+        public int dwYCountChars;
+        public int dwFillAttribute;
+        public int dwFlags;
+        public short wShowWindow;
+        public short cbReserved2;
+        public IntPtr lpReserved2;
+        public IntPtr hStdInput;
+        public IntPtr hStdOutput;
+        public IntPtr hStdError;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PROCESS_INFORMATION
+    {
+        public IntPtr hProcess;
+        public IntPtr hThread;
+        public int dwProcessId;
+        public int dwThreadId;
+    }
+
+    [DllImport("wtsapi32.dll", SetLastError = true)]
+    private static extern bool WTSQueryUserToken(uint sessionId, out IntPtr phToken);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool DuplicateTokenEx(
+        IntPtr hExistingToken,
+        uint dwDesiredAccess,
+        IntPtr lpTokenAttributes,
+        int ImpersonationLevel,
+        int TokenType,
+        out IntPtr phNewToken);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool GetTokenInformation(
+        IntPtr TokenHandle,
+        int TokenInformationClass,
+        IntPtr TokenInformation,
+        int TokenInformationLength,
+        out int ReturnLength);
+
+    [DllImport("userenv.dll", SetLastError = true)]
+    private static extern bool CreateEnvironmentBlock(out IntPtr lpEnvironment, IntPtr hToken, bool bInherit);
+
+    [DllImport("userenv.dll", SetLastError = true)]
+    private static extern bool DestroyEnvironmentBlock(IntPtr lpEnvironment);
+
+    [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool CreateProcessAsUserW(
+        IntPtr hToken,
+        string lpApplicationName,
+        StringBuilder lpCommandLine,
+        IntPtr lpProcessAttributes,
+        IntPtr lpThreadAttributes,
+        bool bInheritHandles,
+        uint dwCreationFlags,
+        IntPtr lpEnvironment,
+        string lpCurrentDirectory,
+        ref STARTUPINFO lpStartupInfo,
+        out PROCESS_INFORMATION lpProcessInformation);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool CloseHandle(IntPtr hObject);
+
+    public static string Launch(uint sessionId, string exePath, string arguments, string workingDir)
+    {
+        IntPtr userToken = IntPtr.Zero;
+        IntPtr primaryToken = IntPtr.Zero;
+        IntPtr envBlock = IntPtr.Zero;
+        try
+        {
+            if (!WTSQueryUserToken(sessionId, out userToken))
+                throw new Exception("WTSQueryUserToken failed: Win32=" + Marshal.GetLastWin32Error());
+
+            IntPtr tokenToDup = userToken;
+            IntPtr linkedToken = IntPtr.Zero;
+            try
+            {
+                IntPtr pElevType = Marshal.AllocHGlobal(4);
+                try
+                {
+                    int retLen;
+                    if (GetTokenInformation(userToken, TokenElevationType, pElevType, 4, out retLen))
+                    {
+                        int elevType = Marshal.ReadInt32(pElevType);
+                        if (elevType == TokenElevationTypeLimited)
+                        {
+                            IntPtr pLinked = Marshal.AllocHGlobal(IntPtr.Size);
+                            try
+                            {
+                                if (GetTokenInformation(userToken, TokenLinkedToken, pLinked, IntPtr.Size, out retLen))
+                                {
+                                    linkedToken = Marshal.ReadIntPtr(pLinked);
+                                    if (linkedToken != IntPtr.Zero)
+                                        tokenToDup = linkedToken;
+                                }
+                            }
+                            finally { Marshal.FreeHGlobal(pLinked); }
+                        }
+                    }
+                }
+                finally { Marshal.FreeHGlobal(pElevType); }
+
+                if (!DuplicateTokenEx(tokenToDup, MAXIMUM_ALLOWED, IntPtr.Zero, 2, 1, out primaryToken))
+                    throw new Exception("DuplicateTokenEx failed: Win32=" + Marshal.GetLastWin32Error());
+            }
+            finally
+            {
+                if (linkedToken != IntPtr.Zero) CloseHandle(linkedToken);
+            }
+
+            if (!CreateEnvironmentBlock(out envBlock, primaryToken, false))
+                throw new Exception("CreateEnvironmentBlock failed: Win32=" + Marshal.GetLastWin32Error());
+
+            STARTUPINFO si = new STARTUPINFO();
+            si.cb = Marshal.SizeOf(typeof(STARTUPINFO));
+            si.lpDesktop = "winsta0\\default";
+
+            StringBuilder cmdLine = new StringBuilder("\"" + exePath + "\" " + arguments);
+            PROCESS_INFORMATION pi;
+            if (!CreateProcessAsUserW(
+                primaryToken,
+                exePath,
+                cmdLine,
+                IntPtr.Zero,
+                IntPtr.Zero,
+                false,
+                CREATE_UNICODE_ENVIRONMENT | NORMAL_PRIORITY_CLASS,
+                envBlock,
+                workingDir,
+                ref si,
+                out pi))
+            {
+                throw new Exception("CreateProcessAsUserW failed: Win32=" + Marshal.GetLastWin32Error());
+            }
+
+            int pid = pi.dwProcessId;
+            CloseHandle(pi.hThread);
+            CloseHandle(pi.hProcess);
+            return "OK PID=" + pid;
+        }
+        finally
+        {
+            if (envBlock != IntPtr.Zero) DestroyEnvironmentBlock(envBlock);
+            if (primaryToken != IntPtr.Zero) CloseHandle(primaryToken);
+            if (userToken != IntPtr.Zero) CloseHandle(userToken);
+        }
+    }
+}
+"@
+
+try {
+    Add-Type -TypeDefinition $code -Language CSharp
+    $res = [Mt5SessionLauncher]::Launch([uint32]$SessionId, $ExePath, $Arguments, $WorkingDir)
+    [System.IO.File]::WriteAllText($LogPath, $res, [System.Text.Encoding]::UTF8)
+} catch {
+    [System.IO.File]::WriteAllText($LogPath, ("ERROR: " + $_.Exception.ToString()), [System.Text.Encoding]::UTF8)
+    exit 1
+}
+'@
+
+    try {
+        if (Test-Path -LiteralPath $logPath) { Remove-Item -LiteralPath $logPath -Force -ErrorAction SilentlyContinue }
+        [System.IO.File]::WriteAllText($helperPath, $helperScript, [System.Text.Encoding]::UTF8)
+
+        $psArgs = "-NoProfile -ExecutionPolicy Bypass -File `"$helperPath`" -SessionId $targetSession -ExePath `"$TerminalPath`" -ArgumentsB64 $argsB64 -WorkingDir `"$WorkingDirectory`" -LogPath `"$logPath`""
+        $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $psArgs
+        $principal = New-ScheduledTaskPrincipal -UserId 'NT AUTHORITY\SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+        $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+        Register-ScheduledTask -TaskName $helperTaskName -Action $action -Principal $principal -Settings $settings -Force | Out-Null
+
+        Write-DeployLog "检测到活动桌面会话 SessionId=$targetSession (explorer PID=$($explorer.Id))，正在定向拉起 MT5 ($TerminalPath $StartArguments)..."
+        Start-ScheduledTask -TaskName $helperTaskName | Out-Null
+
+        for ($i = 0; $i -lt 25; $i++) {
+            Start-Sleep -Seconds 1
+            if (Test-Path -LiteralPath $logPath -PathType Leaf) { break }
+        }
+        if (Test-Path -LiteralPath $logPath -PathType Leaf) {
+            $launchResult = (Get-Content -LiteralPath $logPath -Raw -ErrorAction SilentlyContinue).Trim()
+            Write-DeployLog "桌面会话拉起结果：$launchResult"
+            if ($launchResult -like 'OK PID=*') {
+                return $true
+            }
+        }
+        else {
+            Write-DeployLog "桌面会话拉起未返回结果日志，将回退到普通交互计划任务。"
+        }
+        return $false
+    }
+    catch {
+        Write-DeployLog "桌面会话定向拉起异常（将回退普通交互计划任务）：$($_.Exception.Message)"
+        return $false
+    }
+    finally {
+        Unregister-ScheduledTask -TaskName $helperTaskName -Confirm:$false -ErrorAction SilentlyContinue | Out-Null
+        Remove-Item -LiteralPath $helperPath, $logPath -Force -ErrorAction SilentlyContinue
+    }
+}
+
 function Start-And-VerifyMt5Terminal {
     param(
         [Parameter(Mandatory = $true)][object]$Manifest,
@@ -499,8 +757,11 @@ function Start-And-VerifyMt5Terminal {
 
     $deployStartLocal = Get-Date
     $deployStartDateStr = $deployStartLocal.ToString('yyyyMMdd')
-    Write-DeployLog "Starting MT5 via scheduled task $TaskName as $($identity.Name) ($TerminalPath $startArguments)..."
-    Start-ScheduledTask -TaskName $TaskName | Out-Null
+    $launchedDirect = Start-Mt5InActiveDesktopSession -TerminalPath $TerminalPath -StartArguments $startArguments -WorkingDirectory $DataRoot -TaskName $TaskName
+    if (-not $launchedDirect) {
+        Write-DeployLog "Starting MT5 via scheduled task $TaskName as $($identity.Name) ($TerminalPath $startArguments)..."
+        Start-ScheduledTask -TaskName $TaskName | Out-Null
+    }
 
     $started = @()
     for ($attempt = 0; $attempt -lt 15; $attempt++) {

@@ -31,9 +31,9 @@ struct RemotePositionSet {
    int    percentageValue;
 
    void Reset() {
-      isFixed = false;
-      isPercentage = true;
-      fixedValue = 0.0;
+      isFixed = true;
+      isPercentage = false;
+      fixedValue = 0.1;
       percentageValue = 10;
    }
 };
@@ -246,8 +246,8 @@ public:
       requestedSymbol = "";
       tradeSymbol = "";
       rawConfigJson = "";
-      stopLossPoint = 0;
-      profitPoint = 0;
+      stopLossPoint = 1200;
+      profitPoint = 3500;
       positionSet.Reset();
       againstTrend.Reset();
    }
@@ -309,6 +309,11 @@ private:
    jiaoyi               mJiaoyi;
    Util                 mUtil;
    CRemoteSymbolConfig* mConfigs[];
+   string               mPendingEventKeys[];
+   string               mPendingEvents[];
+
+   void                 EnqueuePendingEvent(const string configKey, const string eventJson);
+   void                 ClearPendingEventsForKey(const string configKey);
 
    string               ToUpperTrim(string text) const;
    string               TimeframeLabel(ENUM_TIMEFRAMES tf) const;
@@ -380,6 +385,12 @@ public:
 
    /// @brief 评估全部已加载品种的启用策略并在满足条件时执行交易。
    void   Execute();
+
+   /// @brief 查看队首待推送到网站的策略事件 JSON（不弹出）。
+   bool   PeekPendingEvent(string &eventJsonOut) const;
+
+   /// @brief 弹出队首已成功发送到网站的策略事件。
+   void   ConsumePendingEvent();
 };
 
 //+------------------------------------------------------------------+
@@ -410,6 +421,70 @@ void RemoteStrategyEngine::ReleaseAll() {
       mConfigs[i] = NULL;
    }
    ArrayResize(mConfigs, 0);
+   ArrayResize(mPendingEventKeys, 0);
+   ArrayResize(mPendingEvents, 0);
+}
+
+//+------------------------------------------------------------------+
+void RemoteStrategyEngine::EnqueuePendingEvent(const string configKey, const string eventJson) {
+   if(eventJson == "")
+      return;
+   int n = ArraySize(mPendingEvents);
+   if(n >= 64) {
+      for(int i = 0; i < n - 1; i++) {
+         mPendingEventKeys[i] = mPendingEventKeys[i + 1];
+         mPendingEvents[i] = mPendingEvents[i + 1];
+      }
+      mPendingEventKeys[n - 1] = configKey;
+      mPendingEvents[n - 1] = eventJson;
+      return;
+   }
+   ArrayResize(mPendingEventKeys, n + 1);
+   ArrayResize(mPendingEvents, n + 1);
+   mPendingEventKeys[n] = configKey;
+   mPendingEvents[n] = eventJson;
+}
+
+//+------------------------------------------------------------------+
+void RemoteStrategyEngine::ClearPendingEventsForKey(const string configKey) {
+   int n = ArraySize(mPendingEvents);
+   int writeIdx = 0;
+   for(int i = 0; i < n; i++) {
+      if(mPendingEventKeys[i] == configKey)
+         continue;
+      if(writeIdx != i) {
+         mPendingEventKeys[writeIdx] = mPendingEventKeys[i];
+         mPendingEvents[writeIdx] = mPendingEvents[i];
+      }
+      writeIdx++;
+   }
+   if(writeIdx != n) {
+      ArrayResize(mPendingEventKeys, writeIdx);
+      ArrayResize(mPendingEvents, writeIdx);
+   }
+}
+
+//+------------------------------------------------------------------+
+bool RemoteStrategyEngine::PeekPendingEvent(string &eventJsonOut) const {
+   if(ArraySize(mPendingEvents) <= 0) {
+      eventJsonOut = "";
+      return false;
+   }
+   eventJsonOut = mPendingEvents[0];
+   return true;
+}
+
+//+------------------------------------------------------------------+
+void RemoteStrategyEngine::ConsumePendingEvent() {
+   int n = ArraySize(mPendingEvents);
+   if(n <= 0)
+      return;
+   for(int i = 0; i < n - 1; i++) {
+      mPendingEventKeys[i] = mPendingEventKeys[i + 1];
+      mPendingEvents[i] = mPendingEvents[i + 1];
+   }
+   ArrayResize(mPendingEventKeys, n - 1);
+   ArrayResize(mPendingEvents, n - 1);
 }
 
 //+------------------------------------------------------------------+
@@ -1341,6 +1416,14 @@ void RemoteStrategyEngine::ExecuteStrategyOrder(CRemoteSymbolConfig *cfg,
       entry.isActive = false;
       cfg.MarkDisabledOnce(entry.id);
       SaveConfigToDisk(cfg);
+      string evtJson = "{\"Event\":\"StrategyOnceTriggered\",\"Symbol\":\"" + JsonEscape(cfg.requestedSymbol)
+                     + "\",\"TradeSymbol\":\"" + JsonEscape(cfg.tradeSymbol)
+                     + "\",\"StrategyId\":" + IntegerToString(entry.id)
+                     + ",\"StrategyName\":\"" + JsonEscape(entry.name)
+                     + "\",\"IsActive\":false,\"RemainingActive\":" + IntegerToString(cfg.ActiveStrategyCount())
+                     + ",\"OrderTicket\":" + StringFormat("%I64u", orderTicket)
+                     + ",\"Reason\":\"" + JsonEscape(reason) + "\"}";
+      EnqueuePendingEvent(cfg.configKey, evtJson);
    }
 
    string msg = StringFormat("RemoteStrategy 执行成功: symbol=%s id=%I64d name=%s dir=%s lot=%.2f open=%.5f sl=%.5f tp=%.5f order=%I64u reason=%s freq=%s",
@@ -1592,6 +1675,7 @@ string RemoteStrategyEngine::HandleSetStrategyConfig(const string txt) {
       return "{\"Success\":false,\"Error\":\"" + JsonEscape(err) + "\"}";
 
    string configKey = newCfg.configKey;
+   ClearPendingEventsForKey(configKey);
    int stratCount = ArraySize(newCfg.strategies);
    int activeCount = newCfg.ActiveStrategyCount();
    string tradeSymbol = newCfg.tradeSymbol;
@@ -1684,6 +1768,13 @@ string RemoteStrategyEngine::HandleGetStrategyConfig(const string txt) {
                + ",\"TotalActiveConditions\":" + IntegerToString(e.lastTotalActiveCount)
                + ",\"ResonanceStatus\":\"" + JsonEscape(e.lastStatusSummary) + "\"}";
       }
+      json += "],\"DisabledOnceIds\":[";
+      int dn = ArraySize(cfg.disabledOnceIds);
+      for(int d = 0; d < dn; d++) {
+         if(d > 0)
+            json += ",";
+         json += IntegerToString(cfg.disabledOnceIds[d]);
+      }
       json += "]}";
       emitted++;
    }
@@ -1731,7 +1822,8 @@ void RemoteStrategyEngine::Execute() {
             }
          }
 
-         ManageAgainstTrend(cfg, entry);
+         if(entry.isActive || cfg.IsDisabledOnce(entry.id))
+            ManageAgainstTrend(cfg, entry);
       }
    }
 }

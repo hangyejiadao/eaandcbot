@@ -26,6 +26,7 @@ DEFAULT_WS_HOST = "127.0.0.1"
 DEFAULT_WS_PORT = 5556
 EA_SERVICE_PATH = "/ws/ea"
 REQUEST_TIMEOUT = 30.0
+EVENT_FRAME_ID = "EVENT"
 
 _TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]*$")
 _HOST_RE = re.compile(r"^[A-Za-z0-9.-]+$")

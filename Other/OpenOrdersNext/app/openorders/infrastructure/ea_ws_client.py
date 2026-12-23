@@ -32,9 +32,10 @@ def _now_str() -> str:
 class EaWsClient:
     """EA WebSocket 客户端:独立线程 + 独立事件循环维持唯一长连接。"""
 
-    def __init__(self, settings_provider, logger=None):
+    def __init__(self, settings_provider, logger=None, event_handler=None):
         self._provider = settings_provider
         self._log = logger or (lambda msg, level="info": None)
+        self._event_handler = event_handler
         self._thread: threading.Thread | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self._ws = None
@@ -53,6 +54,9 @@ class EaWsClient:
         self._thread = threading.Thread(target=self._run_loop, daemon=True,
                                         name="ea-ws-client")
         self._thread.start()
+
+    def set_event_handler(self, handler) -> None:
+        self._event_handler = handler
 
     def status(self) -> dict:
         return {
@@ -146,6 +150,13 @@ class EaWsClient:
             self._log(f"收到未成帧的 EA WebSocket 消息,已忽略,长度={len(text)}")
             return
         request_id, payload = decoded
+        if request_id == proto.EVENT_FRAME_ID:
+            if self._event_handler is not None:
+                try:
+                    self._event_handler(payload)
+                except Exception as e:
+                    self._log(f"处理 EA 主动推送事件失败:{e}", "error")
+            return
         fut = self._pending.pop(request_id, None)
         if fut is not None and not fut.done():
             fut.set_result(payload)

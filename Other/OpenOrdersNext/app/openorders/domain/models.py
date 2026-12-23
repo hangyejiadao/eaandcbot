@@ -39,18 +39,18 @@ def _get(d: dict, key: str, default: Any) -> Any:
 class PositionSet:
     """仓位设置:固定手数 或 按余额风险百分比(二选一,同旧 WinForm)。"""
 
-    is_fixed: bool = False            # IsFixedPosition
-    is_percentage: bool = True        # IsPercentage
-    fixed_value: float = 0.0          # FixedPositionValue(手数)
+    is_fixed: bool = True             # IsFixedPosition
+    is_percentage: bool = False       # IsPercentage
+    fixed_value: float = 0.1          # FixedPositionValue(手数)
     percentage_value: int = 10        # PercentageValue(风险占余额 %,<=10)
 
     @classmethod
     def from_dict(cls, d: dict | None) -> "PositionSet":
         d = d or {}
         return cls(
-            is_fixed=bool(_get(d, "IsFixedPosition", False)),
-            is_percentage=bool(_get(d, "IsPercentage", True)),
-            fixed_value=float(_get(d, "FixedPositionValue", 0.0)),
+            is_fixed=bool(_get(d, "IsFixedPosition", True)),
+            is_percentage=bool(_get(d, "IsPercentage", False)),
+            fixed_value=float(_get(d, "FixedPositionValue", 0.1)),
             percentage_value=int(_get(d, "PercentageValue", 10)),
         )
 
@@ -312,8 +312,8 @@ class StrategySummary:
 
     strategies: list[Strategy] = field(default_factory=list)
     position_set: PositionSet = field(default_factory=PositionSet)
-    stop_loss_point: int = 800
-    profit_point: int = 1500
+    stop_loss_point: int = 1200
+    profit_point: int = 3500
     add_position_against_trend: AddPositionAgainstTrend = field(
         default_factory=AddPositionAgainstTrend)
 
@@ -323,8 +323,8 @@ class StrategySummary:
         return cls(
             strategies=[Strategy.from_dict(x) for x in (d.get("Strategies") or [])],
             position_set=PositionSet.from_dict(d.get("PositionSet")),
-            stop_loss_point=int(_get(d, "StopLossPoint", 800)),
-            profit_point=int(_get(d, "ProfitPoint", 1500)),
+            stop_loss_point=int(_get(d, "StopLossPoint", 1200)),
+            profit_point=int(_get(d, "ProfitPoint", 3500)),
             add_position_against_trend=AddPositionAgainstTrend.from_dict(
                 d.get("AddPositionAgainstTrend")),
         )

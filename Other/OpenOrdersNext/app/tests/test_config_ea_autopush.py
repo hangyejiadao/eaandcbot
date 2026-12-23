@@ -14,6 +14,9 @@ if str(APP_ROOT) not in sys.path:
     sys.path.insert(0, str(APP_ROOT))
 
 from fastapi import HTTPException
+from openorders.domain import ea_protocol as ea_proto
+from openorders.domain.models import PositionSet, StrategySummary
+from openorders.infrastructure.ea_ws_client import EaWsClient
 from openorders.web import app as web_app
 
 
@@ -270,6 +273,64 @@ class TestConfigEaAutoPush(unittest.TestCase):
                 with self.assertRaises(HTTPException) as ctx:
                     asyncio.run(web_app.toggle_config_active("EURUSD", {"enabled": True}))
                 self.assertEqual(ctx.exception.status_code, 400)
+
+    def test_ea_ws_event_disables_once_strategy_and_notifies_configs_ws(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            connect = _create_temp_db(os.path.join(tmpdir, "test.db"))
+            received_events: list[str] = []
+
+            ws_client = EaWsClient(
+                lambda: ("tok", "127.0.0.1", 5556),
+                event_handler=received_events.append,
+            )
+            event_payload = json.dumps({
+                "Event": "StrategyOnceTriggered",
+                "Symbol": "XAUUSD",
+                "TradeSymbol": "XAUUSD",
+                "StrategyId": 1,
+                "StrategyName": "macd做多",
+                "IsActive": False,
+                "RemainingActive": 0,
+                "OrderTicket": 987654,
+                "Reason": "MACD金叉(M30)",
+            }, ensure_ascii=False)
+            ws_client._dispatch(f"{ea_proto.EVENT_FRAME_ID}\n{event_payload}")
+            self.assertEqual(received_events, [event_payload])
+
+            with mock.patch.object(web_app.db, "connect", side_effect=connect), \
+                 mock.patch.object(web_app.db, "log", lambda *a, **kw: None), \
+                 mock.patch.object(web_app, "ea_send", lambda _r: '{"Success":true}'):
+                asyncio.run(web_app.put_config("XAUUSD", _make_config_payload(True)))
+                ver_before, _ = web_app._configs_state_snapshot()
+                listed_before = asyncio.run(web_app.list_configs())
+                self.assertTrue(listed_before[0]["is_active"])
+
+                web_app._handle_ea_event(event_payload)
+
+                ver_after, last_ev = web_app._configs_state_snapshot()
+                self.assertGreater(ver_after, ver_before)
+                self.assertIsNotNone(last_ev)
+                self.assertEqual(last_ev["Event"], "StrategyOnceTriggered")
+                self.assertEqual(last_ev["Symbol"], "XAUUSD")
+                self.assertFalse(last_ev["IsActive"])
+
+                listed_after = asyncio.run(web_app.list_configs())
+                self.assertFalse(listed_after[0]["is_active"])
+                self.assertFalse(listed_after[0]["strategies"][0]["is_active"])
+
+    def test_defaults_fixed_lot_0_1_sl_1200_tp_3500(self):
+        ps = PositionSet()
+        self.assertTrue(ps.is_fixed)
+        self.assertFalse(ps.is_percentage)
+        self.assertAlmostEqual(ps.fixed_value, 0.1)
+        summary = StrategySummary()
+        self.assertEqual(summary.stop_loss_point, 1200)
+        self.assertEqual(summary.profit_point, 3500)
+        from_empty = StrategySummary.from_dict({})
+        self.assertEqual(from_empty.stop_loss_point, 1200)
+        self.assertEqual(from_empty.profit_point, 3500)
+        self.assertTrue(from_empty.position_set.is_fixed)
+        self.assertAlmostEqual(from_empty.position_set.fixed_value, 0.1)
 
 
 if __name__ == "__main__":

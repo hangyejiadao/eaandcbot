@@ -522,6 +522,78 @@ def bars_for(symbol: str, timeframe: str, source: str,
 
 # ---------------- 策略配置 ----------------
 
+_configs_state_lock = threading.Lock()
+_configs_version = 0
+_configs_last_event: dict | None = None
+
+
+def _notify_configs_changed(event: dict | None = None) -> int:
+    """递增配置版本号并记录最近一次变更事件，供 /ws/configs 实时推送到前端。"""
+    global _configs_version, _configs_last_event
+    with _configs_state_lock:
+        _configs_version += 1
+        _configs_last_event = dict(event) if isinstance(event, dict) else None
+        return _configs_version
+
+
+def _configs_state_snapshot() -> tuple[int, dict | None]:
+    with _configs_state_lock:
+        return _configs_version, (dict(_configs_last_event)
+                                  if isinstance(_configs_last_event, dict)
+                                  else None)
+
+
+def _handle_ea_event(payload: str) -> None:
+    """处理 SuperEa 经 WebSocket 主动推送的 EVENT 帧（如一次性策略触发自动停用）。"""
+    try:
+        data = json.loads(payload)
+    except Exception as e:
+        db.log(f"忽略无法解析的 EA 事件帧:{e}", "warn")
+        return
+    if not isinstance(data, dict):
+        return
+    event_name = str(data.get("Event") or "").strip()
+    if event_name != "StrategyOnceTriggered":
+        return
+
+    symbol = str(data.get("Symbol") or data.get("TradeSymbol") or "").strip().upper()
+    if not symbol:
+        return
+    try:
+        strategy_id = int(data.get("StrategyId") or 0)
+    except (TypeError, ValueError):
+        strategy_id = 0
+    strategy_name = str(data.get("StrategyName") or "").strip()
+    order_ticket = data.get("OrderTicket")
+
+    conn = db.connect()
+    try:
+        updated = configs_repo.disable_strategy_entry(
+            conn, symbol, strategy_id=strategy_id, strategy_name=strategy_name)
+        conn.commit()
+    finally:
+        conn.close()
+
+    if updated is None:
+        db.log(f"收到 SuperEa 一次性策略触发事件但未找到本地配置: "
+               f"{symbol} #{strategy_id} {strategy_name}", "warn")
+        return
+
+    db.log(f"SuperEa 一次性策略已触发开仓并自动停止: {updated['symbol']} "
+           f"#{strategy_id} {strategy_name} (order={order_ticket}, "
+           f"remaining_active={updated['remaining_active']})")
+    _notify_configs_changed({
+        "Event": "StrategyOnceTriggered",
+        "Symbol": updated["symbol"],
+        "StrategyId": strategy_id,
+        "StrategyName": strategy_name,
+        "OrderTicket": order_ticket,
+        "IsActive": updated["is_active"],
+        "RemainingActive": updated["remaining_active"],
+        "Reason": str(data.get("Reason") or ""),
+    })
+
+
 @app.get("/api/configs")
 async def list_configs():
     conn = db.connect()
@@ -629,6 +701,7 @@ async def put_config(symbol: str, payload: dict):
             "message": "当前无启用策略,未推送到 SuperEa。",
             "response": "",
         }
+    _notify_configs_changed({"Event": "ConfigSaved", "Symbol": symbol})
     return {
         "ok": True,
         "strategies": len(summary.strategies),
@@ -664,6 +737,11 @@ async def toggle_config_active(symbol: str, body: dict):
     db.log(f"{'启动' if enabled else '停止'} SuperEa 策略配置 {symbol}"
            f"({len(strategies)} 个策略)")
     ea_push = _try_push_config_to_ea(symbol)
+    _notify_configs_changed({
+        "Event": "ConfigToggled",
+        "Symbol": symbol,
+        "IsActive": enabled,
+    })
     return {
         "ok": True,
         "symbol": symbol,
@@ -698,6 +776,7 @@ async def delete_config(symbol: str):
             "message": "",
             "response": "",
         }
+    _notify_configs_changed({"Event": "ConfigDeleted", "Symbol": symbol})
     return {"ok": True, "ea_push": ea_push}
 
 
@@ -1593,7 +1672,8 @@ def _ea_provider():
     return token, host, port
 
 
-_ea_client = EaWsClient(_ea_provider, logger=db.log)
+_ea_client = EaWsClient(_ea_provider, logger=db.log,
+                         event_handler=_handle_ea_event)
 
 # 应用服务组装(组合根):账号服务提供对账闸门,EA 订单服务经闸门发送,
 # 账号服务的切换后重推反过来经 EA 订单服务发送。
@@ -5905,6 +5985,51 @@ async def positions_ws(websocket: WebSocket):
                     last_error = message
             await asyncio.sleep(2)
     except Exception:
+        return
+
+
+@app.websocket("/ws/configs")
+async def configs_ws(websocket: WebSocket):
+    """SuperEa 策略配置状态实时推送:建连先推一份当前列表快照，随后监听
+    本地配置变更与 SuperEa 经 WebSocket 发回的一次性策略触发停用事件，
+    有变化立即把最新列表与事件推给浏览器，前端无需手动刷新。"""
+    token = websocket.cookies.get("openorders_session") or ""
+    if not _users.validate_token(token) or _license_gate_blocks("/api/"):
+        await websocket.close(code=4403)
+        return
+    await websocket.accept()
+    import asyncio
+    from fastapi import WebSocketDisconnect
+
+    def _load_list() -> list[dict]:
+        conn = db.connect()
+        try:
+            return configs_repo.list_symbols(conn)
+        finally:
+            conn.close()
+
+    last_ver, _ = _configs_state_snapshot()
+    try:
+        await websocket.send_text(json.dumps({
+            "type": "snapshot",
+            "version": last_ver,
+            "configs": _load_list(),
+        }, ensure_ascii=False, default=str))
+        while True:
+            try:
+                await asyncio.wait_for(websocket.receive_text(), timeout=0.5)
+            except asyncio.TimeoutError:
+                pass
+            cur_ver, cur_event = _configs_state_snapshot()
+            if cur_ver != last_ver:
+                last_ver = cur_ver
+                await websocket.send_text(json.dumps({
+                    "type": "configs_updated",
+                    "version": cur_ver,
+                    "event": cur_event,
+                    "configs": _load_list(),
+                }, ensure_ascii=False, default=str))
+    except (WebSocketDisconnect, Exception):
         return
 
 

@@ -165,13 +165,13 @@ def save_payload(conn, symbol: str, payload: dict,
     trend = payload.get("AddPositionAgainstTrend") or {}
     row = _config_row(conn, symbol, username)
     values = {
-        "StopLossPoint": int(payload.get("StopLossPoint", 800)),
-        "ProfitPoint": int(payload.get("ProfitPoint", 1500)),
-        "PositionIsFixedPosition": 1 if position.get("IsFixedPosition")
+        "StopLossPoint": int(payload.get("StopLossPoint", 1200)),
+        "ProfitPoint": int(payload.get("ProfitPoint", 3500)),
+        "PositionIsFixedPosition": 1 if position.get("IsFixedPosition", True)
         else 0,
-        "PositionIsPercentage": 1 if position.get("IsPercentage", True)
+        "PositionIsPercentage": 1 if position.get("IsPercentage", False)
         else 0,
-        "PositionFixedValue": float(position.get("FixedPositionValue", 0)),
+        "PositionFixedValue": float(position.get("FixedPositionValue", 0.1)),
         "PositionPercentageValue": int(position.get("PercentageValue", 10)),
         "AddAgainstTrendIsActive": 1 if trend.get("IsActive") else 0,
         "AddAgainstTrendInterval": int(trend.get("AddPositionInterval", 600)),
@@ -242,9 +242,9 @@ def save_payload(conn, symbol: str, payload: dict,
              1 if strategy.get("IsCloseBuy", True) else 0,
              1 if strategy.get("IsCloseSell", True) else 0,
              int(strategy.get("TradeFrequency", 0)),
-             1 if sp.get("IsFixedPosition") else 0,
-             1 if sp.get("IsPercentage", True) else 0,
-             float(sp.get("FixedPositionValue", 0)),
+             1 if sp.get("IsFixedPosition", True) else 0,
+             1 if sp.get("IsPercentage", False) else 0,
+             float(sp.get("FixedPositionValue", 0.1)),
              int(sp.get("PercentageValue", 10)),
              1 if st.get("IsActive") else 0,
              int(st.get("AddPositionInterval", 600)),
@@ -261,6 +261,63 @@ def save_payload(conn, symbol: str, payload: dict,
              json.dumps(strategy.get("MacdCrossEntities") or [],
                         ensure_ascii=False),
              stamp))
+
+
+def disable_strategy_entry(conn, symbol: str, strategy_id: int = 0,
+                           strategy_name: str = "",
+                           username: str = "") -> dict | None:
+    """将指定品种下已触发的一次性策略标记为停用，返回更新后的启停摘要。"""
+    row = _config_row(conn, symbol, username)
+    if row is None:
+        return None
+    config_id = int(row["Id"])
+    entries = conn.execute(
+        "SELECT Id, StrategyId, StrategyName, IsActive"
+        " FROM SuperEaStrategyEntries WHERE ConfigId=?"
+        " ORDER BY SortOrder, Id",
+        (config_id,),
+    ).fetchall()
+    matched_ids: list[int] = []
+    for e in entries:
+        if strategy_id > 0 and int(e["StrategyId"] or 0) == strategy_id:
+            matched_ids.append(int(e["Id"]))
+        elif strategy_id <= 0 and strategy_name and (e["StrategyName"] or "") == strategy_name:
+            matched_ids.append(int(e["Id"]))
+    if not matched_ids and strategy_name:
+        for e in entries:
+            if (e["StrategyName"] or "") == strategy_name:
+                matched_ids.append(int(e["Id"]))
+
+    changed = False
+    for entry_pk in matched_ids:
+        cur = conn.execute(
+            "UPDATE SuperEaStrategyEntries SET IsActive=0"
+            " WHERE Id=? AND IsActive!=0",
+            (entry_pk,),
+        )
+        if cur.rowcount > 0:
+            changed = True
+
+    if changed:
+        conn.execute(
+            "UPDATE SuperEaStrategyConfigs SET UpdatedUtc=? WHERE Id=?",
+            (ef.utc_text(), config_id),
+        )
+
+    rem_row = conn.execute(
+        "SELECT COUNT(1) AS cnt FROM SuperEaStrategyEntries"
+        " WHERE ConfigId=? AND IsActive!=0",
+        (config_id,),
+    ).fetchone()
+    remaining_active = int(rem_row["cnt"]) if rem_row else 0
+    return {
+        "symbol": row["Symbol"],
+        "strategy_id": strategy_id,
+        "strategy_name": strategy_name,
+        "changed": changed,
+        "remaining_active": remaining_active,
+        "is_active": remaining_active > 0,
+    }
 
 
 def delete(conn, symbol: str, username: str = "") -> bool:

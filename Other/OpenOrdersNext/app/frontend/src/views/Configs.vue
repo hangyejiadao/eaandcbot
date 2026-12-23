@@ -340,6 +340,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 import SymbolSelect from '../components/SymbolSelect.vue'
+import { useLiveConfigs } from '../composables/useLiveConfigs'
 
 const CONDITION_GROUPS = [
   { key: 'MacdCrossEntities', label: 'MACD 金叉/死叉条件' },
@@ -458,11 +459,11 @@ const CONDITION_TEMPLATES = {
 
 function defaultPayload() {
   return {
-    StopLossPoint: 800,
-    ProfitPoint: 1500,
+    StopLossPoint: 1200,
+    ProfitPoint: 3500,
     PositionSet: {
-      IsFixedPosition: false, IsPercentage: true,
-      FixedPositionValue: 0, PercentageValue: 10,
+      IsFixedPosition: true, IsPercentage: false,
+      FixedPositionValue: 0.1, PercentageValue: 10,
     },
     AddPositionAgainstTrend: {
       IsActive: false, AddPositionInterval: 600,
@@ -478,8 +479,8 @@ function defaultStrategy() {
     CloseReverseOrder: true, IsCloseBuy: true, IsCloseSell: true,
     TradeFrequency: 0,
     PositionSet: {
-      IsFixedPosition: false, IsPercentage: true,
-      FixedPositionValue: 0, PercentageValue: 10,
+      IsFixedPosition: true, IsPercentage: false,
+      FixedPositionValue: 0.1, PercentageValue: 10,
     },
     PositionAgainstTrend: {
       IsActive: false, AddPositionInterval: 600,
@@ -824,7 +825,27 @@ async function remove(symbol) {
   await loadList()
 }
 
-onMounted(loadList)
+const { connect: connectLiveConfigs } = useLiveConfigs((msg) => {
+  if (!msg || !Array.isArray(msg.configs)) {
+    return
+  }
+  list.value = msg.configs
+  const ev = msg.event
+  if (ev && ev.Event === 'StrategyOnceTriggered') {
+    const sym = String(ev.Symbol || '').toUpperCase()
+    const name = ev.StrategyName || `#${ev.StrategyId || ''}`
+    if (configDialog.value && current.value.toUpperCase() === sym) {
+      currentActive.value = Boolean(ev.IsActive)
+    }
+    const statusText = ev.IsActive ? '仍保留其他运行策略' : '状态已自动切换为停止'
+    ElMessage.info(`SuperEa 一次性策略「${name}」(${sym}) 已触发开仓，${statusText}`)
+  }
+})
+
+onMounted(() => {
+  loadList()
+  connectLiveConfigs()
+})
 </script>
 
 <style scoped>

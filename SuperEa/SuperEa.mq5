@@ -320,13 +320,26 @@ bool isStartTimer=false;
 //+------------------------------------------------------------------+
 //|                                                                  |
 //+------------------------------------------------------------------+
+/// @brief 非阻塞刷新远程策略待推送事件：向已连入的网站主动发送 EVENT 帧，同步一次性策略触发停用等状态。
+void FlushRemoteStrategyEvents() {
+   if(!mWsServer.IsConnected())
+      return;
+   string eventJson = "";
+   for(int i = 0; i < 16 && mRemoteStrategy.PeekPendingEvent(eventJson); i++) {
+      if(!mWsServer.SendMessage("EVENT\n" + eventJson))
+         break;
+      Print("WsServer 主动推送远程策略事件:" + eventJson);
+      mRemoteStrategy.ConsumePendingEvent();
+   }
+}
+
 /// @brief 非阻塞轮询 WebSocket 通道：收到网站请求时交给命令分发逻辑处理，并把响应按原请求编号回帧。
 /// @note 消息格式为「请求编号 + 换行 + 原请求文本」，与网站的会话中枢约定一致；未启用或暂无消息时立即返回。
 void ListenWs() {
    string message;
    for(int i = 0; i < 8; i++) {
       if(!mWsServer.PollMessage(message))
-         return;
+         break;
 
       int separator = StringFind(message, "\n");
       string requestId = separator >= 0 ? StringSubstr(message, 0, separator) : "";
@@ -335,6 +348,7 @@ void ListenWs() {
       string response = mApiHelper.Execute(request);
       mWsServer.SendMessage(requestId + "\n" + response);
    }
+   FlushRemoteStrategyEvents();
 }
 
 /// @brief 非阻塞轮询 DLL 面板命令队列：画线下单等面板命令经此交给同一分发逻辑处理，并把响应按原序号回填给面板。
@@ -382,8 +396,10 @@ void OnTimer() {
    if(!dailyBreached)
       EnforceSingleMaxLoss();
    ListenWs();
-   if(!dailyBreached)
+   if(!dailyBreached) {
       mRemoteStrategy.Execute();
+      FlushRemoteStrategyEvents();
+   }
 }
 
 
@@ -442,6 +458,7 @@ void OnTick() {
    if(!dailyLossBreached) {
       mStrategy.Execute(Jdata);
       mRemoteStrategy.Execute();
+      FlushRemoteStrategyEvents();
    }
    isStartTimer=true;
    Listen();
