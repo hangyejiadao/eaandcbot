@@ -696,7 +696,7 @@ try {
         Write-DeployLog "检测到活动桌面会话 SessionId=$targetSession (explorer PID=$($explorer.Id))，正在定向拉起 MT5 ($TerminalPath $StartArguments)..."
         Start-ScheduledTask -TaskName $helperTaskName | Out-Null
 
-        for ($i = 0; $i -lt 25; $i++) {
+        for ($i = 0; $i -lt 60; $i++) {
             Start-Sleep -Seconds 1
             if (Test-Path -LiteralPath $logPath -PathType Leaf) { break }
         }
@@ -860,7 +860,64 @@ function Start-And-VerifyMt5Terminal {
     Write-DeployLog "Deployment verified: PID $targetPid (session $($started[0].SessionId)) loaded [$($expectedNames -join ', ')] cleanly."
 }
 
+function Suspend-OpenOrdersNextIfTargetMt5 {
+    param([Parameter(Mandatory = $true)][string]$TerminalPath)
+
+    $svc = Get-Service -Name 'OpenOrdersNext' -ErrorAction SilentlyContinue
+    if ($null -eq $svc -or $svc.Status -ne 'Running') {
+        return $false
+    }
+
+    $boundPath = $null
+    $regPath = 'HKLM:\SYSTEM\CurrentControlSet\Services\OpenOrdersNext\Parameters'
+    if (Test-Path -LiteralPath $regPath) {
+        $envList = @((Get-ItemProperty -LiteralPath $regPath -ErrorAction SilentlyContinue).AppEnvironmentExtra)
+        foreach ($item in $envList) {
+            if ($item -match '^(?:OPENORDERS_MT5_TERMINAL_PATH|MT5_TERMINAL_PATH)=(.+)$') {
+                $boundPath = $Matches[1].Trim()
+                break
+            }
+        }
+    }
+
+    if ([string]::IsNullOrWhiteSpace($boundPath)) {
+        return $false
+    }
+    if (-not [string]::Equals([System.IO.Path]::GetFullPath($boundPath), $TerminalPath, [System.StringComparison]::OrdinalIgnoreCase)) {
+        return $false
+    }
+
+    Write-DeployLog "检测到 OpenOrdersNext 服务绑定了当前主 MT5（$TerminalPath），重启 MT5 前先暂停该服务以防抢占 IPC/MCP 端口..."
+    Stop-Service -Name 'OpenOrdersNext' -Force -ErrorAction Stop
+    (Get-Service -Name 'OpenOrdersNext').WaitForStatus('Stopped', [TimeSpan]::FromSeconds(30))
+
+    # 清理可能残留的 Session 0 同路径 terminal64.exe，避免占用 IPC 与 22346 MCP 端口
+    $terminalName = [System.IO.Path]::GetFileName($TerminalPath)
+    $stray = @(Get-CimInstance Win32_Process -Filter "Name='$terminalName'" -ErrorAction SilentlyContinue | Where-Object {
+        $_.SessionId -eq 0 -and $_.ExecutablePath -and [string]::Equals(
+            [System.IO.Path]::GetFullPath($_.ExecutablePath), $TerminalPath,
+            [System.StringComparison]::OrdinalIgnoreCase)
+    })
+    foreach ($p in $stray) {
+        Write-DeployLog "正在清理残留 Session 0 终端进程：$($p.Name) (PID $($p.ProcessId))"
+        Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
+    }
+    return $true
+}
+
+function Resume-OpenOrdersNextService {
+    $svc = Get-Service -Name 'OpenOrdersNext' -ErrorAction SilentlyContinue
+    if ($null -eq $svc) { return }
+    if ($svc.Status -ne 'Running') {
+        Write-DeployLog "正在恢复 OpenOrdersNext 服务..."
+        Start-Service -Name 'OpenOrdersNext' -ErrorAction Stop
+        (Get-Service -Name 'OpenOrdersNext').WaitForStatus('Running', [TimeSpan]::FromSeconds(30))
+        Write-DeployLog "OpenOrdersNext 服务已恢复运行。"
+    }
+}
+
 # ---- 主入口 ----
+$pausedOpenOrdersNext = $false
 try {
     $manifest = Get-Content -LiteralPath $ManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $terminalPath = [System.IO.Path]::GetFullPath($manifest.terminalExe)
@@ -917,6 +974,8 @@ try {
     }
     $taskName = "$($manifest.taskNamePrefix)-$taskSuffix"
 
+    $pausedOpenOrdersNext = Suspend-OpenOrdersNextIfTargetMt5 -TerminalPath $terminalPath
+
     Stop-TargetMt5Processes -TerminalPath $terminalPath -DataRoot $dataRoot -TaskName $taskName
 
     Install-ZmqLibraries -SrcRoot $srcRoot -DataRoot $dataRoot
@@ -933,4 +992,14 @@ catch {
     Write-DeployLog $_.ScriptStackTrace
     Write-Error $_ -ErrorAction Continue
     exit 1
+}
+finally {
+    if ($pausedOpenOrdersNext) {
+        try {
+            Resume-OpenOrdersNextService
+        }
+        catch {
+            Write-DeployLog ("恢复 OpenOrdersNext 服务失败: " + $_.Exception.Message)
+        }
+    }
 }

@@ -104,7 +104,7 @@ def list_symbols(conn) -> list[dict]:
         cfg_ids = [cfg_id for _, cfg_id, _ in latest_by_symbol]
         placeholders = ",".join("?" for _ in cfg_ids)
         entry_rows = conn.execute(
-            "SELECT ConfigId, StrategyName, IsActive, OrderType"
+            "SELECT ConfigId, StrategyId, StrategyName, IsActive, OrderType"
             " FROM SuperEaStrategyEntries"
             f" WHERE ConfigId IN ({placeholders})"
             " ORDER BY SortOrder, Id",
@@ -112,6 +112,7 @@ def list_symbols(conn) -> list[dict]:
         ).fetchall()
         for e in entry_rows:
             entries_by_cfg.setdefault(int(e["ConfigId"]), []).append({
+                "id": int(e["StrategyId"] or 0),
                 "name": (e["StrategyName"] or "").strip() or "未命名策略",
                 "is_active": bool(e["IsActive"]),
                 "order_type": e["OrderType"],
@@ -120,11 +121,14 @@ def list_symbols(conn) -> list[dict]:
     out: list[dict] = []
     for sym, cfg_id, updated_utc in latest_by_symbol:
         strategies = entries_by_cfg.get(cfg_id, [])
+        active_count = sum(1 for s in strategies if s["is_active"])
         out.append({
             "symbol": sym,
             "updated_at": ef.utc_text(
                 ef.parse_dt(updated_utc) or ef.utc_now()),
-            "is_active": any(s["is_active"] for s in strategies),
+            "is_active": active_count > 0,
+            "active_count": active_count,
+            "total_count": len(strategies),
             "strategy_names": [s["name"] for s in strategies],
             "strategies": strategies,
         })
