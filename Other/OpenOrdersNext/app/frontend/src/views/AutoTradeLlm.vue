@@ -90,6 +90,10 @@
         <el-table-column type="expand">
           <template #default="{ row }">
             <div class="log-detail">
+              <p v-if="row.skill_name">
+                <b>使用 Skill：</b>{{ row.skill_name }}
+                <span v-if="row.model_info" class="sub">（模型：{{ row.model_info }}）</span>
+              </p>
               <p><b>决策理由：</b>{{ row.reason || '—' }}</p>
               <p><b>风控说明：</b>{{ row.risk_note || '—' }}</p>
               <p v-if="row.error"><b>错误：</b><span class="danger">{{ row.error }}</span></p>
@@ -98,9 +102,13 @@
               <p v-if="row.trade_order_record_id">
                 <b>交易记录编号：</b>{{ row.trade_order_record_id }}
               </p>
+              <details v-if="row.system_prompt">
+                <summary>发送给模型的 Skill / System 提示词</summary>
+                <pre>{{ row.system_prompt }}</pre>
+              </details>
               <details>
-                <summary>发送给模型的上下文</summary>
-                <pre>{{ row.context_text }}</pre>
+                <summary>发送给模型的上下文{{ row.system_prompt ? '（User）' : '' }}</summary>
+                <pre>{{ row.system_prompt ? row.user_context : row.context_text }}</pre>
               </details>
               <details>
                 <summary>模型原始输出</summary>

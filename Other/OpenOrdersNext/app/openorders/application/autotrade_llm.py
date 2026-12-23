@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import threading
 import time
 import uuid
@@ -336,6 +337,82 @@ def _fmt_price(value: float) -> str:
     return text or "0"
 
 
+_LOG_SKILL_HEADER = "=== 使用的 Skill ==="
+_LOG_SYSTEM_HEADER = "=== System 提示词（Skill 内容 + 方向约束） ==="
+_LOG_USER_HEADER = "=== User 上下文（行情、因子、基本面与持仓） ==="
+
+
+def _format_log_context(skill: dict, provider: dict, model_name: str,
+                        instruction: str, user_context: str) -> str:
+    """将本次调用的 Skill、模型、System 提示词与 User 上下文按固定分段拼装入库。"""
+    skill_name = (skill.get("name") or "").strip()
+    skill_id = skill.get("id")
+    provider_name = (provider.get("name") or "").strip()
+    model_line = (f"{provider_name} / {model_name}"
+                  if provider_name else model_name)
+    return (
+        f"{_LOG_SKILL_HEADER}\n"
+        f"名称：{skill_name} (ID: {skill_id})\n"
+        f"模型：{model_line}\n\n"
+        f"{_LOG_SYSTEM_HEADER}\n"
+        f"{instruction}\n\n"
+        f"{_LOG_USER_HEADER}\n"
+        f"{user_context}"
+    )
+
+
+def _parse_log_context(raw: str) -> dict:
+    """拆解 ContextText 中的 Skill 信息、System 提示词与 User 上下文，兼容旧日志。"""
+    text = raw or ""
+    if not text.startswith(_LOG_SKILL_HEADER):
+        return {
+            "skill_name": "",
+            "skill_id": None,
+            "model_info": "",
+            "system_prompt": "",
+            "user_context": text,
+        }
+    skill_name = ""
+    skill_id = None
+    model_info = ""
+    system_prompt = ""
+    user_context = ""
+
+    sys_marker = f"\n\n{_LOG_SYSTEM_HEADER}\n"
+    user_marker = f"\n\n{_LOG_USER_HEADER}\n"
+    sys_idx = text.find(sys_marker)
+    user_idx = text.find(user_marker, sys_idx + len(sys_marker)
+                         if sys_idx >= 0 else 0)
+
+    header_block = text[:sys_idx] if sys_idx >= 0 else text
+    for line in header_block.splitlines()[1:]:
+        if line.startswith("名称："):
+            val = line[len("名称："):].strip()
+            m = re.match(r"^(.*)\s+\(ID:\s*(\d+)\)$", val)
+            if m:
+                skill_name = m.group(1).strip()
+                skill_id = int(m.group(2))
+            else:
+                skill_name = val
+        elif line.startswith("模型："):
+            model_info = line[len("模型："):].strip()
+
+    if sys_idx >= 0:
+        sys_start = sys_idx + len(sys_marker)
+        if user_idx >= 0:
+            system_prompt = text[sys_start:user_idx]
+            user_context = text[user_idx + len(user_marker):]
+        else:
+            system_prompt = text[sys_start:]
+    return {
+        "skill_name": skill_name,
+        "skill_id": skill_id,
+        "model_info": model_info,
+        "system_prompt": system_prompt,
+        "user_context": user_context,
+    }
+
+
 # ---------------- 配置服务 + 引擎 ----------------
 
 class AutoTradeLlmService:
@@ -420,6 +497,8 @@ class AutoTradeLlmService:
 
     @staticmethod
     def _log_public(row, config_name: str) -> dict:
+        raw_context = row["ContextText"] or ""
+        parsed = _parse_log_context(raw_context)
         return {
             "id": row["Id"], "config_id": row["ConfigId"],
             "config_name": config_name,
@@ -428,7 +507,12 @@ class AutoTradeLlmService:
             "outcome": row["Outcome"], "action": row["Action"],
             "confidence": row["Confidence"],
             "reason": row["Reason"] or "",
-            "context_text": row["ContextText"] or "",
+            "skill_name": parsed["skill_name"],
+            "skill_id": parsed["skill_id"],
+            "model_info": parsed["model_info"],
+            "system_prompt": parsed["system_prompt"],
+            "user_context": parsed["user_context"],
+            "context_text": raw_context,
             "model_output": row["ModelOutput"] or "",
             "risk_note": row["RiskNote"] or "",
             "ea_request": row["EaRequest"],
@@ -902,6 +986,10 @@ class AutoTradeLlmService:
             "仓位大小、止损与止盈由系统按固定参数执行，你不要在"
             "输出里给价格或手数。已有同品种持仓时系统不会开新仓。"
             "数据不足或信号不明确时输出 hold。")
+        log["ContextText"] = _limit(
+            _format_log_context(
+                skill, provider, model_name, instruction, context),
+            48000)
         raw_output = llm_client.chat_messages(
             provider["base_url"], provider["api_key"] or "not-required",
             model_name,
