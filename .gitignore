@@ -84,3 +84,4 @@ SupportResistancePendingEA/**/ctrader-cli.pwd
 # OpenOrdersNext 前端构建产物与依赖目录（非源码）
 Other/OpenOrdersNext/**/node_modules/
 Other/OpenOrdersNext/**/dist/
+/Other/OpenOrdersNext/app/data/openorders-next.db
