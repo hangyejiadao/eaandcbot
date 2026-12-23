@@ -10,6 +10,7 @@
 #include "../Include/ImportDll.mqh"
 #include  "./HandleEvent.mqh"
 #include  "./Strategy.mqh"
+#include  "./RemoteStrategyEngine.mqh"
 #include  "./UI.mqh"
 #include  "./ApiHelper.mqh"
 #include  "./WsServer.mqh"
@@ -103,6 +104,8 @@ ApiHelper mApiHelper(Magic);
 WsServer mWsServer;
 UI mUi(WsPort);
 Strategy mStrategy(Magic);
+/// @brief 独立于 WinForm 面板的远程网页策略执行引擎，接收 /api/SetStrategyConfig 推送并独立运行。
+RemoteStrategyEngine mRemoteStrategy;
 HandleEvent mEvent(Magic);
 OrderHelper mOrderHelper;
 StopMoveLoss mStopMoveLoss;
@@ -148,6 +151,7 @@ bool StopIfSupersededSuperEa() {
    mWsServer.Close();
    EventKillTimer();
    mApiHelper.ReleaseMaHandles();
+   mRemoteStrategy.ReleaseAll();
    ExpertRemove();
    ChartClose(ChartID());
    return true;
@@ -176,8 +180,10 @@ bool InitializeSuperEaRuntime() {
       return false;
    }
    mWsServer.Configure(WsEnabled, WsHost, WsPort, "/ws/ea", WsToken);
+   mRemoteStrategy.LoadFromDisk();
    if(!mApiHelper.InitializeMaHandles(Symbol())) {
       PrintFormat("初始化均线句柄失败，品种=%s", Symbol());
+      mRemoteStrategy.ReleaseAll();
       mWsServer.Close();
       return false;
    }
@@ -187,6 +193,7 @@ bool InitializeSuperEaRuntime() {
    if(!EventSetMillisecondTimer(250)) {
       PrintFormat("启动 250 毫秒 API 轮询定时器失败，错误码: %d", GetLastError());
       mApiHelper.ReleaseMaHandles();
+      mRemoteStrategy.ReleaseAll();
       mWsServer.Close();
       return false;
    }
@@ -208,6 +215,7 @@ int OnInit() {
       mWsServer.Close();
       EventKillTimer();
       mApiHelper.ReleaseMaHandles();
+      mRemoteStrategy.ReleaseAll();
       initialized = false;
    }
    ReleaseSuperEaTakeoverLock(takeoverLockToken);
@@ -298,9 +306,12 @@ void Init() {
    mNotify.setWxPushUrl(WxPushUrl);
    mEvent.SetInputModel(mInputModel);
    mApiHelper.setInputModel(mInputModel);
+   mApiHelper.setRemoteStrategy(GetPointer(mRemoteStrategy));
    InteractionHelper::SetSymbol(Symbol());
    mStrategy.SetInputModel(mInputModel);
    mStrategy.SetNotify(mNotify);
+   mRemoteStrategy.SetInputModel(mInputModel);
+   mRemoteStrategy.SetNotify(mNotify);
 
    mStopMoveLoss.SetInput(mInputModel);
 }
@@ -313,15 +324,17 @@ bool isStartTimer=false;
 /// @note 消息格式为「请求编号 + 换行 + 原请求文本」，与网站的会话中枢约定一致；未启用或暂无消息时立即返回。
 void ListenWs() {
    string message;
-   if(!mWsServer.PollMessage(message))
-      return;
+   for(int i = 0; i < 8; i++) {
+      if(!mWsServer.PollMessage(message))
+         return;
 
-   int separator = StringFind(message, "\n");
-   string requestId = separator >= 0 ? StringSubstr(message, 0, separator) : "";
-   string request = separator >= 0 ? StringSubstr(message, separator + 1) : message;
-   Print("WsServer 接收到的信息:"+request);
-   string response = mApiHelper.Execute(request);
-   mWsServer.SendMessage(requestId + "\n" + response);
+      int separator = StringFind(message, "\n");
+      string requestId = separator >= 0 ? StringSubstr(message, 0, separator) : "";
+      string request = separator >= 0 ? StringSubstr(message, separator + 1) : message;
+      Print("WsServer 接收到的信息:"+request);
+      string response = mApiHelper.Execute(request);
+      mWsServer.SendMessage(requestId + "\n" + response);
+   }
 }
 
 /// @brief 非阻塞轮询 DLL 面板命令队列：画线下单等面板命令经此交给同一分发逻辑处理，并把响应按原序号回填给面板。
@@ -368,6 +381,9 @@ void OnTimer() {
    bool dailyBreached = EnforceDailyMaxLoss();
    if(!dailyBreached)
       EnforceSingleMaxLoss();
+   ListenWs();
+   if(!dailyBreached)
+      mRemoteStrategy.Execute();
 }
 
 
@@ -411,6 +427,7 @@ void OnDeinit(const int reason) {
    mWsServer.Close();
    EventKillTimer();
    mApiHelper.ReleaseMaHandles();
+   mRemoteStrategy.ReleaseAll();
 }
 /// @brief EA 报价事件处理器：先检查是否已被新实例接管，再执行每日盈亏与单笔止损风控，并按需执行策略、交互监听、移动止损及复核。
 /// @note 当日触发每日风控熔断后，跳过策略开仓与移动止损，但保留只读接口响应，并在末尾复核确保无漏网订单。
@@ -422,8 +439,10 @@ void OnTick() {
       EnforceSingleMaxLoss();
 
    string Jdata = InteractionHelper::GetData();
-   if(!dailyLossBreached)
+   if(!dailyLossBreached) {
       mStrategy.Execute(Jdata);
+      mRemoteStrategy.Execute();
+   }
    isStartTimer=true;
    Listen();
    if(!dailyLossBreached)

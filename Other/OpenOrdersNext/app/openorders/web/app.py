@@ -561,33 +561,107 @@ async def export_config(symbol: str):
                  f'attachment; filename="{symbol}Config.json"'})
 
 
+def _has_active_strategy(payload: dict | None) -> bool:
+    """判断配置载荷中是否至少包含一条已启用的策略。"""
+    if not isinstance(payload, dict):
+        return False
+    strategies = payload.get("Strategies")
+    if not isinstance(strategies, list):
+        return False
+    return any(isinstance(s, dict) and bool(s.get("IsActive"))
+               for s in strategies)
+
+
+def _try_push_config_to_ea(symbol: str,
+                           config_json: str | None = None) -> dict:
+    """尽力把品种策略配置推送到 SuperEa，不因 EA 离线/异常阻断保存或删除。"""
+    try:
+        if config_json is None:
+            result = _push_config_to_ea(symbol)
+        else:
+            result = _push_config_payload_to_ea(symbol, config_json)
+        out = {
+            "attempted": True,
+            "ok": bool(result.get("ok")),
+            "message": str(result.get("message", "")),
+            "response": str(result.get("response", "")),
+        }
+        level = "info" if out["ok"] else "warn"
+        db.log(f"自动推送策略配置到 SuperEa {symbol}: "
+               f"ok={out['ok']} {out['message']}", level)
+        return out
+    except HTTPException as e:
+        msg = str(e.detail)
+        db.log(f"自动推送策略配置到 SuperEa 失败 {symbol}: {msg}", "warn")
+        return {"attempted": True, "ok": False, "message": msg, "response": ""}
+    except Exception as e:
+        msg = str(e)
+        db.log(f"自动推送策略配置到 SuperEa 异常 {symbol}: {msg}", "warn")
+        return {"attempted": True, "ok": False, "message": msg, "response": ""}
+
+
 @app.put("/api/configs/{symbol}")
 async def put_config(symbol: str, payload: dict):
+    symbol = symbol.strip().upper()
     try:
         summary = StrategySummary.from_dict(payload)  # 结构校验
     except Exception as e:
         raise HTTPException(400, f"配置结构不合法:{e}")
     conn = db.connect()
     try:
+        prev_payload = configs_repo.get_payload(conn, symbol)
+        had_active = _has_active_strategy(prev_payload)
         # 校验过后存原始载荷:条件列表等结构由仓库原样落 JSON 列,
         # 避免 from_dict/to_dict 往返把未知字段丢掉。
         configs_repo.save_payload(conn, symbol, payload)
         conn.commit()
     finally:
         conn.close()
-    db.log(f"保存策略配置 {symbol}({len(summary.strategies)} 个策略)")
-    return {"ok": True, "strategies": len(summary.strategies)}
+    active_count = sum(1 for s in summary.strategies if s.is_active)
+    db.log(f"保存策略配置 {symbol}({len(summary.strategies)} 个策略,"
+           f"启用 {active_count} 个)")
+    if active_count > 0 or had_active:
+        ea_push = _try_push_config_to_ea(symbol)
+    else:
+        ea_push = {
+            "attempted": False,
+            "ok": False,
+            "message": "当前无启用策略,未推送到 SuperEa。",
+            "response": "",
+        }
+    return {
+        "ok": True,
+        "strategies": len(summary.strategies),
+        "active_strategies": active_count,
+        "ea_push": ea_push,
+    }
 
 
 @app.delete("/api/configs/{symbol}")
 async def delete_config(symbol: str):
+    symbol = symbol.strip().upper()
     conn = db.connect()
     try:
+        prev_payload = configs_repo.get_payload(conn, symbol)
+        had_strategies = bool(
+            isinstance(prev_payload, dict) and prev_payload.get("Strategies"))
         configs_repo.delete(conn, symbol)
         conn.commit()
     finally:
         conn.close()
-    return {"ok": True}
+    if had_strategies:
+        empty_json = json.dumps(
+            {"StopLossPoint": 0, "ProfitPoint": 0, "Strategies": []},
+            ensure_ascii=False)
+        ea_push = _try_push_config_to_ea(symbol, config_json=empty_json)
+    else:
+        ea_push = {
+            "attempted": False,
+            "ok": False,
+            "message": "",
+            "response": "",
+        }
+    return {"ok": True, "ea_push": ea_push}
 
 
 # ---------------- 账户 / 持仓 / 交易 ----------------
@@ -1574,16 +1648,8 @@ async def ea_request(payload: dict):
     return {"response": ea_send(request)}
 
 
-def _push_config_to_ea(symbol: str) -> dict:
-    """把已保存的品种配置推送到 EA(同 .NET PushAsync 的成帧与口径),
-    配置页与微信页共用。"""
-    conn = db.connect()
-    try:
-        config_json = configs_repo.get_payload_text(conn, symbol)
-    finally:
-        conn.close()
-    if config_json is None:
-        raise HTTPException(404, "该品种尚未保存配置,请先保存后再发送到 EA。")
+def _push_config_payload_to_ea(symbol: str, config_json: str) -> dict:
+    """按成帧协议把指定 JSON 载荷经 WebSocket 发送到 SuperEa /api/SetStrategyConfig。"""
     from urllib.parse import quote
     request = (f"/api/SetStrategyConfig?Symbol={quote(symbol)}\n"
                f"{config_json}")
@@ -1597,6 +1663,19 @@ def _push_config_to_ea(symbol: str) -> dict:
     return {"ok": ok,
             "message": "EA 已确认接收配置。" if ok else "EA 未确认成功,见原始应答。",
             "response": response}
+
+
+def _push_config_to_ea(symbol: str) -> dict:
+    """把已保存的品种配置推送到 EA(同 .NET PushAsync 的成帧与口径),
+    配置页与微信页共用。"""
+    conn = db.connect()
+    try:
+        config_json = configs_repo.get_payload_text(conn, symbol)
+    finally:
+        conn.close()
+    if config_json is None:
+        raise HTTPException(404, "该品种尚未保存配置,请先保存后再发送到 EA。")
+    return _push_config_payload_to_ea(symbol, config_json)
 
 
 @app.post("/api/ea/push-config")

@@ -35,10 +35,18 @@
           </template>
         </el-table-column>
         <el-table-column prop="updated_at" label="更新时间" width="220" />
-        <el-table-column label="操作" width="220">
+        <el-table-column label="操作" width="290">
           <template #default="{ row }">
             <el-button text type="primary" @click.stop="open(row)">
               编辑
+            </el-button>
+            <el-button
+              text
+              type="success"
+              :loading="pushingSymbol === row.symbol"
+              @click.stop="pushToEa(row.symbol)"
+            >
+              推送到 EA
             </el-button>
             <el-button text @click.stop="exportConfig(row.symbol)">
               导出 JSON
@@ -255,6 +263,15 @@
           />
         </el-form-item>
       </el-form>
+
+      <el-alert
+        v-if="draft"
+        type="info"
+        :closable="false"
+        show-icon
+        class="resonance-tip"
+        title="多周期多指标共振规则：同一策略下所有已启用的条件（可跨周期、跨指标自由添加多项）全部同时满足时才会触发 SuperEa 开仓；保存并启用后会自动推送到 SuperEa。"
+      />
 
       <div v-if="draft" v-for="group in CONDITION_GROUPS" :key="group.key" class="cond-group">
         <div class="cond-head">
@@ -492,6 +509,7 @@ const editor = ref('')
 const mode = ref('structured')
 const newSymbol = ref('')
 const saving = ref(false)
+const pushingSymbol = ref('')
 const configDialog = ref(false)
 const strategyDialog = ref(false)
 const draft = ref(null)
@@ -585,7 +603,24 @@ async function save() {
   saving.value = true
   try {
     const resp = await client.put(`/api/configs/${current.value}`, data)
-    ElMessage.success(`已保存（${resp.data.strategies} 个策略）`)
+    const eaPush = resp.data && resp.data.ea_push
+    if (eaPush && eaPush.attempted) {
+      if (eaPush.ok) {
+        if (resp.data.active_strategies > 0) {
+          ElMessage.success(
+            `已保存并推送到 SuperEa（启用 ${resp.data.active_strategies} 个策略）`,
+          )
+        } else {
+          ElMessage.success('已保存并已同步停用到 SuperEa')
+        }
+      } else {
+        ElMessage.warning(
+          `配置已保存，但推送到 SuperEa 失败：${eaPush.message || '未知错误'}`,
+        )
+      }
+    } else {
+      ElMessage.success(`已保存（${resp.data.strategies} 个策略）`)
+    }
     if (mode.value === 'json') {
       setPayload(data)
     }
@@ -597,6 +632,26 @@ async function save() {
     )
   } finally {
     saving.value = false
+  }
+}
+
+async function pushToEa(symbol) {
+  pushingSymbol.value = symbol
+  try {
+    const resp = await client.post('/api/ea/push-config', { symbol })
+    if (resp.data && resp.data.ok) {
+      ElMessage.success(`${symbol} 已推送到 SuperEa`)
+    } else {
+      ElMessage.warning(
+        (resp.data && resp.data.message) || `${symbol} 推送未确认成功`,
+      )
+    }
+  } catch (e) {
+    ElMessage.error(
+      (e.response && e.response.data && e.response.data.detail) || '推送到 SuperEa 失败',
+    )
+  } finally {
+    pushingSymbol.value = ''
   }
 }
 
@@ -681,7 +736,11 @@ async function remove(symbol) {
   await ElMessageBox.confirm(`删除 ${symbol} 的配置？`, '确认', {
     type: 'warning',
   })
-  await client.delete(`/api/configs/${symbol}`)
+  const resp = await client.delete(`/api/configs/${symbol}`)
+  const eaPush = resp.data && resp.data.ea_push
+  if (eaPush && eaPush.attempted && !eaPush.ok) {
+    ElMessage.warning(`已删除配置，但通知 SuperEa 清理失败：${eaPush.message}`)
+  }
   if (current.value === symbol) {
     current.value = ''
     configDialog.value = false
@@ -771,6 +830,9 @@ onMounted(loadList)
 }
 .cond-group {
   margin-top: 16px;
+}
+.resonance-tip {
+  margin: 8px 0 4px;
 }
 .cond-head {
   display: flex;

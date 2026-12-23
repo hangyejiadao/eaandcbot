@@ -23,6 +23,7 @@
 #include "../Include/InputModel.mqh"
 #include "../Include/Model/GuaModel.mqh"
 #include "./BtnEnum.mqh"
+#include "./RemoteStrategyEngine.mqh"
 #include <Arrays/ArrayInt.mqh>
 class ApiHelper {
 private:
@@ -34,6 +35,7 @@ private:
    ShuJu             mShuju;
    int               Tp ;
    Notify            mNotify;
+   RemoteStrategyEngine *mRemoteStrategy;
    CArrayInt         CanOpenOrderTimes;//可以开仓的分钟数集合
    /// @brief 当前均线句柄组对应的交易品种。
    string            mMaHandleSymbol;
@@ -148,6 +150,9 @@ private:
    bool              TryCopyMacd(double &mainValues[], double &signalValues[], int count, string symbol, ENUM_TIMEFRAMES timeframe);
 public:
    void              setInputModel(InputModel& obj);
+   /// @brief 注入独立于 WinForm 面板的远程网页策略引擎指针。
+   /// @param engine 远程策略引擎实例指针。
+   void              setRemoteStrategy(RemoteStrategyEngine *engine);
 
    /// @brief 执行外部 API 请求并分发到对应交易或查询逻辑。
    /// @param method API 路径和查询参数文本。
@@ -506,6 +511,9 @@ void ApiHelper::setInputModel(InputModel &obj) {
    mInputModel = obj;
    mNotify.setHookUrl(obj.hookUrl);
    mUtil.ParseInt(obj.CanOpenOrderMinutes, ",",CanOpenOrderTimes);
+}
+void ApiHelper::setRemoteStrategy(RemoteStrategyEngine *engine) {
+   mRemoteStrategy = engine;
 }
 //+------------------------------------------------------------------+
 //|                                                                  |
@@ -1221,6 +1229,14 @@ string ApiHelper::Execute(string txt) {
       return GetChartHistory(txt);
    } else if(txt == "/api/GetTodayEconomicCalendar") {
       return GetTodayEconomicCalendar();
+   } else if(StringFind(txt, "/api/SetStrategyConfig") == 0) {
+      if(CheckPointer(mRemoteStrategy) == POINTER_INVALID)
+         return "{\"Success\":false,\"Error\":\"RemoteStrategyEngineNotInitialized\"}";
+      return mRemoteStrategy.HandleSetStrategyConfig(txt);
+   } else if(StringFind(txt, "/api/GetStrategyConfig") == 0) {
+      if(CheckPointer(mRemoteStrategy) == POINTER_INVALID)
+         return "{\"Success\":false,\"Error\":\"RemoteStrategyEngineNotInitialized\"}";
+      return mRemoteStrategy.HandleGetStrategyConfig(txt);
    } else if(StringConsts::StartWith(txt, StringConsts::SetAllTp())) {
       string data =  StringConsts::getData(txt);
       double tpLoss = StringToDouble(data);
@@ -1902,6 +1918,7 @@ void ApiHelper::Buy() {
 /// @note 构造时保留既有的交互组件自检调用，不创建指标句柄。
 ApiHelper::ApiHelper(int magic) {
    Tp=500;
+   mRemoteStrategy = NULL;
    InteractionHelper::Test();
    mMagic = magic;
    mAdxWilderPeriod = 14;
