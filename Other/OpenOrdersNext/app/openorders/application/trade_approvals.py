@@ -1208,13 +1208,27 @@ class TradeApprovalService:
 
         # 自动交易审批单:审批人未手动改止损/止盈时,按审批通过
         # 时市价 + 配置距离重算(价格以通过时为准,不用过期建议价)。
+        ea_symbol = symbol
+        gw = None
+        if self._gateway_factory is not None:
+            try:
+                gw = self._gateway_factory(symbol)
+                resolved = (getattr(gw, "symbol", "") or "").strip()
+                if resolved:
+                    ea_symbol = resolved
+            except Exception as e:
+                self._log(f"审批 #{approval_id} 获取 MT5 网关失败({symbol}): {e}", "warn")
+
         ctx = item.get("context") or {}
         if ctx.get("source") == "autotrade" \
                 and payload.get("stop_loss") is None \
                 and payload.get("take_profit") is None \
-                and self._gateway_factory is not None:
+                and gw is not None:
             try:
-                tick = self._gateway_factory(symbol).tick()
+                tick = gw.tick()
+                resolved = (getattr(gw, "symbol", "") or "").strip()
+                if resolved:
+                    ea_symbol = resolved
                 entry_now = float(tick["ask"] if is_buy else tick["bid"])
                 digits = int(ctx.get("digits") or 2)
                 sl_dist = float(ctx.get("sl_distance") or 0)
@@ -1231,11 +1245,14 @@ class TradeApprovalService:
                     f"沿用建议价: {e}", "warn")
 
         # 下单前用实时报价校验止盈止损方向（若取不到报价则不强拦，同全站下单口径）
-        if self._gateway_factory is not None and self._direction_validator is not None:
+        if gw is not None and self._direction_validator is not None:
             try:
-                tick = self._gateway_factory(symbol).tick()
+                tick = gw.tick()
+                resolved = (getattr(gw, "symbol", "") or "").strip()
+                if resolved:
+                    ea_symbol = resolved
                 err = self._direction_validator(
-                    is_buy, symbol, sl, tp, tick["bid"], tick["ask"]
+                    is_buy, ea_symbol, sl, tp, tick["bid"], tick["ask"]
                 )
                 if err:
                     raise ServiceError(err, 400)
@@ -1261,7 +1278,7 @@ class TradeApprovalService:
         operation = "Buy" if is_buy else "Sell"
         path = "/api/Buy" if is_buy else "/api/Sell"
         ea_request = (
-            f"{path}?Symbol={symbol}&Lot={_fmt_num(lot)}&Sl={_fmt_num(sl)}"
+            f"{path}?Symbol={ea_symbol}&Lot={_fmt_num(lot)}&Sl={_fmt_num(sl)}"
         )
         if tp > 0:
             ea_request += f"&Tp={_fmt_num(tp)}"
@@ -1297,7 +1314,7 @@ class TradeApprovalService:
                     record_id = self._record_writer(
                         mconn,
                         operation=operation,
-                        symbol=symbol,
+                        symbol=ea_symbol,
                         lot=lot,
                         sl=sl,
                         tp=tp,

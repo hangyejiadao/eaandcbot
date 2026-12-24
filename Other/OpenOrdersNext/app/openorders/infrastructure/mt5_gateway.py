@@ -133,13 +133,26 @@ class Mt5Gateway:
         return suffix[0] in "._-#" or (len(suffix) == 1 and suffix.isalpha())
 
     def _resolve_symbol(self) -> str:
-        """解析实际交易品种:优先精确匹配,缺失时回退到经纪商后缀品种(如 XAUUSD.c)。"""
+        """解析实际交易品种:优先精确匹配,其次忽略大小写精确匹配,最后回退到经纪商后缀品种(如 XAUUSDm/XAUUSD.c)。"""
         target = self.requested_symbol
         if self.mt5.symbol_select(target, True):
             self.symbol = target
             return target
+        all_symbols = self.mt5.symbols_get() or []
+        target_u = target.upper()
+        exact_ci = [
+            s for s in all_symbols
+            if getattr(s, "name", None) and s.name.upper() == target_u
+        ]
+        exact_ci.sort(
+            key=lambda s: (0 if getattr(s, "select", False) else 1, s.name)
+        )
+        for item in exact_ci:
+            if self.mt5.symbol_select(item.name, True):
+                self.symbol = item.name
+                return item.name
         matches = [
-            s for s in (self.mt5.symbols_get() or [])
+            s for s in all_symbols
             if getattr(s, "name", None)
             and self._matches_broker_suffix(target, s.name)
         ]

@@ -933,6 +933,7 @@ class AutoTradeLlmService:
                             "本轮作废（未调用模型、未下单）。"
                             "请确认 MT5 已登录且终端可用。")
             return
+        ea_symbol = (getattr(gw, "symbol", "") or "").strip() or symbol
         try:
             account = gw.account()
             positions = gw.positions()
@@ -1069,7 +1070,7 @@ class AutoTradeLlmService:
                 approval = self._approval_creator(
                     config_id=int(config["Id"]),
                     config_name=config["Name"],
-                    symbol=symbol,
+                    symbol=ea_symbol,
                     timeframe=timeframes[0],
                     direction="buy" if is_buy else "sell",
                     lot=lot, entry=entry, stop_loss=stop_loss,
@@ -1115,7 +1116,7 @@ class AutoTradeLlmService:
 
         operation = "Buy" if is_buy else "Sell"
         path = "/api/Buy" if is_buy else "/api/Sell"
-        request = (f"{path}?Symbol={symbol}&Lot={lot:g}"
+        request = (f"{path}?Symbol={ea_symbol}&Lot={lot:g}"
                    f"&Sl={_fmt_price(stop_loss)}")
         if take_profit > 0:
             request += f"&Tp={_fmt_price(take_profit)}"
@@ -1140,7 +1141,7 @@ class AutoTradeLlmService:
             conn = self._connect()
             try:
                 record_id = self._record_writer(
-                    conn, operation=operation, symbol=symbol, lot=lot,
+                    conn, operation=operation, symbol=ea_symbol, lot=lot,
                     sl=stop_loss, tp=take_profit,
                     reason=(f"自动交易「{config['Name']}」："
                             f"{decision['reason']}")[:500],
@@ -1166,7 +1167,7 @@ class AutoTradeLlmService:
         notes += self._verify_take_profit(gw, config, take_profit)
         log["RiskNote"] = notes
         self._notify(
-            f"自动交易「{config['Name']}」已下单：{symbol} "
+            f"自动交易「{config['Name']}」已下单：{ea_symbol} "
             f"{'买入' if is_buy else '卖出'} {lot:g} 手，"
             f"止损 {_fmt_price(stop_loss)}"
             + (f"，止盈 {_fmt_price(take_profit)}" if take_profit > 0

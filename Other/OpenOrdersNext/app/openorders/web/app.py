@@ -498,6 +498,19 @@ def gateway(symbol: str, *, require_symbol: bool = True) -> Mt5Gateway:
     return gw
 
 
+def _resolve_ea_symbol(symbol: str, gw=None) -> str:
+    """优先取 MT5 网关解析后的真实经纪商品种名(如 XAUUSD -> XAUUSDm),
+    防止带后缀账户发给 EA 时因原始品种名不匹配报 retcode=10013。"""
+    target = (symbol or "").strip()
+    if gw is None and target:
+        try:
+            gw = gateway(target)
+        except Exception:
+            return target
+    resolved = (getattr(gw, "symbol", "") or "").strip() if gw is not None else ""
+    return resolved or target
+
+
 def trade_enabled() -> None:
     # 2026-12-01 用户拍板:去掉 OPENORDERS_TRADE_ENABLED 交易开关,
     # 下单类接口一直开启;本函数保留为放行占位(各下单接口仍在调用)。
@@ -1170,7 +1183,7 @@ async def trade_order(payload: dict):
     TradeOrderRecords。无 operation 的旧载荷保持原行为,不强制
     理由/策略。"""
     trade_enabled()
-    symbol = str(payload.get("symbol", "XAUUSD")).upper()
+    symbol = str(payload.get("symbol", "XAUUSD") or "XAUUSD").strip() or "XAUUSD"
     operation = str(payload.get("operation", "") or "")
     legacy = operation not in _ORDER_OPERATIONS
     if legacy:
@@ -1222,13 +1235,15 @@ async def trade_order(payload: dict):
             raise HTTPException(400, "请至少选择一个策略。")
 
         gw = gateway(symbol)
+        ea_symbol = _resolve_ea_symbol(symbol, gw)
 
         # 市价单方向校验(经网关只读取报价,同老口径:取不到报价放行)。
         if not legacy and not is_pending and not is_drift:
             try:
                 tick = gw.tick()
+                ea_symbol = _resolve_ea_symbol(symbol, gw)
                 error = _validate_market_direction(
-                    is_buy, symbol, sl, tp, tick["bid"], tick["ask"])
+                    is_buy, ea_symbol, sl, tp, tick["bid"], tick["ask"])
                 if error:
                     raise HTTPException(400, error)
             except HTTPException:
@@ -1248,7 +1263,7 @@ async def trade_order(payload: dict):
             path = "/api/GuaBuy" if is_buy else "/api/GuaSell"
         else:
             path = "/api/Buy" if is_buy else "/api/Sell"
-        ea_request = (f"{path}?Symbol={symbol}"
+        ea_request = (f"{path}?Symbol={ea_symbol}"
                       f"&Lot={_fmt_num(volume)}&Sl={_fmt_num(sl)}")
         if is_pending:
             ea_request += f"&Price={_fmt_num(pending_price)}"
@@ -1270,7 +1285,7 @@ async def trade_order(payload: dict):
 
         screenshot_paths = _extract_screenshot_paths(ea_response)
         record_id = _insert_order_record(
-            conn, operation=operation, symbol=symbol, lot=volume, sl=sl,
+            conn, operation=operation, symbol=ea_symbol, lot=volume, sl=sl,
             tp=tp, pending_price=pending_price,
             profit_point=profit_point, reason=reason, news=news,
             ea_request=ea_request, ea_response=ea_response,
@@ -1279,7 +1294,7 @@ async def trade_order(payload: dict):
         conn.commit()
     finally:
         conn.close()
-    db.log(f"下单 {operation} {symbol} {volume}手 -> {result} "
+    db.log(f"下单 {operation} {ea_symbol} {volume}手 -> {result} "
            f"(留档 #{record_id})")
     return {**result, "record_id": record_id, "operation": operation}
 
@@ -1297,7 +1312,7 @@ async def trade_close(payload: dict):
 async def pending_orders(symbol: str | None = None):
     """当前账户全部挂单(可按品种过滤),字段同老「当前挂单」表。"""
     gw = gateway(symbol or "XAUUSD")
-    return gw.pending_orders(symbol.upper() if symbol else None)
+    return gw.pending_orders(_resolve_ea_symbol(symbol, gw) if symbol else None)
 
 
 @app.post("/api/trade/delete-order")
@@ -1305,7 +1320,7 @@ async def trade_delete_order(payload: dict):
     """删除指定票号的挂单(网关 TRADE_ACTION_REMOVE)。"""
     trade_enabled()
     _check_gate()
-    symbol = str(payload.get("symbol", "XAUUSD")).upper()
+    symbol = str(payload.get("symbol", "XAUUSD") or "XAUUSD").strip() or "XAUUSD"
     ticket = int(payload["ticket"])
     result = gateway(symbol).remove_order(ticket)
     db.log(f"删除挂单 {symbol} ticket {ticket} -> {result}")
@@ -1319,7 +1334,7 @@ async def trade_modify_sltp(payload: dict):
     保持不变,0 表示清除,大于 0 表示设为该价。"""
     trade_enabled()
     _check_gate()
-    symbol = str(payload.get("symbol", "XAUUSD")).upper()
+    symbol = str(payload.get("symbol", "XAUUSD") or "XAUUSD").strip() or "XAUUSD"
     kind = str(payload.get("kind", "position"))
     ticket = int(payload["ticket"])
     gw = gateway(symbol)
@@ -1334,7 +1349,7 @@ async def trade_modify_sltp(payload: dict):
             else float(payload["tp"])
         result = gw.modify_sltp(ticket, sl, tp)
     elif kind == "order":
-        current = next((o for o in gw.pending_orders(symbol)
+        current = next((o for o in gw.pending_orders(_resolve_ea_symbol(symbol, gw))
                         if o["ticket"] == ticket), None)
         if current is None:
             raise HTTPException(404, "挂单不存在")
@@ -1753,7 +1768,8 @@ async def ea_status():
 @app.post("/api/ea/test")
 async def ea_test():
     """只读往返测试(同 .NET 设置页):取 XAUUSD 指标数据验证通道。"""
-    payload = ea_send("/api/GetIndicatorData?Symbol=XAUUSD")
+    ea_symbol = _resolve_ea_symbol("XAUUSD")
+    payload = ea_send(f"/api/GetIndicatorData?Symbol={ea_symbol}")
     return {"ok": True, "bytes": len(payload), "preview": payload[:200]}
 
 
@@ -1817,8 +1833,10 @@ async def ea_command(payload: dict):
 @app.post("/api/ea/batch-tpsl")
 async def ea_batch_tpsl(payload: dict):
     """经 EA 批量设置某品种某方向全部持仓的止盈止损(同 .NET 路由)。"""
+    raw_symbol = payload.get("symbol")
+    resolved_symbol = _resolve_ea_symbol(str(raw_symbol)) if raw_symbol else raw_symbol
     request, error = ea_proto.build_batch_tpsl_request(
-        payload.get("symbol"), payload.get("direction"),
+        resolved_symbol, payload.get("direction"),
         payload.get("stop_loss_price"), payload.get("take_profit_price"))
     if error:
         raise HTTPException(400, error)
