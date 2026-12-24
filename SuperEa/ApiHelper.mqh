@@ -83,7 +83,7 @@ private:
    /// @param maPeriod 均线计算周期，单位为 K 线根数。
    /// @param maShift 均线相对价格图表的水平偏移，单位为 K 线根数。
    /// @return 历史同步、计算完成且数值有效时返回 true。
-   bool              TryCopyClosedMaValue(double &value, int handle, string symbol, ENUM_TIMEFRAMES timeframe, int maPeriod, int maShift);
+   bool              TryCopyClosedMaValue(double &value, int &handle, string symbol, ENUM_TIMEFRAMES timeframe, int maPeriod, int maShift);
    /// @brief 判断指定周期历史已同步且至少具备所需 K 线数量。
    /// @param symbol 交易品种。
    /// @param timeframe 指标周期。
@@ -96,7 +96,7 @@ private:
    /// @param symbol 交易品种。
    /// @param timeframe 指标周期。
    /// @return 历史和指标均已就绪且完整读取一个有效值时返回 true。
-   bool              TryCopyClosedRsiValue(double &value, int handle, string symbol, ENUM_TIMEFRAMES timeframe);
+   bool              TryCopyClosedRsiValue(double &value, int &handle, string symbol, ENUM_TIMEFRAMES timeframe);
    /// @brief 从持久 MACD 句柄读取最近一根已收盘 K 线的主线和信号线。
    /// @param mainValue 输出缓冲区 0=MAIN_LINE 的数值。
    /// @param signalValue 输出缓冲区 1=SIGNAL_LINE 的数值。
@@ -104,7 +104,7 @@ private:
    /// @param symbol 交易品种。
    /// @param timeframe 指标周期。
    /// @return 历史和指标均已就绪且两个缓冲区均完整读取时返回 true。
-   bool              TryCopyClosedMacdValues(double &mainValue, double &signalValue, int handle, string symbol, ENUM_TIMEFRAMES timeframe);
+   bool              TryCopyClosedMacdValues(double &mainValue, double &signalValue, int &handle, string symbol, ENUM_TIMEFRAMES timeframe);
    /// @brief 从持久 Wilder ADX 句柄读取最近一根已收盘 K 线的趋势强度和方向线。
    /// @param adxValue 输出缓冲区 0=ADX 的趋势强度值。
    /// @param plusDiValue 输出缓冲区 1=+DI 的正向指标值。
@@ -113,7 +113,7 @@ private:
    /// @param symbol 交易品种。
    /// @param timeframe 指标周期。
    /// @return 历史和指标均已就绪且三个缓冲区完整读取有效值时返回 true。
-   bool              TryCopyClosedAdxWilderValues(double &adxValue, double &plusDiValue, double &minusDiValue, int handle, string symbol, ENUM_TIMEFRAMES timeframe);
+   bool              TryCopyClosedAdxWilderValues(double &adxValue, double &plusDiValue, double &minusDiValue, int &handle, string symbol, ENUM_TIMEFRAMES timeframe);
    /// @brief 读取上一根已收盘 K 线并计算经典枢轴点的三级支撑和阻力。
    /// @param value 输出按 R3、R2、R1、P、S1、S2、S3 排列的价格文本。
    /// @param symbol 交易品种。
@@ -724,7 +724,7 @@ bool ApiHelper::EnsureMaHandles(string symbol) {
 /// @param maPeriod 均线计算周期，单位为 K 线根数。
 /// @param maShift 均线相对价格图表的水平偏移，单位为 K 线根数。
 /// @return 历史同步、计算完成且数值有效时返回 true。
-bool ApiHelper::TryCopyClosedMaValue(double &value, int handle, string symbol, ENUM_TIMEFRAMES timeframe, int maPeriod, int maShift) {
+bool ApiHelper::TryCopyClosedMaValue(double &value, int &handle, string symbol, ENUM_TIMEFRAMES timeframe, int maPeriod, int maShift) {
    value = EMPTY_VALUE;
    if(handle == INVALID_HANDLE || maPeriod <= 0)
       return false;
@@ -763,7 +763,9 @@ bool ApiHelper::TryCopyClosedMaValue(double &value, int handle, string symbol, E
    int calculatedBars = BarsCalculated(handle);
    if(calculatedBars < 0) {
       int errorCode = GetLastError();
-      if(!IsExpectedMaDataError(errorCode))
+      if(errorCode == ERR_INDICATOR_WRONG_HANDLE)
+         handle = INVALID_HANDLE;
+      else if(!IsExpectedMaDataError(errorCode))
          PrintFormat("读取均线已计算数量失败，品种=%s，周期=%s，均线周期=%d，请求=%d，实际=%d，句柄=%d，错误码=%d",
                      symbol, EnumToString(timeframe), maPeriod, requiredBars, calculatedBars, handle, errorCode);
       return false;
@@ -777,7 +779,9 @@ bool ApiHelper::TryCopyClosedMaValue(double &value, int handle, string symbol, E
    int copied = CopyBuffer(handle, 0, startPosition, 1, values);
    int copyError = GetLastError();
    if(copied < 0) {
-      if(!IsExpectedMaDataError(copyError))
+      if(copyError == ERR_INDICATOR_WRONG_HANDLE)
+         handle = INVALID_HANDLE;
+      else if(!IsExpectedMaDataError(copyError))
          PrintFormat("复制均线缓冲区失败，品种=%s，周期=%s，均线周期=%d，请求=1，实际=%d，起始位置=%d，句柄=%d，错误码=%d",
                      symbol, EnumToString(timeframe), maPeriod, copied, startPosition, handle, copyError);
       return false;
@@ -814,22 +818,29 @@ bool ApiHelper::IsSeriesReady(string symbol, ENUM_TIMEFRAMES timeframe, int requ
 /// @param symbol 交易品种。
 /// @param timeframe 指标周期。
 /// @return 历史和指标均已就绪且完整读取一个有效值时返回 true。
-bool ApiHelper::TryCopyClosedRsiValue(double &value, int handle, string symbol, ENUM_TIMEFRAMES timeframe) {
+bool ApiHelper::TryCopyClosedRsiValue(double &value, int &handle, string symbol, ENUM_TIMEFRAMES timeframe) {
    value = EMPTY_VALUE;
    int requiredBars = mIndicatorInput.rsiPeriod + 2;
    if(handle == INVALID_HANDLE || !IsSeriesReady(symbol, timeframe, requiredBars))
       return false;
 
    ResetLastError();
-   if(BarsCalculated(handle) < requiredBars)
+   int calc = BarsCalculated(handle);
+   if(calc < requiredBars) {
+      if(calc < 0 && GetLastError() == ERR_INDICATOR_WRONG_HANDLE)
+         handle = INVALID_HANDLE;
       return false;
+   }
 
    double values[];
    ArraySetAsSeries(values, true);
    ResetLastError();
    int copied = CopyBuffer(handle, 0, 1, 1, values);
-   if(copied != 1 || ArraySize(values) != 1 || values[0] == EMPTY_VALUE || !MathIsValidNumber(values[0]))
+   if(copied != 1 || ArraySize(values) != 1 || values[0] == EMPTY_VALUE || !MathIsValidNumber(values[0])) {
+      if(copied < 0 && GetLastError() == ERR_INDICATOR_WRONG_HANDLE)
+         handle = INVALID_HANDLE;
       return false;
+   }
 
    value = values[0];
    return true;
@@ -842,7 +853,7 @@ bool ApiHelper::TryCopyClosedRsiValue(double &value, int handle, string symbol, 
 /// @param symbol 交易品种。
 /// @param timeframe 指标周期。
 /// @return 历史和指标均已就绪且两个缓冲区均完整读取时返回 true。
-bool ApiHelper::TryCopyClosedMacdValues(double &mainValue, double &signalValue, int handle, string symbol, ENUM_TIMEFRAMES timeframe) {
+bool ApiHelper::TryCopyClosedMacdValues(double &mainValue, double &signalValue, int &handle, string symbol, ENUM_TIMEFRAMES timeframe) {
    mainValue = EMPTY_VALUE;
    signalValue = EMPTY_VALUE;
    int requiredBars = mIndicatorInput.MacdSlow + mIndicatorInput.MacdSignal + 2;
@@ -850,8 +861,12 @@ bool ApiHelper::TryCopyClosedMacdValues(double &mainValue, double &signalValue, 
       return false;
 
    ResetLastError();
-   if(BarsCalculated(handle) < requiredBars)
+   int calc = BarsCalculated(handle);
+   if(calc < requiredBars) {
+      if(calc < 0 && GetLastError() == ERR_INDICATOR_WRONG_HANDLE)
+         handle = INVALID_HANDLE;
       return false;
+   }
 
    double mainValues[];
    double signalValues[];
@@ -862,8 +877,11 @@ bool ApiHelper::TryCopyClosedMacdValues(double &mainValue, double &signalValue, 
    int signalCopied = CopyBuffer(handle, 1, 1, 1, signalValues);
    if(mainCopied != 1 || signalCopied != 1 || ArraySize(mainValues) != 1 || ArraySize(signalValues) != 1 ||
       mainValues[0] == EMPTY_VALUE || signalValues[0] == EMPTY_VALUE ||
-      !MathIsValidNumber(mainValues[0]) || !MathIsValidNumber(signalValues[0]))
+      !MathIsValidNumber(mainValues[0]) || !MathIsValidNumber(signalValues[0])) {
+      if((mainCopied < 0 || signalCopied < 0) && GetLastError() == ERR_INDICATOR_WRONG_HANDLE)
+         handle = INVALID_HANDLE;
       return false;
+   }
 
    mainValue = mainValues[0];
    signalValue = signalValues[0];
@@ -878,7 +896,7 @@ bool ApiHelper::TryCopyClosedMacdValues(double &mainValue, double &signalValue, 
 /// @param symbol 交易品种。
 /// @param timeframe 指标周期。
 /// @return 三个缓冲区均完整读取一个有效值时返回 true，否则返回 false。
-bool ApiHelper::TryCopyClosedAdxWilderValues(double &adxValue, double &plusDiValue, double &minusDiValue, int handle, string symbol, ENUM_TIMEFRAMES timeframe) {
+bool ApiHelper::TryCopyClosedAdxWilderValues(double &adxValue, double &plusDiValue, double &minusDiValue, int &handle, string symbol, ENUM_TIMEFRAMES timeframe) {
    adxValue = EMPTY_VALUE;
    plusDiValue = EMPTY_VALUE;
    minusDiValue = EMPTY_VALUE;
@@ -890,8 +908,12 @@ bool ApiHelper::TryCopyClosedAdxWilderValues(double &adxValue, double &plusDiVal
       return false;
 
    ResetLastError();
-   if(BarsCalculated(handle) < mAdxWilderPeriod + 2)
+   int calc = BarsCalculated(handle);
+   if(calc < mAdxWilderPeriod + 2) {
+      if(calc < 0 && GetLastError() == ERR_INDICATOR_WRONG_HANDLE)
+         handle = INVALID_HANDLE;
       return false;
+   }
 
    double adxValues[];
    double plusDiValues[];
@@ -908,8 +930,11 @@ bool ApiHelper::TryCopyClosedAdxWilderValues(double &adxValue, double &plusDiVal
    if(!sameBar || adxCopied != 1 || plusDiCopied != 1 || minusDiCopied != 1 ||
       ArraySize(adxValues) != 1 || ArraySize(plusDiValues) != 1 || ArraySize(minusDiValues) != 1 ||
       adxValues[0] == EMPTY_VALUE || plusDiValues[0] == EMPTY_VALUE || minusDiValues[0] == EMPTY_VALUE ||
-      !MathIsValidNumber(adxValues[0]) || !MathIsValidNumber(plusDiValues[0]) || !MathIsValidNumber(minusDiValues[0]))
+      !MathIsValidNumber(adxValues[0]) || !MathIsValidNumber(plusDiValues[0]) || !MathIsValidNumber(minusDiValues[0])) {
+      if((adxCopied < 0 || plusDiCopied < 0 || minusDiCopied < 0) && GetLastError() == ERR_INDICATOR_WRONG_HANDLE)
+         handle = INVALID_HANDLE;
       return false;
+   }
 
    adxValue = adxValues[0];
    plusDiValue = plusDiValues[0];
@@ -1021,23 +1046,12 @@ bool ApiHelper::IsExpectedMaDataError(int errorCode) {
    return errorCode == ERR_SUCCESS || errorCode == ERR_HISTORY_NOT_FOUND || errorCode == ERR_INDICATOR_DATA_NOT_FOUND;
 }
 
-/// @brief 释放单个均线指标句柄，并在失败后立即记录错误码。
-/// @param handle 待释放的句柄；无论成功失败，调用后一律置为 INVALID_HANDLE，避免重复释放失效句柄。
-/// @return 句柄已经无效、成功释放或已被终端释放（错误码 4807）时返回 true；其他失败时记录错误并返回 false。
+/// @brief 重置单个持久指标句柄引用为 INVALID_HANDLE（不调用 IndicatorRelease，避免销毁与远程策略引擎共享的同参句柄）。
+/// @param handle 待重置的句柄引用。
+/// @return 始终返回 true。
 bool ApiHelper::ReleaseMaHandle(int &handle) {
-   if(handle == INVALID_HANDLE)
-      return true;
-
-   int releasedHandle = handle;
-   ResetLastError();
-   bool released = IndicatorRelease(handle);
-   int errorCode = GetLastError();
    handle = INVALID_HANDLE;
-   if(released || errorCode == ERR_INDICATOR_WRONG_HANDLE)
-      return true;
-
-   PrintFormat("释放均线句柄失败，句柄=%d，错误码=%d", releasedHandle, errorCode);
-   return false;
+   return true;
 }
 
 /// @brief 释放全部行情分析指标句柄，并在全部成功后清除对应交易品种。
@@ -1082,7 +1096,6 @@ bool ApiHelper::TryCopyMacd(double &mainValues[], double &signalValues[], int co
    int handle = iMACD(symbol, timeframe, mIndicatorInput.MacdFast, mIndicatorInput.MacdSlow, mIndicatorInput.MacdSignal, mIndicatorInput.macdApplyPrice);
    if(handle == INVALID_HANDLE) return false;
    if(BarsCalculated(handle) < count) {
-      IndicatorRelease(handle);
       return false;
    }
    ArraySetAsSeries(mainValues, true);
@@ -1090,7 +1103,6 @@ bool ApiHelper::TryCopyMacd(double &mainValues[], double &signalValues[], int co
    ResetLastError();
    int mainCopied = CopyBuffer(handle, 0, 0, count, mainValues);
    int signalCopied = CopyBuffer(handle, 1, 0, count, signalValues);
-   IndicatorRelease(handle);
    if(mainCopied != count || signalCopied != count) {
       ArrayFree(mainValues);
       ArrayFree(signalValues);

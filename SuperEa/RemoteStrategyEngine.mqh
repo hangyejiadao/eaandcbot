@@ -149,12 +149,12 @@ struct RemoteMaArrangeCond {
    }
 };
 
-/// @brief 安全释放单个指标句柄并重置为 INVALID_HANDLE。
+/// @brief 清理本地保存的指标句柄引用并重置为 INVALID_HANDLE。
+/// @note MQL5 同一 EA 程序内相同参数的指标句柄共享且引用计数仅为 1，
+///       不能在策略热更新或析构时调用 IndicatorRelease，否则会连带销毁新配置、
+///       其他策略及 ApiHelper 正在使用的同参句柄；EA 卸载时终端会自动回收全部句柄。
 void ReleaseRemoteIndicatorHandle(int &handle) {
-   if(handle != INVALID_HANDLE) {
-      IndicatorRelease(handle);
-      handle = INVALID_HANDLE;
-   }
+   handle = INVALID_HANDLE;
 }
 
 /// @brief 单条远程策略条目（独立于 WinForm 面板与旧 Strategy.mqh）。
@@ -340,7 +340,7 @@ private:
    void                 EnsureConfigHandles(CRemoteSymbolConfig *cfg) const;
    void                 EnsureStrategyHandles(const string symbol, CRemoteStrategyEntry *entry) const;
    bool                 IsSeriesReady(const string symbol, ENUM_TIMEFRAMES tf, int requiredBars) const;
-   bool                 TryCopyBufferValue(int handle, int bufferIndex, int shift,
+   bool                 TryCopyBufferValue(int &handle, int bufferIndex, int shift,
                                            const string symbol, ENUM_TIMEFRAMES tf,
                                            int requiredBars, double &valueOut) const;
 
@@ -1094,7 +1094,7 @@ bool RemoteStrategyEngine::IsSeriesReady(const string symbol, ENUM_TIMEFRAMES tf
 }
 
 //+------------------------------------------------------------------+
-bool RemoteStrategyEngine::TryCopyBufferValue(int handle, int bufferIndex, int shift,
+bool RemoteStrategyEngine::TryCopyBufferValue(int &handle, int bufferIndex, int shift,
                                               const string symbol, ENUM_TIMEFRAMES tf,
                                               int requiredBars, double &valueOut) const {
    valueOut = EMPTY_VALUE;
@@ -1102,16 +1102,23 @@ bool RemoteStrategyEngine::TryCopyBufferValue(int handle, int bufferIndex, int s
       return false;
    if(!IsSeriesReady(symbol, tf, requiredBars))
       return false;
+   ResetLastError();
    int calc = BarsCalculated(handle);
-   if(calc < requiredBars)
+   if(calc < requiredBars) {
+      if(calc < 0 && GetLastError() == ERR_INDICATOR_WRONG_HANDLE)
+         handle = INVALID_HANDLE;
       return false;
+   }
 
    double buf[];
    ArraySetAsSeries(buf, true);
    ResetLastError();
    int copied = CopyBuffer(handle, bufferIndex, shift, 1, buf);
-   if(copied != 1 || ArraySize(buf) < 1)
+   if(copied != 1 || ArraySize(buf) < 1) {
+      if(copied < 0 && GetLastError() == ERR_INDICATOR_WRONG_HANDLE)
+         handle = INVALID_HANDLE;
       return false;
+   }
    if(!MathIsValidNumber(buf[0]) || buf[0] == EMPTY_VALUE)
       return false;
    valueOut = buf[0];
@@ -1699,7 +1706,6 @@ string RemoteStrategyEngine::HandleSetStrategyConfig(const string txt) {
            + "\",\"Strategies\":0,\"ActiveStrategies\":0,\"Cleared\":true}";
    }
 
-   EnsureConfigHandles(newCfg);
    if(existingIdx >= 0) {
       if(CheckPointer(mConfigs[existingIdx]) == POINTER_DYNAMIC)
          delete mConfigs[existingIdx];
@@ -1709,6 +1715,7 @@ string RemoteStrategyEngine::HandleSetStrategyConfig(const string txt) {
       ArrayResize(mConfigs, n + 1);
       mConfigs[n] = newCfg;
    }
+   EnsureConfigHandles(newCfg);
 
    bool saved = SaveConfigToDisk(newCfg);
    PrintFormat("RemoteStrategy 已接收并生效策略配置: symbol=%s(trade=%s) strategies=%d active=%d saved=%s",
