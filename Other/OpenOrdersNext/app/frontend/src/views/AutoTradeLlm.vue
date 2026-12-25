@@ -18,8 +18,13 @@
 
     <el-card>
       <template #header>
-        大模型自动交易配置
-        <el-button class="fr" type="primary" @click="openDialog()">新增自动交易</el-button>
+        <div class="card-head">
+          <span>大模型自动交易配置</span>
+          <div class="head-actions">
+            <el-button @click="openMcpDialog()">MCP 接入（让大模型配置）</el-button>
+            <el-button type="primary" @click="openDialog()">新增自动交易</el-button>
+          </div>
+        </div>
       </template>
       <el-table :data="list" stripe empty-text="暂无自动交易配置">
         <el-table-column prop="name" label="名称" width="150" />
@@ -243,6 +248,68 @@
         <el-button type="primary" :loading="saving" @click="save">保存</el-button>
       </template>
     </el-dialog>
+
+    <el-dialog
+      v-model="mcpDialogVisible"
+      title="大模型自动交易 MCP 接入（让大模型可直接配置）"
+      width="680px"
+    >
+      <div v-loading="mcpLoading">
+        <el-alert
+          type="success"
+          show-icon
+          :closable="false"
+          class="alert"
+          title="站内「AI 助手」与右下角「Agent 助手」已自动内置挂载本 MCP 工具，无需任何额外配置，直接对话即可让大模型查看、新建、修改、启停、恢复或立即运行自动交易配置。"
+        />
+
+        <el-descriptions :column="2" border class="mcp-desc">
+          <el-descriptions-item label="外部 MCP 端点">
+            <code>POST {{ mcpInfo.endpoint || '/mcp/autotrade' }}</code>
+          </el-descriptions-item>
+          <el-descriptions-item label="远程访问状态">
+            <el-tag v-if="mcpInfo.remote_enabled && mcpInfo.has_token" type="success">已启用</el-tag>
+            <el-tag v-else-if="mcpInfo.has_token" type="warning">已停用（仅本机回环可用）</el-tag>
+            <el-tag v-else type="info">未设置令牌（仅本机回环可用）</el-tag>
+            <router-link class="mcp-link" to="/log-mcp">前往配置令牌</router-link>
+          </el-descriptions-item>
+        </el-descriptions>
+
+        <div class="mcp-section">
+          <div class="mcp-sec-head">
+            <span>外部客户端配置 JSON（复用日志 MCP 的 Bearer 令牌）</span>
+            <div>
+              <el-button size="small" :loading="mcpTesting" @click="testMcp">测试 MCP</el-button>
+              <el-button
+                size="small"
+                type="primary"
+                :disabled="!mcpInfo.client_json"
+                @click="copyMcpJson"
+              >
+                复制配置
+              </el-button>
+            </div>
+          </div>
+          <pre class="mcp-json">{{ mcpDisplayJson }}</pre>
+          <div v-if="!mcpInfo.client_json" class="hint">
+            如需在外部 MCP 客户端远程接入，请先到「日志 MCP」页生成令牌并开启远程访问。
+          </div>
+        </div>
+
+        <div class="mcp-section">
+          <div class="mcp-sec-head">
+            <span>已暴露 MCP 工具（共 {{ (mcpInfo.tools || []).length }} 个）</span>
+          </div>
+          <el-table :data="mcpInfo.tools || []" size="small" stripe max-height="240">
+            <el-table-column prop="name" label="工具名" width="175" />
+            <el-table-column prop="description" label="功能说明" />
+          </el-table>
+        </div>
+      </div>
+      <template #footer>
+        <el-button @click="mcpDialogVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -251,6 +318,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 import SymbolSelect from '../components/SymbolSelect.vue'
+import { copyText } from '../utils/clipboard'
 
 const CYCLES = [
   { value: 5, label: '每 5 分钟' },
@@ -288,6 +356,32 @@ const logs = ref([])
 const logsTotal = ref(0)
 const logsPage = ref(1)
 const logsPageSize = 10
+const mcpDialogVisible = ref(false)
+const mcpLoading = ref(false)
+const mcpTesting = ref(false)
+const mcpInfo = ref({
+  builtin_assistant: true,
+  endpoint: '/mcp/autotrade',
+  remote_enabled: false,
+  has_token: false,
+  token_masked: '',
+  client_json: '',
+  tools: [],
+})
+
+const mcpDisplayJson = computed(() => {
+  const token = mcpInfo.value.token_masked || '<令牌>'
+  return JSON.stringify({
+    mcpServers: {
+      'openorders-autotrade': {
+        url: `${window.location.origin}${mcpInfo.value.endpoint || '/mcp/autotrade'}`,
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    },
+  }, null, 2)
+})
 
 function cycleLabel(minutes) {
   const found = CYCLES.find((c) => c.value === minutes)
@@ -456,6 +550,42 @@ async function changeLogsPage(page) {
   await loadLogs()
 }
 
+async function openMcpDialog() {
+  mcpDialogVisible.value = true
+  mcpLoading.value = true
+  try {
+    const resp = await client.get('/api/auto-trade/mcp/info')
+    mcpInfo.value = resp.data
+  } catch (e) {
+    ElMessage.error(errorText(e, '加载 MCP 信息失败'))
+  } finally {
+    mcpLoading.value = false
+  }
+}
+
+async function testMcp() {
+  mcpTesting.value = true
+  try {
+    const resp = await client.post('/api/auto-trade/mcp/test')
+    if (resp.data.ok) {
+      ElMessage.success(`MCP 正常，共 ${resp.data.tool_count} 个工具`)
+    } else {
+      ElMessage.error('MCP 测试异常')
+    }
+  } catch (e) {
+    ElMessage.error(errorText(e, 'MCP 测试失败'))
+  } finally {
+    mcpTesting.value = false
+  }
+}
+
+async function copyMcpJson() {
+  const raw = mcpInfo.value.client_json
+  if (!raw) return
+  if (await copyText(raw)) ElMessage.success('MCP 配置 JSON 已复制')
+  else ElMessage.warning('复制失败，请手动复制')
+}
+
 onMounted(async () => {
   await loadOptions()
   await load()
@@ -510,5 +640,42 @@ onMounted(async () => {
 .pager {
   margin-top: 10px;
   justify-content: flex-end;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mcp-desc {
+  margin-bottom: 12px;
+}
+.mcp-link {
+  margin-left: 10px;
+  color: var(--el-color-primary);
+  text-decoration: none;
+}
+.mcp-section {
+  margin-top: 12px;
+}
+.mcp-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.mcp-json {
+  background: #f5f7fa;
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  overflow: auto;
+  margin: 0 0 6px;
 }
 </style>

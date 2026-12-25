@@ -166,6 +166,9 @@ class AssistantService:
         # TradeX 内置 MCP 服务(宿主注入,无需用户配置):站内 Agent
         # 自动挂载其工具(tool_calls)并支持确定性指令直调
         self.tradex_mcp = None
+        # 大模型自动交易配置内置 MCP 服务(宿主注入,无需用户配置):
+        # 让 AI 助手 / Agent 可通过 MCP 工具增删改查大模型自动交易配置
+        self.autotrade_mcp = None
 
     def bind_tasks(self, tasks) -> None:
         self._tasks = tasks
@@ -559,8 +562,8 @@ class AssistantService:
             self._inject_note_into_messages(prepared["messages"], mcp_text)
 
     def _discover_mcp_toolset(self) -> McpToolset | None:
-        """发现全部已启用 MCP 的工具集合,并自动挂载 TradeX
-        内置 MCP(无需配置);两者皆无时返回 None。"""
+        """发现全部已启用 MCP 的工具集合,并自动挂载内置 MCP
+        (TradeX / 大模型自动交易配置,无需配置);皆无时返回 None。"""
         enabled = []
         if self.mcp_configs_provider is not None:
             try:
@@ -568,7 +571,8 @@ class AssistantService:
             except Exception:
                 configs = []
             enabled = [c for c in configs if c.get("enabled")]
-        if not enabled and self.tradex_mcp is None:
+        if (not enabled and self.tradex_mcp is None
+                and self.autotrade_mcp is None):
             return None
         toolset = McpToolset(enabled)
         if enabled:
@@ -581,6 +585,14 @@ class AssistantService:
                     self.tradex_mcp.call_tool)
             except Exception as e:
                 toolset.errors.append(f"TradeX 内置 MCP:{e}")
+        if self.autotrade_mcp is not None:
+            try:
+                from .autotrade_mcp import TOOLS as _AT_TOOLS
+                toolset.add_local_tools(
+                    "大模型自动交易配置内置 MCP", _AT_TOOLS,
+                    self.autotrade_mcp.call_tool)
+            except Exception as e:
+                toolset.errors.append(f"大模型自动交易配置内置 MCP:{e}")
         return toolset
 
     def _tradex_command_reply(self, content: str):
@@ -610,6 +622,8 @@ class AssistantService:
             f"【MCP 工具已就绪：已连接 {servers}】"
             "当用户询问实时行情、K 线、账户、持仓、订单、日志或其他外部数据时，"
             "请直接调用对应的 MCP 工具获取真实数据，不要编造数据，也不要声称未接入 MCP。"
+            "若用户要求查看、新建、修改、启停、恢复、删除或立即运行「大模型自动交易配置」，"
+            "可调用 autotrade_* 系列 MCP 工具（先用 autotrade_options / autotrade_list 核对可用供应方、Skill 与现有配置）。"
             "若涉及真实下单、平仓、修改止损止盈等资金操作，请先向用户明确确认参数后再执行。"
         )
         if toolset.errors:

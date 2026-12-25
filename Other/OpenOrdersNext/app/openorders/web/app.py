@@ -5373,11 +5373,9 @@ async def tradex_pine_storage_put(request: Request, payload: dict):
     return {"ok": True, "count": count}
 
 
-# TradeX 内置 MCP 端点与 Agent 命令通道:端点鉴权=登录 cookie
-# 或回环或日志 MCP 令牌(已启用时),公网裸奔不允许;命令通道
-# 走 /api/ 登录态,供注入 TradeX 页面的脚本轮询应用。
-@app.post("/mcp/tradex")
-async def mcp_tradex_endpoint(request: Request):
+# 内置 MCP Streamable HTTP 通用分发:端点鉴权=登录 cookie
+# 或回环或日志 MCP 令牌(已启用时),公网裸奔不允许。
+async def _dispatch_builtin_mcp(request: Request, rpc_handler):
     try:
         payload = await request.json()
     except Exception:
@@ -5410,10 +5408,17 @@ async def mcp_tradex_endpoint(request: Request):
              "error": {"code": -32003, "message": "授权无效或已过期"}},
             status_code=403)
     import asyncio as _aio
-    status, body = await _aio.to_thread(_tradex_mcp.handle_rpc, payload)
+    status, body = await _aio.to_thread(rpc_handler, payload)
     if body is None:
         return JSONResponse(None, status_code=status)
     return JSONResponse(body, status_code=status)
+
+
+# TradeX 内置 MCP 端点与 Agent 命令通道;命令通道
+# 走 /api/ 登录态,供注入 TradeX 页面的脚本轮询应用。
+@app.post("/mcp/tradex")
+async def mcp_tradex_endpoint(request: Request):
+    return await _dispatch_builtin_mcp(request, _tradex_mcp.handle_rpc)
 
 
 @app.get("/api/tradex/agent-state")
@@ -6098,6 +6103,80 @@ _autotrade_llm = AutoTradeLlmService(
     _autotrade_license_ok, _notify_channels, _autotrade_record_writer,
     _validate_market_direction, db.log,
     approval_creator=_autotrade_approval_creator)
+
+from ..application.autotrade_mcp import (
+    TOOLS as _AUTOTRADE_MCP_TOOLS,
+    AutoTradeMcpService,
+)
+
+_autotrade_mcp = AutoTradeMcpService(
+    _autotrade_llm, default_provider_lookup=_default_provider_id)
+_assistant.autotrade_mcp = _autotrade_mcp
+
+
+@app.post("/mcp/autotrade")
+async def mcp_autotrade_endpoint(request: Request):
+    return await _dispatch_builtin_mcp(request, _autotrade_mcp.handle_rpc)
+
+
+@app.get("/api/auto-trade/mcp/info")
+async def autotrade_mcp_info(request: Request):
+    username = getattr(request.state, "username", "")
+    pub = _log_mcp.get_settings_public()
+    base = str(request.base_url).rstrip("/")
+    client_json = ""
+    if _users.is_admin(username):
+        row = _log_mcp.get_settings()
+        if row and row.get("access_token"):
+            client_json = json.dumps(
+                {
+                    "mcpServers": {
+                        "openorders-autotrade": {
+                            "url": base + "/mcp/autotrade",
+                            "headers": {
+                                "Authorization": f"Bearer {row['access_token']}",
+                            },
+                        },
+                    },
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+    return {
+        "builtin_assistant": True,
+        "endpoint": "/mcp/autotrade",
+        "remote_enabled": bool(pub.get("enabled")),
+        "has_token": bool(pub.get("has_token")),
+        "token_masked": pub.get("token_masked") or "",
+        "client_json": client_json,
+        "tools": [
+            {"name": t["name"], "description": t["description"]}
+            for t in _AUTOTRADE_MCP_TOOLS
+        ],
+    }
+
+
+@app.post("/api/auto-trade/mcp/test")
+async def autotrade_mcp_test():
+    _st1, init_body = _autotrade_mcp.handle_rpc({
+        "jsonrpc": "2.0", "id": 1, "method": "initialize",
+        "params": {"protocolVersion": "2025-03-26", "capabilities": {},
+                   "clientInfo": {"name": "openorders-ui-test", "version": "1.0"}},
+    })
+    _st2, list_body = _autotrade_mcp.handle_rpc({
+        "jsonrpc": "2.0", "id": 2, "method": "tools/list",
+    })
+    tools = [
+        t.get("name")
+        for t in ((list_body or {}).get("result") or {}).get("tools", [])
+    ]
+    server = ((init_body or {}).get("result") or {}).get("serverInfo") or {}
+    return {
+        "ok": bool(tools),
+        "server": server,
+        "tool_count": len(tools),
+        "tools": tools,
+    }
 
 
 def _operation_response(success: bool, message: str,
