@@ -70,7 +70,7 @@ const pages = [
   { path: 'mcp-configs', title: 'MCP 配置', phase: 3, component: McpConfigs },
   { path: 'skills', title: 'Skill 管理', phase: 3, component: Skills },
   { path: 'ai-tasks', title: 'AI 定时任务', phase: 3, component: AiTasks },
-  { path: 'scheduled-messages', title: '定时消息', phase: 3, component: ScheduledMessages },
+  { path: 'scheduled-messages', title: '定时任务', phase: 3, component: ScheduledMessages },
   { path: 'weixin', title: '微信', phase: 5, component: Weixin },
   { path: 'license', title: '授权设置', phase: 5, component: License },
   { path: 'port-forwards', title: '端口转发', phase: 5, component: PortForwards },

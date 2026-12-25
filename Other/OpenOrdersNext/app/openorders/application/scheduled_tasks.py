@@ -3,11 +3,12 @@
 AI 定时任务(应用服务,直连旧库 AiScheduledTasks,Id 为 Guid):
 
   - 三类任务:ai(提示词经供应方生成)、mcp(调用 MCP 配置的工具)、
-    message(纯文本,即「定时消息」);
+    message(纯文本,即「定时任务」);
   - 调度为五段 cron,按任务时区(默认 Asia/Shanghai)求下一次触发;
     落库统一存 UTC(NextRunUtc,与 .NET 同口径),服务内比较与展示
     再换算为服务器本地墙钟时间;
-  - 投递:conversation 把结果作为消息追加进绑定会话(失败时追加
+  - 投递支持多选(Delivery 列以逗号分隔保存,兼容旧单值):
+    conversation 把结果作为消息追加进绑定会话(失败时追加
     role=error 消息,同 .NET);weixin/email 投递经宿主注入的
     weixin_sender / email_sender 钩子实际发送;
   - 宿主调度循环周期调用 tick();run_now 供页面手动执行。
@@ -35,6 +36,42 @@ _TIME_FORMAT = "%Y-%m-%d %H:%M:%S"
 _LOCAL_TZ = datetime.now().astimezone().tzinfo
 
 
+def _normalize_deliveries(raw, *, strict: bool = True) -> list[str]:
+    """解析并规范化投递方式列表,兼容单值、逗号分隔字符串与数组。"""
+    if raw is None:
+        items = []
+    elif isinstance(raw, (list, tuple, set)):
+        items = [str(x).strip().lower() for x in raw if str(x).strip()]
+    else:
+        text = str(raw).strip()
+        if not text:
+            items = []
+        elif text.startswith("["):
+            try:
+                parsed = json.loads(text)
+                if isinstance(parsed, list):
+                    items = [str(x).strip().lower() for x in parsed
+                             if str(x).strip()]
+                else:
+                    items = [text.lower()]
+            except ValueError:
+                items = [p.strip().lower() for p in text.split(",")
+                         if p.strip()]
+        else:
+            items = [p.strip().lower() for p in text.split(",")
+                     if p.strip()]
+    invalid = [x for x in items if x not in _DELIVERIES]
+    if invalid and strict:
+        raise ServiceError(
+            "投递方式只能是 conversation / weixin / email", 400)
+    selected = [d for d in _DELIVERIES if d in items]
+    if not selected:
+        if strict:
+            raise ServiceError("请至少选择一种投递方式", 400)
+        return ["conversation"]
+    return selected
+
+
 def _fmt(dt):
     return dt.strftime(_TIME_FORMAT) if dt else None
 
@@ -57,6 +94,7 @@ def _local_text_to_utc(local_text):
 def _task_public(row) -> dict:
     schedule = row["Schedule"] or ""
     next_run = _utc_to_local_text(row["NextRunUtc"])
+    deliveries = _normalize_deliveries(row["Delivery"], strict=False)
     return {
         "id": row["Id"], "name": row["Name"], "kind": row["Kind"],
         "prompt": row["Prompt"],
@@ -66,7 +104,8 @@ def _task_public(row) -> dict:
         "mcp_configuration_id": row["McpConfigurationId"],
         "mcp_tool": row["McpTool"],
         "mcp_arguments": row["McpArguments"] or "{}",
-        "delivery": row["Delivery"],
+        "delivery": ",".join(deliveries),
+        "deliveries": deliveries,
         "weixin_bot_id": row["WeixinBotId"] or "",
         "weixin_peer_id": row["WeixinPeerId"] or "",
         "schedule": schedule,
@@ -149,10 +188,17 @@ class ScheduledTaskService:
         kind = str(pick("kind", "ai")).lower()
         if kind not in _KINDS:
             raise ServiceError("任务类型只能是 ai / mcp / message", 400)
-        delivery = str(pick("delivery", "conversation")).lower()
-        if delivery not in _DELIVERIES:
-            raise ServiceError("投递方式只能是 conversation / weixin / email",
-                               400)
+        if "deliveries" in payload:
+            raw_delivery = payload["deliveries"]
+        elif "delivery" in payload:
+            raw_delivery = payload["delivery"]
+        elif base:
+            raw_delivery = (base.get("deliveries")
+                            or base.get("delivery") or "conversation")
+        else:
+            raw_delivery = "conversation"
+        deliveries = _normalize_deliveries(raw_delivery, strict=True)
+        delivery = ",".join(deliveries)
         schedule = str(pick("schedule", "")).strip()
         run_at = str(pick("run_at", "") or "").strip()
         if not schedule:
@@ -193,6 +239,7 @@ class ScheduledTaskService:
             "mcp_tool": str(pick("mcp_tool", "")),
             "mcp_arguments": arguments,
             "delivery": delivery,
+            "deliveries": deliveries,
             "weixin_bot_id": str(pick("weixin_bot_id", "")),
             "weixin_peer_id": str(pick("weixin_peer_id", "")),
             "schedule": schedule,
@@ -217,6 +264,7 @@ class ScheduledTaskService:
     def create_task(self, payload):
         fields = self._validate(payload, None)
         task_id = str(uuid.uuid4())
+        dedup_key = str(payload.get("deduplication_key") or "").strip() or task_id
         conn = self._connect()
         try:
             conn.execute(
@@ -227,7 +275,7 @@ class ScheduledTaskService:
                 " TimeZoneId, NextRunUtc, Enabled, Status,"
                 " DeduplicationKey, CreatedUtc) VALUES (?, '', ?, ?,"
                 " ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
-                " 'scheduled', '', ?)",
+                " 'scheduled', ?, ?)",
                 (task_id, fields["delivery"], fields["weixin_bot_id"]
                  or None, fields["weixin_peer_id"] or None,
                  fields["name"], fields["kind"],
@@ -238,7 +286,7 @@ class ScheduledTaskService:
                  fields["mcp_arguments"], fields["schedule"],
                  fields["timezone"],
                  _local_text_to_utc(self._next_run(fields)),
-                 fields["enabled"], ef.utc_text()))
+                 fields["enabled"], dedup_key, ef.utc_text()))
             conn.commit()
             return self._get(conn, task_id)
         finally:
@@ -339,42 +387,58 @@ class ScheduledTaskService:
             return "", "MCP 参数 JSON 不合法"
 
     def _deliver(self, conn, task, result, error):
-        """投递执行结果,返回投递说明(拼进 last_result 展示)。"""
-        if task["delivery"] == "conversation":
-            cid = task["conversation_id"]
-            if not cid:
-                return "未绑定会话,结果仅记录"
-            exists = conn.execute(
-                "SELECT Id FROM AiConversations WHERE Id=?",
-                (cid,)).fetchone()
-            if exists is None:
-                return "绑定会话不存在,结果仅记录"
-            stamp = ef.utc_text()
-            if error:
-                conn.execute(
-                    "INSERT INTO AiMessages (AiConversationId, Role,"
-                    " Content, CreatedUtc) VALUES (?, 'error', ?, ?)",
-                    (cid, f"定时任务「{task['name']}」:{error}", stamp))
-            else:
-                conn.execute(
-                    "INSERT INTO AiMessages (AiConversationId, Role,"
-                    " Content, CreatedUtc) VALUES (?, 'assistant', ?,"
-                    " ?)",
-                    (cid, f"【定时任务「{task['name']}」】\n{result}",
-                     stamp))
-            return "已投递到会话"
+        """按多选投递渠道逐一投递执行结果,返回汇总说明(拼进 last_result 展示)。"""
+        deliveries = _normalize_deliveries(
+            task.get("deliveries") or task.get("delivery"), strict=False)
         text = error or result
-        if task["delivery"] == "weixin":
-            if self.weixin_sender is None:
-                return "微信投递未接入,结果仅记录"
-            if not task["weixin_peer_id"]:
-                return "微信投递缺少目标联系人,结果仅记录"
-            ok, note = self.weixin_sender(task, text)
-            return "已通过微信发送" if ok else f"微信发送失败:{note}"
-        if self.email_sender is None:
-            return "邮件投递未配置,结果仅记录"
-        ok, note = self.email_sender(task, text)
-        return "已通过邮件发送" if ok else f"邮件发送失败:{note}"
+        notes: list[str] = []
+        for channel in deliveries:
+            if channel == "conversation":
+                cid = task["conversation_id"]
+                if not cid:
+                    notes.append("未绑定会话,结果仅记录")
+                    continue
+                exists = conn.execute(
+                    "SELECT Id FROM AiConversations WHERE Id=?",
+                    (cid,)).fetchone()
+                if exists is None:
+                    notes.append("绑定会话不存在,结果仅记录")
+                    continue
+                stamp = ef.utc_text()
+                if error:
+                    conn.execute(
+                        "INSERT INTO AiMessages (AiConversationId, Role,"
+                        " Content, CreatedUtc) VALUES (?, 'error', ?, ?)",
+                        (cid, f"定时任务「{task['name']}」:{error}", stamp))
+                else:
+                    conn.execute(
+                        "INSERT INTO AiMessages (AiConversationId, Role,"
+                        " Content, CreatedUtc) VALUES (?, 'assistant', ?,"
+                        " ?)",
+                        (cid, f"【定时任务「{task['name']}」】\n{result}",
+                         stamp))
+                notes.append("已投递到会话")
+            elif channel == "weixin":
+                if self.weixin_sender is None:
+                    notes.append("微信投递未接入,结果仅记录")
+                    continue
+                try:
+                    ok, note = self.weixin_sender(task, text)
+                    notes.append(
+                        "已通过微信发送" if ok else f"微信发送失败:{note}")
+                except Exception as e:
+                    notes.append(f"微信发送失败:{e}")
+            elif channel == "email":
+                if self.email_sender is None:
+                    notes.append("邮件投递未配置,结果仅记录")
+                    continue
+                try:
+                    ok, note = self.email_sender(task, text)
+                    notes.append(
+                        "已通过邮件发送" if ok else f"邮件发送失败:{note}")
+                except Exception as e:
+                    notes.append(f"邮件发送失败:{e}")
+        return "；".join(notes)
 
     def run_now(self, task_id):
         cancel_event = self._register_run(task_id)

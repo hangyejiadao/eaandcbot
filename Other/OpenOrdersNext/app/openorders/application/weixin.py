@@ -366,24 +366,30 @@ class WeixinService:
     def send_for_task(self, bot_id: str, peer_id: str,
                       text: str) -> tuple[bool, str]:
         """定时任务按机器人编号投递:先按 bot_id 找账号,空则用第一个
-        已绑定的账号(单用户场景的兜底)。"""
+        已绑定的账号(单用户场景的兜底);未指定 peer_id 时回退到
+        该账号绑定的白名单联系人(AllowedUserId)。"""
         conn = self._connect()
         try:
             row = None
             if bot_id:
                 row = conn.execute(
-                    "SELECT UserName FROM WeixinAccounts WHERE BotId=?",
+                    "SELECT UserName, AllowedUserId FROM WeixinAccounts"
+                    " WHERE BotId=?",
                     (bot_id,)).fetchone()
             if row is None:
                 row = conn.execute(
-                    "SELECT UserName FROM WeixinAccounts ORDER BY"
-                    " UserName LIMIT 1").fetchone()
+                    "SELECT UserName, AllowedUserId FROM WeixinAccounts"
+                    " ORDER BY UserName LIMIT 1").fetchone()
             owner = row["UserName"] if row else ""
+            target_peer = (peer_id or "").strip() or (
+                (row["AllowedUserId"] or "").strip() if row else "")
         finally:
             conn.close()
         if not owner:
             return False, "尚未绑定任何微信机器人"
-        return self.send_direct(owner, peer_id, text)
+        if not target_peer:
+            return False, "微信投递缺少目标联系人"
+        return self.send_direct(owner, target_peer, text)
 
     def list_peers(self, owner: str) -> list[dict]:
         conn = self._connect()

@@ -49,7 +49,7 @@
           <el-menu-item index="/mcp-configs"><a class="menu-link" href="/mcp-configs" @click="onMenuLinkClick">MCP 配置</a></el-menu-item>
           <el-menu-item index="/skills"><a class="menu-link" href="/skills" @click="onMenuLinkClick">Skill 管理</a></el-menu-item>
           <el-menu-item index="/ai-tasks"><a class="menu-link" href="/ai-tasks" @click="onMenuLinkClick">AI 定时任务</a></el-menu-item>
-          <el-menu-item index="/scheduled-messages"><a class="menu-link" href="/scheduled-messages" @click="onMenuLinkClick">定时消息</a></el-menu-item>
+          <el-menu-item index="/scheduled-messages"><a class="menu-link" href="/scheduled-messages" @click="onMenuLinkClick">定时任务</a></el-menu-item>
           <el-menu-item index="/weixin"><a class="menu-link" href="/weixin" @click="onMenuLinkClick">微信</a></el-menu-item>
         </el-sub-menu>
         <el-sub-menu index="g-system">

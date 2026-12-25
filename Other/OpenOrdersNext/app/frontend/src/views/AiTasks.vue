@@ -2,19 +2,28 @@
   <div>
     <el-card>
       <template #header>
-        {{ fixedKind === 'message' ? '定时消息（到点发送的纯文本消息）' : 'AI 定时任务' }}
+        {{ fixedKind === 'message' ? '定时任务（到点发送的纯文本消息）' : 'AI 定时任务' }}
         <el-button class="fr" type="primary" @click="openDialog()">新建</el-button>
       </template>
       <el-table :data="tasks" stripe empty-text="暂无任务">
         <el-table-column prop="name" label="名称" width="150" />
         <el-table-column v-if="!fixedKind" label="类型" width="90">
           <template #default="{ row }">
-            {{ { ai: 'AI 生成', mcp: 'MCP 调用', message: '定时消息' }[row.kind] }}
+            {{ { ai: 'AI 生成', mcp: 'MCP 调用', message: '定时任务' }[row.kind] }}
           </template>
         </el-table-column>
-        <el-table-column label="投递" width="100">
+        <el-table-column label="投递方式" min-width="140">
           <template #default="{ row }">
-            {{ { conversation: '会话', weixin: '微信', email: '邮件' }[row.delivery] }}
+            <div class="delivery-tags">
+              <el-tag
+                v-for="d in rowDeliveries(row)"
+                :key="d"
+                size="small"
+                effect="plain"
+              >
+                {{ deliveryLabel(d) }}
+              </el-tag>
+            </div>
           </template>
         </el-table-column>
         <el-table-column label="Cron / 单次时间" width="150">
@@ -69,7 +78,7 @@
         type="info"
         show-icon
         :closable="false"
-        title="Cron 为五段（分 时 日 月 周），按任务时区计算。投递到会话的结果会出现在 AI 助手对应会话里；微信/邮件投递在相应子系统接入后启用，当前结果仅记录。"
+        title="Cron 为五段（分 时 日 月 周），按任务时区计算。投递方式支持多选：会话将写入 AI 助手对应会话，微信/邮件将通过已配置的微信机器人或 SMTP 邮箱同步发送。"
       />
     </el-card>
 
@@ -82,7 +91,7 @@
           <el-radio-group v-model="form.kind">
             <el-radio value="ai">AI 生成</el-radio>
             <el-radio value="mcp">MCP 调用</el-radio>
-            <el-radio value="message">定时消息</el-radio>
+            <el-radio value="message">定时任务</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item v-if="form.kind === 'ai'" label="提示词">
@@ -113,13 +122,13 @@
           <el-input v-model="form.mcp_arguments" type="textarea" :rows="2" />
         </el-form-item>
         <el-form-item label="投递方式">
-          <el-radio-group v-model="form.delivery">
-            <el-radio value="conversation">会话</el-radio>
-            <el-radio value="weixin">微信</el-radio>
-            <el-radio value="email">邮件</el-radio>
-          </el-radio-group>
+          <el-checkbox-group v-model="form.deliveries">
+            <el-checkbox value="conversation">会话</el-checkbox>
+            <el-checkbox value="weixin">微信</el-checkbox>
+            <el-checkbox value="email">邮件</el-checkbox>
+          </el-checkbox-group>
         </el-form-item>
-        <el-form-item v-if="form.delivery === 'conversation'" label="目标会话">
+        <el-form-item v-if="form.deliveries.includes('conversation')" label="目标会话">
           <el-select v-model="form.conversation_id" clearable placeholder="不绑定则仅记录结果" class="full">
             <el-option
               v-for="c in conversations"
@@ -129,8 +138,23 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item v-if="form.delivery === 'weixin'" label="微信 Peer">
-          <el-input v-model="form.weixin_peer_id" placeholder="机器人/联系人标识（五期接入后生效）" />
+        <el-form-item v-if="form.deliveries.includes('weixin')" label="微信 Peer">
+          <el-select
+            v-model="form.weixin_peer_id"
+            clearable
+            filterable
+            allow-create
+            default-first-option
+            placeholder="留空默认发给已绑定微信联系人，或选择/输入目标 Peer"
+            class="full"
+          >
+            <el-option
+              v-for="p in weixinPeers"
+              :key="p.peer_id"
+              :label="p.note ? `${p.peer_id}（${p.note}）` : p.peer_id"
+              :value="p.peer_id"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="执行计划">
           <el-radio-group v-model="form.scheduleType">
@@ -201,21 +225,41 @@ const providers = ref([])
 const conversations = ref([])
 const mcpConfigs = ref([])
 const skills = ref([])
+const weixinPeers = ref([])
 const dialog = ref(false)
 const resultDialog = ref(false)
 const result = reactive({
   name: '', status: '', running: 0, last_run_at: '', last_finished_at: '',
   result: '', error: '',
 })
+const DELIVERY_LABELS = {
+  conversation: '会话',
+  weixin: '微信',
+  email: '邮件',
+}
 const form = reactive({
   id: null, name: '', kind: 'ai', prompt: '', provider_id: null,
   skill_id: null,
   conversation_id: null, mcp_configuration_id: null, mcp_tool: '',
-  mcp_arguments: '{}', delivery: 'conversation', weixin_bot_id: '',
+  mcp_arguments: '{}', delivery: 'conversation', deliveries: ['conversation'],
+  weixin_bot_id: '',
   weixin_peer_id: '', schedule: '0 9 * * *', scheduleType: 'cron',
   run_at: '', timezone: 'Asia/Shanghai',
   enabled: true,
 })
+
+function deliveryLabel(d) {
+  return DELIVERY_LABELS[d] || d
+}
+
+function rowDeliveries(row) {
+  if (Array.isArray(row?.deliveries) && row.deliveries.length) {
+    return row.deliveries
+  }
+  const raw = String(row?.delivery || 'conversation')
+  const list = raw.split(',').map((s) => s.trim()).filter(Boolean)
+  return list.length ? list : ['conversation']
+}
 
 function err(e, fallback) {
   return (e.response && e.response.data && e.response.data.detail) || fallback
@@ -238,12 +282,21 @@ async function loadOptions() {
   conversations.value = c.data
   mcpConfigs.value = m.data
   skills.value = s.data
+  try {
+    const wp = await client.get('/api/weixin/peers')
+    weixinPeers.value = Array.isArray(wp.data) ? wp.data : []
+  } catch {
+    weixinPeers.value = []
+  }
 }
 
 function openDialog(row) {
   if (row) {
+    const list = rowDeliveries(row)
     Object.assign(form, {
       ...row,
+      delivery: list.join(','),
+      deliveries: [...list],
       enabled: row.enabled === 1,
       scheduleType: row.is_once ? 'once' : 'cron',
       run_at: row.run_at || '',
@@ -255,6 +308,7 @@ function openDialog(row) {
       provider_id: null, skill_id: null,
       conversation_id: null, mcp_configuration_id: null,
       mcp_tool: '', mcp_arguments: '{}', delivery: 'conversation',
+      deliveries: ['conversation'],
       weixin_bot_id: '', weixin_peer_id: '', schedule: '0 9 * * *',
       scheduleType: 'cron', run_at: '',
       timezone: 'Asia/Shanghai', enabled: true,
@@ -265,7 +319,15 @@ function openDialog(row) {
 
 async function save() {
   try {
-    const payload = { ...form }
+    if (!Array.isArray(form.deliveries) || form.deliveries.length === 0) {
+      ElMessage.error('请至少选择一种投递方式')
+      return
+    }
+    const payload = {
+      ...form,
+      deliveries: [...form.deliveries],
+      delivery: form.deliveries.join(','),
+    }
     if (form.scheduleType === 'once') {
       if (!form.run_at) {
         ElMessage.error('单次任务请选择执行时间')
@@ -360,6 +422,11 @@ onMounted(() => {
 }
 .note {
   margin-top: 16px;
+}
+.delivery-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 .result-text {
   font-size: 12px;
