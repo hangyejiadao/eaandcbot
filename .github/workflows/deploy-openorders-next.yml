@@ -158,6 +158,7 @@ jobs:
           PYTHONUTF8: "1"
           SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
           SERVER_USERNAME: ${{ secrets.SERVER_USERNAME }}
+          MT5_TERMINAL_EXE: ${{ vars.MT5_TERMINAL_EXE }}
         run: |
           $ErrorActionPreference = 'Stop'
           @'
@@ -180,11 +181,14 @@ jobs:
               ("artifacts/deploy/Install-OpenOrdersNext.ps1", "Install-OpenOrdersNext.ps1"),
           ]
 
+          mt5_terminal_exe = os.environ.get("MT5_TERMINAL_EXE", "").strip()
+          mt5_arg = f' -Mt5TerminalPath "{mt5_terminal_exe}"' if mt5_terminal_exe else ""
           remote_cmd = (
               r"powershell.exe -NoProfile -ExecutionPolicy Bypass "
               r"-File C:\Deploy\OpenOrdersNext\Install-OpenOrdersNext.ps1 "
               r"-PackageZip C:\Deploy\OpenOrdersNext\openorders-next-deploy.zip "
               r"-InstallRoot C:\Apps\OpenOrdersNext -Port 80 -StopLegacy -EnableBackground"
+              + mt5_arg
           )
 
           def resolve_sftp_dir(sftp, path):

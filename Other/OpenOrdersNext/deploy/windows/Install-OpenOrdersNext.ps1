@@ -16,6 +16,8 @@ param(
 
     [string]$LogDatabasePath = "",
 
+    [string]$Mt5TerminalPath = "",
+
     [ValidateRange(1, 65535)]
     [int]$Port = 8899,
 
@@ -652,11 +654,28 @@ try {
 
     # 定位 MT5 终端:服务在会话 0 里自动发现不到桌面会话中运行的终端,
     # 必须把 terminal64.exe 的完整路径显式写进服务的环境变量。
-    # 顺序:正在运行的 terminal64 进程 -> Program Files 下两层内搜索。
+    # 双端 MT5 同机场景（如主端 SuperEa + 从端 C:\mt5_2 FollowEaClient）下，
+    # 不能简单按 PID 取第一个 terminal64 进程，避免误绑到从端导致网站与 EA 串台：
+    # 顺序：显式 -Mt5TerminalPath -> 含 SuperEa 特征的主端运行进程 -> Program Files 主端目录 -> 其他运行进程兜底。
     $terminalPath = $null
-    $runningTerminal = Get-Process terminal64 -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($null -ne $runningTerminal -and -not [string]::IsNullOrWhiteSpace($runningTerminal.Path)) {
-        $terminalPath = $runningTerminal.Path
+    if (-not [string]::IsNullOrWhiteSpace($Mt5TerminalPath) -and (Test-Path -LiteralPath $Mt5TerminalPath -PathType Leaf)) {
+        $terminalPath = $Mt5TerminalPath
+    }
+    $runningTerminals = @(Get-Process terminal64 -ErrorAction SilentlyContinue | Where-Object {
+        -not [string]::IsNullOrWhiteSpace($_.Path)
+    })
+    if ([string]::IsNullOrWhiteSpace($terminalPath) -and $runningTerminals.Count -gt 0) {
+        $primaryCandidate = $runningTerminals | Where-Object {
+            $dir = Split-Path -Parent $_.Path
+            $hasSuperEa = (Test-Path -LiteralPath (Join-Path $dir "superea-startup.ini")) -or
+                          (Test-Path -LiteralPath (Join-Path $dir "MQL5\Experts\eaandcbot\SuperEa\SuperEa.ex5")) -or
+                          (Test-Path -LiteralPath (Join-Path $dir "MQL5\Experts\SuperEa.ex5"))
+            $isFollowClientOnly = (Test-Path -LiteralPath (Join-Path $dir "followclient-startup.ini")) -and (-not $hasSuperEa)
+            $hasSuperEa -and (-not $isFollowClientOnly)
+        } | Select-Object -First 1
+        if ($null -ne $primaryCandidate) {
+            $terminalPath = $primaryCandidate.Path
+        }
     }
     if ([string]::IsNullOrWhiteSpace($terminalPath)) {
         foreach ($searchRoot in @("C:\Program Files", "C:\Program Files (x86)")) {
@@ -670,6 +689,9 @@ try {
                 }
             }
         }
+    }
+    if ([string]::IsNullOrWhiteSpace($terminalPath) -and $runningTerminals.Count -gt 0) {
+        $terminalPath = $runningTerminals[0].Path
     }
     if ([string]::IsNullOrWhiteSpace($terminalPath)) {
         Write-Host "MT5 terminal64.exe not found; MT5 direct features stay unavailable."
