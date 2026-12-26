@@ -268,11 +268,14 @@
                   v-if="s.src"
                   :src="s.src"
                   :preview-src-list="shotSrcs"
-                  fit="cover"
+                  :initial-index="s.previewIndex"
+                  preview-teleported
+                  fit="contain"
                   class="shot-img"
                 />
                 <div class="shot-label">
-                  {{ s.key }}：{{ s.label }}
+                  <el-tag size="small" effect="plain" class="shot-tf">{{ s.key }}</el-tag>
+                  <span v-if="s.label">{{ s.label }}</span>
                 </div>
               </div>
             </div>
@@ -477,6 +480,19 @@ function onPageSize(size) {
   load()
 }
 
+const SHOT_TF_ORDER = [
+  'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M10', 'M12', 'M15', 'M20',
+  'M30', 'H1', 'H2', 'H3', 'H4', 'H6', 'H8', 'H12', 'D1', 'W1', 'MN1',
+]
+
+function shotKeyRank(key) {
+  const upper = String(key || '').toUpperCase()
+  const idx = SHOT_TF_ORDER.indexOf(upper)
+  if (idx >= 0) return idx
+  if (upper.startsWith('MANUAL')) return 1000
+  return 500
+}
+
 // 截图画廊:MANUAL* 是本站补传的文件(经后端接口取图);EA 自动
 // 截图优先用图床地址(screenshot_urls,老系统补传留下的),没有
 // 就经后端按记录存档路径直读服务器本地的截图文件。
@@ -484,7 +500,7 @@ const shotItems = computed(() => {
   if (!detail.value) return []
   const paths = detail.value.screenshot_paths || {}
   const urls = detail.value.screenshot_urls || {}
-  return Object.keys(paths).map((key) => {
+  const raw = Object.keys(paths).map((key) => {
     let src = ''
     let label = ''
     if (key.startsWith('MANUAL')) {
@@ -501,6 +517,12 @@ const shotItems = computed(() => {
       .filter((key) => !(key in paths))
       .map((key) => ({ key, src: urls[key], label: '' })),
   )
+  raw.sort((a, b) => shotKeyRank(a.key) - shotKeyRank(b.key))
+  let previewIndex = 0
+  return raw.map((item) => ({
+    ...item,
+    previewIndex: item.src ? previewIndex++ : 0,
+  }))
 })
 const shotSrcs = computed(() =>
   shotItems.value.map((s) => s.src).filter(Boolean))
@@ -611,17 +633,22 @@ onUnmounted(() => {
   gap: 10px;
 }
 .shot-item {
-  width: 260px;
+  width: 280px;
 }
 .shot-img {
-  width: 260px;
-  height: 173px;
+  width: 280px;
+  height: 158px;
   border-radius: 4px;
+  background: #000;
 }
 .shot-label {
+  margin-top: 4px;
   font-size: 12px;
   color: var(--el-text-color-secondary);
   word-break: break-all;
+}
+.shot-tf {
+  margin-right: 6px;
 }
 .shot-upload {
   margin-top: 10px;
