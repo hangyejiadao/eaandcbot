@@ -231,6 +231,18 @@ function onMessage(event) {
     workbenchReady.value = true
     return
   }
+  if (msg.type === 'openorders:mt5-loaded') {
+    if (msg.symbol) symbol.value = String(msg.symbol)
+    if (msg.timeframe && TIMEFRAMES.some((t) => t.value === msg.timeframe)) {
+      timeframe.value = msg.timeframe
+    }
+    const extraCount = Number(msg.extraCount) || 0
+    const barsCount = Number(msg.bars) || 0
+    lastImported.value = extraCount > 0
+      ? `${msg.symbol || symbol.value} ${msg.timeframe || timeframe.value}（已同步 ${extraCount + 1} 个周期，主图 ${barsCount} 根）`
+      : `${msg.symbol || symbol.value} ${msg.timeframe || timeframe.value}（${barsCount} 根已收盘 K 线）`
+    return
+  }
   if (msg.type === 'openorders:import-result' && msg.requestId) {
     const pending = pendingRequests.get(msg.requestId)
     if (!pending) return

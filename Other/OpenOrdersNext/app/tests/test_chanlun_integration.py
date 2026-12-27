@@ -113,9 +113,14 @@ class ChanlunEngineUnitTests(unittest.TestCase):
 
         ds1 = build_mt5_dataset("XAUUSDm", "60m", _make_wave_mt5_bars(60))
         ds2 = build_mt5_dataset("XAUUSDm", "60m", _make_wave_mt5_bars(61))
+        ds_30m = build_mt5_dataset("XAUUSDm", "30m", _make_wave_mt5_bars(60, step_sec=1800))
+        ds_1d = build_mt5_dataset("XAUUSDm", "1d", _make_wave_mt5_bars(60, step_sec=86400))
         self.assertNotEqual(ds1["id"], ds2["id"])
         self.assertRegex(ds1["id"], r"^[\w-]{1,90}$")
         self.assertEqual(ds1["timestamp_semantics"], "bar_open")
+        # 同一品种不同周期必须共享完全一致的 source 字段，确保上游 research-core R.compatible() 通过
+        self.assertEqual(ds1["source"], ds_30m["source"])
+        self.assertEqual(ds1["source"], ds_1d["source"])
 
 
 class ChanlunWebIntegrationTests(unittest.TestCase):
@@ -179,19 +184,39 @@ class ChanlunWebIntegrationTests(unittest.TestCase):
             idx = self.client.get("/chanlun-app/")
             self.assertEqual(idx.status_code, 200)
             html = idx.text
+            self.assertIn("openorders-mt5.css", html)
             self.assertIn("openorders-engine-client.js", html)
+            self.assertIn("openorders-mt5-market.js", html)
             self.assertIn("openorders-bridge.js", html)
             self.assertNotIn("vendor/pyodide/", html)
             self.assertNotIn('src="app/engine-client.js', html)
+            # MT5 行情适配器必须在 chan-product-runtime.js 之前加载，以便注册 window.ChanMarket
+            self.assertLess(
+                html.index("openorders-mt5-market.js"),
+                html.index("chan-product-runtime.js"),
+            )
 
-            # 同源虚拟桥接脚本
+            # 同源虚拟桥接脚本与 MT5 适配资源
             ec = self.client.get("/chanlun-app/openorders-engine-client.js")
             self.assertEqual(ec.status_code, 200)
             self.assertIn("window.LocalEngine", ec.text)
 
+            mm = self.client.get("/chanlun-app/openorders-mt5-market.js")
+            self.assertEqual(mm.status_code, 200)
+            self.assertIn("window.ChanMarket", mm.text)
+            self.assertIn("/api/market/symbols", mm.text)
+
+            css = self.client.get("/chanlun-app/openorders-mt5.css")
+            self.assertEqual(css.status_code, 200)
+            self.assertIn("text/css", css.headers.get("content-type", ""))
+            self.assertIn(".mt5-combobox", css.text)
+
             br = self.client.get("/chanlun-app/openorders-bridge.js")
             self.assertEqual(br.status_code, 200)
             self.assertIn("openorders:import-mt5", br.text)
+            self.assertIn("mt5AnalysisSymbol", br.text)
+            self.assertIn("mt5AnalysisDropdown", br.text)
+            self.assertIn("MT5 全部品种", br.text)
 
             # 白名单内静态资源可正常访问
             term = self.client.get("/chanlun-app/app/terminal.js")

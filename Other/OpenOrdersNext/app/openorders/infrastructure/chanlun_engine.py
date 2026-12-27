@@ -294,9 +294,687 @@ _OPENORDERS_ENGINE_CLIENT_JS = r"""(function(){
 })();
 """
 
-# 注入给 /chanlun/index.html 的父子页通信桥接脚本（支持从 OpenOrders Vue 顶栏一键导入 MT5 K 线）
+# 注入给 /chanlun-app/index.html 的 MT5 适配样式（品种下拉搜索框 + 分类/周期扩展）
+_OPENORDERS_MT5_CSS = r"""
+/* OpenOrdersNext MT5 缠论分析适配样式（沿用上游主题变量） */
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-analysis-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border: 1px solid var(--product-line);
+  border-radius: 999px;
+  background: var(--product-panel-alt);
+  color: var(--product-blue);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-field-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--product-muted);
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-link-btn {
+  padding: 2px 6px;
+  border: 1px solid var(--product-line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--product-muted);
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-link-btn:hover {
+  color: var(--product-text);
+  border-color: var(--product-blue);
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-combobox-wrap {
+  position: relative;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-combobox {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-combobox input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 11px 74px 11px 14px;
+  border: 1px solid var(--product-line);
+  border-radius: 12px;
+  color: var(--product-text);
+  background: var(--product-bg);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-combobox input:focus {
+  border-color: var(--product-blue);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--product-blue) 18%, transparent);
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-combobox-controls {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-combo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--product-muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-combo-btn:hover {
+  color: var(--product-text);
+  background: var(--product-panel-alt);
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-combo-btn[hidden] {
+  display: none !important;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-combo-chevron svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .15s;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-combobox-wrap.is-open .mt5-combo-chevron svg {
+  transform: rotate(180deg);
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  max-height: 310px;
+  border: 1px solid var(--product-line);
+  border-radius: 12px;
+  background: var(--product-panel);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .18);
+  overflow: hidden;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-dropdown[hidden] {
+  display: none !important;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-dropdown-head {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--product-line);
+  background: var(--product-panel-alt);
+  color: var(--product-muted);
+  font-size: 11px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-dropdown-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-dropdown-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 9px 13px;
+  border: 0;
+  border-bottom: 1px solid var(--product-line);
+  background: transparent;
+  color: var(--product-text);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-dropdown-option:last-child {
+  border-bottom: 0;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-dropdown-option:hover,
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-dropdown-option[aria-selected="true"] {
+  background: var(--product-panel-alt);
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-opt-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-opt-main strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--product-text);
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-opt-tag {
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  border: 1px solid var(--product-line);
+  color: var(--product-muted);
+  background: var(--product-bg);
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-opt-tag.is-fav {
+  color: var(--product-blue);
+  border-color: color-mix(in srgb, var(--product-blue) 45%, var(--product-line));
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-opt-tag.is-loaded {
+  color: var(--product-green, #16a34a);
+  border-color: color-mix(in srgb, var(--product-green, #16a34a) 40%, var(--product-line));
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-opt-desc {
+  font-size: 12px;
+  color: var(--product-muted);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 55%;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-dropdown-empty {
+  padding: 16px 14px;
+  color: var(--product-muted);
+  font-size: 12px;
+  text-align: center;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-fetch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 10px 13px;
+  border: 1px solid var(--product-line);
+  border-radius: 12px;
+  background: var(--product-bg);
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-count-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--product-muted);
+  font-size: 13px;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-count-field select {
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--product-line);
+  border-radius: 8px;
+  background: var(--product-panel);
+  color: var(--product-text);
+  font: inherit;
+  font-size: 13px;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-multi-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--product-text);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation .mt5-multi-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--product-blue);
+  cursor: pointer;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation #mt5AnalysisSubmit {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation #mt5AnalysisLoaded {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 13px;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation #mt5AnalysisLoaded > button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--product-line);
+  border-radius: 12px;
+  color: var(--product-text);
+  background: var(--product-panel);
+  font-size: 13px;
+  cursor: pointer;
+}
+body.terminal-app.chan-product-mode.chan-native-navigation #mt5AnalysisLoaded > button:hover {
+  border-color: var(--product-blue);
+}
+body.terminal-app.chan-product-mode.chan-native-navigation #mt5AnalysisLoaded > button.is-mt5 {
+  border-color: color-mix(in srgb, var(--product-blue) 45%, var(--product-line));
+}
+body.terminal-app.chan-product-mode.chan-native-navigation #mt5AnalysisLoaded small {
+  font-size: 10px;
+  color: var(--product-muted);
+}
+@media (max-width: 760px) {
+  body.terminal-app.chan-product-mode.chan-native-navigation .mt5-opt-desc {
+    max-width: 46%;
+  }
+}
+"""
+
+# 注入给 /chanlun-app/index.html 的 MT5 行情目录与加载适配器（在 chan-product-runtime.js 之前加载，注册 window.ChanMarket）
+_OPENORDERS_MT5_MARKET_JS = r"""(function(){
+  'use strict';
+
+  const DEFAULT_SYMBOLS = [
+    'XAUUSD', 'XAGUSD', 'EURUSD', 'GBPUSD', 'USDJPY', 'USDCHF',
+    'AUDUSD', 'USDCAD', 'NZDUSD', 'EURGBP', 'GBPJPY', 'EURJPY',
+    'US30', 'NAS100', 'SPX500', 'USOIL', 'UKOIL', 'BTCUSD', 'ETHUSD',
+  ];
+
+  // 中文常用名称 -> MT5 品种代码关键词别名，便于中文/英文混合搜索
+  const CN_ALIASES = [
+    ['黄金', ['XAU', 'GOLD']],
+    ['白银', ['XAG', 'SILVER']],
+    ['原油', ['OIL', 'WTI', 'BRENT', 'XTI', 'XBR']],
+    ['美油', ['USOIL', 'WTI', 'XTI']],
+    ['布油', ['UKOIL', 'BRENT', 'XBR']],
+    ['比特币', ['BTC']],
+    ['以太坊', ['ETH']],
+    ['欧元', ['EUR']],
+    ['英镑', ['GBP']],
+    ['日元', ['JPY']],
+    ['澳元', ['AUD']],
+    ['加元', ['CAD']],
+    ['瑞郎', ['CHF']],
+    ['纽元', ['NZD']],
+    ['美元', ['USD', 'DXY']],
+    ['道指', ['US30', 'DJ30', 'WS30']],
+    ['纳指', ['NAS100', 'USTEC', 'NDX']],
+    ['标普', ['SPX500', 'US500']],
+    ['恒指', ['HK50', 'HSI']],
+    ['德指', ['DE40', 'DAX', 'GER']],
+  ];
+
+  const DEFAULT_SET = new Set(DEFAULT_SYMBOLS);
+  const TF_LABELS = {
+    '30m': 'M30 · 30分钟',
+    '60m': 'H1 · 60分钟',
+    '1d': 'D1 · 日线',
+    '1w': 'W1 · 周线',
+  };
+
+  const state = {
+    loaded: false,
+    loading: null,
+    degraded: false,
+    error: '',
+    symbols: [],      // [{symbol, name, description, path, category, favorite, isDefault}]
+    categories: [],   // [{name, count}]
+    favorites: new Set(),
+    byUpper: new Map(),
+  };
+
+  function postParent(payload) {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(payload, window.location.origin);
+    }
+  }
+
+  function categoryOf(pathStr) {
+    const raw = String(pathStr || '').trim();
+    if (!raw) return '其他';
+    return raw.split('\\')[0] || '其他';
+  }
+
+  function buildCatalog(rawSymbols, rawFavorites, degraded, errMsg) {
+    const favSet = new Set(
+      (Array.isArray(rawFavorites) ? rawFavorites : [])
+        .map((s) => String(s || '').trim().toUpperCase())
+        .filter(Boolean)
+    );
+    const items = [];
+    const seen = new Set();
+    const catCount = new Map();
+
+    const rows = Array.isArray(rawSymbols) ? rawSymbols : [];
+    for (const row of rows) {
+      const sym = String(row?.name || '').trim();
+      if (!sym) continue;
+      const upper = sym.toUpperCase();
+      if (seen.has(upper)) continue;
+      seen.add(upper);
+      const cat = categoryOf(row?.path);
+      const baseCode = upper.replace(/[a-z]+$/i, '');
+      const isFav = favSet.has(upper) || favSet.has(baseCode);
+      const isDef = DEFAULT_SET.has(upper) || DEFAULT_SET.has(baseCode) || DEFAULT_SYMBOLS.some((d) => upper.startsWith(d) && upper.length <= d.length + 2);
+      const desc = String(row?.description || '').trim();
+      items.push({
+        symbol: sym,
+        name: sym,
+        description: desc,
+        path: String(row?.path || ''),
+        category: cat,
+        favorite: isFav,
+        isDefault: isDef,
+        searchText: (sym + ' ' + desc + ' ' + cat + ' ' + String(row?.path || '')).toLowerCase(),
+      });
+      catCount.set(cat, (catCount.get(cat) || 0) + 1);
+    }
+
+    // 若终端目录为空或拉取失败，用常用 MT5 品种列表兜底
+    if (!items.length) {
+      for (const sym of DEFAULT_SYMBOLS) {
+        const upper = sym.toUpperCase();
+        seen.add(upper);
+        items.push({
+          symbol: sym,
+          name: sym,
+          description: 'MT5 常用交易品种',
+          path: 'MT5',
+          category: '常用',
+          favorite: favSet.has(upper),
+          isDefault: true,
+          searchText: (sym + ' mt5 常用').toLowerCase(),
+        });
+      }
+      catCount.set('常用', items.length);
+    } else {
+      // 保留收藏但未出现在目录中的自定义品种
+      for (const fav of favSet) {
+        if (seen.has(fav)) continue;
+        seen.add(fav);
+        items.push({
+          symbol: fav,
+          name: fav,
+          description: '自选收藏品种',
+          path: 'Favorites',
+          category: '收藏',
+          favorite: true,
+          isDefault: DEFAULT_SET.has(fav),
+          searchText: (fav + ' 收藏').toLowerCase(),
+        });
+        catCount.set('收藏', (catCount.get('收藏') || 0) + 1);
+      }
+    }
+
+    // 排序：收藏 > 默认常用（保持 DEFAULT_SYMBOLS 顺位）> 字母序
+    const defaultRank = (sym) => {
+      const u = sym.toUpperCase();
+      const idx = DEFAULT_SYMBOLS.findIndex((d) => u === d || (u.startsWith(d) && u.length <= d.length + 2));
+      return idx >= 0 ? idx : 9999;
+    };
+    items.sort((a, b) => {
+      if (a.favorite !== b.favorite) return a.favorite ? -1 : 1;
+      if (a.isDefault !== b.isDefault) return a.isDefault ? -1 : 1;
+      const ra = defaultRank(a.symbol), rb = defaultRank(b.symbol);
+      if (ra !== rb) return ra - rb;
+      return a.symbol.localeCompare(b.symbol);
+    });
+
+    state.symbols = items;
+    state.favorites = favSet;
+    state.categories = [...catCount.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([name, count]) => ({name, count}));
+    state.byUpper = new Map(items.map((it) => [it.symbol.toUpperCase(), it]));
+    state.loaded = true;
+    state.degraded = Boolean(degraded);
+    state.error = errMsg || '';
+    return state;
+  }
+
+  async function loadCatalog(force = false) {
+    if (state.loaded && !force) return state;
+    if (state.loading && !force) return state.loading;
+    const task = (async () => {
+      try {
+        const [symResp, favResp] = await Promise.all([
+          fetch('/api/market/symbols', {credentials: 'same-origin', cache: 'no-store'}),
+          fetch('/api/market/favorites', {credentials: 'same-origin', cache: 'no-store'}).catch(() => null),
+        ]);
+        let symData = null;
+        if (symResp.ok) {
+          symData = await symResp.json().catch(() => null);
+        }
+        let favData = [];
+        if (favResp && favResp.ok) {
+          favData = await favResp.json().catch(() => []);
+        }
+        if (symData && Array.isArray(symData.symbols) && symData.symbols.length > 0) {
+          return buildCatalog(symData.symbols, favData, false, '');
+        }
+        const errText = symResp.ok ? 'MT5 品种目录为空' : ('MT5 目录暂不可用 (HTTP ' + symResp.status + ')');
+        return buildCatalog([], favData, true, errText);
+      } catch (err) {
+        return buildCatalog([], [], true, (err && err.message) || 'MT5 目录读取失败');
+      } finally {
+        if (state.loading === task) state.loading = null;
+      }
+    })();
+    state.loading = task;
+    return task;
+  }
+
+  function expandQueryTokens(q) {
+    const raw = String(q || '').trim().toLowerCase();
+    if (!raw) return [];
+    const tokens = [raw];
+    for (const [cn, aliases] of CN_ALIASES) {
+      if (raw.includes(cn)) {
+        for (const a of aliases) tokens.push(a.toLowerCase());
+      }
+    }
+    return [...new Set(tokens)];
+  }
+
+  function scoreItem(item, rawLower, tokens, loadedSet) {
+    if (!rawLower) {
+      let score = 0;
+      if (loadedSet.has(item.symbol.toUpperCase())) score += 40;
+      if (item.favorite) score += 30;
+      if (item.isDefault) score += 20;
+      return score;
+    }
+    const symLower = item.symbol.toLowerCase();
+    if (symLower === rawLower) return 1000;
+    if (symLower.startsWith(rawLower)) return 800;
+    if (symLower.includes(rawLower)) return 600;
+    for (const tok of tokens) {
+      if (tok === rawLower) continue;
+      if (symLower.startsWith(tok)) return 520;
+      if (symLower.includes(tok)) return 460;
+    }
+    if (item.searchText.includes(rawLower)) return 320;
+    for (const tok of tokens) {
+      if (item.searchText.includes(tok)) return 260;
+    }
+    return -1;
+  }
+
+  function loadedSymbolSet() {
+    const set = new Set();
+    try {
+      const ctx = window.ChanWorkbench?.context?.();
+      for (const d of ctx?.datasets || []) {
+        if (d && !d.synthetic && typeof d.instrument_id === 'string') {
+          set.add(d.instrument_id.toUpperCase());
+        }
+      }
+    } catch {}
+    return set;
+  }
+
+  async function search(query, {signal, category = '', limit = 80} = {}) {
+    if (signal?.aborted) {
+      throw Object.assign(new Error('搜索已取消。'), {name: 'AbortError'});
+    }
+    await loadCatalog(false);
+    if (signal?.aborted) {
+      throw Object.assign(new Error('搜索已取消。'), {name: 'AbortError'});
+    }
+    const raw = String(query || '').trim();
+    const rawLower = raw.toLowerCase();
+    const tokens = expandQueryTokens(raw);
+    const loadedSet = loadedSymbolSet();
+
+    let pool = state.symbols;
+    if (category === '__featured__') {
+      const featured = pool.filter((it) => it.favorite || it.isDefault || loadedSet.has(it.symbol.toUpperCase()));
+      if (featured.length) pool = featured;
+    } else if (category) {
+      pool = pool.filter((it) => it.category === category);
+    }
+
+    const scored = [];
+    for (const item of pool) {
+      const s = scoreItem(item, rawLower, tokens, loadedSet);
+      if (s < 0) continue;
+      scored.push({item, score: s});
+    }
+    scored.sort((a, b) => (b.score - a.score) || a.item.symbol.localeCompare(b.item.symbol));
+
+    const stocks = scored.slice(0, limit).map(({item}) => ({
+      symbol: item.symbol,
+      name: item.description ? (item.symbol + ' · ' + item.description) : item.symbol,
+      shortName: item.symbol,
+      description: item.description,
+      category: item.category,
+      favorite: item.favorite,
+      isDefault: item.isDefault,
+      loaded: loadedSet.has(item.symbol.toUpperCase()),
+    }));
+
+    const total = pool.length;
+    const msg = state.degraded
+      ? 'MT5 常用列表（共 ' + stocks.length + ' 项，可手输任意品种）'
+      : raw
+        ? ('MT5 品种匹配 ' + scored.length + ' 项（目录共 ' + total + ' 项）')
+        : ('MT5 品种目录（显示 ' + stocks.length + ' / ' + total + ' 项）');
+    return {stocks, total: scored.length, catalogTotal: total, degraded: state.degraded, message: msg};
+  }
+
+  async function load(symbol, period = '60m', options = {}) {
+    const cleanSym = String(symbol || '').trim();
+    if (!cleanSym) throw new Error('请选择或输入 MT5 品种。');
+    const tf = ['30m', '60m', '1d', '1w'].includes(period) ? period : '60m';
+    const count = Math.max(50, Math.min(5000, Number(options.count) || 500));
+    // chan-product-runtime 的 loadSelectedStock 在非 30m 时要求 sources 包含同来源 30m 上下文
+    const multi = options.multi !== undefined ? Boolean(options.multi) : (tf !== '30m');
+    const params = new URLSearchParams({
+      symbol: cleanSym,
+      timeframe: tf,
+      count: String(count),
+      multi: multi ? 'true' : 'false',
+    });
+    const resp = await fetch('/api/chanlun/mt5/dataset?' + params.toString(), {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      signal: options.signal,
+    });
+    const data = await resp.json().catch(() => null);
+    if (!resp.ok || !data || !data.dataset) {
+      const detail = (data && (data.detail || data.error)) || ('读取 MT5 行情失败 (HTTP ' + resp.status + ')');
+      throw new Error(detail);
+    }
+
+    const dataset = data.dataset;
+    const sources = Array.isArray(data.sources) ? data.sources : [];
+    const preserveRequestedId = options.preserveRequestedId !== false;
+    // 若调用方来自 chan-product-runtime（校验 dataset.instrument_id === wanted.symbol），
+    // 且经纪商自动补齐了后缀（如 XAUUSD -> XAUUSDm），统一对齐 instrument_id 防止误报不匹配。
+    if (preserveRequestedId && dataset.instrument_id !== cleanSym) {
+      dataset.instrument_id = cleanSym;
+      for (const s of sources) {
+        if (s && typeof s === 'object') s.instrument_id = cleanSym;
+      }
+    }
+
+    postParent({
+      type: 'openorders:mt5-loaded',
+      symbol: data.symbol || dataset.instrument_id,
+      timeframe: dataset.timeframe || tf,
+      bars: Array.isArray(dataset.bars) ? dataset.bars.length : (data.bars || 0),
+      extraCount: sources.length,
+      warnings: Array.isArray(data.warnings) ? data.warnings : [],
+    });
+
+    return {
+      dataset,
+      sources,
+      resolvedSymbol: data.symbol || dataset.instrument_id,
+      warnings: Array.isArray(data.warnings) ? data.warnings : [],
+      bars: Array.isArray(dataset.bars) ? dataset.bars.length : (data.bars || 0),
+    };
+  }
+
+  window.ChanMarket = {
+    provider: 'mt5',
+    DEFAULT_SYMBOLS,
+    TF_LABELS,
+    loadCatalog,
+    getState: () => state,
+    search,
+    load,
+  };
+
+  // 页面启动时后台预热 MT5 品种目录
+  void loadCatalog(false);
+})();
+"""
+
+# 注入给 /chanlun-app/index.html 的父子页通信桥接脚本与 MT5 缠论分析页面适配
 _OPENORDERS_BRIDGE_JS = r"""(function(){
   'use strict';
+
+  const PERIODS = [
+    ['30m', 'M30 · 30分钟'],
+    ['60m', 'H1 · 60分钟'],
+    ['1d', 'D1 · 日线'],
+    ['1w', 'W1 · 周线'],
+  ];
+  const BAR_COUNTS = [300, 500, 1000, 2000];
+
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[ch]));
 
   function postParent(payload) {
     if (window.parent && window.parent !== window) {
@@ -325,9 +1003,530 @@ _OPENORDERS_BRIDGE_JS = r"""(function(){
     });
   }
 
-  // 通知父窗口工作台已就绪
+  function formatTime(value) {
+    if (!value || !Number.isFinite(Date.parse(value))) return '尚未确定';
+    try {
+      if (window.ChanCore?.formatTime) {
+        return window.ChanCore.formatTime(value, {year: 'always'});
+      }
+    } catch {}
+    return value;
+  }
+
+  // ---------------- 局部术语 MT5 化 ----------------
+  function localizeMt5Copy() {
+    const searchInput = document.getElementById('productSearchInput');
+    if (searchInput) {
+      if (searchInput.placeholder !== '搜索 MT5 品种（如 XAUUSD、EURUSD）') {
+        searchInput.placeholder = '搜索 MT5 品种（如 XAUUSD、EURUSD）';
+      }
+      if (searchInput.getAttribute('aria-label') !== '搜索 MT5 品种或本机数据') {
+        searchInput.setAttribute('aria-label', '搜索 MT5 品种或本机数据');
+      }
+    }
+    const openSearch = document.getElementById('openStockSearch');
+    if (openSearch) {
+      const desktop = openSearch.querySelector('.search-label-desktop');
+      if (desktop && desktop.textContent.includes('证券')) {
+        desktop.textContent = '搜索 MT5 品种或本机数据';
+      }
+    }
+    const profileWatchLabel = document.querySelector('#nativeProfileCard dt');
+    if (profileWatchLabel && profileWatchLabel.textContent === '自选证券') {
+      profileWatchLabel.textContent = '自选品种';
+    }
+    const noteScopeOpt = document.querySelector('#noteScope option[value="current"]');
+    if (noteScopeOpt && noteScopeOpt.textContent === '当前证券与周期') {
+      noteScopeOpt.textContent = '当前品种与周期';
+    }
+    const importSymField = document.getElementById('importSymbol')?.closest('label');
+    if (importSymField && importSymField.firstChild?.nodeType === 3
+        && importSymField.firstChild.textContent.includes('证券代码')) {
+      importSymField.firstChild.textContent = '品种代码 / 标识';
+    }
+  }
+
+  // ---------------- MT5 缠论分析页（下拉搜索品种 + MT5 市场分类 + K 线数量） ----------------
+  function mountMt5AnalysisView() {
+    const view = document.getElementById('view-analysis');
+    if (!view) return;
+    const existing = document.getElementById('nativeAnalysisForm');
+    if (existing && existing.dataset.mt5Adapted === '1') {
+      return;
+    }
+
+    let selectedSymbol = '';
+    let selectedName = '';
+    let dropdownItems = [];
+    let activeIndex = -1;
+    let dropdownOpen = false;
+    let busy = false;
+    let searchGen = 0;
+
+    view.classList.add('product-view', 'native-analysis-view');
+    view.setAttribute('aria-label', '缠论分析（MT5）');
+    view.innerHTML =
+      '<div class="product-page-heading"><div class="mt5-analysis-heading"><h1>缠论分析</h1><span class="mt5-badge">MT5 实盘行情</span></div></div>' +
+      '<form id="nativeAnalysisForm" class="native-analysis-form" data-mt5-adapted="1" autocomplete="off">' +
+        '<label class="native-analysis-field">' +
+          '<span class="mt5-field-head"><span>市场分类</span><span class="mt5-field-meta" id="mt5CatalogSummary">正在同步 MT5 品种目录…</span></span>' +
+          '<select id="mt5AnalysisMarket" aria-label="MT5 市场分类">' +
+            '<option value="">MT5 全部品种</option>' +
+            '<option value="__featured__">常用与收藏品种</option>' +
+          '</select>' +
+        '</label>' +
+        '<div class="native-analysis-field">' +
+          '<div class="mt5-field-head">' +
+            '<label for="mt5AnalysisSymbol">品种</label>' +
+            '<span class="mt5-field-meta"><button type="button" id="mt5RefreshCatalog" class="mt5-link-btn">刷新品种</button></span>' +
+          '</div>' +
+          '<div class="mt5-combobox-wrap" id="mt5ComboboxWrap">' +
+            '<div class="mt5-combobox">' +
+              '<input id="mt5AnalysisSymbol" type="text" role="combobox" aria-autocomplete="list" aria-controls="mt5AnalysisDropdown" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="选择或搜索 MT5 品种（如 XAUUSD、EURUSD、黄金）">' +
+              '<div class="mt5-combobox-controls">' +
+                '<button type="button" id="mt5ClearSymbol" class="mt5-combo-btn" aria-label="清空品种" title="清空" hidden>×</button>' +
+                '<button type="button" id="mt5ToggleDropdown" class="mt5-combo-btn mt5-combo-chevron" aria-label="展开品种列表" title="展开/收起品种列表">' +
+                  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+                '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div id="mt5AnalysisDropdown" class="mt5-dropdown" role="listbox" aria-label="MT5 品种下拉列表" hidden>' +
+              '<div class="mt5-dropdown-head"><span id="mt5DropdownHeadText">MT5 品种列表</span><span>↑↓ 选择 · Enter 确认</span></div>' +
+              '<div id="mt5DropdownList" class="mt5-dropdown-list"></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<fieldset class="native-analysis-period"><legend>K线周期</legend><div>' +
+          PERIODS.map(([val, label]) =>
+            '<label><input type="radio" name="nativePeriod" value="' + val + '"' + (val === '60m' ? ' checked' : '') + '><span>' + label + '</span></label>'
+          ).join('') +
+        '</div></fieldset>' +
+        '<div class="mt5-fetch-row">' +
+          '<label class="mt5-count-field"><span>拉取 K 线数量</span>' +
+            '<select id="mt5AnalysisCount" aria-label="拉取 K 线数量">' +
+              BAR_COUNTS.map((n) => '<option value="' + n + '"' + (n === 500 ? ' selected' : '') + '>' + n + ' 根</option>').join('') +
+            '</select>' +
+          '</label>' +
+          '<label class="mt5-multi-toggle"><input type="checkbox" id="mt5AnalysisMulti" checked><span>同步四周期（M30 / H1 / D1 / W1）</span></label>' +
+        '</div>' +
+        '<dl class="native-analysis-range">' +
+          '<div><dt>已载入数据范围</dt><dd id="mt5AnalysisRange">载入所选品种与周期后显示</dd></div>' +
+          '<div><dt>当前观察截止</dt><dd id="mt5AnalysisCutoff">尚未载入</dd></div>' +
+        '</dl>' +
+        '<p id="mt5AnalysisStatus" class="native-analysis-status" role="status" aria-live="polite">选择或搜索 MT5 品种与周期，实时拉取已收盘 K 线进行完整历史前缀缠论计算。</p>' +
+        '<button type="submit" id="mt5AnalysisSubmit" class="button primary">开始分析</button>' +
+      '</form>' +
+      '<section class="native-analysis-explanation"><h2>信号是结构观察的起点</h2><p>结合走势、中枢、力度与可知时间核对。形成中、已形成及后续失效分别保留，分析结果可在图表中逐项查看。</p></section>' +
+      '<section class="native-analysis-loaded"><h2>已载入品种</h2><div id="mt5AnalysisLoaded"></div></section>';
+
+    const form = document.getElementById('nativeAnalysisForm');
+    const marketSelect = document.getElementById('mt5AnalysisMarket');
+    const wrap = document.getElementById('mt5ComboboxWrap');
+    const input = document.getElementById('mt5AnalysisSymbol');
+    const clearBtn = document.getElementById('mt5ClearSymbol');
+    const toggleBtn = document.getElementById('mt5ToggleDropdown');
+    const dropdown = document.getElementById('mt5AnalysisDropdown');
+    const dropdownHead = document.getElementById('mt5DropdownHeadText');
+    const dropdownList = document.getElementById('mt5DropdownList');
+    const countSelect = document.getElementById('mt5AnalysisCount');
+    const multiCheck = document.getElementById('mt5AnalysisMulti');
+    const rangeEl = document.getElementById('mt5AnalysisRange');
+    const cutoffEl = document.getElementById('mt5AnalysisCutoff');
+    const statusEl = document.getElementById('mt5AnalysisStatus');
+    const submitBtn = document.getElementById('mt5AnalysisSubmit');
+    const loadedEl = document.getElementById('mt5AnalysisLoaded');
+    const catalogSummary = document.getElementById('mt5CatalogSummary');
+    const refreshCatalogBtn = document.getElementById('mt5RefreshCatalog');
+
+    function setStatus(msg, isError = false) {
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      statusEl.classList.toggle('product-error', Boolean(isError));
+    }
+
+    function currentPeriod() {
+      return form.querySelector('input[name="nativePeriod"]:checked')?.value || '60m';
+    }
+
+    function syncClearBtn() {
+      clearBtn.hidden = !input.value.trim();
+    }
+
+    function setDropdownOpen(open) {
+      dropdownOpen = Boolean(open);
+      dropdown.hidden = !dropdownOpen;
+      wrap.classList.toggle('is-open', dropdownOpen);
+      input.setAttribute('aria-expanded', String(dropdownOpen));
+      if (!dropdownOpen) {
+        activeIndex = -1;
+        input.removeAttribute('aria-activedescendant');
+      }
+    }
+
+    function setActive(index) {
+      if (!dropdownItems.length) {
+        activeIndex = -1;
+        return;
+      }
+      activeIndex = ((index % dropdownItems.length) + dropdownItems.length) % dropdownItems.length;
+      const buttons = dropdownList.querySelectorAll('.mt5-dropdown-option');
+      buttons.forEach((btn, i) => {
+        const sel = i === activeIndex;
+        btn.setAttribute('aria-selected', String(sel));
+        if (sel) {
+          input.setAttribute('aria-activedescendant', btn.id);
+          btn.scrollIntoView({block: 'nearest'});
+        }
+      });
+    }
+
+    function pickSymbol(sym, desc) {
+      selectedSymbol = String(sym || '').trim();
+      selectedName = desc || selectedSymbol;
+      input.value = selectedSymbol;
+      syncClearBtn();
+      setDropdownOpen(false);
+      setStatus('已选择品种 ' + selectedSymbol + '，确认周期后点击「开始分析」实时拉取 MT5 K 线。');
+      refreshContextView();
+    }
+
+    async function renderDropdown(queryText) {
+      const gen = ++searchGen;
+      const market = window.ChanMarket;
+      if (!market) return;
+      const q = String(queryText ?? input.value ?? '').trim();
+      const cat = marketSelect.value || '';
+      const res = await market.search(q, {category: cat, limit: 80});
+      if (gen !== searchGen) return;
+
+      const items = res.stocks.slice();
+      const upperQ = q.toUpperCase();
+      if (upperQ && !items.some((it) => it.symbol.toUpperCase() === upperQ)) {
+        items.push({
+          symbol: upperQ,
+          shortName: upperQ,
+          description: '直接向 MT5 请求此品种代码',
+          category: '自定义输入',
+          favorite: false,
+          isDefault: false,
+          loaded: false,
+          custom: true,
+        });
+      }
+      dropdownItems = items;
+      activeIndex = -1;
+      dropdownHead.textContent = res.message || 'MT5 品种列表';
+
+      if (!items.length) {
+        dropdownList.innerHTML = '<div class="mt5-dropdown-empty">未找到匹配品种，可直接输入 MT5 品种代码（如 XAUUSD）</div>';
+        return;
+      }
+
+      dropdownList.innerHTML = items.map((item, idx) => {
+        const tags = [];
+        if (item.favorite) tags.push('<span class="mt5-opt-tag is-fav">收藏</span>');
+        if (item.loaded) tags.push('<span class="mt5-opt-tag is-loaded">已载入</span>');
+        if (!item.favorite && item.isDefault) tags.push('<span class="mt5-opt-tag">常用</span>');
+        if (item.custom) tags.push('<span class="mt5-opt-tag">直接输入</span>');
+        const right = [item.description, item.category].filter(Boolean).join(' · ');
+        return (
+          '<button type="button" role="option" id="mt5Opt' + idx + '" class="mt5-dropdown-option" data-mt5-opt="' + idx + '" aria-selected="false">' +
+            '<span class="mt5-opt-main"><strong>' + esc(item.symbol) + '</strong>' + tags.join('') + '</span>' +
+            '<span class="mt5-opt-desc">' + esc(right) + '</span>' +
+          '</button>'
+        );
+      }).join('');
+    }
+
+    async function populateMarketCategories(force = false) {
+      const market = window.ChanMarket;
+      if (!market) return;
+      if (force) catalogSummary.textContent = '正在刷新 MT5 品种目录…';
+      const st = await market.loadCatalog(force);
+      const prev = marketSelect.value;
+      const opts = [
+        '<option value="">MT5 全部品种（' + st.symbols.length + '）</option>',
+        '<option value="__featured__">常用与收藏品种</option>',
+      ];
+      for (const cat of st.categories || []) {
+        opts.push('<option value="' + esc(cat.name) + '">' + esc(cat.name) + '（' + cat.count + '）</option>');
+      }
+      marketSelect.innerHTML = opts.join('');
+      if ([...marketSelect.options].some((o) => o.value === prev)) {
+        marketSelect.value = prev;
+      }
+      catalogSummary.textContent = st.degraded
+        ? '常用列表兜底（可手输任意品种）'
+        : ('已连接 MT5 · 共 ' + st.symbols.length + ' 个品种');
+      if (!selectedSymbol && !input.value.trim()) {
+        // 默认预填当前已载入的 MT5 品种或 XAUUSD
+        const ctx = window.ChanWorkbench?.context?.();
+        const activeDs = ctx?.dataset && !ctx.dataset.synthetic ? ctx.dataset : null;
+        const defaultSym = activeDs?.instrument_id
+          || st.symbols.find((s) => s.symbol.toUpperCase().startsWith('XAUUSD'))?.symbol
+          || st.symbols[0]?.symbol
+          || 'XAUUSD';
+        selectedSymbol = defaultSym;
+        input.value = defaultSym;
+        syncClearBtn();
+      }
+      refreshContextView();
+      if (dropdownOpen) void renderDropdown(input.value);
+    }
+
+    function refreshContextView() {
+      const ctx = window.ChanWorkbench?.context?.();
+      const datasets = Array.isArray(ctx?.datasets) ? ctx.datasets : [];
+      const period = currentPeriod();
+      const targetSym = (selectedSymbol || input.value || '').trim().toUpperCase();
+
+      const matched = datasets
+        .filter((d) => d && typeof d.instrument_id === 'string'
+          && d.instrument_id.toUpperCase() === targetSym && d.timeframe === period)
+        .slice()
+        .sort((a, b) => (Date.parse(b.bars?.at(-1)?.timestamp) || 0) - (Date.parse(a.bars?.at(-1)?.timestamp) || 0))[0];
+
+      const bars = matched?.bars || [];
+      rangeEl.textContent = bars.length
+        ? (formatTime(bars[0].timestamp) + ' — ' + formatTime(bars.at(-1).timestamp) + '（' + bars.length + ' 根）')
+        : '点击「开始分析」后从 MT5 实时载入';
+      cutoffEl.textContent = matched?.id === ctx?.dataset?.id
+        ? formatTime(ctx?.step?.as_of)
+        : (bars.length ? '载入后按完整已收盘 K 线确定' : '尚未载入');
+
+      // 汇总已载入品种：MT5 实盘排在前，合成示例排在后
+      const grouped = new Map();
+      for (const d of datasets) {
+        if (!d || typeof d.instrument_id !== 'string') continue;
+        const key = d.instrument_id;
+        let entry = grouped.get(key);
+        if (!entry) {
+          entry = {
+            symbol: d.instrument_id,
+            name: d.display_name || d.instrument_id,
+            synthetic: Boolean(d.synthetic),
+            tfs: new Set(),
+          };
+          grouped.set(key, entry);
+        }
+        if (d.timeframe) entry.tfs.add(d.timeframe);
+      }
+      const list = [...grouped.values()].sort((a, b) => {
+        if (a.synthetic !== b.synthetic) return a.synthetic ? 1 : -1;
+        return a.symbol.localeCompare(b.symbol);
+      });
+
+      const tfOrder = ['30m', '60m', '1d', '1w'];
+      const tfShort = {'30m': 'M30', '60m': 'H1', '1d': 'D1', '1w': 'W1'};
+      loadedEl.innerHTML = list.length
+        ? list.slice(0, 16).map((item) => {
+            const tfText = tfOrder.filter((t) => item.tfs.has(t)).map((t) => tfShort[t]).join(' / ');
+            const sub = item.synthetic
+              ? ('示例 · ' + item.symbol)
+              : ('MT5' + (tfText ? (' · ' + tfText) : ''));
+            return '<button type="button" class="' + (item.synthetic ? 'is-synth' : 'is-mt5') + '" data-mt5-loaded="' + esc(item.symbol) + '">' +
+              '<span>' + esc(item.name) + '</span>' +
+              '<small>' + esc(sub) + '</small>' +
+            '</button>';
+          }).join('')
+        : '<p class="product-muted">尚无已载入品种，请从上方下拉选择 MT5 品种并开始分析。</p>';
+    }
+
+    // 下拉交互事件
+    input.addEventListener('focus', () => {
+      if (busy) return;
+      setDropdownOpen(true);
+      // 聚焦时若输入框等于已选中品种，默认展示完整列表方便直接切换
+      const q = selectedSymbol && input.value.trim().toUpperCase() === selectedSymbol.toUpperCase() ? '' : input.value;
+      void renderDropdown(q);
+    });
+    input.addEventListener('click', () => {
+      if (busy) return;
+      if (!dropdownOpen) {
+        setDropdownOpen(true);
+        const q = selectedSymbol && input.value.trim().toUpperCase() === selectedSymbol.toUpperCase() ? '' : input.value;
+        void renderDropdown(q);
+      }
+    });
+    input.addEventListener('input', () => {
+      selectedSymbol = '';
+      syncClearBtn();
+      setDropdownOpen(true);
+      void renderDropdown(input.value);
+      refreshContextView();
+    });
+    input.addEventListener('keydown', (event) => {
+      if (event.isComposing) return;
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        if (!dropdownOpen) {
+          setDropdownOpen(true);
+          void renderDropdown(input.value).then(() => setActive(0));
+        } else {
+          setActive(activeIndex + 1);
+        }
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (dropdownOpen) setActive(activeIndex <= 0 ? dropdownItems.length - 1 : activeIndex - 1);
+      } else if (event.key === 'Escape') {
+        if (dropdownOpen) {
+          event.preventDefault();
+          setDropdownOpen(false);
+        }
+      } else if (event.key === 'Enter' && dropdownOpen && dropdownItems.length) {
+        event.preventDefault();
+        const chosen = dropdownItems[activeIndex >= 0 ? activeIndex : 0];
+        if (chosen) pickSymbol(chosen.symbol, chosen.description);
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      selectedSymbol = '';
+      input.value = '';
+      syncClearBtn();
+      setDropdownOpen(true);
+      void renderDropdown('');
+      input.focus();
+      refreshContextView();
+    });
+
+    toggleBtn.addEventListener('click', () => {
+      if (busy) return;
+      if (dropdownOpen) {
+        setDropdownOpen(false);
+      } else {
+        setDropdownOpen(true);
+        void renderDropdown('');
+        input.focus();
+      }
+    });
+
+    // 使用 pointerdown 防止点击选项前被 document 外部关闭拦截
+    dropdownList.addEventListener('pointerdown', (event) => {
+      const btn = event.target.closest('[data-mt5-opt]');
+      if (!btn) return;
+      event.preventDefault();
+      const item = dropdownItems[Number(btn.dataset.mt5Opt)];
+      if (item) pickSymbol(item.symbol, item.description);
+    });
+
+    document.addEventListener('pointerdown', (event) => {
+      if (dropdownOpen && !wrap.contains(event.target)) {
+        setDropdownOpen(false);
+      }
+    });
+
+    marketSelect.addEventListener('change', () => {
+      if (dropdownOpen) {
+        void renderDropdown(input.value.trim().toUpperCase() === selectedSymbol.toUpperCase() ? '' : input.value);
+      }
+    });
+
+    refreshCatalogBtn.addEventListener('click', () => {
+      void populateMarketCategories(true);
+    });
+
+    form.addEventListener('change', (event) => {
+      if (event.target.name === 'nativePeriod') refreshContextView();
+    });
+
+    loadedEl.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-mt5-loaded]');
+      if (!btn || busy) return;
+      const sym = btn.dataset.mt5Loaded;
+      if (!sym) return;
+      // 合成示例直接打开本机已载入数据；MT5 品种回填到下拉框便于选周期分析
+      const ctx = window.ChanWorkbench?.context?.();
+      const ds = (ctx?.datasets || []).find((d) => d.instrument_id === sym && d.synthetic);
+      if (ds) {
+        window.ChanWorkbench.selectDataset(ds.id);
+        window.ChanWorkbench.navigate('workbench');
+        return;
+      }
+      pickSymbol(sym, '');
+      input.focus();
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (busy) return;
+      const rawSym = (selectedSymbol || input.value || '').trim();
+      const matchedItem = window.ChanMarket?.getState?.().byUpper?.get(rawSym.toUpperCase());
+      const sym = matchedItem ? matchedItem.symbol : rawSym;
+      if (!sym) {
+        setStatus('请先从下拉列表选择或输入一个 MT5 品种（如 XAUUSD）。', true);
+        setDropdownOpen(true);
+        void renderDropdown('');
+        input.focus();
+        return;
+      }
+      const period = currentPeriod();
+      const count = Number(countSelect.value) || 500;
+      const multi = Boolean(multiCheck.checked);
+      setDropdownOpen(false);
+
+      busy = true;
+      for (const ctrl of form.querySelectorAll('input,select,button')) ctrl.disabled = true;
+      submitBtn.textContent = '正在拉取 MT5 K 线…';
+      setStatus('正在从 MT5 读取 ' + sym + ' ' + (window.ChanMarket?.TF_LABELS?.[period] || period) + '（' + count + ' 根' + (multi ? ' · 含四周期联动' : '') + '）…');
+
+      try {
+        const wb = await waitForWorkbench(15000);
+        const bundle = await window.ChanMarket.load(sym, period, {
+          count,
+          multi,
+          preserveRequestedId: false,
+        });
+        if (typeof wb.setStructureScope === 'function') {
+          wb.setStructureScope('primary_model');
+        }
+        await wb.importBundle(bundle.dataset, bundle.sources, {followLatest: true});
+        if (typeof wb.resetChartView === 'function') {
+          try { wb.resetChartView(); } catch {}
+        }
+        if (typeof wb.navigate === 'function') {
+          wb.navigate('workbench');
+        }
+        selectedSymbol = bundle.resolvedSymbol || sym;
+        input.value = selectedSymbol;
+        syncClearBtn();
+        const warnText = bundle.warnings?.length ? ('；部分周期略过：' + bundle.warnings.join('；')) : '';
+        setStatus('已载入 ' + selectedSymbol + '（' + bundle.bars + ' 根已收盘 K 线）' + warnText);
+        refreshContextView();
+      } catch (err) {
+        setStatus((err && err.message) || 'MT5 行情载入失败，请确认终端已连接并重试。', true);
+      } finally {
+        busy = false;
+        for (const ctrl of form.querySelectorAll('input,select,button')) ctrl.disabled = false;
+        submitBtn.textContent = '开始分析';
+      }
+    });
+
+    void populateMarketCategories(false);
+    refreshContextView();
+
+    // 订阅工作台上下文变化，自动刷新已载入数据范围与品种清单
+    if (window.ChanApp?.subscribe) {
+      window.ChanApp.subscribe(() => {
+        localizeMt5Copy();
+        refreshContextView();
+      });
+    }
+  }
+
+  // 等待 ChanApp / ChanWorkbench 就绪后初始化 MT5 适配层，并通知父窗口工作台已就绪
   waitForWorkbench(20000)
-    .then(() => postParent({type: 'openorders:chanlun-ready'}))
+    .then(() => {
+      mountMt5AnalysisView();
+      localizeMt5Copy();
+      // 若 chan-native-navigation 稍晚挂载，二次确认文案本地化
+      setTimeout(() => { mountMt5AnalysisView(); localizeMt5Copy(); }, 350);
+      setTimeout(() => { mountMt5AnalysisView(); localizeMt5Copy(); }, 1200);
+      window.addEventListener('hashchange', () => {
+        setTimeout(() => { mountMt5AnalysisView(); localizeMt5Copy(); }, 60);
+      });
+      postParent({type: 'openorders:chanlun-ready'});
+    })
     .catch(() => {});
 
   window.addEventListener('message', async (event) => {
@@ -349,6 +1548,9 @@ _OPENORDERS_BRIDGE_JS = r"""(function(){
         );
         if (typeof wb.resetChartView === 'function') {
           try { wb.resetChartView(); } catch {}
+        }
+        if (typeof wb.navigate === 'function') {
+          wb.navigate('workbench');
         }
         postParent({
           type: 'openorders:import-result',
@@ -517,7 +1719,9 @@ def build_mt5_dataset(
         "timezone": "UTC",
         "timestamp_semantics": spec["semantics"],
         "adjustment": "none",
-        "source": f"OpenOrdersNext MT5 实时已收盘 K 线（{spec['mt5_tf_name']}）",
+        # 同一品种四周期（30m/60m/1d/1w）必须共享一致的 source 字段，
+        # 以便上游 research-core.js 的 R.compatible() 认定为同源多周期并启用多周期联动。
+        "source": "OpenOrdersNext MT5 实时已收盘 K 线",
         "synthetic": False,
         "bars": chanlun_bars,
     }
@@ -856,12 +2060,22 @@ class EmbeddedChanlun:
     # ---------------- 静态资源托管与桥接注入 ----------------
 
     def virtual_script(self, rel_path: str) -> tuple[bytes, str] | None:
-        """返回由 OpenOrders 注入的同源桥接脚本。"""
+        """返回由 OpenOrders 注入的同源桥接脚本与 MT5 适配样式。"""
         clean = rel_path.lstrip("/")
         if clean == "openorders-engine-client.js":
             return (
                 _OPENORDERS_ENGINE_CLIENT_JS.encode("utf-8"),
                 "application/javascript; charset=utf-8",
+            )
+        if clean == "openorders-mt5-market.js":
+            return (
+                _OPENORDERS_MT5_MARKET_JS.encode("utf-8"),
+                "application/javascript; charset=utf-8",
+            )
+        if clean == "openorders-mt5.css":
+            return (
+                _OPENORDERS_MT5_CSS.encode("utf-8"),
+                "text/css; charset=utf-8",
             )
         if clean == "openorders-bridge.js":
             return (
@@ -871,25 +2085,34 @@ class EmbeddedChanlun:
         return None
 
     def patch_index_html(self, raw_bytes: bytes) -> bytes:
-        """对 index.html 做最小化同源补丁：去掉 Pyodide 预加载、接入原生引擎与 MT5 桥接。"""
+        """对 index.html 做最小化同源补丁：去掉 Pyodide 预加载、接入原生引擎与 MT5 品种适配。"""
         html = raw_bytes.decode("utf-8")
+        ver = self._app_version or "0.30.4"
         # 1. 移除 Pyodide WASM 预加载标签（已改为 FastAPI 原生 Python 执行）
         html = re.sub(
             r'<link\s+rel="(?:preload|modulepreload)"\s+href="vendor/pyodide/[^"]*"[^>]*>\s*',
             "",
             html,
         )
-        # 2. 替换 engine-client.js 为原生 FastAPI 客户端
+        # 2. 注入 MT5 适配样式（遵守 CSP style-src 'self'）
+        mt5_css_tag = f'<link rel="stylesheet" href="openorders-mt5.css?v={ver}">'
+        if "openorders-mt5.css" not in html:
+            if "</head>" in html:
+                html = html.replace("</head>", mt5_css_tag + "\n</head>", 1)
+            else:
+                html = mt5_css_tag + "\n" + html
+        # 3. 替换 engine-client.js 为原生 FastAPI 客户端，并在 chan-product-runtime.js 之前注入 MT5 行情适配器
         html = re.sub(
-            r'src="app/engine-client\.js(?:\?[^"]*)?"',
-            f'src="openorders-engine-client.js?v={self._app_version or "0.30.4"}"',
+            r'<script\s+defer\s+src="app/engine-client\.js(?:\?[^"]*)?"\s*></script>',
+            (
+                f'<script defer src="openorders-engine-client.js?v={ver}"></script>'
+                f'<script defer src="openorders-mt5-market.js?v={ver}"></script>'
+            ),
             html,
             count=1,
         )
-        # 3. 尾部注入同源桥接脚本（遵守 CSP script-src 'self'）
-        bridge_tag = (
-            f'<script defer src="openorders-bridge.js?v={self._app_version or "0.30.4"}"></script>'
-        )
+        # 4. 尾部注入同源桥接与 MT5 分析页适配脚本（遵守 CSP script-src 'self'）
+        bridge_tag = f'<script defer src="openorders-bridge.js?v={ver}"></script>'
         if "openorders-bridge.js" not in html:
             if "</body>" in html:
                 html = html.replace("</body>", bridge_tag + "\n</body>", 1)
