@@ -31,17 +31,19 @@ public:
             "min  entry3 ", state.offsetMinutes[2], "min  close ", state.offsetMinutes[3], "min");
    }
 
-   /// @brief 计算指定星期几的有效日终平仓分钟数。
-   /// @param market 行情层对象，用于查询品种当日交易时段。
+   /// @brief 计算当日策略基准时钟下的有效日终平仓分钟数。
+   /// @param market 行情层对象，用于查询品种实际交易时段。
    /// @param state 运行状态对象，读取当日平仓随机偏移 offsetMinutes[3]。
-   /// @param weekday 当前星期几（0=周日 .. 6=周六）。
-   /// @return 有效日终平仓时间（单位：距当日 00:00 的分钟数）。
+   /// @param strategyMidnight 当日策略基准零点时间戳（单位：秒）。
+   /// @param shiftSeconds 策略基准时间相对经纪商服务器时间的偏移量（单位：秒）。
+   /// @return 有效日终平仓时间（单位：距策略基准零点的分钟数）。
    int GetClosingMinute(const CKaitoMarketData &market,
                         const SKaitoRuntimeState &state,
-                        const int weekday) const
+                        const datetime strategyMidnight,
+                        const int shiftSeconds) const
    {
       int target = KAITO_BASE_CLOSE_MINUTE + state.offsetMinutes[3];
-      return(market.ClampClosingMinuteToSession(weekday, target));
+      return(market.ClampClosingMinuteToSession(strategyMidnight, target, shiftSeconds));
    }
 
    /// @brief 判断当前服务器分钟数是否需要触发平仓检查（日终全平或隔日遗留单清理）。

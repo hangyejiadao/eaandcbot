@@ -499,7 +499,7 @@ public:
       DrawRule(646, false);
       DrawRow(666, "Account profit", FormatProfitLine(account, bal), GetProfitColor(account.closed + account.floating));
       DrawRule(696, true);
-      DrawLabel(center, ScalePx(712), "ERIKSSON SYSTEMS   ·   v1.00", m_fontBold, 12.0, m_clrAccent, 1);
+      DrawLabel(center, ScalePx(712), "ERIKSSON SYSTEMS   ·   v1.10", m_fontBold, 12.0, m_clrAccent, 1);
       DrawLabel(center, ScalePx(736), "Developed by Jimmy Peter Eriksson", m_fontUi, 13.0, m_clrDim, 1);
       m_canvas.Update();
    }

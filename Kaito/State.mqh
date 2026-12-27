@@ -18,15 +18,15 @@ struct SKaitoRuntimeState
    int      offsetMinutes[KAITO_OFFSET_COUNT];
    /// @brief 已处理的最近 M1 K 线总数（单位：根），由应用层在 OnTick 新分钟柱推进时写入。
    int      minuteBars;
-   /// @brief 已处理的最近 D1 K 线总数（单位：根），由应用层在跨日重置时写入。
-   int      dailyBars;
+   /// @brief 已处理的最近策略基准交易日序号（strategyTime / 86400，单位：天），由应用层在跨日重置时写入。
+   int      strategyDay;
    /// @brief 当日各腿是否已成功开仓标志（索引 0~2 对应腿 1~3），由应用层在跨日重置及开仓成功后写入。
    bool     didEnter[KAITO_LEG_COUNT];
    /// @brief 当日是否已触发日内最大回撤熔断标志，由执行层在日内回撤检查时写入。
    bool     lossHit;
    /// @brief 各腿订单注释文本（例如 Kaito1~Kaito3），由应用层在初始化时写入。
    string   legComment[KAITO_LEG_COUNT];
-   /// @brief 日内回撤统计对应的服务器交易日零点时间戳（单位：秒），由执行层写入。
+   /// @brief 日内回撤统计对应的策略基准日零点时间戳（单位：秒），由执行层写入。
    datetime drawdownDay;
    /// @brief EA 启动时记录的初始账户余额（单位：账户货币），由应用层在初始化时写入。
    double   initialBalance;
@@ -34,6 +34,12 @@ struct SKaitoRuntimeState
    double   dayBalance;
    /// @brief 最近一次输出 ATR 历史等待告警的服务器时间戳（单位：秒），用于限流日志输出，由应用层写入。
    datetime lastAtrWarnTime;
+   /// @brief 解析后生效的经纪商冬令时 GMT 偏移（单位：小时），由应用层在初始化时写入。
+   int      brokerWinterOffset;
+   /// @brief 解析后生效的经纪商夏令时 GMT 偏移（单位：小时），由应用层在初始化时写入。
+   int      brokerSummerOffset;
+   /// @brief 策略测试器自动模式下是否成功根据品种交易时段推断出经纪商偏移标志，由应用层写入。
+   bool     testerTzAutoDetected;
 
    /// @brief 将全部运行状态重置为安全的初始默认值。
    void Reset()
@@ -41,7 +47,7 @@ struct SKaitoRuntimeState
       symbol = "";
       ArrayInitialize(offsetMinutes, 0);
       minuteBars = 0;
-      dailyBars = 0;
+      strategyDay = -1;
       ArrayInitialize(didEnter, false);
       lossHit = false;
       for(int i = 0; i < KAITO_LEG_COUNT; i++)
@@ -50,6 +56,9 @@ struct SKaitoRuntimeState
       initialBalance = 0.0;
       dayBalance = 0.0;
       lastAtrWarnTime = 0;
+      brokerWinterOffset = InpWinterGmtOffset;
+      brokerSummerOffset = InpSummerGmtOffset;
+      testerTzAutoDetected = false;
    }
 };
 

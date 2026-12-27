@@ -122,6 +122,25 @@
 
 ---
 
+## 6. v1.10 经纪商时区适配修复验证（2026-12-27）
+
+针对 v1.00 在 `GMT+0` 经纪商（如 `Exness-MT5Real5`）上时区错位导致 `-78.16%` 回撤的问题，v1.10 新增了 `Broker Time Zone` 模块（`InpBrokerTzMode = BrokerTzAuto / BrokerTzManual`、`InpWinterGmtOffset`、`InpSummerGmtOffset`）：
+- **实盘/模拟盘自动模式**：基于 `TimeTradeServer() - TimeGMT()` 实时换算当前经纪商 GMT 偏移至策略基准时钟（美东冬令时 `GMT+2` / 夏令时 `GMT+3`）。
+- **回测自动模式**：自动探测品种周日/周五交易时段，自动识别 `Exness`（固定 `GMT+0`）与 `Upcomers/IC Markets`（`GMT+2/+3`），也可切 `BrokerTzManual` 手动指定冬/夏令时偏移。
+- **跨日重置、日回撤熔断、隔夜遗留单判定与交易时段平仓钳位**全部统一对齐至策略基准时钟。
+
+| v1.10 实测验证组别 | 区间 | 净盈利（收益%） | 最大余额回撤 | 最大净值回撤（相对） | PF | 采收率 | Sharpe | 交易数 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **Exness `USDJPYm` v1.10（Auto + Medium 1.5%）** | `2021.07–2026.12` | **`+$168,681.51` (`+168.68%`)** | `25.36%` | `15.53%` (`25.61%`) | `1.21` | `6.11` | `1.24` | `3,406` |
+| **Exness `USDJPYm` v1.10（Manual 0/0 + Low 0.75%）** | `2021.07–2026.12` | **`+$84,143.66` (`+84.14%`)** | **`12.65%`** | **`9.92%` (`12.78%`)** | `1.21` | `6.11` | **`1.36`** | `3,406` |
+| Upcomers `USDJPY` v1.10（Auto + Medium，M1 OHLC） | `2026.01–2026.12` | `+$11,602.03` (`+11.60%`) | `7.84%` | `10.06%` | `1.12` | `0.98` | `0.79` | `537` |
+| Upcomers `USDJPY` v1.10（Auto + Medium，Real Ticks） | `2026.01–2026.12` | `+$12,387.67` (`+12.39%`) | `7.86%` | `9.34%` | `1.13` | `1.12` | `0.85` | `537` |
+
+- `Exness` 默认 `Auto` 开箱即用，5.5 年收益由 `-$32,363.79`（回撤 `78.16%`）翻转为 **`+$168,681.51`**（`Low` 档位最大相对净值回撤仅 **`12.78%`**）；
+- `Upcomers`（`GMT+2/+3`）两项回归结果与 v1.00 **完全一致（0.00 误差）**。
+
+---
+
 ### 原始 MT5 Strategy Tester 报告存档
 - Upcomers 真实 Tick（Medium 默认）：`D:\mt5-c\MQL5\Files\Reports\Kaito_Upcomers_Med_RealTicks.htm`
 - Upcomers 真实 Tick（High 复利）：`D:\mt5-c\MQL5\Files\Reports\Kaito_Upcomers_HighComp_RealTicks.htm`

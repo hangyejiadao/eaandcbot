@@ -54,16 +54,22 @@ private:
    }
 
    /// @brief 判断当前已选中持仓是否满足本次平仓条件。
+   /// @param market 行情层对象，用于将持仓开仓服务器时间换算至策略基准时钟。
    /// @param state 运行状态对象。
-   /// @param closeAll true 表示无条件平掉所有本策略持仓；false 表示仅平掉开仓时间早于当日零点的遗留仓位。
-   /// @param midnight 当日服务器零点时间戳（单位：秒）。
+   /// @param closeAll true 表示无条件平掉所有本策略持仓；false 表示仅平掉开仓时间早于当日策略零点的遗留仓位。
+   /// @param strategyMidnight 当日策略基准零点时间戳（单位：秒）。
    /// @return 需要平仓时返回 true，否则返回 false。
-   bool NeedsCloseSelectedPosition(const SKaitoRuntimeState &state,
+   bool NeedsCloseSelectedPosition(const CKaitoMarketData &market,
+                                   const SKaitoRuntimeState &state,
                                    const bool closeAll,
-                                   const datetime midnight) const
+                                   const datetime strategyMidnight) const
    {
-      return(GetSelectedPositionLeg(state) >= 0 &&
-             (closeAll || PositionGetInteger(POSITION_TIME) < midnight));
+      if(GetSelectedPositionLeg(state) < 0)
+         return(false);
+      if(closeAll)
+         return(true);
+      datetime posStrategyTime = market.ToStrategyTime((datetime)PositionGetInteger(POSITION_TIME), state);
+      return(posStrategyTime < strategyMidnight);
    }
 
 public:
@@ -96,7 +102,8 @@ public:
       if(!InpUseDailyDD)
          return;
 
-      datetime today = (datetime)((long)TimeCurrent() / 86400 * 86400);
+      datetime strategyNow = market.ToStrategyTime(TimeCurrent(), state);
+      datetime today       = (datetime)((long)strategyNow / 86400 * 86400);
       if(state.drawdownDay != today)
       {
          state.drawdownDay = today;
@@ -255,20 +262,20 @@ public:
    }
 
    /// @brief 平掉满足条件的到期持仓（日终全平或隔日遗留仓位清理）。
-   /// @param market 行情层对象，用于交易时段校验与随机延迟上限约束。
+   /// @param market 行情层对象，用于交易时段校验、时区换算与随机延迟上限约束。
    /// @param state 运行状态对象。
-   /// @param closeAll true 表示平掉所有本策略持仓；false 表示仅平掉早于当日零点的遗留单。
-   /// @param midnight 当日服务器零点时间戳（单位：秒）。
+   /// @param closeAll true 表示平掉所有本策略持仓；false 表示仅平掉早于当日策略零点的遗留单。
+   /// @param strategyMidnight 当日策略基准零点时间戳（单位：秒）。
    /// @note 先确认存在目标仓位且处于交易时段内，再执行随机延迟并基于 ticket 快照逐笔平仓。
    void CloseDuePositions(const CKaitoMarketData &market,
                           const SKaitoRuntimeState &state,
                           const bool closeAll,
-                          const datetime midnight)
+                          const datetime strategyMidnight)
    {
       bool found = false;
       for(int i = PositionsTotal() - 1; i >= 0; i--)
       {
-         if(PositionGetTicket(i) > 0 && NeedsCloseSelectedPosition(state, closeAll, midnight))
+         if(PositionGetTicket(i) > 0 && NeedsCloseSelectedPosition(market, state, closeAll, strategyMidnight))
          {
             found = true;
             break;
@@ -285,7 +292,7 @@ public:
       for(int i = PositionsTotal() - 1; i >= 0; i--)
       {
          ulong ticket = PositionGetTicket(i);
-         if(ticket > 0 && NeedsCloseSelectedPosition(state, closeAll, midnight))
+         if(ticket > 0 && NeedsCloseSelectedPosition(market, state, closeAll, strategyMidnight))
          {
             ArrayResize(tickets, count + 1);
             tickets[count] = ticket;

@@ -31,6 +31,13 @@ enum RiskPreset
    High   = 2  /* High (3.00%) */    ///< 高风险档位：单笔止损风险 3.00%
 };
 
+/// @brief 经纪商服务器时区适配模式枚举。
+enum BrokerTzMode
+{
+   BrokerTzAuto   = 0, /* Automatic */ ///< 自动检测：实盘按 TimeTradeServer-TimeGMT 实时换算，回测按品种交易时段自动识别
+   BrokerTzManual = 1  /* Manual */    ///< 手动指定：按输入的冬令时/夏令时 GMT 偏移换算至策略基准时钟（GMT+2/+3）
+};
+
 /// @brief 每日开仓腿数量（单位：腿）。
 #define KAITO_LEG_COUNT 3
 
@@ -82,11 +89,21 @@ input double     InpLots            = 0.01;     // Fixed Lot Size
 
 //============================= 自营机构风控参数 =============================//
 /// @brief 自营机构日回撤保护分组标题。
-input string     propfirmsettings   = "------------------------Prop Firm Settings------------------------"; // ---
+input string       propfirmsettings   = "------------------------Prop Firm Settings------------------------"; // ---
 /// @brief 是否启用单日最大回撤保护。
-input bool       InpUseDailyDD      = false;    // Enable Daily Drawdown Protector
+input bool         InpUseDailyDD      = false;    // Enable Daily Drawdown Protector
 /// @brief 触发日内全平并当日停盘的净值回撤阈值（单位：%）。
-input double     InpMaxDailyLossPct = 4.0;      // Close All Trades At This Drawdown %
+input double       InpMaxDailyLossPct = 4.0;      // Close All Trades At This Drawdown %
+
+//============================= 经纪商时区参数 =============================//
+/// @brief 经纪商时区设置分组标题。
+input string       brokertimezone     = "------------------------Broker Time Zone------------------------"; // ---
+/// @brief 经纪商时区模式（实盘推荐 Automatic，回测支持 Automatic 自动识别或 Manual 手动指定）。
+input BrokerTzMode InpBrokerTzMode    = BrokerTzAuto; // Broker Time Zone
+/// @brief 手动模式下的经纪商冬令时 GMT 偏移（单位：小时，标准 GMT+2/+3 经纪商填 2，Exness 填 0）。
+input int          InpWinterGmtOffset = 2;        // Broker Winter GMT Offset (Hours)
+/// @brief 手动模式下的经纪商夏令时 GMT 偏移（单位：小时，标准 GMT+2/+3 经纪商填 3，Exness 填 0）。
+input int          InpSummerGmtOffset = 3;        // Broker Summer GMT Offset (Hours)
 
 /// @brief 根据当前输入参数解析生效的单笔风险百分比。
 /// @return 生效风险百分比（单位：%）；固定手数模式下返回 InpRiskPercent 原值。

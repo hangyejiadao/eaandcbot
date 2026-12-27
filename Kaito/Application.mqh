@@ -45,23 +45,57 @@ private:
          Print("Kaito: the Daily Drawdown Protector needs a drawdown % above 0 and below 100.");
          return(false);
       }
+      if(InpWinterGmtOffset < -12 || InpWinterGmtOffset > 14 ||
+         InpSummerGmtOffset < -12 || InpSummerGmtOffset > 14)
+      {
+         Print("Kaito: Broker GMT offsets must be between -12 and +14 hours.");
+         return(false);
+      }
       return(true);
    }
 
-   /// @brief 打印初始化诊断日志，包括账户模式、当日计划入场时间及算法交易/净额账户风险提示。
+   /// @brief 将策略基准分钟数格式化为对应经纪商服务器时间的 HH:MM 字符串。
+   /// @param strategyMinute 策略基准时间（单位：距零点分钟数）。
+   /// @param shiftSeconds 策略基准时间相对服务器时间的秒数差值（单位：秒）。
+   /// @return 经纪商服务器时钟下的 HH:MM 文本。
+   string FormatServerClockFromStrategyMinute(const int strategyMinute, const int shiftSeconds) const
+   {
+      int srvMin = strategyMinute - shiftSeconds / 60;
+      while(srvMin < 0)
+         srvMin += 1440;
+      srvMin %= 1440;
+      return(StringFormat("%02d:%02d", srvMin / 60, srvMin % 60));
+   }
+
+   /// @brief 打印初始化诊断日志，包括账户模式、经纪商时区换算结果、当日计划入场/平仓时间及风控提示。
    /// @param fillingOk 成交填充模式是否已按品种自动匹配成功。
    void LogInitSummary(const bool fillingOk) const
    {
       string accountMode = MQLInfoInteger(MQL_TESTER) ? "TESTER" :
                            (AccountInfoInteger(ACCOUNT_TRADE_MODE) == ACCOUNT_TRADE_MODE_REAL ? "REAL" : "DEMO");
+      datetime serverNow   = TimeCurrent();
+      int brokerOffset     = m_market.GetBrokerGmtOffset(serverNow, m_state);
+      int shiftSeconds     = m_market.GetStrategyShiftSeconds(serverNow, m_state);
+      int refOffset        = brokerOffset + shiftSeconds / 3600;
+      string tzModeText    = (InpBrokerTzMode == BrokerTzAuto ?
+                              (MQLInfoInteger(MQL_TESTER) ?
+                               (m_state.testerTzAutoDetected ? "AUTO(Session)" : "AUTO(Fallback)") :
+                               "AUTO(LiveGMT)") :
+                              "MANUAL");
+
       Print("KAITO init OK | mode: ", accountMode, " | symbol: ", m_state.symbol, " | magic: ", InpMagicNumber,
             " | fillingBySymbol: ", fillingOk ? "OK" : "NOT REPORTED (broker may reject orders)");
+      PrintFormat("KAITO Broker TZ: %s | broker=GMT%+d (winter=%+d, summer=%+d) | ref=GMT%+d | shift=%+dh",
+                  tzModeText, brokerOffset, m_state.brokerWinterOffset, m_state.brokerSummerOffset,
+                  refOffset, shiftSeconds / 3600);
       Print("KAITO entries today (server time): leg1 ",
-            StringFormat("%02d:%02d", (KAITO_ENTRY_MINUTES[0] + m_state.offsetMinutes[0]) / 60, (KAITO_ENTRY_MINUTES[0] + m_state.offsetMinutes[0]) % 60),
+            FormatServerClockFromStrategyMinute(KAITO_ENTRY_MINUTES[0] + m_state.offsetMinutes[0], shiftSeconds),
             " leg2 ",
-            StringFormat("%02d:%02d", (KAITO_ENTRY_MINUTES[1] + m_state.offsetMinutes[1]) / 60, (KAITO_ENTRY_MINUTES[1] + m_state.offsetMinutes[1]) % 60),
+            FormatServerClockFromStrategyMinute(KAITO_ENTRY_MINUTES[1] + m_state.offsetMinutes[1], shiftSeconds),
             " leg3 ",
-            StringFormat("%02d:%02d", (KAITO_ENTRY_MINUTES[2] + m_state.offsetMinutes[2]) / 60, (KAITO_ENTRY_MINUTES[2] + m_state.offsetMinutes[2]) % 60),
+            FormatServerClockFromStrategyMinute(KAITO_ENTRY_MINUTES[2] + m_state.offsetMinutes[2], shiftSeconds),
+            " close ",
+            FormatServerClockFromStrategyMinute(KAITO_BASE_CLOSE_MINUTE + m_state.offsetMinutes[3], shiftSeconds),
             " - entries already past today will not trigger; entries run Mon-Thu only.");
 
       if(!MQLInfoInteger(MQL_TRADE_ALLOWED) ||
@@ -115,6 +149,18 @@ public:
          return(INIT_FAILED);
       }
 
+      if(InpBrokerTzMode == BrokerTzAuto && MQLInfoInteger(MQL_TESTER))
+      {
+         m_state.testerTzAutoDetected = m_market.DetectTesterBrokerOffsets(m_state.brokerWinterOffset,
+                                                                           m_state.brokerSummerOffset);
+      }
+      else
+      {
+         m_state.brokerWinterOffset   = InpWinterGmtOffset;
+         m_state.brokerSummerOffset   = InpSummerGmtOffset;
+         m_state.testerTzAutoDetected = false;
+      }
+
       m_state.initialBalance = AccountInfoDouble(ACCOUNT_BALANCE);
       if(MQLInfoInteger(MQL_TESTER))
          MathSrand(KAITO_TESTER_RAND_SEED); // 策略测试器使用固定种子以保证回测完全可复现
@@ -157,10 +203,13 @@ public:
          return;
       m_state.minuteBars = bars;
 
-      int days = m_market.GetDailyBarCount();
-      if(days != m_state.dailyBars)
+      datetime serverNow       = TimeCurrent();
+      int shiftSeconds         = m_market.GetStrategyShiftSeconds(serverNow, m_state);
+      datetime strategyNow     = serverNow + shiftSeconds;
+      int currentStrategyDay   = (int)((long)strategyNow / 86400);
+      if(currentStrategyDay != m_state.strategyDay)
       {
-         m_state.dailyBars = days;
+         m_state.strategyDay = currentStrategyDay;
          ArrayInitialize(m_state.didEnter, false);
          m_signals.RandomizeDailyOffsets(m_state);
       }
@@ -172,12 +221,13 @@ public:
          return;
 
       MqlDateTime t;
-      datetime now    = TimeCurrent(t);
-      int minute      = t.hour * 60 + t.min;
-      int cutoff      = m_signals.GetClosingMinute(m_market, m_state, t.day_of_week);
-      bool closeAll   = false;
+      TimeToStruct(strategyNow, t);
+      int minute                = t.hour * 60 + t.min;
+      datetime strategyMidnight = (datetime)((long)currentStrategyDay * 86400);
+      int cutoff                = m_signals.GetClosingMinute(m_market, m_state, strategyMidnight, shiftSeconds);
+      bool closeAll             = false;
       if(m_signals.ShouldTriggerCloseCheck(minute, cutoff, m_state, closeAll))
-         m_executor.CloseDuePositions(m_market, m_state, closeAll, now - (minute * 60 + t.sec));
+         m_executor.CloseDuePositions(m_market, m_state, closeAll, strategyMidnight);
 
       double dailyAtr = 0.0;
       if(!m_market.TryGetClosedDailyAtr(dailyAtr))
@@ -197,7 +247,10 @@ public:
       //--- 保留原策略空头侧手数试算调用以严格对齐随机数序列（结果不用于下单）
       m_executor.CalculateLots(m_state, ORDER_TYPE_SELL, bid, NormalizeDouble(bid + raw, _Digits) - bid);
 
-      TimeCurrent(t);
+      serverNow    = TimeCurrent();
+      shiftSeconds = m_market.GetStrategyShiftSeconds(serverNow, m_state);
+      strategyNow  = serverNow + shiftSeconds;
+      TimeToStruct(strategyNow, t);
       if(!m_signals.IsEntryAllowedToday(m_state, t.day_of_week))
          return;
 
@@ -206,9 +259,13 @@ public:
 
       for(int i = 0; i < KAITO_LEG_COUNT; i++)
       {
-         TimeCurrent(t);
-         minute = t.hour * 60 + t.min;
-         int legCutoff = m_signals.GetClosingMinute(m_market, m_state, t.day_of_week);
+         serverNow        = TimeCurrent();
+         shiftSeconds     = m_market.GetStrategyShiftSeconds(serverNow, m_state);
+         strategyNow      = serverNow + shiftSeconds;
+         TimeToStruct(strategyNow, t);
+         minute           = t.hour * 60 + t.min;
+         strategyMidnight = (datetime)((long)strategyNow / 86400 * 86400);
+         int legCutoff    = m_signals.GetClosingMinute(m_market, m_state, strategyMidnight, shiftSeconds);
          if(m_signals.ShouldEnterLeg(i, occupied[i], minute, legCutoff, m_state))
          {
             if(m_executor.OpenLeg(m_market, m_state, i, buyLots, distance))
