@@ -8,8 +8,7 @@
 #property version   "1.00"
 #property description "对应 FTS Breaker & Unicorn (fts-breaker-unicorn.pine) 的自动化 ICT 交易 EA"
 #property description "支持 Breaker 与 Unicorn 独角兽区域自动识别、回踩/突破入场、结构边缘止损与失效平仓"
-
-#include "Application.mqh"
+ #include "Application.mqh"
 
 /// @brief EA 全局应用控制器实例。
 CFtsBreakerUnicornApplication g_app;
