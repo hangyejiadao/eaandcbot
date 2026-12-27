@@ -39,21 +39,57 @@ private:
   void ResetState();                                     // 重置判断状态
   string ZoneName(const ENUM_RSI_ZONE zone);             // 返回区域中文名称
   ENUM_RSI_ZONE DetermineRsiZone(const double rsiValue); // 根据数值判断区域
-  void UpdateChartComment(const datetime barTime,        // 判断所用 K 线时间
-                          const double rsiValue,         // 判断所用 RSI 数值
-                          const ENUM_RSI_ZONE zone);     // 判断结果区域
 
 public:
-  CRsiZoneJudge();                                // 构造函数
-  int Init(const int rsiPeriod,                   // RSI 周期
-           const ENUM_APPLIED_PRICE appliedPrice, // RSI 计算价格
-           const double oversoldLevel,            // 超卖阈值
-           const double overboughtLevel);         // 超买阈值
-  bool ProcessNewClosedBar();                     // 处理最新已收盘 K 线；新 K 线成功处理时返回 true
-  ENUM_RSI_ZONE CurrentZone();                    // 返回当前 RSI 区域
-  double CurrentRsiValue();                       // 返回当前已收盘 RSI 数值
-  datetime CurrentBarTime();                      // 返回当前已处理 K 线时间
-  void Deinit();                                  // 释放资源并清理显示
+  /// @brief 构造函数，初始化全部 RSI 指标句柄与运行状态为默认值。
+  CRsiZoneJudge();
+
+  /// @brief 校验参数并创建当前品种、当前图表周期的 RSI 指标句柄；重入时先释放旧句柄。
+  /// @param rsiPeriod RSI 计算周期（单位：根）。
+  /// @param appliedPrice RSI 计算价格类型。
+  /// @param oversoldLevel RSI 超卖阈值（0 < 超卖 < 超买 < 100）。
+  /// @param overboughtLevel RSI 超买阈值（0 < 超卖 < 超买 < 100）。
+  /// @return 初始化成功返回 INIT_SUCCEEDED；参数非法返回 INIT_PARAMETERS_INCORRECT；句柄创建失败返回 INIT_FAILED。
+  int Init(const int rsiPeriod,
+           const ENUM_APPLIED_PRICE appliedPrice,
+           const double oversoldLevel,
+           const double overboughtLevel);
+
+  /// @brief 读取当前品种、当前图表周期最近一根已收盘 K 线（shift=1）的开盘时间与 RSI 数值（缓冲区 0）。
+  /// @param barTime 输出已收盘图表 K 线开盘时间（单位：服务器时间秒）。
+  /// @param rsiValue 输出已收盘图表 K 线的 RSI 数值。
+  /// @return 句柄有效、已计算柱数充足、数据完整且数值有效时返回 true，否则返回 false。
+  bool ReadLatestClosedRsi(datetime &barTime,
+                           double &rsiValue);
+
+  /// @brief 更新图表左上角状态说明文字（支持展示 MACD 周期、等待方向与执行锁定状态）。
+  /// @param barTime 判断所用已收盘 K 线开盘时间（单位：服务器时间秒）。
+  /// @param rsiValue 判断所用已收盘 RSI 数值。
+  /// @param zone 判断结果对应的 RSI 区域。
+  /// @param statusSuffix 可选的附加状态行（如 MACD 等待方向与执行保护状态）。
+  void UpdateChartComment(const datetime barTime,
+                          const double rsiValue,
+                          const ENUM_RSI_ZONE zone,
+                          const string statusSuffix = "");
+
+  /// @brief 处理最新已收盘 K 线：读取 RSI 并判断区域；新 K 线成功处理时返回 true。
+  /// @return 本次处理了新的已收盘 K 线时返回 true，否则返回 false。
+  bool ProcessNewClosedBar();
+
+  /// @brief 返回最近处理 K 线对应的 RSI 区域。
+  /// @return 当前 RSI 区域枚举。
+  ENUM_RSI_ZONE CurrentZone();
+
+  /// @brief 返回最近处理 K 线对应的已收盘 RSI 数值。
+  /// @return 当前已收盘 RSI 数值。
+  double CurrentRsiValue();
+
+  /// @brief 返回最近处理 K 线的开盘时间（单位：服务器时间秒）。
+  /// @return 当前已处理 K 线开盘时间。
+  datetime CurrentBarTime();
+
+  /// @brief 释放 RSI 指标句柄并清理图表状态显示。
+  void Deinit();
 };
 
 //+------------------------------------------------------------------+
@@ -87,35 +123,39 @@ void CRsiZoneJudge::ResetState()
   m_hasLastZone = false;            // 标记尚未完成区域判断
 }
 
-//+------------------------------------------------------------------+
-//| 初始化 RSI 判断类                                                |
-//+------------------------------------------------------------------+
-int CRsiZoneJudge::Init(const int rsiPeriod,                   // rsiPeriod：RSI 计算周期
-                        const ENUM_APPLIED_PRICE appliedPrice, // appliedPrice：RSI 计算价格
-                        const double oversoldLevel,            // oversoldLevel：超卖阈值
-                        const double overboughtLevel)          // overboughtLevel：超买阈值
+/// @brief 初始化 RSI 判断类：重建句柄前先释放旧句柄，并校验周期与阈值边界。
+int CRsiZoneJudge::Init(const int rsiPeriod,
+                        const ENUM_APPLIED_PRICE appliedPrice,
+                        const double oversoldLevel,
+                        const double overboughtLevel)
 {
+  Deinit();
+
   if (rsiPeriod <= 0)
   {
     Print("参数错误：RSI 周期必须大于 0。");
     return INIT_PARAMETERS_INCORRECT;
   }
-  if (oversoldLevel <= 0.0 || overboughtLevel >= 100.0 ||
+  if (!MathIsValidNumber(oversoldLevel) || !MathIsValidNumber(overboughtLevel) ||
+      oversoldLevel <= 0.0 || overboughtLevel >= 100.0 ||
       oversoldLevel >= overboughtLevel)
   {
     Print("参数错误：阈值必须满足 0 < 超卖阈值 < 超买阈值 < 100。");
     return INIT_PARAMETERS_INCORRECT;
   }
 
-  m_rsiPeriod = rsiPeriod;             // 保存 RSI 计算周期
-  m_appliedPrice = appliedPrice;       // 保存 RSI 计算价格类型
-  m_oversoldLevel = oversoldLevel;     // 保存超卖阈值
-  m_overboughtLevel = overboughtLevel; // 保存超买阈值
+  m_rsiPeriod = rsiPeriod;
+  m_appliedPrice = appliedPrice;
+  m_oversoldLevel = oversoldLevel;
+  m_overboughtLevel = overboughtLevel;
 
+  ResetLastError();
   m_rsiHandle = iRSI(_Symbol, PERIOD_CURRENT, m_rsiPeriod, m_appliedPrice);
   if (m_rsiHandle == INVALID_HANDLE)
   {
-    PrintFormat("创建 RSI 句柄失败，错误码=%d", GetLastError());
+    const int err = GetLastError();
+    PrintFormat("创建 RSI 句柄失败：symbol=%s，timeframe=%s，错误码=%d",
+                _Symbol, EnumToString(_Period), err);
     return INIT_FAILED;
   }
 
@@ -126,10 +166,8 @@ int CRsiZoneJudge::Init(const int rsiPeriod,                   // rsiPeriod：RS
   return INIT_SUCCEEDED;
 }
 
-//+------------------------------------------------------------------+
-//| 返回 RSI 区域名称                                                |
-//+------------------------------------------------------------------+
-string CRsiZoneJudge::ZoneName(const ENUM_RSI_ZONE zone) // zone：待转换名称的区域
+/// @brief 返回 RSI 区域对应的中文名称。
+string CRsiZoneJudge::ZoneName(const ENUM_RSI_ZONE zone)
 {
   switch (zone)
   {
@@ -144,10 +182,8 @@ string CRsiZoneJudge::ZoneName(const ENUM_RSI_ZONE zone) // zone：待转换名�
   }
 }
 
-//+------------------------------------------------------------------+
-//| 根据 RSI 数值判断所属区域                                        |
-//+------------------------------------------------------------------+
-ENUM_RSI_ZONE CRsiZoneJudge::DetermineRsiZone(const double rsiValue) // rsiValue：待判断的 RSI 数值
+/// @brief 根据已收盘 RSI 数值判断所属区域。
+ENUM_RSI_ZONE CRsiZoneJudge::DetermineRsiZone(const double rsiValue)
 {
   if (rsiValue <= m_oversoldLevel)
     return RSI_ZONE_OVERSOLD;
@@ -156,14 +192,41 @@ ENUM_RSI_ZONE CRsiZoneJudge::DetermineRsiZone(const double rsiValue) // rsiValue
   return RSI_ZONE_NEUTRAL;
 }
 
-//+------------------------------------------------------------------+
-//| 更新图表状态文字                                                 |
-//+------------------------------------------------------------------+
-void CRsiZoneJudge::UpdateChartComment(const datetime barTime,   // barTime：判断所用 K 线时间
-                                       const double rsiValue,    // rsiValue：判断所用 RSI 数值
-                                       const ENUM_RSI_ZONE zone) // zone：RSI 当前所属区域
+/// @brief 读取当前图表周期最近一根已收盘 K 线（shift=1）的开盘时间与 RSI 数值（缓冲区 0）。
+bool CRsiZoneJudge::ReadLatestClosedRsi(datetime &barTime,
+                                        double &rsiValue)
 {
-  Comment(StringFormat(
+  barTime = 0;
+  rsiValue = 0.0;
+
+  if (m_rsiHandle == INVALID_HANDLE)
+    return false;
+  if (BarsCalculated(m_rsiHandle) < 2)
+    return false;
+
+  datetime closedTime[];
+  if (CopyTime(_Symbol, PERIOD_CURRENT, 1, 1, closedTime) != 1 || closedTime[0] <= 0)
+    return false;
+
+  double rsiBuffer[];
+  if (CopyBuffer(m_rsiHandle, 0, 1, 1, rsiBuffer) != 1)
+    return false;
+
+  if (!MathIsValidNumber(rsiBuffer[0]) || rsiBuffer[0] == EMPTY_VALUE)
+    return false;
+
+  barTime = closedTime[0];
+  rsiValue = rsiBuffer[0];
+  return true;
+}
+
+/// @brief 更新图表左上角状态说明文字，可附加 MACD 等待与执行保护状态。
+void CRsiZoneJudge::UpdateChartComment(const datetime barTime,
+                                       const double rsiValue,
+                                       const ENUM_RSI_ZONE zone,
+                                       const string statusSuffix)
+{
+  string text = StringFormat(
       "RSI(%d) 判断\n"
       "品种：%s  周期：%s\n"
       "判断K线：%s\n"
@@ -172,41 +235,36 @@ void CRsiZoneJudge::UpdateChartComment(const datetime barTime,   // barTime：�
       m_rsiPeriod,
       _Symbol,
       EnumToString(_Period),
-      TimeToString(barTime, TIME_DATE | TIME_MINUTES),
+      (barTime > 0 ? TimeToString(barTime, TIME_DATE | TIME_MINUTES) : "无"),
       rsiValue,
       ZoneName(zone),
       m_oversoldLevel,
-      m_overboughtLevel));
+      m_overboughtLevel);
+
+  if (StringLen(statusSuffix) > 0)
+    text += "\n" + statusSuffix;
+
+  Comment(text);
 }
 
-//+------------------------------------------------------------------+
-//| 处理最新已收盘 K 线：读取 RSI 并判断区域                         |
-//+------------------------------------------------------------------+
+/// @brief 处理最新已收盘 K 线：读取 RSI 并判断区域；新 K 线成功处理时返回 true。
 bool CRsiZoneJudge::ProcessNewClosedBar()
 {
-  datetime barTime[]; // 保存通过 CopyTime 读取的已收盘 K 线时间
-  if (CopyTime(_Symbol, PERIOD_CURRENT, 1, 1, barTime) != 1)
+  datetime closedBarTime = 0;
+  double rsi = 0.0;
+  if (!ReadLatestClosedRsi(closedBarTime, rsi))
     return false;
 
-  const datetime closedBarTime = barTime[0]; // 当前最新的已收盘 K 线时间
   if (closedBarTime == m_lastProcessedBar)
     return false;
 
-  double rsiValue[]; // 保存通过 CopyBuffer 读取的已收盘 RSI 数值
-  if (CopyBuffer(m_rsiHandle, 0, 1, 1, rsiValue) != 1)
-    return false;
+  const ENUM_RSI_ZONE zone = DetermineRsiZone(rsi);
 
-  const double rsi = rsiValue[0]; // 当前最新已收盘 K 线的 RSI 数值
-  if (!MathIsValidNumber(rsi))
-    return false;
-
-  const ENUM_RSI_ZONE zone = DetermineRsiZone(rsi); // 当前 RSI 数值所属区域
-
-  m_lastProcessedBar = closedBarTime;           // 记录本次已处理 K 线
-  m_currentBarTime = closedBarTime;             // 保存当前 K 线时间
-  m_currentZone = zone;                         // 保存当前 RSI 区域
-  m_lastRsiValue = rsi;                         // 记录本次 RSI 数值
-  UpdateChartComment(closedBarTime, rsi, zone); // 更新图表状态显示
+  m_lastProcessedBar = closedBarTime;
+  m_currentBarTime = closedBarTime;
+  m_currentZone = zone;
+  m_lastRsiValue = rsi;
+  UpdateChartComment(closedBarTime, rsi, zone);
 
   if (!m_hasLastZone || zone != m_lastZone)
   {
@@ -217,8 +275,8 @@ bool CRsiZoneJudge::ProcessNewClosedBar()
                 TimeToString(closedBarTime, TIME_DATE | TIME_MINUTES));
   }
 
-  m_lastZone = zone;    // 保存本次判断区域
-  m_hasLastZone = true; // 标记已完成区域判断
+  m_lastZone = zone;
+  m_hasLastZone = true;
   return true;
 }
 
