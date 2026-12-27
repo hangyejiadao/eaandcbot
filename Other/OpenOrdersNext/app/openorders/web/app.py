@@ -6490,7 +6490,7 @@ def _chanlun_fetch_mt5_bars(
 async def chanlun_status():
     if not _chanlun.is_ready:
         _chanlun.load()
-    return _chanlun.status()
+    return JSONResponse(_chanlun.status(), headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/chanlun/engine")
@@ -6661,12 +6661,12 @@ async def chanlun_mt5_analyze(
     return JSONResponse(summary, headers={"Cache-Control": "no-store"})
 
 
-@app.api_route("/chanlun", methods=["GET", "HEAD"])
-@app.api_route("/chanlun/{path:path}", methods=["GET", "HEAD"])
+@app.api_route("/chanlun-app", methods=["GET", "HEAD"])
+@app.api_route("/chanlun-app/{path:path}", methods=["GET", "HEAD"])
 async def chanlun_static(request: Request, path: str = ""):
     _tradex_check(request)
-    if request.url.path == "/chanlun":
-        return RedirectResponse("/chanlun/", status_code=307)
+    if request.url.path == "/chanlun-app":
+        return RedirectResponse("/chanlun-app/", status_code=307)
     if not _chanlun.is_ready and not _chanlun.load():
         raise HTTPException(
             503, _chanlun.error or "内嵌 Chanlun-Engine 未就绪"

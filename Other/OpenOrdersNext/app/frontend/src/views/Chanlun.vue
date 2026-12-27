@@ -40,14 +40,14 @@
         </div>
         <div class="bar-meta">
           <el-tag
-            :type="chanlun.online ? 'success' : 'warning'"
+            :type="chanlun.online ? 'success' : (chanlun.checking ? 'info' : 'warning')"
             size="small"
             effect="plain"
           >
             {{
               chanlun.online
                 ? `原生引擎 ${chanlun.engine_version || 'local-0.21.1'}`
-                : '引擎未就绪'
+                : (chanlun.checking ? '正在检测引擎…' : '引擎未就绪')
             }}
           </el-tag>
           <span v-if="lastImported" class="last-imported">{{ lastImported }}</span>
@@ -55,7 +55,14 @@
       </div>
 
       <el-alert
-        v-if="!chanlun.online"
+        v-if="!chanlun.online && chanlun.checking"
+        type="info"
+        show-icon
+        :closable="false"
+        title="正在检测服务端缠论引擎状态，请稍候…"
+      />
+      <el-alert
+        v-else-if="!chanlun.online"
         type="warning"
         show-icon
         :closable="false"
@@ -65,12 +72,12 @@
         "
       />
       <div v-if="!chanlun.online" class="offline-actions">
-        <el-button size="small" @click="checkStatus(true)">重新检测</el-button>
+        <el-button size="small" :loading="chanlun.checking" @click="checkStatus(true)">重新检测</el-button>
       </div>
       <iframe
         v-else
         ref="frameRef"
-        src="/chanlun/"
+        src="/chanlun-app/"
         class="chanlun-frame"
         title="缠论研判台"
       />
@@ -108,6 +115,7 @@ const lastImported = ref('')
 
 const chanlun = reactive({
   online: false,
+  checking: true,
   version: '',
   engine_version: '',
   error: '',
@@ -121,18 +129,32 @@ async function checkStatus(force = false) {
   const now = Date.now()
   if (!force && now - lastCheckAt < 3000) return
   lastCheckAt = now
+  chanlun.checking = true
   try {
-    const resp = await client.get('/api/chanlun/status')
-    const data = resp.data || {}
+    const resp = await client.get('/api/chanlun/status', {
+      params: { _t: now },
+      headers: { 'Cache-Control': 'no-cache' },
+    })
+    const data = resp.data
+    if (!data || typeof data !== 'object' || !('online' in data)) {
+      const ctype = (resp.headers && resp.headers['content-type']) || 'unknown'
+      chanlun.online = false
+      chanlun.error = `状态接口返回非预期响应（HTTP ${resp.status}，${ctype}），请确认服务端已完成更新或检查代理配置`
+      return
+    }
     chanlun.online = Boolean(data.online)
     chanlun.version = data.version || ''
     chanlun.engine_version = data.engine_version || ''
     chanlun.error = data.error || ''
   } catch (e) {
     chanlun.online = false
-    chanlun.error =
-      (e.response && e.response.data && e.response.data.detail) ||
-      '无法连接缠论引擎状态接口'
+    const status = e.response && e.response.status
+    const detail = e.response && e.response.data && (e.response.data.detail || e.response.data.error)
+    chanlun.error = detail
+      ? (status ? `HTTP ${status}：${detail}` : detail)
+      : (status ? `无法连接缠论引擎状态接口（HTTP ${status}）` : '无法连接缠论引擎状态接口')
+  } finally {
+    chanlun.checking = false
   }
 }
 

@@ -157,18 +157,26 @@ class ChanlunWebIntegrationTests(unittest.TestCase):
         with self._auth_patch():
             # 未登录拦截
             self.client.cookies.clear()
-            unauth = self.client.get("/chanlun/")
+            unauth = self.client.get("/chanlun-app/")
             self.assertEqual(unauth.status_code, 401)
 
             self.client.cookies.set("openorders_session", "valid-token")
 
-            # /chanlun 重定向到 /chanlun/
-            redir = self.client.get("/chanlun", follow_redirects=False)
+            # /chanlun-app 重定向到 /chanlun-app/
+            redir = self.client.get("/chanlun-app", follow_redirects=False)
             self.assertEqual(redir.status_code, 307)
-            self.assertEqual(redir.headers["location"], "/chanlun/")
+            self.assertEqual(redir.headers["location"], "/chanlun-app/")
+
+            # /chanlun 保留给 Vue SPA（不与内嵌研判台冲突）
+            spa_dist = APP_ROOT / "frontend" / "dist"
+            if (spa_dist / "index.html").is_file():
+                with mock.patch.object(web_app, "_FRONTEND_DIR", spa_dist):
+                    spa_resp = self.client.get("/chanlun", follow_redirects=False)
+                    self.assertEqual(spa_resp.status_code, 200)
+                    self.assertIn('<div id="app"></div>', spa_resp.text)
 
             # 补丁后的 index.html
-            idx = self.client.get("/chanlun/")
+            idx = self.client.get("/chanlun-app/")
             self.assertEqual(idx.status_code, 200)
             html = idx.text
             self.assertIn("openorders-engine-client.js", html)
@@ -177,24 +185,24 @@ class ChanlunWebIntegrationTests(unittest.TestCase):
             self.assertNotIn('src="app/engine-client.js', html)
 
             # 同源虚拟桥接脚本
-            ec = self.client.get("/chanlun/openorders-engine-client.js")
+            ec = self.client.get("/chanlun-app/openorders-engine-client.js")
             self.assertEqual(ec.status_code, 200)
             self.assertIn("window.LocalEngine", ec.text)
 
-            br = self.client.get("/chanlun/openorders-bridge.js")
+            br = self.client.get("/chanlun-app/openorders-bridge.js")
             self.assertEqual(br.status_code, 200)
             self.assertIn("openorders:import-mt5", br.text)
 
             # 白名单内静态资源可正常访问
-            term = self.client.get("/chanlun/app/terminal.js")
+            term = self.client.get("/chanlun-app/app/terminal.js")
             self.assertEqual(term.status_code, 200)
             self.assertIn("ChanWorkbench", term.text)
 
             # 路径穿越与非白名单资源必须拒绝
             for bad in (
-                "/chanlun/..%2Fopenorders/web/app.py",
-                "/chanlun/not-in-manifest.js",
-                "/chanlun/sw.js",
+                "/chanlun-app/..%2Fopenorders/web/app.py",
+                "/chanlun-app/not-in-manifest.js",
+                "/chanlun-app/sw.js",
             ):
                 r = self.client.get(bad)
                 self.assertEqual(r.status_code, 404, f"expected 404 for {bad}, got {r.status_code}")

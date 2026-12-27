@@ -9,7 +9,7 @@ export default defineConfig({
     proxy: {
       '/api': 'http://127.0.0.1:8899',
       '/tradex': 'http://127.0.0.1:8899',
-      '/chanlun': 'http://127.0.0.1:8899',
+      '/chanlun-app': 'http://127.0.0.1:8899',
     },
   },
 })
