@@ -1,0 +1,22 @@
+; Kaito v1.10 preset: Exness USDJPYm $1,000 Account (Manual GMT 0/0 + Low 0.75% Compounding + 5% Daily DD Guard)
+; Generated on 2026.12.27
+;
+generalinputs=------------------------General Inputs------------------------
+InpTradeComment=Kaito
+InpMagicNumber=486213||486213||1||4862130||N
+InpChartComments=true||false||0||true||N
+InpPanelSize=1.0||1.0||0.100000||10.000000||N
+riskmanagement=------------------------Risk Management------------------------
+InpBaseMoneyMode=1||0||0||2||N
+InpCustomBalance=0||0||1||10||N
+InpRiskType=0||0||0||2||N
+InpRiskLevel=0||0||0||2||N
+InpRiskPercent=1.0||1.0||0.100000||10.000000||N
+InpLots=0.01||0.01||0.010000||1.000000||N
+propfirmsettings=------------------------Prop Firm Settings------------------------
+InpUseDailyDD=true||false||0||true||N
+InpMaxDailyLossPct=5.0||4.0||0.400000||40.000000||N
+brokertimezone=------------------------Broker Time Zone------------------------
+InpBrokerTzMode=1||0||0||1||N
+InpWinterGmtOffset=0||0||1||14||N
+InpSummerGmtOffset=0||0||1||14||N
