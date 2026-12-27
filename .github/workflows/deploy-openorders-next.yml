@@ -6,6 +6,7 @@ on:
       - master
     paths:
       - "Other/OpenOrdersNext/app/openorders/**"
+      - "Other/OpenOrdersNext/app/chanlun_engine/**"
       - "Other/OpenOrdersNext/app/requirements.txt"
       - "Other/OpenOrdersNext/deploy/pyinstaller/launcher_app.py"
       - "Other/OpenOrdersNext/deploy/pyinstaller/OpenOrdersNext.spec"
@@ -111,11 +112,14 @@ jobs:
             'pyi-dist\OpenOrdersNext\_internal\tradex_hub\vela.html',
             'pyi-dist\OpenOrdersNext\_internal\tradex_hub\vela.bundle.js',
             'pyi-dist\OpenOrdersNext\_internal\tradex_hub\lab.js',
-            'pyi-dist\OpenOrdersNext\_internal\tradex_hub\feeds\okx.py'
+            'pyi-dist\OpenOrdersNext\_internal\tradex_hub\feeds\okx.py',
+            'pyi-dist\OpenOrdersNext\_internal\chanlun_engine\engine\product_adapter.py',
+            'pyi-dist\OpenOrdersNext\_internal\chanlun_engine\engine\manifest.json',
+            'pyi-dist\OpenOrdersNext\_internal\chanlun_engine\index.html'
           )) {
-            if (-not (Test-Path $reqFile)) { throw "Embedded TradeX file missing from bundle: $reqFile" }
+            if (-not (Test-Path $reqFile)) { throw "Embedded engine file missing from bundle: $reqFile" }
           }
-          Write-Host 'Unified OpenOrdersNext + TradeX executable built and verified'
+          Write-Host 'Unified OpenOrdersNext + TradeX + Chanlun-Engine executable built and verified'
 
       - name: Stage deployment package
         shell: pwsh
@@ -141,8 +145,11 @@ jobs:
           if ($null -eq $hit) { throw 'OpenOrdersNext.exe missing from deployment zip' }
           $tx = $names | Where-Object { $_ -like '*tradex_hub/server.py' -or $_ -like '*tradex_hub\server.py' } | Select-Object -First 1
           if ($null -eq $tx) { throw 'tradex_hub/server.py missing from deployment zip' }
+          $cl = $names | Where-Object { $_ -like '*chanlun_engine/engine/product_adapter.py' -or $_ -like '*chanlun_engine\engine\product_adapter.py' } | Select-Object -First 1
+          if ($null -eq $cl) { throw 'chanlun_engine/engine/product_adapter.py missing from deployment zip' }
           Write-Host "OpenOrdersNext.exe found in zip: $hit"
           Write-Host "Embedded TradeX found in zip: $tx"
+          Write-Host "Embedded Chanlun-Engine found in zip: $cl"
 
       - name: Install deployment SSH client
         shell: pwsh

@@ -1,0 +1,630 @@
+{
+  "version": "0.30.4",
+  "engine_version": "local-0.21.1",
+  "build": "348c3b151afecdca",
+  "files": [
+    {
+      "path": "LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "NOTICE",
+      "bytes": 1285,
+      "sha256": "9c416db32807e6ec03e0511714c0f1bbe8ac5b2fb7101ce4e86895f9f6657e15"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 3921,
+      "sha256": "8ce7927e75652e5d3dd6bc5560e667593fbb04838578db98302121509da80bbc"
+    },
+    {
+      "path": "app/brand-lockup.png",
+      "bytes": 44381,
+      "sha256": "814a8f576386e1df258511b0b62764faec18bd69081f77019b588313dd9cb3d6"
+    },
+    {
+      "path": "app/brand-mark.png",
+      "bytes": 14694,
+      "sha256": "6d1c4205d772b0275fb2e964b82eb78919bde7cf4f102ad1dce0063078aae7bb"
+    },
+    {
+      "path": "app/chan-book-index.js",
+      "bytes": 108913,
+      "sha256": "45a74b9259d3175c95e329b0b7e5e34e9a424e1d741c0bda972191dba0a66224"
+    },
+    {
+      "path": "app/chan-deferred-assets.js",
+      "bytes": 3070,
+      "sha256": "b742a39b1874d482a7188f1396bf8ea62eaa0319f39900145ae875b57e3058ea"
+    },
+    {
+      "path": "app/chan-desk.css",
+      "bytes": 38520,
+      "sha256": "ab51e22dd8155b5db8072174bf1ca37d01c4147a6951949e150d9141dcd52985"
+    },
+    {
+      "path": "app/chan-desk.js",
+      "bytes": 31945,
+      "sha256": "05eda02bf1417105d23c431eebc0ddaee3a750e189c5cee4d017b3136db3b4f6"
+    },
+    {
+      "path": "app/chan-display-core.js",
+      "bytes": 3858,
+      "sha256": "f369edb81347fa77ca0f4b6051514e4599c46dbecaf8d87b0b1d08c04434f014"
+    },
+    {
+      "path": "app/chan-experience.css",
+      "bytes": 16347,
+      "sha256": "4a98413e33217ff7f86977aef1ef0c8cdd3cfaad4768139a019016325de49b50"
+    },
+    {
+      "path": "app/chan-experience.js",
+      "bytes": 20731,
+      "sha256": "a32da6695fae4e5f913c7a99bc6f69a14946c869695f937e8586db4945e73cf5"
+    },
+    {
+      "path": "app/chan-force-evidence.js",
+      "bytes": 2504,
+      "sha256": "96fa061891150a9018923f2d1f296715ddfba26ab98f69986d7092995377e4ad"
+    },
+    {
+      "path": "app/chan-inspector-core.js",
+      "bytes": 16463,
+      "sha256": "872784b8c7d862f5eb2d97e0d6cf003047f7277c5a91f2134f9ae6146bc4b677"
+    },
+    {
+      "path": "app/chan-layout.css",
+      "bytes": 18237,
+      "sha256": "10052a983c7e471ba6d77c726e581aa388f4a6cd505d1a9889efe8341362a3f3"
+    },
+    {
+      "path": "app/chan-layout.js",
+      "bytes": 8557,
+      "sha256": "8e588aca8fe3909632364c8fe82b64fe700699675bc4be02a119c307d625fd37"
+    },
+    {
+      "path": "app/chan-learning-content.js",
+      "bytes": 55124,
+      "sha256": "46ca7c8afeef8cdfcaf90af5a04b65d7190d829a4a723b349b6d0a181d84a23b"
+    },
+    {
+      "path": "app/chan-learning-core.js",
+      "bytes": 7170,
+      "sha256": "057413661acaa0de256ccd984640c173a7f0e32715cd81376c901e8adaa17748"
+    },
+    {
+      "path": "app/chan-learning-experience.css",
+      "bytes": 15060,
+      "sha256": "d24a273918c05e56f58f2d605f8f94e5b78d3a873277aef7923dbddfcb849573"
+    },
+    {
+      "path": "app/chan-learning-experience.js",
+      "bytes": 39404,
+      "sha256": "bc2ee0c2781cc0259f5702d29a9af18c5c9b2260b1f905a903ab01da25c4897f"
+    },
+    {
+      "path": "app/chan-mobile-ui.js",
+      "bytes": 3681,
+      "sha256": "eb64fbbc1619a57aa8bd8b24ab08c9ff38dc1b7e3d7a3ed8375d814f4888be80"
+    },
+    {
+      "path": "app/chan-native-fidelity.css",
+      "bytes": 27248,
+      "sha256": "8f6b3d1f109ec31aa4d1a6aea1674050d75207de01397fcf9e3f594d6751a581"
+    },
+    {
+      "path": "app/chan-native-fidelity.js",
+      "bytes": 13326,
+      "sha256": "43f649aecd4b8ea32713dcb670d8dc27a4ad5dfd7684bd41d94d15934026a2ac"
+    },
+    {
+      "path": "app/chan-native-navigation.css",
+      "bytes": 23870,
+      "sha256": "1dd0502f6a282502ec82bd7d705a6777ba5827d309d0d8d39571242750fab002"
+    },
+    {
+      "path": "app/chan-native-navigation.js",
+      "bytes": 25476,
+      "sha256": "885a3ac20a032db89c2406c333091463b363e2dddeb0c01074791e51695bc812"
+    },
+    {
+      "path": "app/chan-native-stage.css",
+      "bytes": 4207,
+      "sha256": "46b3d619eb5785898ea961395b1adc9ab28f453cee11bed95bb7afa421e344a7"
+    },
+    {
+      "path": "app/chan-native-stage.js",
+      "bytes": 6995,
+      "sha256": "a78e054873ce9a52532542dac5c276c26ff086fac869e1d779a8c272984c17d2"
+    },
+    {
+      "path": "app/chan-note-core.js",
+      "bytes": 7756,
+      "sha256": "e5a988c61241d99ec62a8f53d5d77248be153b37dab37ded45038bbc25170b41"
+    },
+    {
+      "path": "app/chan-onboarding.css",
+      "bytes": 3526,
+      "sha256": "58e245e077a1626c3f6c34bf18c1419d41f6289c8f136c629fc619e091a2dd20"
+    },
+    {
+      "path": "app/chan-onboarding.js",
+      "bytes": 10173,
+      "sha256": "6ed89b90d9ab24b7c19c66caca5008b10d7d5a0baf347aac92b14bd94beb96ba"
+    },
+    {
+      "path": "app/chan-product-runtime.js",
+      "bytes": 63135,
+      "sha256": "be6fd50450aecc4266a6806e0ece7066504efebd0cf441c08557a036320954f6"
+    },
+    {
+      "path": "app/chan-product-ui.js",
+      "bytes": 85029,
+      "sha256": "aae386873534810c42703b909cf8b9e117a0f82b69769a8fe91e2ad84bc22526"
+    },
+    {
+      "path": "app/chan-product.css",
+      "bytes": 98138,
+      "sha256": "5d46d69317a3506a7e5a54942d0c02e87facf1b7167d0471e018a842e6c3db90"
+    },
+    {
+      "path": "app/chan-share.js",
+      "bytes": 15911,
+      "sha256": "84ea0053e74345518ced76a1120be2d30bb65643012fdedea7899f0e32d087dc"
+    },
+    {
+      "path": "app/chan-signal-explanation.js",
+      "bytes": 54435,
+      "sha256": "7cd82ab28281ef3d32ccb7d2ba6a521f8967c055222c28d7b8eb28a28362403b"
+    },
+    {
+      "path": "app/chan-summary.js",
+      "bytes": 19455,
+      "sha256": "f2cf59f64134c033c6f9f694f79bdc26a8d2b97a77aaefa57ab27171cf7318f1"
+    },
+    {
+      "path": "app/chan-tools-core.js",
+      "bytes": 10645,
+      "sha256": "05ce1f2a24cec50201882e34ce8c63ab87bcbfb0b4bfe4c2eb228c79579350e4"
+    },
+    {
+      "path": "app/chan-workbench-cache.js",
+      "bytes": 3139,
+      "sha256": "9c9a86e65c4c17df7134766482331936ec2fec2dd52aa75b03226aa1bea0c3df"
+    },
+    {
+      "path": "app/chan-workspace-core.js",
+      "bytes": 15101,
+      "sha256": "d4379379ae8c09c6356f93cb9bffe24d6406006887d27786df2c223e596938dc"
+    },
+    {
+      "path": "app/chan-workspace-experience.js",
+      "bytes": 32754,
+      "sha256": "3af6a055de5fb17e3daf0e8809200db6d944181fcc09bf219245f9307dffa2ea"
+    },
+    {
+      "path": "app/chan-workspace.css",
+      "bytes": 7303,
+      "sha256": "9bd79afcdf6cae672a1241d6241798b42885aad140cb68f8e4a92ed4b38d9454"
+    },
+    {
+      "path": "app/chart-bridge.js",
+      "bytes": 71143,
+      "sha256": "f115b5352c3170728ad454931fe0cdbba0f503a5e5403fee0e56c569fcf781d9"
+    },
+    {
+      "path": "app/engine-client.js",
+      "bytes": 7442,
+      "sha256": "ca8da1df1be641ea1fe74e29afee4d145d3bd49cf2d3e9f858bc153afb06d77a"
+    },
+    {
+      "path": "app/engine-sources.js",
+      "bytes": 571859,
+      "sha256": "0f0973aa2a302eddfac163098db8fd51f6d7739579eed7b21b5c401ce8f7bbda"
+    },
+    {
+      "path": "app/engine-worker.js",
+      "bytes": 7016,
+      "sha256": "6ebd8ccb9fed467f380b37d259961189bfa11fc683e14157083f2d73c2e2a51c"
+    },
+    {
+      "path": "app/icon-192.png",
+      "bytes": 6103,
+      "sha256": "abccc4b81b37a1c3d94a1d6d6b8d5385b0da9ff735f03a53c021a6f7cfc4d2cf"
+    },
+    {
+      "path": "app/icon-512.png",
+      "bytes": 25909,
+      "sha256": "590a34434a4c2827e2caa7d79fd8b1a34f17de46298ed53de7de69312d347c75"
+    },
+    {
+      "path": "app/icon-maskable-512.png",
+      "bytes": 14803,
+      "sha256": "4ae16249df0e23202b6ad851a8e1696b7a4862039019c99c083d52baa8e5fba3"
+    },
+    {
+      "path": "app/icon.svg",
+      "bytes": 34714,
+      "sha256": "925a4429ddc5b04a86a330311e646d1e74d785cb0ef82779006cafd52e1804f4"
+    },
+    {
+      "path": "app/research-core.js",
+      "bytes": 30126,
+      "sha256": "c7bca2984ba8e59e39d25b5cb007ec392ad34f12d705e7480d69cd5950226dd4"
+    },
+    {
+      "path": "app/site-footer.css",
+      "bytes": 1333,
+      "sha256": "b74f109b1a42cc27087d6a7b18930a93d7d8b1d45ef9abbccf82af28f5376ef3"
+    },
+    {
+      "path": "app/site-footer.js",
+      "bytes": 315,
+      "sha256": "f62aeda3db1a0087f9825257b57761b11b498f813299ef28be9ff92c4070fba9"
+    },
+    {
+      "path": "app/structure-cache.js",
+      "bytes": 9922,
+      "sha256": "0ab9853b71dd6fba4ba0b3af236c28e3c9344d6e233bff3b144b6411687685ec"
+    },
+    {
+      "path": "app/structure-input.js",
+      "bytes": 11931,
+      "sha256": "02d336cf003b5adde36bc5a74005f760abe14164cbc156474856d653e093c4a4"
+    },
+    {
+      "path": "app/terminal.css",
+      "bytes": 80376,
+      "sha256": "1744e128968fc88082a147a80d960cb2596c384e8303a0f001901a3437299cf7"
+    },
+    {
+      "path": "app/terminal.js",
+      "bytes": 127602,
+      "sha256": "51c9d0a560bd5f32aac19d5d6254035f41c5a3985ec1c5cfd6daa65d3f07d35b"
+    },
+    {
+      "path": "app/terms.js",
+      "bytes": 23411,
+      "sha256": "6c16ec41bd096d392297d56bb5b281e18c4d4d2638c82d1ed4efc0baf0513d01"
+    },
+    {
+      "path": "app/theme.css",
+      "bytes": 15485,
+      "sha256": "66f9c1f3c7c684911e64be22b12387f6966c510cf90d42720e184825fd34d7de"
+    },
+    {
+      "path": "app/theme.js",
+      "bytes": 2713,
+      "sha256": "e7f2ffe08f86996d6eeb0cf1969460bbaae1b26d5f2388b273df22af7760e59a"
+    },
+    {
+      "path": "app/workbench-learning.js",
+      "bytes": 210754,
+      "sha256": "b02f3f8dc6149f2e32d71741f40af4e429919688952e7e3a1d6086dd43a5f7a6"
+    },
+    {
+      "path": "app/workbench-shell.css",
+      "bytes": 310135,
+      "sha256": "b56b8020257cc0305c55961d9f259f238699fbbc23313f74414c3c2bd19109bd"
+    },
+    {
+      "path": "app/workbench-ui.js",
+      "bytes": 378244,
+      "sha256": "d2044eb7a39a384e7dc0f1397eacae130c3ae8129ef3c59f391562a5b39bfce1"
+    },
+    {
+      "path": "app/workspace-core.js",
+      "bytes": 35109,
+      "sha256": "e857ef21d33b254c29f0e04c88437ff3e79e46c962923fac347294e9fb1671f9"
+    },
+    {
+      "path": "docs/engine.html",
+      "bytes": 2504,
+      "sha256": "2e6fd36674724aa4dd15648c594cdbdb9715c3db96d9117c4e52aca8e55feb9c"
+    },
+    {
+      "path": "docs/help.html",
+      "bytes": 8413,
+      "sha256": "858716b13c9471bdcba1f237f117acfbaedea0c989435de4a297c9b15bcb0fc6"
+    },
+    {
+      "path": "docs/privacy.html",
+      "bytes": 2081,
+      "sha256": "d19808d212b4d674cbe0f665cdb7c1cf1ea84e072c22737731609eb8292065b5"
+    },
+    {
+      "path": "engine/bar_integrity.py",
+      "bytes": 13771,
+      "sha256": "0712dfb81de46ee0a1c60aca4881db3378497e36052f1e9cc2b1c31c3a98ecc6"
+    },
+    {
+      "path": "engine/chanlun_data_context.py",
+      "bytes": 17822,
+      "sha256": "4db967be2c15e504b3210d989e33b91c9d5bc5b84cfb6a932309df45b037fe39"
+    },
+    {
+      "path": "engine/chanlun_inclusion.py",
+      "bytes": 2555,
+      "sha256": "f5e08b2a829824d9a127c7a718a0a4f49e72ed350a8c2840ca5e8f943cded442"
+    },
+    {
+      "path": "engine/chanlun_pipeline.py",
+      "bytes": 29504,
+      "sha256": "6a06855befda4a47279c18342752b6523427fc897cc8b0f71ccd871c8c52c5cb"
+    },
+    {
+      "path": "engine/chanlun_structure.py",
+      "bytes": 43526,
+      "sha256": "543ce557172a14c5bab94f686e528f738705428fb902c1e1c24ea37d94a807e3"
+    },
+    {
+      "path": "engine/context_segments.py",
+      "bytes": 32821,
+      "sha256": "1b03a45cf2f4713c6bba30caf72ea08bdd1c820f3b122dcc03b8d57979b4658b"
+    },
+    {
+      "path": "engine/divergence_analysis.py",
+      "bytes": 22068,
+      "sha256": "3632f222f98d9a5283726913383e4742ddf63594f710e46bef7d4951c1d33327"
+    },
+    {
+      "path": "engine/engine_profile.py",
+      "bytes": 15023,
+      "sha256": "d52f678b5f2c8e616e65db47b7f82b3685d4ca8507d042e7b052e04e45e62c97"
+    },
+    {
+      "path": "engine/engine_session.py",
+      "bytes": 13990,
+      "sha256": "14cea7a38883250992d4a1ff7c7ac446d5bbc392a85d20bec36b2ee0d116309d"
+    },
+    {
+      "path": "engine/incremental_decomposition.py",
+      "bytes": 1883,
+      "sha256": "82d8fc66c35e002aa98c8733886a87504e1b0c5e6fb541d49a71178cca3da1aa"
+    },
+    {
+      "path": "engine/incremental_primary.py",
+      "bytes": 9590,
+      "sha256": "a125e16d3c0ff47195a7d61db14871f436d8f16305384b0f799093957775a030"
+    },
+    {
+      "path": "engine/incremental_segments.py",
+      "bytes": 3484,
+      "sha256": "f294c0cb7e6bd5c68ed2592fbc9ee54c308e92d14030c0834e9257dac3b8e017"
+    },
+    {
+      "path": "engine/manifest.json",
+      "bytes": 7851,
+      "sha256": "8954d92306faccfa7b6a4b6f390a2c5f1f28fb4e7cf2bc7168dee81a96b4e5db"
+    },
+    {
+      "path": "engine/minimum_segments.py",
+      "bytes": 8006,
+      "sha256": "4854bd2c3e47b5b32be160eee2eb02419f13fe42d136349776745dc2aa17ba0b"
+    },
+    {
+      "path": "engine/observation_ledger.py",
+      "bytes": 10676,
+      "sha256": "f2715766d0b404b990eb334caf3bd3b217c86bfb017ea489c79801429b0f69f0"
+    },
+    {
+      "path": "engine/original_audit.py",
+      "bytes": 11209,
+      "sha256": "9e3f8159e63a3cb0868adc6c10a6a49ee40d73c4eb0a040b2fa326785b2bc491"
+    },
+    {
+      "path": "engine/pattern_analysis.py",
+      "bytes": 125966,
+      "sha256": "6e631c8f7f20bbddb6d90eba378c4d4c2b321584df0388a75bb99494b6494998"
+    },
+    {
+      "path": "engine/product_adapter.py",
+      "bytes": 33058,
+      "sha256": "fb973ebe06b3d88a6848b55b1b67dbe68e889eacc7bc62e5d3fea31a8c4876b0"
+    },
+    {
+      "path": "engine/recursive_types.py",
+      "bytes": 52403,
+      "sha256": "ce4df068931fc1a9a07505f2a495529757907a3ea37c36ef13f66e01d3a35388"
+    },
+    {
+      "path": "engine/runtime_guards.py",
+      "bytes": 62118,
+      "sha256": "f4f82e5a9e05e1e13736cda66ac009b6add6f953ff4bcc6493bf57c569308639"
+    },
+    {
+      "path": "engine/standard_stroke_machine.py",
+      "bytes": 17284,
+      "sha256": "afbd09cecd68e6f32d1d4a53f35ff2b25989ce99de29d72f1c4bb4e9fa650af8"
+    },
+    {
+      "path": "engine/trend_force.py",
+      "bytes": 27350,
+      "sha256": "b32f257c5a12862fa864ebed64b04338b463833e33c8cc5ca7d6645a3551025f"
+    },
+    {
+      "path": "fixtures/examples.json",
+      "bytes": 802104,
+      "sha256": "feef043f91eae641cf62883189f0b29a80dbca0b11dd54d3859588937c6f2a14"
+    },
+    {
+      "path": "fixtures/recursive-30m-v11.json",
+      "bytes": 310523,
+      "sha256": "ec7d69fbd077823996db43b541852b5421b7b700abdb1805940dc67b57564199"
+    },
+    {
+      "path": "fixtures/synthetic-history.csv",
+      "bytes": 91982,
+      "sha256": "92d6aaf70bbe6a8f3ce46c6ea90a053d88d15dfe3664e6ee97097b868b0284fe"
+    },
+    {
+      "path": "index.html",
+      "bytes": 19533,
+      "sha256": "af74637177406e2c337afd3d29ed65df422607aed8cd2b6c6e1984f75fa4e6c1"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "bytes": 747,
+      "sha256": "64539c891bb5400b6e3d976c8f963bbcadc43f28bddd4674f10fe94345eb4b68"
+    },
+    {
+      "path": "vendor/pyodide/CPYTHON_LICENSE",
+      "bytes": 13804,
+      "sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231"
+    },
+    {
+      "path": "vendor/pyodide/LICENSE",
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    {
+      "path": "vendor/pyodide/pyodide-lock.json",
+      "bytes": 119077,
+      "sha256": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010"
+    },
+    {
+      "path": "vendor/pyodide/pyodide.asm.mjs",
+      "bytes": 1250344,
+      "sha256": "f7cdc8ece80678ceb712f8e65ebe6d3a83203a180c399865f49612a051693635"
+    },
+    {
+      "path": "vendor/pyodide/pyodide.asm.wasm",
+      "bytes": 9598218,
+      "sha256": "cc36e3cab04fdfc9a63ff13eb52eae2b911bf46c025cc7b281f394bd3de1d5e6"
+    },
+    {
+      "path": "vendor/pyodide/pyodide.mjs",
+      "bytes": 17931,
+      "sha256": "6f1d60f7bf529beb300f0f47983c921d3982363640ba20af0e38efdddbc66109"
+    },
+    {
+      "path": "vendor/pyodide/python_stdlib.zip",
+      "bytes": 2545637,
+      "sha256": "fa1957e5777068fc4f7437f96d860ae2fbe9c19732ba06c84e004ec16dd7dd7a"
+    },
+    {
+      "path": "vendor/research-charts/source-manifest.json",
+      "bytes": 2835,
+      "sha256": "15569b34de9a9174e11e400eabe64a61eca3c5cfcdddc45a1057fa1e25b0396e"
+    },
+    {
+      "path": "vendor/research-charts/src/data.js",
+      "bytes": 11161,
+      "sha256": "b93c1d6811b5f8b6d99828fd5c87c755c93e6e3855e0a0911529436eb5cf0761"
+    },
+    {
+      "path": "vendor/research-charts/src/drawings.js",
+      "bytes": 117827,
+      "sha256": "1b1486adf6a9c82d29a2b3245f2ecb13cbd9eb18472ff5bac5004d2bb8072c76"
+    },
+    {
+      "path": "vendor/research-charts/src/index.js",
+      "bytes": 65838,
+      "sha256": "32ca5783357f4fb6caf15403ff4bbfaffd90e295e40cb6709c3ccbf1349ab56d"
+    },
+    {
+      "path": "vendor/research-charts/src/indicators.js",
+      "bytes": 157909,
+      "sha256": "5ce05067555519358516d8f427e65fff44c6e03ceb221448ffcc0e489fc14bfb"
+    },
+    {
+      "path": "vendor/research-charts/vendor/LICENSE",
+      "bytes": 11347,
+      "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+    },
+    {
+      "path": "vendor/research-charts/vendor/NOTICE",
+      "bytes": 101,
+      "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e"
+    },
+    {
+      "path": "vendor/research-charts/vendor/fancy-canvas/LICENSE",
+      "bytes": 1060,
+      "sha256": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18"
+    },
+    {
+      "path": "vendor/research-charts/vendor/lightweight-charts-5.2.1.js",
+      "bytes": 197922,
+      "sha256": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf"
+    },
+    {
+      "path": "vendor/ui/driver/LICENSE",
+      "bytes": 1067,
+      "sha256": "ec3ce3a08736fefd6a03a6d5b52b0705e6919fe06de9d7bd3fb63dcfb492d76d"
+    },
+    {
+      "path": "vendor/ui/driver/driver.css",
+      "bytes": 7539,
+      "sha256": "9b47907a54c7629054ff09e5fbb7bcd139d672f69efd39df47862f337a3f9a9e"
+    },
+    {
+      "path": "vendor/ui/driver/driver.mjs",
+      "bytes": 46994,
+      "sha256": "60352de861ce5cbf25052a58a15f23bb0d5b6308b5f6b0c23b874d72e66a994f"
+    },
+    {
+      "path": "vendor/ui/driver/source-manifest.json",
+      "bytes": 530,
+      "sha256": "4e382dd1e1e32e4bbd722cf462f41ccb3bd694ef4aa3040f2d2f3acd62394ac0"
+    },
+    {
+      "path": "vendor/ui/qrcode/LICENSE",
+      "bytes": 1071,
+      "sha256": "3a850fa5f08101db6f40676c2786e10bd2cd5fff7b12ffdf1e0c434d4e49d90c"
+    },
+    {
+      "path": "vendor/ui/qrcode/qrcode.js",
+      "bytes": 56694,
+      "sha256": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c"
+    },
+    {
+      "path": "vendor/ui/qrcode/source-manifest.json",
+      "bytes": 1589,
+      "sha256": "b67d29d4959a9020c5730f423f5b59b71df4c7cb98c03cf823f365aabb9af54a"
+    }
+  ],
+  "bundles": [
+    {
+      "path": "app/workbench-shell.css",
+      "kind": "style",
+      "sources": [
+        "app/chan-onboarding.css",
+        "app/terminal.css",
+        "app/theme.css",
+        "app/chan-product.css",
+        "app/chan-layout.css",
+        "app/chan-learning-experience.css",
+        "app/chan-workspace.css",
+        "app/chan-experience.css",
+        "app/chan-native-stage.css",
+        "app/chan-native-fidelity.css",
+        "app/chan-native-navigation.css"
+      ],
+      "sha256": "b56b8020257cc0305c55961d9f259f238699fbbc23313f74414c3c2bd19109bd"
+    },
+    {
+      "path": "app/workbench-ui.js",
+      "kind": "script",
+      "sources": [
+        "app/chan-tools-core.js",
+        "app/chan-force-evidence.js",
+        "app/chan-summary.js",
+        "app/chan-share.js",
+        "app/chan-signal-explanation.js",
+        "app/chan-product-runtime.js",
+        "app/chan-product-ui.js",
+        "app/chan-mobile-ui.js",
+        "app/chan-layout.js",
+        "app/chan-workspace-core.js",
+        "app/chan-workspace-experience.js",
+        "app/chan-experience.js",
+        "app/chan-native-stage.js",
+        "app/chan-native-fidelity.js",
+        "app/chan-native-navigation.js"
+      ],
+      "sha256": "d2044eb7a39a384e7dc0f1397eacae130c3ae8129ef3c59f391562a5b39bfce1"
+    }
+  ],
+  "bundle_key": "7e821e47c4ab61f61d84d3c32d6c8f78fb9f55a3b42fb1e846ec7b1f924d362f"
+}

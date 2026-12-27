@@ -1,0 +1,109 @@
+/* Reference interaction, expressed through the existing product theme. */
+.chan-experience .experience-chart-toolbar{display:flex;flex-direction:column;gap:8px;margin:0 0 10px;min-width:0}
+.chan-experience .experience-chart-actions{display:flex;gap:6px;overflow:auto;scrollbar-width:thin;padding:2px 1px 5px}
+.chan-experience .experience-chart-actions>button{flex:0 0 auto;min-height:40px;padding:6px 12px;border:1px solid var(--product-line);border-radius:10px;background:var(--product-panel);color:var(--product-text);font:inherit;font-size:13px;white-space:nowrap}
+.chan-experience .experience-chart-actions>button[aria-pressed=true],.chan-experience .experience-chart-actions>button[aria-expanded=true]{border-color:var(--product-blue);color:var(--product-blue);background:var(--product-panel-alt)}
+.chan-experience .experience-focus-heading{display:none;align-items:baseline;justify-content:space-between;gap:12px}
+.chan-experience .experience-focus-heading>span{font-size:12px;color:var(--product-muted)}
+.chan-experience .experience-chart-area{display:flex;min-width:0;gap:12px}
+.chan-experience .experience-chart-area>#chartStage{flex:1;min-width:0}
+body.terminal-app.chan-product-mode.chan-experience #view-workbench .experience-chart-area>#chartStage{flex:1 1 0%!important;width:100%;min-width:0}
+.chan-experience .experience-conditions{width:246px;flex:0 0 246px;padding:14px;background:var(--product-panel);border:1px solid var(--product-line);border-radius:12px;overflow:auto}
+.chan-experience .experience-conditions[hidden]{display:none}
+.chan-experience .experience-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.chan-experience .experience-panel-heading>span{font-size:12px;color:var(--product-muted)}
+.chan-experience .experience-conditions button{display:block;width:100%;text-align:left;padding:12px;margin-top:10px;border:1px solid var(--product-line);border-radius:10px;background:var(--product-bg);color:var(--product-text);font:inherit;font-size:13px}
+.chan-experience .experience-conditions button[data-active=true]{border-color:var(--product-blue)}
+.chan-experience .experience-conditions button>span,.chan-experience .experience-conditions button>small{display:block;margin-top:6px;color:var(--product-muted);font-size:12px;line-height:1.7}
+.chan-experience .experience-conditions button>small{color:var(--product-blue)}
+.chan-experience .experience-boundary-note{font-size:12px;line-height:1.7;color:var(--product-muted);margin-bottom:0}
+.chan-experience .experience-boundaries{display:flex;gap:16px;font-size:13px}.chan-experience .experience-boundaries div{display:flex;gap:6px}.chan-experience .experience-boundaries dd{margin:0;font-variant-numeric:tabular-nums}.chan-experience .experience-boundaries dt{color:var(--product-muted)}
+body.terminal-app.chan-product-mode.chan-experience #replayPanel:not([hidden]){display:block!important;margin:12px 0 0;padding:12px 14px;border:1px solid var(--product-line);border-radius:12px;background:var(--product-panel);color:var(--product-text)}
+body.terminal-app.chan-product-mode.chan-experience #replayPanel[hidden]{display:none!important}
+.chan-experience #replayPanel .replay-controls{gap:8px}.chan-experience #replayPanel input[type=range]{min-width:80px;flex:1;accent-color:var(--product-blue)}
+.chan-experience #replayPanel .replay-heading{flex-wrap:wrap;gap:8px}.chan-experience #replayPanel .replay-heading>span{font-variant-numeric:tabular-nums;font-size:12px}
+.chan-experience #replayPanel .quiet{font-size:12px;line-height:1.65}
+.chan-experience .product-phase-section{padding:0 0 18px;border-bottom:1px solid var(--product-line);margin:0 0 18px}
+.chan-experience .product-phase-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;margin:12px 0 0;gap:8px;list-style:none}
+.chan-experience .product-phase-flow>li{display:block;min-width:0;padding:0;border:0}
+.chan-experience .experience-phase-button{width:100%;height:100%;min-height:80px;text-align:left;padding:10px;border:1px solid var(--product-line);border-radius:10px;color:var(--product-text);background:var(--product-bg);font:inherit}
+.chan-experience .experience-phase-button>strong{display:block;font-size:13px}.chan-experience .experience-phase-button>span{display:block;font-size:12px;color:var(--product-muted);margin-top:6px}
+.chan-experience [data-state=current]>.experience-phase-button{border-color:var(--product-blue);background:var(--product-panel-alt)}
+.chan-experience [data-state=known]>.experience-phase-button>span{color:var(--product-blue)}
+.chan-experience .experience-display-dialog{width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--product-line);border-radius:20px;padding:22px;background:var(--product-panel);color:var(--product-text)}
+.chan-experience .experience-display-dialog::backdrop{background:#0008}.chan-experience .experience-display-dialog h2{margin:0;font-size:18px}
+.chan-experience .experience-display-dialog>p{font-size:13px;color:var(--product-muted)}
+.chan-experience .experience-display-dialog label{display:flex;flex-direction:column;gap:7px;margin:16px 0;font-size:14px}
+.chan-experience .experience-display-dialog select,.chan-experience .experience-display-dialog input:not([type=range]){width:100%;min-height:42px;box-sizing:border-box;background:var(--product-bg);color:var(--product-text);border:1px solid var(--product-line);border-radius:8px;padding:8px;font:inherit}
+.chan-experience .experience-display-dialog fieldset{border:1px solid var(--product-line);border-radius:12px;margin:18px 0 0;padding:4px 14px}.chan-experience .experience-display-dialog legend{padding:0 6px;font-size:14px}
+.chan-experience .experience-display-dialog fieldset label{display:grid;grid-template-columns:70px 1fr;align-items:center;margin:12px 0}.chan-experience .experience-display-dialog fieldset p{font-size:12px}
+.chan-experience .experience-preset-save{display:flex;align-items:end;gap:10px}.chan-experience .experience-preset-save label{flex:1;min-width:0}.chan-experience .experience-preset-save button{margin-bottom:16px;white-space:nowrap}
+.chan-experience #experienceDisplayStatus{color:var(--product-blue);min-height:1.7em}
+.chan-experience .experience-detail-scope{font-size:12px;color:var(--product-muted);margin:0 0 8px}.chan-experience .experience-object-actions{display:flex;gap:18px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--product-line)}
+.chan-experience .inspector{box-shadow:none!important;border-radius:16px!important}.chan-experience .evidence-detail{background:transparent!important;border-radius:12px;padding:14px!important}
+.chan-experience .signal-detail-dialog{box-shadow:none}.chan-experience .signal-detail-dialog .signal-scope{color:var(--product-muted);font-size:12px}
+.chan-experience .signal-learning-link{display:inline-flex;min-height:40px;align-items:center;margin-top:10px;color:var(--product-blue)}
+.chan-experience .experience-widget{position:fixed!important;right:20px!important;bottom:calc(16px + var(--site-footer-height,0px))!important;margin:0;z-index:120}
+@media(max-width:760px){.chan-experience .experience-widget{right:14px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important}.chan-experience .experience-widget .experience-trigger{min-height:40px;padding:8px 12px;font-size:12px}}
+.chan-experience .experience-widget .experience-trigger{box-shadow:none}
+.chan-experience.experience-focus-mode .experience-widget>.experience-trigger{display:none}
+@media(min-width:761px){
+ .chan-experience .signal-detail-dialog[open]{position:fixed;inset:88px 16px 16px auto;width:400px;max-height:calc(100dvh - 104px);margin:0;border-radius:16px}
+ .chan-experience .signal-detail-dialog[open] .signal-sheet-handle{display:none}
+}
+@media(min-width:1100px){
+ .chan-experience.product-inspector-open:not(.experience-focus-mode) #view-workbench>.workspace,.chan-experience.signal-sheet-open:not(.experience-focus-mode) #view-workbench>.workspace{padding-right:440px}
+}
+body.terminal-app.chan-product-mode.chan-experience.experience-focus-mode .workspace{position:fixed!important;inset:0!important;z-index:95;display:flex!important;flex-direction:column!important;width:100%;height:100dvh!important;min-height:0!important;padding:10px 12px!important;gap:6px!important;box-sizing:border-box;overflow:hidden!important;background:var(--product-bg)!important;color:var(--product-text)}
+.chan-experience.experience-focus-mode .workspace>.workspace-heading,.chan-experience.experience-focus-mode .workspace>.toolbar,.chan-experience.experience-focus-mode #mobileChartControls,.chan-experience.experience-focus-mode #mobileAnalysisPanel,.chan-experience.experience-focus-mode #mobileComparisonPanel,.chan-experience.experience-focus-mode #mobileIndicatorsPanel,.chan-experience.experience-focus-mode #mobileToolsPanel,.chan-experience.experience-focus-mode #linkedPanel,.chan-experience.experience-focus-mode #productAnalysis,.chan-experience.experience-focus-mode .workspace>.workspace-bottom{display:none!important}
+.chan-experience.experience-focus-mode .experience-chart-toolbar{flex:0 0 auto;order:0!important;margin:0;gap:4px}.chan-experience.experience-focus-mode .experience-focus-heading{display:flex}
+body.terminal-app.chan-product-mode.chan-experience.experience-focus-mode #experienceChartToolbar{display:flex!important}
+body.terminal-app.chan-product-mode.chan-experience.experience-focus-mode #view-workbench .workspace>.workspace-heading{display:none!important}
+.chan-experience.experience-focus-mode .experience-chart-actions{padding-bottom:2px}.chan-experience.experience-focus-mode .experience-chart-actions>button{min-height:34px;padding:4px 10px;font-size:12px}
+body.terminal-app.chan-product-mode.chan-experience.experience-focus-mode .chart-panel{display:flex!important;flex-direction:column!important;flex:1;min-height:0;order:1!important;padding:0!important;margin:0!important;overflow:hidden!important}
+body.terminal-app.chan-product-mode.chan-experience.experience-focus-mode #mobileChartPanel{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important}
+.chan-experience.experience-focus-mode .chart-heading,.chan-experience.experience-focus-mode #productSignalStatus,.chan-experience.experience-focus-mode .product-chart-footer,.chan-experience.experience-focus-mode #chartReadout{display:none!important}
+.chan-experience.experience-focus-mode .experience-chart-area{flex:1;min-height:0;gap:10px}
+body.terminal-app.chan-product-mode.chan-experience.experience-focus-mode #chartStage{height:100%!important;min-height:0!important}
+body.terminal-app.chan-product-mode.chan-experience.experience-focus-mode #chart{height:100%!important;min-height:0!important}
+.chan-experience.experience-focus-mode #replayPanel{flex:0 0 auto;margin:6px 0 0!important;padding:7px 10px!important}.chan-experience.experience-focus-mode #replayPanel .replay-heading{margin:0 0 4px}.chan-experience.experience-focus-mode #replayPanel .replay-changes,.chan-experience.experience-focus-mode #replayBasis{display:none}
+.chan-experience.experience-focus-mode>.mobile-bottom-nav,.chan-experience.experience-focus-mode>.app-header{display:none!important}
+@media(max-width:760px){
+ .chan-experience #experienceChartToolbar{order:2}.chan-experience #mobileChartPanel{order:3!important}
+ .chan-experience .experience-chart-actions{margin-right:-4px}.chan-experience .experience-chart-actions>button{min-height:40px;font-size:12px;padding-inline:10px}
+ .chan-experience .experience-chart-area{flex-direction:column}.chan-experience .experience-conditions{width:auto;flex:auto;margin-bottom:10px;max-height:360px}
+ body.terminal-app.chan-product-mode.chan-experience:not(.experience-focus-mode) #view-workbench .experience-chart-area>#chartStage{flex:0 0 auto!important}
+ .chan-experience .experience-conditions button{padding:10px}.chan-experience .experience-conditions .experience-boundaries{margin:8px 0}
+ .chan-experience .product-phase-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.chan-experience .experience-phase-button{min-height:68px}
+ body.terminal-app.chan-product-mode.chan-experience .inspector{top:auto!important;right:0!important;bottom:0!important;left:0!important;width:100%!important;height:min(70dvh,680px)!important;max-height:calc(100dvh - 40px);border-radius:22px 22px 0 0!important;box-sizing:border-box}
+ .chan-experience .inspector-tabs{padding-top:8px!important;height:60px!important}.chan-experience .inspector-tabs:before{content:"";position:absolute;top:6px;left:calc(50% - 20px);width:40px;height:4px;background:var(--product-line);border-radius:4px}
+ .chan-experience.product-inspector-open{overflow:hidden!important}
+ .chan-experience #replayPanel .replay-controls{flex-wrap:wrap}.chan-experience #replayPanel input[type=range]{order:1;flex-basis:100%}
+ .chan-experience.experience-focus-mode .experience-focus-heading{gap:8px}.chan-experience.experience-focus-mode .experience-focus-heading>strong{font-size:13px}.chan-experience.experience-focus-mode .experience-focus-heading>span{font-size:10px}
+ .chan-experience.experience-focus-mode .experience-chart-area{flex-direction:row}.chan-experience.experience-focus-mode .experience-conditions{width:180px;flex:0 0 180px;max-height:none;margin:0;padding:10px}
+ .chan-experience.experience-focus-mode #replayPanel .replay-controls{flex-wrap:nowrap}.chan-experience.experience-focus-mode #replayPanel input[type=range]{order:0;flex-basis:auto}.chan-experience.experience-focus-mode .replay-speed{display:none}
+}
+@media(max-width:520px){.chan-experience.experience-focus-mode .experience-chart-area.has-conditions>#chartStage{display:none}.chan-experience.experience-focus-mode .experience-chart-area.has-conditions .experience-conditions{width:auto;flex:1}.chan-experience .experience-preset-save{display:block}.chan-experience .experience-preset-save label{margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){.chan-experience *{scroll-behavior:auto!important}}
+
+/* Structure explanations and personal notes share the existing local drawer. */
+.chan-experience .structure-parts-table-wrap{max-height:320px;overflow:auto;margin:12px 0;border:1px solid var(--product-line);border-radius:8px}
+.chan-experience .structure-parts-table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.6}
+.chan-experience .structure-parts-table th,.chan-experience .structure-parts-table td{padding:8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--product-line);overflow-wrap:anywhere}
+.chan-experience .structure-parts-table th{position:sticky;top:0;background:var(--product-panel);color:var(--product-muted);font-weight:500}
+.chan-experience .structure-parts-table td small{display:block;margin-top:3px;color:var(--product-muted)}
+.chan-experience .structure-parts-table tr:last-child td{border-bottom:0}
+.chan-experience .structure-parts-table .text-button{padding:0;min-height:30px;font-size:12px;text-align:left}
+.chan-experience .structure-criteria{padding-left:18px;font-size:13px;line-height:1.8}
+.chan-experience .structure-criteria [data-condition-met=false]{color:var(--product-muted)}
+.chan-experience .note-filter{display:grid;gap:8px;margin:14px 0}
+.chan-experience .note-filter label{display:grid;gap:5px;font-size:12px;color:var(--product-muted)}
+.chan-experience .note-filter input,.chan-experience .note-filter select{width:100%;min-width:0;box-sizing:border-box;min-height:36px;font:inherit;padding:7px 9px;color:var(--product-text);background:var(--product-panel-alt);border:1px solid var(--product-line);border-radius:7px}
+.chan-experience .note-item{overflow-wrap:anywhere}
+.chan-experience .note-item.note-focused{outline:2px solid var(--product-blue);outline-offset:3px;border-radius:7px}
+.chan-experience .note-time{margin:6px 0;font-size:13px}
+.chan-experience .note-location-status{font-size:12px;color:var(--product-muted);line-height:1.65}
+.chan-experience .note-actions{display:flex;flex-wrap:wrap;gap:6px}
+.chan-experience .note-actions button:disabled{opacity:.55;cursor:default}
+
+@media(max-width:760px){.chan-experience.product-inspector-open>.mobile-bottom-nav,.chan-experience.product-inspector-open>.experience-widget{visibility:hidden}.chan-experience .inspector-content{padding-bottom:calc(24px + env(safe-area-inset-bottom))}}

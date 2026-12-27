@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Chanlun Engine · 缠论引擎</title>
+<link rel="stylesheet" href="app/chan-onboarding.css?v=0.30.4">
+<script defer src="app/chan-onboarding.js?v=0.30.4"></script>
+<meta name="theme-color" content="#11161d">
+<meta name="description" content="Chanlun Engine：浏览器本地缠论计算与绘图，使用合成案例或自行导入的OHLCV。">
+<link rel="preload" href="vendor/pyodide/pyodide.asm.wasm" as="fetch" type="application/wasm" crossorigin>
+<link rel="preload" href="vendor/pyodide/python_stdlib.zip" as="fetch" crossorigin>
+<link rel="modulepreload" href="vendor/pyodide/pyodide.asm.mjs">
+<link rel="icon" href="app/icon-192.png?v=0.30.4" type="image/png">
+<meta name="chanlun-engine-manifest" content="8954d92306faccfa7b6a4b6f390a2c5f1f28fb4e7cf2bc7168dee81a96b4e5db">
+<meta name="chanlun-feature-chart" content="app/chart-bridge.js?sha256=f115b5352c3170728ad454931fe0cdbba0f503a5e5403fee0e56c569fcf781d9">
+<meta name="chanlun-feature-learning" content="app/workbench-learning.js?sha256=b02f3f8dc6149f2e32d71741f40af4e429919688952e7e3a1d6086dd43a5f7a6">
+<meta name="chanlun-feature-share" content="vendor/ui/qrcode/qrcode.js?sha256=79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c">
+<meta name="chanlun-feature-examples" content="fixtures/examples.json?sha256=feef043f91eae641cf62883189f0b29a80dbca0b11dd54d3859588937c6f2a14">
+<meta name="chanlun-asset-bundles" content="7e821e47c4ab61f61d84d3c32d6c8f78fb9f55a3b42fb1e846ec7b1f924d362f">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="app/theme.js?v=0.30.4"></script>
+<script defer src="app/chan-desk.js?v=0.30.4"></script>
+<link rel="stylesheet" href="app/terminal.css?v=0.30.4">
+<link rel="stylesheet" href="app/theme.css?v=0.30.4">
+<link rel="stylesheet" href="app/chan-product.css?v=0.30.4">
+<link rel="stylesheet" href="app/chan-layout.css?v=0.30.4">
+<link rel="stylesheet" href="app/chan-learning-experience.css?v=0.30.4">
+<link rel="stylesheet" href="app/chan-workspace.css?v=0.30.4">
+<link rel="stylesheet" href="app/chan-experience.css?v=0.30.4">
+<link rel="stylesheet" href="app/chan-native-stage.css?v=0.30.4">
+<link rel="stylesheet" href="app/chan-native-fidelity.css?v=0.30.4">
+<link rel="stylesheet" href="app/chan-native-navigation.css?v=0.30.4">
+<link rel="stylesheet" href="app/site-footer.css">
+<script defer src="app/site-footer.js"></script>
+</head>
+<body class="terminal-app">
+<link rel="stylesheet" href="app/chan-desk.css?v=0.30.4">
+<a class="skip-link" href="#chart">跳到图表</a>
+<header class="app-header">
+  <a class="brand" href="#workbench" aria-label="缠论引擎"><i class="brand-lockup" aria-hidden="true"></i></a>
+  <nav class="main-nav" aria-label="主导航"><a href="#workbench" data-route="workbench">看图</a><a href="#project" data-route="project">数据</a></nav>
+  <button id="openStockSearch" class="stock-search-trigger" aria-label="查找本机数据"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span class="search-label-desktop">查找本机数据</span><span class="search-label-mobile">本机数据</span><kbd>⌘ K</kbd></button>
+  <div class="header-spacer"></div><label class="theme-control"><span>主题</span><select data-theme-select aria-label="界面主题"><option value="cyan">青蓝</option><option value="dark">深色</option></select></label>
+</header>
+<div id="updateNotice" hidden><span>新版本已就绪</span><button class="text-button" id="updateApp" hidden>更新并重载</button></div>
+<div class="storage-warning" id="storageWarning" hidden></div>
+<main id="appMain"><section id="view-workbench" class="view active" aria-label="缠论图表工作台">
+<div class="workspace">
+  <div class="workspace-heading"><div class="security-heading"><div class="dataset-kicker" id="datasetKicker">正在准备数据</div><h1 id="datasetName">正在载入</h1><span id="securityCode" class="security-code"></span><span id="chartPrice" class="chart-price"></span></div><div class="workspace-actions"><button class="button list-toggle" id="openLibrary">本机数据</button></div></div>
+  <div class="toolbar">
+    <div class="period-controls" id="periodControls" aria-label="行情周期"></div>
+    <div class="view-actions">
+      <button class="text-button" id="structureTool">查看结构</button><button class="text-button" id="linkedToggle" aria-controls="linkedPanel">多周期</button><button class="text-button" id="replayToggle" aria-expanded="false" aria-controls="replayPanel">回放</button>
+      <details class="tool-menu" id="layerMenu"><summary>图层</summary><div class="tool-popover"><p class="menu-heading">显示在图表上</p><div class="layer-controls" id="layerControls" aria-label="缠论结构图层"></div></div></details>
+      <details class="tool-menu" id="chartMenu"><summary>更多 <span aria-hidden="true">···</span></summary><div class="tool-popover action-menu">
+        <button id="refreshChart">刷新</button><button id="resetZoom">显示全图</button><button id="crosshairTool" aria-pressed="false">光标吸附：关</button><button id="exportSnapshot" disabled>导出计算结果</button><button id="exportSessionLedger" disabled>导出变化记录</button><button data-go="import">导入数据</button><a href="#project">数据与备份</a>
+      </div></details>
+    </div>
+  </div>
+  <div id="drillBreadcrumb" class="drill-breadcrumb" hidden></div>
+  <div class="chart-panel"><div class="chart-heading"><span id="chartTitle">K线与缠论结构</span><div class="chart-guide" aria-label="图例与术语解释"><button class="term-legend" data-term="fractal" aria-label="了解分型" aria-haspopup="dialog" aria-expanded="false" aria-controls="termPopover"><i class="term-swatch fractal" aria-hidden="true">▲</i>分型<span class="term-symbol" aria-hidden="true">?</span></button><button class="term-legend" data-term="stroke" aria-label="了解笔" aria-haspopup="dialog" aria-expanded="false" aria-controls="termPopover"><i class="term-swatch stroke" aria-hidden="true"></i>笔<span class="term-symbol" aria-hidden="true">?</span></button><button class="term-legend" data-term="segment" aria-label="了解线段" aria-haspopup="dialog" aria-expanded="false" aria-controls="termPopover"><i class="term-swatch segment" aria-hidden="true"></i>线段<span class="term-symbol" aria-hidden="true">?</span></button><button class="term-legend" data-term="center" aria-label="了解中枢" aria-haspopup="dialog" aria-expanded="false" aria-controls="termPopover"><i class="term-swatch center" aria-hidden="true"></i>中枢<span class="term-symbol" aria-hidden="true">?</span></button></div><span id="chartWindow" class="quiet"></span></div>
+    <div class="chart-stage" id="chartStage">
+      <div id="chart" class="chart" tabindex="0" aria-label="K线与缠论结构图"></div>
+      <div class="chart-loading" id="chartLoading" hidden>
+        <div class="chart-loading-card">
+          <div role="status" aria-live="polite" aria-atomic="true"><p class="chart-load-target" id="chartLoadTarget"></p><h2><i class="chart-load-spinner" aria-hidden="true"></i><span id="chartLoadTitle">正在加载图表</span></h2><p class="chart-load-message" id="chartLoadMessage"></p></div>
+          <ol class="chart-load-steps" id="chartLoadSteps" aria-label="图表加载进度"><li><span>1</span><b>加载K线</b></li><li><span>2</span><b>计算缠论</b></li><li><span>3</span><b>绘制图表</b></li></ol>
+          <p class="chart-load-time" id="chartLoadTime"></p>
+          <div class="chart-load-actions" id="chartLoadActions" hidden><button class="button" id="chartLoadRetry">重试</button><button class="text-button" id="chartLoadDismiss">查看保留的图表</button></div>
+        </div>
+      </div>
+    </div>
+    <div id="chartReadout" class="chart-readout" aria-live="polite"></div>
+    <section id="replayPanel" class="research-replay" hidden aria-label="完整前缀历史回放"><div class="replay-heading"><strong>历史回放</strong><span id="replayTime"></span><button id="replayLatest" class="text-button">回到最新</button></div><div class="replay-controls"><button id="replayPrev" class="button" aria-label="上一个观察时点">‹</button><button id="replayPlay" class="button" aria-pressed="false">播放</button><button id="replayNext" class="button" aria-label="下一个观察时点">›</button><input id="replaySlider" type="range" min="0" max="0" value="0" step="1" aria-label="观察时点"><label class="replay-speed"><span class="sr-only">播放间隔</span><select id="replaySpeed" aria-label="播放间隔"><option value="1200">慢速</option><option value="650" selected>正常</option><option value="250">快速</option></select></label></div><div id="replayChanges" class="replay-changes" aria-live="polite"></div><p id="replayBasis" class="quiet"></p></section>
+    <section id="linkedPanel" class="linked-panel" aria-label="同一观察时点的多周期图表"><div class="linked-heading"><strong>多周期联动</strong><span id="linkedClock" class="quiet"></span></div><div id="linkedCharts" class="linked-charts"></div><p id="linkedTimeWindow" class="quiet linked-help">缩放或平移任意图，其他周期按同一时间窗联动。</p></section>
+  </div>
+  <div class="workspace-bottom"><span id="workbenchStatus" role="status">正在准备图表…</span><details class="data-info" id="dataInfo"><summary>数据</summary><div class="data-info-content">
+    <h2>当前图表</h2><p id="datasetMeta" class="dataset-meta"></p><p id="sourceCaption"></p>
+    <details class="dataset-settings"><summary>数据设置 / 导出CSV</summary><div id="datasetSettings"></div></details>
+    <div class="product-strip"><span id="engineStatus">正在准备结构引擎…</span><button class="text-button" id="retryEngine" hidden>重试引擎</button><span id="storageStatus">本机项目</span><span id="offlineStatus">离线资源待检查</span><button class="text-button" id="installApp" hidden>安装到设备</button></div>
+  </div></details></div>
+</div>
+<aside class="inspector" id="rightSidebar" aria-label="数据与结构详情"><div class="inspector-tabs" role="tablist" aria-label="图表侧栏"><button role="tab" aria-selected="false" data-inspector="rules">结构</button><button role="tab" aria-selected="false" data-inspector="notes">笔记 <span id="noteCount">0</span></button><button id="closeInspector" class="icon-button close-inspector" aria-label="关闭侧栏">×</button></div>
+<div id="libraryPanel" class="library-pane" hidden><div class="watch-heading"><h2>本机数据</h2><button id="addStockButton" class="text-button" aria-label="导入数据">＋ 添加</button><button id="closeLibrary" class="icon-button" hidden aria-label="关闭列表">×</button></div><div id="watchlistRows"></div><p class="quiet" id="catalogStatus">仅在此浏览器保存</p>
+<details class="snapshot-section" open><summary>演示与数据</summary><label class="search-field"><input id="librarySearch" type="search" placeholder="筛选数据" aria-label="筛选本机数据"></label><div class="library-list" id="libraryList"></div><button class="button full-width" data-go="import">导入数据</button></details></div>
+<div id="rulesPanel" hidden></div><div id="notesPanel" hidden><div class="inspector-content"><h2>笔记</h2><p class="quiet" id="noteAnchor"></p><button type="button" class="text-button" id="resetNoteAnchor" hidden>改为当前观察</button><div class="note-filter"><label>查看范围<select id="noteScope"><option value="current">当前证券与周期</option><option value="all">全部笔记</option></select></label><label>筛选笔记<input id="noteSearch" type="search" placeholder="按内容或K线时间筛选"></label></div><label class="field">记下笔记<textarea id="noteText" rows="5" maxlength="2000" placeholder="写下看到的结构或变化。"></textarea></label><button class="button primary full-width" id="saveNote">保存笔记</button><p id="noteMessage" class="quiet" aria-live="polite"></p><div id="notesList"></div></div></div></aside><div class="library-backdrop" id="libraryBackdrop" hidden></div></section>
+<section id="view-analysis" class="view" aria-label="缠论分析入口"></section>
+<section id="view-import" class="view single-column" aria-label="导入数据"><div class="page-heading"><p class="dataset-kicker">CSV 数据</p><h1>导入数据</h1><p>选择CSV文件，或粘贴表格内容。</p></div><div class="import-steps"><span>01 选择数据</span><span>02 对应字段</span><span>03 导入</span></div><div class="form-panel"><div class="file-row"><label class="file-button button">选择CSV文件<input id="csvFile" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values"></label><span class="quiet" id="csvFilename">还未选择文件</span><button class="text-button" id="fillSampleCsv">使用合成示例</button></div><label class="field">或粘贴表格文本<textarea id="csvText" rows="7" spellcheck="false" placeholder="timestamp,open,high,low,close,volume&#10;2024-07-01 10:00,100,102,99,101,1200"></textarea></label><div class="form-grid"><label class="field">证券代码 / 标识<input id="importSymbol" value="MY-SNAPSHOT" maxlength="40"></label><label class="field">显示名称<input id="importName" value="我的历史快照" maxlength="60"></label><label class="field">周期<select id="importTimeframe" aria-label="周期"><option value="30m">30分钟</option><option value="60m">60分钟</option><option value="1d">日线</option><option value="1w">周线</option></select></label><label class="field">时区<select id="importTimezone" aria-label="时区"><option value="Asia/Shanghai">Asia/Shanghai</option><option value="UTC">UTC</option></select></label><label class="field">K线时间<select id="importSemantics" aria-label="K线时间"><option value="bar_close">K线结束时刻</option><option value="bar_open">K线开始时刻</option><option value="unknown">暂不确定</option></select></label><label class="field">复权方式<select id="importAdjustment" aria-label="复权方式"><option value="unknown">暂不确定</option><option value="none">不复权</option><option value="forward">前复权</option><option value="backward">后复权</option></select></label><label class="field wide-field">数据来源<input id="importSource" placeholder="如：本机导出的历史行情" maxlength="200"></label></div><div id="mappingPanel" hidden><h2>字段对应</h2><div class="mapping-grid" id="mappingGrid"></div></div><div class="form-actions"><button class="button" id="checkCsv">检查数据</button><button class="button primary" id="commitCsv" disabled>导入</button></div><div id="validationResult" aria-live="polite"></div></div></section>
+<section id="view-project" class="view single-column" aria-label="数据与备份"><div class="page-heading"><p class="dataset-kicker">备份与接续</p><h1>数据与备份</h1><p>备份数据、笔记、自选、显示方案与学习记录，在另一台设备接着看。</p></div><div class="project-grid"><div class="form-panel"><h2>备份完整工作区</h2><p id="projectSummary"></p><p class="quiet">包含已保存的数据、图表笔记、当前看图位置、自选组织、显示方案和学习记录。</p><button class="button primary" data-action="export">下载项目包（JSON）</button><button class="button" id="restoreRecovery" disabled>恢复导入前的数据</button></div><div class="form-panel"><h2>恢复项目</h2><label class="file-button button">选择项目包<input id="projectFile" type="file" accept=".json,.chanlun.json,application/json"></label><label class="field">或粘贴项目内容<textarea id="projectJson" rows="5" spellcheck="false" placeholder="粘贴另一个设备导出的项目包"></textarea></label><button class="button" id="checkProject">检查项目包</button><div id="projectValidation" aria-live="polite"></div><button class="button primary" id="commitProject" disabled>替换当前项目</button><p class="quiet">替换前会保留一份恢复副本。</p></div></div><div class="form-panel"><h2>数据清单</h2><div id="projectDatasets"></div></div><div class="form-panel"><h2>离线与安装</h2><p id="offlineDetail">准备好离线资源后，可离线打开页面。</p><button class="button" id="prepareOffline">检查离线资源</button><p class="quiet">手机可在浏览器菜单中选择“添加到主屏幕”。</p></div><div class="project-links"><a href="docs/help.html">使用说明 ↗</a><a href="docs/engine.html">关于 ↗</a><a href="docs/privacy.html">数据管理 ↗</a><a href="THIRD_PARTY_NOTICES.md">开源许可 ↗</a></div></section>
+</main><nav class="mobile-bottom-nav" aria-label="手机工作区"><button data-mobile="chart" class="active" aria-current="page">图表</button><button data-mobile="rules">结构</button><button data-mobile="notes">笔记</button><button data-mobile="project">数据</button></nav>
+<div id="toast" class="toast" role="status" hidden></div>
+<script defer src="app/chan-note-core.js?v=0.30.4"></script><script defer src="app/chan-inspector-core.js?v=0.30.4"></script><script defer src="app/workspace-core.js?v=0.30.4"></script><script defer src="app/research-core.js?v=0.30.4"></script><script defer src="app/engine-client.js?v=0.30.4"></script><script defer src="app/terms.js?v=0.30.4"></script><script type="module" src="app/chart-bridge.js?v=0.30.4"></script><script defer src="app/chan-display-core.js?v=0.30.4"></script><script defer src="app/terminal.js?v=0.30.4"></script><script defer src="app/chan-tools-core.js?v=0.30.4"></script><script defer src="app/chan-force-evidence.js?v=0.30.4"></script><script defer src="app/chan-summary.js?v=0.30.4"></script><script defer src="vendor/ui/qrcode/qrcode.js?v=0.30.4"></script><script defer src="app/chan-share.js?v=0.30.4"></script><script defer src="app/chan-signal-explanation.js?v=0.30.4"></script><script defer src="app/chan-product-runtime.js?v=0.30.4"></script><script defer src="app/chan-product-ui.js?v=0.30.4"></script><script defer src="app/chan-mobile-ui.js?v=0.30.4"></script><script defer src="app/chan-layout.js?v=0.30.4"></script><script defer src="app/chan-workspace-core.js?v=0.30.4"></script><script defer src="app/chan-book-index.js?v=0.30.4"></script><script defer src="app/chan-learning-content.js?v=0.30.4"></script><script defer src="app/chan-learning-core.js?v=0.30.4"></script><script defer src="app/chan-learning-experience.js?v=0.30.4"></script><script defer src="app/chan-workspace-experience.js?v=0.30.4"></script><script defer src="app/chan-experience.js?v=0.30.4"></script><script defer src="app/chan-native-stage.js?v=0.30.4"></script><script defer src="app/chan-native-fidelity.js?v=0.30.4"></script><script defer src="app/chan-native-navigation.js?v=0.30.4"></script><footer id="siteFooter" class="site-footer" aria-label="网站备案信息" hidden><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">粤ICP备2026035279号-1</a></footer>
+
+</body></html>

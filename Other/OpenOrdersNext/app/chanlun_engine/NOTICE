@@ -1,0 +1,19 @@
+Chanlun Engine / 缠论引擎
+Copyright 2026 Noah and contributors.
+
+The project owner releases the project-owned Python engine, browser application,
+research-chart integration, scripts, tests and synthetic fixtures in this public
+edition under the Apache License, Version 2.0. The engine is a versioned fork of
+the owner's earlier research implementation; its frozen fingerprints are recorded
+in engine/manifest.json. This grant covers the source distributed here only.
+
+项目所有者将此公开版本中的自有 Python 引擎、浏览器应用、图表集成、脚本、
+测试及合成样本按 Apache-2.0 发布。引擎来自所有者此前的研究实现，冻结指纹
+见 engine/manifest.json。本许可仅覆盖此仓库实际发布的自有源码。
+
+Third-party runtime and component licenses remain in force; see
+THIRD_PARTY_NOTICES.md and the original vendor LICENSE/NOTICE files.
+Chan Theory is attributed to 缠中说禅. No rights in the original lessons, books,
+figures, third-party market data or third-party trademarks are claimed or granted.
+第三方组件保留原许可；缠论思想归原作者缠中说禅。本仓库不授予原著、书籍、
+原图、第三方行情或商标的权利。私有数据管道不属于本次公开源码及许可范围。

@@ -1,0 +1,65 @@
+/* Workspace organization inherits the product's existing palettes and density. */
+body.terminal-app.chan-product-mode .workspace-watch-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 20px 0 12px; }
+body.terminal-app.chan-product-mode .workspace-watch-controls label,
+body.terminal-app.chan-product-mode .workspace-preset-form label,
+body.terminal-app.chan-product-mode .workspace-group-dialog label { display: flex; flex-direction: column; gap: 6px; min-width: 0; color: var(--product-muted); font-size: 13px; }
+body.terminal-app.chan-product-mode .workspace-watch-controls input,
+body.terminal-app.chan-product-mode .workspace-watch-controls select,
+body.terminal-app.chan-product-mode .workspace-watch-tools select,
+body.terminal-app.chan-product-mode .workspace-preset-form input,
+body.terminal-app.chan-product-mode .workspace-group-dialog input { min-height: 44px; max-width: 100%; min-width: 0; padding: 9px 11px; border: 1px solid var(--product-line); border-radius: 5px; background: var(--product-panel); color: var(--product-text); font: inherit; font-size: 14px; }
+body.terminal-app.chan-product-mode .workspace-watch-search { flex: 1; }
+body.terminal-app.chan-product-mode .workspace-watch-controls .workspace-watch-search input { width: 100%; }
+body.terminal-app.chan-product-mode .workspace-watch-scope { margin: 0 0 12px; }
+body.terminal-app.chan-product-mode .workspace-status { min-height: 0; margin: 8px 0; color: var(--product-muted); font-size: 14px; overflow-wrap: anywhere; }
+body.terminal-app.chan-product-mode .workspace-status:empty { display: none; }
+body.terminal-app.chan-product-mode .workspace-watch-row { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(160px, 210px) minmax(280px, auto); gap: 18px; align-items: center; padding: 18px 0; border-top: 1px solid var(--product-line); }
+body.terminal-app.chan-product-mode .workspace-watch-open { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 0; text-align: left; border: 0; background: transparent; color: var(--product-text); cursor: pointer; }
+body.terminal-app.chan-product-mode .workspace-watch-open strong { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+body.terminal-app.chan-product-mode .workspace-watch-open > span,
+body.terminal-app.chan-product-mode .workspace-watch-open > small { color: var(--product-muted); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
+body.terminal-app.chan-product-mode .workspace-pinned { margin-right: 8px; color: var(--product-blue); font-size: 12px; font-weight: 500; }
+body.terminal-app.chan-product-mode .workspace-watch-quote { display: grid; grid-template-columns: 1fr 104px; align-items: center; gap: 4px 10px; min-width: 0; font-variant-numeric: tabular-nums; }
+body.terminal-app.chan-product-mode .workspace-watch-quote > strong { font-size: 17px; font-weight: 600; }
+body.terminal-app.chan-product-mode .workspace-watch-quote > small { grid-column: 1 / -1; color: var(--product-muted); font-size: 12px; overflow-wrap: anywhere; }
+body.terminal-app.chan-product-mode .workspace-spark { display: block; color: var(--product-blue); }
+body.terminal-app.chan-product-mode .workspace-spark-empty { color: var(--product-muted); font-size: 12px; }
+body.terminal-app.chan-product-mode .workspace-watch-tools { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; align-items: center; }
+body.terminal-app.chan-product-mode .workspace-watch-tools .button { min-height: 44px; padding: 8px 10px; font-size: 13px; }
+body.terminal-app.chan-product-mode .workspace-watch-tools select { width: 118px; padding-left: 8px; padding-right: 8px; }
+body.terminal-app.chan-product-mode .workspace-adjacent { display: flex; gap: 6px; }
+body.terminal-app.chan-product-mode .workspace-adjacent[hidden] { display: none !important; }
+body.terminal-app.chan-product-mode #experienceChartToolbar .workspace-adjacent { flex: 0 0 auto; width: auto; }
+body.terminal-app.chan-product-mode #experienceChartToolbar .workspace-adjacent .button { width: auto; min-width: 72px; border-radius: 10px; padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+body.terminal-app.chan-product-mode .workspace-adjacent .button { min-height: 40px; }
+body.terminal-app.chan-product-mode .workspace-preset-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 16px 0; }
+body.terminal-app.chan-product-mode .workspace-preset-form label { flex: 1; }
+body.terminal-app.chan-product-mode .workspace-preset-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--product-line); padding: 12px 0; }
+body.terminal-app.chan-product-mode .workspace-preset-row strong { flex: 1; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+body.terminal-app.chan-product-mode .workspace-group-dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); overflow: auto; padding: 24px; border: 1px solid var(--product-line); border-radius: 8px; background: var(--product-panel); color: var(--product-text); }
+body.terminal-app.chan-product-mode .workspace-group-dialog::backdrop { background: #0007; }
+body.terminal-app.chan-product-mode .workspace-group-dialog h2 { margin: 0 0 20px; font-size: 18px; }
+body.terminal-app.chan-product-mode .workspace-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+body.terminal-app.chan-product-mode .workspace-watch button:focus-visible,
+body.terminal-app.chan-product-mode .workspace-watch-controls :focus-visible,
+body.terminal-app.chan-product-mode .workspace-presets :focus-visible,
+body.terminal-app.chan-product-mode .workspace-group-dialog :focus-visible { outline: 2px solid var(--product-blue); outline-offset: 3px; }
+@media (max-width: 1100px) {
+  body.terminal-app.chan-product-mode .workspace-watch-row { grid-template-columns: minmax(160px, 1fr) minmax(150px, 210px); }
+  body.terminal-app.chan-product-mode .workspace-watch-tools { grid-column: 1 / -1; justify-content: flex-start; }
+}
+@media (max-width: 560px) {
+  body.terminal-app.chan-product-mode .workspace-watch-controls { align-items: stretch; gap: 10px; }
+  body.terminal-app.chan-product-mode .workspace-watch-controls > label { flex: 1 1 100%; }
+  body.terminal-app.chan-product-mode .workspace-watch-controls > button { flex: 1 1 40%; }
+  body.terminal-app.chan-product-mode .workspace-watch-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  body.terminal-app.chan-product-mode .workspace-watch-quote { width: 100%; grid-template-columns: minmax(0, 1fr) 104px; }
+  body.terminal-app.chan-product-mode .workspace-watch-tools { grid-column: 1; gap: 7px; }
+  body.terminal-app.chan-product-mode .workspace-watch-tools select { width: 100%; }
+  body.terminal-app.chan-product-mode .workspace-watch-tools > label { flex: 1 1 calc(100% - 100px); }
+  body.terminal-app.chan-product-mode .workspace-watch-tools .button { flex: 1 0 auto; }
+  body.terminal-app.chan-product-mode .workspace-preset-form > label { flex-basis: 100%; }
+  body.terminal-app.chan-product-mode .workspace-preset-form > button { width: 100%; }
+  body.terminal-app.chan-product-mode .workspace-adjacent { width: 100%; }
+  body.terminal-app.chan-product-mode .workspace-adjacent .button { flex: 1; }
+}

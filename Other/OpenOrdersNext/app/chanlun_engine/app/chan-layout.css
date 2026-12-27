@@ -1,0 +1,146 @@
+/* Reference-led composition over the existing product theme and controls. */
+body.terminal-app.chan-product-mode.chan-reference-layout .workspace-heading{display:grid;grid-template-columns:1fr minmax(150px,auto) 1fr;align-items:center;gap:16px;padding:8px 0 16px}
+body.chan-reference-layout .product-security-navigation{display:flex;gap:6px;justify-self:start}
+body.chan-reference-layout .security-heading{display:flex;flex-direction:column;align-items:center;gap:0;min-width:0;text-align:center}
+body.chan-reference-layout .product-security-title{font-size:21px;font-weight:700;line-height:1.4;white-space:nowrap;font-variant-numeric:tabular-nums}
+body.terminal-app.chan-product-mode.chan-reference-layout .workspace-heading h1{font-size:13px;font-weight:500;color:var(--product-muted);line-height:1.5;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.chan-reference-layout #securityCode{display:none}
+body.terminal-app.chan-product-mode.chan-reference-layout .workspace-actions{justify-self:end;width:auto;gap:6px}
+body.terminal-app.chan-product-mode.chan-reference-layout .workspace-actions .button,
+body.terminal-app.chan-product-mode.chan-reference-layout .product-security-navigation .button{width:38px;min-width:38px;min-height:38px;padding:9px;border-radius:50%;background:var(--product-panel);border:1px solid var(--product-line)}
+body.chan-reference-layout .workspace-actions .button>span{display:none}
+body.chan-reference-layout .product-security-navigation svg,
+body.chan-reference-layout .product-quick-tools svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.terminal-app.chan-product-mode.chan-reference-layout #productOverview{border:0;border-radius:20px;background:var(--product-panel);overflow:visible;margin-bottom:12px}
+body.terminal-app.chan-product-mode.chan-reference-layout .product-ladder-heading{padding:14px 16px 6px;gap:12px}
+body.chan-reference-layout .product-ladder-lead{min-width:0;flex:0 1 auto}
+body.terminal-app.chan-product-mode.chan-reference-layout #productOverallStatus{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+body.terminal-app.chan-product-mode.chan-reference-layout #productOverallStatus>strong{font-size:19px;color:var(--product-blue)}
+body.terminal-app.chan-product-mode.chan-reference-layout .product-overview-main{padding:0;margin-top:2px;gap:6px}
+body.chan-reference-layout .product-overview-main .product-eyebrow{font-size:12px;color:var(--product-muted)}
+body.terminal-app.chan-product-mode.chan-reference-layout .product-ladder-modes{flex-shrink:0;padding:3px}
+body.terminal-app.chan-product-mode.chan-reference-layout .product-ladder-modes button{min-height:30px;padding:3px 11px;font-size:13px}
+body.terminal-app.chan-product-mode.chan-reference-layout #productPeriodCards{grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 12px 12px;gap:8px}
+body.terminal-app.chan-product-mode.chan-reference-layout #productPeriodCards .product-period-card{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;min-height:112px;padding:12px;border-radius:12px;background:var(--product-panel-alt);text-align:left;white-space:normal}
+body.terminal-app.chan-product-mode.chan-reference-layout #productPeriodCards .product-period-name{font-size:13px;color:var(--product-muted)}
+body.terminal-app.chan-product-mode.chan-reference-layout #productPeriodCards .product-period-trend{font-size:14px;line-height:1.5;font-weight:650;color:var(--product-text)}
+body.terminal-app.chan-product-mode.chan-reference-layout #productPeriodCards .product-period-note{font-size:12px;line-height:1.5;color:var(--product-muted)}
+body.terminal-app.chan-product-mode.chan-reference-layout #productPeriodCards .product-period-signal{font-size:12px;line-height:1.5;margin-top:auto;color:var(--product-muted);font-variant-numeric:tabular-nums}
+body.terminal-app.chan-product-mode.chan-reference-layout #productPeriodCards .product-period-signal[data-side=buy]{color:var(--product-red)}
+body.terminal-app.chan-product-mode.chan-reference-layout #productPeriodCards .product-period-signal[data-side=sell]{color:var(--product-green)}
+body.terminal-app.chan-product-mode.chan-reference-layout .product-primary-layers{padding:0;border:0;background:transparent;gap:5px;flex-wrap:nowrap;margin-bottom:10px;justify-content:flex-start;overflow:visible}
+body.terminal-app.chan-product-mode.chan-reference-layout .product-primary-layers>button,
+body.terminal-app.chan-product-mode.chan-reference-layout .product-layer-more>summary{border:0;border-radius:18px;min-height:32px;padding:4px 10px;background:var(--product-panel);font-size:12px;white-space:nowrap}
+body.terminal-app.chan-product-mode.chan-reference-layout .product-primary-layers>button[aria-pressed=true]{background:var(--product-panel-alt)}
+body.chan-reference-layout .product-primary-layers .product-control-label{display:none}
+body.terminal-app.chan-product-mode.chan-reference-layout .product-primary-layers>.product-quick-tools{margin-left:auto;padding:4px 10px;color:var(--product-blue)}
+body.terminal-app.chan-product-mode.chan-reference-layout .chart-panel{border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+body.terminal-app.chan-product-mode.chan-reference-layout.mobile-chart-workspace #mobileChartPanel{border:0;border-radius:0;background:transparent;box-shadow:none;padding:0}
+body.terminal-app.chan-product-mode.chan-reference-layout .chart-heading{min-height:25px;padding:0 1px 6px;border:0;background:transparent;justify-content:space-between}
+body.chan-reference-layout #chartTitle,body.chan-reference-layout #chartWindow{display:none}
+body.terminal-app.chan-product-mode.chan-reference-layout .chart-heading .chart-price{font-size:17px;color:var(--product-text);line-height:1.3}
+body.terminal-app.chan-product-mode.chan-reference-layout .chart-heading .chart-price small{font-size:12px;color:var(--product-muted);margin-left:10px}
+body.terminal-app.chan-product-mode.chan-reference-layout #chartStage{height:clamp(594px,calc(100dvh - 330px),760px);background:var(--product-bg);border:0}
+body.terminal-app.chan-product-mode.chan-reference-layout #chart{height:100%;border:0;border-radius:0}
+body.chan-reference-layout #chartReadout[hidden]{display:none}
+body.chan-reference-layout .product-chart-footer{padding-top:4px}
+body.chan-reference-layout .product-chart-footer-controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body.terminal-app.chan-product-mode.chan-reference-layout .product-chart-buttons{display:flex;gap:4px}
+body.terminal-app.chan-product-mode.chan-reference-layout .product-chart-buttons>button{width:36px;min-width:36px;min-height:34px;padding:5px;font-size:18px;border:0;background:transparent}
+body.terminal-app.chan-product-mode.chan-reference-layout .product-chart-buttons>button>span{display:none}
+body.chan-reference-layout .product-chart-footer .dataset-kicker{margin-top:4px;color:var(--product-muted);font-size:11px;line-height:1.5}
+body.chan-reference-layout .product-mobile-chart-controls{display:contents}
+body.chan-reference-layout .product-compact-search{position:fixed;inset:auto;top:var(--search-top,12px);left:var(--search-center,50%);transform:translateX(-50%);margin:0;width:min(520px,var(--search-width,calc(100% - 24px)));padding:16px;border:1px solid var(--product-line);border-radius:20px;background:var(--product-panel);color:var(--product-text);overflow:hidden;min-height:0;max-height:var(--search-height,calc(100dvh - 24px))}
+body.chan-reference-layout .product-compact-search[open]{display:flex;flex-direction:column}
+body.chan-reference-layout .product-compact-search [data-search-body]{display:flex;min-height:0;overflow:hidden}
+body.chan-reference-layout .product-compact-search::backdrop{background:rgb(0 0 0 / 55%)}
+body.compact-search-open{overflow:hidden}
+body.chan-reference-layout .product-compact-search-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-shrink:0}
+body.chan-reference-layout .product-compact-search .product-search{display:flex;flex-direction:column;min-height:0;width:100%;max-width:none;flex:1}
+body.chan-reference-layout .product-compact-search .stock-search-trigger{width:100%;margin:0;max-width:none;flex:0 0 auto}
+body.chan-reference-layout .product-compact-search .stock-search-trigger input{height:40px;min-height:40px;font-size:16px}
+body.chan-reference-layout .product-compact-search-heading>button{min-width:44px;min-height:44px;padding:8px}
+body.terminal-app.chan-product-mode.chan-reference-layout .product-compact-search .product-search-dropdown{position:relative;inset:auto;width:100%;min-height:0;max-height:none;margin-top:8px;overflow:auto;overscroll-behavior:contain;box-shadow:none;flex:1}
+@media(max-width:760px){
+ body.terminal-app.chan-product-mode.chan-reference-layout:has(#view-workbench.active)>.app-header{display:none}
+ body.terminal-app.chan-product-mode.chan-reference-layout.mobile-chart-workspace .workspace{padding:12px 12px 96px;gap:0}
+ body.terminal-app.chan-product-mode.chan-reference-layout.mobile-chart-workspace .workspace-heading{display:grid;grid-template-columns:84px minmax(0,1fr) 84px;gap:4px;padding:0 0 12px;order:0}
+ body.chan-reference-layout .product-security-navigation{gap:4px}
+ body.terminal-app.chan-product-mode.chan-reference-layout .workspace-actions{gap:4px}
+ body.terminal-app.chan-product-mode.chan-reference-layout .product-security-navigation .button,
+ body.terminal-app.chan-product-mode.chan-reference-layout .workspace-actions .button{width:40px;min-width:40px;min-height:40px;padding:9px}
+ body.chan-reference-layout .product-security-title{font-size:17px}
+ body.terminal-app.chan-product-mode.chan-reference-layout .workspace-heading h1{font-size:12px;max-width:100%}
+ body.chan-reference-layout.mobile-chart-workspace .product-mobile-chart-controls{display:block;order:1}
+ body.terminal-app.chan-product-mode.chan-reference-layout #productOverview{margin-bottom:8px;border-radius:18px}
+ body.terminal-app.chan-product-mode.chan-reference-layout .product-ladder-heading{padding:10px 12px 4px;gap:8px}
+ body.terminal-app.chan-product-mode.chan-reference-layout #productOverallStatus{gap:4px;line-height:1.3}
+ body.terminal-app.chan-product-mode.chan-reference-layout .product-overview-main{font-size:12px;line-height:1.2}
+ body.terminal-app.chan-product-mode.chan-reference-layout #productOverallStatus>strong{font-size:17px}
+ body.terminal-app.chan-product-mode.chan-reference-layout #productOverallStatus>.product-state{font-size:11px;padding:0 4px}
+ body.chan-reference-layout #productTrendPreview{width:64px;min-width:36px;height:36px;align-self:center}
+ body.terminal-app.chan-product-mode.chan-reference-layout .product-ladder-modes button{font-size:12px;padding-inline:8px;min-height:28px}
+ body.terminal-app.chan-product-mode.chan-reference-layout #productPeriodCards{padding:6px 10px 10px;gap:6px}
+ body.terminal-app.chan-product-mode.chan-reference-layout #productPeriodCards .product-period-card{min-height:100px;padding:8px 7px;gap:3px}
+ body.terminal-app.chan-product-mode.chan-reference-layout #productPeriodCards .product-period-name{font-size:12px}
+ body.terminal-app.chan-product-mode.chan-reference-layout #productPeriodCards .product-period-trend{font-size:13px}
+ body.terminal-app.chan-product-mode.chan-reference-layout #productPeriodCards .product-period-note,
+ body.terminal-app.chan-product-mode.chan-reference-layout #productPeriodCards .product-period-signal{font-size:11px}
+ body.terminal-app.chan-product-mode.chan-reference-layout .product-primary-layers{gap:4px;margin-bottom:4px}
+ body.terminal-app.chan-product-mode.chan-reference-layout .product-primary-layers>button,
+ body.terminal-app.chan-product-mode.chan-reference-layout .product-layer-more>summary{min-height:30px;padding:3px 8px;font-size:12px}
+ body.terminal-app.chan-product-mode.chan-reference-layout .product-primary-layers>.product-quick-tools{padding:4px 7px}
+ body.terminal-app.chan-product-mode.chan-reference-layout #mobileChartPanel{order:2;margin:0}
+ body.terminal-app.chan-product-mode.chan-reference-layout #chartStage{height:clamp(368px,calc(100dvh - 420px),500px)}
+ body.terminal-app.chan-product-mode.chan-reference-layout #chartReadout{font-size:11px;padding:4px 0;overflow-wrap:anywhere}
+ body.chan-reference-layout #mobileAnalysisPanel #productAnalysis>.product-analysis-disclosure{display:none}
+ body.chan-reference-layout #mobileAnalysisPanel .product-analysis-tabs{display:none}
+ body.chan-reference-layout #mobileAnalysisPanel .product-judgments{margin-top:10px;padding-inline:0}
+ body.chan-reference-layout #mobileToolsPanel>.toolbar{display:block}
+ body.chan-reference-layout #mobileToolsPanel .product-view-menu>summary{display:none}
+ body.chan-reference-layout #mobileToolsPanel #linkedToggle{display:none}
+ body.terminal-app.chan-product-mode.chan-reference-layout .mobile-bottom-nav{left:50%;right:auto;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(300px,calc(100% - 40px));height:62px;min-height:62px;border:1px solid var(--product-line);border-radius:34px;background:var(--product-panel);padding:5px 8px;gap:6px;backdrop-filter:blur(14px);z-index:100}
+ body.terminal-app.chan-product-mode.chan-reference-layout .mobile-bottom-nav>a{border:0;border-radius:26px;min-height:50px;font-size:11px;line-height:1.25;gap:1px}
+ body.terminal-app.chan-product-mode.chan-reference-layout .mobile-bottom-nav>a[aria-current=page]{background:var(--product-panel-alt);color:var(--product-blue)}
+}
+@media(max-width:350px){
+ body.terminal-app.chan-product-mode.chan-reference-layout.mobile-chart-workspace .workspace-heading{grid-template-columns:72px minmax(0,1fr) 72px}
+ body.terminal-app.chan-product-mode.chan-reference-layout .product-security-navigation .button,
+ body.terminal-app.chan-product-mode.chan-reference-layout .workspace-actions .button{width:34px;min-width:34px;min-height:36px;padding:7px}
+ body.chan-reference-layout .product-security-title{font-size:15px}
+ body.terminal-app.chan-product-mode.chan-reference-layout .product-primary-layers>button,
+ body.terminal-app.chan-product-mode.chan-reference-layout .product-layer-more>summary{padding-inline:6px;font-size:11px}
+ body.terminal-app.chan-product-mode.chan-reference-layout .product-primary-layers{gap:3px}
+ body.terminal-app.chan-product-mode.chan-reference-layout #productPeriodCards .product-period-card{padding-inline:3px}
+}
+
+/* Fullscreen has a reachable exit and gives its height to the plot. */
+body.chan-reference-layout .workspace:fullscreen,
+body.chan-reference-layout.product-fullscreen .workspace{padding:44px 10px 8px!important;overflow:auto;background:var(--product-bg)}
+body.chan-reference-layout .workspace:fullscreen>:not(.workspace-heading):not(.chart-panel),
+body.chan-reference-layout.product-fullscreen .workspace>:not(.workspace-heading):not(.chart-panel){display:none!important}
+body.chan-reference-layout .workspace:fullscreen>.workspace-heading,
+body.chan-reference-layout.product-fullscreen .workspace>.workspace-heading{position:fixed;top:8px;left:14px;display:block!important;padding:0;min-height:0;z-index:100}
+body.chan-reference-layout .workspace:fullscreen .workspace-heading :is(.product-security-navigation,.workspace-actions,#datasetName),
+body.chan-reference-layout.product-fullscreen .workspace .workspace-heading :is(.product-security-navigation,.workspace-actions,#datasetName){display:none}
+body.chan-reference-layout .workspace:fullscreen #mobileChartPanel,
+body.chan-reference-layout.product-fullscreen .workspace #mobileChartPanel{display:block!important;width:100%;margin:0}
+body.chan-reference-layout .workspace:fullscreen #mobileChartPanel>.chart-heading,
+body.chan-reference-layout.product-fullscreen .workspace #mobileChartPanel>.chart-heading{display:none}
+body.chan-reference-layout .workspace:fullscreen #productSignalStatus,
+body.chan-reference-layout.product-fullscreen .workspace #productSignalStatus{display:none}
+body.chan-reference-layout .workspace:fullscreen #chartStage,
+body.chan-reference-layout.product-fullscreen .workspace #chartStage{height:calc(100dvh - 56px)!important;min-height:0!important}
+body.chan-reference-layout .workspace:fullscreen:has(#chartReadout:not([hidden])) #chartStage,
+body.chan-reference-layout.product-fullscreen .workspace:has(#chartReadout:not([hidden])) #chartStage{height:calc(100dvh - 104px)!important}
+body.chan-reference-layout .workspace:fullscreen #chartReadout:not([hidden]),
+body.chan-reference-layout.product-fullscreen .workspace #chartReadout:not([hidden]){position:fixed;left:12px;right:12px;bottom:8px;z-index:101;max-height:44px;overflow:auto;margin:0;background:var(--product-panel)}
+body.chan-reference-layout .workspace:fullscreen .product-chart-footer,
+body.chan-reference-layout.product-fullscreen .workspace .product-chart-footer{position:fixed;top:5px;right:10px;z-index:101;padding:3px;border-radius:20px;background:var(--product-panel)}
+body.chan-reference-layout .workspace:fullscreen .product-chart-footer :is(.dataset-kicker,button:not([data-product-action=fullscreen])),
+body.chan-reference-layout.product-fullscreen .workspace .product-chart-footer :is(.dataset-kicker,button:not([data-product-action=fullscreen])){display:none}
+
+body.market-starting #productOverview,body.market-starting #productSourceWarnings,body.market-starting .product-primary-layers,body.market-starting .workspace .chart-panel,body.market-starting #mobileAnalysisPanel,body.market-starting #mobileComparisonPanel,body.market-starting #mobileIndicatorsPanel,body.market-starting #mobileToolsPanel,body.market-starting #productAnalysis,body.market-starting #linkedPanel,body.market-starting .workspace .toolbar,body.market-starting .product-chart-footer{display:none!important}
+body.market-starting .workspace-actions,body.market-starting [data-layout-back],body.market-starting .mobile-bottom-nav,body.market-starting .main-nav,body.market-starting .product-account-menu{visibility:hidden}
+body.chan-reference-layout #marketStartup{margin:12px 0;order:2}
+body.chan-reference-layout #marketStartup p{margin:12px 0;line-height:1.6;color:var(--product-muted)}

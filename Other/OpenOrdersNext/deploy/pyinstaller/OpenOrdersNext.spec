@@ -54,6 +54,9 @@ TRADEX_SOURCE = os.path.abspath(
     os.environ.get("TRADEX_SOURCE_DIR") or os.path.join(REPO_ROOT, "tradex-source")
 )
 TRADEX_HUB = os.path.join(TRADEX_SOURCE, "hub")
+CHANLUN_SOURCE = os.path.abspath(
+    os.environ.get("CHANLUN_SOURCE_DIR") or os.path.join(APP_ROOT, "chanlun_engine")
+)
 
 # Pine 引擎升级(2026-12-01 拍板,随发版生效):上游 TradeX 的
 # build/package.json 锁着 @luxalgo/vela-pinets 0.2.18 / pinets
@@ -146,6 +149,32 @@ elif os.environ.get("ALLOW_NO_TRADEX", "0") != "1":
         % TRADEX_HUB
     )
 
+_chanlun_datas = []
+if (
+    os.path.isfile(os.path.join(CHANLUN_SOURCE, "engine", "product_adapter.py"))
+    and os.path.isfile(os.path.join(CHANLUN_SOURCE, "index.html"))
+):
+    for path in glob.glob(os.path.join(CHANLUN_SOURCE, "**", "*"), recursive=True):
+        if not os.path.isfile(path):
+            continue
+        rel = os.path.relpath(path, CHANLUN_SOURCE)
+        parts = rel.split(os.sep)
+        if parts[0] in ("tests", "website", "__pycache__", ".git"):
+            continue
+        if len(parts) >= 2 and parts[0] == "vendor" and parts[1] == "pyodide":
+            continue
+        if "__pycache__" in parts or rel.endswith(".pyc") or os.path.basename(rel).startswith("."):
+            continue
+        rel_dir = os.path.dirname(rel)
+        dest_dir = os.path.join("chanlun_engine", rel_dir) if rel_dir else "chanlun_engine"
+        _chanlun_datas.append((path, dest_dir))
+    _pine_log("[chanlun-bundle] collected %d files from %s" % (len(_chanlun_datas), CHANLUN_SOURCE))
+elif os.environ.get("ALLOW_NO_CHANLUN", "0") != "1":
+    raise SystemExit(
+        "chanlun_engine/engine/product_adapter.py not found at %s (set CHANLUN_SOURCE_DIR or ALLOW_NO_CHANLUN=1)"
+        % CHANLUN_SOURCE
+    )
+
 a = Analysis(
     [LAUNCHER],
     pathex=[APP_ROOT],
@@ -153,6 +182,7 @@ a = Analysis(
     datas=(
         [(STATIC_DIR, os.path.join("openorders", "web", "static"))]
         + _tradex_datas
+        + _chanlun_datas
         + _mt5_datas
         + _np_datas
         + _tz_datas

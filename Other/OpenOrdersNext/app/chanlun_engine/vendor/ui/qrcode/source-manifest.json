@@ -1,0 +1,38 @@
+{
+  "package": "qrcode-generator",
+  "version": "2.0.4",
+  "license": "MIT",
+  "repository": "https://github.com/kazuhikoarase/qrcode-generator",
+  "upstream_commit": "83b7e8fe3fddd3b0368dbafd6ce56995bd25e3c8",
+  "registry_metadata": "https://registry.npmjs.org/qrcode-generator/2.0.4",
+  "tarball_url": "https://registry.npmjs.org/qrcode-generator/-/qrcode-generator-2.0.4.tgz",
+  "npm_integrity": "sha512-mZSiP6RnbHl4xL2Ap5HfkjLnmxfKcPWpWe/c+5XxCuetEenqmNFf1FH/ftXPCtFG5/TDobjsjz6sSNL0Sr8Z9g==",
+  "npm_integrity_verified": true,
+  "tarball_sha256": "02e2e18a99a90b02dad940851f59b7c3c5fd1ab79cbdece8595cb06328878159",
+  "retrieved_at": "2026-10-23T05:04:48.862596+00:00",
+  "install_scripts_executed": false,
+  "files": [
+    {
+      "path": "qrcode.js",
+      "source_member": "package/dist/qrcode.js",
+      "sha256": "79ec86f82856005b1c887905cfccfcfbec3821ca61c7fd5a952faa5f778f791c",
+      "bytes": 56694
+    },
+    {
+      "path": "LICENSE",
+      "source_url": "https://raw.githubusercontent.com/kazuhikoarase/qrcode-generator/83b7e8fe3fddd3b0368dbafd6ce56995bd25e3c8/LICENSE",
+      "sha256": "3a850fa5f08101db6f40676c2786e10bd2cd5fff7b12ffdf1e0c434d4e49d90c",
+      "bytes": 1071
+    }
+  ],
+  "browser_global": "qrcode",
+  "browser_factory": "qrcode(0, \"M\")",
+  "methods_used": [
+    "addData(url, \"Byte\")",
+    "make()",
+    "getModuleCount()",
+    "isDark(row, col)"
+  ],
+  "runtime_network_access": "none",
+  "note": "Distribution copied byte-for-byte from integrity-verified npm tarball; complete LICENSE from the matching npm gitHead commit. No package installation."
+}

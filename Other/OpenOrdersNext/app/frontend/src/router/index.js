@@ -36,6 +36,7 @@ import LicenseExpired from '../views/LicenseExpired.vue'
 import PortForwards from '../views/PortForwards.vue'
 import Weixin from '../views/Weixin.vue'
 import Market from '../views/Market.vue'
+import Chanlun from '../views/Chanlun.vue'
 import Factors from '../views/Factors.vue'
 import IndicatorAnalysis from '../views/IndicatorAnalysis.vue'
 import CrossAlerts from '../views/CrossAlerts.vue'
@@ -61,6 +62,7 @@ const pages = [
   { path: 'price-alerts', title: '价格提醒', phase: 2, component: PriceAlerts },
   { path: 'order-records', title: '交易订单记录', phase: 2, component: OrderRecords },
   { path: 'market', title: '行情分析（TradeX）', phase: 6, component: Market, fullBleed: true },
+  { path: 'chanlun', title: '缠论研判台', phase: 6, component: Chanlun, fullBleed: true },
   { path: 'factors', title: '多因子看板', phase: 6, component: Factors },
   { path: 'indicator-analysis', title: '指标分析', phase: 6, component: IndicatorAnalysis },
   { path: 'cross-alerts', title: '金叉死叉提醒', phase: 6, component: CrossAlerts },

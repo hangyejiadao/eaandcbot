@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "name": "@noah/advanced-research-charts",
+  "version": "0.1.0",
+  "archive_sha256": "507ee9bbe03402c818ee7ae42acd79953ae607e51b147e8a61ec42d7a762d88e",
+  "engine": "lightweight-charts",
+  "engine_version": "5.2.1",
+  "files": {
+    "src/data.d.ts": "e505e282f8c4a13f99b0d3234e1d1397cc9eaea5134499ba7fd8916244187b25",
+    "src/data.js": "b93c1d6811b5f8b6d99828fd5c87c755c93e6e3855e0a0911529436eb5cf0761",
+    "src/drawings.d.ts": "80bbef2f80fe6de9c84c2f9ae3197bc6c2e269673829697f1101cb51398c137f",
+    "src/drawings.js": "1b1486adf6a9c82d29a2b3245f2ecb13cbd9eb18472ff5bac5004d2bb8072c76",
+    "src/index.d.ts": "dced9d0e36392fab1516990c735c2b1b7a9cb3d79b2606c70e55b6d61f814f86",
+    "src/index.js": "f9163cfc1dfa56c1ba625f1b7b97f4366c55090faebbe3a02f11cc868ddfae69",
+    "src/indicators.d.ts": "2655410ff0c56b19d9af519e25871a0d6dc7bc186712c4af3774111bc512223f",
+    "src/indicators.js": "5ce05067555519358516d8f427e65fff44c6e03ceb221448ffcc0e489fc14bfb",
+    "vendor/LICENSE": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823",
+    "vendor/NOTICE": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e",
+    "vendor/fancy-canvas/LICENSE": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18",
+    "vendor/fancy-canvas/canvas-element-bitmap-size.d.ts": "a0225a9a7afee50595067da99e79204c25685eb9e7340b2d51359a9f4bb36187",
+    "vendor/fancy-canvas/canvas-rendering-target.d.ts": "292d80b398d8f267c929c60bf7489ea38ec0fdea560926b892c1d4a6bdc3909a",
+    "vendor/fancy-canvas/device-pixel-ratio.d.ts": "c70eaf8b5a7d7b2b763f099156aa81355a29a82921f61b60531ef29d54b51e4b",
+    "vendor/fancy-canvas/disposable.d.ts": "309a1157c6c3bdef9f53e9db268b21f48455ebd0f54dd094d645b14dbd021bf2",
+    "vendor/fancy-canvas/index.d.ts": "9b2cf7a3c7f19d06eded35d123b351a79a5de7d3f8a2b2ac297d718e311411c2",
+    "vendor/fancy-canvas/package.json": "c9831611ee36428ad20eccdab2f2e6a9e3e01943202a6612e6fbf65b349e2599",
+    "vendor/fancy-canvas/rx.d.ts": "4db2143b3fbd9ccabc751e0bac89892965c3b2bc5394fec7eff85ff8cc009600",
+    "vendor/fancy-canvas/size.d.ts": "3b24d2d4a402ff1dd7cb3471bad74eb6442c87d754d1ad1a97250eb2576df82f",
+    "vendor/lightweight-charts-5.2.1.d.ts": "a312b381300833bb85c4e1d3dd642519336ea0c9e44772117344df5468fd430b",
+    "vendor/lightweight-charts-5.2.1.js": "e21cc5caa0226ef30bd8549c50b9ef926615f2a4ee6b4e486353477a55f598cf"
+  },
+  "scope": "Independent implementation; official commercial code excluded; original scoped calibration is not full functional equivalence",
+  "integration_patches": [
+    "setData preserves explicitly supplied research cutoff asOf; bar timestamp is a separate field.",
+    "Host-selected OHLC and volume up/down colors preserve the App market convention.",
+    "setColors updates candle and volume colors together on host theme change."
+  ]
+}

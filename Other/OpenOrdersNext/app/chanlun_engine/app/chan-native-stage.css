@@ -1,0 +1,59 @@
+/* Read the current conclusion first, then scan the available structure evidence. */
+.chan-native-stage {
+  margin: 12px 0 0;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--product-line);
+  color: var(--product-text);
+}
+.chan-native-stage .native-stage-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; }
+.chan-native-stage .native-stage-heading h3 { margin: 0; font-size: 14px; font-weight: 650; line-height: 1.5; }
+.chan-native-stage .native-stage-heading > span { color: var(--product-muted); font-size: 12px; }
+.chan-native-stage .native-stage-diagram { position: relative; width: 100%; margin: 10px 0; }
+.chan-native-stage .native-stage-branches { display: none; }
+.chan-native-stage .native-stage-branches path { fill: none; stroke: var(--product-muted); stroke-width: 1.1px; stroke-dasharray: 4 4; opacity: .65; vector-effect: non-scaling-stroke; }
+.chan-native-stage .native-stage-branches .native-stage-arrow { stroke-dasharray: none; }
+.chan-native-stage .native-stage-nodes { position: relative; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; list-style: none; padding: 0; margin: 0; }
+.chan-native-stage .native-stage-item { position: relative; display: block; min-width: 0; padding: 0; margin: 0; border: 0; }
+.chan-native-stage .native-stage-node {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 86px;
+  height: 100%;
+  margin: 0;
+  padding: 9px 8px;
+  border: 1px solid var(--product-line);
+  border-radius: 8px;
+  background: var(--product-panel-alt);
+  color: var(--product-text);
+  font: inherit;
+  line-height: 1.45;
+  text-align: center;
+  cursor: pointer;
+}
+.chan-native-stage .native-stage-title { display: block; font-size: 13px; font-weight: 650; }
+.chan-native-stage .native-stage-subtitle { display: block; margin-top: 4px; font-size: 12px; color: var(--product-muted); }
+.chan-native-stage .native-stage-status { display: block; margin-top: 3px; font-size: 12px; color: var(--product-muted); }
+.chan-native-stage .native-stage-node:hover { border-color: var(--product-muted); }
+.chan-native-stage .native-stage-node:focus-visible { outline: 2px solid var(--product-blue); outline-offset: 3px; }
+.chan-native-stage .native-stage-node[aria-current=step] { border: 2px solid var(--product-blue); background: var(--product-panel); }
+.chan-native-stage .native-stage-node[aria-current=step] .native-stage-status { color: var(--product-blue); font-weight: 650; }
+.chan-native-stage .native-stage-node:disabled { cursor: default; border-style: dashed; }
+.chan-native-stage .native-stage-node:disabled:hover { border-color: var(--product-line); }
+.chan-native-stage .native-stage-connector { position: absolute; top: 0; right: -14px; width: 14px; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--product-muted); }
+.chan-native-stage .native-stage-connector > span { display: none; }
+.chan-native-stage .native-stage-connector > i { position: relative; width: 8px; height: 1px; border-top: 1px dashed var(--product-muted); }
+.chan-native-stage .native-stage-connector > i::after { content: ''; position: absolute; right: 0; top: -3px; width: 4px; height: 4px; border-right: 1px solid var(--product-muted); border-top: 1px solid var(--product-muted); transform: rotate(45deg); }
+.chan-native-stage .native-stage-branch-label { display: none; }
+.chan-native-stage .native-stage-branch-new { left: 5%; top: 41%; }
+.chan-native-stage .native-stage-branch-return { right: 1%; top: 43%; }
+.chan-native-stage .native-stage-branch-turn { right: 7%; top: 71%; }
+.chan-native-stage .native-stage-boundary, .chan-native-stage .native-stage-scope { margin: 7px 0 0; color: var(--product-muted); font-size: 12px; line-height: 1.65; }
+.chan-native-stage .native-stage-notes > summary { cursor: pointer; color: var(--product-muted); font-size: 12px; line-height: 1.65; }
+@media (max-width: 760px) {
+  .chan-native-stage .native-stage-nodes { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .chan-native-stage .native-stage-connector { display: none; }
+}

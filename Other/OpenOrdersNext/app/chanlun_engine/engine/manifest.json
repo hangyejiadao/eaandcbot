@@ -1,0 +1,153 @@
+{
+  "engine_version": "local-0.21.1",
+  "frozen_date": "2026-10-19",
+  "source_basis": "versioned web-local successor; preserved local-0.13.0 baseline; original upstream files unchanged",
+  "profile": "owned_original_contexts",
+  "strict_original": false,
+  "files": [
+    {
+      "name": "chanlun_structure.py",
+      "source": "canonical-engine/chanlun_structure.py",
+      "sha256": "543ce557172a14c5bab94f686e528f738705428fb902c1e1c24ea37d94a807e3",
+      "upstream_sha256": "374a0a0a29689d789566d493e8296a80b6cb1c60907fb8f716fe79d335b262ec",
+      "local_modified": true
+    },
+    {
+      "name": "chanlun_boundary_experiment.py",
+      "source": "canonical-engine/chanlun_boundary_experiment.py",
+      "sha256": "6a296f0921da8db287f2fedf76aad7e40c1574fdfbe1eea68be9d9673a7a46cc",
+      "upstream_sha256": "45dfa99df255b37e92558a702712dff185b2eb567e914c7141860b282035e249",
+      "local_modified": true
+    },
+    {
+      "name": "chanlun_causal.py",
+      "source": "canonical-engine/chanlun_causal.py",
+      "sha256": "65383254d243a42093afe89fa35dae23e349eb2f87d628f52693c46b17a3581f",
+      "upstream_sha256": "f19a04d851991faf1fd356b4bfb847f57c36f877b9401b434ab21bdcc0687b39",
+      "local_modified": true
+    }
+  ],
+  "revision_date": "2026-11-01",
+  "stroke_policy": "lesson69_initial_pair_lesson77_roles_20070918_spacing_v5",
+  "center_policy": "explicit_observation_roots_natural_fixed_core_opposite_departure_witness_v21_1",
+  "confirmation_policy": "first_right_fractal_source_aligned_complete_batch_recursive_v21_1",
+  "prefix_immutability_proven": false,
+  "stroke_confirmation": "completed_standard_role_with_successor_witness",
+  "fractal_policy": "all_local_fractals_on_original_first_right_witness",
+  "segment_candidate_discovery": "author_body_boundary_contexts_v1",
+  "adapter_sha256": "fb973ebe06b3d88a6848b55b1b67dbe68e889eacc7bc62e5d3fea31a8c4876b0",
+  "audit_scope": "Verified external-mechanism adoption, strict source declarations and JSON dispatch, safe source-gap projection, revision-preserving data receipts, exact indicator reuse and truthful export binding; no universal original-theory or historical-source certification. Independent last-center oscillation fallback and explicit completed-stroke manual MACD comparison; no full original-theory certification. Selected-stream preterminal first/second candidate recognition; minimum segment initialization remains explicitly scoped and never certifies strict divergence. Canonical local-family selection and lesson44/54 boundary-touch correction; finite source-backed counterexamples, no universal certification. Explicit primary-period f1 roots, qualified minimum-model formation and effective-clock same-root second/first ownership; cross-root source coincidence is not structural confirmation. Opposite cross-core returns retain their new departure and external extent witness; completed first noncontact returns close the same center as the corresponding third-point chain. Bounded lesson79 contained-first-reversal standard-fractal confirmation; original schematic coordinates and successor endpoint interpretations remain unverified. First-candidate deduplication is scoped to actual terminal and confirming turn within a center pair; a distinct later attempt retains independent structure, force and clock gates.",
+  "runtime_files": [
+    {
+      "name": "chanlun_structure.py",
+      "sha256": "543ce557172a14c5bab94f686e528f738705428fb902c1e1c24ea37d94a807e3"
+    },
+    {
+      "name": "chanlun_inclusion.py",
+      "sha256": "f5e08b2a829824d9a127c7a718a0a4f49e72ed350a8c2840ca5e8f943cded442"
+    },
+    {
+      "name": "standard_stroke_machine.py",
+      "sha256": "afbd09cecd68e6f32d1d4a53f35ff2b25989ce99de29d72f1c4bb4e9fa650af8"
+    },
+    {
+      "name": "context_segments.py",
+      "sha256": "1b03a45cf2f4713c6bba30caf72ea08bdd1c820f3b122dcc03b8d57979b4658b"
+    },
+    {
+      "name": "minimum_segments.py",
+      "sha256": "4854bd2c3e47b5b32be160eee2eb02419f13fe42d136349776745dc2aa17ba0b"
+    },
+    {
+      "name": "recursive_types.py",
+      "sha256": "ce4df068931fc1a9a07505f2a495529757907a3ea37c36ef13f66e01d3a35388"
+    },
+    {
+      "name": "pattern_analysis.py",
+      "sha256": "6e631c8f7f20bbddb6d90eba378c4d4c2b321584df0388a75bb99494b6494998"
+    },
+    {
+      "name": "bar_integrity.py",
+      "sha256": "0712dfb81de46ee0a1c60aca4881db3378497e36052f1e9cc2b1c31c3a98ecc6"
+    },
+    {
+      "name": "runtime_guards.py",
+      "sha256": "f4f82e5a9e05e1e13736cda66ac009b6add6f953ff4bcc6493bf57c569308639"
+    },
+    {
+      "name": "chanlun_data_context.py",
+      "sha256": "4db967be2c15e504b3210d989e33b91c9d5bc5b84cfb6a932309df45b037fe39"
+    },
+    {
+      "name": "chanlun_pipeline.py",
+      "sha256": "6a06855befda4a47279c18342752b6523427fc897cc8b0f71ccd871c8c52c5cb"
+    },
+    {
+      "name": "original_audit.py",
+      "sha256": "9e3f8159e63a3cb0868adc6c10a6a49ee40d73c4eb0a040b2fa326785b2bc491"
+    },
+    {
+      "name": "product_adapter.py",
+      "sha256": "fb973ebe06b3d88a6848b55b1b67dbe68e889eacc7bc62e5d3fea31a8c4876b0"
+    },
+    {
+      "name": "incremental_primary.py",
+      "sha256": "a125e16d3c0ff47195a7d61db14871f436d8f16305384b0f799093957775a030"
+    },
+    {
+      "name": "observation_ledger.py",
+      "sha256": "f2715766d0b404b990eb334caf3bd3b217c86bfb017ea489c79801429b0f69f0"
+    },
+    {
+      "name": "engine_profile.py",
+      "sha256": "d52f678b5f2c8e616e65db47b7f82b3685d4ca8507d042e7b052e04e45e62c97"
+    },
+    {
+      "name": "engine_session.py",
+      "sha256": "14cea7a38883250992d4a1ff7c7ac446d5bbc392a85d20bec36b2ee0d116309d"
+    },
+    {
+      "name": "incremental_segments.py",
+      "sha256": "f294c0cb7e6bd5c68ed2592fbc9ee54c308e92d14030c0834e9257dac3b8e017"
+    },
+    {
+      "name": "incremental_decomposition.py",
+      "sha256": "82d8fc66c35e002aa98c8733886a87504e1b0c5e6fb541d49a71178cca3da1aa"
+    },
+    {
+      "name": "trend_force.py",
+      "sha256": "b32f257c5a12862fa864ebed64b04338b463833e33c8cc5ca7d6645a3551025f"
+    },
+    {
+      "name": "divergence_analysis.py",
+      "sha256": "3632f222f98d9a5283726913383e4742ddf63594f710e46bef7d4951c1d33327"
+    }
+  ],
+  "initialization": "lesson83_minimum_segments",
+  "max_recursive_level": 8,
+  "definition_mode": "source_licensed_recursive_views",
+  "macbook_reference_commit": "e27ec70206bc127e29ab67e387e6300b17c00124",
+  "runtime_output_validation": "wick_ownership_clock_DAG_hash_and_exact_component_ranges",
+  "original_audit_profile": "explicit_observation_roots_v21",
+  "web_structure_scope": "explicit_primary_model_or_legacy_base30m",
+  "legacy_api_structure_scope": "base30m",
+  "incremental_policy": "observed_primary_mutable_right_witness_and_exact_indicator_dependency_reuse_v4",
+  "revision_ledger_policy": "observed_structures_and_mutable_input_source_evidence_v2",
+  "engine_profile_policy": "verified_runtime_stable_rules_separate_mutable_input_receipts_v2",
+  "segment_incremental_policy": "exact_completed_stroke_prefix_resume_with_opaque_checkpoint_v1",
+  "decomposition_reuse_policy": "entire_complete_atom_certificates_same_context_refreshed_v1",
+  "force_policy": "exact_closed_SMA_subset_and_separate_fixed_geometry_observation_v17",
+  "divergence_policy": "separate_structure_force_and_internal_readiness_independent_indicators_v17",
+  "minimum_resolution": "30m",
+  "supported_timeframes": [
+    "30m",
+    "60m",
+    "1d",
+    "1w"
+  ],
+  "manual_force_policy": "completed_same_direction_chart_strokes_observed_extrema_MACD_auxiliary_v1",
+  "pattern_policy": "completed_sublevel_first_second_closed_force_and_replay_visibility",
+  "nesting_policy": "same_root_adjacent_second_first_owned_evidence_v21",
+  "observation_model_policy": "lesson63_83_84_explicit_roots_scoped_minimum_formation_v21",
+  "pattern_trace_policy": "bound_current_formed_identity_and_same_point_whole_arrival_events_v1"
+}

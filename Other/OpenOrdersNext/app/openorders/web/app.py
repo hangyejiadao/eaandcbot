@@ -37,6 +37,12 @@ from ..application.ea_orders import EaOrderService
 from ..application.errors import ServiceError
 from ..domain import ea_protocol as ea_proto
 from ..domain.models import StrategySummary
+from ..infrastructure.chanlun_engine import (
+    CHANLUN_TF_SPECS,
+    EmbeddedChanlun,
+    build_mt5_dataset,
+    normalize_chanlun_timeframe,
+)
 from ..infrastructure.ea_ws_client import EaWsClient
 from ..infrastructure.mt5_gateway import Mt5Gateway
 from ..infrastructure.tradex_engine import EmbeddedTradeX
@@ -44,7 +50,7 @@ from ..infrastructure.persistence import db
 from ..simulator import load_csv
 
 TF_MAP = {"M1": 1, "M5": 5, "M15": 15, "M30": 30,
-          "H1": 16385, "H4": 16388, "D1": 16408}
+          "H1": 16385, "H4": 16388, "D1": 16408, "W1": 32769}
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 app = FastAPI(title="openorders 管理端")
@@ -66,6 +72,7 @@ from ..infrastructure.persistence import sidecar
 
 _users = UserService(db.connect)
 _tradex = EmbeddedTradeX()
+_chanlun = EmbeddedChanlun()
 _PUBLIC_PATHS = {"/", "/api/login", "/favicon.ico",
                  "/api/auth/validate", "/api/system/health",
                  "/api/system/version"}
@@ -330,6 +337,7 @@ async def auth_change_password(request: Request, payload: dict):
 async def system_health():
     return {"status": "ok",
             "tradex": _tradex.is_ready,
+            "chanlun": _chanlun.is_ready,
             "timestampUtc": datetime.now(timezone.utc).isoformat()}
 
 
@@ -3437,6 +3445,13 @@ async def _startup() -> None:
         pass  # 恢复失败不阻断启动,残留 running 由下次 tick 兜底
     # TradeX 已与 OpenOrdersNext 合并为同一进程服务,预览模式也拉起看图引擎。
     _tradex.start(db.log)
+    if _chanlun.load():
+        _cl_st = _chanlun.status()
+        db.log(
+            f"内嵌 Chanlun-Engine 已就绪（v{_cl_st['version']} / 核心 {_cl_st['engine_version']}）"
+        )
+    else:
+        db.log(f"内嵌 Chanlun-Engine 未就绪：{_chanlun.error}", "warn")
     if os.environ.get("OPENORDERS_BACKGROUND_ENABLED", "1") == "0":
         db.log("后台任务未启动:OPENORDERS_BACKGROUND_ENABLED=0(预览模式)")
         return
@@ -6446,6 +6461,246 @@ async def trade_approval_reject(
     note = str((payload or {}).get("note", ""))
     return _approval_http(
         _trade_approvals.reject, approval_id, operator, note
+    )
+
+
+# ---------------- Chanlun-Engine 缠论引擎 ----------------
+# 内嵌 Apache-2.0 Chanlun-Engine 21 模块原生 Python 核心 + 研判台静态资源：
+#   - /api/chanlun/status                查看引擎与校验状态
+#   - /api/chanlun/engine                原生 CPython 执行全量协议（替代浏览器 Pyodide）
+#   - /api/chanlun/engine/trace-pattern  流式 NDJSON 首次记录核验
+#   - /api/chanlun/mt5/dataset           拉取 MT5 已收盘 K 线（单周期/四周期）供研判台导入
+#   - /api/chanlun/mt5/analyze           直接对 MT5 实盘已收盘 K 线做缠论结构研判摘要
+#   - /chanlun/{path}                    鉴权托管研判台前端并注入同源原生桥接脚本
+
+_CHANLUN_MAX_BODY_BYTES = 20 * 1024 * 1024
+_CHANLUN_MULTI_ORDER = ("30m", "60m", "1d", "1w")
+
+
+def _chanlun_fetch_mt5_bars(
+    symbol: str, tf_spec: dict, count: int
+) -> tuple[str, list[dict]]:
+    gw = gateway(symbol)
+    bars = gw.closed_bars(tf_spec["mt5_tf_code"], count)
+    resolved_sym = (getattr(gw, "symbol", "") or symbol).strip()
+    return resolved_sym, bars
+
+
+@app.get("/api/chanlun/status")
+async def chanlun_status():
+    if not _chanlun.is_ready:
+        _chanlun.load()
+    return _chanlun.status()
+
+
+@app.post("/api/chanlun/engine")
+async def chanlun_engine_exec(request: Request):
+    if not _chanlun.is_ready and not _chanlun.load():
+        return JSONResponse(
+            {"ok": False, "error": _chanlun.error or "内嵌 Chanlun-Engine 未就绪"},
+            status_code=503,
+        )
+    raw = await request.body()
+    if len(raw) > _CHANLUN_MAX_BODY_BYTES:
+        return JSONResponse(
+            {"ok": False, "error": "请求体积超过 20 MB 上限"},
+            status_code=413,
+        )
+    try:
+        body_text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return JSONResponse(
+            {"ok": False, "error": "请求体必须为 UTF-8 编码 JSON"},
+            status_code=400,
+        )
+    session_id = (
+        request.headers.get("x-chanlun-session")
+        or request.cookies.get("openorders_session")
+        or "default"
+    )
+    try:
+        result = await asyncio.to_thread(
+            _chanlun.execute_request, body_text, session_id
+        )
+    except ValueError as exc:
+        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
+    except RuntimeError as exc:
+        return JSONResponse({"ok": False, "error": str(exc)}, status_code=503)
+    return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+
+@app.post("/api/chanlun/engine/trace-pattern")
+async def chanlun_engine_trace_pattern(request: Request):
+    if not _chanlun.is_ready and not _chanlun.load():
+        return JSONResponse(
+            {"ok": False, "error": _chanlun.error or "内嵌 Chanlun-Engine 未就绪"},
+            status_code=503,
+        )
+    raw = await request.body()
+    if len(raw) > _CHANLUN_MAX_BODY_BYTES:
+        return JSONResponse(
+            {"ok": False, "error": "请求体积超过 20 MB 上限"},
+            status_code=413,
+        )
+    try:
+        body_text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return JSONResponse(
+            {"ok": False, "error": "请求体必须为 UTF-8 编码 JSON"},
+            status_code=400,
+        )
+    return StreamingResponse(
+        _chanlun.stream_pattern_trace(body_text),
+        media_type="application/x-ndjson",
+        headers={
+            "Cache-Control": "no-store",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@app.get("/api/chanlun/mt5/dataset")
+async def chanlun_mt5_dataset(
+    symbol: str = "XAUUSD",
+    timeframe: str = "60m",
+    count: int = 500,
+    multi: bool = False,
+):
+    clean_sym = (symbol or "XAUUSD").strip() or "XAUUSD"
+    try:
+        primary_spec = normalize_chanlun_timeframe(timeframe)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    clamped = max(50, min(5000, int(count)))
+
+    def _load_bundle():
+        resolved_sym, primary_bars = _chanlun_fetch_mt5_bars(
+            clean_sym, primary_spec, clamped
+        )
+        dataset = build_mt5_dataset(
+            resolved_sym, primary_spec["chanlun_tf"], primary_bars
+        )
+        sources: list[dict] = []
+        warnings: list[str] = []
+        if multi:
+            for tf_key in _CHANLUN_MULTI_ORDER:
+                if tf_key == primary_spec["chanlun_tf"]:
+                    continue
+                other_spec = CHANLUN_TF_SPECS[tf_key]
+                try:
+                    _, other_bars = _chanlun_fetch_mt5_bars(
+                        resolved_sym, other_spec, clamped
+                    )
+                    sources.append(
+                        build_mt5_dataset(
+                            resolved_sym, other_spec["chanlun_tf"], other_bars
+                        )
+                    )
+                except Exception as exc:
+                    warnings.append(f"{other_spec['mt5_tf_name']}({tf_key}): {exc}")
+        return resolved_sym, dataset, sources, warnings
+
+    try:
+        resolved_sym, dataset, sources, warnings = await asyncio.to_thread(_load_bundle)
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    except Exception as exc:
+        raise HTTPException(503, f"读取 MT5 K 线失败: {exc}")
+
+    return JSONResponse(
+        {
+            "ok": True,
+            "symbol": resolved_sym,
+            "timeframe": primary_spec["chanlun_tf"],
+            "mt5_timeframe": primary_spec["mt5_tf_name"],
+            "bars": len(dataset["bars"]),
+            "dataset": dataset,
+            "sources": sources,
+            "warnings": warnings,
+        },
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.get("/api/chanlun/mt5/analyze")
+async def chanlun_mt5_analyze(
+    symbol: str = "XAUUSD",
+    timeframe: str = "60m",
+    count: int = 500,
+    center_level: int = 0,
+):
+    if not _chanlun.is_ready and not _chanlun.load():
+        raise HTTPException(
+            503, _chanlun.error or "内嵌 Chanlun-Engine 未就绪"
+        )
+    clean_sym = (symbol or "XAUUSD").strip() or "XAUUSD"
+    try:
+        tf_spec = normalize_chanlun_timeframe(timeframe)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    clamped = max(50, min(5000, int(count)))
+    level = max(0, min(8, int(center_level)))
+
+    def _run_analyze():
+        resolved_sym, bars = _chanlun_fetch_mt5_bars(clean_sym, tf_spec, clamped)
+        return _chanlun.analyze_mt5_bars(
+            resolved_sym, tf_spec["chanlun_tf"], bars, center_level=level
+        )
+
+    try:
+        summary = await asyncio.to_thread(_run_analyze)
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    except Exception as exc:
+        raise HTTPException(503, f"缠论 MT5 研判失败: {exc}")
+
+    return JSONResponse(summary, headers={"Cache-Control": "no-store"})
+
+
+@app.api_route("/chanlun", methods=["GET", "HEAD"])
+@app.api_route("/chanlun/{path:path}", methods=["GET", "HEAD"])
+async def chanlun_static(request: Request, path: str = ""):
+    _tradex_check(request)
+    if request.url.path == "/chanlun":
+        return RedirectResponse("/chanlun/", status_code=307)
+    if not _chanlun.is_ready and not _chanlun.load():
+        raise HTTPException(
+            503, _chanlun.error or "内嵌 Chanlun-Engine 未就绪"
+        )
+    method = request.method.upper()
+    headers = {**_NO_CACHE_HEADERS, "X-Content-Type-Options": "nosniff"}
+
+    vscript = _chanlun.virtual_script(path)
+    if vscript is not None:
+        raw_bytes, content_type = vscript
+        return Response(
+            content=b"" if method == "HEAD" else raw_bytes,
+            status_code=200,
+            headers=headers,
+            media_type=content_type,
+        )
+
+    resolved = _chanlun.static_file(path)
+    if resolved is None:
+        raise HTTPException(404, "not found")
+    file_path, content_type = resolved
+    if method == "HEAD":
+        return Response(
+            content=b"", status_code=200, headers=headers, media_type=content_type
+        )
+    content = file_path.read_bytes()
+    clean = path.lstrip("/")
+    if clean in ("", "index.html") and file_path.name == "index.html":
+        content = _chanlun.patch_index_html(content)
+    return Response(
+        content=content,
+        status_code=200,
+        headers=headers,
+        media_type=content_type,
     )
 
 

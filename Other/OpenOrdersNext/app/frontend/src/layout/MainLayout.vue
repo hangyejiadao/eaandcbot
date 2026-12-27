@@ -37,6 +37,7 @@
         <el-sub-menu index="g-market">
           <template #title>行情</template>
           <el-menu-item index="/market"><a class="menu-link" href="/market" @click="onMenuLinkClick">行情分析（TradeX）</a></el-menu-item>
+          <el-menu-item index="/chanlun"><a class="menu-link" href="/chanlun" @click="onMenuLinkClick">缠论研判台</a></el-menu-item>
           <el-menu-item index="/factors"><a class="menu-link" href="/factors" @click="onMenuLinkClick">多因子看板</a></el-menu-item>
           <el-menu-item index="/indicator-analysis"><a class="menu-link" href="/indicator-analysis" @click="onMenuLinkClick">指标分析</a></el-menu-item>
           <el-menu-item index="/cross-alerts"><a class="menu-link" href="/cross-alerts" @click="onMenuLinkClick">金叉死叉提醒</a></el-menu-item>
@@ -117,10 +118,10 @@
         </template>
       </el-dialog>
       <el-main :class="{ 'main-full': route.meta.fullBleed }">
-        <!-- TradeX 看图页保活:iframe 与其行情长连接不随切页销毁,
+        <!-- TradeX 看图页与缠论研判台保活:iframe 与其图表状态不随切页销毁,
              再次进入直接显示,不再每次重载整页 + 重连 -->
         <router-view v-slot="{ Component }">
-          <keep-alive :include="['Market']">
+          <keep-alive :include="['Market', 'Chanlun']">
             <component :is="Component" />
           </keep-alive>
         </router-view>

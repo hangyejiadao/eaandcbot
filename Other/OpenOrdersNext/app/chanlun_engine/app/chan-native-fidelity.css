@@ -1,0 +1,196 @@
+/* Native reference: content order, density and control grouping. */
+html[data-theme=dark] body.chan-native-fidelity{--product-bg:#0c1016;--product-panel:#151e29;--product-panel-alt:#202a3b;--product-line:#29364a;--product-text:#f1f4f8;--product-muted:#94a0b3;--product-blue:#3c80ed}
+html[data-theme=cyan] body.chan-native-fidelity{--product-bg:#f4f6fa;--product-panel:#fff;--product-panel-alt:#e9eef7;--product-line:#d8e0ed;--product-text:#1b2636;--product-muted:#67768a;--product-blue:#2b6ed0}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #view-workbench>.workspace{width:100%;max-width:none;margin-inline:0}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .workspace-heading{padding-block:3px 10px;grid-template-columns:1fr minmax(140px,auto) 1fr}
+body.chan-native-fidelity .product-security-title{font-size:12px;font-weight:400;line-height:1.5;color:var(--product-muted)}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .workspace-heading h1{font-size:24px;font-weight:650;line-height:1.4;max-width:100%;color:var(--product-text)}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .workspace-actions .button,body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-security-navigation .button{width:36px;min-width:36px;min-height:36px;padding:8px;border:0;background:var(--product-panel)}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #productOverview{border-radius:14px;margin-bottom:10px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-ladder-heading{padding:12px 12px 3px;gap:8px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #productOverallStatus>strong{font-size:18px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-overview-main{margin-top:0;font-size:11px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #productObservationClock:not([hidden]){font-size:11px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #productPeriodCards{padding:6px 10px 10px;gap:6px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #productPeriodCards .product-period-card{min-height:76px;padding:9px 8px;gap:4px;border-radius:9px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #productPeriodCards .product-period-name{font-size:11px}body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #productPeriodCards .product-period-trend{font-size:13px;line-height:1.35}body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #productPeriodCards :is(.product-period-note,.product-period-signal){font-size:10px;line-height:1.45}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-primary-layers{position:relative;gap:5px;margin-block:0 4px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-primary-layers>button,body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-layer-more>summary{min-height:27px;padding:3px 8px;font-size:11px;background:var(--product-panel);border-radius:14px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-primary-layers>.product-quick-tools{font-size:11px;display:flex;align-items:center;gap:5px;border-radius:8px;color:var(--product-blue);margin-left:auto}
+.chan-native-fidelity .native-tools-popover{position:absolute;top:calc(100% + 6px);right:0;z-index:125;box-sizing:border-box;width:min(330px,calc(100vw - 24px));padding:13px;border:1px solid var(--product-line);border-radius:15px;background:var(--product-panel);color:var(--product-text);box-shadow:0 12px 35px #0003}
+.chan-native-fidelity .native-tools-popover[hidden]{display:none!important}
+.chan-native-fidelity .native-tools-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px}
+.chan-native-fidelity .native-tools-popover .experience-chart-toolbar{display:block;margin:0}
+.chan-native-fidelity .native-tools-popover .experience-chart-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0;overflow:visible}
+.chan-native-fidelity .native-tools-popover .experience-chart-actions>button{white-space:normal;font-size:12px;min-height:38px;padding:6px;border-radius:8px;text-align:left}
+.chan-native-fidelity .workspace .toolbar:not(:has(.product-primary-layers)){display:none}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .toolbar .product-primary-layers{margin-bottom:0}
+.chan-native-fidelity #nativeToolsPopover .product-chart-utilities{display:block;padding-top:8px;margin-top:8px}
+.chan-native-fidelity #nativeToolsPopover #productViewMenu>summary{display:none}
+.chan-native-fidelity #nativeToolsPopover .view-actions{display:flex;flex-wrap:wrap;gap:5px}
+.chan-native-fidelity #nativeToolsPopover .view-actions>.text-button{font-size:12px;min-height:36px;padding:5px 8px}
+.chan-native-fidelity #nativeSearchSlot{margin-bottom:8px}.chan-native-fidelity #nativeSearchSlot:empty{display:none}.chan-native-fidelity #nativeSearchSlot .native-search-shortcut{display:flex;width:100%;min-height:36px;justify-content:flex-start;gap:8px;border:0;border-radius:8px;color:var(--product-text);background:var(--product-panel-alt)}.chan-native-fidelity #nativeSearchSlot .native-search-shortcut::after{content:"搜索证券";font-size:12px}.chan-native-fidelity #nativeSearchSlot svg{width:17px;height:17px}
+.chan-native-fidelity .native-chart-microbar{display:flex;align-items:center;gap:8px;min-height:30px;margin:0 0 3px;order:3}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .native-chart-microbar .product-indicator-shortcuts{display:flex;flex:1;gap:5px;border:0;background:transparent;padding:0;margin:0}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .native-chart-microbar button{min-height:30px;padding:4px 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--product-muted);font-size:12px;line-height:1.3}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .native-chart-microbar [data-product-indicator-toggle][aria-pressed=true]{background:var(--product-panel-alt);border-color:var(--product-blue);color:var(--product-text);font-weight:650}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .native-chart-microbar [data-product-indicator-toggle]:focus-visible{outline:2px solid var(--product-blue);outline-offset:2px}
+.chan-native-fidelity .native-chart-preferences{font-size:19px!important;min-width:28px}
+.chan-native-fidelity .native-tools-popover [data-experience=replay]{display:none}
+.chan-native-fidelity .product-layer-more #nativeReplayShortcut{border-top:1px solid var(--product-line);margin-top:6px;padding-top:10px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity:not(.experience-focus-mode) #replayPanel:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;margin:0 0 10px;padding:10px 12px;order:-1;scroll-margin-top:96px}
+.chan-native-fidelity #replayPanel>.replay-heading,.chan-native-fidelity #replayPanel>.native-replay-details{grid-column:1/-1;margin:0}
+.chan-native-fidelity #replayPanel>.replay-controls{min-width:0}
+.chan-native-fidelity #nativeReplayClose{margin-left:auto}
+.chan-native-fidelity #replayPanel .replay-heading #replayLatest{margin-left:0}
+.chan-native-fidelity #replayPanel .replay-controls .button{min-height:36px}
+.chan-native-fidelity #replayPanel .product-replay-jump{margin:0;padding:0;border:0;gap:6px 8px;font-size:12px}
+.chan-native-fidelity #replayPanel .product-replay-jump input{min-height:34px;padding:5px 7px;font-size:12px}
+.chan-native-fidelity #replayPanel .product-replay-jump small{font-size:11px}
+.chan-native-fidelity .native-replay-details{font-size:12px;color:var(--product-muted)}
+.chan-native-fidelity .native-replay-details>summary{cursor:pointer;line-height:24px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .chart-heading{display:none}
+.chan-native-fidelity .native-signal-legend{padding:8px 0 0;font-size:12px;line-height:1.6;color:var(--product-muted)}.chan-native-fidelity .native-signal-key{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px}.chan-native-fidelity .native-signal-key>span{display:flex;align-items:center;gap:4px}.chan-native-fidelity .native-signal-key i{width:6px;height:6px;border-radius:50%;background:var(--product-green)}.chan-native-fidelity .native-signal-key .native-pending-dot{background:var(--product-amber)}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #nativeSignalLegend #productSignalStatus{margin:6px 0 0;padding:0;border:0;font-size:12px;line-height:1.6;background:transparent;min-height:0}
+body.chan-native-fidelity .product-chart-footer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 16px;margin-top:8px;padding-top:8px;border-top:1px solid var(--product-line)}
+body.chan-native-fidelity .product-chart-footer .dataset-kicker{margin:0;font-size:12px;overflow-wrap:anywhere}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-chart-buttons>button{display:inline-flex;align-items:center;gap:5px;width:auto;min-width:0;min-height:36px;padding:5px 8px;font-size:12px;color:var(--product-muted)}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-chart-buttons>button>span{display:inline}
+.chan-native-fidelity .native-chart-facts{min-width:0;color:var(--product-muted);font-size:12px;line-height:1.6;margin:0}
+.chan-native-fidelity .native-chart-facts>summary{cursor:pointer;min-height:36px;padding:8px 0}
+.chan-native-fidelity .native-chart-facts[open]{grid-column:1/-1}
+.chan-native-fidelity .native-chart-details{padding:10px 12px;border:1px solid var(--product-line);border-radius:6px;background:var(--product-panel)}
+.chan-native-fidelity .native-chart-details>p{margin:0 0 6px}
+.chan-native-fidelity .native-chart-facts .chart-price{display:block;margin:0;font-size:13px}.chan-native-fidelity .native-chart-facts .chart-price small{margin-left:8px;font-size:12px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #productAnalysis>.product-analysis-tabs{display:flex!important;background:transparent;border:0;border-bottom:1px solid var(--product-line);padding:0;gap:24px;margin:14px 0 12px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-analysis-tabs>button{position:relative;min-height:37px;font-size:14px;border:0;border-radius:0;padding:5px 0 10px;background:transparent;color:var(--product-muted)}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-analysis-tabs>button[aria-selected=true]{color:var(--product-text);background:transparent}.chan-native-fidelity .product-analysis-tabs>button[aria-selected=true]::after{content:"";position:absolute;bottom:0;left:0;width:24px;height:3px;background:var(--product-blue);border-radius:3px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-summary-scope{margin:0 0 10px;font-size:12px;color:var(--product-muted)}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-summary-section{padding:10px 0;border-radius:0;border:0;border-bottom:1px solid var(--product-line);background:transparent;margin:0}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-summary-section h3{font-size:14px;font-weight:650}.chan-native-fidelity .product-summary-section>p{font-size:13px;line-height:1.65}.chan-native-fidelity .product-footnote{font-size:11px;line-height:1.7}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-current-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-current-grid>[data-summary-section=force]{grid-column:1/-1}
+.chan-native-fidelity .product-analysis-detail{margin-top:8px;font-size:12px}
+.chan-native-fidelity .product-analysis-detail>summary{min-height:30px;cursor:pointer;color:var(--product-muted);line-height:30px}
+.chan-native-fidelity .product-analysis-detail[open]>summary{color:var(--product-text)}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-analysis .product-judgments{display:flex;flex-wrap:wrap;gap:8px 18px;padding:4px 16px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-force-values{flex-wrap:wrap;gap:10px 24px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-force-values dd{font-size:14px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-branch{background:var(--product-panel);border:0;border-radius:12px;padding:15px}.chan-native-fidelity .product-branch p{font-size:13px;line-height:1.8}
+body.chan-native-fidelity #productCurrentAnalysis{display:block}
+@media(max-width:760px){
+ body.chan-native-fidelity .product-chart-footer{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+ body.chan-native-fidelity .product-chart-footer-controls{grid-column:1/-1}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity.mobile-chart-workspace .workspace{padding:10px 10px 100px}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity.mobile-chart-workspace .workspace-heading{grid-template-columns:60px minmax(0,1fr) 78px;padding:0 0 12px}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .workspace-heading h1{font-size:20px}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #mobileChartControls{order:2;display:block}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .native-chart-microbar{order:3}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity:not(.experience-focus-mode) #mobileChartPanel{order:4!important}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #mobileAnalysisPanel{order:5!important;padding:0}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #mobileComparisonPanel{order:6!important}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #mobileIndicatorsPanel{order:7!important}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #mobileToolsPanel{order:8!important}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #mobileAnalysisPanel>.product-mobile-heading{display:none}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #productPeriodCards .product-period-card{min-height:76px;padding:8px 6px}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #productOverallStatus>strong{font-size:16px}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity:not(.experience-focus-mode) #chartStage{height:clamp(330px,calc(100dvh - 330px),510px)}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-ladder-modes{padding:1px}body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-ladder-modes button{font-size:11px;min-height:25px;padding:2px 6px}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #mobileAnalysisPanel #productAnalysis>.product-analysis-tabs{display:flex!important}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .native-chart-microbar [data-product-indicator-toggle]{min-height:36px}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-current-grid{grid-template-columns:1fr}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity:not(.experience-focus-mode) #replayPanel:not([hidden]){grid-template-columns:1fr}
+}
+
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity.experience-focus-mode #view-workbench>.workspace{max-width:none}
+
+
+/* Compact condition reading keeps all evidence and conditional wording visible. */
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-observation-branches{padding-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-observation-branches>.product-section-heading{grid-column:1/-1;margin:0}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-branch{margin:0;padding:12px;border:1px solid var(--product-line);border-radius:10px;min-width:0}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-branch h4{font-size:13px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-branch p{margin:6px 0 0;font-size:13px;line-height:1.6}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-branch .product-evidence-links{margin-top:7px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-observation-levels{padding:12px 0}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-observation-levels dl{margin-top:8px;gap:10px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-observation-levels dd{font-size:17px}
+@media(max-width:900px){body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-observation-branches{grid-template-columns:1fr}}
+
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity.experience-focus-mode .native-chart-microbar,body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity.experience-focus-mode .native-signal-legend{display:none!important}
+
+/* Historical points remain discoverable without changing the selected model. */
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #nativeSignalNavigation{padding:2px 10px;margin:0 0 4px;background:var(--product-bg)}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #nativeSignalNavigation #productSignalStatus{display:block;margin:0;padding:0;border:0;background:transparent;min-height:0;font-size:12px;line-height:1.5}
+.product-signal-overview{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;color:var(--product-muted)}
+.product-signal-shortcut{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:8px;row-gap:0}
+.product-signal-shortcut strong{grid-column:1;grid-row:1;font-size:13px;font-weight:600}
+.product-signal-shortcut small{grid-column:1/-1;grid-row:2;font-size:11px;color:var(--product-muted)}
+.product-signal-shortcut .text-button{grid-row:1}
+.product-signal-shortcut .text-button,.product-signal-overview .text-button{font-size:12px;padding:2px 4px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .workspace:fullscreen #productSignalStatus,
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity.product-fullscreen .workspace #productSignalStatus,
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity.experience-focus-mode #productSignalStatus{display:block!important}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity #nativeSignalNavigation{flex:0 0 auto;order:0}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .chart-panel>.product-focus-return{order:-1;flex:0 0 auto;margin:0 0 4px;padding:4px 10px;font-size:12px}
+body.terminal-app.chan-product-mode.chan-native-fidelity.experience-focus-mode #view-workbench .experience-chart-area>#chartStage{height:100%!important;min-height:0!important}
+
+/* Observation root, actual loaded data date and source update state. */
+.product-operation-control{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:5px 0;font-size:12px;line-height:1.6}
+.product-operation-control label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.product-operation-control select{font:inherit;color:var(--product-text);background:var(--product-panel);border:1px solid var(--product-line);border-radius:6px;padding:5px 8px;min-height:34px;max-width:100%}
+.product-operation-control small{color:var(--product-muted);font-size:12px;flex:1;min-width:180px}
+.product-market-freshness{flex-basis:100%;margin:0;font-size:12px;color:var(--product-muted)}
+.product-market-freshness[data-state=error],.product-market-freshness[data-state=stale]{color:var(--product-amber)}
+.product-operation-control .text-button{font-size:12px;padding:3px 6px}
+@media(max-width:760px){.product-operation-control{gap:4px}.product-operation-control small{flex-basis:100%}}
+
+/* One reading path: main chart, its explanation, then full period comparisons. */
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity:not(.experience-focus-mode) #mobileChartPanel{overflow:visible!important}
+.chan-native-fidelity .native-chart-context{position:sticky;top:var(--chart-context-top,0px);z-index:25;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 12px;box-sizing:border-box;background:var(--product-panel);border-block:1px solid var(--product-line);font-size:12px;color:var(--product-muted);line-height:1.5}
+.chan-native-fidelity .native-chart-context>span{min-width:0;overflow-wrap:anywhere}
+.chan-native-fidelity #nativeChartContext .product-focus-return{flex:none;margin:0;padding:0;border:0;background:transparent}
+.chan-native-fidelity .native-chart-context .product-focus-return[hidden]{display:none!important}
+.chan-native-fidelity .native-chart-context .product-focus-return>span{display:none}
+.chan-native-fidelity .native-chart-context .product-focus-return button{min-height:40px;white-space:nowrap;font-size:12px}
+.chan-native-fidelity #chartStage{scroll-margin-top:calc(var(--chart-context-top,0px) + 72px)}
+.chan-native-fidelity:not(.experience-focus-mode) #replayPanel{scroll-margin-top:calc(var(--chart-context-top,0px) + 72px)!important}
+.chan-native-fidelity :is(#productAnalysis,#linkedPanel,#nativeChartContext){scroll-margin-top:calc(var(--chart-context-top,0px) + 12px)}
+.chan-native-fidelity .native-reading-links{grid-column:1/-1;display:flex;gap:18px;border-top:1px solid var(--product-line);padding-top:4px}
+.chan-native-fidelity .native-reading-links button,.chan-native-fidelity .native-return-chart{font-size:12px;min-height:36px}
+.chan-native-fidelity .native-return-chart{margin-left:auto;flex:none}
+.chan-native-fidelity .workspace>#linkedPanel{margin-top:18px;border:1px solid var(--product-line);border-radius:8px;background:var(--product-panel)}
+.chan-native-fidelity .product-signal-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.chan-native-fidelity #productWindowSignals{color:var(--product-text)}
+.chan-native-fidelity .product-signal-shortcuts>summary{cursor:pointer;min-height:32px;line-height:32px;color:var(--product-muted);font-size:12px}
+.chan-native-fidelity .product-signal-shortcuts[open]{padding-bottom:6px}
+.chan-native-fidelity #nativeToolsPopover .product-operation-control{border-top:1px solid var(--product-line);margin-top:10px;padding-top:10px}
+.chan-native-fidelity #nativeSignalNavigation>.product-market-freshness{padding:4px 0}
+.chan-native-fidelity .product-model-caution{margin:3px 0;color:var(--product-amber);font-size:12px;line-height:1.6}
+.chan-native-fidelity #nativeReplayShortcut{margin-left:auto;white-space:nowrap;color:var(--product-blue);order:2}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .native-chart-microbar .product-indicator-shortcuts{order:1}
+.chan-native-fidelity #nativeReplayShortcut.active{border-color:var(--product-blue);background:var(--product-panel-alt)}
+.chan-native-fidelity.experience-focus-mode .native-chart-context{position:static;flex:none;min-height:34px}
+body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity.experience-focus-mode #mobileChartPanel{flex:1 1 0%!important}
+@media(max-width:760px){
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity.mobile-chart-workspace .workspace-heading{grid-template-columns:88px minmax(0,1fr) 88px;gap:8px}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .workspace-heading h1{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .workspace-actions .button,
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-security-navigation .button{min-width:44px;width:44px;min-height:44px;padding:10px}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-security-navigation,
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .workspace-actions{gap:0;flex-wrap:nowrap}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-primary-layers{gap:3px;flex-wrap:wrap}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-primary-layers>button,
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .product-layer-more>summary{min-height:44px;min-width:44px;padding:5px 6px;font-size:12px}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .native-chart-microbar{gap:4px;flex-wrap:wrap}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .native-chart-microbar button,
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .native-chart-microbar [data-product-indicator-toggle]{min-height:44px;min-width:44px;padding:5px;font-size:12px}
+ body.terminal-app.chan-product-mode.chan-reference-layout.chan-native-fidelity .native-chart-microbar .product-indicator-shortcuts{gap:3px;flex:0 1 auto;width:auto;min-width:0}
+ .chan-native-fidelity .native-chart-microbar .product-indicator-shortcuts>span{display:none}
+ .chan-native-fidelity .product-operation-control select{min-height:44px}
+ body.terminal-app.chan-product-mode.chan-native-fidelity .product-signal-actions button,.chan-native-fidelity .product-signal-shortcuts summary,
+ .chan-native-fidelity .native-reading-links button,.chan-native-fidelity .native-return-chart,
+ .chan-native-fidelity .native-chart-context .product-focus-return button{min-height:44px;line-height:1.5}
+ .chan-native-fidelity .product-signal-shortcuts summary{display:flex;align-items:center}
+ .chan-native-fidelity .native-chart-context{padding:5px 10px}
+}

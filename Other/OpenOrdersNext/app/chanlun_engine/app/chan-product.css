@@ -1,0 +1,794 @@
+/* Product pages share one theme and a naturally scrolling analysis workspace. */
+body.terminal-app.chan-product-mode {
+  --product-bg: #111315;
+  --product-panel: #1a1d20;
+  --product-panel-alt: #202428;
+  --product-line: #353a40;
+  --product-text: #edf0f2;
+  --product-muted: #a3acb5;
+  --product-accent: #edf0f2;
+  --product-accent-ink: #14171a;
+  --product-blue: #8bb4f3;
+  --product-green: #70b99f;
+  --product-amber: #ddba78;
+  --product-red: #f29494;
+  --bg: var(--product-bg);
+  --panel: var(--product-panel);
+  --line: var(--product-line);
+  --text: var(--product-text);
+  --muted: var(--product-muted);
+  --accent: var(--product-accent);
+  --soft: var(--product-panel-alt);
+  display: block;
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+  color: var(--product-text);
+  background: var(--product-bg);
+  font-size: 15px;
+  line-height: 1.65;
+}
+html[data-theme=cyan] body.terminal-app.chan-product-mode {
+  --product-bg: #f4f5f6;
+  --product-panel: #fff;
+  --product-panel-alt: #f0f2f4;
+  --product-line: #d9dde1;
+  --product-text: #23272b;
+  --product-muted: #626c76;
+  --product-accent: #252b31;
+  --product-accent-ink: #fff;
+  --product-blue: #376fa6;
+  --product-green: #347963;
+  --product-amber: #866321;
+  --product-red: #ac4148;
+  background: var(--product-bg);
+  color: var(--product-text);
+}
+body.terminal-app.chan-product-mode #appMain { height: auto; min-height: 0; overflow: visible; }
+body.terminal-app.chan-product-mode .app-header { position: sticky; top: 0; z-index: 50; min-height: 76px; padding: 12px 28px; gap: 28px; background: var(--product-panel); border-bottom: 1px solid var(--product-line); }
+body.terminal-app.chan-product-mode .brand, body.terminal-app.chan-product-mode .brand strong { color: var(--product-text); }
+body.terminal-app.chan-product-mode .brand strong { font-family: inherit; font-size: 19px; letter-spacing: 1px; }
+body.terminal-app.chan-product-mode .brand small { color: var(--product-muted); font-size: 11px; }
+body.terminal-app.chan-product-mode .main-nav { gap: 4px; }
+body.terminal-app.chan-product-mode .main-nav a { min-height: 44px; padding: 8px 14px; border-radius: 6px; font-size: 15px; color: var(--product-muted); }
+body.terminal-app.chan-product-mode .main-nav a svg { display: none; }
+body.terminal-app.chan-product-mode .main-nav a.active { color: var(--product-text); background: var(--product-panel-alt); font-weight: 650; }
+body.terminal-app.chan-product-mode .main-nav a:hover { background: var(--product-panel-alt); text-decoration: none; }
+body.terminal-app.chan-product-mode .stock-search-trigger { width: min(310px, 25vw); min-width: 160px; min-height: 44px; color: var(--product-muted); background: var(--product-bg); border: 1px solid var(--product-line); }
+body.terminal-app.chan-product-mode .stock-search-trigger:hover { color: var(--product-text); background: var(--product-panel-alt); border-color: var(--product-muted); }
+body.terminal-app.chan-product-mode .stock-search-trigger > span { font-size: 14px; }
+body.terminal-app.chan-product-mode .stock-search-trigger kbd { color: var(--product-muted); background: var(--product-panel); border-color: var(--product-line); }
+body.terminal-app.chan-product-mode .theme-control { color: var(--product-muted); }
+body.terminal-app.chan-product-mode .theme-control select { min-height: 42px; color: var(--product-text); background: var(--product-panel); border-color: var(--product-line); font-size: 14px; }
+body.terminal-app.chan-product-mode .header-spacer { flex: 1; }
+body.terminal-app.chan-product-mode .admin-link, body.terminal-app.chan-product-mode .tool-rail { display: none !important; }
+body.terminal-app.chan-product-mode button, body.terminal-app.chan-product-mode a, body.terminal-app.chan-product-mode summary, body.terminal-app.chan-product-mode select { -webkit-tap-highlight-color: transparent; }
+body.terminal-app.chan-product-mode button:focus-visible, body.terminal-app.chan-product-mode a:focus-visible, body.terminal-app.chan-product-mode summary:focus-visible, body.terminal-app.chan-product-mode input:focus-visible, body.terminal-app.chan-product-mode textarea:focus-visible, body.terminal-app.chan-product-mode select:focus-visible { outline: 2px solid var(--product-blue); outline-offset: 3px; }
+body.terminal-app.chan-product-mode .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 8px 14px; border: 1px solid var(--product-line); border-radius: 6px; background: var(--product-panel); color: var(--product-text); font-size: 14px; line-height: 1.5; text-decoration: none; }
+body.terminal-app.chan-product-mode .button:hover:not(:disabled) { background: var(--product-panel-alt); }
+body.terminal-app.chan-product-mode .button.primary { background: var(--product-accent); color: var(--product-accent-ink); border-color: var(--product-accent); }
+body.terminal-app.chan-product-mode .button.primary:hover:not(:disabled) { opacity: .88; background: var(--product-accent); }
+body.terminal-app.chan-product-mode .button svg, body.terminal-app.chan-product-mode .text-button svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+body.terminal-app.chan-product-mode .text-button { color: var(--product-text); min-height: 40px; font-size: 14px; }
+body.terminal-app.chan-product-mode .quiet { font-size: 13px; color: var(--product-muted); }
+body.terminal-app.chan-product-mode .icon-button { color: var(--product-muted); min-width: 42px; min-height: 42px; }
+body.terminal-app.chan-product-mode .product-muted, body.terminal-app.chan-product-mode .product-footnote { color: var(--product-muted); }
+body.terminal-app.chan-product-mode .product-muted { font-size: 14px; line-height: 1.65; }
+body.terminal-app.chan-product-mode .product-footnote { font-size: 13px; line-height: 1.7; margin: 14px 0 0; }
+body.terminal-app.chan-product-mode .product-eyebrow { display: block; margin: 0 0 5px; color: var(--product-muted); font-size: 13px; letter-spacing: .3px; }
+body.terminal-app.chan-product-mode .product-error { color: var(--product-red); font-size: 14px; overflow-wrap: anywhere; }
+body.terminal-app.chan-product-mode .product-state { display: inline-flex; align-items: center; align-self: flex-start; gap: 5px; width: max-content; max-width: 100%; border: 1px solid var(--product-line); border-radius: 4px; color: var(--product-muted); padding: 2px 7px; font-size: 12px; line-height: 1.65; font-weight: 500; white-space: normal; }
+body.terminal-app.chan-product-mode .product-state[data-state=confirmed], body.terminal-app.chan-product-mode .product-state[data-state=known], body.terminal-app.chan-product-mode .product-state[data-state=complete], body.terminal-app.chan-product-mode .product-state[data-state=ready] { color: var(--product-green); border-color: var(--product-green); }
+body.terminal-app.chan-product-mode .product-state[data-state=current] { color: var(--product-blue); border-color: var(--product-blue); }
+body.terminal-app.chan-product-mode .product-state[data-state=candidate], body.terminal-app.chan-product-mode .product-state[data-state=pending], body.terminal-app.chan-product-mode .product-state[data-state=forming], body.terminal-app.chan-product-mode .product-state[data-state=open] { color: var(--product-amber); border-style: dashed; }
+body.terminal-app.chan-product-mode .product-state[data-state=failed], body.terminal-app.chan-product-mode .product-state[data-state=error] { color: var(--product-red); }
+
+/* Analysis is a document with a large chart, rather than a fixed-height terminal. */
+body.terminal-app.chan-product-mode #view-workbench.active { display: block; width: 100%; height: auto; min-height: 0; max-width: none; margin: 0; }
+body.terminal-app.chan-product-mode .workspace, body.terminal-app.chan-product-mode .workspace:has(#linkedPanel:not([hidden])), body.terminal-app.chan-product-mode .workspace:has(#linkedPanel:not([hidden])):has(#replayPanel:not([hidden])) { display: block; height: auto; min-height: 0; padding: 24px 28px 36px; overflow: visible; background: transparent; }
+body.terminal-app.chan-product-mode .workspace > * { grid-row: auto; }
+body.terminal-app.chan-product-mode .workspace-heading { min-height: 0; padding: 0 0 20px; align-items: center; background: transparent; border: 0; color: var(--product-text); }
+body.terminal-app.chan-product-mode .security-heading { gap: 8px 13px; }
+body.terminal-app.chan-product-mode .security-heading > .dataset-kicker { font-size: 13px; color: var(--product-muted); margin: 0 0 3px; }
+body.terminal-app.chan-product-mode .workspace-heading h1 { font-size: 26px; line-height: 1.35; color: var(--product-text); }
+body.terminal-app.chan-product-mode .security-code { color: var(--product-muted); font-size: 14px; }
+body.terminal-app.chan-product-mode .chart-price { color: var(--product-text); font-size: 21px; }
+body.terminal-app.chan-product-mode .chart-price small { color: var(--product-muted); font-size: 13px; }
+body.terminal-app.chan-product-mode .workspace-actions { gap: 8px; align-items: center; }
+body.terminal-app.chan-product-mode .workspace-actions .button { min-height: 42px; padding: 8px 12px; font-size: 14px; }
+body.terminal-app.chan-product-mode .product-watch-button[aria-pressed=true] { color: var(--product-amber); }
+body.terminal-app.chan-product-mode .product-watch-button[aria-pressed=true] svg { fill: currentColor; }
+body.terminal-app.chan-product-mode .product-overview { border: 1px solid var(--product-line); border-radius: 8px; background: var(--product-panel); margin-bottom: 18px; overflow: hidden; }
+body.terminal-app.chan-product-mode .product-overview-main { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 9px 14px; }
+body.terminal-app.chan-product-mode .product-overview-main > div { min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+body.terminal-app.chan-product-mode #productOverallStatus > strong { color: var(--product-text); font-size: 15px; font-weight: 650; }
+body.terminal-app.chan-product-mode #productOverallStatus > p { font-size: 14px; margin: 7px 0 0; line-height: 1.75; color: var(--product-muted); max-width: 960px; }
+body.terminal-app.chan-product-mode #productObservationClock { margin: 0 0 0 auto; font-size: 12px; font-variant-numeric: tabular-nums; }
+body.terminal-app.chan-product-mode .product-period-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--product-line); }
+body.terminal-app.chan-product-mode .product-period-card { min-width: 0; display: grid; grid-template-columns: 1fr auto; align-content: start; column-gap: 8px; row-gap: 4px; text-align: left; background: transparent; color: var(--product-text); border: 0; border-top: 2px solid transparent; border-radius: 0; padding: 10px 14px; min-height: 0; white-space: normal; overflow-wrap: anywhere; }
+body.terminal-app.chan-product-mode .product-period-card + .product-period-card { border-left: 1px solid var(--product-line); }
+body.terminal-app.chan-product-mode button.product-period-card:hover { background: var(--product-panel-alt); }
+body.terminal-app.chan-product-mode .product-period-card.active { background: var(--product-panel-alt); border-top-color: var(--product-blue); }
+body.terminal-app.chan-product-mode .product-period-card > span { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--product-muted); font-size: 13px; }
+body.terminal-app.chan-product-mode .product-period-card > span > small { color: var(--product-blue); font-size: 12px; }
+body.terminal-app.chan-product-mode .product-period-card > strong { display: block; margin: 0; color: var(--product-text); font-size: 14px; font-weight: 600; }
+body.terminal-app.chan-product-mode .product-period-card > p { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--product-muted); line-height: 1.6; white-space: normal; }
+body.terminal-app.chan-product-mode .product-period-card > small { display: block; grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--product-blue); }
+body.terminal-app.chan-product-mode .toolbar { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 10px 14px; margin: 0 0 14px; min-height: 0; background: var(--product-panel); border: 1px solid var(--product-line); border-radius: 8px; }
+body.terminal-app.chan-product-mode .period-controls { gap: 3px; padding-right: 0; border-right: 0; }
+body.terminal-app.chan-product-mode .period-controls .mini-button { min-height: 42px; font-size: 14px; color: var(--product-muted); padding: 8px 12px; border: 1px solid transparent; }
+body.terminal-app.chan-product-mode .period-controls .mini-button.selected { color: var(--product-text); background: var(--product-panel-alt); border-color: var(--product-line); }
+body.terminal-app.chan-product-mode .period-controls .mini-button.unavailable { color: var(--product-muted); border-style: dashed; opacity: .8; }
+body.terminal-app.chan-product-mode #layerMenu { display: none; }
+body.terminal-app.chan-product-mode .product-primary-layers, body.terminal-app.chan-product-mode .product-tool-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+body.terminal-app.chan-product-mode .product-control-label { font-size: 13px; color: var(--product-muted); margin-right: 5px; }
+body.terminal-app.chan-product-mode .product-primary-layers > button, body.terminal-app.chan-product-mode .product-tool-actions > button, body.terminal-app.chan-product-mode .tool-menu > summary, body.terminal-app.chan-product-mode .view-actions > .text-button { min-height: 42px; padding: 8px 11px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--product-muted); font-size: 14px; line-height: 24px; white-space: nowrap; }
+body.terminal-app.chan-product-mode .product-primary-layers > button:hover, body.terminal-app.chan-product-mode .product-tool-actions > button:hover, body.terminal-app.chan-product-mode .tool-menu > summary:hover, body.terminal-app.chan-product-mode .tool-menu[open] > summary, body.terminal-app.chan-product-mode .view-actions > .text-button:hover { background: var(--product-panel-alt); color: var(--product-text); }
+body.terminal-app.chan-product-mode .product-primary-layers > button[aria-pressed=true] { border-color: var(--product-line); color: var(--product-text); background: var(--product-panel-alt); }
+body.terminal-app.chan-product-mode .product-primary-layers > button[aria-pressed=true]::before { content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin-right: 6px; vertical-align: 2px; background: var(--product-blue); }
+body.terminal-app.chan-product-mode .product-primary-layers > button[data-product-layer=center][aria-pressed=true]::before { background: var(--product-amber); }
+body.terminal-app.chan-product-mode .product-primary-layers > button[data-product-visual=signals][aria-pressed=true]::before { background: var(--product-red); }
+body.terminal-app.chan-product-mode .product-tool-actions > button[aria-pressed=true] { border-color: var(--product-blue); color: var(--product-blue); }
+body.terminal-app.chan-product-mode .product-chart-utilities { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding-top: 10px; border-top: 1px solid var(--product-line); }
+body.terminal-app.chan-product-mode .product-view-menu { min-width: 0; }
+body.terminal-app.chan-product-mode .product-view-menu > summary { display: none; }
+body.terminal-app.chan-product-mode .product-indicator-shortcuts { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+body.terminal-app.chan-product-mode .product-indicator-shortcuts > button { min-height: 40px; padding: 7px 10px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--product-muted); font-size: 13px; }
+body.terminal-app.chan-product-mode .product-indicator-shortcuts > button[aria-pressed=true] { border-color: var(--product-line); color: var(--product-text); background: var(--product-panel-alt); }
+body.terminal-app.chan-product-mode .product-indicator-shortcuts > button:hover { background: var(--product-panel-alt); }
+body.terminal-app.chan-product-mode .view-actions { gap: 4px; margin-left: 0; flex-wrap: wrap; }
+body.terminal-app.chan-product-mode .view-actions > .text-button { display: inline-flex; gap: 6px; align-items: center; }
+body.terminal-app.chan-product-mode .tool-menu { position: relative; }
+body.terminal-app.chan-product-mode .tool-popover { width: 254px; max-height: 70dvh; overflow: auto; padding: 10px; background: var(--product-panel); color: var(--product-text); border: 1px solid var(--product-line); box-shadow: 0 10px 28px #0002; }
+body.terminal-app.chan-product-mode .product-layer-more .tool-popover > button, body.terminal-app.chan-product-mode .action-menu > button, body.terminal-app.chan-product-mode .action-menu > a { display: block; width: 100%; min-height: 42px; padding: 9px 10px; text-align: left; border: 0; background: transparent; border-radius: 4px; color: var(--product-text); font-size: 14px; }
+body.terminal-app.chan-product-mode .product-layer-more .tool-popover > button[aria-pressed=true]::after { content: '✓'; float: right; color: var(--product-blue); }
+body.terminal-app.chan-product-mode .product-layer-more .tool-popover > button:hover, body.terminal-app.chan-product-mode .action-menu > button:hover, body.terminal-app.chan-product-mode .action-menu > a:hover { background: var(--product-panel-alt); }
+body.terminal-app.chan-product-mode .product-level-select { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 4px 0; padding-top: 14px; border-top: 1px solid var(--product-line); color: var(--product-muted); font-size: 14px; }
+body.terminal-app.chan-product-mode .product-level-select select { min-height: 40px; width: 88px; padding: 5px 8px; border: 1px solid var(--product-line); border-radius: 4px; color: var(--product-text); background: var(--product-panel); }
+body.terminal-app.chan-product-mode .product-tool-feedback { margin: 0 0 14px; border: 1px solid var(--product-blue); border-radius: 8px; background: var(--product-panel); padding: 16px 20px; }
+body.terminal-app.chan-product-mode .product-tool-feedback h3 { font-size: 16px; margin: 0; }
+body.terminal-app.chan-product-mode .product-tool-feedback > p, body.terminal-app.chan-product-mode .product-comparison-output p { margin: 7px 0 0; color: var(--product-muted); font-size: 14px; }
+body.terminal-app.chan-product-mode .product-measurement { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 16px 0 0; gap: 15px 24px; }
+body.terminal-app.chan-product-mode .product-measurement > div { min-width: 0; }
+body.terminal-app.chan-product-mode .product-measurement dt { font-size: 12px; color: var(--product-muted); }
+body.terminal-app.chan-product-mode .product-measurement dd { margin: 3px 0 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+body.terminal-app.chan-product-mode .drill-breadcrumb { padding: 10px 14px; margin-bottom: 14px; background: var(--product-panel); border: 1px solid var(--product-line); border-radius: 6px; font-size: 14px; }
+body.terminal-app.chan-product-mode .chart-panel, body.terminal-app.chan-product-mode .workspace:has(#linkedPanel:not([hidden])) > .chart-panel, body.terminal-app.chan-product-mode .workspace:has(#linkedPanel:not([hidden])):has(#replayPanel:not([hidden])) > .chart-panel { display: block; min-height: 0; border: 1px solid var(--product-line); border-radius: 8px; background: var(--product-panel); overflow: hidden; }
+body.terminal-app.chan-product-mode .chart-heading { min-height: 46px; padding: 9px 18px; background: var(--product-panel); border-bottom: 1px solid var(--product-line); color: var(--product-muted); font-size: 14px; }
+body.terminal-app.chan-product-mode .chart-stage, body.terminal-app.chan-product-mode .workspace:has(#linkedPanel:not([hidden])) .chart-stage, body.terminal-app.chan-product-mode .workspace:has(#linkedPanel:not([hidden])):has(#replayPanel:not([hidden])) .chart-stage { height: clamp(440px, 50vw, 640px); min-height: 440px; flex: none; }
+body.terminal-app.chan-product-mode .chart { height: 100%; min-height: 0; }
+body.terminal-app.chan-product-mode .chart-readout { font-size: 12px; min-height: 38px; padding: 8px 18px; background: var(--product-panel); border-color: var(--product-line); color: var(--product-muted); }
+body.terminal-app.chan-product-mode .chart-guide { gap: 12px; }
+body.terminal-app.chan-product-mode .term-legend { min-height: 34px; font-size: 12px; color: var(--product-muted); }
+body.terminal-app.chan-product-mode .research-replay, body.terminal-app.chan-product-mode .linked-panel { padding: 16px 18px; background: var(--product-panel); border-color: var(--product-line); }
+body.terminal-app.chan-product-mode .research-replay .replay-heading, body.terminal-app.chan-product-mode .linked-heading { font-size: 14px; gap: 12px; flex-wrap: wrap; }
+body.terminal-app.chan-product-mode .research-replay strong, body.terminal-app.chan-product-mode .linked-heading strong { font-size: 15px; }
+body.terminal-app.chan-product-mode .research-replay .replay-controls .button { min-width: 44px; min-height: 42px; font-size: 14px; padding: 7px 13px; }
+body.terminal-app.chan-product-mode .research-replay > p { font-size: 13px; }
+body.terminal-app.chan-product-mode .research-replay .replay-speed select { min-height: 40px; background: var(--product-panel); color: var(--product-text); font-size: 14px; }
+body.terminal-app.chan-product-mode .workspace-bottom { min-height: 42px; padding: 12px 2px 0; margin-top: 14px; background: transparent; border: 0; font-size: 13px; color: var(--product-muted); }
+body.terminal-app.chan-product-mode #workbenchStatus, body.terminal-app.chan-product-mode .data-info > summary { font-size: 13px; color: var(--product-muted); }
+body.terminal-app.chan-product-mode .data-info-content { background: var(--product-panel); color: var(--product-text); border: 1px solid var(--product-line); }
+body.terminal-app.chan-product-mode .product-analysis { border: 1px solid var(--product-line); border-radius: 8px; background: var(--product-panel); margin-top: 20px; overflow: hidden; }
+body.terminal-app.chan-product-mode .product-analysis-tabs { display: flex; gap: 24px; padding: 0 16px; border-bottom: 1px solid var(--product-line); }
+body.terminal-app.chan-product-mode .product-analysis-tabs > button { min-height: 44px; padding: 7px 0; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--product-muted); font-size: 16px; font-weight: 600; }
+body.terminal-app.chan-product-mode .product-analysis-tabs > button[aria-selected=true] { color: var(--product-text); border-bottom-color: var(--product-text); }
+body.terminal-app.chan-product-mode .product-analysis-body { padding: 0 16px 14px; }
+body.terminal-app.chan-product-mode .product-summary-scope { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 20px; margin: 10px 0 0; font-size: 13px; color: var(--product-muted); }
+body.terminal-app.chan-product-mode .product-summary-scope span { color: var(--product-muted); }
+body.terminal-app.chan-product-mode .product-source-warnings { border-top: 1px solid var(--product-line); margin-top: 24px; padding-top: 18px; color: var(--product-amber); font-size: 13px; }
+body.terminal-app.chan-product-mode .product-source-warnings strong { font-weight: 550; }
+body.terminal-app.chan-product-mode .product-source-warnings ul { padding-left: 18px; line-height: 1.8; }
+body.terminal-app.chan-product-mode .product-current-grid { display: grid; grid-template-columns: .8fr 1fr 1.25fr; gap: 0 22px; }
+body.terminal-app.chan-product-mode .product-summary-section { min-width: 0; padding: 12px 0; border-bottom: 1px solid var(--product-line); }
+body.terminal-app.chan-product-mode .product-summary-section h3, body.terminal-app.chan-product-mode .product-phase-section h3, body.terminal-app.chan-product-mode .product-observation-levels h3, body.terminal-app.chan-product-mode .product-observation-branches h3 { font-size: 16px; line-height: 1.5; margin: 0; font-weight: 650; }
+body.terminal-app.chan-product-mode .product-summary-section > p { margin: 6px 0 0; font-size: 15px; line-height: 1.65; white-space: pre-line; }
+body.terminal-app.chan-product-mode .product-stage-label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+body.terminal-app.chan-product-mode .product-stage-label > span { font-size: 13px; color: var(--product-muted); }
+body.terminal-app.chan-product-mode .product-stage-label > strong { font-size: 14px; font-weight: 500; color: var(--product-blue); }
+body.terminal-app.chan-product-mode .product-force-values { display: flex; gap: 24px; margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+body.terminal-app.chan-product-mode .product-force-values dt { color: var(--product-muted); font-size: 12px; }
+body.terminal-app.chan-product-mode .product-force-values dd { margin: 4px 0 0; font-size: 18px; }
+body.terminal-app.chan-product-mode .product-compare-progress { color: var(--product-blue); font-size: 13px; }
+body.terminal-app.chan-product-mode .product-comparison-verdict { color: var(--product-text); font-weight: 550; }
+body.terminal-app.chan-product-mode .product-comparison-table-wrap { overflow-x: auto; margin-top: 18px; }
+body.terminal-app.chan-product-mode .product-comparison-table { width: 100%; min-width: 380px; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+body.terminal-app.chan-product-mode .product-comparison-table th, body.terminal-app.chan-product-mode .product-comparison-table td { padding: 10px 12px; border-bottom: 1px solid var(--product-line); text-align: right; vertical-align: top; }
+body.terminal-app.chan-product-mode .product-comparison-table th:first-child { text-align: left; padding-left: 0; color: var(--product-muted); font-size: 13px; font-weight: 500; }
+body.terminal-app.chan-product-mode .product-comparison-table thead th { color: var(--product-text); font-weight: 550; }
+body.terminal-app.chan-product-mode .product-comparison-table th button { margin-left: 10px; min-height: 40px; padding: 5px 8px; border: 1px solid var(--product-line); border-radius: 4px; background: transparent; color: var(--product-text); font-size: 12px; }
+body.terminal-app.chan-product-mode .product-area-ratio { font-size: 14px; color: var(--product-muted); }
+body.terminal-app.chan-product-mode .product-area-ratio strong { margin-left: 12px; font-weight: 600; color: var(--product-text); }
+body.terminal-app.chan-product-mode .product-evidence-links { display: flex; align-items: center; gap: 3px 8px; flex-wrap: wrap; margin-top: 8px; }
+body.terminal-app.chan-product-mode .product-evidence-links > span { font-size: 12px; color: var(--product-muted); margin-right: 2px; }
+body.terminal-app.chan-product-mode .product-evidence-links > button { min-height: 32px; padding: 4px 8px; border: 1px solid var(--product-line); border-radius: 4px; background: transparent; color: var(--product-text); font-size: 13px; }
+body.terminal-app.chan-product-mode .product-evidence-links > button:hover { background: var(--product-panel-alt); }
+body.terminal-app.chan-product-mode .product-phase-section { margin-top: 14px; }
+body.terminal-app.chan-product-mode .product-phase-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 0; margin: 10px 0 0; list-style: none; }
+body.terminal-app.chan-product-mode .product-phase-flow > li { display: flex; align-items: flex-start; gap: 10px; padding: 0 18px; border-left: 1px solid var(--product-line); min-width: 0; }
+body.terminal-app.chan-product-mode .product-phase-flow > li:first-child { padding-left: 0; border-left: 0; }
+body.terminal-app.chan-product-mode .product-phase-flow > li > div:last-child { min-width: 0; flex: 1; }
+body.terminal-app.chan-product-mode .product-phase-mark { width: 23px; height: 23px; margin-top: 2px; border: 1px dashed var(--product-muted); border-radius: 50%; flex: none; text-align: center; line-height: 20px; color: var(--product-muted); font-size: 14px; }
+body.terminal-app.chan-product-mode .product-phase-flow > li[data-state=known] .product-phase-mark { border-style: solid; color: var(--product-green); border-color: var(--product-green); }
+body.terminal-app.chan-product-mode .product-phase-flow > li[data-state=current] .product-phase-mark { border-style: solid; color: var(--product-blue); border-color: var(--product-blue); }
+body.terminal-app.chan-product-mode .product-phase-flow h4 { margin: 0; font-size: 14px; line-height: 1.6; }
+body.terminal-app.chan-product-mode .product-phase-flow .product-section-heading { display: block; }
+body.terminal-app.chan-product-mode .product-phase-flow .product-state { margin-top: 6px; }
+body.terminal-app.chan-product-mode .product-phase-flow p { font-size: 13px; color: var(--product-muted); line-height: 1.75; margin: 9px 0 0; }
+body.terminal-app.chan-product-mode .product-observation-levels { padding: 22px 0; border-bottom: 1px solid var(--product-line); }
+body.terminal-app.chan-product-mode .product-observation-levels dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 15px 0 0; gap: 14px; }
+body.terminal-app.chan-product-mode .product-observation-levels dt { color: var(--product-muted); font-size: 13px; }
+body.terminal-app.chan-product-mode .product-observation-levels dd { margin: 4px 0 0; font-size: 20px; font-variant-numeric: tabular-nums; font-weight: 550; }
+body.terminal-app.chan-product-mode .product-observation-branches { padding-top: 23px; }
+body.terminal-app.chan-product-mode .product-branch { border-top: 1px solid var(--product-line); margin-top: 17px; padding-top: 18px; }
+body.terminal-app.chan-product-mode .product-branch h4 { margin: 0; font-size: 15px; font-weight: 600; }
+body.terminal-app.chan-product-mode .product-branch p { margin: 9px 0 0; font-size: 14px; line-height: 1.8; }
+body.terminal-app.chan-product-mode .product-inline-label { margin-right: 10px; color: var(--product-muted); font-size: 12px; }
+
+/* Evidence and notes are a shared drawer; their existing forms remain intact. */
+body.terminal-app.chan-product-mode .inspector { display: none; position: fixed; z-index: 81; top: 88px; right: 16px; bottom: 16px; inset-inline-start: auto; width: min(430px, calc(100vw - 32px)); height: auto; grid-column: auto; grid-row: auto; border: 1px solid var(--product-line); border-radius: 9px; background: var(--product-panel); overflow: auto; box-shadow: 0 15px 50px #0003; }
+body.terminal-app.chan-product-mode.product-inspector-open .inspector, body.terminal-app.chan-product-mode .inspector.open { display: block; }
+body.terminal-app.chan-product-mode .inspector-tabs { position: sticky; top: 0; z-index: 2; align-items: center; height: 56px; gap: 20px; padding: 0 18px; border-color: var(--product-line); background: var(--product-panel); }
+body.terminal-app.chan-product-mode .inspector-tabs > button { min-height: 48px; font-size: 14px; color: var(--product-muted); }
+body.terminal-app.chan-product-mode .inspector-tabs > button[aria-selected=true] { color: var(--product-text); border-color: var(--product-text); }
+body.terminal-app.chan-product-mode .inspector-tabs .close-inspector { display: block !important; margin-left: auto; min-height: 42px; min-width: 42px; padding: 0; font-size: 25px; border: 0; }
+body.terminal-app.chan-product-mode .inspector-tabs span { background: var(--product-panel-alt); color: var(--product-muted); }
+body.terminal-app.chan-product-mode .inspector-content, body.terminal-app.chan-product-mode .library-pane { padding: 20px; }
+body.terminal-app.chan-product-mode .inspector h2, body.terminal-app.chan-product-mode .watch-heading h2 { color: var(--product-text); font-size: 17px; }
+body.terminal-app.chan-product-mode .inspector h3, body.terminal-app.chan-product-mode .structure-item strong { color: var(--product-text); font-size: 14px; }
+body.terminal-app.chan-product-mode .inspector p { color: var(--product-muted); font-size: 14px; line-height: 1.85; }
+body.terminal-app.chan-product-mode .inspector small, body.terminal-app.chan-product-mode .structure-item small { color: var(--product-muted); font-size: 12px; }
+body.terminal-app.chan-product-mode .structure-item { background: transparent; border-color: var(--product-line); min-height: 48px; }
+body.terminal-app.chan-product-mode .structure-item:hover, body.terminal-app.chan-product-mode .structure-item.selected { background: var(--product-panel-alt); }
+body.terminal-app.chan-product-mode .evidence-detail { background: var(--product-bg); border-color: var(--product-line); color: var(--product-text); }
+body.terminal-app.chan-product-mode .evidence-detail dl { font-size: 13px; }
+body.terminal-app.chan-product-mode .evidence-detail dt { color: var(--product-muted); }
+body.terminal-app.chan-product-mode .evidence-detail dd { color: var(--product-text); }
+body.terminal-app.chan-product-mode .library-backdrop { position: fixed; inset: 0; z-index: 80; background: #0007; }
+body.terminal-app.chan-product-mode .field, body.terminal-app.chan-product-mode .field input, body.terminal-app.chan-product-mode .field select, body.terminal-app.chan-product-mode .field textarea { color: var(--product-text); font-size: 14px; }
+body.terminal-app.chan-product-mode .field input, body.terminal-app.chan-product-mode .field select, body.terminal-app.chan-product-mode .field textarea, body.terminal-app.chan-product-mode .search-field input { min-height: 42px; background: var(--product-panel); border: 1px solid var(--product-line); }
+body.terminal-app.chan-product-mode .dataset-row, body.terminal-app.chan-product-mode .watch-open { color: var(--product-text); }
+body.terminal-app.chan-product-mode .dataset-row.active { background: var(--product-panel-alt); box-shadow: inset 2px 0 var(--product-blue); }
+
+/* Main product pages. */
+body.terminal-app.chan-product-mode .product-view { max-width: 1320px; margin: 0 auto; padding: 32px 28px 56px; }
+body.terminal-app.chan-product-mode .product-page-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+body.terminal-app.chan-product-mode .product-page-heading > div { min-width: 0; }
+body.terminal-app.chan-product-mode .product-page-heading h1 { color: var(--product-text); font-size: 28px; font-weight: 650; line-height: 1.4; }
+body.terminal-app.chan-product-mode .product-page-heading p:not(.product-eyebrow) { color: var(--product-muted); font-size: 15px; margin: 9px 0 0; line-height: 1.8; }
+body.terminal-app.chan-product-mode .product-page-heading > .button { flex: none; }
+body.terminal-app.chan-product-mode .product-panel { border: 1px solid var(--product-line); border-radius: 8px; background: var(--product-panel); padding: 24px; margin-bottom: 20px; min-width: 0; }
+body.terminal-app.chan-product-mode .product-panel h2 { margin: 0 0 13px; color: var(--product-text); font-size: 18px; font-weight: 650; line-height: 1.55; }
+body.terminal-app.chan-product-mode .product-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; }
+body.terminal-app.chan-product-mode .product-section-heading > h2 { margin-bottom: 0; }
+body.terminal-app.chan-product-mode .product-field-row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 14px; }
+body.terminal-app.chan-product-mode .product-field-row > label { display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: var(--product-muted); }
+body.terminal-app.chan-product-mode .product-field-row select, body.terminal-app.chan-product-mode .product-field-row input, body.terminal-app.chan-product-mode .product-filter-row select, body.terminal-app.chan-product-mode .product-filter-row input, body.terminal-app.chan-product-mode .product-learning-search input { min-height: 44px; border: 1px solid var(--product-line); border-radius: 5px; color: var(--product-text); background: var(--product-panel); padding: 9px 11px; font-size: 14px; }
+body.terminal-app.chan-product-mode .product-field-row select { min-width: 170px; }
+body.terminal-app.chan-product-mode .product-scan-status { font-size: 14px; color: var(--product-muted); margin-top: 10px; }
+body.terminal-app.chan-product-mode .product-filter-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 20px 0 14px; }
+body.terminal-app.chan-product-mode .product-filter-search { flex: 1; min-width: 220px; }
+body.terminal-app.chan-product-mode .product-filter-search input { width: 100%; }
+body.terminal-app.chan-product-mode .product-numeric { text-align: right; font-variant-numeric: tabular-nums; }
+body.terminal-app.chan-product-mode .product-empty { max-width: 620px; padding: 44px 20px 38px; margin: 0 auto; text-align: center; }
+body.terminal-app.chan-product-mode .product-empty-icon { width: 44px; height: 44px; margin: 0 auto 15px; color: var(--product-muted); }
+body.terminal-app.chan-product-mode .product-empty-icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+body.terminal-app.chan-product-mode .product-empty h3 { margin: 0; font-size: 18px; font-weight: 600; }
+body.terminal-app.chan-product-mode .product-empty p { color: var(--product-muted); font-size: 14px; margin: 10px 0 20px; line-height: 1.85; }
+body.terminal-app.chan-product-mode .product-watch-list { margin-top: 12px; }
+body.terminal-app.chan-product-mode .product-watch-row { display: flex; align-items: center; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--product-line); }
+body.terminal-app.chan-product-mode .product-watch-row:last-child { border-bottom: 0; padding-bottom: 8px; }
+body.terminal-app.chan-product-mode .product-watch-open { min-width: 0; display: grid; grid-template-columns: minmax(120px, 200px) minmax(100px, 160px) 1fr; align-items: center; flex: 1; gap: 12px; min-height: 44px; padding: 0; color: var(--product-text); border: 0; background: transparent; text-align: left; }
+body.terminal-app.chan-product-mode .product-watch-open strong { font-size: 17px; font-weight: 600; }
+body.terminal-app.chan-product-mode .product-watch-open span { font-variant-numeric: tabular-nums; font-size: 14px; }
+body.terminal-app.chan-product-mode .product-watch-open small { color: var(--product-muted); font-size: 13px; }
+body.terminal-app.chan-product-mode .product-watch-remove { min-height: 42px; border: 0; background: transparent; color: var(--product-muted); padding: 8px 4px; font-size: 13px; }
+body.terminal-app.chan-product-mode .product-watch-remove:hover { color: var(--product-red); }
+body.terminal-app.chan-product-mode .product-settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+body.terminal-app.chan-product-mode .product-settings-grid > .product-panel { margin: 0; }
+body.terminal-app.chan-product-mode .product-data-management { grid-column: 1 / -1; }
+body.terminal-app.chan-product-mode .product-theme-options { display: flex; gap: 10px; margin: 17px 0 20px; }
+body.terminal-app.chan-product-mode .product-theme-options > button { min-width: 100px; }
+body.terminal-app.chan-product-mode .product-theme-options > button[aria-pressed=true] { background: var(--product-panel-alt); border-color: var(--product-text); }
+body.terminal-app.chan-product-mode .product-setting-row { display: flex; justify-content: space-between; align-items: center; gap: 18px; width: 100%; padding: 17px 0; border: 0; border-top: 1px solid var(--product-line); background: transparent; color: var(--product-text); text-align: left; min-height: 68px; text-decoration: none; }
+body.terminal-app.chan-product-mode .product-setting-row strong { display: block; font-size: 15px; font-weight: 550; }
+body.terminal-app.chan-product-mode .product-setting-row small { display: block; color: var(--product-muted); font-size: 13px; margin-top: 3px; }
+body.terminal-app.chan-product-mode .product-setting-row > span:last-child { color: var(--product-muted); font-size: 24px; }
+body.terminal-app.chan-product-mode .product-setting-row:hover strong { text-decoration: underline; }
+body.terminal-app.chan-product-mode .product-data-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+body.terminal-app.chan-product-mode .product-data-actions > .list-toggle { display: inline-flex; }
+body.terminal-app.chan-product-mode #productDatasetSettings .dataset-settings { color: var(--product-text); padding: 18px 0 0; border: 0; border-radius: 0; background: transparent; margin: 20px 0 0; border-top: 1px solid var(--product-line); font-size: 14px; }
+body.terminal-app.chan-product-mode #productDatasetSettings .dataset-settings > summary { min-height: 42px; cursor: pointer; }
+body.terminal-app.chan-product-mode #productDatasetSettings .dataset-settings[open] { padding: 18px 0 0; }
+body.terminal-app.chan-product-mode .product-info-list { display: grid; grid-template-columns: 90px 1fr; gap: 10px 18px; font-size: 14px; margin: 18px 0; }
+body.terminal-app.chan-product-mode .product-info-list dt { color: var(--product-muted); }
+body.terminal-app.chan-product-mode .product-info-list dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+body.terminal-app.chan-product-mode .product-help-links { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 20px; }
+body.terminal-app.chan-product-mode .product-help-links a { color: var(--product-text); font-size: 13px; min-height: 40px; display: flex; align-items: center; }
+body.terminal-app.chan-product-mode .product-back-link { display: inline-flex; min-height: 42px; align-items: center; margin: 0 0 17px; color: var(--product-text); font-size: 14px; }
+body.terminal-app.chan-product-mode .single-column.active { height: auto; padding: 30px 28px 50px; overflow: visible; }
+body.terminal-app.chan-product-mode .form-panel { color: var(--product-text); background: var(--product-panel); border-color: var(--product-line); }
+body.terminal-app.chan-product-mode .form-panel h2, body.terminal-app.chan-product-mode .page-heading h1 { color: var(--product-text); }
+body.terminal-app.chan-product-mode .form-panel > p { font-size: 14px; color: var(--product-muted); }
+
+/* Learning has its own records and never writes the chart's note state. */
+body.terminal-app.chan-product-mode .product-learning-search { display: flex; flex-direction: column; gap: 8px; margin: 0 0 22px; max-width: 620px; font-size: 13px; color: var(--product-muted); }
+body.terminal-app.chan-product-mode .product-learning-layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 22px; align-items: start; }
+body.terminal-app.chan-product-mode .product-topic-nav { position: sticky; top: 100px; padding: 18px 14px; }
+body.terminal-app.chan-product-mode .product-topic-nav h2 { font-size: 15px; padding: 0 10px; margin-bottom: 15px; }
+body.terminal-app.chan-product-mode #productTopicList > button { display: flex; align-items: flex-start; gap: 11px; width: 100%; min-height: 48px; border: 0; border-radius: 5px; padding: 12px 10px; background: transparent; color: var(--product-muted); text-align: left; font-size: 14px; }
+body.terminal-app.chan-product-mode #productTopicList > button > span { flex: none; min-width: 20px; font-size: 12px; color: var(--product-muted); font-variant-numeric: tabular-nums; line-height: 23px; }
+body.terminal-app.chan-product-mode #productTopicList > button > strong { font-weight: 500; }
+body.terminal-app.chan-product-mode #productTopicList > button:hover, body.terminal-app.chan-product-mode #productTopicList > button.active { background: var(--product-panel-alt); color: var(--product-text); }
+body.terminal-app.chan-product-mode #productTopicList > button.active > span { color: var(--product-blue); }
+body.terminal-app.chan-product-mode .product-lesson { padding: 28px 32px; }
+body.terminal-app.chan-product-mode .product-lesson h2 { font-size: 24px; margin: 3px 0 14px; }
+body.terminal-app.chan-product-mode .product-lesson > p { margin: 14px 0; color: var(--product-text); font-size: 15px; line-height: 1.95; }
+body.terminal-app.chan-product-mode .product-lesson > .product-eyebrow { font-size: 12px; color: var(--product-muted); margin-top: 0; }
+body.terminal-app.chan-product-mode .product-lesson > .product-lesson-intro { color: var(--product-muted); margin: 0 0 23px; }
+body.terminal-app.chan-product-mode .product-lesson h3 { font-size: 16px; margin: 26px 0 12px; }
+body.terminal-app.chan-product-mode .product-lesson ul { margin: 0 0 20px; padding-left: 22px; color: var(--product-muted); font-size: 15px; line-height: 1.9; }
+body.terminal-app.chan-product-mode .product-learning-record { border-top: 1px solid var(--product-line); margin-top: 28px; padding-top: 20px; }
+body.terminal-app.chan-product-mode .product-learning-record h3 { margin: 0; }
+body.terminal-app.chan-product-mode .product-check-label { display: inline-flex; align-items: center; gap: 9px; min-height: 42px; color: var(--product-muted); font-size: 14px; }
+body.terminal-app.chan-product-mode .product-check-label input { width: 18px; height: 18px; accent-color: var(--product-text); }
+body.terminal-app.chan-product-mode .product-note-label { display: block; margin-top: 17px; color: var(--product-muted); font-size: 13px; }
+body.terminal-app.chan-product-mode .product-learning-record textarea { width: 100%; display: block; margin-top: 9px; padding: 12px; border: 1px solid var(--product-line); border-radius: 5px; background: var(--product-bg); color: var(--product-text); font-size: 15px; line-height: 1.8; resize: vertical; }
+body.terminal-app.chan-product-mode .product-learning-save-row { display: flex; gap: 10px 18px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+body.terminal-app.chan-product-mode .product-learning-save-row > span { font-size: 12px; }
+body.terminal-app.chan-product-mode .product-glossary { margin-top: 2px; }
+body.terminal-app.chan-product-mode #productGlossary { display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; margin-top: 16px; }
+body.terminal-app.chan-product-mode #productGlossary > details { border-top: 1px solid var(--product-line); padding: 0; }
+body.terminal-app.chan-product-mode #productGlossary summary { min-height: 48px; padding: 12px 0; font-size: 15px; cursor: pointer; }
+body.terminal-app.chan-product-mode #productGlossary p { font-size: 14px; line-height: 1.85; margin: 0 0 14px; }
+
+/* Native dialog preserves the page behind it and restores focus on close. */
+body.terminal-app.chan-product-mode .product-indicator-dialog { width: min(680px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); padding: 0; border: 1px solid var(--product-line); border-radius: 10px; background: var(--product-panel); color: var(--product-text); }
+body.terminal-app.chan-product-mode .product-indicator-dialog::backdrop { background: #0008; }
+body.terminal-app.chan-product-mode .product-indicator-dialog form { padding: 24px; }
+body.terminal-app.chan-product-mode .product-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+body.terminal-app.chan-product-mode .product-dialog-heading h2 { margin: 0; font-size: 22px; }
+body.terminal-app.chan-product-mode .product-indicator-group { padding: 17px 0 19px; border: 0; border-top: 1px solid var(--product-line); margin: 20px 0 0; }
+body.terminal-app.chan-product-mode .product-indicator-group legend { padding: 0 12px 0 0; font-size: 16px; font-weight: 600; }
+body.terminal-app.chan-product-mode .product-indicator-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 9px; color: var(--product-muted); font-size: 13px; }
+body.terminal-app.chan-product-mode .product-indicator-line > label:first-child { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; }
+body.terminal-app.chan-product-mode .product-indicator-line input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--product-text); }
+body.terminal-app.chan-product-mode .product-indicator-line input[type=number] { width: 100px; min-height: 42px; padding: 7px 10px; border: 1px solid var(--product-line); background: var(--product-panel); color: var(--product-text); border-radius: 5px; font-size: 14px; }
+body.terminal-app.chan-product-mode .product-indicator-line > .text-button { margin-left: auto; color: var(--product-muted); }
+body.terminal-app.chan-product-mode .product-indicator-group .product-field-row { margin-top: 10px; gap: 10px 16px; }
+body.terminal-app.chan-product-mode .product-indicator-group .product-field-row > label { flex: 1; min-width: 100px; }
+body.terminal-app.chan-product-mode .product-indicator-group .product-field-row input { width: 100%; }
+body.terminal-app.chan-product-mode .product-dialog-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding-top: 18px; border-top: 1px solid var(--product-line); }
+body.terminal-app.chan-product-mode .mobile-bottom-nav { display: none; }
+body.terminal-app.chan-product-mode .toast { z-index: 100; color: var(--product-accent-ink); background: var(--product-accent); border-color: var(--product-accent); font-size: 14px; }
+
+@media (max-width: 1200px) {
+  body.terminal-app.chan-product-mode .app-header { gap: 18px; padding-inline: 20px; }
+  body.terminal-app.chan-product-mode .brand > span { display: none; }
+  body.terminal-app.chan-product-mode .main-nav a { padding-inline: 12px; }
+  body.terminal-app.chan-product-mode .product-phase-flow { grid-template-columns: 1fr 1fr; gap: 24px 0; }
+  body.terminal-app.chan-product-mode .product-phase-flow > li:nth-child(odd) { border-left: 0; padding-left: 0; }
+}
+@media (max-width: 900px) {
+  body.terminal-app.chan-product-mode .app-header { gap: 13px; }
+  body.terminal-app.chan-product-mode .main-nav a { padding-inline: 9px; }
+  body.terminal-app.chan-product-mode .stock-search-trigger { min-width: 110px; }
+  body.terminal-app.chan-product-mode .stock-search-trigger kbd { display: none; }
+  body.terminal-app.chan-product-mode .product-overview-main { display: flex; }
+  body.terminal-app.chan-product-mode #productObservationClock { margin: 0 0 0 auto; max-width: none; }
+  body.terminal-app.chan-product-mode .product-period-card { padding-inline: 14px; }
+  body.terminal-app.chan-product-mode .product-current-grid { grid-template-columns: 1fr; }
+  body.terminal-app.chan-product-mode .product-learning-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 16px; }
+  body.terminal-app.chan-product-mode .product-lesson { padding: 24px; }
+  body.terminal-app.chan-product-mode .product-watch-open { grid-template-columns: minmax(120px, 180px) 1fr; }
+  body.terminal-app.chan-product-mode .product-watch-open small { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  body.terminal-app.chan-product-mode { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  body.terminal-app.chan-product-mode .app-header { min-height: 64px; padding: 10px 16px; gap: 12px; }
+  body.terminal-app.chan-product-mode .brand img.brand-mark { width: 36px; height: 36px; }
+  body.terminal-app.chan-product-mode .brand > span, body.terminal-app.chan-product-mode .app-header > .main-nav, body.terminal-app.chan-product-mode .app-header > .theme-control, body.terminal-app.chan-product-mode .header-spacer { display: none; }
+  body.terminal-app.chan-product-mode .stock-search-trigger { display: flex; flex: 1; width: auto; max-width: none; min-width: 0; min-height: 44px; padding: 8px 12px; margin-left: 2px; }
+  body.terminal-app.chan-product-mode .stock-search-trigger > .search-label-mobile { font-size: 14px; }
+  body.terminal-app.chan-product-mode .stock-search-trigger > .search-label-desktop { display: none; }
+  body.terminal-app.chan-product-mode .account-control { font-size: 12px; min-height: 42px; max-width: 96px; }
+  body.terminal-app.chan-product-mode .workspace, body.terminal-app.chan-product-mode .workspace:has(#linkedPanel:not([hidden])), body.terminal-app.chan-product-mode .workspace:has(#linkedPanel:not([hidden])):has(#replayPanel:not([hidden])) { padding: 18px 12px 26px; }
+  body.terminal-app.chan-product-mode .workspace, body.terminal-app.chan-product-mode .workspace:has(#linkedPanel:not([hidden])), body.terminal-app.chan-product-mode .workspace:has(#linkedPanel:not([hidden])):has(#replayPanel:not([hidden])) { display: flex; flex-direction: column; }
+  body.terminal-app.chan-product-mode .workspace > .workspace-heading { order: 0; }
+  body.terminal-app.chan-product-mode .workspace > .product-overview { order: 1; }
+  body.terminal-app.chan-product-mode .workspace > .toolbar { display: contents; }
+  body.terminal-app.chan-product-mode .workspace .product-chart-utilities { display: contents; }
+  body.terminal-app.chan-product-mode .workspace .product-primary-layers { order: 2; padding: 9px 10px; margin-bottom: 12px; border: 1px solid var(--product-line); border-radius: 7px; background: var(--product-panel); }
+  body.terminal-app.chan-product-mode .workspace .product-tool-actions { order: 3; padding: 0 10px 10px; margin-bottom: 14px; border: 1px solid var(--product-line); border-top: 0; border-radius: 0 0 7px 7px; background: var(--product-panel); }
+  body.terminal-app.chan-product-mode .workspace > .product-tool-feedback { order: 4; }
+  body.terminal-app.chan-product-mode .workspace > .drill-breadcrumb { order: 5; }
+  body.terminal-app.chan-product-mode .workspace > .chart-panel { order: 6; }
+  body.terminal-app.chan-product-mode .workspace .product-indicator-shortcuts { order: 7; padding: 9px 10px; margin-top: 14px; border: 1px solid var(--product-line); border-radius: 7px 7px 0 0; background: var(--product-panel); }
+  body.terminal-app.chan-product-mode .workspace .product-view-menu { order: 8; padding: 0 10px; border: 1px solid var(--product-line); border-top: 0; border-radius: 0 0 7px 7px; background: var(--product-panel); }
+  body.terminal-app.chan-product-mode .workspace > .product-analysis { order: 9; }
+  body.terminal-app.chan-product-mode .workspace > .workspace-bottom { order: 10; }
+  body.terminal-app.chan-product-mode .workspace-heading { align-items: flex-start; padding: 0 2px 17px; gap: 14px; flex-wrap: wrap; }
+  body.terminal-app.chan-product-mode .security-heading { flex-basis: 100%; gap: 7px 12px; }
+  body.terminal-app.chan-product-mode .workspace-heading h1 { font-size: 24px; }
+  body.terminal-app.chan-product-mode .security-heading > .dataset-kicker { font-size: 12px; }
+  body.terminal-app.chan-product-mode .chart-price { font-size: 21px; }
+  body.terminal-app.chan-product-mode .chart-price small { font-size: 13px; }
+  body.terminal-app.chan-product-mode .workspace-actions { width: 100%; gap: 9px; justify-content: flex-start; }
+  body.terminal-app.chan-product-mode .workspace-actions .button { min-height: 42px; padding: 8px 14px; font-size: 14px; }
+  body.terminal-app.chan-product-mode .product-action-label { display: inline; }
+  body.terminal-app.chan-product-mode .product-overview { margin-bottom: 14px; }
+  body.terminal-app.chan-product-mode .product-overview-main { padding: 9px 10px; }
+  body.terminal-app.chan-product-mode #productOverallStatus > strong { font-size: 15px; }
+  body.terminal-app.chan-product-mode #productOverallStatus > p { font-size: 14px; }
+  body.terminal-app.chan-product-mode .product-period-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.terminal-app.chan-product-mode .product-period-card { min-height: 0; padding: 9px 10px; }
+  body.terminal-app.chan-product-mode .product-period-card > span { display: flex; flex-wrap: wrap; gap: 3px 8px; }
+  body.terminal-app.chan-product-mode .product-period-card > span > small { display: inline; }
+  body.terminal-app.chan-product-mode .product-period-card > strong { font-size: 15px; }
+  body.terminal-app.chan-product-mode .product-period-card > p { font-size: 13px; }
+  body.terminal-app.chan-product-mode .product-period-card > .product-period-detail { display: block; }
+  body.terminal-app.chan-product-mode .toolbar { padding: 12px; gap: 10px; border-radius: 7px; }
+  body.terminal-app.chan-product-mode .period-controls { display: none; }
+  body.terminal-app.chan-product-mode .period-controls .mini-button { min-width: 0; white-space: normal; min-height: 44px; padding: 8px 3px; font-size: 14px; line-height: 1.5; }
+  body.terminal-app.chan-product-mode .period-controls .term-help { display: none; }
+  body.terminal-app.chan-product-mode .product-primary-layers { gap: 3px; width: 100%; justify-content: space-between; }
+  body.terminal-app.chan-product-mode .product-control-label { display: none; }
+  body.terminal-app.chan-product-mode .product-primary-layers > button, body.terminal-app.chan-product-mode .product-tool-actions > button, body.terminal-app.chan-product-mode .tool-menu > summary, body.terminal-app.chan-product-mode .view-actions > .text-button { font-size: 14px; min-height: 44px; padding: 8px 9px; }
+  body.terminal-app.chan-product-mode .product-primary-layers > button[aria-pressed=true]::before { display: none; }
+  body.terminal-app.chan-product-mode .product-layer-more > summary { padding-inline: 6px; }
+  body.terminal-app.chan-product-mode .product-chart-utilities { gap: 8px; padding-top: 10px; }
+  body.terminal-app.chan-product-mode .product-indicator-shortcuts { width: 100%; order: 1; }
+  body.terminal-app.chan-product-mode .product-indicator-shortcuts > button { min-height: 44px; font-size: 14px; padding-inline: 12px; }
+  body.terminal-app.chan-product-mode .product-tool-actions { gap: 7px; width: 100%; justify-content: flex-start; order: 0; }
+  body.terminal-app.chan-product-mode .product-tool-actions > button { min-width: 69px; border: 1px solid var(--product-line); }
+  body.terminal-app.chan-product-mode .product-view-menu { width: 100%; order: 2; }
+  body.terminal-app.chan-product-mode .product-view-menu > summary { display: flex; align-items: center; justify-content: space-between; padding: 8px 9px; min-height: 44px; cursor: pointer; color: var(--product-muted); font-size: 14px; }
+  body.terminal-app.chan-product-mode .product-view-menu[open] > summary { color: var(--product-text); }
+  body.terminal-app.chan-product-mode .view-actions { display: flex; flex-wrap: wrap; gap: 2px 7px; width: 100%; justify-content: flex-start; }
+  body.terminal-app.chan-product-mode .view-actions #structureTool { display: inline-flex; }
+  body.terminal-app.chan-product-mode .tool-popover { z-index: 60; width: min(280px, calc(100vw - 40px)); max-width: calc(100vw - 40px); max-height: 64dvh; }
+  body.terminal-app.chan-product-mode .chart-heading { font-size: 13px; padding: 8px 12px; }
+  body.terminal-app.chan-product-mode .chart-guide { gap: 14px; flex-basis: 100%; }
+  body.terminal-app.chan-product-mode .term-legend { min-height: 36px; font-size: 12px; }
+  body.terminal-app.chan-product-mode .chart-stage, body.terminal-app.chan-product-mode .workspace:has(#linkedPanel:not([hidden])) .chart-stage, body.terminal-app.chan-product-mode .workspace:has(#linkedPanel:not([hidden])):has(#replayPanel:not([hidden])) .chart-stage { height: 440px; min-height: 440px; }
+  body.terminal-app.chan-product-mode .chart-readout { min-height: 44px; font-size: 12px; padding: 7px 12px; }
+  body.terminal-app.chan-product-mode .workspace-bottom { min-height: 44px; font-size: 13px; padding-inline: 2px; gap: 12px; flex-wrap: wrap; }
+  body.terminal-app.chan-product-mode .product-analysis { margin-top: 16px; }
+  body.terminal-app.chan-product-mode .product-analysis-tabs { gap: 26px; padding-inline: 17px; }
+  body.terminal-app.chan-product-mode .product-analysis-tabs > button { min-height: 44px; font-size: 16px; }
+  body.terminal-app.chan-product-mode .product-analysis-body { padding: 0 14px 14px; }
+  body.terminal-app.chan-product-mode .product-summary-section { padding-block: 12px; }
+  body.terminal-app.chan-product-mode .product-summary-section > p { font-size: 15px; line-height: 1.65; }
+  body.terminal-app.chan-product-mode .product-phase-flow { display: block; margin-top: 12px; }
+  body.terminal-app.chan-product-mode .product-phase-flow > li, body.terminal-app.chan-product-mode .product-phase-flow > li:nth-child(odd) { border: 0; padding: 0 0 14px; gap: 10px; position: relative; }
+  body.terminal-app.chan-product-mode .product-phase-flow > li:not(:last-child)::before { content: ''; position: absolute; left: 11px; top: 29px; bottom: 4px; width: 1px; border-left: 1px dashed var(--product-line); }
+  body.terminal-app.chan-product-mode .product-phase-flow > li:last-child { padding-bottom: 0; }
+  body.terminal-app.chan-product-mode .product-phase-flow .product-section-heading { display: flex; }
+  body.terminal-app.chan-product-mode .product-phase-flow .product-state { margin: 0; }
+  body.terminal-app.chan-product-mode .product-phase-flow h4 { font-size: 15px; }
+  body.terminal-app.chan-product-mode .product-phase-flow p { font-size: 14px; }
+  body.terminal-app.chan-product-mode .product-observation-levels dl { grid-template-columns: 1fr 1fr; gap: 18px; }
+  body.terminal-app.chan-product-mode .product-observation-levels dd { font-size: 21px; }
+  body.terminal-app.chan-product-mode .product-tool-feedback { padding: 15px 17px; }
+  body.terminal-app.chan-product-mode .product-measurement { grid-template-columns: 1fr 1fr; gap: 17px; }
+  body.terminal-app.chan-product-mode .product-measurement > div:nth-child(4) { grid-column: 1 / -1; }
+  body.terminal-app.chan-product-mode .product-measurement dd { font-size: 14px; }
+  body.terminal-app.chan-product-mode .research-replay, body.terminal-app.chan-product-mode .linked-panel { padding: 15px 12px; }
+  body.terminal-app.chan-product-mode .research-replay .replay-heading > span { font-size: 12px; }
+  body.terminal-app.chan-product-mode .research-replay .replay-controls { flex-wrap: wrap; gap: 7px; }
+  body.terminal-app.chan-product-mode .research-replay .replay-controls input[type=range] { order: 5; flex-basis: 100%; margin-top: 10px; min-height: 30px; }
+  body.terminal-app.chan-product-mode .research-replay .replay-heading .text-button { font-size: 13px; min-height: 40px; }
+  body.terminal-app.chan-product-mode .inspector { top: auto; left: 8px; right: 8px; bottom: calc(82px + env(safe-area-inset-bottom)); width: auto; height: min(76dvh, 740px); border-radius: 10px; }
+  body.terminal-app.chan-product-mode .inspector-content, body.terminal-app.chan-product-mode .library-pane { padding: 19px 17px; }
+  body.terminal-app.chan-product-mode .product-view { padding: 24px 14px 36px; }
+  body.terminal-app.chan-product-mode .product-page-heading { gap: 18px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 23px; }
+  body.terminal-app.chan-product-mode .product-page-heading h1 { font-size: 26px; }
+  body.terminal-app.chan-product-mode .product-page-heading p:not(.product-eyebrow) { font-size: 15px; }
+  body.terminal-app.chan-product-mode .product-panel { padding: 20px 17px; margin-bottom: 16px; }
+  body.terminal-app.chan-product-mode .product-field-row { gap: 12px; }
+  body.terminal-app.chan-product-mode .product-field-row select, body.terminal-app.chan-product-mode .product-field-row input, body.terminal-app.chan-product-mode .product-filter-row select, body.terminal-app.chan-product-mode .product-filter-row input, body.terminal-app.chan-product-mode .product-learning-search input { font-size: 16px; }
+  body.terminal-app.chan-product-mode .product-filter-row { gap: 8px; }
+  body.terminal-app.chan-product-mode .product-filter-row > label:not(.product-filter-search) { flex: 1; min-width: 120px; }
+  body.terminal-app.chan-product-mode .product-filter-row select { width: 100%; padding-inline: 8px; font-size: 14px; }
+  body.terminal-app.chan-product-mode .product-filter-search { flex-basis: 100%; }
+  body.terminal-app.chan-product-mode .product-empty { padding: 32px 0 24px; }
+  body.terminal-app.chan-product-mode .product-watch-row { gap: 10px; flex-wrap: wrap; padding-block: 18px; }
+  body.terminal-app.chan-product-mode .product-watch-open { flex-basis: calc(100% - 90px); grid-template-columns: 1fr; gap: 2px; }
+  body.terminal-app.chan-product-mode .product-watch-open small { margin-top: 5px; }
+  body.terminal-app.chan-product-mode .product-watch-remove { align-self: flex-start; }
+  body.terminal-app.chan-product-mode .product-watch-row > .button { margin-top: 4px; }
+  body.terminal-app.chan-product-mode .product-settings-grid { display: block; }
+  body.terminal-app.chan-product-mode .product-settings-grid > .product-panel { margin-bottom: 16px; }
+  body.terminal-app.chan-product-mode .product-data-actions { gap: 9px; }
+  body.terminal-app.chan-product-mode .product-info-list { grid-template-columns: 80px 1fr; gap: 10px; }
+  body.terminal-app.chan-product-mode .single-column.active { padding: 24px 15px 36px; }
+  body.terminal-app.chan-product-mode .field input, body.terminal-app.chan-product-mode .field textarea, body.terminal-app.chan-product-mode .field select { font-size: 16px; }
+  body.terminal-app.chan-product-mode .product-learning-layout { display: block; }
+  body.terminal-app.chan-product-mode .product-topic-nav { position: static; padding: 15px 12px; }
+  body.terminal-app.chan-product-mode #productTopicList { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+  body.terminal-app.chan-product-mode #productTopicList > button { min-height: 48px; padding: 10px 8px; gap: 7px; font-size: 14px; }
+  body.terminal-app.chan-product-mode .product-lesson { padding: 23px 18px; }
+  body.terminal-app.chan-product-mode .product-lesson h2 { font-size: 22px; }
+  body.terminal-app.chan-product-mode .product-lesson > p, body.terminal-app.chan-product-mode .product-lesson ul { font-size: 15px; }
+  body.terminal-app.chan-product-mode .product-learning-record textarea { font-size: 16px; }
+  body.terminal-app.chan-product-mode #productGlossary { grid-template-columns: 1fr; }
+  body.terminal-app.chan-product-mode .product-indicator-dialog { max-height: calc(100dvh - 24px); width: calc(100vw - 24px); }
+  body.terminal-app.chan-product-mode .product-indicator-dialog form { padding: 20px 17px; }
+  body.terminal-app.chan-product-mode .product-dialog-heading .product-eyebrow { font-size: 12px; }
+  body.terminal-app.chan-product-mode .product-indicator-line input[type=number] { font-size: 16px; }
+  body.terminal-app.chan-product-mode .mobile-bottom-nav { position: fixed; z-index: 70; inset: auto 0 0; height: calc(68px + env(safe-area-inset-bottom)); padding: 0 8px env(safe-area-inset-bottom); display: flex; justify-content: space-around; align-items: stretch; border-top: 1px solid var(--product-line); background: var(--product-panel); }
+  body.terminal-app.chan-product-mode .mobile-bottom-nav > a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--product-muted); font-size: 12px; line-height: 1.4; min-height: 64px; text-decoration: none; border-top: 2px solid transparent; }
+  body.terminal-app.chan-product-mode .mobile-bottom-nav > a svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  body.terminal-app.chan-product-mode .mobile-bottom-nav > a.active { color: var(--product-text); border-color: var(--product-text); font-weight: 600; }
+  body.terminal-app.chan-product-mode .toast { bottom: calc(84px + env(safe-area-inset-bottom)); font-size: 14px; }
+}
+.chan-product-mode .product-source-dialog { width: min(560px, calc(100vw - 28px)); max-height: 85dvh; overflow: auto; padding: 24px; border: 1px solid var(--product-line); border-radius: 9px; background: var(--product-panel); color: var(--product-text); font-size: 15px; line-height: 1.7; }
+.chan-product-mode .product-source-dialog::backdrop { background: #0007; }
+.chan-product-mode .product-source-dialog h2 { margin: 0; font-size: 20px; }
+.chan-product-mode .product-source-dialog dl { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; margin-block: 20px; }
+.chan-product-mode .product-source-dialog dt { color: var(--product-muted); }
+.chan-product-mode .product-source-dialog dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 360px) {
+  body.terminal-app.chan-product-mode .workspace { padding-inline: 8px; }
+  body.terminal-app.chan-product-mode .product-primary-layers > button, body.terminal-app.chan-product-mode .product-layer-more > summary { font-size: 14px; padding-inline: 5px; }
+  body.terminal-app.chan-product-mode .product-period-card { padding-inline: 5px; }
+  body.terminal-app.chan-product-mode .product-period-card > strong { font-size: 14px; }
+  body.terminal-app.chan-product-mode .product-tool-actions { gap: 5px; }
+  body.terminal-app.chan-product-mode .product-tool-actions > button { min-width: 64px; padding-inline: 7px; }
+  body.terminal-app.chan-product-mode #productTopicList { display: block; }
+  body.terminal-app.chan-product-mode .product-view { padding-inline: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.terminal-app.chan-product-mode *, body.terminal-app.chan-product-mode *::before, body.terminal-app.chan-product-mode *::after { scroll-behavior: auto !important; transition: none !important; }
+}
+body.terminal-app.chan-product-mode .workspace:fullscreen { height: 100dvh; padding: 18px 24px; overflow: auto; background: var(--product-bg); }
+body.terminal-app.chan-product-mode.product-fullscreen { overflow: hidden; }
+body.terminal-app.chan-product-mode.product-fullscreen .workspace { position: fixed; z-index: 200; inset: 0; margin: 0; max-width: none; height: 100dvh; padding: 18px 24px; overflow: auto; background: var(--product-bg); }
+body.terminal-app.chan-product-mode.product-fullscreen .app-header, body.terminal-app.chan-product-mode.product-fullscreen .mobile-bottom-nav { display: none; }
+body.terminal-app.chan-product-mode .workspace:fullscreen > .product-overview, body.terminal-app.chan-product-mode .workspace:fullscreen > .product-analysis, body.terminal-app.chan-product-mode.product-fullscreen .workspace > .product-overview, body.terminal-app.chan-product-mode.product-fullscreen .workspace > .product-analysis { display: none; }
+body.terminal-app.chan-product-mode .workspace:fullscreen .chart-stage, body.terminal-app.chan-product-mode.product-fullscreen .workspace .chart-stage { height: max(340px, calc(100dvh - 300px)); min-height: 340px; }
+
+body.terminal-app.chan-product-mode .product-focus-return { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 12px; border: 1px solid var(--product-line); background: var(--product-panel); border-radius: 6px; font-size: 14px; order: 5; }
+body.terminal-app.chan-product-mode .product-focus-return[hidden] { display: none; }
+
+body.terminal-app.chan-product-mode .product-replay-jump { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; border-top: 1px solid var(--product-line); margin-top: 12px; padding-top: 12px; font-size: 14px; }
+body.terminal-app.chan-product-mode .product-replay-jump label { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+body.terminal-app.chan-product-mode .product-replay-jump input { min-height: 42px; padding: 8px; max-width: 100%; color: var(--product-text); background: var(--product-panel); border: 1px solid var(--product-line); border-radius: 5px; font: inherit; }
+body.terminal-app.chan-product-mode .product-replay-jump small { color: var(--product-muted); font-size: 13px; }
+
+/* Touch gestures go to the chart canvas; structure details require a clean tap. */
+.chart[data-touch-chart=true]:not([data-chart-tool]) svg [data-drawing-id^="engine-"] * { pointer-events: none !important; }
+body.terminal-app.chan-product-mode .product-chart-navigation { padding: 8px 12px; border-bottom: 1px solid var(--product-line); background: var(--product-panel); }
+body.terminal-app.chan-product-mode .product-chart-buttons { display: flex; align-items: center; gap: 8px; }
+body.terminal-app.chan-product-mode .product-chart-buttons > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 64px; padding: 8px 12px; border: 1px solid var(--product-line); border-radius: 5px; color: var(--product-text); background: var(--product-panel); font: inherit; font-size: 14px; touch-action: manipulation; }
+body.terminal-app.chan-product-mode .product-chart-buttons > button:hover { background: var(--product-panel-alt); }
+body.terminal-app.chan-product-mode .product-chart-buttons > button > svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.6; flex:none; }
+body.terminal-app.chan-product-mode .product-gesture-hint { display: none; margin: 6px 0 0; color: var(--product-muted); font-size: 12px; line-height: 1.6; }
+@media(max-width:760px) {
+ body.terminal-app.chan-product-mode .product-chart-buttons { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
+ body.terminal-app.chan-product-mode .product-chart-buttons > button { min-width: 0; padding-inline: 4px; font-size: 13px; }
+ body.terminal-app.chan-product-mode .product-gesture-hint { display: block; }
+ body.terminal-app.chan-product-mode .chart-readout { white-space: normal; min-height: 48px; line-height: 1.7; font-size: 12px; overflow-wrap: anywhere; }
+}
+
+/* Phone workspace: expanded reading/comparison sections, with optional tools. */
+.product-mobile-panel { display:none; }
+@media(max-width:760px) {
+ body.terminal-app.chan-product-mode.mobile-chart-workspace .workspace { gap:0; padding:10px 12px 96px; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace .workspace-heading { order:0; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace .product-mobile-chart-controls { display:block; order:1; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #mobileChartPanel { order:2; min-height:0; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace :is(.product-focus-return,.product-tool-feedback,.drill-breadcrumb) { order:2; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace .product-mobile-heading { margin:4px 0 12px; font-size:17px; font-weight:600; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace .product-mobile-panel { display:block; min-width:0; margin-top:16px; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #mobileAnalysisPanel { order:3; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #mobileComparisonPanel { order:4; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #mobileIndicatorsPanel { order:5; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #mobileToolsPanel { order:6; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace details.product-mobile-panel { border:1px solid var(--product-line); border-radius:8px; background:var(--product-panel); padding:0 12px 12px; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace details.product-mobile-panel:not([open]) { padding-bottom:0; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace .product-mobile-panel>summary { min-height:48px; padding:12px 0; font-size:15px; font-weight:600; cursor:pointer; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #mobileAnalysisPanel .product-analysis { margin:0; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #mobileAnalysisPanel .product-analysis-tabs { display:none; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #mobileAnalysisPanel .product-current-grid { display:block; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #productNextAnalysis { border-top:1px solid var(--product-line); }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace .chart-heading { min-height:30px; padding:5px 10px; font-size:12px; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace .chart-stage { height:clamp(368px,calc(100dvh - 420px),500px); min-height:368px; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace .chart-readout { min-height:44px; padding:5px 10px; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #mobileToolsPanel .toolbar { display:block; padding:0; margin:0; border:0; background:transparent; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #mobileToolsPanel .product-chart-utilities { display:flex; flex-direction:column; gap:8px; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #mobileToolsPanel .chart-guide { display:flex; flex-wrap:wrap; margin:12px 0; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #mobileToolsPanel .workspace-bottom { margin:12px 0 0; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #mobileIndicatorsPanel>.product-indicator-shortcuts { margin:12px 0 0; width:auto; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #mobileComparisonPanel .linked-charts { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #mobileComparisonPanel .linked-charts>[data-linked-period] { display:block; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace #mobileComparisonPanel #linkedPanel { border:0; padding:0; }
+ body.terminal-app.chan-product-mode.mobile-chart-workspace .workspace:fullscreen #mobileChartPanel>.chart-stage,
+ body.terminal-app.chan-product-mode.mobile-chart-workspace.product-fullscreen #mobileChartPanel>.chart-stage { height:max(368px,calc(100dvh - 330px)); }
+}
+
+/* The current release keeps the advanced tool entry points out of the workbench. */
+body.terminal-app.chan-product-mode #replayToggle,
+body.terminal-app.chan-product-mode #replayPanel { display: none !important; }
+body.terminal-app.chan-product-mode .product-overview-main > .product-eyebrow { margin: 0; flex: none; }
+body.terminal-app.chan-product-mode .chart-note-menu { position: fixed; z-index: 120; width: 230px; padding: 7px; border: 1px solid var(--product-line); border-radius: 6px; background: var(--product-panel); color: var(--product-text); box-shadow: 0 6px 20px #0002; }
+body.terminal-app.chan-product-mode .chart-note-menu > small { display: block; padding: 5px 8px; color: var(--product-muted); font-size: 12px; }
+body.terminal-app.chan-product-mode .chart-note-menu > button { width: 100%; min-height: 40px; padding: 7px 8px; border: 0; border-radius: 4px; background: transparent; color: var(--product-text); text-align: left; font-size: 14px; }
+body.terminal-app.chan-product-mode .chart-note-menu > button:hover,
+body.terminal-app.chan-product-mode .chart-note-menu > button:focus-visible { background: var(--product-panel-alt); outline: 1px solid var(--product-blue); }
+@media (max-width: 760px) {
+  body.terminal-app.chan-product-mode #productObservationClock { flex-basis: 100%; margin: 0; }
+  body.terminal-app.chan-product-mode .product-period-card:nth-child(odd) { border-left: 0; }
+  body.terminal-app.chan-product-mode .product-period-card:nth-child(n+3) { border-top: 1px solid var(--product-line); }
+  body.terminal-app.chan-product-mode .product-evidence-links > button { min-height: 40px; padding: 6px 8px; }
+}
+
+body.terminal-app.chan-product-mode .product-account-menu { position: relative; margin-left: 8px; flex: none; }
+body.terminal-app.chan-product-mode .product-account-menu > summary { display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 9px; color: var(--product-text); font-size: 14px; cursor: pointer; border-radius: 5px; list-style: none; }
+body.terminal-app.chan-product-mode .product-account-menu > summary::-webkit-details-marker { display: none; }
+body.terminal-app.chan-product-mode .product-account-menu > summary svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+body.terminal-app.chan-product-mode .product-account-menu[open] > summary,
+body.terminal-app.chan-product-mode .product-account-menu.active > summary { background: var(--product-panel-alt); }
+body.terminal-app.chan-product-mode .product-account-menu > nav { position: absolute; right: 0; top: calc(100% + 8px); z-index: 100; display: grid; gap: 3px; width: 230px; max-width: calc(100vw - 24px); padding: 10px; background: var(--product-panel); border: 1px solid var(--product-line); border-radius: 6px; box-shadow: 0 8px 24px #0002; }
+body.terminal-app.chan-product-mode .product-account-menu > nav > strong { padding: 6px 9px 0; font-size: 14px; }
+body.terminal-app.chan-product-mode .product-account-menu > nav > p { margin: 0; padding: 0 9px 9px; color: var(--product-muted); font-size: 12px; border-bottom: 1px solid var(--product-line); }
+body.terminal-app.chan-product-mode .product-account-menu > nav > a,
+body.terminal-app.chan-product-mode .product-account-menu .account-control { display: block; width: 100%; max-width: none; padding: 9px; border: 0; text-align: left; font-size: 14px; color: var(--product-text); text-decoration: none; border-radius: 4px; background: transparent; }
+body.terminal-app.chan-product-mode .product-account-menu > nav > a:hover { background: var(--product-panel-alt); }
+body.terminal-app.chan-product-mode .product-back-link { display: inline-block; min-height: 40px; margin-bottom: 8px; padding: 6px 0; color: var(--product-muted); font-size: 14px; text-decoration: none; }
+@media (max-width: 760px) {
+  body.terminal-app.chan-product-mode .product-account-menu { margin-left: 0; }
+  body.terminal-app.chan-product-mode .product-account-menu > summary { width: 44px; height: 44px; justify-content: center; padding: 8px; }
+  body.terminal-app.chan-product-mode .product-account-menu > summary > span { display: none; }
+}
+
+/* Header search stays in context; results are anchored to the input. */
+body.terminal-app.chan-product-mode .product-search { position: relative; width: min(340px, 28vw); min-width: 180px; }
+body.terminal-app.chan-product-mode .product-search .stock-search-trigger { width: 100%; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 8px 11px; border-radius: 6px; }
+body.terminal-app.chan-product-mode .product-search .stock-search-trigger:focus-within { border-color: var(--product-muted); background: var(--product-panel); }
+body.terminal-app.chan-product-mode .product-search svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; }
+body.terminal-app.chan-product-mode .product-search input { width: 100%; min-width: 0; border: 0; outline: 0; padding: 0; font: inherit; font-size: 14px; color: var(--product-text); background: transparent; }
+body.terminal-app.chan-product-mode .product-search input::placeholder { color: var(--product-muted); }
+body.terminal-app.chan-product-mode .product-search-dropdown { position: absolute; z-index: 110; left: 0; top: calc(100% + 7px); width: max(100%, 360px); max-width: calc(100vw - 24px); max-height: min(420px, 64dvh); overflow: auto; padding: 6px; border: 1px solid var(--product-line); border-radius: 7px; background: var(--product-panel); color: var(--product-text); box-shadow: 0 8px 24px #0002; }
+body.terminal-app.chan-product-mode #productSearchStatus { margin: 0; padding: 8px 10px; font-size: 12px; color: var(--product-muted); line-height: 1.6; }
+body.terminal-app.chan-product-mode #productSearchResults > button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 10px; text-align: left; border: 0; border-radius: 4px; background: transparent; color: var(--product-text); font-size: 14px; }
+body.terminal-app.chan-product-mode #productSearchResults > button > strong { font-weight: 550; }
+body.terminal-app.chan-product-mode #productSearchResults > button > span { color: var(--product-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+body.terminal-app.chan-product-mode #productSearchResults > button:hover,
+body.terminal-app.chan-product-mode #productSearchResults > button[aria-selected=true] { background: var(--product-panel-alt); }
+@media (max-width: 760px) {
+  body.terminal-app.chan-product-mode .product-search { flex: 1; width: auto; min-width: 0; }
+  body.terminal-app.chan-product-mode .product-search input { font-size: 16px; }
+  body.terminal-app.chan-product-mode .product-search .stock-search-trigger { margin-left: 0; }
+  body.terminal-app.chan-product-mode .product-search-dropdown { position: fixed; top: 62px; left: 12px; right: 12px; width: auto; max-width: none; }
+}
+
+body.terminal-app.chan-product-mode .term-popover.signal-explanation { z-index: 140; width: 420px; font-size: 14px; line-height: 1.65; background: var(--product-panel); color: var(--product-text); border-color: var(--product-line); }
+body.terminal-app.chan-product-mode .signal-explanation .term-popover-heading > strong { font-size: 16px; }
+body.terminal-app.chan-product-mode .signal-explanation .signal-scope { font-size: 12px; color: var(--product-muted); margin: 4px 0 10px; }
+body.terminal-app.chan-product-mode .signal-evidence { margin: 12px 0; }
+body.terminal-app.chan-product-mode .signal-evidence > div { padding: 8px 0; border-top: 1px solid var(--product-line); }
+body.terminal-app.chan-product-mode .signal-evidence dt { font-weight: 600; }
+body.terminal-app.chan-product-mode .signal-evidence dd { margin: 3px 0 0; color: var(--product-muted); }
+body.terminal-app.chan-product-mode .signal-pending { color: var(--product-amber); }
+body.terminal-app.chan-product-mode .signal-pending ul { padding-left: 18px; margin: 5px 0 12px; }
+body.terminal-app.chan-product-mode .signal-next { margin: 10px 0; }
+body.terminal-app.chan-product-mode g[data-engine-signal-id]:focus-visible { outline: 2px solid var(--product-blue); outline-offset: 4px; }
+
+body.terminal-app.chan-product-mode .linked-panel { margin-top: 14px; scroll-margin-top: 96px; }
+body.terminal-app.chan-product-mode #linkedCharts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+body.terminal-app.chan-product-mode .linked-card { position: relative; min-width: 0; border: 1px solid var(--product-line); border-radius: 5px; overflow: hidden; background: var(--product-panel); }
+body.terminal-app.chan-product-mode .linked-card-heading { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; font-size: 14px; }
+body.terminal-app.chan-product-mode .linked-card-heading > strong { font-weight: 550; }
+body.terminal-app.chan-product-mode .linked-chart { height: 350px; min-height: 350px; }
+body.terminal-app.chan-product-mode .linked-empty { min-height: 150px; padding: 20px 12px; color: var(--product-muted); }
+body.terminal-app.chan-product-mode .linked-empty[data-window-empty] { position: absolute; inset: 38px 0 0; display: grid; place-content: center; background: var(--product-panel); }
+@media(max-width:760px){
+ body.terminal-app.chan-product-mode #linkedTimeWindow { min-height: 3.2em; }
+ body.terminal-app.chan-product-mode .workspace-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding-bottom:12px}
+ body.terminal-app.chan-product-mode .workspace-heading .security-heading{min-width:0;flex-basis:auto;gap:5px 8px}
+ body.terminal-app.chan-product-mode .workspace-heading h1{font-size:21px}
+ body.terminal-app.chan-product-mode .workspace-heading .workspace-actions{gap:5px;align-self:center}
+ body.terminal-app.chan-product-mode .workspace-heading .workspace-actions .button{width:36px;min-width:36px;min-height:40px;padding:7px}
+ body.terminal-app.chan-product-mode .workspace-heading .workspace-actions .button>span{display:none}
+ body.terminal-app.chan-product-mode .workspace .product-judgments{order:7}
+ body.terminal-app.chan-product-mode #productSourceWarnings{order:9}
+ body.terminal-app.chan-product-mode .workspace .product-primary-layers{gap:2px;padding:6px;justify-content:flex-start}
+ body.terminal-app.chan-product-mode .product-primary-layers>button{font-size:12px;padding-inline:6px;min-height:36px}
+ body.terminal-app.chan-product-mode .product-layer-more>summary{font-size:12px;padding-inline:6px;min-height:36px}
+ body.terminal-app.chan-product-mode #linkedCharts { grid-template-columns: 1fr; }
+ body.terminal-app.chan-product-mode .workspace > .linked-panel { order: 8; }
+ body.terminal-app.chan-product-mode .linked-chart { height: 330px; min-height: 330px; }
+}
+
+/* Key judgments stay beside the chart controls; detail uses the existing popover. */
+body.terminal-app.chan-product-mode .product-judgments { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 6px 16px; flex-basis: 100%; border-top: 1px solid var(--product-line); padding-top: 8px; }
+body.terminal-app.chan-product-mode .product-judgments > * { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; min-width: 0; padding: 2px 0; font-size: 12px; line-height: 1.6; text-align: left; color: var(--product-muted); background: transparent; border: 0; }
+body.terminal-app.chan-product-mode .product-judgments strong { color: var(--product-text); white-space: nowrap; font-weight: 600; }
+body.terminal-app.chan-product-mode .product-judgments button:hover { color: var(--product-text); }
+@media (max-width: 760px) { body.terminal-app.chan-product-mode .product-judgments { grid-template-columns: 1fr; gap: 3px; } }
+.signal-nesting{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.signal-nesting h3{font-size:14px;margin:0 0 8px}
+.signal-nesting p{margin:6px 0;overflow-wrap:anywhere}
+.nesting-group{margin:12px 0}
+.nesting-group ol{margin:8px 0;padding-left:18px}
+.nesting-group li{margin:10px 0}
+.nesting-group .text-button{margin-right:8px;font-size:12px}
+.nesting-pattern-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 0}
+.linked-heading [data-product-judgment="nesting"]{margin-left:auto}
+.signal-details{border-top:1px solid var(--line);margin:10px 0;padding-top:8px}
+.signal-details>summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--muted)}
+.signal-details[open]>summary{margin-bottom:8px;color:var(--text)}
+body.terminal-app.chan-product-mode .signal-explanation .signal-pending{margin:8px 0;font-size:13px}
+body.terminal-app.chan-product-mode .signal-explanation .signal-evidence>div{display:grid;grid-template-columns:80px minmax(0,1fr);gap:4px 10px;padding:7px 0}
+body.terminal-app.chan-product-mode .signal-explanation .signal-evidence dd{margin:0}
+.signal-nesting .nesting-group{margin:8px 0}
+.signal-nesting .nesting-group li{margin:8px 0}
+
+/* A compact three-period ladder keeps the selected scope beside its context. */
+body.terminal-app.chan-product-mode .product-ladder-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 4px}
+body.terminal-app.chan-product-mode .product-ladder-heading>strong{color:var(--product-blue);font-size:17px}
+body.terminal-app.chan-product-mode .product-ladder-modes{display:flex;padding:3px;border-radius:20px;background:var(--product-panel-alt)}
+body.terminal-app.chan-product-mode .product-ladder-modes button{min-height:36px;padding:5px 12px;border:0;border-radius:18px;background:transparent;color:var(--product-muted);font-size:13px;white-space:nowrap}
+body.terminal-app.chan-product-mode .product-ladder-modes button[aria-selected=true]{background:var(--product-blue);color:#fff}
+body.terminal-app.chan-product-mode #productPeriodCards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 12px 12px;border:0}
+body.terminal-app.chan-product-mode #productPeriodCards .product-period-card{padding:10px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px solid transparent;border-radius:12px;background:var(--product-panel-alt);text-align:center}
+body.terminal-app.chan-product-mode #productPeriodCards .product-period-card.active{border-color:var(--product-blue)}
+body.terminal-app.chan-product-mode #productPeriodCards .product-period-card.active>span{color:var(--product-blue)}
+body.terminal-app.chan-product-mode #productPeriodCards .product-period-card>span{display:inline;font-size:14px;color:inherit}
+body.terminal-app.chan-product-mode #productPeriodCards .product-period-icon{color:var(--product-blue);font-size:13px}
+
+/* Native dialog supplies focus containment and a scrollable mobile sheet. */
+body.signal-sheet-open{overflow:hidden}
+.signal-detail-dialog{z-index:140;width:min(540px,calc(100% - 32px));max-width:none;max-height:88dvh;margin:auto;padding:0;border:1px solid var(--product-line,var(--line));border-radius:24px;background:var(--product-panel,var(--panel));color:var(--product-text,var(--text));overflow:auto;overscroll-behavior:contain}
+.signal-detail-dialog::backdrop{background:rgb(0 0 0 / 58%)}
+body.terminal-app.chan-product-mode .signal-detail-dialog .term-popover.signal-sheet-card{display:block;position:static;width:100%;max-width:none;max-height:none;box-sizing:border-box;padding:20px 24px 24px;border:0;border-radius:0;box-shadow:none;overflow:visible;font-size:14px;line-height:1.7}
+.signal-sheet-card .term-popover-heading{position:sticky;top:0;padding:8px 0 12px;background:var(--product-panel);z-index:1}
+.signal-sheet-card .term-popover-heading>strong{display:flex;align-items:center;gap:10px;min-width:0}
+.signal-sheet-card .term-popover-heading>strong>span:last-child{font-size:14px;font-weight:500;color:var(--product-muted)}
+.signal-sheet-card .signal-detail-code{font-size:22px;font-weight:700;color:var(--product-text)}
+.signal-sheet-card .term-popover-heading>[data-term-close]{min-width:56px;min-height:44px;color:var(--product-blue);font-weight:600}
+.signal-detail-metrics{display:grid;gap:5px;margin:12px 0;padding:16px;border-radius:14px;background:var(--product-panel-alt);font-size:14px;font-variant-numeric:tabular-nums}
+.signal-detail-metrics>div{display:grid;grid-template-columns:108px minmax(0,1fr);gap:8px}
+.signal-detail-metrics dt{color:var(--product-muted)}
+.signal-detail-metrics dd{margin:0;color:var(--product-text);overflow-wrap:anywhere}
+.signal-sheet-card .signal-measurement-note{color:var(--product-muted);font-size:12px}
+.signal-learning-link{display:inline-block;margin-top:14px;min-height:36px;color:var(--product-blue);font-weight:600;text-decoration:none}
+.signal-sheet-card .signal-details{border-color:var(--product-line)}
+.signal-sheet-card .signal-details>summary{min-height:36px;line-height:36px}
+.signal-sheet-handle{display:flex;justify-content:center;align-items:center;height:18px;touch-action:none;cursor:grab}
+.signal-sheet-handle>span{display:block;width:42px;height:5px;border-radius:4px;background:var(--product-muted);opacity:.6}
+body.terminal-app.chan-product-mode #periodControls,
+body.terminal-app.chan-product-mode .chart-guide{display:none!important}
+body.terminal-app.chan-product-mode #productObservationClock[hidden]{display:none}
+body.terminal-app.chan-product-mode .product-analysis-disclosure{min-height:44px;padding:12px 16px;color:var(--product-muted);font-size:14px;font-weight:600;cursor:pointer}
+body.terminal-app.chan-product-mode .product-analysis[open]>.product-analysis-disclosure{border-bottom:1px solid var(--product-line);color:var(--product-text)}
+body.terminal-app.chan-product-mode .product-analysis .product-judgments{grid-template-columns:repeat(2,minmax(0,1fr));border:0;padding:8px 16px;gap:12px}
+body.terminal-app.chan-product-mode .product-current-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.terminal-app.chan-product-mode .workspace-actions .product-action-label{display:none}
+@media(max-width:760px){
+ body.terminal-app.chan-product-mode .product-current-grid{grid-template-columns:1fr}
+ body.terminal-app.chan-product-mode .product-primary-layers>button[aria-pressed=true]::before{display:inline-block}
+ body.terminal-app.chan-product-mode .product-ladder-heading{padding:12px 10px 2px;gap:6px}
+ body.terminal-app.chan-product-mode .product-ladder-modes button{padding-inline:9px}
+ body.terminal-app.chan-product-mode #productPeriodCards{padding:8px;gap:6px}
+ body.terminal-app.chan-product-mode #productPeriodCards .product-period-card{padding:10px 8px;gap:6px}
+ .signal-detail-dialog{width:calc(100% - 16px);max-height:88dvh;margin:auto auto 0;border-radius:28px 28px 0 0}
+ body.terminal-app.chan-product-mode .signal-detail-dialog .term-popover.signal-sheet-card{padding:10px 18px max(22px,env(safe-area-inset-bottom))}
+ .signal-detail-metrics>div{grid-template-columns:98px minmax(0,1fr)}
+}
+
+/* Signal availability is explicit even when no badge belongs on the chart. */
+body.terminal-app.chan-product-mode .product-signal-status { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:6px 12px; color:var(--product-muted); font-size:12px; border-top:1px solid var(--product-line); }
+body.terminal-app.chan-product-mode .product-signal-status .text-button { min-height:32px; font-size:12px; }
+body.terminal-app.chan-product-mode .product-signal-coverage { margin:12px 0; font-size:14px; }
+body.terminal-app.chan-product-mode .product-signal-coverage>div { display:grid; grid-template-columns:66px minmax(0,1fr); gap:12px; padding:6px 0; border-bottom:1px solid var(--product-line); }
+body.terminal-app.chan-product-mode .product-signal-coverage dd { margin:0; overflow-wrap:anywhere; }
+body.terminal-app.chan-product-mode .product-signal-record { padding:12px 0; border-top:1px solid var(--product-line); overflow-wrap:anywhere; }
+body.terminal-app.chan-product-mode .product-signal-record h4 { margin:0; font-size:14px; }
+body.terminal-app.chan-product-mode .product-signal-record small { color:var(--product-muted); font-size:12px; }
+body.terminal-app.chan-product-mode #productSignalHistory>summary { min-height:44px; padding:10px 0; font-size:14px; cursor:pointer; }
+body.terminal-app.chan-product-mode .product-signal-section>.product-evidence-links { flex-wrap:wrap; }
+
+/* Canvas owns touch/pan/drawing gestures; note glyphs share the completed-tap resolver. */
+.chart[data-touch-chart=true] svg [data-drawing-id^="note-marker-"] *,.chart[data-chart-tool] svg [data-drawing-id^="note-marker-"] *{pointer-events:none!important}

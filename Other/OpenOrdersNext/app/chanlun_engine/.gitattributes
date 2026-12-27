@@ -1,0 +1,3 @@
+# Preserve exact LF bytes for Chanlun-Engine runtime files across Windows/Linux checkouts
+# so engine/manifest.json and asset-manifest.json SHA-256 checks always match byte-for-byte.
+* -text
