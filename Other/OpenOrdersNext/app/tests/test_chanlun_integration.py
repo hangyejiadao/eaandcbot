@@ -200,6 +200,8 @@ class ChanlunWebIntegrationTests(unittest.TestCase):
             ec = self.client.get("/chanlun-app/openorders-engine-client.js")
             self.assertEqual(ec.status_code, 200)
             self.assertIn("window.LocalEngine", ec.text)
+            self.assertIn("fallbackDigest", ec.text)
+            self.assertIn("fallbackRandomUUID", ec.text)
 
             mm = self.client.get("/chanlun-app/openorders-mt5-market.js")
             self.assertEqual(mm.status_code, 200)
@@ -210,6 +212,7 @@ class ChanlunWebIntegrationTests(unittest.TestCase):
             self.assertEqual(css.status_code, 200)
             self.assertIn("text/css", css.headers.get("content-type", ""))
             self.assertIn(".mt5-combobox", css.text)
+            self.assertIn(".oo-zoom-bar", css.text)
 
             br = self.client.get("/chanlun-app/openorders-bridge.js")
             self.assertEqual(br.status_code, 200)
@@ -217,6 +220,7 @@ class ChanlunWebIntegrationTests(unittest.TestCase):
             self.assertIn("mt5AnalysisSymbol", br.text)
             self.assertIn("mt5AnalysisDropdown", br.text)
             self.assertIn("MT5 全部品种", br.text)
+            self.assertIn("ooZoomBar", br.text)
 
             # 白名单内静态资源可正常访问
             term = self.client.get("/chanlun-app/app/terminal.js")

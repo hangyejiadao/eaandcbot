@@ -97,9 +97,143 @@ _TF_ALIASES = {
 
 _SAFE_ID_RE = re.compile(r"[^A-Za-z0-9_-]+")
 
-# 注入给 /chanlun/index.html 的同源原生引擎客户端（替代 Pyodide Worker）
+# 注入给 /chanlun-app/index.html 的同源原生引擎客户端（含非 HTTPS HTTP 环境 Web Crypto SHA-256/randomUUID 兜底，替代 Pyodide Worker）
 _OPENORDERS_ENGINE_CLIENT_JS = r"""(function(){
   'use strict';
+
+  // ---------------- 非安全上下文（如局域网 http://IP:8899）Web Crypto 兼容兜底 ----------------
+  // 浏览器仅在 HTTPS 或 localhost 下暴露 crypto.subtle / crypto.randomUUID；
+  // 上游 terminal.js 与 structure-input.js 依赖 crypto.subtle.digest('SHA-256', ...) 与 crypto.randomUUID()。
+  (function installCryptoPolyfill() {
+    const SHA256_K = new Uint32Array([
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+    ]);
+
+    function rotr(x, n) {
+      return (x >>> n) | (x << (32 - n));
+    }
+
+    function sha256Bytes(input) {
+      let bytes;
+      if (input instanceof ArrayBuffer) {
+        bytes = new Uint8Array(input);
+      } else if (ArrayBuffer.isView(input)) {
+        bytes = new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+      } else {
+        throw new TypeError('digest data must be an ArrayBuffer or ArrayBufferView');
+      }
+
+      const len = bytes.length;
+      const bitLen = len * 8;
+      const paddedLen = ((len + 9 + 63) & ~63);
+      const padded = new Uint8Array(paddedLen);
+      padded.set(bytes, 0);
+      padded[len] = 0x80;
+      const view = new DataView(padded.buffer);
+      view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+      view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+      let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+      let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+      const w = new Uint32Array(64);
+
+      for (let off = 0; off < paddedLen; off += 64) {
+        for (let i = 0; i < 16; i++) {
+          w[i] = view.getUint32(off + i * 4, false);
+        }
+        for (let i = 16; i < 64; i++) {
+          const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+          const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+        }
+        let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+        for (let i = 0; i < 64; i++) {
+          const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+          const ch = (e & f) ^ (~e & g);
+          const temp1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+          const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + temp1) >>> 0;
+          d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+        }
+        h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+        h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+      }
+
+      const out = new ArrayBuffer(32);
+      const outView = new DataView(out);
+      outView.setUint32(0, h0, false); outView.setUint32(4, h1, false);
+      outView.setUint32(8, h2, false); outView.setUint32(12, h3, false);
+      outView.setUint32(16, h4, false); outView.setUint32(20, h5, false);
+      outView.setUint32(24, h6, false); outView.setUint32(28, h7, false);
+      return out;
+    }
+
+    async function fallbackDigest(algorithm, data) {
+      const name = String(typeof algorithm === 'string' ? algorithm : algorithm?.name || '').toUpperCase();
+      if (name !== 'SHA-256') {
+        throw new Error('OpenOrders HTTP 兜底仅支持 SHA-256，收到: ' + name);
+      }
+      return sha256Bytes(data);
+    }
+
+    function fallbackRandomUUID() {
+      const buf = new Uint8Array(16);
+      if (typeof globalThis.crypto?.getRandomValues === 'function') {
+        globalThis.crypto.getRandomValues(buf);
+      } else {
+        for (let i = 0; i < 16; i++) buf[i] = Math.floor(Math.random() * 256);
+      }
+      buf[6] = (buf[6] & 0x0f) | 0x40;
+      buf[8] = (buf[8] & 0x3f) | 0x80;
+      const hex = Array.from(buf, (b) => b.toString(16).padStart(2, '0')).join('');
+      return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+    }
+
+    const c = globalThis.crypto;
+    if (!c) {
+      try {
+        Object.defineProperty(globalThis, 'crypto', {
+          value: {subtle: {digest: fallbackDigest}, randomUUID: fallbackRandomUUID},
+          configurable: true,
+        });
+      } catch {}
+      return;
+    }
+
+    if (typeof c.randomUUID !== 'function') {
+      try {
+        Object.defineProperty(c, 'randomUUID', {value: fallbackRandomUUID, configurable: true});
+      } catch {
+        try {
+          Object.defineProperty(Object.getPrototypeOf(c), 'randomUUID', {value: fallbackRandomUUID, configurable: true});
+        } catch {}
+      }
+    }
+
+    if (!c.subtle || typeof c.subtle.digest !== 'function') {
+      const subtlePolyfill = {digest: fallbackDigest};
+      try {
+        Object.defineProperty(c, 'subtle', {value: subtlePolyfill, configurable: true});
+      } catch {
+        try {
+          Object.defineProperty(Object.getPrototypeOf(c), 'subtle', {
+            get: () => subtlePolyfill,
+            configurable: true,
+          });
+        } catch {}
+      }
+    }
+  })();
+
   const ENGINE_URL = '/api/chanlun/engine';
   const TRACE_URL = '/api/chanlun/engine/trace-pattern';
 
@@ -595,6 +729,114 @@ body.terminal-app.chan-product-mode.chan-native-navigation #mt5AnalysisLoaded sm
 @media (max-width: 760px) {
   body.terminal-app.chan-product-mode.chan-native-navigation .mt5-opt-desc {
     max-width: 46%;
+  }
+}
+
+/* ---------------- K 线图悬浮缩放工具条（桌面 / 移动端 / chan-desk 统一可见） ---------------- */
+#chartStage {
+  position: relative;
+}
+.oo-zoom-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 18;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 20px);
+  padding: 4px 8px;
+  border: 1px solid var(--desk-line, var(--product-line, rgba(128, 128, 128, .28)));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--desk-surface, var(--product-panel, #ffffff)) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .14);
+  color: var(--desk-text, var(--product-text, #1f2937));
+  font-size: 12px;
+  line-height: 1;
+  user-select: none;
+  opacity: .84;
+  transition: opacity .16s ease, box-shadow .16s ease;
+}
+.oo-zoom-bar:hover,
+.oo-zoom-bar:focus-within {
+  opacity: 1;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .2);
+}
+.oo-zoom-bar[hidden] {
+  display: none !important;
+}
+#chartStage.is-loading .oo-zoom-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+.oo-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.oo-zoom-btn:hover {
+  background: var(--product-panel-alt, rgba(128, 128, 128, .16));
+  color: var(--desk-accent, var(--product-blue, #2563eb));
+}
+.oo-zoom-btn:active {
+  transform: scale(.95);
+}
+.oo-zoom-btn.is-preset {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 0 7px;
+  color: var(--desk-muted, var(--product-muted, #6b7280));
+}
+.oo-zoom-btn.is-preset:hover,
+.oo-zoom-btn.is-preset.is-active {
+  color: var(--desk-accent, var(--product-blue, #2563eb));
+  background: var(--product-panel-alt, rgba(128, 128, 128, .16));
+}
+.oo-zoom-sep {
+  width: 1px;
+  height: 14px;
+  margin: 0 2px;
+  background: var(--desk-line, var(--product-line, rgba(128, 128, 128, .28)));
+  flex: none;
+}
+.oo-zoom-slider {
+  width: 82px;
+  height: 4px;
+  margin: 0 3px;
+  accent-color: var(--desk-accent, var(--product-blue, #2563eb));
+  cursor: pointer;
+}
+.oo-zoom-info {
+  padding: 0 5px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--desk-muted, var(--product-muted, #6b7280));
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .oo-zoom-bar {
+    bottom: 8px;
+    padding: 3px 6px;
+    gap: 2px;
+  }
+  .oo-zoom-slider,
+  .oo-zoom-info,
+  .oo-zoom-btn.is-pan {
+    display: none;
   }
 }
 """
@@ -1514,16 +1756,232 @@ _OPENORDERS_BRIDGE_JS = r"""(function(){
     }
   }
 
+  // ---------------- K 线图缩放控制条 + 快捷键 + 触控板双指/窄屏滚轮缩放 ----------------
+  function mountChartZoomControls() {
+    const stage = document.getElementById('chartStage');
+    if (!stage || document.getElementById('ooZoomBar')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'ooZoomBar';
+    bar.className = 'oo-zoom-bar';
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', 'K线图缩放控制');
+    bar.innerHTML =
+      '<button type="button" class="oo-zoom-btn is-pan" data-oo-zoom="panLeft" title="向左平移历史 (←)" aria-label="向左平移">‹</button>' +
+      '<button type="button" class="oo-zoom-btn is-pan" data-oo-zoom="panRight" title="向右平移最新 (→)" aria-label="向右平移">›</button>' +
+      '<span class="oo-zoom-sep is-pan" aria-hidden="true"></span>' +
+      '<button type="button" class="oo-zoom-btn" data-oo-zoom="out" title="缩小 K 线 (-)" aria-label="缩小 K 线">−</button>' +
+      '<input type="range" id="ooZoomSlider" class="oo-zoom-slider" min="0" max="100" step="1" value="50" aria-label="K线缩放比例" title="拖动调节 K 线疏密">' +
+      '<button type="button" class="oo-zoom-btn" data-oo-zoom="in" title="放大 K 线 (+)" aria-label="放大 K 线">＋</button>' +
+      '<span id="ooZoomInfo" class="oo-zoom-info">—</span>' +
+      '<span class="oo-zoom-sep" aria-hidden="true"></span>' +
+      '<button type="button" class="oo-zoom-btn is-preset" data-oo-bars="60" title="显示最近 60 根 K 线">60</button>' +
+      '<button type="button" class="oo-zoom-btn is-preset" data-oo-bars="150" title="显示最近 150 根 K 线">150</button>' +
+      '<button type="button" class="oo-zoom-btn is-preset" data-oo-zoom="fit" title="显示全部已载入 K 线">全图</button>' +
+      '<button type="button" class="oo-zoom-btn" data-oo-zoom="reset" title="复位视图与价格轴 (0)" aria-label="复位视图">↺</button>' +
+      '<button type="button" class="oo-zoom-btn" data-oo-zoom="fullscreen" title="全屏查看图表" aria-label="全屏查看">⛶</button>';
+    stage.appendChild(bar);
+
+    const slider = document.getElementById('ooZoomSlider');
+    const infoEl = document.getElementById('ooZoomInfo');
+    let syncingSlider = false;
+
+    function getChartMetrics() {
+      const wb = window.ChanWorkbench;
+      if (!wb || typeof wb.context !== 'function') return null;
+      const ctx = wb.context();
+      const total = Number(ctx?.step?.count || ctx?.dataset?.bars?.length || 0);
+      if (!total) return null;
+      const vp = wb.viewport?.();
+      const r = vp?.range || {start: 0, end: 100};
+      const start = Math.max(0, Math.min(100, Number(r.start) || 0));
+      const end = Math.max(start + 0.1, Math.min(100, Number(r.end) || 100));
+      const widthPct = end - start;
+      const visibleBars = Math.max(1, Math.min(total, Math.round((widthPct / 100) * total)));
+      const minWidthPct = Math.min(100, (Math.min(15, total) / total) * 100);
+      return {wb, ctx, vp, total, start, end, widthPct, visibleBars, minWidthPct};
+    }
+
+    function applyRange(wb, vp, start, end) {
+      if (!wb || !vp || typeof wb.restoreViewport !== 'function') return;
+      const s = Math.max(0, Math.min(100, start));
+      const e = Math.max(s + 0.2, Math.min(100, end));
+      try {
+        wb.restoreViewport({...vp, range: {start: s, end: e}});
+      } catch {}
+    }
+
+    function setVisibleBars(targetBars) {
+      const m = getChartMetrics();
+      if (!m) return;
+      const clamped = Math.max(Math.min(15, m.total), Math.min(m.total, Number(targetBars) || 150));
+      const widthPct = (clamped / m.total) * 100;
+      // 保持右端贴近当前观察右沿（查看最新 K 线时固定贴右）
+      const end = m.end >= 98 ? 100 : m.end;
+      const start = Math.max(0, end - widthPct);
+      applyRange(m.wb, m.vp, start, Math.min(100, start + widthPct));
+    }
+
+    function panBy(direction) {
+      const m = getChartMetrics();
+      if (!m || m.widthPct >= 99.5) return;
+      const delta = m.widthPct * 0.25 * direction;
+      let start = m.start + delta;
+      let end = m.end + delta;
+      if (start < 0) { end -= start; start = 0; }
+      if (end > 100) { start -= (end - 100); end = 100; }
+      applyRange(m.wb, m.vp, Math.max(0, start), Math.min(100, end));
+    }
+
+    function toggleFullscreen() {
+      const btn = document.querySelector('[data-product-action="fullscreen"]');
+      if (btn) {
+        btn.click();
+        return;
+      }
+      const target = document.querySelector('#view-workbench .workspace') || document.documentElement;
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      } else {
+        target.requestFullscreen?.().catch(() => {});
+      }
+    }
+
+    function syncZoomUI() {
+      const m = getChartMetrics();
+      if (!m) {
+        bar.hidden = true;
+        return;
+      }
+      bar.hidden = false;
+      infoEl.textContent = m.visibleBars + ' / ' + m.total + ' 根';
+
+      // 对数映射：slider=0 -> 全图（100%），slider=100 -> 最大放大（minWidthPct）
+      const ratioMax = Math.max(1.01, 100 / Math.max(0.5, m.minWidthPct));
+      const ratioCur = Math.max(1, 100 / Math.max(0.5, m.widthPct));
+      const pos = Math.round(Math.max(0, Math.min(100, (Math.log(ratioCur) / Math.log(ratioMax)) * 100)));
+      syncingSlider = true;
+      slider.value = String(pos);
+      syncingSlider = false;
+
+      bar.querySelectorAll('.oo-zoom-btn.is-preset').forEach((btn) => {
+        const wantBars = Number(btn.dataset.ooBars);
+        const isFit = btn.dataset.ooZoom === 'fit';
+        const active = isFit
+          ? m.widthPct >= 99
+          : (wantBars > 0 && Math.abs(m.visibleBars - Math.min(wantBars, m.total)) <= 3 && m.widthPct < 99);
+        btn.classList.toggle('is-active', active);
+      });
+    }
+
+    bar.addEventListener('click', (event) => {
+      const btn = event.target.closest('button');
+      if (!btn) return;
+      event.stopPropagation();
+      const wb = window.ChanWorkbench;
+      if (!wb) return;
+      if (btn.dataset.ooBars) {
+        setVisibleBars(Number(btn.dataset.ooBars));
+        syncZoomUI();
+        return;
+      }
+      const action = btn.dataset.ooZoom;
+      try {
+        if (action === 'in') wb.zoom?.(0.74);
+        else if (action === 'out') wb.zoom?.(1.35);
+        else if (action === 'fit') wb.fit?.();
+        else if (action === 'reset') wb.resetChartView?.();
+        else if (action === 'panLeft') panBy(-1);
+        else if (action === 'panRight') panBy(1);
+        else if (action === 'fullscreen') toggleFullscreen();
+      } catch {}
+      syncZoomUI();
+    });
+
+    slider.addEventListener('input', () => {
+      if (syncingSlider) return;
+      const m = getChartMetrics();
+      if (!m) return;
+      const ratioMax = Math.max(1.01, 100 / Math.max(0.5, m.minWidthPct));
+      const val = Number(slider.value) / 100;
+      const widthPct = Math.max(m.minWidthPct, Math.min(100, 100 / Math.pow(ratioMax, val)));
+      const anchorRight = m.end >= 98;
+      let start, end;
+      if (anchorRight) {
+        end = 100;
+        start = Math.max(0, 100 - widthPct);
+      } else {
+        const center = (m.start + m.end) / 2;
+        start = Math.max(0, Math.min(center - widthPct / 2, 100 - widthPct));
+        end = Math.min(100, start + widthPct);
+      }
+      applyRange(m.wb, m.vp, start, end);
+      infoEl.textContent = Math.max(1, Math.round((widthPct / 100) * m.total)) + ' / ' + m.total + ' 根';
+    });
+
+    // 防止缩放栏上的指针/滚轮事件透传到底层画布
+    bar.addEventListener('pointerdown', (e) => e.stopPropagation());
+    bar.addEventListener('wheel', (e) => e.stopPropagation(), {passive: true});
+
+    // 触控板双指捏合（ctrlKey wheel）及窄视口（<=760px，上游禁用了 mouseWheel）补齐滚轮缩放
+    stage.addEventListener('wheel', (event) => {
+      if (event.target.closest('#ooZoomBar')) return;
+      const narrow = window.innerWidth <= 760;
+      if (!event.ctrlKey && !narrow) return;
+      if (event.cancelable) event.preventDefault();
+      const wb = window.ChanWorkbench;
+      if (!wb || typeof wb.zoom !== 'function') return;
+      if (Math.abs(event.deltaY) < 1) return;
+      try {
+        wb.zoom(event.deltaY < 0 ? 0.84 : 1.19);
+        syncZoomUI();
+      } catch {}
+    }, {capture: true, passive: false});
+
+    // 图表页键盘快捷缩放与平移（+ / - / 0 / ← / →）
+    document.addEventListener('keydown', (event) => {
+      if (event.isComposing || event.altKey || event.metaKey) return;
+      if (event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
+      const wbView = document.getElementById('view-workbench');
+      if (!wbView || !wbView.classList.contains('active')) return;
+      const wb = window.ChanWorkbench;
+      if (!wb) return;
+      if (event.key === '+' || event.key === '=') {
+        event.preventDefault();
+        try { wb.zoom?.(0.74); syncZoomUI(); } catch {}
+      } else if (event.key === '-' || event.key === '_') {
+        event.preventDefault();
+        try { wb.zoom?.(1.35); syncZoomUI(); } catch {}
+      } else if (event.key === '0' && !event.ctrlKey) {
+        event.preventDefault();
+        try { wb.resetChartView?.(); syncZoomUI(); } catch {}
+      } else if (event.key === 'ArrowLeft' && !event.ctrlKey) {
+        event.preventDefault();
+        panBy(-1); syncZoomUI();
+      } else if (event.key === 'ArrowRight' && !event.ctrlKey) {
+        event.preventDefault();
+        panBy(1); syncZoomUI();
+      }
+    });
+
+    window.addEventListener('chan-chart-window', syncZoomUI);
+    if (window.ChanApp?.subscribe) {
+      window.ChanApp.subscribe(syncZoomUI);
+    }
+    syncZoomUI();
+  }
+
   // 等待 ChanApp / ChanWorkbench 就绪后初始化 MT5 适配层，并通知父窗口工作台已就绪
   waitForWorkbench(20000)
     .then(() => {
       mountMt5AnalysisView();
+      mountChartZoomControls();
       localizeMt5Copy();
       // 若 chan-native-navigation 稍晚挂载，二次确认文案本地化
-      setTimeout(() => { mountMt5AnalysisView(); localizeMt5Copy(); }, 350);
-      setTimeout(() => { mountMt5AnalysisView(); localizeMt5Copy(); }, 1200);
+      setTimeout(() => { mountMt5AnalysisView(); mountChartZoomControls(); localizeMt5Copy(); }, 350);
+      setTimeout(() => { mountMt5AnalysisView(); mountChartZoomControls(); localizeMt5Copy(); }, 1200);
       window.addEventListener('hashchange', () => {
-        setTimeout(() => { mountMt5AnalysisView(); localizeMt5Copy(); }, 60);
+        setTimeout(() => { mountMt5AnalysisView(); mountChartZoomControls(); localizeMt5Copy(); }, 60);
       });
       postParent({type: 'openorders:chanlun-ready'});
     })
