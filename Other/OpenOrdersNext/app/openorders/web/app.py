@@ -5136,7 +5136,65 @@ _TRADEX_AGENT_JS = """<script id="oo-agent-commands">
 </script>"""
 
 
+# TradeX 图表布局数据库同步补丁(配合 /api/tradex/active-layout):
+# 必须赶在 hub.html 的 theme.js / ind_core.js / 内联脚本 / layouts.js
+# 之前执行,所以锚定在 theme.js 的 script 标签前注入。
+# 解决两个跨设备/刷新痛点:
+#   1. 换设备/清缓存时 localStorage 无 chartHubLayoutId,上游只按
+#      saved_at 盲选最新一条(容易误加载空图 "My layout" 且触发二次
+#      location.reload() 与 60 秒冷却);现在首屏前直接同步拉取服务端
+#      权威激活布局(未显式切过时优先名为 default 的布局),一次渲染到位;
+#   2. 同设备/多设备刷新时,上游 layoutsBeforeReapply 只恢复 Vela
+#      画线/图表设置,不恢复 doc.hub / doc.theme / doc.inds,导致旧
+#      localStorage 指标残留甚至 2.5 秒后反向覆盖数据库。启动前统一
+#      用数据库权威快照覆盖本地缓存,保证刷新与换设备永远一致。
+_TRADEX_LAYOUT_SYNC = (
+    '<script id="oo-layout-sync">(function(){'
+    '"use strict";'
+    'try{'
+    'var x=new XMLHttpRequest();'
+    'x.open("GET","/api/tradex/active-layout",false);'
+    'x.send(null);'
+    'if(x.status!==200||!x.responseText)return;'
+    'var srv=JSON.parse(x.responseText);'
+    'if(!srv||!srv.id||!srv.doc||typeof srv.doc!=="object")return;'
+    'var doc=srv.doc;'
+    'localStorage.setItem("chartHubLayoutId",String(srv.id));'
+    'if(doc.hub&&typeof doc.hub==="object")'
+    'localStorage.setItem("chartHub",JSON.stringify(doc.hub));'
+    'if(doc.theme&&typeof doc.theme==="object")'
+    'localStorage.setItem("chartHubTheme",JSON.stringify(doc.theme));'
+    'localStorage.setItem("chartHubIndicators",'
+    'JSON.stringify(Array.isArray(doc.inds)?doc.inds:[]));'
+    '}catch(_){}'
+    '})();</script>'
+)
+
+
+_LAYOUTS_JS_LOAD_ANCHOR = '      lsSet(LS_ID, id); location.reload();'
+_LAYOUTS_JS_LOAD_PATCH = (
+    '      lsSet(LS_ID, id);\n'
+    '      try { await fetch("/api/tradex/active-layout", {'
+    ' method: "PUT", credentials: "same-origin",'
+    ' headers: { "Content-Type": "application/json" },'
+    ' body: JSON.stringify({ id }) }); } catch (_) {}\n'
+    '      location.reload();'
+)
+
+
+def _tradex_patch_layoutsjs(text: str) -> str:
+    if _LAYOUTS_JS_LOAD_ANCHOR in text:
+        text = text.replace(
+            _LAYOUTS_JS_LOAD_ANCHOR, _LAYOUTS_JS_LOAD_PATCH, 1)
+    return text
+
+
 def _tradex_patch_hubhtml(text: str) -> str:
+    if "oo-layout-sync" not in text and \
+            '<script src="theme.js"></script>' in text:
+        text = text.replace('<script src="theme.js"></script>',
+                            _TRADEX_LAYOUT_SYNC
+                            + '<script src="theme.js"></script>', 1)
     if "oo-pine-sync" not in text and \
             '<script src="pine_convert.js">' in text:
         text = text.replace('<script src="pine_convert.js">',
@@ -5176,6 +5234,8 @@ def _tradex_rewrite(content: bytes, path: str = "") -> bytes:
         text = _tradex_patch_labjs(text)
     if path.rstrip("/").lower().endswith("pine_editor.js"):
         text = _tradex_patch_pine_editorjs(text)
+    if path.rstrip("/").lower().endswith("layouts.js"):
+        text = _tradex_patch_layoutsjs(text)
     if path.rstrip("/").lower().endswith("vela.html"):
         text = _tradex_patch_velahtml(text)
     if path.rstrip("/").lower().endswith("hub.html"):
@@ -5267,6 +5327,29 @@ def _validate_pine_script_payload(payload: dict, default_id: str = "") -> dict:
         "pine": pine_ver,
         "updated": updated_at,
     }
+
+
+@app.get("/api/tradex/active-layout")
+async def tradex_active_layout_get(request: Request):
+    username = _tradex_check(request)
+    item = sidecar.resolve_active_tradex_layout(username)
+    return JSONResponse(
+        item or {"id": "", "doc": None},
+        headers=dict(_NO_CACHE_HEADERS),
+    )
+
+
+@app.put("/api/tradex/active-layout")
+async def tradex_active_layout_put(request: Request, payload: dict):
+    username = _tradex_check(request)
+    layout_id = str(payload.get("id") or "").strip()
+    ok = sidecar.set_active_tradex_layout_id(username, layout_id)
+    if layout_id and not ok:
+        raise HTTPException(404, "布局不存在")
+    return JSONResponse(
+        {"ok": True, "id": layout_id},
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.get("/api/tradex/pine-scripts")
@@ -5589,7 +5672,9 @@ async def _serve_bars(raw_query: str):
     return status, content, content_type
 
 
-async def _tradex_embedded_dispatch(request: Request, path: str):
+async def _tradex_embedded_dispatch(
+    request: Request, path: str, username: str = ""
+):
     """进程内直接分发 TradeX 的 /tradex/api/* 与静态资源请求。"""
     clean = path.lstrip("/")
     trimmed = clean.rstrip("/")
@@ -5662,6 +5747,18 @@ async def _tradex_embedded_dispatch(request: Request, path: str):
             if trimmed.startswith("api/layouts/"):
                 sub = trimmed[len("api/layouts/"):]
                 code, data = _tradex.post_layouts(sub, body)
+                if code == 200 and sub.rstrip("/") == "save" and data.get("id"):
+                    try:
+                        req_kind = str(
+                            (json.loads(body or b"{}") or {}).get("kind")
+                            or "layouts"
+                        )
+                    except ValueError:
+                        req_kind = "layouts"
+                    if req_kind == "layouts":
+                        sidecar.set_active_tradex_layout_id(
+                            username, str(data["id"])
+                        )
                 return JSONResponse(data, status_code=code,
                                     headers={"Cache-Control": "no-store"})
             if trimmed == "api/restart":
@@ -5709,11 +5806,11 @@ async def _tradex_embedded_dispatch(request: Request, path: str):
 @app.api_route("/tradex/{path:path}", methods=["GET", "HEAD", "POST", "PUT",
                                                "DELETE", "PATCH"])
 async def tradex_proxy(request: Request, path: str = ""):
-    _tradex_check(request)
+    username = _tradex_check(request)
     if request.url.path == "/tradex" and request.method in ("GET", "HEAD"):
         return RedirectResponse("/tradex/", status_code=307)
     if _tradex.is_ready:
-        return await _tradex_embedded_dispatch(request, path)
+        return await _tradex_embedded_dispatch(request, path, username)
     if not _TRADEX_HTTP_ENV:
         raise HTTPException(
             503, _tradex.error or "内嵌 TradeX 引擎未就绪")

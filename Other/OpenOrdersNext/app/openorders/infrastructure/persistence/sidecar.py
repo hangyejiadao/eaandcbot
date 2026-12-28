@@ -1004,6 +1004,12 @@ def handle_tradex_layouts_post(path: str, body: bytes) -> tuple[int, dict]:
                 "DELETE FROM tradex_chart_layouts WHERE kind=? AND id=?",
                 (kind, sid),
             )
+            if kind == "layouts" and sid:
+                conn.execute(
+                    "DELETE FROM local_settings"
+                    " WHERE key LIKE 'tradex_active_layout:%' AND value=?",
+                    (sid,),
+                )
             conn.commit()
             return 200, {"ok": True}
         if clean_path.endswith("/save") or clean_path == "save":
@@ -1035,5 +1041,117 @@ def handle_tradex_layouts_post(path: str, body: bytes) -> tuple[int, dict]:
             conn.commit()
             return 200, {"ok": True, "id": sid}
         return 404, {"error": "not found"}
+    finally:
+        conn.close()
+
+
+_ACTIVE_LAYOUT_PREFIX = "tradex_active_layout:"
+_ACTIVE_LAYOUT_DEFAULT_USER = "__default__"
+
+
+def _active_layout_key(username: str = "") -> str:
+    user = (username or "").strip() or _ACTIVE_LAYOUT_DEFAULT_USER
+    return _ACTIVE_LAYOUT_PREFIX + user
+
+
+def get_active_tradex_layout_id(username: str = "") -> str:
+    """读取用户最近激活的 TradeX 图表布局 ID（未设置返回空串）。"""
+    key = _active_layout_key(username)
+    fallback_key = _active_layout_key("")
+    conn = connect()
+    try:
+        row = conn.execute(
+            "SELECT value FROM local_settings WHERE key=?",
+            (key,),
+        ).fetchone()
+        if (row is None or not (row["value"] or "").strip()) and key != fallback_key:
+            row = conn.execute(
+                "SELECT value FROM local_settings WHERE key=?",
+                (fallback_key,),
+            ).fetchone()
+        return (row["value"] or "").strip() if row else ""
+    finally:
+        conn.close()
+
+
+def set_active_tradex_layout_id(username: str, layout_id: str) -> bool:
+    """持久化用户当前激活的 TradeX 图表布局 ID。空串表示清除；非空须存在。"""
+    key = _active_layout_key(username)
+    sid = (layout_id or "").strip()
+    conn = connect()
+    try:
+        if not sid:
+            conn.execute("DELETE FROM local_settings WHERE key=?", (key,))
+            conn.commit()
+            return True
+        exists = conn.execute(
+            "SELECT 1 FROM tradex_chart_layouts WHERE kind='layouts' AND id=?",
+            (sid,),
+        ).fetchone()
+        if exists is None:
+            return False
+        conn.execute(
+            "INSERT INTO local_settings (key, value) VALUES (?, ?)"
+            " ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+            (key, sid),
+        )
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+
+
+def resolve_active_tradex_layout(username: str = "") -> dict | None:
+    """解析页面打开/刷新时应自动加载的权威 TradeX 布局：
+      1. 数据库中记录的当前用户激活布局（若仍存在）；
+      2. 否则优先名为 default（忽略大小写）的最新布局；
+      3. 否则取最近保存的一条布局；无布局返回 None。
+    """
+    key = _active_layout_key(username)
+    fallback_key = _active_layout_key("")
+    conn = connect()
+    try:
+        row = None
+        for k in (key,) if key == fallback_key else (key, fallback_key):
+            pref = conn.execute(
+                "SELECT value FROM local_settings WHERE key=?",
+                (k,),
+            ).fetchone()
+            cand_id = (pref["value"] or "").strip() if pref else ""
+            if cand_id:
+                row = conn.execute(
+                    "SELECT id, name, summary, doc_json, saved_at"
+                    " FROM tradex_chart_layouts WHERE kind='layouts' AND id=?",
+                    (cand_id,),
+                ).fetchone()
+                if row is not None:
+                    break
+        if row is None:
+            row = conn.execute(
+                "SELECT id, name, summary, doc_json, saved_at"
+                " FROM tradex_chart_layouts"
+                " WHERE kind='layouts' AND LOWER(TRIM(name)) = 'default'"
+                " ORDER BY saved_at DESC, id ASC LIMIT 1"
+            ).fetchone()
+        if row is None:
+            row = conn.execute(
+                "SELECT id, name, summary, doc_json, saved_at"
+                " FROM tradex_chart_layouts"
+                " WHERE kind='layouts'"
+                " ORDER BY saved_at DESC, id ASC LIMIT 1"
+            ).fetchone()
+        if row is None:
+            return None
+        try:
+            doc = json.loads(row["doc_json"] or "{}")
+        except (ValueError, TypeError):
+            doc = {}
+        return {
+            "id": row["id"],
+            "name": row["name"] or "",
+            "summary": row["summary"] or "",
+            "saved_at": int(row["saved_at"] or 0),
+            "doc": doc if isinstance(doc, dict) else {},
+        }
     finally:
         conn.close()
