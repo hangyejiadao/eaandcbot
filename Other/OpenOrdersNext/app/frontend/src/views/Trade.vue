@@ -31,6 +31,35 @@
         </div>
       </div>
     </el-card>
+    <el-card class="ia-card" @click="iaDialog = true">
+      <div class="pnl-head">
+        <span class="pnl-title">指标分析</span>
+        <span class="hint">{{ normalizeSymbol(order.symbol) }} · 四周期共振</span>
+        <el-button
+          class="fr"
+          text
+          :loading="iaLoading"
+          @click.stop="loadIndicatorAnalysis"
+        >
+          刷新
+        </el-button>
+      </div>
+      <div v-if="iaError" class="ia-error">{{ iaError }}</div>
+      <div v-else class="ia-row">
+        <div v-for="item in iaSummary" :key="item.tf" class="ia-item">
+          <span class="ia-tf">{{ item.tf }}</span>
+          <el-tag v-if="item.resonance" :type="iaDirType(item.resonance.direction)" size="small">
+            {{ iaDirText(item.resonance.direction) }}
+          </el-tag>
+          <span v-if="item.resonance" class="ia-votes">
+            多 {{ item.resonance.bullish }} · 空 {{ item.resonance.bearish }} ·
+            中性 {{ item.resonance.neutral }} · 净票 {{ item.resonance.score }}
+          </span>
+          <span v-else class="ia-votes">数据不足</span>
+        </div>
+      </div>
+      <div class="ia-more">点击查看指标分析详情 ›</div>
+    </el-card>
     <el-row :gutter="16">
       <el-col :span="12" :xs="24">
         <el-card>
@@ -216,6 +245,22 @@
       </el-table>
     </el-card>
 
+    <el-dialog
+      v-model="iaDialog"
+      :title="`指标分析（${normalizeSymbol(order.symbol)} · 单品种 × 四周期）`"
+      width="min(1100px, 96vw)"
+      top="4vh"
+    >
+      <div class="ia-dialog-head">
+        <el-button :loading="iaLoading" @click="loadIndicatorAnalysis">刷新</el-button>
+      </div>
+      <IndicatorAnalysisView
+        :data="iaData"
+        :error-text="iaError"
+        :loading="iaLoading"
+      />
+    </el-dialog>
+
     <el-dialog v-model="modifyDialog" title="改止盈止损（票号级）" width="440px">
       <el-form label-width="80px">
         <el-form-item label="票号">
@@ -242,6 +287,7 @@ import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import client from '../api/client'
 import SymbolSelect from '../components/SymbolSelect.vue'
+import IndicatorAnalysisView from '../components/IndicatorAnalysisView.vue'
 import { useLivePositions } from '../composables/useLivePositions'
 
 const order = reactive({
@@ -470,8 +516,61 @@ watch(
   () => {
     quote.value = null
     loadQuote()
+    loadIndicatorAnalysis()
   },
 )
+
+// 指标分析统计：开仓页展示当前品种四周期共振汇总（多/空/中性
+// 票数与净票），点击卡片弹出与指标分析页相同的完整界面。
+// 与指标分析页共用 /api/market/indicator-analysis（服务端缓存
+// 30 秒），进页面拉取、切品种重拉、每 30 秒自动刷新；取数失败
+// 在卡片内显示原因，不报错刷屏；迟到响应（已切品种）直接丢弃。
+const iaData = ref({})
+const iaLoading = ref(false)
+const iaLoadError = ref('')
+const iaDialog = ref(false)
+let iaTimer = null
+
+const iaError = computed(() => iaLoadError.value || iaData.value.error || '')
+
+const iaSummary = computed(() => {
+  const tfs = iaData.value.timeframes || ['M30', 'H1', 'H4', 'D1']
+  const periods = iaData.value.periods || {}
+  return tfs.map((tf) => ({
+    tf,
+    resonance: (periods[tf] && periods[tf].resonance) || null,
+  }))
+})
+
+function iaDirText(d) {
+  return { bullish: '多', bearish: '空', neutral: '中性' }[d] || '—'
+}
+
+function iaDirType(d) {
+  return { bullish: 'success', bearish: 'danger', neutral: 'info' }[d] || 'info'
+}
+
+async function loadIndicatorAnalysis() {
+  const symbol = normalizeSymbol(order.symbol)
+  iaLoading.value = true
+  try {
+    const resp = await client.get('/api/market/indicator-analysis', {
+      params: { symbol },
+      timeout: 120000,
+    })
+    if (normalizeSymbol(order.symbol) !== symbol) return
+    iaData.value = resp.data || {}
+    iaLoadError.value = ''
+  } catch (e) {
+    if (normalizeSymbol(order.symbol) !== symbol) return
+    iaData.value = {}
+    iaLoadError.value =
+      (e.response && e.response.data && e.response.data.detail) ||
+      '指标分析不可用（MT5 终端未连接时正常）'
+  } finally {
+    iaLoading.value = false
+  }
+}
 
 // 当日盈亏：已平仓部分进页面拉取并每 30 秒刷新，浮动部分随
 // 持仓 WebSocket 快照的净值-余额实时更新（全部持仓口径，与后端
@@ -545,7 +644,9 @@ onMounted(() => {
   loadDefaultLots()
   loadDailyPnl()
   loadQuote()
+  loadIndicatorAnalysis()
   pnlTimer = setInterval(loadDailyPnl, 30000)
+  iaTimer = setInterval(loadIndicatorAnalysis, 30000)
   quoteTimer = setInterval(loadQuote, 1500)
   connectLive(order.symbol)
 })
@@ -553,6 +654,7 @@ onMounted(() => {
 onUnmounted(() => {
   if (pnlTimer) clearInterval(pnlTimer)
   if (quoteTimer) clearInterval(quoteTimer)
+  if (iaTimer) clearInterval(iaTimer)
 })
 </script>
 
@@ -603,6 +705,48 @@ onUnmounted(() => {
 }
 .profit-down {
   color: #f56c6c;
+}
+.ia-card {
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+.ia-card:hover {
+  border-color: var(--el-color-primary-light-5);
+}
+.ia-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin-top: 10px;
+}
+.ia-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ia-tf {
+  font-weight: 600;
+}
+.ia-votes {
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.ia-error {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--el-color-warning);
+}
+.ia-more {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  text-align: right;
+}
+.ia-dialog-head {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
 }
 .result {
   margin-top: 16px;
