@@ -63,7 +63,12 @@ public:
    CHashMap<long, bool>mProfitDetail;
    //浮亏情况
    CHashMap<long, bool>mStopLossDetail;
+   ulong             mNotifiedDeals[256];
+   int               mNotifiedDealCursor;
    string            mHookUrl;
+                     OrderHelper();
+   bool              IsDealAlreadyNotified(ulong dealTicket);
+   void              MarkDealNotified(ulong dealTicket);
    /// @brief 应用传入配置，初始化盈亏统计、分钟提醒和通知地址。
    /// @param iInputModel 包含提醒分钟列表和通知地址的输入配置。
    /// @note 分钟单位为分；通知地址为空时由通知类跳过发送，本方法不发起交易或通知。
@@ -72,6 +77,9 @@ public:
    /// @param jsonData 包含 PositionSet 等风险参数的 JSON 配置。
    /// @note 解析失败或分组方向无法识别时跳过相应处理；点数按持仓品种 ResolveRate 四舍五入换算，可能修改或关闭持仓。
    void              CheckOrders(string jsonData);
+   /// @brief 监听交易事务：仅在真实买卖成交（TRADE_TRANSACTION_DEAL_ADD）时按成交单号去重后发送一次开仓/平仓通知。
+   /// @param mqltran 终端回调的交易事务结构。
+   /// @note 忽略挂单/历史记录/修改止损止盈/请求确认等非成交事务，避免单次开平仓重复触发多条通知；仅在开仓/反手成交后复核当日交易次数上限。
    void              ListenOrders(const MqlTradeTransaction& mqltran);
    /// @brief 为当前已选中且缺少止盈的持仓设置配置止盈点数。
    /// @param index 待修改持仓在终端持仓列表中的索引。
@@ -332,23 +340,112 @@ void OrderHelper::NotifyOrderProfit() {
 
 
 //+------------------------------------------------------------------+
+//|    构造与成交去重缓存                                            |
+//+------------------------------------------------------------------+
+OrderHelper::OrderHelper() {
+   mPass = true;
+   mNotifiedDealCursor = 0;
+   ArrayInitialize(mNotifiedDeals, 0);
+}
+
+bool OrderHelper::IsDealAlreadyNotified(ulong dealTicket) {
+   if(dealTicket == 0)
+      return false;
+   int size = ArraySize(mNotifiedDeals);
+   for(int i = 0; i < size; i++) {
+      if(mNotifiedDeals[i] == dealTicket)
+         return true;
+   }
+   return false;
+}
+
+void OrderHelper::MarkDealNotified(ulong dealTicket) {
+   if(dealTicket == 0)
+      return;
+   int size = ArraySize(mNotifiedDeals);
+   if(size <= 0)
+      return;
+   mNotifiedDeals[mNotifiedDealCursor % size] = dealTicket;
+   mNotifiedDealCursor = (mNotifiedDealCursor + 1) % size;
+}
+
+//+------------------------------------------------------------------+
 //|    监听订单情况                                                              |
 //+------------------------------------------------------------------+
+/// @brief 仅在新增真实买卖成交时按 deal 票号去重后发送一次开仓或平仓通知。
 void OrderHelper::ListenOrders(const MqlTradeTransaction &mqltran) {
-   string message = "有订单被平掉,当前余额： " + DoubleToString(AccountInfoDouble(ACCOUNT_BALANCE)) + "\r\n";
-   int positionTotal = PositionsTotal();
+   if(mqltran.type != TRADE_TRANSACTION_DEAL_ADD)
+      return;
+   if(mqltran.deal == 0)
+      return;
+   if(IsDealAlreadyNotified(mqltran.deal))
+      return;
+
+   bool dealSelected = HistoryDealSelect(mqltran.deal);
+   if(!dealSelected) {
+      datetime now = TimeCurrent();
+      if(HistorySelect(now - 86400, now + 86400))
+         dealSelected = HistoryDealSelect(mqltran.deal);
+   }
+
+   ENUM_DEAL_TYPE dealType = dealSelected
+      ? (ENUM_DEAL_TYPE)HistoryDealGetInteger(mqltran.deal, DEAL_TYPE)
+      : mqltran.deal_type;
+   if(dealType != DEAL_TYPE_BUY && dealType != DEAL_TYPE_SELL)
+      return;
+
+   ENUM_DEAL_ENTRY dealEntry = dealSelected
+      ? (ENUM_DEAL_ENTRY)HistoryDealGetInteger(mqltran.deal, DEAL_ENTRY)
+      : DEAL_ENTRY_IN;
+   if(dealSelected &&
+      dealEntry != DEAL_ENTRY_IN &&
+      dealEntry != DEAL_ENTRY_OUT &&
+      dealEntry != DEAL_ENTRY_OUT_BY &&
+      dealEntry != DEAL_ENTRY_INOUT)
+      return;
+
+   MarkDealNotified(mqltran.deal);
+
+   string dealSymbol = dealSelected ? HistoryDealGetString(mqltran.deal, DEAL_SYMBOL) : mqltran.symbol;
+   double dealVolume = dealSelected ? HistoryDealGetDouble(mqltran.deal, DEAL_VOLUME) : mqltran.volume;
+   double dealPrice  = dealSelected ? HistoryDealGetDouble(mqltran.deal, DEAL_PRICE)  : mqltran.price;
+   double dealProfit = dealSelected ? HistoryDealGetDouble(mqltran.deal, DEAL_PROFIT) : 0.0;
+   int digits = (int)SymbolInfoInteger(dealSymbol, SYMBOL_DIGITS);
+   if(digits <= 0 || digits > 8)
+      digits = 5;
+
+   string header = "";
+   if(!dealSelected) {
+      string dirText = (dealType == DEAL_TYPE_BUY) ? "买入" : "卖出";
+      header = StringFormat("有订单成交, 品种:%s 方向:%s 手数:%.2f 成交价:%s",
+                            dealSymbol, dirText, dealVolume, DoubleToString(dealPrice, digits));
+   } else if(dealEntry == DEAL_ENTRY_IN) {
+      string dirText = (dealType == DEAL_TYPE_BUY) ? "多单" : "空单";
+      header = StringFormat("有新订单开仓, 品种:%s 方向:%s 手数:%.2f 成交价:%s",
+                            dealSymbol, dirText, dealVolume, DoubleToString(dealPrice, digits));
+   } else if(dealEntry == DEAL_ENTRY_OUT || dealEntry == DEAL_ENTRY_OUT_BY) {
+      string dirText = (dealType == DEAL_TYPE_SELL) ? "平多" : "平空";
+      header = StringFormat("有订单被平掉, 品种:%s 方向:%s 手数:%.2f 成交价:%s 盈亏:%.2f",
+                            dealSymbol, dirText, dealVolume, DoubleToString(dealPrice, digits), dealProfit);
+   } else {
+      string dirText = (dealType == DEAL_TYPE_BUY) ? "反手做多" : "反手做空";
+      header = StringFormat("有订单反手成交, 品种:%s 方向:%s 手数:%.2f 成交价:%s 盈亏:%.2f",
+                            dealSymbol, dirText, dealVolume, DoubleToString(dealPrice, digits), dealProfit);
+   }
+
+   string message = header + "\r\n当前余额： " + DoubleToString(AccountInfoDouble(ACCOUNT_BALANCE), 2) + "\r\n";
    int t = PositionsTotal();
    for(int i = t - 1; i >= 0; i--) {
       if(PositionGetTicket(i) > 0) {
          string orderSymbol = PositionGetSymbol(i);
-         double lot = PositionGetDouble(POSITION_VOLUME) ;
+         double lot = PositionGetDouble(POSITION_VOLUME);
          double currentProfit = PositionGetDouble(POSITION_PROFIT);
-         message += "当前品种:" + orderSymbol + "  " + " 手数:" + DoubleToString(lot) + " 利润:" + DoubleToString(currentProfit) + "\r\n";
+         message += "当前品种:" + orderSymbol + "  " + " 手数:" + DoubleToString(lot, 2) + " 利润:" + DoubleToString(currentProfit, 2) + "\r\n";
       }
    }
    mNotify.Info(message);
-   MonitorOrderNum();
-
+   if(!dealSelected || dealEntry == DEAL_ENTRY_IN || dealEntry == DEAL_ENTRY_INOUT)
+      MonitorOrderNum();
 }
 
 //+------------------------------------------------------------------+

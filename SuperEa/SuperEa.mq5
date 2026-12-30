@@ -499,8 +499,12 @@ void  OnTradeTransaction(
    const MqlTradeResult&         result        // 结果结构
 ) {
 
-   mOrderHelper.ListenOrders(trans);
-   isListenOrder = true;
+   if(trans.type == TRADE_TRANSACTION_DEAL_ADD) {
+      mOrderHelper.ListenOrders(trans);
+   }
+   if(trans.type == TRADE_TRANSACTION_DEAL_ADD || trans.type == TRADE_TRANSACTION_POSITION) {
+      isListenOrder = true;
+   }
 
    bool dailyBreached = false;
    if(mDailyLossGuard.IsEnabled() &&
