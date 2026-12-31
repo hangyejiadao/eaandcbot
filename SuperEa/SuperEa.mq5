@@ -314,6 +314,7 @@ void Init() {
    mRemoteStrategy.SetNotify(mNotify);
 
    mStopMoveLoss.SetInput(mInputModel);
+   mStopMoveLoss.SetNotify(mNotify);
 }
 bool isStartTimer=false;
 
