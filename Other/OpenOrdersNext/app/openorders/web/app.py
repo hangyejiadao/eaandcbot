@@ -4310,8 +4310,8 @@ async def market_cross_alerts_save_config(payload: dict):
 async def market_cross_alerts_test():
     """发一条测试消息验证微信通道(不产生提醒记录)。"""
     ok, note = _cross_alert_weixin(
-        "【金叉死叉提醒】测试消息:微信通道正常,"
-        "均线/MACD 金叉死叉触发时会这样推送。")
+        "【金叉死叉与形态提醒】测试消息:微信通道正常,"
+        "均线/MACD 金叉死叉及 K 线形态触发时会这样推送。")
     if not ok:
         raise HTTPException(502, f"微信发送失败:{note}")
     return {"ok": True}
@@ -4323,9 +4323,9 @@ async def market_cross_alerts_test_email():
     收件地址取提醒配置的 email_to,留空用系统邮件配置默认收件人。"""
     config = cross_alert_svc.load_config()
     ok, note = _cross_alert_email(
-        "【金叉死叉提醒】测试邮件",
-        "【金叉死叉提醒】测试邮件:邮件通道正常,"
-        "均线/MACD 金叉死叉触发时会这样推送。\n"
+        "【金叉死叉与形态提醒】测试邮件",
+        "【金叉死叉与形态提醒】测试邮件:邮件通道正常,"
+        "均线/MACD 金叉死叉及 K 线形态触发时会这样推送。\n"
         f"发送时间:{db.now_str()}",
         config.get("email_to", ""))
     if not ok:

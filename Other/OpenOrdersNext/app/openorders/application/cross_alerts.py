@@ -29,6 +29,11 @@ import time
 from datetime import datetime
 
 from ..domain import indicators as ind
+from ..domain.patterns import (
+    PATTERN_NAMES,
+    SUPPORTED_PATTERNS,
+    evaluate_patterns,
+)
 from ..infrastructure.persistence import sidecar
 
 CONFIG_KEY = "cross_alert_config"
@@ -48,6 +53,8 @@ DEFAULT_CONFIG = {
     "macd_fast": 12,
     "macd_slow": 26,
     "macd_signal": 9,
+    "enable_pattern": True,
+    "patterns": list(SUPPORTED_PATTERNS),
     "notify_site": True,
     "notify_weixin": True,
     "notify_email": True,
@@ -73,6 +80,16 @@ def normalize_config(raw) -> dict:
     if isinstance(raw, dict):
         cfg.update({k: v for k, v in raw.items() if k in DEFAULT_CONFIG})
     cfg["enabled"] = bool(cfg["enabled"])
+    cfg["enable_pattern"] = bool(cfg["enable_pattern"])
+    if isinstance(raw, dict) and isinstance(raw.get("patterns"), (list, tuple)):
+        patterns = []
+        for pat in raw["patterns"]:
+            name = str(pat).strip().lower()
+            if name in SUPPORTED_PATTERNS and name not in patterns:
+                patterns.append(name)
+        cfg["patterns"] = patterns
+    else:
+        cfg["patterns"] = list(DEFAULT_CONFIG["patterns"])
     cfg["notify_site"] = bool(cfg["notify_site"])
     cfg["notify_weixin"] = bool(cfg["notify_weixin"])
     cfg["notify_email"] = bool(cfg["notify_email"])
@@ -238,11 +255,35 @@ def evaluate_bars(bars: list[dict], config: dict) -> dict:
             "prev_fast_value": dif_series[-2],
             "prev_slow_value": dea_series[-2],
         })
+
+    pattern_hits = []
+    if (cfg["enable_pattern"] and cfg["patterns"]
+            and all(k in last_bar for k in ("open", "high", "low", "close"))):
+        pattern_hits = evaluate_patterns(bars, cfg["patterns"])
+        for hit in pattern_hits:
+            direction = "bullish" if hit.direction > 0 else "bearish"
+            signals.append({
+                "kind": "pattern",
+                "cross": "golden" if hit.direction > 0 else "death",
+                "direction": direction,
+                "pattern": hit.pattern,
+                "pattern_label": hit.label,
+                "reason": hit.reason,
+                "bar_time": last_bar.get("time"),
+                "bar_time_text": snapshot["bar_time_text"],
+                "close": last_bar["close"],
+                "pattern_high": hit.pattern_high,
+                "pattern_low": hit.pattern_low,
+            })
+    snapshot["patterns"] = [h.label for h in pattern_hits]
     return {"signals": signals, "snapshot": snapshot}
 
 
 def signal_label(config: dict, signal: dict) -> str:
     cfg = normalize_config(config)
+    if signal["kind"] == "pattern":
+        return (signal.get("pattern_label")
+                or PATTERN_NAMES.get(signal.get("pattern", ""), "K线形态"))
     cross_text = "金叉" if signal["cross"] == "golden" else "死叉"
     if signal["kind"] == "ma":
         return f"MA{cfg['ma_fast']}/{cfg['ma_slow']} {cross_text}"
@@ -254,6 +295,19 @@ def format_message(symbol: str, timeframe: str, config: dict,
                    signal: dict) -> str:
     cfg = normalize_config(config)
     label = signal_label(cfg, signal)
+    if signal["kind"] == "pattern":
+        low = signal.get("pattern_low")
+        high = signal.get("pattern_high")
+        lines = [
+            f"【形态提醒】{symbol} {timeframe} {label}",
+            f"K线时间:{signal['bar_time_text']}(收盘确认)",
+            f"收盘价:{signal['close']:.2f}",
+        ]
+        if low is not None and high is not None:
+            lines.append(f"形态区间:{low:.2f} ~ {high:.2f}")
+        if signal.get("reason"):
+            lines.append(f"详情:{signal['reason']}")
+        return "\n".join(lines)
     direction = "上穿" if signal["cross"] == "golden" else "下穿"
     if signal["kind"] == "ma":
         detail = (f"MA{cfg['ma_fast']} {signal['fast_value']:.2f} "
@@ -270,8 +324,8 @@ def format_message(symbol: str, timeframe: str, config: dict,
 
 def format_subject(symbol: str, timeframe: str, config: dict,
                    signal: dict) -> str:
-    return (f"【金叉死叉提醒】{symbol} {timeframe} "
-            f"{signal_label(config, signal)}")
+    prefix = "【形态提醒】" if signal["kind"] == "pattern" else "【金叉死叉提醒】"
+    return f"{prefix}{symbol} {timeframe} {signal_label(config, signal)}"
 
 
 # ---------------- 扫描 ----------------
@@ -301,13 +355,21 @@ def check_once(load_bars, notify_weixin, log, now_str,
             continue
         result = evaluate_bars(bars or [], config)
         for signal in result["signals"]:
-            key = "|".join([
-                symbol, timeframe, signal["kind"], signal["cross"],
-                str(signal["bar_time"]),
-                f"{config['ma_fast']}/{config['ma_slow']}",
-                f"{config['macd_fast']}/{config['macd_slow']}/"
-                f"{config['macd_signal']}",
-            ])
+            if signal["kind"] == "pattern":
+                key = "|".join([
+                    symbol, timeframe, "pattern",
+                    str(signal.get("pattern", "")),
+                    str(signal.get("direction", signal["cross"])),
+                    str(signal["bar_time"]),
+                ])
+            else:
+                key = "|".join([
+                    symbol, timeframe, signal["kind"], signal["cross"],
+                    str(signal["bar_time"]),
+                    f"{config['ma_fast']}/{config['ma_slow']}",
+                    f"{config['macd_fast']}/{config['macd_slow']}/"
+                    f"{config['macd_signal']}",
+                ])
             with _lock:
                 state = load_state()
                 if key in state["fired"]:
@@ -338,6 +400,9 @@ def check_once(load_bars, notify_weixin, log, now_str,
                 "timeframe": timeframe,
                 "kind": signal["kind"],
                 "cross": signal["cross"],
+                "direction": signal.get("direction", ""),
+                "pattern": signal.get("pattern", ""),
+                "reason": signal.get("reason", ""),
                 "label": signal_label(config, signal),
                 "bar_time_text": signal["bar_time_text"],
                 "close": round(signal["close"], 2),
@@ -348,7 +413,8 @@ def check_once(load_bars, notify_weixin, log, now_str,
             if config["notify_site"]:
                 with _lock:
                     _append_record(record)
-            log(f"金叉死叉提醒:{symbol} {timeframe} {record['label']}"
+            log_prefix = "形态提醒" if signal["kind"] == "pattern" else "金叉死叉提醒"
+            log(f"{log_prefix}:{symbol} {timeframe} {record['label']}"
                 f" 收盘 {record['close']}"
                 f"(K线 {signal['bar_time_text']},微信{weixin_status},"
                 f"邮件{email_status})",

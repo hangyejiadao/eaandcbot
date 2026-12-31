@@ -2,7 +2,7 @@
   <div>
     <el-card v-loading="loading">
       <template #header>
-        金叉死叉提醒（均线 + MACD）
+        金叉死叉与形态提醒（均线 + MACD + K线形态）
         <span class="fr">
           <el-button :loading="testing" @click="sendTest">
             微信测试推送
@@ -17,8 +17,8 @@
       </template>
       <p class="hint">
         后台每分钟扫描一次，只用已收盘 K 线判定（盘中未收盘信号不触发）：
-        均线快线（SMA）上穿/下穿慢线、MACD 的 DIF 上穿/下穿 DEA
-        即提醒，同一信号只提醒一次。保存后立即生效，无需重启。
+        均线快线（SMA）上穿/下穿慢线、MACD 的 DIF 上穿/下穿 DEA，以及
+        Pinbar / 孕线突破 / 吞没等 K 线形态收盘确认即提醒，同一信号只提醒一次。保存后立即生效，无需重启。
         <template v-if="lastScanAt">最近扫描：{{ lastScanAt }}。</template>
         <template v-if="lastError">
           最近取数错误：{{ lastError }}（MT5 终端未连接时正常）。
@@ -84,6 +84,17 @@
             class="num-input"
           />
         </el-form-item>
+        <el-form-item label="形态提醒">
+          <el-switch v-model="form.enable_pattern" />
+          <span class="form-note">已收盘 K 线命中形态时发送提醒</span>
+        </el-form-item>
+        <el-form-item v-if="form.enable_pattern" label="监控形态">
+          <el-checkbox-group v-model="form.patterns">
+            <el-checkbox value="pinbar">Pinbar（锤子线/流星线）</el-checkbox>
+            <el-checkbox value="inside_breakout">孕线突破</el-checkbox>
+            <el-checkbox value="engulfing">吞没形态</el-checkbox>
+          </el-checkbox-group>
+        </el-form-item>
         <el-form-item label="提醒渠道">
           <span class="inline-label">站内记录</span>
           <el-switch v-model="form.notify_site" />
@@ -119,17 +130,20 @@
       </template>
       <el-table :data="records" stripe empty-text="暂无提醒记录">
         <el-table-column prop="time" label="提醒时间" min-width="150" />
-        <el-table-column label="信号" min-width="190">
+        <el-table-column label="信号" min-width="230">
           <template #default="{ row }">
             <el-tag
-              :type="row.cross === 'golden' ? 'success' : 'danger'"
+              :type="signalTagType(row)"
               size="small"
             >
-              {{ row.cross === 'golden' ? '金叉' : '死叉' }}
+              {{ signalTagText(row) }}
             </el-tag>
-            <span class="cell-detail">
+            <span class="cell-detail" :title="row.reason || ''">
               {{ row.symbol }} {{ row.timeframe }} {{ row.label }}
             </span>
+            <div v-if="row.reason" class="cell-reason">
+              {{ row.reason }}
+            </div>
           </template>
         </el-table-column>
         <el-table-column prop="bar_time_text" label="K线时间" min-width="150" />
@@ -160,6 +174,8 @@ const DEFAULT_FORM = {
   macd_fast: 12,
   macd_slow: 26,
   macd_signal: 9,
+  enable_pattern: true,
+  patterns: ['pinbar', 'inside_breakout', 'engulfing'],
   notify_site: true,
   notify_weixin: true,
   notify_email: true,
@@ -175,6 +191,24 @@ const saving = ref(false)
 const testing = ref(false)
 const testingEmail = ref(false)
 const emailDefaultTo = ref('')
+
+function signalTagType(row) {
+  if (row.kind === 'pattern') {
+    return row.direction === 'bullish' || row.cross === 'golden'
+      ? 'success'
+      : 'danger'
+  }
+  return row.cross === 'golden' ? 'success' : 'danger'
+}
+
+function signalTagText(row) {
+  if (row.kind === 'pattern') {
+    return row.direction === 'bullish' || row.cross === 'golden'
+      ? '看涨形态'
+      : '看跌形态'
+  }
+  return row.cross === 'golden' ? '金叉' : '死叉'
+}
 
 function errText(e, fallback) {
   return (
@@ -210,6 +244,10 @@ async function saveConfig() {
   }
   if (form.value.macd_fast >= form.value.macd_slow) {
     ElMessage.warning('MACD 快线周期必须小于慢线周期')
+    return
+  }
+  if (form.value.enable_pattern && !(form.value.patterns || []).length) {
+    ElMessage.warning('开启形态提醒时至少勾选一种形态')
     return
   }
   saving.value = true
@@ -307,6 +345,12 @@ onMounted(async () => {
   margin-left: 8px;
   font-size: 12px;
   color: var(--el-text-color-secondary);
+}
+.cell-reason {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  line-height: 1.4;
 }
 @media (max-width: 640px) {
   .config-form :deep(.el-form-item__label) {
