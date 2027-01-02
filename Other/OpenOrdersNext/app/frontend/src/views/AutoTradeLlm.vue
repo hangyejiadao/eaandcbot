@@ -55,6 +55,17 @@
             </el-tag>
           </template>
         </el-table-column>
+        <el-table-column label="交易时段" width="170">
+          <template #default="{ row }">
+            <template v-if="row.trading_session && row.trading_session.enabled">
+              <el-tag :type="row.in_trading_session ? 'success' : 'info'">
+                {{ row.in_trading_session ? '时段内' : '时段外' }}
+              </el-tag>
+              <div class="sub">{{ sessionLabel(row.trading_session) }}</div>
+            </template>
+            <span v-else class="sub">全天</span>
+          </template>
+        </el-table-column>
         <el-table-column label="调度状态" width="150">
           <template #default="{ row }">
             <el-tag v-if="row.status === 'running'" type="primary">运行中</el-tag>
@@ -238,6 +249,76 @@
             30 分钟内未审批不下单。
           </div>
         </el-form-item>
+        <el-form-item label="交易时段">
+          <el-switch v-model="form.trading_session.enabled" />
+          <span class="hint session-switch-hint">
+            {{ form.trading_session.enabled ? '只在下面时段内自动运行' : '不限制，全天按运行周期执行' }}
+          </span>
+          <template v-if="form.trading_session.enabled">
+            <el-select v-model="form.trading_session.timezone" class="w100 session-row">
+              <el-option
+                v-for="tz in SESSION_TIMEZONES"
+                :key="tz.value"
+                :label="tz.label"
+                :value="tz.value"
+              />
+            </el-select>
+            <el-checkbox-group v-model="form.trading_session.weekdays" class="session-row">
+              <el-checkbox
+                v-for="d in WEEKDAYS"
+                :key="d.value"
+                :label="d.label"
+                :value="d.value"
+              />
+            </el-checkbox-group>
+            <div
+              v-for="(w, i) in form.trading_session.windows"
+              :key="i"
+              class="session-window"
+            >
+              <el-time-picker
+                v-model="w.start"
+                format="HH:mm"
+                value-format="HH:mm"
+                placeholder="开始"
+                class="session-time"
+              />
+              <span>至</span>
+              <el-time-picker
+                v-model="w.end"
+                format="HH:mm"
+                value-format="HH:mm"
+                placeholder="结束"
+                class="session-time"
+              />
+              <el-button
+                text
+                type="danger"
+                :disabled="form.trading_session.windows.length <= 1"
+                @click="form.trading_session.windows.splice(i, 1)"
+              >
+                删除
+              </el-button>
+            </div>
+            <div class="session-row">
+              <el-button
+                size="small"
+                :disabled="form.trading_session.windows.length >= 6"
+                @click="form.trading_session.windows.push({ start: '09:00', end: '23:00' })"
+              >
+                添加时间窗
+              </el-button>
+              <el-button size="small" @click="applySessionPreset('euus')">欧美盘</el-button>
+              <el-button size="small" @click="applySessionPreset('us')">只美盘</el-button>
+              <el-button size="small" @click="applySessionPreset('day')">白天 09–23</el-button>
+            </div>
+            <div class="hint">
+              时段外不调用大模型、不记失败；到期未跑的轮次会在时段开始后立即补跑。
+              结束时间早于开始表示跨午夜（如 22:00 至 02:00，按开始日算星期）。
+              「立即运行」不受时段限制。预设为北京时间口径，夏令时切换后请自行微调。
+            </div>
+          </template>
+        </el-form-item>
         <el-form-item label="启用调度">
           <el-switch v-model="form.enabled" />
           <div class="hint">启用后按运行周期自动执行；不启用时可先用「立即运行」验证。</div>
@@ -332,6 +413,46 @@ const CYCLES = [
   { value: 1440, label: '每天' },
 ]
 const TIMEFRAMES = ['M1', 'M5', 'M15', 'M30', 'H1', 'H4', 'D1', 'W1']
+const SESSION_TIMEZONES = [
+  { value: 'Asia/Shanghai', label: '北京时间（Asia/Shanghai）' },
+  { value: 'UTC', label: 'UTC' },
+  { value: 'Europe/London', label: '伦敦（Europe/London）' },
+  { value: 'America/New_York', label: '纽约（America/New_York）' },
+]
+const WEEKDAYS = [
+  { value: 1, label: '周一' }, { value: 2, label: '周二' },
+  { value: 3, label: '周三' }, { value: 4, label: '周四' },
+  { value: 5, label: '周五' }, { value: 6, label: '周六' },
+  { value: 7, label: '周日' },
+]
+function defaultTradingSession() {
+  return {
+    enabled: false, timezone: 'Asia/Shanghai',
+    weekdays: [1, 2, 3, 4, 5],
+    windows: [{ start: '09:00', end: '23:00' }],
+  }
+}
+function cloneTradingSession(raw) {
+  const base = defaultTradingSession()
+  if (!raw) return base
+  return {
+    enabled: !!raw.enabled,
+    timezone: raw.timezone || base.timezone,
+    weekdays: [...(raw.weekdays || base.weekdays)],
+    windows: (raw.windows && raw.windows.length
+      ? raw.windows : base.windows).map((w) => ({ start: w.start, end: w.end })),
+  }
+}
+function sessionLabel(session) {
+  if (!session || !session.enabled) return '全天'
+  const days = (session.weekdays || [])
+    .map((d) => (WEEKDAYS.find((x) => x.value === d) || {}).label || d)
+    .join(' ')
+  const wins = (session.windows || [])
+    .map((w) => `${w.start}–${w.end}`).join('，')
+  const tz = session.timezone === 'Asia/Shanghai' ? '北京时间' : session.timezone
+  return `${days} ${wins}（${tz}）`
+}
 const OUTCOMES = {
   executed: ['已下单', 'success'],
   hold: ['观望', 'info'],
@@ -350,6 +471,7 @@ const form = reactive({
   skill_id: null, cycle_minutes: 60, timeframes: ['H1'], lot: 0.01,
   stop_loss_distance: 5, take_profit_distance: 0,
   confidence_threshold: 0.6, enabled: false, execution_mode: 'direct',
+  trading_session: defaultTradingSession(),
 })
 const logsFor = ref(null)
 const logs = ref([])
@@ -386,6 +508,16 @@ const mcpDisplayJson = computed(() => {
 function cycleLabel(minutes) {
   const found = CYCLES.find((c) => c.value === minutes)
   return found ? found.label : `${minutes} 分钟`
+}
+function applySessionPreset(kind) {
+  const presets = {
+    euus: [{ start: '15:00', end: '02:00' }],
+    us: [{ start: '20:30', end: '02:00' }],
+    day: [{ start: '09:00', end: '23:00' }],
+  }
+  form.trading_session.timezone = 'Asia/Shanghai'
+  form.trading_session.weekdays = [1, 2, 3, 4, 5]
+  form.trading_session.windows = presets[kind].map((w) => ({ ...w }))
 }
 function outcomeLabel(outcome) {
   return (OUTCOMES[outcome] || [outcome])[0]
@@ -438,6 +570,7 @@ function openDialog(row) {
       confidence_threshold: row.confidence_threshold,
       enabled: row.enabled === 1,
       execution_mode: row.execution_mode || 'direct',
+      trading_session: cloneTradingSession(row.trading_session),
     })
   } else {
     Object.assign(form, {
@@ -449,6 +582,7 @@ function openDialog(row) {
       stop_loss_distance: 5, take_profit_distance: 0,
       confidence_threshold: 0.6, enabled: false,
       execution_mode: 'direct',
+      trading_session: defaultTradingSession(),
     })
   }
   dialogVisible.value = true
@@ -467,6 +601,7 @@ async function save() {
       confidence_threshold: form.confidence_threshold,
       enabled: form.enabled ? 1 : 0,
       execution_mode: form.execution_mode,
+      trading_session: cloneTradingSession(form.trading_session),
     }
     const resp = form.id
       ? await client.put(`/api/auto-trade/${form.id}`, payload)
@@ -669,6 +804,21 @@ onMounted(async () => {
   justify-content: space-between;
   margin-bottom: 6px;
   font-weight: 500;
+}
+.session-switch-hint {
+  margin-left: 8px;
+}
+.session-row {
+  margin-top: 8px;
+}
+.session-window {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.session-time {
+  width: 130px;
 }
 .mcp-json {
   background: #f5f7fa;

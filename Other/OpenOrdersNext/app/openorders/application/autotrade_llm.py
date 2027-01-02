@@ -35,6 +35,7 @@ import threading
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from decimal import Decimal
 
 from ..domain.cron import next_occurrence
@@ -89,6 +90,145 @@ def _save_execution_mode(config_id, mode: str) -> None:
     else:
         data.pop(str(config_id), None)
     sidecar.set_setting(_MODES_KEY, json.dumps(data, ensure_ascii=False))
+
+
+# 交易时段:每配置一份,存 sidecar autotrade_trading_sessions
+# (JSON,键为配置 id 字符串),主库不改表。enabled=False(老配置
+# 默认)表示全天可跑,语义不变;启用后调度只在所选星期与时间窗
+# 内触发,窗外不调用大模型、不记失败、不更新 LastRunUtc——到期
+# 状态保留,时段一开立即补跑一轮。手动「立即运行」不受时段
+# 限制(与忽略启用/自动暂停的既有口径一致)。
+SESSION_TIMEZONES = ("Asia/Shanghai", "UTC", "Europe/London",
+                     "America/New_York")
+_SESSIONS_KEY = "autotrade_trading_sessions"
+_MAX_SESSION_WINDOWS = 6
+
+
+def default_trading_session() -> dict:
+    return {"enabled": False, "timezone": "Asia/Shanghai",
+            "weekdays": [1, 2, 3, 4, 5],
+            "windows": [{"start": "09:00", "end": "23:00"}]}
+
+
+def _parse_hhmm(text) -> int | None:
+    m = re.fullmatch(r"([01]\d|2[0-3]):([0-5]\d)",
+                     str(text or "").strip())
+    if not m:
+        return None
+    return int(m.group(1)) * 60 + int(m.group(2))
+
+
+def normalize_trading_session(raw) -> dict:
+    """校验并规范化交易时段;非法输入抛 ServiceError(中文)。"""
+    if raw is None:
+        return default_trading_session()
+    if not isinstance(raw, dict):
+        raise ServiceError("交易时段配置格式不正确。", 400)
+    enabled = bool(raw.get("enabled"))
+    tz_name = str(raw.get("timezone") or "Asia/Shanghai").strip()
+    if tz_name not in SESSION_TIMEZONES:
+        raise ServiceError(
+            "交易时段时区只能选择 Asia/Shanghai、UTC、"
+            "Europe/London 或 America/New_York。", 400)
+    weekdays_raw = raw.get("weekdays")
+    if weekdays_raw is None:
+        weekdays = [1, 2, 3, 4, 5]
+    else:
+        try:
+            weekdays = sorted({int(d) for d in weekdays_raw})
+        except (TypeError, ValueError):
+            weekdays = []
+        if not weekdays or any(d < 1 or d > 7 for d in weekdays):
+            raise ServiceError(
+                "交易时段至少选择一个星期几（周一到周日）。", 400)
+    windows_raw = raw.get("windows")
+    if windows_raw is None:
+        windows = [{"start": "09:00", "end": "23:00"}]
+    else:
+        if not isinstance(windows_raw, list) or \
+                not 1 <= len(windows_raw) <= _MAX_SESSION_WINDOWS:
+            raise ServiceError(
+                f"交易时段需要 1 到 {_MAX_SESSION_WINDOWS} 个时间窗。",
+                400)
+        windows = []
+        for item in windows_raw:
+            if not isinstance(item, dict):
+                raise ServiceError("交易时段时间窗格式不正确。", 400)
+            start = str(item.get("start") or "").strip()
+            end = str(item.get("end") or "").strip()
+            start_min = _parse_hhmm(start)
+            end_min = _parse_hhmm(end)
+            if start_min is None or end_min is None:
+                raise ServiceError(
+                    "交易时段时间须为 HH:MM 格式（如 09:00）。", 400)
+            if start_min == end_min:
+                raise ServiceError(
+                    "交易时段的开始与结束时间不能相同；"
+                    "全天运行请关闭交易时段限制。", 400)
+            windows.append({"start": start, "end": end})
+    return {"enabled": enabled, "timezone": tz_name,
+            "weekdays": weekdays, "windows": windows}
+
+
+def session_allows(session: dict, moment_utc: datetime) -> bool:
+    """moment_utc(带时区)是否落在交易时段内。结束时刻不含;
+    跨午夜窗(如 22:00-02:00)按开始日归属星期。"""
+    if not session or not session.get("enabled"):
+        return True
+    try:
+        tz = ZoneInfo(session.get("timezone") or "Asia/Shanghai")
+    except Exception:
+        tz = ZoneInfo("Asia/Shanghai")
+    local = moment_utc.astimezone(tz)
+    minute = local.hour * 60 + local.minute
+    weekday = local.isoweekday()
+    prev_weekday = 7 if weekday == 1 else weekday - 1
+    weekdays = set(session.get("weekdays") or [])
+    for window in session.get("windows") or []:
+        start = _parse_hhmm(window.get("start"))
+        end = _parse_hhmm(window.get("end"))
+        if start is None or end is None or start == end:
+            continue
+        if start < end:
+            if weekday in weekdays and start <= minute < end:
+                return True
+        else:
+            if weekday in weekdays and minute >= start:
+                return True
+            if prev_weekday in weekdays and minute < end:
+                return True
+    return False
+
+
+def _trading_sessions() -> dict:
+    try:
+        data = json.loads(sidecar.get_setting(_SESSIONS_KEY, "{}"))
+    except ValueError:
+        data = {}
+    return data if isinstance(data, dict) else {}
+
+
+def trading_session_of(config_id) -> dict:
+    raw = _trading_sessions().get(str(config_id))
+    try:
+        return normalize_trading_session(raw)
+    except ServiceError:
+        return default_trading_session()
+
+
+def _save_trading_session(config_id, session: dict) -> None:
+    data = _trading_sessions()
+    if session and session.get("enabled"):
+        data[str(config_id)] = session
+    else:
+        # 未启用不落记录,老配置语义不变;但保留用户填过的
+        # 时区/星期/时间窗,下次打开编辑时还在。
+        if session and session != default_trading_session():
+            data[str(config_id)] = session
+        else:
+            data.pop(str(config_id), None)
+    sidecar.set_setting(_SESSIONS_KEY,
+                        json.dumps(data, ensure_ascii=False))
 
 
 # ---------------- 纯计算(移植老 AutoTradeMath) ----------------
@@ -459,12 +599,20 @@ class AutoTradeLlmService:
         return self._config_public_with_names(row, names)
 
     def _config_public_with_names(self, row, names: dict) -> dict:
+        session = trading_session_of(row["Id"])
+        in_session = session_allows(session, ef.utc_now())
         next_run = None
         if row["Enabled"] and not row["AutoPaused"]:
             cron = to_cron_expression(row["CycleMinutes"])
             if cron:
                 nxt = next_occurrence(cron, ef.utc_now(), "UTC")
-                if nxt is not None:
+                # 跳过时段外(周末/夜里)的周期点,下次运行
+                # 显示真正会触发的那一轮;上限防死循环。
+                for _ in range(3000):
+                    if nxt is None or session_allows(session, nxt):
+                        break
+                    nxt = next_occurrence(cron, nxt, "UTC")
+                if nxt is not None and session_allows(session, nxt):
                     next_run = nxt.astimezone(_LOCAL_TZ).strftime(
                         _TIME_FORMAT)
         return {
@@ -484,6 +632,8 @@ class AutoTradeLlmService:
                 row["TakeProfitDistance"]),
             "confidence_threshold": row["ConfidenceThreshold"],
             "execution_mode": execution_mode_of(row["Id"]),
+            "trading_session": session,
+            "in_trading_session": in_session,
             "status": row["Status"] or "idle",
             "auto_paused": 1 if row["AutoPaused"] else 0,
             "consecutive_failures": row["ConsecutiveFailures"],
@@ -618,6 +768,15 @@ class AutoTradeLlmService:
             raise ServiceError(
                 "执行方式只能是 direct（直接交易）或 approval（发审批）。",
                 400)
+        if "trading_session" in payload:
+            trading_session = normalize_trading_session(
+                pick("trading_session"))
+        elif exclude_id is not None:
+            # 旧客户端/MCP 更新未带时段字段时保留已有配置,
+            # 不悄悄清掉用户设好的交易时段。
+            trading_session = trading_session_of(exclude_id)
+        else:
+            trading_session = default_trading_session()
         threshold = float(pick("confidence_threshold", 0.6))
         if math.isnan(threshold) or threshold < 0 or threshold > 1:
             raise ServiceError("置信度阈值需要在 0 到 1 之间。", 400)
@@ -630,6 +789,7 @@ class AutoTradeLlmService:
             "take_profit_distance": take_profit,
             "confidence_threshold": threshold,
             "execution_mode": execution_mode,
+            "trading_session": trading_session,
         }
 
     def create_config(self, owner: str, payload: dict) -> dict:
@@ -659,6 +819,8 @@ class AutoTradeLlmService:
                  now, now))
             conn.commit()
             _save_execution_mode(cur.lastrowid, fields["execution_mode"])
+            _save_trading_session(cur.lastrowid,
+                                  fields["trading_session"])
             row = conn.execute(
                 "SELECT * FROM AutoTradeConfigs WHERE Id=?",
                 (cur.lastrowid,)).fetchone()
@@ -693,6 +855,7 @@ class AutoTradeLlmService:
                  config_id))
             conn.commit()
             _save_execution_mode(config_id, fields["execution_mode"])
+            _save_trading_session(config_id, fields["trading_session"])
             row = conn.execute(
                 "SELECT * FROM AutoTradeConfigs WHERE Id=?",
                 (config_id,)).fetchone()
@@ -710,6 +873,8 @@ class AutoTradeLlmService:
             conn.commit()
             if cur.rowcount > 0:
                 _save_execution_mode(config_id, "direct")
+                _save_trading_session(config_id,
+                                      default_trading_session())
             return cur.rowcount > 0
         finally:
             conn.close()
@@ -803,7 +968,8 @@ class AutoTradeLlmService:
             base = ef.parse_dt(row["LastRunUtc"]) \
                 or ef.parse_dt(row["CreatedUtc"]) or now
             nxt = next_occurrence(cron, base, "UTC")
-            if nxt is not None and nxt <= now:
+            if nxt is not None and nxt <= now and session_allows(
+                    trading_session_of(row["Id"]), now):
                 due.append(row["Id"])
         for config_id in due:
             threading.Thread(
